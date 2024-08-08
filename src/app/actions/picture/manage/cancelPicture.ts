@@ -1,0 +1,53 @@
+"use server"
+
+import { checkAuth } from "../../auth/checkAuth"
+import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import pgConnect from "@/lib/pgConnect";
+
+export default async function cancelPicture (id: string) {
+  const user: any = await checkAuth()
+  const client = await pgConnect()
+
+  if(!user){
+    return false;
+  }
+
+  try{
+    const picture = (await client.query(`SELECT image, user_id FROM pictures WHERE id = $1`, [id])).rows[0]
+
+    if(!picture){ // if there is no such picture
+      return false;
+    }
+
+    if(picture.user_id !== user.id){ // if user is not the same
+      return false;
+    }
+
+    await client.query(`DELETE FROM pictures WHERE id = $1`, [id])
+
+    if(!process.env.AWS_S3_REGION || !process.env.AWS_S3_ACCESS_KEY_ID || !process.env.AWS_S3_SECRET_ACCESS_KEY){
+      return false;
+    }
+
+    const s3client: S3Client = new S3Client({
+      region: process.env.AWS_S3_REGION,
+      credentials: {
+        accessKeyId: process.env.AWS_S3_ACCESS_KEY_ID,
+        secretAccessKey: process.env.AWS_S3_SECRET_ACCESS_KEY
+      }
+    })
+  
+    const params = {
+      Bucket: "simpictures-media",
+      Key: `${picture.image}.jpg`
+    }
+  
+    const command = new DeleteObjectCommand(params)
+    await s3client.send(command)
+
+    return true;
+  }catch(err: any){
+    return console.log("picture cancel error: "+err)
+  }
+  
+}

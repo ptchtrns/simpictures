@@ -1,0 +1,397 @@
+"use server"
+
+import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3"
+import { checkAuth } from "../../auth/checkAuth";
+import sharp from "sharp"
+import getDistanceBetweenAirports from "../distance";
+import { encode } from "blurhash";
+import { UploadPictureData } from "@/app/types/forms/upload";
+import resetFields from "@/lib/resetFields";
+import { ZodError, z } from "zod";
+import uploadLimit from "./uploadLimit";
+import { imageSizes } from "@/lib/imageSizes";
+import pgConnect from "@/lib/pgConnect";
+import { v4 as uuidv4 } from "uuid";
+import {promises as fs} from 'fs'
+
+export async function uploadPicture(f: any, prevState: UploadPictureData, formData: FormData){
+
+  const newState = resetFields(prevState)
+
+  const user: any = await checkAuth()
+
+  const client = await pgConnect()
+
+  if(!user || (user.status === "unverified" || user.status === "blocked")){
+    newState.message = "User not authenticated"
+    return newState
+  }
+
+  const limitCheck = await uploadLimit();
+  
+  if(limitCheck.current >= limitCheck.limit){
+    newState.message = "Upload limit exceeded"
+    return newState
+  }
+
+  try{
+    const file = f.get("file")
+
+    const fileData = z.object({
+      picture: z
+        .any()
+        .refine((file: File) => file?.size <= 16777216, `Max image size is 16MB.`)
+        .refine(
+          (file: File) => ["image/jpeg", "image/jpg", "image/png"].includes(file?.type),
+          "Only .jpg, .jpeg and .png formats are supported."
+        )
+        .refine(
+          async (file: File) => {
+            const arrayBuffer = await file.arrayBuffer();
+            const uint8Array = new Uint8Array(arrayBuffer);
+            
+            // JPEG (SOI marker): FF D8
+            // PNG (IHDR marker): 89 50 4E 47
+            const jpegHeader = [0xFF, 0xD8];
+            const pngHeader = [0x89, 0x50, 0x4E, 0x47];
+            
+            const isJpeg = jpegHeader.every((byte, index) => uint8Array[index] === byte);
+            const isPng = pngHeader.every((byte, index) => uint8Array[index] === byte);
+            
+            return isJpeg || isPng;
+          },
+          "The file does not match the expected image format."
+        )
+    });
+    try {
+      await fileData.parseAsync({
+        picture: file,
+      })
+    } catch (error) {
+      if (error instanceof ZodError) {
+        // Handle validation errors
+        error.errors.forEach((err) => {
+          const field = err.path[0];
+          newState[field] = err.message;
+        });
+        return newState
+      } else {
+        newState.message = "An unexpected error occurred during validation." + error;
+        return newState
+      }
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer())
+
+    const flightsim = formData.get("flightsim") ? Number(formData.get("flightsim")) : null;
+    let aircraft: string | number | null = formData.get("aircraft") as string;
+    if (typeof aircraft === 'string') {
+      aircraft = aircraft.startsWith("Custom: ") ? aircraft.substring("Custom: ".length) : Number(aircraft);
+    } else {
+      aircraft = null
+    }
+    const aircraftReg = formData.get("aircraftReg");
+    const airlineType = formData.get("airlineType");
+    let airline: string | number | null = airlineType === "withAirline" ? formData.get("airline") as string : null;
+    if (typeof airline === 'string') {
+      airline = airline.startsWith("Custom: ") ? airline.substring("Custom: ".length) : Number(airline);
+    } else {
+      airline = null
+    }
+    const departure: number | null = formData.get("departure") ? Number(formData.get("departure")) : null;
+    const arrival: number | null = formData.get("arrival") ? Number(formData.get("arrival")) : null;
+    const flightNumber = formData.get("flightNumber");
+    const callsign = formData.get("callsign");
+    const flightTime = formData.get("flightTime") !== "" ? formData.get("flightTime") : "0000";
+    const locationPrefix = formData.get("locationPrefix");
+    const locationAirport: number | null = formData.get("locationAirport") ? Number(formData.get("locationAirport")) : null
+    const locationString = formData.get("locationString") ?? "";
+    const addons: (number | string)[] = (formData.getAll("addons") as string[]).filter(addon => addon).map(addon => {
+      return addon.startsWith("Custom: ") ? addon.substring("Custom: ".length) : Number(addon)
+    });
+    const description = formData.get("description");
+    const usageOutside = formData.get("usageOutside") ? true : false;
+    const agree = formData.get("agree") ? true : false;
+
+    const crop: any = formData.get("crop");
+
+    const parsedCrop: any = JSON.parse(crop as string)
+
+    const ratio: string = formData.get("ratio") as string;
+
+    if(!ratio){
+      newState.message = "No ratio specified"
+      return newState
+    }
+
+    const parsedRatio = () => { // return ratio in readable format
+      switch(ratio){
+        case "2.3703703703703702": // 64/27, or simply 21/9
+          return "64/27"
+        case "1.7777777777777777": // 16/9
+          return "16/9"
+        case "1.6": // 16/10
+          return "16/10"
+        case "1.5": // 3/2
+          return "3/2"
+        default:
+          return null
+      }
+    }
+
+    const parsedRatioValue = parsedRatio(); 
+    
+    if(!parsedRatioValue){
+      newState.message = "No correct ratio specified"
+      return newState
+    }
+
+    if(!crop){
+      newState.message = "No crop specified"
+      return newState
+    }
+
+    const newSizes = imageSizes(ratio)
+
+    const Data = z.object({
+      flightsim: z.number(),
+      aircraft: z.union([
+        z.string({required_error: "Name is required"}).min(2, {message: "Aircraft should be at least two characters long"}).max(100, { message: "Aircraft must be 100 or less characters long" }),
+        z.number()
+      ]),
+      aircraftReg: z.string().max(8, { message: "Aircraft registration number must be 8 or less characters long" }),
+      airlineType: z.enum(["withoutAirline", "withAirline"]),
+      airline:
+      z.union([
+        z.string().min(2, {message: "Airline should be at least two characters long"}).max(100, { message: "Airline must be 100 or less characters long" }).nullable(),
+        z.number()
+      ]),
+      departure: z.number().nullable(),
+      arrival: z.number().nullable(),
+      flightNumber: z.string().max(8, { message: "Flight number must be 200 or less characters long" }),
+      callsign: z.string().max(8, { message: "Callsign must be 200 or less characters long" }),
+      flightTime: z.string().regex(/^[0-9]{4}$/, { message: "Flight time must be exactly 4 digits long (0-9)" }),
+      locationPrefix: z.enum([
+        "ramp",
+        "taxi",
+        "takeOff",
+        "landing",
+        "goAround",
+        "approach",
+        "climb",
+        "descend",
+        "cruise",
+      ], { message: "Location prefix is incorrect" }),
+      locationAirport: z.number(),
+      locationString: z.string().max(100, { message: "Location must be 100 or less characters long" }),
+      addons: z.array(
+        z.union([
+          z.string().min(2, { message: "Addon name must be 2 or more characters long" }).max(100, { message: "Addon name must be 100 or less characters long" }),
+          z.number()
+        ])
+      ),
+      description: z.string().max(1000, { message: "Description must be 1000 or less characters long" }),
+      agree: z.literal(true, {
+        errorMap: () => ({ message: "You must check this checkbox" })
+      }),
+    });
+
+    try {
+      Data.parse({
+        flightsim: flightsim,
+        aircraft: aircraft,
+        aircraftReg: aircraftReg,
+        airlineType: airlineType,
+        airline: airline,
+        departure: departure,
+        arrival: arrival,
+        flightNumber: flightNumber,
+        callsign: callsign,
+        flightTime: flightTime,
+        locationPrefix: locationPrefix,
+        locationAirport: locationAirport,
+        locationString: locationString,
+        addons: addons,
+        description: description,
+        agree: agree,
+      })
+    } catch (error) {
+      if (error instanceof ZodError) {
+        // Handle validation errors
+        error.errors.forEach((err) => {
+          const field = err.path[0];
+          newState[field] = err.message;
+        });
+        console.log(error)
+        return newState
+      } else {
+        newState.message = "An unexpected error occurred during validation.";
+        console.log(error)
+        return newState
+      }
+    }
+
+    if(locationPrefix === "cruise" && !locationString){
+      newState.locationString = "Location is required"
+      return newState
+    }
+
+    if(locationPrefix !== "cruise" && !locationAirport){
+      newState.locationAirport = "Location is required"
+      return newState
+    }
+
+    if((departure && !arrival) || (!departure && arrival)){
+      newState.departure = "Both departure and arrival must be provided together or neither should be present."
+      newState.arrival = "Both departure and arrival must be provided together or neither should be present."
+      return newState
+    }
+
+    const watermarkFile = await fs.readFile(process.cwd() + '/src/lib/watermark.png')
+
+    // Load the watermark image
+    const watermark = await sharp(watermarkFile).metadata();
+
+    // Define the desired proportion of the image that the watermark should occupy
+    const watermarkProportion = 0.1; // 10% of the image width
+
+    if (!watermark.width || !watermark.height) {
+      throw new Error('Watermark image dimensions could not be determined.');
+    }
+
+    // Calculate the new size for the watermark
+    const watermarkWidth = newSizes.width * watermarkProportion;
+    const watermarkHeight = watermarkWidth * (watermark.height / watermark.width);
+
+    // Resize the watermark
+    const resizedWatermark = await sharp(watermarkFile)
+      .resize({ width: Math.round(watermarkWidth), height: Math.round(watermarkHeight) })
+      .toBuffer();
+
+
+    const fileBufferForHash = await sharp(buffer)
+      .rotate() // remove metadata
+      .jpeg() // convert to jpg
+      .extract({ left: parsedCrop.x, top: parsedCrop.y, width: parsedCrop.width, height: parsedCrop.height })
+      .resize({ width: newSizes.width, height: newSizes.height, fit: 'cover' })
+      .composite([{
+        input: resizedWatermark,
+        gravity: 'southeast',
+      }])
+      .raw()
+      .ensureAlpha()
+      .toBuffer();
+
+    const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
+
+    const blurHash = encode(uint8ClampedArray, newSizes.width, newSizes.height, 4, 4)
+
+    const fileBufferFullPicture = await sharp(buffer)
+      .rotate() // remove metadata
+      .jpeg() // convert to jpg
+      .extract({ left: parsedCrop.x, top: parsedCrop.y, width: parsedCrop.width, height: parsedCrop.height })
+      .resize({ width: newSizes.width, height: newSizes.height, fit: 'cover' })
+      .composite([{
+        input: resizedWatermark,
+        gravity: 'southeast',
+      }])
+      .toBuffer();
+      
+    const distance: number = departure && arrival ? await getDistanceBetweenAirports(departure, arrival) : 0
+
+    const image = uuidv4();
+
+    const insertedImageId: number = Number((await client.query(`
+      INSERT INTO pictures (
+          user_id,
+          aspect_ratio,
+          preview_hash,
+          usage_outside,
+          flightsim_id,
+          callsign,
+          location_string,
+          location_airport_id,
+          location_prefix,
+          airline_id,
+          airline_string,
+          aircraft_id,
+          aircraft_string,
+          aircraft_registration,
+          flight_time,
+          flight_distance,
+          flight_number,
+          departure_airport_id,
+          arrival_airport_id,
+          image,
+          description,
+          is_published
+        )
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
+        RETURNING id
+      `, [
+        user.id,
+        parsedRatioValue,
+        blurHash,
+        usageOutside,
+        flightsim,
+        callsign,
+        locationPrefix === "cruise" ? locationString : null,
+        locationPrefix !== "cruise" ? locationAirport : null,
+        locationPrefix,
+        typeof airline === "number" ? airline : null,
+        typeof airline === "string" ? airline : null,
+        typeof aircraft === "number" ? aircraft : null,
+        typeof aircraft === "string" ? aircraft : null,
+        aircraftReg,
+        flightTime,
+        distance,
+        flightNumber,
+        departure,
+        arrival,
+        image,
+        description,
+        false // is_published
+      ])).rows[0]["id"])
+
+      for (const addon of addons) {
+        if (typeof addon === "string")
+          await client.query(
+            `INSERT INTO addons_pictures_relations (picture_id, addon_string) VALUES ($1, $2)`,
+            [insertedImageId, addon]
+          );
+        if (typeof addon === "number")
+          await client.query(
+            `INSERT INTO addons_pictures_relations (picture_id, addon_id) VALUES ($1, $2)`,
+            [insertedImageId, addon]
+          );
+      }
+
+    if(!process.env.AWS_S3_REGION || !process.env.AWS_S3_ACCESS_KEY_ID || !process.env.AWS_S3_SECRET_ACCESS_KEY){
+      return console.log("aws s3 client problem i think")
+    }
+
+    const s3client: S3Client = new S3Client({
+      region: process.env.AWS_S3_REGION,
+      credentials: {
+        accessKeyId: process.env.AWS_S3_ACCESS_KEY_ID,
+        secretAccessKey: process.env.AWS_S3_SECRET_ACCESS_KEY
+      }
+    })
+  
+    const params = {
+      Bucket: "simpictures-media",
+      Key: `${image}.jpg`,
+      Body: fileBufferFullPicture,
+      ContentType: "image/jpeg"
+    }
+  
+    const command = new PutObjectCommand(params)
+    await s3client.send(command)
+
+    newState.message = "OK"
+    return newState
+  } catch(err: any){
+    newState.message = "Unexpected error: " + err
+    return newState
+  }
+}

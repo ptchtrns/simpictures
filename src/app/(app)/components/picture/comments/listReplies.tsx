@@ -1,0 +1,78 @@
+"use client"
+
+import {
+  faHeart,
+  faEllipsis,
+  faComments,
+  faReply,
+  faPaperPlane,
+  faAngleDown
+} from "@fortawesome/free-solid-svg-icons";
+import { useContext, useEffect, useState } from 'react'
+import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { getFullRepliesData } from "@/app/actions/picture/comments/getFullCommentData";
+import { CommentFormContext } from "./listComments";
+import CommentDisplay from "./comment";
+import { pgComment } from "@/app/types/data/pgComment";
+
+export default function ListReplies({commentId}: {commentId: number}) {
+  const [step, setStep] = useState(1); // show this amount of replies at each request
+  const [replies, setReplies] = useState<pgComment[]>([])
+  const [skip, setSkip] = useState<number>(0)
+  const [isMore, setIsMore] = useState<boolean>(false)
+
+  const commentFormContext = useContext(CommentFormContext)
+
+  useEffect(() => {
+    async function fetchReplies(){
+      const result = await JSON.parse(await getFullRepliesData(commentId, skip, step))
+      setReplies(replies => [...replies, ...result.replies])
+      setIsMore(result.more)
+    }
+
+    fetchReplies()
+  }, [commentId, skip, step])
+
+  useEffect(() => { // useEffect on new reply added by through the comment form
+    if(!commentFormContext.addedReply){
+      return
+    }
+
+    // Check if the new reply's reply_to matches any existing reply's _id
+    const newReply = commentFormContext.addedReply; // new reply variable
+
+    const oldReplies = [...replies];
+    const index = oldReplies.findIndex((comment: pgComment) => comment.id === newReply.id); // index of a comment with same _id
+  
+    if (index !== -1) { // if a reply with same _id already exists, edit the existing comment
+      oldReplies[index] = newReply;
+      setReplies(oldReplies)
+      return
+    }
+    
+    const isAddedReplyToExistingReply = replies.some(reply => {
+      return reply && reply.id === newReply.reply_to;
+    });
+    if (isAddedReplyToExistingReply || newReply.reply_to === commentId) { // if replied to an existing reply, or to a non-reply comment
+      // Add the new reply to the replies state
+      setReplies(replies => [...replies, newReply]);
+    }
+
+    // Reset addedRepliesContext.addedReplies
+    commentFormContext.setAddedReply(null);
+  }, [commentFormContext, commentId, replies])
+
+  return(
+    <div className="ml-3">
+      {replies.map((reply: pgComment) => (
+        <CommentDisplay comment={JSON.stringify(reply)} key={reply.id} />
+      ))}
+      {isMore && (
+        <StyledButton icon={faAngleDown} text="More" className="inline-block mx-auto text-white" buttonClassName="btn-min btn-blue" onClick={() => {
+          setSkip(skip+step)
+          if(step === 1) setStep(3) // set step to three after the initial loading
+        }} />
+      )}
+    </div>
+  )
+}

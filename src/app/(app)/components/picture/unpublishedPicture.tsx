@@ -1,0 +1,207 @@
+"use client"
+
+import ImageDisplay from './imageDisplay';
+import Image from 'next/image'
+import Link from 'next/link'
+import { useContext, useEffect, useState } from 'react';
+
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faLocationDot, faEarthAmericas, faDisplay, faPlane, faWalkieTalkie, faPuzzlePiece, faCopyright, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
+
+import { RoundedButton } from '@/app/components/styledComponents/RoundedButton';
+import PictureSkeleton from './pictureSkeleton';
+import { UserContext } from '../../UserProvider';
+
+import { blurHashToDataURL } from '@/lib/pixelsToBase64';
+import locationPrefixConverter from '@/lib/locationPrefixConverter';
+import { getFullUnpublishedPictureData } from '@/app/actions/picture/getFullUnpublishedPictureData';
+import convertZuluToFullTime from '@/lib/convertMinutesToReadableTime';
+import cancelPicture from '@/app/actions/picture/manage/cancelPicture';
+import { PicturesContext } from './listPictures';
+import { pgFullUnpublishedPicture } from '@/app/types/data/pgPicture';
+import { pfpWithPreview } from '@/lib/profileImages';
+import { displayDate } from '@/lib/displayDate';
+
+/**
+ * Component of an unpublished picture
+ * 
+ * @param param0 
+ * @returns 
+ */
+
+export default function UnpublishedPictureView ({ id }: { id: number }) {
+  const user = useContext(UserContext)
+
+  const { pictures, setPictures, setPage } = useContext(PicturesContext)
+
+  const [loading, setLoading] = useState<boolean>(true)
+  const [data, setData] = useState<pgFullUnpublishedPicture | null>(null)
+  const [previewHash, setPreviewHash] = useState<string>("")
+
+  useEffect(() => {
+    const fetch = async () => {
+      const dataFetch: pgFullUnpublishedPicture = JSON.parse(await getFullUnpublishedPictureData(id))
+      // Assuming dataFetch.picture?.preview_hash is of type string | undefined
+      // and setPreviewHash is a function to set the preview hash
+      const previewHash = dataFetch.preview_hash;
+      const dataURL = previewHash ? blurHashToDataURL(previewHash) : undefined;
+
+      if (dataURL !== undefined) {
+        setPreviewHash(dataURL);
+      } else {
+        setPreviewHash("");
+      }
+      setData(dataFetch)
+      setLoading(false)
+    }
+    try{
+      fetch()
+    }catch(e){
+      console.log("Screenshot data fetching problem: "+e)
+    }
+    
+  }, [id])
+  
+
+  return (
+    <>
+      <div className="block-element mb-4" id={id.toString()}>
+        { !loading && data ? (
+          <>
+            <ImageDisplay image={data.image} alt={"Image description"} aspectRatio={data.aspect_ratio} previewHash={previewHash} />
+            <div>
+              <div className="px-6 py-6">
+                <div className="relative">
+                  <div className="flex flex-col sm:flex-row">
+                    <div>
+                      <Link href={`/member/${data.user_username}`} className="flex flex-row group">
+                        <div className="mr-4">
+                          <div className="relative w-[50px] h-[50px] with-border-group rounded-full">
+                            <Image {...(pfpWithPreview(data.user_pfp, data.user_pfp_preview_hash))} fill alt="profile picture" quality={100} className="rounded-full" />
+                          </div>
+                        </div>
+                        <div>
+                          <span className="font-bold text-xl block whitespace-nowrap">{data.user_username}</span>
+                          <span className="text-color-secondary text-sm block whitespace-nowrap">{displayDate(new Date(data.created_at))}</span>
+                        </div>
+                      </Link>
+                    </div>
+                    <div className="flex flex-row w-full mt-4 mb-2 sm:my-0 justify-between sm:justify-end">
+                      <div className="w-[50px] ml-4 text-center text-sm text-color-secondary">
+                        <RoundedButton icon={faXmark} onClick={() => cancelPicture(id.toString()).then(() => {
+                            setPictures((prevPictures) => prevPictures.filter((picture) => picture.id !== id));
+                            setPage(page => page - 1)
+                          })} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-4">
+                  <p className="text-lg">{data.description}</p>
+                  <div className="flex flex-col lg:flex-row py-1">
+                    <div className="flex flex-col flex-1 pr-8">
+                      <div className="flex flex-row py-1">
+                        <div className="flex flex-col w-4 mr-4 items-center">
+                          <FontAwesomeIcon icon={faEarthAmericas} className="text-color-secondary mt-1" />
+                        </div>
+                        <div className="flex flex-col">
+                          {locationPrefixConverter(data.location_prefix)} {data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}
+                        </div>
+                      </div>
+                      { data.departure_airport_icao && data.departure_airport_name && (
+                        <div className="flex flex-row py-1">
+                          <div className="flex flex-col w-4 mr-4 items-center">
+                            <FontAwesomeIcon icon={faLocationDot} className="text-color-secondary mt-1" />
+                            <Image alt="Route line" src={"/line.svg"} height={50} width={2} className="my-2 select-none" />
+                            <FontAwesomeIcon icon={faLocationDot} className="text-color-secondary mb-1" />
+                          </div>
+                          <div className="flex flex-col">
+                            <div>{data.departure_airport_icao} - {data.departure_airport_name}</div>
+                            <div className="flex grow items-center">
+                              <div className="flex flex-col">
+                                <span className="block text-sm text-color-secondary">{data.flight_number}</span>
+                                <span className="block text-sm text-color-secondary">{data.flight_time && convertZuluToFullTime(data.flight_time.toString()) + " / "}{data.flight_distance}nm</span>
+                              </div>
+                            </div>
+                            <div>{data.arrival_airport_icao} - {data.arrival_airport_name}</div>
+                          </div>
+                        </div>
+                      ) }
+                    </div>
+                    <div className="flex flex-col flex-1">
+                      <div className="flex flex-row py-1">
+                        <div className="flex flex-col w-4 mr-4 items-center">
+                          <FontAwesomeIcon icon={faPlane} className="text-color-secondary mt-1" />
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="block">{data.aircraft_name }</span>
+                          { data.airline_name && (
+                            <span className="block">{data.airline_name}, {data.aircraft_registration}</span>
+                          ) }
+                        </div>
+                      </div>
+                      {data.callsign && (
+                        <div className="flex flex-row py-1">
+                          <div className="flex flex-col w-4 mr-4 items-center">
+                            <FontAwesomeIcon icon={faWalkieTalkie} className="text-color-secondary mt-1" />
+                          </div>
+                          <div className="flex flex-col">
+                            {data.callsign}
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex flex-row py-1">
+                        <div className="flex flex-col w-4 mr-4 items-center">
+                          <FontAwesomeIcon icon={faDisplay} className="text-color-secondary mt-1" />
+                        </div>
+                        <div className="flex flex-col">
+                          {data.flightsim_name}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  {data.addons && data.addons.length > 0 && (
+                    <div className="flex flex-row py-1">
+                      <div className="flex flex-col w-4 mr-4 items-center">
+                        <FontAwesomeIcon icon={faPuzzlePiece} className="text-color-secondary mt-1" />
+                      </div>
+                      <div>
+                        {data.addons.map((addon: {id: number, name: string}, i: number) => (
+                            <button className="inline-block px-3 btn-blue rounded-full !font-normal mr-1 mb-1" key={id+"-"+i.toString()}>{addon.name}</button>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex flex-row py-1">
+                    <div className="flex flex-col w-4 mr-4 items-center">
+                      <FontAwesomeIcon icon={faCopyright} className="text-color-secondary mt-1" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span>
+                        {
+                          data.usage_outside ?
+                          'User allows to use this screenshot outside of SimPictures.' :
+                          'User does not allow to use this screenshot outside of SimPictures.'
+                        }
+                        
+                      </span>
+                    </div>
+                  </div>
+                  {data.moderation_status !== "rejected" ? (
+                    <p className="text-md mt-2 italic text-color-secondary">Your picture is currently in line for review and approval</p>
+                  ) : (
+                    <p className="text-md mt-2 text-color-warning">Declined: {data.moderation_message}</p>
+                  )}
+                  
+                </div>
+              </div>
+            </div>
+          </>
+        ) : <PictureSkeleton />
+        }
+      </div>
+    </>
+  )
+}

@@ -1,0 +1,141 @@
+"use server";
+
+import dbConnect from "@/lib/dbConnect";
+import bcrypt from "bcryptjs-react";
+import { redirect } from "next/navigation";
+import { createNewSession } from "../../../lib/createNewSession";
+import { checkAuth } from "./checkAuth";
+import { z, ZodError } from "zod";
+import { headers } from "next/headers"
+import pgConnect from "@/lib/pgConnect";
+import resetFields from "@/lib/resetFields";
+import { verify } from "hcaptcha";
+
+/**
+ *
+ * Login function
+ *
+ * Processes form on /auth/sign-in page
+ *
+ * Validates and checks username and password
+ *
+ * Returns values of username: 'something' and password: 'something'
+ *
+ * If a value is '', it meas that there isn't any problem with it. In other cases, it is an error
+ *
+ * After checking the form, this function generates a session
+ *
+ * @returns errors, '' means no error
+ *
+ */
+
+export async function signIn(
+    prevState: any,
+    formData: FormData
+  ) {
+    const nextState = resetFields(prevState)
+    try {
+      if(await checkAuth()){
+        nextState.username = "You are already signed in"
+        return nextState
+      }
+      await dbConnect();
+      const client = await pgConnect()
+
+      let platform: string = formData.get("platform") as string;
+
+      const headersList = headers();
+
+      const ip = headersList.get("x-forwarded-for") || "121.0.0.1"
+
+      const userData = await fetch("http://ip-api.com/json/"+ip);
+      
+      const userDataResult = await userData.json();
+
+      const location = userDataResult.city + ", " + userDataResult.country;
+  
+      let username: string = formData.get("username") as string;
+  
+      let password: string = formData.get("password") as string;
+
+      const Data = z.object({
+        platform: z.string().max(100),
+        ip: z.string().max(100),
+        username: z.string().min(2, {message: "Login should be at least two characters long"}).max(75, { message: "Login must be 75 or less characters long" }),
+        password: z.string().min(2, {message: "Password should be at least two characters long"}).max(100, { message: "Password must be 100 or less characters long" })
+      });
+
+      try {
+        const validatedFields = Data.parse({
+          platform: platform,
+          ip: ip,
+          username: username,
+          password: password
+        })
+      } catch (error) {
+        if (error instanceof ZodError) {
+          // Handle validation errors
+          error.errors.forEach((err) => {
+            const field = err.path[0];
+            nextState[field] = err.message;
+          });
+          return nextState
+        } else {
+          nextState.message = "An unexpected error occurred during validation.";
+          return nextState
+        }
+      }
+  
+      // Check if user exists
+      const user = (await client.query(`SELECT id, email, password FROM users WHERE username = $1 OR email = $1`, [username])).rows[0]
+  
+      if (!user) {
+        nextState.username = "No user found"
+        return nextState
+      }
+
+
+      const requireCaptcha = (await client.query(`
+        SELECT CASE
+            WHEN EXISTS (
+                SELECT 1
+                FROM (
+                    SELECT successful
+                    FROM login_attempts
+                    WHERE user_id = $1
+                    ORDER BY created_at DESC
+                    LIMIT 3
+                ) AS last_five_attempts
+                WHERE successful = true
+            )
+            THEN false
+            ELSE true
+        END AS result;
+        `, [user.id])).rows[0]["result"]
+
+      const captchaToken = formData.get("h-captcha-response") as string
+
+      if(requireCaptcha && !(await verify(process.env.HCAPTCHA_SECRET ?? "", captchaToken)).success) {
+        nextState.captcha = "Please complete the captcha"
+        return nextState
+      }
+  
+      const passwordMatches = await bcrypt.compare(password, user.password);
+  
+      if (!passwordMatches) {
+        await client.query(`INSERT INTO login_attempts (ip, location, platform, user_id, successful) VALUES ($1, $2, $3, $4, false)`, [ip,location,platform,user.id])
+        nextState.password = "Incorrect password"
+        if(requireCaptcha) nextState.captcha = "Please complete the captcha"
+        return nextState
+      }
+
+      await client.query(`INSERT INTO login_attempts (ip, location, platform, user_id, successful) VALUES ($1, $2, $3, $4, true)`, [ip,location,platform,user.id])
+
+      await createNewSession(user.id, platform)
+      
+    } catch (e) {
+      nextState.message = "Failed to create: " + e
+      return nextState
+    }
+    redirect("/member");
+  }

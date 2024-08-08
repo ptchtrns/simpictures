@@ -1,0 +1,37 @@
+"use client"
+
+import React, { useEffect } from 'react'
+
+import { useState } from 'react';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+import {
+  faAngleDown
+} from "@fortawesome/free-solid-svg-icons"; // for select input
+
+export default function StyledSelect({children, name, value, onChange, className}: {children: React.ReactNode, name: string, value: string, onChange: any, className?: string}){
+  const [selectValue, setSelectValue] = useState(value);
+  
+  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newValue = e.target.value;
+    setSelectValue(newValue);
+    if(onChange){
+      onChange(newValue);
+    }
+  };
+
+  return(
+    <>
+      <div className="relative mb-4">
+        <select name={name} className="form-input-select with-border with-rounded with-background" onChange={handleSelectChange} value={value}>
+          {children}
+        </select>
+        <FontAwesomeIcon
+              icon={faAngleDown}
+              className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
+              color="#5E5E5E"
+          />
+      </div>
+    </>
+  )
+}

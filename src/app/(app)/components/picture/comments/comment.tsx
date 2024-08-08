@@ -1,0 +1,122 @@
+"use client"
+
+import {
+  faHeart,
+  faEllipsis,
+  faComments,
+  faReply,
+  faPaperPlane,
+  faAngleDown,
+  faPen,
+  faTrashCan,
+  faFlag,
+  faCopy
+} from "@fortawesome/free-solid-svg-icons";
+import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
+import Image from "next/image";
+import Link from "next/link";
+import { SmallRoundedButton, SmallRoundedButtonDiv, SmallRoundedButtonLink } from '@/app/components/styledComponents/RoundedButton';
+import { StyledDropwdownMenu, StyledDropdownMenuLinkOption, StyledDropdownMenuButtonOption } from "@/app/components/styledComponents/Dropdown";
+import { useContext, useEffect, useState } from "react";
+import { CommentFormContext } from "./listComments";
+import deleteComment from "@/app/actions/picture/comments/deleteComment";
+import controlCommentLikes from "@/app/actions/picture/comments/(likes)/controlCommentLikes";
+import { UserContext } from "../../../UserProvider";
+import { pgComment } from "@/app/types/data/pgComment";
+import { pfpWithPreview } from "@/lib/profileImages";
+import { displayDate } from "@/lib/displayDate";
+import { debounce } from "@/lib/debounce";
+
+export default function CommentDisplay ({comment}: {comment: string}) {
+  const user = useContext(UserContext)
+
+  const [dropDownMenu, setDropDownMenu] = useState<boolean>(false)
+  const [commentObject, setCommentObject] = useState<pgComment>(JSON.parse(comment))
+  const [likesNumber, setLikesNumber] = useState<number>(0)
+  const [isLiked, setIsLiked] = useState<boolean>(false)
+
+  useEffect(() => {
+    const fetch = async () => {
+      const defaultCommentData = JSON.parse(comment)
+      setCommentObject(defaultCommentData)
+      setLikesNumber(defaultCommentData.like_count ? defaultCommentData.like_count : 0)
+      setIsLiked(defaultCommentData.is_liked)
+    }
+
+    fetch()
+  }, [comment])
+  const commentFormContext = useContext(CommentFormContext)
+  return(
+    <div className="px-2 sm:px-3 py-3">
+      <div className="flex flex-row">
+        <div className="flex flex-row grow">
+          <Link href={`/member/${commentObject.user_username}`} className="flex flex-row items-start group">
+            <div className="relative w-10 h-10 with-border-group rounded-full mr-2">
+              <Image {...(pfpWithPreview(commentObject.user_pfp, commentObject.user_pfp_preview_hash))} fill alt="profile picture" quality={100} className="rounded-full" />
+            </div>
+            <div className="flex flex-col text-sm">
+              <span className="font-bold block">{commentObject.user_username}</span>
+              <span className="text-color-secondary text-sm block">{displayDate(new Date(commentObject.created_at))}</span>
+            </div>
+          </Link>
+        </div>
+        <div className="flex items-start relative">
+          {!commentObject.is_deleted && (
+            <>
+              <div className="ml-1 flex flex-col">
+                {user ? (
+                  <SmallRoundedButton icon={!isLiked ? regularFaHeart : faHeart} onClick={debounce(async () => {
+                    const result = await controlCommentLikes(commentObject.id.toString())
+                    if(result.result === "added"){
+                      setIsLiked(true)
+                      setLikesNumber(likesNumber =>  Number(likesNumber) + 1)
+                    }else if(result.result === "removed"){
+                      setIsLiked(false)
+                      setLikesNumber(likesNumber =>  Number(likesNumber) - 1)
+                    }
+                  }, 1000, true)} className={isLiked ? "!text-red" : "hover:!text-red"}  />
+                ) : (
+                  <SmallRoundedButtonLink icon={regularFaHeart} href="/auth/" className="with-border with-background with-text-color" />
+                ) }
+                <span className="block text-xs text-center text-color-secondary">{likesNumber}</span>
+              </div>
+              {user && (
+                <div className="ml-1 flex flex-col">
+                  <SmallRoundedButton icon={faReply} onClick={() => {
+                    commentFormContext.setReplyTo(commentObject)
+                    }} />
+                </div>
+              ) }
+            
+              <div className="ml-1 flex flex-col">
+                <SmallRoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(!dropDownMenu)} />
+                <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu}>
+                {user && user.username === commentObject.user_username && (
+                  <>
+                    <StyledDropdownMenuButtonOption showMenu={dropDownMenu} setShowMenu={setDropDownMenu} icon={faPen} onClick={() => {
+                      commentFormContext.setEditId(commentObject.id.toString())
+                      commentFormContext.setEditText(commentObject.content)
+                      }} text="Edit" />
+                    <StyledDropdownMenuButtonOption showMenu={dropDownMenu} setShowMenu={setDropDownMenu} icon={faTrashCan} onClick={async () => {
+                      deleteComment(commentObject.id)
+                      commentObject.updated_at = null;
+                      commentObject.is_deleted = true;
+                      commentObject.content = "";
+                      }} text="Delete" />
+                    </>
+                  ) }
+                <StyledDropdownMenuButtonOption showMenu={dropDownMenu} setShowMenu={setDropDownMenu} icon={faCopy} text="Copy comment ID" onClick={() => {
+                    navigator.clipboard.writeText(commentObject.id.toString())
+                  }} />
+              </StyledDropwdownMenu>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+    <div className="mt-1">
+      <p>{!commentObject.is_deleted ? commentObject.content : (<span className="italic text-color-secondary">Comment deleted</span>)}</p>
+    </div>
+  </div>
+  )
+}

@@ -1,0 +1,169 @@
+"use client"
+
+import { useState, createContext, Dispatch, SetStateAction, useEffect, useContext } from "react";
+import MetadataPart from "./(formParts)/metadata";
+import UploadPart from "./(formParts)/upload";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faAngleLeft, faAngleRight, faCheck, faCrop, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { uploadPicture } from "@/app/actions/picture/manage/uploadPicture";
+import { useFormState, useFormStatus } from "react-dom";
+import { UploadPictureData } from "@/app/types/forms/upload";
+import SuccessPart from "./(formParts)/success";
+import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
+
+const initialState: UploadPictureData = {
+  picture: "",
+  flightsim: "",
+  aircraft: "",
+  aircraftReg: "",
+  airlineType: "",
+  airline: "",
+  departure: "",
+  arrival: "",
+  flightNumber: "",
+  callsign: "",
+  flightTime: "",
+  locationPrefix: "",
+  locationAirport: "",
+  locationString: "",
+  addons: "",
+  description: "",
+  agree: "",
+  message: "",
+};
+
+type CroppedAreaPixels = {
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+}
+
+export const UploadContext = createContext<{
+  step: number;
+  setStep: Dispatch<SetStateAction<number>>;
+  ratio: number;
+  setRatio: Dispatch<SetStateAction<number>>;
+  previewURL: string;
+  setPreviewURL: Dispatch<SetStateAction<string>>;
+  croppedAreaPixels: CroppedAreaPixels;
+  setCroppedAreaPixels: Dispatch<SetStateAction<CroppedAreaPixels>>;
+  acceptedFile: File | null;
+  setAcceptedFile: Dispatch<SetStateAction<File | null>>;
+  state: UploadPictureData;
+}>({
+  step: 1,
+  setStep: () => {},
+  ratio: 3/2,
+  setRatio: () => {},
+  previewURL: "",
+  setPreviewURL: () => {},
+  croppedAreaPixels: {
+    width: 0,
+    height: 0,
+    x: 0,
+    y: 0,
+  },
+  setCroppedAreaPixels: () => {},
+  acceptedFile: null,
+  setAcceptedFile: () => {},
+  state: initialState,
+})
+
+function SubmitButton(){
+  const { pending } = useFormStatus();
+  const { step, setStep } = useContext(UploadContext)
+  return (
+    <>
+      { !pending && <StyledButton icon={faAngleLeft} text="Back" buttonClassName="" className="inline-block" onClick={() => setStep(2)} /> }
+      { step === 4 && <StyledButton icon={faCheck} text={pending ? "Submitting..." : "Submit"} buttonClassName="btn-blue" className="text-white inline-block ml-2" submit disabled={pending} /> }
+    </>
+  )
+}
+
+export default function UploadForm(){
+
+  const [current, setCurrent] = useState<number>(0)
+  const [limit, setLimit] = useState<number>(0)
+
+  useEffect(() => {
+    const fetch = async () => {
+      const result = await uploadLimit()
+      setCurrent(result.current)
+      setLimit(result.limit)
+    }
+
+    fetch()
+  }, [])
+
+  const [acceptedFile, setAcceptedFile] = useState<File | null>(null)
+  
+  const f = new FormData() // this is used to upload pictures
+
+  if(acceptedFile){
+    f.delete('file');
+    f.append('file', acceptedFile, acceptedFile.name);
+  }
+  
+  const [state, formAction] = useFormState<any, FormData>(uploadPicture.bind(null, f), initialState);
+
+  /**
+   * 1 - User must upload an image
+   * 2 - User must crop and image and go to the next step
+   * 3 - Metadata not entered yet
+   * 4 - Metadata entered, picture can be submitted
+   * 5 - Picture submitted, success
+   */
+  const [step, setStep] = useState<number>(1) // on which step the user currently is, hint: steps are explained above
+  const [previewURL, setPreviewURL] = useState("")
+
+  const [stepsAvailable, setStepsAvailable] = useState<number>(4) // what step can has the user the right to go to?
+  const [ratio, setRatio] = useState<number>(3/2)
+
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<CroppedAreaPixels>({
+    width: 0,
+    height: 0,
+    x: 0,
+    y: 0,
+  })
+
+  return(
+    <UploadContext.Provider value={{ step: step, setStep: setStep, ratio: ratio, setRatio: setRatio, previewURL: previewURL, setPreviewURL: setPreviewURL, croppedAreaPixels: croppedAreaPixels, setCroppedAreaPixels: setCroppedAreaPixels, acceptedFile: acceptedFile, setAcceptedFile: setAcceptedFile, state: state }}>
+      <div className="block-element">
+        <form action={formAction}>
+          <div className="min-h-[400px]">
+            <div className={step === 1 || step === 2 ? "block" : "hidden"}>
+              <UploadPart />
+            </div>
+            <div className={step === 3 || step === 4 ? "block" : "hidden"}>
+              <MetadataPart />
+            </div>
+            <div className={step === 5 ? "block" : "hidden"}>
+              <SuccessPart />
+            </div>
+          </div>
+          <div className="flex justify-end items-center p-4">
+            { step === 1 && (
+              <div className="w-full flex flex-col">
+                <progress value={limit !== 0 ? current / limit : 0}></progress>
+                <span>{current}&#47;{limit} pictures this month</span>
+              </div>
+            ) }
+            { step === 2 && (
+              <div className="grow">
+                <StyledButton icon={faCrop} text="3/2" buttonClassName="" className="inline-block mr-2" onClick={() => setRatio(3/2)} />
+                <StyledButton icon={faCrop} text="16/10" buttonClassName="" className="inline-block mr-2" onClick={() => setRatio(16/10)} />
+                <StyledButton icon={faCrop} text="16/9" buttonClassName="" className="inline-block mr-2" onClick={() => setRatio(16/9)} />
+                <StyledButton icon={faCrop} text="21/9" buttonClassName="" className="inline-block" onClick={() => setRatio(64/27)} />
+              </div>
+            )}
+            { step === 2 && <StyledButton icon={faXmark} text="Cancel" buttonClassName="" className="inline-block" onClick={() => setStep(1)} /> }
+            { step === 2 && <StyledButton icon={faAngleRight} text="Next" buttonClassName="btn-blue" className="text-white inline-block ml-2" onClick={() => setStep(step+1)} /> }
+            { (step === 3 || step === 4) && <SubmitButton /> }
+          </div>
+        </form>
+      </div>
+    </UploadContext.Provider>
+  )
+}

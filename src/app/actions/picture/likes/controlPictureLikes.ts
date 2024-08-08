@@ -1,0 +1,47 @@
+"use server"
+
+import { AuthCheck, checkAuth } from "../../auth/checkAuth"
+import pgConnect from "@/lib/pgConnect"
+
+export default async function controlPictureLikes(pictureId: number){
+  const user: AuthCheck | null = await checkAuth()
+
+  const client = await pgConnect()
+
+  const result = {
+    result: ""
+  }
+
+  if(!user){
+    result.result = "No user"
+    return result
+  }
+
+  try{
+    const queryCheckExists = `
+      SELECT EXISTS (
+          SELECT 1
+          FROM picture_likes
+          WHERE picture_id = $1 AND user_id = $2
+      ) AS exists;
+    `;
+    const values = [pictureId, user.id];
+
+    const res = await client.query(queryCheckExists, values);
+    const exists = res.rows[0].exists;
+
+    console.log(exists)
+    
+    if(exists){
+      await client.query(`DELETE FROM picture_likes WHERE picture_id = $1 AND user_id = $2`, [pictureId, user.id,])
+      result.result = "removed"
+    }else{
+      await client.query(`INSERT INTO picture_likes (picture_id, user_id) VALUES ($1, $2)`, [pictureId, user.id,])
+      result.result = "added"
+    }
+    return result
+  }catch(e){
+    result.result = "Picture like error: "+e
+    return result
+  }
+}

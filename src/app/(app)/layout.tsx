@@ -1,0 +1,46 @@
+import type { Metadata } from 'next'
+import '../globals.css'
+import { headers } from 'next/headers'
+import React from 'react'
+import AppHeader from './components/appHeader'
+
+import "@fortawesome/fontawesome-svg-core/styles.css"
+import { config } from "@fortawesome/fontawesome-svg-core"; 
+config.autoAddCss = false;
+
+import { Mulish } from 'next/font/google'
+import CookieMessage from '@/app/components/CookieMessage'
+
+const mulish = Mulish({
+  variable: '--font-mulish',
+  subsets: ['latin'],
+  weight: 'variable',
+})
+
+export const metadata: Metadata = {
+  title: {
+    template: "%s - SimPictures",
+    default: "SimPictures"
+  },
+  description: 'A revolutionary website catering specifically to flight simmers.',
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+    return (
+        <html lang="en">
+            <body className={`${mulish.variable} font-sans bg-bw6 dark:bg-bw0 relative`}>
+              <div>
+                <AppHeader />
+                <div className="pt-[6.5rem] pb-12 overflow-auto mx-3 sm:mx-12 md:mx-24 xl:mx-32 2xl:mx-auto w-auto 2xl:w-[1300px]"> {/* Padding top is calculated from two tailwind sizes, 20 and 6. So pt-6.5rem = pt-20 + pt-6 */}
+                  {children}
+                  <CookieMessage />
+                </div>
+              </div>
+            </body>
+        </html>
+    )
+}

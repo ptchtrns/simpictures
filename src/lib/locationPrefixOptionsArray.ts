@@ -1,0 +1,40 @@
+const locationPrefixOptionsArray = [
+  {
+    value: 'ramp',
+    label: 'On ramp in',
+  },
+  {
+    value: 'taxi',
+    label: 'Taxing in',
+  },
+  {
+    value: 'takeOff',
+    label: 'Taking off from',
+  },
+  {
+    value: 'landing',
+    label: 'Landing into',
+  },
+  {
+    value: 'goAround',
+    label: 'Going around in',
+  },
+  {
+    value: 'approach',
+    label: 'Approaching into',
+  },
+  {
+    value: 'climb',
+    label: 'Climbing from',
+  },
+  {
+    value: 'descend',
+    label: 'Descending into',
+  },
+  {
+    value: 'cruise',
+    label: 'Cruising above',
+  },
+]
+
+export default locationPrefixOptionsArray

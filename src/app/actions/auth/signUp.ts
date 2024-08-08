@@ -1,0 +1,185 @@
+"use server";
+
+import dbConnect from "@/lib/dbConnect";
+import bcrypt from "bcryptjs-react";
+import { v4 as uuidv4 } from "uuid";
+import { redirect } from "next/navigation";
+import isaac from "isaac"
+import { checkAuth } from "./checkAuth";
+import { z, ZodError } from "zod";
+import { createNewSession } from "../../../lib/createNewSession";
+import { headers } from "next/headers"
+import { sendConfirmEmailLink } from "@/lib/emailControl";
+import pgConnect from "@/lib/pgConnect";
+import resetFields from "@/lib/resetFields";
+import { verify } from "hcaptcha";
+import { get } from "@vercel/edge-config";
+
+/**
+ *
+ * Register function, creates a user
+ * 
+ * prevState needs to be used, so this function needs edited a bit as well as some others
+ *
+ * @param prevState
+ * @param formData
+ * @param request
+ * @param response
+ * @returns
+ */
+
+export async function signUp(
+    prevState: any,
+    formData: FormData
+  ) {
+    const client = await pgConnect()
+    const nextState = resetFields(prevState)
+    try {
+      if(await checkAuth()){
+        nextState.username = "You are already signed in"
+        return nextState;
+      }
+      await dbConnect();
+  
+      let { platform, username, email, password, passwordConfirm } = Object.fromEntries(formData.entries()) as unknown as {
+        platform: string;
+        username: string;
+        email: string;
+        password: string;
+        passwordConfirm: string;
+      };
+
+      const agree = formData.get("agree") ? true : false
+      const newsletter = formData.get("newsletter") ? true : false
+
+      const headersList = headers();
+
+      const ip = headersList.get("x-forwarded-for") || "121.0.0.1"
+
+      email = email.toLowerCase()
+
+      const captchaToken = formData.get("h-captcha-response") as string
+      
+      if(!(await verify(process.env.HCAPTCHA_SECRET ?? "", captchaToken)).success) {
+        nextState.captcha = "Please complete the captcha"
+        return nextState
+      }
+
+      const Data = z.object({
+        platform: z.string().max(100),
+        ip: z.string().max(100), // using .ip() will not work locally, and i dont think there is much point of actually checking the ip right now
+        username: z.string().min(3, {message: "Username should be at least three characters long"}).max(20, { message: "Username must be 20 or less characters long" }).refine(value => /^[a-zA-Z0-9_]+$/.test(value), { message: "Username can only contain Latin letters (both big and small), numbers, and underscores (_)" }),
+        email: z.string().max(75, { message: "E-mail must be 75 or less characters long" }).email({message: "Incorrect e-mail"}),
+        password: z.string().min(8, {message: "Password should be at least 8 characters long"}).max(100, { message: "Password must be 100 or less characters long" }),
+        agree: z.literal(true, {
+          errorMap: () => ({ message: "You must check this checkbox" })
+        })
+      });
+
+      try {
+        Data.parse({
+          platform: platform,
+          ip: ip,
+          username: username,
+          email: email,
+          password: password,
+          agree: agree
+        })
+  
+      } catch (error) {
+        if (error instanceof ZodError) {
+          // Handle validation errors
+          error.errors.forEach((err) => {
+            const field = err.path[0];
+            nextState[field] = err.message;
+          });
+          return nextState
+        } else {
+          nextState.result = "An unexpected error occurred during validation.";
+          return nextState
+        }
+      }
+
+      const unavailableUsernames = await get('forbidden_usernames') as [string];
+
+      if(unavailableUsernames.includes(username)) {
+        nextState.username = "Username is unavailable"
+        return nextState
+      }
+  
+      const userUsername = (await client.query(`SELECT EXISTS (SELECT 1 FROM users WHERE username = $1) AS exists`, [username])).rows[0]["exists"]
+      const userEmail = (await client.query(`SELECT EXISTS (SELECT 1 FROM users WHERE email = $1) AS exists`, [email])).rows[0]["exists"]
+  
+      if(userUsername){
+        nextState.username = "A user with such username already exists"
+      }
+
+      if(userEmail){
+        nextState.username = "A user with such email already exists"
+      }
+
+      if(passwordConfirm !== password){
+        nextState.passwordConfirm = "Passwords do not match"
+      }
+  
+      if (Object.values(nextState).some((error) => error !== "")) {
+        return nextState;
+      }
+
+      bcrypt.setRandomFallback((len) => {
+        const buf = new Array(len);
+        
+        for (let i = 0; i < len; i++) {
+          buf[i] = Math.floor(isaac.random() * 256);
+        }
+      
+        return buf;
+      });
+
+      const hashedPassword = bcrypt.hashSync(password, 10)
+
+      const emailKey = uuidv4();
+
+      await sendConfirmEmailLink(email, username, emailKey)
+
+      try{
+        const newUser = (await client.query(`
+          INSERT INTO users (
+            username, email, password, email_verify_key, password_change_key,
+            password_change_at, quick_bio, bio, newsletter, home_airport_id,
+            pfp, pfp_preview_hash, banner, banner_preview_hash, status
+          ) VALUES (
+            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
+          ) RETURNING id;
+        `, [
+          username,
+          email,
+          hashedPassword,
+          emailKey,
+          null,  // password_change_key
+          null,  // password_change_at
+          '',    // quick_bio
+          '',    // bio
+          newsletter, // newsletter
+          null,  // home_airport_id
+          null,  // pfp
+          null,  // pfp_preview_hash
+          '#ffffff', // banner
+          null,   // banner_preview_hash
+          "unverified" // status
+        ])).rows[0];
+
+        await createNewSession(newUser.id, platform)
+      }catch(error){
+        console.log(error)
+        nextState.result = "Error creating a user account"
+        return nextState
+      }
+    } catch (e) {
+      console.log(e)
+      return { message: "Failed to create: " + e };
+    }
+
+    redirect("/auth/email-sent");
+  }
+  

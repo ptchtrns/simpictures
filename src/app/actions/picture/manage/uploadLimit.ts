@@ -1,0 +1,35 @@
+"use server"
+
+import { checkAuth } from "../../auth/checkAuth";
+import pgConnect from "@/lib/pgConnect";
+
+/**
+ * 
+ * @returns {Promise<{current: number, limit: number}>} An object containing the number of pictures uploaded this month and the monthly limit.
+ */
+export default async function uploadLimit(){
+
+  const user = await checkAuth()
+
+  const client = await pgConnect()
+
+  if(!user)
+    return { current: 0, limit: 0 }
+
+  const startOfMonth = new Date();
+  startOfMonth.setDate(1);
+  startOfMonth.setHours(0, 0, 0, 0);
+
+  const current = (await client.query(`
+    SELECT COUNT(*)
+    FROM pictures
+    WHERE user_id = $1
+    AND created_at >= $2
+    AND created_at <= NOW();
+    `, [user.id,startOfMonth])).rows[0]["count"]
+
+  const limit = 5;
+
+
+  return { current: current, limit: limit }
+}
