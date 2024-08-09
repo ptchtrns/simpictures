@@ -9,6 +9,9 @@ export async function allowCookies () {
     value: 'accept',
     httpOnly: true,
     path: '/',
+    secure: true,
+    sameSite: "strict",
+    expires: Date.now() + 60*60*24*30
   })
 }
 

@@ -12,6 +12,7 @@ export default function page () {
       path: "/",
       secure: true,
       sameSite: "strict",
+      expires: Date.now() + 60*60*24*30
       });
     redirect("/")
   }
