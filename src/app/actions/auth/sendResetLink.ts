@@ -7,6 +7,7 @@ import { sendResetLinkEmail } from "@/lib/emailControl";
 import pgConnect from "@/lib/pgConnect";
 import resetFields from "@/lib/resetFields";
 import { verify } from "hcaptcha";
+import logger from "@/lib/logger";
 
 export default async function sendResetLink(prevState: any, formData: FormData){
   const client = await pgConnect()
@@ -68,6 +69,8 @@ export default async function sendResetLink(prevState: any, formData: FormData){
       console.log("Error setting a new password reset key: ", error)
       return nextState
     }
+
+    logger.info(`${user.username} | reset_link_sent`)
   }catch(error){
     console.log("Unexpected error happened: ", error)
   }

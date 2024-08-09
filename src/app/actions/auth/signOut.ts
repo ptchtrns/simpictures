@@ -5,6 +5,7 @@ import * as jose from "jose";
 import { redirect } from "next/navigation";
 import { checkAuth } from "./checkAuth"
 import pgConnect from "@/lib/pgConnect";
+import logger from "@/lib/logger";
 
 
 
@@ -41,6 +42,8 @@ export async function signOut() {
     await client.query("DELETE FROM sessions WHERE uuid = $1", [decoded.payload.uuid])
 
     cookies().delete("jwt");
+
+    logger.info(`${user?.username && "unknown"} | sign_out`)
   } catch (e) {
     return { message: "Failed to log out: " + e };
   }

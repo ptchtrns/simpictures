@@ -10,6 +10,7 @@ import { headers } from "next/headers"
 import pgConnect from "@/lib/pgConnect";
 import resetFields from "@/lib/resetFields";
 import { verify } from "hcaptcha";
+import logger from "@/lib/logger";
 
 /**
  *
@@ -73,6 +74,7 @@ export async function signIn(
           password: password
         })
       } catch (error) {
+        logger.info(`${username} | failed_sign_in`)
         if (error instanceof ZodError) {
           // Handle validation errors
           error.errors.forEach((err) => {
@@ -90,6 +92,7 @@ export async function signIn(
       const user = (await client.query(`SELECT id, email, password FROM users WHERE username = $1 OR email = $1`, [username])).rows[0]
   
       if (!user) {
+        logger.info(`${username} | failed_sign_in`)
         nextState.username = "No user found"
         return nextState
       }
@@ -116,6 +119,7 @@ export async function signIn(
       const captchaToken = formData.get("h-captcha-response") as string
 
       if(requireCaptcha && !(await verify(process.env.HCAPTCHA_SECRET ?? "", captchaToken)).success) {
+        logger.info(`${username} | failed_sign_in`)
         nextState.captcha = "Please complete the captcha"
         return nextState
       }
@@ -125,6 +129,7 @@ export async function signIn(
       if (!passwordMatches) {
         await client.query(`INSERT INTO login_attempts (ip, location, platform, user_id, successful) VALUES ($1, $2, $3, $4, false)`, [ip,location,platform,user.id])
         nextState.password = "Incorrect password"
+        logger.info(`${username} | failed_sign_in`)
         if(requireCaptcha) nextState.captcha = "Please complete the captcha"
         return nextState
       }
@@ -133,6 +138,7 @@ export async function signIn(
 
       await createNewSession(user.id, platform)
       
+      logger.info(`${username} | sign_in`)
     } catch (e) {
       nextState.message = "Failed to create: " + e
       return nextState

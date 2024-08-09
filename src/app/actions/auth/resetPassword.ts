@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs-react";
 import isaac from "isaac"
 import { redirect } from "next/navigation"
 import pgConnect from "@/lib/pgConnect";
+import logger from "@/lib/logger";
 
 export default async function resetPassword(prevState: any, formData: FormData){
 
@@ -112,6 +113,7 @@ export default async function resetPassword(prevState: any, formData: FormData){
 
     await client.query(`UPDATE users SET password = $1, password_change_key = null WHERE id = $2`, [newHashedPassword,user.id])
 
+    logger.info(`${user.username} | reset_password`)
   }catch(error){
     errors.result = "An unexpected error occurred during setting your new password.";
     console.log("An unexpected error occurred during setting a new password: ", errors)

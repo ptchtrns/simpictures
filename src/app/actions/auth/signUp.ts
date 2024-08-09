@@ -14,6 +14,7 @@ import pgConnect from "@/lib/pgConnect";
 import resetFields from "@/lib/resetFields";
 import { verify } from "hcaptcha";
 import { get } from "@vercel/edge-config";
+import logger from "@/lib/logger";
 
 /**
  *
@@ -61,6 +62,7 @@ export async function signUp(
       const captchaToken = formData.get("h-captcha-response") as string
       
       if(!(await verify(process.env.HCAPTCHA_SECRET ?? "", captchaToken)).success) {
+        logger.info(`${username} | unsuccessful_user_create`)
         nextState.captcha = "Please complete the captcha"
         return nextState
       }
@@ -87,6 +89,7 @@ export async function signUp(
         })
   
       } catch (error) {
+        logger.info(`${username} | unsuccessful_user_create`)
         if (error instanceof ZodError) {
           // Handle validation errors
           error.errors.forEach((err) => {
@@ -103,6 +106,7 @@ export async function signUp(
       const unavailableUsernames = await get('forbidden_usernames') as [string];
 
       if(unavailableUsernames.includes(username)) {
+        logger.info(`${username} | unsuccessful_user_create`)
         nextState.username = "Username is unavailable"
         return nextState
       }
@@ -123,6 +127,7 @@ export async function signUp(
       }
   
       if (Object.values(nextState).some((error) => error !== "")) {
+        logger.info(`${username} | unsuccessful_user_create`)
         return nextState;
       }
 
@@ -170,7 +175,10 @@ export async function signUp(
         ])).rows[0];
 
         await createNewSession(newUser.id, platform)
+
+        logger.info(`${username} | user_created`)
       }catch(error){
+        logger.info(`${username} | unsuccessful_user_create`)
         console.log(error)
         nextState.result = "Error creating a user account"
         return nextState

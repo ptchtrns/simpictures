@@ -5,6 +5,7 @@ import { AuthCheck, checkAuth } from "../../auth/checkAuth";
 import bcrypt from "bcryptjs-react";
 import isaac from "isaac"
 import pgConnect from "@/lib/pgConnect";
+import logger from "@/lib/logger";
 
 export default async function changePassword(prevState: any, formData: FormData){
   const oldPassword: string = formData.get("oldPassword") as string
@@ -101,6 +102,8 @@ export default async function changePassword(prevState: any, formData: FormData)
     console.log("An unexpected error occurred during setting a new password: ", errors)
     return errors
   }
+
+  logger.info(`${user.username} | password_update`)
 
   errors.result = "success"
   return errors

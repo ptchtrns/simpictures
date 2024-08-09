@@ -1,5 +1,6 @@
 "use server"
 
+import logger from "@/lib/logger"
 import { AuthCheck, checkAuth } from "../../auth/checkAuth"
 import pgConnect from "@/lib/pgConnect"
 
@@ -29,14 +30,14 @@ export default async function controlPictureLikes(pictureId: number){
 
     const res = await client.query(queryCheckExists, values);
     const exists = res.rows[0].exists;
-
-    console.log(exists)
     
     if(exists){
       await client.query(`DELETE FROM picture_likes WHERE picture_id = $1 AND user_id = $2`, [pictureId, user.id,])
+      logger.info(`${user.username} | picture_like_removed | picture_id ${pictureId}`)
       result.result = "removed"
     }else{
       await client.query(`INSERT INTO picture_likes (picture_id, user_id) VALUES ($1, $2)`, [pictureId, user.id,])
+      logger.info(`${user.username} | picture_like_added | picture_id ${pictureId}`)
       result.result = "added"
     }
     return result

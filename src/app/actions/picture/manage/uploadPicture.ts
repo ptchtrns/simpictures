@@ -13,6 +13,7 @@ import { imageSizes } from "@/lib/imageSizes";
 import pgConnect from "@/lib/pgConnect";
 import { v4 as uuidv4 } from "uuid";
 import {promises as fs} from 'fs'
+import logger from "@/lib/logger";
 
 export async function uploadPicture(f: any, prevState: UploadPictureData, formData: FormData){
 
@@ -387,6 +388,8 @@ export async function uploadPicture(f: any, prevState: UploadPictureData, formDa
   
     const command = new PutObjectCommand(params)
     await s3client.send(command)
+
+    logger.info(`${user.username} | picture_submit`)
 
     newState.message = "OK"
     return newState

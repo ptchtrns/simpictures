@@ -5,6 +5,7 @@ import { checkAuth } from "../../auth/checkAuth";
 import mongoose from "mongoose";
 import pgConnect from "@/lib/pgConnect";
 import { pgComment } from "@/app/types/data/pgComment";
+import logger from "@/lib/logger";
 
 export default async function createEditComment(prevState: any, formData: FormData){
   const client = await pgConnect()
@@ -92,6 +93,7 @@ export default async function createEditComment(prevState: any, formData: FormDa
           FROM updated_comment uc
           JOIN users usr ON uc.user_id = usr.id;
         `, [new Date(),comment,editId,])).rows[0]
+        logger.info(`${user.username} | comment_edited | picture_id ${pictureId}`)
       }else{
         result.result = "Unauthorized to edit this comment"
         return result
@@ -135,6 +137,7 @@ export default async function createEditComment(prevState: any, formData: FormDa
         JOIN users usr ON ic.user_id = usr.id;
         `, [user.id, pictureId, replyId || null, comment, null, false])).rows[0]
     }
+    logger.info(`${user.username} | comment_created | picture_id ${pictureId}`)
     result.comment = newComment;
     result.result = "success"
     return result

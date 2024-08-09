@@ -8,6 +8,7 @@ import mongoose from "mongoose";
 import getDistanceBetweenAirports from "@/app/actions/picture/distance";
 import { sendPictureAcceptanceEmail, sendPictureRejectionEmail } from "@/lib/emailControl";
 import pgConnect from "@/lib/pgConnect";
+import logger from "@/lib/logger";
 
 /**
  * Accept, reject or request edits for a user's submission
@@ -208,11 +209,13 @@ export default async function submission(prevState: SubmissionData, formData: Fo
     return newState
   }
 
-  if(action === "accept")
+  if(action === "accept") {
+    logger.info(`${user.username} | picture_accepted | picture_id ${pictureId}`)
     return await accept()
-  else if(action === "reject")
+  } else if(action === "reject") {
+    logger.info(`${user.username} | picture_rejected | picture_id ${pictureId}`)
     return await reject()
-  else {
+  } else {
     newState.message = "Incorrect action"
     return newState
   }
