@@ -1,4 +1,5 @@
 import pino from 'pino'
+import 'pino-mongodb';
 
 const transport = pino.transport({
   target: 'pino-mongodb',
