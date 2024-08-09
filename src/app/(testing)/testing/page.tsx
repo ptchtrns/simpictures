@@ -14,20 +14,19 @@ export default function page () {
       sameSite: "strict",
       expires: Date.now() + 60*60*24*30
       });
-    redirect("/")
   }
   async function removeCookie() {
     "use server"
     cookies().delete("testing_token")
-    redirect("/")
   }
   return(
     <>
-      Please authorize
+      <p>Hello, tester! Please authorize.</p>
       <form action={insertCookie}>
-        <input type="password" placeholder="Your token" name="token" />
+        <input type="password" placeholder="Your access key" name="token" />
         <button type="submit">Submit</button>
       </form>
+      <p>After entering the key, you should be able to access <a href="/">the app</a>.</p>
       <form action={removeCookie}>
         <button type="submit">Remove current cookie</button>
       </form>
