@@ -248,12 +248,17 @@ export async function uploadPicture(f: any, prevState: UploadPictureData, formDa
       newState.arrival = "Both departure and arrival must be provided together or neither should be present."
       return newState
     }
-  
 
-    const watermarkFile = await fs.readFile(process.cwd() + '/watermark.png')
+    const watermarkFileResponse = await fetch(`https://d1ikoftgz8tdc3.cloudfront.net/__watermark.png`)
+
+    if (!watermarkFileResponse.ok) {
+      throw new Error(`Failed to fetch watermark`);
+    }
+
+    const watermarkFileBuffer = await watermarkFileResponse.arrayBuffer()
 
     // Load the watermark image
-    const watermark = await sharp(watermarkFile).metadata();
+    const watermark = await sharp(watermarkFileBuffer).metadata();
 
     // Define the desired proportion of the image that the watermark should occupy
     const watermarkProportion = 0.1; // 10% of the image width
@@ -267,7 +272,7 @@ export async function uploadPicture(f: any, prevState: UploadPictureData, formDa
     const watermarkHeight = watermarkWidth * (watermark.height / watermark.width);
 
     // Resize the watermark
-    const resizedWatermark = await sharp(watermarkFile)
+    const resizedWatermark = await sharp(watermarkFileBuffer)
       .resize({ width: Math.round(watermarkWidth), height: Math.round(watermarkHeight) })
       .toBuffer();
 
