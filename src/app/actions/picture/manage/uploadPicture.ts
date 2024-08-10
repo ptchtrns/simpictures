@@ -248,7 +248,7 @@ export async function uploadPicture(f: any, prevState: UploadPictureData, formDa
       return newState
     }
 
-    const watermarkFile = await fs.readFile(process.cwd() + '/src/lib/watermark.png')
+    const watermarkFile = await fs.readFile(process.cwd() + './src/lib/watermark.png')
 
     // Load the watermark image
     const watermark = await sharp(watermarkFile).metadata();
