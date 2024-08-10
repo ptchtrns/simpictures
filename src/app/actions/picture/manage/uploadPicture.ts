@@ -14,6 +14,7 @@ import pgConnect from "@/lib/pgConnect";
 import { v4 as uuidv4 } from "uuid";
 import {promises as fs} from 'fs'
 import logger from "@/lib/logger";
+import path from "path";
 
 export async function uploadPicture(f: any, prevState: UploadPictureData, formData: FormData){
 
@@ -247,8 +248,9 @@ export async function uploadPicture(f: any, prevState: UploadPictureData, formDa
       newState.arrival = "Both departure and arrival must be provided together or neither should be present."
       return newState
     }
+  
 
-    const watermarkFile = await fs.readFile(process.cwd() + './src/lib/watermark.png')
+    const watermarkFile = await fs.readFile(process.cwd() + '/watermark.png')
 
     // Load the watermark image
     const watermark = await sharp(watermarkFile).metadata();
