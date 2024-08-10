@@ -10,6 +10,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPlus, faEllipsis, faLink, faPen } from '@fortawesome/free-solid-svg-icons'
 import GeneralForm from './form'
 
+export const maxDuration = 60
+
 export default async function MemberData() {
   const user: any = await checkAuth()
   if(!user){ // if no user and no username in url
