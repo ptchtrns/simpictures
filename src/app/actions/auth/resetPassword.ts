@@ -16,7 +16,7 @@ export default async function resetPassword(prevState: any, formData: FormData){
 
   const client = await pgConnect()
 
-  const user = (await client.query(`SELECT id, password_change_at, password FROM users WHERE email = $1 AND password_change_key = $2`, [email,key])).rows[0]
+  const user = (await client.query(`SELECT id, password_change_at, password, username FROM users WHERE email = $1 AND password_change_key = $2`, [email,key])).rows[0]
 
 
   let errors: any = {

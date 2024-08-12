@@ -19,6 +19,8 @@ import StyledReactAsyncSelect from "@/app/components/styledComponents/StyledReac
 import { getAirportByICAO, getAirportById, getAirports } from "@/app/actions/picture/getMetadata";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { pgUser } from "@/app/types/data/pgUser";
+import { requestPresignedUrl } from "@/app/actions/picture/manage/requestPresignedUrl";
+import resetFields from "@/lib/resetFields";
 
 const initialState = {
   banner: "",
@@ -75,7 +77,77 @@ function SubmitButton({ showSubmitButton }: { showSubmitButton: boolean }) {
 export default function GeneralForm({user}: {user: string}){
   const userObject: pgUser = JSON.parse(user)
 
-  const [state, formAction] = useFormState<any, FormData>(updateProfile, initialState);
+  const updateProfileHandler = async (prevState: any, formData: FormData) => {
+    const newState = resetFields(prevState)
+    
+    const bannerMode: any = formData.get("bannerMode")
+    const bannerImage = formData.get("bannerImage")
+    let bannerUuid: string | null = null
+
+    if(bannerImage && bannerImage instanceof File && bannerImage.size > 0 && bannerMode === "image"){ // if image is uploaded and banner mode is image
+      const bannerMimeType = bannerImage.type // change this
+      const bannerPresignedUrl: { uuid: string | null, presignedUrl: string | null, fields: string | null } = JSON.parse(await requestPresignedUrl("banner",bannerMimeType))
+
+      if(!bannerPresignedUrl.uuid || !bannerPresignedUrl.presignedUrl || !bannerPresignedUrl.fields){
+        newState.banner = "Error initializing picture upload."
+        return newState
+      }
+
+      const fields = JSON.parse(bannerPresignedUrl.fields) as Record<string, string>;
+      const pfpUploadFormData = new FormData();
+      for (const [key, value] of Object.entries(fields)) {
+        pfpUploadFormData.append(key, value);
+      }
+
+      pfpUploadFormData.append('file', bannerImage); // Ensure 'file' matches the field name expected by S3
+
+      const upload = await fetch(bannerPresignedUrl.presignedUrl, {
+        method: 'POST',
+        body: pfpUploadFormData
+      });
+      if (!upload.ok) {
+        newState.banner = "Error uploading the picture."
+        return newState
+      }
+      bannerUuid = bannerPresignedUrl.uuid
+    }
+
+    const pfp = formData.get("pfp")
+    let pfpUuid: string | null = null
+    const removePfp: any = formData.get("removePfp")
+
+    if(pfp && pfp instanceof File && pfp.size > 0 && removePfp !== "remove"){ // if pfp is uploaded and pfp is not in delete mode
+      const pfpMimeType = pfp.type // change this
+      const pfpPresignedUrl: { uuid: string | null, presignedUrl: string | null, fields: string | null } = JSON.parse(await requestPresignedUrl("pfp",pfpMimeType))
+
+      if(!pfpPresignedUrl.uuid || !pfpPresignedUrl.presignedUrl || !pfpPresignedUrl.fields){
+        newState.pfp = "Error initializing picture upload."
+        return newState
+      }
+
+      const fields = JSON.parse(pfpPresignedUrl.fields) as Record<string, string>;
+      const pfpUploadFormData = new FormData();
+      for (const [key, value] of Object.entries(fields)) {
+        pfpUploadFormData.append(key, value);
+      }
+
+      pfpUploadFormData.append('file', pfp); // Ensure 'file' matches the field name expected by S3
+
+      const upload = await fetch(pfpPresignedUrl.presignedUrl, {
+        method: 'POST',
+        body: pfpUploadFormData
+      });
+      if (!upload.ok) {
+        newState.pfp = "Error uploading the picture."
+        return newState
+      }
+      pfpUuid = pfpPresignedUrl.uuid
+    }
+    
+    return updateProfile(prevState, formData, bannerUuid, pfpUuid)
+  }
+
+  const [state, formAction] = useFormState<any, FormData>(updateProfileHandler, initialState);
 
   useEffect(() => {
     const fetch = async () => {

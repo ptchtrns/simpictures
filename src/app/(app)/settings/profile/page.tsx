@@ -12,6 +12,8 @@ import GeneralForm from './form'
 
 export const maxDuration = 60
 
+export const fetchCache = 'force-no-store'; // do not cache this page
+
 export default async function MemberData() {
   const user: any = await checkAuth()
   if(!user){ // if no user and no username in url

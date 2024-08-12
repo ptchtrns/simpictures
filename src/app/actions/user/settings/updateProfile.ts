@@ -1,6 +1,6 @@
 "use server"
 
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3"
+import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3"
 import { checkAuth } from "../../auth/checkAuth"
 import { v4 as uuidv4 } from "uuid";
 import { z, ZodError } from "zod"
@@ -9,8 +9,9 @@ import pgConnect from "@/lib/pgConnect"
 import { encode } from "blurhash";
 import { File } from "buffer";
 import logger from "@/lib/logger";
+import { Readable } from "stream";
 
-async function uploadBanner(file: any, fileName: string, bannerCrop: any){
+async function uploadBanner(file: any, fileName: string, bannerCrop: any, bannerUuid: string){
 
   const user: any = await checkAuth()
 
@@ -51,19 +52,28 @@ async function uploadBanner(file: any, fileName: string, bannerCrop: any){
   const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
   const blurHash = encode(uint8ClampedArray, 3000, 1200, 4, 4)
 
-  const newUuid = uuidv4();
+  const command1 = new PutObjectCommand({
+    Bucket: "simpictures-banner",
+    Key: `${bannerUuid}.jpg`,
+    Body: fileBuffer,
+    ContentType: "image/jpeg"
+  }) // add to simpictures-media
+  await s3client.send(command1)
 
-  await s3client.send(
-    new PutObjectCommand({
-      Bucket: "simpictures-banner",
-      Key: `${newUuid}.jpg`,
-      Body: fileBuffer,
-      ContentType: "image/jpeg"
-    })
-  )
+  const command2 = new DeleteObjectCommand({
+    Bucket: 'simpictures-temp',
+    Key: bannerUuid,
+  }); // delete from temp
+  await s3client.send(command2);
+
+  const command3 = new DeleteObjectCommand({
+    Bucket: 'simpictures-banner',
+    Key: `${user.banner}.jpg`,
+  }); // delete the old pfp
+  await s3client.send(command3);
 
   // set banner in database
-  await client.query(`UPDATE users SET banner = $1, banner_preview_hash = $2 WHERE id = $3`, [newUuid,blurHash,user.id])
+  await client.query(`UPDATE users SET banner = $1, banner_preview_hash = $2 WHERE id = $3`, [bannerUuid,blurHash,user.id])
 }
 
 async function deleteBanner(){
@@ -93,7 +103,7 @@ async function deleteBanner(){
   )
 }
 
-async function uploadPfp(file: any, fileName: string, pfpCrop: any){
+async function uploadPfp(file: any, fileName: string, pfpCrop: any, pfpUuid: string){
   const user: any = await checkAuth()
 
   const client = await pgConnect()
@@ -126,23 +136,33 @@ async function uploadPfp(file: any, fileName: string, pfpCrop: any){
   .ensureAlpha()
   .toBuffer();
 
-const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
-const blurHash = encode(uint8ClampedArray, 300, 300, 4, 4)
+  const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
+  const blurHash = encode(uint8ClampedArray, 300, 300, 4, 4)
 
-  const newUuid = uuidv4();
+  const command1 = new PutObjectCommand({
+    Bucket: "simpictures-pfp",
+    Key: `${pfpUuid}.jpg`,
+    Body: fileBuffer,
+    ContentType: "image/jpeg"
+  }) // add to simpictures-media
+  await s3client.send(command1)
 
-  await s3client.send(
-    new PutObjectCommand({
-      Bucket: "simpictures-pfp",
-      Key: `${newUuid}.jpg`,
-      Body: fileBuffer,
-      ContentType: "image/jpeg"
-    })
-  )
+  const command2 = new DeleteObjectCommand({
+    Bucket: 'simpictures-temp',
+    Key: pfpUuid,
+  }); // delete from temp
+  await s3client.send(command2);
+
+  const command3 = new DeleteObjectCommand({
+    Bucket: 'simpictures-pfp',
+    Key: `${user.pfp}.jpg`,
+  }); // delete the old pfp
+  
+  await s3client.send(command3);
 
   // set pfp to newUuid in database
   
-  await client.query(`UPDATE users SET pfp = $1, pfp_preview_hash = $2 WHERE id = $3`, [newUuid,blurHash,user.id])
+  await client.query(`UPDATE users SET pfp = $1, pfp_preview_hash = $2 WHERE id = $3`, [pfpUuid,blurHash,user.id])
 }
 
 async function deletePfp(){
@@ -175,7 +195,17 @@ async function deletePfp(){
   await client.query(`UPDATE users SET pfp = null, pfp_preview_hash = null WHERE id = $1`, [user.id])
 }
 
-export async function updateProfile(prevState: any, formData: FormData){
+export async function updateProfile(prevState: any, formData: FormData, bannerUuid: string | null, pfpUuid: string | null){
+
+    // Convert the S3 object to a Buffer
+    const streamToBuffer = async (stream: any) => {
+      return new Promise((resolve, reject) => {
+        const chunks: any = [];
+        stream.on('data', (chunk: any) => chunks.push(chunk));
+        stream.on('error', reject);
+        stream.on('end', () => resolve(Buffer.concat(chunks)));
+      });
+    };
 
   let result: any = {
     banner: "",
@@ -194,9 +224,34 @@ export async function updateProfile(prevState: any, formData: FormData){
     return false;
   }
 
+  if(!process.env.AWS_S3_REGION || !process.env.AWS_S3_ACCESS_KEY_ID || !process.env.AWS_S3_SECRET_ACCESS_KEY){
+    return console.log("aws s3 client problem i think")
+  }
+
+  const s3client: S3Client = new S3Client({
+    region: process.env.AWS_S3_REGION,
+    credentials: {
+      accessKeyId: process.env.AWS_S3_ACCESS_KEY_ID,
+      secretAccessKey: process.env.AWS_S3_SECRET_ACCESS_KEY
+    }
+  })
+
   try{
-    const pfpImage: any = formData.get("pfp")
-    if(pfpImage.size !== 0){
+    if(pfpUuid){
+          // Fetch the object from S3
+    const command = new GetObjectCommand({
+      Bucket: 'simpictures-temp',
+      Key: pfpUuid,
+    });
+
+    const s3Object = await s3client.send(command);
+
+    const fileBuffer = await streamToBuffer(s3Object.Body as Readable);
+    
+    // If working in a Node.js environment, create a File-like object using node-fetch
+    const pfpImage = new File([fileBuffer as any], pfpUuid, { 
+      type: s3Object.ContentType 
+    });
       let pfpCrop: any;
       try{
         pfpCrop = JSON.parse(formData.get("pfpCrop") as string)
@@ -234,6 +289,11 @@ export async function updateProfile(prevState: any, formData: FormData){
           pfp: pfpImage,
         })
       } catch (error) {
+        const command = new DeleteObjectCommand({
+          Bucket: 'simpictures-temp',
+          Key: pfpUuid,
+        }); // delete from temp
+        await s3client.send(command);
         if (error instanceof ZodError) {
           // Handle validation errors
           error.errors.forEach((err) => {
@@ -250,10 +310,20 @@ export async function updateProfile(prevState: any, formData: FormData){
       }
       const buffer = Buffer.from(await pfpImage.arrayBuffer())
       try{
-        await uploadPfp(buffer, pfpImage.name, pfpCrop)
+        const command = new DeleteObjectCommand({
+          Bucket: 'simpictures-temp',
+          Key: pfpUuid,
+        }); // delete from temp
+        await s3client.send(command);
+        await uploadPfp(buffer, pfpImage.name, pfpCrop, pfpUuid)
         logger.info(`${user.username} | profile_pfp_upload`)
       } catch (error: any) {
-        return console.log('JSON parsing error: ' + error)
+        const command = new DeleteObjectCommand({
+          Bucket: 'simpictures-temp',
+          Key: pfpUuid,
+        }); // delete from temp
+        await s3client.send(command);
+        return console.log('Upload error: ' + error)
       }
     }
 
@@ -264,10 +334,23 @@ export async function updateProfile(prevState: any, formData: FormData){
     }
 
     const bannerMode: any = formData.get("bannerMode")
-    const bannerImage: any = formData.get("bannerImage")
     const bannerColor: any = formData.get("bannerColor")
 
-    if(bannerMode === "image" && bannerImage.size !== 0) {
+    if(bannerMode === "image" && bannerUuid) {
+      // Fetch the object from S3
+      const command = new GetObjectCommand({
+        Bucket: 'simpictures-temp',
+        Key: bannerUuid,
+      });
+
+      const s3Object = await s3client.send(command);
+
+      const fileBuffer = await streamToBuffer(s3Object.Body as Readable);
+      
+      // If working in a Node.js environment, create a File-like object using node-fetch
+      const bannerImage = new File([fileBuffer as any], bannerUuid, { 
+        type: s3Object.ContentType 
+      });
       const bannerData = z.object({
         banner: z
           .any()
@@ -299,6 +382,11 @@ export async function updateProfile(prevState: any, formData: FormData){
           banner: bannerImage,
         })
       } catch (error) {
+        const command = new DeleteObjectCommand({
+          Bucket: 'simpictures-temp',
+          Key: bannerUuid,
+        }); // delete from temp
+        await s3client.send(command);
         if (error instanceof ZodError) {
           // Handle validation errors
           error.errors.forEach((err) => {
@@ -314,7 +402,7 @@ export async function updateProfile(prevState: any, formData: FormData){
       }
       const bannerCrop = JSON.parse(formData.get("bannerCrop") as string)
       const buffer = Buffer.from(await bannerImage.arrayBuffer())
-      await uploadBanner(buffer, bannerImage.name, bannerCrop)
+      await uploadBanner(buffer, bannerImage.name, bannerCrop, bannerUuid)
       logger.info(`${user.username} | profile_banner_upload`)
 
     } else if (bannerMode === "color" && bannerColor !== user.banner){

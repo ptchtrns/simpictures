@@ -11,6 +11,8 @@ import { useFormState, useFormStatus } from "react-dom";
 import { UploadPictureData } from "@/app/types/forms/upload";
 import SuccessPart from "./(formParts)/success";
 import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
+import { requestPresignedUrl } from "@/app/actions/picture/manage/requestPresignedUrl";
+import resetFields from "@/lib/resetFields";
 
 const initialState: UploadPictureData = {
   picture: "",
@@ -105,8 +107,42 @@ export default function UploadForm(){
     f.delete('file');
     f.append('file', acceptedFile, acceptedFile.name);
   }
+
+  const uploadPictureHandler = async (prevState: UploadPictureData, formData: FormData) => {
+
+    const newState = resetFields(prevState)
+    if(!acceptedFile) {
+      newState.picture = "Error initializing picture upload."
+      return newState
+    }
+
+    const presignedUrl: { uuid: string | null, presignedUrl: string | null, fields: string | null } = JSON.parse(await requestPresignedUrl("picture", acceptedFile.type))
+    if(!presignedUrl.uuid || !presignedUrl.presignedUrl || !presignedUrl.fields){
+      newState.picture = "Error initializing picture upload."
+      return newState
+    }
+
+    const fields = JSON.parse(presignedUrl.fields) as Record<string, string>;
+    const uploadFormData = new FormData();
+    for (const [key, value] of Object.entries(fields)) {
+      uploadFormData.append(key, value);
+    }
+    uploadFormData.append('file', acceptedFile); // Ensure 'file' matches the field name expected by S3
+
+    const upload = await fetch(presignedUrl.presignedUrl, {
+      method: 'POST',
+      body: uploadFormData
+    });
+    if (!upload.ok) {
+      newState.picture = "Error uploading the picture."
+      return newState
+    }
+
+    return await uploadPicture(prevState, formData, presignedUrl.uuid)
+
+  }
   
-  const [state, formAction] = useFormState<any, FormData>(uploadPicture.bind(null, f), initialState);
+  const [state, formAction] = useFormState<any, FormData>(uploadPictureHandler, initialState);
 
   /**
    * 1 - User must upload an image
