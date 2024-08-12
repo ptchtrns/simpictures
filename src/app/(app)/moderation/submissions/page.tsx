@@ -2,7 +2,6 @@
  * This is the page for member data on member page
  */
 
-import { getUser } from '@/app/actions/user/getUser'
 import { redirect } from 'next/navigation'
 import { checkAuth } from '@/app/actions/auth/checkAuth'
 import ListPictures from '../../components/picture/listPictures'

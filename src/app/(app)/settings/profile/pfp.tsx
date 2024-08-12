@@ -43,6 +43,7 @@ const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpS
   const setActual = () => {
     // get updated user data and apply
     getUser(userObject.id, "id").then((res) => {
+      if(!res) return
       // if pfp is being removed, set actual haspfp in state to false
       setActualHasPfp(!removePfp)
       setActualPfpImage(pfpUrl(JSON.parse(res).pfp))

@@ -57,6 +57,7 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
 
   const setActual = () => {
     getUser(userObject.id, "id").then((res) => {
+      if(!res) return
       if(showBannerImage){
         setActualBannerImage(getBannerUrlByUuid(JSON.parse(res).banner))
         setActualBannerColor(false)

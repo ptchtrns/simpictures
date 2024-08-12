@@ -21,7 +21,8 @@ export default async function MemberData() {
   if(!user){ // if no user and no username in url
     return redirect('/auth/')
   }
-  const userObject = await JSON.parse(await getUser(user.username, 'username'))
+  const res = await getUser(user.username, 'username')
+  const userObject = res ? JSON.parse(res) : null
   if(!userObject){ // if there is not such user, redirect
     return redirect('/auth/')
   }
