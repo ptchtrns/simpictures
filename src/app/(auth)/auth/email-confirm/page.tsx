@@ -44,17 +44,13 @@ export default async function Page({searchParams}: HomeProps){
 
   try {
     const user = (await client.query(`SELECT id FROM users WHERE email = $1 AND email_verify_key = $2`, [email,emailKey])).rows[0]
-
     if(!user){
       result = "Data outdated or incorrect"
+    }else{
+      await client.query(`UPDATE users SET email_verify_key = null, status = 'normal' WHERE id = $1`, [user.id])
     }
-
-    await client.query(`UPDATE users SET email_verify_key AND status = 'normal' = null WHERE id = $1`, [user.id])
-
   } catch (error) {
-
     result = "Error checking and setting user when confirming email on sign up."
-
   }
 
   if(result){
@@ -65,7 +61,7 @@ export default async function Page({searchParams}: HomeProps){
         </div>
       </>
     )
+  }else{
+    return redirect("/auth/email-confirm/success")
   }
-
-  return redirect("/auth/email-confirm/success")
 }

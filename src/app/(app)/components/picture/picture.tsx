@@ -48,7 +48,8 @@ export default function PictureView ({ id }: { id: number }) {
 
   useEffect(() => {
     const fetch = async () => {
-      const dataFetch: pgFullPicture = JSON.parse(await getFullPictureData(id))
+      const res = await getFullPictureData(id)
+      const dataFetch: pgFullPicture = res ? JSON.parse(res) : null
       setLikesNumber(dataFetch.like_count ? dataFetch.like_count : 0)
       // Assuming dataFetch.picture?.preview_hash is of type string | undefined
       // and setPreviewHash is a function to set the preview hash
@@ -124,7 +125,7 @@ export default function PictureView ({ id }: { id: number }) {
                       </div>
                       <div className="w-[50px] ml-4 text-center text-sm text-color-secondary">
                         <RoundedButton icon={faLink} onClick={() => {
-                          navigator.clipboard.writeText(`${process.env.NEXT_PUBLIC_BASE_URL}/app/picture/${data.id.toString()}`)
+                          navigator.clipboard.writeText(`${process.env.NEXT_PUBLIC_BASE_URL}/picture/${data.id.toString()}`)
                         }} />
                       </div>
                       <div className="w-[50px] ml-4 text-center">

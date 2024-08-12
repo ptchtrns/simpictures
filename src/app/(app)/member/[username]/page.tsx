@@ -28,7 +28,8 @@ export async function generateMetadata({params}: HomeProps): Promise<Metadata> {
     }
   }
   if(username){ // if there is a username however, get a user
-    userObject = await JSON.parse(await getUser(username, 'username'))
+    const result = await getUser(username, 'username')
+    userObject = result ? JSON.parse(result) : null
   }
   if(!userObject){ // if there is not such user, redirect
     return {
@@ -59,7 +60,8 @@ export default async function Home({params}: HomeProps) {
   if(user && !username){ // if there is user and no username in url, redirect the user
     return redirect('/member/'+user.username)
   }
-  userObject = await JSON.parse(await getUser(username, 'username'))
+  const result = await getUser(username, 'username')
+  userObject = result ? JSON.parse(result) : null
   if(!userObject){ // if there is not such user, redirect
     return (
       <div className="">

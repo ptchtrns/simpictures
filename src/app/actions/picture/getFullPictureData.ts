@@ -5,7 +5,7 @@ import { checkAuth } from "../auth/checkAuth";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/pgConnect";
 
-export async function getFullPictureData(ident: number): Promise<string> {
+export async function getFullPictureData(ident: number): Promise<string | null> {
   const client = await pgConnect()
 
   try {
@@ -80,7 +80,7 @@ export async function getFullPictureData(ident: number): Promise<string> {
           departure.name, arrival.id, arrival.ident, arrival.name, comment_counts.comment_count, 
           like_counts.like_count
     `, [user?.id,ident,])).rows[0];
-    return JSON.stringify(fullPictureObject);
+    return fullPictureObject ? JSON.stringify(fullPictureObject) : null;
   } catch (error: any) {
     console.error(error);
     return JSON.stringify({ error: error.message });

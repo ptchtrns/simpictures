@@ -60,7 +60,7 @@ export async function getUser(ident: string | number, identType: string){
           `, [ident,])).rows[0]
         break;
     }
-    return JSON.stringify(user)
+    return user ? JSON.stringify(user) : null
   }catch(error){
     console.log(error)
     return JSON.stringify({})

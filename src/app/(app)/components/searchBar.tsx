@@ -15,7 +15,7 @@ export default function SearchBar ({onTop}: {onTop: boolean}) {
     const newValue = e.target.value
     setInputValue(newValue)
     if ((pathname !== "/find" && newValue !== "") || pathname === "/find") {
-      router.push(`/app/find?q=${newValue}`);
+      router.push(`/find?q=${newValue}`);
     }
   }
 

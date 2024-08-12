@@ -11,7 +11,8 @@ interface PictureProps {
 }
 
 export async function generateMetadata({ params }: PictureProps) {
-  const picture: pgFullPicture = JSON.parse(await getFullPictureData(Number(params.id)))
+  const res = await getFullPictureData(Number(params.id))
+  const picture: pgFullPicture = res ? JSON.parse(res) : null
   if(!picture) return {
     title: `Picture not found`,
   }

@@ -22,9 +22,9 @@ export default async function controlCommentLikes(commentId: string){
       SELECT EXISTS (
           SELECT 1
           FROM comments
-          WHERE id = $1 AND user_id = $2 AND is_deleted = false
+          WHERE id = $1 AND is_deleted = false
       ) AS exists;
-    `, [commentId, user.id])).rows[0].exists;
+    `, [commentId])).rows[0].exists;
 
     if(!commentExists){
       result.result = "No such comment"
