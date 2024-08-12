@@ -143,6 +143,9 @@ export default function GeneralForm({user}: {user: string}){
       }
       pfpUuid = pfpPresignedUrl.uuid
     }
+
+    formData.delete("pfp") // remove images so that we don't get error 413
+    formData.delete("bannerImage")
     
     return updateProfile(prevState, formData, bannerUuid, pfpUuid)
   }

@@ -138,6 +138,8 @@ export default function UploadForm(){
       return newState
     }
 
+    formData.delete("file") // remove image so that we don't get error 413
+
     return await uploadPicture(prevState, formData, presignedUrl.uuid)
 
   }
