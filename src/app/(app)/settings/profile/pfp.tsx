@@ -65,6 +65,15 @@ const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpS
     }
   }, [isPfpActual, pfpCropWindow, sendPfpState])
 
+  useEffect(() => {
+    if(state.result === "success") {
+      const inputElement = document.getElementById('pfp') as HTMLInputElement;
+      if (inputElement) {
+          inputElement.value = '';
+      }
+    }
+  }, [state])
+
   const handlePfpImageUpload = (e: any) => { // handle image upload when input file is changed
     const file = e.target.files[0];
 

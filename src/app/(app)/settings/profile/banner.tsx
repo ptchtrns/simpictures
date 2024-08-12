@@ -120,6 +120,15 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
 
   }, [bannerImage, actualBannerImage, color, actualBannerColor, selectedBannerMode, bannerCropWindow, isBannerImageActual, sendBannerState]);
 
+  useEffect(() => {
+    if(state.result === "success" || selectedBannerMode === "color") {
+      const inputElement = document.getElementById('bannerImage') as HTMLInputElement;
+      if (inputElement) {
+          inputElement.value = '';
+      }
+    }
+  }, [state, selectedBannerMode])
+
   const handleBannerSelect = (e: any) => {
     handleCancelBannerImageUpload()
     setBannerMode(e)
