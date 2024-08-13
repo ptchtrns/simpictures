@@ -44,13 +44,13 @@ async function uploadBanner(file: any, fileName: string, bannerCrop: any, banner
     .rotate() // remove metadata
     .jpeg() // convert to jpg
     .extract({ left: bannerCrop.x, top: bannerCrop.y, width: bannerCrop.width, height: bannerCrop.height })
-    .resize({ width: 3000, height: 1200, fit: 'cover' })
+    .resize({ width: 750, height: 300, fit: 'cover' })
     .raw()
     .ensureAlpha()
     .toBuffer();
 
   const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
-  const blurHash = encode(uint8ClampedArray, 3000, 1200, 4, 4)
+  const blurHash = encode(uint8ClampedArray, 750, 300, 4, 4)
 
   const command1 = new PutObjectCommand({
     Bucket: "simpictures-banner",
@@ -131,13 +131,13 @@ async function uploadPfp(file: any, fileName: string, pfpCrop: any, pfpUuid: str
   .rotate() // remove metadata
   .jpeg() // convert to jpg
   .extract({ left: pfpCrop.x, top: pfpCrop.y, width: pfpCrop.width, height: pfpCrop.height })
-  .resize({ width: 300, height: 300, fit: 'cover' })
+  .resize({ width: 100, height: 100, fit: 'cover' })
   .raw()
   .ensureAlpha()
   .toBuffer();
 
   const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
-  const blurHash = encode(uint8ClampedArray, 300, 300, 4, 4)
+  const blurHash = encode(uint8ClampedArray, 100, 100, 4, 4)
 
   const command1 = new PutObjectCommand({
     Bucket: "simpictures-pfp",

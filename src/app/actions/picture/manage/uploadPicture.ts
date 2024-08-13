@@ -345,7 +345,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
 
     // Create fileBufferForHash and fileBufferFullPicture in parallel
     const [fileBufferForHash, fileBufferFullPicture] = await Promise.all([
-      processedImage.clone().raw().ensureAlpha().toBuffer(),
+      processedImage.clone().resize({ width: newSizes.width / 4, height: newSizes.height / 4, fit: 'cover' }).raw().ensureAlpha().toBuffer(),
       processedImage.toBuffer(),
       s3client.send(new DeleteObjectCommand({
         Bucket: 'simpictures-temp',
@@ -355,7 +355,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
 
     // Create uint8ClampedArray and blurHash
     const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
-    const blurHash = encode(uint8ClampedArray, newSizes.width, newSizes.height, 4, 4);
+    const blurHash = encode(uint8ClampedArray, newSizes.width / 4, newSizes.height / 4, 4, 4);
 
     const [_, insertedImageId] = await Promise.all([
       s3client.send(new PutObjectCommand({
