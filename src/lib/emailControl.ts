@@ -1,3 +1,23 @@
+/**
+ * * Can't disabled this notification in settings
+ * Required e-mail notifications:
+ * - E-mail confirm*
+ * - E-mail has been confirmed*
+ * - Password change link*
+ * - Password has been reset*
+ * - Picture accepted
+ * - Picture rejected
+ * 
+ * Future e-mails:
+ * - Account login
+ * - Picture got 10, 100, 500, 1000 likes
+ * - 
+ */
+
+
+
+
+
 export async function sendPictureRejectionEmail(email: string, imageUrl: string, username: string, reason: string){
   try{
     const emailData = {
@@ -103,7 +123,6 @@ export async function sendConfirmEmailLink(email: string, username: string, emai
 }
 
 export async function sendResetLinkEmail(email: string, username: string, resetKey: string){
-  console.log(email, username, resetKey)
   const emailData = {
     sender: { email: 'no-reply@simpictures.com', name: 'SimPictures' },
     subject: 'Reset your password on SimPictures',

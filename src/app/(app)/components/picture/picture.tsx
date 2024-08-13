@@ -13,7 +13,6 @@ import ListComments from './comments/listComments';
 import { RoundedButton, RoundedButtonDiv, RoundedButtonLink } from '@/app/components/styledComponents/RoundedButton';
 import { StyledDropwdownMenu, StyledDropdownMenuLinkOption, StyledDropdownMenuButtonOption } from '@/app/components/styledComponents/Dropdown';
 import { getFullPictureData } from '@/app/actions/picture/getFullPictureData';
-import { LoadingAnimation } from '@/app/components/LoadingAnimation';
 import PictureSkeleton from './pictureSkeleton';
 import controlPictureLikes from '@/app/actions/picture/likes/controlPictureLikes';
 import { UserContext } from '../../UserProvider';

@@ -13,6 +13,7 @@ config.autoAddCss = false;
 
 import { Mulish } from 'next/font/google'
 import CookieMessage from '@/app/components/CookieMessage'
+import TopLoadingBar from '@/app/components/TopLoadingBar'
 
 const mulish = Mulish({
   variable: '--font-mulish',
@@ -35,6 +36,7 @@ export default function RootLayout({
     return (
         <html lang="en">
             <body className={`${mulish.variable} font-sans bg-bw6 dark:bg-bw1`}>
+              <TopLoadingBar />
                 <div>
                   <Suspense fallback={<Loading />}>
                     <main className="bg-white dark:bg-bw1 md:bg-bw6 dark:md:bg-bw1 min-h-screen w-full overflow-auto">

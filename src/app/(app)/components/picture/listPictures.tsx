@@ -3,7 +3,7 @@
 import PictureView from './picture'
 import { Dispatch, SetStateAction, createContext, useEffect, useState } from 'react'
 import fetchPictures from '@/app/actions/picture/fetchPictures'
-import { LoadingAnimation } from '@/app/components/LoadingAnimation'
+import { LoadingAnimationCircle } from '@/app/components/LoadingAnimation'
 import UserProvider from '../../UserProvider'
 import UnpublishedPictureView from './unpublishedPicture'
 import { ObjectId } from 'mongoose'
@@ -25,30 +25,32 @@ export default function ListPictures({filter, isPublished = "published", submiss
   const [pictures, setPictures] = useState<PictureListItem[]>([])
   const [page, setPage] = useState<number>(0)
   const [isEnded, setIsEnded] = useState<boolean>(false)
+  const [fetchInProgress, setFetchInProgress] = useState<boolean>(true)
+
+  const fetchNextPage = async () => {
+    setFetchInProgress(true)
+    const picturesFetch: PictureListItem[] = JSON.parse(await fetchPictures(page, step, JSON.parse(filter), isPublished, inverted))
+    if(picturesFetch.length === 0){
+      setIsEnded(true)
+    }else{
+      setPictures(pictures => [...pictures, ...picturesFetch])
+    }
+    setFetchInProgress(false)
+  }
 
   useEffect(() => {
-    const fetchNextPage = async () => {
-      const picturesFetch: PictureListItem[] = JSON.parse(await fetchPictures(page, step, JSON.parse(filter), isPublished, inverted))
-      if(picturesFetch.length === 0){
-        setIsEnded(true)
-      }else{
-        setPictures(pictures => [...pictures, ...picturesFetch])
-      }
-    }
-    if(!isEnded){ // fetch if current screenshot is not the last one
-      fetchNextPage()
-    }
+    if(!isEnded) fetchNextPage() // fetch if current screenshot is not the last one
   }, [page, isEnded, filter, isPublished])
 
   useEffect(() => {
     setInterval(() => {
       if ( // if just before the bottom of the page of scroll, continue fetching
-        window.innerHeight + document.documentElement.scrollTop + 400 >= document.documentElement.offsetHeight
+        window.innerHeight + document.documentElement.scrollTop + 2500 >= document.documentElement.offsetHeight && !fetchInProgress
       ) {
         setPage(page => page + step)
       }
     }, 1000)
-  }, [])
+  }, [fetchInProgress])
   return (
     <UserProvider>
       <PicturesContext.Provider value={{ pictures: pictures, setPictures: setPictures, setPage: setPage }}>
@@ -71,8 +73,13 @@ export default function ListPictures({filter, isPublished = "published", submiss
           </>
         )} */}
         { !isEnded && (
-          <div className="py-12">
-            <LoadingAnimation />
+          <div className="">
+            <div className="block-element mb-4">
+              <PictureSkeleton />
+            </div>
+            <div className="block-element mb-4">
+              <PictureSkeleton />
+            </div>
           </div>
         ) }
       </PicturesContext.Provider>
