@@ -138,7 +138,15 @@ export default function UploadForm(){
       return newState
     }
 
+    for (var pair of formData.entries()) {
+      console.log(pair[0]+ ', ' + pair[1]); 
+    }
+
     formData.delete("file") // remove image so that we don't get error 413
+
+    for (var pair of formData.entries()) {
+      console.log(pair[0]+ ', ' + pair[1]); 
+    }
 
     return await uploadPicture(prevState, formData, presignedUrl.uuid)
 

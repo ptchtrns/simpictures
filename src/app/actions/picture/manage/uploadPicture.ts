@@ -330,105 +330,92 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
     const watermarkWidth = newSizes.width * watermarkProportion;
     const watermarkHeight = watermarkWidth * (watermark.height / watermark.width);
 
-    // Resize the watermark
+    // Resize and cache the watermark
     const resizedWatermark = await sharp(watermarkFileBuffer)
       .resize({ width: Math.round(watermarkWidth), height: Math.round(watermarkHeight) })
       .toBuffer();
 
-
-    const fileBufferForHash = await sharp(buffer)
+    // Define common image processing steps
+    const processedImage = sharp(buffer)
       .rotate() // remove metadata
       .jpeg() // convert to jpg
       .extract({ left: parsedCrop.x, top: parsedCrop.y, width: parsedCrop.width, height: parsedCrop.height })
       .resize({ width: newSizes.width, height: newSizes.height, fit: 'cover' })
-      .composite([{
-        input: resizedWatermark,
-        gravity: 'southeast',
-      }])
-      .raw()
-      .ensureAlpha()
-      .toBuffer();
+      .composite([{ input: resizedWatermark, gravity: 'southeast' }]);
 
+    // Create fileBufferForHash and fileBufferFullPicture in parallel
+    const [fileBufferForHash, fileBufferFullPicture] = await Promise.all([
+      processedImage.clone().raw().ensureAlpha().toBuffer(),
+      processedImage.toBuffer(),
+      s3client.send(new DeleteObjectCommand({
+        Bucket: 'simpictures-temp',
+        Key: uuid,
+      }))
+    ]);
+
+    // Create uint8ClampedArray and blurHash
     const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
+    const blurHash = encode(uint8ClampedArray, newSizes.width, newSizes.height, 4, 4);
 
-    const blurHash = encode(uint8ClampedArray, newSizes.width, newSizes.height, 4, 4)
-
-    const fileBufferFullPicture = await sharp(buffer)
-      .rotate() // remove metadata
-      .jpeg() // convert to jpg
-      .extract({ left: parsedCrop.x, top: parsedCrop.y, width: parsedCrop.width, height: parsedCrop.height })
-      .resize({ width: newSizes.width, height: newSizes.height, fit: 'cover' })
-      .composite([{
-        input: resizedWatermark,
-        gravity: 'southeast',
-      }])
-      .toBuffer();
-  
-    const command2 = new PutObjectCommand({
-      Bucket: "simpictures-media",
-      Key: `${uuid}.jpg`,
-      Body: fileBufferFullPicture,
-      ContentType: "image/jpeg"
-    }) // add to simpictures-media
-    await s3client.send(command2)
-
-    const command3 = new DeleteObjectCommand({
-      Bucket: 'simpictures-temp',
-      Key: uuid,
-    }); // delete from temp
-    await s3client.send(command3);
-
-    const insertedImageId: number = Number((await client.query(`
-      INSERT INTO pictures (
-          user_id,
-          aspect_ratio,
-          preview_hash,
-          usage_outside,
-          flightsim_id,
+    const [_, insertedImageId] = await Promise.all([
+      s3client.send(new PutObjectCommand({
+        Bucket: "simpictures-media",
+        Key: `${uuid}.jpg`,
+        Body: fileBufferFullPicture,
+        ContentType: "image/jpeg"
+      })), // add to simpictures-media
+      client.query(`
+        INSERT INTO pictures (
+            user_id,
+            aspect_ratio,
+            preview_hash,
+            usage_outside,
+            flightsim_id,
+            callsign,
+            location_string,
+            location_airport_id,
+            location_prefix,
+            airline_id,
+            airline_string,
+            aircraft_id,
+            aircraft_string,
+            aircraft_registration,
+            flight_time,
+            flight_distance,
+            flight_number,
+            departure_airport_id,
+            arrival_airport_id,
+            image,
+            description,
+            is_published
+          )
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
+          RETURNING id
+        `, [
+          user.id,
+          parsedRatioValue,
+          blurHash,
+          usageOutside,
+          flightsim,
           callsign,
-          location_string,
-          location_airport_id,
-          location_prefix,
-          airline_id,
-          airline_string,
-          aircraft_id,
-          aircraft_string,
-          aircraft_registration,
-          flight_time,
-          flight_distance,
-          flight_number,
-          departure_airport_id,
-          arrival_airport_id,
-          image,
+          locationPrefix === "cruise" ? locationString : null,
+          locationPrefix !== "cruise" ? locationAirport : null,
+          locationPrefix,
+          typeof airline === "number" ? airline : null,
+          typeof airline === "string" ? airline : null,
+          typeof aircraft === "number" ? aircraft : null,
+          typeof aircraft === "string" ? aircraft : null,
+          aircraftReg,
+          flightTime,
+          distance,
+          flightNumber,
+          departure,
+          arrival,
+          uuid,
           description,
-          is_published
-        )
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
-        RETURNING id
-      `, [
-        user.id,
-        parsedRatioValue,
-        blurHash,
-        usageOutside,
-        flightsim,
-        callsign,
-        locationPrefix === "cruise" ? locationString : null,
-        locationPrefix !== "cruise" ? locationAirport : null,
-        locationPrefix,
-        typeof airline === "number" ? airline : null,
-        typeof airline === "string" ? airline : null,
-        typeof aircraft === "number" ? aircraft : null,
-        typeof aircraft === "string" ? aircraft : null,
-        aircraftReg,
-        flightTime,
-        distance,
-        flightNumber,
-        departure,
-        arrival,
-        uuid,
-        description,
-        false // is_published
-      ])).rows[0]["id"])
+          false // is_published
+        ])
+    ]).then(result => result[1].rows[0]["id"]);
 
       for (const addon of addons) {
         if (typeof addon === "string")
