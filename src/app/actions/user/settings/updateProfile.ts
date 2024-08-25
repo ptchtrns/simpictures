@@ -21,15 +21,15 @@ async function uploadBanner(file: any, fileName: string, bannerCrop: any, banner
     return false;
   }
 
-  if(!process.env.AWS_S3_REGION || !process.env.AWS_S3_ACCESS_KEY_ID || !process.env.AWS_S3_SECRET_ACCESS_KEY){
+  if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
     return console.log("aws s3 client problem i think")
   }
 
   const s3client: S3Client = new S3Client({
-    region: process.env.AWS_S3_REGION,
+    region: process.env.AWS_REGION,
     credentials: {
-      accessKeyId: process.env.AWS_S3_ACCESS_KEY_ID,
-      secretAccessKey: process.env.AWS_S3_SECRET_ACCESS_KEY
+      accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
     }
   })
 
@@ -85,13 +85,13 @@ async function deleteBanner(){
     return null
   }
 
-  if(!process.env.AWS_S3_REGION || !process.env.AWS_S3_ACCESS_KEY_ID || !process.env.AWS_S3_SECRET_ACCESS_KEY) return null
+  if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) return null
 
   const s3client: S3Client = new S3Client({
-    region: process.env.AWS_S3_REGION,
+    region: process.env.AWS_REGION,
     credentials: {
-      accessKeyId: process.env.AWS_S3_ACCESS_KEY_ID,
-      secretAccessKey: process.env.AWS_S3_SECRET_ACCESS_KEY
+      accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
     }
   })
 
@@ -110,13 +110,13 @@ async function uploadPfp(file: any, fileName: string, pfpCrop: any, pfpUuid: str
 
   if(!user || (user.status === "unverified" || user.status === "blocked")) return null
 
-  if(!process.env.AWS_S3_REGION || !process.env.AWS_S3_ACCESS_KEY_ID || !process.env.AWS_S3_SECRET_ACCESS_KEY) return null
+  if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) return null
 
   const s3client: S3Client = new S3Client({
-    region: process.env.AWS_S3_REGION,
+    region: process.env.AWS_REGION,
     credentials: {
-      accessKeyId: process.env.AWS_S3_ACCESS_KEY_ID,
-      secretAccessKey: process.env.AWS_S3_SECRET_ACCESS_KEY
+      accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
     }
   })
 
@@ -174,13 +174,13 @@ async function deletePfp(){
     return null
   }
 
-  if(!process.env.AWS_S3_REGION || !process.env.AWS_S3_ACCESS_KEY_ID || !process.env.AWS_S3_SECRET_ACCESS_KEY) return null
+  if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) return null
 
   const s3client: S3Client = new S3Client({
-    region: process.env.AWS_S3_REGION,
+    region: process.env.AWS_REGION,
     credentials: {
-      accessKeyId: process.env.AWS_S3_ACCESS_KEY_ID,
-      secretAccessKey: process.env.AWS_S3_SECRET_ACCESS_KEY
+      accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
     }
   })
 
@@ -224,15 +224,15 @@ export async function updateProfile(prevState: any, formData: FormData, bannerUu
     return false;
   }
 
-  if(!process.env.AWS_S3_REGION || !process.env.AWS_S3_ACCESS_KEY_ID || !process.env.AWS_S3_SECRET_ACCESS_KEY){
+  if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
     return console.log("aws s3 client problem i think")
   }
 
   const s3client: S3Client = new S3Client({
-    region: process.env.AWS_S3_REGION,
+    region: process.env.AWS_REGION,
     credentials: {
-      accessKeyId: process.env.AWS_S3_ACCESS_KEY_ID,
-      secretAccessKey: process.env.AWS_S3_SECRET_ACCESS_KEY
+      accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
     }
   })
 

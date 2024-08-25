@@ -30,15 +30,15 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
     return newState
   }
 
-  if(!process.env.AWS_S3_REGION || !process.env.AWS_S3_ACCESS_KEY_ID || !process.env.AWS_S3_SECRET_ACCESS_KEY){
+  if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
     return console.log("aws s3 client problem i think")
   }
 
   const s3client: S3Client = new S3Client({
-    region: process.env.AWS_S3_REGION,
+    region: process.env.AWS_REGION,
     credentials: {
-      accessKeyId: process.env.AWS_S3_ACCESS_KEY_ID,
-      secretAccessKey: process.env.AWS_S3_SECRET_ACCESS_KEY
+      accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
     }
   })
 
@@ -119,8 +119,8 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
         "descend",
         "cruise",
       ], { message: "Location prefix is incorrect" }),
-      locationAirport: z.number().nullable(),
-      locationString: z.string().min(2, { message: "Location must be 2 or more characters long" }).max(100, { message: "Location must be 100 or less characters long" }).nullable(),
+      locationAirport: z.number().nullish(),
+      locationString: z.string().max(100, { message: "Location must be 100 or less characters long" }).nullish(),
       addons: z.array(
         z.union([
           z.string().min(2, { message: "Addon name must be 2 or more characters long" }).max(100, { message: "Addon name must be 100 or less characters long" }),

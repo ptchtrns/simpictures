@@ -13,14 +13,66 @@
  * - Picture got 10, 100, 500, 1000 likes
  * - 
  */
-
-
+import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
+import path from "path";
+import fs from 'fs';
+import Handlebars from 'handlebars';
 
 
 
 export async function sendPictureRejectionEmail(email: string, imageUrl: string, username: string, reason: string){
   try{
-    const emailData = {
+
+    const filePath = path.join(process.cwd(), 'src', 'emailTemplates', 'pictureRejected.html');
+    const templateFile = fs.readFileSync(filePath, 'utf8');
+    
+    // Compile the template using Handlebars
+    const template = Handlebars.compile(templateFile);
+    
+    // Define the dynamic content
+    const replacements = {
+      username: username,
+      imageUrl: imageUrl,
+      rejectionReason: reason,
+    }
+
+    // Generate the final HTML with the dynamic content
+    const htmlContent = template(replacements);
+
+    if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
+      return console.log("aws client problem i think")
+    }
+    
+    const params = {
+      Source: "notifications@simpictures.com",
+      Destination: {
+          ToAddresses: [
+              'ptchtrns@gmail.com'
+          ]
+      },
+      Message: {
+        Subject: {
+          Data: 'Your Picture Rejection',
+          Charset: 'UTF-8'
+        },
+        Body: {
+          Html: {
+            Data: htmlContent,
+            Charset: 'UTF-8'
+          },
+          Text: {
+            Data: 'This is the text version of the email.',
+            Charset: 'UTF-8'
+          }
+        }
+      }
+    }
+
+    const ses = new SESClient({ region: "eu-west-1" }); // Ireland
+    const command = new SendEmailCommand(params);
+    await ses.send(command);
+
+/*     const emailData = {
       sender: { email: 'no-reply@simpictures.com', name: 'SimPictures' },
       subject: 'Your picture got rejected',
       templateId: 5,
@@ -48,7 +100,7 @@ export async function sendPictureRejectionEmail(email: string, imageUrl: string,
         'content-type': 'application/json',
       },
       body: JSON.stringify(emailData),
-    });
+    }); */
   }catch(e) {console.log(e)}
 }
 
