@@ -16,8 +16,7 @@
 import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
 import path from "path";
 import fs from 'fs';
-import Handlebars from 'handlebars';
-
+import ejs from 'ejs';
 
 
 export async function sendPictureRejectionEmail(email: string, imageUrl: string, username: string, reason: string){
@@ -26,18 +25,14 @@ export async function sendPictureRejectionEmail(email: string, imageUrl: string,
     const filePath = path.join(process.cwd(), 'src', 'emailTemplates', 'pictureRejected.html');
     const templateFile = fs.readFileSync(filePath, 'utf8');
     
-    // Compile the template using Handlebars
-    const template = Handlebars.compile(templateFile);
-    
     // Define the dynamic content
     const replacements = {
-      username: username,
-      imageUrl: imageUrl,
-      rejectionReason: reason,
+      username,
+      imageUrl,
+      reason,
     }
 
-    // Generate the final HTML with the dynamic content
-    const htmlContent = template(replacements);
+    const htmlContent = ejs.render(templateFile, replacements);
 
     if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
       return console.log("aws client problem i think")
@@ -52,7 +47,7 @@ export async function sendPictureRejectionEmail(email: string, imageUrl: string,
       },
       Message: {
         Subject: {
-          Data: 'Your Picture Rejection',
+          Data: 'Your picture has been rejected',
           Charset: 'UTF-8'
         },
         Body: {
@@ -61,7 +56,9 @@ export async function sendPictureRejectionEmail(email: string, imageUrl: string,
             Charset: 'UTF-8'
           },
           Text: {
-            Data: 'This is the text version of the email.',
+            Data: `
+              Dear ${username}, Thank you so much for your submission. Unfortunately, your picture has been rejected by the moderators. The reason is: ${reason}
+            `,
             Charset: 'UTF-8'
           }
         }
@@ -72,138 +69,164 @@ export async function sendPictureRejectionEmail(email: string, imageUrl: string,
     const command = new SendEmailCommand(params);
     await ses.send(command);
 
-/*     const emailData = {
-      sender: { email: 'no-reply@simpictures.com', name: 'SimPictures' },
-      subject: 'Your picture got rejected',
-      templateId: 5,
-      params: {
-        imageUrl: imageUrl,
-        username: username,
-        reason: reason
-      },
-      to: [
-        { email: email, name: username }
-      ]
-    };
-
-    const brevoKey: string = process.env.BREVO as string;
-
-    if (!brevoKey) {
-      throw new Error('Brevo key string is not defined');
-    }
-
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'accept': 'application/json',
-        'api-key': brevoKey,  // Replace with your actual API key
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify(emailData),
-    }); */
   }catch(e) {console.log(e)}
 }
 
 export async function sendPictureAcceptanceEmail(email: string, imageUrl: string, username: string, pictureId: string){
-  console.log(email, imageUrl, username, pictureId)
   try{
-    const emailData = {
-      sender: { email: 'no-reply@simpictures.com', name: 'SimPictures' },
-      subject: 'Congrats! Your picture got accepted',
-      templateId: 4,
-      params: {
-        imageUrl: imageUrl,
-        username: username,
-        pictureId: pictureId
-      },
-      to: [
-        { email: email, name: username }
-      ]
-    };
 
-    const brevoKey: string = process.env.BREVO as string;
-
-    if (!brevoKey) {
-      throw new Error('Brevo key string is not defined');
+    const filePath = path.join(process.cwd(), 'src', 'emailTemplates', 'pictureAccepted.html');
+    const templateFile = fs.readFileSync(filePath, 'utf8');
+    
+    // Define the dynamic content
+    const replacements = {
+      username,
+      imageUrl,
+      pictureId,
     }
 
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'accept': 'application/json',
-        'api-key': brevoKey,  // Replace with your actual API key
-        'content-type': 'application/json',
+    const htmlContent = ejs.render(templateFile, replacements);
+
+    if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
+      return console.log("aws client problem i think")
+    }
+    
+    const params = {
+      Source: "notifications@simpictures.com",
+      Destination: {
+          ToAddresses: [
+              'ptchtrns@gmail.com'
+          ]
       },
-      body: JSON.stringify(emailData),
-    });
+      Message: {
+        Subject: {
+          Data: 'Your picture has been accepted',
+          Charset: 'UTF-8'
+        },
+        Body: {
+          Html: {
+            Data: htmlContent,
+            Charset: 'UTF-8'
+          },
+          Text: {
+            Data: `
+              Dear ${username}, Thank you so much for your submission! Your picture has been accepted by the moderators. You can check it out in your profile: https://app.simpictures.com/user/${username}/.
+            `,
+            Charset: 'UTF-8'
+          }
+        }
+      }
+    }
+
+    const ses = new SESClient({ region: "eu-west-1" }); // Ireland
+    const command = new SendEmailCommand(params);
+    await ses.send(command);
+
   }catch(e) {console.log(e)}
 }
 
 export async function sendConfirmEmailLink(email: string, username: string, emailKey: string){
-  const emailData = {
-    sender: { email: 'no-reply@simpictures.com', name: 'SimPictures' },
-    subject: 'Confirm your email on SimPictures',
-    templateId: 1,
-    params: {
-      username: username,
-      emailKey: emailKey,
-      emailReg: email
-    },
-    to: [
-      { email: email, name: username }
-    ]
-  };
-
-
   try{
-    const brevoKey: string = process.env.BREVO as string;
 
-    if (!brevoKey) {
-      throw new Error('Brevo key string is not defined');
+    const filePath = path.join(process.cwd(), 'src', 'emailTemplates', 'emailConfirm.html');
+    const templateFile = fs.readFileSync(filePath, 'utf8');
+    
+    // Define the dynamic content
+    const replacements = {
+      email,
+      username,
+      emailKey,
     }
 
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'accept': 'application/json',
-        'api-key': brevoKey,  // Replace with your actual API key
-        'content-type': 'application/json',
+    const htmlContent = ejs.render(templateFile, replacements);
+
+    if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
+      return console.log("aws client problem i think")
+    }
+    
+    const params = {
+      Source: "notifications@simpictures.com",
+      Destination: {
+          ToAddresses: [
+              'ptchtrns@gmail.com'
+          ]
       },
-      body: JSON.stringify(emailData),
-    });
+      Message: {
+        Subject: {
+          Data: 'Confirm your e-mail',
+          Charset: 'UTF-8'
+        },
+        Body: {
+          Html: {
+            Data: htmlContent,
+            Charset: 'UTF-8'
+          },
+          Text: {
+            Data: `
+              Dear ${username}, Welcome onboard! If you haven't tried to sign up on SimPictures, please ignore this e-mail. Otherwise, please confirm your e-mail here: https://app.simpictures.com/auth/email-confirm?email=${email}&emailKey=${emailKey}.
+            `,
+            Charset: 'UTF-8'
+          }
+        }
+      }
+    }
+
+    const ses = new SESClient({ region: "eu-west-1" }); // Ireland
+    const command = new SendEmailCommand(params);
+    await ses.send(command);
+
   }catch(e) {console.log(e)}
 }
 
 export async function sendResetLinkEmail(email: string, username: string, resetKey: string){
-  const emailData = {
-    sender: { email: 'no-reply@simpictures.com', name: 'SimPictures' },
-    subject: 'Reset your password on SimPictures',
-    templateId: 3,
-    params: {
-      username: username,
-      resetKey: resetKey,
-      emailReg: email
-    },
-    to: [
-      { email: email, name: username }
-    ]
-  };
-
   try{
-    const brevoKey: string = process.env.BREVO as string;
 
-    if (!brevoKey) {
-      throw new Error('Brevo key string is not defined');
+    const filePath = path.join(process.cwd(), 'src', 'emailTemplates', 'passwordReset.html');
+    const templateFile = fs.readFileSync(filePath, 'utf8');
+    
+    // Define the dynamic content
+    const replacements = {
+      email,
+      username,
+      resetKey,
     }
 
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'accept': 'application/json',
-        'api-key': brevoKey,  // Replace with your actual API key
-        'content-type': 'application/json',
+    const htmlContent = ejs.render(templateFile, replacements);
+
+    if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
+      return console.log("aws client problem i think")
+    }
+    
+    const params = {
+      Source: "notifications@simpictures.com",
+      Destination: {
+          ToAddresses: [
+              'ptchtrns@gmail.com'
+          ]
       },
-      body: JSON.stringify(emailData),
-    });
+      Message: {
+        Subject: {
+          Data: 'Reset your password',
+          Charset: 'UTF-8'
+        },
+        Body: {
+          Html: {
+            Data: htmlContent,
+            Charset: 'UTF-8'
+          },
+          Text: {
+            Data: `
+              Dear ${username}, If you haven't requested a password change, please ignore this e-mail. Otherwise, you can reset your password here: https://app.simpictures.com/auth/set-new-password?resetKey=${resetKey}&email=${email}.
+            `,
+            Charset: 'UTF-8'
+          }
+        }
+      }
+    }
+
+    const ses = new SESClient({ region: "eu-west-1" }); // Ireland
+    const command = new SendEmailCommand(params);
+    await ses.send(command);
+
   }catch(e) {console.log(e)}
 }

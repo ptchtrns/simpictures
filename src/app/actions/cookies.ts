@@ -3,7 +3,6 @@
 import { cookies } from "next/headers"
 
 export async function allowCookies () {
-  console.log("test")
   cookies().set({
     name: 'cookie_consent',
     value: 'accept',
