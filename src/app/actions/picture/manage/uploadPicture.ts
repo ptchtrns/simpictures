@@ -119,8 +119,8 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
         "descend",
         "cruise",
       ], { message: "Location prefix is incorrect" }),
-      locationAirport: z.number(),
-      locationString: z.string().max(100, { message: "Location must be 100 or less characters long" }),
+      locationAirport: z.number().nullable(),
+      locationString: z.string().min(2, { message: "Location must be 2 or more characters long" }).max(100, { message: "Location must be 100 or less characters long" }).nullable(),
       addons: z.array(
         z.union([
           z.string().min(2, { message: "Addon name must be 2 or more characters long" }).max(100, { message: "Addon name must be 100 or less characters long" }),

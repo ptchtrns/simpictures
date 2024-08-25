@@ -100,13 +100,6 @@ export default function UploadForm(){
   }, [])
 
   const [acceptedFile, setAcceptedFile] = useState<File | null>(null)
-  
-  const f = new FormData() // this is used to upload pictures
-
-  if(acceptedFile){
-    f.delete('file');
-    f.append('file', acceptedFile, acceptedFile.name);
-  }
 
   const uploadPictureHandler = async (prevState: UploadPictureData, formData: FormData) => {
 

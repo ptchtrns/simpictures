@@ -99,6 +99,7 @@ export default function MetadataPart() {
   }, [locationType])
 
   useEffect(() => {
+    window.scrollTo(0, 0)
     if(state.message === "OK") setStep(5)
   }, [state, setStep])
 
@@ -515,7 +516,6 @@ export default function MetadataPart() {
             )}
             {locationType === 'cruise' && (
               <div className="flex-1">
-                <label>Custom location<span className="text-color-warning">*</span></label>
                 <StyledInput
                   label="Custom location"
                   required
