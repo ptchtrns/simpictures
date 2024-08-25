@@ -18,12 +18,13 @@ import path from "path";
 import fs from 'fs';
 import ejs from 'ejs';
 
+import pictureRejectedTemplate from '../emailTemplates/pictureRejected.html'
+import pictureAcceptedTemplate from '../emailTemplates/pictureAccepted.html'
+import emailConfirmTemplate from '../emailTemplates/emailConfirm.html'
+import passwordResetTemplate from '../emailTemplates/passwordReset.html'
 
 export async function sendPictureRejectionEmail(email: string, imageUrl: string, username: string, reason: string){
   try{
-
-    const filePath = path.join(process.cwd(), 'src', 'emailTemplates', 'pictureRejected.html');
-    const templateFile = fs.readFileSync(filePath, 'utf8');
     
     // Define the dynamic content
     const replacements = {
@@ -32,7 +33,7 @@ export async function sendPictureRejectionEmail(email: string, imageUrl: string,
       reason,
     }
 
-    const htmlContent = ejs.render(templateFile, replacements);
+    const htmlContent = ejs.render(pictureRejectedTemplate, replacements);
 
     if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
       return console.log("aws client problem i think")
@@ -75,9 +76,6 @@ export async function sendPictureRejectionEmail(email: string, imageUrl: string,
 export async function sendPictureAcceptanceEmail(email: string, imageUrl: string, username: string, pictureId: string){
   try{
 
-    const filePath = path.join(process.cwd(), 'src', 'emailTemplates', 'pictureAccepted.html');
-    const templateFile = fs.readFileSync(filePath, 'utf8');
-    
     // Define the dynamic content
     const replacements = {
       username,
@@ -85,7 +83,7 @@ export async function sendPictureAcceptanceEmail(email: string, imageUrl: string
       pictureId,
     }
 
-    const htmlContent = ejs.render(templateFile, replacements);
+    const htmlContent = ejs.render(pictureAcceptedTemplate, replacements);
 
     if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
       return console.log("aws client problem i think")
@@ -128,9 +126,6 @@ export async function sendPictureAcceptanceEmail(email: string, imageUrl: string
 export async function sendConfirmEmailLink(email: string, username: string, emailKey: string){
   try{
 
-    const filePath = path.join(process.cwd(), 'src', 'emailTemplates', 'emailConfirm.html');
-    const templateFile = fs.readFileSync(filePath, 'utf8');
-    
     // Define the dynamic content
     const replacements = {
       email,
@@ -138,7 +133,7 @@ export async function sendConfirmEmailLink(email: string, username: string, emai
       emailKey,
     }
 
-    const htmlContent = ejs.render(templateFile, replacements);
+    const htmlContent = ejs.render(emailConfirmTemplate, replacements);
 
     if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
       return console.log("aws client problem i think")
@@ -181,9 +176,6 @@ export async function sendConfirmEmailLink(email: string, username: string, emai
 export async function sendResetLinkEmail(email: string, username: string, resetKey: string){
   try{
 
-    const filePath = path.join(process.cwd(), 'src', 'emailTemplates', 'passwordReset.html');
-    const templateFile = fs.readFileSync(filePath, 'utf8');
-    
     // Define the dynamic content
     const replacements = {
       email,
@@ -191,7 +183,7 @@ export async function sendResetLinkEmail(email: string, username: string, resetK
       resetKey,
     }
 
-    const htmlContent = ejs.render(templateFile, replacements);
+    const htmlContent = ejs.render(passwordResetTemplate, replacements);
 
     if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
       return console.log("aws client problem i think")

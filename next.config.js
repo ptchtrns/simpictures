@@ -5,6 +5,13 @@ const nextConfig = {
         "mongodb-client-encryption": false ,
         "aws4": false
         };
+        config.module.rules.push(
+          {
+            test: /\.html$/,
+            // This is the asset module.
+            type: 'asset/source',
+          }
+        );
 
         return config;
     },
