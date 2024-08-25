@@ -11,6 +11,8 @@ import StyledInput from "@/app/components/styledComponents/StyledInput";
 import { StyledLink } from '@/app/components/styledComponents/StyledLink'
 import HCaptcha from '@hcaptcha/react-hcaptcha'
 import FormMessage from '@/app/components/FormMessage'
+import { useSearchParams } from 'next/navigation'
+import AuthBackButton from '../AuthBackButton'
 
 const initialState = {
   message: '',
@@ -23,7 +25,7 @@ function SubmitButton() {
     const { pending } = useFormStatus()
    
     return (
-      <div className="block relative mb-4">
+      <div className="block relative mt-6 mb-4">
           <FontAwesomeIcon icon={faRightToBracket} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" color="white" />
           <button className="btn btn-blue w-full" type="submit" aria-disabled={pending}>
           {pending ? "Loading..." : "Sign in"}
@@ -36,6 +38,9 @@ export default function SignInForm() {
     const [state, formAction] = useFormState(signIn, initialState)
     const hcaptchaRef = useRef<HCaptcha>(null);
     const [platformValue, setPlatformValue] = useState("")
+
+    const searchParams = useSearchParams()
+    const [user, setUser] = useState(searchParams.get('user') ?? "")
     
     useEffect(() => {
       if ((window.navigator as any).userAgentData) {
@@ -57,27 +62,19 @@ export default function SignInForm() {
   
     return (
       <>
-          <div className="relative h-14 py-2 mb-6">
-            <Link href="/auth/">
-              <FontAwesomeIcon icon={faAngleLeft} className="absolute m-auto top-0 bottom-0 text-2xl" />
-            </Link>
-          </div>
-          <h1 className="text-4xl font-extrabold block mb-2">Already a member?</h1>
+          <AuthBackButton />
+          <h1 className="text-3xl font-extrabold block mb-2">Already a member?</h1>
           <span className="text-base font-normal block mb-6">Sign in to access all of the features. We&apos;re thrilled to have you back!</span>
           <form action={formAction}> 
             <input type="hidden" id="platform" name="platform" defaultValue={platformValue} required />
-            <label htmlFor="usernameLogin">
-                Username/e-mail
-            </label>
-            <StyledInput icon={faUser} type="text" placeholder="Username" id="usernameLogin" name="username" required={true} maxLength={100} message={state?.username} />
-            <label htmlFor="passwordLogin">
-                Password
-            </label>
-            <StyledInput icon={faKey} type="password" placeholder="Password" id="passwordLogin" name="password" required={true} maxLength={100} message={state?.password} />
+            <StyledInput icon={faUser} type="text" placeholder="Username" id="usernameLogin" name="username" defaultValue={user} onChange={setUser} required={true} maxLength={100} message={state?.username} label="Username or e-mail" />
+            <StyledInput icon={faKey} type="password" placeholder="Password" id="passwordLogin" name="password" required={true} maxLength={100} message={state?.password} label="Password" />
+            <div><StyledLink className="text-md" href="/auth/password-reset" withIcon isExternal>Forgot your password?</StyledLink></div>
             <div>
             { state.captcha && (
               <>
                 <div className="mb-4">
+                  <label className="block mb-2">Confirm you are human</label>
                   <HCaptcha
                     sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
                     ref={hcaptchaRef}
@@ -88,7 +85,6 @@ export default function SignInForm() {
             )}
             <SubmitButton />
             </div>
-            <div><StyledLink href="/auth/password-reset" withIcon isExternal>Forgot your password?</StyledLink></div>
           </form>
       </>
     )

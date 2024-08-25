@@ -6,7 +6,8 @@ import {
   faComments,
   faReply,
   faPaperPlane,
-  faAngleDown
+  faAngleDown,
+  faComment
 } from "@fortawesome/free-solid-svg-icons";
 import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -72,7 +73,7 @@ export default function ListComments ({pictureId, commentsNumber}: {pictureId: n
     <div className="mt-1">
       <div className="flex flex-row py-1 px-6">
         <div className="flex flex-col w-4 mr-4 items-center">
-          <FontAwesomeIcon icon={faComments} className="text-bw2 mt-1 text-color-secondary" />
+          <FontAwesomeIcon icon={faComment} className="text-bw2 mt-1 text-color-secondary" />
         </div>
         <div className="flex flex-col grow">
           <span>Comments - {commentsNumber}</span>
@@ -80,7 +81,7 @@ export default function ListComments ({pictureId, commentsNumber}: {pictureId: n
       </div>
       <CommentFormContext.Provider value={{addedReply: addedReply, setAddedReply: setAddedReply, replyTo: replyTo, setReplyTo: setReplyTo, editId: editId, setEditId: setEditId, editText: editText, setEditText: setEditText}}>
         <div className="mt-1">
-          <div className="mx-3">
+          <div className="mx-4">
             {commentsNumber === 0 && (
               <>
               <p className="text-color-secondary ml-4 mb-10 mt-6">No comments yet!</p>
@@ -101,7 +102,7 @@ export default function ListComments ({pictureId, commentsNumber}: {pictureId: n
               </>
             )}
             {isMore && (
-              <StyledButton icon={faAngleDown} text="More" className="inline-block mx-auto text-white" buttonClassName="btn-min btn-blue" onClick={() => {
+              <StyledButton icon={faAngleDown} text="More" className="ml-1 inline-block mx-auto text-white" buttonClassName="btn-min btn-blue" onClick={() => {
                 setSkip(skip+step)
               }} />
             )}

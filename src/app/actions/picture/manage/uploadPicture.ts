@@ -357,7 +357,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
     const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
     const blurHash = encode(uint8ClampedArray, newSizes.width / 4, newSizes.height / 4, 4, 4);
 
-    const [_, insertedImageId] = await Promise.all([
+    const [s3Result, queryResult] = await Promise.all([
       s3client.send(new PutObjectCommand({
         Bucket: "simpictures-media",
         Key: `${uuid}.jpg`,
@@ -415,18 +415,19 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
           description,
           false // is_published
         ])
-    ]).then(result => result[1].rows[0]["id"]);
+    ]);
+
 
       for (const addon of addons) {
         if (typeof addon === "string")
           await client.query(
             `INSERT INTO addons_pictures_relations (picture_id, addon_string) VALUES ($1, $2)`,
-            [insertedImageId, addon]
+            [queryResult.rows[0]["id"], addon]
           );
         if (typeof addon === "number")
           await client.query(
             `INSERT INTO addons_pictures_relations (picture_id, addon_id) VALUES ($1, $2)`,
-            [insertedImageId, addon]
+            [queryResult.rows[0]["id"], addon]
           );
       }
 

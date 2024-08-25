@@ -60,7 +60,7 @@ export default function UploadPart(){
       <div className={step === 1 ? "block" : "hidden"}>
         <div {...getRootProps()}>
           <input {...getInputProps()} name="file" />
-          <div className="h-[65vh] rounded-2xl flex justify-center items-center flex-col hover:bg-bw6 dark:hover:bg-bw0 cursor-pointer">
+          <div className="h-[calc(85vh-5rem)] rounded-2xl flex justify-center items-center flex-col hover:bg-bw5 dark:hover:bg-bw2 cursor-pointer">
             <div><FontAwesomeIcon icon={faCloudArrowUp} className="h-24 mb-2" /></div>
             <div>Drag and drop or click here to upload a picture</div>
           </div>
@@ -69,7 +69,7 @@ export default function UploadPart(){
       <div className={step !== 1 ? "block" : "hidden"}>
         <input type="hidden" name="crop" value={JSON.stringify(croppedAreaPixels)} />
         <input type="hidden" name="ratio" value={ratio.toString()} />
-        <div className="w-full h-[65vh] relative rounded-2xl overflow-hidden">
+        <div className="w-full h-[65vh] relative rounded-xl overflow-hidden">
           <Cropper
             image={previewURL}
             crop={crop}

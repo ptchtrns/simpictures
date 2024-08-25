@@ -35,15 +35,14 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en">
-            <body className={`${mulish.variable} font-sans bg-bw6 dark:bg-bw1`}>
+            <body className={`${mulish.variable} font-sans bg-bw6 dark:bg-bw0`}>
               <TopLoadingBar />
                 <div>
                   <Suspense fallback={<Loading />}>
-                    <main className="bg-white dark:bg-bw1 md:bg-bw6 dark:md:bg-bw1 min-h-screen w-full overflow-auto">
-                        <div className="bg-white dark:bg-bw1 md:my-12 md:rounded-2xl md:border-bw5 dark:md:border-bw2 md:border-2 md:w-3/5 lg:w-2/5 mx-auto">
-                            <div className="w-4/5 mx-auto my-12">
+                    <main className="bg-white dark:bg-bw1 md:bg-bw6 dark:md:bg-bw0 h-screen w-full overflow-auto">
+                        <div className="md:absolute md:top-1/2 md:left-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2 bg-white dark:bg-bw1 md:rounded-xl md:border-bw5 dark:md:border-bw2 md:border md:w-[600px] mx-auto">
+                            <div className="w-full p-12">
                                 {children}
-                                <Link href="test">Privacy policy</Link> &#x2022; <Link href="test">Terms of Service</Link> &#x2022; <Link href="https://simpictures.atlassian.net/servicedesk/customer/portal/1">Support</Link>
                             </div>
                         </div>
                     </main>

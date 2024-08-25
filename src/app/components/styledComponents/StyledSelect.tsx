@@ -23,7 +23,7 @@ export default function StyledSelect({children, name, value, onChange, className
   return(
     <>
       <div className="relative mb-4">
-        <select name={name} className="form-input-select with-border with-rounded with-background" onChange={handleSelectChange} value={value}>
+        <select name={name} className="form-input-select with-border-focus with-rounded with-background" onChange={handleSelectChange} value={value}>
           {children}
         </select>
         <FontAwesomeIcon

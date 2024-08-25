@@ -11,7 +11,7 @@ export function StyledButton({icon, onClick, text, className, buttonClassName, d
       <div className={`block relative ${className}`}>
         <FontAwesomeIcon
             icon={icon}
-            className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs"
         />
         <button type={ submit ? "submit" : "button" } className={`btn w-full text-left ${buttonClassName}`} onClick={onClick} aria-disabled={disabled} name={name} value={value}>{text}</button>
       </div>
@@ -25,7 +25,7 @@ export function StyledButtonLink({icon, href, text, className, btnClassName, isE
       <div className={`block relative ${className}`}>
         <FontAwesomeIcon
             icon={icon}
-            className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs"
         />
         <Link type="button" className={`btn w-full text-left ${btnClassName}`} href={href} {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{text}</Link>
       </div>

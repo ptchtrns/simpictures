@@ -17,6 +17,9 @@ import StyledInput from "@/app/components/styledComponents/StyledInput";
 import Checkbox from "@/app/components/styledComponents/Checkbox";
 import FormMessage from "@/app/components/FormMessage";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
+import { useSearchParams } from "next/navigation";
+import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import AuthBackButton from "../AuthBackButton";
 
 const initialState = {
   username: "",
@@ -32,16 +35,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <div className="block relative mb-4">
-      <FontAwesomeIcon
-        icon={faUserPlus}
-        className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-        color="white"
-      />
-      <button className="btn btn-blue w-full" type="submit" aria-disabled={pending}>
-        {pending ? "Loading..." : "Sign up"}
-      </button>
-    </div>
+    <StyledButton icon={faUserPlus} text={pending ? "Loading..." : "Sign up"} submit buttonClassName="btn-green" disabled={pending} />
   );
 }
 
@@ -49,6 +43,11 @@ export default function SignUpForm() {
   const [state, formAction] = useFormState(signUp, initialState);
   const hcaptchaRef = useRef<HCaptcha>(null);
   const [platformValue, setPlatformValue] = useState("")
+
+  const searchParams = useSearchParams()
+
+  const [username, setUsername] = useState(searchParams.get('username') ?? "")
+  const [email, setEmail] = useState(searchParams.get('email') ?? "")
     
   useEffect(() => {
     if ((window.navigator as any).userAgentData) {
@@ -69,15 +68,8 @@ export default function SignUpForm() {
 
   return (
     <>
-      <div className="relative h-14 py-2 mb-6">
-        <Link href="/auth/">
-          <FontAwesomeIcon
-            icon={faAngleLeft}
-            className="absolute m-auto top-0 bottom-0 text-2xl"
-          />
-        </Link>
-      </div>
-      <h1 className="text-4xl font-extrabold block mb-2">
+      <AuthBackButton />
+      <h1 className="text-3xl font-extrabold block mb-2">
         Set up a fresh account!
       </h1>
       <span className="text-base font-normal block mb-6">
@@ -85,23 +77,20 @@ export default function SignUpForm() {
       </span>
       <form action={formAction}>
         <input type="hidden" id="platform" name="platform" defaultValue={platformValue} required />
-        <label htmlFor="usernameRegister" className="mb-2 block">Username</label>
-        <StyledInput icon={faUser} type="text" required name="username" placeholder="Username" id="usernameRegister" message={state?.username} />
-        <label htmlFor="emailRegister" className="mb-2 block">E-mail</label>
-        <StyledInput icon={faEnvelope} type="text" required name="email" placeholder="E-mail" id="usernameRegister" message={state?.email} />
-        <label htmlFor="passwordRegister" className="mb-2 block">Password</label>
-        <StyledInput icon={faEnvelope} type="password" required name="password" placeholder="Password" id="passwordRegister" message={state?.password} />
-        <label htmlFor="passwordConfirmRegister" className="mb-2 block">Confirm password</label>
-        <StyledInput icon={faEnvelope} type="password" required name="passwordConfirm" placeholder="Confirm password" id="passwordConfirmRegister" message={state?.passwordConfirm} />
-        <Checkbox id="agree" name="agree" onChange={() => {}} className="mb-4" message={state.agree} required>I agree to Privacy Policy and Terms and Conditions</Checkbox>
-        <Checkbox id="newsletter" name="newsletter" onChange={() => {}} className="mb-4">I would like to receive the newsletter (it is very cool)</Checkbox>
-        <div className="mb-4">
+        <StyledInput icon={faUser} type="text" required name="username" placeholder="Username" id="usernameRegister" defaultValue={username} onChange={setUsername} message={state?.username} label="Username" />
+        <StyledInput icon={faEnvelope} type="text" required name="email" placeholder="E-mail" id="usernameRegister" defaultValue={email} onChange={setEmail} message={state?.email} label="E-mail" />
+        <StyledInput icon={faEnvelope} type="password" required name="password" placeholder="Password" id="passwordRegister" message={state?.password} label="Password" />
+        <StyledInput icon={faEnvelope} type="password" required name="passwordConfirm" placeholder="Confirm password" id="passwordConfirmRegister" message={state?.passwordConfirm} label="Confirm password" />
+        <div className="my-4">
+          <label className="block mb-2">Confirm you are human</label>
           <HCaptcha
             sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
             ref={hcaptchaRef}
           />
           <FormMessage>{state.captcha}</FormMessage>
         </div>
+        <Checkbox id="agree" name="agree" onChange={() => {}} className="mb-4" message={state.agree} required>I agree to Privacy Policy and Terms and Conditions</Checkbox>
+        <Checkbox id="newsletter" name="newsletter" onChange={() => {}} className="mb-4">I would like to receive the newsletter (it is very cool)</Checkbox>
         <FormMessage>{state.result}</FormMessage>
         <div>
           <SubmitButton />

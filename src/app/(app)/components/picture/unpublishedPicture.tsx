@@ -21,6 +21,8 @@ import { PicturesContext } from './listPictures';
 import { pgFullUnpublishedPicture } from '@/app/types/data/pgPicture';
 import { pfpWithPreview } from '@/lib/profileImages';
 import { displayDate } from '@/lib/displayDate';
+import { Interweave } from 'interweave';
+import Modal from '@/app/components/Modal';
 
 /**
  * Component of an unpublished picture
@@ -37,6 +39,7 @@ export default function UnpublishedPictureView ({ id }: { id: number }) {
   const [loading, setLoading] = useState<boolean>(true)
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null)
   const [previewHash, setPreviewHash] = useState<string>("")
+  const [attributionModal, setAttributionModal] = useState<boolean>(false)
 
   useEffect(() => {
     const fetch = async () => {
@@ -68,25 +71,32 @@ export default function UnpublishedPictureView ({ id }: { id: number }) {
       <div className="block-element mb-4" id={id.toString()}>
         { !loading && data ? (
           <>
+            <Modal isOpen={attributionModal} onClose={() => setAttributionModal(false)}>
+              {
+                data.usage_outside ?
+                'User allows to use this screenshot outside of SimPictures.' :
+                'User does not allow to use this screenshot outside of SimPictures.'
+              }
+            </Modal>
             <ImageDisplay image={data.image} alt={"Image description"} aspectRatio={data.aspect_ratio} previewHash={previewHash} />
             <div>
-              <div className="px-6 py-6">
+              <div className="px-6 py-4">
                 <div className="relative">
                   <div className="flex flex-col sm:flex-row">
                     <div>
-                      <Link href={`/member/${data.user_username}`} className="flex flex-row group">
-                        <div className="mr-4">
-                          <div className="relative w-[50px] h-[50px] with-border-group rounded-full">
+                      <Link href={`/member/${data.user_username}`} className="flex flex-row group items-center">
+                        <div className="mr-3">
+                          <div className="relative w-10 h-10 rounded-full">
                             <Image {...(pfpWithPreview(data.user_pfp, data.user_pfp_preview_hash))} fill alt="profile picture" quality={100} className="rounded-full" />
                           </div>
                         </div>
                         <div>
-                          <span className="font-bold text-xl block whitespace-nowrap">{data.user_username}</span>
+                          <span className="font-bold block whitespace-nowrap">{data.user_username}</span>
                           <span className="text-color-secondary text-sm block whitespace-nowrap">{displayDate(new Date(data.created_at))}</span>
                         </div>
                       </Link>
                     </div>
-                    <div className="flex flex-row w-full mt-4 mb-2 sm:my-0 justify-between sm:justify-end">
+                    <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end">
                       <div className="w-[50px] ml-4 text-center text-sm text-color-secondary">
                         <RoundedButton icon={faXmark} onClick={() => cancelPicture(id.toString()).then(() => {
                             setPictures((prevPictures) => prevPictures.filter((picture) => picture.id !== id));
@@ -97,12 +107,12 @@ export default function UnpublishedPictureView ({ id }: { id: number }) {
                   </div>
                 </div>
 
-                <div className="pt-4">
-                  <p className="text-lg">{data.description}</p>
+                <div>
+                  <Interweave content={data.description as string} className="text-md mt-4 block" />
                   <div className="flex flex-col lg:flex-row py-1">
                     <div className="flex flex-col flex-1 pr-8">
                       <div className="flex flex-row py-1">
-                        <div className="flex flex-col w-4 mr-4 items-center">
+                        <div className="flex flex-col w-4 mr-4">
                           <FontAwesomeIcon icon={faEarthAmericas} className="text-color-secondary mt-1" />
                         </div>
                         <div className="flex flex-col">
@@ -131,13 +141,13 @@ export default function UnpublishedPictureView ({ id }: { id: number }) {
                     </div>
                     <div className="flex flex-col flex-1">
                       <div className="flex flex-row py-1">
-                        <div className="flex flex-col w-4 mr-4 items-center">
+                        <div className="flex flex-col w-4 mr-4">
                           <FontAwesomeIcon icon={faPlane} className="text-color-secondary mt-1" />
                         </div>
                         <div className="flex flex-col">
-                          <span className="block">{data.aircraft_name }</span>
+                          <span className="block">{data.aircraft_name}</span>
                           { data.airline_name && (
-                            <span className="block">{data.airline_name}, {data.aircraft_registration}</span>
+                            <span className="block">{data.airline_name}{data.aircraft_registration && `, ${data.aircraft_registration}`}</span>
                           ) }
                         </div>
                       </div>
@@ -167,10 +177,9 @@ export default function UnpublishedPictureView ({ id }: { id: number }) {
                         <FontAwesomeIcon icon={faPuzzlePiece} className="text-color-secondary mt-1" />
                       </div>
                       <div>
-                        {data.addons.map((addon: {id: number, name: string}, i: number) => (
-                            <button className="inline-block px-3 btn-blue rounded-full !font-normal mr-1 mb-1" key={id+"-"+i.toString()}>{addon.name}</button>
-                          )
-                        )}
+                        {data.addons.map((addon: {id: number, name: string}) => (
+                          <button className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm" key={id+"-"+addon.id}>{addon.name}</button>
+                        ))}
                       </div>
                     </div>
                   )}
@@ -179,22 +188,17 @@ export default function UnpublishedPictureView ({ id }: { id: number }) {
                       <FontAwesomeIcon icon={faCopyright} className="text-color-secondary mt-1" />
                     </div>
                     <div className="flex flex-col">
-                      <span>
+                      <span onClick={(e) => {
+                        setAttributionModal(true)
+                      }} className="cursor-pointer">
                         {
                           data.usage_outside ?
                           'User allows to use this screenshot outside of SimPictures.' :
                           'User does not allow to use this screenshot outside of SimPictures.'
                         }
-                        
                       </span>
                     </div>
                   </div>
-                  {data.moderation_status !== "rejected" ? (
-                    <p className="text-md mt-2 italic text-color-secondary">Your picture is currently in line for review and approval</p>
-                  ) : (
-                    <p className="text-md mt-2 text-color-warning">Declined: {data.moderation_message}</p>
-                  )}
-                  
                 </div>
               </div>
             </div>

@@ -33,11 +33,7 @@ export interface pgFullPicture {
   arrival_airport_icao: string | null;
   arrival_airport_name: string | null;
   description: string;
-  user_id_mdb?: string | null;
-  airline_id_mdb?: string | null;
-  aircraft_id_mdb?: string | null;
   flightsim_short_name?: string | null;
-  id_mdb?: string | null;
   is_liked: boolean;
   like_count: number;
   comment_count: number;

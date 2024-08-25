@@ -22,7 +22,7 @@ export default function Checkbox({children, checked = false, id, name, onChange,
             onChange={handleChange}
             className="hidden"
         />
-        <span className={`w-6 h-6 inline-block mr-2 with-border ${message && "input-warning"} rounded-md transition duration-100 ease-in-out custom-checkbox-box`}></span>
+        <span className={`w-6 h-6 inline-block mr-2 with-border-active ${message && "input-warning"} rounded-lg custom-checkbox-box`}></span>
         <span className="">{children}</span>
         { required &&
           <>

@@ -26,6 +26,7 @@ import { displayDate } from '@/lib/displayDate';
 import { debounce } from '@/lib/debounce';
 import { pfpWithPreview } from '@/lib/profileImages';
 import Modal from '@/app/components/Modal';
+import { Interweave } from 'interweave'
 
 /**
  * A normal component of picture
@@ -87,24 +88,24 @@ export default function PictureView ({ id }: { id: number }) {
             </Modal>
             <ImageDisplay image={data.image} alt={"Image description"} aspectRatio={data.aspect_ratio} previewHash={previewHash} />
             <div className="pb-2">
-              <div className="px-6 pt-6">
+              <div className="px-6 pt-4">
                 <div className="relative">
                   <div className="flex flex-col sm:flex-row">
                     <div>
-                      <Link href={`/member/${data.user_username}`} className="flex flex-row group">
-                        <div className="mr-4">
-                          <div className="relative w-[50px] h-[50px] with-border-group rounded-full">
+                      <Link href={`/member/${data.user_username}`} className="flex flex-row group items-center">
+                        <div className="mr-3">
+                          <div className="relative w-10 h-10 rounded-full">
                             <Image {...(pfpWithPreview(data.user_pfp, data.user_pfp_preview_hash))} fill alt="profile picture" quality={100} className="rounded-full" />
                           </div>
                         </div>
                         <div>
-                          <span className="font-bold text-xl block whitespace-nowrap">{data.user_username}</span>
+                          <span className="font-bold block whitespace-nowrap">{data.user_username}</span>
                           <span className="text-color-secondary text-sm block whitespace-nowrap">{displayDate(new Date(data.created_at))}</span>
                         </div>
                       </Link>
                     </div>
-                    <div className="flex flex-row w-full mt-4 mb-2 sm:my-0 justify-between sm:justify-end">
-                      <div className="w-[50px] sm:ml-4 text-center text-sm text-color-secondary">
+                    <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end">
+                      <div className="w-10 sm:ml-4 text-center text-sm text-color-secondary">
                         { user ? (
                           <RoundedButton icon={!isLiked ? regularFaHeart : faHeart} onClick={debounce(async () => {
                             const result = await controlPictureLikes(data.id)
@@ -117,17 +118,17 @@ export default function PictureView ({ id }: { id: number }) {
                             }
                           }, 1000, true)} className={isLiked ? "!text-red" : "hover:!text-red"} />
                         ) : (
-                          <RoundedButtonLink icon={regularFaHeart} href="/auth/" className="with-border with-background with-text-color" />
+                          <RoundedButtonLink icon={regularFaHeart} href="/auth/" className="" />
                         )}
 
-                        <span>{likesNumber}</span>
+                        <span className="text-xs">{likesNumber}</span>
                       </div>
-                      <div className="w-[50px] ml-4 text-center text-sm text-color-secondary">
+                      <div className="w-10 ml-2 text-center text-sm text-color-secondary">
                         <RoundedButton icon={faLink} onClick={() => {
                           navigator.clipboard.writeText(`${process.env.NEXT_PUBLIC_BASE_URL}/picture/${data.id.toString()}`)
                         }} />
                       </div>
-                      <div className="w-[50px] ml-4 text-center">
+                      <div className="w-10 ml-2 text-center">
                         <RoundedButton icon={faEllipsis} className="block" onClick={() => setDropDownMenu(dropDownMenu => !dropDownMenu)} />
                         <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu}>
                           <StyledDropdownMenuButtonOption showMenu={dropDownMenu} setShowMenu={setDropDownMenu} icon={faCopy} text="Copy ID" onClick={() => {
@@ -140,11 +141,11 @@ export default function PictureView ({ id }: { id: number }) {
                 </div>
 
                 <div>
-                  <p className="text-lg">{data.description}</p>
+                  <Interweave content={data.description as string} className="text-md mt-1" />
                   <div className="flex flex-col lg:flex-row py-1">
                     <div className="flex flex-col flex-1 pr-8">
                       <div className="flex flex-row py-1">
-                        <div className="flex flex-col w-4 mr-4 items-center">
+                        <div className="flex flex-col w-4 mr-4">
                           <FontAwesomeIcon icon={faEarthAmericas} className="text-color-secondary mt-1" />
                         </div>
                         <div className="flex flex-col">
@@ -173,7 +174,7 @@ export default function PictureView ({ id }: { id: number }) {
                     </div>
                     <div className="flex flex-col flex-1">
                       <div className="flex flex-row py-1">
-                        <div className="flex flex-col w-4 mr-4 items-center">
+                        <div className="flex flex-col w-4 mr-4">
                           <FontAwesomeIcon icon={faPlane} className="text-color-secondary mt-1" />
                         </div>
                         <div className="flex flex-col">
@@ -210,7 +211,7 @@ export default function PictureView ({ id }: { id: number }) {
                       </div>
                       <div>
                         {data.addons.map((addon: {id: number, name: string}) => (
-                          <button className="inline-block px-3 btn-blue rounded-full !font-normal mr-1 mb-1" key={id+"-"+addon.id.toString()}>{addon.name}</button>
+                          <button className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm" key={id+"-"+addon.id}>{addon.name}</button>
                         ))}
                       </div>
                     </div>
@@ -222,7 +223,7 @@ export default function PictureView ({ id }: { id: number }) {
                     <div className="flex flex-col">
                       <span onClick={(e) => {
                         setAttributionModal(true)
-                      }} className="hover:underline cursor-pointer text-color-secondary">
+                      }} className="cursor-pointer">
                         {
                           data.usage_outside ?
                           'User allows to use this screenshot outside of SimPictures.' :

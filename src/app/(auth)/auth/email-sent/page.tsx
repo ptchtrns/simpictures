@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function EmailSent(){
     return(
         <>
-          <h1 className="text-4xl font-extrabold block mb-2">
+          <h1 className="text-3xl font-extrabold block mb-2">
             Welcome to SimPictures!
           </h1>
           <span className="text-base font-normal block mb-12">

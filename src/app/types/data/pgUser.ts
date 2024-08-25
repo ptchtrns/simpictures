@@ -17,7 +17,6 @@ export interface pgFullUser {
   home_airport_icao: string;
   pfp: string;
   pfp_preview_hash: string;
-  id_mdb?: string;
 }
 
 export interface pgUser {

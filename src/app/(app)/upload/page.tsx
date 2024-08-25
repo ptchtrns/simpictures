@@ -2,7 +2,7 @@ import UploadForm from "./form"
 import { checkAuth } from "@/app/actions/auth/checkAuth"
 import { redirect } from 'next/navigation'
 
-export const maxDuration = 60
+export const maxDuration = 30
 
 const Public = async () => {
   const user: any = await checkAuth()

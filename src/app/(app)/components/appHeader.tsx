@@ -7,7 +7,7 @@ import { AuthCheck, checkAuth } from '@/app/actions/auth/checkAuth'
 import { signOut } from '@/app/actions/auth/signOut'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faMagnifyingGlass, faRightToBracket, faRightFromBracket, faBell, faUser, faGear, faPlus, faHammer } from '@fortawesome/free-solid-svg-icons'
+import { faMagnifyingGlass, faRightToBracket, faRightFromBracket, faBell, faUser, faGear, faPlus, faHammer, faArrowRightToBracket } from '@fortawesome/free-solid-svg-icons'
 import { RoundedButtonLink } from '@/app/components/styledComponents/RoundedButton'
 import { StyledDropwdownMenu, StyledDropdownMenuLinkOption, StyledDropdownMenuFormButtonOption } from '@/app/components/styledComponents/Dropdown'
 
@@ -39,7 +39,7 @@ export default function AppHeader() {
 
       const handleScroll = () => {
         const currentScrollPos = window.scrollY || document.documentElement.scrollTop;
-        const change = (currentScrollPos - prevScrollPos) * 0.7;
+        const change = (currentScrollPos - prevScrollPos) * 0.85;
         prevScrollPos = currentScrollPos;
     
         setHeaderTop((headerTop) => {
@@ -47,8 +47,8 @@ export default function AppHeader() {
             return 0;
           } else if (headerTop - change >= 0) {
             return 0;
-          } else if (headerTop - change <= -88) {
-            return -88;
+          } else if (headerTop - change <= -66) {
+            return -66;
           } else {
             return headerTop - change;
           }
@@ -90,9 +90,9 @@ export default function AppHeader() {
 
     return (
       <>
-        <header className={`w-full py-4 fixed backdrop-blur-3xl bg-bw6/[.86] dark:bg-bw0/[.86] x-10 z-[20] px-3 sm:px-12 md:px-24 xl:px-32 2xl:px-0`} style={{top: headerTop+"px"}}>
+        <header className={`w-full py-3 fixed backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] x-10 z-[20] px-3 sm:px-12 md:px-24 xl:px-32 2xl:px-0`} style={{top: headerTop+"px"}}>
           <div className="flex items-center 2xl:w-[1300px] 2xl:mx-auto">
-            <Link href="/" className="flex items-center h-12 w-12 relative drop-shadow-xl">
+            <Link href="/" className="flex items-center h-10 w-10 relative drop-shadow-xl">
               <Image src="/logo-square-black.svg" alt="simpictures logo" fill />
             </Link>
             <div className="hidden sm:block absolute sm:relative sm:mx-auto sm:w-1/2">
@@ -104,9 +104,9 @@ export default function AppHeader() {
                 <RoundedButtonLink href="/upload" icon={faMagnifyingGlass} className="block sm:hidden" />
                 { user ? (
                   <>
-                    <RoundedButtonLink href="/upload" icon={faPlus} className="ml-3" />
+                    <RoundedButtonLink href="/upload" icon={faPlus} className="ml-3" contrast />
                     <button onClick={() => setShowUserMenu(!showUserMenu)} id="userMenuButton" className="ml-3 rounded-full">
-                      <div className="w-[50px] h-[50px] relative inline-block align-top border-2 border-bw5 dark:border-bw2 hover:border-bw4 rounded-full">
+                      <div className="w-10 h-10 relative inline-block align-top rounded-full">
                         <Image {...(pfpWithPreview(user.pfp, user.pfp_preview_hash))} fill alt="profile picture" className="rounded-full" />
                       </div>
                     </button>
@@ -119,11 +119,11 @@ export default function AppHeader() {
                   </>
                 ) : user === null ? (
                     <div className="flex items-center">
-                      <StyledButtonLink icon={faRightToBracket} href="/auth" btnClassName="btn btn-blue w-full" className="text-white" text="Sign Up" />
+                      <StyledButtonLink icon={faArrowRightToBracket} href="/auth" btnClassName="btn btn-blue w-full" className="text-white" text="Sign Up" />
                     </div>
                 ) : (
                   <>
-                    <div className="w-[50px] h-[50px] rounded-full animate-pulse border-2 border-bw5 dark:border-bw2 bg-bw4 dark:bg-bw1"></div>
+                    <div className="w-10 h-10 rounded-full animate-pulse bg-bw4 dark:bg-bw1"></div>
                   </>
                 ) }
             </div>

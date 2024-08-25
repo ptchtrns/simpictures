@@ -24,8 +24,7 @@ export async function getUser(ident: string | number, identType: string){
               u.home_airport_id,
               a.ident AS home_airport_icao, 
               u.pfp, 
-              u.pfp_preview_hash, 
-              u.id_mdb 
+              u.pfp_preview_hash
           FROM 
               users u
           LEFT JOIN 
@@ -49,8 +48,7 @@ export async function getUser(ident: string | number, identType: string){
               u.home_airport_id,
               a.ident AS home_airport_icao, 
               u.pfp, 
-              u.pfp_preview_hash, 
-              u.id_mdb 
+              u.pfp_preview_hash
           FROM 
               users u
           LEFT JOIN 

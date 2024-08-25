@@ -62,59 +62,91 @@ ul{
 }
 
 .block-element{
-  @apply bg-white dark:bg-bw1 rounded-2xl border-2 border-bw5 dark:border-bw2 overflow-visible;
+  @apply bg-white dark:bg-bw1 rounded-xl overflow-visible;
+}
+
+.btn-round {
+  @apply rounded-full w-10 h-10 relative text-bw2 dark:text-bw3 hover:text-bw0 dark:hover:text-bw4 inline-block align-top;
+}
+
+.btn-round-sm {
+  @apply rounded-full w-8 h-8 relative text-bw2 dark:text-bw3 hover:text-bw0 dark:hover:text-bw4 inline-block align-top;
+}
+
+.btn-round-normal {
+  @apply bg-bw6 hover:bg-bw6 dark:bg-bw1 dark:hover:bg-bw1;
+}
+
+.btn-round-sm-normal {
+  @apply bg-bw6 hover:bg-bw6 dark:bg-bw1 dark:hover:bg-bw1;
+}
+
+.btn-round-contrast {
+  @apply bg-white hover:bg-white dark:bg-bw1 dark:hover:bg-bw1;
+}
+
+.btn-round-sm-contrast {
+  @apply bg-white hover:bg-white dark:bg-bw1 dark:hover:bg-bw1;
 }
 
 .btn {
-    @apply inline-block border-2 pl-10 pr-4 py-2.5 rounded-2xl text-left border-bw2 hover:border-bw1 dark:hover:border-bw4 text-xl;
+    @apply inline-block pl-10 pr-4 py-2 rounded-xl text-left;
 }
 
 .btn-min {
-  @apply py-1 text-lg;
+  @apply py-0.5;
 }
 
 .btn-none {
-  @apply border-transparent font-normal border-2;
+  @apply border-transparent font-normal;
 }
 
 .btn-none:hover {
-  @apply border-bw5;
 }
 
 .btn-default{
-  @apply with-background with-border with-rounded;
+  @apply with-background with-rounded with-border-active;
 }
 
 .btn-blue {
-    @apply bg-bmain text-white border-bd1 border-2 hover:bg-bd1 hover:border-bd2 font-bold;
+    @apply bg-bmain text-white;
+}
+
+.btn-blue:active {
+  @apply bg-bd1;
 }
 
 .btn-blue[aria-disabled="true"] {
-    @apply bg-bb1 border-bmain !cursor-default;
+    @apply bg-bb1 !cursor-default;
 }
 
 .btn-red {
-  @apply bg-red text-white border-redder hover:bg-redder hover:border-redder border-2 font-bold;
+  @apply bg-red text-white;
+}
+
+
+.btn-red:active {
+  @apply bg-redder;
 }
 
 .btn-red[aria-disabled="true"] {
-  @apply bg-red border-red;
+  @apply bg-red;
 }
 
 .btn-green {
-    @apply bg-green text-white border-greener font-bold;
+    @apply bg-green text-white;
 }
 
-.btn-green:hover {
-    @apply bg-greener border-greenest;
+.btn-green:active {
+    @apply bg-greener;
 }
 
 .btn-green[aria-disabled="true"] {
-    @apply bg-greener border-greenest;
+    @apply bg-greener;
 }
 
 .form-input{
-    @apply pl-10 pr-3 text-xl py-2.5 dark:text-bw6 w-full;
+    @apply pl-10 pr-3 py-2 dark:text-bw6 w-full;
 }
 
 input[type="text"]::placeholder, input[type="search"]::placeholder, input[type="password"]::placeholder, textarea::placeholder{
@@ -122,15 +154,31 @@ input[type="text"]::placeholder, input[type="search"]::placeholder, input[type="
 }
 
 .with-border{
-  @apply outline-none border-2 border-bw5 dark:border-bw2 focus:border-bw4 dark:focus:border-bw4 hover:border-bw4 dark:hover:border-bw4;
+  @apply outline-none border border-bw5 dark:border-bw2;
 }
 
-.with-border-group{
-  @apply outline-none border-2 border-bw5 dark:border-bw2 focus:border-bw4 dark:focus:border-bw4 group-hover:border-bw4 dark:group-hover:border-bw4;
+.with-border-active{
+  @apply outline-none border border-bw5 dark:border-bw2 active:border-bw4 dark:active:border-bw3;
+}
+
+.with-border-group-active{
+  @apply outline-none border border-bw5 dark:border-bw2 active:border-bw4 dark:active:border-bw3;
+}
+
+.with-border-focus{
+  @apply outline-none border border-bw5 dark:border-bw2 focus:border-bw4 dark:focus:border-bw3;
+}
+
+.with-border-group-focus{
+  @apply outline-none border border-bw5 dark:border-bw2 focus:border-bw4 dark:focus:border-bw3;
+}
+
+.with-active-border{
+  @apply outline-none border border-bw4 dark:border-bw3;
 }
 
 .with-rounded{
-  @apply rounded-2xl;
+  @apply rounded-xl;
 }
 
 .with-background{
@@ -142,7 +190,7 @@ input[type="text"]::placeholder, input[type="search"]::placeholder, input[type="
 }
 
 .form-input-select{
-  @apply pl-3 pr-3 text-xl py-2.5 rounded-2xl border-bw5 hover:border-bw4 dark:border-bw2 dark:hover:border-bw3 bg-bw6 dark:bg-bw1 border-2 w-full;
+  @apply pl-3 pr-3 py-2 rounded-xl border-bw5 dark:border-bw2 bg-bw6 dark:bg-bw1 border w-full;
   appearance:none;
 }
 

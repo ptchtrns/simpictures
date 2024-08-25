@@ -14,11 +14,11 @@ const config: Config = {
       colors: {
         bw6: "#F9F9F9", // black-white 6
         bw5: "#ECECEC", // black-white 5
-        bw4: "#D1D1D1", // black-white 4
+        bw4: "#B5B5B5", // black-white 4 old D1D1D1
         bw3: "#9D9D9D", // black-white 3
-        bw2: "#606060", // black-white 2 old: 5E5E5E, second old: #4A4A4A
+        bw2: "#414141", // black-white 2 old: 5E5E5E, second old: #4A4A4A, third old: 606060
         bw1: "#222222", // black-white 1
-        bw0: "#181818", // black-white 0
+        bw0: "#151515", // black-white 0 old 181818
         bb3: "#C6E9F9", // blue (something with b) 3
         bb2: "#8BD2F0", // blue (something with b) 2
         bb1: "#47B5E4", // blue (something with b) 1

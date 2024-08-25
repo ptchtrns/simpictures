@@ -1,5 +1,6 @@
 "use client"
 
+import StyledInput from "@/app/components/styledComponents/StyledInput";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
@@ -11,8 +12,7 @@ export default function SearchBar ({onTop}: {onTop: boolean}) {
   const searchParams = useSearchParams();
   const [inputValue, setInputValue] = useState<string>(searchParams.get("q") as string || "")
 
-  const find = (e: any) => {
-    const newValue = e.target.value
+  const find = (newValue: any) => {
     setInputValue(newValue)
     if ((pathname !== "/find" && newValue !== "") || pathname === "/find") {
       router.push(`/find?q=${newValue}`);
@@ -21,10 +21,7 @@ export default function SearchBar ({onTop}: {onTop: boolean}) {
 
   return(
     <>
-      <div className="block relative">
-        <FontAwesomeIcon icon={faMagnifyingGlass} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-color-secondary" />
-        <input className={`form-input transition-colors duration-200 cursor-pointer with-border dark:bg-bw1 ${!onTop && "with-background" } with-rounded`} type="search" autoComplete="off" placeholder="Search (inop)" id="search" name="search" value={inputValue} onChange={find} />
-      </div>
+      <StyledInput icon={faMagnifyingGlass} type="text" placeholder="Type to search..." id="search" name="search" value={inputValue} onChange={find} noBottomMargin contrast />
     </>
   )
 }

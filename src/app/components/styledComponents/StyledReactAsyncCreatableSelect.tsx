@@ -19,6 +19,8 @@ export default function StyledReactAsyncCreatableSelect({
   message,
   value,
   onCreateOption,
+  label,
+  required,
 }: {
   isMulti?: boolean
   id: string
@@ -32,13 +34,26 @@ export default function StyledReactAsyncCreatableSelect({
   message?: string
   value?: any
   onCreateOption?: any
+  label?: string
+  required?: boolean
 }) {
   return (
     <div className="mb-4">
+      {label && (
+        <label htmlFor={id} className="block mb-2">
+          {label}
+          { required &&
+            <>
+              &nbsp;
+              <span className="text-color-warning">*</span>
+            </>
+          }
+        </label>
+      )}
       <div className="block relative">
         <FontAwesomeIcon
           icon={icon}
-          className="absolute left-4 top-[18px] pointer-events-none z-10"
+          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-10 text-xs"
           color="#5E5E5E"
         />
         <AsyncCreatableSelect
@@ -48,8 +63,10 @@ export default function StyledReactAsyncCreatableSelect({
           classNames={{
             container: (state) => '',
             control: (state) =>
-              `form-input with-rounded with-background with-border ${message && "input-warning"} ${
+              `form-input with-rounded with-background with-border-focus ${message && "input-warning"} ${
                 state.menuIsOpen && '!rounded-b-none hover:!cursor-text'
+              } ${
+                state.isFocused ? 'with-active-border' : 'with-border'
               }`,
             menu: (state) => 'block-element !rounded-t-none !border-t-0',
             option: (state) =>

@@ -47,16 +47,16 @@ export default function CommentDisplay ({comment}: {comment: string}) {
   }, [comment])
   const commentFormContext = useContext(CommentFormContext)
   return(
-    <div className="px-2 sm:px-3 py-3">
+    <div className="px-2 sm:px-2 py-2">
       <div className="flex flex-row">
         <div className="flex flex-row grow">
           <Link href={`/member/${commentObject.user_username}`} className="flex flex-row items-start group">
-            <div className="relative w-10 h-10 with-border-group rounded-full mr-2">
+            <div className="relative w-8 h-8 mt-0.5 with-border-group rounded-full mr-2">
               <Image {...(pfpWithPreview(commentObject.user_pfp, commentObject.user_pfp_preview_hash))} fill alt="profile picture" quality={100} className="rounded-full" />
             </div>
-            <div className="flex flex-col text-sm">
-              <span className="font-bold block">{commentObject.user_username}</span>
-              <span className="text-color-secondary text-sm block">{displayDate(new Date(commentObject.created_at))}</span>
+            <div className="flex flex-col">
+              <span className="font-bold block text-sm">{commentObject.user_username}</span>
+              <span className="text-color-secondary text-xs block">{displayDate(new Date(commentObject.created_at))}</span>
             </div>
           </Link>
         </div>
@@ -114,7 +114,7 @@ export default function CommentDisplay ({comment}: {comment: string}) {
         )}
       </div>
     </div>
-    <div className="mt-1">
+    <div className="">
       <p>{!commentObject.is_deleted ? commentObject.content : (<span className="italic text-color-secondary">Comment deleted</span>)}</p>
     </div>
   </div>

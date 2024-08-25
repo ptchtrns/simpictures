@@ -52,37 +52,39 @@ export default function ListPictures({filter, isPublished = "published", submiss
     }, 1000)
   }, [fetchInProgress])
   return (
-    <UserProvider>
-      <PicturesContext.Provider value={{ pictures: pictures, setPictures: setPictures, setPage: setPage }}>
-        {pictures.map((picture) => {
-          if(submissionMode)
-            return <SubmissionPictureView id={picture.id} key={picture.id.toString()} /> 
-          else if(picture.is_published)
-            return <PictureView id={picture.id} key={picture.id.toString()} />
-          else
-            return <UnpublishedPictureView id={picture.id} key={picture.id.toString()} /> 
-        })}
-{/*         {page === 0 && (
-          <>
-            <div className="block-element mb-4">
-              <PictureSkeleton />
+    <div style={{overflowAnchor: "none"}}>
+      <UserProvider>
+        <PicturesContext.Provider value={{ pictures: pictures, setPictures: setPictures, setPage: setPage }}>
+          {pictures.map((picture) => {
+            if(submissionMode)
+              return <SubmissionPictureView id={picture.id} key={picture.id.toString()} /> 
+            else if(picture.is_published)
+              return <PictureView id={picture.id} key={picture.id.toString()} />
+            else
+              return <UnpublishedPictureView id={picture.id} key={picture.id.toString()} /> 
+          })}
+  {/*         {page === 0 && (
+            <>
+              <div className="block-element mb-4">
+                <PictureSkeleton />
+              </div>
+              <div className="block-element mb-4">
+                <PictureSkeleton />
+              </div>
+            </>
+          )} */}
+          { !isEnded && (
+            <div className="">
+              <div className="block-element mb-4">
+                <PictureSkeleton />
+              </div>
+              <div className="block-element mb-4">
+                <PictureSkeleton />
+              </div>
             </div>
-            <div className="block-element mb-4">
-              <PictureSkeleton />
-            </div>
-          </>
-        )} */}
-        { !isEnded && (
-          <div className="">
-            <div className="block-element mb-4">
-              <PictureSkeleton />
-            </div>
-            <div className="block-element mb-4">
-              <PictureSkeleton />
-            </div>
-          </div>
-        ) }
-      </PicturesContext.Provider>
-    </UserProvider>
+          ) }
+        </PicturesContext.Provider>
+      </UserProvider>
+    </div>
   )
 }

@@ -109,7 +109,7 @@ export async function signIn(
                     ORDER BY created_at DESC
                     LIMIT 3
                 ) AS last_five_attempts
-                WHERE successful = true
+                WHERE successful <> false
             )
             THEN false
             ELSE true

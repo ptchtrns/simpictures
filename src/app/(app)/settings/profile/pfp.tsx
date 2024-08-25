@@ -160,14 +160,14 @@ const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpS
 
   return(
     <>
-      <label>
+      <label className="mb-2 block">
         Profile picture
       </label>
-      <div className="mb-2">
+      <div className="mb-4">
         <div className="inline-block align-top w-full md:w-1/2 xl:w-1/3 mb-2 md:mb-0">
-          <div className="relative border-2 border-bw5 dark:border-bw2 rounded-2xl overflow-hidden h-56 bg-bw6 dark:bg-bw1 flex items-center justify-center">
+          <div className="relative border border-bw5 dark:border-bw2 rounded-xl overflow-hidden h-56 bg-bw6 dark:bg-bw1 flex items-center justify-center">
             { pfpSrc ? (
-              <Image src={pfpSrc} width={500} height={500} alt="User's profile image" style={{objectFit: 'cover'}} className="block my-auto w-36 h-36 mx-auto rounded-full border-2 border-bw5 dark:border-bw2" />
+              <Image src={pfpSrc} width={500} height={500} alt="User's profile image" style={{objectFit: 'cover'}} className="block my-auto w-36 h-36 mx-auto rounded-full" />
             ) : '' }
           </div>
         </div><div className="inline-block align-top md:pl-6 w-full md:w-1/2 xl:w-2/3">

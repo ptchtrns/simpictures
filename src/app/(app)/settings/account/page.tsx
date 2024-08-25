@@ -29,27 +29,23 @@ export default async function MemberData() {
 
   return (
     <>
-      <h2 className="text-xl font-bold">Your e-mail</h2>
-      <StyledInput icon={faEnvelope} type="text" placeholder="E-mail" id="email" name="email" value={user.email} disabled />
-      <h2 className="text-xl font-bold">Change password</h2>
+      <h2 className="text-xl font-bold">E-mail</h2>
+      <StyledInput label="Your e-mail" icon={faEnvelope} type="text" placeholder="E-mail" id="email" name="email" value={user.email} disabled />
+      <h2 className="text-xl font-bold">Password</h2>
       <ChangePassword />
-      <h2 className="text-xl font-bold">Data and privacy</h2>
-      <div>
-        <Link href="/auth/delete" className="text-red font-bold">
-          <FontAwesomeIcon
-            icon={faRightFromBracket}
-            />&nbsp;
-          Log out from all devices, including the current one
-        </Link>
-      </div>
-      <div>
-        <Link href="/auth/delete" className="text-red font-bold">
-          <FontAwesomeIcon
-            icon={faTrashCan}
-            />&nbsp;
-          Delete my account and all of its data
-        </Link>
-      </div>
+      <h2 className="text-xl font-bold mt-4">Actions</h2>
+      <Link href="/auth/delete" className="text-red font-bold block mt-1">
+        <FontAwesomeIcon
+          icon={faRightFromBracket}
+          />&nbsp;
+        Log out from all devices, including the current one
+      </Link>
+      <Link href="/auth/delete" className="text-red font-bold block mt-1">
+        <FontAwesomeIcon
+          icon={faTrashCan}
+          />&nbsp;
+        Delete my account and all of its data
+      </Link>
     </>
   )
 }

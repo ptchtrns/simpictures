@@ -31,7 +31,7 @@ export async function createNewSession(userId: any, platform: string) {
         const sixtyDaysFromNow: Date = new Date();
         sixtyDaysFromNow.setDate(sixtyDaysFromNow.getDate() + 60);
 
-        await client.query(`INSERT INTO sessions (user_id, uuid, ip, location, platform, until, user_id_mdb) VALUES ($1, $2, $3, $4, $5, $6, $7) `, [userId, newUuid, ip, location, platform, sixtyDaysFromNow, userId.toString()])
+        await client.query(`INSERT INTO sessions (user_id, uuid, ip, location, platform, until) VALUES ($1, $2, $3, $4, $5, $6) `, [userId, newUuid, ip, location, platform, sixtyDaysFromNow])
 
         const jwtPayload = {
         uuid: newUuid,

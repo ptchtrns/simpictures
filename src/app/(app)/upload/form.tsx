@@ -78,7 +78,7 @@ function SubmitButton(){
   const { step, setStep } = useContext(UploadContext)
   return (
     <>
-      { !pending && <StyledButton icon={faAngleLeft} text="Back" buttonClassName="" className="inline-block" onClick={() => setStep(2)} /> }
+      { !pending && <StyledButton icon={faAngleLeft} text="Back" buttonClassName="with-border-active with-rounded" className="inline-block" onClick={() => setStep(2)} /> }
       { step === 4 && <StyledButton icon={faCheck} text={pending ? "Submitting..." : "Submit"} buttonClassName="btn-blue" className="text-white inline-block ml-2" submit disabled={pending} /> }
     </>
   )
@@ -198,13 +198,13 @@ export default function UploadForm(){
             ) }
             { step === 2 && (
               <div className="grow">
-                <StyledButton icon={faCrop} text="3/2" buttonClassName="" className="inline-block mr-2" onClick={() => setRatio(3/2)} />
-                <StyledButton icon={faCrop} text="16/10" buttonClassName="" className="inline-block mr-2" onClick={() => setRatio(16/10)} />
-                <StyledButton icon={faCrop} text="16/9" buttonClassName="" className="inline-block mr-2" onClick={() => setRatio(16/9)} />
-                <StyledButton icon={faCrop} text="21/9" buttonClassName="" className="inline-block" onClick={() => setRatio(64/27)} />
+                <StyledButton icon={faCrop} text="3/2" buttonClassName="with-border-active with-rounded" className="inline-block mr-2" onClick={() => setRatio(3/2)} />
+                <StyledButton icon={faCrop} text="16/10" buttonClassName="with-border-active with-rounded" className="inline-block mr-2" onClick={() => setRatio(16/10)} />
+                <StyledButton icon={faCrop} text="16/9" buttonClassName="with-border-active with-rounded" className="inline-block mr-2" onClick={() => setRatio(16/9)} />
+                <StyledButton icon={faCrop} text="21/9" buttonClassName="with-border-active with-rounded" className="inline-block" onClick={() => setRatio(64/27)} />
               </div>
             )}
-            { step === 2 && <StyledButton icon={faXmark} text="Cancel" buttonClassName="" className="inline-block" onClick={() => setStep(1)} /> }
+            { step === 2 && <StyledButton icon={faXmark} text="Cancel" buttonClassName="with-border-active with-rounded" className="inline-block" onClick={() => setStep(1)} /> }
             { step === 2 && <StyledButton icon={faAngleRight} text="Next" buttonClassName="btn-blue" className="text-white inline-block ml-2" onClick={() => setStep(step+1)} /> }
             { (step === 3 || step === 4) && <SubmitButton /> }
           </div>

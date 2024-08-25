@@ -19,15 +19,15 @@ export default function Settings ({children}: {children: ReactNode}) {
           <StyledHorizontalMenuButtonLink icon={faGear} href="/settings/account" text="Account" isExternal={false} className="block 2xl:hidden" />
           <StyledVerticalMenuButton icon={faTicket} text="Support" className="hidden 2xl:block" onClick={() => setModal(true)} />
           <StyledHorizontalMenuButton icon={faTicket} text="Support" className="block 2xl:hidden" onClick={() => setModal(true)} />
-          <StyledVerticalMenuButtonLink icon={faCircleInfo} href="/policies" text="Information" isExternal={true} className="hidden 2xl:block" />
-          <StyledHorizontalMenuButtonLink icon={faCircleInfo} href="/policies" text="Information" isExternal={true} className="block 2xl:hidden" />
+          <StyledVerticalMenuButtonLink icon={faCircleInfo} href="https://www.simpictures.com/policies/" text="Policies" isExternal={true} className="hidden 2xl:block" />
+          <StyledHorizontalMenuButtonLink icon={faCircleInfo} href="https://www.simpictures.com/policies/" text="Policies" isExternal={true} className="block 2xl:hidden" />
         </nav>
         <div className="block-element px-6 py-8 w-full">{children}</div>
       </div>
       <Modal isOpen={modal} onClose={() => setModal(false)}>
         <span className="text-4xl dark:text-white mb-2"><FontAwesomeIcon icon={faHeadset} /></span>
         <h2 className="text-2xl font-bold dark:text-white mb-2">Need help?</h2>
-        <p className="dark:text-white"><StyledLink isExternal href="mailto:contact@simpictures.atlassian.net">Reach out</StyledLink> at <span className="font-bold">contact@simpictures.atlassian.net</span></p>
+        <p className="dark:text-white"><StyledLink isExternal href="mailto:support@simpictures.com">Reach out</StyledLink> at <span className="font-bold">support@simpictures.com</span></p>
       </Modal>
     </>
   )

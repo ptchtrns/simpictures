@@ -14,7 +14,7 @@ export default function StyledRadio({name, text, value, checked, onChange}: {nam
             className="hidden"
             value={value}
         />
-        <span className="w-6 h-6 inline-block mr-2 with-border rounded-full transition duration-100 ease-in-out custom-radio-box"></span>
+        <span className="w-6 h-6 inline-block mr-2 with-border-active rounded-full transition duration-100 ease-in-out custom-radio-box"></span>
         <span className="">{text}</span>
       </label>
     </>

@@ -18,7 +18,9 @@ export default function StyledReactAsyncSelect({
   onChange,
   placeholder,
   message,
-  value
+  value,
+  label,
+  required
 }: {
   isMulti?: boolean
   id: string
@@ -31,6 +33,8 @@ export default function StyledReactAsyncSelect({
   placeholder?: string
   message?: string
   value?: any
+  label?: string
+  required?: boolean
 }) {
   const selectInputRef = useRef<any>();
 
@@ -39,10 +43,21 @@ export default function StyledReactAsyncSelect({
   };
   return (
     <div className="mb-4">
+      {label && (
+        <label htmlFor={id} className="block mb-2">
+          {label}
+          { required &&
+            <>
+              &nbsp;
+              <span className="text-color-warning">*</span>
+            </>
+          }
+        </label>
+      )}
       <div className="block relative">
         <FontAwesomeIcon
           icon={icon}
-          className="absolute left-4 top-[18px] pointer-events-none z-10"
+          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-10 text-xs"
           color="#5E5E5E"
         />
         <AsyncSelect
@@ -53,8 +68,10 @@ export default function StyledReactAsyncSelect({
           classNames={{
             container: (state) => '',
             control: (state) =>
-              `form-input with-rounded with-background with-border ${message && "input-warning"} ${
+              `form-input with-rounded with-background ${message && "input-warning"} ${
                 state.menuIsOpen && '!rounded-b-none hover:!cursor-text'
+              } ${
+                state.isFocused ? 'with-active-border' : 'with-border'
               }`,
             menu: (state) => 'block-element !rounded-t-none !border-t-0',
             option: (state) =>
@@ -81,7 +98,7 @@ export default function StyledReactAsyncSelect({
           isMulti={isMulti}
           ref={selectInputRef}
         />
-        <button type="button" onClick={onClear} className="absolute right-4 top-[16px] text-color-secondary">
+        <button type="button" onClick={onClear} className="absolute right-4 top-1/2 -translate-y-1/2 text-color-secondary">
           <FontAwesomeIcon icon={faXmark} />
         </button>
       </div>

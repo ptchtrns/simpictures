@@ -5,7 +5,7 @@ export default function ImageDisplay({image, alt, aspectRatio, previewHash, noRo
   
   return(
     <div className={`w-full relative`} style={{aspectRatio: aspectRatio}}>
-      <Image src={src} alt={alt} fill={true} className={`object-contain ${!noRounded && "rounded-[14px]"}`} placeholder="blur" blurDataURL={previewHash} />
+      <Image src={src} alt={alt} fill={true} className={`object-contain ${!noRounded && "rounded-[11px]"}`} placeholder="blur" blurDataURL={previewHash} />
     </div>
   )
 }

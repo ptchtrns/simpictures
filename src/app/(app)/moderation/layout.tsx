@@ -17,7 +17,8 @@ import {
   faBookOpen,
   faBook,
   faClockRotateLeft,
-  faEye
+  faEye,
+  faToolbox
 } from "@fortawesome/free-solid-svg-icons";
 import { StyledHorizontalMenuButtonLink, StyledVerticalMenuButtonLink } from "@/app/components/styledComponents/NavigationBar";
 import { faSlack } from "@fortawesome/free-brands-svg-icons";
@@ -54,6 +55,7 @@ export default function RootLayout({
           <MenuButton linkTo="https://www.notion.so/cf5aa01ccd91468e85533b37fd46f8a4" linkText="Notion" icon={faBook} isExternal={true} />
           <MenuButton linkTo="https://simpictures.slack.com/" linkText="Slack" icon={faSlack} isExternal={true} />
           <MenuButton linkTo="https://supabase.com/dashboard/project/awsmwpnazybodagmclgp/editor" linkText="Supabase" icon={faDatabase} isExternal={true} />
+          <MenuButton linkTo="https://simpictures.retool.com/apps/d9891066-5814-11ef-8b28-9764c8047f2d/SimPictures%20moderation" linkText="Retool" icon={faToolbox} isExternal={true} />
           <div className="mt-4 mb-2 font-bold hidden 2xl:block">External resources</div>
           <MenuButton linkTo="https://www.icao.int/publications/doc8643/pages/search.aspx" linkText="ICAO Database" icon={faPlane} isExternal={true} />
           <MenuButton linkTo="https://www.airfleets.net/flightlog/search.htm" linkText="Airfleets Flightlog" icon={faClockRotateLeft} isExternal={true} />

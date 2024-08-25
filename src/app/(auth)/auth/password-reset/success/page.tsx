@@ -5,6 +5,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link"
 import { Metadata } from "next"
+import AuthBackButton from "../../AuthBackButton";
 
 export const metadata: Metadata = {
   title: "E-mail sent"
@@ -13,15 +14,8 @@ export const metadata: Metadata = {
 export default async function EmailSent(){
     return(
         <>
-          <div className="relative h-14 py-2 mb-6">
-            <Link href="/auth/">
-              <FontAwesomeIcon
-                icon={faAngleLeft}
-                className="absolute m-auto top-0 bottom-0 text-2xl"
-              />
-            </Link>
-          </div>
-          <h1 className="text-4xl font-extrabold block mb-2">
+          <AuthBackButton />
+          <h1 className="text-3xl font-extrabold block mb-2">
             E-mail sent!
           </h1>
           <span className="text-base font-normal block mb-12">

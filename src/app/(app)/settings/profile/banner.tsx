@@ -229,14 +229,14 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
 
   return(
     <>
-      <label>
+      <label className="mb-2 block">
         Banner
       </label>
-      <div className="mb-2">
+      <div className="mb-4">
         <div className="inline-block align-top w-full md:w-1/2 xl:w-1/3 mb-2 md:mb-0">
-          <div className={`relative border-2 border-bw5 dark:border-bw2 rounded-2xl overflow-hidden ${showBannerImage ? 'bg-bw6 dark:bg-bw1' : ''} h-56 flex items-center justify-center`}>
+          <div className={`relative border border-bw5 dark:border-bw2 with-rounded overflow-hidden ${showBannerImage ? 'bg-bw6 dark:bg-bw1' : ''} h-56 flex items-center justify-center`}>
             {showBannerImage && bannerImage ? (
-              <Image src={bannerImage} width={1000} height={1000} alt="User's banner image" style={{objectFit: 'cover'}} className="block w-full" />
+              <Image src={bannerImage} width={1000} height={1000} alt="User's banner image" style={{objectFit: 'cover'}} className="block w-full with-rounded" />
             ) : (
               <div className={`h-56 w-full`} style={{backgroundColor: color}}></div>
             )}

@@ -16,6 +16,7 @@ import StyledInput from "@/app/components/styledComponents/StyledInput";
 import FormMessage from "@/app/components/FormMessage";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { useEffect, useRef } from "react";
+import AuthBackButton from "../AuthBackButton";
 
 
 function SubmitButton() {
@@ -55,15 +56,8 @@ export default function ResetLinkForm(){
 
     return(
       <>
-      <div className="relative h-14 py-2 mb-6">
-        <Link href="/auth/">
-          <FontAwesomeIcon
-            icon={faAngleLeft}
-            className="absolute m-auto top-0 bottom-0 text-2xl"
-          />
-        </Link>
-      </div>
-      <h1 className="text-4xl font-extrabold block mb-2">
+      <AuthBackButton />
+      <h1 className="text-3xl font-extrabold block mb-2">
         Password reset
       </h1>
       <span className="text-base font-normal block mb-6">
@@ -71,10 +65,10 @@ export default function ResetLinkForm(){
       </span>
       <form action={formAction}>
         <div className="mt-2">
-          <label htmlFor="email" className="mb-2 block">E-mail</label>
-          <StyledInput icon={faEnvelope} type="text" placeholder="E-mail" id="email" name="email" required={true} maxLength={100} message={state?.email} />
+          <StyledInput icon={faEnvelope} type="text" placeholder="E-mail" id="email" name="email" required={true} maxLength={100} message={state?.email} label="E-mail" />
         </div>
         <div className="mb-4">
+          <label className="block mb-2">Confirm you are human</label>
           <HCaptcha
             sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
             ref={hcaptchaRef}

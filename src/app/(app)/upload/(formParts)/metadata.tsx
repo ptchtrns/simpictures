@@ -22,6 +22,7 @@ import {
   faClock,
   faPuzzlePiece,
   faRoute,
+  faAlignLeft,
 } from '@fortawesome/free-solid-svg-icons'
 import {
   getAddons,
@@ -241,13 +242,14 @@ export default function MetadataPart() {
           src={croppedImagePreviewURL}
           alt="Image preview"
           fill={true}
-          className="object-contain rounded-2xl"
+          className="object-contain rounded-lg"
         />
       </div>
       <FormMessage>{state.picture}</FormMessage>
       <div>
-        <label>Flight simulator<span className="text-color-warning">*</span></label>
         <StyledReactAsyncSelect
+          label="Flight simulator"
+          required
           id="flightsimSelect"
           cacheOptions
           loadOptions={loadFlightsimOptions}
@@ -267,10 +269,11 @@ export default function MetadataPart() {
       </div>
       {flightsim && (
         <div key={rerenderKey}>
-          <div className="flex">
-            <div className="flex-1 pr-4">
-              <label>Aircraft<span className="text-color-warning">*</span></label>
+          <div className="flex flex-col lg:flex-row">
+            <div className="flex-1 lg:pr-4">
               <StyledReactAsyncCreatableSelect
+                label="Aircraft"
+                required
                 id="aircraftSelect"
                 cacheOptions
                 loadOptions={loadAircraftOptions}
@@ -291,8 +294,8 @@ export default function MetadataPart() {
               />
             </div>
             <div className="flex-1">
-              <label>Aircraft registration</label>
               <StyledInput
+                label="Aircraft registration"
                 icon={faPlane}
                 type="text"
                 placeholder="OY-GKN"
@@ -310,8 +313,8 @@ export default function MetadataPart() {
             </div>
           </div>
           <div>
-            <label>Airline type<span className="text-color-warning">*</span></label>
-            <div className="mb-1 flex flex-row space-x-4">
+            <label className="mb-2 block">Airline type<span className="text-color-warning">*</span></label>
+            <div className="mb-4 flex flex-row space-x-4">
               <div>
                 <StyledRadio
                   name="airlineType"
@@ -334,8 +337,9 @@ export default function MetadataPart() {
           </div>
           {isAirline && (
             <div>
-              <label>Airline*</label>
               <StyledReactAsyncCreatableSelect
+                label="Airline"
+                required
                 id="airlineSelect"
                 cacheOptions
                 loadOptions={loadAirlineOptions}
@@ -357,10 +361,10 @@ export default function MetadataPart() {
               />
             </div>
           )}
-          <div className="flex">
-            <div className="flex-1 pr-4">
-              <label>Departure</label>
+          <div className="flex flex-col lg:flex-row">
+            <div className="flex-1 lg:pr-4">
               <StyledReactAsyncSelect
+                label="Departure"
                 id="departureSelect"
                 cacheOptions
                 loadOptions={loadDepartureOptions}
@@ -380,8 +384,8 @@ export default function MetadataPart() {
               />
             </div>
             <div className="flex-1">
-              <label>Arrival</label>
               <StyledReactAsyncSelect
+                label="Arrival"
                 id="arrivalSelect"
                 cacheOptions
                 loadOptions={loadArrivalOptions}
@@ -401,10 +405,10 @@ export default function MetadataPart() {
               />
             </div>
           </div>
-          <div className="flex">
-            <div className="flex-1 pr-4">
-              <label>Flight number</label>
+          <div className="flex flex-col lg:flex-row">
+            <div className="flex-1 lg:pr-4">
               <StyledInput
+                label="Flight number"
                 icon={faHashtag}
                 type="text"
                 placeholder="BAW996"
@@ -421,8 +425,8 @@ export default function MetadataPart() {
               />
             </div>
             <div className="flex-1">
-              <label>Callsign</label>
               <StyledInput
+                label="Callsign"
                 icon={faWalkieTalkie}
                 type="text"
                 placeholder="BAW96E"
@@ -437,10 +441,10 @@ export default function MetadataPart() {
               />
             </div>
           </div>
-          <div className="flex">
-            <div className="flex-1 pr-4">
-              <label>Flight time</label>
+          <div className="flex flex-col lg:flex-row">
+            <div className="flex-1 lg:pr-4">
               <StyledInput
+                label="Flight time"
                 icon={faClock}
                 type="text"
                 placeholder="0000"
@@ -459,8 +463,8 @@ export default function MetadataPart() {
               />
             </div>
             <div className="flex-1">
-              <label>Flight distance</label>
               <StyledInput
+                label="Flight distance"
                 icon={faRoute}
                 type="text"
                 placeholder="0nm"
@@ -472,10 +476,11 @@ export default function MetadataPart() {
               />
             </div>
           </div>
-          <div className="flex">
-            <div className="flex-1 pr-4">
-              <label>Location prefix<span className="text-color-warning">*</span></label>
+          <div className="flex flex-col lg:flex-row">
+            <div className="flex-1 lg:pr-4">
               <StyledReactSelect
+                label="Locaion prefix"
+                required
                 id="locationPrefix"
                 options={locationPrefixOptionsArray}
                 icon={faLocationDot}
@@ -487,8 +492,9 @@ export default function MetadataPart() {
             </div>
             {locationType !== 'cruise' && locationType && (
               <div className="flex-1">
-                <label>Location ICAO<span className="text-color-warning">*</span></label>
                 <StyledReactAsyncSelect
+                  label="Location ICAO"
+                  required
                   id="locationAirportselect"
                   cacheOptions
                   loadOptions={loadLocationAirportOptions}
@@ -511,6 +517,8 @@ export default function MetadataPart() {
               <div className="flex-1">
                 <label>Custom location<span className="text-color-warning">*</span></label>
                 <StyledInput
+                  label="Custom location"
+                  required
                   icon={faLocationDot}
                   type="text"
                   placeholder="The Pacific Ocean"
@@ -525,8 +533,8 @@ export default function MetadataPart() {
             {!locationType && <div className="flex-1"></div>}
           </div>
           <div>
-            <label>Addons</label>
             <StyledReactAsyncCreatableSelect
+              label="Addons"
               id="addonsSelect"
               cacheOptions
               loadOptions={loadAddonsOptions}
@@ -549,9 +557,9 @@ export default function MetadataPart() {
             />
           </div>
           <div>
-            <label>Description</label>
             <StyledTextarea
-              icon={faLocationDot}
+              label="Description"
+              icon={faAlignLeft}
               placeholder="Write a description"
               id="description"
               name="description"
@@ -561,7 +569,7 @@ export default function MetadataPart() {
             />
           </div>
           <div>
-            <div className="mb-2"><Checkbox checked={false} id="usageOutside" name="usageOutside" onChange={() => {}}>I allow this picture to be used outside of SimPictures</Checkbox></div>
+            <div className="mb-4"><Checkbox checked={false} id="usageOutside" name="usageOutside" onChange={() => {}}>I allow this picture to be used outside of SimPictures</Checkbox></div>
             <div><Checkbox checked={false} id="agree" name="agree" onChange={(val) => setAgree(val)} message={state.agree} required>I have read and agree to <StyledLink href="/policies/guidelines" withIcon isExternal>Guidelines</StyledLink> </Checkbox></div>
           </div>
           <div>

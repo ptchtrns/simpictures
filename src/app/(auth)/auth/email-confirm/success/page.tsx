@@ -15,12 +15,12 @@ export const metadata: Metadata = {
 export default async function EmailSent(){
     return(
         <>
-          <h1 className="text-4xl font-extrabold block mb-2">
+          <h1 className="text-3xl font-extrabold block mb-2">
             E-mail verified!
           </h1>
-          <span className="text-base font-normal block mb-12">
+          <p className="text-base font-normal block mb-12">
             You can now use your account
-          </span>
+          </p>
           <FontAwesomeIcon icon={faEnvelope} className="text-8xl block text-center w-full" />
           <div className="block relative mb-4 mt-12">
             <FontAwesomeIcon

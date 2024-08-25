@@ -17,8 +17,9 @@ export default function StyledTextarea({
   defaultValue,
   onChange,
   autoComplete,
-  required,
   message,
+  label,
+  required
 }: {
   icon: any
   className?: string
@@ -30,8 +31,9 @@ export default function StyledTextarea({
   defaultValue?: string
   onChange?: any
   autoComplete?: string
-  required?: boolean
   message?: string
+  label?: string
+  required?: boolean
 }) {
   const [inputValue, setInputValue] = useState(defaultValue)
 
@@ -45,14 +47,25 @@ export default function StyledTextarea({
 
   return (
     <div className="mb-4">
+      {label && (
+        <label htmlFor={id} className="block mb-2">
+          {label}
+          { required &&
+            <>
+              &nbsp;
+              <span className="text-color-warning">*</span>
+            </>
+          }
+        </label>
+      )}
       <div className="block relative">
         <FontAwesomeIcon
           icon={icon}
-          className="absolute left-4 top-5 pointer-events-none"
+          className="absolute left-4 top-4 pointer-events-none text-xs"
           color="#5E5E5E"
         />
         <textarea
-          className={`form-input with-border with-rounded with-background overflow-auto min-h-18 ${message && "input-warning"}`}
+          className={`form-input with-border-focus with-rounded with-background overflow-auto min-h-18 ${message && "input-warning"}`}
           placeholder={placeholder}
           rows={rows}
           name={name}

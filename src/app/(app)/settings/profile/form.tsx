@@ -21,6 +21,8 @@ import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { pgUser } from "@/app/types/data/pgUser";
 import { requestPresignedUrl } from "@/app/actions/picture/manage/requestPresignedUrl";
 import resetFields from "@/lib/resetFields";
+import { getUser } from "@/app/actions/user/getUser";
+import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 
 const initialState = {
   banner: "",
@@ -74,7 +76,26 @@ function SubmitButton({ showSubmitButton }: { showSubmitButton: boolean }) {
   );
 }
 
-export default function GeneralForm({user}: {user: string}){
+export default function GeneralFormPage({userId}: {userId: string}){
+  const [userObject, setUserObject] = useState()
+
+  useEffect(() => {
+    const fetch = async () => {
+      const res = await getUser(userId, 'id')
+      setUserObject(res && JSON.parse(res))
+    }
+    fetch()
+  }, [])
+
+  if(userObject) return <GeneralForm user={JSON.stringify(userObject)} />
+  else return (
+    <div className="my-32">
+      <LoadingAnimationCircle />
+    </div>
+  )
+}
+
+function GeneralForm({user}: {user: string}){
   const userObject: pgUser = JSON.parse(user)
 
   const updateProfileHandler = async (prevState: any, formData: FormData) => {
@@ -216,10 +237,10 @@ export default function GeneralForm({user}: {user: string}){
   }, [state, state.result, bio, homeAirportId, quickBio]) // both state and state.result are required
   
   useEffect(() => {
-    console.log(defaultHomeAirportId, homeAirportId)
+    const strictTrim = (str: string) => str.replace(/^\s+|\s+$/g, '');
     if(
       defaultQuickBio !== quickBio ||
-      defaultBio !== bio ||
+      strictTrim(defaultBio) !== strictTrim(bio) ||
       defaultHomeAirportId !== homeAirportId ||
       !isBannerDefault ||
       !isPfpDefault
@@ -246,22 +267,12 @@ export default function GeneralForm({user}: {user: string}){
     <form action={formAction}>
       <BannerPart user={JSON.stringify(userObject)} sendBannerState={sendBannerState} ref={bannerPartRef} state={state} />
       <PfpPart user={JSON.stringify(userObject)} sendPfpState={sendPfpState} ref={pfpPartRef} state={state} />
-      <label htmlFor="quickBio">
-        Quick bio
-      </label>
-      <StyledInput icon={faQuoteLeft} className="" type="text" placeholder="Quick bio" id="quickBio" name="quickBio" maxLength={50} defaultValue={defaultQuickBio} onChange={(value: string) => quickBioChange(value)} autoComplete="off" />
+      <StyledInput label="Quick bio" message={state.quickBio} icon={faQuoteLeft} className="" type="text" placeholder="Quick bio" id="quickBio" name="quickBio" maxLength={50} defaultValue={defaultQuickBio} onChange={(value: string) => quickBioChange(value)} autoComplete="off" />
       <div className="w-full text-right"><span id="current">{quickBioCount}</span><span id="maximum">/50</span></div>
-      <p aria-live="polite" className="text-red">{state.quickBio}</p>
-      <label htmlFor="bio">
-        Bio
-      </label>
-      <StyledTextarea icon={faFont} className="" rows={8} placeholder="Full bio" id="bio" name="bio" maxLength={500} defaultValue={defaultBio} onChange={(value: string) => bioChange(value)} autoComplete="off" />
+      <StyledTextarea message={state.bio} label="Bio" icon={faFont} className="" rows={8} placeholder="Full bio" id="bio" name="bio" maxLength={500} defaultValue={defaultBio} onChange={(value: string) => bioChange(value)} autoComplete="off" />
       <div className="w-full text-right"><span id="current">{bioCount}</span><span id="maximum">/500</span></div>
-      <p aria-live="polite" className="text-red">{state.bio}</p>
-      <label htmlFor="homeAirport">
-        Home airport
-      </label>
       <StyledReactAsyncSelect
+        label="Home airport"
         id="homeAirport"
         cacheOptions
         loadOptions={loadAirportOptions}

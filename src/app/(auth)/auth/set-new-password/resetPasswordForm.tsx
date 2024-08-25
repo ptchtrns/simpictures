@@ -14,6 +14,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import resetPassword from "@/app/actions/auth/resetPassword";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
+import AuthBackButton from "../AuthBackButton";
 
 
 function SubmitButton() {
@@ -45,15 +46,8 @@ export default function NewPasswordForm({resetKey, email} : {resetKey: string, e
 
     return(
       <>
-      <div className="relative h-14 py-2 mb-6">
-        <Link href="/auth/">
-          <FontAwesomeIcon
-            icon={faAngleLeft}
-            className="absolute m-auto top-0 bottom-0 text-2xl"
-          />
-        </Link>
-      </div>
-      <h1 className="text-4xl font-extrabold block mb-2">
+      <AuthBackButton />
+      <h1 className="text-3xl font-extrabold block mb-2">
         Password reset
       </h1>
       <span className="text-base font-normal block mb-6">
@@ -63,10 +57,7 @@ export default function NewPasswordForm({resetKey, email} : {resetKey: string, e
         <input type="hidden" name="resetKey" defaultValue={resetKey} />
         <input type="hidden" name="email" defaultValue={email} />
         <div className="mt-2">
-          <label htmlFor="newPassword">
-            New password
-          </label>
-          <StyledInput icon={faKey} type="password" placeholder="New password" id="newPassword" name="newPassword" required={true} maxLength={100} message={state?.newPassword} />
+          <StyledInput icon={faKey} type="password" placeholder="New password" id="newPassword" name="newPassword" required={true} maxLength={100} message={state?.newPassword} label="New password" />
         </div>
         <div className="mt-2">
           <label htmlFor="repeatNewPassword">

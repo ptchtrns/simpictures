@@ -23,6 +23,9 @@ export default function StyledInput({
   message,
   onFocus,
   onBlur,
+  contrast,
+  noBottomMargin,
+  label,
 }: {
   icon: any
   className?: string
@@ -39,7 +42,10 @@ export default function StyledInput({
   disabled?: boolean
   message?: string
   onFocus?: React.FocusEventHandler<HTMLInputElement>
-  onBlur?: () => void
+  onBlur?: () => void,
+  contrast?: boolean,
+  noBottomMargin?: boolean,
+  label?: string,
 }) {
   const [inputValue, setInputValue] = useState(defaultValue)
 
@@ -56,31 +62,44 @@ export default function StyledInput({
   }, [defaultValue])
 
   return (
-    <div className="mb-4">
-      <div className="block relative">
-        <FontAwesomeIcon
-          icon={icon}
-          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-          color="#5E5E5E"
-        />
-        <input
-          className={`form-input with-rounded with-background with-border ${message && "input-warning"} ${className}`} // className={`form-input ${state?.username !== '' ? 'input-warning' : ''}`}
-          type={type}
-          placeholder={placeholder}
-          id={id}
-          name={name}
-          maxLength={maxLength}
-          defaultValue={defaultValue}
-          value={value}
-          onChange={handleInputChange}
-          autoComplete={autoComplete}
-          required={required}
-          disabled={disabled}
-          onFocus={onFocus}
-          onBlur={onBlur}
-        />
+    <>
+      {label && (
+        <label htmlFor={id} className="block mb-2">
+          {label}
+          { required &&
+            <>
+              &nbsp;
+              <span className="text-color-warning">*</span>
+            </>
+          }
+        </label>
+      )}
+      <div className={noBottomMargin ? "" : "mb-4"}>
+        <div className="block relative">
+          <FontAwesomeIcon
+            icon={icon}
+            className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs"
+            color="#5E5E5E"
+          />
+          <input
+            className={`form-input with-rounded ${contrast ? "bg-white dark:bg-bw1" : "with-background"} with-border with-border-focus ${message && "input-warning"} ${className}`} // className={`form-input ${state?.username !== '' ? 'input-warning' : ''}`}
+            type={type}
+            placeholder={placeholder}
+            id={id}
+            name={name}
+            maxLength={maxLength}
+            defaultValue={defaultValue}
+            value={value}
+            onChange={handleInputChange}
+            autoComplete={autoComplete}
+            required={required}
+            disabled={disabled}
+            onFocus={onFocus}
+            onBlur={onBlur}
+          />
+        </div>
+        <FormMessage>{message}</FormMessage>
       </div>
-      <FormMessage>{message}</FormMessage>
-    </div>
+    </>
   )
 }
