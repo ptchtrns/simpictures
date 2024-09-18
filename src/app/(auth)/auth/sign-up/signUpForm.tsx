@@ -20,6 +20,8 @@ import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { useSearchParams } from "next/navigation";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import AuthBackButton from "../AuthBackButton";
+import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import StyledSelect from "@/app/components/styledComponents/StyledSelect";
 
 const initialState = {
   username: "",
@@ -68,7 +70,7 @@ export default function SignUpForm() {
 
   return (
     <>
-      <AuthBackButton />
+      <AuthBackButton href="/auth/" />
       <h1 className="text-3xl font-extrabold block mb-2">
         Set up a fresh account!
       </h1>
@@ -89,7 +91,7 @@ export default function SignUpForm() {
           />
           <FormMessage>{state.captcha}</FormMessage>
         </div>
-        <Checkbox id="agree" name="agree" onChange={() => {}} className="mb-4" message={state.agree} required>I agree to Privacy Policy and Terms and Conditions</Checkbox>
+        <Checkbox id="agree" name="agree" onChange={() => {}} className="mb-4" message={state.agree} required>I agree to <StyledLink href="https://simpictures.com/policies/privacy" withIcon isExternal>Privacy Policy</StyledLink> and <StyledLink href="https://simpictures.com/policies/terms" withIcon isExternal>Terms and Conditions</StyledLink></Checkbox>
         <Checkbox id="newsletter" name="newsletter" onChange={() => {}} className="mb-4">I would like to receive the newsletter (it is very cool)</Checkbox>
         <FormMessage>{state.result}</FormMessage>
         <div>

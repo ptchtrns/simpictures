@@ -87,7 +87,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
       return addon.startsWith("Custom: ") ? addon.substring("Custom: ".length) : Number(addon)
     });
     const description = formData.get("description");
-    const usageOutside = formData.get("usageOutside") ? true : false;
+    const license = formData.get("license") as string || ""
     const agree = formData.get("agree") ? true : false;
 
     const Data = z.object({
@@ -128,6 +128,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
         ])
       ),
       description: z.string().max(1000, { message: "Description must be 1000 or less characters long" }),
+      license: z.enum(["All Rights Reserved", "CC BY-ND 4.0"]),
       agree: z.literal(true, {
         errorMap: () => ({ message: "You must check this checkbox" })
       }),
@@ -151,6 +152,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
         locationString: locationString,
         addons: addons,
         description: description,
+        license: license,
         agree: agree,
         uuid: uuid,
       })
@@ -395,7 +397,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
           user.id,
           parsedRatioValue,
           blurHash,
-          usageOutside,
+          license === "CC BY-ND 4.0",
           flightsim,
           callsign,
           locationPrefix === "cruise" ? locationString : null,

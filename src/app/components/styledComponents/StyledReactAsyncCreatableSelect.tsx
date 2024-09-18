@@ -68,9 +68,9 @@ export default function StyledReactAsyncCreatableSelect({
               } ${
                 state.isFocused ? 'with-active-border' : 'with-border'
               }`,
-            menu: (state) => 'block-element !rounded-t-none !border-t-0',
+            menu: (state) => 'block-element !rounded-t-none !border-t-0 !border !border-bw4 !dark:border-bw3',
             option: (state) =>
-              'px-4 py-3 dark:hover:bg-bw2 hover:bg-bw5 rounded-xl',
+              'px-4 py-2 dark:hover:bg-bw2 hover:bg-bw5 rounded-xl',
             multiValue: (state) =>
               'bg-bmain px-3 rounded-full border-2 border-bd1 mr-2',
             multiValueLabel: (state) => 'pr-3',

@@ -9,7 +9,7 @@ import {
   faAngleDown
 } from "@fortawesome/free-solid-svg-icons"; // for select input
 
-export default function StyledSelect({children, name, value, onChange, className}: {children: React.ReactNode, name: string, value: string, onChange: any, className?: string}){
+export default function StyledSelect({children, name, value, onChange, className, label, required = false, id}: {children: React.ReactNode, name: string, value: string, onChange: any, className?: string, label?: string, required?: boolean, id: string}){
   const [selectValue, setSelectValue] = useState(value);
   
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -22,6 +22,17 @@ export default function StyledSelect({children, name, value, onChange, className
 
   return(
     <>
+      {label && (
+        <label htmlFor={id} className="block mb-2">
+          {label}
+          { required &&
+            <>
+              &nbsp;
+              <span className="text-color-warning">*</span>
+            </>
+          }
+        </label>
+      )}
       <div className="relative mb-4">
         <select name={name} className="form-input-select with-border-focus with-rounded with-background" onChange={handleSelectChange} value={value}>
           {children}

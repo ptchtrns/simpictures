@@ -66,9 +66,9 @@ export default function StyledReactSelect({
               } ${
                 state.isFocused ? 'with-active-border' : 'with-border'
               }`,
-            menu: (state) => 'block-element !rounded-t-none !border-t-0',
+            menu: (state) => 'block-element !rounded-t-none !border-t-0 !border !border-bw4 !dark:border-bw3',
             option: (state) =>
-              'px-4 py-3 dark:hover:bg-bw2 hover:bg-bw5 rounded-xl',
+              'px-4 py-2 dark:hover:bg-bw2 hover:bg-bw5 rounded-xl',
           }}
           placeholder={
             <div className="text-color-secondary">{placeholder}</div>

@@ -56,7 +56,7 @@ export default function ResetLinkForm(){
 
     return(
       <>
-      <AuthBackButton />
+      <AuthBackButton href="/auth/sign-in" />
       <h1 className="text-3xl font-extrabold block mb-2">
         Password reset
       </h1>

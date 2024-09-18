@@ -242,7 +242,7 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
             )}
           </div>
         </div><div className="inline-block align-top md:pl-6 w-full md:w-1/2 xl:w-2/3">
-          <StyledSelect name="bannerType" onChange={handleBannerSelect} value={selectedBannerMode}>
+          <StyledSelect name="bannerType" onChange={handleBannerSelect} value={selectedBannerMode} id="chooseType">
             <option value="color">Color</option>
             <option value="image">Image</option>
           </StyledSelect>
@@ -306,9 +306,9 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
               onCropComplete={onCropComplete}
             />
           </div>
-          <div className="w-full mt-6">
-            <StyledButton icon={faCheck} text="Crop" buttonClassName="btn-default" onClick={cropComplete} />
-            <StyledButton icon={faXmark} text="Cancel" buttonClassName="btn-default" onClick={cancelCrop} />
+          <div className="w-full flex gap-2 mt-6">
+            <StyledButton icon={faCheck} text="Crop" className="text-white" buttonClassName="btn btn-green" onClick={cropComplete} />
+            <StyledButton icon={faXmark} text="Cancel" className="text-white"  buttonClassName="btn btn-red" onClick={cancelCrop} />
           </div>
         </div>
       </div>

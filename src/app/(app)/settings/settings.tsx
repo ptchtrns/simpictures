@@ -2,8 +2,9 @@
 
 import Modal from "@/app/components/Modal";
 import { StyledHorizontalMenuButton, StyledHorizontalMenuButtonLink, StyledVerticalMenuButton, StyledVerticalMenuButtonLink } from "@/app/components/styledComponents/NavigationBar";
+import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
-import { faCircleInfo, faGear, faHeadset, faQuestion, faTicket, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faCircleInfo, faGear, faHeadset, faQuestion, faTicket, faUser } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Dispatch, ReactNode, SetStateAction, useState } from "react";
 
@@ -24,10 +25,11 @@ export default function Settings ({children}: {children: ReactNode}) {
         </nav>
         <div className="block-element px-6 py-8 w-full">{children}</div>
       </div>
-      <Modal isOpen={modal} onClose={() => setModal(false)}>
-        <span className="text-4xl dark:text-white mb-2"><FontAwesomeIcon icon={faHeadset} /></span>
+      <Modal isOpen={modal}>
         <h2 className="text-2xl font-bold dark:text-white mb-2">Need help?</h2>
         <p className="dark:text-white"><StyledLink isExternal href="mailto:support@simpictures.com">Reach out</StyledLink> at <span className="font-bold">support@simpictures.com</span></p>
+        <p>Support will help with your matter as soon as possible.</p>
+        <StyledButton text="Ok" icon={faCheck} onClick={() => setModal(false)} buttonClassName="btn btn-green" className="text-white mt-4 inline-block" />
       </Modal>
     </>
   )

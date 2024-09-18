@@ -131,7 +131,7 @@ export default function MemberData({user, sameUserMode}: { user: string, sameUse
                   <span className="text-color-secondary">
                     Bio
                   </span>
-                  <div><Interweave content={userObject.bio as string} className="text-md mt-1" /></div>
+                  <div><Interweave content={userObject.bio as string} className="text-md mt-1" noHtml /></div>
                 </div>
               ) }
               <div className="pb-2 pr-6 inline-block">

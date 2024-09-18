@@ -19,7 +19,8 @@ export default function StyledTextarea({
   autoComplete,
   message,
   label,
-  required
+  required,
+  withCount = false,
 }: {
   icon: any
   className?: string
@@ -34,6 +35,7 @@ export default function StyledTextarea({
   message?: string
   label?: string
   required?: boolean
+  withCount?: boolean
 }) {
   const [inputValue, setInputValue] = useState(defaultValue)
 
@@ -76,6 +78,9 @@ export default function StyledTextarea({
           autoComplete={autoComplete}
           required={required}
         ></textarea>
+        { withCount &&
+          <div className="absolute right-2 bottom-3.5 text-xs text-color-secondary"><span id="current">{inputValue?.length}</span><span id="maximum">/{maxLength}</span></div>
+        }
       </div>
       <FormMessage>{message}</FormMessage>
     </div>

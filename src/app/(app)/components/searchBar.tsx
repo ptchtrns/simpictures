@@ -4,7 +4,7 @@ import StyledInput from "@/app/components/styledComponents/StyledInput";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export default function SearchBar ({onTop}: {onTop: boolean}) {
   const router = useRouter();
@@ -12,16 +12,37 @@ export default function SearchBar ({onTop}: {onTop: boolean}) {
   const searchParams = useSearchParams();
   const [inputValue, setInputValue] = useState<string>(searchParams.get("q") as string || "")
 
-  const find = (newValue: any) => {
-    setInputValue(newValue)
-    if ((pathname !== "/find" && newValue !== "") || pathname === "/find") {
+  const createQueryString = useCallback(
+    (name: string, value: string) => {
+      const params = new URLSearchParams(searchParams.toString())
+      params.set(name, value) // Set or update the 'q' parameter
+  
+      return `?${params.toString()}` // Return with '?' for correct URL
+    },
+    [searchParams]
+  )
+  
+  const find = (newValue: string) => {
+    setInputValue(newValue);
+    
+    if (pathname !== "/find" && newValue !== "") {
       router.push(`/find?q=${newValue}`);
+    } else {
+      // Handle case where there are other parameters in the URL
+      router.push(pathname + createQueryString("q", newValue));
     }
-  }
+  };
+  
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      find(inputValue);
+    }
+  };
 
   return(
     <>
-      <StyledInput icon={faMagnifyingGlass} type="text" placeholder="Type to search..." id="search" name="search" value={inputValue} onChange={find} noBottomMargin contrast />
+      <StyledInput icon={faMagnifyingGlass} type="text" placeholder="Type to search..." id="search" name="search" value={inputValue} onChange={find} noBottomMargin contrast onKeyDown={handleKeyDown} />
     </>
   )
 }

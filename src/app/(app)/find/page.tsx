@@ -1,14 +1,15 @@
 "use client"
 
-import { useSearchParams } from "next/navigation"
+import { Suspense } from "react"
+import Find from "./Find"
+import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation"
 
-export default function Find () {
-/*   const searchParams = useSearchParams()
-  const q = searchParams.get("q") */
-  return(
-    <p>
-      {/* Find {q} */}
-      Test search
-    </p>
+export default function FindPage () {
+  return (
+    <>
+      <Suspense fallback={<LoadingAnimationCircle />}>
+        <Find />
+      </Suspense>
+    </>
   )
 }

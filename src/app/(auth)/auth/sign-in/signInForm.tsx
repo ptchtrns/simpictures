@@ -62,7 +62,7 @@ export default function SignInForm() {
   
     return (
       <>
-          <AuthBackButton />
+          <AuthBackButton href="/auth/" />
           <h1 className="text-3xl font-extrabold block mb-2">Already a member?</h1>
           <span className="text-base font-normal block mb-6">Sign in to access all of the features. We&apos;re thrilled to have you back!</span>
           <form action={formAction}> 

@@ -26,6 +26,8 @@ export default function StyledInput({
   contrast,
   noBottomMargin,
   label,
+  withCount = false,
+  onKeyDown,
 }: {
   icon: any
   className?: string
@@ -46,6 +48,8 @@ export default function StyledInput({
   contrast?: boolean,
   noBottomMargin?: boolean,
   label?: string,
+  withCount?: boolean,
+  onKeyDown?: React.KeyboardEventHandler
 }) {
   const [inputValue, setInputValue] = useState(defaultValue)
 
@@ -96,7 +100,11 @@ export default function StyledInput({
             disabled={disabled}
             onFocus={onFocus}
             onBlur={onBlur}
+            onKeyDown={onKeyDown}
           />
+          { withCount &&
+            <div className="absolute right-2 bottom-2 text-xs text-color-secondary"><span id="current">{inputValue?.length}</span><span id="maximum">/{maxLength}</span></div>
+          }
         </div>
         <FormMessage>{message}</FormMessage>
       </div>

@@ -68,7 +68,7 @@ export default function ListReplies({commentId}: {commentId: number}) {
         <CommentDisplay comment={JSON.stringify(reply)} key={reply.id} />
       ))}
       {isMore && (
-        <StyledButton icon={faAngleDown} text="More" className="inline-block mx-auto text-white" buttonClassName="btn-min btn-blue" onClick={() => {
+        <StyledButton icon={faAngleDown} text="More" className="inline-block mx-auto text-white my-2" buttonClassName="btn-min btn-blue" onClick={() => {
           setSkip(skip+step)
           if(step === 1) setStep(3) // set step to three after the initial loading
         }} />

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function PasswordIsSet(){
     return(
         <>
-          <AuthBackButton />
+          <AuthBackButton href="/auth/" />
           <h1 className="text-3xl font-extrabold block mb-2">
             New password is set!
           </h1>

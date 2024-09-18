@@ -217,22 +217,9 @@ const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpS
               onCropComplete={onCropComplete}
             />
           </div>
-          <div className="w-full mt-6">
-            <div className="relative w-fit inline-block mr-3">
-              <FontAwesomeIcon
-                icon={faCheck}
-                className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                color="white"
-              />
-              <button type="button" className="btn btn-blue" onClick={cropComplete}>Crop</button>
-            </div>
-            <div className="relative w-fit inline-block">
-              <FontAwesomeIcon
-                icon={faXmark}
-                className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-              />
-              <button type="button" className="btn" onClick={cancelCrop}>Cancel</button>
-            </div>
+          <div className="w-full flex gap-2 mt-6">
+            <StyledButton text="Crop" onClick={cropComplete} icon={faCheck} className="text-white" buttonClassName="btn btn-green"  />
+            <StyledButton text="Cancel" onClick={cancelCrop} icon={faXmark} className="text-white" buttonClassName="btn btn-red" />
           </div>
         </div>
       </div>

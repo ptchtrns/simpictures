@@ -19,7 +19,7 @@ import StyledReactAsyncSelect from "@/app/components/styledComponents/StyledReac
 import { getAirportByICAO, getAirportById, getAirports } from "@/app/actions/picture/getMetadata";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { pgUser } from "@/app/types/data/pgUser";
-import { requestPresignedUrl } from "@/app/actions/picture/manage/requestPresignedUrl";
+import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
 import resetFields from "@/lib/resetFields";
 import { getUser } from "@/app/actions/user/getUser";
 import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
@@ -66,7 +66,7 @@ function SubmitButton({ showSubmitButton }: { showSubmitButton: boolean }) {
       <div
         className={`${
           isFixed ? 'fixed' : 'block'
-        } bottom-6 left-[calc((80+30+6)px*4)] right-[calc((30)px*4)] z-30 transition-transform duration-500 ${
+        } bottom-6 left-[calc((80+30+6)px*4)] right-[calc((30)px*4)] z-10 transition-transform duration-500 ${
           visible ? 'translate-y-0' : 'translate-y-[400%] fixed'
         }`}
       >
@@ -267,10 +267,8 @@ function GeneralForm({user}: {user: string}){
     <form action={formAction}>
       <BannerPart user={JSON.stringify(userObject)} sendBannerState={sendBannerState} ref={bannerPartRef} state={state} />
       <PfpPart user={JSON.stringify(userObject)} sendPfpState={sendPfpState} ref={pfpPartRef} state={state} />
-      <StyledInput label="Quick bio" message={state.quickBio} icon={faQuoteLeft} className="" type="text" placeholder="Quick bio" id="quickBio" name="quickBio" maxLength={50} defaultValue={defaultQuickBio} onChange={(value: string) => quickBioChange(value)} autoComplete="off" />
-      <div className="w-full text-right"><span id="current">{quickBioCount}</span><span id="maximum">/50</span></div>
-      <StyledTextarea message={state.bio} label="Bio" icon={faFont} className="" rows={8} placeholder="Full bio" id="bio" name="bio" maxLength={500} defaultValue={defaultBio} onChange={(value: string) => bioChange(value)} autoComplete="off" />
-      <div className="w-full text-right"><span id="current">{bioCount}</span><span id="maximum">/500</span></div>
+      <StyledInput label="Quick bio" message={state.quickBio} icon={faQuoteLeft} className="" type="text" placeholder="Quick bio" id="quickBio" name="quickBio" maxLength={50} defaultValue={defaultQuickBio} onChange={(value: string) => quickBioChange(value)} autoComplete="off" withCount />
+      <StyledTextarea message={state.bio} label="Bio" icon={faFont} className="" rows={8} placeholder="Full bio" id="bio" name="bio" maxLength={500} defaultValue={defaultBio} onChange={(value: string) => bioChange(value)} autoComplete="off" withCount />
       <StyledReactAsyncSelect
         label="Home airport"
         id="homeAirport"

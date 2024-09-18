@@ -11,7 +11,7 @@ import { useFormState, useFormStatus } from "react-dom";
 import { UploadPictureData } from "@/app/types/forms/upload";
 import SuccessPart from "./(formParts)/success";
 import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
-import { requestPresignedUrl } from "@/app/actions/picture/manage/requestPresignedUrl";
+import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
 import resetFields from "@/lib/resetFields";
 
 const initialState: UploadPictureData = {

@@ -12,7 +12,8 @@ import PictureSkeleton from './pictureSkeleton'
 
 type PictureListItem = {
   id: number,
-  is_published: boolean
+  is_published: boolean,
+  user_id?: number
 }
 export const PicturesContext = createContext<{
   pictures: PictureListItem[];

@@ -46,7 +46,7 @@ export default function NewPasswordForm({resetKey, email} : {resetKey: string, e
 
     return(
       <>
-      <AuthBackButton />
+      <AuthBackButton href="/auth/" />
       <h1 className="text-3xl font-extrabold block mb-2">
         Password reset
       </h1>

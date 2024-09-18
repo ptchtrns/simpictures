@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useContext, useEffect, useState } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faLocationDot, faEarthAmericas, faDisplay, faPlane, faWalkieTalkie, faPuzzlePiece, faEllipsis, faLink, faHeart, faCopyright, faEye, faComment, faFlag, faCopy } from '@fortawesome/free-solid-svg-icons'
+import { faLocationDot, faEarthAmericas, faDisplay, faPlane, faWalkieTalkie, faPuzzlePiece, faEllipsis, faLink, faHeart, faCopyright, faEye, faComment, faFlag, faCopy, faCheck } from '@fortawesome/free-solid-svg-icons'
 import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 
 import ListComments from './comments/listComments';
@@ -27,6 +27,7 @@ import { debounce } from '@/lib/debounce';
 import { pfpWithPreview } from '@/lib/profileImages';
 import Modal from '@/app/components/Modal';
 import { Interweave } from 'interweave'
+import { StyledButton } from '@/app/components/styledComponents/StyledButton';
 
 /**
  * A normal component of picture
@@ -79,12 +80,15 @@ export default function PictureView ({ id }: { id: number }) {
       <div className="block-element mb-4" id={id.toString()}>
         { !loading && data ? (
           <>
-            <Modal isOpen={attributionModal} onClose={() => setAttributionModal(false)}>
-              {
-                data.usage_outside ?
-                'User allows to use this screenshot outside of SimPictures.' :
-                'User does not allow to use this screenshot outside of SimPictures.'
-              }
+            <Modal isOpen={attributionModal}>
+              <p>
+                {
+                  data.usage_outside ?
+                  'CC BY-ND 4.0' :
+                  'All Rights Reserved'
+                }
+              </p>
+              <StyledButton text="Ok" icon={faCheck} onClick={() => setAttributionModal(false)} buttonClassName="btn btn-green" className="text-white mt-4 inline-block" />
             </Modal>
             <ImageDisplay image={data.image} alt={"Image description"} aspectRatio={data.aspect_ratio} previewHash={previewHash} />
             <div className="pb-2">
@@ -141,7 +145,7 @@ export default function PictureView ({ id }: { id: number }) {
                 </div>
 
                 <div>
-                  <Interweave content={data.description as string} className="text-md mt-1" />
+                  <Interweave content={data.description as string} className="text-md mt-1" noHtml />
                   <div className="flex flex-col lg:flex-row py-1">
                     <div className="flex flex-col flex-1 pr-8">
                       <div className="flex flex-row py-1">
@@ -226,8 +230,8 @@ export default function PictureView ({ id }: { id: number }) {
                       }} className="cursor-pointer">
                         {
                           data.usage_outside ?
-                          'User allows to use this screenshot outside of SimPictures.' :
-                          'User does not allow to use this screenshot outside of SimPictures.'
+                          'CC BY-ND 4.0' :
+                          'All Rights Reserved'
                         }
                       </span>
                     </div>

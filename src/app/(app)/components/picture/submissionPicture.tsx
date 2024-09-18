@@ -547,8 +547,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                         <span>
                           {
                             data.usage_outside ?
-                            'User allows to use this screenshot outside of SimPictures.' :
-                            'User does not allow to use this screenshot outside of SimPictures.'
+                            'CC BY-ND 4.0' :
+                            'All Rights Reserved'
                           }
                         </span>
                       </div>

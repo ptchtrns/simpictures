@@ -28,7 +28,11 @@ export default async function uploadLimit(){
     AND created_at <= NOW();
     `, [user.id,startOfMonth])).rows[0]["count"]
 
-  const limit = 5;
+  const limit = (await client.query(`
+    SELECT submissions_limit
+    FROM users
+    WHERE id = $1;
+    `, [user.id])).rows[0]["submissions_limit"];
 
 
   return { current: current, limit: limit }

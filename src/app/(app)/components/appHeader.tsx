@@ -89,7 +89,8 @@ export default function AppHeader() {
     }
 
     return (
-      <>
+      <> {/* prevous classes, if you did some changes but want to revert back: w-full py-3 fixed backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] x-10 z-[20] px-3 sm:px-12 md:px-24 xl:px-32 2xl:px-0 */}
+      {/* child block: flex items-center 2xl:w-[1300px] 2xl:mx-auto */}
         <header className={`w-full py-3 fixed backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] x-10 z-[20] px-3 sm:px-12 md:px-24 xl:px-32 2xl:px-0`} style={{top: headerTop+"px"}}>
           <div className="flex items-center 2xl:w-[1300px] 2xl:mx-auto">
             <Link href="/" className="flex items-center h-10 w-10 relative drop-shadow-xl">
@@ -130,7 +131,7 @@ export default function AppHeader() {
           </div>
         </header>
         {user && user.status === "unverified" ? (
-          <div className="fixed w-full bg-yellow-100/75 dark:bg-yellow-300/75 z-[5]" style={{top: (headerTop+80)+"px"}}>
+          <div className="fixed w-full bg-yellow-100/75 dark:bg-yellow-300/75 z-[5]" style={{top: (headerTop+66)+"px"}}>
             <div className="2xl:w-[1450px] mx-3 sm:mx-6 xl:mx-12 2xl:mx-auto py-3">
               <span>
                 Please confirm your e-mail. If you&apos;ve already done this, please click <button type="button" onClick={() => {window.location.reload()}} className="underline">here</button> to check. Please note that some functions may not work when e-mail is not confirmed.

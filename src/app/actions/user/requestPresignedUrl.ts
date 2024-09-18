@@ -1,7 +1,7 @@
 "use server"
 
 import pgConnect from "@/lib/pgConnect"
-import { checkAuth } from "../../auth/checkAuth"
+import { checkAuth } from "../auth/checkAuth"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post"
 import { S3Client, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3"
@@ -38,7 +38,7 @@ export async function requestPresignedUrl (forPicture: "picture" | "pfp" | "bann
     AND created_at <= NOW();
     `, [user.id,startOfDay])).rows[0]["count"]
 
-  if(current > 15) return JSON.stringify(returnState)
+  if(current > 20) return JSON.stringify(returnState)
 
   await client.query(`INSERT INTO upload_log (user_id) VALUES ($1)`, [user.id])
 

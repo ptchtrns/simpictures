@@ -40,6 +40,7 @@ import Checkbox from '@/app/components/styledComponents/Checkbox'
 import locationPrefixOptionsArray from '@/lib/locationPrefixOptionsArray'
 import FormMessage from '@/app/components/FormMessage'
 import { StyledLink } from '@/app/components/styledComponents/StyledLink'
+import StyledSelect from '@/app/components/styledComponents/StyledSelect'
 
 export default function MetadataPart() {
   const { step, setStep, previewURL, ratio, croppedAreaPixels, state } =
@@ -84,6 +85,7 @@ export default function MetadataPart() {
     readonly label: string;
     readonly value: string;
   }[]>([])
+  const [license, setLicense] = useState<string>("All Rights Reserved")
 
   useEffect(() => {
     async function fetchDistance() {
@@ -568,8 +570,23 @@ export default function MetadataPart() {
               message={state.description}
             />
           </div>
+          <div className="mb-4">
+            <StyledSelect name="license" value={license} onChange={(val: string) => setLicense(val)} label="License" id="licenseChoose">
+              <option>All Rights Reserved</option>
+              <option>CC BY-ND 4.0</option>
+            </StyledSelect>
+            {license === "All Rights Reserved" && (
+              <div>
+                All Rights Reserved
+              </div>
+            )}
+            {license === "CC BY-ND 4.0" && (
+              <div>
+                CC BY-ND 4.0
+              </div>
+            )}
+          </div>
           <div>
-            <div className="mb-4"><Checkbox checked={false} id="usageOutside" name="usageOutside" onChange={() => {}}>I allow this picture to be used outside of SimPictures</Checkbox></div>
             <div><Checkbox checked={false} id="agree" name="agree" onChange={(val) => setAgree(val)} message={state.agree} required>I have read and agree to <StyledLink href="/policies/guidelines" withIcon isExternal>Guidelines</StyledLink> </Checkbox></div>
           </div>
           <div>

@@ -15,6 +15,7 @@ import {
   faTrashCan,
 } from "@fortawesome/free-solid-svg-icons";
 import StyledInput from '@/app/components/styledComponents/StyledInput'
+import Actions from './actions'
 
 export default async function MemberData() {
   const user: any = await checkAuth()
@@ -34,18 +35,7 @@ export default async function MemberData() {
       <h2 className="text-xl font-bold">Password</h2>
       <ChangePassword />
       <h2 className="text-xl font-bold mt-4">Actions</h2>
-      <Link href="/auth/delete" className="text-red font-bold block mt-1">
-        <FontAwesomeIcon
-          icon={faRightFromBracket}
-          />&nbsp;
-        Log out from all devices, including the current one
-      </Link>
-      <Link href="/auth/delete" className="text-red font-bold block mt-1">
-        <FontAwesomeIcon
-          icon={faTrashCan}
-          />&nbsp;
-        Delete my account and all of its data
-      </Link>
+      <Actions />
     </>
   )
 }

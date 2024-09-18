@@ -102,7 +102,7 @@ export default function ListComments ({pictureId, commentsNumber}: {pictureId: n
               </>
             )}
             {isMore && (
-              <StyledButton icon={faAngleDown} text="More" className="ml-1 inline-block mx-auto text-white" buttonClassName="btn-min btn-blue" onClick={() => {
+              <StyledButton icon={faAngleDown} text="More" className="ml-1 inline-block mx-auto my-2 text-white" buttonClassName="btn-min btn-blue" onClick={() => {
                 setSkip(skip+step)
               }} />
             )}
