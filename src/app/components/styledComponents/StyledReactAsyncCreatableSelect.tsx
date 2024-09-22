@@ -76,7 +76,7 @@ export default function StyledReactAsyncCreatableSelect({
             multiValueLabel: (state) => 'pr-3',
           }}
           placeholder={
-            <div className="text-color-secondary">{placeholder}</div>
+            <div className="text-bw3">{placeholder}</div>
           }
           components={{
             DropdownIndicator: () => null,

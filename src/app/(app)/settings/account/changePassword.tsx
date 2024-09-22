@@ -17,7 +17,7 @@ function SubmitButton() {
 
   return(
     <>
-      <StyledButton icon={faFloppyDisk} submit={true} text={pending ? "Saving..." : "Save"} disabled={pending} className="text-white mt-4" buttonClassName="btn-blue" />
+      <StyledButton icon={faFloppyDisk} submit={true} text={pending ? "Saving..." : "Save"} disabled={pending} className="text-white mt-6" buttonClassName="btn-blue" />
     </>
   )
 }

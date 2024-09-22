@@ -571,7 +571,7 @@ export default function MetadataPart() {
             />
           </div>
           <div className="mb-4">
-            <StyledSelect name="license" value={license} onChange={(val: string) => setLicense(val)} label="License" id="licenseChoose">
+            <StyledSelect name="license" value={license} onChange={(val: string) => setLicense(val)} label="License" id="licenseChoose" required>
               <option>All Rights Reserved</option>
               <option>CC BY-ND 4.0</option>
             </StyledSelect>

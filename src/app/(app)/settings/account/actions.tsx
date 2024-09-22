@@ -17,13 +17,13 @@ const Actions = () => {
   }
   return(
     <>
-      <button className="text-red font-bold block mt-1" onClick={signOutAllWrapper}>
+      <button className="text-red font-bold block mt-1 text-left" onClick={signOutAllWrapper}>
         <FontAwesomeIcon
           icon={faRightFromBracket}
           />&nbsp;
         Log out from all devices, including the current one
       </button>
-      <button className="text-red font-bold block mt-1" onClick={() => setDeleteAccountModal(true)}>
+      <button className="text-red font-bold block mt-1 text-left" onClick={() => setDeleteAccountModal(true)}>
         <FontAwesomeIcon
           icon={faTrashCan}
           />&nbsp;

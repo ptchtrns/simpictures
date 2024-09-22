@@ -68,7 +68,7 @@ export default function ResetLinkForm(){
           <StyledInput icon={faEnvelope} type="text" placeholder="E-mail" id="email" name="email" required={true} maxLength={100} message={state?.email} label="E-mail" />
         </div>
         <div className="mb-4">
-          <label className="block mb-2">Confirm you are human</label>
+          <label className="block mb-2">Confirm you are human<span className="text-color-warning">*</span></label>
           <HCaptcha
             sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
             ref={hcaptchaRef}

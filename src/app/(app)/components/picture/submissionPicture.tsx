@@ -232,7 +232,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
 
   return (
     <>
-      <div className="block-element mb-4 pt-4" id={id.toString()}>
+      <div className="block-element with-border mb-4 pt-4" id={id.toString()}>
         { !loading && data ? (
           <>
             <ImageDisplay image={data.image} alt={"Image description"} aspectRatio={data.aspect_ratio} previewHash={previewHash} noRounded />

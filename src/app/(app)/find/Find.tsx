@@ -32,16 +32,13 @@ const Find = () => {
 
   return(
     <>
-      <div className="block-element p-6 mb-4">
-        <h1 className="text-2xl font-bold mb-4">
-          {resultNumber} results by search <q>{q}</q>
-        </h1>
-        <h3 className="mb-2 font-semibold">Search options</h3>
-        <StyledSelect id="contentType" label="Content type" name="contentType" value={contentType} onChange={(val: string) => setContentType(val)}>
-          <option value="members">Members</option>
-          <option value="pictures">Pictures</option>
-        </StyledSelect>
-      </div>
+      <h1 className="text-2xl font-bold mb-4">
+        {resultNumber} results by search <q>{q}</q>
+      </h1>
+      <StyledSelect id="contentType" label="Search for" name="contentType" value={contentType} onChange={(val: string) => setContentType(val)} contrast>
+        <option value="members">Members</option>
+        <option value="pictures">Pictures</option>
+      </StyledSelect>
       {contentType === "members" && <FindMembers q={q} setResultNumber={setResultNumber} />}
     </>
   )

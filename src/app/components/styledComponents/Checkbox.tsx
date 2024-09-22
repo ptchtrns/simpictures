@@ -23,13 +23,14 @@ export default function Checkbox({children, checked = false, id, name, onChange,
             className="hidden"
         />
         <span className={`w-6 h-6 inline-block mr-2 with-border-active ${message && "input-warning"} rounded-lg custom-checkbox-box shrink-0`}></span>
-        <span className="">{children}</span>
-        { required &&
+        <span className="">
+          {children} { required &&
           <>
             &nbsp;
             <span className="text-color-warning">*</span>
           </>
         }
+        </span>
     </label>
     <FormMessage>{message}</FormMessage>
   </div>

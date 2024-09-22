@@ -13,9 +13,10 @@
  * - Picture got 10, 100, 500, 1000 likes
  * - 
  */
+
+import "server-only"
+
 import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
-import path from "path";
-import fs from 'fs';
 import ejs from 'ejs';
 
 import pictureRejectedTemplate from '../emailTemplates/pictureRejected.html'
@@ -24,6 +25,7 @@ import emailConfirmTemplate from '../emailTemplates/emailConfirm.html'
 import passwordResetTemplate from '../emailTemplates/passwordReset.html'
 
 export async function sendPictureRejectionEmail(email: string, imageUrl: string, username: string, reason: string){
+  return
   try{
     
     // Define the dynamic content
@@ -74,6 +76,7 @@ export async function sendPictureRejectionEmail(email: string, imageUrl: string,
 }
 
 export async function sendPictureAcceptanceEmail(email: string, imageUrl: string, username: string, pictureId: string){
+  return
   try{
 
     // Define the dynamic content

@@ -23,7 +23,7 @@ export default function Settings ({children}: {children: ReactNode}) {
           <StyledVerticalMenuButtonLink icon={faCircleInfo} href="https://www.simpictures.com/policies/" text="Policies" isExternal={true} className="hidden 2xl:block" />
           <StyledHorizontalMenuButtonLink icon={faCircleInfo} href="https://www.simpictures.com/policies/" text="Policies" isExternal={true} className="block 2xl:hidden" />
         </nav>
-        <div className="block-element px-6 py-8 w-full">{children}</div>
+        <div className="block-element with-border px-6 py-8 w-full">{children}</div>
       </div>
       <Modal isOpen={modal}>
         <h2 className="text-2xl font-bold dark:text-white mb-2">Need help?</h2>

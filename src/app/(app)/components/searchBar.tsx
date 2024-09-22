@@ -4,13 +4,12 @@ import StyledInput from "@/app/components/styledComponents/StyledInput";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
-import { useCallback, useEffect, useState } from "react";
+import { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
 
-export default function SearchBar ({onTop}: {onTop: boolean}) {
+export default function SearchBar ({onTop, inputValue, setInputValue}: {onTop: boolean, inputValue: string, setInputValue: Dispatch<SetStateAction<string>>}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [inputValue, setInputValue] = useState<string>(searchParams.get("q") as string || "")
 
   const createQueryString = useCallback(
     (name: string, value: string) => {
@@ -25,9 +24,9 @@ export default function SearchBar ({onTop}: {onTop: boolean}) {
   const find = (newValue: string) => {
     setInputValue(newValue);
     
-    if (pathname !== "/find" && newValue !== "") {
+    if (pathname !== "/find") {
       router.push(`/find?q=${newValue}`);
-    } else {
+    } else if (newValue !== "") {
       // Handle case where there are other parameters in the URL
       router.push(pathname + createQueryString("q", newValue));
     }

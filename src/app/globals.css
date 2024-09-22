@@ -150,7 +150,7 @@ ul{
 }
 
 input[type="text"]::placeholder, input[type="search"]::placeholder, input[type="password"]::placeholder, textarea::placeholder{
-  @apply text-color-secondary;
+  @apply text-bw3;
 }
 
 .with-border{

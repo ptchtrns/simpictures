@@ -30,11 +30,11 @@ export default async function MemberData() {
 
   return (
     <>
-      <h2 className="text-xl font-bold">E-mail</h2>
+      <h2 className="text-xl font-bold mb-2">E-mail</h2>
       <StyledInput label="Your e-mail" icon={faEnvelope} type="text" placeholder="E-mail" id="email" name="email" value={user.email} disabled />
-      <h2 className="text-xl font-bold">Password</h2>
+      <h2 className="text-xl font-bold mb-2">Password</h2>
       <ChangePassword />
-      <h2 className="text-xl font-bold mt-4">Actions</h2>
+      <h2 className="text-xl font-bold mt-4 mb-2">Actions</h2>
       <Actions />
     </>
   )

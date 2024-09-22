@@ -71,7 +71,7 @@ export default function StyledReactSelect({
               'px-4 py-2 dark:hover:bg-bw2 hover:bg-bw5 rounded-xl',
           }}
           placeholder={
-            <div className="text-color-secondary">{placeholder}</div>
+            <div className="text-bw3">{placeholder}</div>
           }
           components={{
             DropdownIndicator: () => null,

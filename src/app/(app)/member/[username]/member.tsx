@@ -33,7 +33,7 @@ export default function MemberData({user, sameUserMode}: { user: string, sameUse
   const [dropDownMenu, setDropDownMenu] = useState(false)
 
   return (
-      <div className="block-element mb-6">
+      <div className="block-element with-border mb-6">
         <div className="relative z-[0]">
           <div className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[14px] overflow-hidden`} style={isBannerColor(userObject.banner) ? {backgroundColor: userObject.banner} : undefined}>
             <div className={`absolute inset-0 bg-gradient-to-t z-[2] ${isBannerColor(userObject.banner) ? "from-black/20" : "from-black/30"} via-transparent`}></div>
@@ -128,21 +128,21 @@ export default function MemberData({user, sameUserMode}: { user: string, sameUse
               {/* Mobile version divs END */}
               { userObject.bio && (
                 <div className="pb-4">
-                  <span className="text-color-secondary">
+                  <span className="text-color-secondary text-sm">
                     Bio
                   </span>
                   <div><Interweave content={userObject.bio as string} className="text-md mt-1" noHtml /></div>
                 </div>
               ) }
               <div className="pb-2 pr-6 inline-block">
-                <span className="text-color-secondary">Member since</span><br />
+                <span className="text-color-secondary text-sm">Member since</span><br />
                 <span>
                   {displayDate(new Date(userObject.created_at))}
                 </span>
               </div>
               { userObject.home_airport_icao ? (
                 <div className="pb-2 pr-6 inline-block">
-                  <span className="text-color-secondary">Based in</span><br />
+                  <span className="text-color-secondary text-sm">Based in</span><br />
                   <span>
                     {userObject.home_airport_icao}
                   </span>

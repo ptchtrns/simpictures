@@ -69,12 +69,12 @@ export default function SignInForm() {
             <input type="hidden" id="platform" name="platform" defaultValue={platformValue} required />
             <StyledInput icon={faUser} type="text" placeholder="Username" id="usernameLogin" name="username" defaultValue={user} onChange={setUser} required={true} maxLength={100} message={state?.username} label="Username or e-mail" />
             <StyledInput icon={faKey} type="password" placeholder="Password" id="passwordLogin" name="password" required={true} maxLength={100} message={state?.password} label="Password" />
-            <div><StyledLink className="text-md" href="/auth/password-reset" withIcon isExternal>Forgot your password?</StyledLink></div>
+            <div><StyledLink className="text-md" href="/auth/password-reset" withIcon>Forgot your password?</StyledLink></div>
             <div>
             { state.captcha && (
               <>
                 <div className="mb-4">
-                  <label className="block mb-2">Confirm you are human</label>
+                  <label className="block mb-2">Confirm you are human<span className="text-color-warning">*</span></label>
                   <HCaptcha
                     sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
                     ref={hcaptchaRef}

@@ -12,7 +12,7 @@ export function StyledDropwdownMenu({children, showMenu, setShowMenu, top}: {chi
   const ref = useDetectClickOutside({ onTriggered: () =>  setShowMenu(false) });
   return(
     <>
-      <div id="userMenu" ref={ref} className={`absolute ${top ? "top-"+top : "top-16"} right-0 w-48 border border-bw5 dark:border-bw2 rounded-2xl overflow-hidden z-10 ${
+      <div id="userMenu" ref={ref} className={`absolute ${top ? "top-"+top : "top-16"} right-0 w-48 border border-bw5 dark:border-bw2 rounded-xl overflow-hidden z-10 ${
         showMenu ? '' : 'hidden'
         }`}>
           {children}

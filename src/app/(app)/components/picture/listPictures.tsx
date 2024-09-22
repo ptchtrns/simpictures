@@ -9,11 +9,15 @@ import UnpublishedPictureView from './unpublishedPicture'
 import { ObjectId } from 'mongoose'
 import SubmissionPictureView from './submissionPicture'
 import PictureSkeleton from './pictureSkeleton'
+import { blurHashToDataURL } from '@/lib/pixelsToBase64'
 
 type PictureListItem = {
   id: number,
   is_published: boolean,
-  user_id?: number
+  user_id?: number,
+  image: string,
+  aspect_ratio: string,
+  preview_hash: string
 }
 export const PicturesContext = createContext<{
   pictures: PictureListItem[];
@@ -57,12 +61,14 @@ export default function ListPictures({filter, isPublished = "published", submiss
       <UserProvider>
         <PicturesContext.Provider value={{ pictures: pictures, setPictures: setPictures, setPage: setPage }}>
           {pictures.map((picture) => {
+            const previewHash = picture.preview_hash;
+            const dataURL = blurHashToDataURL(previewHash) || "";
             if(submissionMode)
               return <SubmissionPictureView id={picture.id} key={picture.id.toString()} /> 
             else if(picture.is_published)
-              return <PictureView id={picture.id} key={picture.id.toString()} />
+              return <PictureView id={picture.id} key={picture.id.toString()} image={picture.image} aspectRatio={picture.aspect_ratio} previewHash={dataURL} />
             else
-              return <UnpublishedPictureView id={picture.id} key={picture.id.toString()} /> 
+              return <UnpublishedPictureView id={picture.id} key={picture.id.toString()} image={picture.image} aspectRatio={picture.aspect_ratio} previewHash={dataURL} /> 
           })}
   {/*         {page === 0 && (
             <>
@@ -76,10 +82,10 @@ export default function ListPictures({filter, isPublished = "published", submiss
           )} */}
           { !isEnded && (
             <div className="">
-              <div className="block-element mb-4">
+              <div className="block-element with-border mb-4">
                 <PictureSkeleton />
               </div>
-              <div className="block-element mb-4">
+              <div className="block-element with-border mb-4">
                 <PictureSkeleton />
               </div>
             </div>

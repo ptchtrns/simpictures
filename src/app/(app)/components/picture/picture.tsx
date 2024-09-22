@@ -36,7 +36,7 @@ import { StyledButton } from '@/app/components/styledComponents/StyledButton';
  * @returns 
  */
 
-export default function PictureView ({ id }: { id: number }) {
+export default function PictureView ({ id, image, aspectRatio, previewHash }: { id: number, image: string, aspectRatio: string, previewHash: string }) {
   const user = useContext(UserContext)
 
   const [loading, setLoading] = useState<boolean>(true)
@@ -44,7 +44,6 @@ export default function PictureView ({ id }: { id: number }) {
   const [likesNumber, setLikesNumber] = useState<number>(0)
   const [isLiked, setIsLiked] = useState<boolean>(false)
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false)
-  const [previewHash, setPreviewHash] = useState<string>("")
   const [attributionModal, setAttributionModal] = useState<boolean>(false)
 
   useEffect(() => {
@@ -52,16 +51,6 @@ export default function PictureView ({ id }: { id: number }) {
       const res = await getFullPictureData(id)
       const dataFetch: pgFullPicture = res ? JSON.parse(res) : null
       setLikesNumber(dataFetch.like_count ? dataFetch.like_count : 0)
-      // Assuming dataFetch.picture?.preview_hash is of type string | undefined
-      // and setPreviewHash is a function to set the preview hash
-      const previewHash = dataFetch.preview_hash;
-      const dataURL = previewHash ? blurHashToDataURL(previewHash) : undefined;
-
-      if (dataURL !== undefined) {
-        setPreviewHash(dataURL);
-      } else {
-        setPreviewHash("");
-      }
       setData(dataFetch)
       setIsLiked(dataFetch.is_liked)
       setLoading(false)
@@ -77,7 +66,7 @@ export default function PictureView ({ id }: { id: number }) {
 
   return (
     <>
-      <div className="block-element mb-4" id={id.toString()}>
+      <div className="block-element with-border mb-4" id={id.toString()}>
         { !loading && data ? (
           <>
             <Modal isOpen={attributionModal}>
@@ -243,7 +232,7 @@ export default function PictureView ({ id }: { id: number }) {
           </>
         ) : (
           <>
-            <PictureSkeleton />
+            <PictureSkeleton image={image} aspectRatio={aspectRatio} previewHash={previewHash} />
           </>
         )}
       </div>

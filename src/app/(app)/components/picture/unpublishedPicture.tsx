@@ -32,14 +32,13 @@ import { StyledButton } from '@/app/components/styledComponents/StyledButton';
  * @returns 
  */
 
-export default function UnpublishedPictureView ({ id }: { id: number }) {
+export default function UnpublishedPictureView ({ id, image, aspectRatio, previewHash }: { id: number, image: string, aspectRatio: string, previewHash: string }) {
   const user = useContext(UserContext)
 
   const { pictures, setPictures, setPage } = useContext(PicturesContext)
 
   const [loading, setLoading] = useState<boolean>(true)
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null)
-  const [previewHash, setPreviewHash] = useState<string>("")
   const [attributionModal, setAttributionModal] = useState<boolean>(false)
 
   const [cancelled, setCancelled] = useState<boolean>(false)
@@ -47,16 +46,7 @@ export default function UnpublishedPictureView ({ id }: { id: number }) {
   useEffect(() => {
     const fetch = async () => {
       const dataFetch: pgFullUnpublishedPicture = JSON.parse(await getFullUnpublishedPictureData(id))
-      // Assuming dataFetch.picture?.preview_hash is of type string | undefined
-      // and setPreviewHash is a function to set the preview hash
-      const previewHash = dataFetch.preview_hash;
-      const dataURL = previewHash ? blurHashToDataURL(previewHash) : undefined;
 
-      if (dataURL !== undefined) {
-        setPreviewHash(dataURL);
-      } else {
-        setPreviewHash("");
-      }
       setData(dataFetch)
       setLoading(false)
     }
@@ -71,7 +61,7 @@ export default function UnpublishedPictureView ({ id }: { id: number }) {
 
   return (
     <>
-      <div className="block-element mb-4" id={id.toString()}>
+      <div className="block-element with-border mb-4" id={id.toString()}>
         { !loading && data ? (
           <>
             <Modal isOpen={attributionModal}>
@@ -88,7 +78,7 @@ export default function UnpublishedPictureView ({ id }: { id: number }) {
             <div>
               <div className="px-6 py-4">
                 <div className="relative">
-                  <div className="flex flex-col sm:flex-row">
+                  <div className="flex flex-row">
                     <div>
                       <Link href={`/member/${data.user_username}`} className="flex flex-row group items-center">
                         <div className="mr-3">
@@ -102,7 +92,7 @@ export default function UnpublishedPictureView ({ id }: { id: number }) {
                         </div>
                       </Link>
                     </div>
-                    <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end">
+                    <div className="flex flex-row w-full my-0 justify-end">
                     { !cancelled &&
                       <div className="w-[50px] ml-4 text-center text-sm text-color-secondary">
                         <RoundedButton icon={faXmark} onClick={() => cancelPicture(id.toString()).then(() => {
@@ -221,7 +211,7 @@ export default function UnpublishedPictureView ({ id }: { id: number }) {
               </div>
             </div>
           </>
-        ) : <PictureSkeleton />
+        ) : <PictureSkeleton image={image} aspectRatio={aspectRatio} previewHash={previewHash} />
         }
       </div>
     </>

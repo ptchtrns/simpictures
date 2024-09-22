@@ -37,7 +37,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <StyledButton icon={faUserPlus} text={pending ? "Loading..." : "Sign up"} submit buttonClassName="btn-green" disabled={pending} />
+    <StyledButton icon={faUserPlus} text={pending ? "Loading..." : "Sign up"} submit buttonClassName="btn-green" className="text-white" disabled={pending} />
   );
 }
 
@@ -84,7 +84,7 @@ export default function SignUpForm() {
         <StyledInput icon={faEnvelope} type="password" required name="password" placeholder="Password" id="passwordRegister" message={state?.password} label="Password" />
         <StyledInput icon={faEnvelope} type="password" required name="passwordConfirm" placeholder="Confirm password" id="passwordConfirmRegister" message={state?.passwordConfirm} label="Confirm password" />
         <div className="my-4">
-          <label className="block mb-2">Confirm you are human</label>
+          <label className="block mb-2">Confirm you are human<span className="text-color-warning">*</span></label>
           <HCaptcha
             sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
             ref={hcaptchaRef}

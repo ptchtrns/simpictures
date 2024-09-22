@@ -18,7 +18,7 @@ export default async function MemberData() {
 
   return (
     <>
-      <h1 className="text-xl font-bold">Profile</h1>
+      <h1 className="text-xl font-bold mb-2">Profile</h1>
       <GeneralFormPage userId={user.id} />
     </>
   )

@@ -7,14 +7,14 @@ import { AuthCheck, checkAuth } from '@/app/actions/auth/checkAuth'
 import { signOut } from '@/app/actions/auth/signOut'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faMagnifyingGlass, faRightToBracket, faRightFromBracket, faBell, faUser, faGear, faPlus, faHammer, faArrowRightToBracket } from '@fortawesome/free-solid-svg-icons'
-import { RoundedButtonLink } from '@/app/components/styledComponents/RoundedButton'
+import { faMagnifyingGlass, faRightFromBracket, faUser, faGear, faPlus, faHammer, faArrowRightToBracket, faClose } from '@fortawesome/free-solid-svg-icons'
+import { RoundedButton, RoundedButtonLink } from '@/app/components/styledComponents/RoundedButton'
 import { StyledDropwdownMenu, StyledDropdownMenuLinkOption, StyledDropdownMenuFormButtonOption } from '@/app/components/styledComponents/Dropdown'
 
-import { useRouter, usePathname } from "next/navigation"
 import SearchBar from './searchBar'
 import { pfpWithPreview } from '@/lib/profileImages'
 import { StyledButtonLink } from '@/app/components/styledComponents/StyledButton'
+import { useSearchParams } from 'next/navigation'
 
 
 /**
@@ -24,14 +24,14 @@ import { StyledButtonLink } from '@/app/components/styledComponents/StyledButton
  */
 
 export default function AppHeader() {
+  const searchParams = useSearchParams();
     const [user, setUser] = useState<AuthCheck | null | undefined>(undefined);
     const [showUserMenu, setShowUserMenu] = useState(false)
     const [onTop, setOnTop] = useState<boolean>(true)
+    const [searchInputOpen, setSearchInputOpen] = useState<boolean>(false)
+    const [inputValue, setInputValue] = useState<string>(searchParams.get("q") as string || "")
 
     const [headerTop, setHeaderTop] = useState(0)
-
-    const router = useRouter();
-    const pathname = usePathname();
 
     useEffect(() => {
 
@@ -92,20 +92,28 @@ export default function AppHeader() {
       <> {/* prevous classes, if you did some changes but want to revert back: w-full py-3 fixed backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] x-10 z-[20] px-3 sm:px-12 md:px-24 xl:px-32 2xl:px-0 */}
       {/* child block: flex items-center 2xl:w-[1300px] 2xl:mx-auto */}
         <header className={`w-full py-3 fixed backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] x-10 z-[20] px-3 sm:px-12 md:px-24 xl:px-32 2xl:px-0`} style={{top: headerTop+"px"}}>
-          <div className="flex items-center 2xl:w-[1300px] 2xl:mx-auto">
+          <div className={`${searchInputOpen ? "block" : "hidden"} w-full flex gap-4`}>
+            <div className="grow">
+              <Suspense>
+                <SearchBar onTop={onTop} inputValue={inputValue} setInputValue={setInputValue} />
+              </Suspense>
+            </div>
+            <RoundedButton icon={faClose} onClick={() => setSearchInputOpen(false)} contrast />
+          </div>
+          <div className={`${searchInputOpen && "hidden"} flex items-center 2xl:w-[1300px] 2xl:mx-auto`}>
             <Link href="/" className="flex items-center h-10 w-10 relative drop-shadow-xl">
               <Image src="/logo-square-black.svg" alt="simpictures logo" fill />
             </Link>
-            <div className="hidden sm:block absolute sm:relative sm:mx-auto sm:w-1/2">
+            <div className={`hidden sm:block absolute sm:relative sm:mx-auto sm:w-1/2`}>
               <Suspense>
-                <SearchBar onTop={onTop} />
+                <SearchBar onTop={onTop} inputValue={inputValue} setInputValue={setInputValue} />
               </Suspense>
             </div>
             <div className="ml-auto sm:ml-0 flex items-center relative">
-                <RoundedButtonLink href="/upload" icon={faMagnifyingGlass} className="block sm:hidden" />
+                <RoundedButton icon={faMagnifyingGlass} className="block sm:hidden mr-3" onClick={() => setSearchInputOpen(true)} contrast />
                 { user ? (
                   <>
-                    <RoundedButtonLink href="/upload" icon={faPlus} className="ml-3" contrast />
+                    <RoundedButtonLink href="/upload" icon={faPlus} contrast />
                     <button onClick={() => setShowUserMenu(!showUserMenu)} id="userMenuButton" className="ml-3 rounded-full">
                       <div className="w-10 h-10 relative inline-block align-top rounded-full">
                         <Image {...(pfpWithPreview(user.pfp, user.pfp_preview_hash))} fill alt="profile picture" className="rounded-full" />

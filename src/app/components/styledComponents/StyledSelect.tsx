@@ -9,7 +9,7 @@ import {
   faAngleDown
 } from "@fortawesome/free-solid-svg-icons"; // for select input
 
-export default function StyledSelect({children, name, value, onChange, className, label, required = false, id}: {children: React.ReactNode, name: string, value: string, onChange: any, className?: string, label?: string, required?: boolean, id: string}){
+export default function StyledSelect({children, name, value, onChange, className, label, required = false, id, contrast}: {children: React.ReactNode, name: string, value: string, onChange: any, className?: string, label?: string, required?: boolean, id: string, contrast?: boolean}){
   const [selectValue, setSelectValue] = useState(value);
   
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -34,7 +34,7 @@ export default function StyledSelect({children, name, value, onChange, className
         </label>
       )}
       <div className="relative mb-4">
-        <select name={name} className="form-input-select with-border-focus with-rounded with-background" onChange={handleSelectChange} value={value}>
+        <select name={name} className={`form-input-select with-border-focus with-rounded  ${contrast ? "bg-white dark:bg-bw1" : "with-background"}`} onChange={handleSelectChange} value={value}>
           {children}
         </select>
         <FontAwesomeIcon

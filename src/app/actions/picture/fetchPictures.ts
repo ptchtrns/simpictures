@@ -59,7 +59,7 @@ export default async function fetchPictures(skip: number, limit: number, filter:
       break;
   }
 
-  let query = `SELECT id, is_published FROM pictures`;
+  let query = `SELECT id, is_published, image, aspect_ratio, preview_hash FROM pictures`;
   if (conditions.length > 0) {
     query += ` WHERE ${conditions.join(' AND ')}`;
   }
