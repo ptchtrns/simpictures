@@ -2,7 +2,7 @@
 
 import { faCloudArrowUp } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useRef, useContext, useEffect, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 import Cropper from 'react-easy-crop'
 import { UploadContext } from '../form'
@@ -15,6 +15,8 @@ export default function UploadPart(){
 
   const [crop, setCrop] = useState<{x: number, y: number}>({ x: 0, y: 0 })
   const [zoom, setZoom] = useState<number>(1)
+
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const {
     acceptedFiles,
@@ -49,6 +51,21 @@ export default function UploadPart(){
     }
   }, [acceptedFiles, setAcceptedFile, setCroppedAreaPixels, setPreviewURL, setStep])
 
+  useEffect(() => {
+    const handlePasteFile = async (event: ClipboardEvent) => {
+      if (event.clipboardData?.files && inputRef.current) {
+        inputRef.current.files = event.clipboardData.files;
+        inputRef.current.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    };
+  
+    document.addEventListener("paste", handlePasteFile);
+  
+    return () => {
+      document.removeEventListener("paste", handlePasteFile);
+    };
+  }, [inputRef]);
+
   const onCropComplete = (croppedArea: any, croppedAreaPixels: any) => {
     if(croppedAreaPixels && !isNaN(croppedAreaPixels.width)){ // check if not null and if numbers are actually inside the object
       setCroppedAreaPixels(croppedAreaPixels)
@@ -59,7 +76,7 @@ export default function UploadPart(){
     <div>
       <div className={step === 1 ? "block" : "hidden"}>
         <div {...getRootProps()}>
-          <input {...getInputProps()} name="file" />
+          <input {...getInputProps()} name="file" ref={inputRef} />
           <div className="h-[calc(85vh-5rem)] rounded-2xl flex justify-center items-center flex-col hover:bg-bw5 dark:hover:bg-bw2 cursor-pointer">
             <div><FontAwesomeIcon icon={faCloudArrowUp} className="h-24 mb-2" /></div>
             <div>Drag and drop or click here to upload a picture</div>
