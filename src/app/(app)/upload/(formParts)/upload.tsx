@@ -38,6 +38,7 @@ export default function UploadPart(){
     },
     multiple: false,
     onDrop, // Ensure the dropzone calls this on file drop
+    useFsAccessApi: true, // fix for click not working on some browsers
   });
 
   useEffect(() => {
