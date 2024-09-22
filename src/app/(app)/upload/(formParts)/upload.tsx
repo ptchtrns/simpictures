@@ -51,11 +51,14 @@ export default function UploadPart(){
     }
   }, [acceptedFiles, setAcceptedFile, setCroppedAreaPixels, setPreviewURL, setStep])
 
-  useEffect(() => {
+  useEffect(() => { // Ctrl + V for upload
     const handlePasteFile = async (event: ClipboardEvent) => {
-      if (event.clipboardData?.files && inputRef.current) {
-        inputRef.current.files = event.clipboardData.files;
-        inputRef.current.dispatchEvent(new Event("change", { bubbles: true }));
+      if (event.clipboardData?.files?.[0]) {
+        const file = event.clipboardData.files[0];
+        // Manually pass the pasted file to Dropzone handler
+        setAcceptedFile(file);
+        setPreviewURL(URL.createObjectURL(file));
+        setStep(2);
       }
     };
   
@@ -64,7 +67,8 @@ export default function UploadPart(){
     return () => {
       document.removeEventListener("paste", handlePasteFile);
     };
-  }, [inputRef]);
+  }, [setAcceptedFile, setPreviewURL, setStep]);
+  
 
   const onCropComplete = (croppedArea: any, croppedAreaPixels: any) => {
     if(croppedAreaPixels && !isNaN(croppedAreaPixels.width)){ // check if not null and if numbers are actually inside the object
@@ -77,7 +81,7 @@ export default function UploadPart(){
       <div className={step === 1 ? "block" : "hidden"}>
         <div {...getRootProps()}>
           <input {...getInputProps()} name="file" ref={inputRef} />
-          <div className="h-[calc(85vh-5rem)] rounded-2xl flex justify-center items-center flex-col hover:bg-bw5 dark:hover:bg-bw2 cursor-pointer">
+          <div className="h-[calc(85vh-5rem)] rounded-[11px] flex justify-center items-center flex-col hover:bg-bw5 dark:hover:bg-bw2 cursor-pointer">
             <div><FontAwesomeIcon icon={faCloudArrowUp} className="h-24 mb-2" /></div>
             <div>Drag and drop or click here to upload a picture</div>
           </div>
