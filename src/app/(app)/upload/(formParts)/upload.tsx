@@ -18,6 +18,14 @@ export default function UploadPart(){
 
   const inputRef = useRef<HTMLInputElement | null>(null);
 
+  const onDrop = (files: File[]) => {
+    if (files && files.length > 0) {
+      setPreviewURL(URL.createObjectURL(files[0]))
+      setAcceptedFile(files[0])
+      setStep(2)
+    }
+  }
+
   const {
     acceptedFiles,
     fileRejections,
@@ -28,7 +36,8 @@ export default function UploadPart(){
       'image/jpeg': [],
       'image/png': []
     },
-    multiple: false
+    multiple: false,
+    onDrop, // Ensure the dropzone calls this on file drop
   });
 
   useEffect(() => {
@@ -51,24 +60,20 @@ export default function UploadPart(){
     }
   }, [acceptedFiles, setAcceptedFile, setCroppedAreaPixels, setPreviewURL, setStep])
 
-  useEffect(() => { // Ctrl + V for upload
-    const handlePasteFile = async (event: ClipboardEvent) => {
-      if (event.clipboardData?.files?.[0]) {
-        const file = event.clipboardData.files[0];
-        // Manually pass the pasted file to Dropzone handler
-        setAcceptedFile(file);
-        setPreviewURL(URL.createObjectURL(file));
-        setStep(2);
+  useEffect(() => {
+    const handlePasteFile = (event: ClipboardEvent) => {
+      if (event.clipboardData?.files.length) {
+        const files = Array.from(event.clipboardData.files);
+        onDrop(files); // Use onDrop to handle pasted files
       }
     };
-  
+
     document.addEventListener("paste", handlePasteFile);
-  
+
     return () => {
       document.removeEventListener("paste", handlePasteFile);
     };
-  }, [setAcceptedFile, setPreviewURL, setStep]);
-  
+  }, [onDrop]);
 
   const onCropComplete = (croppedArea: any, croppedAreaPixels: any) => {
     if(croppedAreaPixels && !isNaN(croppedAreaPixels.width)){ // check if not null and if numbers are actually inside the object
