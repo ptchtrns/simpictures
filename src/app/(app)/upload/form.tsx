@@ -169,7 +169,7 @@ export default function UploadForm(){
 
   return(
     <UploadContext.Provider value={{ step: step, setStep: setStep, ratio: ratio, setRatio: setRatio, previewURL: previewURL, setPreviewURL: setPreviewURL, croppedAreaPixels: croppedAreaPixels, setCroppedAreaPixels: setCroppedAreaPixels, acceptedFile: acceptedFile, setAcceptedFile: setAcceptedFile, state: state }}>
-      <div className="block-element">
+      <div className="block-element with-border">
         <form action={formAction}>
           <div className="min-h-[400px]">
             <div className={step === 1 || step === 2 ? "block" : "hidden"}>
