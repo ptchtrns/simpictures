@@ -38,7 +38,7 @@ export default function UploadPart(){
     },
     multiple: false,
     onDrop, // Ensure the dropzone calls this on file drop
-    useFsAccessApi: true, // fix for click not working on some browsers
+    useFsAccessApi: false
   });
 
   useEffect(() => {
@@ -82,10 +82,39 @@ export default function UploadPart(){
     }
   }
 
+  const handleFileAccessAPI = async () => {
+    try {
+      // Check if FS Access API is supported
+      if ('showOpenFilePicker' in window) {
+        const [fileHandle] = await (window.showOpenFilePicker as any)({
+          types: [
+            {
+              description: 'Images',
+              accept: {
+                'image/*': ['.png', '.jpg', '.jpeg'],
+              },
+            },
+          ],
+          excludeAcceptAllOption: true,
+          multiple: false,
+        });
+        
+        const file = await fileHandle.getFile();
+        onDrop([file]); // Use react-dropzone's onDrop to handle the file
+      } else {
+        console.warn("FS Access API not supported");
+        // Fallback to regular file input click
+        inputRef.current?.click();
+      }
+    } catch (error) {
+      console.error('Error accessing file:', error);
+    }
+  };
+
   return(
     <div>
       <div className={step === 1 ? "block" : "hidden"}>
-        <div {...getRootProps()}>
+        <div {...getRootProps()} onClick={handleFileAccessAPI}>
           <input {...getInputProps()} name="file" ref={inputRef} />
           <div className="h-[calc(85vh-5rem)] rounded-[11px] flex justify-center items-center flex-col hover:bg-bw5 dark:hover:bg-bw2 cursor-pointer">
             <div><FontAwesomeIcon icon={faCloudArrowUp} className="h-24 mb-2" /></div>
