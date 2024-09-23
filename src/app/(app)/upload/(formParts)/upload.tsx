@@ -3,20 +3,18 @@
 import { faCloudArrowUp } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import React, { useRef, useContext, useEffect, useState } from 'react'
-import { useDropzone } from 'react-dropzone'
 import Cropper from 'react-easy-crop'
 import { UploadContext } from '../form'
 
-export default function UploadPart(){
-
+export default function UploadPart() {
   const [file, setFile] = useState("")
-
   const { step, setStep, ratio, setRatio, previewURL, setPreviewURL, croppedAreaPixels, setCroppedAreaPixels, acceptedFile, setAcceptedFile } = useContext(UploadContext)
 
   const [crop, setCrop] = useState<{x: number, y: number}>({ x: 0, y: 0 })
   const [zoom, setZoom] = useState<number>(1)
 
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null)
+  const [isDragging, setIsDragging] = useState(false)
 
   const onDrop = (files: File[]) => {
     if (files && files.length > 0) {
@@ -26,102 +24,81 @@ export default function UploadPart(){
     }
   }
 
-  const {
-    acceptedFiles,
-    fileRejections,
-    getRootProps,
-    getInputProps
-  } = useDropzone({
-    accept: {
-      'image/jpeg': [],
-      'image/png': []
-    },
-    multiple: false,
-    onDrop, // Ensure the dropzone calls this on file drop
-    useFsAccessApi: false
-  });
+  // Handle file input click
+  const handleClick = () => inputRef.current?.click()
 
+  // Handle paste event
   useEffect(() => {
-    if(acceptedFiles[0]){ // if there is a new file
-      setPreviewURL(URL.createObjectURL(acceptedFiles[0]))
-      setAcceptedFile(acceptedFiles[0]);
-      setStep(2)
-    }else{ // if there is no new file
-      setStep(1)
-      setPreviewURL("");
-      setFile("")
-      setCroppedAreaPixels({
-        width: 0,
-        height: 0,
-        x: 0,
-        y: 0,
-      });
-      setCrop({ x: 0, y: 0 });
-      setZoom(1);
-    }
-  }, [acceptedFiles, setAcceptedFile, setCroppedAreaPixels, setPreviewURL, setStep])
-
-  useEffect(() => {
-    const handlePasteFile = (event: ClipboardEvent) => {
+    const handlePaste = (event: ClipboardEvent) => {
       if (event.clipboardData?.files.length) {
-        const files = Array.from(event.clipboardData.files);
-        onDrop(files); // Use onDrop to handle pasted files
+        const files = Array.from(event.clipboardData.files)
+        onDrop(files)
       }
-    };
+    }
 
-    document.addEventListener("paste", handlePasteFile);
+    document.addEventListener("paste", handlePaste)
 
     return () => {
-      document.removeEventListener("paste", handlePasteFile);
-    };
-  }, [onDrop]);
+      document.removeEventListener("paste", handlePaste)
+    }
+  }, [])
+
+  // Handle drag-and-drop
+  useEffect(() => {
+    const handleDragOver = (event: DragEvent) => {
+      event.preventDefault()
+      setIsDragging(true)
+    }
+
+    const handleDrop = (event: DragEvent) => {
+      event.preventDefault()
+      setIsDragging(false)
+      const files = event.dataTransfer?.files
+      if (files?.length) {
+        onDrop(Array.from(files))
+      }
+    }
+
+    const handleDragLeave = () => setIsDragging(false)
+
+    document.addEventListener("dragover", handleDragOver)
+    document.addEventListener("drop", handleDrop)
+    document.addEventListener("dragleave", handleDragLeave)
+
+    return () => {
+      document.removeEventListener("dragover", handleDragOver)
+      document.removeEventListener("drop", handleDrop)
+      document.removeEventListener("dragleave", handleDragLeave)
+    }
+  }, [])
 
   const onCropComplete = (croppedArea: any, croppedAreaPixels: any) => {
-    if(croppedAreaPixels && !isNaN(croppedAreaPixels.width)){ // check if not null and if numbers are actually inside the object
+    if(croppedAreaPixels && !isNaN(croppedAreaPixels.width)) {
       setCroppedAreaPixels(croppedAreaPixels)
     }
   }
 
-  const handleFileAccessAPI = async () => {
-    try {
-      // Check if FS Access API is supported
-      if ('showOpenFilePicker' in window) {
-        const [fileHandle] = await (window.showOpenFilePicker as any)({
-          types: [
-            {
-              description: 'Images',
-              accept: {
-                'image/*': ['.png', '.jpg', '.jpeg'],
-              },
-            },
-          ],
-          excludeAcceptAllOption: true,
-          multiple: false,
-        });
-        
-        const file = await fileHandle.getFile();
-        onDrop([file]); // Use react-dropzone's onDrop to handle the file
-      } else {
-        console.warn("FS Access API not supported");
-        // Fallback to regular file input click
-        inputRef.current?.click();
-      }
-    } catch (error) {
-      console.error('Error accessing file:', error);
-    }
-  };
-
   return(
     <div>
       <div className={step === 1 ? "block" : "hidden"}>
-        <div {...getRootProps()} onClick={handleFileAccessAPI}>
-          <input {...getInputProps()} name="file" ref={inputRef} />
-          <div className="h-[calc(85vh-5rem)] rounded-[11px] flex justify-center items-center flex-col hover:bg-bw5 dark:hover:bg-bw2 cursor-pointer">
-            <div><FontAwesomeIcon icon={faCloudArrowUp} className="h-24 mb-2" /></div>
-            <div>Drag and drop or click here to upload a picture</div>
+        <div 
+          className={`h-[calc(85vh-5rem)] rounded-[11px] flex justify-center items-center flex-col ${isDragging ? 'bg-gray-300' : 'hover:bg-bw5 dark:hover:bg-bw2'} cursor-pointer`}
+          onClick={handleClick}
+        >
+          <input 
+            type="file" 
+            ref={inputRef} 
+            style={{ display: 'none' }} 
+            accept="image/jpeg,image/png" 
+            onChange={(e) => e.target.files && onDrop(Array.from(e.target.files))} 
+          />
+          <div>
+            <FontAwesomeIcon icon={faCloudArrowUp} className="h-24 mb-2" />
           </div>
+          <div>Drag and drop, click here or paste (ctrl + v) to upload a picture</div>
         </div>
       </div>
+
       <div className={step !== 1 ? "block" : "hidden"}>
         <input type="hidden" name="crop" value={JSON.stringify(croppedAreaPixels)} />
         <input type="hidden" name="ratio" value={ratio.toString()} />
