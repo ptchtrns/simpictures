@@ -13,11 +13,8 @@ export default function page () {
       secure: true,
       sameSite: "strict",
       expires: new Date(Date.now() + 60 * 60 * 24 * 30 * 1000)
-      });
-  }
-  async function removeCookie() {
-    "use server"
-    cookies().delete("testing_token")
+      })
+      redirect("/")
   }
   return(
     <>
@@ -27,9 +24,6 @@ export default function page () {
         <button type="submit">Submit</button>
       </form>
       <p>After entering the key, you should be able to access <a href="/">the app</a>.</p>
-      <form action={removeCookie}>
-        <button type="submit">Remove current cookie</button>
-      </form>
     </>
   )
 }
