@@ -28,6 +28,7 @@ export const RoundedButton = forwardRef<HTMLButtonElement, {icon: any, onClick?:
     </>
   )
 })
+RoundedButton.displayName = 'RoundedButton';
 
 export const SmallRoundedButton = forwardRef<HTMLButtonElement, {icon: any, onClick?: any, className?: string, submit?: boolean, contrast?: boolean}>(({icon, onClick, className, submit, contrast}, ref) =>{
   return(
@@ -36,6 +37,7 @@ export const SmallRoundedButton = forwardRef<HTMLButtonElement, {icon: any, onCl
     </>
   )
 })
+SmallRoundedButton.displayName = 'SmallRoundedButton';
 
 export function SmallRoundedButtonLink({href, icon, className, contrast}: {href: string, icon: any, className?: string, contrast?: boolean}){
   return(

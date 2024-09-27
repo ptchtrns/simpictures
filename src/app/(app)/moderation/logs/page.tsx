@@ -4,7 +4,7 @@ import { getLogs } from "@/app/actions/moderation/logs"
 import { useEffect, useState } from "react"
 import { Log } from "@/models/Log"
 
-export default function page () {
+export default function Page () {
   const [logs, setLogs] = useState([])
   useEffect(() => {
     const fetch = async () => {

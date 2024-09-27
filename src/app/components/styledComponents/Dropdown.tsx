@@ -17,6 +17,8 @@ export const StyledDropwdownMenu = forwardRef<HTMLDivElement, {children: React.R
     </>
   )
 })
+StyledDropwdownMenu.displayName = 'StyledDropwdownMenu';
+
 export function StyledDropdownMenuLinkOption({showMenu, setShowMenu, href, external, icon, text, className}: {showMenu: boolean, setShowMenu: any, href: string, external?: boolean, icon: any, text: string, className?: string}){
   return(
     <>
