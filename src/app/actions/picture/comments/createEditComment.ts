@@ -17,7 +17,7 @@ export default async function createEditComment(prevState: any, formData: FormDa
   const user = await checkAuth();
 
 
-  let result: any = {
+  const result: any = {
     comment: {},
     result: ""
   }
@@ -28,14 +28,14 @@ export default async function createEditComment(prevState: any, formData: FormDa
   }
 
   const Data = z.object({
-    comment: z.string().min(2, {message: "Comment should be at least two characters long"}).max(200, { message: "Comment must be 200 or less characters long" }),
+    comment: z.string().min(2, {message: "Comment should be at least two characters long"}).max(500, { message: "Comment must be 500 or less characters long" }),
     pictureId: z.number(),
     replyId: z.number(), // not always required
     editId: z.number() // not always required
   });
 
   try {
-    const validatedFields = Data.parse({
+    Data.parse({
       comment: comment,
       pictureId: pictureId,
       replyId: replyId, // not always required

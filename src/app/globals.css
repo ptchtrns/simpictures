@@ -66,11 +66,11 @@ ul{
 }
 
 .btn-round {
-  @apply rounded-full w-10 h-10 relative text-bw2 dark:text-bw3 hover:text-bw0 dark:hover:text-bw4 inline-block align-top;
+  @apply rounded-full w-10 h-10 relative text-bw2 dark:text-bw3 hover:text-bw0 dark:hover:text-bw4 align-top;
 }
 
 .btn-round-sm {
-  @apply rounded-full w-8 h-8 relative text-bw2 dark:text-bw3 hover:text-bw0 dark:hover:text-bw4 inline-block align-top;
+  @apply rounded-full w-8 h-8 relative text-bw2 dark:text-bw3 hover:text-bw0 dark:hover:text-bw4 align-top;
 }
 
 .btn-round-normal {

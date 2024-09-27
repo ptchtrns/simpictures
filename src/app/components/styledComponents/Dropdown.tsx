@@ -1,25 +1,22 @@
 "use client"
 
-import React from 'react'
+import React, { forwardRef, RefObject } from 'react'
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link"
 
-import { useDetectClickOutside } from 'react-detect-click-outside'
 
-
-export function StyledDropwdownMenu({children, showMenu, setShowMenu, top}: {children: React.ReactNode, showMenu: boolean, setShowMenu: any, top?: number}){
-  const ref = useDetectClickOutside({ onTriggered: () =>  setShowMenu(false) });
+export const StyledDropwdownMenu = forwardRef<HTMLDivElement, {children: React.ReactNode, showMenu: boolean, setShowMenu: any, top?: string}>(({children, showMenu, setShowMenu, top}, ref) => {
   return(
     <>
-      <div id="userMenu" ref={ref} className={`absolute ${top ? "top-"+top : "top-16"} right-0 w-48 border border-bw5 dark:border-bw2 rounded-xl overflow-hidden z-10 ${
+      <div {...(ref && {ref})} id="userMenu" className={`absolute ${top ? "top-"+top : "top-16"} right-0 w-48 border border-bw5 dark:border-bw2 rounded-xl overflow-hidden z-10 ${
         showMenu ? '' : 'hidden'
         }`}>
           {children}
       </div>
     </>
   )
-}
+})
 export function StyledDropdownMenuLinkOption({showMenu, setShowMenu, href, external, icon, text, className}: {showMenu: boolean, setShowMenu: any, href: string, external?: boolean, icon: any, text: string, className?: string}){
   return(
     <>

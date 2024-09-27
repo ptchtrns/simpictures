@@ -1,6 +1,6 @@
 "use client"
 
-import React from 'react'
+import React, { forwardRef, RefObject } from 'react'
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link"
@@ -21,21 +21,21 @@ export function RoundedButtonDiv({icon, className, contrast}: {icon: any, classN
   )
 }
 
-export function RoundedButton({icon, onClick, className, submit, contrast}: {icon: any, onClick?: any, className?: string, submit?: boolean, contrast?: boolean}){
+export const RoundedButton = forwardRef<HTMLButtonElement, {icon: any, onClick?: any, className?: string, submit?: boolean, contrast?: boolean}>(({icon, onClick, className, submit, contrast}, ref) =>{
   return(
     <>
-      <button onClick={onClick} type={ submit ? "submit" : "button" } className={`btn-round with-border-active ${contrast ? "btn-round-contrast" : "btn-round-normal"} ${className}`}><FontAwesomeIcon icon={icon} className="text-lg absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2" /></button>
+      <button ref={ref} onClick={onClick} type={ submit ? "submit" : "button" } className={`btn-round with-border-active ${contrast ? "btn-round-contrast" : "btn-round-normal"} ${className}`}><FontAwesomeIcon icon={icon} className="text-lg absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2" /></button>
     </>
   )
-}
+})
 
-export function SmallRoundedButton({icon, onClick, className, contrast}: {icon: any, onClick?: any, className?: string, contrast?: boolean}){
+export const SmallRoundedButton = forwardRef<HTMLButtonElement, {icon: any, onClick?: any, className?: string, submit?: boolean, contrast?: boolean}>(({icon, onClick, className, submit, contrast}, ref) =>{
   return(
     <>
-      <button onClick={onClick} className={`btn-round-sm with-border-active ${contrast ? "btn-round-contrast" : "btn-round-normal"} ${className}`}><FontAwesomeIcon icon={icon} className="text-sm absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2" /></button>
+      <button ref={ref} onClick={onClick} className={`btn-round-sm with-border-active ${contrast ? "btn-round-contrast" : "btn-round-normal"} ${className}`}><FontAwesomeIcon icon={icon} className="text-sm absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2" /></button>
     </>
   )
-}
+})
 
 export function SmallRoundedButtonLink({href, icon, className, contrast}: {href: string, icon: any, className?: string, contrast?: boolean}){
   return(

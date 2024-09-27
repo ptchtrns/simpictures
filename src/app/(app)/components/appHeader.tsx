@@ -7,7 +7,7 @@ import { AuthCheck, checkAuth } from '@/app/actions/auth/checkAuth'
 import { signOut } from '@/app/actions/auth/signOut'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faMagnifyingGlass, faRightFromBracket, faUser, faGear, faPlus, faHammer, faArrowRightToBracket, faClose } from '@fortawesome/free-solid-svg-icons'
+import { faMagnifyingGlass, faRightFromBracket, faUser, faGear, faPlus, faHammer, faArrowRightToBracket, faClose, faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { RoundedButton, RoundedButtonLink } from '@/app/components/styledComponents/RoundedButton'
 import { StyledDropwdownMenu, StyledDropdownMenuLinkOption, StyledDropdownMenuFormButtonOption } from '@/app/components/styledComponents/Dropdown'
 
@@ -15,6 +15,7 @@ import SearchBar from './searchBar'
 import { pfpWithPreview } from '@/lib/profileImages'
 import { StyledButtonLink } from '@/app/components/styledComponents/StyledButton'
 import { useSearchParams } from 'next/navigation'
+import { useDetectClickOutside } from 'react-detect-click-outside'
 
 
 /**
@@ -27,11 +28,14 @@ export default function AppHeader() {
   const searchParams = useSearchParams();
     const [user, setUser] = useState<AuthCheck | null | undefined>(undefined);
     const [showUserMenu, setShowUserMenu] = useState(false)
+    const menuClickOutsideRef = useDetectClickOutside({ onTriggered: () => setShowUserMenu(false) });
     const [onTop, setOnTop] = useState<boolean>(true)
     const [searchInputOpen, setSearchInputOpen] = useState<boolean>(false)
     const [inputValue, setInputValue] = useState<string>(searchParams.get("q") as string || "")
 
     const [headerTop, setHeaderTop] = useState(0)
+
+    const [menu, setMenu] = useState<boolean>(false)
 
     useEffect(() => {
 
@@ -101,25 +105,34 @@ export default function AppHeader() {
             <RoundedButton icon={faClose} onClick={() => setSearchInputOpen(false)} contrast />
           </div>
           <div className={`${searchInputOpen && "hidden"} flex items-center 2xl:w-[1300px] 2xl:mx-auto`}>
-            <Link href="/" className="flex items-center h-10 w-10 relative drop-shadow-xl">
-              <Image src="/logo-square-black.svg" alt="simpictures logo" fill />
+            <Link href="/" className="flex items-center h-10 w-10 relative drop-shadow-xl object-cover">
+              <Image src="/logo-square-black.svg" alt="simpictures logo" className="min-w-10 object-cover" fill />
             </Link>
-            <div className={`hidden sm:block absolute sm:relative sm:mx-auto sm:w-1/2`}>
-              <Suspense>
-                <SearchBar onTop={onTop} inputValue={inputValue} setInputValue={setInputValue} />
-              </Suspense>
+            <button className="text-md block md:hidden ml-4" onClick={() => setMenu(!menu)}>
+                  <FontAwesomeIcon icon={faChevronDown} />
+            </button>
+            <div className={`hidden md:block absolute sm:relative ml-12`}>
+              <div className="max-w-[250px]">
+                <Suspense>
+                  <SearchBar onTop={onTop} inputValue={inputValue} setInputValue={setInputValue} />
+                </Suspense>
+              </div>
             </div>
-            <div className="ml-auto sm:ml-0 flex items-center relative">
-                <RoundedButton icon={faMagnifyingGlass} className="block sm:hidden mr-3" onClick={() => setSearchInputOpen(true)} contrast />
+            <div className="relative hidden md:flex text-color-secondary mr-auto">
+              <Link href="https://simpictures.com/blog/" className="text-md ml-8 hover:text-bw1 dark:hover:text-white">Blog</Link>
+              <Link href="https://simpictures.com/docs/" className="text-md ml-8 mr-8 hover:text-bw1 dark:hover:text-white">About</Link>
+            </div>
+            <div className="ml-auto md:ml-0 flex items-center relative">
+                <RoundedButton icon={faMagnifyingGlass} className="block md:hidden" onClick={() => setSearchInputOpen(true)} contrast />
                 { user ? (
                   <>
-                    <RoundedButtonLink href="/upload" icon={faPlus} contrast />
-                    <button onClick={() => setShowUserMenu(!showUserMenu)} id="userMenuButton" className="ml-3 rounded-full">
+                    <RoundedButtonLink href="/upload" icon={faPlus} contrast className="ml-3" />
+                    <button onClick={() => setShowUserMenu(prev => !prev)} id="userMenuButton" className="ml-3 rounded-full" ref={menuClickOutsideRef}>
                       <div className="w-10 h-10 relative inline-block align-top rounded-full">
                         <Image {...(pfpWithPreview(user.pfp, user.pfp_preview_hash))} fill alt="profile picture" className="rounded-full" />
                       </div>
                     </button>
-                    <StyledDropwdownMenu showMenu={showUserMenu} setShowMenu={setShowUserMenu}>
+                    <StyledDropwdownMenu showMenu={showUserMenu} setShowMenu={setShowUserMenu} ref={menuClickOutsideRef}>
                       <StyledDropdownMenuLinkOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} href="/member" icon={faUser} text={user.username} />
                       <StyledDropdownMenuLinkOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} href="/settings" icon={faGear} text={"Settings"} />
                       { user.status === "moderator" && <StyledDropdownMenuLinkOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} href="/moderation" icon={faHammer} text={"Moderation"} /> }
@@ -127,16 +140,19 @@ export default function AppHeader() {
                     </StyledDropwdownMenu>
                   </>
                 ) : user === null ? (
-                    <div className="flex items-center">
-                      <StyledButtonLink icon={faArrowRightToBracket} href="/auth" btnClassName="btn btn-blue w-full" className="text-white" text="Sign Up" />
-                    </div>
+                  <StyledButtonLink icon={faArrowRightToBracket} href="/auth" btnClassName="btn btn-blue w-full" className="text-white ml-3" text="Sign Up" />
                 ) : (
-                  <>
-                    <div className="w-10 h-10 rounded-full animate-pulse bg-bw4 dark:bg-bw1"></div>
-                  </>
+                  <div className="w-10 h-10 rounded-full animate-pulse bg-bw4 dark:bg-bw1 ml-3"></div>
                 ) }
             </div>
           </div>
+          { menu && (
+            <div className="block lg:hidden w-full py-2 text-color-secondary" onClick={() => setMenu(false)}>
+              <Link href="/" className="text-md py-2 block hover:text-bw1 dark:hover:text-white">Home</Link>
+              <Link href="https://simpictures.com/blog/" className="text-md py-2 block hover:text-bw1 dark:hover:text-white">Blog</Link>
+              <Link href="https://simpictures.com/docs/" className="text-md py-2 block hover:text-bw1 dark:hover:text-white">About</Link>
+            </div>
+          )}
         </header>
         {user && user.status === "unverified" ? (
           <div className="fixed w-full bg-yellow-100/75 dark:bg-yellow-300/75 z-[5]" style={{top: (headerTop+66)+"px"}}>

@@ -1,5 +1,7 @@
 // IMPORTANT: dont use "use server", as it will make this a server action. This doesn't need to be a server action at all.
 
+import "server-only"
+
 import { v4 as uuidv4 } from "uuid";
 import * as jose from "jose";
 import { cookies, headers } from "next/headers";

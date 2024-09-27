@@ -19,6 +19,7 @@ import { displayDate } from '@/lib/displayDate'
 import { blurHashToDataURL } from '@/lib/pixelsToBase64'
 import { Interweave } from 'interweave'
 import { polyfill } from 'interweave-ssr';
+import ReadMore from '@/app/components/ReadMore'
 
 polyfill();
 
@@ -131,7 +132,7 @@ export default function MemberData({user, sameUserMode}: { user: string, sameUse
                   <span className="text-color-secondary text-sm">
                     Bio
                   </span>
-                  <div><Interweave content={userObject.bio as string} className="text-md mt-1" noHtml /></div>
+                  <div style={{ whiteSpace: 'pre-wrap' }}><ReadMore maxLines={4}><Interweave content={userObject.bio as string} className="text-md mt-1" noHtml /></ReadMore></div>
                 </div>
               ) }
               <div className="pb-2 pr-6 inline-block">

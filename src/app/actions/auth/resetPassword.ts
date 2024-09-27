@@ -1,11 +1,10 @@
 "use server"
 
 import { z, ZodError } from "zod";
-import bcrypt from "bcryptjs-react";
-import isaac from "isaac"
+import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation"
 import pgConnect from "@/lib/pgConnect";
-import logger from "@/lib/logger";
+import setPassword from "@/lib/setPassword";
 
 export default async function resetPassword(prevState: any, formData: FormData){
 
@@ -19,7 +18,7 @@ export default async function resetPassword(prevState: any, formData: FormData){
   const user = (await client.query(`SELECT id, password_change_at, password, username FROM users WHERE email = $1 AND password_change_key = $2`, [email,key])).rows[0]
 
 
-  let errors: any = {
+  const errors: any = {
     newPassword: "",
     repeatNewPassword: "",
     result: ""
@@ -84,7 +83,7 @@ export default async function resetPassword(prevState: any, formData: FormData){
 
   try{
 
-    const passwordMatches = await bcrypt.compare(newPassword, user.password);
+    const passwordMatches = bcrypt.compareSync(newPassword, user.password);
   
     if (passwordMatches) {
       errors.newPassword = "New password should not be the same as the old one."
@@ -98,22 +97,7 @@ export default async function resetPassword(prevState: any, formData: FormData){
   }
 
   try{
-
-    bcrypt.setRandomFallback((len) => {
-      const buf = new Array(len);
-      
-      for (let i = 0; i < len; i++) {
-        buf[i] = Math.floor(isaac.random() * 256);
-      }
-    
-      return buf;
-    });
-
-    const newHashedPassword = bcrypt.hashSync(newPassword, 10)
-
-    await client.query(`UPDATE users SET password = $1, password_change_key = null WHERE id = $2`, [newHashedPassword,user.id])
-
-    logger.info(`${user.username} | reset_password`)
+    await setPassword(user.id, newPassword)
   }catch(error){
     errors.result = "An unexpected error occurred during setting your new password.";
     console.log("An unexpected error occurred during setting a new password: ", errors)

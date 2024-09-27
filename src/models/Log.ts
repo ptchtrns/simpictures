@@ -5,11 +5,11 @@
 import mongoose from 'mongoose'
 
 export interface Log extends mongoose.Document  {
-    level: Number;
+    level: number;
     time: Date;
-    pid: Number;
-    hostname: String;
-    msg: String;
+    pid: number;
+    hostname: string;
+    msg: string;
 }
 
 const logSchema = new mongoose.Schema<Log>({

@@ -16,7 +16,7 @@
 
 import "server-only"
 
-import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
+import { SendMailClient } from "zeptomail";
 import ejs from 'ejs';
 
 import pictureRejectedTemplate from '../emailTemplates/pictureRejected.html'
@@ -68,9 +68,9 @@ export async function sendPictureRejectionEmail(email: string, imageUrl: string,
       }
     }
 
-    const ses = new SESClient({ region: "eu-west-1" }); // Ireland
+/*     const ses = new SESClient({ region: "eu-west-1" }); // Ireland
     const command = new SendEmailCommand(params);
-    await ses.send(command);
+    await ses.send(command); */
 
   }catch(e) {console.log(e)}
 }
@@ -119,16 +119,14 @@ export async function sendPictureAcceptanceEmail(email: string, imageUrl: string
       }
     }
 
-    const ses = new SESClient({ region: "eu-west-1" }); // Ireland
+/*     const ses = new SESClient({ region: "eu-west-1" }); // Ireland
     const command = new SendEmailCommand(params);
-    await ses.send(command);
+    await ses.send(command); */
 
   }catch(e) {console.log(e)}
 }
 
 export async function sendConfirmEmailLink(email: string, username: string, emailKey: string){
-  try{
-
     // Define the dynamic content
     const replacements = {
       email,
@@ -138,47 +136,34 @@ export async function sendConfirmEmailLink(email: string, username: string, emai
 
     const htmlContent = ejs.render(emailConfirmTemplate, replacements);
 
-    if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
-      return console.log("aws client problem i think")
+    if(!process.env.ZEPTOMAIL_URL || !process.env.ZEPTOMAIL_TOKEN){
+      return console.log("No zeptomail token or url")
     }
-    
-    const params = {
-      Source: "notifications@simpictures.com",
-      Destination: {
-          ToAddresses: [
-              'ptchtrns@gmail.com'
-          ]
-      },
-      Message: {
-        Subject: {
-          Data: 'Confirm your e-mail',
-          Charset: 'UTF-8'
+
+    const client = new SendMailClient({url: process.env.ZEPTOMAIL_URL, token: process.env.ZEPTOMAIL_TOKEN});
+
+    client.sendMail({
+        "from": 
+        {
+            "address": "notifications@simpictures.com",
+            "name": "notifications"
         },
-        Body: {
-          Html: {
-            Data: htmlContent,
-            Charset: 'UTF-8'
-          },
-          Text: {
-            Data: `
-              Dear ${username}, Welcome onboard! If you haven't tried to sign up on SimPictures, please ignore this e-mail. Otherwise, please confirm your e-mail here: https://app.simpictures.com/auth/email-confirm?email=${email}&emailKey=${emailKey}.
-            `,
-            Charset: 'UTF-8'
-          }
-        }
-      }
-    }
-
-    const ses = new SESClient({ region: "eu-west-1" }); // Ireland
-    const command = new SendEmailCommand(params);
-    await ses.send(command);
-
-  }catch(e) {console.log(e)}
+        "to": 
+        [
+            {
+            "email_address": 
+                {
+                    "address": email,
+                    "name": username
+                }
+            }
+        ],
+        "subject": "Confirm your e-mail",
+        "htmlbody": htmlContent,
+    }).catch((error: any) => console.log("E-mail send error"));
 }
 
 export async function sendResetLinkEmail(email: string, username: string, resetKey: string){
-  try{
-
     // Define the dynamic content
     const replacements = {
       email,
@@ -188,40 +173,29 @@ export async function sendResetLinkEmail(email: string, username: string, resetK
 
     const htmlContent = ejs.render(passwordResetTemplate, replacements);
 
-    if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
-      return console.log("aws client problem i think")
+    if(!process.env.ZEPTOMAIL_URL || !process.env.ZEPTOMAIL_TOKEN){
+      return console.log("No zeptomail token or url")
     }
-    
-    const params = {
-      Source: "notifications@simpictures.com",
-      Destination: {
-          ToAddresses: [
-              'ptchtrns@gmail.com'
-          ]
-      },
-      Message: {
-        Subject: {
-          Data: 'Reset your password',
-          Charset: 'UTF-8'
+
+    const client = new SendMailClient({url: process.env.ZEPTOMAIL_URL, token: process.env.ZEPTOMAIL_TOKEN});
+
+    client.sendMail({
+        "from": 
+        {
+            "address": "notifications@simpictures.com",
+            "name": "notifications"
         },
-        Body: {
-          Html: {
-            Data: htmlContent,
-            Charset: 'UTF-8'
-          },
-          Text: {
-            Data: `
-              Dear ${username}, If you haven't requested a password change, please ignore this e-mail. Otherwise, you can reset your password here: https://app.simpictures.com/auth/set-new-password?resetKey=${resetKey}&email=${email}.
-            `,
-            Charset: 'UTF-8'
-          }
-        }
-      }
-    }
-
-    const ses = new SESClient({ region: "eu-west-1" }); // Ireland
-    const command = new SendEmailCommand(params);
-    await ses.send(command);
-
-  }catch(e) {console.log(e)}
+        "to": 
+        [
+            {
+            "email_address": 
+                {
+                    "address": email,
+                    "name": username
+                }
+            }
+        ],
+        "subject": "Reset your password",
+        "htmlbody": htmlContent,
+    }).catch((error: any) => console.log("E-mail send error"));
 }

@@ -38,7 +38,7 @@ function SubmitButton() {
 
 export default function ResetLinkForm(){
 
-  let initialState: any = {
+  const initialState: any = {
     email: "",
     captcha: "",
     result: ""

@@ -45,7 +45,7 @@ export default function RootLayout({
 }) {
     return (
       <div className="justify-center flex flex-col 2xl:flex-row gap-x-6">
-        <nav className="h-fit flex flex-row 2xl:flex-col wrap 2xl:w-[350px] 2xl:py-4">
+        <nav className="h-fit flex flex-row 2xl:flex-col wrap 2xl:w-[450px] 2xl:py-4">
           <div className="mb-2 font-bold hidden 2xl:block">Tools</div>
           <MenuButton linkTo="/moderation/submissions" linkText="Submissions" icon={faListCheck} isExternal={false} />
           <MenuButton linkTo="/moderation/logs" linkText="Logs" icon={faEye} isExternal={false} />

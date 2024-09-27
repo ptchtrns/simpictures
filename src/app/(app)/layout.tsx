@@ -39,7 +39,7 @@ export default function RootLayout({
                 <Suspense>
                   <AppHeader />
                 </Suspense>
-                <div className="pt-[5rem] pb-12 overflow-auto mx-1.5 sm:mx-12 md:mx-24 xl:mx-32 2xl:mx-auto w-auto 2xl:w-[1300px]"> {/* Padding top is calculated from two tailwind sizes, 20 and 6. So pt-6.5rem = pt-20 + pt-6 */}
+                <div className="pt-[5rem] pb-12 overflow-auto mx-1.5 sm:mx-12 md:mx-24 xl:mx-32 2xl:mx-auto w-auto 2xl:w-[1300px] !min-h-[calc(100vh)]"> {/* Padding top is calculated from two tailwind sizes, 20 and 6. So pt-6.5rem = pt-20 + pt-6 */}
                   {children}
                   <CookieMessage />
                 </div>

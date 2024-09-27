@@ -41,6 +41,7 @@ import locationPrefixOptionsArray from '@/lib/locationPrefixOptionsArray'
 import FormMessage from '@/app/components/FormMessage'
 import { StyledLink } from '@/app/components/styledComponents/StyledLink'
 import StyledSelect from '@/app/components/styledComponents/StyledSelect'
+import WarningBlock from '@/app/components/WarningBlock'
 
 export default function MetadataPart() {
   const { step, setStep, previewURL, ratio, croppedAreaPixels, state } =
@@ -85,7 +86,7 @@ export default function MetadataPart() {
     readonly label: string;
     readonly value: string;
   }[]>([])
-  const [license, setLicense] = useState<string>("All Rights Reserved")
+  const [license, setLicense] = useState<string>("")
 
   useEffect(() => {
     async function fetchDistance() {
@@ -115,6 +116,7 @@ export default function MetadataPart() {
     if (locationType === 'cruise' && !locationString) return setStep(3)
     if (locationType !== 'cruise' && !locationAirport) return setStep(3)
     if (!agree) return setStep(3)
+    if (!license) return setStep(3)
     return setStep(4)
   }, [
     flightsim,
@@ -128,6 +130,7 @@ export default function MetadataPart() {
     flightNumber,
     callsign,
     flightTime,
+    license,
     agree,
     step,
     setStep,
@@ -572,18 +575,21 @@ export default function MetadataPart() {
           </div>
           <div className="mb-4">
             <StyledSelect name="license" value={license} onChange={(val: string) => setLicense(val)} label="License" id="licenseChoose" required>
+              <option disabled selected value="">Select a license</option>
               <option>All Rights Reserved</option>
               <option>CC BY-ND 4.0</option>
             </StyledSelect>
             {license === "All Rights Reserved" && (
-              <div>
-                All Rights Reserved
-              </div>
+              <WarningBlock>
+                <h3 className="font-bold">All Rights Reserved</h3>
+                <p>License explained here</p>
+              </WarningBlock>
             )}
             {license === "CC BY-ND 4.0" && (
-              <div>
-                CC BY-ND 4.0
-              </div>
+              <WarningBlock>
+                <h3 className="font-bold">CC BY-ND 4.0</h3>
+                <p>License explained here</p>
+              </WarningBlock>
             )}
           </div>
           <div>

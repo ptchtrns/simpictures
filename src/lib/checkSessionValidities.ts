@@ -1,3 +1,5 @@
+import "server-only"
+
 import pgConnect from "./pgConnect";
 
 /**

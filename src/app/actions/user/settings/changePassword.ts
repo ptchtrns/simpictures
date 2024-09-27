@@ -2,10 +2,11 @@
 
 import { z, ZodError } from "zod";
 import { AuthCheck, checkAuth } from "../../auth/checkAuth";
-import bcrypt from "bcryptjs-react";
+import bcrypt from "bcryptjs";
 import isaac from "isaac"
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
+import setPassword from "@/lib/setPassword";
 
 export default async function changePassword(prevState: any, formData: FormData){
   const oldPassword: string = formData.get("oldPassword") as string
@@ -16,7 +17,7 @@ export default async function changePassword(prevState: any, formData: FormData)
 
   const client = await pgConnect()
 
-  let errors: any = {
+  const errors: any = {
     oldPassword: "",
     newPassword: "",
     repeatNewPassword: "",
@@ -46,7 +47,7 @@ export default async function changePassword(prevState: any, formData: FormData)
 
     const userPassword = (await client.query(`SELECT password FROM users WHERE id = $1`, [user.id])).rows[0]["password"]
   
-    const passwordMatches = await bcrypt.compare(oldPassword, userPassword);
+    const passwordMatches = bcrypt.compareSync(oldPassword, userPassword);
   
     if (!passwordMatches) {
       errors.oldPassword = "Incorrect password"
@@ -60,7 +61,7 @@ export default async function changePassword(prevState: any, formData: FormData)
   }
 
   try {
-    const validatedFields = Data.parse({
+    Data.parse({
       oldPassword: oldPassword,
       newPassword: newPassword,
       repeatNewPassword: repeatNewPassword
@@ -82,28 +83,12 @@ export default async function changePassword(prevState: any, formData: FormData)
   }
 
   try{
-
-    bcrypt.setRandomFallback((len) => {
-      const buf = new Array(len);
-      
-      for (let i = 0; i < len; i++) {
-        buf[i] = Math.floor(isaac.random() * 256);
-      }
-    
-      return buf;
-    });
-
-    const newHashedPassword = bcrypt.hashSync(newPassword, 10)
-
-    await client.query(`UPDATE users SET password = $1 WHERE id = $2`, [newHashedPassword,user.id])
-
+    await setPassword(user.id, newPassword)
   }catch(error){
     errors.result = "An unexpected error occurred during setting your new password.";
     console.log("An unexpected error occurred during setting a new password: ", errors)
     return errors
   }
-
-  logger.info(`${user.username} | password_update`)
 
   errors.result = "success"
   return errors

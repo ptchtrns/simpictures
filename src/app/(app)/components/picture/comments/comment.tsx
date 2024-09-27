@@ -26,11 +26,15 @@ import { pgComment } from "@/app/types/data/pgComment";
 import { pfpWithPreview } from "@/lib/profileImages";
 import { displayDate } from "@/lib/displayDate";
 import { debounce } from "@/lib/debounce";
+import { Interweave } from "interweave";
+import ReadMore from "@/app/components/ReadMore";
+import { useDetectClickOutside } from "react-detect-click-outside";
 
 export default function CommentDisplay ({comment}: {comment: string}) {
   const user = useContext(UserContext)
 
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false)
+  const menuClickOutsideRef = useDetectClickOutside({ onTriggered: () => setDropDownMenu(false) });
   const [commentObject, setCommentObject] = useState<pgComment>(JSON.parse(comment))
   const [likesNumber, setLikesNumber] = useState<number>(0)
   const [isLiked, setIsLiked] = useState<boolean>(false)
@@ -88,9 +92,9 @@ export default function CommentDisplay ({comment}: {comment: string}) {
                 </div>
               ) }
             
-              <div className="ml-1 flex flex-col">
-                <SmallRoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(!dropDownMenu)} />
-                <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu}>
+              <div className="ml-1 flex flex-col relative">
+                <SmallRoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(!dropDownMenu)} ref={menuClickOutsideRef} />
+                <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu} ref={menuClickOutsideRef}>
                 {user && user.username === commentObject.user_username && (
                   <>
                     <StyledDropdownMenuButtonOption showMenu={dropDownMenu} setShowMenu={setDropDownMenu} icon={faPen} onClick={() => {
@@ -114,8 +118,13 @@ export default function CommentDisplay ({comment}: {comment: string}) {
         )}
       </div>
     </div>
-    <div className="">
-      <p>{!commentObject.is_deleted ? commentObject.content : (<span className="italic text-color-secondary">Comment deleted</span>)}</p>
+    <div style={{ whiteSpace: 'pre-wrap' }}>
+      <p>{!commentObject.is_deleted ? 
+        <ReadMore
+          maxLines={2}
+          >
+          <Interweave content={commentObject.content} className="text-md mt-1" noHtml />
+        </ReadMore> : <span className="italic text-color-secondary">Comment deleted</span>}</p>
     </div>
   </div>
   )

@@ -37,7 +37,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <StyledButton icon={faUserPlus} text={pending ? "Loading..." : "Sign up"} submit buttonClassName="btn-green" className="text-white" disabled={pending} />
+    <StyledButton icon={faUserPlus} text={pending ? "Loading..." : "Sign up"} submit buttonClassName="btn-green" className="text-white mt-6" disabled={pending} />
   );
 }
 
@@ -53,8 +53,8 @@ export default function SignUpForm() {
     
   useEffect(() => {
     if ((window.navigator as any).userAgentData) {
-      let browser = (window.navigator as any).userAgentData.brands?.[0]?.brand ?? "Unknown browser";
-      let platform = (window.navigator as any).userAgentData.platform ?? "unknown platform";
+      const browser = (window.navigator as any).userAgentData.brands?.[0]?.brand ?? "Unknown browser";
+      const platform = (window.navigator as any).userAgentData.platform ?? "unknown platform";
       setPlatformValue(browser + ", " + platform);
     } else {
       // Set a default value for platformInput if necessary

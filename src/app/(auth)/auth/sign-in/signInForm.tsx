@@ -13,6 +13,7 @@ import HCaptcha from '@hcaptcha/react-hcaptcha'
 import FormMessage from '@/app/components/FormMessage'
 import { useSearchParams } from 'next/navigation'
 import AuthBackButton from '../AuthBackButton'
+import { StyledButton } from '@/app/components/styledComponents/StyledButton'
 
 const initialState = {
   message: '',
@@ -25,12 +26,7 @@ function SubmitButton() {
     const { pending } = useFormStatus()
    
     return (
-      <div className="block relative mt-6 mb-4">
-          <FontAwesomeIcon icon={faRightToBracket} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" color="white" />
-          <button className="btn btn-blue w-full" type="submit" aria-disabled={pending}>
-          {pending ? "Loading..." : "Sign in"}
-          </button>
-      </div>
+      <StyledButton icon={faRightToBracket} text={pending ? "Loading..." : "Sign in"} submit buttonClassName="btn-blue" className="text-white mt-6" disabled={pending} />
     )
   }
  

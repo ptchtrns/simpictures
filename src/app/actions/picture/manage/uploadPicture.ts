@@ -128,7 +128,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
         ])
       ),
       description: z.string().max(1000, { message: "Description must be 1000 or less characters long" }),
-      license: z.enum(["All Rights Reserved", "CC BY-ND 4.0"]),
+      license: z.enum(["All Rights Reserved", "CC BY-ND 4.0"], { message: "Please choose a license"}),
       agree: z.literal(true, {
         errorMap: () => ({ message: "You must check this checkbox" })
       }),

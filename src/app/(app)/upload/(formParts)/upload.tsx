@@ -82,7 +82,7 @@ export default function UploadPart() {
     <div>
       <div className={step === 1 ? "block" : "hidden"}>
         <div 
-          className={`h-[calc(85vh-5rem)] rounded-[11px] flex justify-center items-center flex-col ${isDragging ? 'bg-gray-300' : 'hover:bg-bw5 dark:hover:bg-bw2'} cursor-pointer`}
+          className={`h-[calc(85vh-5rem)] rounded-[11px] flex justify-center items-center text-center flex-col ${isDragging ? 'bg-gray-300' : 'hover:bg-bw5 dark:hover:bg-bw2'} cursor-pointer`}
           onClick={handleClick}
         >
           <input 

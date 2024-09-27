@@ -24,6 +24,8 @@ import { displayDate } from '@/lib/displayDate';
 import { Interweave } from 'interweave';
 import Modal from '@/app/components/Modal';
 import { StyledButton } from '@/app/components/styledComponents/StyledButton';
+import WarningBlock from '@/app/components/WarningBlock';
+import ReadMore from '@/app/components/ReadMore';
 
 /**
  * Component of an unpublished picture
@@ -79,8 +81,8 @@ export default function UnpublishedPictureView ({ id, image, aspectRatio, previe
               <div className="px-6 py-4">
                 <div className="relative">
                   <div className="flex flex-row">
-                    <div>
-                      <Link href={`/member/${data.user_username}`} className="flex flex-row group items-center">
+                    <div className="w-full">
+                      <Link href={`/member/${data.user_username}`} className="inline-flex flex-row group items-center">
                         <div className="mr-3">
                           <div className="relative w-10 h-10 rounded-full">
                             <Image {...(pfpWithPreview(data.user_pfp, data.user_pfp_preview_hash))} fill alt="profile picture" quality={100} className="rounded-full" />
@@ -94,10 +96,11 @@ export default function UnpublishedPictureView ({ id, image, aspectRatio, previe
                     </div>
                     <div className="flex flex-row w-full my-0 justify-end">
                     { !cancelled &&
-                      <div className="w-[50px] ml-4 text-center text-sm text-color-secondary">
+                      <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
                         <RoundedButton icon={faXmark} onClick={() => cancelPicture(id.toString()).then(() => {
                             setCancelled(true)
-                          })} />
+                          })} className="grow" />
+                        <span className="text-xs text-color-secondary align-middle">Cancel</span>
                       </div>
                     }
                     </div>
@@ -109,7 +112,9 @@ export default function UnpublishedPictureView ({ id, image, aspectRatio, previe
                   </div>
                 :
                   <div>
-                    <Interweave content={data.description as string} className="text-md mt-4 block" noHtml />
+                    <div className="mt-2">
+                      <ReadMore maxLines={2}><Interweave content={data.description as string} className="text-md mt-4 block" noHtml /></ReadMore>
+                    </div>
                     <div className="flex flex-col lg:flex-row py-1">
                       <div className="flex flex-col flex-1 pr-8">
                         <div className="flex flex-row py-1">
@@ -139,6 +144,14 @@ export default function UnpublishedPictureView ({ id, image, aspectRatio, previe
                             </div>
                           </div>
                         ) }
+                        <div className="flex flex-row py-1">
+                          <div className="flex flex-col w-4 mr-4 items-center">
+                            <FontAwesomeIcon icon={faDisplay} className="text-color-secondary mt-1" />
+                          </div>
+                          <div className="flex flex-col">
+                            {data.flightsim_name}
+                          </div>
+                        </div>
                       </div>
                       <div className="flex flex-col flex-1">
                         <div className="flex flex-row py-1">
@@ -162,14 +175,6 @@ export default function UnpublishedPictureView ({ id, image, aspectRatio, previe
                             </div>
                           </div>
                         )}
-                        <div className="flex flex-row py-1">
-                          <div className="flex flex-col w-4 mr-4 items-center">
-                            <FontAwesomeIcon icon={faDisplay} className="text-color-secondary mt-1" />
-                          </div>
-                          <div className="flex flex-col">
-                            {data.flightsim_name}
-                          </div>
-                        </div>
                       </div>
                     </div>
                     {data.addons && data.addons.length > 0 && (
@@ -200,12 +205,21 @@ export default function UnpublishedPictureView ({ id, image, aspectRatio, previe
                         </span>
                       </div>
                     </div>
-                    {data.moderation_message &&
-                      <div className="py-1">
-                        <p className="text-color-warning">Unfortunalely, your picture has been rejected.</p>
-                        <p className="text-color-warning">Reason: {data.moderation_message}</p>
-                      </div>
-                    }
+                    {data.moderation_status ?
+                      <WarningBlock className="mt-2" variation="error">
+                        <p>Unfortunalely, your picture has been rejected.</p>
+                        {data.moderation_message && (
+                          <>
+                            <p>Reason:</p>
+                            <p>{data.moderation_message}</p>
+                          </>
+                        )}
+                      </WarningBlock>
+                    : (
+                      <WarningBlock className="mt-2" variation="warning">
+                        <p>Your submission is going to be approved by the moderators very soon</p>
+                      </WarningBlock>
+                    )}
                   </div>
                 }
               </div>

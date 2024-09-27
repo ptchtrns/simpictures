@@ -28,6 +28,8 @@ import { pfpWithPreview } from '@/lib/profileImages';
 import Modal from '@/app/components/Modal';
 import { Interweave } from 'interweave'
 import { StyledButton } from '@/app/components/styledComponents/StyledButton';
+import { useDetectClickOutside } from 'react-detect-click-outside';
+import ReadMore from '@/app/components/ReadMore';
 
 /**
  * A normal component of picture
@@ -44,6 +46,7 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
   const [likesNumber, setLikesNumber] = useState<number>(0)
   const [isLiked, setIsLiked] = useState<boolean>(false)
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false)
+  const menuClickOutsideRef = useDetectClickOutside({ onTriggered: () => setDropDownMenu(false) });
   const [attributionModal, setAttributionModal] = useState<boolean>(false)
 
   useEffect(() => {
@@ -84,8 +87,8 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
               <div className="px-6 pt-4">
                 <div className="relative">
                   <div className="flex flex-col sm:flex-row">
-                    <div>
-                      <Link href={`/member/${data.user_username}`} className="flex flex-row group items-center">
+                    <div className="w-full">
+                      <Link href={`/member/${data.user_username}`} className="inline-flex flex-row group items-center w-fit-con">     
                         <div className="mr-3">
                           <div className="relative w-10 h-10 rounded-full">
                             <Image {...(pfpWithPreview(data.user_pfp, data.user_pfp_preview_hash))} fill alt="profile picture" quality={100} className="rounded-full" />
@@ -98,7 +101,7 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
                       </Link>
                     </div>
                     <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end">
-                      <div className="w-10 sm:ml-4 text-center text-sm text-color-secondary">
+                      <div className="w-10 sm:ml-4 text-center text-sm flex flex-col gap-1">
                         { user ? (
                           <RoundedButton icon={!isLiked ? regularFaHeart : faHeart} onClick={debounce(async () => {
                             const result = await controlPictureLikes(data.id)
@@ -109,21 +112,23 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
                               setIsLiked(false)
                               setLikesNumber(likesNumber => Number(likesNumber) - 1)
                             }
-                          }, 1000, true)} className={isLiked ? "!text-red" : "hover:!text-red"} />
+                          }, 1000, true)} className={`${isLiked ? "!text-red" : "hover:!text-red"} grow`} />
                         ) : (
-                          <RoundedButtonLink icon={regularFaHeart} href="/auth/" className="" />
+                          <RoundedButtonLink icon={regularFaHeart} href="/auth/" className="grow" />
                         )}
 
-                        <span className="text-xs">{likesNumber}</span>
+                        <span className="text-xs text-color-secondary align-middle">{likesNumber}</span>
                       </div>
-                      <div className="w-10 ml-2 text-center text-sm text-color-secondary">
+                      <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
                         <RoundedButton icon={faLink} onClick={() => {
-                          navigator.clipboard.writeText(`${process.env.NEXT_PUBLIC_BASE_URL}/picture/${data.id.toString()}`)
-                        }} />
+                          navigator.clipboard.writeText(`${process.env.NEXT_PUBLIC_BASE_URL}picture/${data.id.toString()}`)
+                        }} className="grow" />
+                        <span className="text-xs text-color-secondary align-middle">URL</span>
                       </div>
-                      <div className="w-10 ml-2 text-center">
-                        <RoundedButton icon={faEllipsis} className="block" onClick={() => setDropDownMenu(dropDownMenu => !dropDownMenu)} />
-                        <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu}>
+                      <div className="w-10 ml-2 text-center flex flex-col gap-1 relative">
+                        <RoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(dropDownMenu => !dropDownMenu)} className="grow" ref={menuClickOutsideRef} />
+                        <span className="text-xs text-color-secondary align-middle">More</span>
+                        <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu} ref={menuClickOutsideRef}>
                           <StyledDropdownMenuButtonOption showMenu={dropDownMenu} setShowMenu={setDropDownMenu} icon={faCopy} text="Copy ID" onClick={() => {
                             navigator.clipboard.writeText(data.id.toString())
                           }} />
@@ -134,7 +139,9 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
                 </div>
 
                 <div>
-                  <Interweave content={data.description as string} className="text-md mt-1" noHtml />
+                  <div className="mt-2">
+                    <ReadMore maxLines={2}><Interweave content={data.description as string} className="text-md mt-1" noHtml /></ReadMore>
+                  </div>
                   <div className="flex flex-col lg:flex-row py-1">
                     <div className="flex flex-col flex-1 pr-8">
                       <div className="flex flex-row py-1">
@@ -164,6 +171,14 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
                           </div>
                         </div>
                       ) }
+                      <div className="flex flex-row py-1">
+                        <div className="flex flex-col w-4 mr-4 items-center">
+                          <FontAwesomeIcon icon={faDisplay} className="text-color-secondary mt-1" />
+                        </div>
+                        <div className="flex flex-col">
+                          {data.flightsim_name}
+                        </div>
+                      </div>
                     </div>
                     <div className="flex flex-col flex-1">
                       <div className="flex flex-row py-1">
@@ -187,14 +202,6 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
                           </div>
                         </div>
                       )}
-                      <div className="flex flex-row py-1">
-                        <div className="flex flex-col w-4 mr-4 items-center">
-                          <FontAwesomeIcon icon={faDisplay} className="text-color-secondary mt-1" />
-                        </div>
-                        <div className="flex flex-col">
-                          {data.flightsim_name}
-                        </div>
-                      </div>
                     </div>
                   </div>
                   {data.addons && data.addons.length > 0 && (

@@ -13,7 +13,7 @@ export default function Settings ({children}: {children: ReactNode}) {
   return(
     <>
       <div className="justify-center flex flex-col 2xl:flex-row gap-x-6">
-        <nav className="h-fit flex flex-row 2xl:flex-col wrap 2xl:w-[350px] 2xl:py-4">
+        <nav className="h-fit flex flex-row 2xl:flex-col wrap 2xl:w-[450px] 2xl:py-4">
           <StyledVerticalMenuButtonLink icon={faUser} href="/settings/profile" text="Profile" isExternal={false} className="hidden 2xl:block" />
           <StyledHorizontalMenuButtonLink icon={faUser} href="/settings/profile" text="Profile" isExternal={false} className="block 2xl:hidden" />
           <StyledVerticalMenuButtonLink icon={faGear} href="/settings/account" text="Account" isExternal={false} className="hidden 2xl:block" />

@@ -55,6 +55,8 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
   const [crop, setCrop] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1);
 
+  const [fileName, setFileName] = useState<string>('Banner image');
+
   const setActual = () => {
     getUser(userObject.id, "id").then((res) => {
       if(!res) return
@@ -171,6 +173,8 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
     };
 
     reader.readAsDataURL(file);
+
+    setFileName(file ? file.name : 'Banner image');
   };
 
   const handleCancelBannerImageUpload = () => {
@@ -187,8 +191,9 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
     }else{
       setShowBannerImage(false);
     }
+
+    setFileName('Banner image');
   }
-  
 
   const cropComplete = () => {
     setBannerCropWindow(false);
@@ -226,7 +231,6 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
     setBannerCropWindow(false);
     handleCancelBannerImageUpload();
   }
-
   return(
     <>
       <label className="mb-2 block">
@@ -265,26 +269,31 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
           ) : ''}
           {selectedBannerMode === "image" ? (
             <>
-               <div className="block relative mb-4">
+              <div className="block relative mb-4">
                 <FontAwesomeIcon
-                    icon={faImage}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                  icon={faImage}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
                 />
-                <input
-                    className="form-input form-input-file with-background with-border with-rounded cursor-pointer w-full"
+                <label
+                  htmlFor="bannerImage"
+                  className="form-input form-input-file with-background with-border with-rounded cursor-pointer w-full flex items-center justify-start"
+                >
+                  {fileName} {/* Display the file name or default text */}
+                  <input
+                    className="hidden" // Hide the default file input
                     type="file"
-                    placeholder="Banner image"
                     id="bannerImage"
                     name="bannerImage"
                     onChange={handleBannerImageChange}
                     onClick={handleCancelBannerImageUpload}
                     accept="image/png,image/jpeg"
-                />
-            </div>
-            {isBannerImageActual ? '' : (
-              <StyledButton icon={faXmark} text="Cancel" buttonClassName="btn-default" onClick={handleCancelBannerImageUpload} />
-            )}
-          </>
+                  />
+                </label>
+              </div>
+              {isBannerImageActual ? '' : (
+                <StyledButton icon={faXmark} text="Cancel" buttonClassName="btn-default" onClick={handleCancelBannerImageUpload} />
+              )}
+            </>
           ) : ''}
           <FormMessage>{state.banner}</FormMessage>
           <input type="hidden" value={color} name="bannerColor" />

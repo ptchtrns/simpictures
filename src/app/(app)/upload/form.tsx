@@ -185,7 +185,7 @@ export default function UploadForm(){
           <div className="flex justify-end items-center p-4">
             { step === 1 && (
               <div className="w-full flex flex-col">
-                <progress value={limit !== 0 ? current / limit : 0}></progress>
+                <progress value={limit !== 0 ? current / limit : 0} className="max-w-64"></progress>
                 <span>{current}&#47;{limit} pictures this month</span>
               </div>
             ) }

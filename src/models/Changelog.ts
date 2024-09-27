@@ -5,9 +5,9 @@
 import mongoose from 'mongoose'
 
 export interface Changelog extends mongoose.Document  {
-    title: String;
+    title: string;
     date: Date;
-    content: String;
+    content: string;
 }
 
 const changelogSchema = new mongoose.Schema<Changelog>({

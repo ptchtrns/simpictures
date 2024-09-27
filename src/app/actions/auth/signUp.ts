@@ -1,10 +1,8 @@
 "use server";
 
 import dbConnect from "@/lib/dbConnect";
-import bcrypt from "bcryptjs-react";
 import { v4 as uuidv4 } from "uuid";
 import { redirect } from "next/navigation";
-import isaac from "isaac"
 import { checkAuth } from "./checkAuth";
 import { z, ZodError } from "zod";
 import { createNewSession } from "../../../lib/createNewSession";
@@ -15,6 +13,7 @@ import resetFields from "@/lib/resetFields";
 import { verify } from "hcaptcha";
 import { get } from "@vercel/edge-config";
 import logger from "@/lib/logger";
+import setPassword from "@/lib/setPassword";
 
 /**
  *
@@ -131,18 +130,6 @@ export async function signUp(
         return nextState;
       }
 
-      bcrypt.setRandomFallback((len) => {
-        const buf = new Array(len);
-        
-        for (let i = 0; i < len; i++) {
-          buf[i] = Math.floor(isaac.random() * 256);
-        }
-      
-        return buf;
-      });
-
-      const hashedPassword = bcrypt.hashSync(password, 10)
-
       const emailKey = uuidv4();
 
       await sendConfirmEmailLink(email, username, emailKey)
@@ -159,7 +146,7 @@ export async function signUp(
         `, [
           username,
           email,
-          hashedPassword,
+          '',
           emailKey,
           null,  // password_change_key
           null,  // password_change_at
@@ -173,6 +160,8 @@ export async function signUp(
           null,   // banner_preview_hash
           "unverified" // status
         ])).rows[0];
+
+        await setPassword(newUser.id, password)
 
         await createNewSession(newUser.id, platform)
 

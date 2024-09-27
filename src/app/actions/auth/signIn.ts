@@ -1,7 +1,6 @@
 "use server";
 
 import dbConnect from "@/lib/dbConnect";
-import bcrypt from "bcryptjs-react";
 import { redirect } from "next/navigation";
 import { createNewSession } from "../../../lib/createNewSession";
 import { checkAuth } from "./checkAuth";
@@ -11,6 +10,7 @@ import pgConnect from "@/lib/pgConnect";
 import resetFields from "@/lib/resetFields";
 import { verify } from "hcaptcha";
 import logger from "@/lib/logger";
+import bcrypt from "bcryptjs"
 
 /**
  *
@@ -43,7 +43,7 @@ export async function signIn(
       await dbConnect();
       const client = await pgConnect()
 
-      let platform: string = formData.get("platform") as string;
+      const platform: string = formData.get("platform") as string;
 
       const headersList = headers();
 
@@ -55,9 +55,9 @@ export async function signIn(
 
       const location = userDataResult.city + ", " + userDataResult.country;
   
-      let username: string = formData.get("username") as string;
+      const username: string = formData.get("username") as string;
   
-      let password: string = formData.get("password") as string;
+      const password: string = formData.get("password") as string;
 
       const Data = z.object({
         platform: z.string().max(100),
@@ -124,7 +124,7 @@ export async function signIn(
         return nextState
       }
   
-      const passwordMatches = await bcrypt.compare(password, user.password);
+      const passwordMatches = bcrypt.compareSync(password, user.password);
   
       if (!passwordMatches) {
         await client.query(`INSERT INTO login_attempts (ip, location, platform, user_id, successful) VALUES ($1, $2, $3, $4, false)`, [ip,location,platform,user.id])

@@ -1,3 +1,5 @@
+import "server-only"
+
 import { Pool } from 'pg';
 
 // Use a global variable to maintain the cached connection

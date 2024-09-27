@@ -47,7 +47,7 @@ const ChangePassword = () => {
         <StyledInput label="Old password" message={state?.oldPassword} type="password" placeholder="Old password" id="oldPassword" name="oldPassword" icon={faKey} value={oldPassword} onChange={(value: string) => setOldPassword(value)} />
         <StyledInput label="New password" message={state?.newPassword} type="password" placeholder="New password" id="newPassword" name="newPassword" icon={faKey} value={newPassword} onChange={(value: string) => setNewPassword(value)} />
         <StyledInput label="Repeat new password" message={state?.repeatNewPassword} type="password" placeholder="Repeat new password" id="repeatNewPassword" name="repeatNewPassword" icon={faKey} value={repeatNewPassword} onChange={(value: string) => setRepeatNewPassword(value)} />
-        <p aria-live="polite" className={state?.result === "success" ? `text-green-600` : `text-green`}>{state?.result === "success" ? "Password has been successfully changed!" : state?.result }</p>
+        <p aria-live="polite" className={state?.result === "success" ? `text-green` : `text-color-warning`}>{state?.result === "success" ? "Password has been successfully changed!" : state?.result }</p>
         <SubmitButton />
       </form>
     </div>

@@ -8,7 +8,7 @@ export default async function deleteComment(commentId: number){
   const user: AuthCheck | null = await checkAuth();
   const client = await pgConnect()
 
-  let result: any = {
+  const result: any = {
     result: ""
   }
 

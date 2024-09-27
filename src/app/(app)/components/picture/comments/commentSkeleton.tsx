@@ -1,6 +1,6 @@
 export default function CommentSkeleton(){
   return(
-    <div className="px-2 sm:px-3 py-3">
+    <div className="px-2 sm:px-2 py-3">
       <div className="flex flex-row">
         <div className="flex flex-row grow">
           <div className="flex flex-row items-start">

@@ -34,6 +34,8 @@ const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpS
   const [crop, setCrop] = useState({ x: 0, y: 0 }) // crop idk why
   const [zoom, setZoom] = useState(1); // zoom idk why
 
+  const [fileName, setFileName] = useState<string>('Profile picture image');
+
   const onCropComplete = (croppedArea: any, croppedAreaPixels: any) => {
     if(croppedAreaPixels && !isNaN(croppedAreaPixels.width)){ // check if not null and if numbers are actually inside the object
       setPfpCroppedAreaPixels(croppedAreaPixels)
@@ -102,6 +104,8 @@ const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpS
     };
 
     reader.readAsDataURL(file);
+
+    setFileName(file ? file.name : 'Profile picture image');
   }
 
   const handleCancelPfpUpload = () => { // cancel upload of an image on button click
@@ -114,6 +118,7 @@ const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpS
     if (fileInput) {
       fileInput.value = ""; // Clear the file input value
     }
+    setFileName('Profile picture image');
   }
 
   const handleRemovePfp = () => { // remove an actual image on button click
@@ -173,22 +178,25 @@ const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpS
         </div><div className="inline-block align-top md:pl-6 w-full md:w-1/2 xl:w-2/3">
           <div className="block relative mb-4">
             <FontAwesomeIcon
-                icon={faImage}
-                className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+              icon={faImage}
+              className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
             />
-            <input
-                className="form-input form-input-file with-background with-border with-rounded cursor-pointer w-full"
+            <label
+              htmlFor="pfp"
+              className="form-input form-input-file with-background with-border with-rounded cursor-pointer w-full flex items-center justify-start"
+            >
+              {fileName} {/* Display the file name or default text */}
+              <input
+                className="hidden" // Hide the default file input
                 type="file"
-                placeholder="Profile picture image"
                 id="pfp"
                 name="pfp"
                 onChange={handlePfpImageUpload}
                 onClick={handleCancelPfpUpload}
                 accept="image/png,image/jpeg"
               />
+            </label>
           </div>
-
-
           {isPfpActual && actualHasPfp ? (
             <StyledButton icon={faTrashCan} onClick={handleRemovePfp} buttonClassName="btn-default" text="Remove" />
           ) : !isPfpActual && !removePfp ? (

@@ -207,7 +207,7 @@ export async function updateProfile(prevState: any, formData: FormData, bannerUu
       });
     };
 
-  let result: any = {
+  const result: any = {
     banner: "",
     pfp: "",
     quickBio: "",
