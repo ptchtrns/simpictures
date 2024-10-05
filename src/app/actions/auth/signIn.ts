@@ -54,8 +54,6 @@ export async function signIn(
       const userDataResult = await userData.json();
 
       const location = userDataResult.city + ", " + userDataResult.country;
-
-      console.log("got user info")
   
       const username: string = formData.get("username") as string;
   
@@ -89,8 +87,6 @@ export async function signIn(
           return nextState
         }
       }
-
-      console.log("parsed data")
   
       // Check if user exists
       const user = (await client.query(`SELECT id, email, password FROM users WHERE username = $1 OR email = $1`, [username])).rows[0]
@@ -100,8 +96,6 @@ export async function signIn(
         nextState.username = "No user found"
         return nextState
       }
-
-      console.log("checked if user exists")
 
 
       const requireCaptcha = (await client.query(`
@@ -129,8 +123,6 @@ export async function signIn(
         nextState.captcha = "Please complete the captcha"
         return nextState
       }
-
-      console.log("checked if captcha required")
   
       const passwordMatches = bcrypt.compareSync(password, user.password);
   
@@ -142,15 +134,9 @@ export async function signIn(
         return nextState
       }
 
-      console.log("checked if password matches")
-
       await client.query(`INSERT INTO login_attempts (ip, location, platform, user_id, successful) VALUES ($1, $2, $3, $4, true)`, [ip,location,platform,user.id])
 
-      console.log("inserted login attempt into database")
-
       await createNewSession(user.id, platform)
-
-      console.log("created new session")
       
       logger.info(`${username} | sign_in`)
     } catch (e) {
