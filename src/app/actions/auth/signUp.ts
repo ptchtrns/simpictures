@@ -11,7 +11,6 @@ import { sendConfirmEmailLink } from "@/lib/emailControl";
 import pgConnect from "@/lib/pgConnect";
 import resetFields from "@/lib/resetFields";
 import { verify } from "hcaptcha";
-import { get } from "@vercel/edge-config";
 import logger from "@/lib/logger";
 import setPassword from "@/lib/setPassword";
 
@@ -102,11 +101,19 @@ export async function signUp(
         }
       }
 
-      const unavailableUsernames = await get('forbidden_usernames') as [string];
+      const usernameBan = (await client.query(`SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'username' AND value = $1) AS exists`, [username])).rows[0]["exists"]
 
-      if(unavailableUsernames.includes(username)) {
+      if(usernameBan) {
         logger.info(`${username} | unsuccessful_user_create`)
         nextState.username = "Username is unavailable"
+        return nextState
+      }
+
+      const emailBan = (await client.query(`SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'email' AND value = $1) AS exists`, [email])).rows[0]["exists"]
+
+      if(emailBan) {
+        logger.info(`${username} | unsuccessful_user_create`)
+        nextState.email = "This e-mail is unavailable"
         return nextState
       }
   

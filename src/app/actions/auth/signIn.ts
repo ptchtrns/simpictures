@@ -67,7 +67,7 @@ export async function signIn(
       });
 
       try {
-        const validatedFields = Data.parse({
+        Data.parse({
           platform: platform,
           ip: ip,
           username: username,

@@ -36,7 +36,7 @@ export default function MemberData({user, sameUserMode}: { user: string, sameUse
   return (
       <div className="block-element with-border mb-6">
         <div className="relative z-[0]">
-          <div className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[14px] overflow-hidden`} style={isBannerColor(userObject.banner) ? {backgroundColor: userObject.banner} : undefined}>
+          <div className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[11px] overflow-hidden`} style={isBannerColor(userObject.banner) ? {backgroundColor: userObject.banner} : undefined}>
             <div className={`absolute inset-0 bg-gradient-to-t z-[2] ${isBannerColor(userObject.banner) ? "from-black/20" : "from-black/30"} via-transparent`}></div>
             { !isBannerColor(userObject.banner) && <Image fill src={getBannerUrlByUuid(userObject.banner)} alt="User's banner" {...(userObject.banner_preview_hash && { placeholder: "blur", blurDataURL: blurHashToDataURL(userObject.banner_preview_hash) })} /> }
           </div>
@@ -77,7 +77,7 @@ export default function MemberData({user, sameUserMode}: { user: string, sameUse
               </div>
             ) }
             { sameUserMode && (
-              <RoundedButtonLink icon={faPen} href="/settings" className="hidden md:inline-block" />
+              <RoundedButtonLink icon={faPen} href="/settings" className="inline-block" />
             ) }
             <RoundedButton icon={faLink} onClick={copyToClipboard} className="ml-3" />
 {/*             <div className="inline-block relative w-auto text-left align-top">

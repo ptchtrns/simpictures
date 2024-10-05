@@ -9,9 +9,17 @@ export default async function testing(request: NextRequest) {
 
   const path = request.nextUrl.pathname
 
-  if(!isTesting || path === "/testing"){
-    return NextResponse.next()
+  const maintenance = await get('maintenance_mode') as boolean
+
+  if(maintenance && path != "/maintenance"){
+    return NextResponse.json({ message: 'SimPictures is under maintenance. Please check a few minutes later.' }, {status: 503})
   }
+
+  if(!maintenance && path == "/maintenance")
+    return NextResponse.redirect(new URL('/', request.url))
+
+  if(!isTesting || path === "/testing")
+    return NextResponse.next()
 
   const cookieStore = cookies();
   const token = cookieStore.get("testing_token")?.value;

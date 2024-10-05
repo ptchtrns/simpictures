@@ -37,7 +37,7 @@ const Find = () => {
       </h1>
       <StyledSelect id="contentType" label="Search for" name="contentType" value={contentType} onChange={(val: string) => setContentType(val)} contrast>
         <option value="members">Members</option>
-        <option value="pictures">Pictures</option>
+        <option value="pictures">Pictures (Under development)</option>
       </StyledSelect>
       {contentType === "members" && <FindMembers q={q} setResultNumber={setResultNumber} />}
     </>

@@ -74,7 +74,7 @@ export default function MetadataPart() {
   } | null>(null)
   const [distance, setDistance] = useState(0)
   const [registration, setRegistration] = useState<string>('')
-  const [isAirline, setIsAirline] = useState<boolean>(false)
+  const [isAirline, setIsAirline] = useState<boolean>(true)
   const [locationType, setLocationType] = useState<string>('')
   const [locationAirport, setLocationAirport] = useState<string>('')
   const [locationString, setLocationString] = useState<string>('')
@@ -324,19 +324,19 @@ export default function MetadataPart() {
               <div>
                 <StyledRadio
                   name="airlineType"
-                  value="withoutAirline"
-                  text="Private/No airline"
-                  checked={isAirline === false}
-                  onChange={() => setIsAirline(false)}
+                  value="withAirline"
+                  text="Choose airline"
+                  checked={isAirline === true}
+                  onChange={() => setIsAirline(true)}
                 />
               </div>
               <div>
                 <StyledRadio
                   name="airlineType"
-                  value="withAirline"
-                  text="Choose airline"
-                  checked={isAirline === true}
-                  onChange={() => setIsAirline(true)}
+                  value="withoutAirline"
+                  text="Private/No airline"
+                  checked={isAirline === false}
+                  onChange={() => setIsAirline(false)}
                 />
               </div>
             </div>

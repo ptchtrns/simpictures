@@ -60,7 +60,7 @@ export default function CommentDisplay ({comment}: {comment: string}) {
             </div>
             <div className="flex flex-col">
               <span className="font-bold block text-sm">{commentObject.user_username}</span>
-              <span className="text-color-secondary text-xs block">{displayDate(new Date(commentObject.created_at))}</span>
+              <span className="text-color-secondary text-xs block">{displayDate(new Date(commentObject.created_at))} {commentObject.updated_at && "(edited)"}</span>
             </div>
           </Link>
         </div>
@@ -94,7 +94,7 @@ export default function CommentDisplay ({comment}: {comment: string}) {
             
               <div className="ml-1 flex flex-col relative">
                 <SmallRoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(!dropDownMenu)} ref={menuClickOutsideRef} />
-                <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu} ref={menuClickOutsideRef}>
+                <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu}>
                 {user && user.username === commentObject.user_username && (
                   <>
                     <StyledDropdownMenuButtonOption showMenu={dropDownMenu} setShowMenu={setDropDownMenu} icon={faPen} onClick={() => {

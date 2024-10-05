@@ -93,9 +93,8 @@ export default function AppHeader() {
     }
 
     return (
-      <> {/* prevous classes, if you did some changes but want to revert back: w-full py-3 fixed backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] x-10 z-[20] px-3 sm:px-12 md:px-24 xl:px-32 2xl:px-0 */}
-      {/* child block: flex items-center 2xl:w-[1300px] 2xl:mx-auto */}
-        <header className={`w-full py-3 fixed backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] x-10 z-[20] px-3 sm:px-12 md:px-24 xl:px-32 2xl:px-0`} style={{top: headerTop+"px"}}>
+      <>
+        <header className={`w-full py-3 fixed backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] x-10 z-[20] px-1.5 sm:px-12 xl:px-48 2xl:px-56`} style={{top: headerTop+"px"}}>
           <div className={`${searchInputOpen ? "block" : "hidden"} w-full flex gap-4`}>
             <div className="grow">
               <Suspense>
@@ -104,14 +103,17 @@ export default function AppHeader() {
             </div>
             <RoundedButton icon={faClose} onClick={() => setSearchInputOpen(false)} contrast />
           </div>
-          <div className={`${searchInputOpen && "hidden"} flex items-center 2xl:w-[1300px] 2xl:mx-auto`}>
-            <Link href="/" className="flex items-center h-10 w-10 relative drop-shadow-xl object-cover">
-              <Image src="/logo-square-black.svg" alt="simpictures logo" className="min-w-10 object-cover" fill />
-            </Link>
-            <button className="text-md block md:hidden ml-4" onClick={() => setMenu(!menu)}>
-                  <FontAwesomeIcon icon={faChevronDown} />
+          <div className={`${searchInputOpen && "hidden"} flex items-center 2xl:max-w-[1300px] 2xl:mx-auto`}>
+            <div className="flex flex-row items-end">
+              <Link href="/" className="flex items-center h-10 w-10 relative drop-shadow-xl object-cover">
+                <Image src="/logo-square-black.svg" alt="simpictures logo" className="min-w-10 object-cover" fill />
+              </Link>
+              <span className="text-color-secondary text-[8px] ml-1 whitespace-nowrap">{process.env.NEXT_PUBLIC_APP_VERSION ?? ""}</span>
+            </div>
+            <button className="text-md block md:hidden ml-3 text-color-secondary" onClick={() => setMenu(!menu)}>
+              <FontAwesomeIcon icon={faChevronDown} />
             </button>
-            <div className={`hidden md:block absolute sm:relative ml-12`}>
+            <div className={`hidden md:block absolute sm:relative ml-10`}>
               <div className="max-w-[250px]">
                 <Suspense>
                   <SearchBar onTop={onTop} inputValue={inputValue} setInputValue={setInputValue} />
@@ -123,32 +125,31 @@ export default function AppHeader() {
               <Link href="https://simpictures.com/docs/" className="text-md ml-8 mr-8 hover:text-bw1 dark:hover:text-white">About</Link>
             </div>
             <div className="ml-auto md:ml-0 flex items-center relative">
-                <RoundedButton icon={faMagnifyingGlass} className="block md:hidden" onClick={() => setSearchInputOpen(true)} contrast />
-                { user ? (
-                  <>
-                    <RoundedButtonLink href="/upload" icon={faPlus} contrast className="ml-3" />
-                    <button onClick={() => setShowUserMenu(prev => !prev)} id="userMenuButton" className="ml-3 rounded-full" ref={menuClickOutsideRef}>
-                      <div className="w-10 h-10 relative inline-block align-top rounded-full">
-                        <Image {...(pfpWithPreview(user.pfp, user.pfp_preview_hash))} fill alt="profile picture" className="rounded-full" />
-                      </div>
-                    </button>
-                    <StyledDropwdownMenu showMenu={showUserMenu} setShowMenu={setShowUserMenu} ref={menuClickOutsideRef}>
-                      <StyledDropdownMenuLinkOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} href="/member" icon={faUser} text={user.username} />
-                      <StyledDropdownMenuLinkOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} href="/settings" icon={faGear} text={"Settings"} />
-                      { user.status === "moderator" && <StyledDropdownMenuLinkOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} href="/moderation" icon={faHammer} text={"Moderation"} /> }
-                      <StyledDropdownMenuFormButtonOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} action={signOutWrapper} icon={faRightFromBracket} text={"Sign out"} />
-                    </StyledDropwdownMenu>
-                  </>
-                ) : user === null ? (
-                  <StyledButtonLink icon={faArrowRightToBracket} href="/auth" btnClassName="btn btn-blue w-full" className="text-white ml-3" text="Sign Up" />
-                ) : (
-                  <div className="w-10 h-10 rounded-full animate-pulse bg-bw4 dark:bg-bw1 ml-3"></div>
-                ) }
+              <RoundedButton icon={faMagnifyingGlass} className="block md:hidden" onClick={() => setSearchInputOpen(true)} contrast />
+              { user ? (
+                <>
+                  <RoundedButtonLink href="/upload" icon={faPlus} contrast className="ml-3" />
+                  <button onClick={() => setShowUserMenu(prev => !prev)} id="userMenuButton" className="ml-3 rounded-full" ref={menuClickOutsideRef}>
+                    <div className="w-10 h-10 relative inline-block align-top rounded-full">
+                      <Image {...(pfpWithPreview(user.pfp, user.pfp_preview_hash))} fill alt="profile picture" className="rounded-full" />
+                    </div>
+                  </button>
+                  <StyledDropwdownMenu showMenu={showUserMenu} setShowMenu={setShowUserMenu}>
+                    <StyledDropdownMenuLinkOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} href={"/member/"+user.username} icon={faUser} text={user.username} />
+                    <StyledDropdownMenuLinkOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} href="/settings" icon={faGear} text={"Settings"} />
+                    { user.status === "moderator" && <StyledDropdownMenuLinkOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} href="/moderation" icon={faHammer} text={"Moderation"} /> }
+                    <StyledDropdownMenuFormButtonOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} action={signOutWrapper} icon={faRightFromBracket} text={"Sign out"} />
+                  </StyledDropwdownMenu>
+                </>
+              ) : user === null ? (
+                <StyledButtonLink icon={faArrowRightToBracket} href="/auth" btnClassName="btn btn-blue w-full" className="text-white ml-3" text="Sign Up" />
+              ) : (
+                <div className="w-10 h-10 rounded-full animate-pulse bg-bw4 dark:bg-bw1 ml-3 with-border"></div>
+              ) }
             </div>
           </div>
           { menu && (
-            <div className="block lg:hidden w-full py-2 text-color-secondary" onClick={() => setMenu(false)}>
-              <Link href="/" className="text-md py-2 block hover:text-bw1 dark:hover:text-white">Home</Link>
+            <div className="block lg:hidden w-full pt-2 text-color-secondary" onClick={() => setMenu(false)}>
               <Link href="https://simpictures.com/blog/" className="text-md py-2 block hover:text-bw1 dark:hover:text-white">Blog</Link>
               <Link href="https://simpictures.com/docs/" className="text-md py-2 block hover:text-bw1 dark:hover:text-white">About</Link>
             </div>

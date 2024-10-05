@@ -99,6 +99,21 @@ export default async function createEditComment(prevState: any, formData: FormDa
         return result
       }
     }else{
+      const startOfDay = new Date();
+      startOfDay.setHours(0, 0, 0, 0);
+      const count = (await client.query(`
+        SELECT COUNT(*)
+        FROM comments
+        WHERE user_id = $1
+        AND created_at >= $2
+        AND created_at <= NOW();
+        `, [user.id,startOfDay])).rows[0]["count"]
+      
+      if(count >= 10) {
+        result.result = "Please try again later"
+        return result
+      }
+      
       newComment = (await client.query(`
         WITH RECURSIVE find_original AS (
           SELECT id, reply_to

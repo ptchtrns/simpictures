@@ -17,8 +17,6 @@ import PictureSkeleton from './pictureSkeleton';
 import controlPictureLikes from '@/app/actions/picture/likes/controlPictureLikes';
 import { UserContext } from '../../UserProvider';
 
-import { decode } from "blurhash";
-import { blurHashToDataURL } from '@/lib/pixelsToBase64';
 import locationPrefixConverter from '@/lib/locationPrefixConverter';
 import convertZuluToFullTime from '@/lib/convertMinutesToReadableTime';
 import { pgFullPicture } from '@/app/types/data/pgPicture';
@@ -30,6 +28,7 @@ import { Interweave } from 'interweave'
 import { StyledButton } from '@/app/components/styledComponents/StyledButton';
 import { useDetectClickOutside } from 'react-detect-click-outside';
 import ReadMore from '@/app/components/ReadMore';
+import { ToastContext } from '../ToastWrapper';
 
 /**
  * A normal component of picture
@@ -48,6 +47,8 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false)
   const menuClickOutsideRef = useDetectClickOutside({ onTriggered: () => setDropDownMenu(false) });
   const [attributionModal, setAttributionModal] = useState<boolean>(false)
+
+  const { setNotifications } = useContext(ToastContext)
 
   useEffect(() => {
     const fetch = async () => {
@@ -122,13 +123,14 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
                       <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
                         <RoundedButton icon={faLink} onClick={() => {
                           navigator.clipboard.writeText(`${process.env.NEXT_PUBLIC_BASE_URL}picture/${data.id.toString()}`)
+                          setNotifications(prev => [ ...prev, {text: "Link copied!", created_at: new Date()}])
                         }} className="grow" />
                         <span className="text-xs text-color-secondary align-middle">URL</span>
                       </div>
                       <div className="w-10 ml-2 text-center flex flex-col gap-1 relative">
                         <RoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(dropDownMenu => !dropDownMenu)} className="grow" ref={menuClickOutsideRef} />
                         <span className="text-xs text-color-secondary align-middle">More</span>
-                        <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu} ref={menuClickOutsideRef}>
+                        <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu}>
                           <StyledDropdownMenuButtonOption showMenu={dropDownMenu} setShowMenu={setDropDownMenu} icon={faCopy} text="Copy ID" onClick={() => {
                             navigator.clipboard.writeText(data.id.toString())
                           }} />
