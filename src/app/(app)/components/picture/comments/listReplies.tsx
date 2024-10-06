@@ -23,11 +23,11 @@ export default function ListReplies({commentId, commentDeleted}: {commentId: num
 
   const commentFormContext = useContext(CommentFormContext)
 
-  useEffect(() => {
+/*   useEffect(() => {
     if(commentDeleted){
       setReplies(replies => replies.map(reply => { return { ...reply, is_deleted: true } }))
     }
-  }, [commentDeleted])
+  }, [commentDeleted]) */
 
   useEffect(() => {
     async function fetchReplies(){

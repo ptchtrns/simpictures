@@ -29,7 +29,7 @@ export default async function deleteComment(commentId: number){
       return result
     }
     await client.query(`
-      UPDATE comments SET is_deleted = true, updated_at = null, content = '' WHERE id = $1 OR original_reply_to = $1
+      UPDATE comments SET is_deleted = true, updated_at = null, content = '' WHERE id = $1
       `, [commentId])
     logger.info(`${user.username} | comment_deleted | comment_id ${commentId}`)
     result.result = "success"
