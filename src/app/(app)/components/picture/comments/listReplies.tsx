@@ -15,13 +15,19 @@ import { CommentFormContext } from "./listComments";
 import CommentDisplay from "./comment";
 import { pgComment } from "@/app/types/data/pgComment";
 
-export default function ListReplies({commentId}: {commentId: number}) {
+export default function ListReplies({commentId, commentDeleted}: {commentId: number, commentDeleted: boolean}) {
   const [step, setStep] = useState(1); // show this amount of replies at each request
   const [replies, setReplies] = useState<pgComment[]>([])
   const [skip, setSkip] = useState<number>(0)
   const [isMore, setIsMore] = useState<boolean>(false)
 
   const commentFormContext = useContext(CommentFormContext)
+
+  useEffect(() => {
+    if(commentDeleted){
+      setReplies(replies => replies.map(reply => { return { ...reply, is_deleted: true } }))
+    }
+  }, [commentDeleted])
 
   useEffect(() => {
     async function fetchReplies(){

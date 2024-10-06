@@ -91,7 +91,7 @@ export default function ListComments ({pictureId, commentsNumber}: {pictureId: n
               !(dataPiece.reply_to) && (
                 <div key={dataPiece.id}>
                   <CommentDisplay comment={JSON.stringify(dataPiece)} />
-                  <ListReplies commentId={dataPiece.id} />
+                  <ListReplies commentId={dataPiece.id} commentDeleted={dataPiece.is_deleted} />
                 </div>
               )
             )}

@@ -113,6 +113,17 @@ export default async function createEditComment(prevState: any, formData: FormDa
         result.result = "Please try again later"
         return result
       }
+
+      const replyToCheck = replyId ? (await client.query(`
+        SELECT COUNT(*)
+        FROM comments
+        WHERE id = $1 AND is_deleted = FALSE
+        `, [replyId])).rows[0]["count"] != 0 : true
+      
+      if(!replyToCheck){
+        result.result = "Comment you are trying to reply to doesn't exist"
+        return result
+      }
       
       newComment = (await client.query(`
         WITH RECURSIVE find_original AS (
