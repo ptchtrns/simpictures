@@ -78,7 +78,7 @@ export default function SignInForm() {
                   <FormMessage>{state.captcha}</FormMessage>
                 </div>
               </>
-            )}
+            )}<FormMessage>{state.message}</FormMessage>
             <SubmitButton />
             </div>
           </form>

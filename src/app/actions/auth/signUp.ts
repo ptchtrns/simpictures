@@ -13,6 +13,7 @@ import resetFields from "@/lib/resetFields";
 import { verify } from "hcaptcha";
 import logger from "@/lib/logger";
 import setPassword from "@/lib/setPassword";
+import { get } from "@vercel/edge-config";
 
 /**
  *
@@ -31,8 +32,15 @@ export async function signUp(
     prevState: any,
     formData: FormData
   ) {
-    const client = await pgConnect()
     const nextState = resetFields(prevState)
+
+    const sign_up_temporarily_disabled = await get('sign_up_temporarily_disabled') as boolean
+    if(sign_up_temporarily_disabled){
+      nextState.result = "Sign up is temporarilty disabled. Please try again a bit later."
+      return nextState
+    }
+
+    const client = await pgConnect()
     try {
       if(await checkAuth()){
         nextState.username = "You are already signed in"
@@ -181,7 +189,8 @@ export async function signUp(
       }
     } catch (e) {
       console.log(e)
-      return { message: "Failed to create: " + e };
+      nextState.result = "Failed to create: " + e
+      return nextState
     }
 
     redirect("/auth/email-sent");

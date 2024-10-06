@@ -11,6 +11,7 @@ import resetFields from "@/lib/resetFields";
 import { verify } from "hcaptcha";
 import logger from "@/lib/logger";
 import bcrypt from "bcryptjs"
+import { get } from "@vercel/edge-config";
 
 /**
  *
@@ -35,6 +36,13 @@ export async function signIn(
     formData: FormData
   ) {
     const nextState = resetFields(prevState)
+
+    const sign_in_temporarily_disabled = await get('sign_in_temporarily_disabled') as boolean
+    if(sign_in_temporarily_disabled){
+      nextState.message = "Sign in is temporarilty disabled. Please try again a bit later."
+      return nextState
+    }
+
     try {
       if(await checkAuth()){
         nextState.username = "You are already signed in"
