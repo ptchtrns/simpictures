@@ -17,7 +17,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SmallRoundedButton, SmallRoundedButtonDiv, SmallRoundedButtonLink } from '@/app/components/styledComponents/RoundedButton';
 import { StyledDropwdownMenu, StyledDropdownMenuLinkOption, StyledDropdownMenuButtonOption } from "@/app/components/styledComponents/Dropdown";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { CommentFormContext } from "./listComments";
 import deleteComment from "@/app/actions/picture/comments/deleteComment";
 import controlCommentLikes from "@/app/actions/picture/comments/(likes)/controlCommentLikes";
@@ -28,16 +28,19 @@ import { displayDate } from "@/lib/displayDate";
 import { debounce } from "@/lib/debounce";
 import { Interweave } from "interweave";
 import ReadMore from "@/app/components/ReadMore";
-import { useDetectClickOutside } from "react-detect-click-outside";
+import useClickOutside from "@/lib/useClickOutside";
 
 export default function CommentDisplay ({comment}: {comment: string}) {
   const user = useContext(UserContext)
 
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false)
-  const menuClickOutsideRef = useDetectClickOutside({ onTriggered: () => setDropDownMenu(false) });
   const [commentObject, setCommentObject] = useState<pgComment>(JSON.parse(comment))
   const [likesNumber, setLikesNumber] = useState<number>(0)
   const [isLiked, setIsLiked] = useState<boolean>(false)
+
+  const menuButtonRef = useRef(null)
+  const menuRef = useRef(null)
+  useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef])
 
   useEffect(() => {
     const fetch = async () => {
@@ -93,8 +96,8 @@ export default function CommentDisplay ({comment}: {comment: string}) {
               ) }
             
               <div className="ml-1 flex flex-col relative">
-                <SmallRoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(!dropDownMenu)} ref={menuClickOutsideRef} />
-                <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu}>
+                <SmallRoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(!dropDownMenu)} ref={menuButtonRef} />
+                <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu} ref={menuRef}>
                 {user && user.username === commentObject.user_username && (
                   <>
                     <StyledDropdownMenuButtonOption showMenu={dropDownMenu} setShowMenu={setDropDownMenu} icon={faPen} onClick={() => {

@@ -3,7 +3,7 @@
 import ImageDisplay from './imageDisplay';
 import Image from 'next/image'
 import Link from 'next/link'
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faLocationDot, faEarthAmericas, faDisplay, faPlane, faWalkieTalkie, faPuzzlePiece, faEllipsis, faLink, faHeart, faCopyright, faEye, faComment, faFlag, faCopy, faCheck } from '@fortawesome/free-solid-svg-icons'
@@ -26,9 +26,9 @@ import { pfpWithPreview } from '@/lib/profileImages';
 import Modal from '@/app/components/Modal';
 import { Interweave } from 'interweave'
 import { StyledButton } from '@/app/components/styledComponents/StyledButton';
-import { useDetectClickOutside } from 'react-detect-click-outside';
 import ReadMore from '@/app/components/ReadMore';
 import { ToastContext } from '../ToastWrapper';
+import useClickOutside from '@/lib/useClickOutside';
 
 /**
  * A normal component of picture
@@ -45,8 +45,11 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
   const [likesNumber, setLikesNumber] = useState<number>(0)
   const [isLiked, setIsLiked] = useState<boolean>(false)
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false)
-  const menuClickOutsideRef = useDetectClickOutside({ onTriggered: () => setDropDownMenu(false) });
   const [attributionModal, setAttributionModal] = useState<boolean>(false)
+
+  const menuButtonRef = useRef(null)
+  const menuRef = useRef(null)
+  useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef])
 
   const { setNotifications } = useContext(ToastContext)
 
@@ -122,15 +125,15 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
                       </div>
                       <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
                         <RoundedButton icon={faLink} onClick={() => {
-                          navigator.clipboard.writeText(`${process.env.NEXT_PUBLIC_BASE_URL}picture/${data.id.toString()}`)
+                          navigator.clipboard.writeText(`${process.env.NEXT_PUBLIC_BASE_URL}/picture/${data.id.toString()}`)
                           setNotifications(prev => [ ...prev, {text: "Link copied!", created_at: new Date()}])
                         }} className="grow" />
                         <span className="text-xs text-color-secondary align-middle">URL</span>
                       </div>
                       <div className="w-10 ml-2 text-center flex flex-col gap-1 relative">
-                        <RoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(dropDownMenu => !dropDownMenu)} className="grow" ref={menuClickOutsideRef} />
+                        <RoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(dropDownMenu => !dropDownMenu)} className="grow" ref={menuButtonRef} />
                         <span className="text-xs text-color-secondary align-middle">More</span>
-                        <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu}>
+                        <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu} ref={menuRef}>
                           <StyledDropdownMenuButtonOption showMenu={dropDownMenu} setShowMenu={setDropDownMenu} icon={faCopy} text="Copy ID" onClick={() => {
                             navigator.clipboard.writeText(data.id.toString())
                           }} />

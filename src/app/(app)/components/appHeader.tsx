@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { AuthCheck, checkAuth } from '@/app/actions/auth/checkAuth'
 import { signOut } from '@/app/actions/auth/signOut'
 
@@ -15,7 +15,7 @@ import SearchBar from './searchBar'
 import { pfpWithPreview } from '@/lib/profileImages'
 import { StyledButtonLink } from '@/app/components/styledComponents/StyledButton'
 import { useSearchParams } from 'next/navigation'
-import { useDetectClickOutside } from 'react-detect-click-outside'
+import useClickOutside from '@/lib/useClickOutside'
 
 
 /**
@@ -28,7 +28,9 @@ export default function AppHeader() {
   const searchParams = useSearchParams();
     const [user, setUser] = useState<AuthCheck | null | undefined>(undefined);
     const [showUserMenu, setShowUserMenu] = useState(false)
-    const menuClickOutsideRef = useDetectClickOutside({ onTriggered: () => setShowUserMenu(false) });
+    const menuButtonRef = useRef(null)
+    const menuRef = useRef(null)
+    useClickOutside(() => setShowUserMenu(false), [menuButtonRef, menuRef])
     const [onTop, setOnTop] = useState<boolean>(true)
     const [searchInputOpen, setSearchInputOpen] = useState<boolean>(false)
     const [inputValue, setInputValue] = useState<string>(searchParams.get("q") as string || "")
@@ -129,12 +131,12 @@ export default function AppHeader() {
               { user ? (
                 <>
                   <RoundedButtonLink href="/upload" icon={faPlus} contrast className="ml-3" />
-                  <button onClick={() => setShowUserMenu(prev => !prev)} id="userMenuButton" className="ml-3 rounded-full" ref={menuClickOutsideRef}>
+                  <button onClick={() => setShowUserMenu(prev => !prev)} id="userMenuButton" className="ml-3 rounded-full" ref={menuButtonRef}>
                     <div className="w-10 h-10 relative inline-block align-top rounded-full">
                       <Image {...(pfpWithPreview(user.pfp, user.pfp_preview_hash))} fill alt="profile picture" className="rounded-full" />
                     </div>
                   </button>
-                  <StyledDropwdownMenu showMenu={showUserMenu} setShowMenu={setShowUserMenu}>
+                  <StyledDropwdownMenu showMenu={showUserMenu} setShowMenu={setShowUserMenu} ref={menuRef}>
                     <StyledDropdownMenuLinkOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} href={"/member/"+user.username} icon={faUser} text={user.username} />
                     <StyledDropdownMenuLinkOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} href="/settings" icon={faGear} text={"Settings"} />
                     { user.status === "moderator" && <StyledDropdownMenuLinkOption showMenu={showUserMenu} setShowMenu={setShowUserMenu} href="/moderation" icon={faHammer} text={"Moderation"} /> }

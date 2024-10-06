@@ -452,7 +452,7 @@ export async function updateProfile(prevState: any, formData: FormData, bannerUu
     // saving to database
 
     try{
-      await client.query(`UPDATE users SET quick_bio = $1, bio = $2, home_airport_id = $3 WHERE id = $4`, [quickBio,bio,homeAirport,user.id])
+      await client.query(`UPDATE users SET quick_bio = $1, bio = $2, home_airport_id = $3, last_modified = now() WHERE id = $4`, [quickBio,bio,homeAirport,user.id])
 
       logger.info(`${user.username} | profile_update`)
       // If validation succeeds, set the result to "success"
