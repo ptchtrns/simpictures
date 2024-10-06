@@ -16,6 +16,34 @@ body {
     @apply text-bw1 dark:text-bw6;
 }
 
+h1{
+  @apply text-3xl font-black;
+}
+
+h2{
+  @apply text-2xl font-bold;
+}
+
+h3{
+  @apply text-xl font-semibold;
+}
+
+h4{
+  @apply text-lg font-medium;
+}
+
+h5{
+  @apply text-base font-medium;
+}
+
+h6{
+  @apply text-sm font-normal;
+}
+
+p{
+
+}
+
 ul{
   @apply list-disc list-inside;
 }
