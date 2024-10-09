@@ -10,6 +10,7 @@ export interface pgComment {
   content: string;
   is_deleted: boolean;
   is_liked: boolean;
+  reply_count: number;
   like_count: number;
   reply_to?: number;
   original_reply_to?: number;

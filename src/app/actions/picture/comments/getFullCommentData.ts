@@ -20,6 +20,7 @@ export async function getFullCommentData(picture_id: number, skip: number, limit
       comment.content AS content,
       comment.is_deleted AS is_deleted,
       COALESCE(like_counts.like_count, 0) AS like_count,
+      COALESCE(reply_counts.reply_count, 0) AS reply_count,
       EXISTS (
         SELECT 1
         FROM comment_likes
@@ -32,6 +33,11 @@ export async function getFullCommentData(picture_id: number, skip: number, limit
         FROM comment_likes
         GROUP BY comment_id
       ) AS like_counts ON comment.id = like_counts.comment_id
+    LEFT JOIN (
+        SELECT original_reply_to, COUNT(*) AS reply_count
+          FROM comments
+        GROUP BY original_reply_to
+      ) AS reply_counts ON comment.id = reply_counts.original_reply_to
     WHERE picture_id = $1 AND is_reply = false
     ORDER BY comment.is_deleted ASC, comment.created_at DESC
     OFFSET $2

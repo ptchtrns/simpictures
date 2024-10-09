@@ -61,7 +61,6 @@ export async function getFullPictureData(ident: number): Promise<string | null> 
       LEFT JOIN (
         SELECT picture_id, COUNT(*) AS comment_count
         FROM comments
-        WHERE is_deleted = false
         GROUP BY picture_id
       ) AS comment_counts ON picture.id = comment_counts.picture_id
       LEFT JOIN (

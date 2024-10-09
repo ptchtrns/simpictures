@@ -14,11 +14,13 @@ import { getFullRepliesData } from "@/app/actions/picture/comments/getFullCommen
 import { CommentFormContext } from "./listComments";
 import CommentDisplay from "./comment";
 import { pgComment } from "@/app/types/data/pgComment";
+import CommentSkeleton from "./commentSkeleton";
 
-export default function ListReplies({commentId, commentDeleted}: {commentId: number, commentDeleted: boolean}) {
+export default function ListReplies({commentId, commentDeleted, repliesNumber}: {commentId: number, commentDeleted: boolean, repliesNumber: number}) {
   const [step, setStep] = useState(1); // show this amount of replies at each request
   const [replies, setReplies] = useState<pgComment[]>([])
   const [skip, setSkip] = useState<number>(0)
+  const [loading, setLoading] = useState<boolean>(true)
   const [isMore, setIsMore] = useState<boolean>(false)
 
   const commentFormContext = useContext(CommentFormContext)
@@ -31,12 +33,15 @@ export default function ListReplies({commentId, commentDeleted}: {commentId: num
 
   useEffect(() => {
     async function fetchReplies(){
+      setLoading(true)
       const result = await JSON.parse(await getFullRepliesData(commentId, skip, step))
       setReplies(replies => [...replies, ...result.replies])
       setIsMore(result.more)
+      setLoading(false)
     }
 
     fetchReplies()
+    console.log(repliesNumber)
   }, [commentId, skip, step])
 
   useEffect(() => { // useEffect on new reply added by through the comment form
@@ -73,6 +78,12 @@ export default function ListReplies({commentId, commentDeleted}: {commentId: num
       {replies.map((reply: pgComment) => (
         <CommentDisplay comment={JSON.stringify(reply)} key={reply.id} />
       ))}
+      {loading && repliesNumber != 0 && (
+        <>
+          <CommentSkeleton />
+          { repliesNumber != 1 && <CommentSkeleton /> }
+        </>
+      )}
       {isMore && (
         <StyledButton icon={faAngleDown} text="More" className="inline-block mx-auto text-white my-2" buttonClassName="btn-min btn-blue" onClick={() => {
           setSkip(skip+step)
