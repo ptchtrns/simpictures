@@ -14,7 +14,7 @@ export default function CommentSkeleton(){
         </div>
       </div>
       <div className="mt-3">
-        <div className="h-8 w-96 rounded-xl background-color-secondary animate-pulse"></div>
+        <div className="h-8 w-full rounded-xl background-color-secondary animate-pulse"></div>
       </div>
     </div>
   )

@@ -1,3 +1,5 @@
+"use client"
+
 import React, { useState, useRef, useEffect } from 'react';
 
 interface ReadMoreProps {
@@ -24,21 +26,24 @@ const ReadMore: React.FC<ReadMoreProps> = ({ children, maxLines }) => {
         setShowToggle(contentRef.current.scrollHeight > maxHeight);
       }
     };
-
+  
     updateShowToggle(); // Check on initial render and content change
-
+  
     // Set up a ResizeObserver to handle dynamic content changes
     const observer = new ResizeObserver(updateShowToggle);
-    if (contentRef.current) {
-      observer.observe(contentRef.current);
+    const currentRef = contentRef.current; // Store the current ref value
+  
+    if (currentRef) {
+      observer.observe(currentRef);
     }
-
+  
     return () => {
-      if (contentRef.current) {
-        observer.unobserve(contentRef.current);
+      if (currentRef) {
+        observer.unobserve(currentRef); // Use the stored ref value here
       }
     };
   }, [children, maxLines]);
+  
 
   const toggleContent = () => setIsExpanded(!isExpanded);
 

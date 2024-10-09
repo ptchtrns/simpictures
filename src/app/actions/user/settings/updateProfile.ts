@@ -10,6 +10,7 @@ import { encode } from "blurhash";
 import { File } from "buffer";
 import logger from "@/lib/logger";
 import { Readable } from "stream";
+import { revalidatePath } from "next/cache";
 
 async function uploadBanner(file: any, fileName: string, bannerCrop: any, bannerUuid: string){
 

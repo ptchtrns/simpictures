@@ -4,7 +4,7 @@ import StyledInput from "@/app/components/styledComponents/StyledInput";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
-import { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
+import { Dispatch, SetStateAction, useCallback } from "react";
 
 export default function SearchBar ({onTop, inputValue, setInputValue}: {onTop: boolean, inputValue: string, setInputValue: Dispatch<SetStateAction<string>>}) {
   const router = useRouter();
@@ -24,7 +24,7 @@ export default function SearchBar ({onTop, inputValue, setInputValue}: {onTop: b
   const find = (newValue: string) => {
     setInputValue(newValue);
     
-    if (pathname !== "/find") {
+    if (pathname !== "/find" && newValue !== "") {
       router.push(`/find?q=${newValue}`);
     } else if (newValue !== "") {
       // Handle case where there are other parameters in the URL

@@ -7,10 +7,21 @@ import type { Metadata } from 'next'
 
 import { checkAuth } from '../../../actions/auth/checkAuth'
 import { getUser } from '@/app/actions/user/getUser'
-import MemberData from './member'
 import { redirect } from 'next/navigation'
 import NoUser from './no-user'
 import ListPictures from '../../components/picture/listPictures'
+import { getBannerUrlByUuid, isBannerColor, pfpWithPreview } from '@/lib/profileImages'
+import Image from 'next/image'
+import { blurHashToDataURL } from '@/lib/pixelsToBase64'
+import { RoundedButtonLink } from '@/app/components/styledComponents/RoundedButton'
+import { faPen } from '@fortawesome/free-solid-svg-icons'
+import { displayDate } from '@/lib/displayDate'
+import ReadMore from '@/app/components/ReadMore'
+import { Interweave } from 'interweave'
+import { polyfill } from 'interweave-ssr';
+import { MemberLinkButton } from './MemberClientComponents'
+
+polyfill(); // used to make interweave work on server side. do not remove
 
 interface HomeProps {
   params: { username: string }
@@ -43,7 +54,7 @@ export async function generateMetadata({params}: HomeProps): Promise<Metadata> {
   }
 }
 
-export default async function Home({params}: HomeProps) {
+export default async function Page({params}: HomeProps) {
   const username: string = params.username
   
   let userObject
@@ -79,7 +90,128 @@ export default async function Home({params}: HomeProps) {
 
   return (
     <div className="">
-      <MemberData user={JSON.stringify(userObject)} sameUserMode={sameUserMode} />
+      {/* <MemberData user={JSON.stringify(userObject)} sameUserMode={sameUserMode} /> */}
+      <div className="block-element with-border mb-6">
+        <div className="relative z-[0]">
+          <div className="relative">
+            <div className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[11px] overflow-hidden`} style={isBannerColor(userObject.banner) ? {backgroundColor: userObject.banner} : undefined}>
+              <div className={`absolute inset-0 bg-gradient-to-t z-[2] ${isBannerColor(userObject.banner) ? "from-black/20" : "from-black/30"} via-transparent`}></div>
+              { !isBannerColor(userObject.banner) && <Image fill src={getBannerUrlByUuid(userObject.banner)} alt="User's banner" {...(userObject.banner_preview_hash && { placeholder: "blur", blurDataURL: blurHashToDataURL(userObject.banner_preview_hash) })} /> }
+            </div>
+            <div className="absolute bottom-[-50px] flex items-center text-white w-full px-8 z-[5]">
+              <div className="w-[125px] h-[125px] lg:w-[200px] lg:h-[200px] relative inline-block align-top mx-auto lg:ml-0 lg:mr-6">
+                <Image {...(pfpWithPreview(userObject.pfp, userObject.pfp_preview_hash))} fill alt="profile picture" quality={100} className="border-8 border-white dark:border-bw1 rounded-full" />
+              </div>
+              <div className="mr-auto lg:inline-block hidden">
+                <h1 className="text-3xl font-bold mb-1">{userObject.username}</h1>
+                <span className="block">{userObject.quick_bio}</span>
+              </div>
+  {/*             <div className="hidden xl:inline-block">
+                <div className="inline-block text-center w-24">
+                  <span className="block text-2xl font-extrabold">4</span>
+                  <span className="block">Followers</span>
+                </div>
+                <div className="inline-block text-center w-24">
+                  <span className="block text-2xl font-extrabold">4</span>
+                  <span className="block">Following</span>
+                </div>
+                <div className="inline-block text-center w-24">
+                  <span className="block text-2xl font-extrabold">4</span>
+                  <span className="block">Posts</span>
+                </div>
+              </div> */}
+            </div>
+          </div>
+          <div className="px-3 sm:px-6 py-2 relative z-[5] text-right w-full">
+            { !sameUserMode && (
+              <div className="hidden xl:inline-block relative w-auto text-left align-top">
+{/*                 <FontAwesomeIcon
+                  icon={faPlus}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                  color="white"
+                />
+                <Link href="/auth/sign-up/" className="btn btn-blue w-full">
+                  Follow
+                </Link> */}
+              </div>
+            ) }
+            { sameUserMode && (
+              <RoundedButtonLink icon={faPen} href="/settings" className="inline-block" />
+            ) }
+            <MemberLinkButton />
+{/*             <div className="inline-block relative w-auto text-left align-top">
+              <RoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(!dropDownMenu)} className="ml-3" />
+              <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu}>
+                { sameUserMode && (
+                  <StyledDropdownMenuLinkOption showMenu={dropDownMenu} setShowMenu={setDropDownMenu} href="/settings/profile" icon={faPen} text="Edit profile" className="md:hidden" />
+                )}
+              </StyledDropwdownMenu>
+            </div> */}
+          </div>
+          {/* Mobile version divs */}
+          <div className="md:mt-0 px-6 sm:px-12 pb-4 xl:pr-[15%]">
+            <div className="inline-block align-top w-full">
+              <div className="block lg:hidden pb-3 text-center">
+                <h1 className="text-3xl font-bold mb-1">{userObject.username}</h1>
+                <span className="block">{userObject.quick_bio}</span>
+              </div>
+{/*               <div className="xl:hidden flex justify-center pb-6">
+                <div className="inline-block text-center w-24">
+                  <span className="block text-2xl font-extrabold">4</span>
+                  <span className="block">Followers</span>
+                </div>
+                <div className="inline-block text-center w-24">
+                  <span className="block text-2xl font-extrabold">4</span>
+                  <span className="block">Following</span>
+                </div>
+                <div className="inline-block text-center w-24">
+                  <span className="block text-2xl font-extrabold">4</span>
+                  <span className="block">Posts</span>
+                </div>
+              </div> */}
+              { sameUserMode ? (
+                ''
+              ) : (
+                <div className="text-center">
+{/*                   <div className="inline-block xl:hidden relative w-auto text-left align-top mb-6">
+                    <FontAwesomeIcon
+                      icon={faPlus}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                      color="white"
+                    />
+                    <Link href="/auth/sign-up/" className="btn btn-blue w-full">
+                      Follow
+                    </Link>
+                  </div> */}
+                </div>
+              ) }
+              {/* Mobile version divs END */}
+              { userObject.bio && (
+                <div className="pb-4">
+                  <span className="text-color-secondary text-sm">
+                    Bio
+                  </span>
+                  <div style={{ whiteSpace: 'pre-wrap' }}><ReadMore maxLines={4}><Interweave content={userObject.bio as string} className="text-md mt-1" noHtml /></ReadMore></div>
+                </div>
+              ) }
+              <div className="pb-2 pr-6 inline-block">
+                <span className="text-color-secondary text-sm">Member since</span><br />
+                <span>
+                  {displayDate(new Date(userObject.created_at))}
+                </span>
+              </div>
+              { userObject.home_airport_icao ? (
+                <div className="pb-2 pr-6 inline-block">
+                  <span className="text-color-secondary text-sm">Based in</span><br />
+                  <span>
+                    {userObject.home_airport_icao}
+                  </span>
+                </div>
+              ) : '' }
+            </div>
+          </div>
+        </div>
+      </div>
       <ListPictures filter={JSON.stringify(filter)} isPublished="all" />
     </div>
   )
