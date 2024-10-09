@@ -1,6 +1,6 @@
 export default function CommentSkeleton(){
   return(
-    <div className="px-2 sm:px-2 py-3">
+    <div className="px-2 sm:px-2 py-2">
       <div className="flex flex-row">
         <div className="flex flex-row grow">
           <div className="flex flex-row items-start">
@@ -13,7 +13,7 @@ export default function CommentSkeleton(){
           </div>
         </div>
       </div>
-      <div className="mt-3">
+      <div className="mt-1">
         <div className="h-8 w-full rounded-xl background-color-secondary animate-pulse"></div>
       </div>
     </div>
