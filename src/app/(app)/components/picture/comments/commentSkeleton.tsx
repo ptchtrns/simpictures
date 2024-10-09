@@ -7,14 +7,14 @@ export default function CommentSkeleton(){
             <div className="relative w-8 h-8 rounded-full mr-2 background-color-secondary animate-pulse">
             </div>
             <div className="flex flex-col text-sm">
-              <div className="h-3 w-16 rounded-xl background-color-secondary mb-1 animate-pulse"></div>
-              <div className="h-3 w-36 rounded-xl background-color-secondary animate-pulse"></div>
+              <div className="h-2.5 w-16 rounded-xl background-color-secondary mt-0.5 mb-1.5 animate-pulse"></div>
+              <div className="h-2.5 w-24 rounded-xl background-color-secondary animate-pulse"></div>
             </div>
           </div>
         </div>
       </div>
-      <div className="mt-1">
-        <div className="h-8 w-full rounded-xl background-color-secondary animate-pulse"></div>
+      <div className="mt-3">
+        <div className="h-8 w-full 2xl:w-3/4 rounded-xl background-color-secondary animate-pulse"></div>
       </div>
     </div>
   )

@@ -127,7 +127,7 @@ export default function CommentDisplay ({comment}: {comment: string}) {
           maxLines={2}
           >
           <Interweave content={commentObject.content} className="text-md mt-1" noHtml />
-        </ReadMore> : <span className="italic text-color-secondary">Comment deleted</span>}</p>
+        </ReadMore> : <span className="italic text-color-secondary block mt-1">Comment deleted</span>}</p>
     </div>
   </div>
   )
