@@ -9,7 +9,7 @@ export default async function testing(request: NextRequest) {
 
   const path = request.nextUrl.pathname
 
-  const maintenance = await get('maintenance_mode') as boolean
+  const maintenance = process.env.MAINTENANCE === 'TRUE'
 
   if(maintenance && path != "/maintenance"){
     return NextResponse.json({ message: 'SimPictures is under maintenance. Please check a few minutes later.' }, {status: 503})
