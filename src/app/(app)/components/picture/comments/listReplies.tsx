@@ -81,8 +81,8 @@ export default function ListReplies({commentId, commentDeleted, repliesNumber}: 
       {loading && repliesNumber != 0 && (
         <>
           <CommentSkeleton />
-          { repliesNumber != 1 && <CommentSkeleton /> }
-          { repliesNumber != 1 && <CommentSkeleton /> }
+          { repliesNumber != 1 && replies.length !== 0 && <CommentSkeleton /> }
+          { repliesNumber != 1 && replies.length !== 0 && <CommentSkeleton /> }
         </>
       )}
       {isMore && (
