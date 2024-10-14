@@ -81,8 +81,8 @@ export default function SignUpForm() {
         <input type="hidden" id="platform" name="platform" defaultValue={platformValue} required />
         <StyledInput icon={faUser} type="text" required name="username" placeholder="Username" id="usernameRegister" defaultValue={username} onChange={setUsername} message={state?.username} label="Username" />
         <StyledInput icon={faEnvelope} type="text" required name="email" placeholder="E-mail" id="usernameRegister" defaultValue={email} onChange={setEmail} message={state?.email} label="E-mail" />
-        <StyledInput icon={faEnvelope} type="password" required name="password" placeholder="Password" id="passwordRegister" message={state?.password} label="Password" />
-        <StyledInput icon={faEnvelope} type="password" required name="passwordConfirm" placeholder="Confirm password" id="passwordConfirmRegister" message={state?.passwordConfirm} label="Confirm password" />
+        <StyledInput icon={faKey} type="password" required name="password" placeholder="Password" id="passwordRegister" message={state?.password} label="Password" />
+        <StyledInput icon={faKey} type="password" required name="passwordConfirm" placeholder="Confirm password" id="passwordConfirmRegister" message={state?.passwordConfirm} label="Confirm password" />
         <div className="my-4">
           <label className="block mb-2">Confirm you are human<span className="text-color-warning">*</span></label>
           <HCaptcha
@@ -92,7 +92,7 @@ export default function SignUpForm() {
           <FormMessage>{state.captcha}</FormMessage>
         </div>
         <Checkbox id="agree" name="agree" onChange={() => {}} className="mb-4" message={state.agree} required>I agree to <StyledLink href="https://simpictures.com/policies/privacy" withIcon isExternal>Privacy Policy</StyledLink> and <StyledLink href="https://simpictures.com/policies/terms" withIcon isExternal>Terms and Conditions</StyledLink></Checkbox>
-        <Checkbox id="newsletter" name="newsletter" onChange={() => {}} className="mb-4">I would like to receive the newsletter (it is very cool)</Checkbox>
+        <Checkbox id="newsletter" name="newsletter" onChange={() => {}} className="mb-4">I would like to receive the newsletter (you can unsubscribe at any time)</Checkbox>
         <FormMessage>{state.result}</FormMessage>
         <div>
           <SubmitButton />

@@ -340,10 +340,10 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
     // Define common image processing steps
     const processedImage = sharp(buffer)
       .rotate() // remove metadata
-      .jpeg() // convert to jpg
       .extract({ left: parsedCrop.x, top: parsedCrop.y, width: parsedCrop.width, height: parsedCrop.height })
       .resize({ width: newSizes.width, height: newSizes.height, fit: 'cover' })
-      .composite([{ input: resizedWatermark, gravity: 'southeast' }]);
+      .composite([{ input: resizedWatermark, gravity: 'southeast' }])
+      .jpeg({quality: 100}) // convert to jpg
 
     // Create fileBufferForHash and fileBufferFullPicture in parallel
     const [fileBufferForHash, fileBufferFullPicture] = await Promise.all([

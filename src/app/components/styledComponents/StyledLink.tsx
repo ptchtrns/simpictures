@@ -1,6 +1,6 @@
 "use client"
 
-import { faLink } from "@fortawesome/free-solid-svg-icons"
+import { faEnvelope, faLink } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import Link from "next/link"
 import { ReactNode } from "react"
@@ -14,7 +14,7 @@ export function StyledLink({children, href, className, isExternal, withIcon}: {c
           <>
             &nbsp;
             <FontAwesomeIcon
-              icon={faLink}
+              icon={href.startsWith("mailto:") ? faEnvelope : faLink}
               className=""
             />
           </>

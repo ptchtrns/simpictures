@@ -4,27 +4,13 @@ import React from 'react'
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link"
+import { usePathname } from 'next/navigation';
 
 export function StyledVerticalMenuButtonLink({href, isExternal, icon, text, className}: {href: string, isExternal?: boolean, icon: any, text: string, className?: string}){
+  const pathname = usePathname()
   return(
     <>
-      <Link href={href} {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })} className={"w-full block py-3 relative text-bw2 hover:text-bw1 dark:text-bw3 dark:hover:text-bw4 text-left "+className}><FontAwesomeIcon icon={icon} /> <span className="absolute left-8">{text}</span></Link>
-    </>
-  )
-}
-
-export function StyledHorizontalMenuButtonLink({icon, href, text, className, isExternal}: {icon: any, href: string, text: string, className?: string, isExternal?: boolean}){
-  return(
-    <>
-      <div className={`block relative grow text-center text-bw2 dark:text-bw3 hover:text-bw1 dark:hover:text-bw4 ${className}`}>
-        <FontAwesomeIcon
-          icon={icon}
-          className="absolute pointer-events-none block left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 sm:top-0 sm:-translate-y-none sm:mt-8"
-        />
-        <Link href={href} className="h-16 sm:h-auto sm:pt-12 sm:pb-4 block text-center border-transparent font-normal w-full" {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-          <span className="hidden sm:block">{text}</span>
-        </Link>
-      </div>
+      <Link href={href} {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })} className={`w-full block py-3 relative ${pathname === href ? "text-black dark:text-white font-bold" : "text-bw2 hover:text-bw1 dark:text-bw3 dark:hover:text-bw4"} text-left `+className}><FontAwesomeIcon icon={icon} /> <span className="absolute left-8">{text}</span></Link>
     </>
   )
 }
@@ -33,22 +19,6 @@ export function StyledVerticalMenuButton({icon, text, className, onClick}: {icon
   return(
     <>
       <button className={"w-full block py-3 relative text-bw2 hover:text-bw1 dark:text-bw3 dark:hover:text-bw4 text-left "+className} onClick={onClick}><FontAwesomeIcon icon={icon} /> <span className="absolute left-8">{text}</span></button>
-    </>
-  )
-}
-
-export function StyledHorizontalMenuButton({icon, text, className, onClick}: {icon: any, text: string, className?: string, onClick?: () => void}){
-  return(
-    <>
-      <div className={`block relative grow text-center text-bw2 dark:text-bw3 hover:text-bw1 dark:hover:text-bw4 ${className}`}>
-        <FontAwesomeIcon
-          icon={icon}
-          className="absolute pointer-events-none block left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 sm:top-0 sm:-translate-y-none sm:mt-8"
-        />
-        <button className="h-16 sm:h-auto sm:pt-12 sm:pb-4 block text-center border-transparent font-normal w-full" onClick={onClick}>
-          <span className="hidden sm:block">{text}</span>
-        </button>
-      </div>
     </>
   )
 }

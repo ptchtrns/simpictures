@@ -136,9 +136,15 @@ export default async function Page({params}: HomeProps) {
               </div>
             ) }
             { sameUserMode && (
-              <RoundedButtonLink icon={faPen} href="/settings" className="inline-block" />
+              <div className="w-10 ml-2 text-center text-sm inline-flex flex-col gap-1">
+                <RoundedButtonLink icon={faPen} href="/settings" />
+                <span className="text-xs w-10 text-color-secondary align-middle">Edit</span>
+              </div>
             ) }
-            <MemberLinkButton />
+            <div className="w-10 ml-2 text-center text-sm inline-flex flex-col gap-1">
+              <MemberLinkButton />
+              <span className="text-xs w-10 text-color-secondary align-middle">URL</span>
+            </div>
 {/*             <div className="inline-block relative w-auto text-left align-top">
               <RoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(!dropDownMenu)} className="ml-3" />
               <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu}>

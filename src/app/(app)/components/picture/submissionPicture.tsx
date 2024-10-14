@@ -136,7 +136,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
 
     if(data.arrival_airport_icao && data.arrival_airport_id){
       setArrival(data.arrival_airport_id.toString())
-      setArrivalLabel(data.arrival_airport_icao + " - " + data.arrival_airport_icao)
+      setArrivalLabel(data.arrival_airport_icao + " - " + data.arrival_airport_name)
     }
 
     if(data.aircraft_id){
@@ -273,8 +273,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                             <FontAwesomeIcon icon={faPuzzlePiece} className="text-color-secondary mt-1" />
                           </div>
                           <div className="flex flex-col grow">
-                            <label>Description</label>
-                            <StyledTextarea icon={faPuzzlePiece} placeholder="Description" rows={5} id="description" name="description" maxLength={1000} defaultValue={data.description}></StyledTextarea>
+                            <StyledTextarea label="Description" icon={faPuzzlePiece} placeholder="Description" rows={5} id="description" name="description" maxLength={1000} defaultValue={data.description}></StyledTextarea>
                           </div>
                         </div>
                         <div className="flex flex-row py-1">
@@ -282,8 +281,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                             <FontAwesomeIcon icon={faEarthAmericas} className="text-color-secondary mt-1" />
                           </div>
                           <div className="flex flex-col grow">
-                            <label>Location prefix</label>
                             <StyledReactSelect
+                              label="Location prefix"
                               id="locationPrefix"
                               options={locationPrefixOptionsArray}
                               icon={faLocationDot}
@@ -296,8 +295,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                             <span className="text-color-secondary">{locationType}</span>
                             { locationType !== "cruise" ? (
                             <>
-                              <label>Location ICAO</label>
                               <StyledReactAsyncSelect
+                                label="Location ICAO"
                                 id="locationAirportselect"
                                 cacheOptions
                                 loadOptions={loadLocationAirportOptions}
@@ -315,8 +314,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                             </>
                             ) : (
                               <>
-                                <label>Custom location</label>
                                 <StyledInput
+                                  label="Custom location"
                                   icon={faLocationDot}
                                   type="text"
                                   placeholder="The Pacific Ocean"
@@ -338,8 +337,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                             <FontAwesomeIcon icon={faLocationDot} className="text-color-secondary mb-1" />
                           </div>
                           <div className="flex flex-col grow">
-                            <label>Departure</label>
                             <StyledReactAsyncSelect
+                              label="Departure"
                               id="departureSelect"
                               cacheOptions
                               loadOptions={loadDepartureOptions}
@@ -354,8 +353,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               placeholder="EFHK - Helsinki Vantaa Airport"
                               message={state.departure}
                             />
-                            <label>Arrival</label>
                             <StyledReactAsyncSelect
+                              label="Arrival"
                               id="arrivalSelect"
                               cacheOptions
                               loadOptions={loadArrivalOptions}
@@ -371,8 +370,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               placeholder="EFRO - Rovaniemi Airport"
                               message={state.arrival}
                             />
-                            <label>Flight time</label>
                             <StyledInput
+                              label="Flight time"
                               icon={faClock}
                               type="text"
                               placeholder="0000"
@@ -396,8 +395,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                             <FontAwesomeIcon icon={faPlane} className="text-color-secondary mt-1" />
                           </div>
                           <div className="flex flex-col grow">
-                            <label>Aircraft</label>
                             <StyledReactAsyncSelect
+                              label="Aircraft"
                               id="aircraftSelect"
                               cacheOptions
                               loadOptions={loadAircraftOptions}
@@ -412,8 +411,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               placeholder="Default C172"
                               message={state.aircraft ? state.aircraft : !data.aircraft_id ? data.aircraft_name : ""}
                             />
-                            <label>Airline</label>
                             <StyledReactAsyncSelect
+                              label="Airline"
                               id="airlineSelect"
                               cacheOptions
                               loadOptions={loadAirlineOptions}
@@ -428,8 +427,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               placeholder="Lufthansa"
                               message={state.airline ? state.airline : !data.airline_id ? data.airline_name : ""}
                             />
-                            <label>Aircraft registration</label>
                             <StyledInput
+                              label="Aircraft registration"
                               icon={faPlane}
                               type="text"
                               placeholder="OY-GKN"
@@ -452,8 +451,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               <FontAwesomeIcon icon={faWalkieTalkie} className="text-color-secondary mt-1" />
                             </div>
                             <div className="flex flex-col grow">
-                              <label>Callsign</label>
                               <StyledInput
+                                label="Callsign"
                                 icon={faWalkieTalkie}
                                 type="text"
                                 placeholder="BAW96E"
@@ -466,8 +465,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                                 }
                                 message={state.callsign}
                               />
-                              <label>Flight number</label>
                               <StyledInput
+                                label="Flight number"
                                 icon={faHashtag}
                                 type="text"
                                 placeholder="BAW996"
@@ -491,11 +490,11 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                         <FontAwesomeIcon icon={faPuzzlePiece} className="text-color-secondary mt-1" />
                       </div>
                       <div className="flex flex-col grow">
-                        <label>Addons</label>
                         { addonsValue.map((addon: { value: string; label: string; }, i) => (
                             <div className="flex" key={"addonSelect-"+i}>
                               <div className="grow pr-4">
                                 <StyledReactAsyncSelect
+                                  label="Addons"
                                   id={"addonSelect-"+i}
                                   cacheOptions
                                   loadOptions={loadAddonsOptions}
@@ -558,8 +557,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                         <FontAwesomeIcon icon={faCheck} className="text-color-secondary mt-1" />
                       </div>
                       <div className="flex flex-col grow">
-                        <label>Decision</label>
-                        <StyledTextarea icon={faComment} placeholder="Message" rows={3} id="submissionMessage" name="submissionMessage" maxLength={200} message={state.submissionMessage}></StyledTextarea>
+                        <StyledTextarea label="Decision" required icon={faComment} placeholder="Message" rows={3} id="submissionMessage" name="submissionMessage" maxLength={200} message={state.submissionMessage}></StyledTextarea>
                         {state.message === "success" ? "Successfully taken the decision" : (
                           <div className="flex flex-row space-x-2">
                             <StyledButton icon={faCheck} text="Accept" className="text-white flex-1" buttonClassName="btn-green" submit name="action" value="accept" />

@@ -10,5 +10,5 @@ export const MemberLinkButton = () => {
   return <RoundedButton icon={faLink} onClick={() => {
     navigator.clipboard.writeText(window.location.toString())
     setNotifications(prev => [ ...prev, {text: "Link copied!", created_at: new Date()}])
-  }} className="ml-3" />
+  }} />
 }

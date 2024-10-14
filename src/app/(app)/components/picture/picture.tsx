@@ -229,13 +229,19 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
                       <span onClick={(e) => {
                         setAttributionModal(true)
                       }} className="cursor-pointer">
+                        Picture License:
                         {
                           data.usage_outside ?
-                          'CC BY-ND 4.0' :
-                          'All Rights Reserved'
+                          ' CC BY-ND 4.0' :
+                          ' All Rights Reserved'
                         }
                       </span>
                     </div>
+                  </div>
+                  <div className='py-1'>
+                    <span className='text-color-secondary text-sm'>
+                      All trademarks and product names mentioned are the property of their respective owners and are not affiliated with SimPictures.
+                    </span>
                   </div>
                 </div>
               </div>

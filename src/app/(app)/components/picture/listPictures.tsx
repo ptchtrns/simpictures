@@ -47,15 +47,32 @@ export default function ListPictures({filter, isPublished = "published", submiss
     if(!isEnded) fetchNextPage() // fetch if current screenshot is not the last one
   }, [page, isEnded, filter, isPublished])
 
-  useEffect(() => {
-    setInterval(() => {
-      if ( // if just before the bottom of the page of scroll, continue fetching
-        window.innerHeight + document.documentElement.scrollTop + 2500 >= document.documentElement.offsetHeight && !fetchInProgress
-      ) {
-        setPage(page => page + step)
+  function scrollDebounce(fn: Function, delay: number) {
+    let timeoutId: NodeJS.Timeout;
+    return (...args: any[]) => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
       }
-    }, 1000)
-  }, [fetchInProgress])
+      timeoutId = setTimeout(() => {
+        fn(...args);
+      }, delay);
+    };
+  }
+
+  useEffect(() => {
+    const handleScroll = scrollDebounce(() => {
+      if (
+        window.innerHeight + document.documentElement.scrollTop + 2500 >= document.documentElement.offsetHeight &&
+        !fetchInProgress
+      ) {
+        setPage(page => page + step);
+      }
+    }, 300); // 300ms debounce time
+  
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [fetchInProgress]);
+  
   return (
     <div style={{overflowAnchor: "none"}}>
       <UserProvider>
