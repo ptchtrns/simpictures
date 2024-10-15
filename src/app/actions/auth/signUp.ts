@@ -154,9 +154,9 @@ export async function signUp(
           INSERT INTO users (
             username, email, password, email_verify_key, password_change_key,
             password_change_at, quick_bio, bio, newsletter, home_airport_id,
-            pfp, pfp_preview_hash, banner, banner_preview_hash, status
+            pfp, pfp_preview_hash, banner, banner_preview_hash, status, agree
           ) VALUES (
-            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
+            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16
           ) RETURNING id;
         `, [
           username,
@@ -173,7 +173,8 @@ export async function signUp(
           null,  // pfp_preview_hash
           '#ffffff', // banner
           null,   // banner_preview_hash
-          "unverified" // status
+          "unverified", // status
+          agree // agree
         ])).rows[0];
 
         await setPassword(newUser.id, password)
