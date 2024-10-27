@@ -582,18 +582,18 @@ export default function MetadataPart() {
             {license === "All Rights Reserved" && (
               <WarningBlock>
                 <h3 className="font-bold">All Rights Reserved</h3>
-                <p>License explained here</p>
+                <p>The image cannot be copied or redistributed without the author&apos;s explicit permission. Sharing the URL to the image on the website is allowed.</p>
               </WarningBlock>
             )}
             {license === "CC BY-ND 4.0" && (
               <WarningBlock>
                 <h3 className="font-bold">CC BY-ND 4.0</h3>
-                <p>License explained here</p>
+                <p>The image may be copied and distributed for any purpose, including commercial use, provided attribution is given. Learn more about this license here: <StyledLink withIcon href="https://creativecommons.org/licenses/by-nd/4.0/" isExternal>CC BY-ND 4.0</StyledLink>.</p>
               </WarningBlock>
             )}
           </div>
           <div>
-            <div><Checkbox checked={false} id="agree" name="agree" onChange={(val) => setAgree(val)} message={state.agree} required>This content complies with <StyledLink href="/policies/guidelines" withIcon isExternal>Guidelines</StyledLink> </Checkbox></div>
+            <div><Checkbox checked={false} id="agree" name="agree" onChange={(val) => setAgree(val)} message={state.agree} required>This content complies with <StyledLink href="/docs/guidelines" withIcon isExternal>Guidelines</StyledLink> </Checkbox></div>
           </div>
           <div>
             <FormMessage>{state.message}</FormMessage>

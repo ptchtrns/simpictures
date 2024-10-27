@@ -91,7 +91,7 @@ export default function SignUpForm() {
           />
           <FormMessage>{state.captcha}</FormMessage>
         </div>
-        <Checkbox id="agree" name="agree" onChange={() => {}} className="mb-4" message={state.agree} required>I agree to <StyledLink href="https://simpictures.com/policies/privacy" withIcon isExternal>Privacy Policy</StyledLink> and <StyledLink href="https://simpictures.com/policies/terms" withIcon isExternal>Terms and Conditions</StyledLink></Checkbox>
+        <Checkbox id="agree" name="agree" onChange={() => {}} className="mb-4" message={state.agree} required>I agree to <StyledLink href="https://simpictures.com/docs/terms" withIcon isExternal>Terms and Conditions</StyledLink> and <StyledLink href="https://simpictures.com/docs/privacy" withIcon isExternal>Privacy Policy</StyledLink></Checkbox>
         <Checkbox id="newsletter" name="newsletter" onChange={() => {}} className="mb-4">I would like to receive the newsletter (you can unsubscribe at any time)</Checkbox>
         <FormMessage>{state.result}</FormMessage>
         <div>

@@ -29,6 +29,7 @@ import { StyledButton } from '@/app/components/styledComponents/StyledButton';
 import ReadMore from '@/app/components/ReadMore';
 import { ToastContext } from '../ToastWrapper';
 import useClickOutside from '@/lib/useClickOutside';
+import { StyledLink } from '@/app/components/styledComponents/StyledLink';
 
 /**
  * A normal component of picture
@@ -77,13 +78,21 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
         { !loading && data ? (
           <>
             <Modal isOpen={attributionModal}>
-              <p>
                 {
-                  data.usage_outside ?
-                  'CC BY-ND 4.0' :
-                  'All Rights Reserved'
+                  data.usage_outside &&
+                  <>
+                    <p>The image may be copied and distributed for any purpose, including commercial use, provided attribution is given. Learn more about this license here: <StyledLink withIcon href="https://creativecommons.org/licenses/by-nd/4.0/" isExternal>CC BY-ND 4.0</StyledLink>.</p>
+                    <p>If you remix, transform, or build upon the image, you may not distribute the modified material. Attribution is required, but the use of the image does not imply endorsement by the author.</p>
+                    <p>Here is an example of how you can attribute the author under this license:</p>
+                    <p><i>Picture by {data.user_username} on https://app.simpictures.com/member/{data.user_username}, licensed under CC BY-ND (https://creativecommons.org/licenses/by-nd/4.0/).</i></p>
+                  </>
                 }
-              </p>
+                {
+                  !data.usage_outside &&
+                  <>
+                    <p>The image cannot be copied or redistributed without the author&apos;s explicit permission. Sharing the URL to the image on the website is allowed.</p>
+                  </>
+                }
               <StyledButton text="Ok" icon={faCheck} onClick={() => setAttributionModal(false)} buttonClassName="btn btn-green" className="text-white mt-4 inline-block" />
             </Modal>
             <ImageDisplay image={data.image} alt={"Image description"} aspectRatio={data.aspect_ratio} previewHash={previewHash} />
