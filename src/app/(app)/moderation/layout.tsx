@@ -45,7 +45,7 @@ export default function RootLayout({
   const [currentPage, setCurrentPage] = useState("Menu")
   useEffect(() => {
     switch(pathname) {
-      case "/settings/submissions":
+      case "/moderation/submissions":
         setCurrentPage("Submissions")
         break
       case "/moderation/logs":

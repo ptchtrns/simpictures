@@ -593,7 +593,7 @@ export default function MetadataPart() {
             )}
           </div>
           <div>
-            <div><Checkbox checked={false} id="agree" name="agree" onChange={(val) => setAgree(val)} message={state.agree} required>This content complies with <StyledLink href="/docs/guidelines" withIcon isExternal>Guidelines</StyledLink> </Checkbox></div>
+            <div><Checkbox checked={false} id="agree" name="agree" onChange={(val) => setAgree(val)} message={state.agree} required>This content complies with <StyledLink href="https://simpictures.com/docs/guidelines" withIcon isExternal>Guidelines</StyledLink> </Checkbox></div>
           </div>
           <div>
             <FormMessage>{state.message}</FormMessage>
