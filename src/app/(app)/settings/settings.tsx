@@ -36,7 +36,7 @@ export default function Settings ({children}: {children: ReactNode}) {
           <StyledVerticalMenuButtonLink icon={faUser} href="/settings/profile" text="Profile" isExternal={false} />
           <StyledVerticalMenuButtonLink icon={faGear} href="/settings/account" text="Account" isExternal={false} />
           <StyledVerticalMenuButton icon={faTicket} onClick={() => setModal(true)} text="Support" />
-          <StyledVerticalMenuButtonLink icon={faCircleInfo} href="https://www.simpictures.com/policies/"  text="Policies" isExternal={false} />
+          <StyledVerticalMenuButtonLink icon={faCircleInfo} href="https://www.simpictures.com/docs/" text="Info" isExternal={false} />
         </MenuViewList>
         <MenuViewContent>
           <div className="block-element with-border px-6 py-8 w-full">
