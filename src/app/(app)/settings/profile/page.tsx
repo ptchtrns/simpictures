@@ -2,7 +2,6 @@
  * This is the page for general settings
  */
 
-import { getUser } from '@/app/actions/user/getUser'
 import { redirect } from 'next/navigation'
 import { checkAuth } from '@/app/actions/auth/checkAuth'
 

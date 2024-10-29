@@ -4,7 +4,7 @@ import pgConnect from "@/lib/pgConnect"
 
 export async function findUsers(q: string) {
   const client = await pgConnect()
-  if(!q) return []
+  if(!q) return "[]"
   const res = await client.query(`
     SELECT username, pfp, pfp_preview_hash, quick_bio
     FROM users

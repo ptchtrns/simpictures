@@ -3,6 +3,7 @@
 import dbConnect from "@/lib/dbConnect";
 import pgConnect from "@/lib/pgConnect";
 
+// TODO: This function has to be removed, as I don't think fetching with actions is not good. The usage of this component is not the best too.
 export async function getUser(ident: string | number, identType: string){
   const client = await pgConnect()
   try{
@@ -57,6 +58,14 @@ export async function getUser(ident: string | number, identType: string){
               u.username = $1
           `, [ident,])).rows[0]
         break;
+    }
+    // check user ban
+    if (user.status === "banned") {
+      user.username = "banned"
+      user.pfp = null
+      user.pfp_preview_hash = null
+      user.banner = "#000000"
+      user.banner_preview_hash = null
     }
     return user ? JSON.stringify(user) : null
   }catch(error){
