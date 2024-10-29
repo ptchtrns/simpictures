@@ -13,7 +13,7 @@ export default async function deleteComment(commentId: number){
   }
 
   try{
-    if(!user || user.status === "unverified" || user.status === "blocked"){
+    if(!user || user.status === "unverified" || user.status === "banned"){
       result.result = "Unauthorized to delete this comment"
       return result
     }

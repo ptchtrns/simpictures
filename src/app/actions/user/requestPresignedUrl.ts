@@ -23,7 +23,7 @@ export async function requestPresignedUrl (forPicture: "picture" | "pfp" | "bann
 
   const user: any = await checkAuth()
 
-  if(!user || (user.status === "unverified" || user.status === "blocked")) return JSON.stringify(returnState)
+  if(!user || (user.status === "unverified" || user.status === "banned")) return JSON.stringify(returnState)
 
   const client = await pgConnect()
 

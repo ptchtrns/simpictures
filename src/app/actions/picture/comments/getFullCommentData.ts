@@ -16,6 +16,7 @@ export async function getFullCommentData(picture_id: number, skip: number, limit
       usr.id AS user_id,
       usr.pfp AS user_pfp,
       usr.pfp_preview_hash AS user_pfp_preview_hash,
+      usr.status AS user_status,
       comment.is_reply AS is_reply,
       comment.content AS content,
       comment.is_deleted AS is_deleted,
@@ -48,7 +49,14 @@ export async function getFullCommentData(picture_id: number, skip: number, limit
       FROM comments
       WHERE picture_id = $1 AND is_reply = false) - $2 > $3 AS more;
   `, [picture_id,skip,limit,])).rows[0]["more"];
-  return JSON.stringify({comments, more})
+  // check user ban
+  const updatedComments = comments.map(comment => {
+    if (comment.user_status === "banned") {
+      return { ...comment, user_username: "banned", user_pfp: null, user_pfp_preview_hash: null };
+    }
+    return comment;
+  });
+  return JSON.stringify({comments: updatedComments, more})
 }
 
 /**
@@ -67,6 +75,7 @@ export async function getFullRepliesData(comment_id: number, skip: number, limit
       usr.username AS user_username,
       usr.id AS user_id,
       usr.pfp AS user_pfp,
+      usr.status AS user_status,
       comment.is_reply AS is_reply,
       comment.content AS content,
       comment.is_deleted AS is_deleted,
@@ -93,5 +102,12 @@ export async function getFullRepliesData(comment_id: number, skip: number, limit
       FROM comments
       WHERE original_reply_to = $1 AND is_reply = true) - $2 > $3 AS more;
   `, [comment_id,skip,limit,])).rows[0]["more"];
-  return JSON.stringify({replies, more})
+  // check user ban
+  const updatedReplies = replies.map(comment => {
+    if (comment.user_status === "banned") {
+      return { ...comment, user_username: "banned", user_pfp: null, user_pfp_preview_hash: null };
+    }
+    return comment;
+  });
+  return JSON.stringify({replies: updatedReplies, more})
 }

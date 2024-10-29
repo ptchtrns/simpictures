@@ -25,7 +25,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
 
   const client = await pgConnect()
 
-  if(!user || (user.status === "unverified" || user.status === "blocked")){
+  if(!user || (user.status === "unverified" || user.status === "banned")){
     newState.message = "User not authenticated"
     return newState
   }

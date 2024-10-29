@@ -42,7 +42,7 @@ export async function generateMetadata({params}: HomeProps): Promise<Metadata> {
     const result = await getUser(username, 'username')
     userObject = result ? JSON.parse(result) : null
   }
-  if(!userObject){ // if there is not such user, redirect
+  if(!userObject || userObject.status === "banned"){ // if there is not such user or user is banned, show no user
     return {
       title: "No such user found"
     }
@@ -73,7 +73,7 @@ export default async function Page({params}: HomeProps) {
   }
   const result = await getUser(username, 'username')
   userObject = result ? JSON.parse(result) : null
-  if(!userObject){ // if there is not such user, redirect
+  if(!userObject || userObject.status === "banned"){ // if there is not such user or user is banned, show no user
     return (
       <div className="">
         <NoUser />

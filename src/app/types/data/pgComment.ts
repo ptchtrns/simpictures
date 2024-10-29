@@ -6,6 +6,7 @@ export interface pgComment {
   user_id: number;
   user_pfp: string;
   user_pfp_preview_hash: string;
+  user_status: string;
   is_reply: boolean;
   content: string;
   is_deleted: boolean;

@@ -13,7 +13,7 @@ export interface AuthCheck  {
   created_at: Date;
   pfp: string;
   pfp_preview_hash: string;
-  status: "unverified" | "blocked" | "normal" | "moderator";
+  status: "unverified" | "banned" | "normal" | "moderator";
 }
 
 interface DecodedJWT {

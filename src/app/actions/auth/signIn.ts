@@ -97,11 +97,17 @@ export async function signIn(
       }
   
       // Check if user exists
-      const user = (await client.query(`SELECT id, email, password FROM users WHERE username = $1 OR email = $1`, [username])).rows[0]
+      const user = (await client.query(`SELECT id, email, password, status FROM users WHERE username = $1 OR email = $1`, [username])).rows[0]
   
       if (!user) {
         logger.info(`${username} | failed_sign_in`)
         nextState.username = "No user found"
+        return nextState
+      }
+
+      if(user.status === "banned") {
+        logger.info(`${username} | failed_sign_in`)
+        nextState.message = "You were banned. Contact support@simpictures.com for more info"
         return nextState
       }
 

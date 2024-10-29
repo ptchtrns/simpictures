@@ -22,7 +22,7 @@ export default async function createEditComment(prevState: any, formData: FormDa
     result: ""
   }
 
-  if(!user || (user.status === "unverified" || user.status === "blocked")){
+  if(!user || (user.status === "unverified" || user.status === "banned")){
     result.result = "User not verified"
     return result
   }

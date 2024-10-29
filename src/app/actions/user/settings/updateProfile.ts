@@ -18,7 +18,7 @@ async function uploadBanner(file: any, fileName: string, bannerCrop: any, banner
 
   const client = await pgConnect()
   
-  if(!user || (user.status === "unverified" || user.status === "blocked")){
+  if(!user || (user.status === "unverified" || user.status === "banned")){
     return false;
   }
 
@@ -82,7 +82,7 @@ async function deleteBanner(){
 
   const client = await pgConnect()
 
-  if(!user || (user.status === "unverified" || user.status === "blocked")){
+  if(!user || (user.status === "unverified" || user.status === "banned")){
     return null
   }
 
@@ -109,7 +109,7 @@ async function uploadPfp(file: any, fileName: string, pfpCrop: any, pfpUuid: str
 
   const client = await pgConnect()
 
-  if(!user || (user.status === "unverified" || user.status === "blocked")) return null
+  if(!user || (user.status === "unverified" || user.status === "banned")) return null
 
   if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) return null
 
@@ -171,7 +171,7 @@ async function deletePfp(){
 
   const client = await pgConnect()
 
-  if(!user || (user.status === "unverified" || user.status === "blocked")){
+  if(!user || (user.status === "unverified" || user.status === "banned")){
     return null
   }
 
@@ -221,7 +221,7 @@ export async function updateProfile(prevState: any, formData: FormData, bannerUu
 
   const user: any = await checkAuth()
 
-  if(!user || (user.status === "unverified" || user.status === "blocked")){
+  if(!user || (user.status === "unverified" || user.status === "banned")){
     return false;
   }
 

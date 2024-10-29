@@ -62,7 +62,7 @@ export default function CommentDisplay ({comment}: {comment: string}) {
               <Image {...(pfpWithPreview(commentObject.user_pfp, commentObject.user_pfp_preview_hash))} fill alt="profile picture" quality={100} className="rounded-full" />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold block text-sm">{commentObject.user_username}</span>
+              <span className={`font-bold block text-sm ${commentObject.user_status === "banned" && "text-color-secondary"}`}>{commentObject.user_username}</span>
               <span className="text-color-secondary text-xs block">{displayDate(new Date(commentObject.created_at))} {commentObject.updated_at && "(edited)"}</span>
             </div>
           </Link>
