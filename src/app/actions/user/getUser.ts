@@ -60,7 +60,7 @@ export async function getUser(ident: string | number, identType: string){
         break;
     }
     // check user ban
-    if (user.status === "banned") {
+    if (user && user.status === "banned") {
       user.username = "banned"
       user.pfp = null
       user.pfp_preview_hash = null
@@ -70,6 +70,6 @@ export async function getUser(ident: string | number, identType: string){
     return user ? JSON.stringify(user) : null
   }catch(error){
     console.log(error)
-    return JSON.stringify({})
+    return null
   }
 }
