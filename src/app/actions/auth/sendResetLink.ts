@@ -44,14 +44,14 @@ export default async function sendResetLink(prevState: any, formData: FormData){
       }
     }
 
-    const user = (await client.query(`SELECT id, username, password_change_at FROM users WHERE email = $1`, [email])).rows[0]
+    const user = (await client.query(`SELECT id, username, password_change_at, status FROM users WHERE email = $1`, [email])).rows[0]
 
     if(!user){
       nextState.email = "No user with such e-mail found"
       return nextState
     }
 
-    if(user.password_change_at && (Date.now() - new Date(user.password_change_at).getTime()) < (2 * 60 * 60 * 1000)){
+    if(user.password_change_at && (Date.now() - new Date(user.password_change_at).getTime()) < (2 * 60 * 60 * 1000) || user.status === "banned"){
       nextState.email = "Please try again later"
       return nextState
     }
