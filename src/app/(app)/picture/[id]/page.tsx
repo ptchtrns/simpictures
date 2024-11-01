@@ -1,10 +1,10 @@
-import { isValidObjectId } from 'mongoose'
 import NoPicture from './no-picture'
 import ListPictures from '../../components/picture/listPictures'
 import { imageSizes } from '@/lib/imageSizes'
 import { getFullPictureData } from '@/app/actions/picture/getFullPictureData'
 import { pgFullPicture } from '@/app/types/data/pgPicture'
 import pgConnect from '@/lib/pgConnect'
+import locationPrefixConverter from '@/lib/locationPrefixConverter'
 
 interface PictureProps {
   params: { id: string }
@@ -20,19 +20,25 @@ export async function generateMetadata({ params }: PictureProps) {
     title: `Picture by ${picture.user_username}`,
     description: picture.description,
     openGraph: {
-      title: `Picture by ${picture.user_username}`,
+      title: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
       description: picture.description,
+      url: 'https://app.simpictures.com/picture/'+picture.id, // Replace with the actual URL
       images: [{
         url: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
         type: "image/jpeg",
         width: imageSizes(picture.aspect_ratio).width,
         height: imageSizes(picture.aspect_ratio).height,
+        alt: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`
       }],
-      card: `Picture by ${picture.user_username}`,
-      siteName: "SimPictures",
-    }
+      siteName: 'SimPictures',
+      publishedTime: picture.created_at,
+      author: picture.user_username,
+      locale: 'en_US',
+      license: picture.usage_outside ? 'https://creativecommons.org/licenses/by-nd/4.0/' : "All Rights Reserved",
+    },
   }
 }
+
 
 export default async function PicturePage ({params}: PictureProps) {
   const client = await pgConnect()

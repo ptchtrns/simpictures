@@ -50,7 +50,23 @@ export async function generateMetadata({params}: HomeProps): Promise<Metadata> {
 
   return {
     title: userObject.username,
-    description: userObject.description
+    description: userObject.description,
+    openGraph: {
+      type: "profile",
+      images: [...(userObject.pfp ? [{
+        url: `https://d857qi8ux23to.cloudfront.net/${userObject.pfp}.jpg`,
+        type: "image/jpeg",
+        width: 300,
+        height: 300,
+        alt: `${userObject.username} profile picture`
+      }] : [])],
+      username: userObject.username,
+      title: userObject.username,
+      description: userObject.description,
+      url: 'https://app.simpictures.com/member/'+userObject.username, // Replace with the actual URL
+      siteName: 'SimPictures',
+      locale: 'en_US',
+    },
   }
 }
 
