@@ -97,7 +97,7 @@ export default function ListPictures({filter, isPublished = "published", submiss
               </div>
             </>
           )} */}
-          { pictures.length !== 0 && !multiplePictures && (
+          { pictures.length !== 1 && !multiplePictures && (
             <div className="block-element with-border mb-4">
               <PictureSkeleton />
             </div>
