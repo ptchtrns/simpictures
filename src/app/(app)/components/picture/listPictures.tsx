@@ -25,7 +25,7 @@ export const PicturesContext = createContext<{
   setPage: Dispatch<SetStateAction<number>>;
 }>({pictures: [], setPictures: () => {}, setPage: () => {}})
 
-export default function ListPictures({filter, isPublished = "published", submissionMode, inverted}: {filter: string, isPublished?: "published" | "unpublished" | "unpublishedWithoutRejected" | "all", submissionMode?: boolean, inverted?: boolean}) {
+export default function ListPictures({filter, isPublished = "published", submissionMode, inverted, multiplePictures = true}: {filter: string, isPublished?: "published" | "unpublished" | "unpublishedWithoutRejected" | "all", submissionMode?: boolean, inverted?: boolean, multiplePictures?: boolean}) {
   const step = 3;
   const [pictures, setPictures] = useState<PictureListItem[]>([])
   const [page, setPage] = useState<number>(0)
@@ -97,7 +97,12 @@ export default function ListPictures({filter, isPublished = "published", submiss
               </div>
             </>
           )} */}
-          { !isEnded && (
+          { !multiplePictures && (
+            <div className="block-element with-border mb-4">
+              <PictureSkeleton />
+            </div>
+          )}
+          { !isEnded && multiplePictures && (
             <div className="">
               <div className="block-element with-border mb-4">
                 <PictureSkeleton />

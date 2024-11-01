@@ -40,7 +40,7 @@ export default async function PicturePage ({params}: PictureProps) {
   if(pictureExists){
     return(
       <>
-        <ListPictures filter={JSON.stringify({id: params.id})} />
+        <ListPictures filter={JSON.stringify({id: params.id})} multiplePictures={false} />
       </>
     )
   }else{
