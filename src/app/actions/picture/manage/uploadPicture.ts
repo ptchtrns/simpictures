@@ -16,6 +16,7 @@ import {promises as fs} from 'fs'
 import logger from "@/lib/logger";
 import path from "path";
 import { Readable } from "stream";
+import sendSNS from "@/lib/sendSNS";
 
 export async function uploadPicture(prevState: UploadPictureData, formData: FormData, uuid: string){
 
@@ -434,6 +435,9 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
       }
 
     logger.info(`${user.username} | picture_submit`)
+
+    // send SNS notification
+    await sendSNS("picture_submitted", "Picture submitted: "+user.username)
 
     newState.message = "OK"
     return newState

@@ -14,6 +14,7 @@ import { verify } from "hcaptcha";
 import logger from "@/lib/logger";
 import setPassword from "@/lib/setPassword";
 import { get } from "@vercel/edge-config";
+import sendSNS from "@/lib/sendSNS";
 
 /**
  *
@@ -182,6 +183,9 @@ export async function signUp(
         await createNewSession(newUser.id, platform)
 
         logger.info(`${username} | user_created`)
+
+        // send SNS notification
+        await sendSNS("sign_up", "New user signed up: "+username)
       }catch(error){
         logger.info(`${username} | unsuccessful_user_create`)
         console.log(error)

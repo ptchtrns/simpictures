@@ -9,6 +9,7 @@ import getDistanceBetweenAirports from "@/app/actions/picture/distance";
 import { sendPictureAcceptanceEmail, sendPictureRejectionEmail } from "@/lib/emailControl";
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
+import sendSNS from "@/lib/sendSNS";
 
 /**
  * Accept, reject or request edits for a user's submission
@@ -211,9 +212,13 @@ export default async function submission(prevState: SubmissionData, formData: Fo
 
   if(action === "accept") {
     logger.info(`${user.username} | picture_accepted | picture_id ${pictureId}`)
+    // send SNS notification
+    await sendSNS("picture_accepted", `Picture (${pictureId}) submitted by (${byUser.username}) accepted by (${user.username})`)
     return await accept()
   } else if(action === "reject") {
     logger.info(`${user.username} | picture_rejected | picture_id ${pictureId}`)
+    // send SNS notification
+    await sendSNS("picture_accepted", `Picture (${pictureId}) submitted by (${byUser.username}) rejected by (${user.username})`)
     return await reject()
   } else {
     newState.message = "Incorrect action"
