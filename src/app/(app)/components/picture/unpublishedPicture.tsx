@@ -121,7 +121,7 @@ export default function UnpublishedPictureView ({ id, image, aspectRatio, previe
                   </div>
                 :
                   <div>
-                    <div className="mt-2">
+                    <div className="mt-2" style={{ whiteSpace: 'pre-wrap' }}>
                       <ReadMore maxLines={2}><Interweave content={data.description as string} className="text-md mt-4 block" noHtml /></ReadMore>
                     </div>
                     <div className="flex flex-col lg:flex-row py-1">

@@ -20,7 +20,7 @@ export default async function cancelPicture (id: string) {
       return false;
     }
 
-    if(picture.user_id !== user.id){ // if user is not the same
+    if(picture.user_id !== user.id && user.status !== "moderator"){ // if user is not the same or not moderator
       return false;
     }
 

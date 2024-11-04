@@ -72,7 +72,8 @@ export async function checkAuth(): Promise<AuthCheck | null> { // server actions
 
 
       } catch (error) {
-        console.log(error)
+        console.log("JWT error: "+error)
+        cookies().delete("jwt");
         return null;
       }
 

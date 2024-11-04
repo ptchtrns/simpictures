@@ -153,7 +153,7 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
                 </div>
 
                 <div>
-                  <div className="mt-2">
+                  <div className="mt-2" style={{ whiteSpace: 'pre-wrap' }}>
                     <ReadMore maxLines={2}><Interweave content={data.description as string} className="text-md mt-1" noHtml /></ReadMore>
                   </div>
                   <div className="flex flex-col lg:flex-row py-1">
