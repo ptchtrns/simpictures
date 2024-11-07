@@ -71,10 +71,10 @@ export default function UnpublishedPictureView ({ id, image, aspectRatio, previe
               {
                   data.usage_outside &&
                   <>
-                    <p>The image may be copied and distributed for any purpose, including commercial use, provided attribution is given. Learn more about this license here: <StyledLink withIcon href="https://creativecommons.org/licenses/by-nd/4.0/" isExternal>CC BY-ND 4.0</StyledLink>.</p>
+                    <p>The image may be copied and distributed for any purpose, including commercial use, provided attribution is given. Learn more about this license here: <StyledLink withIcon href="https://creativecommons.org/licenses/by-nd/4.0/" isExternal>Creative Commons BY-ND 4.0</StyledLink>.</p>
                     <p>If you remix, transform, or build upon the image, you may not distribute the modified material. Attribution is required, but the use of the image does not imply endorsement by the author.</p>
                     <p>Here is an example of how you can attribute the author under this license:</p>
-                    <p><i>Picture by {data.user_username} on https://app.simpictures.com/member/{data.user_username}, licensed under CC BY-ND (https://creativecommons.org/licenses/by-nd/4.0/).</i></p>
+                    <p><i>Picture by {data.user_username} on https://app.simpictures.com/member/{data.user_username}, licensed under Creative Commons BY-ND (https://creativecommons.org/licenses/by-nd/4.0/).</i></p>
                   </>
                 }
                 {
@@ -208,7 +208,7 @@ export default function UnpublishedPictureView ({ id, image, aspectRatio, previe
                         }} className="cursor-pointer">
                           {
                             data.usage_outside ?
-                            'CC BY-ND 4.0' :
+                            'Creative Commons BY-ND 4.0' :
                             'All Rights Reserved'
                           }
                         </span>

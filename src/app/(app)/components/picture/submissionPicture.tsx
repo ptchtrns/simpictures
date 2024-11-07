@@ -546,7 +546,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                         <span>
                           {
                             data.usage_outside ?
-                            'CC BY-ND 4.0' :
+                            'Creative Commons BY-ND 4.0' :
                             'All Rights Reserved'
                           }
                         </span>
