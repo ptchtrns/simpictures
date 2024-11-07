@@ -302,7 +302,7 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
         </div>
       </div>
       <div className={`fixed flex justify-center items-center w-full h-screen bg-black/70 top-0 left-0 z-20 ${bannerCropWindow ? '' : 'hidden'}`}>
-        <div className="block-element w-full xl:w-1/2 p-6 h-full xl:h-3/4 flex flex-col">
+        <div className="block-element w-full xl:w-1/2 p-6 h-[calc(100vh-140px)] xl:h-3/4 flex flex-col">
           <span className="text-2xl font-bold mb-6">Crop the image</span>
           <div className="relative w-full flex-grow rounded-2xl overflow-hidden">
             <Cropper
