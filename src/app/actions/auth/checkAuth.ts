@@ -63,7 +63,7 @@ export async function checkAuth(): Promise<AuthCheck | null> { // server actions
           new TextEncoder().encode(jwtSecretKey)
         ); // check if jwt in it is correct
         await checkSessionValidities(decoded.payload.user_id)
-        user = (await client.query("SELECT id, username, email, created_at, pfp, pfp_preview_hash, status FROM users WHERE id = $1", [decoded.payload.user_id,])).rows[0]
+        user = (await client.query("SELECT id, username, email, created_at, pfp, pfp_preview_hash, banner, banner_preview_hash, status FROM users WHERE id = $1", [decoded.payload.user_id,])).rows[0]
         const activeSession = (await client.query("SELECT * FROM sessions WHERE uuid = $1", [decoded.payload.uuid,])).rows[0]
         if (!activeSession) {
           cookies().delete("jwt");

@@ -450,7 +450,7 @@ export default function MetadataPart() {
           <div className="flex flex-col lg:flex-row">
             <div className="flex-1 lg:pr-4">
               <StyledInput
-                label="Flight time"
+                label="Flight time in zulu"
                 icon={faClock}
                 type="text"
                 placeholder="0000"
@@ -485,7 +485,7 @@ export default function MetadataPart() {
           <div className="flex flex-col lg:flex-row">
             <div className="flex-1 lg:pr-4">
               <StyledReactSelect
-                label="Locaion prefix"
+                label="Location prefix"
                 required
                 id="locationPrefix"
                 options={locationPrefixOptionsArray}
@@ -577,7 +577,7 @@ export default function MetadataPart() {
             <StyledSelect name="license" value={license} onChange={(val: string) => setLicense(val)} label="License" id="licenseChoose" required>
               <option disabled selected value="">Select a license</option>
               <option>All Rights Reserved</option>
-              <option>CC BY-ND 4.0</option>
+              <option>Creative Commons BY-ND 4.0</option>
             </StyledSelect>
             {license === "All Rights Reserved" && (
               <WarningBlock>
@@ -585,10 +585,10 @@ export default function MetadataPart() {
                 <p>The image cannot be copied or redistributed without the author&apos;s explicit permission. Sharing the URL to the image on the website is allowed.</p>
               </WarningBlock>
             )}
-            {license === "CC BY-ND 4.0" && (
+            {license === "Creative Commons BY-ND 4.0" && (
               <WarningBlock>
-                <h3 className="font-bold">CC BY-ND 4.0</h3>
-                <p>The image may be copied and distributed for any purpose, including commercial use, provided attribution is given. Learn more about this license here: <StyledLink withIcon href="https://creativecommons.org/licenses/by-nd/4.0/" isExternal>CC BY-ND 4.0</StyledLink>.</p>
+                <h3 className="font-bold">Creative Commons BY-ND 4.0</h3>
+                <p>The image may be copied and distributed for any purpose, including commercial use, provided attribution is given. Learn more about this license here: <StyledLink withIcon href="https://creativecommons.org/licenses/by-nd/4.0/" isExternal>Creative Commons BY-ND 4.0</StyledLink>.</p>
               </WarningBlock>
             )}
           </div>
