@@ -560,8 +560,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                         <StyledTextarea label="Decision" required icon={faComment} placeholder="Message" rows={3} id="submissionMessage" name="submissionMessage" maxLength={200} message={state.submissionMessage}></StyledTextarea>
                         {state.message === "success" ? "Successfully taken the decision" : (
                           <div className="flex flex-row space-x-2">
-                            <StyledButton icon={faCheck} text="Accept" className="text-white flex-1" buttonClassName="btn-green" submit name="action" value="accept" {...(data.id === 213 ? { disabled: true } : {})} />
-                            <StyledButton icon={faXmark} text="Reject" className="text-white flex-1" buttonClassName="btn-red" submit name="action" value="reject" {...(data.id === 213 ? { disabled: true } : {})} />
+                            <StyledButton icon={faCheck} text="Accept" className="text-white flex-1" buttonClassName="btn-green" submit name="action" value="accept" />
+                            <StyledButton icon={faXmark} text="Reject" className="text-white flex-1" buttonClassName="btn-red" submit name="action" value="reject" />
                           </div>
                         )}
                       </div>
