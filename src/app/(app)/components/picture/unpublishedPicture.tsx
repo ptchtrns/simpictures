@@ -216,7 +216,7 @@ export default function UnpublishedPictureView ({ id, image, aspectRatio, previe
                     </div>
                     {data.moderation_status ?
                       <WarningBlock className="mt-2" variation="error">
-                        <p>Unfortunalely, your picture has been rejected.</p>
+                        <p>Unfortunately, your picture has been rejected.</p>
                         {data.moderation_message && (
                           <>
                             <p>Reason:</p>
