@@ -92,8 +92,8 @@ export async function getAddons(input: string, flightsim: string){
     SELECT a.id, a.name
     FROM addons a
     JOIN addons_flightsims_relations afr ON a.id = afr.addon_id
-    JOIN addons_airports_relations aar ON a.id = aar.addon_id
-    JOIN airports ap ON aar.airport_id = ap.id
+    LEFT JOIN addons_airports_relations aar ON a.id = aar.addon_id
+    LEFT JOIN airports ap ON aar.airport_id = ap.id
     WHERE (a.name ILIKE '%' || $1 || '%' OR ap.ident ILIKE '%' || $1 || '%') AND afr.flightsim_id = $2
     GROUP BY a.id, a.name
     LIMIT 15
