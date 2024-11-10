@@ -580,7 +580,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                       </div>
                       <div className="flex flex-col grow">
                         <StyledTextarea label="Decision" required icon={faComment} placeholder="Message" rows={3} id="submissionMessage" name="submissionMessage" maxLength={200} message={state.submissionMessage}></StyledTextarea>
-                        {state.message === "success" ? "Successfully taken the decision" : state.message === "Picture not found" ? state.message : (
+                        {state.message === "success" ? "Successfully taken the decision" : (state.message === "Picture not found" || state.message === "Decision already taken") ? state.message : (
                           <div className="flex flex-row space-x-2">
                             <StyledButton icon={faCheck} text="Accept" className="text-white flex-1" buttonClassName="btn-green" submit name="action" value="accept" />
                             <StyledButton icon={faXmark} text="Reject" className="text-white flex-1" buttonClassName="btn-red" submit name="action" value="reject" />

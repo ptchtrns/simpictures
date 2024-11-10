@@ -51,6 +51,10 @@ export default async function submission(prevState: SubmissionData, formData: Fo
     newState.message = "Picture not found"
     return newState
   }
+  if(picture.moderation_status) {
+    newState.message = "Decision already taken"
+    return newState
+  }
   const byUser = (await client.query(`SELECT email, username FROM users WHERE id = $1`, [picture.user_id])).rows[0]
 
   const imageUrl = `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`
