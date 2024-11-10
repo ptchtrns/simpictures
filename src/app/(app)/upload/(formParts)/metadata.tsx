@@ -417,7 +417,7 @@ export default function MetadataPart() {
                 label="Flight number"
                 icon={faHashtag}
                 type="text"
-                placeholder="BAW996"
+                placeholder="BA996"
                 id="flightNumber"
                 name="flightNumber"
                 maxLength={8}
