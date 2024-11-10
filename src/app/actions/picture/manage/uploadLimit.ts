@@ -16,17 +16,17 @@ export default async function uploadLimit(){
   if(!user)
     return { current: 0, limit: 0 }
 
-  const startOfMonth = new Date();
+/*   const startOfMonth = new Date();
   startOfMonth.setDate(1);
-  startOfMonth.setHours(0, 0, 0, 0);
+  startOfMonth.setHours(0, 0, 0, 0); */
 
   const current = (await client.query(`
     SELECT COUNT(*)
     FROM pictures
     WHERE user_id = $1
-    AND created_at >= $2
-    AND created_at <= NOW();
-    `, [user.id,startOfMonth])).rows[0]["count"]
+    AND is_published = FALSE
+    AND moderation_status IS NULL;
+    `, [user.id])).rows[0]["count"]
 
   const limit = (await client.query(`
     SELECT submissions_limit

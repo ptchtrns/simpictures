@@ -108,7 +108,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
       arrival: z.number().nullable(),
       flightNumber: z.string().max(8, { message: "Flight number must be 200 or less characters long" }),
       callsign: z.string().max(8, { message: "Callsign must be 200 or less characters long" }),
-      flightTime: z.string().regex(/^[0-9]{4}$/, { message: "Flight time must be exactly 4 digits long (0-9)" }),
+      flightTime: z.string().regex(/^[0-9]{4}$/, { message: "Block time must be exactly 4 digits long (0-9)" }),
       locationPrefix: z.enum([
         "ramp",
         "taxi",

@@ -47,6 +47,10 @@ export default async function submission(prevState: SubmissionData, formData: Fo
   const action = formData.get("action");
 
   const picture = (await client.query(`SELECT id, image, user_id FROM pictures WHERE id = $1`, [pictureId])).rows[0]
+  if(!picture) {
+    newState.message = "Picture not found"
+    return newState
+  }
   const byUser = (await client.query(`SELECT email, username FROM users WHERE id = $1`, [picture.user_id])).rows[0]
 
   const imageUrl = `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`
@@ -100,7 +104,7 @@ export default async function submission(prevState: SubmissionData, formData: Fo
       arrivalId: z.number().nullable(),
       flightNumber: z.string().max(8, { message: "Flight number must be 200 or less characters long" }),
       callsign: z.string().max(8, { message: "Callsign must be 200 or less characters long" }),
-      flightTime: z.string().regex(/^[0-9]{4}$/, { message: "Flight time must be exactly 4 digits long (0-9)" }),
+      flightTime: z.string().regex(/^[0-9]{4}$/, { message: "Block time must be exactly 4 digits long (0-9)" }),
       locationPrefix: z.enum([
         "ramp",
         "taxi",

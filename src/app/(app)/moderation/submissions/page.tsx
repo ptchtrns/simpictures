@@ -5,6 +5,11 @@
 import { redirect } from 'next/navigation'
 import { checkAuth } from '@/app/actions/auth/checkAuth'
 import ListPictures from '../../components/picture/listPictures'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: "Submissions"
+}
 
 export default async function MemberData() {
   const user: any = await checkAuth()

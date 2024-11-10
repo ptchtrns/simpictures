@@ -18,6 +18,11 @@ export default async function controlPictureLikes(pictureId: number){
     return result
   }
 
+  if(user.status === "banned" || user.status === "unverified"){
+    result.result = "User is not verified or is banned"
+    return result
+  }
+
   try{
     const queryCheckExists = `
       SELECT EXISTS (

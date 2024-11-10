@@ -19,7 +19,7 @@ import StyledReactSelect from '@/app/components/styledComponents/StyledReactSele
 import locationPrefixOptionsArray from '@/lib/locationPrefixOptionsArray';
 import StyledInput from '@/app/components/styledComponents/StyledInput';
 import StyledReactAsyncSelect from '@/app/components/styledComponents/StyledReactAsyncSelect';
-import { getAddons, getAirlines, getAirports, getAircraft } from '@/app/actions/picture/getMetadata';
+import { getAddons, getAirlines, getAirports, getAircraft, getAirlineById } from '@/app/actions/picture/getMetadata';
 import StyledTextarea from '@/app/components/styledComponents/StyledTextarea';
 import { StyledButton } from '@/app/components/styledComponents/StyledButton';
 import { useFormState } from 'react-dom';
@@ -29,6 +29,7 @@ import { pgFullUnpublishedPicture } from '@/app/types/data/pgPicture';
 import { pfpWithPreview } from '@/lib/profileImages';
 import { displayDate } from '@/lib/displayDate';
 import { RoundedButton } from '@/app/components/styledComponents/RoundedButton';
+import WarningBlock from '@/app/components/WarningBlock';
 
 /**
  * Submission picture component is used on the submissions page, where moderators review pictures as submissions
@@ -91,6 +92,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
     readonly label: string;
     readonly value: string;
   } | null>(null)
+  const [airlineInfo, setAirlineInfo] = useState<null | { name: string, iata: string, icao: string, callsign: string }>(null)
 
   useEffect(() => {
     const fetch = async () => {
@@ -117,7 +119,13 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
   }, [id])
 
   useEffect(() => {
-    if(!data) return 
+    if(!data) return
+    
+    const fetchAirlineInfo = async () => {
+      if(!data.airline_id) return
+      const airlineData = await getAirlineById(data.airline_id.toString());
+      setAirlineInfo(JSON.parse(airlineData));
+    }
 
     setFlightsim(data.flightsim_id.toString())
 
@@ -147,6 +155,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
     if(data.airline_id){
       setAirline(data.airline_id.toString())
       setAirlineLabel(data.airline_name)
+      fetchAirlineInfo()
     }
 
     setRegistration(data.aircraft_registration)
@@ -292,7 +301,6 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               placeholder="Cruising above"
                               message={state.locationPrefix}
                             />
-                            <span className="text-color-secondary">{locationType}</span>
                             { locationType !== "cruise" ? (
                             <>
                               <StyledReactAsyncSelect
@@ -371,7 +379,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               message={state.arrival}
                             />
                             <StyledInput
-                              label="Flight time"
+                              label="Block time"
                               icon={faClock}
                               type="text"
                               placeholder="0000"
@@ -409,7 +417,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               }}
                               value={aircraftLabel && {value: aircraft, label: aircraftLabel}}
                               placeholder="Default C172"
-                              message={state.aircraft ? state.aircraft : !data.aircraft_id ? data.aircraft_name : ""}
+                              message={state.aircraft ? state.aircraft : (!data.aircraft_id && !aircraftLabel) ? data.aircraft_name : ""}
                             />
                             <StyledReactAsyncSelect
                               label="Airline"
@@ -419,14 +427,30 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               defaultOptions
                               icon={faBuilding}
                               name="airline"
-                              onChange={(e: { value: string; label: string }) => {
-                                setAirline(e.value || "")
-                                setAirlineLabel(e.label || "")
+                              onChange={async (e: { value: string; label: string }) => {
+                                const airlineId = e.value || "";
+                                setAirline(airlineId);
+                                setAirlineLabel(e.label || "");
+                              
+                                if (e.value) {
+                                  const airlineData = await getAirlineById(e.value);
+                                  setAirlineInfo(JSON.parse(airlineData));
+                                } else {
+                                  setAirlineInfo(null); // or whatever the default value should be
+                                }
                               }}
                               value={airlineLabel && {value: airline, label: airlineLabel}}
                               placeholder="Lufthansa"
-                              message={state.airline ? state.airline : !data.airline_id ? data.airline_name : ""}
+                              message={state.airline ? state.airline : (!data.airline_id && !airlineLabel) ? data.airline_name : ""}
                             />
+                            {airlineInfo &&
+                              <WarningBlock className="my-2">
+                                <h3>Airline information:</h3>
+                                <p><b>Callsign:</b> {airlineInfo.callsign}</p>
+                                <p><b>ICAO:</b> {airlineInfo.icao}</p>
+                                <p><b>IATA:</b> {airlineInfo.iata}</p>
+                              </WarningBlock>
+                            }
                             <StyledInput
                               label="Aircraft registration"
                               icon={faPlane}
@@ -445,45 +469,43 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                             />
                           </div>
                         </div>
-                        {data.callsign && (
-                          <div className="flex flex-row py-1">
-                            <div className="flex flex-col w-4 mr-4 items-center">
-                              <FontAwesomeIcon icon={faWalkieTalkie} className="text-color-secondary mt-1" />
-                            </div>
-                            <div className="flex flex-col grow">
-                              <StyledInput
-                                label="Callsign"
-                                icon={faWalkieTalkie}
-                                type="text"
-                                placeholder="BAW96E"
-                                id="callsign"
-                                name="callsign"
-                                maxLength={8}
-                                value={callsign}
-                                onChange={(value: string) =>
-                                  setCallsign(value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase())
-                                }
-                                message={state.callsign}
-                              />
-                              <StyledInput
-                                label="Flight number"
-                                icon={faHashtag}
-                                type="text"
-                                placeholder="BAW996"
-                                id="flightNumber"
-                                name="flightNumber"
-                                maxLength={8}
-                                value={flightNumber}
-                                onChange={(value: string) =>
-                                  setFlightNumber(
-                                    value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()
-                                  )
-                                }
-                                message={state.flightNumber}
-                              />
-                            </div>
+                        <div className="flex flex-row py-1">
+                          <div className="flex flex-col w-4 mr-4 items-center">
+                            <FontAwesomeIcon icon={faWalkieTalkie} className="text-color-secondary mt-1" />
                           </div>
-                        )}
+                          <div className="flex flex-col grow">
+                            <StyledInput
+                              label="Callsign"
+                              icon={faWalkieTalkie}
+                              type="text"
+                              placeholder="BAW96E"
+                              id="callsign"
+                              name="callsign"
+                              maxLength={8}
+                              value={callsign}
+                              onChange={(value: string) =>
+                                setCallsign(value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase())
+                              }
+                              message={state.callsign}
+                            />
+                            <StyledInput
+                              label="Flight number"
+                              icon={faHashtag}
+                              type="text"
+                              placeholder="BA996"
+                              id="flightNumber"
+                              name="flightNumber"
+                              maxLength={8}
+                              value={flightNumber}
+                              onChange={(value: string) =>
+                                setFlightNumber(
+                                  value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()
+                                )
+                              }
+                              message={state.flightNumber}
+                            />
+                          </div>
+                        </div>
                     </div>
                     <div className="flex flex-row py-1">
                       <div className="flex flex-col w-4 mr-4 items-center">
@@ -491,8 +513,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                       </div>
                       <div className="flex flex-col grow">
                         { addonsValue.map((addon: { value: string; label: string; }, i) => (
-                            <div className="flex" key={"addonSelect-"+i}>
-                              <div className="grow pr-4">
+                            <div className="flex gap-4" key={"addonSelect-"+i}>
+                              <div className="grow">
                                 <StyledReactAsyncSelect
                                   label="Addons"
                                   id={"addonSelect-"+i}
@@ -512,7 +534,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                                   message={!addon.value ? addon.label : ""}
                                 />
                               </div>
-                              <RoundedButton icon={faXmark} onClick={() => setAddonsValue(prevData => ( prevData.filter((_, index) => index !== i)))} />
+                              <RoundedButton icon={faXmark} onClick={() => setAddonsValue(prevData => ( prevData.filter((_, index) => index !== i)))} className="mt-8" />
                             </div>
                           )
                         ) }
@@ -558,7 +580,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                       </div>
                       <div className="flex flex-col grow">
                         <StyledTextarea label="Decision" required icon={faComment} placeholder="Message" rows={3} id="submissionMessage" name="submissionMessage" maxLength={200} message={state.submissionMessage}></StyledTextarea>
-                        {state.message === "success" ? "Successfully taken the decision" : (
+                        {state.message === "success" ? "Successfully taken the decision" : state.message === "Picture not found" ? state.message : (
                           <div className="flex flex-row space-x-2">
                             <StyledButton icon={faCheck} text="Accept" className="text-white flex-1" buttonClassName="btn-green" submit name="action" value="accept" />
                             <StyledButton icon={faXmark} text="Reject" className="text-white flex-1" buttonClassName="btn-red" submit name="action" value="reject" />

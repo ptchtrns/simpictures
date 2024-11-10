@@ -450,7 +450,7 @@ export default function MetadataPart() {
           <div className="flex flex-col lg:flex-row">
             <div className="flex-1 lg:pr-4">
               <StyledInput
-                label="Flight time in zulu"
+                label="Block time"
                 icon={faClock}
                 type="text"
                 placeholder="0000"
