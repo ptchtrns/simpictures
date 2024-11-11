@@ -11,14 +11,13 @@ interface PictureProps {
 }
 
 export async function generateMetadata({ params }: PictureProps) {
-  const res = (
+  const picture: pgFullPicture = (
     await axios.get('/api/v1/getFullPictureData', {
       params: {
         ident: params.id,
       }
     })
   ).data;
-  const picture: pgFullPicture = res ? JSON.parse(res) : null
   if(!picture) return {
     title: `Picture not found`,
   }
