@@ -14,12 +14,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import CommentForm from "./commentForm";
 import { useEffect, useState, createContext, useContext } from 'react'
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
-import { getFullCommentData } from "@/app/actions/picture/comments/getFullCommentData";
 import CommentSkeleton from "./commentSkeleton";
 import ListReplies from "./listReplies";
 import CommentDisplay from "./comment";
 import { UserContext } from "../../../UserProvider";
 import { pgComment } from "@/app/types/data/pgComment";
+import axios from "axios";
 
 export const CommentFormContext = createContext<{
   addedReply: pgComment | null,
@@ -60,7 +60,13 @@ export default function ListComments ({pictureId, commentsNumber}: {pictureId: n
     async function fetchComments(){
       setLoading(true)
       if(commentsNumber != 0){
-        const result = await JSON.parse(await getFullCommentData(pictureId, skip, step))
+        const result = (await axios.get('/api/v1/getFullCommentData', {
+            params: {
+              picture_id: pictureId,
+              skip: skip,
+              limit: step,
+            }
+          })).data
         setData(data => [...data, ...result.comments])
         setIsMore(result.more)
       }

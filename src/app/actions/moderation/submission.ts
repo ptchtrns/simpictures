@@ -226,7 +226,7 @@ export default async function submission(prevState: SubmissionData, formData: Fo
   } else if(action === "reject") {
     logger.info(`${user.username} | picture_rejected | picture_id ${pictureId}`)
     // send SNS notification
-    await sendSNS("picture_accepted", `Picture (${pictureId}) submitted by (${byUser.username}) rejected by (${user.username})`)
+    await sendSNS("picture_rejected", `Picture (${pictureId}) submitted by (${byUser.username}) rejected by (${user.username})`)
     return await reject()
   } else {
     newState.message = "Incorrect action"

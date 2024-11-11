@@ -20,6 +20,7 @@
     "@fortawesome/react-fontawesome": "^0.2.0",
     "@hcaptcha/react-hcaptcha": "^1.10.1",
     "@vercel/edge-config": "^1.2.1",
+    "axios": "^1.7.7",
     "bcryptjs": "^2.4.3",
     "blurhash": "^2.0.5",
     "ejs": "^3.1.10",

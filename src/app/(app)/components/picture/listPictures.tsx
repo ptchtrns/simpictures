@@ -2,7 +2,6 @@
 
 import PictureView from './picture'
 import { Dispatch, SetStateAction, createContext, useEffect, useState } from 'react'
-import fetchPictures from '@/app/actions/picture/fetchPictures'
 import { LoadingAnimationCircle } from '@/app/components/LoadingAnimation'
 import UserProvider from '../../UserProvider'
 import UnpublishedPictureView from './unpublishedPicture'
@@ -10,6 +9,7 @@ import { ObjectId } from 'mongoose'
 import SubmissionPictureView from './submissionPicture'
 import PictureSkeleton from './pictureSkeleton'
 import { blurHashToDataURL } from '@/lib/pixelsToBase64'
+import axios from 'axios'
 
 type PictureListItem = {
   id: number,
@@ -34,7 +34,19 @@ export default function ListPictures({filter, isPublished = "published", submiss
 
   const fetchNextPage = async () => {
     setFetchInProgress(true)
-    const picturesFetch: PictureListItem[] = JSON.parse(await fetchPictures(page, step, JSON.parse(filter), isPublished, inverted))
+/*     const picturesFetch: PictureListItem[] = JSON.parse(await fetchPictures(page, step, JSON.parse(filter), isPublished, inverted)) */
+  const picturesFetch: PictureListItem[] = (
+    await axios.get('/api/v1/fetchPictures', {
+      params: {
+        skip: page,
+        limit: step,
+        isPublished,
+        inverted,
+        ...JSON.parse(filter)
+      }
+    })
+  ).data;
+
     if(picturesFetch.length === 0){
       setIsEnded(true)
     }else{

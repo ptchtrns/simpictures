@@ -4,8 +4,12 @@ const locationPrefixOptionsArray = [
     label: 'On ramp in',
   },
   {
+    value: 'pushback',
+    label: 'Pushing back in',
+  },
+  {
     value: 'taxi',
-    label: 'Taxing in',
+    label: 'Taxiing in',
   },
   {
     value: 'takeOff',

@@ -14,7 +14,6 @@ import { UserContext } from '../../UserProvider';
 
 import { blurHashToDataURL } from '@/lib/pixelsToBase64';
 import locationPrefixConverter from '@/lib/locationPrefixConverter';
-import { getFullUnpublishedPictureData } from '@/app/actions/picture/getFullUnpublishedPictureData';
 import convertZuluToFullTime from '@/lib/convertMinutesToReadableTime';
 import cancelPicture from '@/app/actions/picture/manage/cancelPicture';
 import { PicturesContext } from './listPictures';
@@ -27,6 +26,7 @@ import { StyledButton } from '@/app/components/styledComponents/StyledButton';
 import WarningBlock from '@/app/components/WarningBlock';
 import ReadMore from '@/app/components/ReadMore';
 import { StyledLink } from '@/app/components/styledComponents/StyledLink';
+import axios from 'axios';
 
 /**
  * Component of an unpublished picture
@@ -48,7 +48,14 @@ export default function UnpublishedPictureView ({ id, image, aspectRatio, previe
 
   useEffect(() => {
     const fetch = async () => {
-      const dataFetch: pgFullUnpublishedPicture = JSON.parse(await getFullUnpublishedPictureData(id))
+      /* const dataFetch: pgFullUnpublishedPicture = JSON.parse(await getFullUnpublishedPictureData(id)) */
+      const dataFetch: pgFullUnpublishedPicture = (
+        await axios.get('/api/v1/getFullUnpublishedPictureData', {
+          params: {
+            ident: id,
+          }
+        })
+      ).data;
 
       setData(dataFetch)
       setLoading(false)

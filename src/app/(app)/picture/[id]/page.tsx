@@ -1,17 +1,23 @@
 import NoPicture from './no-picture'
 import ListPictures from '../../components/picture/listPictures'
 import { imageSizes } from '@/lib/imageSizes'
-import { getFullPictureData } from '@/app/actions/picture/getFullPictureData'
 import { pgFullPicture } from '@/app/types/data/pgPicture'
 import pgConnect from '@/lib/pgConnect'
 import locationPrefixConverter from '@/lib/locationPrefixConverter'
+import axios from 'axios'
 
 interface PictureProps {
   params: { id: string }
 }
 
 export async function generateMetadata({ params }: PictureProps) {
-  const res = await getFullPictureData(Number(params.id))
+  const res = (
+    await axios.get('/api/v1/getFullPictureData', {
+      params: {
+        ident: params.id,
+      }
+    })
+  ).data;
   const picture: pgFullPicture = res ? JSON.parse(res) : null
   if(!picture) return {
     title: `Picture not found`,

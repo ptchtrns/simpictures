@@ -10,11 +10,11 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useContext, useEffect, useState } from 'react'
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
-import { getFullRepliesData } from "@/app/actions/picture/comments/getFullCommentData";
 import { CommentFormContext } from "./listComments";
 import CommentDisplay from "./comment";
 import { pgComment } from "@/app/types/data/pgComment";
 import CommentSkeleton from "./commentSkeleton";
+import axios from "axios";
 
 export default function ListReplies({commentId, commentDeleted, repliesNumber}: {commentId: number, commentDeleted: boolean, repliesNumber: number}) {
   const [step, setStep] = useState(1); // show this amount of replies at each request
@@ -34,7 +34,13 @@ export default function ListReplies({commentId, commentDeleted, repliesNumber}: 
   useEffect(() => {
     async function fetchReplies(){
       setLoading(true)
-      const result = await JSON.parse(await getFullRepliesData(commentId, skip, step))
+      const result = (await axios.get('/api/v1/getFullRepliesData', {
+          params: {
+            comment_id: commentId,
+            skip: skip,
+            limit: step,
+          }
+        })).data
       setReplies(replies => [...replies, ...result.replies])
       setIsMore(result.more)
       setLoading(false)

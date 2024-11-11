@@ -13,7 +13,6 @@ import { UserContext } from '../../UserProvider';
 
 import { blurHashToDataURL } from '@/lib/pixelsToBase64';
 import locationPrefixConverter from '@/lib/locationPrefixConverter';
-import { getFullUnpublishedPictureData } from '@/app/actions/picture/getFullUnpublishedPictureData';
 import { PicturesContext } from './listPictures';
 import StyledReactSelect from '@/app/components/styledComponents/StyledReactSelect';
 import locationPrefixOptionsArray from '@/lib/locationPrefixOptionsArray';
@@ -30,6 +29,7 @@ import { pfpWithPreview } from '@/lib/profileImages';
 import { displayDate } from '@/lib/displayDate';
 import { RoundedButton } from '@/app/components/styledComponents/RoundedButton';
 import WarningBlock from '@/app/components/WarningBlock';
+import axios from 'axios';
 
 /**
  * Submission picture component is used on the submissions page, where moderators review pictures as submissions
@@ -96,7 +96,14 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
 
   useEffect(() => {
     const fetch = async () => {
-      const dataFetch: pgFullUnpublishedPicture = JSON.parse(await getFullUnpublishedPictureData(id))
+      /* const dataFetch: pgFullUnpublishedPicture = JSON.parse(await getFullUnpublishedPictureData(id)) */
+      const dataFetch: pgFullUnpublishedPicture = (
+        await axios.get('/api/v1/getFullUnpublishedPictureData', {
+          params: {
+            ident: id,
+          }
+        })
+      ).data;
       // Assuming dataFetch.picture?.preview_hash is of type string | undefined
       // and setPreviewHash is a function to set the preview hash
       const previewHash = dataFetch.preview_hash;

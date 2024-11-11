@@ -1,16 +1,18 @@
-"use server";
-
-import dbConnect from "@/lib/dbConnect";
-import { checkAuth } from "../auth/checkAuth";
-import { pgFullPicture, pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/pgConnect";
+import { checkAuth } from "@/app/actions/auth/checkAuth";
+import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function getFullUnpublishedPictureData(ident: number): Promise<string> {
-  const client = await pgConnect()
-
+export async function GET(req: NextRequest) {
   try {
-    await dbConnect();
+    const { searchParams } = new URL(req.url);
+
+    const ident = searchParams.get('ident') as string;
+  
+    const client = await pgConnect()
     const user = await checkAuth();
+
+    if(!user) return NextResponse.json({ error: "You do not have permission" }, { status: 403 })
 
     const fullPictureObject: pgFullUnpublishedPicture = (await client.query(`
       SELECT 
@@ -80,9 +82,10 @@ export async function getFullUnpublishedPictureData(ident: number): Promise<stri
           airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.ident, departure.name, 
           arrival.id, arrival.ident, arrival.name, picture.aircraft_string, picture.airline_string;
     `, [ident,])).rows[0];
-    return JSON.stringify(fullPictureObject);
+    if(fullPictureObject.user_id !== user.id && user.status !== "moderator") return NextResponse.json({ error: "You do not have permission" }, { status: 403 })
+    return fullPictureObject ? NextResponse.json(fullPictureObject) : NextResponse.json({ error: 'Error fetching picture' }, { status: 404 });
   } catch (error: any) {
     console.error(error);
-    return JSON.stringify({ error: error.message });
+    return NextResponse.json({ error: 'Error fetching picture' }, { status: 500 });
   }
 }

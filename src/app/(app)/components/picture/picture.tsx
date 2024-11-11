@@ -12,7 +12,6 @@ import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 import ListComments from './comments/listComments';
 import { RoundedButton, RoundedButtonDiv, RoundedButtonLink } from '@/app/components/styledComponents/RoundedButton';
 import { StyledDropwdownMenu, StyledDropdownMenuLinkOption, StyledDropdownMenuButtonOption } from '@/app/components/styledComponents/Dropdown';
-import { getFullPictureData } from '@/app/actions/picture/getFullPictureData';
 import PictureSkeleton from './pictureSkeleton';
 import controlPictureLikes from '@/app/actions/picture/likes/controlPictureLikes';
 import { UserContext } from '../../UserProvider';
@@ -30,6 +29,7 @@ import ReadMore from '@/app/components/ReadMore';
 import { ToastContext } from '../ToastWrapper';
 import useClickOutside from '@/lib/useClickOutside';
 import { StyledLink } from '@/app/components/styledComponents/StyledLink';
+import axios from 'axios';
 
 /**
  * A normal component of picture
@@ -56,8 +56,13 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
 
   useEffect(() => {
     const fetch = async () => {
-      const res = await getFullPictureData(id)
-      const dataFetch: pgFullPicture = res ? JSON.parse(res) : null
+      const dataFetch: pgFullPicture = (
+        await axios.get('/api/v1/getFullPictureData', {
+          params: {
+            ident: id,
+          }
+        })
+      ).data;
       setLikesNumber(dataFetch.like_count ? dataFetch.like_count : 0)
       setData(dataFetch)
       setIsLiked(dataFetch.is_liked)

@@ -1,11 +1,14 @@
-"use server";
-
 import dbConnect from "@/lib/dbConnect";
-import { checkAuth } from "../auth/checkAuth";
+import { checkAuth } from "@/app/actions/auth/checkAuth";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/pgConnect";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function getFullPictureData(ident: number): Promise<string | null> {
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+
+  const ident = searchParams.get('ident') as string;
+
   const client = await pgConnect()
 
   try {
@@ -79,9 +82,9 @@ export async function getFullPictureData(ident: number): Promise<string | null> 
           departure.name, arrival.id, arrival.ident, arrival.name, comment_counts.comment_count, 
           like_counts.like_count
     `, [user?.id,ident,])).rows[0];
-    return fullPictureObject ? JSON.stringify(fullPictureObject) : null;
+    return fullPictureObject ? NextResponse.json(fullPictureObject) : NextResponse.json({ error: 'Error fetching picture' }, { status: 404 });
   } catch (error: any) {
     console.error(error);
-    return JSON.stringify({ error: error.message });
+    return NextResponse.json({ error: 'Error fetching picture' }, { status: 500 });
   }
 }
