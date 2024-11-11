@@ -74,9 +74,10 @@ export default function ListPictures({filter, isPublished = "published", submiss
   useEffect(() => {
     const handleScroll = scrollDebounce(() => {
       if (
-        window.innerHeight + document.documentElement.scrollTop + 2500 >= document.documentElement.offsetHeight &&
+        window.innerHeight + document.documentElement.scrollTop + 3000 >= document.documentElement.offsetHeight && // bigger number = earlier fetch
         !fetchInProgress
       ) {
+        alert("hello sigma")
         setPage(page => page + step);
       }
     }, 300); // 300ms debounce time
