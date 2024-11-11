@@ -5,19 +5,14 @@ import { pgFullPicture } from '@/app/types/data/pgPicture'
 import pgConnect from '@/lib/pgConnect'
 import locationPrefixConverter from '@/lib/locationPrefixConverter'
 import axios from 'axios'
+import getFullPictureData from '@/app/api/v1/getFullPictureData/getFullPictureData'
 
 interface PictureProps {
   params: { id: string }
 }
 
 export async function generateMetadata({ params }: PictureProps) {
-  const picture: pgFullPicture = (
-    await axios.get('/api/v1/getFullPictureData', {
-      params: {
-        ident: params.id,
-      }
-    })
-  ).data;
+  const picture: pgFullPicture = await getFullPictureData(params.id);
   if(!picture) return {
     title: `Picture not found`,
   }
