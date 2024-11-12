@@ -1,15 +1,14 @@
 "use client"
 
 import PictureView from './picture'
-import { Dispatch, SetStateAction, createContext, useEffect, useState } from 'react'
-import { LoadingAnimationCircle } from '@/app/components/LoadingAnimation'
+import { Dispatch, SetStateAction, createContext, useCallback, useEffect, useState } from 'react'
 import UserProvider from '../../UserProvider'
 import UnpublishedPictureView from './unpublishedPicture'
-import { ObjectId } from 'mongoose'
 import SubmissionPictureView from './submissionPicture'
 import PictureSkeleton from './pictureSkeleton'
 import { blurHashToDataURL } from '@/lib/pixelsToBase64'
 import axios from 'axios'
+import throttle from '@/lib/throttle'
 
 type PictureListItem = {
   id: number,
@@ -30,22 +29,21 @@ export default function ListPictures({filter, isPublished = "published", submiss
   const [pictures, setPictures] = useState<PictureListItem[]>([])
   const [page, setPage] = useState<number>(0)
   const [isEnded, setIsEnded] = useState<boolean>(false)
-  const [fetchInProgress, setFetchInProgress] = useState<boolean>(true)
+  const [fetchInProgress, setFetchInProgress] = useState<boolean>(false)
 
   const fetchNextPage = async () => {
     setFetchInProgress(true)
-/*     const picturesFetch: PictureListItem[] = JSON.parse(await fetchPictures(page, step, JSON.parse(filter), isPublished, inverted)) */
-  const picturesFetch: PictureListItem[] = (
-    await axios.get('/api/v1/fetchPictures', {
-      params: {
-        skip: page,
-        limit: step,
-        isPublished,
-        inverted,
-        ...JSON.parse(filter)
-      }
-    })
-  ).data;
+    const picturesFetch: PictureListItem[] = (
+      await axios.get('/api/v1/fetchPictures', {
+        params: {
+          skip: page,
+          limit: step,
+          isPublished,
+          inverted,
+          ...JSON.parse(filter)
+        }
+      })
+    ).data;
 
     if(picturesFetch.length === 0){
       setIsEnded(true)
@@ -56,34 +54,26 @@ export default function ListPictures({filter, isPublished = "published", submiss
   }
 
   useEffect(() => {
-    if(!isEnded) fetchNextPage() // fetch if current screenshot is not the last one
+    if(!isEnded && !fetchInProgress) fetchNextPage() // fetch if current screenshot is not the last one
   }, [page, isEnded, filter, isPublished])
 
-  function scrollDebounce(fn: Function, delay: number) {
-    let timeoutId: NodeJS.Timeout;
-    return (...args: any[]) => {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
-      timeoutId = setTimeout(() => {
-        fn(...args);
-      }, delay);
-    };
-  }
-
-  useEffect(() => {
-    const handleScroll = scrollDebounce(() => {
+  const handleScroll = useCallback(
+    throttle(() => {
       if (
-        window.innerHeight + document.documentElement.scrollTop + 3000 >= document.documentElement.offsetHeight && // bigger number = earlier fetch
-        !fetchInProgress
+        window.innerHeight + document.documentElement.scrollTop + 3000 >= document.documentElement.offsetHeight &&
+        !fetchInProgress && 
+        !isEnded
       ) {
-        setPage(page => page + step);
+        setPage((prevPage) => prevPage + step);
       }
-    }, 300); // 300ms debounce time
-  
+    }, 300),
+    [fetchInProgress, isEnded]
+  );
+
+  useEffect(() => {  
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [fetchInProgress]);
+  }, [handleScroll]);
   
   return (
     <div style={{overflowAnchor: "none"}}>
