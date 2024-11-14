@@ -1,18 +1,13 @@
 import NoPicture from './no-picture'
-import ListPictures from '../../components/picture/listPictures'
+import ListPictures from '../../components/picture/ListPictures'
 import { imageSizes } from '@/lib/imageSizes'
 import { pgFullPicture } from '@/app/types/data/pgPicture'
 import pgConnect from '@/lib/pgConnect'
 import locationPrefixConverter from '@/lib/locationPrefixConverter'
-import axios from 'axios'
 import getFullPictureData from '@/app/api/v1/getFullPictureData/getFullPictureData'
 
-interface PictureProps {
-  params: { id: string }
-}
-
-export async function generateMetadata({ params }: PictureProps) {
-  const picture: pgFullPicture = await getFullPictureData(params.id);
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const picture: pgFullPicture = await getFullPictureData((await params).id);
   if(!picture) return {
     title: `Picture not found`,
   }
@@ -40,13 +35,13 @@ export async function generateMetadata({ params }: PictureProps) {
 }
 
 
-export default async function PicturePage ({params}: PictureProps) {
+export default async function PicturePage ({params}: { params: Promise<{ id: string }> }) {
   const client = await pgConnect()
-  const pictureExists = (await client.query(`SELECT EXISTS (SELECT 1 FROM pictures WHERE id = $1)`, [params.id,])).rows[0]["exists"]
+  const pictureExists = (await client.query(`SELECT EXISTS (SELECT 1 FROM pictures WHERE id = $1)`, [(await params).id,])).rows[0]["exists"]
   if(pictureExists){
     return(
       <>
-        <ListPictures filter={JSON.stringify({id: params.id})} multiplePictures={false} />
+        <ListPictures filter={JSON.stringify({id: (await params).id})} multiplePictures={false} />
       </>
     )
   }else{

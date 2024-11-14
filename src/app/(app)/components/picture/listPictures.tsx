@@ -1,11 +1,11 @@
 "use client"
 
-import PictureView from './picture'
-import { Dispatch, SetStateAction, createContext, useCallback, useEffect, useState } from 'react'
+import PictureView from './Picture'
+import { Dispatch, SetStateAction, createContext, useCallback, useEffect, useRef, useState } from 'react'
 import UserProvider from '../../UserProvider'
-import UnpublishedPictureView from './unpublishedPicture'
-import SubmissionPictureView from './submissionPicture'
-import PictureSkeleton from './pictureSkeleton'
+import UnpublishedPictureView from './UnpublishedPicture'
+import SubmissionPictureView from './SubmissionPicture'
+import PictureSkeleton from './PictureSkeleton'
 import { blurHashToDataURL } from '@/lib/pixelsToBase64'
 import axios from 'axios'
 import throttle from '@/lib/throttle'
@@ -29,46 +29,52 @@ export default function ListPictures({filter, isPublished = "published", submiss
   const [pictures, setPictures] = useState<PictureListItem[]>([])
   const [page, setPage] = useState<number>(0)
   const [isEnded, setIsEnded] = useState<boolean>(false)
-  const [fetchInProgress, setFetchInProgress] = useState<boolean>(false)
+  const fetchInProgressRef = useRef<boolean>(false);
 
-  const fetchNextPage = async () => {
-    setFetchInProgress(true)
-    const picturesFetch: PictureListItem[] = (
-      await axios.get('/api/v1/fetchPictures', {
-        params: {
-          skip: page,
-          limit: step,
-          isPublished,
-          inverted,
-          ...JSON.parse(filter)
-        }
-      })
-    ).data;
+  const fetchNextPage = useCallback(async () => {
+    if (fetchInProgressRef.current) return;
 
-    if(picturesFetch.length === 0){
-      setIsEnded(true)
-    }else{
-      setPictures(pictures => [...pictures, ...picturesFetch])
+    fetchInProgressRef.current = true;
+
+    try {
+      const picturesFetch: PictureListItem[] = (
+        await axios.get('/api/v1/fetchPictures', {
+          params: {
+            skip: page,
+            limit: step,
+            isPublished,
+            inverted,
+            ...JSON.parse(filter),
+          },
+        })
+      ).data;
+
+      if (picturesFetch.length === 0) {
+        setIsEnded(true);
+      } else {
+        setPictures((prevPictures) => [...prevPictures, ...picturesFetch]);
+      }
+    } finally {
+      fetchInProgressRef.current = false;
     }
-    setFetchInProgress(false)
-  }
+  }, [page, filter, isPublished, inverted]);
 
   useEffect(() => {
-    if(!isEnded && !fetchInProgress) fetchNextPage() // fetch if current screenshot is not the last one
-  }, [page, isEnded, filter, isPublished])
+    if (!isEnded && !fetchInProgressRef.current) {
+      fetchNextPage();
+    }
+  }, [page, isEnded, filter, isPublished, fetchNextPage]);
 
-  const handleScroll = useCallback(
+  const handleScroll = 
     throttle(() => {
       if (
         window.innerHeight + document.documentElement.scrollTop + 3000 >= document.documentElement.offsetHeight &&
-        !fetchInProgress && 
+        !fetchInProgressRef.current && 
         !isEnded
       ) {
         setPage((prevPage) => prevPage + step);
       }
-    }, 300),
-    [fetchInProgress, isEnded]
-  );
+    }, 300)
 
   useEffect(() => {  
     window.addEventListener('scroll', handleScroll);
@@ -79,26 +85,16 @@ export default function ListPictures({filter, isPublished = "published", submiss
     <div style={{overflowAnchor: "none"}}>
       <UserProvider>
         <PicturesContext.Provider value={{ pictures: pictures, setPictures: setPictures, setPage: setPage }}>
-          {pictures.map((picture) => {
+          {pictures.map((picture, index) => {
             const previewHash = picture.preview_hash;
             const dataURL = blurHashToDataURL(previewHash) || "";
             if(submissionMode)
-              return <SubmissionPictureView id={picture.id} key={picture.id.toString()} /> 
+              return <SubmissionPictureView id={picture.id} key={picture.id.toString()+"-"+index} /> 
             else if(picture.is_published)
-              return <PictureView id={picture.id} key={picture.id.toString()} image={picture.image} aspectRatio={picture.aspect_ratio} previewHash={dataURL} />
+              return <PictureView id={picture.id} key={picture.id.toString()+"-"+index} image={picture.image} aspectRatio={picture.aspect_ratio} previewHash={dataURL} />
             else
-              return <UnpublishedPictureView id={picture.id} key={picture.id.toString()} image={picture.image} aspectRatio={picture.aspect_ratio} previewHash={dataURL} /> 
+              return <UnpublishedPictureView id={picture.id} key={picture.id.toString()+"-"+index} image={picture.image} aspectRatio={picture.aspect_ratio} previewHash={dataURL} /> 
           })}
-  {/*         {page === 0 && (
-            <>
-              <div className="block-element mb-4">
-                <PictureSkeleton />
-              </div>
-              <div className="block-element mb-4">
-                <PictureSkeleton />
-              </div>
-            </>
-          )} */}
           { pictures.length !== 1 && !multiplePictures && (
             <div className="block-element with-border mb-4">
               <PictureSkeleton />

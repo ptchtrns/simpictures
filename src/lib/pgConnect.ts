@@ -1,10 +1,10 @@
 import "server-only"
 
-import { Pool } from 'pg';
+import { Pool, PoolClient } from 'pg';
 
 // Use a global variable to maintain the cached connection
 declare global {
-    var pgPool: any;
+    var pgPool: { conn: PoolClient | null; promise: Promise<PoolClient> | null }; //eslint-disable-line no-var
 }
 
 // PostgreSQL connection string

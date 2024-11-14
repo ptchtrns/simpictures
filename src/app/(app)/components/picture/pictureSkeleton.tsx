@@ -1,4 +1,4 @@
-import ImageDisplay from "./imageDisplay";
+import ImageDisplay from "./ImageDisplay";
 
 export default function PictureSkeleton({image, aspectRatio, previewHash}: {image?: string, aspectRatio?: string, previewHash?: string}){
   return (

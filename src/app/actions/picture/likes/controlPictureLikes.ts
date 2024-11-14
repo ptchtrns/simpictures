@@ -1,11 +1,11 @@
 "use server"
 
+import { internal_checkAuth } from "@/lib/internalCheckAuth"
 import logger from "@/lib/logger"
-import { AuthCheck, checkAuth } from "../../auth/checkAuth"
 import pgConnect from "@/lib/pgConnect"
 
 export default async function controlPictureLikes(pictureId: number){
-  const user: AuthCheck | null = await checkAuth()
+  const user = await internal_checkAuth()
 
   const client = await pgConnect()
 

@@ -9,7 +9,7 @@ import pgConnect from "./pgConnect";
  * @returns false or _id
  */
 
-export async function checkSessionValidities(userId: any) {
+export async function checkSessionValidities(userId: number) {
   const client = await pgConnect()
   try {
     await client.query(`DELETE FROM sessions WHERE user_id = $1 AND until < NOW()`, [userId])

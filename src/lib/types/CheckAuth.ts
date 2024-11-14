@@ -1,0 +1,11 @@
+export default interface CheckAuth {
+  id: number;
+  username: string;
+  email: string;
+  created_at: Date;
+  pfp: string;
+  pfp_preview_hash: string;
+  banner: string;
+  banner_preview_hash: string;
+  status: "unverified" | "banned" | "normal" | "moderator";
+}

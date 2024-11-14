@@ -21,7 +21,7 @@ export default async function testing(request: NextRequest) {
   if(!isTesting || path === "/testing")
     return NextResponse.next()
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const token = cookieStore.get("testing_token")?.value;
 
   if(!token)
@@ -34,11 +34,17 @@ export default async function testing(request: NextRequest) {
 
   const count = requestCounts.get(token) || 0;
   requestCounts.set(token, count + 1);
-  count % 50 === 0 && console.log(`Token ${token} has made ${count} requests`);
+  if(count % 50 === 0) console.log(`Token ${token} has made ${count} requests`);
+  
+/*   const response = NextResponse.next({
+    request: {
+      headers: request.headers,
+    },
+  });
+
+  response.headers.set('x-current-path', request.nextUrl.pathname); */
   
   return NextResponse.next()
 }
 
-export const config = {
-    matcher: '/:path*',
-}
+export const config = { matcher: '/:path*' }

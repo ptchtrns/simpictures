@@ -1,21 +1,17 @@
 "use client"
 
 import {
-  faHeart,
-  faEllipsis,
-  faComments,
-  faReply,
-  faPaperPlane,
   faAngleDown
 } from "@fortawesome/free-solid-svg-icons";
 import { useContext, useEffect, useState } from 'react'
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
-import { CommentFormContext } from "./listComments";
-import CommentDisplay from "./comment";
+import { CommentFormContext } from "./ListComments";
+import CommentDisplay from "./Comment";
 import { pgComment } from "@/app/types/data/pgComment";
-import CommentSkeleton from "./commentSkeleton";
+import CommentSkeleton from "./CommentSkeleton";
 import axios from "axios";
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function ListReplies({commentId, commentDeleted, repliesNumber}: {commentId: number, commentDeleted: boolean, repliesNumber: number}) {
   const [step, setStep] = useState(1); // show this amount of replies at each request
   const [replies, setReplies] = useState<pgComment[]>([])
@@ -48,7 +44,7 @@ export default function ListReplies({commentId, commentDeleted, repliesNumber}: 
 
     fetchReplies()
     console.log(repliesNumber)
-  }, [commentId, skip, step])
+  }, [commentId, skip, step, repliesNumber])
 
   useEffect(() => { // useEffect on new reply added by through the comment form
     if(!commentFormContext.addedReply){
@@ -81,8 +77,8 @@ export default function ListReplies({commentId, commentDeleted, repliesNumber}: 
 
   return(
     <div className="ml-3">
-      {replies.map((reply: pgComment) => (
-        <CommentDisplay comment={JSON.stringify(reply)} key={reply.id} />
+      {replies.map((reply: pgComment, index) => (
+        <CommentDisplay comment={JSON.stringify(reply)} key={reply.id+"-"+index} />
       ))}
       {loading && repliesNumber != 0 && (
         <>

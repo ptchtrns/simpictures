@@ -1,9 +1,6 @@
 "use client"
 
 import { ReactNode } from "react"
-import { StyledButton } from "./styledComponents/StyledButton";
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
-import { RoundedButton } from "./styledComponents/RoundedButton";
 
 interface ModalProps {
   children: ReactNode;

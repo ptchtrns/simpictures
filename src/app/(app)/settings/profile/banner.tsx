@@ -1,16 +1,15 @@
 "use client"
 
-import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
+import { useState, useEffect, forwardRef, useImperativeHandle, ChangeEvent, MouseEvent } from "react";
 import Image from 'next/image'
 import { HexColorPicker, HexColorInput } from "react-colorful";
-import Cropper from 'react-easy-crop';
+import Cropper, { Area } from 'react-easy-crop';
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCheck,
   faEyeDropper,
   faImage,
-  faAngleDown,
   faPalette,
   faXmark
 } from "@fortawesome/free-solid-svg-icons";
@@ -19,6 +18,7 @@ import StyledSelect from "@/app/components/styledComponents/StyledSelect";
 import { getBannerUrlByUuid, isBannerColor } from "@/lib/profileImages";
 import { getUser } from "@/app/actions/user/getUser";
 import FormMessage from "@/app/components/FormMessage";
+import { pgUser } from "@/app/types/data/pgUser";
 
 /**
  * 
@@ -27,19 +27,26 @@ import FormMessage from "@/app/components/FormMessage";
  * @returns 
  */
 
-const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, sendBannerState: any, state: any}, ref: any) => {
-  const userObject: any = JSON.parse(user)
+const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, sendBannerState: (pfpState: boolean) => void, state: {
+  banner: string
+  pfp: string
+  quickBio: string
+  bio: string
+  homeAirport: string
+  result: string
+}}, ref) => {
+  const userObject: pgUser = JSON.parse(user)
 
   // banner input
 
   // actual
-  const [actualBannerImage, setActualBannerImage]: any = useState(!isBannerColor(userObject.banner) && getBannerUrlByUuid(userObject.banner)) // actual user's banner data in database
-  const [actualBannerColor, setActualBannerColor]: any = useState(isBannerColor(userObject.banner) && userObject.banner) // actual user's banner data in database
+  const [actualBannerImage, setActualBannerImage] = useState(!isBannerColor(userObject.banner) && getBannerUrlByUuid(userObject.banner)) // actual user's banner data in database
+  const [actualBannerColor, setActualBannerColor] = useState(isBannerColor(userObject.banner) && userObject.banner) // actual user's banner data in database
   const [isBannerImageActual, setIsBannerImageActual] = useState(!isBannerColor(userObject.banner) ? true : false) // if banner is actual, then true. if colour, then false
 
   // previews
   const [bannerImage, setBannerImage] = useState(actualBannerImage); // banner image upload preview
-  const [color, setColor] = useState(actualBannerColor ? actualBannerColor : "#000000"); // banner color preview
+  const [color, setColor] = useState<false | string>(actualBannerColor ? actualBannerColor : "#000000"); // banner color preview
 
   // control views of banner input
   const [showPickColor, setShowPickColor] = useState(false); // color pickmenu
@@ -51,7 +58,7 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
   // cropping stuff
   const [cropBannerSrc, setCropBannerSrc] = useState(""); // crop pfp image src attribute
   const [bannerCropWindow, setBannerCropWindow] = useState(false); // display pfp crop window
-  const [bannerCroppedAreaPixels, setBannerCroppedAreaPixels]: any = useState(null) // crop area
+  const [bannerCroppedAreaPixels, setBannerCroppedAreaPixels] = useState<Area | null>(null) // crop area
   const [crop, setCrop] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1);
 
@@ -80,7 +87,7 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
     setShowPickColor(!showPickColor);
   }
 
-  const onCropComplete = (croppedArea: any, croppedAreaPixels: any) => {
+  const onCropComplete = (croppedArea: Area, croppedAreaPixels: Area) => {
     if(croppedAreaPixels && !isNaN(croppedAreaPixels.width)){ // check if not null and if numbers are actually inside the object
       setBannerCroppedAreaPixels(croppedAreaPixels)
     }
@@ -102,21 +109,22 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
     }else{
       document.body.classList.remove('overflow-y-hidden');
     }
-    const handleOutsideClick = (event: any) => {
-      // Check if the click is outside the component
-      if (!event.target.closest('#pickColor') && !event.target.closest('#pickColorButton')) {
+    const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
+      if (event.target instanceof HTMLElement &&
+          !event.target.closest('#pickColor') &&
+          !event.target.closest('#pickColorButton')) {
         setShowPickColor(false);
       }
     };
 
     // Attach the event listener when the component mounts
-    document.addEventListener('mousedown', handleOutsideClick);
-    document.addEventListener('touchstart', handleOutsideClick);
+    document.addEventListener('mousedown', handleOutsideClick as EventListener);
+    document.addEventListener('touchstart', handleOutsideClick as EventListener);
 
     // Clean up the event listener when the component unmounts
     return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
-      document.removeEventListener('touchstart', handleOutsideClick);
+      document.removeEventListener('mousedown', handleOutsideClick as EventListener);
+      document.removeEventListener('touchstart', handleOutsideClick as EventListener);
     };
 
 
@@ -131,21 +139,22 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
     }
   }, [state, selectedBannerMode])
 
-  const handleBannerSelect = (e: any) => {
+  const handleBannerSelect = (e: ChangeEvent<HTMLSelectElement>) => {
     handleCancelBannerImageUpload()
-    setBannerMode(e)
-    if(e === "image"){
+    setBannerMode(e.target.value)
+    if(e.target.value === "image"){
       if(actualBannerImage){
         setShowBannerImage(true);
       }else{
         setColor(actualBannerColor)
       }
-    }else if(e = "color"){
+    }else if(e.target.value = "color"){
       setShowBannerImage(false);
     }
   };
 
-  const handleBannerImageChange = (e: any) => {
+  const handleBannerImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if(!e.target.files) return
     const file = e.target.files[0];
 
     if (!file) return
@@ -202,6 +211,8 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
     image.onload = () => {
       const canvas = document.createElement('canvas');
       const context = canvas.getContext('2d')!;
+
+      if(!bannerCroppedAreaPixels) return
   
       // Set canvas dimensions to the cropped area
       canvas.width = bannerCroppedAreaPixels.width;
@@ -242,7 +253,7 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
             {showBannerImage && bannerImage ? (
               <Image src={bannerImage} width={1000} height={1000} alt="User's banner image" style={{objectFit: 'cover'}} className="block w-full with-rounded" />
             ) : (
-              <div className={`h-56 w-full`} style={{backgroundColor: color}}></div>
+              <div className={`h-56 w-full`} { ...color && {style: {backgroundColor: color}} }></div>
             )}
           </div>
         </div><div className="inline-block align-top md:pl-6 w-full md:w-1/2 xl:w-2/3">
@@ -250,7 +261,7 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
             <option value="color">Color</option>
             <option value="image">Image</option>
           </StyledSelect>
-          {selectedBannerMode === "color" ? (
+          {selectedBannerMode === "color" && color ? (
             <div className="relative">
               <StyledButton icon={faEyeDropper} text="Pick a color" buttonClassName="btn-default" onClick={pickColorClick} />
               <div className={`absolute block-element p-4 z-[5] ${
@@ -296,7 +307,7 @@ const BannerPart = forwardRef(({user, sendBannerState, state}: {user: string, se
             </>
           ) : ''}
           <FormMessage>{state.banner}</FormMessage>
-          <input type="hidden" value={color} name="bannerColor" />
+          <input type="hidden" value={color ? color : "#000000"} name="bannerColor" />
           <input type="hidden" value={showBannerImage && bannerImage ? 'image' : 'color'} name="bannerMode" />
           <input type="hidden" value={JSON.stringify(bannerCroppedAreaPixels)} name="bannerCrop" />
         </div>

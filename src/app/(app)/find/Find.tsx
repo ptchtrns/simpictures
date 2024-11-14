@@ -28,14 +28,14 @@ const Find = () => {
 
   useEffect(() => {
     router.push(pathname + createQueryString("contentType", contentType));
-  }, [contentType])
+  }, [contentType, createQueryString, pathname, router])
 
   return(
     <>
       <h1 className="text-2xl font-bold mb-4">
         {resultNumber} results by search <q>{q}</q>
       </h1>
-      <StyledSelect id="contentType" label="Search for" name="contentType" value={contentType} onChange={(val: string) => setContentType(val)} contrast>
+      <StyledSelect id="contentType" label="Search for" name="contentType" value={contentType} onChange={(e) => setContentType(e.target.value)} contrast>
         <option value="members">Members</option>
         <option value="pictures">Pictures (Under development)</option>
       </StyledSelect>
@@ -54,7 +54,7 @@ const FindMembers = ({q, setResultNumber}: {q: string, setResultNumber: Dispatch
       setResultNumber(res.length)
     }
     fetch()
-  }, [q])
+  }, [q, setResultNumber])
 
   return(
     <div className="grid xl:grid-cols-2 gap-6">

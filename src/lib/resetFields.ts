@@ -4,9 +4,9 @@
  * @returns Cleared object
  */
 
-export default function resetFields(obj: any){
+export default function resetFields<T extends Record<string, unknown>>(obj: T): T {
   for (const key in obj) {
-    obj[key] = "";
+    obj[key] = "" as unknown as T[typeof key]; // Assign an empty string with type casting
   }
   return obj;
 }

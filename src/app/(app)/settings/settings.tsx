@@ -7,10 +7,9 @@ import Modal from "@/app/components/Modal";
 import { StyledVerticalMenuButton, StyledVerticalMenuButtonLink } from "@/app/components/styledComponents/NavigationBar";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
-import { faCheck, faCircleInfo, faGear, faHeadset, faQuestion, faTicket, faUser } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCheck, faCircleInfo, faGear, faTicket, faUser } from "@fortawesome/free-solid-svg-icons";
 import { usePathname } from "next/navigation";
-import { Dispatch, ReactNode, SetStateAction, useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 
 export default function Settings ({children}: {children: ReactNode}) {
   const [modal, setModal] = useState(false)

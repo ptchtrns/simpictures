@@ -1,13 +1,12 @@
 "use client"
 
-import { useState, createContext, Dispatch, SetStateAction, useEffect, useContext } from "react";
+import { useState, createContext, Dispatch, SetStateAction, useEffect, useContext, useActionState, useRef, MutableRefObject } from "react";
 import MetadataPart from "./(formParts)/metadata";
 import UploadPart from "./(formParts)/upload";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAngleLeft, faAngleRight, faCheck, faCrop, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { uploadPicture } from "@/app/actions/picture/manage/uploadPicture";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { UploadPictureData } from "@/app/types/forms/upload";
 import SuccessPart from "./(formParts)/success";
 import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
@@ -54,6 +53,7 @@ export const UploadContext = createContext<{
   acceptedFile: File | null;
   setAcceptedFile: Dispatch<SetStateAction<File | null>>;
   state: UploadPictureData;
+  inputRef: MutableRefObject<HTMLInputElement | null> | null;
 }>({
   step: 1,
   setStep: () => {},
@@ -71,6 +71,7 @@ export const UploadContext = createContext<{
   acceptedFile: null,
   setAcceptedFile: () => {},
   state: initialState,
+  inputRef: null,
 })
 
 function SubmitButton(){
@@ -86,6 +87,7 @@ function SubmitButton(){
 
 export default function UploadForm(){
 
+  const inputRef = useRef<HTMLInputElement | null>(null)
   const [current, setCurrent] = useState<number>(0)
   const [limit, setLimit] = useState<number>(0)
 
@@ -101,18 +103,18 @@ export default function UploadForm(){
 
   const [acceptedFile, setAcceptedFile] = useState<File | null>(null)
 
-  const uploadPictureHandler = async (prevState: UploadPictureData, formData: FormData) => {
+  const uploadPictureHandler = async (prevState: UploadPictureData, formData: FormData): Promise<UploadPictureData> => {
 
     const newState = resetFields(prevState)
     if(!acceptedFile) {
       newState.picture = "Error initializing picture upload."
-      return newState
+      return { ...newState }
     }
 
     const presignedUrl: { uuid: string | null, presignedUrl: string | null, fields: string | null } = JSON.parse(await requestPresignedUrl("picture", acceptedFile.type))
     if(!presignedUrl.uuid || !presignedUrl.presignedUrl || !presignedUrl.fields){
       newState.picture = "Error initializing picture upload."
-      return newState
+      return { ...newState }
     }
 
     const fields = JSON.parse(presignedUrl.fields) as Record<string, string>;
@@ -128,24 +130,20 @@ export default function UploadForm(){
     });
     if (!upload.ok) {
       newState.picture = "Error uploading the picture."
-      return newState
-    }
-
-    for (var pair of formData.entries()) {
-      console.log(pair[0]+ ', ' + pair[1]); 
+      return { ...newState }
     }
 
     formData.delete("file") // remove image so that we don't get error 413
 
-    for (var pair of formData.entries()) {
-      console.log(pair[0]+ ', ' + pair[1]); 
-    }
+    const res = await uploadPicture(prevState, formData, presignedUrl.uuid)
 
-    return await uploadPicture(prevState, formData, presignedUrl.uuid)
+    console.log(res)
+    
+    return res
 
   }
   
-  const [state, formAction] = useFormState<any, FormData>(uploadPictureHandler, initialState);
+  const [state, formAction] = useActionState(uploadPictureHandler, initialState);
 
   /**
    * 1 - User must upload an image
@@ -157,7 +155,6 @@ export default function UploadForm(){
   const [step, setStep] = useState<number>(1) // on which step the user currently is, hint: steps are explained above
   const [previewURL, setPreviewURL] = useState("")
 
-  const [stepsAvailable, setStepsAvailable] = useState<number>(4) // what step can has the user the right to go to?
   const [ratio, setRatio] = useState<number>(3/2)
 
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<CroppedAreaPixels>({
@@ -168,7 +165,7 @@ export default function UploadForm(){
   })
 
   return(
-    <UploadContext.Provider value={{ step: step, setStep: setStep, ratio: ratio, setRatio: setRatio, previewURL: previewURL, setPreviewURL: setPreviewURL, croppedAreaPixels: croppedAreaPixels, setCroppedAreaPixels: setCroppedAreaPixels, acceptedFile: acceptedFile, setAcceptedFile: setAcceptedFile, state: state }}>
+    <UploadContext.Provider value={{ step: step, setStep: setStep, ratio: ratio, setRatio: setRatio, previewURL: previewURL, setPreviewURL: setPreviewURL, croppedAreaPixels: croppedAreaPixels, setCroppedAreaPixels: setCroppedAreaPixels, acceptedFile: acceptedFile, setAcceptedFile: setAcceptedFile, state: state, inputRef }}>
       <div className="block-element with-border">
         <form action={formAction}>
           <div className="min-h-[400px]">
@@ -197,7 +194,7 @@ export default function UploadForm(){
                 <StyledButton icon={faCrop} text="21/9" buttonClassName="with-border-active with-rounded" className="inline-block" onClick={() => setRatio(64/27)} />
               </div>
             )}
-            { step === 2 && <StyledButton icon={faXmark} text="Cancel" buttonClassName="with-border-active with-rounded" className="inline-block" onClick={() => setStep(1)} /> }
+            { step === 2 && <StyledButton icon={faXmark} text="Cancel" buttonClassName="with-border-active with-rounded" className="inline-block" onClick={() => {setStep(1); if(inputRef.current) inputRef.current.value = "" }} /> }
             { step === 2 && <StyledButton icon={faAngleRight} text="Next" buttonClassName="btn-blue" className="text-white inline-block ml-2" onClick={() => setStep(step+1)} /> }
             { (step === 3 || step === 4) && <SubmitButton /> }
           </div>

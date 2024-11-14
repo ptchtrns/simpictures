@@ -20,8 +20,8 @@ export default async function getDistanceBetweenAirports(id1: number, id2: numbe
     const airport2 = (await client.query(`SELECT latitude_deg, longitude_deg FROM airports WHERE id = $1`, [id2])).rows[0]
     if (!airport2) throw new Error("Unable to find airport 2 in the database");
     return Number(haversine(airport1.latitude_deg, airport1.longitude_deg, airport2.latitude_deg, airport2.longitude_deg).toFixed(0))
-  }catch(e: any){
-    console.log("Unable to get such an airport from database")
+  }catch(error: unknown){
+    console.log("Unable to get such an airport from database: ", error)
     return 0
   }
 }

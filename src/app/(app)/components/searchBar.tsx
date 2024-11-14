@@ -2,10 +2,10 @@
 
 import StyledInput from "@/app/components/styledComponents/StyledInput";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
-import { Dispatch, SetStateAction, useCallback } from "react";
+import { ChangeEvent, Dispatch, SetStateAction, useCallback } from "react";
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function SearchBar ({onTop, inputValue, setInputValue}: {onTop: boolean, inputValue: string, setInputValue: Dispatch<SetStateAction<string>>}) {
   const router = useRouter();
   const pathname = usePathname();
@@ -41,7 +41,7 @@ export default function SearchBar ({onTop, inputValue, setInputValue}: {onTop: b
 
   return(
     <>
-      <StyledInput icon={faMagnifyingGlass} type="text" placeholder="Type to search..." id="search" name="search" value={inputValue} onChange={find} noBottomMargin contrast onKeyDown={handleKeyDown} />
+      <StyledInput icon={faMagnifyingGlass} type="text" placeholder="Type to search..." id="search" name="search" value={inputValue} onChange={(e: ChangeEvent<HTMLInputElement>) => find(e.target.value)} noBottomMargin contrast onKeyDown={handleKeyDown} />
     </>
   )
 }

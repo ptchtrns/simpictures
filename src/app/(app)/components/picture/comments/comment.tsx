@@ -3,22 +3,18 @@
 import {
   faHeart,
   faEllipsis,
-  faComments,
   faReply,
-  faPaperPlane,
-  faAngleDown,
   faPen,
   faTrashCan,
-  faFlag,
   faCopy
 } from "@fortawesome/free-solid-svg-icons";
 import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 import Image from "next/image";
 import Link from "next/link";
-import { SmallRoundedButton, SmallRoundedButtonDiv, SmallRoundedButtonLink } from '@/app/components/styledComponents/RoundedButton';
-import { StyledDropwdownMenu, StyledDropdownMenuLinkOption, StyledDropdownMenuButtonOption } from "@/app/components/styledComponents/Dropdown";
+import { SmallRoundedButton, SmallRoundedButtonLink } from '@/app/components/styledComponents/RoundedButton';
+import { StyledDropwdownMenu, StyledDropdownMenuButtonOption } from "@/app/components/styledComponents/Dropdown";
 import { useContext, useEffect, useRef, useState } from "react";
-import { CommentFormContext } from "./listComments";
+import { CommentFormContext } from "./ListComments";
 import deleteComment from "@/app/actions/picture/comments/deleteComment";
 import controlCommentLikes from "@/app/actions/picture/comments/(likes)/controlCommentLikes";
 import { UserContext } from "../../../UserProvider";
@@ -122,12 +118,12 @@ export default function CommentDisplay ({comment}: {comment: string}) {
       </div>
     </div>
     <div style={{ whiteSpace: 'pre-wrap' }}>
-      <p>{!commentObject.is_deleted ? 
+      {!commentObject.is_deleted ? 
         <ReadMore
           maxLines={2}
           >
           <Interweave content={commentObject.content} className="text-md mt-1" noHtml />
-        </ReadMore> : <span className="italic text-color-secondary block mt-1">Comment deleted</span>}</p>
+        </ReadMore> : <span className="italic text-color-secondary block mt-1">Comment deleted</span>}
     </div>
   </div>
   )

@@ -14,12 +14,12 @@ import pgConnect from "@/lib/pgConnect";
  * @returns false or _id
  */
 
-export async function createNewSession(userId: any, platform: string) {
+export async function createNewSession(userId: number, platform: string) {
     const client = await pgConnect()
     try {
         // session stuff
         
-        const headersList = headers();
+        const headersList = await headers();
 
         const ip = headersList.get("x-forwarded-for");
         const userData = await fetch("http://ip-api.com/json/"+ip);
@@ -53,7 +53,9 @@ export async function createNewSession(userId: any, platform: string) {
         .setExpirationTime("60d")
         .sign(new TextEncoder().encode(jwtSecretKey));
 
-        cookies().set({
+        const cookieStore = await cookies()
+
+        cookieStore.set({
         name: "jwt",
         value: token,
         httpOnly: true,

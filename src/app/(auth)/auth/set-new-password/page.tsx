@@ -1,4 +1,4 @@
-import { checkAuth } from "@/app/actions/auth/checkAuth"
+import { internal_checkAuth } from "@/lib/internalCheckAuth"
 import { redirect } from 'next/navigation'
 import NewPasswordForm from "./resetPasswordForm"
 import { Metadata } from "next"
@@ -8,22 +8,22 @@ export const metadata: Metadata = {
 }
 
 interface HomeProps {
-  searchParams: {
+  searchParams: Promise<{
     resetKey: string | null;
     email: string | null;
-  };
+  }>;
 }
 
 export default async function Page({searchParams}: HomeProps){
-  const user = await checkAuth()
+  const user = await internal_checkAuth()
 
   if(user){
       redirect('/member')
   }
 
-  const resetKey: string = searchParams.resetKey ?? ""
+  const resetKey: string = (await searchParams).resetKey ?? ""
 
-  const email: string = searchParams.email ?? ""
+  const email: string = (await searchParams).email ?? ""
 
   if(resetKey === "" || email === ""){
     redirect('/auth')

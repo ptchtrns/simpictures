@@ -5,7 +5,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 import ReactSelect from 'react-select'
 import FormMessage from '../FormMessage'
-import { faX, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faXmark, IconDefinition } from '@fortawesome/free-solid-svg-icons'
+
+interface OptionType {
+  value: string
+  label: string
+}
 
 export default function StyledReactSelect({
   isMulti,
@@ -22,17 +27,18 @@ export default function StyledReactSelect({
 }: {
   isMulti?: boolean
   id: string
-  options: any
-  icon: any
+  options: OptionType[]
+  icon: IconDefinition
   name: string
-  onChange?: any
+  onChange?: (newValue: any) => void // eslint-disable-line @typescript-eslint/no-explicit-any
   placeholder?: string
   message?: string
-  value?: any
+  value?: OptionType
   label?: string
   required?: boolean
 }) {
-  const selectInputRef = useRef<any>();
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const selectInputRef = useRef<any>();
 
   const onClear = () => {
     selectInputRef.current.clearValue();
@@ -59,15 +65,15 @@ export default function StyledReactSelect({
         <ReactSelect
           options={options}
           classNames={{
-            container: (state) => '',
+            container: () => '',
             control: (state) =>
               `form-input with-border-focus with-rounded with-background ${message && "input-warning"} ${
                 state.menuIsOpen && '!rounded-b-none hover:!cursor-text'
               } ${
                 state.isFocused ? 'with-active-border' : 'with-border'
               }`,
-            menu: (state) => 'block-element !rounded-t-none !border-t-0 !border !border-bw4 !dark:border-bw3',
-            option: (state) =>
+            menu: () => 'block-element !rounded-t-none !border-t-0 !border !border-bw4 !dark:border-bw3',
+            option: () =>
               'px-4 py-2 dark:hover:bg-bw2 hover:bg-bw5 rounded-xl',
           }}
           placeholder={

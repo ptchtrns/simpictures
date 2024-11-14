@@ -1,13 +1,13 @@
 "use server"
 
-import { checkAuth } from "./checkAuth";
 import { isValidObjectId } from "mongoose"
 import pgConnect from "@/lib/pgConnect";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 
 export default async function deleteSession(sessionId: string){
   const client = await pgConnect()
   try{
-    const user = await checkAuth();
+    const user = await internal_checkAuth();
     if(!user){
       return
     }

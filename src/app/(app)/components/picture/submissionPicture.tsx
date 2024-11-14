@@ -1,19 +1,17 @@
 "use client"
 
-import ImageDisplay from './imageDisplay';
+import ImageDisplay from './ImageDisplay';
 import Image from 'next/image'
 import Link from 'next/link'
-import { useContext, useEffect, useState } from 'react';
+import { ChangeEvent, FocusEvent, useActionState, useEffect, useState } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faLocationDot, faEarthAmericas, faDisplay, faPlane, faWalkieTalkie, faPuzzlePiece, faCopyright, faTrashCan, faXmark, faPlaneDeparture, faPlaneArrival, faBuilding, faClock, faHashtag, faCheck, faComment, faPencil } from '@fortawesome/free-solid-svg-icons'
+import { faLocationDot, faEarthAmericas, faDisplay, faPlane, faWalkieTalkie, faPuzzlePiece, faCopyright, faXmark, faPlaneDeparture, faPlaneArrival, faBuilding, faClock, faHashtag, faCheck, faComment } from '@fortawesome/free-solid-svg-icons'
 
-import PictureSkeleton from './pictureSkeleton';
-import { UserContext } from '../../UserProvider';
+import PictureSkeleton from './PictureSkeleton';
 
 import { blurHashToDataURL } from '@/lib/pixelsToBase64';
 import locationPrefixConverter from '@/lib/locationPrefixConverter';
-import { PicturesContext } from './listPictures';
 import StyledReactSelect from '@/app/components/styledComponents/StyledReactSelect';
 import locationPrefixOptionsArray from '@/lib/locationPrefixOptionsArray';
 import StyledInput from '@/app/components/styledComponents/StyledInput';
@@ -21,7 +19,6 @@ import StyledReactAsyncSelect from '@/app/components/styledComponents/StyledReac
 import { getAddons, getAirlines, getAirports, getAircraft, getAirlineById } from '@/app/actions/picture/getMetadata';
 import StyledTextarea from '@/app/components/styledComponents/StyledTextarea';
 import { StyledButton } from '@/app/components/styledComponents/StyledButton';
-import { useFormState } from 'react-dom';
 import submission from '@/app/actions/moderation/submission';
 import { SubmissionData } from '@/app/types/forms/upload';
 import { pgFullUnpublishedPicture } from '@/app/types/data/pgPicture';
@@ -57,15 +54,11 @@ const initialState: SubmissionData = {
 };
 
 export default function SubmissionPictureView ({ id }: { id: number }) {
-  const user = useContext(UserContext)
-
-  const { pictures, setPictures, setPage } = useContext(PicturesContext)
-
   const [loading, setLoading] = useState<boolean>(true)
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null)
   const [previewHash, setPreviewHash] = useState<string>("")
 
-  const [state, formAction] = useFormState<any, FormData>(submission, initialState);
+  const [state, formAction] = useActionState<SubmissionData, FormData>(submission, initialState);
 
   const [flightsim, setFlightsim] = useState('')
   const [aircraft, setAircraft] = useState('')
@@ -178,14 +171,14 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
       setFlightNumber(data.flight_number)
     } 
 
-    setAddonsValue(data.addons.map((addon, i) => ({value: addon.id ? addon.id.toString() : "", label: addon.name})))
+    setAddonsValue(data.addons.map((addon) => ({value: addon.id ? addon.id.toString() : "", label: addon.name})))
 
   }, [data])
 
-  const loadLocationAirportOptions = (inputValue: string, callback: any) => {
-    getAirports(inputValue).then((airports: any) => {
+  const loadLocationAirportOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: any) => ({
+        (airport: { id: string, ident: string, name: string }) => ({
           value: airport.id,
           label: `${airport.ident} - ${airport.name}`,
         })
@@ -194,10 +187,10 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
     })
   }
 
-  const loadDepartureOptions = (inputValue: string, callback: any) => {
-    getAirports(inputValue).then((airports: any) => {
+  const loadDepartureOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: any) => ({
+        (airport: { id: string, ident: string, name: string }) => ({
           value: airport.id,
           label: `${airport.ident} - ${airport.name}`,
         })
@@ -206,10 +199,10 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
     })
   }
 
-  const loadArrivalOptions = (inputValue: string, callback: any) => {
-    getAirports(inputValue).then((airports: any) => {
+  const loadArrivalOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: any) => ({
+        (airport: { id: string, ident: string, name: string }) => ({
           value: airport.id,
           label: `${airport.ident} - ${airport.name}`,
         })
@@ -218,28 +211,28 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
     })
   }
 
-  const loadAircraftOptions = (inputValue: string, callback: any) => {
-    getAircraft(inputValue, flightsim).then((planes: any) => {
+  const loadAircraftOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAircraft(inputValue, flightsim).then((planes: string) => {
       const planesOptions = JSON.parse(planes).map(
-        ({ id: value, name: label }: any) => ({ value, label })
+        ({ id: value, name: label }: { id: string, name: string }) => ({ value, label })
       )
       callback(planesOptions)
     })
   }
 
-  const loadAirlineOptions = (inputValue: string, callback: any) => {
-    getAirlines(inputValue).then((airlines: any) => {
+  const loadAirlineOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAirlines(inputValue).then((airlines: string) => {
       const airlinesOptions = JSON.parse(airlines).map(
-        ({ id: value, name: label }: any) => ({ value, label })
+        ({ id: value, name: label }: { id: string, name: string }) => ({ value, label })
       )
       callback(airlinesOptions)
     })
   }
 
-  const loadAddonsOptions = (inputValue: string, callback: any) => {
-    getAddons(inputValue, flightsim).then((addons: any) => {
+  const loadAddonsOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAddons(inputValue, flightsim).then((addons: string) => {
       const addonsOptions = JSON.parse(addons).map(
-        ({ id: value, name: label }: any) => ({ value, label })
+        ({ id: value, name: label }: { id: string, name: string }) => ({ value, label })
       )
       callback(addonsOptions)
     })
@@ -303,7 +296,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               options={locationPrefixOptionsArray}
                               icon={faLocationDot}
                               name="locationPrefix"
-                              onChange={(selected: any) => setLocationType(selected ? selected.value : '')}
+                              onChange={(selected: { value: string; label: string } | null) => setLocationType(selected ? selected.value : '')}
                               value={{value: locationType, label: locationPrefixConverter(locationType)}}
                               placeholder="Cruising above"
                               message={state.locationPrefix}
@@ -319,11 +312,11 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                                 icon={faLocationDot}
                                 name="locationAirport"
                                 placeholder="EFHK"
-                                onChange={(selected: any) => {
+                                onChange={(selected: { value: string; label: string } | null) => {
                                   setLocationAirport(selected ? selected.value : '')
                                   setLocationAirportLabel(selected ? selected.label : '')
                                 }}
-                                value={locationType !== "cruise" && {value: locationAirport, label: locationAirportLabel}}
+                                value={locationType !== "cruise" ? {value: locationAirport, label: locationAirportLabel} : null}
                                 message={state.locationAirport}
                               />
                             </>
@@ -337,7 +330,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                                   id="customLocation"
                                   name="locationString"
                                   maxLength={100}
-                                  onChange={(value: string) => setLocationString(value)}
+                                  onChange={(e: ChangeEvent<HTMLInputElement>) => setLocationString(e.target.value)}
                                   value={locationType === "cruise" ? locationString : ""}
                                   message={state.locationString}
                                 />
@@ -364,7 +357,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                                 setDeparture(e ? e.value : '')
                                 setDepartureLabel(e ? e.label : '')
                               }}
-                              value={departure && { value: departure, label: departureLabel }}
+                              value={departure ? { value: departure, label: departureLabel } : null}
                               placeholder="EFHK - Helsinki Vantaa Airport"
                               message={state.departure}
                             />
@@ -381,7 +374,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                                   setArrivalLabel(e ? e.label : '')
                                 }
                               }
-                              value={arrival && { value: arrival, label: arrivalLabel }}
+                              value={arrival ? { value: arrival, label: arrivalLabel } : null}
                               placeholder="EFRO - Rovaniemi Airport"
                               message={state.arrival}
                             />
@@ -394,11 +387,11 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               name="flightTime"
                               maxLength={4}
                               value={flightTime}
-                              onChange={(value: string) =>
-                                setFlightTime(value.replace(/[^0-9]/g, ''))
+                              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                setFlightTime(e.target.value.replace(/[^0-9]/g, ''))
                               }
                               message={state.flightTime}
-                              onFocus={(e: any) => e.target.select()}
+                              onFocus={(e: FocusEvent<HTMLInputElement>) => e.target.select()}
                               onBlur={() => {
                                 setFlightTime(flightTime => flightTime.replace(/[^0-9]/g, '').padStart(4, '0') !== "0000" ? flightTime.replace(/[^0-9]/g, '').padStart(4, '0') : "");
                               }}
@@ -422,7 +415,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                                 setAircraft(e.value || "")
                                 setAircraftLabel(e.label || "")
                               }}
-                              value={aircraftLabel && {value: aircraft, label: aircraftLabel}}
+                              value={aircraftLabel ? {value: aircraft, label: aircraftLabel} : null}
                               placeholder="Default C172"
                               message={state.aircraft ? state.aircraft : (!data.aircraft_id && !aircraftLabel) ? data.aircraft_name : ""}
                             />
@@ -446,7 +439,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                                   setAirlineInfo(null); // or whatever the default value should be
                                 }
                               }}
-                              value={airlineLabel && {value: airline, label: airlineLabel}}
+                              value={airlineLabel ? {value: airline, label: airlineLabel} : null}
                               placeholder="Lufthansa"
                               message={state.airline ? state.airline : (!data.airline_id && !airlineLabel) ? data.airline_name : ""}
                             />
@@ -467,9 +460,9 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               name="aircraftReg"
                               maxLength={8}
                               value={registration}
-                              onChange={(value: string) =>
+                              onChange={(e: ChangeEvent<HTMLInputElement>) =>
                                 setRegistration(
-                                  value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase()
+                                  e.target.value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase()
                                 )
                               }
                               message={state.aircraftReg}
@@ -490,8 +483,8 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               name="callsign"
                               maxLength={8}
                               value={callsign}
-                              onChange={(value: string) =>
-                                setCallsign(value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase())
+                              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                setCallsign(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase())
                               }
                               message={state.callsign}
                             />
@@ -504,9 +497,9 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                               name="flightNumber"
                               maxLength={8}
                               value={flightNumber}
-                              onChange={(value: string) =>
+                              onChange={(e: ChangeEvent<HTMLInputElement>) =>
                                 setFlightNumber(
-                                  value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()
+                                  e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()
                                 )
                               }
                               message={state.flightNumber}
@@ -531,10 +524,12 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                                   icon={faPuzzlePiece}
                                   name="addons"
                                   value={addonsValue[i]}
-                                  onChange={(selected: any) => setAddonsValue(state => {
+                                  onChange={(selected: {
+                                    readonly label: string;
+                                    readonly value: string;
+                                  }) => setAddonsValue(state => {
                                     const newState = [...state];
-                                    
-                                    newState[i] = selected ? selected : {value: null, label: null};
+                                    newState[i] = selected;
                                     return newState
                                   })}
                                   placeholder="addon"
@@ -555,7 +550,7 @@ export default function SubmissionPictureView ({ id }: { id: number }) {
                           placeholder="new addon"
                           message={state.addons}
                           value={addAddonValue}
-                          onChange={(selected: any) => {
+                          onChange={(selected: { value: string; label: string } | null) => {
                             if(!selected) return
                             setAddonsValue(prevState => {
                               const newState = [...prevState]

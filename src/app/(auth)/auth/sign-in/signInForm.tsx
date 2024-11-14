@@ -1,12 +1,10 @@
 'use client'
  
-import { useState, useEffect, useRef } from 'react'
-import { useFormState, useFormStatus } from 'react-dom'
+import { useState, useEffect, useRef, useActionState, ChangeEvent } from 'react'
+import { useFormStatus } from 'react-dom'
 import { signIn } from '@/app/actions/auth/signIn'
-import Link from 'next/link'
 
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faAngleLeft, faUser, faKey, faRightToBracket } from '@fortawesome/free-solid-svg-icons'
+import { faUser, faKey, faRightToBracket } from '@fortawesome/free-solid-svg-icons'
 import StyledInput from "@/app/components/styledComponents/StyledInput";
 import { StyledLink } from '@/app/components/styledComponents/StyledLink'
 import HCaptcha from '@hcaptcha/react-hcaptcha'
@@ -31,7 +29,7 @@ function SubmitButton() {
   }
  
 export default function SignInForm() {
-    const [state, formAction] = useFormState(signIn, initialState)
+    const [state, formAction] = useActionState(signIn, initialState)
     const hcaptchaRef = useRef<HCaptcha>(null);
     const [platformValue, setPlatformValue] = useState("")
 
@@ -39,9 +37,9 @@ export default function SignInForm() {
     const [user, setUser] = useState(searchParams.get('user') ?? "")
     
     useEffect(() => {
-      if ((window.navigator as any).userAgentData) {
-        const browser = (window.navigator as any).userAgentData.brands?.[0]?.brand ?? "Unknown browser";
-        const platform = (window.navigator as any).userAgentData.platform ?? "unknown platform";
+      if (window.navigator.userAgentData) {
+        const browser = window.navigator.userAgentData.brands?.[0]?.brand ?? "Unknown browser";
+        const platform = window.navigator.userAgentData.platform ?? "unknown platform";
         setPlatformValue(browser + ", " + platform);
       } else {
         // Set a default value for platformInput if necessary
@@ -63,7 +61,7 @@ export default function SignInForm() {
           <span className="text-base font-normal block mb-6">Sign in to access all of the features. We&apos;re thrilled to have you back!</span>
           <form action={formAction}> 
             <input type="hidden" id="platform" name="platform" defaultValue={platformValue} required />
-            <StyledInput icon={faUser} type="text" placeholder="Username" id="usernameLogin" name="username" defaultValue={user} onChange={setUser} required={true} maxLength={100} message={state?.username} label="Username or e-mail" />
+            <StyledInput icon={faUser} type="text" placeholder="Username" id="usernameLogin" name="username" defaultValue={user} onChange={(e: ChangeEvent<HTMLInputElement>) => setUser(e.target.value)} required={true} maxLength={100} message={state?.username} label="Username or e-mail" />
             <StyledInput icon={faKey} type="password" placeholder="Password" id="passwordLogin" name="password" required={true} maxLength={100} message={state?.password} label="Password" />
             <div><StyledLink className="text-md" href="/auth/password-reset" withIcon>Forgot your password?</StyledLink></div>
             <div>

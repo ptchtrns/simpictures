@@ -1,6 +1,6 @@
 "use server"
 
-import { checkAuth } from "../../auth/checkAuth";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import pgConnect from "@/lib/pgConnect";
 
 /**
@@ -9,7 +9,7 @@ import pgConnect from "@/lib/pgConnect";
  */
 export default async function uploadLimit(){
 
-  const user = await checkAuth()
+  const user = await internal_checkAuth()
 
   const client = await pgConnect()
 

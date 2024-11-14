@@ -2,14 +2,13 @@
 
 import { SubmissionData } from "@/app/types/forms/upload"
 import resetFields from "@/lib/resetFields"
-import { checkAuth } from "@/app/actions/auth/checkAuth"
-import { ZodError, z } from "zod";
-import mongoose from "mongoose";
+import { z } from "zod";
 import getDistanceBetweenAirports from "@/app/actions/picture/distance";
-import { sendPictureAcceptanceEmail, sendPictureRejectionEmail } from "@/lib/emailControl";
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
 import sendSNS from "@/lib/sendSNS";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import handleValidationError from "@/lib/handleValidationError";
 
 /**
  * Accept, reject or request edits for a user's submission
@@ -18,15 +17,15 @@ import sendSNS from "@/lib/sendSNS";
  * @returns 
  */
 export default async function submission(prevState: SubmissionData, formData: FormData){
-  const newState = resetFields(prevState)
+  let newState = resetFields(prevState)
 
-  const user = await checkAuth()
+  const user = await internal_checkAuth()
 
   const client = await pgConnect()
 
   if(!user || user.status !== "moderator"){
     newState.message = "Unauthorized to perform this action"
-    return newState
+    return { ...newState }
   }
 
   const pictureId: number | null = formData.get("pictureId") ? Number(formData.get("pictureId")) : null;
@@ -49,15 +48,13 @@ export default async function submission(prevState: SubmissionData, formData: Fo
   const picture = (await client.query(`SELECT id, image, user_id FROM pictures WHERE id = $1`, [pictureId])).rows[0]
   if(!picture) {
     newState.message = "Picture not found"
-    return newState
+    return { ...newState }
   }
   if(picture.moderation_status) {
     newState.message = "Decision already taken"
-    return newState
+    return { ...newState }
   }
   const byUser = (await client.query(`SELECT email, username FROM users WHERE id = $1`, [picture.user_id])).rows[0]
-
-  const imageUrl = `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`
 
   async function reject(){
 
@@ -72,28 +69,15 @@ export default async function submission(prevState: SubmissionData, formData: Fo
         submissionMessage: submissionMessage,
       })
     } catch (error) {
-      if (error instanceof ZodError) {
-        // Handle validation errors
-        error.errors.forEach((err) => {
-          const field = err.path[0];
-          newState[field] = err.message;
-        });
-        console.log(error)
-        return newState
-      } else {
-        newState.message = "An unexpected error occurred during validation.";
-        console.log(error)
-        return newState
-      }
+      newState = handleValidationError(error, newState);
+      return { ...newState }
     }
 
     await client.query(`UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1 WHERE id = $2`, [submissionMessage,pictureId])
 
-    await sendPictureRejectionEmail(byUser.email, imageUrl, byUser.username, submissionMessage)
-
     newState.message = "success"
 
-    return newState
+    return { ...newState }
 
   }
 
@@ -148,19 +132,8 @@ export default async function submission(prevState: SubmissionData, formData: Fo
         submissionMessage: submissionMessage,
       })
     } catch (error) {
-      if (error instanceof ZodError) {
-        // Handle validation errors
-        error.errors.forEach((err) => {
-          const field = err.path[0];
-          newState[field] = err.message;
-        });
-        console.log(error)
-        return newState
-      } else {
-        newState.message = "An unexpected error occurred during validation.";
-        console.log(error)
-        return newState
-      }
+      newState = handleValidationError(error, newState);
+      return { ...newState }
     }
     
     await client.query(`
@@ -210,12 +183,10 @@ export default async function submission(prevState: SubmissionData, formData: Fo
         INSERT INTO addons_pictures_relations (picture_id, addon_id) VALUES ($1,$2)
         `, [pictureId,Number(addon)])
     }
-    
-    await sendPictureAcceptanceEmail(byUser.email, imageUrl, byUser.username, (pictureId as number).toString())
 
     newState.message = "success"
 
-    return newState
+    return { ...newState }
   }
 
   if(action === "accept") {
@@ -230,6 +201,6 @@ export default async function submission(prevState: SubmissionData, formData: Fo
     return await reject()
   } else {
     newState.message = "Incorrect action"
-    return newState
+    return { ...newState }
   }
 }

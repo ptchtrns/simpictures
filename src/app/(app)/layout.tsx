@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import '../globals.css'
-import { headers } from 'next/headers'
-import React, { Suspense, useState } from 'react'
+import { ReactNode, Suspense } from 'react'
 import AppHeader from './components/appHeader'
 
 import "@fortawesome/fontawesome-svg-core/styles.css"
@@ -30,7 +29,7 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: ReactNode
 }) {
     return (
         <html lang="en">

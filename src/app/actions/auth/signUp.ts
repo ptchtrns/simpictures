@@ -3,8 +3,7 @@
 import dbConnect from "@/lib/dbConnect";
 import { v4 as uuidv4 } from "uuid";
 import { redirect } from "next/navigation";
-import { checkAuth } from "./checkAuth";
-import { z, ZodError } from "zod";
+import { z } from "zod";
 import { createNewSession } from "../../../lib/createNewSession";
 import { headers } from "next/headers"
 import { sendConfirmEmailLink } from "@/lib/emailControl";
@@ -15,6 +14,8 @@ import logger from "@/lib/logger";
 import setPassword from "@/lib/setPassword";
 import { get } from "@vercel/edge-config";
 import sendSNS from "@/lib/sendSNS";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import handleValidationError from "@/lib/handleValidationError";
 
 /**
  *
@@ -29,27 +30,36 @@ import sendSNS from "@/lib/sendSNS";
  * @returns
  */
 
+
 export async function signUp(
-    prevState: any,
+    prevState: {
+      username: string
+      email: string
+      password: string
+      passwordConfirm: string
+      agree: string
+      captcha: string
+      result: string
+    },
     formData: FormData
   ) {
-    const nextState = resetFields(prevState)
+    let nextState = resetFields(prevState)
 
     const sign_up_temporarily_disabled = await get('sign_up_temporarily_disabled') as boolean
     if(sign_up_temporarily_disabled){
       nextState.result = "Sign up is temporarilty disabled. Please try again a bit later."
-      return nextState
+      return { ...nextState }
     }
 
     const client = await pgConnect()
     try {
-      if(await checkAuth()){
+      if(await internal_checkAuth()){
         nextState.username = "You are already signed in"
-        return nextState;
+        return { ...nextState };
       }
       await dbConnect();
   
-      let { platform, username, email, password, passwordConfirm } = Object.fromEntries(formData.entries()) as unknown as {
+      const { platform, username, email, password, passwordConfirm } = Object.fromEntries(formData.entries()) as unknown as {
         platform: string;
         username: string;
         email: string;
@@ -60,18 +70,18 @@ export async function signUp(
       const agree = formData.get("agree") ? true : false
       const newsletter = formData.get("newsletter") ? true : false
 
-      const headersList = headers();
+      const headersList = await headers();
 
       const ip = headersList.get("x-forwarded-for") || "121.0.0.1"
 
-      email = email.toLowerCase()
+      const lowerCaseEmail = email.toLowerCase()
 
       const captchaToken = formData.get("h-captcha-response") as string
       
       if(!(await verify(process.env.HCAPTCHA_SECRET ?? "", captchaToken)).success) {
         logger.info(`${username} | unsuccessful_user_create`)
         nextState.captcha = "Please complete the captcha"
-        return nextState
+        return { ...nextState }
       }
 
       const Data = z.object({
@@ -90,24 +100,15 @@ export async function signUp(
           platform: platform,
           ip: ip,
           username: username,
-          email: email,
+          email: lowerCaseEmail,
           password: password,
           agree: agree
         })
   
       } catch (error) {
         logger.info(`${username} | unsuccessful_user_create`)
-        if (error instanceof ZodError) {
-          // Handle validation errors
-          error.errors.forEach((err) => {
-            const field = err.path[0];
-            nextState[field] = err.message;
-          });
-          return nextState
-        } else {
-          nextState.result = "An unexpected error occurred during validation.";
-          return nextState
-        }
+        nextState = handleValidationError(error, nextState);
+        return { ...nextState }
       }
 
       const usernameBan = (await client.query(`SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'username' AND value = $1) AS exists`, [username])).rows[0]["exists"]
@@ -115,19 +116,19 @@ export async function signUp(
       if(usernameBan) {
         logger.info(`${username} | unsuccessful_user_create`)
         nextState.username = "Username is unavailable"
-        return nextState
+        return { ...nextState }
       }
 
-      const emailBan = (await client.query(`SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'email' AND value = $1) AS exists`, [email])).rows[0]["exists"]
+      const emailBan = (await client.query(`SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'email' AND value = $1) AS exists`, [lowerCaseEmail])).rows[0]["exists"]
 
       if(emailBan) {
         logger.info(`${username} | unsuccessful_user_create`)
         nextState.email = "This e-mail is unavailable"
-        return nextState
+        return { ...nextState }
       }
   
       const userUsername = (await client.query(`SELECT EXISTS (SELECT 1 FROM users WHERE username = $1) AS exists`, [username])).rows[0]["exists"]
-      const userEmail = (await client.query(`SELECT EXISTS (SELECT 1 FROM users WHERE email = $1) AS exists`, [email])).rows[0]["exists"]
+      const userEmail = (await client.query(`SELECT EXISTS (SELECT 1 FROM users WHERE email = $1) AS exists`, [lowerCaseEmail])).rows[0]["exists"]
   
       if(userUsername){
         nextState.username = "A user with such username already exists"
@@ -143,12 +144,12 @@ export async function signUp(
   
       if (Object.values(nextState).some((error) => error !== "")) {
         logger.info(`${username} | unsuccessful_user_create`)
-        return nextState;
+        return { ...nextState };
       }
 
       const emailKey = uuidv4();
 
-      await sendConfirmEmailLink(email, username, emailKey)
+      await sendConfirmEmailLink(lowerCaseEmail, username, emailKey)
 
       try{
         const newUser = (await client.query(`
@@ -161,7 +162,7 @@ export async function signUp(
           ) RETURNING id;
         `, [
           username,
-          email,
+          lowerCaseEmail,
           '',
           emailKey,
           null,  // password_change_key
@@ -190,12 +191,12 @@ export async function signUp(
         logger.info(`${username} | unsuccessful_user_create`)
         console.log(error)
         nextState.result = "Error creating a user account"
-        return nextState
+        return { ...nextState }
       }
     } catch (e) {
       console.log(e)
       nextState.result = "Failed to create: " + e
-      return nextState
+      return { ...nextState }
     }
 
     redirect("/auth/email-sent");

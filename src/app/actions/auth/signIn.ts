@@ -3,8 +3,7 @@
 import dbConnect from "@/lib/dbConnect";
 import { redirect } from "next/navigation";
 import { createNewSession } from "../../../lib/createNewSession";
-import { checkAuth } from "./checkAuth";
-import { z, ZodError } from "zod";
+import { z } from "zod";
 import { headers } from "next/headers"
 import pgConnect from "@/lib/pgConnect";
 import resetFields from "@/lib/resetFields";
@@ -12,6 +11,8 @@ import { verify } from "hcaptcha";
 import logger from "@/lib/logger";
 import bcrypt from "bcryptjs"
 import { get } from "@vercel/edge-config";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import handleValidationError from "@/lib/handleValidationError";
 
 /**
  *
@@ -32,28 +33,33 @@ import { get } from "@vercel/edge-config";
  */
 
 export async function signIn(
-    prevState: any,
+    prevState: {
+      message: string
+      captcha: string
+      username: string
+      password: string
+    },
     formData: FormData
   ) {
-    const nextState = resetFields(prevState)
+    let nextState = resetFields(prevState)
 
     const sign_in_temporarily_disabled = await get('sign_in_temporarily_disabled') as boolean
     if(sign_in_temporarily_disabled){
       nextState.message = "Sign in is temporarilty disabled. Please try again a bit later."
-      return nextState
+      return { ...nextState }
     }
 
     try {
-      if(await checkAuth()){
+      if(await internal_checkAuth()){
         nextState.username = "You are already signed in"
-        return nextState
+        return { ...nextState }
       }
       await dbConnect();
       const client = await pgConnect()
 
       const platform: string = formData.get("platform") as string;
 
-      const headersList = headers();
+      const headersList = await headers();
 
       const ip = headersList.get("x-forwarded-for") || "121.0.0.1"
 
@@ -83,17 +89,8 @@ export async function signIn(
         })
       } catch (error) {
         logger.info(`${username} | failed_sign_in`)
-        if (error instanceof ZodError) {
-          // Handle validation errors
-          error.errors.forEach((err) => {
-            const field = err.path[0];
-            nextState[field] = err.message;
-          });
-          return nextState
-        } else {
-          nextState.message = "An unexpected error occurred during validation.";
-          return nextState
-        }
+        nextState = handleValidationError(error, nextState);
+        return { ...nextState }
       }
   
       // Check if user exists
@@ -102,13 +99,13 @@ export async function signIn(
       if (!user) {
         logger.info(`${username} | failed_sign_in`)
         nextState.username = "No user found"
-        return nextState
+        return { ...nextState }
       }
 
       if(user.status === "banned") {
         logger.info(`${username} | failed_sign_in`)
         nextState.message = "You were banned. Contact support@simpictures.com for more info"
-        return nextState
+        return { ...nextState }
       }
 
 
@@ -135,7 +132,7 @@ export async function signIn(
       if(requireCaptcha && !(await verify(process.env.HCAPTCHA_SECRET ?? "", captchaToken)).success) {
         logger.info(`${username} | failed_sign_in`)
         nextState.captcha = "Please complete the captcha"
-        return nextState
+        return { ...nextState }
       }
   
       const passwordMatches = bcrypt.compareSync(password, user.password);
@@ -145,7 +142,7 @@ export async function signIn(
         nextState.password = "Incorrect password"
         logger.info(`${username} | failed_sign_in`)
         if(requireCaptcha) nextState.captcha = "Please complete the captcha"
-        return nextState
+        return { ...nextState }
       }
 
       await client.query(`INSERT INTO login_attempts (ip, location, platform, user_id, successful) VALUES ($1, $2, $3, $4, true)`, [ip,location,platform,user.id])
@@ -155,7 +152,7 @@ export async function signIn(
       logger.info(`${username} | sign_in`)
     } catch (e) {
       nextState.message = "Failed to create: " + e
-      return nextState
+      return { ...nextState }
     }
     redirect("/member");
   }

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import ListPictures from './components/picture/listPictures'
+import ListPictures from './components/picture/ListPictures'
 
 export async function generateMetadata(): Promise<Metadata> {
   return {

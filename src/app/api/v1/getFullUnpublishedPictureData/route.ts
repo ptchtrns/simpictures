@@ -1,7 +1,7 @@
 import pgConnect from "@/lib/pgConnect";
-import { checkAuth } from "@/app/actions/auth/checkAuth";
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import { NextRequest, NextResponse } from "next/server";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 
 export async function GET(req: NextRequest) {
   try {
@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
     const ident = searchParams.get('ident') as string;
   
     const client = await pgConnect()
-    const user = await checkAuth();
+    const user = await internal_checkAuth();
 
     if(!user) return NextResponse.json({ error: "You do not have permission" }, { status: 403 })
 
@@ -84,7 +84,7 @@ export async function GET(req: NextRequest) {
     `, [ident,])).rows[0];
     if(fullPictureObject.user_id !== user.id && user.status !== "moderator") return NextResponse.json({ error: "You do not have permission" }, { status: 403 })
     return fullPictureObject ? NextResponse.json(fullPictureObject) : NextResponse.json({ error: 'Error fetching picture' }, { status: 404 });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error(error);
     return NextResponse.json({ error: 'Error fetching picture' }, { status: 500 });
   }

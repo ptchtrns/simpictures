@@ -1,18 +1,18 @@
 "use client"
 
-import ImageDisplay from './imageDisplay';
+import ImageDisplay from './ImageDisplay';
 import Image from 'next/image'
 import Link from 'next/link'
 import { useContext, useEffect, useRef, useState } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faLocationDot, faEarthAmericas, faDisplay, faPlane, faWalkieTalkie, faPuzzlePiece, faEllipsis, faLink, faHeart, faCopyright, faEye, faComment, faFlag, faCopy, faCheck } from '@fortawesome/free-solid-svg-icons'
+import { faLocationDot, faEarthAmericas, faDisplay, faPlane, faWalkieTalkie, faPuzzlePiece, faEllipsis, faLink, faHeart, faCopyright, faCopy, faCheck } from '@fortawesome/free-solid-svg-icons'
 import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 
-import ListComments from './comments/listComments';
-import { RoundedButton, RoundedButtonDiv, RoundedButtonLink } from '@/app/components/styledComponents/RoundedButton';
-import { StyledDropwdownMenu, StyledDropdownMenuLinkOption, StyledDropdownMenuButtonOption } from '@/app/components/styledComponents/Dropdown';
-import PictureSkeleton from './pictureSkeleton';
+import ListComments from './comments/ListComments';
+import { RoundedButton, RoundedButtonLink } from '@/app/components/styledComponents/RoundedButton';
+import { StyledDropwdownMenu, StyledDropdownMenuButtonOption } from '@/app/components/styledComponents/Dropdown';
+import PictureSkeleton from './PictureSkeleton';
 import controlPictureLikes from '@/app/actions/picture/likes/controlPictureLikes';
 import { UserContext } from '../../UserProvider';
 
@@ -240,7 +240,7 @@ export default function PictureView ({ id, image, aspectRatio, previewHash }: { 
                       <FontAwesomeIcon icon={faCopyright} className="text-color-secondary mt-1" />
                     </div>
                     <div className="flex flex-col">
-                      <span onClick={(e) => {
+                      <span onClick={() => {
                         setAttributionModal(true)
                       }} className="cursor-pointer">
                         Picture License:

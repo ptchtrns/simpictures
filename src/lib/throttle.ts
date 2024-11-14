@@ -1,6 +1,6 @@
-export default function throttle(fn: Function, delay: number) {
+export default function throttle<Args extends unknown[]>(fn: (...args: Args) => void, delay: number) {
   let lastCall = 0;
-  return (...args: any[]) => {
+  return (...args: Args) => {
     const now = Date.now();
     if (now - lastCall >= delay) {
       lastCall = now;

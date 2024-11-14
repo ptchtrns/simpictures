@@ -1,39 +1,33 @@
 "use client"
 
 import {
-  faHeart,
-  faEllipsis,
-  faComments,
-  faReply,
-  faPaperPlane,
   faAngleDown,
   faComment
 } from "@fortawesome/free-solid-svg-icons";
-import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import CommentForm from "./commentForm";
-import { useEffect, useState, createContext, useContext } from 'react'
+import CommentForm from "./CommentForm";
+import { useEffect, useState, createContext, useContext, Dispatch, SetStateAction } from 'react'
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
-import CommentSkeleton from "./commentSkeleton";
-import ListReplies from "./listReplies";
-import CommentDisplay from "./comment";
+import CommentSkeleton from "./CommentSkeleton";
+import ListReplies from "./ListReplies";
+import CommentDisplay from "./Comment";
 import { UserContext } from "../../../UserProvider";
 import { pgComment } from "@/app/types/data/pgComment";
 import axios from "axios";
 
 export const CommentFormContext = createContext<{
   addedReply: pgComment | null,
-  setAddedReply: any,
-  replyTo: any,
-  setReplyTo: any,
+  setAddedReply: Dispatch<SetStateAction<pgComment | null>>,
+  replyTo: pgComment | null,
+  setReplyTo: Dispatch<SetStateAction<pgComment | null>>,
   editId: string,
-  setEditId: any,
+  setEditId: Dispatch<SetStateAction<string>>,
   editText: string,
-  setEditText: any
+  setEditText: Dispatch<SetStateAction<string>>
 } >({
   addedReply: null,
   setAddedReply: () => {},
-  replyTo: {},
+  replyTo: null,
   setReplyTo: () => {},
   editId: "",
   setEditId: () => {},
@@ -44,15 +38,13 @@ export const CommentFormContext = createContext<{
 export default function ListComments ({pictureId, commentsNumber}: {pictureId: number, commentsNumber: number}) {
   const user = useContext(UserContext)
 
-  const [step, setStep] = useState<number>(2) // show this amount of replies at each request
+  const step = 2
   const [data, setData] = useState<pgComment[]>([]) // new data is set here
-  const [replyTo, setReplyTo] = useState("")
-  const [originalReplyTo, setOriginalReplyTo] = useState("")
+  const [replyTo, setReplyTo] = useState<pgComment | null>(null)
   const [skip, setSkip] = useState<number>(0)
   const [loading, setLoading] = useState<boolean>(true)
   const [isMore, setIsMore] = useState<boolean>(false)
   const [addedReply, setAddedReply] = useState<pgComment | null>(null)
-  const [commentsNumberState, setCommentsNumberState] = useState<number>(commentsNumber)
   const [editId, setEditId] = useState("")
   const [editText, setEditText] = useState("")
 
@@ -93,9 +85,9 @@ export default function ListComments ({pictureId, commentsNumber}: {pictureId: n
               <p className="text-color-secondary ml-4 mb-10 mt-6">No comments yet!</p>
               </>
             )}
-            {data.map((dataPiece: any) =>
+            {data.map((dataPiece: pgComment, index) =>
               !(dataPiece.reply_to) && (
-                <div key={dataPiece.id}>
+                <div key={dataPiece.id+"-"+index}>
                   <CommentDisplay comment={JSON.stringify(dataPiece)} />
                   <ListReplies commentId={dataPiece.id} commentDeleted={dataPiece.is_deleted} repliesNumber={dataPiece.reply_count} />
                 </div>

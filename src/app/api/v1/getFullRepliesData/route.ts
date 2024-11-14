@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { pgComment } from "@/app/types/data/pgComment";
 import pgConnect from "@/lib/pgConnect";
-import { checkAuth } from "@/app/actions/auth/checkAuth";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 
 export async function GET(req: NextRequest) {
   try {
@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
     const skip = Number(searchParams.get("skip")) || 0;
     const limit = Number(searchParams.get("limit")) || 10;
     const client = await pgConnect()
-    const user = await checkAuth();
+    const user = await internal_checkAuth();
     const replies: pgComment[] = (await client.query(`
       SELECT
         comment.id AS id,

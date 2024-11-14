@@ -2,23 +2,19 @@
  * This is the page for member data on member page
  */
 
-import { headers } from 'next/headers'
 import { getUser } from '@/app/actions/user/getUser'
 import { redirect } from 'next/navigation'
-import { checkAuth } from '@/app/actions/auth/checkAuth'
 import ChangePassword from './changePassword'
-import Link from "next/link"
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faEnvelope,
-  faRightFromBracket,
-  faTrashCan,
 } from "@fortawesome/free-solid-svg-icons";
 import StyledInput from '@/app/components/styledComponents/StyledInput'
 import Actions from './actions'
+import { internal_checkAuth } from '@/lib/internalCheckAuth';
+import CheckAuth from '@/lib/types/CheckAuth';
 
-export default async function MemberData() {
-  const user: any = await checkAuth()
+export default async function Page() {
+  const user: CheckAuth | null = await internal_checkAuth()
   if(!user){ // if no user and no username in url
     return redirect('/auth/')
   }

@@ -1,5 +1,5 @@
 // utils/debounce.ts
-export const debounce = <T extends (...args: any[]) => void>(
+export const debounce = <T extends (...args: Parameters<T>[]) => void>(
   func: T,
   delay: number,
   immediate: boolean = false

@@ -2,30 +2,31 @@
 
 import { faCloudArrowUp } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import React, { useRef, useContext, useEffect, useState } from 'react'
-import Cropper from 'react-easy-crop'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
+import Cropper, { Area } from 'react-easy-crop'
 import { UploadContext } from '../form'
 
 export default function UploadPart() {
-  const [file, setFile] = useState("")
-  const { step, setStep, ratio, setRatio, previewURL, setPreviewURL, croppedAreaPixels, setCroppedAreaPixels, acceptedFile, setAcceptedFile } = useContext(UploadContext)
+  const { step, setStep, ratio, previewURL, setPreviewURL, croppedAreaPixels, setCroppedAreaPixels, setAcceptedFile, inputRef } = useContext(UploadContext)
 
   const [crop, setCrop] = useState<{x: number, y: number}>({ x: 0, y: 0 })
   const [zoom, setZoom] = useState<number>(1)
 
-  const inputRef = useRef<HTMLInputElement | null>(null)
   const [isDragging, setIsDragging] = useState(false)
 
-  const onDrop = (files: File[]) => {
+  const onDrop = useCallback((files: File[]) => {
+    console.log(files)
     if (files && files.length > 0) {
       setPreviewURL(URL.createObjectURL(files[0]))
       setAcceptedFile(files[0])
       setStep(2)
     }
-  }
+  }, [setPreviewURL, setAcceptedFile, setStep])
 
   // Handle file input click
-  const handleClick = () => inputRef.current?.click()
+  const handleClick = () => {
+    if(inputRef) inputRef.current?.click()
+  }
 
   // Handle paste event
   useEffect(() => {
@@ -41,7 +42,7 @@ export default function UploadPart() {
     return () => {
       document.removeEventListener("paste", handlePaste)
     }
-  }, [])
+  }, [onDrop])
 
   // Handle drag-and-drop
   useEffect(() => {
@@ -70,9 +71,9 @@ export default function UploadPart() {
       document.removeEventListener("drop", handleDrop)
       document.removeEventListener("dragleave", handleDragLeave)
     }
-  }, [])
+  }, [onDrop])
 
-  const onCropComplete = (croppedArea: any, croppedAreaPixels: any) => {
+  const onCropComplete = (croppedArea: Area, croppedAreaPixels: Area) => {
     if(croppedAreaPixels && !isNaN(croppedAreaPixels.width)) {
       setCroppedAreaPixels(croppedAreaPixels)
     }
@@ -90,7 +91,9 @@ export default function UploadPart() {
             ref={inputRef} 
             style={{ display: 'none' }} 
             accept="image/jpeg,image/png" 
-            onChange={(e) => e.target.files && onDrop(Array.from(e.target.files))} 
+            onChange={(e) => {
+              if(e.target.files) onDrop(Array.from(e.target.files))
+              }} 
           />
           <div>
             <FontAwesomeIcon icon={faCloudArrowUp} className="h-24 mb-2" />

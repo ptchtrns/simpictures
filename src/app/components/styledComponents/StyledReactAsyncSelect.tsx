@@ -5,7 +5,12 @@ import React, { useRef } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import AsyncSelect from 'react-select/async'
 import FormMessage from '../FormMessage'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faXmark, IconDefinition } from '@fortawesome/free-solid-svg-icons'
+
+interface OptionType {
+  value: string
+  label: string
+}
 
 export default function StyledReactAsyncSelect({
   isMulti,
@@ -24,18 +29,19 @@ export default function StyledReactAsyncSelect({
 }: {
   isMulti?: boolean
   id: string
-  cacheOptions: any
-  loadOptions: any
-  defaultOptions: any
-  icon: any
+  cacheOptions: unknown
+  loadOptions: (inputValue: string, callback: (options: any) => void) => void // eslint-disable-line @typescript-eslint/no-explicit-any
+  defaultOptions: boolean
+  icon: IconDefinition
   name: string
-  onChange?: any
+  onChange?: (newValue: any) => void // eslint-disable-line @typescript-eslint/no-explicit-any
   placeholder?: string
   message?: string
-  value?: any
+  value?: OptionType | null
   label?: string
   required?: boolean
 }) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const selectInputRef = useRef<any>();
 
   const onClear = () => {
@@ -61,24 +67,24 @@ export default function StyledReactAsyncSelect({
           color="#5E5E5E"
         />
         <AsyncSelect
-          cacheOptions
+          cacheOptions={cacheOptions}
           loadOptions={loadOptions}
-          defaultOptions
+          defaultOptions={defaultOptions}
           value={value}
           classNames={{
-            container: (state) => '',
+            container: () => '',
             control: (state) =>
               `form-input with-rounded with-background ${message && "input-warning"} ${
                 state.menuIsOpen && '!rounded-b-none hover:!cursor-text'
               } ${
                 state.isFocused ? 'with-active-border' : 'with-border'
               }`,
-            menu: (state) => 'block-element !rounded-t-none !border-t-0 !border !border-bw4 !dark:border-bw3',
-            option: (state) =>
+            menu: () => 'block-element !rounded-t-none !border-t-0 !border !border-bw4 !dark:border-bw3',
+            option: () =>
               'px-4 py-2 dark:hover:bg-bw2 hover:bg-bw5 rounded-xl',
-            multiValue: (state) =>
+            multiValue: () =>
               'bg-bmain px-3 rounded-full border-2 border-bd1 mr-2',
-            multiValueLabel: (state) => 'pr-3',
+            multiValueLabel: () => 'pr-3',
           }}
           placeholder={
             <div className="text-bw3">{placeholder}</div>

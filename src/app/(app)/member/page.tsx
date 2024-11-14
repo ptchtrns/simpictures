@@ -5,9 +5,10 @@
 
 import type { Metadata } from 'next'
 
-import { checkAuth } from '@/app/actions/auth/checkAuth'
 import { redirect } from 'next/navigation'
 import NoUser from './[username]/no-user'
+import CheckAuth from '@/lib/types/CheckAuth'
+import { internal_checkAuth } from '@/lib/internalCheckAuth'
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -15,8 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function Home() {  
-  const user: any = await checkAuth()
+export default async function Page() {  
+  const user: CheckAuth | null = await internal_checkAuth()
   if(user){ // if there is user and no username in url, redirect the user
     return redirect('/member/'+user.username)
   }else{

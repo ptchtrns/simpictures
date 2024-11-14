@@ -1,20 +1,27 @@
 "use server"
 
 import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3"
-import { checkAuth } from "../../auth/checkAuth"
-import { v4 as uuidv4 } from "uuid";
-import { z, ZodError } from "zod"
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import { z } from "zod"
 import sharp from "sharp"
 import pgConnect from "@/lib/pgConnect"
 import { encode } from "blurhash";
 import { File } from "buffer";
 import logger from "@/lib/logger";
 import { Readable } from "stream";
-import { revalidatePath } from "next/cache";
+import handleValidationError from "@/lib/handleValidationError";
+import resetFields from "@/lib/resetFields";
 
-async function uploadBanner(file: any, fileName: string, bannerCrop: any, bannerUuid: string){
+type CroppedAreaPixels = {
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+}
 
-  const user: any = await checkAuth()
+async function uploadBanner(file: Buffer, bannerCrop: CroppedAreaPixels, bannerUuid: string){
+
+  const user = await internal_checkAuth()
 
   const client = await pgConnect()
   
@@ -78,9 +85,7 @@ async function uploadBanner(file: any, fileName: string, bannerCrop: any, banner
 }
 
 async function deleteBanner(){
-  const user: any = await checkAuth()
-
-  const client = await pgConnect()
+  const user = await internal_checkAuth()
 
   if(!user || (user.status === "unverified" || user.status === "banned")){
     return null
@@ -104,8 +109,8 @@ async function deleteBanner(){
   )
 }
 
-async function uploadPfp(file: any, fileName: string, pfpCrop: any, pfpUuid: string){
-  const user: any = await checkAuth()
+async function uploadPfp(file: Buffer, pfpCrop: CroppedAreaPixels, pfpUuid: string){
+  const user = await internal_checkAuth()
 
   const client = await pgConnect()
 
@@ -167,7 +172,7 @@ async function uploadPfp(file: any, fileName: string, pfpCrop: any, pfpUuid: str
 }
 
 async function deletePfp(){
-  const user: any = await checkAuth()
+  const user = await internal_checkAuth()
 
   const client = await pgConnect()
 
@@ -196,37 +201,39 @@ async function deletePfp(){
   await client.query(`UPDATE users SET pfp = null, pfp_preview_hash = null WHERE id = $1`, [user.id])
 }
 
-export async function updateProfile(prevState: any, formData: FormData, bannerUuid: string | null, pfpUuid: string | null){
+export async function updateProfile(prevState: {
+  banner: string
+  pfp: string
+  quickBio: string
+  bio: string
+  homeAirport: string
+  result: string
+}, formData: FormData, bannerUuid: string | null, pfpUuid: string | null){
+
+  let nextState = resetFields(prevState)
 
     // Convert the S3 object to a Buffer
-    const streamToBuffer = async (stream: any) => {
+    const streamToBuffer = async (stream: Readable) => {
       return new Promise((resolve, reject) => {
-        const chunks: any = [];
-        stream.on('data', (chunk: any) => chunks.push(chunk));
+        const chunks: Buffer[] = [];
+        stream.on('data', (chunk: Buffer) => chunks.push(chunk));
         stream.on('error', reject);
         stream.on('end', () => resolve(Buffer.concat(chunks)));
       });
     };
 
-  const result: any = {
-    banner: "",
-    pfp: "",
-    quickBio: "",
-    bio: "",
-    homeAirport: "",
-    result: ""
-  };
-
   const client = await pgConnect()
 
-  const user: any = await checkAuth()
+  const user = await internal_checkAuth()
 
   if(!user || (user.status === "unverified" || user.status === "banned")){
-    return false;
+    nextState.result = "Not enough permissions for this action"
+    return { ...nextState }
   }
 
   if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
-    return console.log("aws s3 client problem i think")
+    nextState.result = "Unexpected error"
+    return { ...nextState }
   }
 
   const s3client: S3Client = new S3Client({
@@ -250,14 +257,16 @@ export async function updateProfile(prevState: any, formData: FormData, bannerUu
     const fileBuffer = await streamToBuffer(s3Object.Body as Readable);
     
     // If working in a Node.js environment, create a File-like object using node-fetch
-    const pfpImage = new File([fileBuffer as any], pfpUuid, { 
+    const pfpImage = new File([fileBuffer as Buffer], pfpUuid, { 
       type: s3Object.ContentType 
     });
-      let pfpCrop: any;
+      let pfpCrop: CroppedAreaPixels;
       try{
         pfpCrop = JSON.parse(formData.get("pfpCrop") as string)
-      } catch (error: any) {
-        return console.log('JSON parsing error: ' + error)
+      } catch (error: unknown) {
+        console.log(error)
+        nextState.result = "JSON parsing error"
+        return { ...nextState }
       }
       const pfpData = z.object({
         pfp: z
@@ -295,19 +304,9 @@ export async function updateProfile(prevState: any, formData: FormData, bannerUu
           Key: pfpUuid,
         }); // delete from temp
         await s3client.send(command);
-        if (error instanceof ZodError) {
-          // Handle validation errors
-          error.errors.forEach((err) => {
-            const field = err.path[0];
-            result[field] = err.message;
-          });
-          console.log(result)
-          return result
-        } else {
-          result.result = "An unexpected error occurred during validation.";
-          console.log(result)
-          return result
-        }
+        console.log(error)
+        nextState = handleValidationError(error, nextState);
+        return { ...nextState }
       }
       const buffer = Buffer.from(await pfpImage.arrayBuffer())
       try{
@@ -316,26 +315,28 @@ export async function updateProfile(prevState: any, formData: FormData, bannerUu
           Key: pfpUuid,
         }); // delete from temp
         await s3client.send(command);
-        await uploadPfp(buffer, pfpImage.name, pfpCrop, pfpUuid)
+        await uploadPfp(buffer, pfpCrop, pfpUuid)
         logger.info(`${user.username} | profile_pfp_upload`)
-      } catch (error: any) {
+      } catch (error: unknown) {
         const command = new DeleteObjectCommand({
           Bucket: 'simpictures-temp',
           Key: pfpUuid,
         }); // delete from temp
         await s3client.send(command);
-        return console.log('Upload error: ' + error)
+        console.log(error)
+        nextState.result = "Unexpected upload error"
+        return { ...nextState }
       }
     }
 
-    const removePfp: any = formData.get("removePfp")
+    const removePfp = formData.get("removePfp") as string
 
     if(removePfp === "remove"){
       await deletePfp()
     }
 
-    const bannerMode: any = formData.get("bannerMode")
-    const bannerColor: any = formData.get("bannerColor")
+    const bannerMode = formData.get("bannerMode") as string
+    const bannerColor = formData.get("bannerColor") as string
 
     if(bannerMode === "image" && bannerUuid) {
       // Fetch the object from S3
@@ -349,7 +350,7 @@ export async function updateProfile(prevState: any, formData: FormData, bannerUu
       const fileBuffer = await streamToBuffer(s3Object.Body as Readable);
       
       // If working in a Node.js environment, create a File-like object using node-fetch
-      const bannerImage = new File([fileBuffer as any], bannerUuid, { 
+      const bannerImage = new File([fileBuffer as Buffer], bannerUuid, { 
         type: s3Object.ContentType 
       });
       const bannerData = z.object({
@@ -388,22 +389,13 @@ export async function updateProfile(prevState: any, formData: FormData, bannerUu
           Key: bannerUuid,
         }); // delete from temp
         await s3client.send(command);
-        if (error instanceof ZodError) {
-          // Handle validation errors
-          error.errors.forEach((err) => {
-            const field = err.path[0];
-            result[field] = err.message;
-          });
-          console.log(result)
-          return result
-        } else {
-          result.result = "An unexpected error occurred during validation." + error;
-          return result
-        }
+        nextState = handleValidationError(error, nextState);
+        console.log(error)
+        return { ...nextState }
       }
       const bannerCrop = JSON.parse(formData.get("bannerCrop") as string)
       const buffer = Buffer.from(await bannerImage.arrayBuffer())
-      await uploadBanner(buffer, bannerImage.name, bannerCrop, bannerUuid)
+      await uploadBanner(buffer, bannerCrop, bannerUuid)
       logger.info(`${user.username} | profile_banner_upload`)
 
     } else if (bannerMode === "color" && bannerColor !== user.banner){
@@ -429,25 +421,15 @@ export async function updateProfile(prevState: any, formData: FormData, bannerUu
     // parsing fields to make sure they are right
   
     try {
-      const validatedFields = Data.parse({
+      Data.parse({
         quickBio: quickBio,
         bio: bio,
         homeAirport: homeAirport
       })
     } catch (error) {
-      if (error instanceof ZodError) {
-        // Handle validation errors
-        error.errors.forEach((err) => {
-          const field = err.path[0];
-          result[field] = err.message;
-        });
-        console.log(result)
-        return result
-      } else {
-        result.result = "An unexpected error occurred during validation.";
-        console.log(result)
-        return result
-      }
+      console.log(error)
+      nextState = handleValidationError(error, nextState);
+      return { ...nextState }
     }
 
     // saving to database
@@ -457,14 +439,17 @@ export async function updateProfile(prevState: any, formData: FormData, bannerUu
 
       logger.info(`${user.username} | profile_update`)
       // If validation succeeds, set the result to "success"
-      result.result = "success";
-      return result
+      nextState.result = "success";
+      return { ...nextState }
     }catch(error){
-      result.result = "An unexpected error occurred during saving to database.";
-      return result
+      console.log(error)
+      nextState.result = "An unexpected error occurred during saving to database: "+error;
+      return { ...nextState }
     }
 
-  }catch(err: any){
-    return console.log(err)
+  }catch(err: unknown){
+    console.log(err)
+    nextState.result = "Unexpected error"
+    return { ...nextState }
   }
 }

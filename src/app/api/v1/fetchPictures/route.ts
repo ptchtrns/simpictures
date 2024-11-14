@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { checkAuth } from '@/app/actions/auth/checkAuth';
 import pgConnect from '@/lib/pgConnect';
+import { internal_checkAuth } from '@/lib/internalCheckAuth';
 
 type PicturesFilter = {
   id?: number;
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     const inverted = searchParams.get('inverted') === 'true';
     
     const client = await pgConnect();
-    const user = await checkAuth();
+    const user = await internal_checkAuth();
 
     const conditions: string[] = [];
     const values: (string | number)[] = [];

@@ -1,8 +1,5 @@
 "use client"
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useFormState, useFormStatus } from "react-dom"
-
 import {
   faKey,
   faFloppyDisk,
@@ -10,7 +7,8 @@ import {
 import changePassword from "@/app/actions/user/settings/changePassword";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
-import { useEffect, useState } from "react";
+import { ChangeEvent, useActionState, useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -22,7 +20,14 @@ function SubmitButton() {
   )
 }
 
-const initialState: any = {
+type ChangePasswordState = {
+  oldPassword: string
+  newPassword: string
+  repeatNewPassword: string
+  result: string
+}
+
+const initialState: ChangePasswordState = {
   oldPassword: "",
   newPassword: "",
   repeatNewPassword: "",
@@ -30,7 +35,7 @@ const initialState: any = {
 }
 
 const ChangePassword = () => {
-  const [state, formAction] = useFormState<any, FormData>(changePassword, initialState);
+  const [state, formAction] = useActionState<ChangePasswordState, FormData>(changePassword, initialState);
   const [oldPassword, setOldPassword] = useState<string>("")
   const [newPassword, setNewPassword] = useState<string>("")
   const [repeatNewPassword, setRepeatNewPassword] = useState<string>("")
@@ -44,9 +49,9 @@ const ChangePassword = () => {
   return(
     <div>
       <form action={formAction}>
-        <StyledInput label="Old password" message={state?.oldPassword} type="password" placeholder="Old password" id="oldPassword" name="oldPassword" icon={faKey} value={oldPassword} onChange={(value: string) => setOldPassword(value)} />
-        <StyledInput label="New password" message={state?.newPassword} type="password" placeholder="New password" id="newPassword" name="newPassword" icon={faKey} value={newPassword} onChange={(value: string) => setNewPassword(value)} />
-        <StyledInput label="Repeat new password" message={state?.repeatNewPassword} type="password" placeholder="Repeat new password" id="repeatNewPassword" name="repeatNewPassword" icon={faKey} value={repeatNewPassword} onChange={(value: string) => setRepeatNewPassword(value)} />
+        <StyledInput label="Old password" message={state?.oldPassword} type="password" placeholder="Old password" id="oldPassword" name="oldPassword" icon={faKey} value={oldPassword} onChange={(e: ChangeEvent<HTMLInputElement>) => setOldPassword(e.target.value)} />
+        <StyledInput label="New password" message={state?.newPassword} type="password" placeholder="New password" id="newPassword" name="newPassword" icon={faKey} value={newPassword} onChange={(e: ChangeEvent<HTMLInputElement>) => setNewPassword(e.target.value)} />
+        <StyledInput label="Repeat new password" message={state?.repeatNewPassword} type="password" placeholder="Repeat new password" id="repeatNewPassword" name="repeatNewPassword" icon={faKey} value={repeatNewPassword} onChange={(e: ChangeEvent<HTMLInputElement>) => setRepeatNewPassword(e.target.value)} />
         <p aria-live="polite" className={state?.result === "success" ? `text-green` : `text-color-warning`}>{state?.result === "success" ? "Password has been successfully changed!" : state?.result }</p>
         <SubmitButton />
       </form>

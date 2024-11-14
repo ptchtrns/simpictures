@@ -1,10 +1,11 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import { ChangeEvent } from 'react'
 
 import { useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import FormMessage from '../FormMessage'
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 
 export default function StyledTextarea({
   icon,
@@ -22,7 +23,7 @@ export default function StyledTextarea({
   required,
   withCount = false,
 }: {
-  icon: any
+  icon: IconDefinition
   className?: string
   placeholder: string
   rows: number
@@ -30,7 +31,7 @@ export default function StyledTextarea({
   name: string
   maxLength: number
   defaultValue?: string
-  onChange?: any
+  onChange?: (e: ChangeEvent<HTMLTextAreaElement>) => void
   autoComplete?: string
   message?: string
   label?: string
@@ -39,12 +40,10 @@ export default function StyledTextarea({
 }) {
   const [inputValue, setInputValue] = useState(defaultValue)
 
-  const handleTextAreaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  const handleTextAreaChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     const newValue = e.target.value
     setInputValue(newValue)
-    if (onChange) {
-      onChange(newValue)
-    }
+    if(onChange) onChange(e)
   }
 
   return (
@@ -60,7 +59,7 @@ export default function StyledTextarea({
           }
         </label>
       )}
-      <div className="block relative">
+      <div className={`block relative ${className}`}>
         <FontAwesomeIcon
           icon={icon}
           className="absolute left-4 top-4 pointer-events-none text-xs"

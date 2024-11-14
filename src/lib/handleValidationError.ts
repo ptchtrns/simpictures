@@ -1,0 +1,20 @@
+// handleValidationError.ts
+import { ZodError } from 'zod';
+
+const handleValidationError = (error: unknown, newState: Record<string, unknown>): any => { // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (error instanceof ZodError) {
+    // Handle validation errors
+    error.errors.forEach((err) => {
+      const field = err.path[0];
+      newState[field] = err.message;  // Dynamically adding or updating properties of `newState`
+    });
+    console.log(error);
+  } else {
+    newState.message = "An unexpected error occurred during validation.";
+    console.log(error);
+  }
+
+  return { ...newState }
+};
+
+export default handleValidationError;

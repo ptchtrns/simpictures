@@ -3,7 +3,7 @@
 import { StyledButtonLink } from "@/app/components/styledComponents/StyledButton";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
 import { faRightToBracket, faUser, faUserPlus } from "@fortawesome/free-solid-svg-icons";
-import { useState } from "react";
+import { ChangeEvent, useState } from "react";
 import { z } from "zod";
 import AuthBackButton from "./AuthBackButton";
 
@@ -27,7 +27,7 @@ export default function InitialForm () {
       <span className="text-base font-normal block mb-6">
         Please select an option to authorise yourself
       </span>
-      <StyledInput icon={faUser} type="text" placeholder="Username" id="usernameLogin" name="username" defaultValue={userInput} onChange={setUserInput} required={true} maxLength={100} label="Username or e-mail" />
+      <StyledInput icon={faUser} type="text" placeholder="Username" id="usernameLogin" name="username" defaultValue={userInput} onChange={(e: ChangeEvent<HTMLInputElement>) => setUserInput(e.target.value)} required={true} maxLength={100} label="Username or e-mail" />
       <div className="mt-8">
         <StyledButtonLink icon={faRightToBracket} href={`/auth/sign-in/?user=${encodeURIComponent(userInput)}`} text="Log in" className="mb-4 text-white" btnClassName="btn-blue" />
         <StyledButtonLink icon={faUserPlus} href={signUpHref} text="Sign up" className="mb-2 text-white" btnClassName="btn-green" />

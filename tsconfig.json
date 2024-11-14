@@ -33,6 +33,7 @@
     ]
   },
   "include": [
+    "user-agent.d.ts",
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",

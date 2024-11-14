@@ -1,21 +1,17 @@
 "use client"
 
-import Link from "next/link"
-import { useFormState, useFormStatus } from "react-dom"
+import { useFormStatus } from "react-dom"
 import sendResetLink from "@/app/actions/auth/sendResetLink";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faAngleLeft,
   faAngleRight,
-  faKey,
   faEnvelope,
-  faUserPlus,
 } from "@fortawesome/free-solid-svg-icons";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
 import FormMessage from "@/app/components/FormMessage";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
-import { useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import AuthBackButton from "../AuthBackButton";
 
 
@@ -38,13 +34,13 @@ function SubmitButton() {
 
 export default function ResetLinkForm(){
 
-  const initialState: any = {
+  const initialState = {
     email: "",
     captcha: "",
     result: ""
   }
 
-  const [state, formAction] = useFormState(sendResetLink, initialState);
+  const [state, formAction] = useActionState(sendResetLink, initialState);
 
   const hcaptchaRef = useRef<HCaptcha>(null);
 

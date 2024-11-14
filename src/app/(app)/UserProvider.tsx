@@ -1,16 +1,17 @@
 "use client"
 
-import { AuthCheck, checkAuth } from "@/app/actions/auth/checkAuth"
 import { createContext, useEffect, useState } from "react"
+import checkAuth from "../actions/auth/checkAuth"
+import CheckAuth from "@/lib/types/CheckAuth"
 
-export const UserContext = createContext<AuthCheck | null>(null)
+export const UserContext = createContext<CheckAuth | null>(null)
 
 export default function UserProvider({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const [user, setUser] = useState<AuthCheck | null>(null)
+  const [user, setUser] = useState<CheckAuth | null>(null)
 
   useEffect(() => {
     const fetchAuth = async () => {

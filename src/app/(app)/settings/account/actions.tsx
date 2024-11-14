@@ -6,8 +6,6 @@ import { StyledButton } from "@/app/components/styledComponents/StyledButton"
 import { StyledLink } from "@/app/components/styledComponents/StyledLink"
 import { faCheck, faRightFromBracket, faTrashCan } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import Link from "next/link"
-import { redirect } from "next/navigation"
 import { useState } from "react"
 
 const Actions = () => {

@@ -3,20 +3,20 @@
 import { cookies } from "next/headers";
 import * as jose from "jose";
 import { redirect } from "next/navigation";
-import { checkAuth } from "./checkAuth"
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 
 
 
 export async function signOutAll() {
   const client = await pgConnect()
   try {
-    const user = await checkAuth();
+    const user = await internal_checkAuth();
 
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
 
-    const userSessionCookie: any = cookieStore.get("jwt");
+    const userSessionCookie = cookieStore.get("jwt");
 
     if (!userSessionCookie) {
       // if there is no session cookie and the page requires authorizaion, redirect to denied
@@ -41,7 +41,7 @@ export async function signOutAll() {
 
     await client.query("DELETE FROM sessions WHERE user_id = $1", [decoded.payload.user_id])
 
-    cookies().delete("jwt");
+    cookieStore.delete("jwt");
 
     logger.info(`${user?.username && "unknown"} | sign_out_all`)
   } catch (e) {

@@ -1,12 +1,12 @@
 "use server"
 
 import dbConnect from "@/lib/dbConnect";
-import { AuthCheck, checkAuth } from "../auth/checkAuth"
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import { LogModel } from "@/models/Log";
 
 export async function getLogs() {
   try {
-    const user: AuthCheck | null = await checkAuth();
+    const user = await internal_checkAuth();
     
     if (!user || user.status !== "moderator")
       return "";

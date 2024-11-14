@@ -1,12 +1,11 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useActionState, ChangeEvent } from "react";
 import { updateProfile } from '@/app/actions/user/settings/updateProfile'
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import BannerPart from "./banner";
 import PfpPart from "./pfp";
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faQuoteLeft,
   faFont,
@@ -16,7 +15,7 @@ import {
 import StyledTextarea from "@/app/components/styledComponents/StyledTextarea";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
 import StyledReactAsyncSelect from "@/app/components/styledComponents/StyledReactAsyncSelect";
-import { getAirportByICAO, getAirportById, getAirports } from "@/app/actions/picture/getMetadata";
+import { getAirportById, getAirports } from "@/app/actions/picture/getMetadata";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { pgUser } from "@/app/types/data/pgUser";
 import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
@@ -24,7 +23,14 @@ import resetFields from "@/lib/resetFields";
 import { getUser } from "@/app/actions/user/getUser";
 import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 
-const initialState = {
+const initialState: {
+  banner: string
+  pfp: string
+  quickBio: string
+  bio: string
+  homeAirport: string
+  result: string
+} = {
   banner: "",
   pfp: "",
   quickBio: "",
@@ -76,7 +82,7 @@ function SubmitButton({ showSubmitButton }: { showSubmitButton: boolean }) {
   );
 }
 
-export default function GeneralFormPage({userId}: {userId: string}){
+export default function GeneralFormPage({userId}: {userId: number}){
   const [userObject, setUserObject] = useState()
 
   useEffect(() => {
@@ -85,7 +91,7 @@ export default function GeneralFormPage({userId}: {userId: string}){
       setUserObject(res && JSON.parse(res))
     }
     fetch()
-  }, [])
+  }, [userId])
 
   if(userObject) return <GeneralForm user={JSON.stringify(userObject)} />
   else return (
@@ -98,10 +104,17 @@ export default function GeneralFormPage({userId}: {userId: string}){
 function GeneralForm({user}: {user: string}){
   const userObject: pgUser = JSON.parse(user)
 
-  const updateProfileHandler = async (prevState: any, formData: FormData) => {
+  const updateProfileHandler = async (prevState: {
+    banner: string
+    pfp: string
+    quickBio: string
+    bio: string
+    homeAirport: string
+    result: string
+  }, formData: FormData) => {
     const newState = resetFields(prevState)
     
-    const bannerMode: any = formData.get("bannerMode")
+    const bannerMode = formData.get("bannerMode")
     const bannerImage = formData.get("bannerImage")
     let bannerUuid: string | null = null
 
@@ -111,7 +124,7 @@ function GeneralForm({user}: {user: string}){
 
       if(!bannerPresignedUrl.uuid || !bannerPresignedUrl.presignedUrl || !bannerPresignedUrl.fields){
         newState.banner = "Error initializing picture upload."
-        return newState
+        return { ...newState }
       }
 
       const fields = JSON.parse(bannerPresignedUrl.fields) as Record<string, string>;
@@ -128,14 +141,14 @@ function GeneralForm({user}: {user: string}){
       });
       if (!upload.ok) {
         newState.banner = "Error uploading the picture."
-        return newState
+        return { ...newState }
       }
       bannerUuid = bannerPresignedUrl.uuid
     }
 
     const pfp = formData.get("pfp")
     let pfpUuid: string | null = null
-    const removePfp: any = formData.get("removePfp")
+    const removePfp = formData.get("removePfp")
 
     if(pfp && pfp instanceof File && pfp.size > 0 && removePfp !== "remove"){ // if pfp is uploaded and pfp is not in delete mode
       const pfpMimeType = pfp.type // change this
@@ -143,7 +156,7 @@ function GeneralForm({user}: {user: string}){
 
       if(!pfpPresignedUrl.uuid || !pfpPresignedUrl.presignedUrl || !pfpPresignedUrl.fields){
         newState.pfp = "Error initializing picture upload."
-        return newState
+        return { ...newState }
       }
 
       const fields = JSON.parse(pfpPresignedUrl.fields) as Record<string, string>;
@@ -160,7 +173,7 @@ function GeneralForm({user}: {user: string}){
       });
       if (!upload.ok) {
         newState.pfp = "Error uploading the picture."
-        return newState
+        return { ...newState }
       }
       pfpUuid = pfpPresignedUrl.uuid
     }
@@ -168,18 +181,10 @@ function GeneralForm({user}: {user: string}){
     formData.delete("pfp") // remove images so that we don't get error 413
     formData.delete("bannerImage")
     
-    return updateProfile(prevState, formData, bannerUuid, pfpUuid)
+    return await updateProfile(prevState, formData, bannerUuid, pfpUuid)
   }
 
-  const [state, formAction] = useFormState<any, FormData>(updateProfileHandler, initialState);
-
-  useEffect(() => {
-    const fetch = async () => {
-      const res = homeAirportId ? JSON.parse(await getAirportById(homeAirportId)) : null
-      setHomeAirportInputValue(res ? `${res.ident} - ${res.name}` : "")
-    }
-    fetch()
-  }, [])
+  const [state, formAction] = useActionState(updateProfileHandler, initialState);
 
   // ref thingies for updating the actual state of banner and pfp
 
@@ -193,30 +198,12 @@ function GeneralForm({user}: {user: string}){
   }
 
   const [isPfpDefault, setIsPfpDefault] = useState(true)
-
-  const sendPfpState = (pfpState: boolean) => {
-    setIsPfpDefault(pfpState)
-  }
   
   const [defaultQuickBio, setDefaultQuickBio] = useState(userObject.quick_bio)
   const [quickBio, setQuickBio] = useState(userObject.quick_bio)
 
-  const [quickBioCount, setQuickBioCount] = useState(userObject.quick_bio.length)
-
-  const quickBioChange = (value: string) => {
-    setQuickBio(value)
-    setQuickBioCount(value.length)
-  }
-
   const [defaultBio, setDefaultBio] = useState(userObject.bio)
   const [bio, setBio] = useState(userObject.bio)
-
-  const [bioCount, setBioCount] = useState(userObject.bio.length)
-
-  const bioChange = (value: string) => {
-    setBio(value)
-    setBioCount(value.length)
-  }
 
   const [defaultHomeAirportId, setDefaultHomeAirportId] = useState(userObject.home_airport_id)
   const [homeAirportId, setHomeAirportId] = useState(userObject.home_airport_id)
@@ -224,6 +211,14 @@ function GeneralForm({user}: {user: string}){
   const [homeAirportInputValue, setHomeAirportInputValue] = useState("") // needed for the input thing to display the full name of the airport
 
   const [showSubmitButton, setShowSubmitButton] = useState(false)
+
+  useEffect(() => {
+    const fetch = async () => {
+      const res = homeAirportId ? JSON.parse(await getAirportById(homeAirportId)) : null
+      setHomeAirportInputValue(res ? `${res.ident} - ${res.name}` : "")
+    }
+    fetch()
+  }, [homeAirportId])
 
   useEffect(() => { // when form state changes
     if(state.result === "success"){ // and the value of the state.result is success
@@ -251,10 +246,10 @@ function GeneralForm({user}: {user: string}){
     }
   }, [defaultQuickBio, quickBio, defaultBio, bio, defaultHomeAirportId, homeAirportId, isBannerDefault, isPfpDefault])
 
-  const loadAirportOptions = (inputValue: string, callback: any) => {
-    getAirports(inputValue).then((airports: any) => {
+  const loadAirportOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: any) => ({
+        (airport: { id: string, ident: string, name: string }) => ({
           value: airport.id,
           label: `${airport.ident} - ${airport.name}`,
         })
@@ -266,9 +261,11 @@ function GeneralForm({user}: {user: string}){
   return(
     <form action={formAction}>
       <BannerPart user={JSON.stringify(userObject)} sendBannerState={sendBannerState} ref={bannerPartRef} state={state} />
-      <PfpPart user={JSON.stringify(userObject)} sendPfpState={sendPfpState} ref={pfpPartRef} state={state} />
-      <StyledInput label="Quick bio" message={state.quickBio} icon={faQuoteLeft} className="" type="text" placeholder="Quick bio" id="quickBio" name="quickBio" maxLength={50} defaultValue={defaultQuickBio} onChange={(value: string) => quickBioChange(value)} autoComplete="off" withCount />
-      <StyledTextarea message={state.bio} label="Bio" icon={faFont} className="" rows={8} placeholder="Full bio" id="bio" name="bio" maxLength={500} defaultValue={defaultBio} onChange={(value: string) => bioChange(value)} autoComplete="off" withCount />
+      <PfpPart user={JSON.stringify(userObject)} sendPfpState={(pfpState: boolean) => {
+          setIsPfpDefault(pfpState)
+        }} ref={pfpPartRef} state={state} />
+      <StyledInput label="Quick bio" message={state.quickBio} icon={faQuoteLeft} className="" type="text" placeholder="Quick bio" id="quickBio" name="quickBio" maxLength={50} defaultValue={defaultQuickBio} onChange={(e: ChangeEvent<HTMLInputElement>) => setQuickBio(e.target.value)} autoComplete="off" withCount />
+      <StyledTextarea message={state.bio} label="Bio" icon={faFont} className="" rows={8} placeholder="Full bio" id="bio" name="bio" maxLength={500} defaultValue={defaultBio} onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setBio(e.target.value)} autoComplete="off" withCount />
       <StyledReactAsyncSelect
         label="Home airport"
         id="homeAirport"
@@ -286,7 +283,7 @@ function GeneralForm({user}: {user: string}){
           fetch()
         }
         }
-        value={homeAirportId ? {value: homeAirportId, label: `${homeAirportInputValue}`} : null}
+        value={homeAirportId ? {value: homeAirportId.toString(), label: `${homeAirportInputValue}`} : null}
         placeholder="EFHK - Helsinki Vantaa Airport"
         message={state.homeAirport}
       />

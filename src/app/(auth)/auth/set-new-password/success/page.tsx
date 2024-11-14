@@ -1,9 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faKey,
-  faAngleLeft,
   faAngleRight,
-  faEnvelope,
 } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link"
 import { Metadata } from "next"

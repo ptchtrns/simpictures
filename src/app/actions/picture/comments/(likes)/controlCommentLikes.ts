@@ -1,11 +1,11 @@
 "use server"
 
-import { AuthCheck, checkAuth } from "@/app/actions/auth/checkAuth"
+import { internal_checkAuth } from "@/lib/internalCheckAuth"
 import logger from "@/lib/logger"
 import pgConnect from "@/lib/pgConnect"
 
 export default async function controlCommentLikes(commentId: string){
-  const user: AuthCheck | null = await checkAuth()
+  const user = await internal_checkAuth()
 
   const client = await pgConnect()
 

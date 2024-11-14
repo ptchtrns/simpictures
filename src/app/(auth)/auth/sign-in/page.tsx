@@ -1,14 +1,14 @@
-import { checkAuth } from "@/app/actions/auth/checkAuth"
 import SignInForm from "./signInForm"
 import { redirect } from 'next/navigation'
 import { Metadata } from "next"
+import { internal_checkAuth } from "@/lib/internalCheckAuth"
 
 export const metadata: Metadata = {
   title: "Sign in"
 }
 
 export default async function SignInPage(){
-    const user = await checkAuth()
+    const user = await internal_checkAuth()
 
     if(user){
         redirect('/member')

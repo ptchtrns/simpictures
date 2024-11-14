@@ -1,8 +1,8 @@
 "use client"
 
-import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
+import { useState, useEffect, forwardRef, useImperativeHandle, ChangeEvent } from "react";
 import Image from 'next/image'
-import Cropper from 'react-easy-crop';
+import Cropper, { Area } from 'react-easy-crop';
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -17,12 +17,19 @@ import { pfpUrl } from "@/lib/profileImages";
 import { getUser } from "@/app/actions/user/getUser";
 import FormMessage from "@/app/components/FormMessage";
 
-const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpState: any, state: any}, ref) => {
+const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpState: (pfpState: boolean) => void, state: {
+  banner: string
+  pfp: string
+  quickBio: string
+  bio: string
+  homeAirport: string
+  result: string
+}}, ref) => {
   const userObject: pgUser = JSON.parse(user)
 
   // pfp input
-  const [actualHasPfp, setActualHasPfp]: any = useState(userObject.pfp ? true : false) // information from database if user has an image (boolean)
-  const [actualPfpImage, setActualPfpImage]: any = useState(pfpUrl(userObject.pfp)) // actual image that user has (url)
+  const [actualHasPfp, setActualHasPfp] = useState(userObject.pfp ? true : false) // information from database if user has an image (boolean)
+  const [actualPfpImage, setActualPfpImage] = useState(pfpUrl(userObject.pfp)) // actual image that user has (url)
   
   const [isPfpActual, setIsPfpActual] = useState(true); // should current pfp image be displayed in preview?
   const [removePfp, setRemovePfp] = useState(false) // input type hidden value, which indicates if user wants to delete an existing profile picture
@@ -30,13 +37,13 @@ const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpS
 
   const [cropPfpSrc, setCropPfpSrc] = useState(""); // crop pfp image src attribute
   const [pfpCropWindow, setPfpCropWindow] = useState(false); // display pfp crop window
-  const [pfpCroppedAreaPixels, setPfpCroppedAreaPixels]: any = useState() // crop area
+  const [pfpCroppedAreaPixels, setPfpCroppedAreaPixels] = useState<Area | null>(null) // crop area
   const [crop, setCrop] = useState({ x: 0, y: 0 }) // crop idk why
   const [zoom, setZoom] = useState(1); // zoom idk why
 
   const [fileName, setFileName] = useState<string>('Profile picture image');
 
-  const onCropComplete = (croppedArea: any, croppedAreaPixels: any) => {
+  const onCropComplete = (croppedArea: Area, croppedAreaPixels: Area) => {
     if(croppedAreaPixels && !isNaN(croppedAreaPixels.width)){ // check if not null and if numbers are actually inside the object
       setPfpCroppedAreaPixels(croppedAreaPixels)
     }
@@ -76,7 +83,8 @@ const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpS
     }
   }, [state])
 
-  const handlePfpImageUpload = (e: any) => { // handle image upload when input file is changed
+  const handlePfpImageUpload = (e: ChangeEvent<HTMLInputElement>) => { // handle image upload when input file is changed
+    if(!e.target.files) return
     const file = e.target.files[0];
 
     if (!file) return
@@ -134,6 +142,8 @@ const PfpPart = forwardRef(({user, sendPfpState, state}: {user: string, sendPfpS
     image.onload = () => {
       const canvas = document.createElement('canvas');
       const context = canvas.getContext('2d')!;
+
+      if(!pfpCroppedAreaPixels) return
   
       // Set canvas dimensions to the cropped area
       canvas.width = pfpCroppedAreaPixels.width;

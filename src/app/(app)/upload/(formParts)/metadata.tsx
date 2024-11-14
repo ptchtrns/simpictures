@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback, useContext } from 'react'
+import { useEffect, useState, useContext, ChangeEvent, FocusEvent } from 'react'
 
 import StyledReactAsyncCreatableSelect from '@/app/components/styledComponents/StyledReactAsyncCreatableSelect'
 import StyledReactAsyncSelect from '@/app/components/styledComponents/StyledReactAsyncSelect'
@@ -8,9 +8,7 @@ import StyledReactSelect from '@/app/components/styledComponents/StyledReactSele
 import StyledTextarea from '@/app/components/styledComponents/StyledTextarea'
 import StyledInput from '@/app/components/styledComponents/StyledInput'
 
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  faDisplay,
   faPlay,
   faPlane,
   faBuilding,
@@ -21,7 +19,6 @@ import {
   faLocationDot,
   faClock,
   faPuzzlePiece,
-  faRoute,
   faAlignLeft,
 } from '@fortawesome/free-solid-svg-icons'
 import {
@@ -35,7 +32,6 @@ import {
 import StyledRadio from '@/app/components/styledComponents/StyledRadio'
 import { UploadContext } from '../form'
 import Image from 'next/image'
-import getDistanceBetweenAirports from '@/app/actions/picture/distance'
 import Checkbox from '@/app/components/styledComponents/Checkbox'
 import locationPrefixOptionsArray from '@/lib/locationPrefixOptionsArray'
 import FormMessage from '@/app/components/FormMessage'
@@ -46,8 +42,6 @@ import WarningBlock from '@/app/components/WarningBlock'
 export default function MetadataPart() {
   const { step, setStep, previewURL, ratio, croppedAreaPixels, state } =
     useContext(UploadContext)
-
-  const [rerenderKey, setRerenderKey] = useState<number>(0)
 
   const [croppedImagePreviewURL, setCroppedImagePreviewURL] = useState('')
 
@@ -62,17 +56,16 @@ export default function MetadataPart() {
     readonly label: string;
     readonly value: string;
   } | null>(null)
-  const [departure, setDeparture] = useState('')
-  const [departureValue, setDepartureValue] = useState<{
+  const [departure, setDeparture] = useState('') // eslint-disable-line @typescript-eslint/no-unused-vars
+  const [departureValue, setDepartureValue] = useState<{ // eslint-disable-line @typescript-eslint/no-unused-vars
     readonly label: string;
     readonly value: string;
   } | null>(null)
-  const [arrival, setArrival] = useState('')
-  const [arrivalValue, setArrivalValue] = useState<{
+  const [arrival, setArrival] = useState('') // eslint-disable-line @typescript-eslint/no-unused-vars
+  const [arrivalValue, setArrivalValue] = useState<{ // eslint-disable-line @typescript-eslint/no-unused-vars
     readonly label: string;
     readonly value: string;
   } | null>(null)
-  const [distance, setDistance] = useState(0)
   const [registration, setRegistration] = useState<string>('')
   const [isAirline, setIsAirline] = useState<boolean>(true)
   const [locationType, setLocationType] = useState<string>('')
@@ -87,14 +80,6 @@ export default function MetadataPart() {
     readonly value: string;
   }[]>([])
   const [license, setLicense] = useState<string>("")
-
-  useEffect(() => {
-    async function fetchDistance() {
-      setDistance(await getDistanceBetweenAirports(Number(departureValue?.value), Number(arrivalValue?.value)))
-    }
-
-    if (departure && arrival) fetchDistance()
-  }, [departure, arrival])
 
   useEffect(() => { // reset custom location and icao location values on location prefix change
     setLocationString("")
@@ -169,37 +154,37 @@ export default function MetadataPart() {
     image.src = previewURL
   }, [croppedAreaPixels, previewURL])
 
-  const loadFlightsimOptions = (inputValue: string, callback: any) => {
-    getFlightsims(inputValue).then((flightsims: any) => {
+  const loadFlightsimOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getFlightsims(inputValue).then((flightsims: string) => {
       const flightsimOptions = JSON.parse(flightsims).map(
-        ({ id: value, name: label }: any) => ({ value, label })
+        ({ id: value, name: label }: { id: string, name: string }) => ({ value, label })
       )
       callback(flightsimOptions)
     })
   }
 
-  const loadAircraftOptions = (inputValue: string, callback: any) => {
-    getAircraft(inputValue, flightsim).then((planes: any) => {
+  const loadAircraftOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAircraft(inputValue, flightsim).then((planes: string) => {
       const planesOptions = JSON.parse(planes).map(
-        ({ id: value, name: label }: any) => ({ value, label })
+        ({ id: value, name: label }: { id: string, name: string }) => ({ value, label })
       )
       callback(planesOptions)
     })
   }
 
-  const loadAirlineOptions = (inputValue: string, callback: any) => {
-    getAirlines(inputValue).then((airlines: any) => {
+  const loadAirlineOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAirlines(inputValue).then((airlines: string) => {
       const airlinesOptions = JSON.parse(airlines).map(
-        ({ id: value, name: label }: any) => ({ value, label })
+        ({ id: value, name: label }: { id: string, name: string }) => ({ value, label })
       )
       callback(airlinesOptions)
     })
   }
 
-  const loadDepartureOptions = (inputValue: string, callback: any) => {
-    getAirports(inputValue).then((airports: any) => {
+  const loadDepartureOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: any) => ({
+        (airport: { id: string, ident: string, name: string }) => ({
           value: airport.id,
           label: `${airport.ident} - ${airport.name}`,
         })
@@ -208,10 +193,10 @@ export default function MetadataPart() {
     })
   }
 
-  const loadArrivalOptions = (inputValue: string, callback: any) => {
-    getAirports(inputValue).then((airports: any) => {
+  const loadArrivalOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: any) => ({
+        (airport: { id: string, ident: string, name: string }) => ({
           value: airport.id,
           label: `${airport.ident} - ${airport.name}`,
         })
@@ -220,10 +205,10 @@ export default function MetadataPart() {
     })
   }
 
-  const loadLocationAirportOptions = (inputValue: string, callback: any) => {
-    getAirports(inputValue).then((airports: any) => {
+  const loadLocationAirportOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: any) => ({
+        (airport: { id: string, ident: string, name: string }) => ({
           value: airport.id,
           label: `${airport.ident} - ${airport.name}`,
         })
@@ -232,10 +217,10 @@ export default function MetadataPart() {
     })
   }
 
-  const loadAddonsOptions = (inputValue: string, callback: any) => {
-    getAddons(inputValue, flightsim).then((addons: any) => {
+  const loadAddonsOptions = (inputValue: string, callback: (options: { value: string, label: string }) => void) => {
+    getAddons(inputValue, flightsim).then((addons: string) => {
       const addonsOptions = JSON.parse(addons).map(
-        ({ id: value, name: label }: any) => ({ value, label })
+        ({ id: value, name: label }: { id: string, name: string }) => ({ value, label })
       )
       callback(addonsOptions)
     })
@@ -244,37 +229,44 @@ export default function MetadataPart() {
   return (
     <div className="px-6 sm:px-12 py-8 !overflow-visible">
       <div className={`w-full relative mb-4`} style={{ aspectRatio: ratio }}>
-        <Image
-          src={croppedImagePreviewURL}
-          alt="Image preview"
-          fill={true}
-          className="object-contain rounded-lg"
-        />
+        {croppedImagePreviewURL &&
+          <Image
+            src={croppedImagePreviewURL}
+            alt="Image preview"
+            fill={true}
+            className="object-contain rounded-lg"
+            />
+        }
       </div>
       <FormMessage>{state.picture}</FormMessage>
       <div>
-        <StyledReactAsyncSelect
-          label="Flight simulator"
-          required
-          id="flightsimSelect"
-          cacheOptions
-          loadOptions={loadFlightsimOptions}
-          defaultOptions
-          icon={faPlay}
-          name="flightsim"
-          onChange={(selected: any) => {
-            setFlightsim('')
-            setTimeout(() => {
-              // timeout here is because the flightsim change to "" is not being registered without it
-              setFlightsim(selected ? selected.value : '')
-            }, 1)
-          }}
-          placeholder="X-Plane 12"
-          message={state.flightsim}
-        />
+        {croppedImagePreviewURL &&
+          <StyledReactAsyncSelect
+            label="Flight simulator"
+            required
+            id="flightsimSelect"
+            cacheOptions
+            loadOptions={loadFlightsimOptions}
+            defaultOptions
+            icon={faPlay}
+            name="flightsim"
+            onChange={(selected: { value: string, label: string }) => {
+              setFlightsim('')
+              setTimeout(() => {
+                // timeout here is because the flightsim change to "" is not being registered without it
+                setFlightsim(selected ? selected.value : '')
+              }, 100)
+              setAircraft("")
+              setAircraftValue(null)
+              setAddonsValue([])
+            }}
+            placeholder="X-Plane 12"
+            message={state.flightsim}
+          />
+        }
       </div>
       {flightsim && (
-        <div key={rerenderKey}>
+        <div>
           <div className="flex flex-col lg:flex-row">
             <div className="flex-1 lg:pr-4">
               <StyledReactAsyncCreatableSelect
@@ -290,7 +282,7 @@ export default function MetadataPart() {
                   setAircraftValue(selected)
                   setAircraft(selected ? selected.value : '')
                 }}
-                onCreateOption={(e: any) => {
+                onCreateOption={(e: string) => {
                   setAircraftValue({label: e, value: `Custom: ${e}`})
                   setAircraft(`Custom: ${e}`)
                 }}
@@ -309,64 +301,15 @@ export default function MetadataPart() {
                 name="aircraftReg"
                 maxLength={8}
                 value={registration}
-                onChange={(value: string) =>
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
                   setRegistration(
-                    value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase()
+                    e.target.value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase()
                   )
                 }
                 message={state.aircraftReg}
               />
             </div>
           </div>
-          <div>
-            <label className="mb-2 block">Airline type<span className="text-color-warning">*</span></label>
-            <div className="mb-4 flex flex-row space-x-4">
-              <div>
-                <StyledRadio
-                  name="airlineType"
-                  value="withAirline"
-                  text="Choose airline"
-                  checked={isAirline === true}
-                  onChange={() => setIsAirline(true)}
-                />
-              </div>
-              <div>
-                <StyledRadio
-                  name="airlineType"
-                  value="withoutAirline"
-                  text="Private/No airline"
-                  checked={isAirline === false}
-                  onChange={() => setIsAirline(false)}
-                />
-              </div>
-            </div>
-          </div>
-          {isAirline && (
-            <div>
-              <StyledReactAsyncCreatableSelect
-                label="Airline"
-                required
-                id="airlineSelect"
-                cacheOptions
-                loadOptions={loadAirlineOptions}
-                defaultOptions
-                icon={faBuilding}
-                name="airline"
-                onChange={(selected: { value: string; label: string } | null) => {
-                  setAirlineValue(selected)
-                  setAirline(selected ? selected.value : '')
-                }
-                }
-                onCreateOption={(e: any) => {
-                  setAirlineValue({label: e, value: `Custom: ${e}`})
-                  setAirline(`Custom: ${e}`)
-                }}
-                placeholder="Lufthansa"
-                message={state.airline}
-                value={airlineValue}
-              />
-            </div>
-          )}
           <div className="flex flex-col lg:flex-row">
             <div className="flex-1 lg:pr-4">
               <StyledReactAsyncSelect
@@ -411,8 +354,57 @@ export default function MetadataPart() {
               />
             </div>
           </div>
-          <div className="flex flex-col lg:flex-row">
-            <div className="flex-1 lg:pr-4">
+          <div>
+            <label className="mb-2 block">Airline type<span className="text-color-warning">*</span></label>
+            <div className="mb-4 flex flex-row space-x-4">
+              <div>
+                <StyledRadio
+                  name="airlineType"
+                  value="withAirline"
+                  text="Choose airline"
+                  checked={isAirline === true}
+                  onChange={() => setIsAirline(true)}
+                />
+              </div>
+              <div>
+                <StyledRadio
+                  name="airlineType"
+                  value="withoutAirline"
+                  text="Private/No airline"
+                  checked={isAirline === false}
+                  onChange={() => setIsAirline(false)}
+                />
+              </div>
+            </div>
+          </div>
+          {isAirline && (
+            <div>
+              <StyledReactAsyncCreatableSelect
+                label="Airline"
+                required
+                id="airlineSelect"
+                cacheOptions
+                loadOptions={loadAirlineOptions}
+                defaultOptions
+                icon={faBuilding}
+                name="airline"
+                onChange={(selected: { value: string; label: string } | null) => {
+                  setAirlineValue(selected)
+                  setAirline(selected ? selected.value : '')
+                }
+                }
+                onCreateOption={(e: string) => {
+                  setAirlineValue({label: e, value: `Custom: ${e}`})
+                  setAirline(`Custom: ${e}`)
+                }}
+                placeholder="Lufthansa"
+                message={state.airline}
+                value={airlineValue}
+              />
+            </div>
+          )}
+          <div className="flex flex-col lg:flex-row lg:gap-4">
+            <div className="flex-1">
               <StyledInput
                 label="Flight number"
                 icon={faHashtag}
@@ -422,9 +414,9 @@ export default function MetadataPart() {
                 name="flightNumber"
                 maxLength={8}
                 value={flightNumber}
-                onChange={(value: string) =>
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
                   setFlightNumber(
-                    value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()
+                    e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()
                   )
                 }
                 message={state.flightNumber}
@@ -440,15 +432,13 @@ export default function MetadataPart() {
                 name="callsign"
                 maxLength={8}
                 value={callsign}
-                onChange={(value: string) =>
-                  setCallsign(value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase())
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                  setCallsign(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase())
                 }
                 message={state.callsign}
               />
             </div>
-          </div>
-          <div className="flex flex-col lg:flex-row">
-            <div className="flex-1 lg:pr-4">
+            <div className="flex-1">
               <StyledInput
                 label="Block time"
                 icon={faClock}
@@ -458,27 +448,14 @@ export default function MetadataPart() {
                 name="flightTime"
                 maxLength={4}
                 value={flightTime}
-                onChange={(value: string) =>
-                  setFlightTime(value.replace(/[^0-9]/g, ''))
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                  setFlightTime(e.target.value.replace(/[^0-9]/g, ''))
                 }
                 message={state.flightTime}
-                onFocus={(e: any) => e.target.select()}
+                onFocus={(e: FocusEvent<HTMLInputElement>) => e.target.select()}
                 onBlur={() => {
                   setFlightTime(flightTime => flightTime.replace(/[^0-9]/g, '').padStart(4, '0') !== "0000" ? flightTime.replace(/[^0-9]/g, '').padStart(4, '0') : "");
                 }}
-              />
-            </div>
-            <div className="flex-1">
-              <StyledInput
-                label="Flight distance"
-                icon={faRoute}
-                type="text"
-                placeholder="0nm"
-                id="flightDistance"
-                name="flightDistance"
-                maxLength={4}
-                value={distance !== 0 ? distance + 'nm' : ''}
-                disabled={true}
               />
             </div>
           </div>
@@ -491,7 +468,7 @@ export default function MetadataPart() {
                 options={locationPrefixOptionsArray}
                 icon={faLocationDot}
                 name="locationPrefix"
-                onChange={(selected: any) => setLocationType(selected ? selected.value : '')}
+                onChange={(selected: { value: string, label: string }) => setLocationType(selected ? selected.value : '')}
                 placeholder="Cruising above"
                 message={state.locationPrefix}
               />
@@ -530,7 +507,7 @@ export default function MetadataPart() {
                   id="CustomLocation"
                   name="locationString"
                   maxLength={100}
-                  onChange={(value: string) => setLocationString(value)}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setLocationString(e.target.value)}
                   message={state.locationString}
                 />
               </div>
@@ -574,8 +551,8 @@ export default function MetadataPart() {
             />
           </div>
           <div className="mb-4">
-            <StyledSelect name="license" value={license} onChange={(val: string) => setLicense(val)} label="License" id="licenseChoose" required>
-              <option disabled selected value="">Select a license</option>
+            <StyledSelect name="license" value={license} onChange={(e) => setLicense(e.target.value)} label="License" id="licenseChoose" required>
+              <option disabled value="">Select a license</option>
               <option>All Rights Reserved</option>
               <option>Creative Commons BY-ND 4.0</option>
             </StyledSelect>

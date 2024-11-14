@@ -1,21 +1,15 @@
 "use client"
 
 import {
-  faFont,
-  faHeart,
-  faEllipsis,
-  faComments,
-  faReply,
   faPaperPlane,
   faXmark
 } from "@fortawesome/free-solid-svg-icons";
-import { useFormState, useFormStatus } from 'react-dom'
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import createEditComment from "@/app/actions/picture/comments/createEditComment";
-import { useEffect, useState, useCallback, useContext, useMemo } from "react"
+import { useEffect, useState, useCallback, useContext, useMemo, useActionState, Dispatch, SetStateAction } from "react"
 
 import TextareaAutosize from 'react-textarea-autosize';
-import { CommentFormContext } from "./listComments";
+import { CommentFormContext } from "./ListComments";
 import { pgComment } from "@/app/types/data/pgComment";
 import FormMessage from "@/app/components/FormMessage";
 
@@ -29,7 +23,8 @@ type CommentFormStateType = {
  * @returns 
  */
 
-export default function CommentForm({pictureId, data, setData}: {pictureId: number, data: any, setData: any}){
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export default function CommentForm({pictureId, data, setData}: {pictureId: number, data: pgComment[], setData: Dispatch<SetStateAction<pgComment[]>>}){
 
 
   const initialState: CommentFormStateType = useMemo(() => {
@@ -41,7 +36,7 @@ export default function CommentForm({pictureId, data, setData}: {pictureId: numb
 
   const commentFormContext = useContext(CommentFormContext)
 
-  const [state, formAction] = useFormState(createEditComment, initialState)
+  const [state, formAction] = useActionState(createEditComment, initialState)
   const [commentValue, setCommentValue] = useState("")
 
   const updateComments = useCallback((newComment: pgComment) => {
@@ -58,12 +53,12 @@ export default function CommentForm({pictureId, data, setData}: {pictureId: numb
     });
   }, [setData]);
 
-  const updateReplies = useCallback((newComment: Comment) => { // replies are updated inside the replies component instead
+  const updateReplies = useCallback((newComment: pgComment) => { // replies are updated inside the replies component instead
     commentFormContext.setAddedReply(newComment);
   }, [commentFormContext]);
   
   useEffect(() => { // when form state changes
-    if (state.result !== "success") {
+    if (state.result !== "success" || !state.comment) {
       return
     }
 
@@ -78,7 +73,7 @@ export default function CommentForm({pictureId, data, setData}: {pictureId: numb
     commentFormContext.setEditText("")
     commentFormContext.setEditId("")
 
-    commentFormContext.setReplyTo("")
+    commentFormContext.setReplyTo(null)
 
     state.result = ""
     state.comment = null
@@ -101,7 +96,7 @@ export default function CommentForm({pictureId, data, setData}: {pictureId: numb
       <div className="mx-3">
         <span className="">
           {commentFormContext.replyTo && (
-            <button onClick={() => commentFormContext.setReplyTo("")} className="text-color-secondary">Replying to {commentFormContext.replyTo.user_username} <FontAwesomeIcon icon={faXmark} /></button>
+            <button onClick={() => commentFormContext.setReplyTo(null)} className="text-color-secondary">Replying to {commentFormContext.replyTo.user_username} <FontAwesomeIcon icon={faXmark} /></button>
           )}
         </span>
         <span className="">

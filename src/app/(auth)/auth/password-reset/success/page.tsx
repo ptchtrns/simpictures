@@ -1,9 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faEnvelope,
-  faAngleLeft,
 } from "@fortawesome/free-solid-svg-icons";
-import Link from "next/link"
 import { Metadata } from "next"
 import AuthBackButton from "../../AuthBackButton";
 

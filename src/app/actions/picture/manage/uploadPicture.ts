@@ -1,38 +1,45 @@
 "use server"
 
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3"
-import { checkAuth } from "../../auth/checkAuth";
 import sharp from "sharp"
 import getDistanceBetweenAirports from "../distance";
 import { encode } from "blurhash";
 import { UploadPictureData } from "@/app/types/forms/upload";
 import resetFields from "@/lib/resetFields";
-import { ZodError, z } from "zod";
+import { z } from "zod";
 import uploadLimit from "./uploadLimit";
 import { imageSizes } from "@/lib/imageSizes";
 import pgConnect from "@/lib/pgConnect";
-import { v4 as uuidv4 } from "uuid";
-import {promises as fs} from 'fs'
 import logger from "@/lib/logger";
-import path from "path";
 import { Readable } from "stream";
 import sendSNS from "@/lib/sendSNS";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import handleValidationError from "@/lib/handleValidationError";
 
-export async function uploadPicture(prevState: UploadPictureData, formData: FormData, uuid: string){
+type CroppedAreaPixels = {
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+}
 
-  const newState = resetFields(prevState)
+export async function uploadPicture(prevState: UploadPictureData, formData: FormData, uuid: string): Promise<UploadPictureData> {
 
-  const user: any = await checkAuth()
+  let newState = resetFields(prevState)
+
+  const user = await internal_checkAuth()
 
   const client = await pgConnect()
 
   if(!user || (user.status === "unverified" || user.status === "banned")){
     newState.message = "User not authenticated"
-    return newState
+    return { ...newState }
   }
 
   if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
-    return console.log("aws s3 client problem i think")
+    newState.message = "Something went wrong"
+    console.log("s3 env key not specified")
+    return { ...newState }
   }
 
   const s3client: S3Client = new S3Client({
@@ -57,7 +64,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
   if(limitCheck.current >= limitCheck.limit){
     removeTempImage()
     newState.message = "Upload limit exceeded"
-    return newState
+    return { ...newState }
   }
 
   try{
@@ -111,6 +118,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
       flightTime: z.string().regex(/^[0-9]{4}$/, { message: "Block time must be exactly 4 digits long (0-9)" }),
       locationPrefix: z.enum([
         "ramp",
+        "pushback",
         "taxi",
         "takeOff",
         "landing",
@@ -159,38 +167,27 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
       })
     } catch (error) {
       removeTempImage()
-      if (error instanceof ZodError) {
-        // Handle validation errors
-        error.errors.forEach((err) => {
-          const field = err.path[0];
-          newState[field] = err.message;
-        });
-        console.log(error)
-        return newState
-      } else {
-        newState.message = "An unexpected error occurred during validation.";
-        console.log(error)
-        return newState
-      }
+      newState = handleValidationError(error, newState);
+      return { ...newState }
     }
 
     if(locationPrefix === "cruise" && !locationString){
       removeTempImage()
       newState.locationString = "Location is required"
-      return newState
+      return { ...newState }
     }
 
     if(locationPrefix !== "cruise" && !locationAirport){
       removeTempImage()
       newState.locationAirport = "Location is required"
-      return newState
+      return { ...newState }
     }
 
     if((departure && !arrival) || (!departure && arrival)){
       removeTempImage()
       newState.departure = "Both departure and arrival must be provided together or neither should be present."
       newState.arrival = "Both departure and arrival must be provided together or neither should be present."
-      return newState
+      return { ...newState }
     }
 
     const distance: number = departure && arrival ? await getDistanceBetweenAirports(departure, arrival) : 0
@@ -204,10 +201,10 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
     const s3Object = await s3client.send(command);
 
     // Convert the S3 object to a Buffer
-    const streamToBuffer = async (stream: any) => {
+    const streamToBuffer = async (stream: Readable) => {
       return new Promise((resolve, reject) => {
-        const chunks: any = [];
-        stream.on('data', (chunk: any) => chunks.push(chunk));
+        const chunks: Buffer[] = [];
+        stream.on('data', (chunk: Buffer) => chunks.push(chunk));
         stream.on('error', reject);
         stream.on('end', () => resolve(Buffer.concat(chunks)));
       });
@@ -216,7 +213,7 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
     const fileBuffer = await streamToBuffer(s3Object.Body as Readable);
     
     // If working in a Node.js environment, create a File-like object using node-fetch
-    const file = new File([fileBuffer as any], uuid, { 
+    const file = new File([fileBuffer as Buffer], uuid, { 
       type: s3Object.ContentType 
     });
 
@@ -252,32 +249,23 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
       })
     } catch (error) {
       removeTempImage()
-      if (error instanceof ZodError) {
-        // Handle validation errors
-        error.errors.forEach((err) => {
-          const field = err.path[0];
-          newState[field] = err.message;
-        });
-        return newState
-      } else {
-        newState.message = "An unexpected error occurred during validation." + error;
-        return newState
-      }
+      newState = handleValidationError(error, newState);
+      return { ...newState }
     }
     
     const buffer = Buffer.from(await file.arrayBuffer())
 
 
-    const crop: any = formData.get("crop");
+    const crop = formData.get("crop") as string
 
-    const parsedCrop: any = JSON.parse(crop as string)
+    const parsedCrop: CroppedAreaPixels = JSON.parse(crop as string)
 
-    const ratio: string = formData.get("ratio") as string;
+    const ratio = formData.get("ratio") as string;
 
     if(!ratio){
       removeTempImage()
       newState.message = "No ratio specified"
-      return newState
+      return { ...newState }
     }
 
     const parsedRatio = () => { // return ratio in readable format
@@ -300,13 +288,13 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
     if(!parsedRatioValue){
       removeTempImage()
       newState.message = "No correct ratio specified"
-      return newState
+      return { ...newState }
     }
 
     if(!crop){
       removeTempImage()
       newState.message = "No crop specified"
-      return newState
+      return { ...newState }
     }
 
     const newSizes = imageSizes(ratio)
@@ -359,7 +347,8 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
     // Create uint8ClampedArray and blurHash
     const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
     const blurHash = encode(uint8ClampedArray, newSizes.width / 4, newSizes.height / 4, 4, 4);
-
+    
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [s3Result, queryResult] = await Promise.all([
       s3client.send(new PutObjectCommand({
         Bucket: "simpictures-media",
@@ -440,10 +429,11 @@ export async function uploadPicture(prevState: UploadPictureData, formData: Form
     await sendSNS("picture_submitted", "Picture submitted: "+user.username)
 
     newState.message = "OK"
-    return newState
-  } catch(err: any){
+
+    return { ...newState }
+  } catch(err: unknown){
     removeTempImage()
     newState.message = "Unexpected error: " + err
-    return newState
+    return { ...newState }
   }
 }

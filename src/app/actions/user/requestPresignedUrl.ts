@@ -1,10 +1,10 @@
 "use server"
 
 import pgConnect from "@/lib/pgConnect"
-import { checkAuth } from "../auth/checkAuth"
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post"
 import { S3Client } from "@aws-sdk/client-s3"
 import { v4 as uuidv4 } from "uuid";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 
 /**
  * Generate and return image uuid name and with presignedurl
@@ -20,7 +20,7 @@ export async function requestPresignedUrl (forPicture: "picture" | "pfp" | "bann
 
   console.log(imageMimeType)
 
-  const user: any = await checkAuth()
+  const user = await internal_checkAuth()
 
   if(!user || (user.status === "unverified" || user.status === "banned")) return JSON.stringify(returnState)
 
@@ -55,17 +55,15 @@ export async function requestPresignedUrl (forPicture: "picture" | "pfp" | "bann
 
   const image = uuidv4();
 
-  const conditions: any = [
-    { bucket: 'simpictures-temp' }, // Bucket name
-    { key: image }, // Object key
-    ["content-length-range", 1024, 16 * 1024 * 1024], // File size limit (1KB to 16MB)
-    ["starts-with", "$Content-Type", "image/"], // Ensure Content-Type starts with "image/"
-  ];
-
   const { url, fields } = await createPresignedPost(s3client, {
     Bucket: 'simpictures-temp',
     Key: image,
-    Conditions: conditions,
+    Conditions: [
+      { bucket: 'simpictures-temp' }, // Bucket name
+      { key: image }, // Object key
+      ["content-length-range", 1024, 16 * 1024 * 1024], // File size limit (1KB to 16MB)
+      ["starts-with", "$Content-Type", "image/"], // Ensure Content-Type starts with "image/"
+    ],
     Fields: {
       "Content-Type": imageMimeType, // Replace with the actual MIME type
     },

@@ -1,10 +1,8 @@
 import { Suspense } from 'react'
 import Loading from './loading'
-import Link from 'next/link'
 
 import type { Metadata } from 'next'
 import '../../globals.css'
-import { headers } from 'next/headers'
 import React from 'react'
 
 import "@fortawesome/fontawesome-svg-core/styles.css"

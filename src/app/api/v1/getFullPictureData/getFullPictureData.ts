@@ -1,13 +1,13 @@
 "server-only"
 
-import { checkAuth } from "@/app/actions/auth/checkAuth";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import pgConnect from "@/lib/pgConnect";
 
 export default async function getFullPictureData(ident: string) {
   const client = await pgConnect()
     
-  const user = await checkAuth();
+  const user = await internal_checkAuth();
 
   const fullPictureObject: pgFullPicture = (await client.query(`
     SELECT 

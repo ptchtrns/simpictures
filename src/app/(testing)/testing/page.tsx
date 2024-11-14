@@ -1,11 +1,13 @@
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation"
 
 export default function page () {
   async function insertCookie(formData: FormData) {
     "use server"
     const token = formData.get("token") as string
-    cookies().set({
+    const cookieStore = await cookies()
+    cookieStore.set({
       name: "testing_token",
       value: token,
       httpOnly: true,
@@ -23,7 +25,7 @@ export default function page () {
         <input type="password" placeholder="Your access key" name="token" />
         <button type="submit">Submit</button>
       </form>
-      <p>After entering the key, you should be able to access <a href="/">the app</a>.</p>
+      <p>After entering the key, you should be able to access <Link href="/">the app</Link>.</p>
     </>
   )
 }

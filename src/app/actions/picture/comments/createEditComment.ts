@@ -1,30 +1,29 @@
 "use server"
 
-import { z, ZodError } from "zod";
-import { checkAuth } from "../../auth/checkAuth";
-import mongoose from "mongoose";
+import { z } from "zod";
 import pgConnect from "@/lib/pgConnect";
 import { pgComment } from "@/app/types/data/pgComment";
 import logger from "@/lib/logger";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import handleValidationError from "@/lib/handleValidationError";
+import resetFields from "@/lib/resetFields";
 
-export default async function createEditComment(prevState: any, formData: FormData){
+export default async function createEditComment(prevState: {
+  comment: pgComment | null,
+  result: string
+}, formData: FormData){
+  let nextState = resetFields(prevState)
   const client = await pgConnect()
   const comment: string = formData.get("comment") as string;
   const pictureId: number = Number(formData.get("picture_id"));
   const replyId: number = Number(formData.get("reply_to_id"));
   const editId: number = Number(formData.get("edit_id"));
 
-  const user = await checkAuth();
-
-
-  const result: any = {
-    comment: {},
-    result: ""
-  }
+  const user = await internal_checkAuth();
 
   if(!user || (user.status === "unverified" || user.status === "banned")){
-    result.result = "User not verified"
-    return result
+    nextState.result = "User not verified"
+    return { ...nextState }
   }
 
   const Data = z.object({
@@ -43,24 +42,10 @@ export default async function createEditComment(prevState: any, formData: FormDa
     })
 
     // If validation succeeds, set the result to "success"
-    result.result = "success";
+    nextState.result = "success";
   } catch (error) {
-    console.log(error)
-    if (error instanceof ZodError) {
-      // Handle validation errors
-      /**
-       * Error handling should be reworked here i guess
-       */
-      error.errors.forEach((err) => {
-        const field = err.path[0];
-        result[field] = err.message;
-      });
-      result.result = result.comment; // return an error text, if an error is in the comment
-      return result
-    } else {
-      result.result = "An unexpected error occurred during validation.";
-      return result
-    }
+    nextState = handleValidationError(error, nextState);
+    return { ...nextState }
   }
 
   try{
@@ -95,8 +80,8 @@ export default async function createEditComment(prevState: any, formData: FormDa
         `, [new Date(),comment,editId,])).rows[0]
         logger.info(`${user.username} | comment_edited | picture_id ${pictureId}`)
       }else{
-        result.result = "Unauthorized to edit this comment"
-        return result
+        nextState.result = "Unauthorized to edit this comment"
+        return { ...nextState }
       }
     }else{
       const startOfDay = new Date();
@@ -110,8 +95,8 @@ export default async function createEditComment(prevState: any, formData: FormDa
         `, [user.id,startOfDay])).rows[0]["count"]
       
       if(count >= 10) {
-        result.result = "Please try again later"
-        return result
+        nextState.result = "Please try again later"
+        return { ...nextState }
       }
 
       const replyToCheck = replyId ? (await client.query(`
@@ -121,8 +106,8 @@ export default async function createEditComment(prevState: any, formData: FormDa
         `, [replyId])).rows[0]["count"] != 0 : true
       
       if(!replyToCheck){
-        result.result = "Comment you are trying to reply to doesn't exist"
-        return result
+        nextState.result = "Comment you are trying to reply to doesn't exist"
+        return { ...nextState }
       }
       
       newComment = (await client.query(`
@@ -164,12 +149,12 @@ export default async function createEditComment(prevState: any, formData: FormDa
         `, [user.id, pictureId, replyId || null, comment, null, false])).rows[0]
     }
     logger.info(`${user.username} | comment_created | picture_id ${pictureId}`)
-    result.comment = newComment;
-    result.result = "success"
-    return result
+    nextState.comment = newComment;
+    nextState.result = "success"
+    return { ...nextState }
   } catch (e) {
-    result.result = "Error creating a new comment"
+    nextState.result = "Error creating a new comment"
     console.log(e)
-    return result
+    return { ...nextState }
   }
 }

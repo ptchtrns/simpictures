@@ -1,13 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useState, useEffect, useRef, useActionState, ChangeEvent } from "react";
+import { useFormStatus } from "react-dom";
 import { signUp } from "@/app/actions/auth/signUp";
-import Link from "next/link";
-
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faAngleLeft,
   faUser,
   faKey,
   faEnvelope,
@@ -21,7 +17,6 @@ import { useSearchParams } from "next/navigation";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import AuthBackButton from "../AuthBackButton";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
-import StyledSelect from "@/app/components/styledComponents/StyledSelect";
 
 const initialState = {
   username: "",
@@ -42,7 +37,7 @@ function SubmitButton() {
 }
 
 export default function SignUpForm() {
-  const [state, formAction] = useFormState(signUp, initialState);
+  const [state, formAction] = useActionState(signUp, initialState);
   const hcaptchaRef = useRef<HCaptcha>(null);
   const [platformValue, setPlatformValue] = useState("")
 
@@ -50,11 +45,11 @@ export default function SignUpForm() {
 
   const [username, setUsername] = useState(searchParams.get('username') ?? "")
   const [email, setEmail] = useState(searchParams.get('email') ?? "")
-    
+  
   useEffect(() => {
-    if ((window.navigator as any).userAgentData) {
-      const browser = (window.navigator as any).userAgentData.brands?.[0]?.brand ?? "Unknown browser";
-      const platform = (window.navigator as any).userAgentData.platform ?? "unknown platform";
+    if (window.navigator.userAgentData) {
+      const browser = window.navigator.userAgentData.brands?.[0]?.brand ?? "Unknown browser";
+      const platform = window.navigator.userAgentData.platform ?? "unknown platform";
       setPlatformValue(browser + ", " + platform);
     } else {
       // Set a default value for platformInput if necessary
@@ -79,8 +74,8 @@ export default function SignUpForm() {
       </span>
       <form action={formAction}>
         <input type="hidden" id="platform" name="platform" defaultValue={platformValue} required />
-        <StyledInput icon={faUser} type="text" required name="username" placeholder="Username" id="usernameRegister" defaultValue={username} onChange={setUsername} message={state?.username} label="Username" />
-        <StyledInput icon={faEnvelope} type="text" required name="email" placeholder="E-mail" id="usernameRegister" defaultValue={email} onChange={setEmail} message={state?.email} label="E-mail" />
+        <StyledInput icon={faUser} type="text" required name="username" placeholder="Username" id="usernameRegister" defaultValue={username} onChange={(e: ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)} message={state?.username} label="Username" />
+        <StyledInput icon={faEnvelope} type="text" required name="email" placeholder="E-mail" id="usernameRegister" defaultValue={email} onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)} message={state?.email} label="E-mail" />
         <StyledInput icon={faKey} type="password" required name="password" placeholder="Password" id="passwordRegister" message={state?.password} label="Password" />
         <StyledInput icon={faKey} type="password" required name="passwordConfirm" placeholder="Confirm password" id="passwordConfirmRegister" message={state?.passwordConfirm} label="Confirm password" />
         <div className="my-4">

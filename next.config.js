@@ -37,9 +37,7 @@ const nextConfig = {
         },
       ],
     },
-    experimental:{
-      serverComponentsExternalPackages: ['pino', 'pino-mongodb']
-    }
+    serverExternalPackages: ['pino', 'pino-mongodb']
 }
 
 module.exports = nextConfig

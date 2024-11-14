@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { AuthCheck, checkAuth } from '@/app/actions/auth/checkAuth'
 import { signOut } from '@/app/actions/auth/signOut'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -16,6 +15,8 @@ import { pfpWithPreview } from '@/lib/profileImages'
 import { StyledButtonLink } from '@/app/components/styledComponents/StyledButton'
 import { useSearchParams } from 'next/navigation'
 import useClickOutside from '@/lib/useClickOutside'
+import CheckAuth from '@/lib/types/CheckAuth'
+import checkAuth from '@/app/actions/auth/checkAuth'
 
 
 /**
@@ -26,7 +27,7 @@ import useClickOutside from '@/lib/useClickOutside'
 
 export default function AppHeader() {
   const searchParams = useSearchParams();
-    const [user, setUser] = useState<AuthCheck | null | undefined>(undefined);
+    const [user, setUser] = useState<CheckAuth | null | undefined>(undefined);
     const [showUserMenu, setShowUserMenu] = useState(false)
     const menuButtonRef = useRef(null)
     const menuRef = useRef(null)
@@ -80,7 +81,7 @@ export default function AppHeader() {
     useEffect(() => {
       const fetchUser = async () => {
         try {
-          const user: AuthCheck | null = await checkAuth();
+          const user: CheckAuth | null = await checkAuth();
           setUser(user);
         } catch (error) {
           console.error('Error fetching user:', error);
@@ -158,8 +159,8 @@ export default function AppHeader() {
           )}
         </header>
         {user && user.status === "unverified" ? (
-          <div className="fixed w-full bg-yellow-100/75 dark:bg-yellow-300/75 z-[5]" style={{top: (headerTop+66)+"px"}}>
-            <div className="2xl:w-[1450px] mx-3 sm:mx-6 xl:mx-12 2xl:mx-auto py-3">
+          <div className="fixed w-full bg-yellow-100/80 dark:bg-yellow-500/80 z-[5]" style={{top: (headerTop+66)+"px"}}>
+            <div className="2xl:w-[1300px] mx-1.5 sm:mx-12 xl:mx-48 2xl:mx-auto py-3">
               <span>
                 Please confirm your e-mail. If you&apos;ve already done this, please click <button type="button" onClick={() => {window.location.reload()}} className="underline">here</button> to check. Please note that some functions may not work when e-mail is not confirmed.
               </span>

@@ -30,12 +30,12 @@ const ToastWrapper = ({children}: {children: ReactNode}) => {
     </ToastContext.Provider>
   )
 }
-
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const ToastDisplay = ({notifications, setNotifications}: {notifications: ToastNotification[], setNotifications: Dispatch<SetStateAction<ToastNotification[]>>}) => {
   return(
     <div className="fixed right-2 bottom-2 flex flex-col gap-2">
       {notifications
-        .map(notification => (
+        .map((notification) => (
           <ToastNotification text={notification.text} key={notification.text} />
         ))
       }

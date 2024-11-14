@@ -1,22 +1,19 @@
 "use client"
 
-import ImageDisplay from './imageDisplay';
+import ImageDisplay from './ImageDisplay';
 import Image from 'next/image'
 import Link from 'next/link'
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faLocationDot, faEarthAmericas, faDisplay, faPlane, faWalkieTalkie, faPuzzlePiece, faCopyright, faTrashCan, faXmark, faCheck } from '@fortawesome/free-solid-svg-icons'
+import { faLocationDot, faEarthAmericas, faDisplay, faPlane, faWalkieTalkie, faPuzzlePiece, faCopyright, faXmark, faCheck } from '@fortawesome/free-solid-svg-icons'
 
 import { RoundedButton } from '@/app/components/styledComponents/RoundedButton';
-import PictureSkeleton from './pictureSkeleton';
-import { UserContext } from '../../UserProvider';
+import PictureSkeleton from './PictureSkeleton';
 
-import { blurHashToDataURL } from '@/lib/pixelsToBase64';
 import locationPrefixConverter from '@/lib/locationPrefixConverter';
 import convertZuluToFullTime from '@/lib/convertMinutesToReadableTime';
 import cancelPicture from '@/app/actions/picture/manage/cancelPicture';
-import { PicturesContext } from './listPictures';
 import { pgFullUnpublishedPicture } from '@/app/types/data/pgPicture';
 import { pfpWithPreview } from '@/lib/profileImages';
 import { displayDate } from '@/lib/displayDate';
@@ -36,10 +33,6 @@ import axios from 'axios';
  */
 
 export default function UnpublishedPictureView ({ id, image, aspectRatio, previewHash }: { id: number, image: string, aspectRatio: string, previewHash: string }) {
-  const user = useContext(UserContext)
-
-  const { pictures, setPictures, setPage } = useContext(PicturesContext)
-
   const [loading, setLoading] = useState<boolean>(true)
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null)
   const [attributionModal, setAttributionModal] = useState<boolean>(false)
@@ -210,7 +203,7 @@ export default function UnpublishedPictureView ({ id, image, aspectRatio, previe
                         <FontAwesomeIcon icon={faCopyright} className="text-color-secondary mt-1" />
                       </div>
                       <div className="flex flex-col">
-                        <span onClick={(e) => {
+                        <span onClick={() => {
                           setAttributionModal(true)
                         }} className="cursor-pointer">
                           {

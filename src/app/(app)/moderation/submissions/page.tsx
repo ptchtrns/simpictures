@@ -3,16 +3,17 @@
  */
 
 import { redirect } from 'next/navigation'
-import { checkAuth } from '@/app/actions/auth/checkAuth'
-import ListPictures from '../../components/picture/listPictures'
+import ListPictures from '../../components/picture/ListPictures'
 import { Metadata } from 'next'
+import { internal_checkAuth } from '@/lib/internalCheckAuth'
+import CheckAuth from '@/lib/types/CheckAuth'
 
 export const metadata: Metadata = {
   title: "Submissions"
 }
 
 export default async function MemberData() {
-  const user: any = await checkAuth()
+  const user: CheckAuth | null = await internal_checkAuth()
   if(!user || user.status !== "moderator"){ // if no user and no username in url
     return redirect('/auth/')
   }

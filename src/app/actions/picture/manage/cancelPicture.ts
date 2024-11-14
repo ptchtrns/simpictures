@@ -1,12 +1,12 @@
 "use server"
 
-import { checkAuth } from "../../auth/checkAuth"
 import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 
 export default async function cancelPicture (id: string) {
-  const user: any = await checkAuth()
+  const user = await internal_checkAuth()
   const client = await pgConnect()
 
   if(!user){
@@ -49,7 +49,7 @@ export default async function cancelPicture (id: string) {
     logger.info(`${user.username} | picture_cancel`)
 
     return true;
-  }catch(err: any){
+  }catch(err: unknown){
     return console.log("picture cancel error: "+err)
   }
   

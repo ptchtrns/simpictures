@@ -1,8 +1,9 @@
 import "server-only"
 
 import mongoose from 'mongoose'
+
 declare global {
-    var mongoose: any
+    var mongoose: { conn: mongoose.Mongoose | null; promise: Promise<mongoose.Mongoose> | null } //eslint-disable-line no-var
 }
 
 const MONGODB_URI = process.env.MONGODB_URI!

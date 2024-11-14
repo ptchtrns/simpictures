@@ -19,112 +19,8 @@ import "server-only"
 import { SendMailClient } from "zeptomail";
 import ejs from 'ejs';
 
-import pictureRejectedTemplate from '../emailTemplates/pictureRejected.html'
-import pictureAcceptedTemplate from '../emailTemplates/pictureAccepted.html'
 import emailConfirmTemplate from '../emailTemplates/emailConfirm.html'
 import passwordResetTemplate from '../emailTemplates/passwordReset.html'
-
-export async function sendPictureRejectionEmail(email: string, imageUrl: string, username: string, reason: string){
-  return
-  try{
-    
-    // Define the dynamic content
-    const replacements = {
-      username,
-      imageUrl,
-      reason,
-    }
-
-    const htmlContent = ejs.render(pictureRejectedTemplate, replacements);
-
-    if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
-      return console.log("aws client problem i think")
-    }
-    
-    const params = {
-      Source: "notifications@simpictures.com",
-      Destination: {
-          ToAddresses: [
-              'ptchtrns@gmail.com'
-          ]
-      },
-      Message: {
-        Subject: {
-          Data: 'Your picture has been rejected',
-          Charset: 'UTF-8'
-        },
-        Body: {
-          Html: {
-            Data: htmlContent,
-            Charset: 'UTF-8'
-          },
-          Text: {
-            Data: `
-              Dear ${username}, Thank you so much for your submission. Unfortunately, your picture has been rejected by the moderators. The reason is: ${reason}
-            `,
-            Charset: 'UTF-8'
-          }
-        }
-      }
-    }
-
-/*     const ses = new SESClient({ region: "eu-west-1" }); // Ireland
-    const command = new SendEmailCommand(params);
-    await ses.send(command); */
-
-  }catch(e) {console.log(e)}
-}
-
-export async function sendPictureAcceptanceEmail(email: string, imageUrl: string, username: string, pictureId: string){
-  return
-  try{
-
-    // Define the dynamic content
-    const replacements = {
-      username,
-      imageUrl,
-      pictureId,
-    }
-
-    const htmlContent = ejs.render(pictureAcceptedTemplate, replacements);
-
-    if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
-      return console.log("aws client problem i think")
-    }
-    
-    const params = {
-      Source: "notifications@simpictures.com",
-      Destination: {
-          ToAddresses: [
-              'ptchtrns@gmail.com'
-          ]
-      },
-      Message: {
-        Subject: {
-          Data: 'Your picture has been accepted',
-          Charset: 'UTF-8'
-        },
-        Body: {
-          Html: {
-            Data: htmlContent,
-            Charset: 'UTF-8'
-          },
-          Text: {
-            Data: `
-              Dear ${username}, Thank you so much for your submission! Your picture has been accepted by the moderators. You can check it out in your profile: https://app.simpictures.com/user/${username}/.
-            `,
-            Charset: 'UTF-8'
-          }
-        }
-      }
-    }
-
-/*     const ses = new SESClient({ region: "eu-west-1" }); // Ireland
-    const command = new SendEmailCommand(params);
-    await ses.send(command); */
-
-  }catch(e) {console.log(e)}
-}
 
 export async function sendConfirmEmailLink(email: string, username: string, emailKey: string){
     // Define the dynamic content
@@ -160,7 +56,7 @@ export async function sendConfirmEmailLink(email: string, username: string, emai
         ],
         "subject": "Confirm your e-mail",
         "htmlbody": htmlContent,
-    }).catch((error: any) => console.log("E-mail send error"));
+    }).catch((error: Error) => console.log("E-mail send error: "+error));
 }
 
 export async function sendResetLinkEmail(email: string, username: string, resetKey: string){
@@ -197,5 +93,5 @@ export async function sendResetLinkEmail(email: string, username: string, resetK
         ],
         "subject": "Reset your password",
         "htmlbody": htmlContent,
-    }).catch((error: any) => console.log("E-mail send error"));
+    }).catch((error: Error) => console.log("E-mail send error: "+error));
 }

@@ -1,10 +1,10 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import { ChangeEvent, FocusEventHandler, useEffect, useState } from 'react'
 
-import { useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import FormMessage from '../FormMessage'
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 
 export default function StyledInput({
   icon,
@@ -29,7 +29,7 @@ export default function StyledInput({
   withCount = false,
   onKeyDown,
 }: {
-  icon: any
+  icon: IconDefinition
   className?: string
   type: string
   placeholder: string
@@ -38,12 +38,12 @@ export default function StyledInput({
   maxLength?: number
   defaultValue?: string
   value?: string
-  onChange?: any
+  onChange?: (e: ChangeEvent<HTMLInputElement>) => void
   autoComplete?: string
   required?: boolean
   disabled?: boolean
   message?: string
-  onFocus?: React.FocusEventHandler<HTMLInputElement>
+  onFocus?: FocusEventHandler<HTMLInputElement>
   onBlur?: () => void,
   contrast?: boolean,
   noBottomMargin?: boolean,
@@ -53,12 +53,10 @@ export default function StyledInput({
 }) {
   const [inputValue, setInputValue] = useState(defaultValue)
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value
     setInputValue(newValue)
-    if (onChange) {
-      onChange(newValue)
-    }
+    if (onChange) onChange(e)
   }
 
   useEffect(() => {

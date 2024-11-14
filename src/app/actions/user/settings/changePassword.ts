@@ -1,32 +1,34 @@
 "use server"
 
-import { z, ZodError } from "zod";
-import { AuthCheck, checkAuth } from "../../auth/checkAuth";
+import { z } from "zod";
 import bcrypt from "bcryptjs";
-import isaac from "isaac"
 import pgConnect from "@/lib/pgConnect";
-import logger from "@/lib/logger";
 import setPassword from "@/lib/setPassword";
+import handleValidationError from "@/lib/handleValidationError";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import resetFields from "@/lib/resetFields";
 
-export default async function changePassword(prevState: any, formData: FormData){
+type ChangePasswordState = {
+  oldPassword: string
+  newPassword: string
+  repeatNewPassword: string
+  result: string
+}
+
+export default async function changePassword(prevState: ChangePasswordState, formData: FormData){
+  let newState = resetFields(prevState)
+
   const oldPassword: string = formData.get("oldPassword") as string
   const newPassword: string = formData.get("newPassword") as string
   const repeatNewPassword: string = formData.get("repeatNewPassword") as string
 
-  const user: AuthCheck | null = await checkAuth();
+  const user = await internal_checkAuth();
 
   const client = await pgConnect()
 
-  const errors: any = {
-    oldPassword: "",
-    newPassword: "",
-    repeatNewPassword: "",
-    result: ""
-  }
-
   if(!user){
-    errors.result = "You are not authorized to perform this action."
-    return errors
+    newState.result = "You are not authorized to perform this action."
+    return { ...newState }
   }
 
 
@@ -50,14 +52,14 @@ export default async function changePassword(prevState: any, formData: FormData)
     const passwordMatches = bcrypt.compareSync(oldPassword, userPassword);
   
     if (!passwordMatches) {
-      errors.oldPassword = "Incorrect password"
-      return errors
+      newState.oldPassword = "Incorrect password"
+      return { ...newState }
     }
 
   }catch(error){
     console.log("Error comparing passwords: ", error)
-    errors.result = "Error comparing passwords"
-    return errors
+    newState.result = "Error comparing passwords"
+    return { ...newState }
   }
 
   try {
@@ -67,29 +69,18 @@ export default async function changePassword(prevState: any, formData: FormData)
       repeatNewPassword: repeatNewPassword
     })
   } catch (error) {
-    if (error instanceof ZodError) {
-      // Handle validation errors
-      error.errors.forEach((err) => {
-        const field = err.path[0];
-        errors[field] = err.message;
-      });
-      console.log(errors)
-      return errors
-    } else {
-      errors.result = "An unexpected error occurred during validation.";
-      console.log("An unexpected error occurred during validation: ", errors)
-      return errors
-    }
+    newState = handleValidationError(error, newState);
+    return { ...newState }
   }
 
   try{
     await setPassword(user.id, newPassword)
   }catch(error){
-    errors.result = "An unexpected error occurred during setting your new password.";
-    console.log("An unexpected error occurred during setting a new password: ", errors)
-    return errors
+    newState.result = "An unexpected error occurred during setting your new password.";
+    console.log("An unexpected error occurred during setting a new password: ", error)
+    return { ...newState }
   }
 
-  errors.result = "success"
-  return errors
+  newState.result = "success"
+  return { ...newState }
 }

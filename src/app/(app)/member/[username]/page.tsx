@@ -5,11 +5,10 @@
 
 import type { Metadata } from 'next'
 
-import { checkAuth } from '../../../actions/auth/checkAuth'
 import { getUser } from '@/app/actions/user/getUser'
 import { redirect } from 'next/navigation'
 import NoUser from './no-user'
-import ListPictures from '../../components/picture/listPictures'
+import ListPictures from '../../components/picture/ListPictures'
 import { getBannerUrlByUuid, isBannerColor, pfpWithPreview } from '@/lib/profileImages'
 import Image from 'next/image'
 import { blurHashToDataURL } from '@/lib/pixelsToBase64'
@@ -20,19 +19,17 @@ import ReadMore from '@/app/components/ReadMore'
 import { Interweave } from 'interweave'
 import { polyfill } from 'interweave-ssr';
 import { MemberLinkButton } from './MemberClientComponents'
+import { internal_checkAuth } from '@/lib/internalCheckAuth'
+import CheckAuth from '@/lib/types/CheckAuth'
 
 polyfill(); // used to make interweave work on server side. do not remove
 
-interface HomeProps {
-  params: { username: string }
-}
-
-export async function generateMetadata({params}: HomeProps): Promise<Metadata> {
-  const username: string = params.username
+export async function generateMetadata({params}: { params: Promise<{ username: string }> }): Promise<Metadata> {
+  const username: string = (await params).username
   
   let userObject
 
-  const user: any = await checkAuth()
+  const user: CheckAuth | null = await internal_checkAuth()
   if(!user && !username){ // if no user and no username in url
     return {
       title: "No such user found"
@@ -70,13 +67,12 @@ export async function generateMetadata({params}: HomeProps): Promise<Metadata> {
   }
 }
 
-export default async function Page({params}: HomeProps) {
-  const username: string = params.username
+export default async function Page({params}: { params: Promise<{ username: string }> }) {
+  const username: string = (await params).username
   
-  let userObject
   let sameUserMode: boolean;
 
-  const user: any = await checkAuth()
+  const user: CheckAuth | null = await internal_checkAuth()
   if(!user && !username){ // if no user and no username in url
     return (
       <div className="">
@@ -88,7 +84,7 @@ export default async function Page({params}: HomeProps) {
     return redirect('/member/'+user.username)
   }
   const result = await getUser(username, 'username')
-  userObject = result ? JSON.parse(result) : null
+  const userObject = result ? JSON.parse(result) : null
   if(!userObject || userObject.status === "banned"){ // if there is not such user or user is banned, show no user
     return (
       <div className="">

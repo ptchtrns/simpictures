@@ -8,18 +8,18 @@ export const metadata: Metadata = {
 }
 
 interface HomeProps {
-  searchParams: {
+  searchParams: Promise<{
     emailKey: string | null;
     email: string | null;
-  };
+  }>;
 }
 
 export default async function Page({searchParams}: HomeProps){
   const client = await pgConnect()
 
-  const email: string = searchParams.email ?? ""
+  const email: string = (await searchParams).email ?? ""
 
-  const emailKey: string = searchParams.emailKey ?? ""
+  const emailKey: string = (await searchParams).emailKey ?? ""
 
   const Data = z.object({
     email: z.string().min(2, { message: "Data outdated or incorrect" }).max(75, { message: "Data outdated or incorrect" }).email({message: "Data outdated or incorrect"}),
@@ -29,7 +29,7 @@ export default async function Page({searchParams}: HomeProps){
   let result
 
   try {
-    const validatedFields = Data.parse({
+    Data.parse({
       email: email,
       emailKey: emailKey,
     })
@@ -51,6 +51,7 @@ export default async function Page({searchParams}: HomeProps){
     }
   } catch (error) {
     result = "Error checking and setting user when confirming email on sign up."
+    console.log(error)
   }
 
   if(result){

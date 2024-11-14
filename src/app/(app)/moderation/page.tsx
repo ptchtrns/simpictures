@@ -2,11 +2,12 @@
  * This is the page for member data on member page
  */
 
+import { internal_checkAuth } from '@/lib/internalCheckAuth'
+import CheckAuth from '@/lib/types/CheckAuth'
 import { redirect } from 'next/navigation'
-import { checkAuth } from '@/app/actions/auth/checkAuth'
 
-export default async function MemberData() {
-  const user: any = await checkAuth()
+export default async function Page() {
+  const user: CheckAuth | null = await internal_checkAuth()
   if(!user || user.status !== "moderator"){ // if no user and no username in url
     return redirect('/auth/')
   }
