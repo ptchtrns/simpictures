@@ -2,7 +2,7 @@ import { faAngleLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 
-export default function AuthBackButton({href}: {href: string}) {
+export default function AuthBackButton({ href }: { href: string }) {
   return (
     <>
       <div className="relative h-12 py-2 mb-3">
@@ -14,5 +14,5 @@ export default function AuthBackButton({href}: {href: string}) {
         </Link>
       </div>
     </>
-  )
+  );
 }

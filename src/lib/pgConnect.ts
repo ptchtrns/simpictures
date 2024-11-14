@@ -1,19 +1,19 @@
-import "server-only"
+import "server-only";
 
-import { Pool, PoolClient } from 'pg';
+import { Pool, PoolClient } from "pg";
 
 // Use a global variable to maintain the cached connection
 declare global {
-    var pgPool: { conn: PoolClient | null; promise: Promise<PoolClient> | null }; //eslint-disable-line no-var
+  var pgPool: { conn: PoolClient | null; promise: Promise<PoolClient> | null }; //eslint-disable-line no-var
 }
 
 // PostgreSQL connection string
 const POSTGRESQL_URI = process.env.SUPABASE!;
 
 if (!POSTGRESQL_URI) {
-    throw new Error(
-        'Please define the SUPABASE environment variable inside .env.local'
-    );
+  throw new Error(
+    "Please define the SUPABASE environment variable inside .env.local",
+  );
 }
 
 // Create a cached object to store the connection and promise
@@ -34,13 +34,15 @@ async function pgConnect() {
     cached.promise = new Pool({
       connectionString: POSTGRESQL_URI,
       ssl: {
-        rejectUnauthorized: false
+        rejectUnauthorized: false,
       },
       idleTimeoutMillis: 0,
-    }).connect().then((client) => {
-      // Return the client after a successful connection
-      return client;
-    });
+    })
+      .connect()
+      .then((client) => {
+        // Return the client after a successful connection
+        return client;
+      });
   }
 
   try {

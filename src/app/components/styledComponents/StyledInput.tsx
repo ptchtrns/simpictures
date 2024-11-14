@@ -1,10 +1,10 @@
-'use client'
+"use client";
 
-import { ChangeEvent, FocusEventHandler, useEffect, useState } from 'react'
+import { ChangeEvent, FocusEventHandler, useEffect, useState } from "react";
 
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import FormMessage from '../FormMessage'
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import FormMessage from "../FormMessage";
+import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 
 export default function StyledInput({
   icon,
@@ -29,51 +29,51 @@ export default function StyledInput({
   withCount = false,
   onKeyDown,
 }: {
-  icon: IconDefinition
-  className?: string
-  type: string
-  placeholder: string
-  id: string
-  name: string
-  maxLength?: number
-  defaultValue?: string
-  value?: string
-  onChange?: (e: ChangeEvent<HTMLInputElement>) => void
-  autoComplete?: string
-  required?: boolean
-  disabled?: boolean
-  message?: string
-  onFocus?: FocusEventHandler<HTMLInputElement>
-  onBlur?: () => void,
-  contrast?: boolean,
-  noBottomMargin?: boolean,
-  label?: string,
-  withCount?: boolean,
-  onKeyDown?: React.KeyboardEventHandler
+  icon: IconDefinition;
+  className?: string;
+  type: string;
+  placeholder: string;
+  id: string;
+  name: string;
+  maxLength?: number;
+  defaultValue?: string;
+  value?: string;
+  onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
+  autoComplete?: string;
+  required?: boolean;
+  disabled?: boolean;
+  message?: string;
+  onFocus?: FocusEventHandler<HTMLInputElement>;
+  onBlur?: () => void;
+  contrast?: boolean;
+  noBottomMargin?: boolean;
+  label?: string;
+  withCount?: boolean;
+  onKeyDown?: React.KeyboardEventHandler;
 }) {
-  const [inputValue, setInputValue] = useState(defaultValue)
+  const [inputValue, setInputValue] = useState(defaultValue);
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const newValue = e.target.value
-    setInputValue(newValue)
-    if (onChange) onChange(e)
-  }
+    const newValue = e.target.value;
+    setInputValue(newValue);
+    if (onChange) onChange(e);
+  };
 
   useEffect(() => {
-    setInputValue(defaultValue)
-  }, [defaultValue])
+    setInputValue(defaultValue);
+  }, [defaultValue]);
 
   return (
     <>
       {label && (
         <label htmlFor={id} className="block mb-2">
           {label}
-          { required &&
+          {required && (
             <>
               &nbsp;
               <span className="text-color-warning">*</span>
             </>
-          }
+          )}
         </label>
       )}
       <div className={noBottomMargin ? "" : "mb-4"}>
@@ -100,12 +100,15 @@ export default function StyledInput({
             onBlur={onBlur}
             onKeyDown={onKeyDown}
           />
-          { withCount &&
-            <div className="absolute right-2 bottom-2 text-xs text-color-secondary"><span id="current">{inputValue?.length}</span><span id="maximum">/{maxLength}</span></div>
-          }
+          {withCount && (
+            <div className="absolute right-2 bottom-2 text-xs text-color-secondary">
+              <span id="current">{inputValue?.length}</span>
+              <span id="maximum">/{maxLength}</span>
+            </div>
+          )}
         </div>
         <FormMessage>{message}</FormMessage>
       </div>
     </>
-  )
+  );
 }

@@ -10,9 +10,11 @@ export async function GET(req: NextRequest) {
     const commentId = Number(searchParams.get("comment_id"));
     const skip = Number(searchParams.get("skip")) || 0;
     const limit = Number(searchParams.get("limit")) || 10;
-    const client = await pgConnect()
+    const client = await pgConnect();
     const user = await internal_checkAuth();
-    const replies: pgComment[] = (await client.query(`
+    const replies: pgComment[] = (
+      await client.query(
+        `
       SELECT
         comment.id AS id,
         comment.created_at AS created_at,
@@ -41,22 +43,38 @@ export async function GET(req: NextRequest) {
       ORDER BY comment.created_at ASC
       OFFSET $2
       LIMIT $3
-    `, [commentId,skip,limit,user?.id,])).rows
-    const more: boolean = (await client.query(`
+    `,
+        [commentId, skip, limit, user?.id],
+      )
+    ).rows;
+    const more: boolean = (
+      await client.query(
+        `
       SELECT (SELECT COUNT(*)
         FROM comments
         WHERE original_reply_to = $1 AND is_reply = true) - $2 > $3 AS more;
-    `, [commentId,skip,limit,])).rows[0]["more"];
+    `,
+        [commentId, skip, limit],
+      )
+    ).rows[0]["more"];
     // check user ban
-    const updatedReplies = replies.map(comment => {
+    const updatedReplies = replies.map((comment) => {
       if (comment.user_status === "banned") {
-        return { ...comment, user_username: "banned", user_pfp: null, user_pfp_preview_hash: null };
+        return {
+          ...comment,
+          user_username: "banned",
+          user_pfp: null,
+          user_pfp_preview_hash: null,
+        };
       }
       return comment;
     });
-    return NextResponse.json({replies: updatedReplies, more});
+    return NextResponse.json({ replies: updatedReplies, more });
   } catch (error) {
-    console.error('Error fetching comments:', error);
-    return NextResponse.json({ error: 'Error fetching comments' }, { status: 500 });
+    console.error("Error fetching comments:", error);
+    return NextResponse.json(
+      { error: "Error fetching comments" },
+      { status: 500 },
+    );
   }
 }

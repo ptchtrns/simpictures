@@ -1,15 +1,15 @@
-import type { Config } from 'tailwindcss'
+import type { Config } from "tailwindcss";
 
 const config: Config = {
   content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-mulish)']
+        sans: ["var(--font-mulish)"],
       },
       colors: {
         bw6: "#F9F9F9", // black-white 6
@@ -30,10 +30,10 @@ const config: Config = {
         reddest: "#C31616",
         green: "#3EB833",
         greener: "#37A32E",
-        greenest: "#309027"
-      }
+        greenest: "#309027",
+      },
     },
   },
   plugins: [],
-}
-export default config
+};
+export default config;

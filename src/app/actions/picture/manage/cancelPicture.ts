@@ -1,32 +1,42 @@
-"use server"
+"use server";
 
 import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 
-export default async function cancelPicture (id: string) {
-  const user = await internal_checkAuth()
-  const client = await pgConnect()
+export default async function cancelPicture(id: string) {
+  const user = await internal_checkAuth();
+  const client = await pgConnect();
 
-  if(!user){
+  if (!user) {
     return false;
   }
 
-  try{
-    const picture = (await client.query(`SELECT image, user_id FROM pictures WHERE id = $1`, [id])).rows[0]
+  try {
+    const picture = (
+      await client.query(`SELECT image, user_id FROM pictures WHERE id = $1`, [
+        id,
+      ])
+    ).rows[0];
 
-    if(!picture){ // if there is no such picture
+    if (!picture) {
+      // if there is no such picture
       return false;
     }
 
-    if(picture.user_id !== user.id && user.status !== "moderator"){ // if user is not the same or not moderator
+    if (picture.user_id !== user.id && user.status !== "moderator") {
+      // if user is not the same or not moderator
       return false;
     }
 
-    await client.query(`DELETE FROM pictures WHERE id = $1`, [id])
+    await client.query(`DELETE FROM pictures WHERE id = $1`, [id]);
 
-    if(!process.env.AWS_REGION || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY){
+    if (
+      !process.env.AWS_REGION ||
+      !process.env.AWS_ACCESS_KEY_ID ||
+      !process.env.AWS_SECRET_ACCESS_KEY
+    ) {
       return false;
     }
 
@@ -34,23 +44,22 @@ export default async function cancelPicture (id: string) {
       region: process.env.AWS_REGION,
       credentials: {
         accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
-      }
-    })
-  
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+      },
+    });
+
     const params = {
       Bucket: "simpictures-media",
-      Key: `${picture.image}.jpg`
-    }
-  
-    const command = new DeleteObjectCommand(params)
-    await s3client.send(command)
+      Key: `${picture.image}.jpg`,
+    };
 
-    logger.info(`${user.username} | picture_cancel`)
+    const command = new DeleteObjectCommand(params);
+    await s3client.send(command);
+
+    logger.info(`${user.username} | picture_cancel`);
 
     return true;
-  }catch(err: unknown){
-    return console.log("picture cancel error: "+err)
+  } catch (err: unknown) {
+    return console.log("picture cancel error: " + err);
   }
-  
 }

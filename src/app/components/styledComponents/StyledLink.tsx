@@ -1,16 +1,34 @@
-"use client"
+"use client";
 
-import { faEnvelope, faLink } from "@fortawesome/free-solid-svg-icons"
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import Link from "next/link"
-import { ReactNode } from "react"
+import { faEnvelope, faLink } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Link from "next/link";
+import { ReactNode } from "react";
 
-export function StyledLink({children, href, className, isExternal, withIcon}: {children: ReactNode, href: string, className?: string, isExternal?: boolean, withIcon?: boolean}){
-  return(
+export function StyledLink({
+  children,
+  href,
+  className,
+  isExternal,
+  withIcon,
+}: {
+  children: ReactNode;
+  href: string;
+  className?: string;
+  isExternal?: boolean;
+  withIcon?: boolean;
+}) {
+  return (
     <>
-      <Link className={`text-bd2 hover:text-bd1 ${className}`} href={href} {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-        { children }
-        { withIcon &&
+      <Link
+        className={`text-bd2 hover:text-bd1 ${className}`}
+        href={href}
+        {...(isExternal
+          ? { target: "_blank", rel: "noopener noreferrer" }
+          : {})}
+      >
+        {children}
+        {withIcon && (
           <>
             &nbsp;
             <FontAwesomeIcon
@@ -18,8 +36,8 @@ export function StyledLink({children, href, className, isExternal, withIcon}: {c
               className=""
             />
           </>
-        }
+        )}
       </Link>
     </>
-  )
+  );
 }

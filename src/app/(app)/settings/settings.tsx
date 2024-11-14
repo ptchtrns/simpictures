@@ -1,41 +1,69 @@
-"use client"
+"use client";
 
 import MenuViewContent from "@/app/components/MenuViewContent";
 import MenuViewList from "@/app/components/MenuViewList";
 import MenuViewWrapper from "@/app/components/MenuViewWrapper";
 import Modal from "@/app/components/Modal";
-import { StyledVerticalMenuButton, StyledVerticalMenuButtonLink } from "@/app/components/styledComponents/NavigationBar";
+import {
+  StyledVerticalMenuButton,
+  StyledVerticalMenuButtonLink,
+} from "@/app/components/styledComponents/NavigationBar";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
-import { faCheck, faCircleInfo, faGear, faTicket, faUser } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCheck,
+  faCircleInfo,
+  faGear,
+  faTicket,
+  faUser,
+} from "@fortawesome/free-solid-svg-icons";
 import { usePathname } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
 
-export default function Settings ({children}: {children: ReactNode}) {
-  const [modal, setModal] = useState(false)
-  const pathname = usePathname()
-  const [currentPage, setCurrentPage] = useState("Menu")
+export default function Settings({ children }: { children: ReactNode }) {
+  const [modal, setModal] = useState(false);
+  const pathname = usePathname();
+  const [currentPage, setCurrentPage] = useState("Menu");
   useEffect(() => {
-    switch(pathname) {
+    switch (pathname) {
       case "/settings/profile":
-        setCurrentPage("Profile")
-        break
+        setCurrentPage("Profile");
+        break;
       case "/settings/account":
-        setCurrentPage("Account")
-        break
+        setCurrentPage("Account");
+        break;
       default:
-        setCurrentPage("Menu")
-        break
+        setCurrentPage("Menu");
+        break;
     }
-  }, [pathname])
-  return(
+  }, [pathname]);
+  return (
     <>
       <MenuViewWrapper>
         <MenuViewList currentPage={currentPage}>
-          <StyledVerticalMenuButtonLink icon={faUser} href="/settings/profile" text="Profile" isExternal={false} />
-          <StyledVerticalMenuButtonLink icon={faGear} href="/settings/account" text="Account" isExternal={false} />
-          <StyledVerticalMenuButton icon={faTicket} onClick={() => setModal(true)} text="Support" />
-          <StyledVerticalMenuButtonLink icon={faCircleInfo} href="https://www.simpictures.com/docs/" text="Info" isExternal={false} />
+          <StyledVerticalMenuButtonLink
+            icon={faUser}
+            href="/settings/profile"
+            text="Profile"
+            isExternal={false}
+          />
+          <StyledVerticalMenuButtonLink
+            icon={faGear}
+            href="/settings/account"
+            text="Account"
+            isExternal={false}
+          />
+          <StyledVerticalMenuButton
+            icon={faTicket}
+            onClick={() => setModal(true)}
+            text="Support"
+          />
+          <StyledVerticalMenuButtonLink
+            icon={faCircleInfo}
+            href="https://www.simpictures.com/docs/"
+            text="Info"
+            isExternal={false}
+          />
         </MenuViewList>
         <MenuViewContent>
           <div className="block-element with-border px-6 py-8 w-full">
@@ -45,10 +73,21 @@ export default function Settings ({children}: {children: ReactNode}) {
       </MenuViewWrapper>
       <Modal isOpen={modal}>
         <h2 className="text-2xl font-bold dark:text-white mb-2">Need help?</h2>
-        <p className="dark:text-white"><StyledLink isExternal href="mailto:support@simpictures.com">Reach out</StyledLink> at <span className="font-bold">support@simpictures.com</span></p>
+        <p className="dark:text-white">
+          <StyledLink isExternal href="mailto:support@simpictures.com">
+            Reach out
+          </StyledLink>{" "}
+          at <span className="font-bold">support@simpictures.com</span>
+        </p>
         <p>Support will help with your matter as soon as possible.</p>
-        <StyledButton text="Ok" icon={faCheck} onClick={() => setModal(false)} buttonClassName="btn btn-green" className="text-white mt-4 inline-block" />
+        <StyledButton
+          text="Ok"
+          icon={faCheck}
+          onClick={() => setModal(false)}
+          buttonClassName="btn btn-green"
+          className="text-white mt-4 inline-block"
+        />
       </Modal>
     </>
-  )
+  );
 }

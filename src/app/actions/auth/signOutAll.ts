@@ -7,10 +7,8 @@ import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 
-
-
 export async function signOutAll() {
-  const client = await pgConnect()
+  const client = await pgConnect();
   try {
     const user = await internal_checkAuth();
 
@@ -36,17 +34,18 @@ export async function signOutAll() {
 
     const decoded: DecodedJWT = await jose.jwtVerify(
       userSessionCookie.value,
-      new TextEncoder().encode(jwtSecretKey)
+      new TextEncoder().encode(jwtSecretKey),
     ); // check if jwt in it is correct
 
-    await client.query("DELETE FROM sessions WHERE user_id = $1", [decoded.payload.user_id])
+    await client.query("DELETE FROM sessions WHERE user_id = $1", [
+      decoded.payload.user_id,
+    ]);
 
     cookieStore.delete("jwt");
 
-    logger.info(`${user?.username && "unknown"} | sign_out_all`)
+    logger.info(`${user?.username && "unknown"} | sign_out_all`);
   } catch (e) {
     return { message: "Failed to log out: " + e };
   }
   redirect("/auth/");
 }
-

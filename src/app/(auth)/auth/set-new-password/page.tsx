@@ -1,11 +1,11 @@
-import { internal_checkAuth } from "@/lib/internalCheckAuth"
-import { redirect } from 'next/navigation'
-import NewPasswordForm from "./resetPasswordForm"
-import { Metadata } from "next"
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import { redirect } from "next/navigation";
+import NewPasswordForm from "./ResetPasswordForm";
+import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Set new password"
-}
+  title: "Set new password",
+};
 
 interface HomeProps {
   searchParams: Promise<{
@@ -14,24 +14,24 @@ interface HomeProps {
   }>;
 }
 
-export default async function Page({searchParams}: HomeProps){
-  const user = await internal_checkAuth()
+export default async function Page({ searchParams }: HomeProps) {
+  const user = await internal_checkAuth();
 
-  if(user){
-      redirect('/member')
+  if (user) {
+    redirect("/member");
   }
 
-  const resetKey: string = (await searchParams).resetKey ?? ""
+  const resetKey: string = (await searchParams).resetKey ?? "";
 
-  const email: string = (await searchParams).email ?? ""
+  const email: string = (await searchParams).email ?? "";
 
-  if(resetKey === "" || email === ""){
-    redirect('/auth')
+  if (resetKey === "" || email === "") {
+    redirect("/auth");
   }
 
-  return(
+  return (
     <>
       <NewPasswordForm email={email} resetKey={resetKey} />
     </>
-  )
+  );
 }

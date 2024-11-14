@@ -2,38 +2,39 @@
     Log interface and model
 */
 
-import mongoose from 'mongoose'
+import mongoose from "mongoose";
 
-export interface Log extends mongoose.Document  {
-    level: number;
-    time: Date;
-    pid: number;
-    hostname: string;
-    msg: string;
+export interface Log extends mongoose.Document {
+  level: number;
+  time: Date;
+  pid: number;
+  hostname: string;
+  msg: string;
 }
 
 const logSchema = new mongoose.Schema<Log>({
-    level: {
-        type: Number,
-        required: true,
-    },
-    time:{
-      type: Date,
-      required: true,
-      default: Date.now,
-    },
-    pid: {
-      type: Number,
-      required: true,
-    },
-    hostname: {
-        type: String,
-        required: true,
-    },
-    msg: {
-      type: String,
-      required: true,
-    }
+  level: {
+    type: Number,
+    required: true,
+  },
+  time: {
+    type: Date,
+    required: true,
+    default: Date.now,
+  },
+  pid: {
+    type: Number,
+    required: true,
+  },
+  hostname: {
+    type: String,
+    required: true,
+  },
+  msg: {
+    type: String,
+    required: true,
+  },
 });
 
-export const LogModel = mongoose.models.Log || mongoose.model<Log>('Log', logSchema);
+export const LogModel =
+  mongoose.models.Log || mongoose.model<Log>("Log", logSchema);

@@ -1,17 +1,17 @@
-import "server-only"
+import "server-only";
 
-import pino from 'pino'
-import 'pino-mongodb';
+import pino from "pino";
+import "pino-mongodb";
 
 const transport = pino.transport({
-  target: 'pino-mongodb',
-  level: 'info',
+  target: "pino-mongodb",
+  level: "info",
   options: {
     uri: process.env.MONGODB_URI,
-    collection: 'logs'
-  }
-})
+    collection: "logs",
+  },
+});
 
-const logger = pino(transport)
+const logger = pino(transport);
 
-export default logger
+export default logger;

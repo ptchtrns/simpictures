@@ -1,7 +1,7 @@
-"use server"
+"use server";
 
-import { SubmissionData } from "@/app/types/forms/upload"
-import resetFields from "@/lib/resetFields"
+import { SubmissionData } from "@/app/types/forms/upload";
+import resetFields from "@/lib/resetFields";
 import { z } from "zod";
 import getDistanceBetweenAirports from "@/app/actions/picture/distance";
 import pgConnect from "@/lib/pgConnect";
@@ -13,106 +13,157 @@ import handleValidationError from "@/lib/handleValidationError";
 /**
  * Accept, reject or request edits for a user's submission
  * @param formData
- * @param prevState 
- * @returns 
+ * @param prevState
+ * @returns
  */
-export default async function submission(prevState: SubmissionData, formData: FormData){
-  let newState = resetFields(prevState)
+export default async function submission(
+  prevState: SubmissionData,
+  formData: FormData,
+) {
+  let newState = resetFields(prevState);
 
-  const user = await internal_checkAuth()
+  const user = await internal_checkAuth();
 
-  const client = await pgConnect()
+  const client = await pgConnect();
 
-  if(!user || user.status !== "moderator"){
-    newState.message = "Unauthorized to perform this action"
-    return { ...newState }
+  if (!user || user.status !== "moderator") {
+    newState.message = "Unauthorized to perform this action";
+    return { ...newState };
   }
 
-  const pictureId: number | null = formData.get("pictureId") ? Number(formData.get("pictureId")) : null;
-  const aircraft: number | null = formData.get("aircraft") ? Number(formData.get("aircraft")) : null;
+  const pictureId: number | null = formData.get("pictureId")
+    ? Number(formData.get("pictureId"))
+    : null;
+  const aircraft: number | null = formData.get("aircraft")
+    ? Number(formData.get("aircraft"))
+    : null;
   const aircraftReg = (formData.get("aircraftReg") ?? "") as string;
-  const airline: number | null = formData.get("airline") ? Number(formData.get("airline")) : null;
-  const departureId: number | null = formData.get("departure") ? Number(formData.get("departure")) : null;
-  const arrivalId: number | null = formData.get("arrival") ? Number(formData.get("arrival")) : null;;
+  const airline: number | null = formData.get("airline")
+    ? Number(formData.get("airline"))
+    : null;
+  const departureId: number | null = formData.get("departure")
+    ? Number(formData.get("departure"))
+    : null;
+  const arrivalId: number | null = formData.get("arrival")
+    ? Number(formData.get("arrival"))
+    : null;
   const flightNumber = formData.get("flightNumber") ?? "";
   const callsign = formData.get("callsign") ?? "";
-  const flightTime = formData.get("flightTime") !== "" ? formData.get("flightTime") : "0000";
+  const flightTime =
+    formData.get("flightTime") !== "" ? formData.get("flightTime") : "0000";
   const locationPrefix = formData.get("locationPrefix");
-  const locationId: number | null = formData.get("locationAirport") ? Number(formData.get("locationAirport")) : null;
+  const locationId: number | null = formData.get("locationAirport")
+    ? Number(formData.get("locationAirport"))
+    : null;
   const locationString = formData.get("locationString") ?? "";
-  const addons: (number | null)[] = (formData.getAll("addons")).filter(addon => addon).map(addon => addon ? Number(addon) : null);
+  const addons: (number | null)[] = formData
+    .getAll("addons")
+    .filter((addon) => addon)
+    .map((addon) => (addon ? Number(addon) : null));
   const description = formData.get("description") as string;
   const submissionMessage = (formData.get("submissionMessage") ?? "") as string;
   const action = formData.get("action");
 
-  const picture = (await client.query(`SELECT id, image, user_id FROM pictures WHERE id = $1`, [pictureId])).rows[0]
-  if(!picture) {
-    newState.message = "Picture not found"
-    return { ...newState }
+  const picture = (
+    await client.query(
+      `SELECT id, image, user_id FROM pictures WHERE id = $1`,
+      [pictureId],
+    )
+  ).rows[0];
+  if (!picture) {
+    newState.message = "Picture not found";
+    return { ...newState };
   }
-  if(picture.moderation_status) {
-    newState.message = "Decision already taken"
-    return { ...newState }
+  if (picture.moderation_status) {
+    newState.message = "Decision already taken";
+    return { ...newState };
   }
-  const byUser = (await client.query(`SELECT email, username FROM users WHERE id = $1`, [picture.user_id])).rows[0]
+  const byUser = (
+    await client.query(`SELECT email, username FROM users WHERE id = $1`, [
+      picture.user_id,
+    ])
+  ).rows[0];
 
-  async function reject(){
-
+  async function reject() {
     const Data = z.object({
       pictureId: z.number(),
-      submissionMessage: z.string().max(200, { message: "Subumission message must be 200 or less characters long" }),
+      submissionMessage: z.string().max(200, {
+        message: "Subumission message must be 200 or less characters long",
+      }),
     });
-  
+
     try {
       Data.parse({
         pictureId: pictureId,
         submissionMessage: submissionMessage,
-      })
+      });
     } catch (error) {
       newState = handleValidationError(error, newState);
-      return { ...newState }
+      return { ...newState };
     }
 
-    await client.query(`UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1 WHERE id = $2`, [submissionMessage,pictureId])
+    await client.query(
+      `UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1 WHERE id = $2`,
+      [submissionMessage, pictureId],
+    );
 
-    newState.message = "success"
+    newState.message = "success";
 
-    return { ...newState }
-
+    return { ...newState };
   }
 
-  async function accept(){
-
+  async function accept() {
     const Data = z.object({
       pictureId: z.number(),
       aircraft: z.number().nullable(),
-      aircraftReg: z.string().max(8, { message: "Aircraft registration number must be 8 or less characters long" }),
+      aircraftReg: z.string().max(8, {
+        message:
+          "Aircraft registration number must be 8 or less characters long",
+      }),
       airline: z.number().nullable(),
       departureId: z.number().nullable(),
       arrivalId: z.number().nullable(),
-      flightNumber: z.string().max(8, { message: "Flight number must be 200 or less characters long" }),
-      callsign: z.string().max(8, { message: "Callsign must be 200 or less characters long" }),
-      flightTime: z.string().regex(/^[0-9]{4}$/, { message: "Block time must be exactly 4 digits long (0-9)" }),
-      locationPrefix: z.enum([
-        "ramp",
-        "taxi",
-        "takeOff",
-        "landing",
-        "goAround",
-        "approach",
-        "climb",
-        "descend",
-        "cruise",
-      ], { message: "Location prefix is incorrect" }),
+      flightNumber: z.string().max(8, {
+        message: "Flight number must be 200 or less characters long",
+      }),
+      callsign: z
+        .string()
+        .max(8, { message: "Callsign must be 200 or less characters long" }),
+      flightTime: z.string().regex(/^[0-9]{4}$/, {
+        message: "Block time must be exactly 4 digits long (0-9)",
+      }),
+      locationPrefix: z.enum(
+        [
+          "ramp",
+          "taxi",
+          "takeOff",
+          "landing",
+          "goAround",
+          "approach",
+          "climb",
+          "descend",
+          "cruise",
+        ],
+        { message: "Location prefix is incorrect" },
+      ),
       locationId: z.number().nullable(),
-      locationString: z.string().max(100, { message: "Location must be 100 or less characters long" }),
+      locationString: z
+        .string()
+        .max(100, { message: "Location must be 100 or less characters long" }),
       addons: z.array(z.number()),
-      description: z.string().max(1000, { message: "Description must be 1000 or less characters long" }),
-      submissionMessage: z.string().max(200, { message: "Subumission message must be 200 or less characters long" }),
+      description: z.string().max(1000, {
+        message: "Description must be 1000 or less characters long",
+      }),
+      submissionMessage: z.string().max(200, {
+        message: "Subumission message must be 200 or less characters long",
+      }),
     });
-  
-    const distance: number = departureId && arrivalId ? await getDistanceBetweenAirports(departureId, arrivalId) : 0
-  
+
+    const distance: number =
+      departureId && arrivalId
+        ? await getDistanceBetweenAirports(departureId, arrivalId)
+        : 0;
+
     try {
       Data.parse({
         pictureId: pictureId,
@@ -130,13 +181,14 @@ export default async function submission(prevState: SubmissionData, formData: Fo
         addons: addons,
         description: description,
         submissionMessage: submissionMessage,
-      })
+      });
     } catch (error) {
       newState = handleValidationError(error, newState);
-      return { ...newState }
+      return { ...newState };
     }
-    
-    await client.query(`
+
+    await client.query(
+      `
       UPDATE pictures
       SET
         is_published = true,
@@ -156,7 +208,8 @@ export default async function submission(prevState: SubmissionData, formData: Fo
         moderation_status = null,
         moderation_message = null
       WHERE id = $14
-      `, [
+      `,
+      [
         description,
         callsign,
         flightNumber,
@@ -170,37 +223,54 @@ export default async function submission(prevState: SubmissionData, formData: Fo
         arrivalId,
         aircraft,
         aircraftReg,
-        pictureId
-      ])
+        pictureId,
+      ],
+    );
 
-    await client.query(`
+    await client.query(
+      `
       DELETE FROM addons_pictures_relations WHERE picture_id = $1
-      `, [pictureId])
-    console.log(addons)
-    for(const addon of addons){
-      console.log('Inserting', { pictureId, addonId: addon });
-      await client.query(`
+      `,
+      [pictureId],
+    );
+    console.log(addons);
+    for (const addon of addons) {
+      console.log("Inserting", { pictureId, addonId: addon });
+      await client.query(
+        `
         INSERT INTO addons_pictures_relations (picture_id, addon_id) VALUES ($1,$2)
-        `, [pictureId,Number(addon)])
+        `,
+        [pictureId, Number(addon)],
+      );
     }
 
-    newState.message = "success"
+    newState.message = "success";
 
-    return { ...newState }
+    return { ...newState };
   }
 
-  if(action === "accept") {
-    logger.info(`${user.username} | picture_accepted | picture_id ${pictureId}`)
+  if (action === "accept") {
+    logger.info(
+      `${user.username} | picture_accepted | picture_id ${pictureId}`,
+    );
     // send SNS notification
-    await sendSNS("picture_accepted", `Picture (${pictureId}) submitted by (${byUser.username}) accepted by (${user.username})`)
-    return await accept()
-  } else if(action === "reject") {
-    logger.info(`${user.username} | picture_rejected | picture_id ${pictureId}`)
+    await sendSNS(
+      "picture_accepted",
+      `Picture (${pictureId}) submitted by (${byUser.username}) accepted by (${user.username})`,
+    );
+    return await accept();
+  } else if (action === "reject") {
+    logger.info(
+      `${user.username} | picture_rejected | picture_id ${pictureId}`,
+    );
     // send SNS notification
-    await sendSNS("picture_rejected", `Picture (${pictureId}) submitted by (${byUser.username}) rejected by (${user.username})`)
-    return await reject()
+    await sendSNS(
+      "picture_rejected",
+      `Picture (${pictureId}) submitted by (${byUser.username}) rejected by (${user.username})`,
+    );
+    return await reject();
   } else {
-    newState.message = "Incorrect action"
-    return { ...newState }
+    newState.message = "Incorrect action";
+    return { ...newState };
   }
 }

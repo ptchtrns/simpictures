@@ -1,4 +1,4 @@
-"use server"
+"use server";
 
 import { z } from "zod";
 import pgConnect from "@/lib/pgConnect";
@@ -8,12 +8,15 @@ import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import handleValidationError from "@/lib/handleValidationError";
 import resetFields from "@/lib/resetFields";
 
-export default async function createEditComment(prevState: {
-  comment: pgComment | null,
-  result: string
-}, formData: FormData){
-  let nextState = resetFields(prevState)
-  const client = await pgConnect()
+export default async function createEditComment(
+  prevState: {
+    comment: pgComment | null;
+    result: string;
+  },
+  formData: FormData,
+) {
+  let nextState = resetFields(prevState);
+  const client = await pgConnect();
   const comment: string = formData.get("comment") as string;
   const pictureId: number = Number(formData.get("picture_id"));
   const replyId: number = Number(formData.get("reply_to_id"));
@@ -21,16 +24,19 @@ export default async function createEditComment(prevState: {
 
   const user = await internal_checkAuth();
 
-  if(!user || (user.status === "unverified" || user.status === "banned")){
-    nextState.result = "User not verified"
-    return { ...nextState }
+  if (!user || user.status === "unverified" || user.status === "banned") {
+    nextState.result = "User not verified";
+    return { ...nextState };
   }
 
   const Data = z.object({
-    comment: z.string().min(2, {message: "Comment should be at least two characters long"}).max(500, { message: "Comment must be 500 or less characters long" }),
+    comment: z
+      .string()
+      .min(2, { message: "Comment should be at least two characters long" })
+      .max(500, { message: "Comment must be 500 or less characters long" }),
     pictureId: z.number(),
     replyId: z.number(), // not always required
-    editId: z.number() // not always required
+    editId: z.number(), // not always required
   });
 
   try {
@@ -38,28 +44,35 @@ export default async function createEditComment(prevState: {
       comment: comment,
       pictureId: pictureId,
       replyId: replyId, // not always required
-      editId: editId // not always required
-    })
+      editId: editId, // not always required
+    });
 
     // If validation succeeds, set the result to "success"
     nextState.result = "success";
   } catch (error) {
     nextState = handleValidationError(error, nextState);
-    return { ...nextState }
+    return { ...nextState };
   }
 
-  try{
-    let newComment: pgComment | null // null because comment can be absent from the database when edited
-    if(editId){
-      const checkUserRights = (await client.query(`
+  try {
+    let newComment: pgComment | null; // null because comment can be absent from the database when edited
+    if (editId) {
+      const checkUserRights = (
+        await client.query(
+          `
         SELECT EXISTS (
             SELECT 1
             FROM comments
             WHERE user_id = $1 AND id = $2
           ) AS exists;
-       `, [user.id,editId])).rows[0]["exists"]
-      if(checkUserRights){
-        newComment = (await client.query(`
+       `,
+          [user.id, editId],
+        )
+      ).rows[0]["exists"];
+      if (checkUserRights) {
+        newComment = (
+          await client.query(
+            `
           WITH updated_comment AS (
             UPDATE comments SET updated_at = $1, content = $2 WHERE id = $3
             RETURNING id, created_at, user_id, reply_to, original_reply_to, content, updated_at, is_deleted
@@ -77,40 +90,59 @@ export default async function createEditComment(prevState: {
             0 AS like_count
           FROM updated_comment uc
           JOIN users usr ON uc.user_id = usr.id;
-        `, [new Date(),comment,editId,])).rows[0]
-        logger.info(`${user.username} | comment_edited | picture_id ${pictureId}`)
-      }else{
-        nextState.result = "Unauthorized to edit this comment"
-        return { ...nextState }
+        `,
+            [new Date(), comment, editId],
+          )
+        ).rows[0];
+        logger.info(
+          `${user.username} | comment_edited | picture_id ${pictureId}`,
+        );
+      } else {
+        nextState.result = "Unauthorized to edit this comment";
+        return { ...nextState };
       }
-    }else{
+    } else {
       const startOfDay = new Date();
       startOfDay.setHours(0, 0, 0, 0);
-      const count = (await client.query(`
+      const count = (
+        await client.query(
+          `
         SELECT COUNT(*)
         FROM comments
         WHERE user_id = $1
         AND created_at >= $2
         AND created_at <= NOW();
-        `, [user.id,startOfDay])).rows[0]["count"]
-      
-      if(count >= 10) {
-        nextState.result = "Please try again later"
-        return { ...nextState }
+        `,
+          [user.id, startOfDay],
+        )
+      ).rows[0]["count"];
+
+      if (count >= 10) {
+        nextState.result = "Please try again later";
+        return { ...nextState };
       }
 
-      const replyToCheck = replyId ? (await client.query(`
+      const replyToCheck = replyId
+        ? (
+            await client.query(
+              `
         SELECT COUNT(*)
         FROM comments
         WHERE id = $1 AND is_deleted = FALSE
-        `, [replyId])).rows[0]["count"] != 0 : true
-      
-      if(!replyToCheck){
-        nextState.result = "Comment you are trying to reply to doesn't exist"
-        return { ...nextState }
+        `,
+              [replyId],
+            )
+          ).rows[0]["count"] != 0
+        : true;
+
+      if (!replyToCheck) {
+        nextState.result = "Comment you are trying to reply to doesn't exist";
+        return { ...nextState };
       }
-      
-      newComment = (await client.query(`
+
+      newComment = (
+        await client.query(
+          `
         WITH RECURSIVE find_original AS (
           SELECT id, reply_to
           FROM comments
@@ -146,15 +178,18 @@ export default async function createEditComment(prevState: {
           0 AS like_count
         FROM inserted_comment ic
         JOIN users usr ON ic.user_id = usr.id;
-        `, [user.id, pictureId, replyId || null, comment, null, false])).rows[0]
+        `,
+          [user.id, pictureId, replyId || null, comment, null, false],
+        )
+      ).rows[0];
     }
-    logger.info(`${user.username} | comment_created | picture_id ${pictureId}`)
+    logger.info(`${user.username} | comment_created | picture_id ${pictureId}`);
     nextState.comment = newComment;
-    nextState.result = "success"
-    return { ...nextState }
+    nextState.result = "success";
+    return { ...nextState };
   } catch (e) {
-    nextState.result = "Error creating a new comment"
-    console.log(e)
-    return { ...nextState }
+    nextState.result = "Error creating a new comment";
+    console.log(e);
+    return { ...nextState };
   }
 }

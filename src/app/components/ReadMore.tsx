@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from "react";
 
 interface ReadMoreProps {
   children: React.ReactNode;
@@ -9,8 +9,8 @@ interface ReadMoreProps {
 
 /**
  * This is ChatGPT-generated
- * @param param0 
- * @returns 
+ * @param param0
+ * @returns
  */
 
 const ReadMore: React.FC<ReadMoreProps> = ({ children, maxLines }) => {
@@ -21,29 +21,30 @@ const ReadMore: React.FC<ReadMoreProps> = ({ children, maxLines }) => {
   useEffect(() => {
     const updateShowToggle = () => {
       if (contentRef.current) {
-        const lineHeight = parseFloat(window.getComputedStyle(contentRef.current).lineHeight || "0");
+        const lineHeight = parseFloat(
+          window.getComputedStyle(contentRef.current).lineHeight || "0",
+        );
         const maxHeight = lineHeight * maxLines;
         setShowToggle(contentRef.current.scrollHeight > maxHeight);
       }
     };
-  
+
     updateShowToggle(); // Check on initial render and content change
-  
+
     // Set up a ResizeObserver to handle dynamic content changes
     const observer = new ResizeObserver(updateShowToggle);
     const currentRef = contentRef.current; // Store the current ref value
-  
+
     if (currentRef) {
       observer.observe(currentRef);
     }
-  
+
     return () => {
       if (currentRef) {
         observer.unobserve(currentRef); // Use the stored ref value here
       }
     };
   }, [children, maxLines]);
-  
 
   const toggleContent = () => setIsExpanded(!isExpanded);
 
@@ -52,8 +53,8 @@ const ReadMore: React.FC<ReadMoreProps> = ({ children, maxLines }) => {
       <div
         ref={contentRef}
         style={{
-          maxHeight: !isExpanded ? `${maxLines * 1.5}em` : 'none',
-          overflow: 'hidden',
+          maxHeight: !isExpanded ? `${maxLines * 1.5}em` : "none",
+          overflow: "hidden",
         }}
         className="relative"
       >
@@ -64,7 +65,7 @@ const ReadMore: React.FC<ReadMoreProps> = ({ children, maxLines }) => {
           className="text-color-secondary cursor-pointer"
           onClick={toggleContent}
         >
-          {isExpanded ? 'Read less' : 'Read more...'}
+          {isExpanded ? "Read less" : "Read more..."}
         </span>
       )}
     </div>

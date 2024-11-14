@@ -1,22 +1,22 @@
-import ResetLinkForm from "./resetLinkForm"
-import { redirect } from 'next/navigation'
-import { Metadata } from "next"
-import { internal_checkAuth } from "@/lib/internalCheckAuth"
+import ResetLinkForm from "./ResetLinkForm";
+import { redirect } from "next/navigation";
+import { Metadata } from "next";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 
 export const metadata: Metadata = {
-  title: "Password reset"
-}
+  title: "Password reset",
+};
 
-export default async function Page(){
-  const user = await internal_checkAuth()
+export default async function Page() {
+  const user = await internal_checkAuth();
 
-  if(user){
-      redirect('/member')
+  if (user) {
+    redirect("/member");
   }
 
-    return(
-      <>
-        <ResetLinkForm />
-      </>
-    )
+  return (
+    <>
+      <ResetLinkForm />
+    </>
+  );
 }

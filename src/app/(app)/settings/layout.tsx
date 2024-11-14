@@ -1,18 +1,14 @@
-import type { Metadata } from 'next'
-import Settings from './settings';
+import type { Metadata } from "next";
+import Settings from "./Settings";
 
 export const metadata: Metadata = {
-  title: 'Settings',
-}
+  title: "Settings",
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
-    return (
-      <Settings>
-        {children}
-      </Settings>
-    )
+  return <Settings>{children}</Settings>;
 }

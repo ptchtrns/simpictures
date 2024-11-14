@@ -1,12 +1,15 @@
-// handleValidationError.ts
-import { ZodError } from 'zod';
+import { ZodError } from "zod";
 
-const handleValidationError = (error: unknown, newState: Record<string, unknown>): any => { // eslint-disable-line @typescript-eslint/no-explicit-any
+// prettier-ignore
+const handleValidationError = (
+  error: unknown,
+  newState: Record<string, unknown>,
+): any => { /* eslint-disable-line @typescript-eslint/no-explicit-any */
   if (error instanceof ZodError) {
     // Handle validation errors
     error.errors.forEach((err) => {
       const field = err.path[0];
-      newState[field] = err.message;  // Dynamically adding or updating properties of `newState`
+      newState[field] = err.message; // Dynamically adding or updating properties of `newState`
     });
     console.log(error);
   } else {
@@ -14,7 +17,7 @@ const handleValidationError = (error: unknown, newState: Record<string, unknown>
     console.log(error);
   }
 
-  return { ...newState }
+  return { ...newState };
 };
 
 export default handleValidationError;

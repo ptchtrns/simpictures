@@ -1,10 +1,10 @@
-'use client'
+"use client";
 
-import React, { forwardRef, MouseEvent } from 'react'
+import React, { forwardRef, MouseEvent } from "react";
 
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import Link from 'next/link'
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Link from "next/link";
+import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 
 export function RoundedButtonLink({
   href,
@@ -12,17 +12,17 @@ export function RoundedButtonLink({
   className,
   contrast,
 }: {
-  href: string
-  icon: IconDefinition
-  className?: string
-  contrast?: boolean
+  href: string;
+  icon: IconDefinition;
+  className?: string;
+  contrast?: boolean;
 }) {
   return (
     <>
       <Link
         href={href}
         className={`btn-round with-border-active ${
-          contrast ? 'btn-round-contrast' : 'btn-round-normal'
+          contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
       >
         <FontAwesomeIcon
@@ -31,7 +31,7 @@ export function RoundedButtonLink({
         />
       </Link>
     </>
-  )
+  );
 }
 
 export function RoundedButtonDiv({
@@ -39,15 +39,15 @@ export function RoundedButtonDiv({
   className,
   contrast,
 }: {
-  icon: IconDefinition
-  className?: string
-  contrast?: boolean
+  icon: IconDefinition;
+  className?: string;
+  contrast?: boolean;
 }) {
   return (
     <>
       <div
         className={`btn-round with-border-active ${
-          contrast ? 'btn-round-contrast' : 'btn-round-normal'
+          contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
       >
         <FontAwesomeIcon
@@ -56,17 +56,17 @@ export function RoundedButtonDiv({
         />
       </div>
     </>
-  )
+  );
 }
 
 export const RoundedButton = forwardRef<
   HTMLButtonElement,
   {
-    icon: IconDefinition
-    onClick?: (e: MouseEvent<HTMLButtonElement>) => void
-    className?: string
-    submit?: boolean
-    contrast?: boolean
+    icon: IconDefinition;
+    onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
+    className?: string;
+    submit?: boolean;
+    contrast?: boolean;
   }
 >(({ icon, onClick, className, submit, contrast }, ref) => {
   return (
@@ -74,9 +74,9 @@ export const RoundedButton = forwardRef<
       <button
         ref={ref}
         onClick={onClick}
-        type={submit ? 'submit' : 'button'}
+        type={submit ? "submit" : "button"}
         className={`btn-round with-border-active ${
-          contrast ? 'btn-round-contrast' : 'btn-round-normal'
+          contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
       >
         <FontAwesomeIcon
@@ -85,18 +85,18 @@ export const RoundedButton = forwardRef<
         />
       </button>
     </>
-  )
-})
-RoundedButton.displayName = 'RoundedButton'
+  );
+});
+RoundedButton.displayName = "RoundedButton";
 
 export const SmallRoundedButton = forwardRef<
   HTMLButtonElement,
   {
-    icon: IconDefinition
-    onClick?: (e: MouseEvent<HTMLButtonElement>) => void
-    className?: string
-    submit?: boolean
-    contrast?: boolean
+    icon: IconDefinition;
+    onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
+    className?: string;
+    submit?: boolean;
+    contrast?: boolean;
   }
 >(({ icon, onClick, className, submit, contrast }, ref) => {
   return (
@@ -104,9 +104,9 @@ export const SmallRoundedButton = forwardRef<
       <button
         ref={ref}
         onClick={onClick}
-        type={submit ? 'submit' : 'button'}
+        type={submit ? "submit" : "button"}
         className={`btn-round-sm with-border-active ${
-          contrast ? 'btn-round-contrast' : 'btn-round-normal'
+          contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
       >
         <FontAwesomeIcon
@@ -115,9 +115,9 @@ export const SmallRoundedButton = forwardRef<
         />
       </button>
     </>
-  )
-})
-SmallRoundedButton.displayName = 'SmallRoundedButton'
+  );
+});
+SmallRoundedButton.displayName = "SmallRoundedButton";
 
 export function SmallRoundedButtonLink({
   href,
@@ -125,17 +125,17 @@ export function SmallRoundedButtonLink({
   className,
   contrast,
 }: {
-  href: string
-  icon: IconDefinition
-  className?: string
-  contrast?: boolean
+  href: string;
+  icon: IconDefinition;
+  className?: string;
+  contrast?: boolean;
 }) {
   return (
     <>
       <Link
         href={href}
         className={`block rounded-full with-border-active w-8 h-8 relative ${
-          contrast ? 'btn-round-contrast' : 'btn-round-normal'
+          contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
       >
         <FontAwesomeIcon
@@ -144,7 +144,7 @@ export function SmallRoundedButtonLink({
         />
       </Link>
     </>
-  )
+  );
 }
 
 export function SmallRoundedButtonDiv({
@@ -152,15 +152,15 @@ export function SmallRoundedButtonDiv({
   className,
   contrast,
 }: {
-  icon: IconDefinition
-  className?: string
-  contrast?: boolean
+  icon: IconDefinition;
+  className?: string;
+  contrast?: boolean;
 }) {
   return (
     <>
       <div
         className={`btn-round-sm with-border-active ${
-          contrast ? 'btn-round-contrast' : 'btn-round-normal'
+          contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
       >
         <FontAwesomeIcon
@@ -169,5 +169,5 @@ export function SmallRoundedButtonDiv({
         />
       </div>
     </>
-  )
+  );
 }

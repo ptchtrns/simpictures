@@ -41,11 +41,14 @@ export interface pgFullPicture {
     {
       id: number;
       name: string;
-    }
-  ]
+    },
+  ];
 }
 
-export type pgFullUnpublishedPicture = Omit<pgFullPicture, 'is_liked' | 'like_count' | 'comment_count'> & {
+export type pgFullUnpublishedPicture = Omit<
+  pgFullPicture,
+  "is_liked" | "like_count" | "comment_count"
+> & {
   aircraft_id: number | null;
   moderation_status: string | null;
   moderation_message: string | null;
@@ -53,6 +56,6 @@ export type pgFullUnpublishedPicture = Omit<pgFullPicture, 'is_liked' | 'like_co
     {
       id: number | null;
       name: string;
-    }
-  ]
-}
+    },
+  ];
+};

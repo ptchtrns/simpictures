@@ -7,91 +7,103 @@
  * - Password has been reset*
  * - Picture accepted
  * - Picture rejected
- * 
+ *
  * Future e-mails:
  * - Account login
  * - Picture got 10, 100, 500, 1000 likes
- * - 
+ * -
  */
 
-import "server-only"
+import "server-only";
 
 import { SendMailClient } from "zeptomail";
-import ejs from 'ejs';
+import ejs from "ejs";
 
-import emailConfirmTemplate from '../emailTemplates/emailConfirm.html'
-import passwordResetTemplate from '../emailTemplates/passwordReset.html'
+import emailConfirmTemplate from "../emailTemplates/emailConfirm.html";
+import passwordResetTemplate from "../emailTemplates/passwordReset.html";
 
-export async function sendConfirmEmailLink(email: string, username: string, emailKey: string){
-    // Define the dynamic content
-    const replacements = {
-      email,
-      username,
-      emailKey,
-    }
+export async function sendConfirmEmailLink(
+  email: string,
+  username: string,
+  emailKey: string,
+) {
+  // Define the dynamic content
+  const replacements = {
+    email,
+    username,
+    emailKey,
+  };
 
-    const htmlContent = ejs.render(emailConfirmTemplate, replacements);
+  const htmlContent = ejs.render(emailConfirmTemplate, replacements);
 
-    if(!process.env.ZEPTOMAIL_URL || !process.env.ZEPTOMAIL_TOKEN){
-      return console.log("No zeptomail token or url")
-    }
+  if (!process.env.ZEPTOMAIL_URL || !process.env.ZEPTOMAIL_TOKEN) {
+    return console.log("No zeptomail token or url");
+  }
 
-    const client = new SendMailClient({url: process.env.ZEPTOMAIL_URL, token: process.env.ZEPTOMAIL_TOKEN});
+  const client = new SendMailClient({
+    url: process.env.ZEPTOMAIL_URL,
+    token: process.env.ZEPTOMAIL_TOKEN,
+  });
 
-    client.sendMail({
-        "from": 
+  client
+    .sendMail({
+      from: {
+        address: "notifications@simpictures.com",
+        name: "notifications",
+      },
+      to: [
         {
-            "address": "notifications@simpictures.com",
-            "name": "notifications"
+          email_address: {
+            address: email,
+            name: username,
+          },
         },
-        "to": 
-        [
-            {
-            "email_address": 
-                {
-                    "address": email,
-                    "name": username
-                }
-            }
-        ],
-        "subject": "Confirm your e-mail",
-        "htmlbody": htmlContent,
-    }).catch((error: Error) => console.log("E-mail send error: "+error));
+      ],
+      subject: "Confirm your e-mail",
+      htmlbody: htmlContent,
+    })
+    .catch((error: Error) => console.log("E-mail send error: " + error));
 }
 
-export async function sendResetLinkEmail(email: string, username: string, resetKey: string){
-    // Define the dynamic content
-    const replacements = {
-      email,
-      username,
-      resetKey,
-    }
+export async function sendResetLinkEmail(
+  email: string,
+  username: string,
+  resetKey: string,
+) {
+  // Define the dynamic content
+  const replacements = {
+    email,
+    username,
+    resetKey,
+  };
 
-    const htmlContent = ejs.render(passwordResetTemplate, replacements);
+  const htmlContent = ejs.render(passwordResetTemplate, replacements);
 
-    if(!process.env.ZEPTOMAIL_URL || !process.env.ZEPTOMAIL_TOKEN){
-      return console.log("No zeptomail token or url")
-    }
+  if (!process.env.ZEPTOMAIL_URL || !process.env.ZEPTOMAIL_TOKEN) {
+    return console.log("No zeptomail token or url");
+  }
 
-    const client = new SendMailClient({url: process.env.ZEPTOMAIL_URL, token: process.env.ZEPTOMAIL_TOKEN});
+  const client = new SendMailClient({
+    url: process.env.ZEPTOMAIL_URL,
+    token: process.env.ZEPTOMAIL_TOKEN,
+  });
 
-    client.sendMail({
-        "from": 
+  client
+    .sendMail({
+      from: {
+        address: "notifications@simpictures.com",
+        name: "notifications",
+      },
+      to: [
         {
-            "address": "notifications@simpictures.com",
-            "name": "notifications"
+          email_address: {
+            address: email,
+            name: username,
+          },
         },
-        "to": 
-        [
-            {
-            "email_address": 
-                {
-                    "address": email,
-                    "name": username
-                }
-            }
-        ],
-        "subject": "Reset your password",
-        "htmlbody": htmlContent,
-    }).catch((error: Error) => console.log("E-mail send error: "+error));
+      ],
+      subject: "Reset your password",
+      htmlbody: htmlContent,
+    })
+    .catch((error: Error) => console.log("E-mail send error: " + error));
 }

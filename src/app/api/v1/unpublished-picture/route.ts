@@ -7,14 +7,20 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
 
-    const ident = searchParams.get('ident') as string;
-  
-    const client = await pgConnect()
+    const ident = searchParams.get("ident") as string;
+
+    const client = await pgConnect();
     const user = await internal_checkAuth();
 
-    if(!user) return NextResponse.json({ error: "You do not have permission" }, { status: 403 })
+    if (!user)
+      return NextResponse.json(
+        { error: "You do not have permission" },
+        { status: 403 },
+      );
 
-    const fullPictureObject: pgFullUnpublishedPicture = (await client.query(`
+    const fullPictureObject: pgFullUnpublishedPicture = (
+      await client.query(
+        `
       SELECT 
         picture.id,
         picture.created_at,
@@ -81,11 +87,23 @@ export async function GET(req: NextRequest) {
       GROUP BY picture.id, usr.id, flightsim.id, flightsim.name, location.id, location.ident, location.name, 
           airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.ident, departure.name, 
           arrival.id, arrival.ident, arrival.name, picture.aircraft_string, picture.airline_string;
-    `, [ident,])).rows[0];
-    if(fullPictureObject.user_id !== user.id && user.status !== "moderator") return NextResponse.json({ error: "You do not have permission" }, { status: 403 })
-    return fullPictureObject ? NextResponse.json(fullPictureObject) : NextResponse.json({ error: 'Error fetching picture' }, { status: 404 });
+    `,
+        [ident],
+      )
+    ).rows[0];
+    if (fullPictureObject.user_id !== user.id && user.status !== "moderator")
+      return NextResponse.json(
+        { error: "You do not have permission" },
+        { status: 403 },
+      );
+    return fullPictureObject
+      ? NextResponse.json(fullPictureObject)
+      : NextResponse.json({ error: "Error fetching picture" }, { status: 404 });
   } catch (error: unknown) {
     console.error(error);
-    return NextResponse.json({ error: 'Error fetching picture' }, { status: 500 });
+    return NextResponse.json(
+      { error: "Error fetching picture" },
+      { status: 500 },
+    );
   }
 }

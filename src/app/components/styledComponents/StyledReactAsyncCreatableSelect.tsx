@@ -1,15 +1,15 @@
-'use client'
+"use client";
 
-import React from 'react'
+import React from "react";
 
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import AsyncCreatableSelect from 'react-select/async-creatable'
-import FormMessage from '../FormMessage'
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import AsyncCreatableSelect from "react-select/async-creatable";
+import FormMessage from "../FormMessage";
+import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 
 interface OptionType {
-  value: string
-  label: string
+  value: string;
+  label: string;
 }
 
 export default function StyledReactAsyncCreatableSelect({
@@ -28,32 +28,32 @@ export default function StyledReactAsyncCreatableSelect({
   label,
   required,
 }: {
-  isMulti?: boolean
-  id: string
-  cacheOptions: unknown
-  loadOptions: (inputValue: string, callback: (options: any) => void) => void  // eslint-disable-line @typescript-eslint/no-explicit-any
-  defaultOptions: boolean
-  icon: IconDefinition
-  name: string
-  onChange?: (newValue: any) => void // eslint-disable-line @typescript-eslint/no-explicit-any
-  placeholder?: string
-  message?: string
-  value?: OptionType[] | OptionType | null
-  onCreateOption?: ((inputValue: string) => void) | undefined
-  label?: string
-  required?: boolean
+  isMulti?: boolean;
+  id: string;
+  cacheOptions: unknown;
+  loadOptions: (inputValue: string, callback: (options: any) => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
+  defaultOptions: boolean;
+  icon: IconDefinition;
+  name: string;
+  onChange?: (newValue: any) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
+  placeholder?: string;
+  message?: string;
+  value?: OptionType[] | OptionType | null;
+  onCreateOption?: ((inputValue: string) => void) | undefined;
+  label?: string;
+  required?: boolean;
 }) {
   return (
     <div className="mb-4">
       {label && (
         <label htmlFor={id} className="block mb-2">
           {label}
-          { required &&
+          {required && (
             <>
               &nbsp;
               <span className="text-color-warning">*</span>
             </>
-          }
+          )}
         </label>
       )}
       <div className="block relative">
@@ -67,23 +67,19 @@ export default function StyledReactAsyncCreatableSelect({
           loadOptions={loadOptions}
           defaultOptions={defaultOptions}
           classNames={{
-            container: () => '',
+            container: () => "",
             control: (state) =>
               `form-input with-rounded with-background with-border-focus ${message && "input-warning"} ${
-                state.menuIsOpen && '!rounded-b-none hover:!cursor-text'
-              } ${
-                state.isFocused ? 'with-active-border' : 'with-border'
-              }`,
-            menu: () => 'block-element !rounded-t-none !border-t-0 !border !border-bw4 !dark:border-bw3',
-            option: () =>
-              'px-4 py-2 dark:hover:bg-bw2 hover:bg-bw5 rounded-xl',
+                state.menuIsOpen && "!rounded-b-none hover:!cursor-text"
+              } ${state.isFocused ? "with-active-border" : "with-border"}`,
+            menu: () =>
+              "block-element !rounded-t-none !border-t-0 !border !border-bw4 !dark:border-bw3",
+            option: () => "px-4 py-2 dark:hover:bg-bw2 hover:bg-bw5 rounded-xl",
             multiValue: () =>
-              'bg-bmain px-3 rounded-full border-2 border-bd1 mr-2',
-            multiValueLabel: () => 'pr-3',
+              "bg-bmain px-3 rounded-full border-2 border-bd1 mr-2",
+            multiValueLabel: () => "pr-3",
           }}
-          placeholder={
-            <div className="text-bw3">{placeholder}</div>
-          }
+          placeholder={<div className="text-bw3">{placeholder}</div>}
           components={{
             DropdownIndicator: () => null,
             IndicatorSeparator: () => null,
@@ -103,5 +99,5 @@ export default function StyledReactAsyncCreatableSelect({
       </div>
       <FormMessage>{message}</FormMessage>
     </div>
-  )
+  );
 }

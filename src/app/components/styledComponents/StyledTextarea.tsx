@@ -1,11 +1,11 @@
-'use client'
+"use client";
 
-import { ChangeEvent } from 'react'
+import { ChangeEvent } from "react";
 
-import { useState } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import FormMessage from '../FormMessage'
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import { useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import FormMessage from "../FormMessage";
+import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 
 export default function StyledTextarea({
   icon,
@@ -23,40 +23,40 @@ export default function StyledTextarea({
   required,
   withCount = false,
 }: {
-  icon: IconDefinition
-  className?: string
-  placeholder: string
-  rows: number
-  id: string
-  name: string
-  maxLength: number
-  defaultValue?: string
-  onChange?: (e: ChangeEvent<HTMLTextAreaElement>) => void
-  autoComplete?: string
-  message?: string
-  label?: string
-  required?: boolean
-  withCount?: boolean
+  icon: IconDefinition;
+  className?: string;
+  placeholder: string;
+  rows: number;
+  id: string;
+  name: string;
+  maxLength: number;
+  defaultValue?: string;
+  onChange?: (e: ChangeEvent<HTMLTextAreaElement>) => void;
+  autoComplete?: string;
+  message?: string;
+  label?: string;
+  required?: boolean;
+  withCount?: boolean;
 }) {
-  const [inputValue, setInputValue] = useState(defaultValue)
+  const [inputValue, setInputValue] = useState(defaultValue);
 
   const handleTextAreaChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
-    const newValue = e.target.value
-    setInputValue(newValue)
-    if(onChange) onChange(e)
-  }
+    const newValue = e.target.value;
+    setInputValue(newValue);
+    if (onChange) onChange(e);
+  };
 
   return (
     <div className="mb-4">
       {label && (
         <label htmlFor={id} className="block mb-2">
           {label}
-          { required &&
+          {required && (
             <>
               &nbsp;
               <span className="text-color-warning">*</span>
             </>
-          }
+          )}
         </label>
       )}
       <div className={`block relative ${className}`}>
@@ -77,11 +77,14 @@ export default function StyledTextarea({
           autoComplete={autoComplete}
           required={required}
         ></textarea>
-        { withCount &&
-          <div className="absolute right-2 bottom-3.5 text-xs text-color-secondary"><span id="current">{inputValue?.length}</span><span id="maximum">/{maxLength}</span></div>
-        }
+        {withCount && (
+          <div className="absolute right-2 bottom-3.5 text-xs text-color-secondary">
+            <span id="current">{inputValue?.length}</span>
+            <span id="maximum">/{maxLength}</span>
+          </div>
+        )}
       </div>
       <FormMessage>{message}</FormMessage>
     </div>
-  )
+  );
 }

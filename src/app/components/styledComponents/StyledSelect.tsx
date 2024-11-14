@@ -1,11 +1,11 @@
-'use client'
+"use client";
 
-import { ChangeEvent, ReactNode } from 'react'
+import { ChangeEvent, ReactNode } from "react";
 
-import { useState } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-import { faAngleDown } from '@fortawesome/free-solid-svg-icons' // for select input
+import { faAngleDown } from "@fortawesome/free-solid-svg-icons"; // for select input
 
 export default function StyledSelect({
   children,
@@ -18,23 +18,23 @@ export default function StyledSelect({
   id,
   contrast,
 }: {
-  children: ReactNode
-  name: string
-  value: string
-  onChange: (e: ChangeEvent<HTMLSelectElement>) => void
-  className?: string
-  label?: string
-  required?: boolean
-  id: string
-  contrast?: boolean
+  children: ReactNode;
+  name: string;
+  value: string;
+  onChange: (e: ChangeEvent<HTMLSelectElement>) => void;
+  className?: string;
+  label?: string;
+  required?: boolean;
+  id: string;
+  contrast?: boolean;
 }) {
-  const [selectValue, setSelectValue] = useState(value)
+  const [selectValue, setSelectValue] = useState(value);
 
   const handleSelectChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    const newValue = e.target.value
-    setSelectValue(newValue)
-    if (onChange) onChange(e)
-  }
+    const newValue = e.target.value;
+    setSelectValue(newValue);
+    if (onChange) onChange(e);
+  };
 
   return (
     <>
@@ -53,7 +53,7 @@ export default function StyledSelect({
         <select
           name={name}
           className={`form-input-select with-border-focus with-rounded  ${
-            contrast ? 'bg-white dark:bg-bw1' : 'with-background'
+            contrast ? "bg-white dark:bg-bw1" : "with-background"
           }`}
           onChange={handleSelectChange}
           value={selectValue}
@@ -67,5 +67,5 @@ export default function StyledSelect({
         />
       </div>
     </>
-  )
+  );
 }

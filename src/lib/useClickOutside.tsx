@@ -1,10 +1,15 @@
 import { useEffect } from "react";
 
-const useClickOutside = (callback: () => void, refs: React.RefObject<HTMLElement>[]) => {
+const useClickOutside = (
+  callback: () => void,
+  refs: React.RefObject<HTMLElement>[],
+) => {
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       // Check if click is outside all specified refs
-      const isOutside = refs.every(ref => ref.current && !ref.current.contains(event.target as Node));
+      const isOutside = refs.every(
+        (ref) => ref.current && !ref.current.contains(event.target as Node),
+      );
       if (isOutside) {
         callback();
       }
@@ -16,6 +21,6 @@ const useClickOutside = (callback: () => void, refs: React.RefObject<HTMLElement
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [callback, refs]);
-}
+};
 
 export default useClickOutside;

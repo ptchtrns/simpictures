@@ -1,20 +1,20 @@
-'use client' // Error boundaries must be Client Components
- 
-import { useEffect } from 'react'
- 
+"use client"; // Error boundaries must be Client Components
+
+import { useEffect } from "react";
+
 export default function Error({
   error,
 }: {
-  error: Error & { digest?: string }
+  error: Error & { digest?: string };
 }) {
   useEffect(() => {
     // Log the error to an error reporting service
-    console.error(error)
-  }, [error])
- 
+    console.error(error);
+  }, [error]);
+
   return (
     <div className="flex items-center justify-center">
-      <h1 className='text-color-secondary'>Something went wrong :[</h1>
+      <h1 className="text-color-secondary">Something went wrong :[</h1>
     </div>
-  )
+  );
 }

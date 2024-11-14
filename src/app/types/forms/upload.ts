@@ -17,7 +17,7 @@ export type UploadPictureData = {
   description: string;
   agree: string;
   message: string;
-}
+};
 
 export type SubmissionData = {
   aircraft: string;
@@ -35,4 +35,4 @@ export type SubmissionData = {
   description: string;
   submissionMessage: string;
   message: string;
-}
+};

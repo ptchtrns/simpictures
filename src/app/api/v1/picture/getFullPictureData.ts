@@ -1,15 +1,17 @@
-"server-only"
+"server-only";
 
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import pgConnect from "@/lib/pgConnect";
 
 export default async function getFullPictureData(ident: string) {
-  const client = await pgConnect()
-    
+  const client = await pgConnect();
+
   const user = await internal_checkAuth();
 
-  const fullPictureObject: pgFullPicture = (await client.query(`
+  const fullPictureObject: pgFullPicture = (
+    await client.query(
+      `
     SELECT 
       picture.id,
       picture.created_at,
@@ -75,6 +77,9 @@ export default async function getFullPictureData(ident: string) {
         airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.ident, 
         departure.name, arrival.id, arrival.ident, arrival.name, comment_counts.comment_count, 
         like_counts.like_count
-  `, [user?.id,ident,])).rows[0];
-  return fullPictureObject
+  `,
+      [user?.id, ident],
+    )
+  ).rows[0];
+  return fullPictureObject;
 }

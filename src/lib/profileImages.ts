@@ -6,37 +6,45 @@ export function isBannerColor(input: string) {
   return hexColorPattern.test(input);
 }
 
-export function getBannerUrlByUuid(uuid: string){
-  return `https://d1whumh1lk94b9.cloudfront.net/${uuid}.jpg`
+export function getBannerUrlByUuid(uuid: string) {
+  return `https://d1whumh1lk94b9.cloudfront.net/${uuid}.jpg`;
 }
 
 /**
- * 
+ *
  * @param banner from database
  * @returns css for banner
  */
-export function banner(banner: string){
-  return !isBannerColor(banner) ? {
-    backgroundImage: `linear-gradient(to top, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0)), url(${getBannerUrlByUuid(banner)})`
-  } : {
-    background: `linear-gradient(to top, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0)), ${banner}`
-  }
+export function banner(banner: string) {
+  return !isBannerColor(banner)
+    ? {
+        backgroundImage: `linear-gradient(to top, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0)), url(${getBannerUrlByUuid(banner)})`,
+      }
+    : {
+        background: `linear-gradient(to top, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0)), ${banner}`,
+      };
 }
 
 /**
- * 
+ *
  * @param pfp from database, uuid or null
  * @returns pfp url string
  */
-export function pfpUrl(pfp: string){
-  return(
-    pfp ? 'https://d857qi8ux23to.cloudfront.net/'+pfp+'.jpg' : "https://d857qi8ux23to.cloudfront.net/default.jpg"
-  )
+export function pfpUrl(pfp: string) {
+  return pfp
+    ? "https://d857qi8ux23to.cloudfront.net/" + pfp + ".jpg"
+    : "https://d857qi8ux23to.cloudfront.net/default.jpg";
 }
 
-export function pfpWithPreview(pfp: string, previewHash: string): {src: string; placeholder?: PlaceholderValue; blurDataURL?: string;} {
+export function pfpWithPreview(
+  pfp: string,
+  previewHash: string,
+): { src: string; placeholder?: PlaceholderValue; blurDataURL?: string } {
   return {
     src: pfpUrl(pfp),
-    ...(previewHash && { placeholder: "blur", blurDataURL: blurHashToDataURL(previewHash) })
+    ...(previewHash && {
+      placeholder: "blur",
+      blurDataURL: blurHashToDataURL(previewHash),
+    }),
   };
 }

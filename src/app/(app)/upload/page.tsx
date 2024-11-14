@@ -1,17 +1,18 @@
-import { internal_checkAuth } from "@/lib/internalCheckAuth"
-import UploadForm from "./form"
-import { redirect } from 'next/navigation'
-import CheckAuth from "@/lib/types/CheckAuth"
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import UploadForm from "./Form";
+import { redirect } from "next/navigation";
+import CheckAuth from "@/lib/types/CheckAuth";
 
-export const maxDuration = 30
+export const maxDuration = 30;
 
 const Public = async () => {
-  const user: CheckAuth | null = await internal_checkAuth()
-  if(!user){ // if no user
-    return redirect('/auth/')
+  const user: CheckAuth | null = await internal_checkAuth();
+  if (!user) {
+    // if no user
+    return redirect("/auth/");
   }
 
-  return <UploadForm />
-}
+  return <UploadForm />;
+};
 
-export default Public
+export default Public;

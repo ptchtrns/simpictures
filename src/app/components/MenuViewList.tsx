@@ -1,11 +1,17 @@
-"use client"
+"use client";
 
 import { faBars } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ReactNode, useEffect, useState } from "react";
 
-const MenuViewList = ({children, currentPage}: {children: ReactNode, currentPage: string}) => {
-  const [menuOpen, setMenuOpen] = useState<boolean | null>(null)
+const MenuViewList = ({
+  children,
+  currentPage,
+}: {
+  children: ReactNode;
+  currentPage: string;
+}) => {
+  const [menuOpen, setMenuOpen] = useState<boolean | null>(null);
 
   useEffect(() => {
     // Function to check the window width and update scrollWidth
@@ -28,12 +34,21 @@ const MenuViewList = ({children, currentPage}: {children: ReactNode, currentPage
 
   return (
     <>
-      <button className="block lg:hidden w-full text-color-secondary text-left p-6" onClick={() => setMenuOpen(prev => !prev)}><FontAwesomeIcon icon={faBars} className="text-sm" />&nbsp;&nbsp;&nbsp;{currentPage}</button>
-      <div className={`${menuOpen ? "block" : "hidden"} lg:block w-80 flex-shrink-0 px-6 lg:pl-0 lg:pr-6 pb-6 lg:mt-12`} onClick={() => setMenuOpen(false)}>
+      <button
+        className="block lg:hidden w-full text-color-secondary text-left p-6"
+        onClick={() => setMenuOpen((prev) => !prev)}
+      >
+        <FontAwesomeIcon icon={faBars} className="text-sm" />
+        &nbsp;&nbsp;&nbsp;{currentPage}
+      </button>
+      <div
+        className={`${menuOpen ? "block" : "hidden"} lg:block w-80 flex-shrink-0 px-6 lg:pl-0 lg:pr-6 pb-6 lg:mt-12`}
+        onClick={() => setMenuOpen(false)}
+      >
         {children}
       </div>
     </>
-  )
-}
+  );
+};
 
-export default MenuViewList
+export default MenuViewList;

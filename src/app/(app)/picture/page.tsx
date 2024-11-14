@@ -1,9 +1,9 @@
-import NoPicture from "./[id]/no-picture";
+import NoPicture from "./[id]/NoPicture";
 
-export default function NoPictureIdEntered(){
-  return(
+export default function NoPictureIdEntered() {
+  return (
     <>
       <NoPicture />
     </>
-  )
+  );
 }

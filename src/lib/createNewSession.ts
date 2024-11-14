@@ -1,6 +1,6 @@
 // IMPORTANT: dont use "use server", as it will make this a server action. This doesn't need to be a server action at all.
 
-import "server-only"
+import "server-only";
 
 import { v4 as uuidv4 } from "uuid";
 import * as jose from "jose";
@@ -15,62 +15,61 @@ import pgConnect from "@/lib/pgConnect";
  */
 
 export async function createNewSession(userId: number, platform: string) {
-    const client = await pgConnect()
-    try {
-        // session stuff
-        
-        const headersList = await headers();
+  const client = await pgConnect();
+  try {
+    // session stuff
 
-        const ip = headersList.get("x-forwarded-for");
-        const userData = await fetch("http://ip-api.com/json/"+ip);
-        
-        const userDataResult = await userData.json();
+    const headersList = await headers();
 
-        const location = userDataResult.city + ", " + userDataResult.country;
-        
-        const newUuid = uuidv4();
+    const ip = headersList.get("x-forwarded-for");
+    const userData = await fetch("http://ip-api.com/json/" + ip);
 
-        const sixtyDaysFromNow: Date = new Date();
-        sixtyDaysFromNow.setDate(sixtyDaysFromNow.getDate() + 60);
+    const userDataResult = await userData.json();
 
-        await client.query(`INSERT INTO sessions (user_id, uuid, ip, location, platform, until) VALUES ($1, $2, $3, $4, $5, $6) `, [userId, newUuid, ip, location, platform, sixtyDaysFromNow])
+    const location = userDataResult.city + ", " + userDataResult.country;
 
-        const jwtPayload = {
-        uuid: newUuid,
-        user_id: userId,
-        exp: Math.floor(sixtyDaysFromNow.getTime() / 1000),
-        };
+    const newUuid = uuidv4();
 
-        const jwtSecretKey = process.env.JWT_SECRET;
+    const sixtyDaysFromNow: Date = new Date();
+    sixtyDaysFromNow.setDate(sixtyDaysFromNow.getDate() + 60);
 
-        if (!jwtSecretKey) {
-        return { message: "Failed to create: no jwt token set" };
-        }
+    await client.query(
+      `INSERT INTO sessions (user_id, uuid, ip, location, platform, until) VALUES ($1, $2, $3, $4, $5, $6) `,
+      [userId, newUuid, ip, location, platform, sixtyDaysFromNow],
+    );
 
-        const token = await new jose.SignJWT(jwtPayload)
-        .setProtectedHeader({ alg: "HS256" })
-        .setIssuedAt()
-        .setExpirationTime("60d")
-        .sign(new TextEncoder().encode(jwtSecretKey));
+    const jwtPayload = {
+      uuid: newUuid,
+      user_id: userId,
+      exp: Math.floor(sixtyDaysFromNow.getTime() / 1000),
+    };
 
-        const cookieStore = await cookies()
+    const jwtSecretKey = process.env.JWT_SECRET;
 
-        cookieStore.set({
-        name: "jwt",
-        value: token,
-        httpOnly: true,
-        path: "/",
-        secure: true,
-        sameSite: "strict",
-        expires: new Date(Date.now() + 60 * 60 * 24 * 30 * 1000)
-        });
+    if (!jwtSecretKey) {
+      return { message: "Failed to create: no jwt token set" };
+    }
 
-        
-        
-      } catch (error) {
-        console.log(error)
-        return false;
-      }
-      return true;
+    const token = await new jose.SignJWT(jwtPayload)
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuedAt()
+      .setExpirationTime("60d")
+      .sign(new TextEncoder().encode(jwtSecretKey));
+
+    const cookieStore = await cookies();
+
+    cookieStore.set({
+      name: "jwt",
+      value: token,
+      httpOnly: true,
+      path: "/",
+      secure: true,
+      sameSite: "strict",
+      expires: new Date(Date.now() + 60 * 60 * 24 * 30 * 1000),
+    });
+  } catch (error) {
+    console.log(error);
+    return false;
   }
-  
+  return true;
+}

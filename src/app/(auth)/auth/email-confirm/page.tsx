@@ -1,11 +1,11 @@
 import { z, ZodError } from "zod";
-import { redirect } from "next/navigation"
-import { Metadata } from "next"
+import { redirect } from "next/navigation";
+import { Metadata } from "next";
 import pgConnect from "@/lib/pgConnect";
 
 export const metadata: Metadata = {
-  title: "E-mail confirm"
-}
+  title: "E-mail confirm",
+};
 
 interface HomeProps {
   searchParams: Promise<{
@@ -14,25 +14,32 @@ interface HomeProps {
   }>;
 }
 
-export default async function Page({searchParams}: HomeProps){
-  const client = await pgConnect()
+export default async function Page({ searchParams }: HomeProps) {
+  const client = await pgConnect();
 
-  const email: string = (await searchParams).email ?? ""
+  const email: string = (await searchParams).email ?? "";
 
-  const emailKey: string = (await searchParams).emailKey ?? ""
+  const emailKey: string = (await searchParams).emailKey ?? "";
 
   const Data = z.object({
-    email: z.string().min(2, { message: "Data outdated or incorrect" }).max(75, { message: "Data outdated or incorrect" }).email({message: "Data outdated or incorrect"}),
-    emailKey: z.string().min(3, { message: "Data outdated or incorrect" }).max(100, { message: "Data outdated or incorrect" }),
-  })
+    email: z
+      .string()
+      .min(2, { message: "Data outdated or incorrect" })
+      .max(75, { message: "Data outdated or incorrect" })
+      .email({ message: "Data outdated or incorrect" }),
+    emailKey: z
+      .string()
+      .min(3, { message: "Data outdated or incorrect" })
+      .max(100, { message: "Data outdated or incorrect" }),
+  });
 
-  let result
+  let result;
 
   try {
     Data.parse({
       email: email,
       emailKey: emailKey,
-    })
+    });
   } catch (error) {
     if (error instanceof ZodError) {
       // Handle validation errors
@@ -43,26 +50,35 @@ export default async function Page({searchParams}: HomeProps){
   }
 
   try {
-    const user = (await client.query(`SELECT id FROM users WHERE email = $1 AND email_verify_key = $2`, [email,emailKey])).rows[0]
-    if(!user){
-      result = "Data outdated or incorrect"
-    }else{
-      await client.query(`UPDATE users SET email_verify_key = null, status = 'normal' WHERE id = $1`, [user.id])
+    const user = (
+      await client.query(
+        `SELECT id FROM users WHERE email = $1 AND email_verify_key = $2`,
+        [email, emailKey],
+      )
+    ).rows[0];
+    if (!user) {
+      result = "Data outdated or incorrect";
+    } else {
+      await client.query(
+        `UPDATE users SET email_verify_key = null, status = 'normal' WHERE id = $1`,
+        [user.id],
+      );
     }
   } catch (error) {
-    result = "Error checking and setting user when confirming email on sign up."
-    console.log(error)
+    result =
+      "Error checking and setting user when confirming email on sign up.";
+    console.log(error);
   }
 
-  if(result){
-    return(
+  if (result) {
+    return (
       <>
         <div>
           <span>{result}</span>
         </div>
       </>
-    )
-  }else{
-    return redirect("/auth/email-confirm/success")
+    );
+  } else {
+    return redirect("/auth/email-confirm/success");
   }
 }

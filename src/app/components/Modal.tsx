@@ -1,19 +1,19 @@
-"use client"
+"use client";
 
-import { ReactNode } from "react"
+import { ReactNode } from "react";
 
 interface ModalProps {
   children: ReactNode;
   isOpen: boolean;
 }
 
-export default function Modal ({ children, isOpen }: ModalProps) {
+export default function Modal({ children, isOpen }: ModalProps) {
   if (!isOpen) return null;
   return (
-    <div className={`fixed flex justify-center items-center w-full h-screen bg-black/70 top-0 left-0 z-20`}>
-      <div className="block-element p-6 with-border">
-        {children}
-      </div>
+    <div
+      className={`fixed flex justify-center items-center w-full h-screen bg-black/70 top-0 left-0 z-20`}
+    >
+      <div className="block-element p-6 with-border">{children}</div>
     </div>
   );
 }

@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, useEffect, useRef, useActionState, ChangeEvent } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useActionState,
+  ChangeEvent,
+} from "react";
 import { useFormStatus } from "react-dom";
 import { signUp } from "@/app/actions/auth/signUp";
 import {
@@ -25,43 +31,52 @@ const initialState = {
   passwordConfirm: "",
   agree: "",
   captcha: "",
-  result: ""
+  result: "",
 };
 
 function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <StyledButton icon={faUserPlus} text={pending ? "Loading..." : "Sign up"} submit buttonClassName="btn-green" className="text-white mt-6" disabled={pending} />
+    <StyledButton
+      icon={faUserPlus}
+      text={pending ? "Loading..." : "Sign up"}
+      submit
+      buttonClassName="btn-green"
+      className="text-white mt-6"
+      disabled={pending}
+    />
   );
 }
 
 export default function SignUpForm() {
   const [state, formAction] = useActionState(signUp, initialState);
   const hcaptchaRef = useRef<HCaptcha>(null);
-  const [platformValue, setPlatformValue] = useState("")
+  const [platformValue, setPlatformValue] = useState("");
 
-  const searchParams = useSearchParams()
+  const searchParams = useSearchParams();
 
-  const [username, setUsername] = useState(searchParams.get('username') ?? "")
-  const [email, setEmail] = useState(searchParams.get('email') ?? "")
-  
+  const [username, setUsername] = useState(searchParams.get("username") ?? "");
+  const [email, setEmail] = useState(searchParams.get("email") ?? "");
+
   useEffect(() => {
     if (window.navigator.userAgentData) {
-      const browser = window.navigator.userAgentData.brands?.[0]?.brand ?? "Unknown browser";
-      const platform = window.navigator.userAgentData.platform ?? "unknown platform";
+      const browser =
+        window.navigator.userAgentData.brands?.[0]?.brand ?? "Unknown browser";
+      const platform =
+        window.navigator.userAgentData.platform ?? "unknown platform";
       setPlatformValue(browser + ", " + platform);
     } else {
       // Set a default value for platformInput if necessary
       setPlatformValue("Unknown");
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
     if (hcaptchaRef.current) {
       hcaptchaRef.current.resetCaptcha();
     }
-  }, [state])
+  }, [state]);
 
   return (
     <>
@@ -73,21 +88,105 @@ export default function SignUpForm() {
         Welcome onboard! Get started by creating a new account.
       </span>
       <form action={formAction}>
-        <input type="hidden" id="platform" name="platform" defaultValue={platformValue} required />
-        <StyledInput icon={faUser} type="text" required name="username" placeholder="Username" id="usernameRegister" defaultValue={username} onChange={(e: ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)} message={state?.username} label="Username" />
-        <StyledInput icon={faEnvelope} type="text" required name="email" placeholder="E-mail" id="usernameRegister" defaultValue={email} onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)} message={state?.email} label="E-mail" />
-        <StyledInput icon={faKey} type="password" required name="password" placeholder="Password" id="passwordRegister" message={state?.password} label="Password" />
-        <StyledInput icon={faKey} type="password" required name="passwordConfirm" placeholder="Confirm password" id="passwordConfirmRegister" message={state?.passwordConfirm} label="Confirm password" />
+        <input
+          type="hidden"
+          id="platform"
+          name="platform"
+          defaultValue={platformValue}
+          required
+        />
+        <StyledInput
+          icon={faUser}
+          type="text"
+          required
+          name="username"
+          placeholder="Username"
+          id="usernameRegister"
+          defaultValue={username}
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
+            setUsername(e.target.value)
+          }
+          message={state?.username}
+          label="Username"
+        />
+        <StyledInput
+          icon={faEnvelope}
+          type="text"
+          required
+          name="email"
+          placeholder="E-mail"
+          id="usernameRegister"
+          defaultValue={email}
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
+            setEmail(e.target.value)
+          }
+          message={state?.email}
+          label="E-mail"
+        />
+        <StyledInput
+          icon={faKey}
+          type="password"
+          required
+          name="password"
+          placeholder="Password"
+          id="passwordRegister"
+          message={state?.password}
+          label="Password"
+        />
+        <StyledInput
+          icon={faKey}
+          type="password"
+          required
+          name="passwordConfirm"
+          placeholder="Confirm password"
+          id="passwordConfirmRegister"
+          message={state?.passwordConfirm}
+          label="Confirm password"
+        />
         <div className="my-4">
-          <label className="block mb-2">Confirm you are human<span className="text-color-warning">*</span></label>
+          <label className="block mb-2">
+            Confirm you are human<span className="text-color-warning">*</span>
+          </label>
           <HCaptcha
             sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
             ref={hcaptchaRef}
           />
           <FormMessage>{state.captcha}</FormMessage>
         </div>
-        <Checkbox id="agree" name="agree" onChange={() => {}} className="mb-4" message={state.agree} required>I agree to <StyledLink href="https://simpictures.com/docs/terms" withIcon isExternal>Terms and Conditions</StyledLink> and <StyledLink href="https://simpictures.com/docs/privacy" withIcon isExternal>Privacy Policy</StyledLink></Checkbox>
-        <Checkbox id="newsletter" name="newsletter" onChange={() => {}} className="mb-4">I would like to receive the newsletter (you can unsubscribe at any time)</Checkbox>
+        <Checkbox
+          id="agree"
+          name="agree"
+          onChange={() => {}}
+          className="mb-4"
+          message={state.agree}
+          required
+        >
+          I agree to{" "}
+          <StyledLink
+            href="https://simpictures.com/docs/terms"
+            withIcon
+            isExternal
+          >
+            Terms and Conditions
+          </StyledLink>{" "}
+          and{" "}
+          <StyledLink
+            href="https://simpictures.com/docs/privacy"
+            withIcon
+            isExternal
+          >
+            Privacy Policy
+          </StyledLink>
+        </Checkbox>
+        <Checkbox
+          id="newsletter"
+          name="newsletter"
+          onChange={() => {}}
+          className="mb-4"
+        >
+          I would like to receive the newsletter (you can unsubscribe at any
+          time)
+        </Checkbox>
         <FormMessage>{state.result}</FormMessage>
         <div>
           <SubmitButton />
