@@ -4,7 +4,7 @@ import { faCloudArrowUp } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React, { useCallback, useContext, useEffect, useState } from "react";
 import Cropper, { Area } from "react-easy-crop";
-import { UploadContext } from "../_form";
+import { UploadContext } from "../Form";
 
 export default function UploadPart() {
   const {

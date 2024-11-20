@@ -1,5 +1,5 @@
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import UploadForm from "./_form";
+import UploadForm from "./Form";
 import { redirect } from "next/navigation";
 import CheckAuth from "@/lib/types/CheckAuth";
 

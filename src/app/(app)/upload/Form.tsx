@@ -11,8 +11,8 @@ import {
   useRef,
   MutableRefObject,
 } from "react";
-import MetadataPart from "./(formParts)/_metadata";
-import UploadPart from "./(formParts)/_upload";
+import MetadataPart from "./(formParts)/Metadata";
+import UploadPart from "./(formParts)/Upload";
 import {
   faAngleLeft,
   faAngleRight,
@@ -24,7 +24,7 @@ import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { uploadPicture } from "@/app/actions/picture/manage/uploadPicture";
 import { useFormStatus } from "react-dom";
 import { UploadPictureData } from "@/app/types/forms/upload";
-import SuccessPart from "./(formParts)/_success";
+import SuccessPart from "./(formParts)/Success";
 import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
 import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
 import resetFields from "@/lib/resetFields";
