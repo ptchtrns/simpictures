@@ -1,4 +1,4 @@
-import SignInForm from "./_signInForm";
+import SignInForm from "./SignInForm";
 import { redirect } from "next/navigation";
 import { Metadata } from "next";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";

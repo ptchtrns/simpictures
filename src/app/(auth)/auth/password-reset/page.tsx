@@ -1,4 +1,4 @@
-import ResetLinkForm from "./_resetLinkForm";
+import ResetLinkForm from "./ResetLinkForm";
 import { redirect } from "next/navigation";
 import { Metadata } from "next";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
