@@ -3,12 +3,14 @@ import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import {
   Dispatch,
   SetStateAction,
+  Suspense,
   useCallback,
   useEffect,
   useState,
 } from "react";
 import UserCard from "../components/user/UserCard";
 import { findUsers } from "@/app/actions/user/findUsers";
+import SearchBar from "../components/SearchBar";
 
 const Find = () => {
   const router = useRouter();
@@ -20,6 +22,9 @@ const Find = () => {
       searchParams.get("contentType") === "pictures"
       ? (searchParams.get("contentType") as string)
       : "members",
+  );
+  const [inputValue, setInputValue] = useState<string>(
+    (searchParams.get("q") as string) || "",
   );
   const [resultNumber, setResultNumber] = useState(0);
 
@@ -39,6 +44,13 @@ const Find = () => {
 
   return (
     <>
+      <Suspense>
+        <SearchBar
+          onTop={false}
+          inputValue={inputValue}
+          setInputValue={setInputValue}
+        />
+      </Suspense>
       <h1 className="text-2xl font-bold mb-4">
         {resultNumber} results by search <q>{q}</q>
       </h1>

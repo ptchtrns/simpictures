@@ -17,6 +17,7 @@ import PictureSkeleton from "./PictureSkeleton";
 import { blurHashToDataURL } from "@/lib/pixelsToBase64";
 import axios from "axios";
 import throttle from "@/lib/throttle";
+import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 
 type PictureListItem = {
   id: number;
@@ -62,7 +63,7 @@ export default function ListPictures({
 
     try {
       const picturesFetch: PictureListItem[] = (
-        await axios.get("/api/v1/fetchPictures", {
+        await axios.get("/api/v1/pictures", {
           params: {
             skip: page,
             limit: step,
@@ -146,21 +147,16 @@ export default function ListPictures({
                 />
               );
           })}
-          {pictures.length !== 1 && !multiplePictures && (
-            <div className="block-element with-border mb-4">
+          {!isEnded && multiplePictures && (
+            <div className="mt-24">
+              <LoadingAnimationCircle />
+            </div>
+          )}
+          {pictures.length !== 1 && !multiplePictures &&
+            <div className="block-element with-border">
               <PictureSkeleton />
             </div>
-          )}
-          {!isEnded && multiplePictures && (
-            <div className="">
-              <div className="block-element with-border mb-4">
-                <PictureSkeleton />
-              </div>
-              <div className="block-element with-border mb-4">
-                <PictureSkeleton />
-              </div>
-            </div>
-          )}
+          }
         </PicturesContext.Provider>
       </UserProvider>
     </div>

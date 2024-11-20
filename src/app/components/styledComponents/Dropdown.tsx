@@ -29,7 +29,7 @@ export const StyledDropwdownMenu = forwardRef<
         id="userMenu"
         className={`absolute ${
           top ? "top-" + top : "top-16"
-        } right-0 w-48 border border-bw5 dark:border-bw2 rounded-xl overflow-hidden z-10 ${
+        } right-0 w-64 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden p-3 z-10 ${
           showMenu ? "" : "hidden"
         }`}
       >
@@ -64,7 +64,7 @@ export function StyledDropdownMenuLinkOption({
         href={href}
         {...(external && { target: "_blank", rel: "noopener noreferrer" })}
         className={
-          "bg-white hover:bg-bw5 dark:bg-bw1 dark:hover:bg-bw1 w-full block px-3 py-2.5 relative text-bw2 hover:text-bw1 dark:text-bw3 dark:hover:text-bw4 text-left " +
+          "w-full block px-3 py-2 relative active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary text-left " +
           className
         }
       >
@@ -84,7 +84,7 @@ export function StyledDropdownMenuButtonOption({
   className,
 }: {
   showMenu: boolean;
-  setShowMenu: Dispatch<SetStateAction<boolean>>;
+  setShowMenu?: Dispatch<SetStateAction<boolean>>;
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   icon: IconDefinition;
   text: string;
@@ -94,55 +94,17 @@ export function StyledDropdownMenuButtonOption({
     <>
       <button
         onClick={(e) => {
-          setShowMenu(!showMenu);
+          if(setShowMenu) setShowMenu(!showMenu);
           if (onClick) onClick(e);
         }}
         className={
-          "bg-white hover:bg-bw5 dark:bg-bw1 dark:hover:bg-bw1 w-full block px-3 py-2.5 relative text-bw2 hover:text-bw1 dark:text-bw3 dark:hover:text-bw4 text-left " +
+          "w-full block px-3 py-2 relative active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary text-left " +
           className
         }
       >
         <FontAwesomeIcon icon={icon} className="text-sm" />{" "}
         <span className="absolute left-10">{text}</span>
       </button>
-    </>
-  );
-}
-
-export function StyledDropdownMenuFormButtonOption({
-  showMenu,
-  setShowMenu,
-  action,
-  icon,
-  text,
-  className,
-}: {
-  showMenu: boolean;
-  setShowMenu: Dispatch<SetStateAction<boolean>>;
-  action: (formData: FormData) => void | Promise<void>;
-  icon: IconDefinition;
-  text: string;
-  className?: string;
-}) {
-  return (
-    <>
-      <div
-        onClick={() => setShowMenu(!showMenu)}
-        className={
-          "w-full inline-block text-bw2 hover:text-bw1 dark:text-bw3 dark:hover:text-bw4 " +
-          className
-        }
-      >
-        <form action={action}>
-          <button
-            type="submit"
-            className="w-full bg-white dark:bg-bw1 hover:bg-bw5 dark:hover:bg-bw1 block text-start px-3 py-2.5 relative"
-          >
-            <FontAwesomeIcon icon={icon} className="text-sm" />{" "}
-            <span className="absolute left-10">{text}</span>
-          </button>
-        </form>
-      </div>
     </>
   );
 }

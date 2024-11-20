@@ -84,7 +84,7 @@ export default function UnpublishedPictureView({
       <div className="block-element with-border mb-4" id={id.toString()}>
         {!loading && data ? (
           <>
-            <Modal isOpen={attributionModal}>
+            <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
               {data.usage_outside && (
                 <>
                   <p>

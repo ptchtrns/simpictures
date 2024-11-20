@@ -13,7 +13,7 @@
 }
 
 body {
-  @apply text-bw1 dark:text-bw6;
+  @apply dark:bg-bw0 bg-bw6;
 }
 
 h1 {
@@ -271,4 +271,11 @@ progress::-webkit-progress-value {
 }
 progress::-moz-progress-bar {
   @apply rounded-full bg-bmain;
+}
+
+.styled-scrollbar::-webkit-scrollbar{
+  @apply bg-transparent rounded w-1.5;
+}
+.styled-scrollbar::-webkit-scrollbar-thumb{
+  @apply bg-bw4 dark:bg-bw2 rounded;
 }

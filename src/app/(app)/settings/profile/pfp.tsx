@@ -22,6 +22,7 @@ import { pgUser } from "@/app/types/data/pgUser";
 import { pfpUrl } from "@/lib/profileImages";
 import { getUser } from "@/app/actions/user/getUser";
 import FormMessage from "@/app/components/FormMessage";
+import Modal from "@/app/components/Modal";
 
 const PfpPart = forwardRef(
   (
@@ -295,40 +296,36 @@ const PfpPart = forwardRef(
             <FormMessage>{state.pfp}</FormMessage>
           </div>
         </div>
-        <div
-          className={`fixed flex justify-center items-center w-full h-screen bg-black/70 top-0 left-0 z-20 ${pfpCropWindow ? "" : "hidden"}`}
-        >
-          <div className="block-element w-full xl:w-1/2 p-6 h-[calc(100vh-140px)] xl:h-3/4 flex flex-col">
-            <span className="text-2xl font-bold mb-6">Crop the image</span>
-            <div className="relative w-full flex-grow rounded-2xl overflow-hidden">
-              <Cropper
-                image={cropPfpSrc}
-                crop={crop}
-                zoom={zoom}
-                aspect={1 / 1}
-                onCropChange={setCrop}
-                onZoomChange={setZoom}
-                onCropComplete={onCropComplete}
-              />
-            </div>
-            <div className="w-full flex gap-2 mt-6">
-              <StyledButton
-                text="Crop"
-                onClick={cropComplete}
-                icon={faCheck}
-                className="text-white"
-                buttonClassName="btn btn-green"
-              />
-              <StyledButton
-                text="Cancel"
-                onClick={cancelCrop}
-                icon={faXmark}
-                className="text-white"
-                buttonClassName="btn btn-red"
-              />
-            </div>
+        <Modal isOpen={pfpCropWindow} setIsOpen={setPfpCropWindow} mode="css" stretchHeight closeOnOutsideClick>
+          <span className="text-2xl font-bold mb-6">Crop the image</span>
+          <div className="relative w-full flex-grow rounded-2xl overflow-hidden">
+            <Cropper
+              image={cropPfpSrc}
+              crop={crop}
+              zoom={zoom}
+              aspect={1 / 1}
+              onCropChange={setCrop}
+              onZoomChange={setZoom}
+              onCropComplete={onCropComplete}
+            />
           </div>
-        </div>
+          <div className="w-full flex gap-2 mt-6">
+            <StyledButton
+              text="Crop"
+              onClick={cropComplete}
+              icon={faCheck}
+              className="text-white"
+              buttonClassName="btn btn-green"
+            />
+            <StyledButton
+              text="Cancel"
+              onClick={cancelCrop}
+              icon={faXmark}
+              className="text-white"
+              buttonClassName="btn btn-red"
+            />
+          </div>
+        </Modal>
       </>
     );
   },

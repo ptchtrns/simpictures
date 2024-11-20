@@ -33,7 +33,7 @@ const Actions = () => {
         <FontAwesomeIcon icon={faTrashCan} />
         &nbsp; Delete my account
       </button>
-      <Modal isOpen={deleteAccountModal}>
+      <Modal isOpen={deleteAccountModal} setIsOpen={setDeleteAccountModal}>
         <p>To delete account with all of your data, please contact support</p>
         <p className="dark:text-white">
           <StyledLink isExternal href="mailto:support@simpictures.com">

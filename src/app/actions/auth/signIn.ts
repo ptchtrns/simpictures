@@ -1,7 +1,6 @@
 "use server";
 
 import dbConnect from "@/lib/dbConnect";
-import { redirect } from "next/navigation";
 import { createNewSession } from "../../../lib/createNewSession";
 import { z } from "zod";
 import { headers } from "next/headers";
@@ -178,9 +177,11 @@ export async function signIn(
     await createNewSession(user.id, platform);
 
     logger.info(`${username} | sign_in`);
+
+    nextState.message = "success"
+    return { ...nextState }
   } catch (e) {
     nextState.message = "Failed to create: " + e;
     return { ...nextState };
   }
-  redirect("/member");
 }

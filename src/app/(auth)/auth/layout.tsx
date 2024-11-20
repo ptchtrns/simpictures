@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Loading from "./loading";
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "../../globals.css";
 import React from "react";
 
@@ -27,6 +27,11 @@ export const metadata: Metadata = {
   description:
     "A revolutionary website catering specifically to flight simmers.",
 };
+
+export const viewport: Viewport = {
+  themeColor: '#1DA4DE',
+}
+
 export default function RootLayout({
   children,
 }: {

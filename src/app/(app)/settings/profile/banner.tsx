@@ -26,6 +26,7 @@ import { getBannerUrlByUuid, isBannerColor } from "@/lib/profileImages";
 import { getUser } from "@/app/actions/user/getUser";
 import FormMessage from "@/app/components/FormMessage";
 import { pgUser } from "@/app/types/data/pgUser";
+import Modal from "@/app/components/Modal";
 
 /**
  *
@@ -440,40 +441,36 @@ const BannerPart = forwardRef(
             />
           </div>
         </div>
-        <div
-          className={`fixed flex justify-center items-center w-full h-screen bg-black/70 top-0 left-0 z-20 ${bannerCropWindow ? "" : "hidden"}`}
-        >
-          <div className="block-element w-full xl:w-1/2 p-6 h-[calc(100vh-140px)] xl:h-3/4 flex flex-col">
-            <span className="text-2xl font-bold mb-6">Crop the image</span>
-            <div className="relative w-full flex-grow rounded-2xl overflow-hidden">
-              <Cropper
-                image={cropBannerSrc}
-                crop={crop}
-                zoom={zoom}
-                aspect={2.5 / 1}
-                onCropChange={setCrop}
-                onZoomChange={setZoom}
-                onCropComplete={onCropComplete}
-              />
-            </div>
-            <div className="w-full flex gap-2 mt-6">
-              <StyledButton
-                icon={faCheck}
-                text="Crop"
-                className="text-white"
-                buttonClassName="btn btn-green"
-                onClick={cropComplete}
-              />
-              <StyledButton
-                icon={faXmark}
-                text="Cancel"
-                className="text-white"
-                buttonClassName="btn btn-red"
-                onClick={cancelCrop}
-              />
-            </div>
+        <Modal isOpen={bannerCropWindow} setIsOpen={setBannerCropWindow} mode="css" stretchHeight closeOnOutsideClick>
+          <span className="text-2xl font-bold mb-6">Crop the image</span>
+          <div className="relative w-full flex-grow rounded-2xl overflow-hidden">
+            <Cropper
+              image={cropBannerSrc}
+              crop={crop}
+              zoom={zoom}
+              aspect={2.5 / 1}
+              onCropChange={setCrop}
+              onZoomChange={setZoom}
+              onCropComplete={onCropComplete}
+            />
           </div>
-        </div>
+          <div className="w-full flex gap-2 mt-6">
+            <StyledButton
+              icon={faCheck}
+              text="Crop"
+              className="text-white"
+              buttonClassName="btn btn-green"
+              onClick={cropComplete}
+            />
+            <StyledButton
+              icon={faXmark}
+              text="Cancel"
+              className="text-white"
+              buttonClassName="btn btn-red"
+              onClick={cancelCrop}
+            />
+          </div>
+        </Modal>
       </>
     );
   },

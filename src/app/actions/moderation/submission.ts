@@ -9,6 +9,7 @@ import logger from "@/lib/logger";
 import sendSNS from "@/lib/sendSNS";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import handleValidationError from "@/lib/handleValidationError";
+import sendNotification from "@/lib/notificationsControl";
 
 /**
  * Accept, reject or request edits for a user's submission
@@ -135,6 +136,7 @@ export default async function submission(
       locationPrefix: z.enum(
         [
           "ramp",
+          "pushback",
           "taxi",
           "takeOff",
           "landing",
@@ -268,6 +270,8 @@ export default async function submission(
       "picture_rejected",
       `Picture (${pictureId}) submitted by (${byUser.username}) rejected by (${user.username})`,
     );
+    // send user notification
+    await sendNotification(picture.user_id, `https://simpictures.com/${byUser.username}`, "Your picture has been rejected by the moderators", "picture_rejected")
     return await reject();
   } else {
     newState.message = "Incorrect action";

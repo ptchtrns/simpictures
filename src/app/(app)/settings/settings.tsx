@@ -11,6 +11,7 @@ import {
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
 import {
+  faBell,
   faCheck,
   faCircleInfo,
   faGear,
@@ -48,6 +49,12 @@ export default function Settings({ children }: { children: ReactNode }) {
             isExternal={false}
           />
           <StyledVerticalMenuButtonLink
+            icon={faBell}
+            href="/settings/notifications"
+            text="Notifications"
+            isExternal={false}
+          />
+          <StyledVerticalMenuButtonLink
             icon={faGear}
             href="/settings/account"
             text="Account"
@@ -71,7 +78,7 @@ export default function Settings({ children }: { children: ReactNode }) {
           </div>
         </MenuViewContent>
       </MenuViewWrapper>
-      <Modal isOpen={modal}>
+      <Modal isOpen={modal} setIsOpen={setModal}>
         <h2 className="text-2xl font-bold dark:text-white mb-2">Need help?</h2>
         <p className="dark:text-white">
           <StyledLink isExternal href="mailto:support@simpictures.com">

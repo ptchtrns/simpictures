@@ -21,7 +21,7 @@ export default function StyledSelect({
   children: ReactNode;
   name: string;
   value: string;
-  onChange: (e: ChangeEvent<HTMLSelectElement>) => void;
+  onChange?: (e: ChangeEvent<HTMLSelectElement>) => void;
   className?: string;
   label?: string;
   required?: boolean;

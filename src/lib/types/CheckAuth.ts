@@ -1,6 +1,7 @@
 export default interface CheckAuth {
   id: number;
   username: string;
+  quick_bio: string;
   email: string;
   created_at: Date;
   pfp: string;

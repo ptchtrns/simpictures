@@ -2,7 +2,6 @@
 
 import { cookies } from "next/headers";
 import * as jose from "jose";
-import { redirect } from "next/navigation";
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
@@ -47,5 +46,4 @@ export async function signOut() {
   } catch (e) {
     return { message: "Failed to log out: " + e };
   }
-  redirect("/auth/sign-in");
 }
