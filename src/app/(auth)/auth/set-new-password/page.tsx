@@ -1,6 +1,6 @@
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import { redirect } from "next/navigation";
-import NewPasswordForm from "./ResetPasswordForm";
+import NewPasswordForm from "./_resetPasswordForm";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
