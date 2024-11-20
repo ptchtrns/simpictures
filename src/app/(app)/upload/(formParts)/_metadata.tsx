@@ -36,7 +36,7 @@ import {
   getAirportById,
 } from "@/app/actions/picture/getMetadata";
 import StyledRadio from "@/app/components/styledComponents/StyledRadio";
-import { UploadContext } from "../Form";
+import { UploadContext } from "../_form";
 import Image from "next/image";
 import Checkbox from "@/app/components/styledComponents/Checkbox";
 import locationPrefixOptionsArray from "@/lib/locationPrefixOptionsArray";
