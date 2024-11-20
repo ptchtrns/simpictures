@@ -7,4 +7,4 @@ export interface Notification {
   codename: NotificationCodename;
 }
 
-export type NotificationCodename = "picture_rejected"
+export type NotificationCodename = "picture_rejected";

@@ -6,14 +6,14 @@ const config: Config = {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
-  darkMode: 'selector',
+  darkMode: "selector",
   theme: {
     extend: {
       fontFamily: {
         sans: ["var(--font-mulish)"],
       },
       spacing: {
-        'standard': 'calc(max((100vw - 1300px) / 2, 14rem))',
+        standard: "calc(max((100vw - 1300px) / 2, 14rem))",
       },
       colors: {
         bw6: "#F9F9F9", // black-white 6

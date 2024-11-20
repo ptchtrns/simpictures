@@ -273,9 +273,9 @@ progress::-moz-progress-bar {
   @apply rounded-full bg-bmain;
 }
 
-.styled-scrollbar::-webkit-scrollbar{
+.styled-scrollbar::-webkit-scrollbar {
   @apply bg-transparent rounded w-1.5;
 }
-.styled-scrollbar::-webkit-scrollbar-thumb{
+.styled-scrollbar::-webkit-scrollbar-thumb {
   @apply bg-bw4 dark:bg-bw2 rounded;
 }

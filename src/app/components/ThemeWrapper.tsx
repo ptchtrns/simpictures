@@ -1,8 +1,18 @@
-"use client"
+"use client";
 
-import { createContext, Dispatch, ReactNode, SetStateAction, useEffect, useState } from "react"
+import {
+  createContext,
+  Dispatch,
+  ReactNode,
+  SetStateAction,
+  useEffect,
+  useState,
+} from "react";
 
-export const ThemeContext = createContext<{themeState: null | "light" | "dark", setThemeState: Dispatch<SetStateAction<null | "light" | "dark">>}>({themeState: null, setThemeState: () => {}})
+export const ThemeContext = createContext<{
+  themeState: null | "light" | "dark";
+  setThemeState: Dispatch<SetStateAction<null | "light" | "dark">>;
+}>({ themeState: null, setThemeState: () => {} });
 
 const ThemeWrapper = ({ children }: { children: ReactNode }) => {
   const [themeState, setThemeState] = useState<null | "light" | "dark">(null);
@@ -13,43 +23,41 @@ const ThemeWrapper = ({ children }: { children: ReactNode }) => {
     if (theme === "light" || theme === "dark") {
       setThemeState(theme);
     } else {
-      setThemeState(null)
+      setThemeState(null);
     }
-    
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
     const handleDarkModeChange = (e: MediaQueryListEvent) => {
       setActiveTheme(e.matches ? "dark" : "light");
-    }
+    };
 
-    mediaQuery.addEventListener('change', handleDarkModeChange);
+    mediaQuery.addEventListener("change", handleDarkModeChange);
 
     return () => {
-      mediaQuery.removeEventListener('change', handleDarkModeChange);
+      mediaQuery.removeEventListener("change", handleDarkModeChange);
     };
   }, []);
 
   useEffect(() => {
-    
-
     // Define a callback function to handle changes in dark mode preference
-;
   }, []);
 
   useEffect(() => {
-    if(themeState === "light" || themeState === "dark") {
-      localStorage.setItem("theme", themeState)
-      setActiveTheme(themeState)
+    if (themeState === "light" || themeState === "dark") {
+      localStorage.setItem("theme", themeState);
+      setActiveTheme(themeState);
     } else {
-      localStorage.removeItem("theme")
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setActiveTheme(prefersDark ? "dark" : "light")
+      localStorage.removeItem("theme");
+      const prefersDark = window.matchMedia(
+        "(prefers-color-scheme: dark)",
+      ).matches;
+      setActiveTheme(prefersDark ? "dark" : "light");
     }
-      
-  }, [themeState])
+  }, [themeState]);
 
   return (
-    <ThemeContext.Provider value={{themeState, setThemeState}}>
+    <ThemeContext.Provider value={{ themeState, setThemeState }}>
       <body className={activeTheme || ""} suppressHydrationWarning>
         {children}
       </body>

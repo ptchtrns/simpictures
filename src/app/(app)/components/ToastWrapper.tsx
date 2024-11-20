@@ -60,7 +60,11 @@ const ToastDisplay = ({
 };
 
 const ToastNotification = ({ text }: { text: string }) => {
-  return <div className="block-element backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border px-8 py-2 w-64">{text}</div>;
+  return (
+    <div className="block-element backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border px-8 py-2 w-64">
+      {text}
+    </div>
+  );
 };
 
 export default ToastWrapper;

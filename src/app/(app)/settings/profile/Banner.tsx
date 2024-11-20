@@ -441,7 +441,13 @@ const BannerPart = forwardRef(
             />
           </div>
         </div>
-        <Modal isOpen={bannerCropWindow} setIsOpen={setBannerCropWindow} mode="css" stretchHeight closeOnOutsideClick>
+        <Modal
+          isOpen={bannerCropWindow}
+          setIsOpen={setBannerCropWindow}
+          mode="css"
+          stretchHeight
+          closeOnOutsideClick
+        >
           <span className="text-2xl font-bold mb-6">Crop the image</span>
           <div className="relative w-full flex-grow rounded-2xl overflow-hidden">
             <Cropper

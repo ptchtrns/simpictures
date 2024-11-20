@@ -271,7 +271,12 @@ export default async function submission(
       `Picture (${pictureId}) submitted by (${byUser.username}) rejected by (${user.username})`,
     );
     // send user notification
-    await sendNotification(picture.user_id, `https://simpictures.com/${byUser.username}`, "Your picture has been rejected by the moderators", "picture_rejected")
+    await sendNotification(
+      picture.user_id,
+      `https://simpictures.com/${byUser.username}`,
+      "Your picture has been rejected by the moderators",
+      "picture_rejected",
+    );
     return await reject();
   } else {
     newState.message = "Incorrect action";

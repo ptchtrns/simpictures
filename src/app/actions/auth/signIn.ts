@@ -178,8 +178,8 @@ export async function signIn(
 
     logger.info(`${username} | sign_in`);
 
-    nextState.message = "success"
-    return { ...nextState }
+    nextState.message = "success";
+    return { ...nextState };
   } catch (e) {
     nextState.message = "Failed to create: " + e;
     return { ...nextState };

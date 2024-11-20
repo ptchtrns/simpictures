@@ -94,7 +94,7 @@ export function StyledDropdownMenuButtonOption({
     <>
       <button
         onClick={(e) => {
-          if(setShowMenu) setShowMenu(!showMenu);
+          if (setShowMenu) setShowMenu(!showMenu);
           if (onClick) onClick(e);
         }}
         className={

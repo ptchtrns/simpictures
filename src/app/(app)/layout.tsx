@@ -28,15 +28,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#1DA4DE',
-}
+  themeColor: "#1DA4DE",
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <ThemeWrapper>
-
-          <div className={`${mulish.variable} font-sans bg-bw6 dark:bg-bw0 text-bw1 dark:text-bw6 relative`}>
+        <div
+          className={`${mulish.variable} font-sans bg-bw6 dark:bg-bw0 text-bw1 dark:text-bw6 relative`}
+        >
           <Suspense>
             <AppHeader />
           </Suspense>
@@ -50,8 +51,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               </ToastWrapper>
             </div>
           </div>
-          </div>
-
+        </div>
       </ThemeWrapper>
     </html>
   );

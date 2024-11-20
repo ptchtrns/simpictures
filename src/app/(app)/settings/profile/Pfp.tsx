@@ -296,7 +296,13 @@ const PfpPart = forwardRef(
             <FormMessage>{state.pfp}</FormMessage>
           </div>
         </div>
-        <Modal isOpen={pfpCropWindow} setIsOpen={setPfpCropWindow} mode="css" stretchHeight closeOnOutsideClick>
+        <Modal
+          isOpen={pfpCropWindow}
+          setIsOpen={setPfpCropWindow}
+          mode="css"
+          stretchHeight
+          closeOnOutsideClick
+        >
           <span className="text-2xl font-bold mb-6">Crop the image</span>
           <div className="relative w-full flex-grow rounded-2xl overflow-hidden">
             <Cropper

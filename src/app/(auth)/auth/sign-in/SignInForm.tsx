@@ -50,7 +50,7 @@ export default function SignInForm() {
   const [state, formAction] = useActionState(signIn, initialState);
   const hcaptchaRef = useRef<HCaptcha>(null);
   const [platformValue, setPlatformValue] = useState("");
-  const router = useRouter()
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [user, setUser] = useState(searchParams.get("user") ?? "");
 
@@ -71,7 +71,7 @@ export default function SignInForm() {
     if (hcaptchaRef.current) {
       hcaptchaRef.current.resetCaptcha();
     }
-    if(state.message === "success") router.push("/member/"+user)
+    if (state.message === "success") router.push("/member/" + user);
   }, [state, router, user]);
 
   return (

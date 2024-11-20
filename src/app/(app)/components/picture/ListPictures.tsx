@@ -152,11 +152,11 @@ export default function ListPictures({
               <LoadingAnimationCircle />
             </div>
           )}
-          {pictures.length !== 1 && !multiplePictures &&
+          {pictures.length !== 1 && !multiplePictures && (
             <div className="block-element with-border">
               <PictureSkeleton />
             </div>
-          }
+          )}
         </PicturesContext.Provider>
       </UserProvider>
     </div>
