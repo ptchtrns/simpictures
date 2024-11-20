@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { checkAuth } from '@/app/actions/auth/checkAuth';
+import { AuthCheck, checkAuth } from '@/app/actions/auth/checkAuth';
 import pgConnect from '@/lib/pgConnect';
 
 type PicturesFilter = {
@@ -35,23 +35,25 @@ export async function GET(req: NextRequest) {
       values.push(filter.id);
     }
 
+    console.log(filter, isPublished, user, !user)
+
     switch (isPublished) {
       case 'published':
         conditions.push('is_published = true');
         break;
       case 'unpublished':
-        if (user && (filter.user_id === user.id || user.status === 'moderator')) {
+        if (user && (filter.user_id == user.id || user.status === 'moderator')) {
           conditions.push('is_published = false');
         }
         break;
       case 'unpublishedWithoutRejected':
-        if (user && (filter.user_id === user.id || user.status === 'moderator')) {
+        if (user && (filter.user_id == user.id || user.status === 'moderator')) {
           conditions.push('is_published = false');
           conditions.push('moderation_status IS NULL');
         }
         break;
       case 'all':
-        if (user && (filter.user_id === user.id || user.status === 'moderator')) {
+        if (user && (filter.user_id == user.id || user.status === 'moderator')) {
           // No additional conditions needed for 'all' with user privileges
         } else {
           conditions.push('is_published = true');
