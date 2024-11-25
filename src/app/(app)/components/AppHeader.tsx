@@ -32,12 +32,14 @@ import {
   faNewspaper,
   faCircleQuestion,
   faEye,
+  faCircle,
 } from "@fortawesome/free-solid-svg-icons";
 import { faBell as faRegularBell } from "@fortawesome/free-regular-svg-icons";
 import {
   RoundedButton,
   RoundedButtonLink,
   SmallRoundedButton,
+  SmallRoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
 import {
   StyledDropwdownMenu,
@@ -50,12 +52,12 @@ import { pfpWithPreview } from "@/lib/profileImages";
 import { StyledButtonLink } from "@/app/components/styledComponents/StyledButton";
 import { usePathname, useSearchParams } from "next/navigation";
 import useClickOutside from "@/lib/useClickOutside";
-import CheckAuth from "@/lib/types/CheckAuth";
-import checkAuth from "@/app/actions/auth/checkAuth";
 import TopLoadingBar from "@/app/components/TopLoadingBar";
-import axios from "axios";
-import { Notification } from "@/lib/types/Notification";
 import { ThemeContext } from "@/app/components/ThemeWrapper";
+import { displayDate } from "@/lib/displayDate";
+import readNotifications from "@/app/actions/user/readNotifications";
+import { NotificationContext } from "./NotificationWrapper";
+import { AuthContext } from "./AuthWrapper";
 
 /**
  *
@@ -65,7 +67,6 @@ import { ThemeContext } from "@/app/components/ThemeWrapper";
 
 export default function AppHeader() {
   const searchParams = useSearchParams();
-  const [user, setUser] = useState<CheckAuth | null | undefined>(undefined);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -91,10 +92,10 @@ export default function AppHeader() {
   const [themeMenu, setThemeMenu] = useState(false);
   const [moreMenu, setMoreMenu] = useState(false);
   const [notificationsMenu, setNotificationsMenu] = useState(false);
-  const [notifications, setNotifications] = useState<null | Notification[]>(
-    null,
-  );
+  const { notifications, setNotifications, notificationCount } =
+    useContext(NotificationContext);
   const { themeState, setThemeState } = useContext(ThemeContext);
+  const { user } = useContext(AuthContext);
 
   useEffect(() => {
     let prevScrollPos = window.scrollY || document.documentElement.scrollTop;
@@ -165,25 +166,6 @@ export default function AppHeader() {
       setMobileTab(null);
     }
   }, [pathname, mobileMenu, themeMenuMobile]);
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const user = await checkAuth();
-        setUser(user);
-        const notifications: Notification[] = (
-          await axios.get(`/api/v1/notifications`)
-        ).data;
-        setNotifications(notifications);
-      } catch (error) {
-        console.error("Error fetching user:", error);
-      }
-    };
-
-    fetchUser();
-
-    updateMobileMenuIndicator();
-  }, [updateMobileMenuIndicator]);
 
   useEffect(() => {
     updateMobileMenuIndicator();
@@ -259,13 +241,19 @@ export default function AppHeader() {
                   contrast
                   className="ml-3"
                 />
-                <RoundedButton
-                  icon={faRegularBell}
-                  contrast
-                  className="ml-3"
-                  onClick={() => setNotificationsMenu((prev) => !prev)}
-                  ref={notificationMenuButtonRef}
-                />
+                <div className="ml-3 relative">
+                  <RoundedButton
+                    icon={faRegularBell}
+                    contrast
+                    onClick={() => setNotificationsMenu((prev) => !prev)}
+                    ref={notificationMenuButtonRef}
+                  />
+                  {notificationCount > 0 && (
+                    <div className="absolute right-0 bottom-0 text-xs bg-bmain size-4 rounded-full flex justify-center items-center">
+                      <span className="">{notificationCount}</span>
+                    </div>
+                  )}
+                </div>
                 <button
                   onClick={() => setShowUserMenu((prev) => !prev)}
                   id="userMenuButton"
@@ -323,28 +311,84 @@ export default function AppHeader() {
           ref={notificationMenuRef}
         >
           <div className="w-96 absolute z-10 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden top-16 right-0 max-h-96 overflow-y-scroll styled-scrollbar">
-            <div className="m-4 flex items-center">
-              <h3 className="grow">Notifications</h3>
-              <SmallRoundedButton icon={faEye} />
+            <div className="mx-4 my-3 flex items-center gap-2">
+              <div className="grow">
+                <Link
+                  href="/notifications/"
+                  className="text-color-secondary"
+                  onClick={() => setNotificationsMenu(false)}
+                >
+                  {notificationCount} unread notifications
+                </Link>
+              </div>
+              <SmallRoundedButton
+                icon={faEye}
+                className="!bg-transparent"
+                onClick={() => {
+                  readNotifications(null);
+                  setNotifications(
+                    (prevNotifications) =>
+                      prevNotifications &&
+                      prevNotifications.map((prevNotification) => ({
+                        ...prevNotification,
+                        seen: new Date(),
+                      })),
+                  );
+                }}
+              />
+              <SmallRoundedButtonLink
+                icon={faGear}
+                href="/settings/notifications/"
+                className="!bg-transparent"
+                onClick={() => setNotificationsMenu(false)}
+              />
             </div>
-            <div className="flex flex-col gap-4 my-3">
+            <div className="flex flex-col gap-4 my-4">
               {notifications &&
                 notifications.map((notification, index) => (
                   <Link
-                    href="/settings/"
-                    className="block-element mx-4 p-2.5 with-border"
+                    href={notification.link}
+                    className="mx-4 flex gap-4 items-center"
                     key={notification.id + "-" + index}
+                    onClick={() => {
+                      readNotifications(notification.id);
+                      setNotifications(
+                        (prevNotifications) =>
+                          prevNotifications &&
+                          prevNotifications.map((prevNotification) =>
+                            prevNotification.id === notification.id
+                              ? { ...prevNotification, seen: new Date() }
+                              : prevNotification,
+                          ),
+                      );
+                      setNotificationsMenu(false);
+                    }}
                   >
-                    {notification.content}
+                    {notification.image && (
+                      <Image
+                        src={notification.image}
+                        alt="Notification image"
+                        width={80}
+                        height={40}
+                        className="rounded"
+                      />
+                    )}
+                    <div className="text-sm grow">
+                      <span
+                        className={`block ${!notification.seen && "font-bold"}`}
+                      >
+                        {notification.content}
+                      </span>
+                      <span className="block text-color-secondary">
+                        {displayDate(new Date(notification.created_at))}
+                      </span>
+                    </div>
+                    <FontAwesomeIcon
+                      icon={faCircle}
+                      className={`text-bmain size-2 ${notification.seen && "hidden"}`}
+                    />
                   </Link>
                 ))}
-              <StyledButtonLink
-                icon={faBell}
-                text="See all"
-                href="/notifications/"
-                className="inline-block mx-auto text-white"
-                btnClassName="btn-min btn-blue"
-              />
             </div>
           </div>
         </div>
@@ -489,7 +533,7 @@ export default function AppHeader() {
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faBell} className="mx-3 w-6" />
-                <span>Notifications</span>
+                <span>Notifications ({notificationCount} unread)</span>
               </Link>
               <Link
                 href="/settings/"

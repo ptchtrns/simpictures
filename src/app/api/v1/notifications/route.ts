@@ -13,9 +13,10 @@ export async function GET() {
         { status: 401 },
       );
     const res = (
-      await client.query(`SELECT * FROM notifications WHERE user_id = $1`, [
-        user.id,
-      ])
+      await client.query(
+        `SELECT * FROM notifications WHERE user_id = $1 ORDER BY created_at DESC`,
+        [user.id],
+      )
     ).rows;
     return NextResponse.json(res);
   } catch (error) {

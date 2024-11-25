@@ -7,6 +7,7 @@ import logger from "@/lib/logger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import handleValidationError from "@/lib/handleValidationError";
 import resetFields from "@/lib/resetFields";
+import sendNotification from "@/lib/notificationsControl";
 
 export default async function createEditComment(
   prevState: {
@@ -140,6 +141,13 @@ export default async function createEditComment(
         return { ...nextState };
       }
 
+      const picture = (
+        await client.query(
+          `SELECT user_id, image FROM pictures WHERE id = $1`,
+          [pictureId],
+        )
+      ).rows[0];
+
       newComment = (
         await client.query(
           `
@@ -182,6 +190,32 @@ export default async function createEditComment(
           [user.id, pictureId, replyId || null, comment, null, false],
         )
       ).rows[0];
+      const reply =
+        replyId &&
+        (
+          await client.query(`SELECT user_id FROM comments WHERE id = $1`, [
+            replyId,
+          ])
+        ).rows[0];
+      if (replyId && reply.user_id !== user.id) {
+        await sendNotification(
+          reply.user_id,
+          `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId}`,
+          newComment?.id ?? null,
+          `${user.username} replied to your comment!`,
+          "reply",
+          `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+        );
+      } else if (picture.user_id !== user.id && reply.user_id !== user.id) {
+        await sendNotification(
+          picture.user_id,
+          `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId}`,
+          newComment?.id ?? null,
+          `${user.username} left a comment under your picture!`,
+          "comment",
+          `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+        );
+      }
     }
     logger.info(`${user.username} | comment_created | picture_id ${pictureId}`);
     nextState.comment = newComment;

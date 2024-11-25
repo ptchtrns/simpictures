@@ -50,7 +50,6 @@ export default function ListReplies({
     }
 
     fetchReplies();
-    console.log(repliesNumber);
   }, [commentId, skip, step, repliesNumber]);
 
   useEffect(() => {

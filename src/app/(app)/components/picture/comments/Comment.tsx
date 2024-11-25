@@ -22,7 +22,7 @@ import {
 import { useContext, useEffect, useRef, useState } from "react";
 import { CommentFormContext } from "./ListComments";
 import deleteComment from "@/app/actions/picture/comments/deleteComment";
-import controlCommentLikes from "@/app/actions/picture/comments/(likes)/controlCommentLikes";
+import controlCommentLikes from "@/app/actions/picture/comments/likes/controlCommentLikes";
 import { UserContext } from "../../../UserProvider";
 import { pgComment } from "@/app/types/data/pgComment";
 import { pfpWithPreview } from "@/lib/profileImages";
@@ -102,7 +102,7 @@ export default function CommentDisplay({ comment }: { comment: string }) {
                     onClick={debounce(
                       async () => {
                         const result = await controlCommentLikes(
-                          commentObject.id.toString(),
+                          commentObject.id,
                         );
                         if (result.result === "added") {
                           setIsLiked(true);

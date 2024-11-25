@@ -2,9 +2,10 @@
 
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import logger from "@/lib/logger";
+import sendNotification from "@/lib/notificationsControl";
 import pgConnect from "@/lib/pgConnect";
 
-export default async function controlCommentLikes(commentId: string) {
+export default async function controlCommentLikes(commentId: number) {
   const user = await internal_checkAuth();
 
   const client = await pgConnect();
@@ -37,6 +38,18 @@ export default async function controlCommentLikes(commentId: string) {
       return result;
     }
 
+    const comment = (
+      await client.query(
+        `SELECT user_id, picture_id FROM comments WHERE id = $1`,
+        [commentId],
+      )
+    ).rows[0];
+    const picture = (
+      await client.query(`SELECT image FROM pictures WHERE id = $1`, [
+        comment.picture_id,
+      ])
+    ).rows[0];
+
     const likeExists = (
       await client.query(
         `
@@ -67,6 +80,43 @@ export default async function controlCommentLikes(commentId: string) {
       logger.info(
         `${user.username} | comment_like_added | picture_id ${commentId}`,
       );
+
+      const currentCount = (
+        await client.query(
+          `
+        SELECT COUNT(*)
+        FROM comment_likes
+        WHERE comment_id = $1
+      `,
+          [commentId],
+        )
+      ).rows[0]["count"];
+
+      if (
+        currentCount == 1 &&
+        !(
+          await client.query(
+            `
+        SELECT EXISTS (
+            SELECT 1
+            FROM notifications
+            WHERE instance = $1 AND codename = $2
+        ) AS exists;
+      `,
+            [commentId, "comment_like"],
+          )
+        ).rows[0]["exists"]
+      ) {
+        await sendNotification(
+          comment.user_id,
+          `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${comment.picture_id}`,
+          commentId,
+          "Someone liked your comment!",
+          "comment_like",
+          `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+        );
+      }
+
       result.result = "added";
     }
     return result;

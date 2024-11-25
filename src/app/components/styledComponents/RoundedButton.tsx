@@ -122,10 +122,12 @@ SmallRoundedButton.displayName = "SmallRoundedButton";
 export function SmallRoundedButtonLink({
   href,
   icon,
+  onClick,
   className,
   contrast,
 }: {
   href: string;
+  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
   icon: IconDefinition;
   className?: string;
   contrast?: boolean;
@@ -134,9 +136,10 @@ export function SmallRoundedButtonLink({
     <>
       <Link
         href={href}
-        className={`block rounded-full with-border-active w-8 h-8 relative ${
+        className={`btn-round-sm with-border-active ${
           contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
+        onClick={onClick}
       >
         <FontAwesomeIcon
           icon={icon}

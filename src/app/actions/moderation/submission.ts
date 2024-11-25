@@ -260,6 +260,14 @@ export default async function submission(
       "picture_accepted",
       `Picture (${pictureId}) submitted by (${byUser.username}) accepted by (${user.username})`,
     );
+    await sendNotification(
+      picture.user_id,
+      `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId}`,
+      pictureId,
+      "Congrats, your picture has been accepted!",
+      "picture_accepted",
+      `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+    );
     return await accept();
   } else if (action === "reject") {
     logger.info(
@@ -273,9 +281,11 @@ export default async function submission(
     // send user notification
     await sendNotification(
       picture.user_id,
-      `https://simpictures.com/${byUser.username}`,
+      `${process.env.NEXT_PUBLIC_BASE_URL}/member/${byUser.username}`,
+      pictureId,
       "Your picture has been rejected by the moderators",
       "picture_rejected",
+      `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
     );
     return await reject();
   } else {
