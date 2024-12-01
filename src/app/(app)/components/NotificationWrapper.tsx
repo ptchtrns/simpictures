@@ -7,9 +7,11 @@ import {
   Dispatch,
   ReactNode,
   SetStateAction,
+  useContext,
   useEffect,
   useState,
 } from "react";
+import { AuthContext } from "./AuthWrapper";
 
 export const NotificationContext = createContext<{
   notifications: null | Notification[];
@@ -24,12 +26,14 @@ export const NotificationContext = createContext<{
 });
 
 const NotificationWrapper = ({ children }: { children: ReactNode }) => {
+  const { user } = useContext(AuthContext);
   const [notifications, setNotifications] = useState<null | Notification[]>(
     null,
   );
   const [notificationCount, setNotificationCount] = useState(0);
   useEffect(() => {
     const fetchNotifications = async () => {
+      if (!user) return;
       try {
         const notifications: Notification[] = (
           await axios.get(`/api/v1/notifications`)
@@ -40,10 +44,11 @@ const NotificationWrapper = ({ children }: { children: ReactNode }) => {
       }
     };
 
+    fetchNotifications();
     const intervalId = setInterval(fetchNotifications, 20000);
 
     return () => clearInterval(intervalId);
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     setNotificationCount(

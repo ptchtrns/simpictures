@@ -58,6 +58,7 @@ import { displayDate } from "@/lib/displayDate";
 import readNotifications from "@/app/actions/user/readNotifications";
 import { NotificationContext } from "./NotificationWrapper";
 import { AuthContext } from "./AuthWrapper";
+import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 
 /**
  *
@@ -70,7 +71,10 @@ export default function AppHeader() {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
-  useClickOutside(() => setShowUserMenu(false), [menuButtonRef, menuRef]);
+  useClickOutside(() => {
+    setShowUserMenu(false);
+    setThemeMenu(false);
+  }, [menuButtonRef, menuRef]);
   const notificationMenuButtonRef = useRef(null);
   const notificationMenuRef = useRef(null);
   useClickOutside(
@@ -241,15 +245,17 @@ export default function AppHeader() {
                   contrast
                   className="ml-3"
                 />
-                <div className="ml-3 relative">
+                <div
+                  className="ml-3 relative"
+                  onClick={() => setNotificationsMenu((prev) => !prev)}
+                >
                   <RoundedButton
                     icon={faRegularBell}
                     contrast
-                    onClick={() => setNotificationsMenu((prev) => !prev)}
                     ref={notificationMenuButtonRef}
                   />
                   {notificationCount > 0 && (
-                    <div className="absolute right-0 bottom-0 text-xs bg-bmain size-4 rounded-full flex justify-center items-center">
+                    <div className="absolute right-0 bottom-0 text-xs bg-bmain size-4 rounded-full flex justify-center items-center cursor-pointer">
                       <span className="">{notificationCount}</span>
                     </div>
                   )}
@@ -310,7 +316,7 @@ export default function AppHeader() {
           style={{ top: headerTop + 8 + "px" }}
           ref={notificationMenuRef}
         >
-          <div className="w-96 absolute z-10 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden top-16 right-0 max-h-96 overflow-y-scroll styled-scrollbar">
+          <div className="w-96 absolute z-10 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar">
             <div className="mx-4 my-3 flex items-center gap-2">
               <div className="grow">
                 <Link
@@ -343,7 +349,25 @@ export default function AppHeader() {
                 onClick={() => setNotificationsMenu(false)}
               />
             </div>
-            <div className="flex flex-col gap-4 my-4">
+            <div
+              className={`flex flex-col gap-4 my-4 ${!notifications || (notifications.length === 0 && "items-center mt-28")}`}
+            >
+              {!notifications && (
+                <div className="mt-28">
+                  <SmallLoadingAnimationCircle />
+                </div>
+              )}
+              {notifications && notifications.length === 0 && (
+                <>
+                  <FontAwesomeIcon
+                    icon={faBell}
+                    className="size-12 text-color-secondary"
+                  />
+                  <span className="text-color-secondary">
+                    No notifications yet
+                  </span>
+                </>
+              )}
               {notifications &&
                 notifications.map((notification, index) => (
                   <Link

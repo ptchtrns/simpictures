@@ -17,3 +17,14 @@ export type NotificationCodename =
   | "picture_like_15"
   | "comment_like"
   | "reply";
+
+export type NotificationOptionSetting = "none" | "panel" | "email" | "all";
+
+export type NotificationOptions = {
+  submission_accepted: NotificationOptionSetting;
+  submission_rejected: NotificationOptionSetting;
+  comments: NotificationOptionSetting;
+  picture_likes: NotificationOptionSetting;
+  comment_likes: NotificationOptionSetting;
+  replies: NotificationOptionSetting;
+};

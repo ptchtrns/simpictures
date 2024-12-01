@@ -11,11 +11,13 @@ export function RoundedButtonLink({
   icon,
   className,
   contrast,
+  isExternal,
 }: {
   href: string;
   icon: IconDefinition;
   className?: string;
   contrast?: boolean;
+  isExternal?: boolean;
 }) {
   return (
     <>
@@ -24,6 +26,9 @@ export function RoundedButtonLink({
         className={`btn-round with-border-active ${
           contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
+        {...(isExternal
+          ? { target: "_blank", rel: "noopener noreferrer" }
+          : {})}
       >
         <FontAwesomeIcon
           icon={icon}

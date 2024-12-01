@@ -197,7 +197,7 @@ export default async function createEditComment(
             replyId,
           ])
         ).rows[0];
-      if (replyId && reply.user_id !== user.id) {
+      if (replyId && reply.user_id != user.id) {
         await sendNotification(
           reply.user_id,
           `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId}`,
@@ -206,7 +206,7 @@ export default async function createEditComment(
           "reply",
           `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
         );
-      } else if (picture.user_id !== user.id && reply.user_id !== user.id) {
+      } else if (picture.user_id != user.id && reply.user_id != user.id) {
         await sendNotification(
           picture.user_id,
           `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId}`,

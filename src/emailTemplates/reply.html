@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,200..1000;1,200..1000&display=swap"
+      rel="stylesheet"
+    />
+    <title><%=commentAuthor%> replied to your comment</title>
+    <style>
+      body {
+        background-color: #f9f9f9;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        padding: 48px 16px;
+      }
+      main {
+        max-width: 800px;
+        background: #ffffff;
+        border-radius: 8px;
+        padding: 24px;
+        border: solid 1px #ececec;
+      }
+      .image {
+        border-radius: 8px;
+        width: 100%;
+      }
+      .mulish-font {
+        font-family: "Mulish", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 500;
+        font-style: normal;
+      }
+      .comment {
+        border-radius: 8px;
+        padding: 24px;
+        border: solid 1px #ececec;
+        margin-bottom: 24px;
+        display: flex;
+        gap: 24px;
+        align-items: start;
+      }
+    </style>
+  </head>
+  <body class="mulish-font">
+    <main>
+      <h1>You've got a new reply from <%=commentAuthor%></h1>
+      <p>
+        <%=commentAuthor%> left a reply to yout comment under
+        <a href="<%=pictureUrl%>">this picture</a>.
+      </p>
+      <div class="comment">
+        <image
+          src="<%=pfpSrc%>"
+          alt="Replies author's profile picture"
+          width="40px"
+          style="border-radius: 20px"
+        />
+        <span>
+          <a href="https://app.simpictures.com/member/<%=commentAuthor%>"
+            ><%=commentAuthor%></a
+          >
+          <p><%=commentContent%></p>
+        </span>
+      </div>
+      <a href="<%=pictureUrl%>">
+        <img
+          src="<%=imageSrc%>"
+          alt="Picture, under which you got a reply"
+          class="image"
+        />
+      </a>
+      <p>
+        If don't want to receive such notifications, please visit your
+        <a href="https://app.simpictures.com/settings/notifications"
+          >notifications settings</a
+        >.
+      </p>
+      <p>Best regards,</p>
+      <p>SimPictures</p>
+    </main>
+  </body>
+</html>

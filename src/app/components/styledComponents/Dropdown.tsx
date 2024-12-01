@@ -48,6 +48,8 @@ export function StyledDropdownMenuLinkOption({
   icon,
   text,
   className,
+  download,
+  onClick,
 }: {
   showMenu: boolean;
   setShowMenu: Dispatch<SetStateAction<boolean>>;
@@ -56,17 +58,23 @@ export function StyledDropdownMenuLinkOption({
   icon: IconDefinition;
   text: string;
   className?: string;
+  download?: boolean;
+  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
     <>
       <Link
-        onClick={() => setShowMenu(!showMenu)}
+        onClick={(e) => {
+          setShowMenu(!showMenu);
+          if (onClick) onClick(e);
+        }}
         href={href}
         {...(external && { target: "_blank", rel: "noopener noreferrer" })}
         className={
           "w-full block px-3 py-2 relative active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary text-left " +
           className
         }
+        download={download}
       >
         <FontAwesomeIcon icon={icon} className="text-sm" />{" "}
         <span className="absolute left-10">{text}</span>

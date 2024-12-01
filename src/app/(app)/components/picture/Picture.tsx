@@ -14,11 +14,14 @@ import {
   faWalkieTalkie,
   faPuzzlePiece,
   faEllipsis,
-  faLink,
   faHeart,
   faCopyright,
   faCopy,
   faCheck,
+  faShare,
+  faDownload,
+  faLink,
+  faEnvelope,
 } from "@fortawesome/free-solid-svg-icons";
 import { faHeart as regularFaHeart } from "@fortawesome/free-regular-svg-icons";
 
@@ -45,10 +48,21 @@ import Modal from "@/app/components/Modal";
 import { Interweave } from "interweave";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import ReadMore from "@/app/components/ReadMore";
-import { ToastContext } from "../ToastWrapper";
 import useClickOutside from "@/lib/useClickOutside";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
 import axios from "axios";
+import downloadFile from "@/lib/downloadFile";
+import StyledInput from "@/app/components/styledComponents/StyledInput";
+import {
+  faFacebook,
+  faLinkedin,
+  faPinterest,
+  faReddit,
+  faTelegram,
+  faThreads,
+  faTwitter,
+  faWhatsapp,
+} from "@fortawesome/free-brands-svg-icons";
 
 /**
  * A normal component of picture
@@ -81,7 +95,7 @@ export default function PictureView({
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
 
-  const { setNotifications } = useContext(ToastContext);
+  const urlInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const fetch = async () => {
@@ -104,15 +118,96 @@ export default function PictureView({
     }
   }, [id]);
 
+  useEffect(() => {
+    if (urlInputRef.current) {
+      urlInputRef.current.focus();
+      console.log("Focused input inside useEffect");
+    }
+  }, [attributionModal]);
+
   return (
     <>
       <div className="block-element with-border mb-4" id={id.toString()}>
         {!loading && data ? (
           <>
             <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
+              <h2>Share</h2>
+              <div className="mt-4">
+                <StyledInput
+                  ref={urlInputRef}
+                  label="Address"
+                  className="block"
+                  type="text"
+                  placeholder="URL"
+                  id={`URL-${id.toString()}`}
+                  name="URL"
+                  value={`https://app.simpictures.com/picture/${data.id}`}
+                  icon={faLink}
+                  onFocus={(e) => {
+                    e.target.select();
+                  }}
+                />
+                <label className="block my-2">Share</label>
+                <div className="flex gap-4">
+                  <RoundedButtonLink
+                    href={`https://www.facebook.com/sharer/sharer.php?u=${`https://app.simpictures.com/picture/${data.id}`}`}
+                    isExternal
+                    icon={faFacebook}
+                  />
+                  <RoundedButtonLink
+                    href={`https://twitter.com/intent/tweet?url=${`https://app.simpictures.com/picture/${data.id}`}&text=Check%20this%20out!`}
+                    isExternal
+                    icon={faTwitter}
+                  />
+                  <RoundedButtonLink
+                    href={`https://www.threads.net/share?url=${`https://app.simpictures.com/picture/${data.id}`}`}
+                    isExternal
+                    icon={faThreads}
+                  />
+                  <RoundedButtonLink
+                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${`https://app.simpictures.com/picture/${data.id}`}`}
+                    isExternal
+                    icon={faLinkedin}
+                  />
+                  <RoundedButtonLink
+                    href={`https://api.whatsapp.com/send?text=Check%20this%20out:%20${`https://app.simpictures.com/picture/${data.id}`}`}
+                    isExternal
+                    icon={faWhatsapp}
+                  />
+                  <RoundedButtonLink
+                    href={`https://www.reddit.com/submit?url=${`https://app.simpictures.com/picture/${data.id}`}&title=Check%20this%20out!`}
+                    isExternal
+                    icon={faReddit}
+                  />
+                  <RoundedButtonLink
+                    href={`https://t.me/share/url?url=${`https://app.simpictures.com/picture/${data.id}`}&text=Check%20this%20out!`}
+                    isExternal
+                    icon={faTelegram}
+                  />
+                  <RoundedButtonLink
+                    href={`https://pinterest.com/pin/create/button/?url=${`https://app.simpictures.com/picture/${data.id}`}&media=${`https://app.simpictures.com/picture/${data.id}`}/image.jpg&description=Check%20this%20out!`}
+                    isExternal
+                    icon={faPinterest}
+                  />
+                  <RoundedButtonLink
+                    href={`mailto:?subject=Check%20this%20out!&body=I%20found%20this%20beautiful%20picture:%20${`https://app.simpictures.com/picture/${data.id}`}`}
+                    isExternal
+                    icon={faEnvelope}
+                  />
+                  <RoundedButton
+                    icon={faLink}
+                    onClick={() => {
+                      navigator.clipboard.writeText(
+                        `https://app.simpictures.com/picture/${data.id.toString()}`,
+                      );
+                    }}
+                  />
+                </div>
+              </div>
+              <h3 className="mb-2 mt-5">License information</h3>
               {data.usage_outside && (
                 <>
-                  <p>
+                  <p className="my-1">
                     The image may be copied and distributed for any purpose,
                     including commercial use, provided attribution is given.
                     Learn more about this license here:{" "}
@@ -125,17 +220,17 @@ export default function PictureView({
                     </StyledLink>
                     .
                   </p>
-                  <p>
+                  <p className="my-1">
                     If you remix, transform, or build upon the image, you may
                     not distribute the modified material. Attribution is
                     required, but the use of the image does not imply
                     endorsement by the author.
                   </p>
-                  <p>
+                  <p className="my-1">
                     Here is an example of how you can attribute the author under
                     this license:
                   </p>
-                  <p>
+                  <p className="my-1">
                     <i>
                       Picture by {data.user_username} on
                       https://app.simpictures.com/member/{data.user_username},
@@ -147,10 +242,31 @@ export default function PictureView({
               )}
               {!data.usage_outside && (
                 <>
-                  <p>
+                  <p className="my-1">
                     The image cannot be copied or redistributed without the
                     author&apos;s explicit permission. Sharing the URL to the
                     image on the website is allowed.
+                  </p>
+                </>
+              )}
+              {data.usage_outside && (
+                <>
+                  <h3 className="mb-2 mt-5">Download</h3>
+                  <StyledButton
+                    onClick={() =>
+                      downloadFile(
+                        `https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`,
+                        `Picture by ${data.user_username}.jpg`,
+                      )
+                    }
+                    icon={faDownload}
+                    text="Download"
+                    buttonClassName="btn btn-green"
+                    className="text-white my-2"
+                  />
+                  <p className="my-1">
+                    Please read license information before downloading this
+                    image.
                   </p>
                 </>
               )}
@@ -158,7 +274,7 @@ export default function PictureView({
                 text="Ok"
                 icon={faCheck}
                 onClick={() => setAttributionModal(false)}
-                buttonClassName="btn btn-green"
+                buttonClassName="btn btn-blue"
                 className="text-white mt-4 inline-block"
               />
             </Modal>
@@ -242,20 +358,14 @@ export default function PictureView({
                       </div>
                       <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
                         <RoundedButton
-                          icon={faLink}
+                          icon={faShare}
                           onClick={() => {
-                            navigator.clipboard.writeText(
-                              `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${data.id.toString()}`,
-                            );
-                            setNotifications((prev) => [
-                              ...prev,
-                              { text: "Link copied!", created_at: new Date() },
-                            ]);
+                            setAttributionModal(true);
                           }}
                           className="grow"
                         />
                         <span className="text-xs text-color-secondary align-middle">
-                          URL
+                          Share
                         </span>
                       </div>
                       <div className="w-10 ml-2 text-center flex flex-col gap-1 relative">

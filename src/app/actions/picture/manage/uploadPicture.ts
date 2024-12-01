@@ -20,6 +20,7 @@ import { Readable } from "stream";
 import sendSNS from "@/lib/sendSNS";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import handleValidationError from "@/lib/handleValidationError";
+import analyzeImageForModeration from "@/lib/rekognitionControl";
 
 type CroppedAreaPixels = {
   width: number;
@@ -442,6 +443,10 @@ export async function uploadPicture(
       ),
     ]);
 
+    const inappropriateDetected = await analyzeImageForModeration(
+      fileBufferFullPicture,
+    );
+
     // Create uint8ClampedArray and blurHash
     const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
     const blurHash = encode(
@@ -486,9 +491,10 @@ export async function uploadPicture(
             arrival_airport_id,
             image,
             description,
-            is_published
+            is_published,
+            inappropriate_detected
           )
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
           RETURNING id
         `,
         [
@@ -514,6 +520,7 @@ export async function uploadPicture(
           uuid,
           description,
           false, // is_published
+          inappropriateDetected,
         ],
       ),
     ]);

@@ -2,7 +2,6 @@
 
 import { ChangeEvent, ReactNode } from "react";
 
-import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { faAngleDown } from "@fortawesome/free-solid-svg-icons"; // for select input
@@ -17,22 +16,20 @@ export default function StyledSelect({
   required = false,
   id,
   contrast,
+  defaultValue,
 }: {
   children: ReactNode;
   name: string;
-  value: string;
+  value?: string;
   onChange?: (e: ChangeEvent<HTMLSelectElement>) => void;
   className?: string;
   label?: string;
   required?: boolean;
   id: string;
   contrast?: boolean;
+  defaultValue?: string;
 }) {
-  const [selectValue, setSelectValue] = useState(value);
-
   const handleSelectChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    const newValue = e.target.value;
-    setSelectValue(newValue);
     if (onChange) onChange(e);
   };
 
@@ -56,7 +53,8 @@ export default function StyledSelect({
             contrast ? "bg-white dark:bg-bw1" : "with-background"
           }`}
           onChange={handleSelectChange}
-          value={selectValue}
+          value={value}
+          defaultValue={defaultValue}
         >
           {children}
         </select>

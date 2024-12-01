@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,200..1000;1,200..1000&display=swap"
+      rel="stylesheet"
+    />
+    <title>You've got <%=likesNumber%> likes on your picture!</title>
+    <style>
+      body {
+        background-color: #f9f9f9;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        padding: 48px 16px;
+      }
+      main {
+        max-width: 800px;
+        background: #ffffff;
+        border-radius: 8px;
+        padding: 24px;
+        border: solid 1px #ececec;
+      }
+      .image {
+        border-radius: 8px;
+        width: 100%;
+      }
+      .mulish-font {
+        font-family: "Mulish", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 500;
+        font-style: normal;
+      }
+    </style>
+  </head>
+  <body class="mulish-font">
+    <main>
+      <h1>You've got <%=likesNumber%> likes on your picture!</h1>
+      <p>
+        Congrats, <%=username%>! You've got <%=likesNumber%> likes on
+        <a href="<%=pictureUrl%>">your picture</a>.
+      </p>
+      <a href="<%=pictureUrl%>">
+        <img src="<%=imageSrc%>" alt="Your picture" class="image" />
+      </a>
+      <p>
+        If don't want to receive such notifications, please visit your
+        <a href="https://app.simpictures.com/settings/notifications"
+          >notifications settings</a
+        >.
+      </p>
+      <p>Best regards,</p>
+      <p>SimPictures</p>
+    </main>
+  </body>
+</html>

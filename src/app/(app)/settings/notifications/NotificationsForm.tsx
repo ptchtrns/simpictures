@@ -1,0 +1,155 @@
+"use client";
+
+import updateNotificationOptions from "@/app/actions/user/updateNotificationOptions";
+import FormMessage from "@/app/components/FormMessage";
+import StyledSelect from "@/app/components/styledComponents/StyledSelect";
+import { NotificationOptions } from "@/lib/types/Notification";
+import {
+  ChangeEvent,
+  startTransition,
+  SyntheticEvent,
+  useActionState,
+} from "react";
+
+const NotificationsForm = ({
+  notificationOptions,
+}: {
+  notificationOptions: NotificationOptions;
+}) => {
+  const initialState: { message: string } = {
+    message: "",
+  };
+  const [state, formAction] = useActionState(
+    updateNotificationOptions,
+    initialState,
+  );
+  function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div className="flex flex-col">
+        <div>
+          <label className="flex flex-row items-center">
+            <span className="grow">Submission accepted</span>
+            <StyledSelect
+              name="submission_accepted"
+              id="submission_accepted"
+              className="inline-block w-40"
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                e.target.form?.requestSubmit()
+              }
+              defaultValue={notificationOptions.submission_accepted}
+            >
+              <option value="none">None</option>
+              <option value="panel">In-app</option>
+              <option value="email">E-mail</option>
+              <option value="all">All</option>
+            </StyledSelect>
+          </label>
+        </div>
+        <div>
+          <label className="flex flex-row items-center">
+            <span className="grow">Submission rejected</span>
+            <StyledSelect
+              name="submission_rejected"
+              id="submission_rejected"
+              className="inline-block w-40"
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                e.target.form?.requestSubmit()
+              }
+              defaultValue={notificationOptions.submission_rejected}
+            >
+              <option value="none">None</option>
+              <option value="panel">In-app</option>
+              <option value="email">E-mail</option>
+              <option value="all">All</option>
+            </StyledSelect>
+          </label>
+        </div>
+        <div>
+          <label className="flex flex-row items-center">
+            <span className="grow">Comments on your pictures</span>
+            <StyledSelect
+              name="comments"
+              id="comments"
+              className="inline-block w-40"
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                e.target.form?.requestSubmit()
+              }
+              defaultValue={notificationOptions.comments}
+            >
+              <option value="none">None</option>
+              <option value="panel">In-app</option>
+              <option value="email">E-mail</option>
+              <option value="all">All</option>
+            </StyledSelect>
+          </label>
+        </div>
+        <div>
+          <label className="flex flex-row items-center">
+            <span className="grow">Likes on your pictures</span>
+            <StyledSelect
+              name="picture_likes"
+              id="picture_likes"
+              className="inline-block w-40"
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                e.target.form?.requestSubmit()
+              }
+              defaultValue={notificationOptions.picture_likes}
+            >
+              <option value="none">None</option>
+              <option value="panel">In-app</option>
+              <option value="email">E-mail</option>
+              <option value="all">All</option>
+            </StyledSelect>
+          </label>
+        </div>
+        <div>
+          <label className="flex flex-row items-center">
+            <span className="grow">Likes on your comments</span>
+            <StyledSelect
+              name="comment_likes"
+              id="comment_likes"
+              className="inline-block w-40"
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                e.target.form?.requestSubmit()
+              }
+              defaultValue={notificationOptions.comment_likes}
+            >
+              <option value="none">None</option>
+              <option value="panel">In-app</option>
+              <option value="email">E-mail</option>
+              <option value="all">All</option>
+            </StyledSelect>
+          </label>
+        </div>
+        <div>
+          <label className="flex flex-row items-center">
+            <span className="grow">Replies to your comments</span>
+            <StyledSelect
+              name="replies"
+              id="replies"
+              className="inline-block w-40"
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                e.target.form?.requestSubmit()
+              }
+              defaultValue={notificationOptions.replies}
+            >
+              <option value="none">None</option>
+              <option value="panel">In-app</option>
+              <option value="email">E-mail</option>
+              <option value="all">All</option>
+            </StyledSelect>
+          </label>
+        </div>
+        <FormMessage>{state.message}</FormMessage>
+      </div>
+    </form>
+  );
+};
+
+export default NotificationsForm;

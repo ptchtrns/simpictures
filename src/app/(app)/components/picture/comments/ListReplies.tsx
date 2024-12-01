@@ -87,32 +87,35 @@ export default function ListReplies({
   }, [commentFormContext, commentId, replies]);
 
   return (
-    <div className="ml-3">
-      {replies.map((reply: pgComment, index) => (
-        <CommentDisplay
-          comment={JSON.stringify(reply)}
-          key={reply.id + "-" + index}
-        />
-      ))}
-      {loading && repliesNumber != 0 && (
-        <>
-          <CommentSkeleton />
-          {repliesNumber != 1 && replies.length !== 0 && <CommentSkeleton />}
-          {repliesNumber != 1 && replies.length !== 0 && <CommentSkeleton />}
-        </>
-      )}
-      {isMore && (
-        <StyledButton
-          icon={faAngleDown}
-          text="More"
-          className="inline-block mx-auto text-white my-2"
-          buttonClassName="btn-min btn-blue"
-          onClick={() => {
-            setSkip(skip + step);
-            if (step === 1) setStep(3); // set step to three after the initial loading
-          }}
-        />
-      )}
+    <div className="relative">
+      <div className="absolute left-1 top-2.5 bottom-2.5 w-1 bg-bw2 rounded-full"></div>
+      <div className="ml-4">
+        {replies.map((reply: pgComment, index) => (
+          <CommentDisplay
+            comment={JSON.stringify(reply)}
+            key={reply.id + "-" + index}
+          />
+        ))}
+        {loading && repliesNumber != 0 && (
+          <>
+            <CommentSkeleton />
+            {repliesNumber != 1 && replies.length !== 0 && <CommentSkeleton />}
+            {repliesNumber != 1 && replies.length !== 0 && <CommentSkeleton />}
+          </>
+        )}
+        {isMore && (
+          <StyledButton
+            icon={faAngleDown}
+            text="More"
+            className="inline-block mx-auto text-white my-2"
+            buttonClassName="btn-min btn-blue"
+            onClick={() => {
+              setSkip(skip + step);
+              if (step === 1) setStep(3); // set step to three after the initial loading
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }
