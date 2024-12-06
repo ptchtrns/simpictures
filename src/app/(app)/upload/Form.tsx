@@ -28,6 +28,7 @@ import SuccessPart from "./(formParts)/Success";
 import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
 import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
 import resetFields from "@/lib/resetFields";
+import handleSubmit from "@/lib/submitWrapper";
 
 const initialState: UploadPictureData = {
   picture: "",
@@ -228,7 +229,11 @@ export default function UploadForm() {
       }}
     >
       <div className="block-element with-border">
-        <form action={formAction}>
+        <form
+          onSubmit={(e) => {
+            handleSubmit(e, formAction);
+          }}
+        >
           <div className="min-h-[400px]">
             <div className={step === 1 || step === 2 ? "block" : "hidden"}>
               <UploadPart />

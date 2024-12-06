@@ -16,6 +16,7 @@ import logger from "@/lib/logger";
 import { Readable } from "stream";
 import handleValidationError from "@/lib/handleValidationError";
 import resetFields from "@/lib/resetFields";
+import analyzeImageForModeration from "@/lib/rekognitionControl";
 
 type CroppedAreaPixels = {
   width: number;
@@ -81,6 +82,19 @@ async function uploadBanner(
 
   const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
   const blurHash = encode(uint8ClampedArray, 750, 300, 4, 4);
+
+  const inappropriateDetected = await analyzeImageForModeration(fileBuffer);
+
+  const rekognitionIgnore = (
+    await client.query(`SELECT rekognition_ignore FROM users WHERE id = $1`, [
+      user.id,
+    ])
+  ).rows[0].rekognition_ignore;
+
+  if (!rekognitionIgnore && inappropriateDetected) {
+    logger.info(`${user.username} | nsfw_error`);
+    throw new Error("Error uploading image. Please contact support.");
+  }
 
   const command1 = new PutObjectCommand({
     Bucket: "simpictures-banner",
@@ -195,6 +209,19 @@ async function uploadPfp(
   const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
   const blurHash = encode(uint8ClampedArray, 100, 100, 4, 4);
 
+  const inappropriateDetected = await analyzeImageForModeration(fileBuffer);
+
+  const rekognitionIgnore = (
+    await client.query(`SELECT rekognition_ignore FROM users WHERE id = $1`, [
+      user.id,
+    ])
+  ).rows[0].rekognition_ignore;
+
+  if (!rekognitionIgnore && inappropriateDetected) {
+    logger.info(`${user.username} | nsfw_error`);
+    throw new Error("Error uploading image. Please contact support.");
+  }
+
   const command1 = new PutObjectCommand({
     Bucket: "simpictures-pfp",
     Key: `${pfpUuid}.jpg`,
@@ -202,12 +229,6 @@ async function uploadPfp(
     ContentType: "image/jpeg",
   }); // add to simpictures-media
   await s3client.send(command1);
-
-  const command2 = new DeleteObjectCommand({
-    Bucket: "simpictures-temp",
-    Key: pfpUuid,
-  }); // delete from temp
-  await s3client.send(command2);
 
   const command3 = new DeleteObjectCommand({
     Bucket: "simpictures-pfp",
@@ -222,6 +243,12 @@ async function uploadPfp(
     `UPDATE users SET pfp = $1, pfp_preview_hash = $2 WHERE id = $3`,
     [pfpUuid, blurHash, user.id],
   );
+
+  const command2 = new DeleteObjectCommand({
+    Bucket: "simpictures-temp",
+    Key: pfpUuid,
+  }); // delete from temp
+  await s3client.send(command2);
 }
 
 async function deletePfp() {
@@ -398,7 +425,7 @@ export async function updateProfile(
         }); // delete from temp
         await s3client.send(command);
         console.log(error);
-        nextState.result = "Unexpected upload error";
+        nextState.pfp = "Error: " + error;
         return { ...nextState };
       }
     }
@@ -472,10 +499,16 @@ export async function updateProfile(
         console.log(error);
         return { ...nextState };
       }
-      const bannerCrop = JSON.parse(formData.get("bannerCrop") as string);
-      const buffer = Buffer.from(await bannerImage.arrayBuffer());
-      await uploadBanner(buffer, bannerCrop, bannerUuid);
-      logger.info(`${user.username} | profile_banner_upload`);
+      try {
+        const bannerCrop = JSON.parse(formData.get("bannerCrop") as string);
+        const buffer = Buffer.from(await bannerImage.arrayBuffer());
+        await uploadBanner(buffer, bannerCrop, bannerUuid);
+        logger.info(`${user.username} | profile_banner_upload`);
+      } catch (error: unknown) {
+        console.log(error);
+        nextState.banner = "Error: " + error;
+        return { ...nextState };
+      }
     } else if (bannerMode === "color" && bannerColor !== user.banner) {
       await deleteBanner();
       await client.query(

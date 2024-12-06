@@ -30,15 +30,15 @@ export function banner(banner: string) {
  * @param pfp from database, uuid or null
  * @returns pfp url string
  */
-export function pfpUrl(pfp: string) {
+export function pfpUrl(pfp: string | null) {
   return pfp
     ? "https://d857qi8ux23to.cloudfront.net/" + pfp + ".jpg"
     : "https://d857qi8ux23to.cloudfront.net/default.jpg";
 }
 
 export function pfpWithPreview(
-  pfp: string,
-  previewHash: string,
+  pfp: string | null,
+  previewHash: string | null,
 ): { src: string; placeholder?: PlaceholderValue; blurDataURL?: string } {
   return {
     src: pfpUrl(pfp),

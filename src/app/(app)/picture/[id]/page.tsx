@@ -16,9 +16,28 @@ export async function generateMetadata({
     return {
       title: `Picture not found`,
     };
+  const keywords = [
+    picture.flightsim_name,
+    picture.flightsim_short_name,
+    picture.aircraft_name,
+  ];
+  if (picture.departure_airport_id && picture.arrival_airport_id) {
+    keywords.push(
+      picture.departure_airport_icao,
+      picture.departure_airport_name,
+      picture.arrival_airport_icao,
+      picture.arrival_airport_name,
+    );
+  }
+  if (picture.airline_id) keywords.push(picture.airline_name);
+  if (picture.callsign) keywords.push(picture.callsign);
+  if (picture.aircraft_registration)
+    keywords.push(picture.aircraft_registration);
+  picture.addons.forEach((addon) => keywords.push(addon.name));
   return {
     title: `Picture by ${picture.user_username}`,
     description: picture.description,
+    keywords: keywords,
     openGraph: {
       title: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
       description: picture.description,
@@ -50,9 +69,10 @@ export default async function PicturePage({
 }) {
   const client = await pgConnect();
   const pictureExists = (
-    await client.query(`SELECT EXISTS (SELECT 1 FROM pictures WHERE id = $1)`, [
-      (await params).id,
-    ])
+    await client.query(
+      `SELECT EXISTS (SELECT 1 FROM pictures WHERE id = $1 AND is_published = true)`,
+      [(await params).id],
+    )
   ).rows[0]["exists"];
   if (pictureExists) {
     return (

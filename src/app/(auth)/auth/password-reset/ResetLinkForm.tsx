@@ -10,6 +10,7 @@ import FormMessage from "@/app/components/FormMessage";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { useActionState, useEffect, useRef } from "react";
 import AuthBackButton from "../AuthBackButton";
+import handleSubmit from "@/lib/submitWrapper";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -56,7 +57,11 @@ export default function ResetLinkForm() {
       <span className="text-base font-normal block mb-6">
         You will get a link on your email to reset your password.
       </span>
-      <form action={formAction}>
+      <form
+        onSubmit={(e) => {
+          handleSubmit(e, formAction);
+        }}
+      >
         <div className="mt-2">
           <StyledInput
             icon={faEnvelope}

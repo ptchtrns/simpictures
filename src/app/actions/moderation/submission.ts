@@ -64,6 +64,8 @@ export default async function submission(
   const description = formData.get("description") as string;
   const submissionMessage = (formData.get("submissionMessage") ?? "") as string;
   const action = formData.get("action");
+  console.log(action);
+  const allowAppeals = formData.get("allowAppeals") === "on";
 
   const picture = (
     await client.query(
@@ -85,7 +87,7 @@ export default async function submission(
     ])
   ).rows[0];
 
-  async function reject() {
+  async function reject(userId: number) {
     const Data = z.object({
       pictureId: z.number(),
       submissionMessage: z.string().max(200, {
@@ -104,8 +106,8 @@ export default async function submission(
     }
 
     await client.query(
-      `UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1 WHERE id = $2`,
-      [submissionMessage, pictureId],
+      `UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1, allow_appeals = $3, moderation_responsible = $4 WHERE id = $2`,
+      [submissionMessage, pictureId, allowAppeals, userId],
     );
 
     newState.message = "success";
@@ -113,7 +115,30 @@ export default async function submission(
     return { ...newState };
   }
 
-  async function accept() {
+  async function accept(userId: number) {
+    const saved = await save();
+    if (saved.message !== "saved") return { ...saved };
+
+    await client.query(
+      `
+      UPDATE pictures
+      SET
+        is_published = TRUE,
+        moderation_status = null,
+        moderation_message = null,
+        moderation_responsible = $1
+      WHERE
+        id = $2
+      `,
+      [userId, pictureId],
+    );
+
+    newState.message = "success";
+
+    return { ...newState };
+  }
+
+  async function save() {
     const Data = z.object({
       pictureId: z.number(),
       aircraft: z.number().nullable(),
@@ -159,6 +184,7 @@ export default async function submission(
       submissionMessage: z.string().max(200, {
         message: "Subumission message must be 200 or less characters long",
       }),
+      allowAppeals: z.boolean(),
     });
 
     const distance: number =
@@ -183,6 +209,7 @@ export default async function submission(
         addons: addons,
         description: description,
         submissionMessage: submissionMessage,
+        allowAppeals,
       });
     } catch (error) {
       newState = handleValidationError(error, newState);
@@ -193,7 +220,6 @@ export default async function submission(
       `
       UPDATE pictures
       SET
-        is_published = true,
         description = $1,
         callsign = $2,
         flight_number = $3,
@@ -206,9 +232,7 @@ export default async function submission(
         departure_airport_id = $10,
         arrival_airport_id = $11,
         aircraft_id = $12,
-        aircraft_registration = $13,
-        moderation_status = null,
-        moderation_message = null
+        aircraft_registration = $13
       WHERE id = $14
       `,
       [
@@ -235,7 +259,6 @@ export default async function submission(
       `,
       [pictureId],
     );
-    console.log(addons);
     for (const addon of addons) {
       console.log("Inserting", { pictureId, addonId: addon });
       await client.query(
@@ -246,7 +269,7 @@ export default async function submission(
       );
     }
 
-    newState.message = "success";
+    newState.message = "saved";
 
     return { ...newState };
   }
@@ -268,7 +291,7 @@ export default async function submission(
       "picture_accepted",
       `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
     );
-    return await accept();
+    return await accept(user.id);
   } else if (action === "reject") {
     logger.info(
       `${user.username} | picture_rejected | picture_id ${pictureId}`,
@@ -287,7 +310,10 @@ export default async function submission(
       "picture_rejected",
       `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
     );
-    return await reject();
+    return await reject(user.id);
+  } else if (action === "save") {
+    logger.info(`${user.username} | picture_save | picture_id ${pictureId}`);
+    return await save();
   } else {
     newState.message = "Incorrect action";
     return { ...newState };

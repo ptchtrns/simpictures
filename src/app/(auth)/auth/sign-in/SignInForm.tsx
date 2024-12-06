@@ -23,6 +23,7 @@ import { useSearchParams } from "next/navigation";
 import AuthBackButton from "../AuthBackButton";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { useRouter } from "next/navigation";
+import handleSubmit from "@/lib/submitWrapper";
 
 const initialState = {
   message: "",
@@ -82,7 +83,11 @@ export default function SignInForm() {
         Sign in to access all of the features. We&apos;re thrilled to have you
         back!
       </span>
-      <form action={formAction}>
+      <form
+        onSubmit={(e) => {
+          handleSubmit(e, formAction);
+        }}
+      >
         <input
           type="hidden"
           id="platform"

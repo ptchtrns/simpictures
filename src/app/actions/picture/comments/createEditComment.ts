@@ -5,7 +5,6 @@ import pgConnect from "@/lib/pgConnect";
 import { pgComment } from "@/app/types/data/pgComment";
 import logger from "@/lib/logger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import handleValidationError from "@/lib/handleValidationError";
 import resetFields from "@/lib/resetFields";
 import sendNotification from "@/lib/notificationsControl";
 
@@ -16,7 +15,7 @@ export default async function createEditComment(
   },
   formData: FormData,
 ) {
-  let nextState = resetFields(prevState);
+  const nextState = resetFields(prevState);
   const client = await pgConnect();
   const comment: string = formData.get("comment") as string;
   const pictureId: number = Number(formData.get("picture_id"));
@@ -51,7 +50,13 @@ export default async function createEditComment(
     // If validation succeeds, set the result to "success"
     nextState.result = "success";
   } catch (error) {
-    nextState = handleValidationError(error, nextState);
+    if (error instanceof z.ZodError) {
+      // Extract the error messages
+      nextState.result = error.errors.map((err) => err.message).join(", ");
+    } else {
+      // Handle unexpected errors
+      nextState.result = "An unexpected error occurred";
+    }
     return { ...nextState };
   }
 

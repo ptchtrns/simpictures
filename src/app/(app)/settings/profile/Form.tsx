@@ -28,6 +28,7 @@ import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
 import resetFields from "@/lib/resetFields";
 import { getUser } from "@/app/actions/user/getUser";
 import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
+import handleSubmit from "@/lib/submitWrapper";
 
 const initialState: {
   banner: string;
@@ -239,8 +240,8 @@ function GeneralForm({ user }: { user: string }) {
 
   // ref thingies for updating the actual state of banner and pfp
 
-  const bannerPartRef = useRef<{ setActual: () => void } | null>();
-  const pfpPartRef = useRef<{ setActual: () => void } | null>();
+  const bannerPartRef = useRef<{ setActual: () => void } | null>(null);
+  const pfpPartRef = useRef<{ setActual: () => void } | null>(null);
 
   const [isBannerDefault, setIsBannerDefault] = useState(true);
 
@@ -330,7 +331,11 @@ function GeneralForm({ user }: { user: string }) {
   };
 
   return (
-    <form action={formAction}>
+    <form
+      onSubmit={(e) => {
+        handleSubmit(e, formAction);
+      }}
+    >
       <BannerPart
         user={JSON.stringify(userObject)}
         sendBannerState={sendBannerState}

@@ -23,6 +23,7 @@ import { useSearchParams } from "next/navigation";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import AuthBackButton from "../AuthBackButton";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import handleSubmit from "@/lib/submitWrapper";
 
 const initialState = {
   username: "",
@@ -87,7 +88,11 @@ export default function SignUpForm() {
       <span className="text-base font-normal block mb-6">
         Welcome onboard! Get started by creating a new account.
       </span>
-      <form action={formAction}>
+      <form
+        onSubmit={(e) => {
+          handleSubmit(e, formAction);
+        }}
+      >
         <input
           type="hidden"
           id="platform"
@@ -184,8 +189,8 @@ export default function SignUpForm() {
           onChange={() => {}}
           className="mb-4"
         >
-          I would like to receive the newsletter (you can unsubscribe at any
-          time)
+          I would like to receive the newsletter and stay updated on the latest
+          updates.
         </Checkbox>
         <FormMessage>{state.result}</FormMessage>
         <div>

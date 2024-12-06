@@ -16,7 +16,7 @@ export default async function MemberData() {
   const user: CheckAuth | null = await internal_checkAuth();
   if (!user || user.status !== "moderator") {
     // if no user and no username in url
-    return redirect("/auth/");
+    redirect("/auth/");
   }
 
   return (

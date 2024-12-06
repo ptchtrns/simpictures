@@ -38,7 +38,7 @@ export default function StyledReactSelect({
   required?: boolean;
 }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const selectInputRef = useRef<any>();
+  const selectInputRef = useRef<any>(null);
 
   const onClear = () => {
     selectInputRef.current.clearValue();

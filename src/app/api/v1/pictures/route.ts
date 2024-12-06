@@ -21,12 +21,14 @@ export async function GET(req: NextRequest) {
         ? parseInt(searchParams.get("user_id") as string, 10)
         : undefined,
     };
-    const isPublished =
+    let isPublished =
       (searchParams.get("isPublished") as
         | "published"
         | "unpublished"
         | "unpublishedWithoutRejected"
         | "all") || "published";
+
+    const previewId = searchParams.get("preview_id") as string | null;
     const inverted = searchParams.get("inverted") === "true";
 
     const client = await pgConnect();
@@ -43,6 +45,11 @@ export async function GET(req: NextRequest) {
       conditions.push(`id = $${values.length + 1}`);
       values.push(filter.id);
     }
+    if (previewId) {
+      conditions.push(`preview_uuid = $${values.length + 1}`);
+      values.push(previewId);
+      isPublished = "unpublished";
+    }
 
     switch (isPublished) {
       case "published":
@@ -50,8 +57,9 @@ export async function GET(req: NextRequest) {
         break;
       case "unpublished":
         if (
-          user &&
-          (filter.user_id === user.id || user.status === "moderator")
+          (user &&
+            (filter.user_id === user.id || user.status === "moderator")) ||
+          previewId
         ) {
           conditions.push("is_published = false");
         }

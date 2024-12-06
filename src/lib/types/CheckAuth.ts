@@ -9,4 +9,5 @@ export default interface CheckAuth {
   banner: string;
   banner_preview_hash: string;
   status: "unverified" | "banned" | "normal" | "moderator";
+  changelog_viewed: boolean;
 }

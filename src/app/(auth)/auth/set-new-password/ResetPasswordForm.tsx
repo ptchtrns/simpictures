@@ -7,6 +7,7 @@ import StyledInput from "@/app/components/styledComponents/StyledInput";
 import AuthBackButton from "../AuthBackButton";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { useActionState } from "react";
+import handleSubmit from "@/lib/submitWrapper";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -45,7 +46,11 @@ export default function NewPasswordForm({
       <span className="text-base font-normal block mb-6">
         You can now set a new password to your account.
       </span>
-      <form action={formAction}>
+      <form
+        onSubmit={(e) => {
+          handleSubmit(e, formAction);
+        }}
+      >
         <input type="hidden" name="resetKey" defaultValue={resetKey} />
         <input type="hidden" name="email" defaultValue={email} />
         <StyledInput

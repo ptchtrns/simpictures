@@ -3,13 +3,9 @@
 import updateNotificationOptions from "@/app/actions/user/updateNotificationOptions";
 import FormMessage from "@/app/components/FormMessage";
 import StyledSelect from "@/app/components/styledComponents/StyledSelect";
+import handleSubmit from "@/lib/submitWrapper";
 import { NotificationOptions } from "@/lib/types/Notification";
-import {
-  ChangeEvent,
-  startTransition,
-  SyntheticEvent,
-  useActionState,
-} from "react";
+import { ChangeEvent, useActionState } from "react";
 
 const NotificationsForm = ({
   notificationOptions,
@@ -23,14 +19,13 @@ const NotificationsForm = ({
     updateNotificationOptions,
     initialState,
   );
-  function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    startTransition(() => formAction(formData));
-  }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form
+      onSubmit={(e) => {
+        handleSubmit(e, formAction);
+      }}
+    >
       <div className="flex flex-col">
         <div>
           <label className="flex flex-row items-center">

@@ -3,16 +3,18 @@ import UploadForm from "./Form";
 import { redirect } from "next/navigation";
 import CheckAuth from "@/lib/types/CheckAuth";
 
+export const dynamic = "force-dynamic";
+
 export const maxDuration = 30;
 
-const Public = async () => {
+const Page = async () => {
   const user: CheckAuth | null = await internal_checkAuth();
   if (!user) {
     // if no user
-    return redirect("/auth/");
+    redirect("/auth/");
   }
 
   return <UploadForm />;
 };
 
-export default Public;
+export default Page;

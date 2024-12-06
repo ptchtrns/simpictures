@@ -5,7 +5,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Home - SimPictures", // metadata doesnt work on exactly this page, which is on the same level as the layout. why? idk
     description:
-      "A revolutionary website catering specifically to flight simmers.",
+      "The perfect place for your screenshots. Find all the beauties of virtual aviation. Share flight simulator screenshots with your friends.",
   };
 }
 

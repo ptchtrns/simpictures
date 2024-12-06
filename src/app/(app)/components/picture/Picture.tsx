@@ -54,6 +54,7 @@ import axios from "axios";
 import downloadFile from "@/lib/downloadFile";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
 import {
+  faBluesky,
   faFacebook,
   faLinkedin,
   faPinterest,
@@ -121,7 +122,6 @@ export default function PictureView({
   useEffect(() => {
     if (urlInputRef.current) {
       urlInputRef.current.focus();
-      console.log("Focused input inside useEffect");
     }
   }, [attributionModal]);
 
@@ -155,12 +155,17 @@ export default function PictureView({
                     icon={faFacebook}
                   />
                   <RoundedButtonLink
+                    href={`https://bsky.app/intent/compose?text=Check%20this%20out!%20${`https://app.simpictures.com/picture/${data.id}`}`}
+                    isExternal
+                    icon={faBluesky} // Replace with an appropriate Bluesky icon
+                  />
+                  <RoundedButtonLink
                     href={`https://twitter.com/intent/tweet?url=${`https://app.simpictures.com/picture/${data.id}`}&text=Check%20this%20out!`}
                     isExternal
                     icon={faTwitter}
                   />
                   <RoundedButtonLink
-                    href={`https://www.threads.net/share?url=${`https://app.simpictures.com/picture/${data.id}`}`}
+                    href={`https://threads.net/intent/post?text=Check%20this%20out!%20${`https://app.simpictures.com/picture/${data.id}`}`}
                     isExternal
                     icon={faThreads}
                   />
@@ -268,6 +273,44 @@ export default function PictureView({
                     Please read license information before downloading this
                     image.
                   </p>
+                </>
+              )}
+              {user && user.status === "moderator" && (
+                <>
+                  <h3 className="mb-2 mt-5">Info for moderators</h3>
+                  <p className="my-1">
+                    Download link:{" "}
+                    <StyledLink
+                      isExternal
+                      withIcon
+                      href={`https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`}
+                    >
+                      https://d1ikoftgz8tdc3.cloudfront.net/{data.image}.jpg
+                    </StyledLink>
+                  </p>
+                  {data.moderator_username && (
+                    <div className="py-1 flex items-center gap-2">
+                      Screened by{" "}
+                      <Link
+                        href={"/member/" + data.moderator_username}
+                        className="inline-flex items-center gap-2 font-bold"
+                      >
+                        <div className="size-6 inline-block relative">
+                          <Image
+                            {...pfpWithPreview(
+                              data.moderator_pfp ?? "",
+                              data.moderator_pfp_preview_hash,
+                            )}
+                            fill
+                            alt="profile picture"
+                            quality={100}
+                            className="rounded-full"
+                          />
+                        </div>
+                        {data.moderator_username}
+                      </Link>
+                    </div>
+                  )}
                 </>
               )}
               <StyledButton

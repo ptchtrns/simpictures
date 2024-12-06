@@ -33,6 +33,7 @@ import {
   faCircleQuestion,
   faEye,
   faCircle,
+  faCheck,
 } from "@fortawesome/free-solid-svg-icons";
 import { faBell as faRegularBell } from "@fortawesome/free-regular-svg-icons";
 import {
@@ -49,7 +50,10 @@ import {
 
 import SearchBar from "./SearchBar";
 import { pfpWithPreview } from "@/lib/profileImages";
-import { StyledButtonLink } from "@/app/components/styledComponents/StyledButton";
+import {
+  StyledButton,
+  StyledButtonLink,
+} from "@/app/components/styledComponents/StyledButton";
 import { usePathname, useSearchParams } from "next/navigation";
 import useClickOutside from "@/lib/useClickOutside";
 import TopLoadingBar from "@/app/components/TopLoadingBar";
@@ -59,6 +63,9 @@ import readNotifications from "@/app/actions/user/readNotifications";
 import { NotificationContext } from "./NotificationWrapper";
 import { AuthContext } from "./AuthWrapper";
 import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
+import Modal from "@/app/components/Modal";
+import Changelog from "./Changelog";
+import viewChangelog from "@/app/actions/user/viewChangelog";
 
 /**
  *
@@ -100,6 +107,21 @@ export default function AppHeader() {
     useContext(NotificationContext);
   const { themeState, setThemeState } = useContext(ThemeContext);
   const { user } = useContext(AuthContext);
+
+  const [changelogViewed, setChangelogViewed] = useState(true);
+  const [changelogModal, setChangelogModal] = useState(false);
+  // If changelog is not viewed, show changelog modal
+  useEffect(() => {
+    if (!changelogViewed) setChangelogModal(true);
+  }, [changelogViewed]);
+  // if changelog is not viewed, set value to false
+  useEffect(() => {
+    if (user && !user.changelog_viewed) setChangelogViewed(false);
+  }, [user]);
+  // Once changelog is viewed, send a request to change set the changelog_viewed to true
+  useEffect(() => {
+    if (changelogViewed === false && changelogModal === true) viewChangelog();
+  }, [changelogViewed, changelogModal]);
 
   useEffect(() => {
     let prevScrollPos = window.scrollY || document.documentElement.scrollTop;
@@ -310,6 +332,16 @@ export default function AppHeader() {
           </div>
         )}
       </header>
+      <Modal isOpen={changelogModal} setIsOpen={setChangelogModal}>
+        <Changelog />
+        <StyledButton
+          text="Awesome!"
+          icon={faCheck}
+          onClick={() => setChangelogModal(false)}
+          buttonClassName="btn btn-green"
+          className="text-white mt-4 inline-block"
+        />
+      </Modal>
       {user && notificationsMenu && (
         <div
           className={`hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-10`}
@@ -673,7 +705,19 @@ export default function AppHeader() {
           )}
         </div>
       )}
-      <div className="fixed bottom-0 left-0 right-0 h-24 md:hidden bg-gradient-to-t from-bw0/10"></div>
+      <div className="fixed bottom-0 left-0 right-0 h-24 md:hidden z-10">
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            backdropFilter: "blur(1px)",
+            maskImage:
+              "linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 75%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 75%)",
+          }}
+        />
+      </div>
       <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] flex items-center with-border">
         <Link
           href="/"

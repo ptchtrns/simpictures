@@ -6,7 +6,7 @@ export default async function Page() {
   const user = await internal_checkAuth();
 
   if (user) {
-    return redirect("/member");
+    redirect("/member");
   }
 
   return <InitialForm />;

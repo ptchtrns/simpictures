@@ -22,6 +22,7 @@ export default async function getFullPictureData(ident: string) {
       usr.pfp_preview_hash AS user_pfp_preview_hash, 
       picture.aspect_ratio,
       flightsim.name AS flightsim_name, 
+      flightsim.short_name AS flightsim_short_name, 
       picture.preview_hash,
       picture.usage_outside,
       picture.is_published,
@@ -44,6 +45,9 @@ export default async function getFullPictureData(ident: string) {
       COALESCE(comment_counts.comment_count, 0) AS comment_count, 
       COALESCE(like_counts.like_count, 0) AS like_count, 
       COALESCE(jsonb_agg(jsonb_build_object('id', addons.id, 'name', addons.name)) FILTER (WHERE addons.id IS NOT NULL), '[]'::jsonb) AS addons,
+      moderator.username AS moderator_username,
+      moderator.pfp AS moderator_pfp,
+      moderator.pfp_preview_hash AS moderator_pfp_preview_hash,
       EXISTS (
         SELECT 1
         FROM picture_likes
@@ -72,11 +76,12 @@ export default async function getFullPictureData(ident: string) {
       FROM addons_pictures_relations
       INNER JOIN addons ON addons_pictures_relations.addon_id = addons.id
     ) AS addons ON picture.id = addons.picture_id
+    LEFT JOIN users AS moderator ON picture.moderation_responsible = moderator.id
     WHERE picture.id = $2
-    GROUP BY picture.id, usr.id, flightsim.name, location.id, location.ident, location.name, 
+    GROUP BY picture.id, usr.id, flightsim.name, flightsim.short_name, location.id, location.ident, location.name, 
         airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.ident, 
         departure.name, arrival.id, arrival.ident, arrival.name, comment_counts.comment_count, 
-        like_counts.like_count
+        like_counts.like_count, moderator.id;
   `,
       [user?.id, ident],
     )

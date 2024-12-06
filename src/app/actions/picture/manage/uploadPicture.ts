@@ -447,6 +447,18 @@ export async function uploadPicture(
       fileBufferFullPicture,
     );
 
+    const rekognitionIgnore = (
+      await client.query(`SELECT rekognition_ignore FROM users WHERE id = $1`, [
+        user.id,
+      ])
+    ).rows[0].rekognition_ignore;
+
+    if (!rekognitionIgnore && inappropriateDetected) {
+      logger.info(`${user.username} | nsfw_error`);
+      newState.message = "Picture upload error, please contact support.";
+      return { ...newState };
+    }
+
     // Create uint8ClampedArray and blurHash
     const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
     const blurHash = encode(

@@ -3,7 +3,7 @@
 import ImageDisplay from "./ImageDisplay";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -16,9 +16,15 @@ import {
   faCopyright,
   faXmark,
   faCheck,
+  faShare,
+  faLink,
+  faEnvelope,
 } from "@fortawesome/free-solid-svg-icons";
 
-import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
+import {
+  RoundedButton,
+  RoundedButtonLink,
+} from "@/app/components/styledComponents/RoundedButton";
 import PictureSkeleton from "./PictureSkeleton";
 
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
@@ -32,8 +38,18 @@ import Modal from "@/app/components/Modal";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import WarningBlock from "@/app/components/WarningBlock";
 import ReadMore from "@/app/components/ReadMore";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
 import axios from "axios";
+import {
+  faFacebook,
+  faLinkedin,
+  faPinterest,
+  faReddit,
+  faTelegram,
+  faThreads,
+  faTwitter,
+  faWhatsapp,
+} from "@fortawesome/free-brands-svg-icons";
+import StyledInput from "@/app/components/styledComponents/StyledInput";
 
 /**
  * Component of an unpublished picture
@@ -59,6 +75,8 @@ export default function UnpublishedPictureView({
 
   const [cancelled, setCancelled] = useState<boolean>(false);
 
+  const urlInputRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     const fetch = async () => {
       const dataFetch: pgFullUnpublishedPicture = (
@@ -79,61 +97,96 @@ export default function UnpublishedPictureView({
     }
   }, [id]);
 
+  useEffect(() => {
+    if (urlInputRef.current) {
+      urlInputRef.current.focus();
+    }
+  }, [attributionModal]);
+
   return (
     <>
       <div className="block-element with-border mb-4" id={id.toString()}>
         {!loading && data ? (
           <>
             <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
-              {data.usage_outside && (
-                <>
-                  <p>
-                    The image may be copied and distributed for any purpose,
-                    including commercial use, provided attribution is given.
-                    Learn more about this license here:{" "}
-                    <StyledLink
-                      withIcon
-                      href="https://creativecommons.org/licenses/by-nd/4.0/"
-                      isExternal
-                    >
-                      Creative Commons BY-ND 4.0
-                    </StyledLink>
-                    .
-                  </p>
-                  <p>
-                    If you remix, transform, or build upon the image, you may
-                    not distribute the modified material. Attribution is
-                    required, but the use of the image does not imply
-                    endorsement by the author.
-                  </p>
-                  <p>
-                    Here is an example of how you can attribute the author under
-                    this license:
-                  </p>
-                  <p>
-                    <i>
-                      Picture by {data.user_username} on
-                      https://app.simpictures.com/member/{data.user_username},
-                      licensed under Creative Commons BY-ND
-                      (https://creativecommons.org/licenses/by-nd/4.0/).
-                    </i>
-                  </p>
-                </>
-              )}
-              {!data.usage_outside && (
-                <>
-                  <p>
-                    The image cannot be copied or redistributed without the
-                    author&apos;s explicit permission. Sharing the URL to the
-                    image on the website is allowed.
-                  </p>
-                </>
-              )}
+              <h2>Share preview</h2>
+              <div className="mt-4">
+                <StyledInput
+                  ref={urlInputRef}
+                  label="Address"
+                  className="block"
+                  type="text"
+                  placeholder="URL"
+                  id={`URL-${id.toString()}`}
+                  name="URL"
+                  value={`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}
+                  icon={faLink}
+                  onFocus={(e) => {
+                    e.target.select();
+                  }}
+                />
+                <label className="block my-2">Share</label>
+                <div className="flex gap-4">
+                  <RoundedButtonLink
+                    href={`https://www.facebook.com/sharer/sharer.php?u=${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}`}
+                    isExternal
+                    icon={faFacebook}
+                  />
+                  <RoundedButtonLink
+                    href={`https://twitter.com/intent/tweet?url=${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}&text=Check%20this%20out!`}
+                    isExternal
+                    icon={faTwitter}
+                  />
+                  <RoundedButtonLink
+                    href={`https://www.threads.net/share?url=${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}`}
+                    isExternal
+                    icon={faThreads}
+                  />
+                  <RoundedButtonLink
+                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}`}
+                    isExternal
+                    icon={faLinkedin}
+                  />
+                  <RoundedButtonLink
+                    href={`https://api.whatsapp.com/send?text=Check%20this%20out:%20${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}`}
+                    isExternal
+                    icon={faWhatsapp}
+                  />
+                  <RoundedButtonLink
+                    href={`https://www.reddit.com/submit?url=${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}&title=Check%20this%20out!`}
+                    isExternal
+                    icon={faReddit}
+                  />
+                  <RoundedButtonLink
+                    href={`https://t.me/share/url?url=${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}&text=Check%20this%20out!`}
+                    isExternal
+                    icon={faTelegram}
+                  />
+                  <RoundedButtonLink
+                    href={`https://pinterest.com/pin/create/button/?url=${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}&media=${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}/image.jpg&description=Check%20this%20out!`}
+                    isExternal
+                    icon={faPinterest}
+                  />
+                  <RoundedButtonLink
+                    href={`mailto:?subject=Check%20this%20out!&body=I%20found%20this%20beautiful%20picture:%20${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}`}
+                    isExternal
+                    icon={faEnvelope}
+                  />
+                  <RoundedButton
+                    icon={faLink}
+                    onClick={() => {
+                      navigator.clipboard.writeText(
+                        `https://app.simpictures.com/picture/preview/${data.preview_uuid}`,
+                      );
+                    }}
+                  />
+                </div>
+              </div>
               <StyledButton
                 text="Ok"
                 icon={faCheck}
                 onClick={() => setAttributionModal(false)}
-                buttonClassName="btn btn-green"
+                buttonClassName="btn btn-blue"
                 className="text-white mt-4 inline-block"
               />
             </Modal>
@@ -184,20 +237,34 @@ export default function UnpublishedPictureView({
                     </div>
                     <div className="flex flex-row w-full my-0 justify-end">
                       {!cancelled && (
-                        <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
-                          <RoundedButton
-                            icon={faXmark}
-                            onClick={() =>
-                              cancelPicture(id.toString()).then(() => {
-                                setCancelled(true);
-                              })
-                            }
-                            className="grow"
-                          />
-                          <span className="text-xs text-color-secondary align-middle">
-                            Cancel
-                          </span>
-                        </div>
+                        <>
+                          <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
+                            <RoundedButton
+                              icon={faShare}
+                              onClick={() => {
+                                setAttributionModal(true);
+                              }}
+                              className="grow"
+                            />
+                            <span className="text-xs text-color-secondary align-middle">
+                              Share
+                            </span>
+                          </div>
+                          <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
+                            <RoundedButton
+                              icon={faXmark}
+                              onClick={() =>
+                                cancelPicture(id.toString()).then(() => {
+                                  setCancelled(true);
+                                })
+                              }
+                              className="grow"
+                            />
+                            <span className="text-xs text-color-secondary align-middle">
+                              Cancel
+                            </span>
+                          </div>
+                        </>
                       )}
                     </div>
                   </div>
@@ -369,15 +436,51 @@ export default function UnpublishedPictureView({
                       </div>
                     </div>
                     {data.moderation_status ? (
-                      <WarningBlock className="mt-2" variation="error">
-                        <p>Unfortunately, your picture has been rejected.</p>
-                        {data.moderation_message && (
-                          <>
-                            <p>Reason:</p>
-                            <p>{data.moderation_message}</p>
-                          </>
+                      <>
+                        {data.moderator_username && (
+                          <div className="py-1 flex items-center gap-2">
+                            Screened by{" "}
+                            <Link
+                              href={"/member/" + data.moderator_username}
+                              className="inline-flex items-center gap-2 font-bold"
+                            >
+                              <div className="size-6 inline-block relative">
+                                <Image
+                                  {...pfpWithPreview(
+                                    data.moderator_pfp ?? "",
+                                    data.moderator_pfp_preview_hash,
+                                  )}
+                                  fill
+                                  alt="profile picture"
+                                  quality={100}
+                                  className="rounded-full"
+                                />
+                              </div>
+                              {data.moderator_username}
+                            </Link>
+                          </div>
                         )}
-                      </WarningBlock>
+                        <WarningBlock className="mt-2" variation="error">
+                          <p>Unfortunately, your picture has been rejected.</p>
+                          {data.moderation_message && (
+                            <>
+                              <p>Reason:</p>
+                              <p>{data.moderation_message}</p>
+                            </>
+                          )}
+                          {data.allow_appeals && (
+                            <p>
+                              You can appeal at{" "}
+                              <Link
+                                href="mailto:appeal@simpictures.com"
+                                className="font-bold"
+                              >
+                                appeal@simpictures.com
+                              </Link>
+                            </p>
+                          )}
+                        </WarningBlock>
+                      </>
                     ) : (
                       <WarningBlock className="mt-2" variation="warning">
                         <p>

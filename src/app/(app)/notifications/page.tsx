@@ -9,6 +9,8 @@ import { faCircle } from "@fortawesome/free-solid-svg-icons";
 import { displayDate } from "@/lib/displayDate";
 import Image from "next/image";
 
+export const dynamic = "force-dynamic";
+
 const Page = () => {
   const { notifications, setNotifications, notificationCount } =
     useContext(NotificationContext);

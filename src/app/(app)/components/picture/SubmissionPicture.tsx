@@ -55,6 +55,10 @@ import { displayDate } from "@/lib/displayDate";
 import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
 import WarningBlock from "@/app/components/WarningBlock";
 import axios from "axios";
+import handleSubmit from "@/lib/submitWrapper";
+import Checkbox from "@/app/components/styledComponents/Checkbox";
+import StyledSelect from "@/app/components/styledComponents/StyledSelect";
+import FormMessage from "@/app/components/FormMessage";
 
 /**
  * Submission picture component is used on the submissions page, where moderators review pictures as submissions
@@ -333,7 +337,11 @@ export default function SubmissionPictureView({ id }: { id: number }) {
               noRounded
             />
             <div>
-              <form action={formAction}>
+              <form
+                onSubmit={(e) => {
+                  handleSubmit(e, formAction);
+                }}
+              >
                 <input type="hidden" name="pictureId" value={data.id} />
                 <div className="px-6 py-6">
                   <div className="relative">
@@ -832,7 +840,6 @@ export default function SubmissionPictureView({ id }: { id: number }) {
                       <div className="flex flex-col grow">
                         <StyledTextarea
                           label="Decision"
-                          required
                           icon={faComment}
                           placeholder="Message"
                           rows={3}
@@ -841,32 +848,37 @@ export default function SubmissionPictureView({ id }: { id: number }) {
                           maxLength={200}
                           message={state.submissionMessage}
                         ></StyledTextarea>
+                        <StyledSelect name="action" id="action" required>
+                          <option value="save">Save updates</option>
+                          <option value="reject">Reject</option>
+                          <option value="accept">Accept</option>
+                        </StyledSelect>
+                        <Checkbox
+                          id="allowAppeals"
+                          name="allowAppeals"
+                          onChange={() => {}}
+                          className="mb-4"
+                        >
+                          Allow appeals
+                        </Checkbox>
                         {state.message === "success" ? (
                           "Successfully taken the decision"
                         ) : state.message === "Picture not found" ||
                           state.message === "Decision already taken" ? (
                           state.message
                         ) : (
-                          <div className="flex flex-row space-x-2">
-                            <StyledButton
-                              icon={faCheck}
-                              text="Accept"
-                              className="text-white flex-1"
-                              buttonClassName="btn-green"
-                              submit
-                              name="action"
-                              value="accept"
-                            />
-                            <StyledButton
-                              icon={faXmark}
-                              text="Reject"
-                              className="text-white flex-1"
-                              buttonClassName="btn-red"
-                              submit
-                              name="action"
-                              value="reject"
-                            />
-                          </div>
+                          <>
+                            <div className="flex flex-row space-x-2 mb-4">
+                              <StyledButton
+                                icon={faCheck}
+                                text="Submit"
+                                className="text-white flex-1"
+                                buttonClassName="btn-blue"
+                                submit
+                              />
+                            </div>
+                            <FormMessage>{state.message}</FormMessage>
+                          </>
                         )}
                       </div>
                     </div>

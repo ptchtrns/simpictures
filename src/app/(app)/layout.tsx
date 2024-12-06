@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     default: "SimPictures",
   },
   description:
-    "A revolutionary website catering specifically to flight simmers.",
+    "The perfect place for your screenshots. Find all the beauties of virtual aviation. Share flight simulator screenshots with your friends.",
 };
 
 export const viewport: Viewport = {

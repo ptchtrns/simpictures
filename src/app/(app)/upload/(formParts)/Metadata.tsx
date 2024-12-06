@@ -679,7 +679,7 @@ export default function MetadataPart() {
                 checked={false}
                 id="agree"
                 name="agree"
-                onChange={(val) => setAgree(val)}
+                onChange={(e) => setAgree(e.target.value === "on")}
                 message={state.agree}
                 required
               >

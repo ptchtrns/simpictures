@@ -51,7 +51,7 @@ export default function Settings({ children }: { children: ReactNode }) {
           <StyledVerticalMenuButtonLink
             icon={faBell}
             href="/settings/notifications"
-            text="Notifications"
+            text="Notifications & Newsletter"
             isExternal={false}
           />
           <StyledVerticalMenuButtonLink

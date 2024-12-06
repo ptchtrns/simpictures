@@ -1,9 +1,9 @@
 "use client";
 
-import StyledInput from "@/app/components/styledComponents/StyledInput";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { ChangeEvent, Dispatch, SetStateAction, useCallback } from "react";
+import { Dispatch, SetStateAction, useCallback } from "react";
 
 export default function SearchBar({
   onTop, // eslint-disable-line @typescript-eslint/no-unused-vars
@@ -47,18 +47,22 @@ export default function SearchBar({
 
   return (
     <>
-      <StyledInput
-        icon={faMagnifyingGlass}
-        type="text"
-        placeholder="Type to search..."
-        id="search"
-        name="search"
-        value={inputValue}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => find(e.target.value)}
-        noBottomMargin
-        contrast
-        onKeyDown={handleKeyDown}
-      />
+      <div>
+        <div className="block relative">
+          <input
+            className={`form-input !pl-3 with-rounded bg-white dark:bg-bw1 with-border with-border-focus`}
+            type="text"
+            placeholder="Start search here..."
+            maxLength={100}
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyDown={handleKeyDown}
+          />
+          <button className="absolute block right-3 top-1/2 -translate-y-1/2 hover:cursor-pointer p-2 text-xs">
+            <FontAwesomeIcon icon={faMagnifyingGlass} color="#5E5E5E" />
+          </button>
+        </div>
+      </div>
     </>
   );
 }

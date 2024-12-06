@@ -20,7 +20,7 @@ export default async function Page() {
   const user: CheckAuth | null = await internal_checkAuth();
   if (user) {
     // if there is user and no username in url, redirect the user
-    return redirect("/member/" + user.username);
+    redirect("/member/" + user.username);
   } else {
     return (
       <div className="">

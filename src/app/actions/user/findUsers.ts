@@ -7,7 +7,7 @@ export async function findUsers(q: string) {
   if (!q) return "[]";
   const res = await client.query(
     `
-    SELECT username, pfp, pfp_preview_hash, quick_bio
+    SELECT username, pfp, pfp_preview_hash, quick_bio, created_at
     FROM users
     WHERE username ILIKE '%' || $1 || '%' AND status <> 'banned'
     ORDER BY username

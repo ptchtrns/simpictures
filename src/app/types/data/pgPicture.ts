@@ -43,6 +43,9 @@ export interface pgFullPicture {
       name: string;
     },
   ];
+  moderator_username: string | null;
+  moderator_pfp: string | null;
+  moderator_pfp_preview_hash: string | null;
 }
 
 export type pgFullUnpublishedPicture = Omit<
@@ -58,4 +61,6 @@ export type pgFullUnpublishedPicture = Omit<
       name: string;
     },
   ];
+  preview_uuid: string;
+  allow_appeals: boolean;
 };

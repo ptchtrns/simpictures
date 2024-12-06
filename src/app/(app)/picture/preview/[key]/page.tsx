@@ -1,0 +1,87 @@
+import { imageSizes } from "@/lib/imageSizes";
+import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
+import pgConnect from "@/lib/pgConnect";
+import locationPrefixConverter from "@/lib/locationPrefixConverter";
+import ListPictures from "@/app/(app)/components/picture/ListPictures";
+import NoPicture from "../../[id]/NoPicture";
+import getFullUnpublishedPictureData from "@/app/api/v1/unpublished-picture/getFullUnpublishedPictureData";
+import { redirect } from "next/navigation";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ key: string }>;
+}) {
+  const client = await pgConnect();
+  const picture = (
+    await client.query(
+      `SELECT id FROM pictures WHERE preview_uuid = $1 AND is_published = false`,
+      [(await params).key],
+    )
+  ).rows[0];
+  if (!picture)
+    return {
+      title: `Picture not found`,
+    };
+  const pictureRes: pgFullUnpublishedPicture =
+    await getFullUnpublishedPictureData(picture.id);
+  return {
+    title: `Picture by ${pictureRes.user_username}`,
+    description: pictureRes.description,
+    openGraph: {
+      title: `${locationPrefixConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + " (" + pictureRes.location_airport_icao + ")" : pictureRes.location_string}`,
+      description: pictureRes.description,
+      url: "https://app.simpictureRess.com/pictureRes/" + pictureRes.id, // Replace with the actual URL
+      images: [
+        {
+          url: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureRes.image}.jpg`,
+          type: "image/jpeg",
+          width: imageSizes(pictureRes.aspect_ratio).width,
+          height: imageSizes(pictureRes.aspect_ratio).height,
+          alt: `${locationPrefixConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + " (" + pictureRes.location_airport_icao + ")" : pictureRes.location_string}`,
+        },
+      ],
+      siteName: "Simpictures",
+      publishedTime: pictureRes.created_at,
+      author: pictureRes.user_username,
+      locale: "en_US",
+      license: pictureRes.usage_outside
+        ? "https://creativecommons.org/licenses/by-nd/4.0/"
+        : "All Rights Reserved",
+    },
+  };
+}
+
+export default async function PicturePage({
+  params,
+}: {
+  params: Promise<{ key: string }>;
+}) {
+  const client = await pgConnect();
+  const picture = (
+    await client.query(
+      `SELECT id, moderation_status FROM pictures WHERE preview_uuid = $1 AND is_published = false`,
+      [(await params).key],
+    )
+  ).rows[0];
+  if (picture && picture.moderation_status === "accepted")
+    redirect("/picture/" + picture.id);
+  if (picture && !picture.moderation_status) {
+    return (
+      <>
+        <ListPictures
+          filter={JSON.stringify({})}
+          isPublished="unpublished"
+          multiplePictures={false}
+          previewId={(await params).key}
+        />
+      </>
+    );
+  } else {
+    return (
+      <>
+        <NoPicture />
+      </>
+    );
+  }
+}

@@ -104,7 +104,7 @@ export default async function Page({
   }
   if (user && !username) {
     // if there is user and no username in url, redirect the user
-    return redirect("/member/" + user.username);
+    redirect("/member/" + user.username);
   }
   const result = await getUser(username, "username");
   const userObject = result ? JSON.parse(result) : null;

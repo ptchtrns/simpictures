@@ -6,6 +6,7 @@ import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
+import handleSubmit from "@/lib/submitWrapper";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -15,7 +16,7 @@ function SubmitButton() {
       <StyledButton
         icon={faFloppyDisk}
         submit={true}
-        text={pending ? "Saving..." : "Save"}
+        text={pending ? "Changing..." : "Change password"}
         disabled={pending}
         className="text-white mt-6"
         buttonClassName="btn-blue"
@@ -55,7 +56,11 @@ const ChangePassword = () => {
 
   return (
     <div>
-      <form action={formAction}>
+      <form
+        onSubmit={(e) => {
+          handleSubmit(e, formAction);
+        }}
+      >
         <StyledInput
           label="Old password"
           message={state?.oldPassword}

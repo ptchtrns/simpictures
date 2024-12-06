@@ -20,6 +20,7 @@ function filterAuthCheck<T extends CheckAuth>(obj: T): CheckAuth {
     banner: obj.banner,
     banner_preview_hash: obj.banner_preview_hash,
     status: obj.status,
+    changelog_viewed: obj.changelog_viewed,
   };
 }
 
@@ -59,7 +60,7 @@ export async function internal_checkAuth(): Promise<CheckAuth | null> {
       await checkSessionValidities(decoded.payload.user_id);
       user = (
         await client.query(
-          "SELECT id, username, quick_bio, email, created_at, pfp, pfp_preview_hash, banner, banner_preview_hash, status FROM users WHERE id = $1",
+          "SELECT id, username, quick_bio, email, created_at, pfp, pfp_preview_hash, banner, banner_preview_hash, status, changelog_viewed FROM users WHERE id = $1",
           [decoded.payload.user_id],
         )
       ).rows[0];

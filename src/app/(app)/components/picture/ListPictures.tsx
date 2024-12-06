@@ -18,6 +18,7 @@ import { blurHashToDataURL } from "@/lib/pixelsToBase64";
 import axios from "axios";
 import throttle from "@/lib/throttle";
 import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
+import PicturePreviewView from "./PicturePreview";
 
 type PictureListItem = {
   id: number;
@@ -39,6 +40,7 @@ export default function ListPictures({
   submissionMode,
   inverted,
   multiplePictures = true,
+  previewId,
 }: {
   filter: string;
   isPublished?:
@@ -49,6 +51,7 @@ export default function ListPictures({
   submissionMode?: boolean;
   inverted?: boolean;
   multiplePictures?: boolean;
+  previewId?: string;
 }) {
   const step = 3;
   const [pictures, setPictures] = useState<PictureListItem[]>([]);
@@ -69,6 +72,7 @@ export default function ListPictures({
             limit: step,
             isPublished,
             inverted,
+            preview_id: previewId,
             ...JSON.parse(filter),
           },
         })
@@ -82,7 +86,7 @@ export default function ListPictures({
     } finally {
       fetchInProgressRef.current = false;
     }
-  }, [page, filter, isPublished, inverted]);
+  }, [page, filter, isPublished, inverted, previewId]);
 
   useEffect(() => {
     if (!isEnded && !fetchInProgressRef.current) {
@@ -129,6 +133,16 @@ export default function ListPictures({
             else if (picture.is_published)
               return (
                 <PictureView
+                  id={picture.id}
+                  key={picture.id.toString() + "-" + index}
+                  image={picture.image}
+                  aspectRatio={picture.aspect_ratio}
+                  previewHash={dataURL}
+                />
+              );
+            else if (previewId)
+              return (
+                <PicturePreviewView
                   id={picture.id}
                   key={picture.id.toString() + "-" + index}
                   image={picture.image}

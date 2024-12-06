@@ -18,6 +18,7 @@ import TextareaAutosize from "react-textarea-autosize";
 import { CommentFormContext } from "./ListComments";
 import { pgComment } from "@/app/types/data/pgComment";
 import FormMessage from "@/app/components/FormMessage";
+import handleSubmit from "@/lib/submitWrapper";
 
 type CommentFormStateType = {
   comment: pgComment | null;
@@ -112,7 +113,11 @@ export default function CommentForm({
   }, [commentFormContext.editId, commentFormContext.editText]);
 
   return (
-    <form action={formAction}>
+    <form
+      onSubmit={(e) => {
+        handleSubmit(e, formAction);
+      }}
+    >
       <input
         type="hidden"
         name="picture_id"
