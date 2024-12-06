@@ -57,27 +57,20 @@ export async function GET(req: NextRequest) {
         break;
       case "unpublished":
         if (
-          (user &&
-            (filter.user_id === user.id || user.status === "moderator")) ||
+          (user && (filter.user_id == user.id || user.status == "moderator")) ||
           previewId
         ) {
           conditions.push("is_published = false");
         }
         break;
       case "unpublishedWithoutRejected":
-        if (
-          user &&
-          (filter.user_id === user.id || user.status === "moderator")
-        ) {
+        if (user && (filter.user_id == user.id || user.status == "moderator")) {
           conditions.push("is_published = false");
           conditions.push("moderation_status IS NULL");
         }
         break;
       case "all":
-        if (
-          user &&
-          (filter.user_id === user.id || user.status === "moderator")
-        ) {
+        if (user && (filter.user_id == user.id || user.status == "moderator")) {
           // No additional conditions needed for 'all' with user privileges
         } else {
           conditions.push("is_published = true");
