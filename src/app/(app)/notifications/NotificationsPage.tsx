@@ -13,8 +13,6 @@ import {
   RoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
 
-export const dynamic = "force-dynamic";
-
 const NotificationsPage = () => {
   const { notifications, setNotifications, notificationCount } =
     useContext(NotificationContext);
