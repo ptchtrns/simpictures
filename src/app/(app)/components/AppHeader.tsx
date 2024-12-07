@@ -793,11 +793,6 @@ export default function AppHeader() {
         ) : user === null ? (
           <Link
             href="/auth/"
-            onClick={() => {
-              setMobileMenu((prev) => !prev);
-              setThemeMenuMobile(false);
-              setMoreMenu(false);
-            }}
             className={`text-color-secondary flex-1 flex flex-col items-center`}
           >
             <FontAwesomeIcon

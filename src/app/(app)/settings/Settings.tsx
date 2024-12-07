@@ -76,7 +76,7 @@ export default function Settings({ children }: { children: ReactNode }) {
           />
         </MenuViewList>
         <MenuViewContent>
-          <div className="block-element with-border px-6 py-8 mb-8 w-full">
+          <div className="block-element with-border px-6 py-8 w-full">
             {children}
           </div>
         </MenuViewContent>
