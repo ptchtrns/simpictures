@@ -245,18 +245,20 @@ export default function UnpublishedPictureView({
                     <div className="flex flex-row w-full my-0 justify-end">
                       {!cancelled && (
                         <>
-                          <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
-                            <RoundedButton
-                              icon={faShare}
-                              onClick={() => {
-                                setAttributionModal(true);
-                              }}
-                              className="grow"
-                            />
-                            <span className="text-xs text-color-secondary align-middle">
-                              Share
-                            </span>
-                          </div>
+                          {data.moderation_status !== "rejected" && (
+                            <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
+                              <RoundedButton
+                                icon={faShare}
+                                onClick={() => {
+                                  setAttributionModal(true);
+                                }}
+                                className="grow"
+                              />
+                              <span className="text-xs text-color-secondary align-middle">
+                                Share
+                              </span>
+                            </div>
+                          )}
                           <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
                             <RoundedButton
                               icon={faXmark}
