@@ -6,6 +6,8 @@ import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import CheckAuth from "@/lib/types/CheckAuth";
 import { redirect } from "next/navigation";
 
+export const dynamic = "force-dynamic";
+
 export default async function Page() {
   const user: CheckAuth | null = await internal_checkAuth();
   if (!user || user.status !== "moderator") {
