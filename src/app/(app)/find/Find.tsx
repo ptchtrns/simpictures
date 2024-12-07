@@ -30,13 +30,6 @@ const Find = () => {
         <span className="text-color-secondary">See more</span>
       </Link>
       <ListUsers q={q} limit={4} />
-      <Link href="/find/pictures" className="flex items-center my-3 py-3">
-        <h2 className="grow">Pictures</h2>
-        <span className="text-color-secondary">See more</span>
-      </Link>
-      <p className="text-color-secondary">
-        This features will be available in the next updates
-      </p>
     </>
   );
 };

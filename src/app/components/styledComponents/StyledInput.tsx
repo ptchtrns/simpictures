@@ -37,6 +37,7 @@ const StyledInput = forwardRef(
       label,
       withCount = false,
       onKeyDown,
+      inputMode,
     }: {
       icon: IconDefinition;
       className?: string;
@@ -59,6 +60,16 @@ const StyledInput = forwardRef(
       label?: string;
       withCount?: boolean;
       onKeyDown?: React.KeyboardEventHandler;
+      inputMode?:
+        | "search"
+        | "email"
+        | "tel"
+        | "text"
+        | "url"
+        | "none"
+        | "numeric"
+        | "decimal"
+        | undefined;
     },
     ref: ForwardedRef<HTMLInputElement>,
   ) => {
@@ -111,6 +122,7 @@ const StyledInput = forwardRef(
               onFocus={onFocus}
               onBlur={onBlur}
               onKeyDown={onKeyDown}
+              inputMode={inputMode}
             />
             {withCount && (
               <div className="absolute right-2 bottom-2 text-xs text-color-secondary">

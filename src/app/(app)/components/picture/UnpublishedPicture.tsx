@@ -125,6 +125,7 @@ export default function UnpublishedPictureView({
                   onFocus={(e) => {
                     e.target.select();
                   }}
+                  inputMode="none"
                 />
                 <label className="block my-2">Share</label>
                 <div className="flex gap-2 md:gap-4 flex-wrap">
