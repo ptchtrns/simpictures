@@ -8,6 +8,8 @@ import { Metadata } from "next";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import CheckAuth from "@/lib/types/CheckAuth";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Submissions",
 };
