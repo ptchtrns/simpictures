@@ -5,8 +5,8 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
 
   try {
-    const ident = searchParams.get("ident") as string;
-    const fullPictureObject = await getFullPictureData(ident);
+    const id = searchParams.get("id") as string;
+    const fullPictureObject = await getFullPictureData(id);
     return fullPictureObject
       ? NextResponse.json(fullPictureObject)
       : NextResponse.json({ error: "Error fetching picture" }, { status: 404 });

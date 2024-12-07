@@ -6,10 +6,9 @@ import {
   Dispatch,
   SetStateAction,
   useEffect,
-  useContext,
   useActionState,
   useRef,
-  MutableRefObject,
+  RefObject,
 } from "react";
 import MetadataPart from "./(formParts)/Metadata";
 import UploadPart from "./(formParts)/Upload";
@@ -22,7 +21,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { uploadPicture } from "@/app/actions/picture/manage/uploadPicture";
-import { useFormStatus } from "react-dom";
 import { UploadPictureData } from "@/app/types/forms/upload";
 import SuccessPart from "./(formParts)/Success";
 import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
@@ -70,7 +68,7 @@ export const UploadContext = createContext<{
   acceptedFile: File | null;
   setAcceptedFile: Dispatch<SetStateAction<File | null>>;
   state: UploadPictureData;
-  inputRef: MutableRefObject<HTMLInputElement | null> | null;
+  inputRef: RefObject<HTMLInputElement | null> | null;
 }>({
   step: 1,
   setStep: () => {},
@@ -90,34 +88,6 @@ export const UploadContext = createContext<{
   state: initialState,
   inputRef: null,
 });
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  const { step, setStep } = useContext(UploadContext);
-  return (
-    <>
-      {!pending && (
-        <StyledButton
-          icon={faAngleLeft}
-          text="Back"
-          buttonClassName="with-border-active with-rounded"
-          className="inline-block"
-          onClick={() => setStep(2)}
-        />
-      )}
-      {step === 4 && (
-        <StyledButton
-          icon={faCheck}
-          text={pending ? "Submitting..." : "Submit"}
-          buttonClassName="btn-blue"
-          className="text-white inline-block ml-2"
-          submit
-          disabled={pending}
-        />
-      )}
-    </>
-  );
-}
 
 export default function UploadForm() {
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -185,7 +155,7 @@ export default function UploadForm() {
     return res;
   };
 
-  const [state, formAction] = useActionState(
+  const [state, formAction, isPending] = useActionState(
     uploadPictureHandler,
     initialState,
   );
@@ -310,7 +280,29 @@ export default function UploadForm() {
                 onClick={() => setStep(step + 1)}
               />
             )}
-            {(step === 3 || step === 4) && <SubmitButton />}
+            {(step === 3 || step === 4) && (
+              <>
+                {!isPending && (
+                  <StyledButton
+                    icon={faAngleLeft}
+                    text="Back"
+                    buttonClassName="with-border-active with-rounded"
+                    className="inline-block"
+                    onClick={() => setStep(2)}
+                  />
+                )}
+                {step === 4 && (
+                  <StyledButton
+                    icon={faCheck}
+                    text={isPending ? "Submitting..." : "Submit"}
+                    buttonClassName="btn-blue"
+                    className="text-white inline-block ml-2"
+                    submit
+                    disabled={isPending}
+                  />
+                )}
+              </>
+            )}
           </div>
         </form>
       </div>

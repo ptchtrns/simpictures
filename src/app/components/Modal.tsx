@@ -13,7 +13,7 @@ interface ModalProps {
   isOpen: boolean;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
   mode?: "react" | "css";
-  stretchHeight?: boolean;
+  fullHeight?: boolean;
   closeOnOutsideClick?: boolean;
 }
 
@@ -22,9 +22,23 @@ export default function Modal({
   isOpen,
   setIsOpen,
   mode = "react",
-  stretchHeight = false,
+  fullHeight = false,
   closeOnOutsideClick = true,
 }: ModalProps) {
+  useEffect(() => {
+    // Disable body scroll when the modal is open
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      // Cleanup when the component is unmounted
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     const escTrigger = (event: KeyboardEvent) => {
       if (closeOnOutsideClick && event.key === "Escape") setIsOpen(false);
@@ -34,16 +48,23 @@ export default function Modal({
 
     return () => window.removeEventListener("keydown", escTrigger);
   }, [closeOnOutsideClick, setIsOpen]);
+
   if (!isOpen && mode === "react") return null;
+
   return (
     <div
-      className={`fixed flex justify-center items-center w-full h-screen bg-black/70 top-0 left-0 z-20 ${mode === "css" && !isOpen && "hidden"} backdrop-blur-lg`}
+      className={`fixed flex justify-center ${!fullHeight && "py-8"} overflow-y-scroll w-full h-screen bg-black/70 top-0 left-0 z-20 ${mode === "css" && !isOpen && "hidden"} backdrop-blur-lg`}
+      style={{
+        ...(fullHeight
+          ? { alignItems: "safe center" }
+          : { alignItems: "safe start" }),
+      }}
       onClick={() => {
         if (closeOnOutsideClick) setIsOpen(false);
       }}
     >
       <div
-        className={`backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden mx-3 sm:mx-14 md:mx-32 xl:mx-52 2xl:mx-auto 2xl:w-[1180px] w-full p-6 ${stretchHeight ? "h-3/4 md:h-1/2" : "max-h-[calc(100vh-140px)] xl:max-h-3/4 "} flex flex-col`}
+        className={`backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden mx-3 sm:mx-14 md:mx-32 xl:mx-52 2xl:mx-auto 2xl:w-[1180px] w-full p-6 ${fullHeight ? "h-3/4 md:h-1/2" : ""} flex flex-col`}
         onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
       >
         {children}

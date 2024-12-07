@@ -59,7 +59,7 @@ export default function PicturePreviewView({
       const dataFetch: pgFullUnpublishedPicture = (
         await axios.get("/api/v1/unpublished-picture", {
           params: {
-            ident: id,
+            id,
           },
         })
       ).data;

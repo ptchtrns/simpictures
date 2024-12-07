@@ -17,6 +17,8 @@ import { Readable } from "stream";
 import handleValidationError from "@/lib/handleValidationError";
 import resetFields from "@/lib/resetFields";
 import analyzeImageForModeration from "@/lib/rekognitionControl";
+import { PoolClient } from "pg";
+import CheckAuth from "@/lib/types/CheckAuth";
 
 type CroppedAreaPixels = {
   width: number;
@@ -29,31 +31,10 @@ async function uploadBanner(
   file: Buffer,
   bannerCrop: CroppedAreaPixels,
   bannerUuid: string,
+  s3client: S3Client,
+  user: CheckAuth,
+  client: PoolClient,
 ) {
-  const user = await internal_checkAuth();
-
-  const client = await pgConnect();
-
-  if (!user || user.status === "unverified" || user.status === "banned") {
-    return false;
-  }
-
-  if (
-    !process.env.AWS_REGION ||
-    !process.env.AWS_ACCESS_KEY_ID ||
-    !process.env.AWS_SECRET_ACCESS_KEY
-  ) {
-    return console.log("aws s3 client problem i think");
-  }
-
-  const s3client: S3Client = new S3Client({
-    region: process.env.AWS_REGION,
-    credentials: {
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    },
-  });
-
   const fileBuffer = await sharp(file)
     .rotate() // remove metadata
     .jpeg() // convert to jpg
@@ -113,7 +94,7 @@ async function uploadBanner(
   const command3 = new DeleteObjectCommand({
     Bucket: "simpictures-banner",
     Key: `${user.banner}.jpg`,
-  }); // delete the old pfp
+  }); // delete the old banner
   await s3client.send(command3);
 
   // set banner in database
@@ -123,28 +104,7 @@ async function uploadBanner(
   );
 }
 
-async function deleteBanner() {
-  const user = await internal_checkAuth();
-
-  if (!user || user.status === "unverified" || user.status === "banned") {
-    return null;
-  }
-
-  if (
-    !process.env.AWS_REGION ||
-    !process.env.AWS_ACCESS_KEY_ID ||
-    !process.env.AWS_SECRET_ACCESS_KEY
-  )
-    return null;
-
-  const s3client: S3Client = new S3Client({
-    region: process.env.AWS_REGION,
-    credentials: {
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    },
-  });
-
+async function deleteBanner(s3client: S3Client, user: CheckAuth) {
   await s3client.send(
     new DeleteObjectCommand({
       Bucket: "simpictures-banner",
@@ -157,29 +117,10 @@ async function uploadPfp(
   file: Buffer,
   pfpCrop: CroppedAreaPixels,
   pfpUuid: string,
+  s3client: S3Client,
+  user: CheckAuth,
+  client: PoolClient,
 ) {
-  const user = await internal_checkAuth();
-
-  const client = await pgConnect();
-
-  if (!user || user.status === "unverified" || user.status === "banned")
-    return null;
-
-  if (
-    !process.env.AWS_REGION ||
-    !process.env.AWS_ACCESS_KEY_ID ||
-    !process.env.AWS_SECRET_ACCESS_KEY
-  )
-    return null;
-
-  const s3client: S3Client = new S3Client({
-    region: process.env.AWS_REGION,
-    credentials: {
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    },
-  });
-
   const fileBuffer = await sharp(file)
     .rotate() // remove metadata
     .jpeg() // convert to jpg
@@ -251,30 +192,11 @@ async function uploadPfp(
   await s3client.send(command2);
 }
 
-async function deletePfp() {
-  const user = await internal_checkAuth();
-
-  const client = await pgConnect();
-
-  if (!user || user.status === "unverified" || user.status === "banned") {
-    return null;
-  }
-
-  if (
-    !process.env.AWS_REGION ||
-    !process.env.AWS_ACCESS_KEY_ID ||
-    !process.env.AWS_SECRET_ACCESS_KEY
-  )
-    return null;
-
-  const s3client: S3Client = new S3Client({
-    region: process.env.AWS_REGION,
-    credentials: {
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    },
-  });
-
+async function deletePfp(
+  s3client: S3Client,
+  user: CheckAuth,
+  client: PoolClient,
+) {
   await s3client.send(
     new DeleteObjectCommand({
       Bucket: "simpictures-pfp",
@@ -352,18 +274,14 @@ export async function updateProfile(
 
       const fileBuffer = await streamToBuffer(s3Object.Body as Readable);
 
-      // If working in a Node.js environment, create a File-like object using node-fetch
       const pfpImage = new File([fileBuffer as Buffer], pfpUuid, {
         type: s3Object.ContentType,
       });
-      let pfpCrop: CroppedAreaPixels;
-      try {
-        pfpCrop = JSON.parse(formData.get("pfpCrop") as string);
-      } catch (error: unknown) {
-        console.log(error);
-        nextState.result = "JSON parsing error";
-        return { ...nextState };
-      }
+
+      const pfpCrop: CroppedAreaPixels = JSON.parse(
+        formData.get("pfpCrop") as string,
+      );
+
       const pfpData = z.object({
         pfp: z
           .any()
@@ -399,24 +317,13 @@ export async function updateProfile(
         await pfpData.parseAsync({
           pfp: pfpImage,
         });
-      } catch (error) {
+        const buffer = Buffer.from(await pfpImage.arrayBuffer());
         const command = new DeleteObjectCommand({
           Bucket: "simpictures-temp",
           Key: pfpUuid,
         }); // delete from temp
         await s3client.send(command);
-        console.log(error);
-        nextState = handleValidationError(error, nextState);
-        return { ...nextState };
-      }
-      const buffer = Buffer.from(await pfpImage.arrayBuffer());
-      try {
-        const command = new DeleteObjectCommand({
-          Bucket: "simpictures-temp",
-          Key: pfpUuid,
-        }); // delete from temp
-        await s3client.send(command);
-        await uploadPfp(buffer, pfpCrop, pfpUuid);
+        await uploadPfp(buffer, pfpCrop, pfpUuid, s3client, user, client);
         logger.info(`${user.username} | profile_pfp_upload`);
       } catch (error: unknown) {
         const command = new DeleteObjectCommand({
@@ -424,7 +331,6 @@ export async function updateProfile(
           Key: pfpUuid,
         }); // delete from temp
         await s3client.send(command);
-        console.log(error);
         nextState.pfp = "Error: " + error;
         return { ...nextState };
       }
@@ -433,7 +339,7 @@ export async function updateProfile(
     const removePfp = formData.get("removePfp") as string;
 
     if (removePfp === "remove") {
-      await deletePfp();
+      await deletePfp(s3client, user, client);
     }
 
     const bannerMode = formData.get("bannerMode") as string;
@@ -445,12 +351,8 @@ export async function updateProfile(
         Bucket: "simpictures-temp",
         Key: bannerUuid,
       });
-
       const s3Object = await s3client.send(command);
-
       const fileBuffer = await streamToBuffer(s3Object.Body as Readable);
-
-      // If working in a Node.js environment, create a File-like object using node-fetch
       const bannerImage = new File([fileBuffer as Buffer], bannerUuid, {
         type: s3Object.ContentType,
       });
@@ -496,21 +398,21 @@ export async function updateProfile(
         }); // delete from temp
         await s3client.send(command);
         nextState = handleValidationError(error, nextState);
-        console.log(error);
         return { ...nextState };
       }
-      try {
-        const bannerCrop = JSON.parse(formData.get("bannerCrop") as string);
-        const buffer = Buffer.from(await bannerImage.arrayBuffer());
-        await uploadBanner(buffer, bannerCrop, bannerUuid);
-        logger.info(`${user.username} | profile_banner_upload`);
-      } catch (error: unknown) {
-        console.log(error);
-        nextState.banner = "Error: " + error;
-        return { ...nextState };
-      }
+      const bannerCrop = JSON.parse(formData.get("bannerCrop") as string);
+      const buffer = Buffer.from(await bannerImage.arrayBuffer());
+      await uploadBanner(
+        buffer,
+        bannerCrop,
+        bannerUuid,
+        s3client,
+        user,
+        client,
+      );
+      logger.info(`${user.username} | profile_banner_upload`);
     } else if (bannerMode === "color" && bannerColor !== user.banner) {
-      await deleteBanner();
+      await deleteBanner(s3client, user);
       await client.query(
         `UPDATE users SET banner = $1, banner_preview_hash = null WHERE id = $2`,
         [bannerColor, user.id],
@@ -544,29 +446,21 @@ export async function updateProfile(
         homeAirport: homeAirport,
       });
     } catch (error) {
-      console.log(error);
       nextState = handleValidationError(error, nextState);
       return { ...nextState };
     }
 
     // saving to database
 
-    try {
-      await client.query(
-        `UPDATE users SET quick_bio = $1, bio = $2, home_airport_id = $3, last_modified = now() WHERE id = $4`,
-        [quickBio, bio, homeAirport, user.id],
-      );
+    await client.query(
+      `UPDATE users SET quick_bio = $1, bio = $2, home_airport_id = $3, last_modified = now() WHERE id = $4`,
+      [quickBio, bio, homeAirport, user.id],
+    );
 
-      logger.info(`${user.username} | profile_update`);
-      // If validation succeeds, set the result to "success"
-      nextState.result = "success";
-      return { ...nextState };
-    } catch (error) {
-      console.log(error);
-      nextState.result =
-        "An unexpected error occurred during saving to database: " + error;
-      return { ...nextState };
-    }
+    logger.info(`${user.username} | profile_update`);
+    // If validation succeeds, set the result to "success"
+    nextState.result = "success";
+    return { ...nextState };
   } catch (err: unknown) {
     console.log(err);
     nextState.result = "Unexpected error";

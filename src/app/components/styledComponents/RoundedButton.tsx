@@ -23,7 +23,7 @@ export function RoundedButtonLink({
     <>
       <Link
         href={href}
-        className={`btn-round with-border-active ${
+        className={`block btn-round with-border-active ${
           contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
         {...(isExternal

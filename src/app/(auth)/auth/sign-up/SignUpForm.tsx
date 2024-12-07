@@ -7,7 +7,6 @@ import {
   useActionState,
   ChangeEvent,
 } from "react";
-import { useFormStatus } from "react-dom";
 import { signUp } from "@/app/actions/auth/signUp";
 import {
   faUser,
@@ -35,23 +34,8 @@ const initialState = {
   result: "",
 };
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-
-  return (
-    <StyledButton
-      icon={faUserPlus}
-      text={pending ? "Loading..." : "Sign up"}
-      submit
-      buttonClassName="btn-green"
-      className="text-white mt-6"
-      disabled={pending}
-    />
-  );
-}
-
 export default function SignUpForm() {
-  const [state, formAction] = useActionState(signUp, initialState);
+  const [state, formAction, isPending] = useActionState(signUp, initialState);
   const hcaptchaRef = useRef<HCaptcha>(null);
   const [platformValue, setPlatformValue] = useState("");
 
@@ -194,7 +178,14 @@ export default function SignUpForm() {
         </Checkbox>
         <FormMessage>{state.result}</FormMessage>
         <div>
-          <SubmitButton />
+          <StyledButton
+            icon={faUserPlus}
+            text={isPending ? "Loading..." : "Sign up"}
+            submit
+            buttonClassName="btn-green"
+            className="text-white mt-6"
+            disabled={isPending}
+          />
         </div>
       </form>
     </>

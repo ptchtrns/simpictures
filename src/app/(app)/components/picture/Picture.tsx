@@ -103,7 +103,7 @@ export default function PictureView({
       const dataFetch: pgFullPicture = (
         await axios.get("/api/v1/picture", {
           params: {
-            ident: id,
+            id,
           },
         })
       ).data;
@@ -148,7 +148,7 @@ export default function PictureView({
                   }}
                 />
                 <label className="block my-2">Share</label>
-                <div className="flex gap-4">
+                <div className="flex gap-2 md:gap-4 flex-wrap">
                   <RoundedButtonLink
                     href={`https://www.facebook.com/sharer/sharer.php?u=${`https://app.simpictures.com/picture/${data.id}`}`}
                     isExternal
@@ -157,7 +157,7 @@ export default function PictureView({
                   <RoundedButtonLink
                     href={`https://bsky.app/intent/compose?text=Check%20this%20out!%20${`https://app.simpictures.com/picture/${data.id}`}`}
                     isExternal
-                    icon={faBluesky} // Replace with an appropriate Bluesky icon
+                    icon={faBluesky}
                   />
                   <RoundedButtonLink
                     href={`https://twitter.com/intent/tweet?url=${`https://app.simpictures.com/picture/${data.id}`}&text=Check%20this%20out!`}

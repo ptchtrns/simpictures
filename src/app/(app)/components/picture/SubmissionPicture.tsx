@@ -135,7 +135,7 @@ export default function SubmissionPictureView({ id }: { id: number }) {
       const dataFetch: pgFullUnpublishedPicture = (
         await axios.get("/api/v1/unpublished-picture", {
           params: {
-            ident: id,
+            id,
           },
         })
       ).data;
@@ -240,9 +240,9 @@ export default function SubmissionPictureView({ id }: { id: number }) {
   ) => {
     getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; ident: string; name: string }) => ({
+        (airport: { id: string; gps_code: string; name: string }) => ({
           value: airport.id,
-          label: `${airport.ident} - ${airport.name}`,
+          label: `${airport.gps_code} - ${airport.name}`,
         }),
       );
       callback(airlinesOptions);
@@ -255,9 +255,9 @@ export default function SubmissionPictureView({ id }: { id: number }) {
   ) => {
     getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; ident: string; name: string }) => ({
+        (airport: { id: string; gps_code: string; name: string }) => ({
           value: airport.id,
-          label: `${airport.ident} - ${airport.name}`,
+          label: `${airport.gps_code} - ${airport.name}`,
         }),
       );
       callback(airlinesOptions);
@@ -270,9 +270,9 @@ export default function SubmissionPictureView({ id }: { id: number }) {
   ) => {
     getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; ident: string; name: string }) => ({
+        (airport: { id: string; gps_code: string; name: string }) => ({
           value: airport.id,
-          label: `${airport.ident} - ${airport.name}`,
+          label: `${airport.gps_code} - ${airport.name}`,
         }),
       );
       callback(airlinesOptions);

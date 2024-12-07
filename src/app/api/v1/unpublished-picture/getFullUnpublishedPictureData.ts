@@ -3,7 +3,7 @@
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/pgConnect";
 
-export default async function getFullUnpublishedPictureData(ident: string) {
+export default async function getFullUnpublishedPictureData(id: string) {
   const client = await pgConnect();
 
   const fullPictureObject: pgFullUnpublishedPicture = (
@@ -28,7 +28,7 @@ export default async function getFullUnpublishedPictureData(ident: string) {
       picture.location_prefix, 
       picture.location_string,
       location.id AS location_airport_id,
-      location.ident AS location_airport_icao,
+      location.gps_code AS location_airport_icao,
       location.name AS location_airport_name, 
       airline.id AS airline_id,
       COALESCE(airline.name, picture.airline_string) AS airline_name,
@@ -39,10 +39,10 @@ export default async function getFullUnpublishedPictureData(ident: string) {
       picture.flight_distance, 
       picture.flight_number,
       departure.id AS departure_airport_id,
-      departure.ident AS departure_airport_icao, 
+      departure.gps_code AS departure_airport_icao, 
       departure.name AS departure_airport_name,
       arrival.id AS arrival_airport_id,
-      arrival.ident AS arrival_airport_icao, 
+      arrival.gps_code AS arrival_airport_icao, 
       arrival.name AS arrival_airport_name,
       picture.description,
       picture.preview_uuid,
@@ -80,11 +80,11 @@ export default async function getFullUnpublishedPictureData(ident: string) {
     ) AS addons ON picture.id = addons.picture_id
     LEFT JOIN users AS moderator ON picture.moderation_responsible = moderator.id
     WHERE picture.id = $1
-    GROUP BY picture.id, usr.id, flightsim.id, flightsim.name, flightsim.short_name, location.id, location.ident, location.name, 
-        airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.ident, departure.name, 
-        arrival.id, arrival.ident, arrival.name, picture.aircraft_string, picture.airline_string, moderator.id;
+    GROUP BY picture.id, usr.id, flightsim.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name, 
+        airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code, departure.name, 
+        arrival.id, arrival.gps_code, arrival.name, picture.aircraft_string, picture.airline_string, moderator.id;
   `,
-      [ident],
+      [id],
     )
   ).rows[0];
 

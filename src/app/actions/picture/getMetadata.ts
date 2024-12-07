@@ -84,13 +84,13 @@ export async function getAirports(input: string) {
   const airports = (
     await client.query(
       `
-    SELECT id, name, ident
+    SELECT id, name, gps_code
     FROM airports
-    WHERE (name ILIKE '%' || $1 || '%' OR ident = UPPER($1)) AND length(ident) = 4
+    WHERE (name ILIKE '%' || $1 || '%' OR gps_code = UPPER($1)) AND length(gps_code) = 4
     ORDER BY
       CASE 
         WHEN $1 <> '' THEN CASE 
-          WHEN ident = UPPER($1) THEN 1 
+          WHEN gps_code = UPPER($1) THEN 1 
           ELSE 2 
           END
         ELSE NULL
@@ -108,7 +108,7 @@ export async function getAirportByICAO(input: string) {
   const client = await pgConnect();
   const airport = (
     await client.query(
-      `SELECT id, name, ident FROM airports WHERE ident = UPPER($1) AND length(ident) = 4`,
+      `SELECT id, name, gps_code FROM airports WHERE gps_code = UPPER($1) AND length(gps_code) = 4`,
       [input],
     )
   ).rows[0];
@@ -118,9 +118,10 @@ export async function getAirportByICAO(input: string) {
 export async function getAirportById(input: number) {
   const client = await pgConnect();
   const airport = (
-    await client.query(`SELECT id, name, ident FROM airports WHERE id = $1`, [
-      input,
-    ])
+    await client.query(
+      `SELECT id, name, gps_code FROM airports WHERE id = $1`,
+      [input],
+    )
   ).rows[0];
   return JSON.stringify(airport);
 }
@@ -136,7 +137,7 @@ export async function getAddons(input: string, flightsim: string) {
     JOIN addons_flightsims_relations afr ON a.id = afr.addon_id
     LEFT JOIN addons_airports_relations aar ON a.id = aar.addon_id
     LEFT JOIN airports ap ON aar.airport_id = ap.id
-    WHERE (a.name ILIKE '%' || $1 || '%' OR ap.ident ILIKE '%' || $1 || '%') AND afr.flightsim_id = $2
+    WHERE (a.name ILIKE '%' || $1 || '%' OR ap.gps_code ILIKE '%' || $1 || '%') AND afr.flightsim_id = $2
     GROUP BY a.id, a.name
     LIMIT 15
     `,

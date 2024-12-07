@@ -40,6 +40,7 @@ import WarningBlock from "@/app/components/WarningBlock";
 import ReadMore from "@/app/components/ReadMore";
 import axios from "axios";
 import {
+  faBluesky,
   faFacebook,
   faLinkedin,
   faPinterest,
@@ -82,7 +83,7 @@ export default function UnpublishedPictureView({
       const dataFetch: pgFullUnpublishedPicture = (
         await axios.get("/api/v1/unpublished-picture", {
           params: {
-            ident: id,
+            id,
           },
         })
       ).data;
@@ -126,11 +127,16 @@ export default function UnpublishedPictureView({
                   }}
                 />
                 <label className="block my-2">Share</label>
-                <div className="flex gap-4">
+                <div className="flex gap-2 md:gap-4 flex-wrap">
                   <RoundedButtonLink
                     href={`https://www.facebook.com/sharer/sharer.php?u=${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}`}
                     isExternal
                     icon={faFacebook}
+                  />
+                  <RoundedButtonLink
+                    href={`https://bsky.app/intent/compose?text=Check%20this%20out!%20${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}`}
+                    isExternal
+                    icon={faBluesky}
                   />
                   <RoundedButtonLink
                     href={`https://twitter.com/intent/tweet?url=${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}&text=Check%20this%20out!`}

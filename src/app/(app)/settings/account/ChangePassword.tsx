@@ -5,25 +5,7 @@ import changePassword from "@/app/actions/user/settings/changePassword";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
-import { useFormStatus } from "react-dom";
 import handleSubmit from "@/lib/submitWrapper";
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-
-  return (
-    <>
-      <StyledButton
-        icon={faFloppyDisk}
-        submit={true}
-        text={pending ? "Changing..." : "Change password"}
-        disabled={pending}
-        className="text-white mt-6"
-        buttonClassName="btn-blue"
-      />
-    </>
-  );
-}
 
 type ChangePasswordState = {
   oldPassword: string;
@@ -40,10 +22,10 @@ const initialState: ChangePasswordState = {
 };
 
 const ChangePassword = () => {
-  const [state, formAction] = useActionState<ChangePasswordState, FormData>(
-    changePassword,
-    initialState,
-  );
+  const [state, formAction, isPending] = useActionState<
+    ChangePasswordState,
+    FormData
+  >(changePassword, initialState);
   const [oldPassword, setOldPassword] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string>("");
   const [repeatNewPassword, setRepeatNewPassword] = useState<string>("");
@@ -110,7 +92,14 @@ const ChangePassword = () => {
             ? "Password has been successfully changed!"
             : state?.result}
         </p>
-        <SubmitButton />
+        <StyledButton
+          icon={faFloppyDisk}
+          submit={true}
+          text={isPending ? "Changing..." : "Change password"}
+          disabled={isPending}
+          className="text-white mt-6"
+          buttonClassName="btn-blue"
+        />
       </form>
     </div>
   );

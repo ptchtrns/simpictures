@@ -216,9 +216,9 @@ export default function MetadataPart() {
   ) => {
     getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; ident: string; name: string }) => ({
+        (airport: { id: string; gps_code: string; name: string }) => ({
           value: airport.id,
-          label: `${airport.ident} - ${airport.name}`,
+          label: `${airport.gps_code} - ${airport.name}`,
         }),
       );
       callback(airlinesOptions);
@@ -231,9 +231,9 @@ export default function MetadataPart() {
   ) => {
     getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; ident: string; name: string }) => ({
+        (airport: { id: string; gps_code: string; name: string }) => ({
           value: airport.id,
-          label: `${airport.ident} - ${airport.name}`,
+          label: `${airport.gps_code} - ${airport.name}`,
         }),
       );
       callback(airlinesOptions);
@@ -246,9 +246,9 @@ export default function MetadataPart() {
   ) => {
     getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; ident: string; name: string }) => ({
+        (airport: { id: string; gps_code: string; name: string }) => ({
           value: airport.id,
-          label: `${airport.ident} - ${airport.name}`,
+          label: `${airport.gps_code} - ${airport.name}`,
         }),
       );
       callback(airlinesOptions);
@@ -373,7 +373,7 @@ export default function MetadataPart() {
                     const res = selected
                       ? JSON.parse(await getAirportById(Number(selected.value)))
                       : null;
-                    setDeparture(res ? `${res.ident} - ${res.name}` : "");
+                    setDeparture(res ? `${res.gps_code} - ${res.name}` : "");
                     setDepartureValue(selected);
                   }
                   fetch();
@@ -398,7 +398,7 @@ export default function MetadataPart() {
                     const res = selected
                       ? JSON.parse(await getAirportById(Number(selected.value)))
                       : null;
-                    setArrival(res ? `${res.ident} - ${res.name}` : "");
+                    setArrival(res ? `${res.gps_code} - ${res.name}` : "");
                     setArrivalValue(selected);
                   }
                   fetch();
@@ -559,7 +559,7 @@ export default function MetadataPart() {
                           )
                         : null;
                       setLocationAirport(
-                        res ? `${res.ident} - ${res.name}` : "",
+                        res ? `${res.gps_code} - ${res.name}` : "",
                       );
                     }
                     fetch();

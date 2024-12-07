@@ -1,9 +1,6 @@
 "use client";
 
-import { useFormStatus } from "react-dom";
 import sendResetLink from "@/app/actions/auth/sendResetLink";
-
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAngleRight, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
 import FormMessage from "@/app/components/FormMessage";
@@ -11,27 +8,7 @@ import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { useActionState, useEffect, useRef } from "react";
 import AuthBackButton from "../AuthBackButton";
 import handleSubmit from "@/lib/submitWrapper";
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-
-  return (
-    <div className="block relative mb-4">
-      <FontAwesomeIcon
-        icon={faAngleRight}
-        className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-        color="white"
-      />
-      <button
-        className="btn btn-blue w-full"
-        type="submit"
-        aria-disabled={pending}
-      >
-        {pending ? "Loading..." : "Reset"}
-      </button>
-    </div>
-  );
-}
+import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 
 export default function ResetLinkForm() {
   const initialState = {
@@ -40,7 +17,10 @@ export default function ResetLinkForm() {
     result: "",
   };
 
-  const [state, formAction] = useActionState(sendResetLink, initialState);
+  const [state, formAction, isPending] = useActionState(
+    sendResetLink,
+    initialState,
+  );
 
   const hcaptchaRef = useRef<HCaptcha>(null);
 
@@ -86,7 +66,14 @@ export default function ResetLinkForm() {
           <FormMessage>{state.captcha}</FormMessage>
         </div>
         <div>
-          <SubmitButton />
+          <StyledButton
+            icon={faAngleRight}
+            text={isPending ? "Loading..." : "Reset"}
+            buttonClassName="btn-blue"
+            className="text-white inline-block ml-2"
+            submit
+            disabled={isPending}
+          />
         </div>
 
         <div>

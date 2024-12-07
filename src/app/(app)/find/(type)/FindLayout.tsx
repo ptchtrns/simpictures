@@ -34,16 +34,10 @@ const FindLayoutInner = ({ children }: { children: ReactNode }) => {
       <div>
         <Tabs>
           <Tab
-            href="/find/members"
+            href={`/find/members?${searchParams.toString()}`}
             active={pathname.startsWith("/find/members")}
           >
             Members
-          </Tab>
-          <Tab
-            href="/find/pictures"
-            active={pathname.startsWith("/find/pictures")}
-          >
-            Pictures
           </Tab>
         </Tabs>
         {children}

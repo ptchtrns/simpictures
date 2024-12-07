@@ -25,7 +25,7 @@ export async function getUser(ident: string | number, identType: string) {
               u.quick_bio, 
               u.bio, 
               u.home_airport_id,
-              a.ident AS home_airport_icao, 
+              a.gps_code AS home_airport_icao, 
               u.pfp, 
               u.pfp_preview_hash
           FROM 
@@ -54,7 +54,7 @@ export async function getUser(ident: string | number, identType: string) {
               u.quick_bio, 
               u.bio, 
               u.home_airport_id,
-              a.ident AS home_airport_icao, 
+              a.gps_code AS home_airport_icao, 
               u.pfp, 
               u.pfp_preview_hash
           FROM 

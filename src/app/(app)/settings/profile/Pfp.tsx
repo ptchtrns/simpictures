@@ -300,7 +300,7 @@ const PfpPart = forwardRef(
           isOpen={pfpCropWindow}
           setIsOpen={setPfpCropWindow}
           mode="css"
-          stretchHeight
+          fullHeight
           closeOnOutsideClick
         >
           <span className="text-2xl font-bold mb-6">Crop the image</span>

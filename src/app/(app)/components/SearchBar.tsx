@@ -31,7 +31,7 @@ export default function SearchBar({
   const find = (newValue: string) => {
     setInputValue(newValue);
 
-    if (pathname !== "/find" && newValue !== "") {
+    if (!pathname.startsWith("/find") && newValue !== "") {
       router.push(`/find?q=${newValue}`);
     } else if (newValue !== "") {
       // Handle case where there are other parameters in the URL

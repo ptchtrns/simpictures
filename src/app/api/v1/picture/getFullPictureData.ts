@@ -4,7 +4,7 @@ import { pgFullPicture } from "@/app/types/data/pgPicture";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import pgConnect from "@/lib/pgConnect";
 
-export default async function getFullPictureData(ident: string) {
+export default async function getFullPictureData(id: string) {
   const client = await pgConnect();
 
   const user = await internal_checkAuth();
@@ -29,7 +29,7 @@ export default async function getFullPictureData(ident: string) {
       picture.callsign,
       picture.location_prefix, 
       picture.location_string,
-      location.ident AS location_airport_icao, 
+      location.gps_code AS location_airport_icao, 
       location.name AS location_airport_name, 
       airline.name AS airline_name,
       aircraft.name AS aircraft_name, 
@@ -37,9 +37,9 @@ export default async function getFullPictureData(ident: string) {
       picture.flight_time,
       picture.flight_distance, 
       picture.flight_number,
-      departure.ident AS departure_airport_icao, 
+      departure.gps_code AS departure_airport_icao, 
       departure.name AS departure_airport_name,
-      arrival.ident AS arrival_airport_icao, 
+      arrival.gps_code AS arrival_airport_icao, 
       arrival.name AS arrival_airport_name,
       picture.description,
       COALESCE(comment_counts.comment_count, 0) AS comment_count, 
@@ -78,12 +78,12 @@ export default async function getFullPictureData(ident: string) {
     ) AS addons ON picture.id = addons.picture_id
     LEFT JOIN users AS moderator ON picture.moderation_responsible = moderator.id
     WHERE picture.id = $2
-    GROUP BY picture.id, usr.id, flightsim.name, flightsim.short_name, location.id, location.ident, location.name, 
-        airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.ident, 
-        departure.name, arrival.id, arrival.ident, arrival.name, comment_counts.comment_count, 
+    GROUP BY picture.id, usr.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name, 
+        airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code, 
+        departure.name, arrival.id, arrival.gps_code, arrival.name, comment_counts.comment_count, 
         like_counts.like_count, moderator.id;
   `,
-      [user?.id, ident],
+      [user?.id, id],
     )
   ).rows[0];
   return fullPictureObject;

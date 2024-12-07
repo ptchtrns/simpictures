@@ -8,7 +8,6 @@ import {
   ChangeEvent,
 } from "react";
 import { updateProfile } from "@/app/actions/user/settings/updateProfile";
-import { useFormStatus } from "react-dom";
 import BannerPart from "./Banner";
 import PfpPart from "./Pfp";
 
@@ -45,58 +44,6 @@ const initialState: {
   homeAirport: "",
   result: "",
 };
-
-function SubmitButton({ showSubmitButton }: { showSubmitButton: boolean }) {
-  const { pending } = useFormStatus();
-  const [visible, setVisible] = useState(false);
-  const [isFixed, setIsFixed] = useState(true);
-
-  // Update visibility when showSubmitButton changes
-  useEffect(() => {
-    setVisible(showSubmitButton);
-  }, [showSubmitButton]);
-
-  useEffect(() => {
-    const checkSpaceFromBottom = () => {
-      const bottomSpace =
-        document.documentElement.scrollHeight -
-        window.innerHeight -
-        window.scrollY;
-      setIsFixed(bottomSpace >= 55);
-    };
-
-    checkSpaceFromBottom();
-    window.addEventListener("scroll", checkSpaceFromBottom);
-    window.addEventListener("resize", checkSpaceFromBottom);
-
-    return () => {
-      window.removeEventListener("scroll", checkSpaceFromBottom);
-      window.removeEventListener("resize", checkSpaceFromBottom);
-    };
-  }, []);
-
-  return (
-    <>
-      <div className={visible && isFixed ? "mt-16" : ""}></div>
-      <div
-        className={`${
-          isFixed ? "fixed" : "block"
-        } bottom-6 left-[calc((80+30+6)px*4)] right-[calc((30)px*4)] z-10 transition-transform duration-500 ${
-          visible ? "translate-y-0" : "translate-y-[400%] fixed"
-        }`}
-      >
-        <StyledButton
-          submit
-          icon={faFloppyDisk}
-          text={pending ? "Saving changes..." : "Save changes"}
-          buttonClassName="btn-blue"
-          className="inline-block text-white"
-          disabled={pending}
-        />
-      </div>
-    </>
-  );
-}
 
 export default function GeneralFormPage({ userId }: { userId: number }) {
   const [userObject, setUserObject] = useState();
@@ -233,7 +180,7 @@ function GeneralForm({ user }: { user: string }) {
     return await updateProfile(prevState, formData, bannerUuid, pfpUuid);
   };
 
-  const [state, formAction] = useActionState(
+  const [state, formAction, isPending] = useActionState(
     updateProfileHandler,
     initialState,
   );
@@ -273,7 +220,7 @@ function GeneralForm({ user }: { user: string }) {
       const res = homeAirportId
         ? JSON.parse(await getAirportById(homeAirportId))
         : null;
-      setHomeAirportInputValue(res ? `${res.ident} - ${res.name}` : "");
+      setHomeAirportInputValue(res ? `${res.gps_code} - ${res.name}` : "");
     };
     fetch();
   }, [homeAirportId]);
@@ -321,14 +268,41 @@ function GeneralForm({ user }: { user: string }) {
   ) => {
     getAirports(inputValue).then((airports: string) => {
       const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; ident: string; name: string }) => ({
+        (airport: { id: string; gps_code: string; name: string }) => ({
           value: airport.id,
-          label: `${airport.ident} - ${airport.name}`,
+          label: `${airport.gps_code} - ${airport.name}`,
         }),
       );
       callback(airlinesOptions);
     });
   };
+
+  const [visible, setVisible] = useState(false);
+  const [isFixed, setIsFixed] = useState(true);
+
+  // Update visibility when showSubmitButton changes
+  useEffect(() => {
+    setVisible(showSubmitButton);
+  }, [showSubmitButton]);
+
+  useEffect(() => {
+    const checkSpaceFromBottom = () => {
+      const bottomSpace =
+        document.documentElement.scrollHeight -
+        window.innerHeight -
+        window.scrollY;
+      setIsFixed(bottomSpace >= 55);
+    };
+
+    checkSpaceFromBottom();
+    window.addEventListener("scroll", checkSpaceFromBottom);
+    window.addEventListener("resize", checkSpaceFromBottom);
+
+    return () => {
+      window.removeEventListener("scroll", checkSpaceFromBottom);
+      window.removeEventListener("resize", checkSpaceFromBottom);
+    };
+  }, []);
 
   return (
     <form
@@ -398,7 +372,9 @@ function GeneralForm({ user }: { user: string }) {
             const res = e
               ? JSON.parse(await getAirportById(Number(e.value)))
               : null;
-            setHomeAirportInputValue(res ? `${res.ident} - ${res.name}` : "");
+            setHomeAirportInputValue(
+              res ? `${res.gps_code} - ${res.name}` : "",
+            );
           };
           fetch();
         }}
@@ -416,7 +392,27 @@ function GeneralForm({ user }: { user: string }) {
       <p aria-live="polite" className="text-red">
         {state.result !== "success" ? state.result : ""}
       </p>
-      <SubmitButton showSubmitButton={showSubmitButton} />
+      {showSubmitButton && (
+        <>
+          <div className={visible && isFixed ? "mt-16" : ""}></div>
+          <div
+            className={`${
+              isFixed ? "fixed" : "block"
+            } bottom-20 md:bottom-6 left-[calc((80+30+6)px*4)] right-[calc((30)px*4)] z-10 transition-transform duration-500 ${
+              visible ? "translate-y-0" : "translate-y-[400%] fixed"
+            }`}
+          >
+            <StyledButton
+              submit
+              icon={faFloppyDisk}
+              text={isPending ? "Saving changes..." : "Save changes"}
+              buttonClassName="btn-blue"
+              className="inline-block text-white"
+              disabled={isPending}
+            />
+          </div>
+        </>
+      )}
     </form>
   );
 }

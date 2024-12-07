@@ -5,9 +5,9 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
 
-    const ident = searchParams.get("ident") as string;
+    const id = searchParams.get("id") as string;
 
-    const fullPictureObject = await getFullUnpublishedPictureData(ident);
+    const fullPictureObject = await getFullUnpublishedPictureData(id);
 
     return fullPictureObject
       ? NextResponse.json(fullPictureObject)

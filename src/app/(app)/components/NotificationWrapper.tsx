@@ -2,70 +2,46 @@
 
 import { Notification } from "@/lib/types/Notification";
 import axios from "axios";
-import {
-  createContext,
-  Dispatch,
-  ReactNode,
-  SetStateAction,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, ReactNode, useContext, useMemo } from "react";
 import { AuthContext } from "./AuthWrapper";
+import useSWR, { KeyedMutator } from "swr";
 
 export const NotificationContext = createContext<{
   notifications: null | Notification[];
-  setNotifications: Dispatch<SetStateAction<null | Notification[]>>;
+  setNotifications: KeyedMutator<Notification[]>;
   notificationCount: number;
-  setNotificationCount: Dispatch<SetStateAction<number>>;
 }>({
   notifications: null,
-  setNotifications: () => {},
+  setNotifications: async () => undefined,
   notificationCount: 0,
-  setNotificationCount: () => {},
 });
+
+const fetcher = (url: string) => axios.get(url).then((res) => res.data);
 
 const NotificationWrapper = ({ children }: { children: ReactNode }) => {
   const { user } = useContext(AuthContext);
-  const [notifications, setNotifications] = useState<null | Notification[]>(
-    null,
-  );
-  const [notificationCount, setNotificationCount] = useState(0);
-  useEffect(() => {
-    const fetchNotifications = async () => {
-      if (!user) return;
-      try {
-        const notifications: Notification[] = (
-          await axios.get(`/api/v1/notifications`)
-        ).data;
-        setNotifications(notifications);
-      } catch (error) {
-        console.error("Error fetching notifications:", error);
-      }
-    };
 
-    fetchNotifications();
-    const intervalId = setInterval(fetchNotifications, 20000);
+  const { data: notifications, mutate: setNotifications } = useSWR<
+    Notification[]
+  >(user ? "/api/v1/notifications" : null, fetcher, {
+    refreshInterval: 15000, // Poll every 15 seconds
+    dedupingInterval: 15000, // Avoid duplicate requests
+  });
 
-    return () => clearInterval(intervalId);
-  }, [user]);
-
-  useEffect(() => {
-    setNotificationCount(
-      notifications
-        ? notifications.filter((notification) => notification.seen === null)
-            .length
-        : 0,
-    );
+  const notificationCount = useMemo(() => {
+    return notifications
+      ? notifications.filter(
+          (notification: Notification) => notification.seen === null,
+        ).length
+      : 0;
   }, [notifications]);
 
   return (
     <NotificationContext.Provider
       value={{
-        notifications,
+        notifications: notifications || null,
         setNotifications,
         notificationCount,
-        setNotificationCount,
       }}
     >
       {children}

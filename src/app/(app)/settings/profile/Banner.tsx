@@ -445,7 +445,7 @@ const BannerPart = forwardRef(
           isOpen={bannerCropWindow}
           setIsOpen={setBannerCropWindow}
           mode="css"
-          stretchHeight
+          fullHeight
           closeOnOutsideClick
         >
           <span className="text-2xl font-bold mb-6">Crop the image</span>
