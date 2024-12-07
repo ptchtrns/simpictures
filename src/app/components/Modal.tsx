@@ -53,10 +53,10 @@ export default function Modal({
 
   return (
     <div
-      className={`fixed flex justify-center ${!fullHeight && "py-8"} overflow-y-scroll w-full h-screen bg-black/70 top-0 left-0 z-20 ${mode === "css" && !isOpen && "hidden"} backdrop-blur-lg`}
+      className={`fixed flex justify-center ${!fullHeight && "pt-8 pb-20"} overflow-y-scroll w-full h-screen bg-black/70 top-0 left-0 z-20 ${mode === "css" && !isOpen && "hidden"} backdrop-blur-lg`}
       style={{
         ...(fullHeight
-          ? { alignItems: "safe center" }
+          ? { alignItems: "center" }
           : { alignItems: "safe start" }),
       }}
       onClick={() => {
