@@ -27,8 +27,8 @@ const NewsletterForm = ({ newsletter }: { newsletter: boolean }) => {
   return (
     <form onSubmit={(e) => handleSubmit(e, formAction)}>
       <Checkbox
-        id="newValue"
-        name="newValue"
+        id="newsletter"
+        name="newsletter"
         onChange={(e: ChangeEvent<HTMLInputElement>) =>
           e.target.form?.requestSubmit()
         }
@@ -37,8 +37,8 @@ const NewsletterForm = ({ newsletter }: { newsletter: boolean }) => {
         message={state.message}
         disabled={disabled}
       >
-        I would like to receive the newsletter and stay updated on the latest
-        updates.
+        I would like to receive the newsletter and stay informed about the
+        latest news.
       </Checkbox>
     </form>
   );

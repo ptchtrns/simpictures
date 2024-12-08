@@ -28,12 +28,12 @@ const NotificationsForm = ({
     >
       <div className="flex flex-col">
         <div>
-          <label className="flex flex-row items-center">
+          <label className="flex flex-row items-center gap-6">
             <span className="grow">Submission accepted</span>
             <StyledSelect
               name="submission_accepted"
               id="submission_accepted"
-              className="inline-block w-40"
+              className="inline-block w-32 shrink-0"
               onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                 e.target.form?.requestSubmit()
               }
@@ -47,12 +47,12 @@ const NotificationsForm = ({
           </label>
         </div>
         <div>
-          <label className="flex flex-row items-center">
+          <label className="flex flex-row items-center gap-6">
             <span className="grow">Submission rejected</span>
             <StyledSelect
               name="submission_rejected"
               id="submission_rejected"
-              className="inline-block w-40"
+              className="inline-block w-32 shrink-0"
               onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                 e.target.form?.requestSubmit()
               }
@@ -66,12 +66,12 @@ const NotificationsForm = ({
           </label>
         </div>
         <div>
-          <label className="flex flex-row items-center">
+          <label className="flex flex-row items-center gap-6">
             <span className="grow">Comments on your pictures</span>
             <StyledSelect
               name="comments"
               id="comments"
-              className="inline-block w-40"
+              className="inline-block w-32 shrink-0"
               onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                 e.target.form?.requestSubmit()
               }
@@ -85,12 +85,12 @@ const NotificationsForm = ({
           </label>
         </div>
         <div>
-          <label className="flex flex-row items-center">
+          <label className="flex flex-row items-center gap-6">
             <span className="grow">Likes on your pictures</span>
             <StyledSelect
               name="picture_likes"
               id="picture_likes"
-              className="inline-block w-40"
+              className="inline-block w-32 shrink-0"
               onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                 e.target.form?.requestSubmit()
               }
@@ -104,12 +104,12 @@ const NotificationsForm = ({
           </label>
         </div>
         <div>
-          <label className="flex flex-row items-center">
+          <label className="flex flex-row items-center gap-6">
             <span className="grow">Likes on your comments</span>
             <StyledSelect
               name="comment_likes"
               id="comment_likes"
-              className="inline-block w-40"
+              className="inline-block w-32 shrink-0"
               onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                 e.target.form?.requestSubmit()
               }
@@ -123,12 +123,12 @@ const NotificationsForm = ({
           </label>
         </div>
         <div>
-          <label className="flex flex-row items-center">
+          <label className="flex flex-row items-center gap-6">
             <span className="grow">Replies to your comments</span>
             <StyledSelect
               name="replies"
               id="replies"
-              className="inline-block w-40"
+              className="inline-block w-32 shrink-0"
               onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                 e.target.form?.requestSubmit()
               }

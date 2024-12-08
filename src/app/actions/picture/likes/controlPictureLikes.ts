@@ -89,7 +89,7 @@ export default async function controlPictureLikes(pictureId: number) {
       ) {
         await sendNotification(
           picture.user_id,
-          `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId}`,
+          `/picture/${pictureId}`,
           pictureId,
           "Your picture got 5 likes!",
           "picture_like_5",
@@ -112,7 +112,7 @@ export default async function controlPictureLikes(pictureId: number) {
       ) {
         await sendNotification(
           picture.user_id,
-          `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId}`,
+          `/picture/${pictureId}`,
           pictureId,
           "Your picture got 15 likes!",
           "picture_like_15",

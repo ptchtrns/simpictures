@@ -173,8 +173,8 @@ export default function SignUpForm() {
           onChange={() => {}}
           className="mb-4"
         >
-          I would like to receive the newsletter and stay updated on the latest
-          updates.
+          I would like to receive the newsletter and stay informed about the
+          latest news.
         </Checkbox>
         <FormMessage>{state.result}</FormMessage>
         <div>

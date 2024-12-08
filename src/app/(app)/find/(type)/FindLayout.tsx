@@ -2,7 +2,7 @@
 
 import { Tab, Tabs } from "@/app/components/Tabs";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ReactNode, Suspense, useState } from "react";
+import { ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import SearchBar from "../../components/SearchBar";
 import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 
@@ -20,6 +20,23 @@ const FindLayoutInner = ({ children }: { children: ReactNode }) => {
   const [inputValue, setInputValue] = useState<string>(
     (searchParams.get("q") as string) || "",
   );
+  const searchBarRef = useRef<null | HTMLInputElement>(null);
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 768px");
+    const updateScreenSize = () => setIsSmallScreen(mediaQuery.matches);
+
+    updateScreenSize(); // Set initial state
+    mediaQuery.addEventListener("change", updateScreenSize);
+  }, []);
+
+  useEffect(() => {
+    if (isSmallScreen && searchBarRef.current) {
+      searchBarRef.current.focus();
+    }
+  }, [isSmallScreen]);
+
   return (
     <>
       <div className="md:hidden">
@@ -28,6 +45,7 @@ const FindLayoutInner = ({ children }: { children: ReactNode }) => {
             onTop={false}
             inputValue={inputValue}
             setInputValue={setInputValue}
+            ref={searchBarRef}
           />
         </Suspense>
       </div>

@@ -46,6 +46,8 @@ export interface pgFullPicture {
   moderator_username: string | null;
   moderator_pfp: string | null;
   moderator_pfp_preview_hash: string | null;
+  notes: string | undefined;
+  user_sharing: string | undefined;
 }
 
 export type pgFullUnpublishedPicture = Omit<

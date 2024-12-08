@@ -62,6 +62,7 @@ export default async function submission(
     .filter((addon) => addon)
     .map((addon) => (addon ? Number(addon) : null));
   const description = formData.get("description") as string;
+  const submissionNotes = (formData.get("notes") ?? "") as string;
   const submissionMessage = (formData.get("submissionMessage") ?? "") as string;
   const action = formData.get("action");
   console.log(action);
@@ -184,6 +185,9 @@ export default async function submission(
       submissionMessage: z.string().max(200, {
         message: "Subumission message must be 200 or less characters long",
       }),
+      submissionNotes: z.string().max(200, {
+        message: "Subumission notes must be 1000 or less characters long",
+      }),
       allowAppeals: z.boolean(),
     });
 
@@ -209,6 +213,7 @@ export default async function submission(
         addons: addons,
         description: description,
         submissionMessage: submissionMessage,
+        submissionNotes,
         allowAppeals,
       });
     } catch (error) {
@@ -232,7 +237,8 @@ export default async function submission(
         departure_airport_id = $10,
         arrival_airport_id = $11,
         aircraft_id = $12,
-        aircraft_registration = $13
+        aircraft_registration = $13,
+        notes = $15
       WHERE id = $14
       `,
       [
@@ -250,6 +256,7 @@ export default async function submission(
         aircraft,
         aircraftReg,
         pictureId,
+        submissionNotes,
       ],
     );
 
@@ -285,7 +292,7 @@ export default async function submission(
     );
     await sendNotification(
       picture.user_id,
-      `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId}`,
+      `/picture/${pictureId}`,
       pictureId,
       "Congrats, your picture has been accepted!",
       "picture_accepted",
@@ -304,7 +311,7 @@ export default async function submission(
     // send user notification
     await sendNotification(
       picture.user_id,
-      `${process.env.NEXT_PUBLIC_BASE_URL}/member/${byUser.username}`,
+      `/member/${byUser.username}`,
       pictureId,
       "Your picture has been rejected by the moderators",
       "picture_rejected",

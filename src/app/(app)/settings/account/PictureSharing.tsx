@@ -1,6 +1,6 @@
 "use client";
 
-import updatePictureSharingPreference from "@/app/actions/user/settings/updateNewsletterPreference";
+import updatePictureSharingPreference from "@/app/actions/user/settings/updatePictureSharingPreferences";
 import Checkbox from "@/app/components/styledComponents/Checkbox";
 import handleSubmit from "@/lib/submitWrapper";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";

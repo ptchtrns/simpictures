@@ -1,5 +1,5 @@
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import SearchBar from "../components/SearchBar";
 import Link from "next/link";
 import ListUsers from "../components/user/ListUsers";
@@ -10,6 +10,22 @@ const Find = () => {
   const [inputValue, setInputValue] = useState<string>(
     (searchParams.get("q") as string) || "",
   );
+  const searchBarRef = useRef<null | HTMLInputElement>(null);
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 768px");
+    const updateScreenSize = () => setIsSmallScreen(mediaQuery.matches);
+
+    updateScreenSize(); // Set initial state
+    mediaQuery.addEventListener("change", updateScreenSize);
+  }, []);
+
+  useEffect(() => {
+    if (isSmallScreen && searchBarRef.current) {
+      searchBarRef.current.focus();
+    }
+  }, [isSmallScreen]);
 
   return (
     <>
@@ -19,6 +35,7 @@ const Find = () => {
             onTop={false}
             inputValue={inputValue}
             setInputValue={setInputValue}
+            ref={searchBarRef}
           />
         </Suspense>
       </div>

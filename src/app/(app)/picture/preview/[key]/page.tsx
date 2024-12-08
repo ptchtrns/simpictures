@@ -26,7 +26,7 @@ export async function generateMetadata({
   const pictureRes: pgFullUnpublishedPicture =
     await getFullUnpublishedPictureData(picture.id);
   return {
-    title: `Picture by ${pictureRes.user_username}`,
+    title: `Picture by ${pictureRes.user_username} (Preview)`,
     description: pictureRes.description,
     openGraph: {
       title: `${locationPrefixConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + " (" + pictureRes.location_airport_icao + ")" : pictureRes.location_string}`,
@@ -41,7 +41,7 @@ export async function generateMetadata({
           alt: `${locationPrefixConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + " (" + pictureRes.location_airport_icao + ")" : pictureRes.location_string}`,
         },
       ],
-      siteName: "Simpictures",
+      siteName: "SimPictures",
       publishedTime: pictureRes.created_at,
       author: pictureRes.user_username,
       locale: "en_US",

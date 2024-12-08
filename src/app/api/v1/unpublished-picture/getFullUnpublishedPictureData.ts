@@ -1,14 +1,15 @@
 "server-only";
 
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import pgConnect from "@/lib/pgConnect";
 
 export default async function getFullUnpublishedPictureData(id: string) {
   const client = await pgConnect();
+  const user = await internal_checkAuth();
 
-  const fullPictureObject: pgFullUnpublishedPicture = (
-    await client.query(
-      `
+  // Build base query
+  let query = `
     SELECT 
       picture.id,
       picture.created_at,
@@ -61,6 +62,18 @@ export default async function getFullUnpublishedPictureData(id: string) {
       ) AS addons,
       picture.moderation_status,
       picture.moderation_message
+  `;
+
+  // Add conditional fields for moderators
+  if (user && user.status === "moderator") {
+    query += `,
+      picture.notes,
+      usr.sharing AS user_sharing
+    `;
+  }
+
+  // Continue building the query
+  query += `
     FROM pictures AS picture
     LEFT JOIN users AS usr ON picture.user_id = usr.id
     LEFT JOIN flightsims AS flightsim ON picture.flightsim_id = flightsim.id
@@ -82,10 +95,12 @@ export default async function getFullUnpublishedPictureData(id: string) {
     WHERE picture.id = $1
     GROUP BY picture.id, usr.id, flightsim.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name, 
         airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code, departure.name, 
-        arrival.id, arrival.gps_code, arrival.name, picture.aircraft_string, picture.airline_string, moderator.id;
-  `,
-      [id],
-    )
+        arrival.id, arrival.gps_code, arrival.name, picture.aircraft_string, picture.airline_string, moderator.id
+  `;
+
+  // Execute query
+  const fullPictureObject: pgFullUnpublishedPicture = (
+    await client.query(query, [id])
   ).rows[0];
 
   return fullPictureObject;

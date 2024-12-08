@@ -9,9 +9,8 @@ export default async function getFullPictureData(id: string) {
 
   const user = await internal_checkAuth();
 
-  const fullPictureObject: pgFullPicture = (
-    await client.query(
-      `
+  // Build base query
+  let query = `
     SELECT 
       picture.id,
       picture.created_at,
@@ -53,6 +52,18 @@ export default async function getFullPictureData(id: string) {
         FROM picture_likes
         WHERE picture_likes.picture_id = picture.id AND picture_likes.user_id = $1
       ) AS is_liked
+  `;
+
+  // Add conditional fields for moderators
+  if (user && user.status === "moderator") {
+    query += `,
+      picture.notes,
+      usr.sharing
+    `;
+  }
+
+  // Continue building the query
+  query += `
     FROM pictures AS picture
     LEFT JOIN users AS usr ON picture.user_id = usr.id
     LEFT JOIN flightsims AS flightsim ON picture.flightsim_id = flightsim.id
@@ -81,10 +92,13 @@ export default async function getFullPictureData(id: string) {
     GROUP BY picture.id, usr.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name, 
         airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code, 
         departure.name, arrival.id, arrival.gps_code, arrival.name, comment_counts.comment_count, 
-        like_counts.like_count, moderator.id;
-  `,
-      [user?.id, id],
-    )
+        like_counts.like_count, moderator.id
+  `;
+
+  // Execute query
+  const fullPictureObject: pgFullPicture = (
+    await client.query(query, [user?.id, id])
   ).rows[0];
+
   return fullPictureObject;
 }

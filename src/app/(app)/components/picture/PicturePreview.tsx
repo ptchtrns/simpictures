@@ -82,7 +82,7 @@ export default function PicturePreviewView({
             <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
               {data.usage_outside && (
                 <>
-                  <p>
+                  <p className="my-1">
                     The image may be copied and distributed for any purpose,
                     including commercial use, provided attribution is given.
                     Learn more about this license here:{" "}
@@ -95,17 +95,17 @@ export default function PicturePreviewView({
                     </StyledLink>
                     .
                   </p>
-                  <p>
+                  <p className="my-1">
                     If you remix, transform, or build upon the image, you may
                     not distribute the modified material. Attribution is
                     required, but the use of the image does not imply
                     endorsement by the author.
                   </p>
-                  <p>
+                  <p className="my-1">
                     Here is an example of how you can attribute the author under
                     this license:
                   </p>
-                  <p>
+                  <p className="my-1 text-sm">
                     <i>
                       Picture by {data.user_username} on
                       https://app.simpictures.com/member/{data.user_username},
@@ -117,8 +117,8 @@ export default function PicturePreviewView({
               )}
               {!data.usage_outside && (
                 <>
-                  <p>
-                    The image cannot be copied or redistributed without the
+                  <p className="my-1">
+                    This image cannot be copied or redistributed without the
                     author&apos;s explicit permission. Sharing the URL to the
                     image on the website is allowed.
                   </p>

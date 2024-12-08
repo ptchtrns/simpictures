@@ -109,7 +109,7 @@ export default async function controlCommentLikes(commentId: number) {
       ) {
         await sendNotification(
           comment.user_id,
-          `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${comment.picture_id}`,
+          `/picture/${comment.picture_id}`,
           commentId,
           "Someone liked your comment!",
           "comment_like",

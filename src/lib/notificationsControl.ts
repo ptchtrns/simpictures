@@ -122,6 +122,7 @@ const sendNotification = async (
             [instance],
           )
         ).rows[0];
+        console.log(pfpUrl(moreCommentInfo.pfp));
         sendCommentEmail(
           moreUserInfo.email,
           moreUserInfo.username,

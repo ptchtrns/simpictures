@@ -28,6 +28,7 @@ import {
   faHashtag,
   faCheck,
   faComment,
+  faNoteSticky,
 } from "@fortawesome/free-solid-svg-icons";
 
 import PictureSkeleton from "./PictureSkeleton";
@@ -81,6 +82,7 @@ const initialState: SubmissionData = {
   locationString: "",
   addons: "",
   description: "",
+  submissionNotes: "",
   submissionMessage: "",
   message: "",
 };
@@ -128,6 +130,9 @@ export default function SubmissionPictureView({ id }: { id: number }) {
     icao: string;
     callsign: string;
   }>(null);
+  const [actionValue, setActionValue] = useState<"edit" | "reject" | "accept">(
+    "edit",
+  );
 
   useEffect(() => {
     const fetch = async () => {
@@ -838,29 +843,53 @@ export default function SubmissionPictureView({ id }: { id: number }) {
                         />
                       </div>
                       <div className="flex flex-col grow">
+                        <label className="block mb-2">Moderation</label>
                         <StyledTextarea
-                          label="Decision"
-                          icon={faComment}
-                          placeholder="Message"
+                          icon={faNoteSticky}
+                          placeholder="Notes"
                           rows={3}
-                          id="submissionMessage"
-                          name="submissionMessage"
-                          maxLength={200}
-                          message={state.submissionMessage}
+                          id="notes"
+                          name="notes"
+                          maxLength={1000}
+                          message={state.submissionNotes}
+                          defaultValue={data.notes}
                         ></StyledTextarea>
-                        <StyledSelect name="action" id="action" required>
+                        <StyledSelect
+                          name="action"
+                          id="action"
+                          required
+                          value={actionValue}
+                          onChange={(e) =>
+                            setActionValue(
+                              e.target.value as "edit" | "reject" | "accept",
+                            )
+                          }
+                        >
                           <option value="save">Save updates</option>
                           <option value="reject">Reject</option>
                           <option value="accept">Accept</option>
                         </StyledSelect>
-                        <Checkbox
-                          id="allowAppeals"
-                          name="allowAppeals"
-                          onChange={() => {}}
-                          className="mb-4"
+                        <div
+                          className={`${actionValue !== "reject" && "hidden"}`}
                         >
-                          Allow appeals
-                        </Checkbox>
+                          <StyledTextarea
+                            icon={faComment}
+                            placeholder="Rejection message"
+                            rows={3}
+                            id="submissionMessage"
+                            name="submissionMessage"
+                            maxLength={200}
+                            message={state.submissionMessage}
+                          ></StyledTextarea>
+                          <Checkbox
+                            id="allowAppeals"
+                            name="allowAppeals"
+                            onChange={() => {}}
+                            className="mb-4"
+                          >
+                            Allow appeals
+                          </Checkbox>
+                        </div>
                         {state.message === "success" ? (
                           "Successfully taken the decision"
                         ) : state.message === "Picture not found" ||
@@ -868,7 +897,7 @@ export default function SubmissionPictureView({ id }: { id: number }) {
                           state.message
                         ) : (
                           <>
-                            <div className="flex flex-row space-x-2 mb-4">
+                            <div className="flex flex-row space-x-2 mb-4 mt-4">
                               <StyledButton
                                 icon={faCheck}
                                 text="Submit"

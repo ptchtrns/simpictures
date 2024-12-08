@@ -55,7 +55,7 @@ export async function sendConfirmEmailLink(
     .sendMail({
       from: {
         address: "notifications@simpictures.com",
-        name: "notifications",
+        name: "SimPictures",
       },
       to: [
         {
@@ -98,7 +98,7 @@ export async function sendResetLinkEmail(
     .sendMail({
       from: {
         address: "notifications@simpictures.com",
-        name: "notifications",
+        name: "SimPictures",
       },
       to: [
         {
@@ -140,7 +140,7 @@ export async function sendSubmissionAcceptEmail(
     .sendMail({
       from: {
         address: "notifications@simpictures.com",
-        name: "notifications",
+        name: "SimPictures",
       },
       to: [
         {
@@ -182,7 +182,7 @@ export async function sendSubmissionRejectionEmail(
     .sendMail({
       from: {
         address: "notifications@simpictures.com",
-        name: "notifications",
+        name: "SimPictures",
       },
       to: [
         {
@@ -232,7 +232,7 @@ export async function sendCommentEmail(
     .sendMail({
       from: {
         address: "notifications@simpictures.com",
-        name: "notifications",
+        name: "SimPictures",
       },
       to: [
         {
@@ -282,7 +282,7 @@ export async function sendReplyEmail(
     .sendMail({
       from: {
         address: "notifications@simpictures.com",
-        name: "notifications",
+        name: "SimPictures",
       },
       to: [
         {
@@ -328,7 +328,7 @@ export async function sendPictureLikeEmail(
     .sendMail({
       from: {
         address: "notifications@simpictures.com",
-        name: "notifications",
+        name: "SimPictures",
       },
       to: [
         {
@@ -378,7 +378,7 @@ export async function sendCommentLikeEmail(
     .sendMail({
       from: {
         address: "notifications@simpictures.com",
-        name: "notifications",
+        name: "SimPictures",
       },
       to: [
         {

@@ -236,7 +236,7 @@ export default function PictureView({
                     Here is an example of how you can attribute the author under
                     this license:
                   </p>
-                  <p className="my-1">
+                  <p className="my-1 text-sm">
                     <i>
                       Picture by {data.user_username} on
                       https://app.simpictures.com/member/{data.user_username},
@@ -249,7 +249,7 @@ export default function PictureView({
               {!data.usage_outside && (
                 <>
                   <p className="my-1">
-                    The image cannot be copied or redistributed without the
+                    This image cannot be copied or redistributed without the
                     author&apos;s explicit permission. Sharing the URL to the
                     image on the website is allowed.
                   </p>
@@ -312,6 +312,11 @@ export default function PictureView({
                       </Link>
                     </div>
                   )}
+                  <p className="my-1">
+                    Users allows sharing on social media:{" "}
+                    {data.user_sharing ? "Yes" : "No"}
+                  </p>
+                  <p className="my-1">Moderator notes: {data.notes}</p>
                 </>
               )}
               <StyledButton

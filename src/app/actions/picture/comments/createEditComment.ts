@@ -205,7 +205,7 @@ export default async function createEditComment(
       if (replyId && reply.user_id != user.id) {
         await sendNotification(
           reply.user_id,
-          `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId}`,
+          `/picture/${pictureId}`,
           newComment?.id ?? null,
           `${user.username} replied to your comment!`,
           "reply",
@@ -214,7 +214,7 @@ export default async function createEditComment(
       } else if (picture.user_id != user.id && reply.user_id != user.id) {
         await sendNotification(
           picture.user_id,
-          `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId}`,
+          `/picture/${pictureId}`,
           newComment?.id ?? null,
           `${user.username} left a comment under your picture!`,
           "comment",

@@ -33,6 +33,7 @@ export type SubmissionData = {
   locationString: string;
   addons: string;
   description: string;
+  submissionNotes: string;
   submissionMessage: string;
   message: string;
 };

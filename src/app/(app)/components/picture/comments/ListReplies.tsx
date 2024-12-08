@@ -88,7 +88,7 @@ export default function ListReplies({
 
   return (
     <div className="relative">
-      <div className="absolute left-1 top-2.5 bottom-2.5 w-1 bg-bw2 rounded-full"></div>
+      <div className="absolute left-1 top-2.5 bottom-2.5 w-1 background-color-secondary rounded-full"></div>
       <div className="ml-4">
         {replies.map((reply: pgComment, index) => (
           <CommentDisplay
