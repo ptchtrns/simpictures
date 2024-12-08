@@ -58,7 +58,7 @@ export default async function getFullPictureData(id: string) {
   if (user && user.status === "moderator") {
     query += `,
       picture.notes,
-      usr.sharing
+      usr.sharing AS user_sharing
     `;
   }
 
