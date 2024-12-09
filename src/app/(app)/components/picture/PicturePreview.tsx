@@ -25,11 +25,8 @@ import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import { pfpWithPreview } from "@/lib/profileImages";
 import { displayDate } from "@/lib/displayDate";
 import { Interweave } from "interweave";
-import Modal from "@/app/components/Modal";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import WarningBlock from "@/app/components/WarningBlock";
 import ReadMore from "@/app/components/ReadMore";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
 import axios from "axios";
 
 /**
@@ -52,7 +49,6 @@ export default function PicturePreviewView({
 }) {
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
-  const [attributionModal, setAttributionModal] = useState<boolean>(false);
 
   useEffect(() => {
     const fetch = async () => {
@@ -79,59 +75,6 @@ export default function PicturePreviewView({
       <div className="block-element with-border mb-4" id={id.toString()}>
         {!loading && data ? (
           <>
-            <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
-              {data.usage_outside && (
-                <>
-                  <p className="my-1">
-                    The image may be copied and distributed for any purpose,
-                    including commercial use, provided attribution is given.
-                    Learn more about this license here:{" "}
-                    <StyledLink
-                      withIcon
-                      href="https://creativecommons.org/licenses/by-nd/4.0/"
-                      isExternal
-                    >
-                      Creative Commons BY-ND 4.0
-                    </StyledLink>
-                    .
-                  </p>
-                  <p className="my-1">
-                    If you remix, transform, or build upon the image, you may
-                    not distribute the modified material. Attribution is
-                    required, but the use of the image does not imply
-                    endorsement by the author.
-                  </p>
-                  <p className="my-1">
-                    Here is an example of how you can attribute the author under
-                    this license:
-                  </p>
-                  <p className="my-1 text-sm">
-                    <i>
-                      Picture by {data.user_username} on
-                      https://app.simpictures.com/member/{data.user_username},
-                      licensed under Creative Commons BY-ND
-                      (https://creativecommons.org/licenses/by-nd/4.0/).
-                    </i>
-                  </p>
-                </>
-              )}
-              {!data.usage_outside && (
-                <>
-                  <p className="my-1">
-                    This image cannot be copied or redistributed without the
-                    author&apos;s explicit permission. Sharing the URL to the
-                    image on the website is allowed.
-                  </p>
-                </>
-              )}
-              <StyledButton
-                text="Ok"
-                icon={faCheck}
-                onClick={() => setAttributionModal(false)}
-                buttonClassName="btn btn-green"
-                className="text-white mt-4 inline-block"
-              />
-            </Modal>
             <ImageDisplay
               image={data.image}
               alt={"Image description"}
@@ -315,26 +258,6 @@ export default function PicturePreviewView({
                       </div>
                     </div>
                   )}
-                  <div className="flex flex-row py-1">
-                    <div className="flex flex-col w-4 mr-4 items-center">
-                      <FontAwesomeIcon
-                        icon={faCopyright}
-                        className="text-color-secondary mt-1"
-                      />
-                    </div>
-                    <div className="flex flex-col">
-                      <span
-                        onClick={() => {
-                          setAttributionModal(true);
-                        }}
-                        className="cursor-pointer"
-                      >
-                        {data.usage_outside
-                          ? "Creative Commons BY-ND 4.0"
-                          : "All Rights Reserved"}
-                      </span>
-                    </div>
-                  </div>
                   <WarningBlock className="mt-2" variation="warning">
                     <p>
                       Please note that this content has not yet been reviewed by
