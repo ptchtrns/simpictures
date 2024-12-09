@@ -43,7 +43,7 @@ export function NotificationImage({ image }: { image: string }) {
       src={imageSrc}
       alt="Notification"
       width={140}
-      height={70}
+      height={90}
       onError={() => setImageSrc(createFallbackImage("#9D9D9D", 140, 90))}
       className="rounded"
     />
