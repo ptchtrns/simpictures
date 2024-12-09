@@ -13,8 +13,6 @@ import {
   faPlane,
   faWalkieTalkie,
   faPuzzlePiece,
-  faCopyright,
-  faCheck,
 } from "@fortawesome/free-solid-svg-icons";
 
 import PictureSkeleton from "./PictureSkeleton";
