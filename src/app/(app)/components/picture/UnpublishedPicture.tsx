@@ -134,6 +134,9 @@ export default function UnpublishedPictureView({
                   icon={faLink}
                   onFocus={(e) => {
                     e.target.select();
+                    navigator.clipboard.writeText(
+                      `https://app.simpictures.com/picture/${data.id.toString()}`,
+                    );
                     setDisplayLinkCopiedMessage(true);
                   }}
                   inputMode="none"
