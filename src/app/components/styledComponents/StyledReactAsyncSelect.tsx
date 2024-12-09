@@ -63,7 +63,7 @@ export default function StyledReactAsyncSelect({
       <div className="block relative">
         <FontAwesomeIcon
           icon={icon}
-          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-10 text-xs"
+          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-[2] text-xs"
           color="#5E5E5E"
         />
         <AsyncSelect
@@ -91,7 +91,7 @@ export default function StyledReactAsyncSelect({
           }}
           styles={{
             // Fixes the overlapping problem of the component
-            menu: (base) => ({ ...base, zIndex: 15 }),
+            menu: (base) => ({ ...base, zIndex: 5 }),
           }}
           unstyled={true}
           name={name}

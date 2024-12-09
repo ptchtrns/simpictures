@@ -53,18 +53,13 @@ export default function Modal({
 
   return (
     <div
-      className={`fixed flex justify-center ${!fullHeight && "pt-8 pb-20"} overflow-y-scroll w-full h-screen bg-black/70 top-0 left-0 z-20 ${mode === "css" && !isOpen && "hidden"} backdrop-blur-lg`}
-      style={{
-        ...(fullHeight
-          ? { alignItems: "center" }
-          : { alignItems: "safe start" }),
-      }}
+      className={`fixed flex justify-center items-center ${!fullHeight && "pt-8 pb-20"} overflow-y-scroll w-full h-screen bg-black/70 top-0 left-0 z-20 ${mode === "css" && !isOpen && "hidden"} backdrop-blur-lg`}
       onClick={() => {
         if (closeOnOutsideClick) setIsOpen(false);
       }}
     >
       <div
-        className={`backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden mx-3 sm:mx-14 md:mx-32 xl:mx-52 2xl:mx-auto 2xl:w-[1180px] w-full p-6 ${fullHeight ? "h-3/4 md:h-1/2" : ""} flex flex-col`}
+        className={`backdrop-blur-3xl my-auto bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden mx-3 sm:mx-14 md:mx-32 xl:mx-52 2xl:mx-auto 2xl:w-[1180px] w-full p-6 ${fullHeight ? "h-3/4 md:h-1/2" : ""} flex flex-col`}
         onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
       >
         {children}

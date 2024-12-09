@@ -142,7 +142,7 @@ export default async function submission(
   async function save() {
     const Data = z.object({
       pictureId: z.number(),
-      aircraft: z.number().nullable(),
+      aircraft: z.number(),
       aircraftReg: z.string().max(8, {
         message:
           "Aircraft registration number must be 8 or less characters long",
@@ -282,6 +282,8 @@ export default async function submission(
   }
 
   if (action === "accept") {
+    const saved = await save();
+    if (saved.message !== "saved") return saved;
     logger.info(
       `${user.username} | picture_accepted | picture_id ${pictureId}`,
     );

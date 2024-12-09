@@ -528,7 +528,9 @@ export default function SubmissionPictureView({ id }: { id: number }) {
                             defaultOptions
                             icon={faPlaneDeparture}
                             name="departure"
-                            onChange={(e: { value: string; label: string }) => {
+                            onChange={(
+                              e: { value: string; label: string } | null,
+                            ) => {
                               setDeparture(e ? e.value : "");
                               setDepartureLabel(e ? e.label : "");
                             }}
@@ -548,7 +550,9 @@ export default function SubmissionPictureView({ id }: { id: number }) {
                             defaultOptions
                             icon={faPlaneArrival}
                             name="arrival"
-                            onChange={(e: { value: string; label: string }) => {
+                            onChange={(
+                              e: { value: string; label: string } | null,
+                            ) => {
                               setArrival(e ? e.value : "");
                               setArrivalLabel(e ? e.label : "");
                             }}

@@ -78,6 +78,16 @@ export default function UnpublishedPictureView({
 
   const urlInputRef = useRef<HTMLInputElement>(null);
 
+  const [displayLinkCopiedMessage, setDisplayLinkCopiedMessage] =
+    useState<boolean>(false);
+
+  useEffect(() => {
+    if (displayLinkCopiedMessage) {
+      const timer = setTimeout(() => setDisplayLinkCopiedMessage(false), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [displayLinkCopiedMessage]);
+
   useEffect(() => {
     const fetch = async () => {
       const dataFetch: pgFullUnpublishedPicture = (
@@ -124,10 +134,19 @@ export default function UnpublishedPictureView({
                   icon={faLink}
                   onFocus={(e) => {
                     e.target.select();
+                    setDisplayLinkCopiedMessage(true);
                   }}
                   inputMode="none"
+                  noBottomMargin
                 />
-                <label className="block my-2">Share</label>
+                <div className="h-2">
+                  {displayLinkCopiedMessage && (
+                    <span className="text-greener font-bold">Link copied!</span>
+                  )}
+                </div>
+                <div className="mt-4 mb-2">
+                  <label className="block">Share</label>
+                </div>
                 <div className="flex gap-2 md:gap-4 flex-wrap">
                   <RoundedButtonLink
                     href={`https://www.facebook.com/sharer/sharer.php?u=${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}`}
@@ -185,6 +204,7 @@ export default function UnpublishedPictureView({
                       navigator.clipboard.writeText(
                         `https://app.simpictures.com/picture/preview/${data.preview_uuid}`,
                       );
+                      setDisplayLinkCopiedMessage(true);
                     }}
                   />
                 </div>

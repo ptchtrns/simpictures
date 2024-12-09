@@ -60,6 +60,7 @@ export default async function cancelPicture(id: string) {
 
     return true;
   } catch (err: unknown) {
+    console.log(err);
     return console.log("picture cancel error: " + err);
   }
 }

@@ -66,6 +66,7 @@ import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 import Modal from "@/app/components/Modal";
 import Changelog from "./Changelog";
 import viewChangelog from "@/app/actions/user/viewChangelog";
+import { NotificationImage } from "../notifications/NotificationsPage";
 
 /**
  *
@@ -421,13 +422,7 @@ export default function AppHeader() {
                     }}
                   >
                     {notification.image && (
-                      <Image
-                        src={notification.image}
-                        alt="Notification image"
-                        width={80}
-                        height={40}
-                        className="rounded"
-                      />
+                      <NotificationImage image={notification.image} />
                     )}
                     <div className="text-sm grow">
                       <span

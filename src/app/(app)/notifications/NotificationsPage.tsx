@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { NotificationContext } from "../components/NotificationWrapper";
 import Link from "next/link";
 import readNotifications from "@/app/actions/user/readNotifications";
@@ -12,6 +12,43 @@ import {
   RoundedButton,
   RoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
+
+export function NotificationImage({ image }: { image: string }) {
+  const [imageSrc, setImageSrc] = useState(image);
+
+  useEffect(() => {
+    if (!image) {
+      setImageSrc(createFallbackImage("#9D9D9D", 140, 90));
+    }
+  }, [image]);
+
+  const createFallbackImage = (
+    color: string,
+    width: number,
+    height: number,
+  ): string => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (context) {
+      context.fillStyle = color;
+      context.fillRect(0, 0, width, height);
+    }
+    return canvas.toDataURL(); // Converts the canvas to a data URL
+  };
+
+  return (
+    <Image
+      src={imageSrc}
+      alt="Notification"
+      width={140}
+      height={70}
+      onError={() => setImageSrc(createFallbackImage("#9D9D9D", 140, 90))}
+      className="rounded"
+    />
+  );
+}
 
 const NotificationsPage = () => {
   const { notifications, setNotifications, notificationCount } =
@@ -62,13 +99,7 @@ const NotificationsPage = () => {
               }}
             >
               {notification.image && (
-                <Image
-                  src={notification.image}
-                  alt="Notification image"
-                  width={140}
-                  height={70}
-                  className="rounded"
-                />
+                <NotificationImage image={notification.image} />
               )}
               <div className="grow">
                 <span
