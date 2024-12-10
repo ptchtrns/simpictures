@@ -794,9 +794,6 @@ export default function AppHeader() {
               icon={faRightToBracket}
               className="block text-lg"
             />
-            {pathname.startsWith("/member") && (
-              <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>
-            )}
           </Link>
         ) : (
           <div
