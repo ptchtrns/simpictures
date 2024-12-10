@@ -45,7 +45,6 @@ import { displayDate } from "@/lib/displayDate";
 import { debounce } from "@/lib/debounce";
 import { pfpWithPreview } from "@/lib/profileImages";
 import Modal from "@/app/components/Modal";
-import { Interweave } from "interweave";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import ReadMore from "@/app/components/ReadMore";
 import useClickOutside from "@/lib/useClickOutside";
@@ -64,6 +63,7 @@ import {
   faTwitter,
   faWhatsapp,
 } from "@fortawesome/free-brands-svg-icons";
+import SanitizeContent from "@/app/components/SanitizeContent";
 
 /**
  * A normal component of picture
@@ -473,13 +473,9 @@ export default function PictureView({
                 </div>
 
                 <div>
-                  <div className="mt-2" style={{ whiteSpace: "pre-wrap" }}>
+                  <div className="mt-3" style={{ whiteSpace: "pre-wrap" }}>
                     <ReadMore maxLines={2}>
-                      <Interweave
-                        content={data.description as string}
-                        className="text-md mt-1"
-                        noHtml
-                      />
+                      <SanitizeContent data={data.description as string} className="text-md" />
                     </ReadMore>
                   </div>
                   <div className="flex flex-col lg:flex-row py-1">

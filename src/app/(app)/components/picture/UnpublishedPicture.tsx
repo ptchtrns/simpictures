@@ -33,7 +33,6 @@ import cancelPicture from "@/app/actions/picture/manage/cancelPicture";
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import { pfpWithPreview } from "@/lib/profileImages";
 import { displayDate } from "@/lib/displayDate";
-import { Interweave } from "interweave";
 import Modal from "@/app/components/Modal";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import WarningBlock from "@/app/components/WarningBlock";
@@ -51,6 +50,7 @@ import {
   faWhatsapp,
 } from "@fortawesome/free-brands-svg-icons";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
+import SanitizeContent from "@/app/components/SanitizeContent";
 
 /**
  * Component of an unpublished picture
@@ -307,13 +307,9 @@ export default function UnpublishedPictureView({
                   </div>
                 ) : (
                   <div>
-                    <div className="mt-2" style={{ whiteSpace: "pre-wrap" }}>
+                    <div className="mt-6" style={{ whiteSpace: "pre-wrap" }}>
                       <ReadMore maxLines={2}>
-                        <Interweave
-                          content={data.description as string}
-                          className="text-md mt-4 block"
-                          noHtml
-                        />
+                        <SanitizeContent data={data.description as string} className="text-md block" />
                       </ReadMore>
                     </div>
                     <div className="flex flex-col lg:flex-row py-1">

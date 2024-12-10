@@ -28,9 +28,9 @@ import { pgComment } from "@/app/types/data/pgComment";
 import { pfpWithPreview } from "@/lib/profileImages";
 import { displayDate } from "@/lib/displayDate";
 import { debounce } from "@/lib/debounce";
-import { Interweave } from "interweave";
 import ReadMore from "@/app/components/ReadMore";
 import useClickOutside from "@/lib/useClickOutside";
+import SanitizeContent from "@/app/components/SanitizeContent";
 
 export default function CommentDisplay({ comment }: { comment: string }) {
   const user = useContext(UserContext);
@@ -199,14 +199,10 @@ export default function CommentDisplay({ comment }: { comment: string }) {
           )}
         </div>
       </div>
-      <div style={{ whiteSpace: "pre-wrap" }}>
+      <div style={{ whiteSpace: "pre-wrap" }} className="mt-1">
         {!commentObject.is_deleted ? (
           <ReadMore maxLines={2}>
-            <Interweave
-              content={commentObject.content}
-              className="text-md mt-1"
-              noHtml
-            />
+            <SanitizeContent data={commentObject.content} className="text-md" />
           </ReadMore>
         ) : (
           <span className="italic text-color-secondary block mt-1">

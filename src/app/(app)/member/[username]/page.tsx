@@ -20,13 +20,10 @@ import { RoundedButtonLink } from "@/app/components/styledComponents/RoundedButt
 import { faPen } from "@fortawesome/free-solid-svg-icons";
 import { displayDate } from "@/lib/displayDate";
 import ReadMore from "@/app/components/ReadMore";
-import { Interweave } from "interweave";
-import { polyfill } from "interweave-ssr";
 import { MemberLinkButton } from "./MemberClientComponents";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import CheckAuth from "@/lib/types/CheckAuth";
-
-polyfill(); // used to make interweave work on server side. do not remove
+import SanitizeContent from "@/app/components/SanitizeContent";
 
 export async function generateMetadata({
   params,
@@ -270,13 +267,9 @@ export default async function Page({
               {userObject.bio && (
                 <div className="pb-4">
                   <span className="text-color-secondary text-sm">Bio</span>
-                  <div style={{ whiteSpace: "pre-wrap" }}>
+                  <div style={{ whiteSpace: "pre-wrap" }} className="mt-1">
                     <ReadMore maxLines={4}>
-                      <Interweave
-                        content={userObject.bio as string}
-                        className="text-md mt-1"
-                        noHtml
-                      />
+                      <SanitizeContent data={userObject.bio as string} className="text-md" />
                     </ReadMore>
                   </div>
                 </div>

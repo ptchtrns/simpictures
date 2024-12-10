@@ -22,10 +22,10 @@ import convertZuluToFullTime from "@/lib/convertMinutesToReadableTime";
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import { pfpWithPreview } from "@/lib/profileImages";
 import { displayDate } from "@/lib/displayDate";
-import { Interweave } from "interweave";
 import WarningBlock from "@/app/components/WarningBlock";
 import ReadMore from "@/app/components/ReadMore";
 import axios from "axios";
+import SanitizeContent from "@/app/components/SanitizeContent";
 
 /**
  * Component of an unpublished picture
@@ -116,13 +116,9 @@ export default function PicturePreviewView({
                   </div>
                 </div>
                 <div>
-                  <div className="mt-2" style={{ whiteSpace: "pre-wrap" }}>
+                  <div className="mt-6" style={{ whiteSpace: "pre-wrap" }}>
                     <ReadMore maxLines={2}>
-                      <Interweave
-                        content={data.description as string}
-                        className="text-md mt-4 block"
-                        noHtml
-                      />
+                      <SanitizeContent data={data.description as string} className="text-md block" />
                     </ReadMore>
                   </div>
                   <div className="flex flex-col lg:flex-row py-1">

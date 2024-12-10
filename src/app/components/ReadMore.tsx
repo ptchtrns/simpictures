@@ -62,7 +62,7 @@ const ReadMore: React.FC<ReadMoreProps> = ({ children, maxLines }) => {
       </div>
       {showToggle && (
         <span
-          className="text-color-secondary cursor-pointer"
+          className={`cursor-pointer ${isExpanded ? "text-color-secondary" : "text-bmain"}`}
           onClick={toggleContent}
         >
           {isExpanded ? "Read less" : "Read more..."}
