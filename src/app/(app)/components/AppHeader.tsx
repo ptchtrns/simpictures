@@ -546,30 +546,6 @@ export default function AppHeader() {
           </StyledDropwdownMenu>
         </div>
       )}
-      {user && user.status === "unverified" && (
-        <div
-          className="fixed w-full bg-yellow-100/80 dark:bg-yellow-500/80 z-[5]"
-          style={{ top: headerTop + 66 + "px" }}
-        >
-          <div className="2xl:w-[1300px] mx-1.5 sm:mx-12 xl:mx-48 2xl:mx-auto py-3">
-            <span>
-              Please confirm your e-mail. If you&apos;ve already done this,
-              please click{" "}
-              <button
-                type="button"
-                onClick={() => {
-                  window.location.reload();
-                }}
-                className="underline"
-              >
-                here
-              </button>{" "}
-              to check. Please note that some functions may not work when e-mail
-              is not confirmed.
-            </span>
-          </div>
-        </div>
-      )}
       {mobileMenu && (
         <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded z-10 flex flex-col py-3 px-3">
           {user && !themeMenuMobile && !moreMenu && (

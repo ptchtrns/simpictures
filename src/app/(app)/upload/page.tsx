@@ -21,7 +21,7 @@ const Page = async () => {
       <WarningBlock className="block-element mb-4">
         <p>
           <b>1.1 update note</b>: If you don&apos;t want your pictures to be
-          shared on our social media accounts, please disable “Picture sharing”
+          shared on SimPictures social media accounts, please disable “Picture sharing”
           option in{" "}
           <StyledLink href="/settings/account">Account settings</StyledLink>.
         </p>

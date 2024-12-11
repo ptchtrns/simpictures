@@ -15,9 +15,9 @@ import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import CommentSkeleton from "./CommentSkeleton";
 import ListReplies from "./ListReplies";
 import CommentDisplay from "./Comment";
-import { UserContext } from "../../../UserProvider";
 import { pgComment } from "@/app/types/data/pgComment";
 import axios from "axios";
+import { AuthContext } from "../../AuthWrapper";
 
 export const CommentFormContext = createContext<{
   addedReply: pgComment | null;
@@ -46,7 +46,7 @@ export default function ListComments({
   pictureId: number;
   commentsNumber: number;
 }) {
-  const user = useContext(UserContext);
+  const { user } = useContext(AuthContext);
 
   const step = 2;
   const [data, setData] = useState<pgComment[]>([]); // new data is set here

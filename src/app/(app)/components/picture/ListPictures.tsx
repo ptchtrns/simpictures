@@ -10,7 +10,6 @@ import {
   useRef,
   useState,
 } from "react";
-import UserProvider from "../../UserProvider";
 import UnpublishedPictureView from "./UnpublishedPicture";
 import SubmissionPictureView from "./SubmissionPicture";
 import PictureSkeleton from "./PictureSkeleton";
@@ -112,67 +111,65 @@ export default function ListPictures({
 
   return (
     <div style={{ overflowAnchor: "none" }}>
-      <UserProvider>
-        <PicturesContext.Provider
-          value={{
-            pictures: pictures,
-            setPictures: setPictures,
-            setPage: setPage,
-          }}
-        >
-          {pictures.map((picture, index) => {
-            const previewHash = picture.preview_hash;
-            const dataURL = blurHashToDataURL(previewHash) || "";
-            if (submissionMode)
-              return (
-                <SubmissionPictureView
-                  id={picture.id}
-                  key={picture.id.toString() + "-" + index}
-                />
-              );
-            else if (picture.is_published)
-              return (
-                <PictureView
-                  id={picture.id}
-                  key={picture.id.toString() + "-" + index}
-                  image={picture.image}
-                  aspectRatio={picture.aspect_ratio}
-                  previewHash={dataURL}
-                />
-              );
-            else if (previewId)
-              return (
-                <PicturePreviewView
-                  id={picture.id}
-                  key={picture.id.toString() + "-" + index}
-                  image={picture.image}
-                  aspectRatio={picture.aspect_ratio}
-                  previewHash={dataURL}
-                />
-              );
-            else
-              return (
-                <UnpublishedPictureView
-                  id={picture.id}
-                  key={picture.id.toString() + "-" + index}
-                  image={picture.image}
-                  aspectRatio={picture.aspect_ratio}
-                  previewHash={dataURL}
-                />
-              );
-          })}
-          {!isEnded && multiplePictures && (
-            <div className="mt-24">
-              <LoadingAnimationCircle />
-            </div>
-          )}
-          {pictures.length !== 1 && !multiplePictures && (
-            <div className="block-element with-border">
-              <PictureSkeleton />
-            </div>
-          )}
-        </PicturesContext.Provider>
-      </UserProvider>
+      <PicturesContext.Provider
+        value={{
+          pictures: pictures,
+          setPictures: setPictures,
+          setPage: setPage,
+        }}
+      >
+        {pictures.map((picture, index) => {
+          const previewHash = picture.preview_hash;
+          const dataURL = blurHashToDataURL(previewHash) || "";
+          if (submissionMode)
+            return (
+              <SubmissionPictureView
+                id={picture.id}
+                key={picture.id.toString() + "-" + index}
+              />
+            );
+          else if (picture.is_published)
+            return (
+              <PictureView
+                id={picture.id}
+                key={picture.id.toString() + "-" + index}
+                image={picture.image}
+                aspectRatio={picture.aspect_ratio}
+                previewHash={dataURL}
+              />
+            );
+          else if (previewId)
+            return (
+              <PicturePreviewView
+                id={picture.id}
+                key={picture.id.toString() + "-" + index}
+                image={picture.image}
+                aspectRatio={picture.aspect_ratio}
+                previewHash={dataURL}
+              />
+            );
+          else
+            return (
+              <UnpublishedPictureView
+                id={picture.id}
+                key={picture.id.toString() + "-" + index}
+                image={picture.image}
+                aspectRatio={picture.aspect_ratio}
+                previewHash={dataURL}
+              />
+            );
+        })}
+        {!isEnded && multiplePictures && (
+          <div className="mt-24">
+            <LoadingAnimationCircle />
+          </div>
+        )}
+        {pictures.length !== 1 && !multiplePictures && (
+          <div className="block-element with-border">
+            <PictureSkeleton />
+          </div>
+        )}
+      </PicturesContext.Provider>
     </div>
   );
 }

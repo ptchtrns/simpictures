@@ -305,7 +305,7 @@ export default function MetadataPart() {
               setAddonsValue([]);
             }}
             placeholder="X-Plane 12"
-            message={state.flightsim || !flightsim ? "Required" : ""}
+            message={state.flightsim}
           />
         )}
       </div>

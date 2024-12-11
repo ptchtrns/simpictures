@@ -23,7 +23,6 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { CommentFormContext } from "./ListComments";
 import deleteComment from "@/app/actions/picture/comments/deleteComment";
 import controlCommentLikes from "@/app/actions/picture/comments/likes/controlCommentLikes";
-import { UserContext } from "../../../UserProvider";
 import { pgComment } from "@/app/types/data/pgComment";
 import { pfpWithPreview } from "@/lib/profileImages";
 import { displayDate } from "@/lib/displayDate";
@@ -31,9 +30,10 @@ import { debounce } from "@/lib/debounce";
 import ReadMore from "@/app/components/ReadMore";
 import useClickOutside from "@/lib/useClickOutside";
 import SanitizeContent from "@/app/components/SanitizeContent";
+import { AuthContext } from "../../AuthWrapper";
 
 export default function CommentDisplay({ comment }: { comment: string }) {
-  const user = useContext(UserContext);
+  const { user } = useContext(AuthContext);
 
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [commentObject, setCommentObject] = useState<pgComment>(

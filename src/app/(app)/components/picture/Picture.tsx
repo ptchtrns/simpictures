@@ -36,7 +36,6 @@ import {
 } from "@/app/components/styledComponents/Dropdown";
 import PictureSkeleton from "./PictureSkeleton";
 import controlPictureLikes from "@/app/actions/picture/likes/controlPictureLikes";
-import { UserContext } from "../../UserProvider";
 
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
 import convertZuluToFullTime from "@/lib/convertMinutesToReadableTime";
@@ -64,6 +63,7 @@ import {
   faWhatsapp,
 } from "@fortawesome/free-brands-svg-icons";
 import SanitizeContent from "@/app/components/SanitizeContent";
+import { AuthContext } from "../AuthWrapper";
 
 /**
  * A normal component of picture
@@ -83,7 +83,7 @@ export default function PictureView({
   aspectRatio: string;
   previewHash: string;
 }) {
-  const user = useContext(UserContext);
+  const { user } = useContext(AuthContext);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullPicture | null>();
@@ -218,7 +218,7 @@ export default function PictureView({
                     icon={faPinterest}
                   />
                   <RoundedButtonLink
-                    href={`mailto:?subject=Check%20this%20out!&body=I%20found%20this%20beautiful%20picture:%20${`https://app.simpictures.com/picture/${data.id}`}`}
+                    href={`mailto:?subject=Check%20this%20out!&body=${`https://app.simpictures.com/picture/${data.id}`}`}
                     isExternal
                     icon={faEnvelope}
                   />

@@ -78,7 +78,7 @@ const Member = ({
             placeholder="URL"
             id={`URL-${userObject.username}`}
             name="URL"
-            value={`https://app.simpictures.com/picture/${userObject.username}`}
+            value={`https://app.simpictures.com/member/${userObject.username}`}
             icon={faLink}
             onFocus={(e) => {
               e.target.select();
@@ -100,52 +100,52 @@ const Member = ({
           </div>
           <div className="flex gap-2 md:gap-4 flex-wrap">
             <RoundedButtonLink
-              href={`https://www.facebook.com/sharer/sharer.php?u=${`https://app.simpictures.com/picture/${userObject.username}`}`}
+              href={`https://www.facebook.com/sharer/sharer.php?u=${`https://app.simpictures.com/member/${userObject.username}`}`}
               isExternal
               icon={faFacebook}
             />
             <RoundedButtonLink
-              href={`https://bsky.app/intent/compose?text=Check%20this%20out!%20${`https://app.simpictures.com/picture/${userObject.username}`}`}
+              href={`https://bsky.app/intent/compose?text=Check%20this%20out!%20${`https://app.simpictures.com/member/${userObject.username}`}`}
               isExternal
               icon={faBluesky}
             />
             <RoundedButtonLink
-              href={`https://twitter.com/intent/tweet?url=${`https://app.simpictures.com/picture/${userObject.username}`}&text=Check%20this%20out!`}
+              href={`https://twitter.com/intent/tweet?url=${`https://app.simpictures.com/member/${userObject.username}`}&text=Check%20this%20out!`}
               isExternal
               icon={faTwitter}
             />
             <RoundedButtonLink
-              href={`https://threads.net/intent/post?text=Check%20this%20out!%20${`https://app.simpictures.com/picture/${userObject.username}`}`}
+              href={`https://threads.net/intent/post?text=Check%20this%20out!%20${`https://app.simpictures.com/member/${userObject.username}`}`}
               isExternal
               icon={faThreads}
             />
             <RoundedButtonLink
-              href={`https://www.linkedin.com/sharing/share-offsite/?url=${`https://app.simpictures.com/picture/${userObject.username}`}`}
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${`https://app.simpictures.com/member/${userObject.username}`}`}
               isExternal
               icon={faLinkedin}
             />
             <RoundedButtonLink
-              href={`https://api.whatsapp.com/send?text=Check%20this%20out:%20${`https://app.simpictures.com/picture/${userObject.username}`}`}
+              href={`https://api.whatsapp.com/send?text=Check%20this%20out:%20${`https://app.simpictures.com/member/${userObject.username}`}`}
               isExternal
               icon={faWhatsapp}
             />
             <RoundedButtonLink
-              href={`https://www.reddit.com/submit?url=${`https://app.simpictures.com/picture/${userObject.username}`}&title=Check%20this%20out!`}
+              href={`https://www.reddit.com/submit?url=${`https://app.simpictures.com/member/${userObject.username}`}&title=Check%20this%20out!`}
               isExternal
               icon={faReddit}
             />
             <RoundedButtonLink
-              href={`https://t.me/share/url?url=${`https://app.simpictures.com/picture/${userObject.username}`}&text=Check%20this%20out!`}
+              href={`https://t.me/share/url?url=${`https://app.simpictures.com/member/${userObject.username}`}&text=Check%20this%20out!`}
               isExternal
               icon={faTelegram}
             />
             <RoundedButtonLink
-              href={`https://pinterest.com/pin/create/button/?url=${`https://app.simpictures.com/picture/${userObject.username}`}&media=${`https://app.simpictures.com/picture/${userObject.username}`}/image.jpg&description=Check%20this%20out!`}
+              href={`https://pinterest.com/pin/create/button/?url=${`https://app.simpictures.com/member/${userObject.username}`}&media=${`https://app.simpictures.com/member/${userObject.username}`}/image.jpg&description=Check%20this%20out!`}
               isExternal
               icon={faPinterest}
             />
             <RoundedButtonLink
-              href={`mailto:?subject=Check%20this%20out!&body=I%20found%20this%20beautiful%20picture:%20${`https://app.simpictures.com/picture/${userObject.username}`}`}
+              href={`mailto:?subject=Check%20this%20out!&body=${`https://app.simpictures.com/member/${userObject.username}`}`}
               isExternal
               icon={faEnvelope}
             />
@@ -153,7 +153,7 @@ const Member = ({
               icon={faLink}
               onClick={() => {
                 navigator.clipboard.writeText(
-                  `https://app.simpictures.com/picture/${userObject.username}`,
+                  `https://app.simpictures.com/member/${userObject.username}`,
                 );
                 setDisplayLinkCopiedMessage(true);
               }}

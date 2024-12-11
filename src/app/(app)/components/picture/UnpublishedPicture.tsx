@@ -197,7 +197,7 @@ export default function UnpublishedPictureView({
                     icon={faPinterest}
                   />
                   <RoundedButtonLink
-                    href={`mailto:?subject=Check%20this%20out!&body=I%20found%20this%20beautiful%20picture:%20${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}`}
+                    href={`mailto:?subject=Check%20this%20out!&body=${`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}`}
                     isExternal
                     icon={faEnvelope}
                   />
