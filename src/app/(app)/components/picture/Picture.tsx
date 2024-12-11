@@ -475,7 +475,10 @@ export default function PictureView({
                 <div>
                   <div className="mt-3" style={{ whiteSpace: "pre-wrap" }}>
                     <ReadMore maxLines={2}>
-                      <SanitizeContent data={data.description as string} className="text-md" />
+                      <SanitizeContent
+                        data={data.description as string}
+                        className="text-md"
+                      />
                     </ReadMore>
                   </div>
                   <div className="flex flex-col lg:flex-row py-1">

@@ -1,9 +1,9 @@
-import NoPicture from "./[id]/NoPicture";
+import NotFound from "../not-found";
 
-export default function NoPictureIdEntered() {
+export default function Page() {
   return (
     <>
-      <NoPicture />
+      <NotFound />
     </>
   );
 }

@@ -28,6 +28,11 @@ export default function UploadPart() {
     (files: File[]) => {
       console.log(files);
       if (files && files.length > 0) {
+        const validFiles = files.filter(
+          (file) => file.type === "image/jpeg" || file.type === "image/png",
+        );
+        if (validFiles.length === 0)
+          return alert("Only .png and .jpeg files allowed");
         setPreviewURL(URL.createObjectURL(files[0]));
         setAcceptedFile(files[0]);
         setStep(2);

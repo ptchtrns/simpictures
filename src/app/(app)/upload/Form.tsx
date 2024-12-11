@@ -27,6 +27,7 @@ import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
 import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
 import resetFields from "@/lib/resetFields";
 import handleSubmit from "@/lib/submitWrapper";
+import StyledSelect from "@/app/components/styledComponents/StyledSelect";
 
 const initialState: UploadPictureData = {
   picture: "",
@@ -229,34 +230,70 @@ export default function UploadForm() {
             )}
             {step === 2 && (
               <div className="grow">
-                <StyledButton
-                  icon={faCrop}
-                  text="3/2"
-                  buttonClassName="with-border-active with-rounded"
-                  className="inline-block mr-2"
-                  onClick={() => setRatio(3 / 2)}
-                />
-                <StyledButton
-                  icon={faCrop}
-                  text="16/10"
-                  buttonClassName="with-border-active with-rounded"
-                  className="inline-block mr-2"
-                  onClick={() => setRatio(16 / 10)}
-                />
-                <StyledButton
-                  icon={faCrop}
-                  text="16/9"
-                  buttonClassName="with-border-active with-rounded"
-                  className="inline-block mr-2"
-                  onClick={() => setRatio(16 / 9)}
-                />
-                <StyledButton
-                  icon={faCrop}
-                  text="21/9"
-                  buttonClassName="with-border-active with-rounded"
-                  className="inline-block"
-                  onClick={() => setRatio(64 / 27)}
-                />
+                <div className="hidden lg:block">
+                  <StyledButton
+                    icon={faCrop}
+                    text="3/2"
+                    buttonClassName={`with-border-active with-rounded ${ratio == 3 / 2 && ""}`}
+                    className={`inline-block mr-2 ${ratio == 3 / 2 && "font-bold"}`}
+                    onClick={() => setRatio(3 / 2)}
+                  />
+                  <StyledButton
+                    icon={faCrop}
+                    text="16/10"
+                    buttonClassName={`with-border-active with-rounded ${ratio == 16 / 10 && ""}`}
+                    className={`inline-block mr-2 ${ratio == 16 / 10 && "font-bold"}`}
+                    onClick={() => setRatio(16 / 10)}
+                  />
+                  <StyledButton
+                    icon={faCrop}
+                    text="16/9"
+                    buttonClassName={`with-border-active with-rounded ${ratio == 16 / 9 && ""}`}
+                    className={`inline-block mr-2 ${ratio == 16 / 9 && "font-bold"}`}
+                    onClick={() => setRatio(16 / 9)}
+                  />
+                  <StyledButton
+                    icon={faCrop}
+                    text="21/9"
+                    buttonClassName={`with-border-active with-rounded ${ratio == 64 / 27 && ""}`}
+                    className={`inline-block ${ratio == 64 / 27 && "font-bold"}`}
+                    onClick={() => setRatio(64 / 27)}
+                  />
+                </div>
+                <div className="block lg:hidden">
+                  <StyledSelect
+                    value={(() => {
+                      if (ratio == 3 / 2) return "3/2";
+                      else if (ratio == 16 / 10) return "16/10";
+                      else if (ratio == 16 / 9) return "16/9";
+                      else if (ratio == 64 / 27) return "21/9";
+                      else return "";
+                    })()}
+                    onChange={(e) => {
+                      switch (e.target.value) {
+                        case "3/2":
+                          setRatio(3 / 2);
+                          break;
+                        case "16/10":
+                          setRatio(16 / 10);
+                          break;
+                        case "16/9":
+                          setRatio(16 / 9);
+                          break;
+                        case "21/9":
+                          setRatio(64 / 27);
+                          break;
+                      }
+                    }}
+                    noBottomMargin
+                    className="w-36"
+                  >
+                    <option value="3/2">3/2</option>
+                    <option value="16/10">16/10</option>
+                    <option value="16/9">16/9</option>
+                    <option value="21/9">21/9</option>
+                  </StyledSelect>
+                </div>
               </div>
             )}
             {step === 2 && (

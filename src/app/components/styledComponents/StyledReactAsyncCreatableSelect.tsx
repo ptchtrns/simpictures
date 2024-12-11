@@ -27,6 +27,7 @@ export default function StyledReactAsyncCreatableSelect({
   onCreateOption,
   label,
   required,
+  noBottomMargin,
 }: {
   isMulti?: boolean;
   id: string;
@@ -42,11 +43,12 @@ export default function StyledReactAsyncCreatableSelect({
   onCreateOption?: ((inputValue: string) => void) | undefined;
   label?: string;
   required?: boolean;
+  noBottomMargin?: boolean;
 }) {
   return (
-    <div className="mb-4">
+    <div className={`${!noBottomMargin && "mb-4"}`}>
       {label && (
-        <label htmlFor={id} className="block mb-2">
+        <label htmlFor={id} className={`block mb-2`}>
           {label}
           {required && (
             <>

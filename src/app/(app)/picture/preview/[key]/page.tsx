@@ -3,15 +3,20 @@ import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/pgConnect";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
 import ListPictures from "@/app/(app)/components/picture/ListPictures";
-import NoPicture from "../../[id]/NoPicture";
 import getFullUnpublishedPictureData from "@/app/api/v1/unpublished-picture/getFullUnpublishedPictureData";
 import { redirect } from "next/navigation";
+import { validate as isValidUUID } from "uuid";
+import NotFound from "@/app/(app)/not-found";
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ key: string }>;
 }) {
+  if (!isValidUUID((await params).key))
+    return {
+      title: `Picture not found`,
+    };
   const client = await pgConnect();
   const picture = (
     await client.query(
@@ -57,6 +62,7 @@ export default async function PicturePage({
 }: {
   params: Promise<{ key: string }>;
 }) {
+  if (!isValidUUID((await params).key)) return <NotFound />;
   const client = await pgConnect();
   const picture = (
     await client.query(
@@ -78,10 +84,6 @@ export default async function PicturePage({
       </>
     );
   } else {
-    return (
-      <>
-        <NoPicture />
-      </>
-    );
+    return <NotFound />;
   }
 }

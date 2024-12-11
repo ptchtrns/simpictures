@@ -309,7 +309,10 @@ export default function UnpublishedPictureView({
                   <div>
                     <div className="mt-6" style={{ whiteSpace: "pre-wrap" }}>
                       <ReadMore maxLines={2}>
-                        <SanitizeContent data={data.description as string} className="text-md block" />
+                        <SanitizeContent
+                          data={data.description as string}
+                          className="text-md block"
+                        />
                       </ReadMore>
                     </div>
                     <div className="flex flex-col lg:flex-row py-1">

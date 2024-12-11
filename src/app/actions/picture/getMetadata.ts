@@ -13,7 +13,14 @@ export async function getFlightsims(input: string) {
   const client = await pgConnect();
   const flightsims = (
     await client.query(
-      `SELECT id, name FROM flightsims WHERE name ILIKE '%' || $1 || '%' OR short_name ILIKE '%' || $1 || '%' LIMIT 15`,
+      `SELECT
+      fs.id, fs.name, COUNT(p.id) AS picture_count
+      FROM flightsims fs
+      LEFT JOIN pictures p ON fs.id = p.flightsim_id
+      WHERE name ILIKE '%' || $1 || '%' OR short_name ILIKE '%' || $1 || '%'
+      GROUP BY fs.id, fs.name
+      ORDER BY picture_count DESC
+      LIMIT 15`,
       [input],
     )
   ).rows;

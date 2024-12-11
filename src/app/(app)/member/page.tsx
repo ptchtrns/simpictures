@@ -6,9 +6,9 @@
 import type { Metadata } from "next";
 
 import { redirect } from "next/navigation";
-import NoUser from "./[username]/NoUser";
 import CheckAuth from "@/lib/types/CheckAuth";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import NotFound from "../not-found";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -24,7 +24,7 @@ export default async function Page() {
   } else {
     return (
       <div className="">
-        <NoUser />
+        <NotFound />
       </div>
     );
   }

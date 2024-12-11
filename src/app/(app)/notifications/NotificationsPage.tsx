@@ -12,6 +12,7 @@ import {
   RoundedButton,
   RoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
+import { useRouter } from "next/navigation";
 
 export function NotificationImage({ image }: { image: string }) {
   const [imageSrc, setImageSrc] = useState(image);
@@ -53,6 +54,7 @@ export function NotificationImage({ image }: { image: string }) {
 const NotificationsPage = () => {
   const { notifications, setNotifications, notificationCount } =
     useContext(NotificationContext);
+  const router = useRouter();
   return (
     <div>
       <div className="flex gap-2 items-end">
@@ -85,17 +87,35 @@ const NotificationsPage = () => {
               href={notification.link}
               className="flex gap-4 items-center"
               key={notification.id + "-" + index}
-              onClick={() => {
-                readNotifications(notification.id);
-                setNotifications(
-                  (prevNotifications) =>
-                    prevNotifications &&
-                    prevNotifications.map((prevNotification) =>
-                      prevNotification.id === notification.id
-                        ? { ...prevNotification, seen: new Date() }
-                        : prevNotification,
-                    ),
-                );
+              onClick={async (e) => {
+                e.preventDefault();
+                if (!notification.seen) {
+                  await readNotifications(notification.id);
+                  setNotifications(
+                    (prevNotifications) =>
+                      prevNotifications &&
+                      prevNotifications.map((prevNotification) =>
+                        prevNotification.id === notification.id
+                          ? { ...prevNotification, seen: new Date() }
+                          : prevNotification,
+                      ),
+                  );
+                }
+                router.push(notification.link);
+              }}
+              onMouseDown={async (e) => {
+                if (e.button === 1 && !notification.seen) {
+                  await readNotifications(notification.id);
+                  setNotifications(
+                    (prevNotifications) =>
+                      prevNotifications &&
+                      prevNotifications.map((prevNotification) =>
+                        prevNotification.id === notification.id
+                          ? { ...prevNotification, seen: new Date() }
+                          : prevNotification,
+                      ),
+                  );
+                }
               }}
             >
               {notification.image && (

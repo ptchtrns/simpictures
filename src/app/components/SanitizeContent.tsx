@@ -1,12 +1,18 @@
-"use client"
+"use client";
 
-import sanitizeHtml from 'sanitize-html';
+import sanitizeHtml from "sanitize-html";
 
-const SanitizeContent = ({ data, className }: { data: string, className?: string }) => {
+const SanitizeContent = ({
+  data,
+  className,
+}: {
+  data: string;
+  className?: string;
+}) => {
   const sanitizedContent = sanitizeHtml(data, {
     allowedTags: [],
     allowedAttributes: {},
-    disallowedTagsMode: "escape"
+    disallowedTagsMode: "escape",
   });
 
   return (

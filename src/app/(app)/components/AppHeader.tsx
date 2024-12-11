@@ -54,7 +54,7 @@ import {
   StyledButton,
   StyledButtonLink,
 } from "@/app/components/styledComponents/StyledButton";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import useClickOutside from "@/lib/useClickOutside";
 import TopLoadingBar from "@/app/components/TopLoadingBar";
 import { ThemeContext } from "@/app/components/ThemeWrapper";
@@ -75,6 +75,7 @@ import { NotificationImage } from "../notifications/NotificationsPage";
  */
 
 export default function AppHeader() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const menuButtonRef = useRef(null);
@@ -407,18 +408,35 @@ export default function AppHeader() {
                     href={notification.link}
                     className="mx-4 flex gap-4 items-center"
                     key={notification.id + "-" + index}
-                    onClick={() => {
-                      readNotifications(notification.id);
-                      setNotifications(
-                        (prevNotifications) =>
-                          prevNotifications &&
-                          prevNotifications.map((prevNotification) =>
-                            prevNotification.id === notification.id
-                              ? { ...prevNotification, seen: new Date() }
-                              : prevNotification,
-                          ),
-                      );
-                      setNotificationsMenu(false);
+                    onClick={async (e) => {
+                      e.preventDefault();
+                      if (!notification.seen) {
+                        await readNotifications(notification.id);
+                        setNotifications(
+                          (prevNotifications) =>
+                            prevNotifications &&
+                            prevNotifications.map((prevNotification) =>
+                              prevNotification.id === notification.id
+                                ? { ...prevNotification, seen: new Date() }
+                                : prevNotification,
+                            ),
+                        );
+                      }
+                      router.push(notification.link);
+                    }}
+                    onMouseDown={async (e) => {
+                      if (e.button === 1 && !notification.seen) {
+                        await readNotifications(notification.id);
+                        setNotifications(
+                          (prevNotifications) =>
+                            prevNotifications &&
+                            prevNotifications.map((prevNotification) =>
+                              prevNotification.id === notification.id
+                                ? { ...prevNotification, seen: new Date() }
+                                : prevNotification,
+                            ),
+                        );
+                      }
                     }}
                   >
                     {notification.image && (

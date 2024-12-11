@@ -1,10 +1,10 @@
-import NoPicture from "./NoPicture";
 import ListPictures from "../../components/picture/ListPictures";
 import { imageSizes } from "@/lib/imageSizes";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/pgConnect";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
 import getFullPictureData from "@/app/api/v1/picture/getFullPictureData";
+import NotFound from "../../not-found";
 
 export async function generateMetadata({
   params,
@@ -86,7 +86,7 @@ export default async function PicturePage({
   } else {
     return (
       <>
-        <NoPicture />
+        <NotFound />
       </>
     );
   }

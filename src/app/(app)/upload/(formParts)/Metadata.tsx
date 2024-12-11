@@ -75,7 +75,7 @@ export default function MetadataPart() {
     readonly value: string;
   } | null>(null);
   const [registration, setRegistration] = useState<string>("");
-  const [isAirline, setIsAirline] = useState<boolean>(true);
+  const [isAirline, setIsAirline] = useState<boolean | null>(null);
   const [locationType, setLocationType] = useState<string>("");
   const [locationAirport, setLocationAirport] = useState<string>("");
   const [locationString, setLocationString] = useState<string>("");
@@ -305,7 +305,7 @@ export default function MetadataPart() {
               setAddonsValue([]);
             }}
             placeholder="X-Plane 12"
-            message={state.flightsim}
+            message={state.flightsim || !flightsim ? "Required" : ""}
           />
         )}
       </div>
@@ -333,7 +333,7 @@ export default function MetadataPart() {
                   setAircraft(`Custom: ${e}`);
                 }}
                 placeholder="Default C172"
-                message={state.aircraft}
+                message={state.aircraft || !aircraft ? "Required" : ""}
                 value={aircraftValue}
               />
             </div>
@@ -408,11 +408,11 @@ export default function MetadataPart() {
               />
             </div>
           </div>
-          <div>
+          <div className="mb-4">
             <label className="mb-2 block">
               Airline type<span className="text-color-warning">*</span>
             </label>
-            <div className="mb-4 flex flex-row space-x-4">
+            <div className="flex flex-row space-x-4">
               <div>
                 <StyledRadio
                   name="airlineType"
@@ -420,6 +420,7 @@ export default function MetadataPart() {
                   text="Choose airline"
                   checked={isAirline === true}
                   onChange={() => setIsAirline(true)}
+                  red={isAirline === null}
                 />
               </div>
               <div>
@@ -429,8 +430,12 @@ export default function MetadataPart() {
                   text="Private/No airline"
                   checked={isAirline === false}
                   onChange={() => setIsAirline(false)}
+                  red={isAirline === null}
                 />
               </div>
+            </div>
+            <div className="mt-2">
+              <FormMessage>{isAirline === null && "Required"}</FormMessage>
             </div>
           </div>
           {isAirline && (
@@ -455,7 +460,7 @@ export default function MetadataPart() {
                   setAirline(`Custom: ${e}`);
                 }}
                 placeholder="Lufthansa"
-                message={state.airline}
+                message={state.airline || !airline ? "Required" : ""}
                 value={airlineValue}
               />
             </div>
@@ -536,7 +541,9 @@ export default function MetadataPart() {
                   setLocationType(selected ? selected.value : "")
                 }
                 placeholder="Cruising above"
-                message={state.locationPrefix}
+                message={
+                  state.locationPrefix || !locationType ? "Required" : ""
+                }
               />
             </div>
             {locationType !== "cruise" && locationType && (
@@ -564,7 +571,9 @@ export default function MetadataPart() {
                     }
                     fetch();
                   }}
-                  message={state.locationAirport}
+                  message={
+                    state.locationAirport || !locationAirport ? "Required" : ""
+                  }
                 />
               </div>
             )}
@@ -582,7 +591,9 @@ export default function MetadataPart() {
                   onChange={(e: ChangeEvent<HTMLInputElement>) =>
                     setLocationString(e.target.value)
                   }
-                  message={state.locationString}
+                  message={
+                    state.locationString || !locationString ? "Required" : ""
+                  }
                 />
               </div>
             )}
@@ -637,6 +648,7 @@ export default function MetadataPart() {
               label="License"
               id="licenseChoose"
               required
+              message={!license ? "Required" : ""}
             >
               <option disabled value="">
                 Select a license
@@ -646,8 +658,8 @@ export default function MetadataPart() {
             </StyledSelect>
             {license === "All Rights Reserved" && (
               <WarningBlock>
-                <h3 className="font-bold">All Rights Reserved</h3>
-                <p>
+                <h3 className="font-bold my-2">All Rights Reserved</h3>
+                <p className="my-2">
                   The image cannot be copied or redistributed without the
                   author&apos;s explicit permission. Sharing the URL to the
                   image on the website is allowed.
@@ -656,8 +668,8 @@ export default function MetadataPart() {
             )}
             {license === "Creative Commons BY-ND 4.0" && (
               <WarningBlock>
-                <h3 className="font-bold">Creative Commons BY-ND 4.0</h3>
-                <p>
+                <h3 className="font-bold my-2">Creative Commons BY-ND 4.0</h3>
+                <p className="my-2">
                   The image may be copied and distributed for any purpose,
                   including commercial use, provided attribution is given. Learn
                   more about this license here:{" "}
