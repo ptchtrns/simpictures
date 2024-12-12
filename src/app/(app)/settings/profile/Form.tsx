@@ -10,7 +10,6 @@ import {
 import { updateProfile } from "@/app/actions/user/settings/updateProfile";
 import BannerPart from "./Banner";
 import PfpPart from "./Pfp";
-
 import {
   faQuoteLeft,
   faFont,
@@ -22,12 +21,10 @@ import StyledInput from "@/app/components/styledComponents/StyledInput";
 import StyledReactAsyncSelect from "@/app/components/styledComponents/StyledReactAsyncSelect";
 import { getAirportById, getAirports } from "@/app/actions/picture/getMetadata";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
-import { pgUser } from "@/app/types/data/pgUser";
 import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
 import resetFields from "@/lib/resetFields";
-import { getUser } from "@/app/actions/user/getUser";
-import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 import handleSubmit from "@/lib/submitWrapper";
+import { pgUser } from "@/app/types/data/pgUser";
 
 const initialState: {
   banner: string;
@@ -45,29 +42,7 @@ const initialState: {
   result: "",
 };
 
-export default function GeneralFormPage({ userId }: { userId: number }) {
-  const [userObject, setUserObject] = useState();
-
-  useEffect(() => {
-    const fetch = async () => {
-      const res = await getUser(userId, "id");
-      setUserObject(res && JSON.parse(res));
-    };
-    fetch();
-  }, [userId]);
-
-  if (userObject) return <GeneralForm user={JSON.stringify(userObject)} />;
-  else
-    return (
-      <div className="my-32">
-        <LoadingAnimationCircle />
-      </div>
-    );
-}
-
-function GeneralForm({ user }: { user: string }) {
-  const userObject: pgUser = JSON.parse(user);
-
+export default function GeneralForm({ userObject }: { userObject: pgUser }) {
   const updateProfileHandler = async (
     prevState: {
       banner: string;
@@ -311,13 +286,13 @@ function GeneralForm({ user }: { user: string }) {
       }}
     >
       <BannerPart
-        user={JSON.stringify(userObject)}
+        user={userObject}
         sendBannerState={sendBannerState}
         ref={bannerPartRef}
         state={state}
       />
       <PfpPart
-        user={JSON.stringify(userObject)}
+        user={userObject}
         sendPfpState={(pfpState: boolean) => {
           setIsPfpDefault(pfpState);
         }}

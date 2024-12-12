@@ -5,12 +5,10 @@ import {
   faListCheck,
   faBook,
   faDatabase,
-  faToolbox,
   faPlane,
   faClockRotateLeft,
 } from "@fortawesome/free-solid-svg-icons";
 import { StyledVerticalMenuButtonLink } from "@/app/components/styledComponents/NavigationBar";
-import { faSlack } from "@fortawesome/free-brands-svg-icons";
 import MenuViewWrapper from "@/app/components/MenuViewWrapper";
 import MenuViewList from "@/app/components/MenuViewList";
 import MenuViewContent from "@/app/components/MenuViewContent";
@@ -61,27 +59,9 @@ export default function RootLayout({
           isExternal={true}
         />
         <StyledVerticalMenuButtonLink
-          href="https://simpictures.slack.com/"
-          text="Slack"
-          icon={faSlack}
-          isExternal={true}
-        />
-        <StyledVerticalMenuButtonLink
           href="https://supabase.com/dashboard/project/awsmwpnazybodagmclgp/editor"
           text="Supabase"
           icon={faDatabase}
-          isExternal={true}
-        />
-        <StyledVerticalMenuButtonLink
-          href="https://simpictures.retool.com/apps/d9891066-5814-11ef-8b28-9764c8047f2d/SimPictures%20moderation"
-          text="Retool"
-          icon={faToolbox}
-          isExternal={true}
-        />
-        <StyledVerticalMenuButtonLink
-          href="https://simpictures.retool.com/apps/38dd5ca4-9f6c-11ef-ad8b-1fdc9ea1a078/SimPictures Actions"
-          text="Retool Actions"
-          icon={faToolbox}
           isExternal={true}
         />
         <div className="mt-4 mb-2 font-bold">External resources</div>

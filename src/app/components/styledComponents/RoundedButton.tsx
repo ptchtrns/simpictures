@@ -12,12 +12,14 @@ export function RoundedButtonLink({
   className,
   contrast,
   isExternal,
+  onClick,
 }: {
   href: string;
   icon: IconDefinition;
   className?: string;
   contrast?: boolean;
   isExternal?: boolean;
+  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
     <>
@@ -26,6 +28,7 @@ export function RoundedButtonLink({
         className={`block btn-round with-border-active ${
           contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
+        onClick={onClick}
         {...(isExternal
           ? { target: "_blank", rel: "noopener noreferrer" }
           : {})}

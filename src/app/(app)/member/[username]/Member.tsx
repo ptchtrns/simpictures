@@ -32,26 +32,13 @@ import {
   faWhatsapp,
 } from "@fortawesome/free-brands-svg-icons";
 import { useEffect, useRef, useState } from "react";
+import { pgUser } from "@/app/types/data/pgUser";
 
 const Member = ({
   userObject,
   sameUserMode,
 }: {
-  userObject: {
-    id: number;
-    created_at: Date;
-    username: string;
-    status: string;
-    email: string;
-    banner: string;
-    banner_preview_hash: string;
-    quick_bio: string;
-    bio: string;
-    home_airport_id: number;
-    home_airport_icao: string;
-    pfp: string;
-    pfp_preview_hash: string;
-  };
+  userObject: pgUser;
   sameUserMode: boolean;
 }) => {
   const [shareModal, setShareModal] = useState(false);

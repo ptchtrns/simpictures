@@ -268,6 +268,11 @@ export default function AppHeader() {
                   icon={faPlus}
                   contrast
                   className="ml-3"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (pathname.startsWith("/upload")) location.reload();
+                    else router.push("/upload");
+                  }}
                 />
                 <div
                   className="ml-3 relative"
@@ -279,7 +284,7 @@ export default function AppHeader() {
                     ref={notificationMenuButtonRef}
                   />
                   {notificationCount > 0 && (
-                    <div className="absolute right-0 bottom-0 text-xs bg-bmain size-4 rounded-full flex justify-center items-center cursor-pointer">
+                    <div className="absolute right-0 bottom-0 text-xs bg-bmain text-white size-4 rounded-full flex justify-center items-center cursor-pointer">
                       <span className="">{notificationCount}</span>
                     </div>
                   )}
@@ -364,8 +369,8 @@ export default function AppHeader() {
               <SmallRoundedButton
                 icon={faEye}
                 className="!bg-transparent"
-                onClick={() => {
-                  readNotifications(null);
+                onClick={async () => {
+                  await readNotifications(null);
                   setNotifications(
                     (prevNotifications) =>
                       prevNotifications &&
@@ -410,6 +415,7 @@ export default function AppHeader() {
                     key={notification.id + "-" + index}
                     onClick={async (e) => {
                       e.preventDefault();
+                      setNotificationsMenu(false);
                       if (!notification.seen) {
                         await readNotifications(notification.id);
                         setNotifications(
@@ -578,7 +584,10 @@ export default function AppHeader() {
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faBell} className="mx-3 w-6" />
-                <span>Notifications ({notificationCount} unread)</span>
+                <span>
+                  Notifications&nbsp;
+                  <span className="text-bmain">{notificationCount}</span>
+                </span>
               </Link>
               <Link
                 href="/settings/"
@@ -742,7 +751,10 @@ export default function AppHeader() {
         </Link>
         <Link
           href="/upload/"
-          onClick={() => {
+          onClick={(e) => {
+            e.preventDefault();
+            if (pathname.startsWith("/upload")) location.reload();
+            else router.push("/upload");
             setMobileTab("upload");
             setMobileMenu(false);
           }}
@@ -774,6 +786,11 @@ export default function AppHeader() {
                 alt="profile picture"
                 className="rounded-full"
               />
+              {notificationCount > 0 && (
+                <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-bmain text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
+                  <span className="">{notificationCount}</span>
+                </div>
+              )}
             </div>
             {mobileTab === "menu" && (
               <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>

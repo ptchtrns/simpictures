@@ -21,12 +21,12 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
-import StyledSelect from "@/app/components/styledComponents/StyledSelect";
 import { getBannerUrlByUuid, isBannerColor } from "@/lib/profileImages";
-import { getUser } from "@/app/actions/user/getUser";
 import FormMessage from "@/app/components/FormMessage";
 import { pgUser } from "@/app/types/data/pgUser";
 import Modal from "@/app/components/Modal";
+import axios from "axios";
+import { Tab, Tabs } from "@/app/components/Tabs";
 
 /**
  *
@@ -42,7 +42,7 @@ const BannerPart = forwardRef(
       sendBannerState,
       state,
     }: {
-      user: string;
+      user: pgUser;
       sendBannerState: (pfpState: boolean) => void;
       state: {
         banner: string;
@@ -55,21 +55,18 @@ const BannerPart = forwardRef(
     },
     ref,
   ) => {
-    const userObject: pgUser = JSON.parse(user);
-
     // banner input
 
     // actual
     const [actualBannerImage, setActualBannerImage] = useState(
-      !isBannerColor(userObject.banner) &&
-        getBannerUrlByUuid(userObject.banner),
+      !isBannerColor(user.banner) && getBannerUrlByUuid(user.banner),
     ); // actual user's banner data in database
     const [actualBannerColor, setActualBannerColor] = useState(
-      isBannerColor(userObject.banner) && userObject.banner,
+      isBannerColor(user.banner) && user.banner,
     ); // actual user's banner data in database
     const [isBannerImageActual, setIsBannerImageActual] = useState(
-      !isBannerColor(userObject.banner) ? true : false,
-    ); // if banner is actual, then true. if colour, then false
+      !isBannerColor(user.banner),
+    );
 
     // previews
     const [bannerImage, setBannerImage] = useState(actualBannerImage); // banner image upload preview
@@ -84,8 +81,8 @@ const BannerPart = forwardRef(
     ); // should the image be shown or color
 
     // banner
-    const [selectedBannerMode, setBannerMode] = useState(
-      isBannerColor(userObject.banner) ? "color" : "image",
+    const [bannerMode, setBannerMode] = useState(
+      isBannerColor(user.banner) ? "color" : "image",
     ); // which mode of banner is selected in the input
 
     // cropping stuff
@@ -98,19 +95,24 @@ const BannerPart = forwardRef(
 
     const [fileName, setFileName] = useState<string>("Banner image");
 
-    const setActual = () => {
-      getUser(userObject.id, "id").then((res) => {
-        if (!res) return;
-        if (showBannerImage) {
-          setActualBannerImage(getBannerUrlByUuid(JSON.parse(res).banner));
-          setActualBannerColor(false);
-          setIsBannerImageActual(true);
-        } else {
-          setActualBannerImage(false);
-          setActualBannerColor(JSON.parse(res).banner);
-          setIsBannerImageActual(false);
-        }
-      });
+    const setActual = async () => {
+      const newUserInfo: pgUser = (
+        await axios.get("/api/v1/member", {
+          params: {
+            id: user.id,
+            type: "id",
+          },
+        })
+      ).data;
+      if (showBannerImage) {
+        setActualBannerImage(getBannerUrlByUuid(newUserInfo.banner));
+        setActualBannerColor(false);
+        setIsBannerImageActual(true);
+      } else {
+        setActualBannerImage(false);
+        setActualBannerColor(newUserInfo.banner);
+        setIsBannerImageActual(false);
+      }
     };
 
     useImperativeHandle(ref, () => ({
@@ -130,8 +132,8 @@ const BannerPart = forwardRef(
 
     useEffect(() => {
       if (
-        (selectedBannerMode === "image" && isBannerImageActual) ||
-        (selectedBannerMode === "color" && actualBannerColor === color)
+        (bannerMode === "image" && isBannerImageActual) ||
+        (bannerMode === "color" && actualBannerColor === color)
       ) {
         //if no changes
         // thing for submit button to appear if something has changed on the form
@@ -181,14 +183,14 @@ const BannerPart = forwardRef(
       actualBannerImage,
       color,
       actualBannerColor,
-      selectedBannerMode,
+      bannerMode,
       bannerCropWindow,
       isBannerImageActual,
       sendBannerState,
     ]);
 
     useEffect(() => {
-      if (state.result === "success" || selectedBannerMode === "color") {
+      if (state.result === "success" || bannerMode === "color") {
         const inputElement = document.getElementById(
           "bannerImage",
         ) as HTMLInputElement;
@@ -196,18 +198,18 @@ const BannerPart = forwardRef(
           inputElement.value = "";
         }
       }
-    }, [state, selectedBannerMode]);
+    }, [state, bannerMode]);
 
-    const handleBannerSelect = (e: ChangeEvent<HTMLSelectElement>) => {
+    const handleBannerSelect = (value: "color" | "image") => {
       handleCancelBannerImageUpload();
-      setBannerMode(e.target.value);
-      if (e.target.value === "image") {
+      setBannerMode(value);
+      if (value === "image") {
         if (actualBannerImage) {
           setShowBannerImage(true);
         } else {
           setColor(actualBannerColor);
         }
-      } else if ((e.target.value = "color")) {
+      } else if (value === "color") {
         setShowBannerImage(false);
       }
     };
@@ -341,16 +343,22 @@ const BannerPart = forwardRef(
             </div>
           </div>
           <div className="inline-block align-top md:pl-6 w-full md:w-1/2 xl:w-2/3">
-            <StyledSelect
-              name="bannerType"
-              onChange={handleBannerSelect}
-              value={selectedBannerMode}
-              id="chooseType"
-            >
-              <option value="color">Color</option>
-              <option value="image">Image</option>
-            </StyledSelect>
-            {selectedBannerMode === "color" && color ? (
+            <input type="hidden" name="bannerType" value={bannerMode} />
+            <Tabs className="mb-4">
+              <Tab
+                onClick={() => handleBannerSelect("color")}
+                active={bannerMode === "color"}
+              >
+                Color
+              </Tab>
+              <Tab
+                onClick={() => handleBannerSelect("image")}
+                active={bannerMode === "image"}
+              >
+                Image
+              </Tab>
+            </Tabs>
+            {bannerMode === "color" && color ? (
               <div className="relative">
                 <StyledButton
                   icon={faEyeDropper}
@@ -386,7 +394,7 @@ const BannerPart = forwardRef(
             ) : (
               ""
             )}
-            {selectedBannerMode === "image" ? (
+            {bannerMode === "image" ? (
               <>
                 <div className="block relative mb-4">
                   <FontAwesomeIcon

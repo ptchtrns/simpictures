@@ -1,10 +1,13 @@
-"use server";
+import "server-only";
 
 import dbConnect from "@/lib/dbConnect";
 import pgConnect from "@/lib/pgConnect";
+import { pgUser } from "@/app/types/data/pgUser";
 
-// TODO: This function has to be removed, as I don't think fetching with actions is not good. The usage of this component is not the best too.
-export async function getUser(ident: string | number, identType: string) {
+export async function getUserData(
+  ident: string | number,
+  identType: string,
+): Promise<pgUser | null> {
   const client = await pgConnect();
   try {
     await dbConnect();
@@ -77,7 +80,7 @@ export async function getUser(ident: string | number, identType: string) {
       user.banner = "#000000";
       user.banner_preview_hash = null;
     }
-    return user ? JSON.stringify(user) : null;
+    return user;
   } catch (error) {
     console.log(error);
     return null;

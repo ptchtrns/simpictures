@@ -20,9 +20,9 @@ import {
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { pgUser } from "@/app/types/data/pgUser";
 import { pfpUrl } from "@/lib/profileImages";
-import { getUser } from "@/app/actions/user/getUser";
 import FormMessage from "@/app/components/FormMessage";
 import Modal from "@/app/components/Modal";
+import axios from "axios";
 
 const PfpPart = forwardRef(
   (
@@ -31,7 +31,7 @@ const PfpPart = forwardRef(
       sendPfpState,
       state,
     }: {
-      user: string;
+      user: pgUser;
       sendPfpState: (pfpState: boolean) => void;
       state: {
         banner: string;
@@ -44,15 +44,9 @@ const PfpPart = forwardRef(
     },
     ref,
   ) => {
-    const userObject: pgUser = JSON.parse(user);
-
     // pfp input
-    const [actualHasPfp, setActualHasPfp] = useState(
-      userObject.pfp ? true : false,
-    ); // information from database if user has an image (boolean)
-    const [actualPfpImage, setActualPfpImage] = useState(
-      pfpUrl(userObject.pfp),
-    ); // actual image that user has (url)
+    const [actualHasPfp, setActualHasPfp] = useState(user.pfp ? true : false); // information from database if user has an image (boolean)
+    const [actualPfpImage, setActualPfpImage] = useState(pfpUrl(user.pfp)); // actual image that user has (url)
 
     const [isPfpActual, setIsPfpActual] = useState(true); // should current pfp image be displayed in preview?
     const [removePfp, setRemovePfp] = useState(false); // input type hidden value, which indicates if user wants to delete an existing profile picture
@@ -74,15 +68,19 @@ const PfpPart = forwardRef(
       }
     };
 
-    const setActual = () => {
-      // get updated user data and apply
-      getUser(userObject.id, "id").then((res) => {
-        if (!res) return;
-        // if pfp is being removed, set actual haspfp in state to false
-        setActualHasPfp(!removePfp);
-        setActualPfpImage(pfpUrl(JSON.parse(res).pfp));
-        setIsPfpActual(true);
-      });
+    const setActual = async () => {
+      const newUserInfo: pgUser = (
+        await axios.get("/api/v1/member", {
+          params: {
+            id: user.id,
+            type: "id",
+          },
+        })
+      ).data;
+      // if pfp is being removed, set actual haspfp in state to false
+      setActualHasPfp(!removePfp);
+      setActualPfpImage(pfpUrl(newUserInfo.pfp));
+      setIsPfpActual(true);
     };
 
     useImperativeHandle(ref, () => ({

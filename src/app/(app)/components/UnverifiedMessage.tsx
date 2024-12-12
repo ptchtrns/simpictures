@@ -1,22 +1,22 @@
-"use client"
+"use client";
 
-import WarningBlock from "@/app/components/WarningBlock"
+import WarningBlock from "@/app/components/WarningBlock";
 import { useContext, useEffect } from "react";
 import { AuthContext } from "./AuthWrapper";
 
 const UnverifiedMessage = () => {
-  const { user } = useContext(AuthContext)
+  const { user } = useContext(AuthContext);
   useEffect(() => {
-    console.log(user)
-  }, [user])
+    console.log(user);
+  }, [user]);
 
   return (
     <>
-      {user && user.status === "unverified" && 
+      {user && user.status === "unverified" && (
         <WarningBlock variation="warning" className="mb-4">
           <span>
-            Please confirm your e-mail. If you&apos;ve already done this,
-            please click{" "}
+            Please confirm your e-mail. If you&apos;ve already done this, please
+            click{" "}
             <button
               type="button"
               onClick={() => {
@@ -30,9 +30,9 @@ const UnverifiedMessage = () => {
             is not confirmed.
           </span>
         </WarningBlock>
-      }
+      )}
     </>
-  )
-}
+  );
+};
 
-export default UnverifiedMessage
+export default UnverifiedMessage;

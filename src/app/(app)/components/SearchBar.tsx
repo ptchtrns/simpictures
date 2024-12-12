@@ -63,7 +63,14 @@ const SearchBar = forwardRef(
               onKeyDown={handleKeyDown}
               ref={ref}
             />
-            <button className="absolute block right-3 top-1/2 -translate-y-1/2 hover:cursor-pointer p-2 text-xs">
+            <button
+              className="absolute block right-3 top-1/2 -translate-y-1/2 hover:cursor-pointer p-2 text-xs"
+              onClick={(e: React.MouseEvent) => {
+                // Prevent the default behavior that would cause input to lose focus
+                e.preventDefault();
+                find(inputValue);
+              }}
+            >
               <FontAwesomeIcon icon={faMagnifyingGlass} color="#5E5E5E" />
             </button>
           </div>

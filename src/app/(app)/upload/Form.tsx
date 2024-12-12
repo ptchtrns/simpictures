@@ -199,13 +199,13 @@ export default function UploadForm() {
         inputRef,
       }}
     >
-      <div className="block-element with-border">
+      <div className="block-element with-border grow flex flex-col">
         <form
           onSubmit={(e) => {
             handleSubmit(e, formAction);
           }}
         >
-          <div className="min-h-[400px]">
+          <div className="grow">
             <div className={step === 1 || step === 2 ? "block" : "hidden"}>
               <UploadPart />
             </div>
@@ -216,7 +216,7 @@ export default function UploadForm() {
               <SuccessPart />
             </div>
           </div>
-          <div className="flex justify-end items-center p-4">
+          <div className="flex justify-end items-center p-4 gap-4">
             {step === 1 && (
               <div className="w-full flex flex-col">
                 <progress
@@ -286,7 +286,7 @@ export default function UploadForm() {
                       }
                     }}
                     noBottomMargin
-                    className="w-36"
+                    className="max-w-36"
                   >
                     <option value="3/2">3/2</option>
                     <option value="16/10">16/10</option>
@@ -313,7 +313,7 @@ export default function UploadForm() {
                 icon={faAngleRight}
                 text="Next"
                 buttonClassName="btn-blue"
-                className="text-white inline-block ml-2"
+                className="text-white inline-block"
                 onClick={() => setStep(step + 1)}
               />
             )}
@@ -333,7 +333,7 @@ export default function UploadForm() {
                     icon={faCheck}
                     text={isPending ? "Submitting..." : "Submit"}
                     buttonClassName="btn-blue"
-                    className="text-white inline-block ml-2"
+                    className="text-white inline-block"
                     submit
                     disabled={isPending}
                   />

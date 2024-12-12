@@ -101,7 +101,7 @@ export default function UploadPart() {
     <div>
       <div className={step === 1 ? "block" : "hidden"}>
         <div
-          className={`h-[calc(85vh-5rem)] rounded-[11px] flex justify-center items-center text-center flex-col ${isDragging ? "bg-gray-300" : "hover:bg-bw5 dark:hover:bg-bw2"} cursor-pointer`}
+          className={`h-[calc(85vh-12rem)] rounded-[11px] flex justify-center items-center text-center flex-col ${isDragging ? "bg-gray-300" : "hover:bg-bw5 dark:hover:bg-bw2"} cursor-pointer`}
           onClick={handleClick}
         >
           <input
@@ -116,9 +116,9 @@ export default function UploadPart() {
           <div>
             <FontAwesomeIcon icon={faCloudArrowUp} className="h-24 mb-2" />
           </div>
-          <div>
+          <span className="px-4 text-pretty">
             Drag and drop, click here or paste (ctrl + v) to upload a picture
-          </div>
+          </span>
         </div>
       </div>
 

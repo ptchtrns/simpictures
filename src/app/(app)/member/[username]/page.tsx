@@ -5,7 +5,7 @@
 
 import type { Metadata } from "next";
 
-import { getUser } from "@/app/actions/user/getUser";
+import { getUserData } from "@/app/api/v1/member/getUserData";
 import { redirect } from "next/navigation";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import CheckAuth from "@/lib/types/CheckAuth";
@@ -30,8 +30,7 @@ export async function generateMetadata({
   }
   if (username) {
     // if there is a username however, get a user
-    const result = await getUser(username, "username");
-    userObject = result ? JSON.parse(result) : null;
+    userObject = await getUserData(username, "username");
   }
   if (!userObject || userObject.status === "banned") {
     // if there is not such user or user is banned, show no user
@@ -42,7 +41,7 @@ export async function generateMetadata({
 
   return {
     title: userObject.username,
-    description: userObject.description,
+    description: userObject.quick_bio,
     openGraph: {
       type: "profile",
       images: [
@@ -60,7 +59,7 @@ export async function generateMetadata({
       ],
       username: userObject.username,
       title: userObject.username,
-      description: userObject.description,
+      description: userObject.quick_bio,
       url: "https://app.simpictures.com/member/" + userObject.username, // Replace with the actual URL
       siteName: "SimPictures",
       locale: "en_US",
@@ -90,22 +89,8 @@ export default async function Page({
     // if there is user and no username in url, redirect the user
     redirect("/member/" + user.username);
   }
-  const result = await getUser(username, "username");
-  const userObject: {
-    id: number;
-    created_at: Date;
-    username: string;
-    status: string;
-    email: string;
-    banner: string;
-    banner_preview_hash: string;
-    quick_bio: string;
-    bio: string;
-    home_airport_id: number;
-    home_airport_icao: string;
-    pfp: string;
-    pfp_preview_hash: string;
-  } | null = result ? JSON.parse(result) : null;
+  const userObject = await getUserData(username, "username");
+
   if (!userObject || userObject.status === "banned") {
     // if there is not such user or user is banned, show no user
     return (

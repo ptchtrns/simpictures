@@ -61,8 +61,8 @@ const NotificationsPage = () => {
         <h2 className="mt-4 grow">{notificationCount} unread notificaitions</h2>
         <RoundedButton
           icon={faEye}
-          onClick={() => {
-            readNotifications(null);
+          onClick={async () => {
+            await readNotifications(null);
             setNotifications(
               (prevNotifications) =>
                 prevNotifications &&

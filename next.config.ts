@@ -34,6 +34,12 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "dsnlhrsdkgpnq.cloudfront.net", // blog
+        port: "",
+        pathname: "/**",
+      },
     ],
   },
   serverExternalPackages: ["pino", "pino-mongodb"],

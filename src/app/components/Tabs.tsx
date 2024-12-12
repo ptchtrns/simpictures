@@ -1,28 +1,57 @@
-import Link from "next/link";
-import { ReactNode } from "react";
+"use client";
 
-export const Tabs = ({ children }: { children: ReactNode }) => {
-  return <div className="w-full flex gap-12">{children}</div>;
+import Link from "next/link";
+import { MouseEvent, ReactNode } from "react";
+
+export const Tabs = ({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) => {
+  return <div className={`w-full flex gap-12 ${className}`}>{children}</div>;
 };
 
 export const Tab = ({
   active,
   href,
+  onClick,
   children,
 }: {
   active?: boolean;
-  href: string;
+  href?: string;
+  onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   children: ReactNode;
 }) => {
   return (
-    <Link
-      href={href}
-      className={`relative flex justify-center py-3 ${active ? "font-bold" : "text-color-secondary"}`}
-    >
-      {children}
-      {active && (
-        <div className="absolute bottom-0 w-12 h-1 bg-bmain left-1/2 -translate-x-1/2 rounded-full"></div>
+    <>
+      {href ? (
+        <>
+          <Link
+            href={href}
+            className={`relative flex justify-center py-3 ${active ? "font-bold" : "text-color-secondary"}`}
+          >
+            {children}
+            {active && (
+              <div className="absolute bottom-0 w-12 h-1 bg-bmain left-1/2 -translate-x-1/2 rounded-full"></div>
+            )}
+          </Link>
+        </>
+      ) : (
+        <button
+          onClick={(e: MouseEvent<HTMLButtonElement>) => {
+            e.preventDefault();
+            if (onClick) onClick(e);
+          }}
+          className={`relative flex justify-center py-3 ${active ? "font-bold" : "text-color-secondary"}`}
+        >
+          {children}
+          {active && (
+            <div className="absolute bottom-0 w-12 h-1 bg-bmain left-1/2 -translate-x-1/2 rounded-full"></div>
+          )}
+        </button>
       )}
-    </Link>
+    </>
   );
 };
