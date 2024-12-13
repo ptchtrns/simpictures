@@ -12,7 +12,7 @@ const Changelog = () => {
         className="with-rounded mb-8"
       />
       <h2 className="text-2xl font-bold mb-6">SimPictures 1.1 Released!</h2>
-      <p className="mt-4 mb-6">Here&apos;s the brief changlog:</p>
+      <p className="mt-4 mb-6">Here&apos;s the brief changelog:</p>
       <ul className="list-disc space-y-4">
         <li>
           <strong>Notifications:</strong> Get in-app and email alerts for
