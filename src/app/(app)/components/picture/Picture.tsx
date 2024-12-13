@@ -142,6 +142,14 @@ export default function PictureView({
           <>
             <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
               <h2>Share</h2>
+              <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
+                <ImageDisplay
+                  image={data.image}
+                  alt={"Image description"}
+                  aspectRatio={data.aspect_ratio}
+                  previewHash={previewHash}
+                />
+              </div>
               <div className="mt-4">
                 <StyledInput
                   ref={urlInputRef}

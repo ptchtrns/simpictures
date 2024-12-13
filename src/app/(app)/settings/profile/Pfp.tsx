@@ -69,14 +69,7 @@ const PfpPart = forwardRef(
     };
 
     const setActual = async () => {
-      const newUserInfo: pgUser = (
-        await axios.get("/api/v1/member", {
-          params: {
-            id: user.id,
-            type: "id",
-          },
-        })
-      ).data;
+      const newUserInfo: pgUser = (await axios.get("/api/v1/member")).data;
       // if pfp is being removed, set actual haspfp in state to false
       setActualHasPfp(!removePfp);
       setActualPfpImage(pfpUrl(newUserInfo.pfp));

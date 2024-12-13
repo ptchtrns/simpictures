@@ -1,13 +1,17 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getUserData } from "./getUserData";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 
-export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-
+// get user data ONLY for user own account
+export async function GET() {
   try {
-    const id = searchParams.get("id") as string;
-    const type = searchParams.get("type") as string;
-    const userObject = await getUserData(id, type);
+    const user = await internal_checkAuth();
+    if (!user)
+      return NextResponse.json(
+        { error: "Error fetching user data" },
+        { status: 401 },
+      );
+    const userObject = await getUserData(user.id, "id");
     return userObject
       ? NextResponse.json(userObject)
       : NextResponse.json(

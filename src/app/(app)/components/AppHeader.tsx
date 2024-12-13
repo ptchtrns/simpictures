@@ -585,8 +585,12 @@ export default function AppHeader() {
               >
                 <FontAwesomeIcon icon={faBell} className="mx-3 w-6" />
                 <span>
-                  Notifications&nbsp;
-                  <span className="text-bmain">{notificationCount}</span>
+                  Notifications
+                  {notificationCount && (
+                    <span className="text-bmain">
+                      &nbsp;{notificationCount}
+                    </span>
+                  )}
                 </span>
               </Link>
               <Link
