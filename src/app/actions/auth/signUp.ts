@@ -132,20 +132,20 @@ export async function signUp(
 
     const usernameBan = (
       await client.query(
-        `SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'username' AND value = $1) AS exists`,
+        `SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'username' AND LOWER(value) = LOWER($1)) AS exists`,
         [username],
       )
     ).rows[0]["exists"];
-
+    
     if (usernameBan) {
       logger.info(`${username} | unsuccessful_user_create`);
       nextState.username = "Username is unavailable";
       return { ...nextState };
     }
-
+    
     const emailBan = (
       await client.query(
-        `SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'email' AND value = $1) AS exists`,
+        `SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'email' AND LOWER(value) = LOWER($1)) AS exists`,
         [lowerCaseEmail],
       )
     ).rows[0]["exists"];
