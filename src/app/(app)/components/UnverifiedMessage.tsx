@@ -1,14 +1,11 @@
 "use client";
 
 import WarningBlock from "@/app/components/WarningBlock";
-import { useContext, useEffect } from "react";
+import { useContext } from "react";
 import { AuthContext } from "./AuthWrapper";
 
 const UnverifiedMessage = () => {
   const { user } = useContext(AuthContext);
-  useEffect(() => {
-    console.log(user);
-  }, [user]);
 
   return (
     <>

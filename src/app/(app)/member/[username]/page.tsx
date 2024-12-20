@@ -42,6 +42,7 @@ export async function generateMetadata({
   return {
     title: userObject.username,
     description: userObject.quick_bio,
+    keywords: [userObject.username, "profile", userObject.quick_bio, userObject.home_airport_icao],
     openGraph: {
       type: "profile",
       images: [
