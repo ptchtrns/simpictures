@@ -14,7 +14,7 @@ export default function PictureSkeleton({
       {image && aspectRatio && previewHash ? (
         <ImageDisplay
           image={image}
-          alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
+          alt={"loading"}
           aspectRatio={aspectRatio}
           previewHash={previewHash}
         />
