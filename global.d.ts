@@ -1,7 +1,7 @@
-declare module '*.html'
+declare module "*.html";
 declare module "zeptomail"; // zeptomail thing
 // src/global.d.ts
-declare module 'isomorphic-dompurify' {
-  import * as DOMPurify from 'dompurify';
+declare module "isomorphic-dompurify" {
+  import * as DOMPurify from "dompurify";
   export = DOMPurify;
 }

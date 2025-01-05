@@ -509,12 +509,21 @@ export default function UnpublishedPictureView({
                           )}
                           {data.allow_appeals && (
                             <p>
-                              You can appeal at{" "}
+                              You can appeal by sending an email to{" "}
                               <Link
                                 href="mailto:appeal@simpictures.com"
                                 className="font-bold"
                               >
                                 appeal@simpictures.com
+                              </Link>
+                              or creating a ticket on our{" "}
+                              <Link
+                                href="https://discord.com/invite/8xqrfNYhfU"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-bold"
+                              >
+                                Discord server
                               </Link>
                             </p>
                           )}

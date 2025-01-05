@@ -136,13 +136,13 @@ export async function signUp(
         [username],
       )
     ).rows[0]["exists"];
-    
+
     if (usernameBan) {
       logger.info(`${username} | unsuccessful_user_create`);
       nextState.username = "Username is unavailable";
       return { ...nextState };
     }
-    
+
     const emailBan = (
       await client.query(
         `SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'email' AND LOWER(value) = LOWER($1)) AS exists`,
