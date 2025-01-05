@@ -515,8 +515,8 @@ export default function UnpublishedPictureView({
                                 className="font-bold"
                               >
                                 appeal@simpictures.com
-                              </Link>
-                              or creating a ticket on our{" "}
+                              </Link>{" "}
+                              or by creating a ticket on our{" "}
                               <Link
                                 href="https://discord.com/invite/8xqrfNYhfU"
                                 target="_blank"
