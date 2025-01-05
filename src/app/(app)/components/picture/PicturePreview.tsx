@@ -75,7 +75,7 @@ export default function PicturePreviewView({
           <>
             <ImageDisplay
               image={data.image}
-              alt={"Image description"}
+              alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
               aspectRatio={data.aspect_ratio}
               previewHash={previewHash}
             />

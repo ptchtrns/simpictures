@@ -124,7 +124,7 @@ export default function UnpublishedPictureView({
               <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
                 <ImageDisplay
                   image={data.image}
-                  alt={"Image description"}
+                  alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
                   aspectRatio={data.aspect_ratio}
                   previewHash={previewHash}
                 />
@@ -143,7 +143,7 @@ export default function UnpublishedPictureView({
                   onFocus={(e) => {
                     e.target.select();
                     navigator.clipboard.writeText(
-                      `https://app.simpictures.com/picture/${data.id.toString()}`,
+                      `https://app.simpictures.com/picture/preview/${data.preview_uuid}`,
                     );
                     setDisplayLinkCopiedMessage(true);
                   }}
@@ -235,7 +235,7 @@ export default function UnpublishedPictureView({
             ) : (
               <ImageDisplay
                 image={data.image}
-                alt={"Image description"}
+                alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
                 aspectRatio={data.aspect_ratio}
                 previewHash={previewHash}
               />
