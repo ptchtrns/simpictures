@@ -161,9 +161,9 @@ export default function CommentForm({
             </button>
           )}
         </span>
-        <div className="flex flex-row items-start mt-4 with-rounded with-border with-background">
+        <div className="flex flex-row items-start mt-4 with-rounded with-border with-background w-3/4">
           <TextareaAutosize
-            className="bg-transparent grow pl-4 pr-8 py-2 rounded-2xl resize-none outline-none min-h-20"
+            className="bg-transparent grow pl-4 pr-8 py-2 rounded-2xl resize-none outline-none min-h-14"
             placeholder="Write a comment"
             name="comment"
             id="comment"
@@ -175,7 +175,7 @@ export default function CommentForm({
               }
             }}
           />
-          <button className="bg-bmain border-2 border-bd1 rounded-2xl text-white py-3 px-4 m-3">
+          <button className="bg-bmain border-2 border-bd1 rounded-xl text-sm text-white py-2 px-3 m-1">
             <FontAwesomeIcon icon={faPaperPlane} />
           </button>
         </div>

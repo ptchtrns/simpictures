@@ -22,6 +22,7 @@ export interface pgFullPicture {
   airline_name: string;
   aircraft_id: number;
   aircraft_name: string;
+  aircraft_code: string;
   aircraft_registration: string;
   flight_time: number | null;
   flight_distance: number | null;

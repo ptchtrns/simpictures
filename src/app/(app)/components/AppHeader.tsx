@@ -480,13 +480,20 @@ export default function AppHeader() {
           >
             {!themeMenu && (
               <>
-                <StyledDropdownMenuLinkOption
-                  showMenu={showUserMenu}
-                  setShowMenu={setShowUserMenu}
-                  href={"/member/" + user.username}
-                  icon={faUser}
-                  text={user.username}
-                />
+                <Link href={"/member/" + user.username} onClick={() => setShowUserMenu(false)} className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-bw5 dark:active:bg-bw2 with-rounded text-left">
+                  <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
+                    <Image
+                      {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
+                      fill
+                      alt="profile picture"
+                      className="rounded-full"
+                    />
+                  </div>
+                  <div>
+                    <span className="block font-bold">{user.username}</span>
+                    <span className="line-clamp-1 overflow-hidden text-color-secondary text-sm">{user.quick_bio}</span>
+                  </div>
+                </Link>
                 <StyledDropdownMenuLinkOption
                   showMenu={showUserMenu}
                   setShowMenu={setShowUserMenu}

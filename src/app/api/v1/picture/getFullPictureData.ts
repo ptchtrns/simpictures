@@ -32,6 +32,7 @@ export default async function getFullPictureData(id: string) {
       location.name AS location_airport_name, 
       airline.name AS airline_name,
       aircraft.name AS aircraft_name, 
+      aircraft.code AS aircraft_code, 
       picture.aircraft_registration,
       picture.flight_time,
       picture.flight_distance, 

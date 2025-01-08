@@ -81,16 +81,8 @@ export default function ListComments({
 
   return (
     <div className="mt-1">
-      <div className="flex flex-row py-1 px-6">
-        <div className="flex flex-col w-4 mr-4 items-center">
-          <FontAwesomeIcon
-            icon={faComment}
-            className="text-bw2 mt-1 text-color-secondary"
-          />
-        </div>
-        <div className="flex flex-col grow">
-          <span>Comments - {commentsNumber}</span>
-        </div>
+      <div className="mx-6">
+        <span>{commentsNumber} Comments</span>
       </div>
       <CommentFormContext.Provider
         value={{

@@ -29,7 +29,7 @@ export const StyledDropwdownMenu = forwardRef<
         id="userMenu"
         className={`absolute ${
           top ? "top-" + top : "top-16"
-        } right-0 w-60 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden p-3 z-10 ${
+        } right-0 w-64 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden p-1.5 z-10 ${
           showMenu ? "" : "hidden"
         }`}
       >
