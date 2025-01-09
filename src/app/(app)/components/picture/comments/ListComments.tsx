@@ -1,7 +1,6 @@
 "use client";
 
-import { faAngleDown, faComment } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
 import CommentForm from "./CommentForm";
 import {
   useEffect,
@@ -81,9 +80,6 @@ export default function ListComments({
 
   return (
     <div className="mt-1">
-      <div className="mx-6">
-        <span>{commentsNumber} Comments</span>
-      </div>
       <CommentFormContext.Provider
         value={{
           addedReply: addedReply,

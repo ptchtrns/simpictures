@@ -7,15 +7,8 @@ import { useContext, useEffect, useRef, useState } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faLocationDot,
-  faEarthAmericas,
-  faDisplay,
-  faPlane,
-  faWalkieTalkie,
-  faPuzzlePiece,
   faEllipsis,
   faHeart,
-  faCopyright,
   faCopy,
   faCheck,
   faShare,
@@ -400,7 +393,7 @@ export default function PictureView({
                         </div>
                       </Link>
                     </div>
-                    <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-6">
+                    <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
                       {user ? (
                         <div
                           className="flex items-center cursor-pointer group gap-1"
@@ -438,7 +431,7 @@ export default function PictureView({
                         >
                           <RoundedButtonDiv icon={regularFaHeart} />
                           <span className="leading-10 text-color-secondary px-1 text-sm select-none">
-                            Log in to like
+                            {likesNumber} Likes
                           </span>
                         </Link>
                       )}
@@ -486,36 +479,31 @@ export default function PictureView({
                     </div>
                   </div>
                 </div>
-
                 <div>
                   <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
-                    <ReadMore maxLines={2}>
-                      <span className="block">
-                        {/* First line with location */}
-                        <span
-                          className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center font-bold"
-                          style={{ display: "inline-flex", width: "100%" }}
-                        >
-                          <span className="">
-                            {locationPrefixConverter(data.location_prefix)}
-                            {data.location_airport_icao ? (
-                              <>
-                                &nbsp;
-                                <StyledLink href="/">
-                                  {data.location_airport_icao}
-                                </StyledLink>
-                              </>
-                            ) : (
-                              <span>&nbsp;{data.location_string}</span>
-                            )}
-                          </span>
-                        </span>
-                        {/* Second line with description */}
-                        <SanitizeContent
-                          data={data.description as string}
-                          className="text-md block"
-                        />
+                    <span
+                      className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center font-bold text-lg"
+                      style={{ display: "inline-flex", width: "100%" }}
+                    >
+                      <span className="">
+                        {locationPrefixConverter(data.location_prefix)}
+                        {data.location_airport_icao ? (
+                          <>
+                            &nbsp;
+                            <StyledLink href="/">
+                              {data.location_airport_icao}
+                            </StyledLink>
+                          </>
+                        ) : (
+                          <span>&nbsp;{data.location_string}</span>
+                        )}
                       </span>
+                    </span>
+                    <ReadMore maxLines={2}>
+                      <SanitizeContent
+                        data={data.description as string}
+                        className="text-md block"
+                      />
                     </ReadMore>
                     {data.addons && data.addons.length > 0 && (
                       <div className="mt-2">
@@ -532,48 +520,57 @@ export default function PictureView({
                       </div>
                     )}
                   </div>
-                  <div className="grid md:grid-cols-2 py-1 gap-4">
+                  <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-4">
                     {data.departure_airport_icao &&
                       data.departure_airport_name && (
-                        <div className="with-rounded p-4 bg-bw0half with-border">
-                          <div>
-                            <StyledLink
-                              href=""
-                              className="text-2xl font-bold"
-                            >
-                              {data.departure_airport_icao}
-                            </StyledLink>
+                        <div className="with-rounded p-4 bg-bw0half with-border flex flex-col justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="max-w-[40%] overflow-hidden inline-block">
+                              <StyledLink
+                                href=""
+                                className="block text-2xl font-bold flex-1"
+                              >
+                                {data.departure_airport_icao}
+                              </StyledLink>
+                              <span className="block text-left text-color-secondary truncate">
+                                {data.departure_airport_municipality ||
+                                  data.departure_airport_name}
+                              </span>
+                            </div>
                             <FontAwesomeIcon
                               icon={faArrowRight}
                               className="text-color-secondary px-2"
                             />
-                            <StyledLink
-                              href=""
-                              className="text-2xl font-bold"
-                            >
-                              {data.arrival_airport_icao}
-                            </StyledLink>
-                          </div>
-                          {data.flight_time && data.flight_time >= 0 && (
-                            <div>
-                              <span>
-                                {convertZuluToFullTime(
-                                  data.flight_time.toString(),
-                                )}
+                            <div className="max-w-[40%] inline-block">
+                              <StyledLink
+                                href=""
+                                className="block text-2xl font-bold flex-1"
+                              >
+                                {data.arrival_airport_icao}
+                              </StyledLink>
+                              <span className="block text-left text-color-secondary truncate">
+                                {data.arrival_airport_municipality ||
+                                  data.arrival_airport_name}
                               </span>
                             </div>
-                          )}
-                          <div>
-                            {data.airline_name && (
-                              <span>Operated by {data.airline_name}</span>
-                            )}
                           </div>
+                          {data.flight_time && data.flight_time >= 0 && (
+                            <span className="block">
+                              {convertZuluToFullTime(
+                                data.flight_time.toString(),
+                              )}
+                              , {data.flight_distance}nm
+                            </span>
+                          )}
                         </div>
                       )}
-                    <div className="with-rounded p-4 bg-bw0half with-border">
+                    <div className="with-rounded p-4 bg-bw0half with-border flex flex-col justify-between">
                       {data.aircraft_registration && (
                         <>
-                          <StyledLink href="" className="text-xl font-bold block">
+                          <StyledLink
+                            href=""
+                            className="text-xl font-bold block"
+                          >
                             {data.aircraft_registration}
                           </StyledLink>{" "}
                         </>
@@ -581,7 +578,26 @@ export default function PictureView({
                       <span className="text-xl font-bold block">
                         {data.aircraft_name}
                       </span>
-                      <span className="block text-color-secondary">for {data.flightsim_name}</span>
+                      <span className="block text-color-secondary">
+                        for {data.flightsim_name}
+                      </span>
+                    </div>
+                    <div className="with-rounded p-4 bg-bw0half with-border flex flex-col justify-between">
+                      {data.callsign && (
+                        <>
+                          <span className="text-color-secondary block">
+                            {data.airline_callsign}
+                          </span>
+                          <span className="text-xl font-bold">
+                            {data.callsign} ({data.flight_number})
+                          </span>
+                        </>
+                      )}
+                      <div>
+                        {data.airline_name && (
+                          <span>Operated by {data.airline_name}</span>
+                        )}
+                      </div>
                     </div>
                   </div>
                   <div className="py-1">

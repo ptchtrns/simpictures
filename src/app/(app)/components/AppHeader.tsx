@@ -16,7 +16,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faMagnifyingGlass,
   faRightFromBracket,
-  faUser,
   faGear,
   faPlus,
   faHammer,
@@ -480,7 +479,11 @@ export default function AppHeader() {
           >
             {!themeMenu && (
               <>
-                <Link href={"/member/" + user.username} onClick={() => setShowUserMenu(false)} className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-bw5 dark:active:bg-bw2 with-rounded text-left">
+                <Link
+                  href={"/member/" + user.username}
+                  onClick={() => setShowUserMenu(false)}
+                  className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-bw5 dark:active:bg-bw2 with-rounded text-left"
+                >
                   <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
                     <Image
                       {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
@@ -491,7 +494,9 @@ export default function AppHeader() {
                   </div>
                   <div>
                     <span className="block font-bold">{user.username}</span>
-                    <span className="line-clamp-1 overflow-hidden text-color-secondary text-sm">{user.quick_bio}</span>
+                    <span className="line-clamp-1 overflow-hidden text-color-secondary text-sm">
+                      {user.quick_bio}
+                    </span>
                   </div>
                 </Link>
                 <StyledDropdownMenuLinkOption

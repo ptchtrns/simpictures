@@ -13,6 +13,7 @@ export interface pgFullPicture {
   flightsim_id: number;
   flightsim_name: string;
   callsign: string;
+  airline_callsign: string;
   location_prefix: string;
   location_string: string | null;
   location_airport_id: number | null;
@@ -30,9 +31,11 @@ export interface pgFullPicture {
   departure_airport_id: number | null;
   departure_airport_icao: string | null;
   departure_airport_name: string | null;
+  departure_airport_municipality: string | null;
   arrival_airport_id: number | null;
   arrival_airport_icao: string | null;
   arrival_airport_name: string | null;
+  arrival_airport_municipality: string | null;
   description: string;
   flightsim_short_name?: string | null;
   is_liked: boolean;
