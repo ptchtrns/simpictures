@@ -17,7 +17,7 @@ const PictureIcon = ({
       alt={`123123`} /* ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string} */
       aspectRatio={aspectRatio}
       previewHash={previewHash}
-      quality={40}
+      quality={30}
     />
   )
 }

@@ -10,7 +10,7 @@ const HomePage = () => {
   const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry")
   return(
     <div>
-      <Tabs className="mb-4">
+      <Tabs className="mb-4" gap={3}>
         <TabFiller />
         <Tab onClick={() => setListStyle("list")} active={listStyle === "list"}><FontAwesomeIcon icon={faGripLines} /></Tab>
         <Tab onClick={() => setListStyle("masonry")} active={listStyle === "masonry"}><FontAwesomeIcon icon={faGrip} /></Tab>

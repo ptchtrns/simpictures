@@ -6,11 +6,13 @@ import { MouseEvent, ReactNode } from "react";
 export const Tabs = ({
   className,
   children,
+  gap = 12,
 }: {
   className?: string;
   children: ReactNode;
+  gap?: number;
 }) => {
-  return <div className={`w-full flex gap-12 ${className}`}>{children}</div>;
+  return <div className={`w-full flex gap-${gap} ${className}`}>{children}</div>;
 };
 
 export const Tab = ({
@@ -30,7 +32,7 @@ export const Tab = ({
         <>
           <Link
             href={href}
-            className={`relative flex justify-center py-3 ${active ? "font-bold" : "text-color-secondary"}`}
+            className={`relative flex justify-center py-3 min-w-12 ${active ? "font-bold" : "text-color-secondary"}`}
           >
             {children}
             {active && (
@@ -44,7 +46,7 @@ export const Tab = ({
             e.preventDefault();
             if (onClick) onClick(e);
           }}
-          className={`relative flex justify-center py-3 ${active ? "font-bold" : "text-color-secondary"}`}
+          className={`relative flex justify-center py-3 min-w-12 ${active ? "font-bold" : "text-color-secondary"}`}
         >
           {children}
           {active && (
