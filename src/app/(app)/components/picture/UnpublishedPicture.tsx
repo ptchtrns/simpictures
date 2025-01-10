@@ -518,7 +518,7 @@ export default function UnpublishedPictureView({
                               </Link>{" "}
                               or by creating a ticket on our{" "}
                               <Link
-                                href="https://discord.com/invite/8xqrfNYhfU"
+                                href="https://discord.gg/s2AkCsBPj3"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="font-bold"
