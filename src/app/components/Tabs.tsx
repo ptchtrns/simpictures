@@ -55,3 +55,7 @@ export const Tab = ({
     </>
   );
 };
+
+export const TabFiller = () => {
+  return <div className="flex-grow"></div>
+}

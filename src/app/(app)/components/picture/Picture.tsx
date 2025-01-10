@@ -112,7 +112,6 @@ export default function PictureView({
           },
         })
       ).data;
-      console.log(dataFetch);
       setLikesNumber(dataFetch.like_count ? dataFetch.like_count : 0);
       setData(dataFetch);
       setIsLiked(dataFetch.is_liked);
@@ -482,7 +481,7 @@ export default function PictureView({
                 <div>
                   <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
                     <span
-                      className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center font-bold text-lg"
+                      className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
                       style={{ display: "inline-flex", width: "100%" }}
                     >
                       <span className="">
@@ -499,12 +498,14 @@ export default function PictureView({
                         )}
                       </span>
                     </span>
-                    <ReadMore maxLines={2}>
-                      <SanitizeContent
-                        data={data.description as string}
-                        className="text-md block"
-                      />
-                    </ReadMore>
+                    {data.description &&
+                        <ReadMore maxLines={2}>
+                        <SanitizeContent
+                          data={data.description as string}
+                          className="text-md block my-2"
+                        />
+                      </ReadMore>
+                    }
                     {data.addons && data.addons.length > 0 && (
                       <div className="mt-2">
                         {data.addons.map(

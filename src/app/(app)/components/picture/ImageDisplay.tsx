@@ -6,12 +6,14 @@ export default function ImageDisplay({
   aspectRatio,
   previewHash,
   noRounded,
+  quality = 100,
 }: {
   image: string;
   alt: string;
   aspectRatio: string;
   previewHash: string;
   noRounded?: boolean;
+  quality?: number;
 }) {
   const src = `https://d1ikoftgz8tdc3.cloudfront.net/${image}.jpg`;
 
@@ -24,7 +26,7 @@ export default function ImageDisplay({
         className={`object-cover ${!noRounded && "rounded-[11px]"}`}
         placeholder="blur"
         blurDataURL={previewHash}
-        quality={100}
+        quality={quality}
       />
     </div>
   );

@@ -18,6 +18,21 @@ import axios from "axios";
 import throttle from "@/lib/throttle";
 import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 import PicturePreviewView from "./PicturePreview";
+import PictureIcon from "./PictureIcon";
+import dynamic from "next/dynamic";
+
+const ResponsiveMasonry = dynamic(
+  () => import("react-responsive-masonry").then((mod) => mod.ResponsiveMasonry),
+  {
+    ssr: false,
+  }
+);
+const Masonry = dynamic(
+  () => import("react-responsive-masonry").then((mod) => mod.default),
+  {
+    ssr: false,
+  }
+);
 
 type PictureListItem = {
   id: number;
@@ -39,6 +54,7 @@ export default function ListPictures({
   submissionMode,
   inverted,
   multiplePictures = true,
+  listStyle = "masonry",
   previewId,
 }: {
   filter: string;
@@ -50,9 +66,10 @@ export default function ListPictures({
   submissionMode?: boolean;
   inverted?: boolean;
   multiplePictures?: boolean;
+  listStyle?: "list" | "masonry";
   previewId?: string;
 }) {
-  const step = 3;
+  const step = 18;
   const [pictures, setPictures] = useState<PictureListItem[]>([]);
   const [page, setPage] = useState<number>(0);
   const [isEnded, setIsEnded] = useState<boolean>(false);
@@ -109,6 +126,18 @@ export default function ListPictures({
     return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
+
+  /* This fixes resizing for masonry for some reason */
+  const [_windowWidth, setWindowWidth] = useState(window.innerWidth);
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
   return (
     <div style={{ overflowAnchor: "none" }}>
       <PicturesContext.Provider
@@ -118,53 +147,80 @@ export default function ListPictures({
           setPage: setPage,
         }}
       >
-        {pictures.map((picture, index) => {
-          const previewHash = picture.preview_hash;
-          const dataURL = blurHashToDataURL(previewHash) || "";
-          if (submissionMode)
-            return (
-              <SubmissionPictureView
-                id={picture.id}
-                key={picture.id.toString() + "-" + index}
-              />
-            );
-          else if (picture.is_published)
-            return (
-              <PictureView
-                id={picture.id}
-                key={picture.id.toString() + "-" + index}
-                image={picture.image}
-                aspectRatio={picture.aspect_ratio}
-                previewHash={dataURL}
-              />
-            );
-          else if (previewId)
-            return (
-              <PicturePreviewView
-                id={picture.id}
-                key={picture.id.toString() + "-" + index}
-                image={picture.image}
-                aspectRatio={picture.aspect_ratio}
-                previewHash={dataURL}
-              />
-            );
-          else
-            return (
-              <UnpublishedPictureView
-                id={picture.id}
-                key={picture.id.toString() + "-" + index}
-                image={picture.image}
-                aspectRatio={picture.aspect_ratio}
-                previewHash={dataURL}
-              />
-            );
-        })}
+        {
+          listStyle === "list" && pictures.map((picture, index) => {
+            const previewHash = picture.preview_hash;
+            const dataURL = blurHashToDataURL(previewHash) || "";
+            if (submissionMode)
+              return (
+                <SubmissionPictureView
+                  id={picture.id}
+                  key={picture.id.toString() + "-" + index}
+                />
+              );
+            else if (picture.is_published)
+              return (
+                <PictureView
+                  id={picture.id}
+                  key={picture.id.toString() + "-" + index}
+                  image={picture.image}
+                  aspectRatio={picture.aspect_ratio}
+                  previewHash={dataURL}
+                />
+              );
+            else if (previewId)
+              return (
+                <PicturePreviewView
+                  id={picture.id}
+                  key={picture.id.toString() + "-" + index}
+                  image={picture.image}
+                  aspectRatio={picture.aspect_ratio}
+                  previewHash={dataURL}
+                />
+              );
+            else
+              return (
+                <UnpublishedPictureView
+                  id={picture.id}
+                  key={picture.id.toString() + "-" + index}
+                  image={picture.image}
+                  aspectRatio={picture.aspect_ratio}
+                  previewHash={dataURL}
+                />
+              );
+          })
+        }
+        {
+          listStyle === "masonry" && (
+            <ResponsiveMasonry
+              columnsCountBreakPoints={{350: 1, 750: 2, 900: 3}}
+            >
+              <Masonry gutter="12px">
+                {
+                  pictures.map((picture, index) => {
+                    const previewHash = picture.preview_hash;
+                    const dataURL = blurHashToDataURL(previewHash) || "";
+                    return (
+                      <PictureIcon
+                        id={picture.id}
+                        key={picture.id.toString() + "-" + index}
+                        image={picture.image}
+                        aspectRatio={picture.aspect_ratio}
+                        previewHash={dataURL}
+                      />
+                    );
+                  })
+                }
+              </Masonry>
+            </ResponsiveMasonry>
+          ) 
+        }
         {!isEnded && multiplePictures && (
           <div className="mt-24">
             <LoadingAnimationCircle />
           </div>
         )}
-        {pictures.length !== 1 && !multiplePictures && (
+        {pictures.length !== 1 && !multiplePictures && listStyle === "list" && (
           <div className="block-element with-border">
             <PictureSkeleton />
           </div>

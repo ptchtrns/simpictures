@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ListPictures from "./components/picture/ListPictures";
+import HomePage from "./HomePage";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -9,6 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function Home() {
-  return <ListPictures filter={JSON.stringify({ is_published: true })} />;
+export default function Page() {
+  return (
+    <HomePage />
+  );
 }
