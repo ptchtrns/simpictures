@@ -492,9 +492,9 @@ export default function AppHeader() {
                       className="rounded-full"
                     />
                   </div>
-                  <div>
+                  <div className="flex-1 min-w-0">
                     <span className="block font-bold">{user.username}</span>
-                    <span className="line-clamp-1 overflow-hidden text-color-secondary text-sm">
+                    <span className="block text-color-secondary text-sm truncate">
                       {user.quick_bio}
                     </span>
                   </div>
