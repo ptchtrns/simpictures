@@ -128,7 +128,7 @@ export default function ListPictures({
 
 
   /* This fixes resizing for masonry for some reason */
-  const [_windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [_windowWidth, setWindowWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 0);
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);

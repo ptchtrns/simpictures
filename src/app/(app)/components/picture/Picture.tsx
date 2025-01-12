@@ -59,6 +59,8 @@ import {
 } from "@fortawesome/free-brands-svg-icons";
 import SanitizeContent from "@/app/components/SanitizeContent";
 import { AuthContext } from "../AuthWrapper";
+import useOnScreen from "@/lib/useOnScreen";
+import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 
 /**
  * A normal component of picture
@@ -79,6 +81,9 @@ export default function PictureView({
   previewHash: string;
 }) {
   const { user } = useContext(AuthContext);
+
+  const ref = useRef<HTMLDivElement>(null)
+  const isVisible = useOnScreen(ref)
 
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullPicture | null>();
@@ -118,11 +123,12 @@ export default function PictureView({
       setLoading(false);
     };
     try {
-      fetch();
+      if(isVisible)
+        fetch();
     } catch (e) {
       console.log("Screenshot data fetching problem: " + e);
     }
-  }, [id]);
+  }, [id, isVisible]);
 
   useEffect(() => {
     if (urlInputRef.current) {
@@ -132,7 +138,7 @@ export default function PictureView({
 
   return (
     <>
-      <div className="block-element with-border mb-4" id={id.toString()}>
+      <div className="block-element with-border mb-4" id={id.toString()} ref={ref}>
         {!loading && data ? (
           <>
             <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
@@ -146,95 +152,7 @@ export default function PictureView({
                 />
               </div>
               <div className="mt-4">
-                <StyledInput
-                  ref={urlInputRef}
-                  label="Address"
-                  className="block"
-                  type="text"
-                  placeholder="URL"
-                  id={`URL-${id.toString()}`}
-                  name="URL"
-                  value={`https://app.simpictures.com/picture/${data.id}`}
-                  icon={faLink}
-                  onFocus={(e) => {
-                    e.target.select();
-                    navigator.clipboard.writeText(
-                      `https://app.simpictures.com/picture/${data.id.toString()}`,
-                    );
-                    setDisplayLinkCopiedMessage(true);
-                  }}
-                  inputMode="none"
-                  noBottomMargin
-                />
-                <div className="h-2">
-                  {displayLinkCopiedMessage && (
-                    <span className="text-greener font-bold">Link copied!</span>
-                  )}
-                </div>
-                <div className="mt-4 mb-2">
-                  <label className="block">Share</label>
-                </div>
-                <div className="flex gap-2 md:gap-4 flex-wrap">
-                  <RoundedButtonLink
-                    href={`https://www.facebook.com/sharer/sharer.php?u=${`https://app.simpictures.com/picture/${data.id}`}`}
-                    isExternal
-                    icon={faFacebook}
-                  />
-                  <RoundedButtonLink
-                    href={`https://bsky.app/intent/compose?text=Check%20this%20out!%20${`https://app.simpictures.com/picture/${data.id}`}`}
-                    isExternal
-                    icon={faBluesky}
-                  />
-                  <RoundedButtonLink
-                    href={`https://twitter.com/intent/tweet?url=${`https://app.simpictures.com/picture/${data.id}`}&text=Check%20this%20out!`}
-                    isExternal
-                    icon={faTwitter}
-                  />
-                  <RoundedButtonLink
-                    href={`https://threads.net/intent/post?text=Check%20this%20out!%20${`https://app.simpictures.com/picture/${data.id}`}`}
-                    isExternal
-                    icon={faThreads}
-                  />
-                  <RoundedButtonLink
-                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${`https://app.simpictures.com/picture/${data.id}`}`}
-                    isExternal
-                    icon={faLinkedin}
-                  />
-                  <RoundedButtonLink
-                    href={`https://api.whatsapp.com/send?text=Check%20this%20out:%20${`https://app.simpictures.com/picture/${data.id}`}`}
-                    isExternal
-                    icon={faWhatsapp}
-                  />
-                  <RoundedButtonLink
-                    href={`https://www.reddit.com/submit?url=${`https://app.simpictures.com/picture/${data.id}`}&title=Check%20this%20out!`}
-                    isExternal
-                    icon={faReddit}
-                  />
-                  <RoundedButtonLink
-                    href={`https://t.me/share/url?url=${`https://app.simpictures.com/picture/${data.id}`}&text=Check%20this%20out!`}
-                    isExternal
-                    icon={faTelegram}
-                  />
-                  <RoundedButtonLink
-                    href={`https://pinterest.com/pin/create/button/?url=${`https://app.simpictures.com/picture/${data.id}`}&media=${`https://app.simpictures.com/picture/${data.id}`}/image.jpg&description=Check%20this%20out!`}
-                    isExternal
-                    icon={faPinterest}
-                  />
-                  <RoundedButtonLink
-                    href={`mailto:?subject=Check%20this%20out!&body=${`https://app.simpictures.com/picture/${data.id}`}`}
-                    isExternal
-                    icon={faEnvelope}
-                  />
-                  <RoundedButton
-                    icon={faLink}
-                    onClick={() => {
-                      navigator.clipboard.writeText(
-                        `https://app.simpictures.com/picture/${data.id.toString()}`,
-                      );
-                      setDisplayLinkCopiedMessage(true);
-                    }}
-                  />
-                </div>
+                <ShareLinkComponent id={id.toString()} url={`https://app.simpictures.com/picture/${data.id}`} shareText="Check out this picture!" />
               </div>
               <h3 className="mb-2 mt-5">License information</h3>
               {data.usage_outside && (
@@ -522,17 +440,16 @@ export default function PictureView({
                     )}
                   </div>
                   <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-4">
-                    {data.departure_airport_icao &&
-                      data.departure_airport_name && (
+                    {data.departure_airport_icao && data.arrival_airport_icao && (
                         <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
                           <div className="flex items-center gap-2">
                             <div className="max-w-[40%] overflow-hidden inline-block">
-                              <StyledLink
+                              <Link
                                 href=""
                                 className="block text-2xl font-bold flex-1"
                               >
                                 {data.departure_airport_icao}
-                              </StyledLink>
+                              </Link>
                               <span className="block text-left text-color-secondary truncate">
                                 {data.departure_airport_municipality ||
                                   data.departure_airport_name}
@@ -543,12 +460,12 @@ export default function PictureView({
                               className="text-color-secondary px-2"
                             />
                             <div className="max-w-[40%] inline-block">
-                              <StyledLink
+                              <Link
                                 href=""
                                 className="block text-2xl font-bold flex-1"
                               >
                                 {data.arrival_airport_icao}
-                              </StyledLink>
+                              </Link>
                               <span className="block text-left text-color-secondary truncate">
                                 {data.arrival_airport_municipality ||
                                   data.arrival_airport_name}
@@ -568,12 +485,12 @@ export default function PictureView({
                     <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
                       {data.aircraft_registration && (
                         <>
-                          <StyledLink
+                          <Link
                             href=""
                             className="text-xl font-bold block"
                           >
                             {data.aircraft_registration}
-                          </StyledLink>{" "}
+                          </Link>{" "}
                         </>
                       )}
                       <span className="text-xl font-bold block">
@@ -595,9 +512,7 @@ export default function PictureView({
                         </>
                       )}
                       <div>
-                        {data.airline_name && (
-                          <span>Operated by {data.airline_name}</span>
-                        )}
+                        <span>{(data.airline_name && `Operated by ${data.airline_name}`) ?? "Private operator"}</span>
                       </div>
                     </div>
                   </div>

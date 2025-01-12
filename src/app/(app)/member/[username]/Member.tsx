@@ -33,6 +33,7 @@ import {
 } from "@fortawesome/free-brands-svg-icons";
 import { useEffect, useRef, useState } from "react";
 import { pgUser } from "@/app/types/data/pgUser";
+import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 
 const Member = ({
   userObject,
@@ -57,95 +58,7 @@ const Member = ({
       <Modal isOpen={shareModal} setIsOpen={setShareModal}>
         <h2>Share</h2>
         <div className="my-4">
-          <StyledInput
-            ref={urlInputRef}
-            label="Address"
-            className="block"
-            type="text"
-            placeholder="URL"
-            id={`URL-${userObject.username}`}
-            name="URL"
-            value={`https://app.simpictures.com/member/${userObject.username}`}
-            icon={faLink}
-            onFocus={(e) => {
-              e.target.select();
-              navigator.clipboard.writeText(
-                `https://app.simpictures.com/member/${userObject.username}`,
-              );
-              setDisplayLinkCopiedMessage(true);
-            }}
-            inputMode="none"
-            noBottomMargin
-          />
-          <div className="h-2">
-            {displayLinkCopiedMessage && (
-              <span className="text-greener font-bold">Link copied!</span>
-            )}
-          </div>
-          <div className="mt-4 mb-2">
-            <label className="block">Share</label>
-          </div>
-          <div className="flex gap-2 md:gap-4 flex-wrap">
-            <RoundedButtonLink
-              href={`https://www.facebook.com/sharer/sharer.php?u=${`https://app.simpictures.com/member/${userObject.username}`}`}
-              isExternal
-              icon={faFacebook}
-            />
-            <RoundedButtonLink
-              href={`https://bsky.app/intent/compose?text=Check%20this%20out!%20${`https://app.simpictures.com/member/${userObject.username}`}`}
-              isExternal
-              icon={faBluesky}
-            />
-            <RoundedButtonLink
-              href={`https://twitter.com/intent/tweet?url=${`https://app.simpictures.com/member/${userObject.username}`}&text=Check%20this%20out!`}
-              isExternal
-              icon={faTwitter}
-            />
-            <RoundedButtonLink
-              href={`https://threads.net/intent/post?text=Check%20this%20out!%20${`https://app.simpictures.com/member/${userObject.username}`}`}
-              isExternal
-              icon={faThreads}
-            />
-            <RoundedButtonLink
-              href={`https://www.linkedin.com/sharing/share-offsite/?url=${`https://app.simpictures.com/member/${userObject.username}`}`}
-              isExternal
-              icon={faLinkedin}
-            />
-            <RoundedButtonLink
-              href={`https://api.whatsapp.com/send?text=Check%20this%20out:%20${`https://app.simpictures.com/member/${userObject.username}`}`}
-              isExternal
-              icon={faWhatsapp}
-            />
-            <RoundedButtonLink
-              href={`https://www.reddit.com/submit?url=${`https://app.simpictures.com/member/${userObject.username}`}&title=Check%20this%20out!`}
-              isExternal
-              icon={faReddit}
-            />
-            <RoundedButtonLink
-              href={`https://t.me/share/url?url=${`https://app.simpictures.com/member/${userObject.username}`}&text=Check%20this%20out!`}
-              isExternal
-              icon={faTelegram}
-            />
-            <RoundedButtonLink
-              href={`https://pinterest.com/pin/create/button/?url=${`https://app.simpictures.com/member/${userObject.username}`}&media=${`https://app.simpictures.com/member/${userObject.username}`}/image.jpg&description=Check%20this%20out!`}
-              isExternal
-              icon={faPinterest}
-            />
-            <RoundedButtonLink
-              href={`mailto:?subject=Check%20this%20out!&body=${`https://app.simpictures.com/member/${userObject.username}`}`}
-              isExternal
-              icon={faEnvelope}
-            />
-            <RoundedButton
-              icon={faLink}
-              onClick={() => {
-                navigator.clipboard.writeText(
-                  `https://app.simpictures.com/member/${userObject.username}`,
-                );
-                setDisplayLinkCopiedMessage(true);
-              }}
-            />
-          </div>
+          <ShareLinkComponent id={`member`} url={`https://app.simpictures.com/member/${userObject.username}`} shareText={`Check out ${userObject.username} on SimPictures!`} />
         </div>
         <StyledButton
           text="Ok"
