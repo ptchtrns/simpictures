@@ -128,7 +128,7 @@ export default function ListPictures({
 
 
   /* This fixes resizing for masonry for some reason */
-  const [_windowWidth, setWindowWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 0);
+  const [_windowWidth, setWindowWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 0); // eslint-disable-line @typescript-eslint/no-unused-vars
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
@@ -202,7 +202,6 @@ export default function ListPictures({
                     const dataURL = blurHashToDataURL(previewHash) || "";
                     return (
                       <PictureIcon
-                        id={picture.id}
                         key={picture.id.toString() + "-" + index}
                         image={picture.image}
                         aspectRatio={picture.aspect_ratio}

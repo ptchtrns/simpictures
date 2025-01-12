@@ -13,8 +13,6 @@ import {
   faCheck,
   faShare,
   faDownload,
-  faLink,
-  faEnvelope,
   faArrowRight,
 } from "@fortawesome/free-solid-svg-icons";
 import { faHeart as regularFaHeart } from "@fortawesome/free-regular-svg-icons";
@@ -23,7 +21,6 @@ import ListComments from "./comments/ListComments";
 import {
   RoundedButton,
   RoundedButtonDiv,
-  RoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
 import {
   StyledDropwdownMenu,
@@ -45,18 +42,6 @@ import useClickOutside from "@/lib/useClickOutside";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
 import axios from "axios";
 import downloadFile from "@/lib/downloadFile";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
-import {
-  faBluesky,
-  faFacebook,
-  faLinkedin,
-  faPinterest,
-  faReddit,
-  faTelegram,
-  faThreads,
-  faTwitter,
-  faWhatsapp,
-} from "@fortawesome/free-brands-svg-icons";
 import SanitizeContent from "@/app/components/SanitizeContent";
 import { AuthContext } from "../AuthWrapper";
 import useOnScreen from "@/lib/useOnScreen";
@@ -116,19 +101,19 @@ export default function PictureView({
             id,
           },
         })
-      ).data;
+      ).data[0];
       setLikesNumber(dataFetch.like_count ? dataFetch.like_count : 0);
       setData(dataFetch);
       setIsLiked(dataFetch.is_liked);
       setLoading(false);
     };
     try {
-      if(isVisible)
+      if(isVisible && !data)
         fetch();
     } catch (e) {
       console.log("Screenshot data fetching problem: " + e);
     }
-  }, [id, isVisible]);
+  }, [id, isVisible, data]);
 
   useEffect(() => {
     if (urlInputRef.current) {
@@ -138,7 +123,7 @@ export default function PictureView({
 
   return (
     <>
-      <div className="block-element with-border mb-4" id={id.toString()} ref={ref}>
+      <div className="block-element with-border mb-4" id={`picture-${id.toString()}`} ref={ref}>
         {!loading && data ? (
           <>
             <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>

@@ -11,6 +11,8 @@ const HomePage = () => {
   return(
     <div>
       <Tabs className="mb-4" gap={3}>
+        <Tab active={true}>Popular</Tab>
+        <Tab active={false}>New</Tab>
         <TabFiller />
         <Tab onClick={() => setListStyle("list")} active={listStyle === "list"}><FontAwesomeIcon icon={faGripLines} /></Tab>
         <Tab onClick={() => setListStyle("masonry")} active={listStyle === "masonry"}><FontAwesomeIcon icon={faGrip} /></Tab>

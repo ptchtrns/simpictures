@@ -5,16 +5,29 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
 
   try {
-    const id = searchParams.get("id") as string;
-    const fullPictureObject = await getFullPictureData(id);
+    // Collect all `id` parameters
+    const ids = searchParams.getAll("id").map(Number);
+
+    // Validate IDs
+    if (ids.some((id) => isNaN(id))) {
+      return NextResponse.json(
+        { error: "Invalid ID format. All IDs must be numbers." },
+        { status: 400 }
+      );
+    }
+
+    // Fetch picture data
+    const fullPictureObject = await getFullPictureData(ids);
+
     return fullPictureObject
       ? NextResponse.json(fullPictureObject)
-      : NextResponse.json({ error: "Error fetching picture" }, { status: 404 });
+      : NextResponse.json({ error: "Picture not found" }, { status: 404 });
   } catch (error: unknown) {
-    console.error(error);
+    console.error("Error fetching picture data:", error);
     return NextResponse.json(
-      { error: "Error fetching picture" },
-      { status: 500 },
+      { error: "Internal Server Error" },
+      { status: 500 }
     );
   }
 }
+

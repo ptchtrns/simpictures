@@ -17,13 +17,10 @@ import {
   faXmark,
   faCheck,
   faShare,
-  faLink,
-  faEnvelope,
 } from "@fortawesome/free-solid-svg-icons";
 
 import {
   RoundedButton,
-  RoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
 import PictureSkeleton from "./PictureSkeleton";
 
@@ -38,18 +35,6 @@ import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import WarningBlock from "@/app/components/WarningBlock";
 import ReadMore from "@/app/components/ReadMore";
 import axios from "axios";
-import {
-  faBluesky,
-  faFacebook,
-  faLinkedin,
-  faPinterest,
-  faReddit,
-  faTelegram,
-  faThreads,
-  faTwitter,
-  faWhatsapp,
-} from "@fortawesome/free-brands-svg-icons";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
 import SanitizeContent from "@/app/components/SanitizeContent";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 

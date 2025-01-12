@@ -16,22 +16,10 @@ import {
   RoundedButton,
   RoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
-import { faCheck, faEnvelope, faLink } from "@fortawesome/free-solid-svg-icons";
+import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import Modal from "@/app/components/Modal";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
-import {
-  faBluesky,
-  faFacebook,
-  faLinkedin,
-  faPinterest,
-  faReddit,
-  faTelegram,
-  faThreads,
-  faTwitter,
-  faWhatsapp,
-} from "@fortawesome/free-brands-svg-icons";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { pgUser } from "@/app/types/data/pgUser";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 
@@ -45,7 +33,6 @@ const Member = ({
   const [shareModal, setShareModal] = useState(false);
   const [displayLinkCopiedMessage, setDisplayLinkCopiedMessage] =
     useState(false);
-  const urlInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (displayLinkCopiedMessage) {
       const timer = setTimeout(() => setDisplayLinkCopiedMessage(false), 1000);

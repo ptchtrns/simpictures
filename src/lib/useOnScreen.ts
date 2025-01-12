@@ -8,14 +8,14 @@ export default function useOnScreen(ref: RefObject<HTMLElement | null>) {
 
   const observer = useMemo(() => new IntersectionObserver(
     ([entry]) => setIntersecting(entry.isIntersecting)
-  ), [ref])
+  ), [])
 
 
   useEffect(() => {
     if(ref.current)
       observer.observe(ref.current)
     return () => observer.disconnect()
-  }, [])
+  }, [observer, ref])
 
   return isIntersecting
 }
