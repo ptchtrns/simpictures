@@ -38,11 +38,11 @@ export async function GET(req: NextRequest) {
     const values: (string | number)[] = [];
 
     if (filter.user_id) {
-      conditions.push(`user_id = $${values.length + 1}`);
+      conditions.push(`picture.user_id = $${values.length + 1}`);
       values.push(filter.user_id);
     }
     if (filter.id) {
-      conditions.push(`id = $${values.length + 1}`);
+      conditions.push(`picture.id = $${values.length + 1}`);
       values.push(filter.id);
     }
     if (previewId) {
@@ -53,37 +53,48 @@ export async function GET(req: NextRequest) {
 
     switch (isPublished) {
       case "published":
-        conditions.push("is_published = true");
+        conditions.push("picture.is_published = true");
         break;
       case "unpublished":
         if (
           (user && (filter.user_id == user.id || user.status == "moderator")) ||
           previewId
         ) {
-          conditions.push("is_published = false");
+          conditions.push("picture.is_published = false");
         }
         break;
       case "unpublishedWithoutRejected":
         if (user && (filter.user_id == user.id || user.status == "moderator")) {
-          conditions.push("is_published = false");
-          conditions.push("moderation_status IS NULL");
+          conditions.push("picture.is_published = false");
+          conditions.push("picture.moderation_status IS NULL");
         }
         break;
       case "all":
         if (user && (filter.user_id == user.id || user.status == "moderator")) {
           // No additional conditions needed for 'all' with user privileges
         } else {
-          conditions.push("is_published = true");
+          conditions.push("picture.is_published = true");
         }
         break;
     }
 
     let query =
-      "SELECT id, is_published, image, aspect_ratio, preview_hash FROM pictures";
+      `SELECT
+        picture.id,
+        picture.is_published,
+        picture.image,
+        picture.aspect_ratio,
+        picture.preview_hash,
+        u.username,
+        u.pfp_preview_hash,
+        u.pfp,
+        picture.created_at
+      FROM pictures AS picture
+      LEFT JOIN users AS u ON picture.user_id = u.id`;
     if (conditions.length > 0) {
       query += ` WHERE ${conditions.join(" AND ")}`;
     }
-    query += ` ORDER BY created_at ${inverted ? "ASC" : "DESC"}`;
+    query += ` ORDER BY picture.created_at ${inverted ? "ASC" : "DESC"}`;
     query += ` LIMIT $${values.length + 1} OFFSET $${values.length + 2}`;
 
     values.push(limit);

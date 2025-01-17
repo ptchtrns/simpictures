@@ -40,12 +40,12 @@ import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import ReadMore from "@/app/components/ReadMore";
 import useClickOutside from "@/lib/useClickOutside";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
-import axios from "axios";
 import downloadFile from "@/lib/downloadFile";
 import SanitizeContent from "@/app/components/SanitizeContent";
 import { AuthContext } from "../AuthWrapper";
 import useOnScreen from "@/lib/useOnScreen";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
+import { PicturesContext } from "./ListPictures";
 
 /**
  * A normal component of picture
@@ -66,6 +66,7 @@ export default function PictureView({
   previewHash: string;
 }) {
   const { user } = useContext(AuthContext);
+  const { fullPictureInfo } = useContext(PicturesContext)
 
   const ref = useRef<HTMLDivElement>(null)
   const isVisible = useOnScreen(ref)
@@ -95,17 +96,13 @@ export default function PictureView({
 
   useEffect(() => {
     const fetch = async () => {
-      const dataFetch: pgFullPicture = (
-        await axios.get("/api/v1/picture", {
-          params: {
-            id,
-          },
-        })
-      ).data[0];
-      setLikesNumber(dataFetch.like_count ? dataFetch.like_count : 0);
-      setData(dataFetch);
-      setIsLiked(dataFetch.is_liked);
-      setLoading(false);
+      const pictureInfo = fullPictureInfo.find(p => p.id == id)
+      if(pictureInfo){
+        setLikesNumber(pictureInfo.like_count ? pictureInfo.like_count : 0);
+        setData(pictureInfo);
+        setIsLiked(pictureInfo.is_liked);
+        setLoading(false);
+      }
     };
     try {
       if(isVisible && !data)
@@ -113,7 +110,7 @@ export default function PictureView({
     } catch (e) {
       console.log("Screenshot data fetching problem: " + e);
     }
-  }, [id, isVisible, data]);
+  }, [id, isVisible, data, fullPictureInfo]);
 
   useEffect(() => {
     if (urlInputRef.current) {

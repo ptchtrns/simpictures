@@ -20,6 +20,7 @@ import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 import PicturePreviewView from "./PicturePreview";
 import PictureIcon from "./PictureIcon";
 import dynamic from "next/dynamic";
+import { pgFullPicture } from "@/app/types/data/pgPicture";
 
 const ResponsiveMasonry = dynamic(
   () => import("react-responsive-masonry").then((mod) => mod.ResponsiveMasonry),
@@ -34,19 +35,25 @@ const Masonry = dynamic(
   }
 );
 
-type PictureListItem = {
+export type PictureListItem = {
   id: number;
   is_published: boolean;
   user_id?: number;
   image: string;
   aspect_ratio: string;
   preview_hash: string;
+  username: string;
+  pfp_preview_hash: string;
+  pfp: string;
+  created_at: Date;
 };
 export const PicturesContext = createContext<{
   pictures: PictureListItem[];
   setPictures: Dispatch<SetStateAction<PictureListItem[]>>;
+  fullPictureInfo: pgFullPicture[];
   setPage: Dispatch<SetStateAction<number>>;
-}>({ pictures: [], setPictures: () => {}, setPage: () => {} });
+  setListStyle?: Dispatch<SetStateAction<"list" | "masonry">>;
+}>({ pictures: [], setPictures: () => {}, fullPictureInfo: [], setPage: () => {}, setListStyle: () => {} });
 
 export default function ListPictures({
   filter,
@@ -55,6 +62,7 @@ export default function ListPictures({
   inverted,
   multiplePictures = true,
   listStyle = "masonry",
+  setListStyle,
   previewId,
 }: {
   filter: string;
@@ -67,10 +75,12 @@ export default function ListPictures({
   inverted?: boolean;
   multiplePictures?: boolean;
   listStyle?: "list" | "masonry";
+  setListStyle?: Dispatch<SetStateAction<"list" | "masonry">>;
   previewId?: string;
 }) {
   const step = 18;
   const [pictures, setPictures] = useState<PictureListItem[]>([]);
+  const [fullPictureInfo, setFullPictureInfo] = useState<pgFullPicture[]>([])
   const [page, setPage] = useState<number>(0);
   const [isEnded, setIsEnded] = useState<boolean>(false);
   const fetchInProgressRef = useRef<boolean>(false);
@@ -98,6 +108,21 @@ export default function ListPictures({
         setIsEnded(true);
       } else {
         setPictures((prevPictures) => [...prevPictures, ...picturesFetch]);
+
+        const pictureIds = picturesFetch.map(p => p.id)
+
+        const fullPictureInfoFetch: pgFullPicture[] = (
+          await axios.get("/api/v1/picture", {
+            params: {
+              id: pictureIds
+            },
+            paramsSerializer: {
+              indexes: null
+            }
+          })
+        ).data;
+        
+        setFullPictureInfo(fullPictureInfoFetch)
       }
     } finally {
       fetchInProgressRef.current = false;
@@ -142,9 +167,11 @@ export default function ListPictures({
     <div style={{ overflowAnchor: "none" }}>
       <PicturesContext.Provider
         value={{
-          pictures: pictures,
-          setPictures: setPictures,
-          setPage: setPage,
+          pictures,
+          setPictures,
+          fullPictureInfo,
+          setPage,
+          setListStyle,
         }}
       >
         {
@@ -198,14 +225,10 @@ export default function ListPictures({
               <Masonry gutter="12px">
                 {
                   pictures.map((picture, index) => {
-                    const previewHash = picture.preview_hash;
-                    const dataURL = blurHashToDataURL(previewHash) || "";
                     return (
                       <PictureIcon
                         key={picture.id.toString() + "-" + index}
-                        image={picture.image}
-                        aspectRatio={picture.aspect_ratio}
-                        previewHash={dataURL}
+                        data={picture}
                       />
                     );
                   })
