@@ -122,7 +122,7 @@ export default function ListPictures({
           })
         ).data;
         
-        setFullPictureInfo(fullPictureInfoFetch)
+        setFullPictureInfo((prev) => [...prev, ...fullPictureInfoFetch])
       }
     } finally {
       fetchInProgressRef.current = false;

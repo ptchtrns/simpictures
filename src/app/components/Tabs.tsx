@@ -1,20 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { CSSProperties, MouseEvent, ReactNode } from "react";
+import { CSSProperties, MouseEvent, ReactNode, Ref } from "react";
 
 export const Tabs = ({
   className,
   children,
   gap = 12,
   style,
+  ref,
 }: {
   className?: string;
   children: ReactNode;
   gap?: number;
   style?: CSSProperties;
+  ref?: Ref<HTMLDivElement>;
 }) => {
-  return <div className={`w-full flex gap-${gap} ${className}`} style={style}>{children}</div>;
+  return <div className={`w-full flex gap-${gap} ${className}`} style={style} ref={ref}>{children}</div>;
 };
 
 export const Tab = ({
