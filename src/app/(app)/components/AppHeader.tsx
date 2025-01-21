@@ -66,6 +66,7 @@ import Modal from "@/app/components/Modal";
 import Changelog from "./Changelog";
 import viewChangelog from "@/app/actions/user/viewChangelog";
 import { NotificationImage } from "../notifications/NotificationsPage";
+import { useAppState } from "@/store/headerState";
 
 /**
  *
@@ -124,6 +125,8 @@ export default function AppHeader() {
     if (changelogViewed === false && changelogModal === true) viewChangelog();
   }, [changelogViewed, changelogModal]);
 
+  const setHeaderPosition = useAppState((state) => state.setValue);
+
   useEffect(() => {
     let prevScrollPos = window.scrollY || document.documentElement.scrollTop;
 
@@ -132,7 +135,7 @@ export default function AppHeader() {
         window.scrollY || document.documentElement.scrollTop;
       const change = (currentScrollPos - prevScrollPos) * 0.85;
       prevScrollPos = currentScrollPos;
-
+      
       setHeaderTop((headerTop) => {
         if (window.scrollY <= 0) {
           // safari scroll fix
@@ -145,6 +148,7 @@ export default function AppHeader() {
           return headerTop - change;
         }
       });
+      setHeaderPosition(headerTop)
       setOnTop(() => {
         if (window.scrollY != 0) return false;
         else return true;
@@ -158,7 +162,7 @@ export default function AppHeader() {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  });
+  }, [headerTop]);
 
   useEffect(() => {
     const handleResize = () => {

@@ -1,0 +1,11 @@
+import { create } from 'zustand';
+
+interface AppState {
+  value: number;
+  setValue: (newValue: number) => void;
+}
+
+export const useAppState = create<AppState>((set) => ({
+  value: 0,
+  setValue: (newValue) => set(() => ({ value: newValue })),
+}));
