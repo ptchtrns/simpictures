@@ -11,7 +11,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const picture: pgFullPicture = (await getFullPictureData([Number((await params).id)]))[0];
+  const picture: pgFullPicture = (
+    await getFullPictureData([Number((await params).id)])
+  )[0];
   if (!picture)
     return {
       title: `Picture not found`,

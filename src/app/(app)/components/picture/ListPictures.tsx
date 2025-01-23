@@ -26,13 +26,13 @@ const ResponsiveMasonry = dynamic(
   () => import("react-responsive-masonry").then((mod) => mod.ResponsiveMasonry),
   {
     ssr: false,
-  }
+  },
 );
 const Masonry = dynamic(
   () => import("react-responsive-masonry").then((mod) => mod.default),
   {
     ssr: false,
-  }
+  },
 );
 
 export type PictureListItem = {
@@ -53,7 +53,13 @@ export const PicturesContext = createContext<{
   fullPictureInfo: pgFullPicture[];
   setPage: Dispatch<SetStateAction<number>>;
   setListStyle?: Dispatch<SetStateAction<"list" | "masonry">>;
-}>({ pictures: [], setPictures: () => {}, fullPictureInfo: [], setPage: () => {}, setListStyle: () => {} });
+}>({
+  pictures: [],
+  setPictures: () => {},
+  fullPictureInfo: [],
+  setPage: () => {},
+  setListStyle: () => {},
+});
 
 export default function ListPictures({
   filter,
@@ -80,7 +86,7 @@ export default function ListPictures({
 }) {
   const step = 18;
   const [pictures, setPictures] = useState<PictureListItem[]>([]);
-  const [fullPictureInfo, setFullPictureInfo] = useState<pgFullPicture[]>([])
+  const [fullPictureInfo, setFullPictureInfo] = useState<pgFullPicture[]>([]);
   const [page, setPage] = useState<number>(0);
   const [isEnded, setIsEnded] = useState<boolean>(false);
   const fetchInProgressRef = useRef<boolean>(false);
@@ -109,20 +115,20 @@ export default function ListPictures({
       } else {
         setPictures((prevPictures) => [...prevPictures, ...picturesFetch]);
 
-        const pictureIds = picturesFetch.map(p => p.id)
+        const pictureIds = picturesFetch.map((p) => p.id);
 
         const fullPictureInfoFetch: pgFullPicture[] = (
           await axios.get("/api/v1/picture", {
             params: {
-              id: pictureIds
+              id: pictureIds,
             },
             paramsSerializer: {
-              indexes: null
-            }
+              indexes: null,
+            },
           })
         ).data;
-        
-        setFullPictureInfo((prev) => [...prev, ...fullPictureInfoFetch])
+
+        setFullPictureInfo((prev) => [...prev, ...fullPictureInfoFetch]);
       }
     } finally {
       fetchInProgressRef.current = false;
@@ -151,9 +157,11 @@ export default function ListPictures({
     return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
-
   /* This fixes resizing for masonry for some reason */
-  const [_windowWidth, setWindowWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 0); // eslint-disable-line @typescript-eslint/no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_windowWidth, setWindowWidth] = useState(
+    typeof window !== "undefined" ? window.innerWidth : 0,
+  );
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
@@ -174,8 +182,8 @@ export default function ListPictures({
           setListStyle,
         }}
       >
-        {
-          listStyle === "list" && pictures.map((picture, index) => {
+        {listStyle === "list" &&
+          pictures.map((picture, index) => {
             const previewHash = picture.preview_hash;
             const dataURL = blurHashToDataURL(previewHash) || "";
             if (submissionMode)
@@ -215,28 +223,23 @@ export default function ListPictures({
                   previewHash={dataURL}
                 />
               );
-          })
-        }
-        {
-          listStyle === "masonry" && (
-            <ResponsiveMasonry
-              columnsCountBreakPoints={{350: 1, 750: 2, 900: 3}}
-            >
-              <Masonry gutter="12px">
-                {
-                  pictures.map((picture, index) => {
-                    return (
-                      <PictureIcon
-                        key={picture.id.toString() + "-" + index}
-                        data={picture}
-                      />
-                    );
-                  })
-                }
-              </Masonry>
-            </ResponsiveMasonry>
-          ) 
-        }
+          })}
+        {listStyle === "masonry" && (
+          <ResponsiveMasonry
+            columnsCountBreakPoints={{ 350: 1, 750: 2, 900: 3 }}
+          >
+            <Masonry gutter="12px">
+              {pictures.map((picture, index) => {
+                return (
+                  <PictureIcon
+                    key={picture.id.toString() + "-" + index}
+                    data={picture}
+                  />
+                );
+              })}
+            </Masonry>
+          </ResponsiveMasonry>
+        )}
         {!isEnded && multiplePictures && (
           <div className="mt-24">
             <LoadingAnimationCircle />

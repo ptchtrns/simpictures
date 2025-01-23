@@ -10,7 +10,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return (
-    <HomePage />
-  );
+  return <HomePage />;
 }

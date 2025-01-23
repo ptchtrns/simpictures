@@ -1,8 +1,5 @@
-import { useState, useRef } from 'react';
-import {
-  faEnvelope,
-  faLink,
-} from '@fortawesome/free-solid-svg-icons'; // Update this based on your icon library
+import { useState, useRef } from "react";
+import { faEnvelope, faLink } from "@fortawesome/free-solid-svg-icons"; // Update this based on your icon library
 import {
   faFacebook,
   faBluesky,
@@ -12,29 +9,68 @@ import {
   faWhatsapp,
   faReddit,
   faTelegram,
-  faPinterest
-} from '@fortawesome/free-brands-svg-icons'
-import { RoundedButton, RoundedButtonLink } from './styledComponents/RoundedButton';
-import StyledInput from './styledComponents/StyledInput';
+  faPinterest,
+} from "@fortawesome/free-brands-svg-icons";
+import {
+  RoundedButton,
+  RoundedButtonLink,
+} from "./styledComponents/RoundedButton";
+import StyledInput from "./styledComponents/StyledInput";
 
-const ShareLinkComponent = ({ id, url, shareText = "Check this out!" }: { id: string, url: string, shareText: string }) => {
+const ShareLinkComponent = ({
+  id,
+  url,
+  shareText = "Check this out!",
+}: {
+  id: string;
+  url: string;
+  shareText: string;
+}) => {
   const urlInputRef = useRef(null);
-  const [displayLinkCopiedMessage, setDisplayLinkCopiedMessage] = useState(false);
+  const [displayLinkCopiedMessage, setDisplayLinkCopiedMessage] =
+    useState(false);
 
   const shareLinks = [
-    { href: `https://www.facebook.com/sharer/sharer.php?u=${url}`, icon: faFacebook },
-    { href: `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText)} ${url}`, icon: faBluesky },
-    { href: `https://twitter.com/intent/tweet?url=${url}&text=${encodeURIComponent(shareText)}`, icon: faTwitter },
-    { href: `https://threads.net/intent/post?text=${encodeURIComponent(shareText)} ${url}`, icon: faThreads },
-    { href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`, icon: faLinkedin },
-    { href: `https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareText}: ${url}`)}`, icon: faWhatsapp },
-    { href: `https://www.reddit.com/submit?url=${url}&title=${encodeURIComponent(shareText)}`, icon: faReddit },
-    { href: `https://t.me/share/url?url=${url}&text=${encodeURIComponent(shareText)}`, icon: faTelegram },
+    {
+      href: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+      icon: faFacebook,
+    },
+    {
+      href: `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText)} ${url}`,
+      icon: faBluesky,
+    },
+    {
+      href: `https://twitter.com/intent/tweet?url=${url}&text=${encodeURIComponent(shareText)}`,
+      icon: faTwitter,
+    },
+    {
+      href: `https://threads.net/intent/post?text=${encodeURIComponent(shareText)} ${url}`,
+      icon: faThreads,
+    },
+    {
+      href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
+      icon: faLinkedin,
+    },
+    {
+      href: `https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareText}: ${url}`)}`,
+      icon: faWhatsapp,
+    },
+    {
+      href: `https://www.reddit.com/submit?url=${url}&title=${encodeURIComponent(shareText)}`,
+      icon: faReddit,
+    },
+    {
+      href: `https://t.me/share/url?url=${url}&text=${encodeURIComponent(shareText)}`,
+      icon: faTelegram,
+    },
     {
       href: `https://pinterest.com/pin/create/button/?url=${url}&media=${url}/image.jpg&description=${encodeURIComponent(shareText)}`,
       icon: faPinterest,
     },
-    { href: `mailto:?subject=${encodeURIComponent(shareText)}&body=${url}`, icon: faEnvelope },
+    {
+      href: `mailto:?subject=${encodeURIComponent(shareText)}&body=${url}`,
+      icon: faEnvelope,
+    },
   ];
 
   const handleCopyLink = () => {

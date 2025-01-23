@@ -16,16 +16,20 @@ export default function ImageDisplay({
   previewHash: string;
   noRounded?: boolean;
   quality?: number;
-  onClick?: (e: MouseEvent<HTMLElement>) => void
+  onClick?: (e: MouseEvent<HTMLElement>) => void;
 }) {
   const src = `https://d1ikoftgz8tdc3.cloudfront.net/${image}.jpg`;
 
   const onClickHandler = (e: MouseEvent<HTMLElement>) => {
-    if(onClick) onClick(e)
-  }
+    if (onClick) onClick(e);
+  };
 
   return (
-    <div className={`w-full relative ${onClick && "cursor-pointer"}`} style={{ aspectRatio: aspectRatio }} onClick={onClickHandler}>
+    <div
+      className={`w-full relative ${onClick && "cursor-pointer"}`}
+      style={{ aspectRatio: aspectRatio }}
+      onClick={onClickHandler}
+    >
       <Image
         src={src}
         alt={alt}

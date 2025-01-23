@@ -19,9 +19,7 @@ import {
   faShare,
 } from "@fortawesome/free-solid-svg-icons";
 
-import {
-  RoundedButton,
-} from "@/app/components/styledComponents/RoundedButton";
+import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
 import PictureSkeleton from "./PictureSkeleton";
 
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
@@ -116,7 +114,11 @@ export default function UnpublishedPictureView({
                 />
               </div>
               <div className="mt-4">
-                <ShareLinkComponent id={id.toString()} url={`https://app.simpictures.com/picture/preview/${data.preview_uuid}`} shareText="Check out this picture!" />
+                <ShareLinkComponent
+                  id={id.toString()}
+                  url={`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}
+                  shareText="Check out this picture!"
+                />
               </div>
               <StyledButton
                 text="Ok"

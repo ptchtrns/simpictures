@@ -66,10 +66,10 @@ export default function PictureView({
   previewHash: string;
 }) {
   const { user } = useContext(AuthContext);
-  const { fullPictureInfo } = useContext(PicturesContext)
+  const { fullPictureInfo } = useContext(PicturesContext);
 
-  const ref = useRef<HTMLDivElement>(null)
-  const isVisible = useOnScreen(ref)
+  const ref = useRef<HTMLDivElement>(null);
+  const isVisible = useOnScreen(ref);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullPicture | null>();
@@ -77,7 +77,7 @@ export default function PictureView({
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
-  const [fullscreen, setFullscreen] = useState(false)
+  const [fullscreen, setFullscreen] = useState(false);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -97,8 +97,8 @@ export default function PictureView({
 
   useEffect(() => {
     const fetch = async () => {
-      const pictureInfo = fullPictureInfo.find(p => p.id == id)
-      if(pictureInfo){
+      const pictureInfo = fullPictureInfo.find((p) => p.id == id);
+      if (pictureInfo) {
         setLikesNumber(pictureInfo.like_count ? pictureInfo.like_count : 0);
         setData(pictureInfo);
         setIsLiked(pictureInfo.is_liked);
@@ -106,8 +106,7 @@ export default function PictureView({
       }
     };
     try {
-      if(isVisible && !data)
-        fetch();
+      if (isVisible && !data) fetch();
     } catch (e) {
       console.log("Screenshot data fetching problem: " + e);
     }
@@ -121,7 +120,11 @@ export default function PictureView({
 
   return (
     <>
-      <div className="block-element with-border mb-4" id={`picture-${id.toString()}`} ref={ref}>
+      <div
+        className="block-element with-border mb-4"
+        id={`picture-${id.toString()}`}
+        ref={ref}
+      >
         {!loading && data ? (
           <>
             <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
@@ -135,7 +138,11 @@ export default function PictureView({
                 />
               </div>
               <div className="mt-4">
-                <ShareLinkComponent id={id.toString()} url={`https://app.simpictures.com/picture/${data.id}`} shareText="Check out this picture!" />
+                <ShareLinkComponent
+                  id={id.toString()}
+                  url={`https://app.simpictures.com/picture/${data.id}`}
+                  shareText="Check out this picture!"
+                />
               </div>
               <h3 className="mb-2 mt-5">License information</h3>
               {data.usage_outside && (
@@ -254,7 +261,7 @@ export default function PictureView({
                 className="text-white mt-4 inline-block"
               />
             </Modal>
-            {fullscreen &&
+            {fullscreen && (
               <Modal isOpen={fullscreen} setIsOpen={setFullscreen}>
                 <ImageDisplay
                   image={data.image}
@@ -263,7 +270,7 @@ export default function PictureView({
                   previewHash={previewHash}
                 />
               </Modal>
-              }
+            )}
             <ImageDisplay
               image={data.image}
               alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
@@ -410,14 +417,14 @@ export default function PictureView({
                         )}
                       </span>
                     </span>
-                    {data.description &&
-                        <ReadMore maxLines={2}>
+                    {data.description && (
+                      <ReadMore maxLines={2}>
                         <SanitizeContent
                           data={data.description as string}
                           className="text-md block my-2"
                         />
                       </ReadMore>
-                    }
+                    )}
                     {data.addons && data.addons.length > 0 && (
                       <div className="mt-2">
                         {data.addons.map(
@@ -434,7 +441,8 @@ export default function PictureView({
                     )}
                   </div>
                   <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-4">
-                    {data.departure_airport_icao && data.arrival_airport_icao && (
+                    {data.departure_airport_icao &&
+                      data.arrival_airport_icao && (
                         <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
                           <div className="flex items-center gap-2">
                             <div className="max-w-[40%] overflow-hidden inline-block">
@@ -479,10 +487,7 @@ export default function PictureView({
                     <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
                       {data.aircraft_registration && (
                         <>
-                          <Link
-                            href=""
-                            className="text-xl font-bold block"
-                          >
+                          <Link href="" className="text-xl font-bold block">
                             {data.aircraft_registration}
                           </Link>{" "}
                         </>
@@ -506,7 +511,11 @@ export default function PictureView({
                         </>
                       )}
                       <div>
-                        <span>{(data.airline_name && `Operated by ${data.airline_name}`) ?? "Private operator"}</span>
+                        <span>
+                          {(data.airline_name &&
+                            `Operated by ${data.airline_name}`) ??
+                            "Private operator"}
+                        </span>
                       </div>
                     </div>
                   </div>

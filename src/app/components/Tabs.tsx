@@ -16,7 +16,15 @@ export const Tabs = ({
   style?: CSSProperties;
   ref?: Ref<HTMLDivElement>;
 }) => {
-  return <div className={`w-full flex gap-${gap} ${className}`} style={style} ref={ref}>{children}</div>;
+  return (
+    <div
+      className={`w-full flex gap-${gap} ${className}`}
+      style={style}
+      ref={ref}
+    >
+      {children}
+    </div>
+  );
 };
 
 export const Tab = ({
@@ -63,5 +71,5 @@ export const Tab = ({
 };
 
 export const TabFiller = () => {
-  return <div className="flex-grow"></div>
-}
+  return <div className="flex-grow"></div>;
+};

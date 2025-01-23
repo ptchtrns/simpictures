@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import ListPictures from "./components/picture/ListPictures";
 import { createContext, Dispatch, SetStateAction, useState } from "react";
@@ -14,9 +14,9 @@ export const HomeTabsContext = createContext<{
 });
 
 const HomePage = () => {
-  const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry")
+  const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
 
-  return(
+  return (
     <div>
       <div>
         <ImageDisplay
@@ -27,12 +27,16 @@ const HomePage = () => {
           noRounded
         />
       </div>
-      <HomeTabsContext.Provider value={{listStyle,setListStyle}}>
+      <HomeTabsContext.Provider value={{ listStyle, setListStyle }}>
         <HomeTabs />
-        <ListPictures filter={JSON.stringify({ is_published: true })} listStyle={listStyle} setListStyle={setListStyle} />
+        <ListPictures
+          filter={JSON.stringify({ is_published: true })}
+          listStyle={listStyle}
+          setListStyle={setListStyle}
+        />
       </HomeTabsContext.Provider>
     </div>
-  )
-}
+  );
+};
 
-export default HomePage
+export default HomePage;

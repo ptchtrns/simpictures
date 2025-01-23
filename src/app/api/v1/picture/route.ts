@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
     if (ids.some((id) => isNaN(id))) {
       return NextResponse.json(
         { error: "Invalid ID format. All IDs must be numbers." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -26,8 +26,7 @@ export async function GET(req: NextRequest) {
     console.error("Error fetching picture data:", error);
     return NextResponse.json(
       { error: "Internal Server Error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
-

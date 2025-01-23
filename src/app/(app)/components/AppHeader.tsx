@@ -135,7 +135,7 @@ export default function AppHeader() {
         window.scrollY || document.documentElement.scrollTop;
       const change = (currentScrollPos - prevScrollPos) * 0.85;
       prevScrollPos = currentScrollPos;
-      
+
       setHeaderTop((headerTop) => {
         if (window.scrollY <= 0) {
           // safari scroll fix
@@ -148,7 +148,7 @@ export default function AppHeader() {
           return headerTop - change;
         }
       });
-      setHeaderPosition(headerTop)
+      setHeaderPosition(headerTop);
       setOnTop(() => {
         if (window.scrollY != 0) return false;
         else return true;
@@ -162,7 +162,7 @@ export default function AppHeader() {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [headerTop]);
+  }, [headerTop, setHeaderPosition]);
 
   useEffect(() => {
     const handleResize = () => {

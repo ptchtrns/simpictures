@@ -45,7 +45,11 @@ const Member = ({
       <Modal isOpen={shareModal} setIsOpen={setShareModal}>
         <h2>Share</h2>
         <div className="my-4">
-          <ShareLinkComponent id={`member`} url={`https://app.simpictures.com/member/${userObject.username}`} shareText={`Check out ${userObject.username} on SimPictures!`} />
+          <ShareLinkComponent
+            id={`member`}
+            url={`https://app.simpictures.com/member/${userObject.username}`}
+            shareText={`Check out ${userObject.username} on SimPictures!`}
+          />
         </div>
         <StyledButton
           text="Ok"
