@@ -212,7 +212,7 @@ export default function AppHeader() {
     <>
       <TopLoadingBar />
       <header
-        className={`w-full hidden md:block py-3 fixed backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] x-10 z-[20] px-1.5 sm:px-12 xl:px-48 2xl:px-56`}
+        className={`w-full hidden md:block py-3 fixed bg-bw6 dark:bg-bw0 x-10 z-[20] px-1.5 sm:px-12 xl:px-48 2xl:px-56`}
         style={{ top: headerTop + "px" }}
       >
         <div className={`flex items-center 2xl:max-w-[1300px] 2xl:mx-auto`}>

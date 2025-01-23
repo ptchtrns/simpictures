@@ -79,7 +79,7 @@ export default function ListComments({
   }, [pictureId, skip, commentsNumber, step]);
 
   return (
-    <div className="mt-1">
+    <div className={`${user ? "mt-2 mb-4" : "mb-3"} mx-6`}>
       <CommentFormContext.Provider
         value={{
           addedReply: addedReply,
@@ -92,8 +92,8 @@ export default function ListComments({
           setEditText: setEditText,
         }}
       >
-        <div className="mt-1">
-          <div className="mx-4">
+        <div className="">
+          <div className="">
             {commentsNumber === 0 && (
               <>
                 <p className="text-color-secondary ml-4 mb-10 mt-6">

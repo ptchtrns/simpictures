@@ -77,6 +77,7 @@ export default function PictureView({
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
+  const [fullscreen, setFullscreen] = useState(false)
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -253,13 +254,24 @@ export default function PictureView({
                 className="text-white mt-4 inline-block"
               />
             </Modal>
+            {fullscreen &&
+              <Modal isOpen={fullscreen} setIsOpen={setFullscreen}>
+                <ImageDisplay
+                  image={data.image}
+                  alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
+                  aspectRatio={data.aspect_ratio}
+                  previewHash={previewHash}
+                />
+              </Modal>
+              }
             <ImageDisplay
               image={data.image}
               alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
               aspectRatio={data.aspect_ratio}
               previewHash={previewHash}
+              onClick={() => setFullscreen(true)}
             />
-            <div className="pb-2">
+            <div className="">
               <div className="px-6 pt-4">
                 <div className="relative">
                   <div className="flex flex-col sm:flex-row">

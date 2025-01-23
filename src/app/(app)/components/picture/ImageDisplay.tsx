@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { MouseEvent } from "react";
 
 export default function ImageDisplay({
   image,
@@ -7,6 +8,7 @@ export default function ImageDisplay({
   previewHash,
   noRounded,
   quality = 100,
+  onClick,
 }: {
   image: string;
   alt: string;
@@ -14,11 +16,16 @@ export default function ImageDisplay({
   previewHash: string;
   noRounded?: boolean;
   quality?: number;
+  onClick?: (e: MouseEvent<HTMLElement>) => void
 }) {
   const src = `https://d1ikoftgz8tdc3.cloudfront.net/${image}.jpg`;
 
+  const onClickHandler = (e: MouseEvent<HTMLElement>) => {
+    if(onClick) onClick(e)
+  }
+
   return (
-    <div className={`w-full relative`} style={{ aspectRatio: aspectRatio }}>
+    <div className={`w-full relative ${onClick && "cursor-pointer"}`} style={{ aspectRatio: aspectRatio }} onClick={onClickHandler}>
       <Image
         src={src}
         alt={alt}

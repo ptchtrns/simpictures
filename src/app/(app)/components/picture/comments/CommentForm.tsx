@@ -136,7 +136,7 @@ export default function CommentForm({
         id="reply_to_id"
         value={commentFormContext.replyTo ? commentFormContext.replyTo.id : ""}
       />
-      <div className="mx-3">
+      <div>
         <span className="">
           {commentFormContext.replyTo && (
             <button
@@ -161,10 +161,10 @@ export default function CommentForm({
             </button>
           )}
         </span>
-        <div className="flex flex-row items-start mt-4 with-rounded with-border with-background w-3/4">
+        <div className="bg-bw0half flex flex-row items-start mt-4 with-rounded with-border">
           <TextareaAutosize
-            className="bg-transparent grow pl-4 pr-8 py-2 rounded-2xl resize-none outline-none min-h-14"
-            placeholder="Write a comment"
+            className="bg-transparent grow pl-4 pr-8 py-3.5 rounded-xl resize-none outline-none min-h-14"
+            placeholder="Leave a comment..."
             name="comment"
             id="comment"
             value={commentValue}
@@ -175,7 +175,7 @@ export default function CommentForm({
               }
             }}
           />
-          <button className="bg-bmain border-2 border-bd1 rounded-xl text-sm text-white py-2 px-3 m-1">
+          <button className="text-bmain p-4">
             <FontAwesomeIcon icon={faPaperPlane} />
           </button>
         </div>
