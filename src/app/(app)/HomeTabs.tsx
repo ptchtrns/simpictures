@@ -6,7 +6,7 @@ import { faGrip, faGripLines } from "@fortawesome/free-solid-svg-icons";
 import { useAppState } from "@/store/headerState";
 
 const HomeTabs = () => {
-  const { listStyle, setListStyle } = useContext(HomeTabsContext);
+  const { listOption, setListOption, listStyle, setListStyle } = useContext(HomeTabsContext);
   const headerPosition = useAppState((state) => state.value);
   return (
     <div
@@ -15,13 +15,12 @@ const HomeTabs = () => {
         top: headerPosition + "px",
         left: "0",
         right: "0",
-        paddingTop: "66px",
-        marginTop: "-66px",
       }}
       className="backdrop-blur-3xl bg-bw6 dark:bg-bw0 z-[5]"
     >
-      <Tabs className={`mb-4`} gap={3}>
-        <Tab active={true}>Newest</Tab>
+      <Tabs className={`mb-4 pt-2`} gap={6}>
+        <Tab active={listOption === "newest"} onClick={() => setListOption("newest")}>Newest</Tab>
+        <Tab active={listOption === "highlighted"} onClick={() => setListOption("highlighted")}>Highlighted</Tab>
         <TabFiller />
         <Tab onClick={() => setListStyle("list")} active={listStyle === "list"}>
           <FontAwesomeIcon icon={faGripLines} />

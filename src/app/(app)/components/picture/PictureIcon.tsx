@@ -18,7 +18,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
     >
       <ImageDisplay
         image={data.image}
-        alt={`123123`} /* ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string} */
+        alt={`Picture by ${data.username}`} /*  */
         aspectRatio={data.aspect_ratio}
         previewHash={dataURL}
         quality={5}

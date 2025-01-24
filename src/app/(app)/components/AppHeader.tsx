@@ -148,7 +148,7 @@ export default function AppHeader() {
           return headerTop - change;
         }
       });
-      setHeaderPosition(headerTop);
+      setHeaderPosition(headerTop+62); // 66px is height of the header
       setOnTop(() => {
         if (window.scrollY != 0) return false;
         else return true;

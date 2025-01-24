@@ -3,7 +3,7 @@
 import ImageDisplay from "./ImageDisplay";
 import Image from "next/image";
 import Link from "next/link";
-import { UIEvent, useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -79,6 +79,7 @@ export default function PictureView({
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [calculatedAspectRatio, setCalculatedAspectRatio] = useState(0)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [fullscreenScale, setFullscreenScale] = useState(1)
 
   const menuButtonRef = useRef(null);
