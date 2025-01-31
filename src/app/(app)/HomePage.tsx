@@ -1,10 +1,11 @@
 "use client";
 
 import ListPictures from "./components/picture/ListPictures";
-import { createContext, Dispatch, SetStateAction, useState } from "react";
+import { createContext, Dispatch, SetStateAction, useEffect, useState } from "react";
 import HomeTabs from "./HomeTabs";
 import ImageDisplay from "./components/picture/ImageDisplay";
 import { Tab, Tabs } from "../components/Tabs";
+import axios from "axios";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -21,10 +22,19 @@ export const HomeTabsContext = createContext<{
 const HomePage = () => {
   const [listOption, setListOption] = useState<"newest" | "highlighted">("newest")
   const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
+  const [networkEvents, setNetworkEvents] = useState([])
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      const newEvents = await axios.get("/api/v1/events/vatsim")
+      setNetworkEvents(newEvents.data)
+    }
+
+    fetchEvents()
+  })
 
   return (
     <div>
-      <h2>Highlighted</h2>
       <div className="block-element with-border with-rounded">
         <ImageDisplay
           image={"4e424b37-4094-4383-acde-f6b0c06a3dd4"}
@@ -54,7 +64,11 @@ const HomePage = () => {
         <Tab>Infinite Flight</Tab>
       </Tabs>
       <div className="block-element with-border with-rounded p-4">
-        
+        {networkEvents.map((networkEvent: any, index: number) => (
+          <div key={"event-"+index}>
+            {networkEvent.link}
+          </div>
+        ))}
       </div>
       <HomeTabsContext.Provider value={{ listOption, setListOption, listStyle, setListStyle }}>
         <HomeTabs />
