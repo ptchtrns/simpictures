@@ -9,7 +9,8 @@ export async function GET() {
     const token = await axios.post(openIdConfig.token_endpoint, {
         grant_type: 'client_credentials',
         client_id: '1784e281-fe3e-48f3-8062-efa11780c01f',
-        client_secret: 'HHOMvLQsaKUU4SSFSHlv8mFpDKbggGIP'
+        client_secret: 'HHOMvLQsaKUU4SSFSHlv8mFpDKbggGIP',
+        scope: ""
     }).then(res => res.data);
     console.log('Got client token:', token);
     return NextResponse.json({ result: "Success" }, { status: 200 });
