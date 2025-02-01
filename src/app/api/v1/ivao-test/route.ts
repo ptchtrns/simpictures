@@ -1,9 +1,9 @@
 import axios from "axios";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
 const OPENID_URL = 'https://api.ivao.aero/.well-known/openid-configuration';
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     const openIdConfig = await axios.get(OPENID_URL).then(res => res.data);
     const token = await axios.post(openIdConfig.token_endpoint, {
