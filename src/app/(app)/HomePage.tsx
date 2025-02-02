@@ -22,16 +22,20 @@ export const HomeTabsContext = createContext<{
 const HomePage = () => {
   const [listOption, setListOption] = useState<"newest" | "highlighted">("newest")
   const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
-  const [networkEvents, setNetworkEvents] = useState([])
+  const [networkChosen, setNetworkChonsen] = useState<"vatsim" | "ivao">("vatsim")
+  const [vatsimEvents, setVatsimEvents] = useState([])
+  const [ivaoEvents, setIvaoEvents] = useState([])
 
   useEffect(() => {
     const fetchEvents = async () => {
-      const newEvents = await axios.get("/api/v1/events/vatsim")
-      setNetworkEvents(newEvents.data)
+      const newVatsimEvents = await axios.get("/api/v1/events/vatsim")
+      setVatsimEvents(newVatsimEvents.data)
+      const newIvaoEvents = await axios.get("/api/v1/events/ivao")
+      setIvaoEvents(newIvaoEvents.data)
     }
 
     fetchEvents()
-  })
+  }, [])
 
   return (
     <div>
@@ -56,17 +60,19 @@ const HomePage = () => {
       <div className="block-element with-border with-rounded p-4">
         
       </div>
-      <h2>Events</h2>
       <Tabs gap={6}>
-        <Tab>All</Tab>
-        <Tab>VATSIM</Tab>
-        <Tab>IVAO</Tab>
-        <Tab>Infinite Flight</Tab>
+        <Tab active={networkChosen === "vatsim"} onClick={() => setNetworkChonsen("vatsim")}>VATSIM</Tab>
+        <Tab active={networkChosen === "ivao"} onClick={() => setNetworkChonsen("ivao")}>IVAO</Tab>
       </Tabs>
       <div className="block-element with-border with-rounded p-4">
-        {networkEvents.map((networkEvent: any, index: number) => (
-          <div key={"event-"+index}>
+        {networkChosen === "vatsim" && vatsimEvents.map((networkEvent: any, index: number) => (
+          <div key={"vatsim-event-"+index}>
             {networkEvent.link}
+          </div>
+        ))}
+        {networkChosen === "ivao" && ivaoEvents.map((networkEvent: any, index: number) => (
+          <div key={"ivao-event-"+index}>
+            {networkEvent.infoUrl}
           </div>
         ))}
       </div>

@@ -1,7 +1,7 @@
 import axios from "axios";
 import { NextResponse } from "next/server";
 
-export const revalidate = 300;
+export const revalidate = 1200;
 
 export async function GET() {
   try {
