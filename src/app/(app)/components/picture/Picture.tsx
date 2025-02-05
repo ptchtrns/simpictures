@@ -517,13 +517,15 @@ export default function PictureView({
                               </span>
                             </div>
                           </div>
-                          {data.flight_time && data.flight_time >= 0 && (
+                          {data.flight_time && data.flight_time > 0 ? (
                             <span className="block">
                               {convertZuluToFullTime(
                                 data.flight_time.toString(),
                               )}
                               , {data.flight_distance}nm
                             </span>
+                          ) : (
+                            <></>
                           )}
                         </div>
                       )}
@@ -549,7 +551,8 @@ export default function PictureView({
                             {data.airline_callsign}
                           </span>
                           <span className="text-xl font-bold">
-                            {data.callsign} ({data.flight_number})
+                            {data.callsign}{" "}
+                            {data.flight_number && `(${data.flight_number})`}
                           </span>
                         </>
                       )}

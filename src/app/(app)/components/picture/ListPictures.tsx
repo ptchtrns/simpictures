@@ -71,6 +71,7 @@ export default function ListPictures({
   setListStyle,
   previewId,
   highlighted = false,
+  onResetFetch,
 }: {
   filter: string;
   isPublished?:
@@ -85,6 +86,7 @@ export default function ListPictures({
   setListStyle?: Dispatch<SetStateAction<"list" | "masonry">>;
   previewId?: string;
   highlighted?: boolean;
+  onResetFetch?: (resetFetch: () => void) => void;
 }) {
   const step = 18;
   const [pictures, setPictures] = useState<PictureListItem[]>([]);
@@ -92,14 +94,6 @@ export default function ListPictures({
   const [page, setPage] = useState<number>(0);
   const [isEnded, setIsEnded] = useState<boolean>(false);
   const fetchInProgressRef = useRef<boolean>(false);
-
-  useEffect(() => {
-    setPictures([]);
-    setFullPictureInfo([]);
-    setPage(0);
-    setIsEnded(false);
-    fetchInProgressRef.current = false;
-  }, [highlighted]);
 
   const fetchNextPage = useCallback(async () => {
     if (fetchInProgressRef.current) return;
@@ -145,6 +139,19 @@ export default function ListPictures({
       fetchInProgressRef.current = false;
     }
   }, [page, filter, isPublished, inverted, previewId, highlighted]);
+
+  const resetFetch = useCallback(() => {
+    setPictures([]);
+    setPage(0);
+    setIsEnded(false);
+    fetchInProgressRef.current = false;
+  }, []);
+
+  useEffect(() => {
+    if (onResetFetch) {
+      onResetFetch(resetFetch);
+    }
+  }, [onResetFetch, resetFetch]);
 
   useEffect(() => {
     if (!isEnded && !fetchInProgressRef.current) {

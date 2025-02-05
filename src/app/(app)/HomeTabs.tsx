@@ -6,8 +6,13 @@ import { faGrip, faGripLines } from "@fortawesome/free-solid-svg-icons";
 import { useAppState } from "@/store/headerState";
 
 const HomeTabs = () => {
-  const { listOption, setListOption, listStyle, setListStyle } =
-    useContext(HomeTabsContext);
+  const {
+    listOption,
+    setListOption,
+    listStyle,
+    setListStyle,
+    triggerResetFetch,
+  } = useContext(HomeTabsContext);
   const headerPosition = useAppState((state) => state.value);
   return (
     <div
@@ -22,13 +27,19 @@ const HomeTabs = () => {
       <Tabs className={`mb-4 pt-2`} gap={6}>
         <Tab
           active={listOption === "newest"}
-          onClick={() => setListOption("newest")}
+          onClick={() => {
+            setListOption("newest");
+            triggerResetFetch();
+          }}
         >
           Newest
         </Tab>
         <Tab
           active={listOption === "highlighted"}
-          onClick={() => setListOption("highlighted")}
+          onClick={() => {
+            setListOption("highlighted");
+            triggerResetFetch();
+          }}
         >
           Highlighted
         </Tab>

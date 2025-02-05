@@ -97,7 +97,7 @@ export default function PicturePreviewView({
                               )}
                               fill
                               alt="profile picture"
-                              quality={100}
+                              quality={20}
                               className="rounded-full"
                             />
                           </div>
