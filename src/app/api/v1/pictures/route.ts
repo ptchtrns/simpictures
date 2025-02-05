@@ -5,6 +5,7 @@ import { internal_checkAuth } from "@/lib/internalCheckAuth";
 type PicturesFilter = {
   id?: number;
   user_id?: number;
+  highlighed?: boolean;
 };
 
 export async function GET(req: NextRequest) {
@@ -20,6 +21,7 @@ export async function GET(req: NextRequest) {
       user_id: searchParams.has("user_id")
         ? parseInt(searchParams.get("user_id") as string, 10)
         : undefined,
+      highlighed: searchParams.get("highlighted") === "true",
     };
     let isPublished =
       (searchParams.get("isPublished") as
@@ -88,7 +90,16 @@ export async function GET(req: NextRequest) {
         u.pfp_preview_hash,
         u.pfp,
         picture.created_at
-      FROM pictures AS picture
+      ${
+        filter.highlighed
+          ? `
+          FROM highlighted_pictures AS hp
+          JOIN pictures AS picture ON hp.picture_id = picture.id
+        `
+          : `
+          FROM pictures AS picture
+        `
+      }
       LEFT JOIN users AS u ON picture.user_id = u.id`;
     if (conditions.length > 0) {
       query += ` WHERE ${conditions.join(" AND ")}`;

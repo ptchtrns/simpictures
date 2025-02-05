@@ -6,8 +6,6 @@ import pgConnect from "@/lib/pgConnect";
 
 export default async function getFullPictureData(id: number[]) {
   const client = await pgConnect();
-
-  console.log(id);
   const user = await internal_checkAuth();
 
   // Build base query

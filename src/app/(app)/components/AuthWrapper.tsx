@@ -1,6 +1,5 @@
 "use client";
 
-import checkAuth from "@/app/actions/auth/checkAuth";
 import CheckAuth from "@/lib/types/CheckAuth";
 import axios from "axios";
 import {
@@ -25,7 +24,7 @@ const AuthWrapper = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const user = await axios.get("/api/v1/me")
+        const user = await axios.get("/api/v1/me");
         setUser(user.data);
       } catch (error) {
         console.error("Error fetching user", error);

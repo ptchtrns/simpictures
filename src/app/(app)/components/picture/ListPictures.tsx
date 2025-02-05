@@ -70,6 +70,7 @@ export default function ListPictures({
   listStyle = "masonry",
   setListStyle,
   previewId,
+  highlighted = false,
 }: {
   filter: string;
   isPublished?:
@@ -83,6 +84,7 @@ export default function ListPictures({
   listStyle?: "list" | "masonry";
   setListStyle?: Dispatch<SetStateAction<"list" | "masonry">>;
   previewId?: string;
+  highlighted?: boolean;
 }) {
   const step = 18;
   const [pictures, setPictures] = useState<PictureListItem[]>([]);
@@ -90,6 +92,14 @@ export default function ListPictures({
   const [page, setPage] = useState<number>(0);
   const [isEnded, setIsEnded] = useState<boolean>(false);
   const fetchInProgressRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    setPictures([]);
+    setFullPictureInfo([]);
+    setPage(0);
+    setIsEnded(false);
+    fetchInProgressRef.current = false;
+  }, [highlighted]);
 
   const fetchNextPage = useCallback(async () => {
     if (fetchInProgressRef.current) return;
@@ -105,6 +115,7 @@ export default function ListPictures({
             isPublished,
             inverted,
             preview_id: previewId,
+            highlighted,
             ...JSON.parse(filter),
           },
         })
@@ -133,7 +144,7 @@ export default function ListPictures({
     } finally {
       fetchInProgressRef.current = false;
     }
-  }, [page, filter, isPublished, inverted, previewId]);
+  }, [page, filter, isPublished, inverted, previewId, highlighted]);
 
   useEffect(() => {
     if (!isEnded && !fetchInProgressRef.current) {
@@ -225,9 +236,7 @@ export default function ListPictures({
               );
           })}
         {listStyle === "masonry" && (
-          <ResponsiveMasonry
-            columnsCountBreakPoints={{ 350: 2, 900: 3 }}
-          >
+          <ResponsiveMasonry columnsCountBreakPoints={{ 350: 2, 900: 3 }}>
             <Masonry gutter="12px">
               {pictures.map((picture, index) => {
                 return (

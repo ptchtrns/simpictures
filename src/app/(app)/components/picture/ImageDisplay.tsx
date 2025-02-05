@@ -9,6 +9,7 @@ export default function ImageDisplay({
   noRounded,
   quality = 100,
   onClick,
+  priority = false,
 }: {
   image: string;
   alt: string;
@@ -17,6 +18,7 @@ export default function ImageDisplay({
   noRounded?: boolean;
   quality?: number;
   onClick?: (e: MouseEvent<HTMLElement>) => void;
+  priority?: boolean;
 }) {
   const src = `https://d1ikoftgz8tdc3.cloudfront.net/${image}.jpg`;
 
@@ -38,6 +40,7 @@ export default function ImageDisplay({
         placeholder="blur"
         blurDataURL={previewHash}
         quality={quality}
+        priority={priority}
       />
     </div>
   );

@@ -78,9 +78,9 @@ export default function PictureView({
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
-  const [calculatedAspectRatio, setCalculatedAspectRatio] = useState(0)
+  const [calculatedAspectRatio, setCalculatedAspectRatio] = useState(0);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [fullscreenScale, setFullscreenScale] = useState(1)
+  const [fullscreenScale, setFullscreenScale] = useState(1);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -103,8 +103,10 @@ export default function PictureView({
       const pictureInfo = fullPictureInfo.find((p) => p.id == id);
       if (pictureInfo) {
         setLikesNumber(pictureInfo.like_count ? pictureInfo.like_count : 0);
-        const [widthRatio, heightRatio] = pictureInfo?.aspect_ratio.split('/').map(Number);
-        setCalculatedAspectRatio(widthRatio / heightRatio); 
+        const [widthRatio, heightRatio] = pictureInfo?.aspect_ratio
+          .split("/")
+          .map(Number);
+        setCalculatedAspectRatio(widthRatio / heightRatio);
         setData(pictureInfo);
         setIsLiked(pictureInfo.is_liked);
         setLoading(false);
@@ -122,7 +124,6 @@ export default function PictureView({
       urlInputRef.current.focus();
     }
   }, [attributionModal]);
-
 
   // Fullscreen view stuff
   useEffect(() => {
@@ -148,10 +149,6 @@ export default function PictureView({
 
     return () => window.removeEventListener("keydown", escTrigger);
   }, [setFullscreen]);
-
-  useEffect(() => {
-    console.log(fullscreenScale)
-  }, [fullscreenScale])
 
   return (
     <>
@@ -297,8 +294,17 @@ export default function PictureView({
               />
             </Modal>
             {fullscreen && (
-              <div className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg z-[20] cursor-pointer flex justify-center items-center overflow-hidden`} onClick={() => setFullscreen(false)}>
-                <div style={{ width: `calc(${calculatedAspectRatio}*80vh)`, maxWidth: "98vw", scale: fullscreenScale }}>
+              <div
+                className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg z-[20] cursor-pointer flex justify-center items-center overflow-hidden`}
+                onClick={() => setFullscreen(false)}
+              >
+                <div
+                  style={{
+                    width: `calc(${calculatedAspectRatio}*80vh)`,
+                    maxWidth: "98vw",
+                    scale: fullscreenScale,
+                  }}
+                >
                   <ImageDisplay
                     image={data.image}
                     alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
