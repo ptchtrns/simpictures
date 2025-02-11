@@ -57,7 +57,7 @@ const Changelog = () => {
       <p className="mt-6 mb-4">
         Thank you for being part of the community, and enjoy the new features!
         You can read the whole changelog{" "}
-        <StyledLink href="https://simpictures.com/blog/675b461a4ebe10668eb4a5c3">
+        <StyledLink href="/blog/675b461a4ebe10668eb4a5c3">
           here
         </StyledLink>
         .

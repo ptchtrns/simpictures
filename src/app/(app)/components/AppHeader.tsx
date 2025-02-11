@@ -251,13 +251,13 @@ export default function AppHeader() {
           </div>
           <div className="relative hidden md:flex text-color-secondary mr-auto">
             <Link
-              href="https://simpictures.com/blog/"
+              href="/blog/"
               className="text-md ml-8 hover:text-bw1 dark:hover:text-white"
             >
               Blog
             </Link>
             <Link
-              href="https://simpictures.com/docs/"
+              href="/docs/"
               className="text-md ml-8 mr-8 hover:text-bw1 dark:hover:text-white"
             >
               About
@@ -328,13 +328,13 @@ export default function AppHeader() {
             ref={menuButtonRef}
           >
             <Link
-              href="https://simpictures.com/blog/"
+              href="/blog/"
               className="text-md py-2 block hover:text-bw1 dark:hover:text-white"
             >
               Blog
             </Link>
             <Link
-              href="https://simpictures.com/docs/"
+              href="/docs/"
               className="text-md py-2 block hover:text-bw1 dark:hover:text-white"
             >
               About
@@ -656,7 +656,7 @@ export default function AppHeader() {
                 </Link>
               )}
               <Link
-                href="https://simpictures.com/blog/"
+                href="/blog/"
                 onClick={() => setMobileMenu(false)}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
               >
@@ -664,7 +664,7 @@ export default function AppHeader() {
                 <span>Blog</span>
               </Link>
               <Link
-                href="https://simpictures.com/docs/"
+                href="/docs/"
                 onClick={() => setMobileMenu(false)}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
               >

@@ -12,7 +12,7 @@ export default function NotFound() {
           Go to the app.
         </StyledLink>
         <StyledLink
-          href="https://simpictures.com/"
+          href="/"
           className="mt-4 block"
           withIcon
         >

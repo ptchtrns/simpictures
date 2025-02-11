@@ -152,7 +152,7 @@ export default function SignUpForm() {
         >
           I agree to{" "}
           <StyledLink
-            href="https://simpictures.com/docs/terms"
+            href="/docs/terms"
             withIcon
             isExternal
           >
@@ -160,7 +160,7 @@ export default function SignUpForm() {
           </StyledLink>{" "}
           and{" "}
           <StyledLink
-            href="https://simpictures.com/docs/privacy"
+            href="/docs/privacy"
             withIcon
             isExternal
           >

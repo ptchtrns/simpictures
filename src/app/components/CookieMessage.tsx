@@ -25,7 +25,7 @@ export default function CookieMessage({
           <span className="grow pr-4 text-pretty">
             This website uses cookies for best experience.{" "}
             <StyledLink
-              href="https://simpictures.com/docs/cookies/"
+              href="/docs/cookies/"
               withIcon
               isExternal
             >

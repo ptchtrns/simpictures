@@ -1,4 +1,5 @@
 import { NextConfig } from "next";
+import createMDX from "@next/mdx";
 
 const nextConfig: NextConfig = {
   webpack: (config) => {
@@ -13,6 +14,15 @@ const nextConfig: NextConfig = {
     });
 
     return config;
+  },
+  async redirects() {
+    return [
+      {
+        source: "/docs",
+        destination: "/docs/about",
+        permanent: true,
+      },
+    ];
   },
   images: {
     remotePatterns: [
@@ -45,4 +55,9 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["pino", "pino-mongodb"],
 };
 
-module.exports = nextConfig;
+const withMDX = createMDX({
+  // Add markdown plugins here, as desired
+  // components: useMDXComponents(),
+});
+
+export default withMDX(nextConfig);
