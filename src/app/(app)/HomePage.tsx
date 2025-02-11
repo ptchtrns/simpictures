@@ -13,15 +13,21 @@ import {
 } from "react";
 import HomeTabs from "./HomeTabs";
 import ImageDisplay from "./components/picture/ImageDisplay";
-import { Tab, Tabs } from "../components/Tabs";
+import { Tab, TabFiller, Tabs } from "../components/Tabs";
 import axios from "axios";
 import { VatsimEvent } from "../types/data/vatsimEvent";
 import { IvaoEvent } from "../types/data/ivaoEvent";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faAngleLeft,
+  faAngleRight,
   faChevronLeft,
   faChevronRight,
 } from "@fortawesome/free-solid-svg-icons";
+import Image from "next/image";
+import Link from "next/link";
+import Markdown from 'marked-react'
+import { displayDate } from "@/lib/displayDate";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -53,6 +59,8 @@ const HomePage = () => {
   const [networkChosen, setNetworkChonsen] = useState<"vatsim" | "ivao">(
     "vatsim",
   );
+  const step = 3;
+  const [page, setPage] = useState(0);
   const [vatsimEvents, setVatsimEvents] = useState<VatsimEvent[]>([]);
   const [ivaoEvents, setIvaoEvents] = useState<IvaoEvent[]>([]);
 
@@ -193,37 +201,44 @@ const HomePage = () => {
           />
         ))}
       </div>
-      <h2>Airports</h2>
-      <Tabs gap={6}>
-        <Tab>Worst weather</Tab>
-        <Tab>VATSIM</Tab>
-        <Tab>IVAO</Tab>
-        <Tab>Infinite Flight</Tab>
-      </Tabs>
-      <div className="block-element with-border with-rounded p-4"></div>
-      <Tabs gap={6}>
+      <Tabs gap={6} className="mb-4 pt-2">
         <Tab
           active={networkChosen === "vatsim"}
           onClick={() => setNetworkChonsen("vatsim")}
         >
-          VATSIM
+          VATSIM activity
         </Tab>
         <Tab
           active={networkChosen === "ivao"}
           onClick={() => setNetworkChonsen("ivao")}
         >
-          IVAO
+          IVAO activity
+        </Tab>
+        <Tab>
+          Challenging weather
         </Tab>
       </Tabs>
-      <div className="block-element with-border with-rounded p-4">
-        {networkChosen === "vatsim" &&
-          vatsimEvents.map((networkEvent: VatsimEvent, index: number) => (
-            <div key={"vatsim-event-" + index}>{networkEvent.link}</div>
-          ))}
-        {networkChosen === "ivao" &&
-          ivaoEvents.map((networkEvent: IvaoEvent, index: number) => (
-            <div key={"ivao-event-" + index}>{networkEvent.infoUrl}</div>
-          ))}
+      <div className="block-element with-border with-rounded">
+        <div className="m-4">
+          <h3 className="mb-2">Popular Airports</h3>
+          <h3 className="mb-2">Active ATC</h3>
+          <h3 className="mb-2">Events</h3>
+          <div className="grid grid-cols-3 gap-6">
+          {networkChosen === "vatsim" &&
+            vatsimEvents.slice(page * step, (page + 1) * step).map((networkEvent: VatsimEvent, index: number) => (
+              <button key={"vatsim-event-" + index} onClick={() => alert("hi")} className="flex flex-col items-start gap-.5">
+                <Image src={networkEvent.banner} alt={networkEvent.name} width={300} height={300} unoptimized className="with-rounded w-full mb-2" />
+                <h4 className="font-bold">{networkEvent.name}</h4>
+                <p className="text-color-secondary">{displayDate(new Date(networkEvent.start_time), true)} - {displayDate(new Date(networkEvent.end_time), true)}</p>
+                {/* <Markdown>{networkEvent.description}</Markdown> save this for dropdown later */}
+              </button>
+            ))}
+          {networkChosen === "ivao" &&
+            ivaoEvents.slice(page * step, (page + 1) * step).map((networkEvent: IvaoEvent, index: number) => (
+              <div key={"ivao-event-" + index}>{networkEvent.infoUrl}</div>
+            ))}
+          </div>
+        </div>
       </div>
       <HomeTabsContext.Provider
         value={{

@@ -44,14 +44,14 @@ const HomeTabs = () => {
           Highlighted
         </Tab>
         <TabFiller />
-        <Tab onClick={() => setListStyle("list")} active={listStyle === "list"}>
-          <FontAwesomeIcon icon={faGripLines} />
-        </Tab>
         <Tab
           onClick={() => setListStyle("masonry")}
           active={listStyle === "masonry"}
         >
           <FontAwesomeIcon icon={faGrip} />
+        </Tab>
+        <Tab onClick={() => setListStyle("list")} active={listStyle === "list"}>
+          <FontAwesomeIcon icon={faGripLines} />
         </Tab>
       </Tabs>
     </div>

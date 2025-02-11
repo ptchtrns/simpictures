@@ -25,9 +25,7 @@ import Image from "next/image";
 import { pfpWithPreview } from "@/lib/profileImages";
 
 import EmojiPicker, { EmojiClickData } from "emoji-picker-react";
-import {
-  faFaceSmileBeam,
-} from "@fortawesome/free-regular-svg-icons";
+import { faFaceSmileBeam } from "@fortawesome/free-regular-svg-icons";
 import useClickOutside from "@/lib/useClickOutside";
 
 type CommentFormStateType = {

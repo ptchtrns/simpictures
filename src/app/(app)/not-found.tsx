@@ -11,11 +11,7 @@ export default function NotFound() {
         <StyledLink href="/" className="mt-4 block" withIcon>
           Go to the app.
         </StyledLink>
-        <StyledLink
-          href="/"
-          className="mt-4 block"
-          withIcon
-        >
+        <StyledLink href="/" className="mt-4 block" withIcon>
           Visit the home page.
         </StyledLink>
       </div>

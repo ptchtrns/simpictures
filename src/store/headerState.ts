@@ -8,7 +8,5 @@ interface AppState {
 export const useAppState = create<AppState>((set) => ({
   value: 0,
   setValue: (newValue) =>
-    set(() =>
-      window.innerWidth >= 768 ? { value: newValue } : { value: 0 }
-    ),
+    set(() => (window.innerWidth >= 768 ? { value: newValue } : { value: 0 })),
 }));
