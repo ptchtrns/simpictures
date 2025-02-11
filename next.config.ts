@@ -50,6 +50,12 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "vatsim-my.nyc3.digitaloceanspaces.com", // vatsim event images
+        port: "",
+        pathname: "/events/**",
+      },
     ],
   },
   serverExternalPackages: ["pino", "pino-mongodb"],

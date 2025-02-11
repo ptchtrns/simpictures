@@ -32,11 +32,13 @@ export const Tab = ({
   href,
   onClick,
   children,
+  className,
 }: {
   active?: boolean;
   href?: string;
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   children: ReactNode;
+  className?: string;
 }) => {
   return (
     <>
@@ -44,11 +46,11 @@ export const Tab = ({
         <>
           <Link
             href={href}
-            className={`relative flex justify-center py-3 min-w-12 ${active ? "font-bold" : "text-color-secondary"}`}
+            className={`relative flex justify-start py-3 ${active ? "font-bold" : "text-color-secondary"} ${className}`}
           >
             {children}
             {active && (
-              <div className="absolute bottom-0 w-12 h-1 bg-bmain left-1/2 -translate-x-1/2 rounded-full"></div>
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-bmain rounded-full"></div>
             )}
           </Link>
         </>
@@ -58,11 +60,11 @@ export const Tab = ({
             e.preventDefault();
             if (onClick) onClick(e);
           }}
-          className={`relative flex justify-center py-3 min-w-12 ${active ? "font-bold" : "text-color-secondary"}`}
+          className={`relative flex justify-start py-3 ${active ? "font-bold" : "text-color-secondary"} ${className}`}
         >
           {children}
           {active && (
-            <div className="absolute bottom-0 w-12 h-1 bg-bmain left-1/2 -translate-x-1/2 rounded-full"></div>
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-bmain rounded-full"></div>
           )}
         </button>
       )}

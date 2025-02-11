@@ -256,6 +256,10 @@ input[data-autocompleted] {
   @apply text-bw2 dark:text-bw3;
 }
 
+.disabled\:text-color-secondary:disabled {
+  @apply text-bw2 dark:text-bw3;
+}
+
 .background-color-secondary {
   @apply bg-bw4 dark:bg-bw2;
 }
