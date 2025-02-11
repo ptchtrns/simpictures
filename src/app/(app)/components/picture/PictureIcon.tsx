@@ -12,9 +12,8 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
   const dataURL = blurHashToDataURL(previewHash) || "";
   return (
     <Link
-      href="#hi"
+      href={`${process.env.NEXT_PUBLIC_BASE_URL}/picture/${data.id}`}
       className="block w-full with-rounded with-border block-element"
-      onClick={() => setListStyle && setListStyle("list")}
     >
       <ImageDisplay
         image={data.image}

@@ -51,7 +51,7 @@ const HomePage = () => {
   const [highlightedHeight, setHighlightedHeight] = useState<number | "auto">(
     "auto",
   );
-  const highlightedRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const highlightedRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const [listOption, setListOption] = useState<"newest" | "highlighted">(
     "newest",
   );
@@ -147,7 +147,7 @@ const HomePage = () => {
         >
           {highlightedPictures.map(
             (highlightedPicture: PictureListItem, index: number) => (
-              <div
+              <Link href={`${process.env.NEXT_PUBLIC_BASE_URL}/picture/${highlightedPicture.id}`}
                 id={`highlighted-picture-${index}`}
                 ref={(el) => {
                   highlightedRefs.current[index] = el;
@@ -167,7 +167,7 @@ const HomePage = () => {
                     <p>Test</p>
                   </div>
                 </div>
-              </div>
+              </Link>
             ),
           )}
         </div>
