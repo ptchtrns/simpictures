@@ -1,9 +1,10 @@
 export function displayDate(date: Date, showTime: boolean = false) {
   const now = new Date();
   const isCurrentYear = date.getFullYear() === now.getFullYear();
-  
-  const formattedDate = `${date.toLocaleString("en-gb", { month: "long" })} ${date.toLocaleString("de-de", { day: "2-digit" })}`
-    + (isCurrentYear ? "" : `, ${date.getFullYear()}`);
+
+  const formattedDate =
+    `${date.toLocaleString("en-gb", { month: "long" })} ${date.toLocaleString("de-de", { day: "2-digit" })}` +
+    (isCurrentYear ? "" : `, ${date.getFullYear()}`);
 
   if (showTime) {
     const hours = date.getUTCHours().toString().padStart(2, "0");

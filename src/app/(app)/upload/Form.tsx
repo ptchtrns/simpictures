@@ -171,7 +171,7 @@ export default function UploadForm() {
   const [step, setStep] = useState<number>(1); // on which step the user currently is, hint: steps are explained above
   const [previewURL, setPreviewURL] = useState("");
 
-  const [ratio, setRatio] = useState<number>(3 / 2);
+  const [ratio, setRatio] = useState<number>(16 / 9);
 
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<CroppedAreaPixels>(
     {
