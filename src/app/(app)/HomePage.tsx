@@ -27,7 +27,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
 import Link from "next/link";
-import Markdown from "marked-react";
 import { displayDate } from "@/lib/displayDate";
 import Modal from "../components/Modal";
 
@@ -407,27 +406,30 @@ const HomePage = () => {
                             </p>
                             {/* <Markdown>{networkEvent.description}</Markdown> save this for dropdown later */}
                             <div>
-                              {networkEvent.routes && networkEvent.airports.map((airport) => (
-                                <Fragment key={
-                                  "ivao-event-departure-" +
-                                  index +
-                                  "-airport-" +
-                                  airport
-                                }>
-                                  <Link
-                                  href="#"
-                                  className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
+                              {networkEvent.routes &&
+                                networkEvent.airports.map((airport) => (
+                                  <Fragment
+                                    key={
+                                      "ivao-event-departure-" +
+                                      index +
+                                      "-airport-" +
+                                      airport
+                                    }
                                   >
-                                    {airport}
-                                  </Link>
-                                  <Link
-                                    href="#"
-                                    className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                                  >
-                                    {airport}
-                                  </Link>
-                                </Fragment>
-                              ))}
+                                    <Link
+                                      href="#"
+                                      className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
+                                    >
+                                      {airport}
+                                    </Link>
+                                    <Link
+                                      href="#"
+                                      className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
+                                    >
+                                      {airport}
+                                    </Link>
+                                  </Fragment>
+                                ))}
                             </div>
                           </button>
                         ))}

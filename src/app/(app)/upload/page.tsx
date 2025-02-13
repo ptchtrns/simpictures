@@ -2,8 +2,6 @@ import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import UploadForm from "./Form";
 import { redirect } from "next/navigation";
 import CheckAuth from "@/lib/types/CheckAuth";
-import WarningBlock from "@/app/components/WarningBlock";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
 
 export const dynamic = "force-dynamic";
 

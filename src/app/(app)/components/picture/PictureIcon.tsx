@@ -1,13 +1,11 @@
 import Link from "next/link";
 import ImageDisplay from "./ImageDisplay";
-import { useContext } from "react";
-import { PictureListItem, PicturesContext } from "./ListPictures";
+import { PictureListItem } from "./ListPictures";
 import Image from "next/image";
 import { pfpWithPreview } from "@/lib/profileImages";
 import { blurHashToDataURL } from "@/lib/pixelsToBase64";
 
 const PictureIcon = ({ data }: { data: PictureListItem }) => {
-  const { setListStyle } = useContext(PicturesContext);
   const previewHash = data.preview_hash;
   const dataURL = blurHashToDataURL(previewHash) || "";
   return (
