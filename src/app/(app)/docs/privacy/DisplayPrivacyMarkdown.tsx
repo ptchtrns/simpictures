@@ -1,6 +1,6 @@
 "use client";
 
-import Privacy from "@/app/markdown/docs/privacy.mdx";
+import Privacy from "@/markdown/docs/privacy.mdx";
 import { CustomMDXComponentsWrapper } from "../../CustomMDXComponentsWrapper";
 
 export default function DisplayPrivacyMarkdown() {
