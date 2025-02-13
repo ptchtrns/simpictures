@@ -40,10 +40,6 @@ const ThemeWrapper = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    // Define a callback function to handle changes in dark mode preference
-  }, []);
-
-  useEffect(() => {
     if (themeState === "light" || themeState === "dark") {
       localStorage.setItem("theme", themeState);
       setActiveTheme(themeState);
