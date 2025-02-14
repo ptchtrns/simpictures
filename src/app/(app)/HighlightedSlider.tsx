@@ -1,20 +1,39 @@
 import { useEffect, useRef, useState } from "react";
 import { PictureListItem } from "./components/picture/ListPictures";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
+import {
+  faChevronLeft,
+  faChevronRight,
+} from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
 import Link from "next/link";
 import ImageDisplay from "./components/picture/ImageDisplay";
+import { pgFullPicture } from "../types/data/pgPicture";
+import locationPrefixConverter from "@/lib/locationPrefixConverter";
+import { StyledLink } from "../components/styledComponents/StyledLink";
+import ReadMore from "../components/ReadMore";
+import SanitizeContent from "../components/SanitizeContent";
+import Image from "next/image";
+import { pfpWithPreview } from "@/lib/profileImages";
 
 const HighlightedSlider = () => {
   const [highlightedPictures, setHighlightedPictures] = useState<
     PictureListItem[]
   >([]);
+  const [fullHighlightedPictures, setFullHighlightedPictures] = useState<
+    pgFullPicture[]
+  >([]);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const [highlightedHeight, setHighlightedHeight] = useState<number | "auto">(
     "auto",
   );
-  const highlightedRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const [highlightedPictureHeight, setHighlightedPictureHeight] = useState<number | "auto">(
+    "auto",
+  );
+  const highlightedRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const highlightedPictureLinkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const sliderRef = useRef<HTMLDivElement | null>(null);
+  const [isHovered, setIsHovered] = useState(false);
 
   const scrollToHighlighted = (index: number) => {
     const slider = document.getElementById("highlighted-slider");
@@ -41,12 +60,16 @@ const HighlightedSlider = () => {
     }
   };
 
-  useEffect(() => {
-    if (highlightedRefs.current[highlightedIndex])
+  const checkSizes = () => {
+    if (highlightedRefs.current[highlightedIndex] && highlightedPictureLinkRefs.current[highlightedIndex]) {
       setHighlightedHeight(
         highlightedRefs.current[highlightedIndex]!.offsetHeight,
       );
-  }, [highlightedIndex]);
+      setHighlightedPictureHeight(
+        highlightedPictureLinkRefs.current[highlightedIndex]!.offsetHeight,
+      );
+    }
+  }
 
   useEffect(() => {
     const fetchHighlighted = async () => {
@@ -54,17 +77,73 @@ const HighlightedSlider = () => {
         "/api/v1/pictures?highlighted=true&limit=5",
       );
       setHighlightedPictures(newHighlightedPictures.data);
+
+      const pictureIds = (newHighlightedPictures.data as PictureListItem[]).map(
+        (p) => p.id,
+      );
+      const fullPictureInfoFetch: pgFullPicture[] = (
+        await axios.get("/api/v1/picture", {
+          params: {
+            id: pictureIds,
+          },
+          paramsSerializer: {
+            indexes: null,
+          },
+        })
+      ).data;
+      setFullHighlightedPictures(fullPictureInfoFetch);
     };
 
     fetchHighlighted();
   }, []);
+
+  useEffect(() => {
+    checkSizes();
+  }, [highlightedIndex, highlightedPictures, fullHighlightedPictures]);
+
+  useEffect(() => {
+    window.addEventListener("resize", checkSizes);
+    return () => {
+      window.removeEventListener("resize", checkSizes);
+    };
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (!isHovered && window.scrollY === 0) {
+        const newIndex = highlightedIndex === highlightedPictures.length - 1 ? 0 : highlightedIndex + 1;
+        setHighlightedIndex(newIndex);
+        scrollToHighlighted(newIndex);
+      }
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [isHovered, highlightedPictures.length, scrollToHighlighted]);
+
+  useEffect(() => {
+    const slider = sliderRef.current;
+    if (slider) {
+      const handleMouseEnter = () => setIsHovered(true);
+      const handleMouseLeave = () => setIsHovered(false);
+
+      slider.addEventListener("mouseenter", handleMouseEnter);
+      slider.addEventListener("mouseleave", handleMouseLeave);
+
+      return () => {
+        slider.removeEventListener("mouseenter", handleMouseEnter);
+        slider.removeEventListener("mouseleave", handleMouseLeave);
+      };
+    }
+  }, []);
+
   return (
     <>
-      <div className={`relative`}>
+      <div className={`relative`} ref={sliderRef}>
         <button
-          className="absolute left-0 top-0 bottom-0 pl-4 pr-24 z-[5] opacity-0 hover:opacity-100 transition-all duration-300 bg-gradient-to-r from-black/20 to-transparent"
+          className="absolute left-0 top-0 pl-4 pr-24 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-r from-black/20 to-transparent"
+          style={{ height: highlightedPictureHeight }}
           onClick={() => {
-            const newIndex = Math.max(highlightedIndex - 1, 0);
+            const newIndex = highlightedIndex === 0 ? highlightedPictures.length - 1 : Math.max(highlightedIndex - 1, 0);
             setHighlightedIndex(newIndex);
             scrollToHighlighted(newIndex);
           }}
@@ -76,40 +155,123 @@ const HighlightedSlider = () => {
           className="overflow-y-hidden overflow-x-hidden flex items-start transition-all duration-300"
           style={{ height: highlightedHeight }}
         >
-          {highlightedPictures.map(
-            (highlightedPicture: PictureListItem, index: number) => (
-              <Link
-                href={`${process.env.NEXT_PUBLIC_BASE_URL}/picture/${highlightedPicture.id}`}
-                id={`highlighted-picture-${index}`}
-                ref={(el) => {
-                  highlightedRefs.current[index] = el;
-                }}
-                key={`highlighted-picture-${index}`}
-                className="flex-shrink-0 w-full"
-              >
-                <div className="block-element with-border with-rounded">
-                  <ImageDisplay
-                    priority={true}
-                    image={highlightedPicture.image}
-                    alt={"asd"}
-                    aspectRatio={highlightedPicture.aspect_ratio}
-                    previewHash={highlightedPicture.preview_hash}
-                  />
-                  <div className="p-4">
-                    <p>Test</p>
+          {highlightedPictures.length ? highlightedPictures.map(
+            (highlightedPicture: PictureListItem, index: number) => {
+              const fullHighlightedPicture = fullHighlightedPictures[index];
+              return (
+                <div
+                  id={`highlighted-picture-${index}`}
+                  key={`highlighted-picture-${index}`}
+                  className="flex-shrink-0 w-full"
+                  ref={(el) => {
+                    highlightedRefs.current[index] = el;
+                  }}
+                  tabIndex={index === highlightedIndex ? 0 : -1}
+                >
+                  <div className="block-element with-border with-rounded">
+                    <Link
+                      href={`${process.env.NEXT_PUBLIC_BASE_URL}/picture/${highlightedPicture.id}`}
+                      ref={(el) => {
+                        highlightedPictureLinkRefs.current[index] = el;
+                      }}
+                      tabIndex={index === highlightedIndex ? 0 : -1}
+                    >
+                      <ImageDisplay
+                        priority={true}
+                        image={highlightedPicture.image}
+                        alt={
+                          fullHighlightedPicture
+                            ? `${locationPrefixConverter(fullHighlightedPicture.location_prefix)} ${fullHighlightedPicture.location_airport_icao ? fullHighlightedPicture.location_airport_name + " (" + fullHighlightedPicture.location_airport_icao + ")" : fullHighlightedPicture.location_string}`
+                            : "Loading"
+                        }
+                        aspectRatio={highlightedPicture.aspect_ratio}
+                        previewHash={highlightedPicture.preview_hash}
+                      />
+                    </Link>
+                    {fullHighlightedPicture ? (
+                      <div className="p-4">
+                        <div
+                          className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
+                          style={{ width: "100%" }}
+                        >
+                          <span className="">
+                            {locationPrefixConverter(
+                              fullHighlightedPicture.location_prefix,
+                            )}
+                            {fullHighlightedPicture.location_airport_icao ? (
+                              <>
+                                &nbsp;
+                                <StyledLink href="/" tabIndex={index === highlightedIndex ? 0 : -1}>
+                                  {fullHighlightedPicture.location_airport_icao}
+                                </StyledLink>
+                              </>
+                            ) : (
+                              <span>
+                                &nbsp;{fullHighlightedPicture.location_string}
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                        <div className="mt-1">
+                          {fullHighlightedPicture.description && (
+                            <ReadMore maxLines={2} onToggle={checkSizes}>
+                              <SanitizeContent
+                                data={
+                                  fullHighlightedPicture.description as string
+                                }
+                                className="text-md block"
+                              />
+                            </ReadMore>
+                          )}
+                        </div>
+                        <Link href={`${process.env.NEXT_PUBLIC_BASE_URL}/member/${fullHighlightedPicture.user_username}`} className="flex gap-2 mt-3" tabIndex={index === highlightedIndex ? 0 : -1}>
+                          <div className="relative size-6 rounded-full">
+                            <Image
+                              {...pfpWithPreview(
+                                fullHighlightedPicture.user_pfp,
+                                fullHighlightedPicture.user_pfp_preview_hash,
+                              )}
+                              fill
+                              alt={
+                                fullHighlightedPicture.user_username +
+                                " profile picture"
+                              }
+                              quality={100}
+                              className="rounded-full"
+                            />
+                          </div>
+                          <span>{fullHighlightedPicture.user_username}</span>
+                        </Link>
+                      </div>
+                    ) : (
+                      <div className="p-4 flex flex-col gap-2">
+                        <div className="h-5 max-w-full w-36 background-color-secondary rounded-lg with-rounded animate-pulse"></div>
+                        <div className="h-4 max-w-full w-56 background-color-secondary rounded-xl with-rounded animate-pulse"></div>
+                      </div>
+                    )}
                   </div>
                 </div>
-              </Link>
-            ),
+              );
+            },
+          ) : (
+            <div className="block-element w-full with-border with-rounded">
+              <div>
+                <div
+                  className={`w-full relative background-color-secondary aspect-[16/9] rounded-[11px] animate-pulse`}
+                ></div>
+              </div>
+              <div className="p-4 flex flex-col gap-2">
+                <div className="h-5 max-w-full w-36 background-color-secondary rounded-lg with-rounded animate-pulse"></div>
+                <div className="h-4 max-w-full w-56 background-color-secondary rounded-xl with-rounded animate-pulse"></div>
+              </div>
+            </div>
           )}
         </div>
         <button
-          className="absolute right-0 top-0 bottom-0 pr-4 pl-24 z-[5] opacity-0 hover:opacity-100 transition-all duration-300 bg-gradient-to-l from-black/20 to-transparent"
+          className="absolute right-0 top-0 pr-4 pl-24 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-l from-black/20 to-transparent"
+          style={{ height: highlightedPictureHeight }}
           onClick={() => {
-            const newIndex = Math.min(
-              highlightedIndex + 1,
-              highlightedPictures.length - 1,
-            );
+            const newIndex = highlightedIndex === highlightedPictures.length - 1 ? 0 : highlightedIndex + 1;
             setHighlightedIndex(newIndex);
             scrollToHighlighted(newIndex);
           }}
@@ -135,6 +297,6 @@ const HighlightedSlider = () => {
       </div>
     </>
   );
-}
+};
 
 export default HighlightedSlider;

@@ -16,10 +16,7 @@ import axios from "axios";
 import { VatsimEvent } from "../types/data/vatsimEvent";
 import { IvaoEvent } from "../types/data/ivaoEvent";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faAngleLeft,
-  faAngleRight,
-} from "@fortawesome/free-solid-svg-icons";
+import { faAngleLeft, faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { displayDate } from "@/lib/displayDate";
@@ -90,6 +87,11 @@ const HomePage = () => {
 
   return (
     <div>
+      <Tabs gap={6} className="mb-4">
+        <Tab active={true}>
+          Highlighted
+        </Tab>
+      </Tabs>
       <HighlightedSlider />
       <div className="mt-4">
         <Tabs gap={6} className="mb-4 pt-2">

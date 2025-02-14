@@ -2,7 +2,7 @@ import { NextConfig } from "next";
 import createMDX from "@next/mdx";
 
 const nextConfig: NextConfig = {
-  pageExtensions: ['md', 'mdx', 'ts', 'tsx'],
+  pageExtensions: ["md", "mdx", "ts", "tsx"],
   webpack: (config) => {
     config.resolve.fallback = {
       "mongodb-client-encryption": false,

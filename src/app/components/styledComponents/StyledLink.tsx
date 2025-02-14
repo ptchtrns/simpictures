@@ -11,18 +11,21 @@ export function StyledLink({
   className,
   isExternal,
   withIcon,
+  tabIndex
 }: {
   children: ReactNode;
   href: string;
   className?: string;
   isExternal?: boolean;
   withIcon?: boolean;
+  tabIndex?: number;
 }) {
   return (
     <>
       <Link
         className={`text-bd2 hover:text-bd1 ${className}`}
         href={href}
+        tabIndex={tabIndex}
         {...(isExternal
           ? { target: "_blank", rel: "noopener noreferrer" }
           : {})}

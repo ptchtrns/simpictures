@@ -442,7 +442,7 @@ export default function PictureView({
                 </div>
                 <div>
                   <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
-                    <span
+                    <div
                       className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
                       style={{ display: "inline-flex", width: "100%" }}
                     >
@@ -459,17 +459,19 @@ export default function PictureView({
                           <span>&nbsp;{data.location_string}</span>
                         )}
                       </span>
-                    </span>
-                    {data.description && (
-                      <ReadMore maxLines={2}>
-                        <SanitizeContent
-                          data={data.description as string}
-                          className="text-md block my-2"
-                        />
-                      </ReadMore>
-                    )}
+                    </div>
+                    <div className="mt-1">
+                      {data.description && (
+                        <ReadMore maxLines={2}>
+                          <SanitizeContent
+                            data={data.description as string}
+                            className="text-md block"
+                          />
+                        </ReadMore>
+                      )}
+                    </div>
                     {data.addons && data.addons.length > 0 && (
-                      <div className="mt-2">
+                      <div className="mt-3">
                         {data.addons.map(
                           (addon: { id: number; name: string }) => (
                             <button
