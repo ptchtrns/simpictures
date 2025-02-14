@@ -11,7 +11,7 @@ export function StyledLink({
   className,
   isExternal,
   withIcon,
-  tabIndex
+  tabIndex,
 }: {
   children: ReactNode;
   href: string;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { PictureListItem } from "./components/picture/ListPictures";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -27,15 +27,15 @@ const HighlightedSlider = () => {
   const [highlightedHeight, setHighlightedHeight] = useState<number | "auto">(
     "auto",
   );
-  const [highlightedPictureHeight, setHighlightedPictureHeight] = useState<number | "auto">(
-    "auto",
-  );
+  const [highlightedPictureHeight, setHighlightedPictureHeight] = useState<
+    number | "auto"
+  >("auto");
   const highlightedRefs = useRef<(HTMLDivElement | null)[]>([]);
   const highlightedPictureLinkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const sliderRef = useRef<HTMLDivElement | null>(null);
   const [isHovered, setIsHovered] = useState(false);
 
-  const scrollToHighlighted = (index: number) => {
+  const scrollToHighlighted = useCallback((index: number) => {
     const slider = document.getElementById("highlighted-slider");
     if (slider) {
       const child = slider.children[index];
@@ -58,10 +58,13 @@ const HighlightedSlider = () => {
         }, 400);
       }
     }
-  };
+  }, []);
 
-  const checkSizes = () => {
-    if (highlightedRefs.current[highlightedIndex] && highlightedPictureLinkRefs.current[highlightedIndex]) {
+  const checkSizes = useCallback(() => {
+    if (
+      highlightedRefs.current[highlightedIndex] &&
+      highlightedPictureLinkRefs.current[highlightedIndex]
+    ) {
       setHighlightedHeight(
         highlightedRefs.current[highlightedIndex]!.offsetHeight,
       );
@@ -69,7 +72,7 @@ const HighlightedSlider = () => {
         highlightedPictureLinkRefs.current[highlightedIndex]!.offsetHeight,
       );
     }
-  }
+  }, [highlightedIndex]);
 
   useEffect(() => {
     const fetchHighlighted = async () => {
@@ -99,26 +102,39 @@ const HighlightedSlider = () => {
 
   useEffect(() => {
     checkSizes();
-  }, [highlightedIndex, highlightedPictures, fullHighlightedPictures]);
+  }, [
+    highlightedIndex,
+    highlightedPictures,
+    fullHighlightedPictures,
+    checkSizes,
+  ]);
 
   useEffect(() => {
     window.addEventListener("resize", checkSizes);
     return () => {
       window.removeEventListener("resize", checkSizes);
     };
-  }, []);
+  }, [checkSizes]);
 
   useEffect(() => {
     const interval = setInterval(() => {
       if (!isHovered && window.scrollY === 0) {
-        const newIndex = highlightedIndex === highlightedPictures.length - 1 ? 0 : highlightedIndex + 1;
+        const newIndex =
+          highlightedIndex === highlightedPictures.length - 1
+            ? 0
+            : highlightedIndex + 1;
         setHighlightedIndex(newIndex);
         scrollToHighlighted(newIndex);
       }
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [isHovered, highlightedPictures.length, scrollToHighlighted]);
+  }, [
+    isHovered,
+    highlightedPictures.length,
+    scrollToHighlighted,
+    highlightedIndex,
+  ]);
 
   useEffect(() => {
     const slider = sliderRef.current;
@@ -143,7 +159,10 @@ const HighlightedSlider = () => {
           className="absolute left-0 top-0 pl-4 pr-24 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-r from-black/20 to-transparent"
           style={{ height: highlightedPictureHeight }}
           onClick={() => {
-            const newIndex = highlightedIndex === 0 ? highlightedPictures.length - 1 : Math.max(highlightedIndex - 1, 0);
+            const newIndex =
+              highlightedIndex === 0
+                ? highlightedPictures.length - 1
+                : Math.max(highlightedIndex - 1, 0);
             setHighlightedIndex(newIndex);
             scrollToHighlighted(newIndex);
           }}
@@ -155,104 +174,117 @@ const HighlightedSlider = () => {
           className="overflow-y-hidden overflow-x-hidden flex items-start transition-all duration-300"
           style={{ height: highlightedHeight }}
         >
-          {highlightedPictures.length ? highlightedPictures.map(
-            (highlightedPicture: PictureListItem, index: number) => {
-              const fullHighlightedPicture = fullHighlightedPictures[index];
-              return (
-                <div
-                  id={`highlighted-picture-${index}`}
-                  key={`highlighted-picture-${index}`}
-                  className="flex-shrink-0 w-full"
-                  ref={(el) => {
-                    highlightedRefs.current[index] = el;
-                  }}
-                  tabIndex={index === highlightedIndex ? 0 : -1}
-                >
-                  <div className="block-element with-border with-rounded">
-                    <Link
-                      href={`${process.env.NEXT_PUBLIC_BASE_URL}/picture/${highlightedPicture.id}`}
-                      ref={(el) => {
-                        highlightedPictureLinkRefs.current[index] = el;
-                      }}
-                      tabIndex={index === highlightedIndex ? 0 : -1}
-                    >
-                      <ImageDisplay
-                        priority={true}
-                        image={highlightedPicture.image}
-                        alt={
-                          fullHighlightedPicture
-                            ? `${locationPrefixConverter(fullHighlightedPicture.location_prefix)} ${fullHighlightedPicture.location_airport_icao ? fullHighlightedPicture.location_airport_name + " (" + fullHighlightedPicture.location_airport_icao + ")" : fullHighlightedPicture.location_string}`
-                            : "Loading"
-                        }
-                        aspectRatio={highlightedPicture.aspect_ratio}
-                        previewHash={highlightedPicture.preview_hash}
-                      />
-                    </Link>
-                    {fullHighlightedPicture ? (
-                      <div className="p-4">
-                        <div
-                          className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
-                          style={{ width: "100%" }}
-                        >
-                          <span className="">
-                            {locationPrefixConverter(
-                              fullHighlightedPicture.location_prefix,
-                            )}
-                            {fullHighlightedPicture.location_airport_icao ? (
-                              <>
-                                &nbsp;
-                                <StyledLink href="/" tabIndex={index === highlightedIndex ? 0 : -1}>
-                                  {fullHighlightedPicture.location_airport_icao}
-                                </StyledLink>
-                              </>
-                            ) : (
-                              <span>
-                                &nbsp;{fullHighlightedPicture.location_string}
-                              </span>
-                            )}
-                          </span>
-                        </div>
-                        <div className="mt-1">
-                          {fullHighlightedPicture.description && (
-                            <ReadMore maxLines={2} onToggle={checkSizes}>
-                              <SanitizeContent
-                                data={
-                                  fullHighlightedPicture.description as string
-                                }
-                                className="text-md block"
-                              />
-                            </ReadMore>
-                          )}
-                        </div>
-                        <Link href={`${process.env.NEXT_PUBLIC_BASE_URL}/member/${fullHighlightedPicture.user_username}`} className="flex gap-2 mt-3" tabIndex={index === highlightedIndex ? 0 : -1}>
-                          <div className="relative size-6 rounded-full">
-                            <Image
-                              {...pfpWithPreview(
-                                fullHighlightedPicture.user_pfp,
-                                fullHighlightedPicture.user_pfp_preview_hash,
+          {highlightedPictures.length ? (
+            highlightedPictures.map(
+              (highlightedPicture: PictureListItem, index: number) => {
+                const fullHighlightedPicture = fullHighlightedPictures[index];
+                return (
+                  <div
+                    id={`highlighted-picture-${index}`}
+                    key={`highlighted-picture-${index}`}
+                    className="flex-shrink-0 w-full"
+                    ref={(el) => {
+                      highlightedRefs.current[index] = el;
+                    }}
+                    tabIndex={index === highlightedIndex ? 0 : -1}
+                  >
+                    <div className="block-element with-border with-rounded">
+                      <Link
+                        href={`${process.env.NEXT_PUBLIC_BASE_URL}/picture/${highlightedPicture.id}`}
+                        ref={(el) => {
+                          highlightedPictureLinkRefs.current[index] = el;
+                        }}
+                        tabIndex={index === highlightedIndex ? 0 : -1}
+                      >
+                        <ImageDisplay
+                          priority={true}
+                          image={highlightedPicture.image}
+                          alt={
+                            fullHighlightedPicture
+                              ? `${locationPrefixConverter(fullHighlightedPicture.location_prefix)} ${fullHighlightedPicture.location_airport_icao ? fullHighlightedPicture.location_airport_name + " (" + fullHighlightedPicture.location_airport_icao + ")" : fullHighlightedPicture.location_string}`
+                              : "Loading"
+                          }
+                          aspectRatio={highlightedPicture.aspect_ratio}
+                          previewHash={highlightedPicture.preview_hash}
+                        />
+                      </Link>
+                      {fullHighlightedPicture ? (
+                        <div className="p-4">
+                          <div
+                            className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
+                            style={{ width: "100%" }}
+                          >
+                            <span className="">
+                              {locationPrefixConverter(
+                                fullHighlightedPicture.location_prefix,
                               )}
-                              fill
-                              alt={
-                                fullHighlightedPicture.user_username +
-                                " profile picture"
-                              }
-                              quality={100}
-                              className="rounded-full"
-                            />
+                              {fullHighlightedPicture.location_airport_icao ? (
+                                <>
+                                  &nbsp;
+                                  <StyledLink
+                                    href="/"
+                                    tabIndex={
+                                      index === highlightedIndex ? 0 : -1
+                                    }
+                                  >
+                                    {
+                                      fullHighlightedPicture.location_airport_icao
+                                    }
+                                  </StyledLink>
+                                </>
+                              ) : (
+                                <span>
+                                  &nbsp;{fullHighlightedPicture.location_string}
+                                </span>
+                              )}
+                            </span>
                           </div>
-                          <span>{fullHighlightedPicture.user_username}</span>
-                        </Link>
-                      </div>
-                    ) : (
-                      <div className="p-4 flex flex-col gap-2">
-                        <div className="h-5 max-w-full w-36 background-color-secondary rounded-lg with-rounded animate-pulse"></div>
-                        <div className="h-4 max-w-full w-56 background-color-secondary rounded-xl with-rounded animate-pulse"></div>
-                      </div>
-                    )}
+                          <div className="mt-1">
+                            {fullHighlightedPicture.description && (
+                              <ReadMore maxLines={2} onToggle={checkSizes}>
+                                <SanitizeContent
+                                  data={
+                                    fullHighlightedPicture.description as string
+                                  }
+                                  className="text-md block"
+                                />
+                              </ReadMore>
+                            )}
+                          </div>
+                          <Link
+                            href={`${process.env.NEXT_PUBLIC_BASE_URL}/member/${fullHighlightedPicture.user_username}`}
+                            className="flex gap-2 mt-3"
+                            tabIndex={index === highlightedIndex ? 0 : -1}
+                          >
+                            <div className="relative size-6 rounded-full">
+                              <Image
+                                {...pfpWithPreview(
+                                  fullHighlightedPicture.user_pfp,
+                                  fullHighlightedPicture.user_pfp_preview_hash,
+                                )}
+                                fill
+                                alt={
+                                  fullHighlightedPicture.user_username +
+                                  " profile picture"
+                                }
+                                quality={100}
+                                className="rounded-full"
+                              />
+                            </div>
+                            <span>{fullHighlightedPicture.user_username}</span>
+                          </Link>
+                        </div>
+                      ) : (
+                        <div className="p-4 flex flex-col gap-2">
+                          <div className="h-5 max-w-full w-36 background-color-secondary rounded-lg with-rounded animate-pulse"></div>
+                          <div className="h-4 max-w-full w-56 background-color-secondary rounded-xl with-rounded animate-pulse"></div>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            },
+                );
+              },
+            )
           ) : (
             <div className="block-element w-full with-border with-rounded">
               <div>
@@ -271,7 +303,10 @@ const HighlightedSlider = () => {
           className="absolute right-0 top-0 pr-4 pl-24 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-l from-black/20 to-transparent"
           style={{ height: highlightedPictureHeight }}
           onClick={() => {
-            const newIndex = highlightedIndex === highlightedPictures.length - 1 ? 0 : highlightedIndex + 1;
+            const newIndex =
+              highlightedIndex === highlightedPictures.length - 1
+                ? 0
+                : highlightedIndex + 1;
             setHighlightedIndex(newIndex);
             scrollToHighlighted(newIndex);
           }}

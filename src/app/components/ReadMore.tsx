@@ -14,7 +14,7 @@ interface ReadMoreProps {
  * @returns
  */
 
-const ReadMore= ({ children, maxLines, onToggle }: ReadMoreProps) => {
+const ReadMore = ({ children, maxLines, onToggle }: ReadMoreProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showToggle, setShowToggle] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -49,7 +49,7 @@ const ReadMore= ({ children, maxLines, onToggle }: ReadMoreProps) => {
 
   const toggleContent = () => {
     setIsExpanded(!isExpanded);
-    if(onToggle) onToggle();
+    if (onToggle) onToggle();
   };
 
   return (

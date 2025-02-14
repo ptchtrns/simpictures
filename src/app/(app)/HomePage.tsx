@@ -65,6 +65,10 @@ const HomePage = () => {
     fetchEvents();
   }, []);
 
+  useEffect(() => {
+    setPage(0);
+  }, [networkChosen]);
+
   const resetFetchRef = useRef<() => void>(() => {});
 
   const handleResetFetch = (resetFetch: () => void) => {
@@ -88,9 +92,7 @@ const HomePage = () => {
   return (
     <div>
       <Tabs gap={6} className="mb-4">
-        <Tab active={true}>
-          Highlighted
-        </Tab>
+        <Tab active={true}>Highlighted</Tab>
       </Tabs>
       <HighlightedSlider />
       <div className="mt-4">
