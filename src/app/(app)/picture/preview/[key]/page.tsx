@@ -20,11 +20,11 @@ export async function generateMetadata({
   const client = await pgConnect();
   const picture = (
     await client.query(
-      `SELECT id FROM pictures WHERE preview_uuid = $1 AND is_published = false`,
+      `SELECT id, moderation_status, is_published FROM pictures WHERE preview_uuid = $1`,
       [(await params).key],
     )
   ).rows[0];
-  if (!picture)
+  if (!picture || picture.moderation_status !== "rejected")
     return {
       title: `Picture not found`,
     };
@@ -66,13 +66,13 @@ export default async function PicturePage({
   const client = await pgConnect();
   const picture = (
     await client.query(
-      `SELECT id, moderation_status FROM pictures WHERE preview_uuid = $1 AND is_published = false`,
+      `SELECT id, moderation_status, is_published FROM pictures WHERE preview_uuid = $1`,
       [(await params).key],
     )
   ).rows[0];
-  if (picture && picture.moderation_status === "accepted")
+  if (picture && picture.is_published)
     redirect("/picture/" + picture.id);
-  if (picture && !picture.moderation_status) {
+  if (picture && !picture.is_published && picture.moderation_status !== "rejected") {
     return (
       <>
         <ListPictures
