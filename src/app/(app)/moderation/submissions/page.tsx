@@ -26,6 +26,7 @@ export default async function MemberData() {
       <ListPictures
         filter={JSON.stringify({})}
         isPublished="unpublishedWithoutRejected"
+        listStyle="list"
         submissionMode={true}
         inverted
       />

@@ -52,6 +52,9 @@ const ImageFullscreen = ({
     } else {
       document.body.style.overflow = "";
       window.removeEventListener("wheel", handleWheel);
+      
+      setDragOffset({ x: 0, y: 0 });
+      setFullscreenScale(1);
     }
 
     return () => {
@@ -60,40 +63,40 @@ const ImageFullscreen = ({
     };
   }, [fullscreen]);
   
-  if(fullscreen) {
-    return (
-      <div
-        className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg z-[20] cursor-pointer flex justify-center items-center overflow-hidden`}
-        onClick={() => {
-          if (!isDragActive) setFullscreen(false)
-        }}
-      >
+  return (
+    <>
+      {fullscreen && (
         <div
-          ref={imageRef}
-          style={{
-            width: `calc(${aspectRatio}*80vh)`,
-            maxWidth: "98vw",
-            transform: `scale(${fullscreenScale}) translate(${dragOffset.x}px, ${dragOffset.y}px)`,
-            cursor: isDragging ? "grabbing" : "grab",
+          className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg z-[20] cursor-pointer flex justify-center items-center overflow-hidden`}
+          onClick={() => {
+            if (!isDragActive) setFullscreen(false)
           }}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
         >
-          <ImageDisplay
-            image={image}
-            alt={alt}
-            aspectRatio={aspectRatio}
-            previewHash={previewHash}
-            draggable={false}
-          />
+          <div
+            ref={imageRef}
+            style={{
+              width: `calc(${aspectRatio}*80vh)`,
+              maxWidth: "98vw",
+              transform: `scale(${fullscreenScale}) translate(${dragOffset.x}px, ${dragOffset.y}px)`,
+              cursor: isDragging ? "grabbing" : "grab",
+            }}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={handleMouseUp}
+          >
+            <ImageDisplay
+              image={image}
+              alt={alt}
+              aspectRatio={aspectRatio}
+              previewHash={previewHash}
+              draggable={false}
+            />
+          </div>
         </div>
-      </div>
-    )
-  } else {
-    return null
-  }
+      )}
+    </>
+  )
 }
 
 export default ImageFullscreen

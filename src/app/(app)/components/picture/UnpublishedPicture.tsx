@@ -17,6 +17,7 @@ import {
   faXmark,
   faCheck,
   faShare,
+  faArrowRight,
 } from "@fortawesome/free-solid-svg-icons";
 
 import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
@@ -35,6 +36,7 @@ import ReadMore from "@/app/components/ReadMore";
 import axios from "axios";
 import SanitizeContent from "@/app/components/SanitizeContent";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
+import { StyledLink } from "@/app/components/styledComponents/StyledLink";
 
 /**
  * Component of an unpublished picture
@@ -143,7 +145,7 @@ export default function UnpublishedPictureView({
             <div>
               <div className="px-6 py-4">
                 <div className="relative">
-                  <div className="flex flex-row">
+                  <div className="flex flex-col sm:flex-row">
                     <div className="w-full">
                       <Link
                         href={`/member/${data.user_username}`}
@@ -177,20 +179,24 @@ export default function UnpublishedPictureView({
                       {!cancelled && (
                         <>
                           {data.moderation_status !== "rejected" && (
-                            <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
-                              <RoundedButton
-                                icon={faShare}
-                                onClick={() => {
-                                  setAttributionModal(true);
-                                }}
-                                className="grow"
-                              />
-                              <span className="text-xs text-color-secondary align-middle">
+                            <div
+                              className="flex items-center cursor-pointer group gap-1"
+                              onClick={() => {
+                                setAttributionModal(true);
+                              }}
+                            >
+                              <RoundedButton icon={faShare} />
+                              <span className="leading-10 text-color-secondary select-none px-1 text-sm">
                                 Share
                               </span>
                             </div>
                           )}
-                          <div className="w-10 ml-2 text-center text-sm flex flex-col gap-1">
+                          <div
+                            className="flex items-center cursor-pointer group gap-1"
+                            onClick={() => {
+                              setAttributionModal(true);
+                            }}
+                          >
                             <RoundedButton
                               icon={faXmark}
                               onClick={() =>
@@ -198,10 +204,9 @@ export default function UnpublishedPictureView({
                                   setCancelled(true);
                                 })
                               }
-                              className="grow"
                             />
-                            <span className="text-xs text-color-secondary align-middle">
-                              Cancel
+                            <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                            Cancel
                             </span>
                           </div>
                         </>
@@ -215,132 +220,37 @@ export default function UnpublishedPictureView({
                   </div>
                 ) : (
                   <div>
-                    <div className="mt-6" style={{ whiteSpace: "pre-wrap" }}>
-                      <ReadMore maxLines={2}>
-                        <SanitizeContent
-                          data={data.description as string}
-                          className="text-md block"
-                        />
-                      </ReadMore>
-                    </div>
-                    <div className="flex flex-col lg:flex-row py-1">
-                      <div className="flex flex-col flex-1 pr-8">
-                        <div className="flex flex-row py-1">
-                          <div className="flex flex-col w-4 mr-4">
-                            <FontAwesomeIcon
-                              icon={faEarthAmericas}
-                              className="text-color-secondary mt-1"
-                            />
-                          </div>
-                          <div className="flex flex-col">
-                            {locationPrefixConverter(data.location_prefix)}{" "}
-                            {data.location_airport_icao
-                              ? data.location_airport_name +
-                                " (" +
-                                data.location_airport_icao +
-                                ")"
-                              : data.location_string}
-                          </div>
-                        </div>
-                        {data.departure_airport_icao &&
-                          data.departure_airport_name && (
-                            <div className="flex flex-row py-1">
-                              <div className="flex flex-col w-4 mr-4 items-center">
-                                <FontAwesomeIcon
-                                  icon={faLocationDot}
-                                  className="text-color-secondary mt-1"
-                                />
-                                <Image
-                                  alt="Route line"
-                                  src={"/line.svg"}
-                                  height={50}
-                                  width={2}
-                                  className="my-2 select-none"
-                                />
-                                <FontAwesomeIcon
-                                  icon={faLocationDot}
-                                  className="text-color-secondary mb-1"
-                                />
-                              </div>
-                              <div className="flex flex-col">
-                                <div>
-                                  {data.departure_airport_icao} -{" "}
-                                  {data.departure_airport_name}
-                                </div>
-                                <div className="flex grow items-center">
-                                  <div className="flex flex-col">
-                                    <span className="block text-sm text-color-secondary">
-                                      {data.flight_number}
-                                    </span>
-                                    <span className="block text-sm text-color-secondary">
-                                      {data.flight_time &&
-                                        convertZuluToFullTime(
-                                          data.flight_time.toString(),
-                                        ) + " / "}
-                                      {data.flight_distance}nm
-                                    </span>
-                                  </div>
-                                </div>
-                                <div>
-                                  {data.arrival_airport_icao} -{" "}
-                                  {data.arrival_airport_name}
-                                </div>
-                              </div>
-                            </div>
+                    <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
+                      <div
+                        className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
+                        style={{ display: "inline-flex", width: "100%" }}
+                      >
+                        <span className="">
+                          {locationPrefixConverter(data.location_prefix)}
+                          {data.location_airport_icao ? (
+                            <>
+                              &nbsp;
+                              <StyledLink href="/">
+                                {data.location_airport_icao}
+                              </StyledLink>
+                            </>
+                          ) : (
+                            <span>&nbsp;{data.location_string}</span>
                           )}
-                        <div className="flex flex-row py-1">
-                          <div className="flex flex-col w-4 mr-4 items-center">
-                            <FontAwesomeIcon
-                              icon={faDisplay}
-                              className="text-color-secondary mt-1"
-                            />
-                          </div>
-                          <div className="flex flex-col">
-                            {data.flightsim_name}
-                          </div>
-                        </div>
+                        </span>
                       </div>
-                      <div className="flex flex-col flex-1">
-                        <div className="flex flex-row py-1">
-                          <div className="flex flex-col w-4 mr-4">
-                            <FontAwesomeIcon
-                              icon={faPlane}
-                              className="text-color-secondary mt-1"
+                      <div className="mt-1">
+                        {data.description && (
+                          <ReadMore maxLines={2}>
+                            <SanitizeContent
+                              data={data.description as string}
+                              className="text-md block"
                             />
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="block">{data.aircraft_name}</span>
-                            {data.airline_name && (
-                              <span className="block">
-                                {data.airline_name}
-                                {data.aircraft_registration &&
-                                  `, ${data.aircraft_registration}`}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        {data.callsign && (
-                          <div className="flex flex-row py-1">
-                            <div className="flex flex-col w-4 mr-4 items-center">
-                              <FontAwesomeIcon
-                                icon={faWalkieTalkie}
-                                className="text-color-secondary mt-1"
-                              />
-                            </div>
-                            <div className="flex flex-col">{data.callsign}</div>
-                          </div>
+                          </ReadMore>
                         )}
                       </div>
-                    </div>
-                    {data.addons && data.addons.length > 0 && (
-                      <div className="flex flex-row py-1">
-                        <div className="flex flex-col w-4 mr-4 items-center">
-                          <FontAwesomeIcon
-                            icon={faPuzzlePiece}
-                            className="text-color-secondary mt-1"
-                          />
-                        </div>
-                        <div>
+                      {data.addons && data.addons.length > 0 && (
+                        <div className="mt-3">
                           {data.addons.map(
                             (addon: { id: number; name: string }) => (
                               <button
@@ -352,28 +262,90 @@ export default function UnpublishedPictureView({
                             ),
                           )}
                         </div>
-                      </div>
-                    )}
-                    <div className="flex flex-row py-1">
-                      <div className="flex flex-col w-4 mr-4 items-center">
-                        <FontAwesomeIcon
-                          icon={faCopyright}
-                          className="text-color-secondary mt-1"
-                        />
-                      </div>
-                      <div className="flex flex-col">
-                        <span
-                          onClick={() => {
-                            setAttributionModal(true);
-                          }}
-                          className="cursor-pointer"
-                        >
-                          {data.usage_outside
-                            ? "Creative Commons BY-ND 4.0"
-                            : "All Rights Reserved"}
+                      )}
+                    </div>
+                    <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-4">
+                    {data.departure_airport_icao &&
+                      data.arrival_airport_icao && (
+                        <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="max-w-[40%] overflow-hidden inline-block">
+                              <Link
+                                href=""
+                                className="block text-2xl font-bold flex-1"
+                              >
+                                {data.departure_airport_icao}
+                              </Link>
+                              <span className="block text-left text-color-secondary truncate">
+                                {data.departure_airport_municipality ||
+                                  data.departure_airport_name}
+                              </span>
+                            </div>
+                            <FontAwesomeIcon
+                              icon={faArrowRight}
+                              className="text-color-secondary px-2"
+                            />
+                            <div className="max-w-[40%] inline-block">
+                              <Link
+                                href=""
+                                className="block text-2xl font-bold flex-1"
+                              >
+                                {data.arrival_airport_icao}
+                              </Link>
+                              <span className="block text-left text-color-secondary truncate">
+                                {data.arrival_airport_municipality ||
+                                  data.arrival_airport_name}
+                              </span>
+                            </div>
+                          </div>
+                          {data.flight_time && data.flight_time > 0 ? (
+                            <span className="block">
+                              {convertZuluToFullTime(
+                                data.flight_time.toString(),
+                              )}
+                              , {data.flight_distance}nm
+                            </span>
+                          ) : (
+                            <></>
+                          )}
+                        </div>
+                      )}
+                    <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
+                      {data.aircraft_registration && (
+                        <>
+                          <Link href="" className="text-xl font-bold block">
+                            {data.aircraft_registration}
+                          </Link>{" "}
+                        </>
+                      )}
+                      <span className="text-xl font-bold block">
+                        {data.aircraft_name}
+                      </span>
+                      <span className="block text-color-secondary">
+                        for {data.flightsim_name}
+                      </span>
+                    </div>
+                    <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
+                      {data.callsign && (
+                        <>
+                          <span className="text-color-secondary block">
+                            {data.airline_callsign}
+                          </span>
+                          <span className="text-xl font-bold">
+                            {data.callsign}{" "}
+                            {data.flight_number && `(${data.flight_number})`}
+                          </span>
+                        </>
+                      )}
+                      <div>
+                        <span>
+                          {(data.airline_name &&
+                            `Operated by ${data.airline_name}`) ??
+                            "Private operator"}
                         </span>
                       </div>
                     </div>
+                  </div>
                     {data.moderation_status ? (
                       <>
                         {data.moderator_username && (

@@ -19,9 +19,26 @@ import {
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import Modal from "@/app/components/Modal";
-import { useEffect, useState } from "react";
+import { createContext, Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 import { pgUser } from "@/app/types/data/pgUser";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
+import MemberTabs from "./MemberTabs";
+
+export const MemberTabsContext = createContext<{
+  listOption: "newest" | "highlighted" | "unpublished";
+  setListOption: Dispatch<SetStateAction<"newest" | "highlighted" | "unpublished">>;
+  listStyle: "list" | "masonry";
+  setListStyle: Dispatch<SetStateAction<"list" | "masonry">>;
+  triggerResetFetch: () => void;
+  sameUserMode: boolean;
+}>({
+  listStyle: "masonry",
+  setListStyle: () => {},
+  listOption: "newest",
+  setListOption: () => {},
+  triggerResetFetch: () => {},
+  sameUserMode: false,
+});
 
 const Member = ({
   userObject,
@@ -39,6 +56,26 @@ const Member = ({
       return () => clearTimeout(timer);
     }
   }, [displayLinkCopiedMessage]);
+
+  const [listOption, setListOption] = useState<"newest" | "highlighted" | "unpublished">(
+    "newest",
+  );
+  const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
+  const [networkChosen, setNetworkChonsen] = useState<"vatsim" | "ivao">(
+    "vatsim",
+  );
+
+  const resetFetchRef = useRef<() => void>(() => {});
+
+  const handleResetFetch = (resetFetch: () => void) => {
+    resetFetchRef.current = resetFetch;
+  };
+
+  const triggerResetFetch = () => {
+    if (resetFetchRef.current) {
+      resetFetchRef.current();
+    }
+  };
 
   return (
     <>
@@ -61,7 +98,7 @@ const Member = ({
       </Modal>
       <div className="">
         {/* <MemberData user={JSON.stringify(userObject)} sameUserMode={sameUserMode} /> */}
-        <div className="block-element with-border mb-6">
+        <div className="block-element with-border">
           <div className="relative z-[0]">
             <div className="relative">
               <div
@@ -240,10 +277,26 @@ const Member = ({
             </div>
           </div>
         </div>
-        <ListPictures
-          filter={JSON.stringify({ user_id: userObject.id })}
-          isPublished="all"
-        />
+        <MemberTabsContext.Provider
+          value={{
+            listOption,
+            setListOption,
+            listStyle,
+            setListStyle,
+            triggerResetFetch,
+            sameUserMode: userObject.status === "moderator" || sameUserMode,
+          }}
+        >
+          <MemberTabs />
+          <ListPictures
+            filter={JSON.stringify({ user_id: userObject.id })}
+            isPublished={listOption === "unpublished" ? "unpublished" : "published"}
+            listStyle={listStyle}
+            setListStyle={setListStyle}
+            highlighted={listOption === "highlighted"}
+            onResetFetch={handleResetFetch}
+          />
+        </MemberTabsContext.Provider>
       </div>
     </>
   );
