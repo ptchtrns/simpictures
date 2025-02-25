@@ -101,9 +101,6 @@ export default function PictureView({
       const pictureInfo = fullPictureInfo.find((p) => p.id == id);
       if (pictureInfo) {
         setLikesNumber(pictureInfo.like_count ? pictureInfo.like_count : 0);
-        const [widthRatio, heightRatio] = pictureInfo?.aspect_ratio
-          .split("/")
-          .map(Number);
         setData(pictureInfo);
         setIsLiked(pictureInfo.is_liked);
         setLoading(false);
@@ -121,31 +118,6 @@ export default function PictureView({
       urlInputRef.current.focus();
     }
   }, [attributionModal]);
-
-  // Fullscreen view stuff
-  useEffect(() => {
-    // Disable body scroll when the modal is open
-    if (fullscreen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-
-    return () => {
-      // Cleanup when the component is unmounted
-      document.body.style.overflow = "";
-    };
-  }, [fullscreen]);
-
-  useEffect(() => {
-    const escTrigger = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFullscreen(false);
-    };
-
-    window.addEventListener("keydown", escTrigger);
-
-    return () => window.removeEventListener("keydown", escTrigger);
-  }, [setFullscreen]);
 
   return (
     <>

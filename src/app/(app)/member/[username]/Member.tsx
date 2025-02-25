@@ -19,14 +19,23 @@ import {
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import Modal from "@/app/components/Modal";
-import { createContext, Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { pgUser } from "@/app/types/data/pgUser";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import MemberTabs from "./MemberTabs";
 
 export const MemberTabsContext = createContext<{
   listOption: "newest" | "highlighted" | "unpublished";
-  setListOption: Dispatch<SetStateAction<"newest" | "highlighted" | "unpublished">>;
+  setListOption: Dispatch<
+    SetStateAction<"newest" | "highlighted" | "unpublished">
+  >;
   listStyle: "list" | "masonry";
   setListStyle: Dispatch<SetStateAction<"list" | "masonry">>;
   triggerResetFetch: () => void;
@@ -57,13 +66,10 @@ const Member = ({
     }
   }, [displayLinkCopiedMessage]);
 
-  const [listOption, setListOption] = useState<"newest" | "highlighted" | "unpublished">(
-    "newest",
-  );
+  const [listOption, setListOption] = useState<
+    "newest" | "highlighted" | "unpublished"
+  >("newest");
   const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
-  const [networkChosen, setNetworkChonsen] = useState<"vatsim" | "ivao">(
-    "vatsim",
-  );
 
   const resetFetchRef = useRef<() => void>(() => {});
 
@@ -290,7 +296,9 @@ const Member = ({
           <MemberTabs />
           <ListPictures
             filter={JSON.stringify({ user_id: userObject.id })}
-            isPublished={listOption === "unpublished" ? "unpublished" : "published"}
+            isPublished={
+              listOption === "unpublished" ? "unpublished" : "published"
+            }
             listStyle={listStyle}
             setListStyle={setListStyle}
             highlighted={listOption === "highlighted"}

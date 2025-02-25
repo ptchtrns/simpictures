@@ -7,13 +7,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faLocationDot,
-  faEarthAmericas,
-  faDisplay,
-  faPlane,
-  faWalkieTalkie,
-  faPuzzlePiece,
-  faCopyright,
   faXmark,
   faCheck,
   faShare,
@@ -37,6 +30,7 @@ import axios from "axios";
 import SanitizeContent from "@/app/components/SanitizeContent";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import ImageFullscreen from "./ImageFullscreen";
 
 /**
  * Component of an unpublished picture
@@ -66,6 +60,8 @@ export default function UnpublishedPictureView({
 
   const [displayLinkCopiedMessage, setDisplayLinkCopiedMessage] =
     useState<boolean>(false);
+
+  const [fullscreen, setFullscreen] = useState(false);
 
   useEffect(() => {
     if (displayLinkCopiedMessage) {
@@ -135,12 +131,23 @@ export default function UnpublishedPictureView({
                 className={`w-full relative background-color-secondary aspect-[16/9] rounded-[14px]`}
               ></div>
             ) : (
-              <ImageDisplay
-                image={data.image}
-                alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
-                aspectRatio={data.aspect_ratio}
-                previewHash={previewHash}
-              />
+              <>
+                <ImageFullscreen
+                  fullscreen={fullscreen}
+                  setFullscreen={setFullscreen}
+                  image={data.image}
+                  alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
+                  aspectRatio={data.aspect_ratio}
+                  previewHash={previewHash}
+                />
+                <ImageDisplay
+                  image={data.image}
+                  alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
+                  aspectRatio={data.aspect_ratio}
+                  previewHash={previewHash}
+                  onClick={() => setFullscreen(true)}
+                />
+              </>
             )}
             <div>
               <div className="px-6 py-4">
@@ -206,7 +213,7 @@ export default function UnpublishedPictureView({
                               }
                             />
                             <span className="leading-10 text-color-secondary select-none px-1 text-sm">
-                            Cancel
+                              Cancel
                             </span>
                           </div>
                         </>
@@ -265,87 +272,87 @@ export default function UnpublishedPictureView({
                       )}
                     </div>
                     <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-4">
-                    {data.departure_airport_icao &&
-                      data.arrival_airport_icao && (
-                        <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
-                          <div className="flex items-center gap-2">
-                            <div className="max-w-[40%] overflow-hidden inline-block">
-                              <Link
-                                href=""
-                                className="block text-2xl font-bold flex-1"
-                              >
-                                {data.departure_airport_icao}
-                              </Link>
-                              <span className="block text-left text-color-secondary truncate">
-                                {data.departure_airport_municipality ||
-                                  data.departure_airport_name}
-                              </span>
+                      {data.departure_airport_icao &&
+                        data.arrival_airport_icao && (
+                          <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
+                            <div className="flex items-center gap-2">
+                              <div className="max-w-[40%] overflow-hidden inline-block">
+                                <Link
+                                  href=""
+                                  className="block text-2xl font-bold flex-1"
+                                >
+                                  {data.departure_airport_icao}
+                                </Link>
+                                <span className="block text-left text-color-secondary truncate">
+                                  {data.departure_airport_municipality ||
+                                    data.departure_airport_name}
+                                </span>
+                              </div>
+                              <FontAwesomeIcon
+                                icon={faArrowRight}
+                                className="text-color-secondary px-2"
+                              />
+                              <div className="max-w-[40%] inline-block">
+                                <Link
+                                  href=""
+                                  className="block text-2xl font-bold flex-1"
+                                >
+                                  {data.arrival_airport_icao}
+                                </Link>
+                                <span className="block text-left text-color-secondary truncate">
+                                  {data.arrival_airport_municipality ||
+                                    data.arrival_airport_name}
+                                </span>
+                              </div>
                             </div>
-                            <FontAwesomeIcon
-                              icon={faArrowRight}
-                              className="text-color-secondary px-2"
-                            />
-                            <div className="max-w-[40%] inline-block">
-                              <Link
-                                href=""
-                                className="block text-2xl font-bold flex-1"
-                              >
-                                {data.arrival_airport_icao}
-                              </Link>
-                              <span className="block text-left text-color-secondary truncate">
-                                {data.arrival_airport_municipality ||
-                                  data.arrival_airport_name}
+                            {data.flight_time && data.flight_time > 0 ? (
+                              <span className="block">
+                                {convertZuluToFullTime(
+                                  data.flight_time.toString(),
+                                )}
+                                , {data.flight_distance}nm
                               </span>
-                            </div>
+                            ) : (
+                              <></>
+                            )}
                           </div>
-                          {data.flight_time && data.flight_time > 0 ? (
-                            <span className="block">
-                              {convertZuluToFullTime(
-                                data.flight_time.toString(),
-                              )}
-                              , {data.flight_distance}nm
-                            </span>
-                          ) : (
-                            <></>
-                          )}
-                        </div>
-                      )}
-                    <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
-                      {data.aircraft_registration && (
-                        <>
-                          <Link href="" className="text-xl font-bold block">
-                            {data.aircraft_registration}
-                          </Link>{" "}
-                        </>
-                      )}
-                      <span className="text-xl font-bold block">
-                        {data.aircraft_name}
-                      </span>
-                      <span className="block text-color-secondary">
-                        for {data.flightsim_name}
-                      </span>
-                    </div>
-                    <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
-                      {data.callsign && (
-                        <>
-                          <span className="text-color-secondary block">
-                            {data.airline_callsign}
-                          </span>
-                          <span className="text-xl font-bold">
-                            {data.callsign}{" "}
-                            {data.flight_number && `(${data.flight_number})`}
-                          </span>
-                        </>
-                      )}
-                      <div>
-                        <span>
-                          {(data.airline_name &&
-                            `Operated by ${data.airline_name}`) ??
-                            "Private operator"}
+                        )}
+                      <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
+                        {data.aircraft_registration && (
+                          <>
+                            <Link href="" className="text-xl font-bold block">
+                              {data.aircraft_registration}
+                            </Link>{" "}
+                          </>
+                        )}
+                        <span className="text-xl font-bold block">
+                          {data.aircraft_name}
+                        </span>
+                        <span className="block text-color-secondary">
+                          for {data.flightsim_name}
                         </span>
                       </div>
+                      <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
+                        {data.callsign && (
+                          <>
+                            <span className="text-color-secondary block">
+                              {data.airline_callsign}
+                            </span>
+                            <span className="text-xl font-bold">
+                              {data.callsign}{" "}
+                              {data.flight_number && `(${data.flight_number})`}
+                            </span>
+                          </>
+                        )}
+                        <div>
+                          <span>
+                            {(data.airline_name &&
+                              `Operated by ${data.airline_name}`) ??
+                              "Private operator"}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
                     {data.moderation_status ? (
                       <>
                         {data.moderator_username && (
@@ -405,7 +412,7 @@ export default function UnpublishedPictureView({
                       <WarningBlock className="mt-2" variation="warning">
                         <p>
                           Your submission is going to be approved by the
-                          moderators very soon
+                          moderators very soon.
                         </p>
                       </WarningBlock>
                     )}

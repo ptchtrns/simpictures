@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
-import ImageDisplay from "./ImageDisplay"
+import ImageDisplay from "./ImageDisplay";
 
 const ImageFullscreen = ({
   fullscreen,
@@ -9,12 +9,12 @@ const ImageFullscreen = ({
   aspectRatio,
   previewHash,
 }: {
-  fullscreen: boolean,
-  setFullscreen: Dispatch<SetStateAction<boolean>>,
-  image: string,
-  alt: string,
-  aspectRatio: string,
-  previewHash: string,
+  fullscreen: boolean;
+  setFullscreen: Dispatch<SetStateAction<boolean>>;
+  image: string;
+  alt: string;
+  aspectRatio: string;
+  previewHash: string;
 }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
@@ -25,7 +25,9 @@ const ImageFullscreen = ({
 
   const handleWheel = (e: WheelEvent) => {
     e.preventDefault();
-    setFullscreenScale((prevScale) => Math.max(1, prevScale + e.deltaY * -0.01));
+    setFullscreenScale((prevScale) =>
+      Math.max(1, prevScale + e.deltaY * -0.01),
+    );
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -43,7 +45,31 @@ const ImageFullscreen = ({
   const handleMouseUp = () => {
     setIsDragging(false);
     setTimeout(() => setIsDragActive(false), 100);
-  }
+  };
+
+  useEffect(() => {
+    // Disable body scroll when the modal is open
+    if (fullscreen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      // Cleanup when the component is unmounted
+      document.body.style.overflow = "";
+    };
+  }, [fullscreen]);
+
+  useEffect(() => {
+    const escTrigger = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFullscreen(false);
+    };
+
+    window.addEventListener("keydown", escTrigger);
+
+    return () => window.removeEventListener("keydown", escTrigger);
+  }, [setFullscreen]);
 
   useEffect(() => {
     if (fullscreen) {
@@ -52,7 +78,7 @@ const ImageFullscreen = ({
     } else {
       document.body.style.overflow = "";
       window.removeEventListener("wheel", handleWheel);
-      
+
       setDragOffset({ x: 0, y: 0 });
       setFullscreenScale(1);
     }
@@ -62,14 +88,14 @@ const ImageFullscreen = ({
       window.removeEventListener("wheel", handleWheel);
     };
   }, [fullscreen]);
-  
+
   return (
     <>
       {fullscreen && (
         <div
           className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg z-[20] cursor-pointer flex justify-center items-center overflow-hidden`}
           onClick={() => {
-            if (!isDragActive) setFullscreen(false)
+            if (!isDragActive) setFullscreen(false);
           }}
         >
           <div
@@ -96,7 +122,7 @@ const ImageFullscreen = ({
         </div>
       )}
     </>
-  )
-}
+  );
+};
 
-export default ImageFullscreen
+export default ImageFullscreen;
