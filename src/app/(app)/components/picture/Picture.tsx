@@ -46,6 +46,7 @@ import { AuthContext } from "../AuthWrapper";
 import useOnScreen from "@/lib/useOnScreen";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import { PicturesContext } from "./ListPictures";
+import ImageFullscreen from "./ImageFullscreen";
 
 /**
  * A normal component of picture
@@ -78,9 +79,6 @@ export default function PictureView({
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
-  const [calculatedAspectRatio, setCalculatedAspectRatio] = useState(0);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [fullscreenScale, setFullscreenScale] = useState(1);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -106,7 +104,6 @@ export default function PictureView({
         const [widthRatio, heightRatio] = pictureInfo?.aspect_ratio
           .split("/")
           .map(Number);
-        setCalculatedAspectRatio(widthRatio / heightRatio);
         setData(pictureInfo);
         setIsLiked(pictureInfo.is_liked);
         setLoading(false);
@@ -293,27 +290,14 @@ export default function PictureView({
                 className="text-white mt-4 inline-block"
               />
             </Modal>
-            {fullscreen && (
-              <div
-                className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg z-[20] cursor-pointer flex justify-center items-center overflow-hidden`}
-                onClick={() => setFullscreen(false)}
-              >
-                <div
-                  style={{
-                    width: `calc(${calculatedAspectRatio}*80vh)`,
-                    maxWidth: "98vw",
-                    scale: fullscreenScale,
-                  }}
-                >
-                  <ImageDisplay
-                    image={data.image}
-                    alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
-                    aspectRatio={data.aspect_ratio}
-                    previewHash={previewHash}
-                  />
-                </div>
-              </div>
-            )}
+            <ImageFullscreen
+              fullscreen={fullscreen}
+              setFullscreen={setFullscreen}
+              image={data.image}
+              alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
+              aspectRatio={data.aspect_ratio}
+              previewHash={previewHash}
+            />
             <ImageDisplay
               image={data.image}
               alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}

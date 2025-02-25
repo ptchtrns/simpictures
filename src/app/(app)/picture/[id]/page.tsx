@@ -83,6 +83,7 @@ export default async function PicturePage({
         <ListPictures
           filter={JSON.stringify({ id: (await params).id })}
           multiplePictures={false}
+          listStyle="list"
         />
       </>
     );

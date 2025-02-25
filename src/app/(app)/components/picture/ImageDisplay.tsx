@@ -10,6 +10,7 @@ export default function ImageDisplay({
   quality = 100,
   onClick,
   priority = false,
+  draggable = true,
 }: {
   image: string;
   alt: string;
@@ -19,6 +20,7 @@ export default function ImageDisplay({
   quality?: number;
   onClick?: (e: MouseEvent<HTMLElement>) => void;
   priority?: boolean;
+  draggable?: boolean;
 }) {
   const src = `https://d1ikoftgz8tdc3.cloudfront.net/${image}.jpg`;
 
@@ -41,6 +43,7 @@ export default function ImageDisplay({
         blurDataURL={previewHash}
         quality={quality}
         priority={priority}
+        draggable={draggable}
       />
     </div>
   );
