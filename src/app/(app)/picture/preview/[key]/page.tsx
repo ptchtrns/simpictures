@@ -24,6 +24,8 @@ export async function generateMetadata({
       [(await params).key],
     )
   ).rows[0];
+  if (picture && picture.is_published)
+    redirect("/picture/" + picture.id);
   if (!picture || picture.moderation_status !== "rejected")
     return {
       title: `Picture not found`,
