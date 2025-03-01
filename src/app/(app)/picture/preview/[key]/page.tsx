@@ -24,17 +24,18 @@ export async function generateMetadata({
       [(await params).key],
     )
   ).rows[0];
-  if (!picture || picture.moderation_status !== "rejected")
+  if (!picture || picture.moderation_status === "rejected")
     return {
       title: `Picture not found`,
     };
+  if (picture && picture.is_published) redirect("/picture/" + picture.id);
   const pictureRes: pgFullUnpublishedPicture =
     await getFullUnpublishedPictureData(picture.id);
   return {
     title: `Picture by ${pictureRes.user_username} (Preview)`,
     description: pictureRes.description,
     openGraph: {
-      title: `${locationPrefixConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + " (" + pictureRes.location_airport_icao + ")" : pictureRes.location_string}`,
+      title: `Picture by ${pictureRes.user_username} (Preview)`,
       description: pictureRes.description,
       url: "https://app.simpictureRess.com/pictureRes/" + pictureRes.id, // Replace with the actual URL
       images: [

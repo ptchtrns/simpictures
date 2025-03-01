@@ -315,7 +315,7 @@ export default async function submission(
       picture.user_id,
       `/member/${byUser.username}`,
       pictureId,
-      "Your picture has been rejected by the moderators",
+      "Your picture has been rejected by screeners",
       "picture_rejected",
       `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
     );

@@ -213,7 +213,7 @@ export default function PictureView({
               )}
               {user && user.status === "moderator" && (
                 <>
-                  <h3 className="mb-2 mt-5">Info for moderators</h3>
+                  <h3 className="mb-2 mt-5">Info for screeners</h3>
                   <p className="my-1">
                     Download link:{" "}
                     <StyledLink

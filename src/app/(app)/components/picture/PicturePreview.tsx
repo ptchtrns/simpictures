@@ -258,7 +258,7 @@ export default function PicturePreviewView({
                   <WarningBlock className="mt-2" variation="warning">
                     <p>
                       Please note that this content has not yet been reviewed by
-                      the moderators.
+                      screeners.
                     </p>
                   </WarningBlock>
                 </div>

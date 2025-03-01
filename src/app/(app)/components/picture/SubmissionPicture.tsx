@@ -63,7 +63,7 @@ import FormMessage from "@/app/components/FormMessage";
 import ImageFullscreen from "./ImageFullscreen";
 
 /**
- * Submission picture component is used on the submissions page, where moderators review pictures as submissions
+ * Submission picture component is used on the submissions page, where screeners review pictures as submissions
  *
  * @param param0
  * @returns
