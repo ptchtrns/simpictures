@@ -36,7 +36,7 @@ export async function generateMetadata({
     title: `Picture by ${pictureRes.user_username} (Preview)`,
     description: pictureRes.description,
     openGraph: {
-      title: `${locationPrefixConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + " (" + pictureRes.location_airport_icao + ")" : pictureRes.location_string}`,
+      title: `Picture by ${pictureRes.user_username} (Preview)`,
       description: pictureRes.description,
       url: "https://app.simpictureRess.com/pictureRes/" + pictureRes.id, // Replace with the actual URL
       images: [
