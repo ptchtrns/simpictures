@@ -7,7 +7,7 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import { config } from "@fortawesome/fontawesome-svg-core";
 config.autoAddCss = false;
 
-import { Balsamiq_Sans, Mulish } from "next/font/google";
+import { Balsamiq_Sans } from "next/font/google";
 import CookieMessage from "@/app/components/CookieMessage";
 import ToastWrapper from "./components/ToastWrapper";
 import ThemeWrapper from "../components/ThemeWrapper";
@@ -15,11 +15,11 @@ import NotificationWrapper from "./components/NotificationWrapper";
 import AuthWrapper from "./components/AuthWrapper";
 import UnverifiedMessage from "./components/UnverifiedMessage";
 
-const mulish = Mulish({
+/* const mulish = Mulish({
   variable: "--font-mulish",
   subsets: ["latin"],
   weight: "variable",
-});
+}); */
 
 const balsamiqSans = Balsamiq_Sans({
   variable: "--font-balsamiq-sans",
