@@ -10,7 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-balsamiq-sans)", "sans-serif"],
+        sans: ["var(--font-mulish)"],
       },
       spacing: {
         standard: "calc(max((100vw - 1300px) / 2, 14rem))",

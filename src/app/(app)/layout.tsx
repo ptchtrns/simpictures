@@ -7,7 +7,7 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import { config } from "@fortawesome/fontawesome-svg-core";
 config.autoAddCss = false;
 
-import { Balsamiq_Sans, Mulish } from "next/font/google";
+import { Mulish } from "next/font/google";
 import CookieMessage from "@/app/components/CookieMessage";
 import ToastWrapper from "./components/ToastWrapper";
 import ThemeWrapper from "../components/ThemeWrapper";
@@ -19,12 +19,6 @@ const mulish = Mulish({
   variable: "--font-mulish",
   subsets: ["latin"],
   weight: "variable",
-});
-
-const balsamiqSans = Balsamiq_Sans({
-  variable: "--font-balsamiq-sans",
-  subsets: ["latin"],
-  weight: "700",
 });
 
 export const metadata: Metadata = {
@@ -47,7 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AuthWrapper>
           <NotificationWrapper>
             <div
-              className={`${balsamiqSans.variable} font-sans bg-bw6 dark:bg-bw0 text-bw1 dark:text-bw6 relative`}
+              className={`${mulish.variable} font-sans bg-bw6 dark:bg-bw0 text-bw1 dark:text-bw6 relative`}
             >
               <Suspense>
                 <AppHeader />
