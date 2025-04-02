@@ -54,7 +54,7 @@ export default async function getFullPictureData(id: string) {
       ) AS is_liked
   `;
 
-  // Add conditional fields for screeners
+  // Add conditional fields for moderators
   if (user && user.status === "moderator") {
     query += `,
       picture.notes,
