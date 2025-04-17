@@ -14,6 +14,7 @@ import ThemeWrapper from "../components/ThemeWrapper";
 import NotificationWrapper from "./components/NotificationWrapper";
 import AuthWrapper from "./components/AuthWrapper";
 import UnverifiedMessage from "./components/UnverifiedMessage";
+import AppFooter from "./components/AppFooter";
 
 const mulish = Mulish({
   variable: "--font-mulish",
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   </ToastWrapper>
                 </div>
               </div>
+              <AppFooter />
             </div>
           </NotificationWrapper>
         </AuthWrapper>
