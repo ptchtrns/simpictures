@@ -151,10 +151,56 @@ const HighlightedSlider = () => {
       };
     }
   }, []);
+  
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartX.current !== null && touchEndX.current !== null) {
+      const deltaX = touchStartX.current - touchEndX.current;
+
+      if (Math.abs(deltaX) > 50) {
+        if (deltaX > 0) {
+          // Swipe left
+          const newIndex =
+            highlightedIndex === highlightedPictures.length - 1
+              ? 0
+              : highlightedIndex + 1;
+          setHighlightedIndex(newIndex);
+          scrollToHighlighted(newIndex);
+        } else {
+          // Swipe right
+          const newIndex =
+            highlightedIndex === 0
+              ? highlightedPictures.length - 1
+              : highlightedIndex - 1;
+          setHighlightedIndex(newIndex);
+          scrollToHighlighted(newIndex);
+        }
+      }
+    }
+
+    touchStartX.current = null;
+    touchEndX.current = null;
+  };
 
   return (
     <>
-      <div className={`relative`} ref={sliderRef}>
+      <div
+        className={`relative`}
+        ref={sliderRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
         <button
           className="absolute left-0 top-0 pl-4 pr-24 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-r from-black/20 to-transparent"
           style={{ height: highlightedPictureHeight }}
