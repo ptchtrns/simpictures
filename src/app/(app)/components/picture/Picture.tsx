@@ -441,7 +441,7 @@ export default function PictureView({
                       </div>
                     )}
                   </div>
-                  <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-4">
+                  <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
                     {data.departure_airport_icao &&
                       data.arrival_airport_icao && (
                         <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between overflow-hidden">

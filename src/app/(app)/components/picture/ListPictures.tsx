@@ -244,7 +244,7 @@ export default function ListPictures({
           })}
         {listStyle === "masonry" && (
           <ResponsiveMasonry columnsCountBreakPoints={{ 350: 2, 900: 3 }}>
-            <Masonry gutter="12px">
+            <Masonry gutter="6px">
               {pictures.map((picture, index) => {
                 return (
                   <PictureIcon

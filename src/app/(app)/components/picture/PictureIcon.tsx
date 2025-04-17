@@ -20,17 +20,8 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
         previewHash={dataURL}
         quality={5}
       />
-      <div className="flex gap-2 p-3">
-        <div className="relative size-6 rounded-full">
-          <Image
-            {...pfpWithPreview(data.pfp, data.pfp_preview_hash)}
-            fill
-            alt={data.username + " profile picture"}
-            quality={100}
-            className="rounded-full"
-          />
-        </div>
-        <span>{data.username}</span>
+      <div className="flex gap-2 px-3 p-1">
+        <span className="text-sm text-color-secondary">by {data.username}</span>
       </div>
     </Link>
   );
