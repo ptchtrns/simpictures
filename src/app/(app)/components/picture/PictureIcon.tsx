@@ -1,8 +1,6 @@
 import Link from "next/link";
 import ImageDisplay from "./ImageDisplay";
 import { PictureListItem } from "./ListPictures";
-import Image from "next/image";
-import { pfpWithPreview } from "@/lib/profileImages";
 import { blurHashToDataURL } from "@/lib/pixelsToBase64";
 
 const PictureIcon = ({ data }: { data: PictureListItem }) => {
