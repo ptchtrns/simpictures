@@ -42,7 +42,7 @@ const HomePage = () => {
     "newest",
   );
   const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
-  const [networkChosen, setNetworkChonsen] = useState<"vatsim" | "ivao">(
+  const [activityTab, setActivityTab] = useState<"vatsim" | "ivao" | "weather">(
     "vatsim",
   );
   const step = 4;
@@ -67,7 +67,7 @@ const HomePage = () => {
 
   useEffect(() => {
     setPage(0);
-  }, [networkChosen]);
+  }, [activityTab]);
 
   const resetFetchRef = useRef<() => void>(() => {});
 
@@ -98,226 +98,245 @@ const HomePage = () => {
       <div className="mt-4">
         <Tabs gap={6} className="mb-4 pt-2">
           <Tab
-            active={networkChosen === "vatsim"}
-            onClick={() => setNetworkChonsen("vatsim")}
+            active={activityTab === "vatsim"}
+            onClick={() => setActivityTab("vatsim")}
           >
             VATSIM activity
           </Tab>
           <Tab
-            active={networkChosen === "ivao"}
-            onClick={() => setNetworkChonsen("ivao")}
+            active={activityTab === "ivao"}
+            onClick={() => setActivityTab("ivao")}
           >
             IVAO activity
           </Tab>
-          <Tab>Challenging weather</Tab>
+          <Tab
+            active={activityTab === "weather"}
+            onClick={() => setActivityTab("weather")}
+          >Challenging weather</Tab>
         </Tabs>
-        <div className="block-element with-border with-rounded">
-          <div className="m-4">
-            <h4 className="font-bold">Airports</h4>
-            <Tabs gap={4} className="">
-              <Tab active={true}>Busy</Tab>
-              <Tab>Quiet</Tab>
-            </Tabs>
-            <div className="w-full flex flex-row justify-between items-center my-4">
-              <h4 className="font-bold">Events</h4>
-              <div className="flex flex-row gap-4">
-                <button
-                  onClick={() => handlePageChange(Math.max(page - 1, 0))}
-                  disabled={page === 0}
-                  className="disabled:text-color-secondary"
+        {activityTab === "vatsim" && (
+          <div className="block-element with-border with-rounded">
+            <div className="m-4">
+              <div className="w-full flex flex-row justify-between items-center my-4">
+          <h4 className="font-bold">VATSIM Events</h4>
+          <div className="flex flex-row gap-4">
+            <button
+              onClick={() => handlePageChange(Math.max(page - 1, 0))}
+              disabled={page === 0}
+              className="disabled:text-color-secondary"
+            >
+              <FontAwesomeIcon icon={faAngleLeft} />
+            </button>
+            <span>
+              {page + 1} / {Math.ceil(vatsimEvents.length / step)}
+            </span>
+            <button
+              onClick={() =>
+                handlePageChange(
+            Math.min(page + 1, Math.ceil(vatsimEvents.length / step) - 1)
+                )
+              }
+              disabled={page >= Math.ceil(vatsimEvents.length / step) - 1}
+              className="disabled:text-color-secondary"
+            >
+              <FontAwesomeIcon icon={faAngleRight} />
+            </button>
+          </div>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal}>
+            Test
+          </Modal>
+          {loading
+            ? Array.from({ length: step }).map((_, index) => (
+                <div
+            key={index}
+            className="flex flex-col items-start gap-1 text-left"
                 >
-                  <FontAwesomeIcon icon={faAngleLeft} />
-                </button>
-                <span>
-                  {page + 1} /{" "}
-                  {Math.ceil(
-                    (networkChosen === "vatsim"
-                      ? vatsimEvents.length
-                      : ivaoEvents.length) / step,
-                  )}
-                </span>
-                <button
-                  onClick={() =>
-                    handlePageChange(
-                      Math.min(
-                        page + 1,
-                        Math.ceil(
-                          (networkChosen === "vatsim"
-                            ? vatsimEvents.length
-                            : ivaoEvents.length) / step,
-                        ) - 1,
-                      ),
-                    )
-                  }
-                  disabled={
-                    page >=
-                    Math.ceil(
-                      (networkChosen === "vatsim"
-                        ? vatsimEvents.length
-                        : ivaoEvents.length) / step,
-                    ) -
-                      1
-                  }
-                  className="disabled:text-color-secondary"
-                >
-                  <FontAwesomeIcon icon={faAngleRight} />
-                </button>
+            <div
+              className="with-rounded w-full mb-2 background-color-secondary animate-pulse"
+              style={{ aspectRatio: "16/9" }}
+            ></div>
+            <div className="with-rounded font-bold background-color-secondary h-6 w-3/4 animate-pulse"></div>
+            <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse"></div>
+                </div>
+              ))
+            : vatsimEvents
+                .slice(page * step, (page + 1) * step)
+                .map((networkEvent: VatsimEvent, index: number) => (
+            <button
+              key={"vatsim-event-" + index}
+              onClick={() => {
+                setEventInfoModal(true);
+              }}
+              className="flex flex-col items-start gap-1 text-left"
+            >
+              <div
+                className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
+                style={{ aspectRatio: "16/9" }}
+              >
+                <Image
+                  key={"vatsim-event-image-" + index}
+                  src={networkEvent.banner}
+                  alt={networkEvent.name}
+                  fill
+                  quality={20}
+                />
+              </div>
+              <h4 className="font-bold">{networkEvent.name}</h4>
+              <p className="text-color-secondary">
+                {displayDate(new Date(networkEvent.start_time), true)} -{" "}
+                {`${new Date(networkEvent.end_time)
+                  .getUTCHours()
+                  .toString()
+                  .padStart(2, "0")}${new Date(networkEvent.end_time)
+                  .getUTCMinutes()
+                  .toString()
+                  .padStart(2, "0")}Z`}
+              </p>
+              <div>
+                {networkEvent.airports.map((airport) => (
+                  <Link
+              href="#"
+              className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
+              key={
+                "vatsim-event-" + index + "-airport-" + airport.icao
+              }
+                  >
+              {airport.icao}
+                  </Link>
+                ))}
+              </div>
+            </button>
+                ))}
               </div>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal}>
-                Test
-              </Modal>
-              {networkChosen === "vatsim" && (
-                <>
-                  {loading
-                    ? Array.from({ length: step }).map((_, index) => (
-                        <div
-                          key={index}
-                          className="flex flex-col items-start gap-1 text-left"
-                        >
-                          <div
-                            className="with-rounded w-full mb-2 background-color-secondary animate-pulse"
-                            style={{ aspectRatio: "16/9" }}
-                          ></div>
-                          <div className="with-rounded font-bold background-color-secondary h-6 w-3/4 animate-pulse"></div>
-                          <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse"></div>
-                        </div>
-                      ))
-                    : vatsimEvents
-                        .slice(page * step, (page + 1) * step)
-                        .map((networkEvent: VatsimEvent, index: number) => (
-                          <button
-                            key={"vatsim-event-" + index}
-                            onClick={() => {
-                              setEventInfoModal(true);
-                            }}
-                            className="flex flex-col items-start gap-1 text-left"
-                          >
-                            <div
-                              className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
-                              style={{ aspectRatio: "16/9" }}
-                            >
-                              <Image
-                                key={"vatsim-event-image-" + index}
-                                src={networkEvent.banner}
-                                alt={networkEvent.name}
-                                fill
-                                quality={20}
-                              />
-                            </div>
-                            <h4 className="font-bold">{networkEvent.name}</h4>
-                            <p className="text-color-secondary">
-                              {displayDate(
-                                new Date(networkEvent.start_time),
-                                true,
-                              )}{" "}
-                              -{" "}
-                              {`${new Date(networkEvent.end_time).getUTCHours().toString().padStart(2, "0")}${new Date(networkEvent.end_time).getUTCMinutes().toString().padStart(2, "0")}Z`}
-                            </p>
-                            {/* <Markdown>{networkEvent.description}</Markdown> save this for dropdown later */}
-                            <div>
-                              {networkEvent.airports.map((airport) => (
-                                <Link
-                                  href="#"
-                                  className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                                  key={
-                                    "vatsim-event-" +
-                                    index +
-                                    "-airport-" +
-                                    airport.icao
-                                  }
-                                >
-                                  {airport.icao}
-                                </Link>
-                              ))}
-                            </div>
-                          </button>
-                        ))}
-                </>
-              )}
-              {networkChosen === "ivao" && (
-                <>
-                  {loading
-                    ? Array.from({ length: step }).map((_, index) => (
-                        <div
-                          key={index}
-                          className="flex flex-col items-start gap-1 text-left"
-                        >
-                          <div
-                            className="with-rounded w-full mb-2 background-color-secondary animate-pulse"
-                            style={{ aspectRatio: "16/9" }}
-                          ></div>
-                          <div className="with-rounded font-bold background-color-secondary h-6 w-3/4 animate-pulse"></div>
-                          <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse"></div>
-                        </div>
-                      ))
-                    : ivaoEvents
-                        .slice(page * step, (page + 1) * step)
-                        .map((networkEvent: IvaoEvent, index: number) => (
-                          <button
-                            key={"ivao-event-" + index}
-                            onClick={() => {
-                              setEventInfoModal(true);
-                            }}
-                            className="flex flex-col items-start gap-1 text-left"
-                          >
-                            <div
-                              className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
-                              style={{ aspectRatio: "16/9" }}
-                            >
-                              <Image
-                                key={"vatsim-event-image-" + index}
-                                src={networkEvent.imageUrl}
-                                alt={networkEvent.title}
-                                fill
-                                quality={20}
-                                unoptimized
-                              />
-                            </div>
-                            <h4 className="font-bold">{networkEvent.title}</h4>
-                            <p className="text-color-secondary">
-                              {displayDate(
-                                new Date(networkEvent.startDate),
-                                true,
-                              )}{" "}
-                              -{" "}
-                              {`${new Date(networkEvent.endDate).getUTCHours().toString().padStart(2, "0")}${new Date(networkEvent.endDate).getUTCMinutes().toString().padStart(2, "0")}Z`}
-                            </p>
-                            {/* <Markdown>{networkEvent.description}</Markdown> save this for dropdown later */}
-                            <div>
-                              {networkEvent.routes &&
-                                networkEvent.airports.map((airport) => (
-                                  <Fragment
-                                    key={
-                                      "ivao-event-departure-" +
-                                      index +
-                                      "-airport-" +
-                                      airport
-                                    }
-                                  >
-                                    <Link
-                                      href="#"
-                                      className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                                    >
-                                      {airport}
-                                    </Link>
-                                    <Link
-                                      href="#"
-                                      className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                                    >
-                                      {airport}
-                                    </Link>
-                                  </Fragment>
-                                ))}
-                            </div>
-                          </button>
-                        ))}
-                </>
-              )}
+          </div>
+        )}
+        {activityTab === "ivao" && (
+          <div className="block-element with-border with-rounded">
+            <div className="m-4">
+              <div className="w-full flex flex-row justify-between items-center my-4">
+          <h4 className="font-bold">IVAO Events</h4>
+          <div className="flex flex-row gap-4">
+            <button
+              onClick={() => handlePageChange(Math.max(page - 1, 0))}
+              disabled={page === 0}
+              className="disabled:text-color-secondary"
+            >
+              <FontAwesomeIcon icon={faAngleLeft} />
+            </button>
+            <span>
+              {page + 1} / {Math.ceil(ivaoEvents.length / step)}
+            </span>
+            <button
+              onClick={() =>
+                handlePageChange(
+            Math.min(page + 1, Math.ceil(ivaoEvents.length / step) - 1)
+                )
+              }
+              disabled={page >= Math.ceil(ivaoEvents.length / step) - 1}
+              className="disabled:text-color-secondary"
+            >
+              <FontAwesomeIcon icon={faAngleRight} />
+            </button>
+          </div>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal}>
+            Test
+          </Modal>
+          {loading
+            ? Array.from({ length: step }).map((_, index) => (
+                <div
+            key={index}
+            className="flex flex-col items-start gap-1 text-left"
+                >
+            <div
+              className="with-rounded w-full mb-2 background-color-secondary animate-pulse"
+              style={{ aspectRatio: "16/9" }}
+            ></div>
+            <div className="with-rounded font-bold background-color-secondary h-6 w-3/4 animate-pulse"></div>
+            <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse"></div>
+                </div>
+              ))
+            : ivaoEvents
+                .slice(page * step, (page + 1) * step)
+                .map((networkEvent: IvaoEvent, index: number) => (
+            <button
+              key={"ivao-event-" + index}
+              onClick={() => {
+                setEventInfoModal(true);
+              }}
+              className="flex flex-col items-start gap-1 text-left"
+            >
+              <div
+                className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
+                style={{ aspectRatio: "16/9" }}
+              >
+                <Image
+                  key={"ivao-event-image-" + index}
+                  src={networkEvent.imageUrl}
+                  alt={networkEvent.title}
+                  fill
+                  quality={20}
+                  unoptimized
+                />
+              </div>
+              <h4 className="font-bold">{networkEvent.title}</h4>
+              <p className="text-color-secondary">
+                {displayDate(new Date(networkEvent.startDate), true)} -{" "}
+                {`${new Date(networkEvent.endDate)
+                  .getUTCHours()
+                  .toString()
+                  .padStart(2, "0")}${new Date(networkEvent.endDate)
+                  .getUTCMinutes()
+                  .toString()
+                  .padStart(2, "0")}Z`}
+              </p>
+              <div>
+                {networkEvent.routes &&
+                  networkEvent.airports.map((airport) => (
+              <Fragment
+                key={
+                  "ivao-event-departure-" +
+                  index +
+                  "-airport-" +
+                  airport
+                }
+              >
+                <Link
+                  href="#"
+                  className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
+                >
+                  {airport}
+                </Link>
+                <Link
+                  href="#"
+                  className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
+                >
+                  {airport}
+                </Link>
+              </Fragment>
+                  ))}
+              </div>
+            </button>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
+        {activityTab === "weather" && (
+          <div className="block-element with-border with-rounded">
+            <div className="m-4">
+              <h4 className="font-bold">Challenging weather</h4>
+              <p className="text-color-secondary">
+                This is a list of the most challenging weather conditions in the
+                world. You can use this to find your next flight.
+              </p>
+            </div>
+          </div>
+        )}
       </div>
       <div className="mt-4">
         <HomeTabsContext.Provider
