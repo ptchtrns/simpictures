@@ -18,8 +18,8 @@ export const Tabs = ({
 }) => {
   return (
     <div
-      className={`w-full flex gap-${gap} ${className}`}
-      style={style}
+      className={`w-full flex gap-${gap} overflow-x-auto whitespace-nowrap ${className}`}
+      style={{ ...style, WebkitOverflowScrolling: "touch" }}
       ref={ref}
     >
       {children}
@@ -33,12 +33,14 @@ export const Tab = ({
   onClick,
   children,
   className,
+  activeStyle = "underline"
 }: {
   active?: boolean;
   href?: string;
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   children: ReactNode;
   className?: string;
+  activeStyle?: "underline" | "color";
 }) => {
   return (
     <>
@@ -46,10 +48,10 @@ export const Tab = ({
         <>
           <Link
             href={href}
-            className={`relative flex justify-start py-3 ${active ? "font-bold" : "text-color-secondary"} ${className}`}
+            className={`relative flex justify-start py-3 text-sm md:text-base ${active ? activeStyle === "color" ? "text-bmain" : "font-bold" : "text-color-secondary"} ${className}`}
           >
             {children}
-            {active && (
+            {active && activeStyle === "underline" && (
               <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-bmain rounded-full"></div>
             )}
           </Link>
@@ -60,18 +62,14 @@ export const Tab = ({
             e.preventDefault();
             if (onClick) onClick(e);
           }}
-          className={`relative flex justify-start py-3 ${active ? "font-bold" : "text-color-secondary"} ${className}`}
+          className={`relative flex justify-start py-3 text-sm md:text-base ${active ? activeStyle === "color" ? "text-bmain" : "font-bold" : "text-color-secondary"} ${className}`}
         >
           {children}
-          {active && (
+          {active && activeStyle === "underline" && (
             <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-bmain rounded-full"></div>
           )}
         </button>
       )}
     </>
   );
-};
-
-export const TabFiller = () => {
-  return <div className="flex-grow"></div>;
 };

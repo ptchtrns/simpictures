@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGrip, faGripLines } from "@fortawesome/free-solid-svg-icons";
 import { useAppState } from "@/store/headerState";
-import { Tab, TabFiller, Tabs } from "@/app/components/Tabs";
+import { Tab, Tabs } from "@/app/components/Tabs";
 import { MemberTabsContext } from "./Member";
 
 const MemberTabs = () => {
@@ -53,14 +53,14 @@ const MemberTabs = () => {
         >
           Unpublished
         </Tab>
-        <TabFiller />
         <Tab
           onClick={() => setListStyle("masonry")}
           active={listStyle === "masonry"}
+          activeStyle="color"
         >
           <FontAwesomeIcon icon={faGrip} />
         </Tab>
-        <Tab onClick={() => setListStyle("list")} active={listStyle === "list"}>
+        <Tab onClick={() => setListStyle("list")} active={listStyle === "list"} activeStyle="color">
           <FontAwesomeIcon icon={faGripLines} />
         </Tab>
       </Tabs>

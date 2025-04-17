@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { Tab, TabFiller, Tabs } from "../components/Tabs";
+import { Tab, Tabs } from "../components/Tabs";
 import { HomeTabsContext } from "./HomePage";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGrip, faGripLines } from "@fortawesome/free-solid-svg-icons";
@@ -43,14 +43,14 @@ const HomeTabs = () => {
         >
           Highlighted
         </Tab>
-        <TabFiller />
         <Tab
           onClick={() => setListStyle("masonry")}
           active={listStyle === "masonry"}
+          activeStyle="color"
         >
           <FontAwesomeIcon icon={faGrip} />
         </Tab>
-        <Tab onClick={() => setListStyle("list")} active={listStyle === "list"}>
+        <Tab onClick={() => setListStyle("list")} active={listStyle === "list"} activeStyle="color">
           <FontAwesomeIcon icon={faGripLines} />
         </Tab>
       </Tabs>

@@ -444,7 +444,7 @@ export default function PictureView({
                   <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-4">
                     {data.departure_airport_icao &&
                       data.arrival_airport_icao && (
-                        <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
+                        <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between overflow-hidden">
                           <div className="flex items-center gap-2">
                             <div className="max-w-[40%] overflow-hidden inline-block">
                               <Link
@@ -487,7 +487,7 @@ export default function PictureView({
                           )}
                         </div>
                       )}
-                    <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
+                    <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between overflow-hidden">
                       {data.aircraft_registration && (
                         <>
                           <Link href="" className="text-xl font-bold block">
@@ -502,7 +502,7 @@ export default function PictureView({
                         for {data.flightsim_name}
                       </span>
                     </div>
-                    <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between">
+                    <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between overflow-hidden">
                       {data.callsign && (
                         <>
                           <span className="text-color-secondary block">
