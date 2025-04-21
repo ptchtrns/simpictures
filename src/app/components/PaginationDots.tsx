@@ -3,10 +3,10 @@ const PaginationDots = ({
   activeIndex,
   onDotClick,
 }: {
-    total: number;
-    activeIndex: number;
-    onDotClick: (index: number) => void;
-  }) => {
+  total: number;
+  activeIndex: number;
+  onDotClick: (index: number) => void;
+}) => {
   return (
     <div className="flex justify-center mt-4">
       {Array.from({ length: total }).map((_, index) => (

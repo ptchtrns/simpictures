@@ -22,17 +22,17 @@ export type WhereToFlyScore =
   | "VATSIM_ATC"
   | "VATSIM_POPULAR";
 
-  export const scoreIcons: Record<WhereToFlyScore, IconDefinition> = {
-    METAR_CEILING:      faCloud,            // cloud cover / ceiling
-    METAR_CROSSWIND:    faArrowsAltH,       // crosswind (horizontal arrows)
-    METAR_FOGGY:        faSmog,             // smog icon for fog
-    METAR_GUSTS:        faWind,             // gusty wind
-    METAR_RVR:          faArrowsLeftRightToLine,    // runway visual range (ruler)
-    METAR_SIGHT:        faEyeLowVision,              // visibility / sight
-    METAR_WINDY:        faArrowsUpToLine,             // windy
-    VATSIM_ATC:         faTowerBroadcast,   // ATC tower
-    VATSIM_POPULAR:     faFire,             // popular
-  };
+export const scoreIcons: Record<WhereToFlyScore, IconDefinition> = {
+  METAR_CEILING: faCloud, // cloud cover / ceiling
+  METAR_CROSSWIND: faArrowsAltH, // crosswind (horizontal arrows)
+  METAR_FOGGY: faSmog, // smog icon for fog
+  METAR_GUSTS: faWind, // gusty wind
+  METAR_RVR: faArrowsLeftRightToLine, // runway visual range (ruler)
+  METAR_SIGHT: faEyeLowVision, // visibility / sight
+  METAR_WINDY: faArrowsUpToLine, // windy
+  VATSIM_ATC: faTowerBroadcast, // ATC tower
+  VATSIM_POPULAR: faFire, // popular
+};
 
 export type WhereToFlyAirport = {
   name: string;
@@ -44,4 +44,4 @@ export type WhereToFlyAirport = {
   metar: string;
   longestRwyFt: number;
   scores: WhereToFlyScore[];
-}
+};

@@ -263,7 +263,12 @@ export default function PictureView({
                 className="text-white mt-4 inline-block"
               />
             </Modal>
-            <Modal isOpen={likesModal} setIsOpen={setLikesModal} isNarrow withCloseButton>
+            <Modal
+              isOpen={likesModal}
+              setIsOpen={setLikesModal}
+              isNarrow
+              withCloseButton
+            >
               <h3>Likes</h3>
               <div className="flex flex-col gap-4 mt-6">
                 {data.liked_users.length > 0 ? (
@@ -271,27 +276,22 @@ export default function PictureView({
                     <Link
                       href={`/member/${user.username}`}
                       className="flex gap-4 items-center"
-                      key={id+"-like-"+user.id}
+                      key={id + "-like-" + user.id}
                     >
                       <div className="relative size-10 rounded-full">
                         <Image
-                          {...pfpWithPreview(
-                            user.pfp,
-                            user.pfp_preview_hash,
-                          )}
+                          {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
                           fill
-                          alt={
-                            user.username +
-                            " profile picture"
-                          }
+                          alt={user.username + " profile picture"}
                           quality={100}
                           className="rounded-full"
                         />
                       </div>
                       <span>{user.username}</span>
                     </Link>
-                  ))) : (
-                    <p>No likes yet</p>
+                  ))
+                ) : (
+                  <p>No likes yet</p>
                 )}
               </div>
             </Modal>
@@ -345,15 +345,15 @@ export default function PictureView({
                     </div>
                     <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
                       {user ? (
-                        <div
-                          className="flex items-center cursor-pointer gap-1"
-                        >
+                        <div className="flex items-center cursor-pointer gap-1">
                           <RoundedButton
                             icon={!isLiked ? regularFaHeart : faHeart}
                             className={`${isLiked ? "!text-red" : "hover:!text-red"}`}
                             onClick={debounce(
                               async () => {
-                                const result = await controlPictureLikes(data.id);
+                                const result = await controlPictureLikes(
+                                  data.id,
+                                );
                                 if (result.result === "added") {
                                   setIsLiked(true);
                                   setLikesNumber(
@@ -370,7 +370,10 @@ export default function PictureView({
                               true,
                             )}
                           />
-                          <span className="leading-10 text-color-secondary px-1 text-sm select-none line-clamp-1" onClick={() => setLikesModal(true)}>
+                          <span
+                            className="leading-10 text-color-secondary px-1 text-sm select-none line-clamp-1"
+                            onClick={() => setLikesModal(true)}
+                          >
                             {likesNumber} Likes
                           </span>
                         </div>
