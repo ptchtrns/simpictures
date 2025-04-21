@@ -9,7 +9,7 @@ import Modal from "../components/Modal";
 import { VatsimEvent } from "../types/data/vatsimEvent";
 
 const VatsimSlider = () => {
-    const step = 4;
+  const step = 4;
   const [vatsimEvents, setVatsimEvents] = useState<VatsimEvent[]>([]);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -57,7 +57,7 @@ const VatsimSlider = () => {
             <button
               onClick={() =>
                 handlePageChange(
-                  Math.min(page + 1, Math.ceil(vatsimEvents.length / step) - 1)
+                  Math.min(page + 1, Math.ceil(vatsimEvents.length / step) - 1),
                 )
               }
               disabled={page >= Math.ceil(vatsimEvents.length / step) - 1}

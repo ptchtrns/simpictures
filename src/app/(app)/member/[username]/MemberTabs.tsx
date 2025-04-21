@@ -60,7 +60,11 @@ const MemberTabs = () => {
         >
           <FontAwesomeIcon icon={faGrip} />
         </Tab>
-        <Tab onClick={() => setListStyle("list")} active={listStyle === "list"} activeStyle="color">
+        <Tab
+          onClick={() => setListStyle("list")}
+          active={listStyle === "list"}
+          activeStyle="color"
+        >
           <FontAwesomeIcon icon={faGripLines} />
         </Tab>
       </Tabs>

@@ -33,7 +33,7 @@ export const Tab = ({
   onClick,
   children,
   className,
-  activeStyle = "underline"
+  activeStyle = "underline",
 }: {
   active?: boolean;
   href?: string;
@@ -48,7 +48,7 @@ export const Tab = ({
         <>
           <Link
             href={href}
-            className={`relative flex justify-start py-3 text-sm md:text-base ${active ? activeStyle === "color" ? "text-bmain" : "font-bold" : "text-color-secondary"} ${className}`}
+            className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === "color" ? "text-bmain" : "font-bold") : "text-color-secondary"} ${className}`}
           >
             {children}
             {active && activeStyle === "underline" && (
@@ -62,7 +62,7 @@ export const Tab = ({
             e.preventDefault();
             if (onClick) onClick(e);
           }}
-          className={`relative flex justify-start py-3 text-sm md:text-base ${active ? activeStyle === "color" ? "text-bmain" : "font-bold" : "text-color-secondary"} ${className}`}
+          className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === "color" ? "text-bmain" : "font-bold") : "text-color-secondary"} ${className}`}
         >
           {children}
           {active && activeStyle === "underline" && (

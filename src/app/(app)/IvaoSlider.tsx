@@ -57,7 +57,7 @@ const IvaoSlider = () => {
             <button
               onClick={() =>
                 handlePageChange(
-                  Math.min(page + 1, Math.ceil(ivaoEvents.length / step) - 1)
+                  Math.min(page + 1, Math.ceil(ivaoEvents.length / step) - 1),
                 )
               }
               disabled={page >= Math.ceil(ivaoEvents.length / step) - 1}
@@ -125,9 +125,7 @@ const IvaoSlider = () => {
                           <Link
                             href="#"
                             className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                            key={
-                              "ivao-event-" + index + "-airport-" + airport
-                            }
+                            key={"ivao-event-" + index + "-airport-" + airport}
                           >
                             {airport}
                           </Link>

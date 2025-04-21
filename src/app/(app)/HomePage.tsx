@@ -44,9 +44,9 @@ const HomePage = () => {
     "newest",
   );
   const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
-  const [activityTab, setActivityTab] = useState<"blog" | "vatsim" | "ivao" | "where2fly">(
-    "blog",
-  );
+  const [activityTab, setActivityTab] = useState<
+    "blog" | "vatsim" | "ivao" | "where2fly"
+  >("blog");
   const [whereToFly, setWhereToFly] = useState<any[]>([]);
 
   useEffect(() => {
@@ -99,7 +99,9 @@ const HomePage = () => {
           <Tab
             active={activityTab === "where2fly"}
             onClick={() => setActivityTab("where2fly")}
-          >Where2Fly</Tab>
+          >
+            Where2Fly
+          </Tab>
         </Tabs>
         {activityTab === "blog" && (
           <div className="block-element with-border with-rounded">
@@ -121,17 +123,18 @@ const HomePage = () => {
                 This is a list of the most challenging weather conditions in the
                 world. You can use this to find your next flight.
               </p>
-              {whereToFly.length > 0 && whereToFly.map((airport, index) => (
-                <div
-                  key={"where-to-fly-" + index}
-                  className="flex flex-row items-center gap-4 my-2"
-                >
-                  <div className="flex flex-col gap-1">
-                    <h4 className="font-bold">{airport.name}</h4>
-                    <p className="text-color-secondary">{airport.weather}</p>
+              {whereToFly.length > 0 &&
+                whereToFly.map((airport, index) => (
+                  <div
+                    key={"where-to-fly-" + index}
+                    className="flex flex-row items-center gap-4 my-2"
+                  >
+                    <div className="flex flex-col gap-1">
+                      <h4 className="font-bold">{airport.name}</h4>
+                      <p className="text-color-secondary">{airport.weather}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
             </div>
           </div>
         )}

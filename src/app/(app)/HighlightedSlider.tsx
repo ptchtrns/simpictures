@@ -151,7 +151,7 @@ const HighlightedSlider = () => {
       };
     }
   }, []);
-  
+
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
 

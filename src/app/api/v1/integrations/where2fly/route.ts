@@ -5,9 +5,7 @@ export const revalidate = 1200;
 
 export async function GET() {
   try {
-    const airports = await axios.get(
-      "https://qa.where2fly.today/api/top",
-    );
+    const airports = await axios.get("https://qa.where2fly.today/api/top");
     return NextResponse.json(airports.data);
   } catch (error) {
     console.error("Error fetching where2fly data:", error);
