@@ -22,6 +22,8 @@ import Link from "next/link";
 import { displayDate } from "@/lib/displayDate";
 import Modal from "../components/Modal";
 import HighlightedSlider from "./HighlightedSlider";
+import VatsimSlider from "./VatsimSlider";
+import IvaoSlider from "./IvaoSlider";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -42,32 +44,19 @@ const HomePage = () => {
     "newest",
   );
   const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
-  const [activityTab, setActivityTab] = useState<"vatsim" | "ivao" | "weather">(
-    "vatsim",
+  const [activityTab, setActivityTab] = useState<"blog" | "vatsim" | "ivao" | "where2fly">(
+    "blog",
   );
-  const step = 4;
-  const [page, setPage] = useState(0);
-  const [vatsimEvents, setVatsimEvents] = useState<VatsimEvent[]>([]);
-  const [ivaoEvents, setIvaoEvents] = useState<IvaoEvent[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [eventInfoModal, setEventInfoModal] = useState(false);
+  const [whereToFly, setWhereToFly] = useState<any[]>([]);
 
   useEffect(() => {
-    const fetchEvents = async () => {
-      const newVatsimEvents = await axios.get("/api/v1/events/vatsim");
-      setVatsimEvents(newVatsimEvents.data);
-      const newIvaoEvents = await axios.get("/api/v1/events/ivao");
-      setIvaoEvents(newIvaoEvents.data);
-
-      setLoading(false);
+    const fetchStuff = async () => {
+      const newWhereToFly = await axios.get("/api/v1/integrations/where2fly");
+      setWhereToFly(newWhereToFly.data.data);
     };
 
-    fetchEvents();
+    fetchStuff();
   }, []);
-
-  useEffect(() => {
-    setPage(0);
-  }, [activityTab]);
 
   const resetFetchRef = useRef<() => void>(() => {});
 
@@ -81,14 +70,6 @@ const HomePage = () => {
     }
   };
 
-  const handlePageChange = (newPage: number) => {
-    setLoading(true);
-    setPage(newPage);
-    setTimeout(() => {
-      setLoading(false);
-    }, 50); // Adjust the timeout duration as needed
-  };
-
   return (
     <div>
       <Tabs gap={6} className="mb-4">
@@ -98,235 +79,41 @@ const HomePage = () => {
       <div className="mt-4">
         <Tabs gap={6} className="mb-4 pt-2">
           <Tab
+            active={activityTab === "blog"}
+            onClick={() => setActivityTab("blog")}
+          >
+            Blog
+          </Tab>
+          <Tab
             active={activityTab === "vatsim"}
             onClick={() => setActivityTab("vatsim")}
           >
-            VATSIM activity
+            VATSIM
           </Tab>
           <Tab
             active={activityTab === "ivao"}
             onClick={() => setActivityTab("ivao")}
           >
-            IVAO activity
+            IVAO
           </Tab>
           <Tab
-            active={activityTab === "weather"}
-            onClick={() => setActivityTab("weather")}
-          >Challenging weather</Tab>
+            active={activityTab === "where2fly"}
+            onClick={() => setActivityTab("where2fly")}
+          >Where2Fly</Tab>
         </Tabs>
-        {activityTab === "vatsim" && (
+        {activityTab === "blog" && (
           <div className="block-element with-border with-rounded">
             <div className="m-4">
-              <div className="w-full flex flex-row justify-between items-center my-4">
-          <h4 className="font-bold">VATSIM Events</h4>
-          <div className="flex flex-row gap-4">
-            <button
-              onClick={() => handlePageChange(Math.max(page - 1, 0))}
-              disabled={page === 0}
-              className="disabled:text-color-secondary"
-            >
-              <FontAwesomeIcon icon={faAngleLeft} />
-            </button>
-            <span>
-              {page + 1} / {Math.ceil(vatsimEvents.length / step)}
-            </span>
-            <button
-              onClick={() =>
-                handlePageChange(
-            Math.min(page + 1, Math.ceil(vatsimEvents.length / step) - 1)
-                )
-              }
-              disabled={page >= Math.ceil(vatsimEvents.length / step) - 1}
-              className="disabled:text-color-secondary"
-            >
-              <FontAwesomeIcon icon={faAngleRight} />
-            </button>
-          </div>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal}>
-            Test
-          </Modal>
-          {loading
-            ? Array.from({ length: step }).map((_, index) => (
-                <div
-            key={index}
-            className="flex flex-col items-start gap-1 text-left"
-                >
-            <div
-              className="with-rounded w-full mb-2 background-color-secondary animate-pulse"
-              style={{ aspectRatio: "16/9" }}
-            ></div>
-            <div className="with-rounded font-bold background-color-secondary h-6 w-3/4 animate-pulse"></div>
-            <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse"></div>
-                </div>
-              ))
-            : vatsimEvents
-                .slice(page * step, (page + 1) * step)
-                .map((networkEvent: VatsimEvent, index: number) => (
-            <button
-              key={"vatsim-event-" + index}
-              onClick={() => {
-                setEventInfoModal(true);
-              }}
-              className="flex flex-col items-start gap-1 text-left"
-            >
-              <div
-                className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
-                style={{ aspectRatio: "16/9" }}
-              >
-                <Image
-                  key={"vatsim-event-image-" + index}
-                  src={networkEvent.banner}
-                  alt={networkEvent.name}
-                  fill
-                  quality={20}
-                />
-              </div>
-              <h4 className="font-bold">{networkEvent.name}</h4>
+              <h4 className="font-bold">Blog</h4>
               <p className="text-color-secondary">
-                {displayDate(new Date(networkEvent.start_time), true)} -{" "}
-                {`${new Date(networkEvent.end_time)
-                  .getUTCHours()
-                  .toString()
-                  .padStart(2, "0")}${new Date(networkEvent.end_time)
-                  .getUTCMinutes()
-                  .toString()
-                  .padStart(2, "0")}Z`}
+                There will be a list of blog posts here.
               </p>
-              <div>
-                {networkEvent.airports.map((airport) => (
-                  <Link
-              href="#"
-              className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-              key={
-                "vatsim-event-" + index + "-airport-" + airport.icao
-              }
-                  >
-              {airport.icao}
-                  </Link>
-                ))}
-              </div>
-            </button>
-                ))}
-              </div>
             </div>
           </div>
         )}
-        {activityTab === "ivao" && (
-          <div className="block-element with-border with-rounded">
-            <div className="m-4">
-              <div className="w-full flex flex-row justify-between items-center my-4">
-          <h4 className="font-bold">IVAO Events</h4>
-          <div className="flex flex-row gap-4">
-            <button
-              onClick={() => handlePageChange(Math.max(page - 1, 0))}
-              disabled={page === 0}
-              className="disabled:text-color-secondary"
-            >
-              <FontAwesomeIcon icon={faAngleLeft} />
-            </button>
-            <span>
-              {page + 1} / {Math.ceil(ivaoEvents.length / step)}
-            </span>
-            <button
-              onClick={() =>
-                handlePageChange(
-            Math.min(page + 1, Math.ceil(ivaoEvents.length / step) - 1)
-                )
-              }
-              disabled={page >= Math.ceil(ivaoEvents.length / step) - 1}
-              className="disabled:text-color-secondary"
-            >
-              <FontAwesomeIcon icon={faAngleRight} />
-            </button>
-          </div>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal}>
-            Test
-          </Modal>
-          {loading
-            ? Array.from({ length: step }).map((_, index) => (
-                <div
-            key={index}
-            className="flex flex-col items-start gap-1 text-left"
-                >
-            <div
-              className="with-rounded w-full mb-2 background-color-secondary animate-pulse"
-              style={{ aspectRatio: "16/9" }}
-            ></div>
-            <div className="with-rounded font-bold background-color-secondary h-6 w-3/4 animate-pulse"></div>
-            <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse"></div>
-                </div>
-              ))
-            : ivaoEvents
-                .slice(page * step, (page + 1) * step)
-                .map((networkEvent: IvaoEvent, index: number) => (
-            <button
-              key={"ivao-event-" + index}
-              onClick={() => {
-                setEventInfoModal(true);
-              }}
-              className="flex flex-col items-start gap-1 text-left"
-            >
-              <div
-                className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
-                style={{ aspectRatio: "16/9" }}
-              >
-                <Image
-                  key={"ivao-event-image-" + index}
-                  src={networkEvent.imageUrl}
-                  alt={networkEvent.title}
-                  fill
-                  quality={20}
-                  unoptimized
-                />
-              </div>
-              <h4 className="font-bold">{networkEvent.title}</h4>
-              <p className="text-color-secondary">
-                {displayDate(new Date(networkEvent.startDate), true)} -{" "}
-                {`${new Date(networkEvent.endDate)
-                  .getUTCHours()
-                  .toString()
-                  .padStart(2, "0")}${new Date(networkEvent.endDate)
-                  .getUTCMinutes()
-                  .toString()
-                  .padStart(2, "0")}Z`}
-              </p>
-              <div>
-                {networkEvent.routes &&
-                  networkEvent.airports.map((airport) => (
-              <Fragment
-                key={
-                  "ivao-event-departure-" +
-                  index +
-                  "-airport-" +
-                  airport
-                }
-              >
-                <Link
-                  href="#"
-                  className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                >
-                  {airport}
-                </Link>
-                <Link
-                  href="#"
-                  className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                >
-                  {airport}
-                </Link>
-              </Fragment>
-                  ))}
-              </div>
-            </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-        {activityTab === "weather" && (
+        {activityTab === "vatsim" && <VatsimSlider />}
+        {activityTab === "ivao" && <IvaoSlider />}
+        {activityTab === "where2fly" && (
           <div className="block-element with-border with-rounded">
             <div className="m-4">
               <h4 className="font-bold">Challenging weather</h4>
@@ -334,6 +121,17 @@ const HomePage = () => {
                 This is a list of the most challenging weather conditions in the
                 world. You can use this to find your next flight.
               </p>
+              {whereToFly.length > 0 && whereToFly.map((airport, index) => (
+                <div
+                  key={"where-to-fly-" + index}
+                  className="flex flex-row items-center gap-4 my-2"
+                >
+                  <div className="flex flex-col gap-1">
+                    <h4 className="font-bold">{airport.name}</h4>
+                    <p className="text-color-secondary">{airport.weather}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

@@ -17,9 +17,9 @@ export async function GET() {
     );
     return NextResponse.json(events.data.data);
   } catch (error) {
-    console.error("Error fetching pictures:", error);
+    console.error("Error fetching VATSIM data:", error);
     return NextResponse.json(
-      { error: "Error fetching pictures" },
+      { error: "Error fetching VATSIM data" },
       { status: 500 },
     );
   }
