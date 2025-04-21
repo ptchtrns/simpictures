@@ -23,6 +23,7 @@ import {
   createContext,
   Dispatch,
   SetStateAction,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -30,6 +31,7 @@ import {
 import { pgUser } from "@/app/types/data/pgUser";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import MemberTabs from "./MemberTabs";
+import { AuthContext } from "../../components/AuthWrapper";
 
 export const MemberTabsContext = createContext<{
   listOption: "newest" | "highlighted" | "unpublished";
@@ -39,14 +41,14 @@ export const MemberTabsContext = createContext<{
   listStyle: "list" | "masonry";
   setListStyle: Dispatch<SetStateAction<"list" | "masonry">>;
   triggerResetFetch: () => void;
-  sameUserMode: boolean;
+  showUnpublished: boolean;
 }>({
   listStyle: "masonry",
   setListStyle: () => {},
   listOption: "newest",
   setListOption: () => {},
   triggerResetFetch: () => {},
-  sameUserMode: false,
+  showUnpublished: false,
 });
 
 const Member = ({
@@ -82,6 +84,8 @@ const Member = ({
       resetFetchRef.current();
     }
   };
+
+  const user = useContext(AuthContext).user;
 
   return (
     <>
@@ -290,7 +294,7 @@ const Member = ({
             listStyle,
             setListStyle,
             triggerResetFetch,
-            sameUserMode: userObject.status === "moderator" || sameUserMode,
+            showUnpublished: user?.status === "moderator" || sameUserMode,
           }}
         >
           <MemberTabs />

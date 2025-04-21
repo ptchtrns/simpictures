@@ -15,6 +15,7 @@ import ReadMore from "../components/ReadMore";
 import SanitizeContent from "../components/SanitizeContent";
 import Image from "next/image";
 import { pfpWithPreview } from "@/lib/profileImages";
+import PaginationDots from "../components/PaginationDots";
 
 const HighlightedSlider = () => {
   const [highlightedPictures, setHighlightedPictures] = useState<
@@ -101,7 +102,7 @@ const HighlightedSlider = () => {
   }, []);
 
   useEffect(() => {
-    checkSizes();
+    setTimeout(checkSizes, 200);
   }, [
     highlightedIndex,
     highlightedPictures,
@@ -287,7 +288,7 @@ const HighlightedSlider = () => {
                           </div>
                           <div className="mt-1">
                             {fullHighlightedPicture.description && (
-                              <ReadMore maxLines={2} onToggle={checkSizes}>
+                              <ReadMore maxLines={2} onToggle={() => setTimeout(checkSizes, 200)}>
                                 <SanitizeContent
                                   data={
                                     fullHighlightedPicture.description as string
@@ -299,7 +300,7 @@ const HighlightedSlider = () => {
                           </div>
                           <Link
                             href={`${process.env.NEXT_PUBLIC_BASE_URL}/member/${fullHighlightedPicture.user_username}`}
-                            className="flex gap-2 mt-3"
+                            className="inline-flex gap-2 mt-3"
                             tabIndex={index === highlightedIndex ? 0 : -1}
                           >
                             <div className="relative size-6 rounded-full">
@@ -361,20 +362,14 @@ const HighlightedSlider = () => {
         </button>
       </div>
       <div className="flex justify-center mt-4">
-        {highlightedPictures.map((_, index) => (
-          <button
-            key={`dot-${index}`}
-            className={`size-2 mx-0.5 rounded-full ${
-              index === highlightedIndex
-                ? "bg-bmain"
-                : "border border-bw0 dark:border-bw4"
-            }`}
-            onClick={() => {
-              setHighlightedIndex(index);
-              scrollToHighlighted(index);
-            }}
-          />
-        ))}
+        <PaginationDots
+          total={highlightedPictures.length}
+          activeIndex={highlightedIndex}
+          onDotClick={(index) => {
+            setHighlightedIndex(index);
+            scrollToHighlighted(index);
+          }}
+        />
       </div>
     </>
   );

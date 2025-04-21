@@ -13,17 +13,11 @@ import {
 import HomeTabs from "./HomeTabs";
 import { Tab, Tabs } from "../components/Tabs";
 import axios from "axios";
-import { VatsimEvent } from "../types/data/vatsimEvent";
-import { IvaoEvent } from "../types/data/ivaoEvent";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAngleLeft, faAngleRight } from "@fortawesome/free-solid-svg-icons";
-import Image from "next/image";
-import Link from "next/link";
-import { displayDate } from "@/lib/displayDate";
-import Modal from "../components/Modal";
 import HighlightedSlider from "./HighlightedSlider";
 import VatsimSlider from "./VatsimSlider";
 import IvaoSlider from "./IvaoSlider";
+import { scoreIcons, WhereToFlyAirport } from "../types/data/whereToFly";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -47,7 +41,7 @@ const HomePage = () => {
   const [activityTab, setActivityTab] = useState<
     "blog" | "vatsim" | "ivao" | "where2fly"
   >("blog");
-  const [whereToFly, setWhereToFly] = useState<any[]>([]);
+  const [whereToFly, setWhereToFly] = useState<WhereToFlyAirport[]>([]);
 
   useEffect(() => {
     const fetchStuff = async () => {
@@ -121,20 +115,41 @@ const HomePage = () => {
               <h4 className="font-bold">Challenging weather</h4>
               <p className="text-color-secondary">
                 This is a list of the most challenging weather conditions in the
-                world. You can use this to find your next flight.
+                world. You can use this to find your next flight. Powered by Where2Fly.
               </p>
-              {whereToFly.length > 0 &&
-                whereToFly.map((airport, index) => (
-                  <div
-                    key={"where-to-fly-" + index}
-                    className="flex flex-row items-center gap-4 my-2"
-                  >
-                    <div className="flex flex-col gap-1">
-                      <h4 className="font-bold">{airport.name}</h4>
-                      <p className="text-color-secondary">{airport.weather}</p>
-                    </div>
-                  </div>
-                ))}
+
+              <div className="overflow-auto mt-4">
+                <table className="min-w-full divide-y divide-bw5 dark:divide-bw2">
+                  <thead className="">
+                    <tr>
+                      <th className="px-2 py-1 text-left text-xs text-color-secondary">Airport</th>
+                      <th className="px-2 py-1 text-left text-xs text-color-secondary">Continent</th>
+                      <th className="px-2 py-1 text-left text-xs text-color-secondary">Country</th>
+                      <th className="px-2 py-1 text-left text-xs text-color-secondary">Region</th>
+                      <th className="px-2 py-1 text-right text-xs text-color-secondary">Longest RWY (ft)</th>
+                      <th className="px-2 py-1 text-left text-xs text-color-secondary">Scores</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-bw5 dark:divide-bw2">
+                    {whereToFly.map((airport, idx) => (
+                      <tr key={idx}>
+                        <td className="px-2 py-1 whitespace-nowrap">{airport.name}<span className="text-color-secondary block">{airport.icao}</span></td>
+                        <td className="px-2 py-1 whitespace-nowrap">{airport.contient}</td>
+                        <td className="px-2 py-1 whitespace-nowrap">{airport.country}</td>
+                        <td className="px-2 py-1 whitespace-nowrap">{airport.region}</td>
+                        <td className="px-2 py-1 whitespace-nowrap text-right">{airport.longestRwyFt}</td>
+                        <td className="px-2 py-1 whitespace-nowrap">
+                          <ul className="list-disc list-inside">
+                            {airport.scores.map((score) => (
+                              <FontAwesomeIcon icon={scoreIcons[score]} key={score} />
+                            ))}
+                          </ul>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}
