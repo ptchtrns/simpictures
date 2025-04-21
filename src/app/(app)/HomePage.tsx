@@ -8,7 +8,6 @@ import {
   useEffect,
   useRef,
   useState,
-  Fragment,
 } from "react";
 import HomeTabs from "./HomeTabs";
 import { Tab, Tabs } from "../components/Tabs";
