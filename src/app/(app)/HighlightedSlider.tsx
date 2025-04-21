@@ -288,7 +288,10 @@ const HighlightedSlider = () => {
                           </div>
                           <div className="mt-1">
                             {fullHighlightedPicture.description && (
-                              <ReadMore maxLines={2} onToggle={() => setTimeout(checkSizes, 200)}>
+                              <ReadMore
+                                maxLines={2}
+                                onToggle={() => setTimeout(checkSizes, 200)}
+                              >
                                 <SanitizeContent
                                   data={
                                     fullHighlightedPicture.description as string

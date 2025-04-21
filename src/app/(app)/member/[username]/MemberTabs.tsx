@@ -12,7 +12,7 @@ const MemberTabs = () => {
     listStyle,
     setListStyle,
     triggerResetFetch,
-    showUnpublished
+    showUnpublished,
   } = useContext(MemberTabsContext);
   const headerPosition = useAppState((state) => state.value);
   return (
@@ -46,12 +46,12 @@ const MemberTabs = () => {
         </Tab>
         {showUnpublished && (
           <Tab
-          active={listOption === "unpublished"}
-          onClick={() => {
-            setListOption("unpublished");
-            setListStyle("list");
-            triggerResetFetch();
-          }}
+            active={listOption === "unpublished"}
+            onClick={() => {
+              setListOption("unpublished");
+              setListStyle("list");
+              triggerResetFetch();
+            }}
           >
             Unpublished
           </Tab>

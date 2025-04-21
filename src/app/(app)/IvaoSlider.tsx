@@ -120,18 +120,18 @@ const IvaoSlider = () => {
                         .padStart(2, "0")}Z`}
                     </p>
                     <div>
-                        {/* Airports with removed duplicates */}
-                        {networkEvent.routes &&
-                            [...new Set(networkEvent.airports)].map((airport) => (
-                            <Link
-                                href="#"
-                                className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                                key={"ivao-event-" + index + "-airport-" + airport}
-                            >
-                                {airport}
-                            </Link>
-                            ))}
-                        </div>
+                      {/* Airports with removed duplicates */}
+                      {networkEvent.routes &&
+                        [...new Set(networkEvent.airports)].map((airport) => (
+                          <Link
+                            href="#"
+                            className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
+                            key={"ivao-event-" + index + "-airport-" + airport}
+                          >
+                            {airport}
+                          </Link>
+                        ))}
+                    </div>
                   </button>
                 ))}
         </div>
