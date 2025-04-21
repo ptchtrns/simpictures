@@ -299,7 +299,7 @@ const HighlightedSlider = () => {
                             )}
                           </div>
                           <Link
-                            href={`${process.env.NEXT_PUBLIC_BASE_URL}/member/${fullHighlightedPicture.user_username}`}
+                            href={`/member/${fullHighlightedPicture.user_username}`}
                             className="inline-flex gap-2 mt-3"
                             tabIndex={index === highlightedIndex ? 0 : -1}
                           >

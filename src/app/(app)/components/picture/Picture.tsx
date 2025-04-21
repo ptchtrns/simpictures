@@ -78,6 +78,7 @@ export default function PictureView({
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
+  const [likesModal, setLikesModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
 
   const menuButtonRef = useRef(null);
@@ -262,6 +263,38 @@ export default function PictureView({
                 className="text-white mt-4 inline-block"
               />
             </Modal>
+            <Modal isOpen={likesModal} setIsOpen={setLikesModal} isNarrow withCloseButton>
+              <h3>Likes</h3>
+              <div className="flex flex-col gap-4 mt-6">
+                {data.liked_users.length > 0 ? (
+                  data.liked_users.map((user) => (
+                    <Link
+                      href={`/member/${user.username}`}
+                      className="flex gap-4 items-center"
+                      key={id+"-like-"+user.id}
+                    >
+                      <div className="relative size-10 rounded-full">
+                        <Image
+                          {...pfpWithPreview(
+                            user.pfp,
+                            user.pfp_preview_hash,
+                          )}
+                          fill
+                          alt={
+                            user.username +
+                            " profile picture"
+                          }
+                          quality={100}
+                          className="rounded-full"
+                        />
+                      </div>
+                      <span>{user.username}</span>
+                    </Link>
+                  ))) : (
+                    <p>No likes yet</p>
+                )}
+              </div>
+            </Modal>
             <ImageFullscreen
               fullscreen={fullscreen}
               setFullscreen={setFullscreen}
@@ -313,31 +346,31 @@ export default function PictureView({
                     <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
                       {user ? (
                         <div
-                          className="flex items-center cursor-pointer group gap-1"
-                          onClick={debounce(
-                            async () => {
-                              const result = await controlPictureLikes(data.id);
-                              if (result.result === "added") {
-                                setIsLiked(true);
-                                setLikesNumber(
-                                  (likesNumber) => Number(likesNumber) + 1,
-                                );
-                              } else if (result.result === "removed") {
-                                setIsLiked(false);
-                                setLikesNumber(
-                                  (likesNumber) => Number(likesNumber) - 1,
-                                );
-                              }
-                            },
-                            1000,
-                            true,
-                          )}
+                          className="flex items-center cursor-pointer gap-1"
                         >
                           <RoundedButton
                             icon={!isLiked ? regularFaHeart : faHeart}
-                            className={`${isLiked ? "!text-red" : "group-hover:!text-red"}`}
+                            className={`${isLiked ? "!text-red" : "hover:!text-red"}`}
+                            onClick={debounce(
+                              async () => {
+                                const result = await controlPictureLikes(data.id);
+                                if (result.result === "added") {
+                                  setIsLiked(true);
+                                  setLikesNumber(
+                                    (likesNumber) => Number(likesNumber) + 1,
+                                  );
+                                } else if (result.result === "removed") {
+                                  setIsLiked(false);
+                                  setLikesNumber(
+                                    (likesNumber) => Number(likesNumber) - 1,
+                                  );
+                                }
+                              },
+                              1000,
+                              true,
+                            )}
                           />
-                          <span className="leading-10 text-color-secondary px-1 text-sm select-none line-clamp-1">
+                          <span className="leading-10 text-color-secondary px-1 text-sm select-none line-clamp-1" onClick={() => setLikesModal(true)}>
                             {likesNumber} Likes
                           </span>
                         </div>
