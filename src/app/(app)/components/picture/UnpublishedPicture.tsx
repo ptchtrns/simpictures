@@ -200,17 +200,14 @@ export default function UnpublishedPictureView({
                           )}
                           <div
                             className="flex items-center cursor-pointer group gap-1"
-                            onClick={() => {
-                              setAttributionModal(true);
-                            }}
+                            onClick={() =>
+                              cancelPicture(id.toString()).then(() => {
+                                setCancelled(true);
+                              })
+                            }
                           >
                             <RoundedButton
                               icon={faXmark}
-                              onClick={() =>
-                                cancelPicture(id.toString()).then(() => {
-                                  setCancelled(true);
-                                })
-                              }
                             />
                             <span className="leading-10 text-color-secondary select-none px-1 text-sm">
                               Cancel
