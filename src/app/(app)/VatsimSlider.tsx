@@ -43,16 +43,16 @@ const VatsimSlider = () => {
       <div className="m-4">
         <div className="w-full flex flex-row justify-between items-center my-4">
           <h4 className="font-bold">VATSIM Events</h4>
-          <div className="flex flex-row gap-4">
+          <div className="flex flex-row">
             <button
               onClick={() => handlePageChange(Math.max(page - 1, 0))}
               disabled={page === 0}
-              className="disabled:text-color-secondary"
+              className="disabled:text-color-secondary pr-4 py-2 -my-2 pl-2 -ml-2"
             >
               <FontAwesomeIcon icon={faAngleLeft} />
             </button>
-            <span>
-              {page + 1} / {Math.ceil(vatsimEvents.length / step)}
+            <span className="text-color-secondary select-none">
+              {page + 1} out of {Math.ceil(vatsimEvents.length / step)}
             </span>
             <button
               onClick={() =>
@@ -61,7 +61,7 @@ const VatsimSlider = () => {
                 )
               }
               disabled={page >= Math.ceil(vatsimEvents.length / step) - 1}
-              className="disabled:text-color-secondary"
+              className="disabled:text-color-secondary pl-4 py-2 -my-2 pr-2 -mr-2"
             >
               <FontAwesomeIcon icon={faAngleRight} />
             </button>

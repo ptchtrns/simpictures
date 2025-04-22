@@ -65,6 +65,24 @@ export async function generateMetadata({
   };
 }
 
+export async function generateViewport({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const picture: pgFullPicture = (
+    await getFullPictureData([Number((await params).id)])
+  )[0];
+  if (!picture)
+    return {
+      themeColor: '#1DA4DE',
+    }
+
+  return {
+    themeColor: picture.accent_color,
+  }
+}
+
 export default async function PicturePage({
   params,
 }: {

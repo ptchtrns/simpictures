@@ -60,6 +60,7 @@ export interface pgFullPicture {
   moderator_pfp_preview_hash: string | null;
   notes: string | undefined;
   user_sharing: string | undefined;
+  accent_color: string;
 }
 
 export type pgFullUnpublishedPicture = Omit<

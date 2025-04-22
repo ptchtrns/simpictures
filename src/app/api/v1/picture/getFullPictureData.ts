@@ -44,6 +44,7 @@ export default async function getFullPictureData(id: number[]) {
       arrival.name AS arrival_airport_name,
       arrival.municipality AS arrival_airport_municipality,
       picture.description,
+      picture.accent_color,
       COALESCE(comment_counts.comment_count, 0) AS comment_count, 
       COALESCE(like_counts.like_count, 0) AS like_count, 
       COALESCE(

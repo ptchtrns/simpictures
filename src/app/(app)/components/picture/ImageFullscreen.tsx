@@ -26,7 +26,7 @@ const ImageFullscreen = ({
   const handleWheel = (e: WheelEvent) => {
     e.preventDefault();
     setFullscreenScale((prevScale) =>
-      Math.max(1, prevScale + e.deltaY * -0.01),
+      Math.max(1, prevScale + e.deltaY * -0.0002),
     );
   };
 

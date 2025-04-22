@@ -203,18 +203,22 @@ const HighlightedSlider = () => {
         onTouchEnd={handleTouchEnd}
       >
         <button
-          className="absolute left-0 top-0 pl-4 pr-24 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-r from-black/20 to-transparent"
+          className="absolute left-0 top-0 pl-8 pr-36 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-r from-black/25 to-transparent"
           style={{ height: highlightedPictureHeight }}
           onClick={() => {
             const newIndex =
               highlightedIndex === 0
-                ? highlightedPictures.length - 1
-                : Math.max(highlightedIndex - 1, 0);
+          ? highlightedPictures.length - 1
+          : Math.max(highlightedIndex - 1, 0);
             setHighlightedIndex(newIndex);
             scrollToHighlighted(newIndex);
           }}
         >
-          <FontAwesomeIcon icon={faChevronLeft} />
+          <FontAwesomeIcon
+            icon={faChevronLeft}
+            className="text-2xl"
+            style={{ filter: "drop-shadow(4px 4px 8px rgba(0, 0, 0, 0.8))" }}
+          />
         </button>
         <div
           id="highlighted-slider"
@@ -350,7 +354,7 @@ const HighlightedSlider = () => {
           )}
         </div>
         <button
-          className="absolute right-0 top-0 pr-4 pl-24 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-l from-black/20 to-transparent"
+          className="absolute right-0 top-0 pr-8 pl-36 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-l from-black/25 to-transparent"
           style={{ height: highlightedPictureHeight }}
           onClick={() => {
             const newIndex =
@@ -361,7 +365,7 @@ const HighlightedSlider = () => {
             scrollToHighlighted(newIndex);
           }}
         >
-          <FontAwesomeIcon icon={faChevronRight} />
+          <FontAwesomeIcon icon={faChevronRight} className="text-2xl" style={{ filter: "drop-shadow(4px 4px 8px rgba(0, 0, 0, 0.8))" }} />
         </button>
       </div>
       <div className="flex justify-center mt-4">
