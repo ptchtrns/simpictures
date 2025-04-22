@@ -6,7 +6,7 @@ import {
 } from "@aws-sdk/client-rekognition";
 import logger from "./logger";
 
-const analyzeImageForModeration = async (
+export const analyzeImageForModeration = async (
   imageBuffer: Buffer,
 ): Promise<boolean> => {
   try {
@@ -44,5 +44,3 @@ const analyzeImageForModeration = async (
     return false;
   }
 };
-
-export default analyzeImageForModeration;
