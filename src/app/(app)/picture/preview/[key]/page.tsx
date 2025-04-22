@@ -83,7 +83,7 @@ export async function generateViewport({
   if (picture && picture.is_published) redirect("/picture/" + picture.id);
 
   return {
-    themeColor: picture.accent_color,
+    themeColor: "#"+picture.accent_color,
   };
 }
 
@@ -113,6 +113,7 @@ export default async function PicturePage({
           isPublished="unpublished"
           multiplePictures={false}
           previewId={(await params).key}
+          listStyle="list"
         />
       </>
     );

@@ -182,7 +182,7 @@ export default function UnpublishedPictureView({
                         </div>
                       </Link>
                     </div>
-                    <div className="flex flex-row w-full my-0 justify-end">
+                    <div className="flex flex-row w-full my-0 justify-end gap-4">
                       {!cancelled && (
                         <>
                           {data.moderation_status !== "rejected" && (

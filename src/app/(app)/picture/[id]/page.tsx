@@ -79,7 +79,7 @@ export async function generateViewport({
     };
 
   return {
-    themeColor: picture.accent_color,
+    themeColor: "#"+picture.accent_color,
   };
 }
 
