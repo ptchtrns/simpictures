@@ -65,8 +65,8 @@ export async function generateViewport({
 }) {
   if (!isValidUUID((await params).key))
     return {
-      themeColor: '#1DA4DE',
-    }
+      themeColor: "#1DA4DE",
+    };
 
   const client = await pgConnect();
   const picture = (
@@ -77,14 +77,14 @@ export async function generateViewport({
   ).rows[0];
   if (!picture || picture.moderation_status === "rejected")
     return {
-      themeColor: '#1DA4DE',
-    }
-  
+      themeColor: "#1DA4DE",
+    };
+
   if (picture && picture.is_published) redirect("/picture/" + picture.id);
 
   return {
     themeColor: picture.accent_color,
-  }
+  };
 }
 
 export default async function PicturePage({

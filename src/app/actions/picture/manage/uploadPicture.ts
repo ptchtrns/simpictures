@@ -537,7 +537,7 @@ export async function uploadPicture(
           description,
           false, // is_published
           inappropriateDetected,
-          accentColor
+          accentColor,
         ],
       ),
     ]);

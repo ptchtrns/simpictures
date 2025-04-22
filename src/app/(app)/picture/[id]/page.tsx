@@ -75,12 +75,12 @@ export async function generateViewport({
   )[0];
   if (!picture)
     return {
-      themeColor: '#1DA4DE',
-    }
+      themeColor: "#1DA4DE",
+    };
 
   return {
     themeColor: picture.accent_color,
-  }
+  };
 }
 
 export default async function PicturePage({

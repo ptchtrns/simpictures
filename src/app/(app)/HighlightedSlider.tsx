@@ -208,8 +208,8 @@ const HighlightedSlider = () => {
           onClick={() => {
             const newIndex =
               highlightedIndex === 0
-          ? highlightedPictures.length - 1
-          : Math.max(highlightedIndex - 1, 0);
+                ? highlightedPictures.length - 1
+                : Math.max(highlightedIndex - 1, 0);
             setHighlightedIndex(newIndex);
             scrollToHighlighted(newIndex);
           }}
@@ -365,7 +365,11 @@ const HighlightedSlider = () => {
             scrollToHighlighted(newIndex);
           }}
         >
-          <FontAwesomeIcon icon={faChevronRight} className="text-2xl" style={{ filter: "drop-shadow(4px 4px 8px rgba(0, 0, 0, 0.8))" }} />
+          <FontAwesomeIcon
+            icon={faChevronRight}
+            className="text-2xl"
+            style={{ filter: "drop-shadow(4px 4px 8px rgba(0, 0, 0, 0.8))" }}
+          />
         </button>
       </div>
       <div className="flex justify-center mt-4">

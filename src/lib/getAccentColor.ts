@@ -16,7 +16,7 @@ const getAccentColor = async (imageBuffer: Buffer): Promise<string | null> => {
         }
         return acc;
       },
-      { r: 0, g: 0, b: 0, count: 0 }
+      { r: 0, g: 0, b: 0, count: 0 },
     );
 
     const avgR = Math.round(r / count);
