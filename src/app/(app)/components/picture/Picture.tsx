@@ -421,7 +421,7 @@ export default function PictureView({
                           setShowMenu={setDropDownMenu}
                           ref={menuRef}
                         >
-                          {!isHighlighted && (
+                          {user?.status === "moderator" && !isHighlighted && (
                             <StyledDropdownMenuButtonOption
                               showMenu={dropDownMenu}
                               setShowMenu={setDropDownMenu}
