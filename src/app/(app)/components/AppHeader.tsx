@@ -476,96 +476,98 @@ export default function AppHeader() {
           className="hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-10"
           style={{ top: headerTop + 8 + "px" }}
         >
-          <StyledDropwdownMenu
-            showMenu={showUserMenu}
-            setShowMenu={setShowUserMenu}
-            ref={menuRef}
-          >
-            {!themeMenu && (
-              <>
-                <Link
-                  href={"/member/" + user.username}
-                  onClick={() => setShowUserMenu(false)}
-                  className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-bw5 dark:active:bg-bw2 with-rounded text-left"
-                >
-                  <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
-                    <Image
-                      {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
-                      fill
-                      alt="profile picture"
-                      className="rounded-full"
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <span className="block font-bold">{user.username}</span>
-                    <span className="block text-color-secondary text-sm truncate">
-                      {user.quick_bio}
-                    </span>
-                  </div>
-                </Link>
-                <StyledDropdownMenuLinkOption
-                  showMenu={showUserMenu}
-                  setShowMenu={setShowUserMenu}
-                  href="/settings"
-                  icon={faGear}
-                  text={"Settings"}
-                />
-                <StyledDropdownMenuButtonOption
-                  showMenu={showUserMenu}
-                  onClick={() => setThemeMenu(true)}
-                  icon={faMoon}
-                  text={"Theme"}
-                />
-                {user.status === "moderator" && (
+          <div className="relative mt-14 z-20">
+            <StyledDropwdownMenu
+              showMenu={showUserMenu}
+              setShowMenu={setShowUserMenu}
+              ref={menuRef}
+            >
+              {!themeMenu && (
+                <>
+                  <Link
+                    href={"/member/" + user.username}
+                    onClick={() => setShowUserMenu(false)}
+                    className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-bw5 dark:active:bg-bw2 with-rounded text-left"
+                  >
+                    <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
+                      <Image
+                        {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
+                        fill
+                        alt="profile picture"
+                        className="rounded-full"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="block font-bold">{user.username}</span>
+                      <span className="block text-color-secondary text-sm truncate">
+                        {user.quick_bio}
+                      </span>
+                    </div>
+                  </Link>
                   <StyledDropdownMenuLinkOption
                     showMenu={showUserMenu}
                     setShowMenu={setShowUserMenu}
-                    href="/moderation"
-                    icon={faHammer}
-                    text={"Moderation"}
+                    href="/settings"
+                    icon={faGear}
+                    text={"Settings"}
                   />
-                )}
-                <StyledDropdownMenuButtonOption
-                  showMenu={showUserMenu}
-                  setShowMenu={setShowUserMenu}
-                  onClick={signOutWrapper}
-                  icon={faRightFromBracket}
-                  text={"Sign out"}
-                />
-              </>
-            )}
-            {themeMenu && (
-              <>
-                <StyledDropdownMenuButtonOption
-                  showMenu={showUserMenu}
-                  onClick={() => setThemeMenu(false)}
-                  icon={faChevronLeft}
-                  text={"Back"}
-                />
-                <StyledDropdownMenuButtonOption
-                  showMenu={showUserMenu}
-                  onClick={() => setThemeState(null)}
-                  icon={faCircleHalfStroke}
-                  text={"System preference"}
-                  className={`${themeState === null && "!text-bd2"}`}
-                />
-                <StyledDropdownMenuButtonOption
-                  showMenu={showUserMenu}
-                  onClick={() => setThemeState("light")}
-                  icon={faLightbulb}
-                  text={"Light"}
-                  className={`${themeState === "light" && "!text-bd2"}`}
-                />
-                <StyledDropdownMenuButtonOption
-                  showMenu={showUserMenu}
-                  onClick={() => setThemeState("dark")}
-                  icon={faMoon}
-                  text={"Dark"}
-                  className={`${themeState === "dark" && "!text-bd2"}`}
-                />
-              </>
-            )}
-          </StyledDropwdownMenu>
+                  <StyledDropdownMenuButtonOption
+                    showMenu={showUserMenu}
+                    onClick={() => setThemeMenu(true)}
+                    icon={faMoon}
+                    text={"Theme"}
+                  />
+                  {user.status === "moderator" && (
+                    <StyledDropdownMenuLinkOption
+                      showMenu={showUserMenu}
+                      setShowMenu={setShowUserMenu}
+                      href="/moderation"
+                      icon={faHammer}
+                      text={"Moderation"}
+                    />
+                  )}
+                  <StyledDropdownMenuButtonOption
+                    showMenu={showUserMenu}
+                    setShowMenu={setShowUserMenu}
+                    onClick={signOutWrapper}
+                    icon={faRightFromBracket}
+                    text={"Sign out"}
+                  />
+                </>
+              )}
+              {themeMenu && (
+                <>
+                  <StyledDropdownMenuButtonOption
+                    showMenu={showUserMenu}
+                    onClick={() => setThemeMenu(false)}
+                    icon={faChevronLeft}
+                    text={"Back"}
+                  />
+                  <StyledDropdownMenuButtonOption
+                    showMenu={showUserMenu}
+                    onClick={() => setThemeState(null)}
+                    icon={faCircleHalfStroke}
+                    text={"System preference"}
+                    className={`${themeState === null && "!text-bd2"}`}
+                  />
+                  <StyledDropdownMenuButtonOption
+                    showMenu={showUserMenu}
+                    onClick={() => setThemeState("light")}
+                    icon={faLightbulb}
+                    text={"Light"}
+                    className={`${themeState === "light" && "!text-bd2"}`}
+                  />
+                  <StyledDropdownMenuButtonOption
+                    showMenu={showUserMenu}
+                    onClick={() => setThemeState("dark")}
+                    icon={faMoon}
+                    text={"Dark"}
+                    className={`${themeState === "dark" && "!text-bd2"}`}
+                  />
+                </>
+              )}
+            </StyledDropwdownMenu>
+          </div>
         </div>
       )}
       {mobileMenu && (

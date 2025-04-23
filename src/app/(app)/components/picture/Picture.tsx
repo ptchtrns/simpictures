@@ -14,6 +14,7 @@ import {
   faShare,
   faDownload,
   faArrowRight,
+  faMedal,
 } from "@fortawesome/free-solid-svg-icons";
 import { faHeart as regularFaHeart } from "@fortawesome/free-regular-svg-icons";
 
@@ -416,8 +417,16 @@ export default function PictureView({
                           showMenu={dropDownMenu}
                           setShowMenu={setDropDownMenu}
                           ref={menuRef}
-                          top={"10"}
                         >
+                          <StyledDropdownMenuButtonOption
+                            showMenu={dropDownMenu}
+                            setShowMenu={setDropDownMenu}
+                            icon={faMedal}
+                            text="Highlight"
+                            onClick={() => {
+                              navigator.clipboard.writeText(data.id.toString());
+                            }}
+                          />
                           <StyledDropdownMenuButtonOption
                             showMenu={dropDownMenu}
                             setShowMenu={setDropDownMenu}
