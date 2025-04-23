@@ -65,12 +65,12 @@ const HomePage = () => {
 
   return (
     <div>
-      <Tabs gap={6} className="mb-4">
+      <Tabs gap={6} className="mb-2">
         <Tab active={true}>Highlighted</Tab>
       </Tabs>
       <HighlightedSlider />
       <div className="mt-4">
-        <Tabs gap={6} className="mb-4 pt-2">
+        <Tabs gap={6} className="mb-2">
           <Tab
             active={activityTab === "blog"}
             onClick={() => setActivityTab("blog")}

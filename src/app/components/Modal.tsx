@@ -70,7 +70,7 @@ export default function Modal({
       >
         {withCloseButton && (
           <button
-            className="absolute top-0 right-0 p-4 text-white text-xl opacity-70"
+            className="absolute top-0 right-0 p-4 dark:text-white text-xl opacity-70"
             onClick={() => setIsOpen(false)}
           >
             <FontAwesomeIcon icon={faXmark} />

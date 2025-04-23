@@ -24,10 +24,11 @@ const HomeTabs = () => {
       }}
       className="backdrop-blur-3xl bg-bw6 dark:bg-bw0 z-[5]"
     >
-      <Tabs className={`mb-4 pt-2`} gap={6}>
+      <Tabs className={`mb-2`} gap={6}>
         <Tab
           active={listOption === "newest"}
           onClick={() => {
+            if(listOption === "newest") return;
             setListOption("newest");
             triggerResetFetch();
           }}
@@ -37,25 +38,27 @@ const HomeTabs = () => {
         <Tab
           active={listOption === "highlighted"}
           onClick={() => {
+            if(listOption === "highlighted") return;
             setListOption("highlighted");
             triggerResetFetch();
           }}
         >
           Highlighted
         </Tab>
+        <div className="flex-grow"></div>
         <Tab
           onClick={() => setListStyle("masonry")}
           active={listStyle === "masonry"}
           activeStyle="color"
         >
-          <FontAwesomeIcon icon={faGrip} />
+          <FontAwesomeIcon className="text-lg pt-1" icon={faGrip} />
         </Tab>
         <Tab
           onClick={() => setListStyle("list")}
           active={listStyle === "list"}
           activeStyle="color"
         >
-          <FontAwesomeIcon icon={faGripLines} />
+          <FontAwesomeIcon className="text-lg pt-1" icon={faGripLines} />
         </Tab>
       </Tabs>
     </div>

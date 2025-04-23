@@ -203,7 +203,7 @@ const HighlightedSlider = () => {
         onTouchEnd={handleTouchEnd}
       >
         <button
-          className="absolute left-0 top-0 pl-8 pr-36 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-r from-black/25 to-transparent"
+          className="absolute left-0 top-0 pl-4 md:pl-8 pr-16 md:pr-36 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-r from-black/25 to-transparent rounded-xl"
           style={{ height: highlightedPictureHeight }}
           onClick={() => {
             const newIndex =
@@ -216,7 +216,7 @@ const HighlightedSlider = () => {
         >
           <FontAwesomeIcon
             icon={faChevronLeft}
-            className="text-2xl"
+            className="text-2xl text-white"
             style={{ filter: "drop-shadow(4px 4px 8px rgba(0, 0, 0, 0.8))" }}
           />
         </button>
@@ -354,7 +354,7 @@ const HighlightedSlider = () => {
           )}
         </div>
         <button
-          className="absolute right-0 top-0 pr-8 pl-36 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-l from-black/25 to-transparent"
+          className="absolute right-0 top-0 pr-4 md:pr-8 pl-16 md:pl-36 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-l from-black/25 to-transparent rounded-xl"
           style={{ height: highlightedPictureHeight }}
           onClick={() => {
             const newIndex =
@@ -367,7 +367,7 @@ const HighlightedSlider = () => {
         >
           <FontAwesomeIcon
             icon={faChevronRight}
-            className="text-2xl"
+            className="text-2xl text-white"
             style={{ filter: "drop-shadow(4px 4px 8px rgba(0, 0, 0, 0.8))" }}
           />
         </button>

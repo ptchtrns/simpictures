@@ -217,7 +217,7 @@ export default function CommentForm({
             </div>
           )}
         </div>
-        <div className="relative bg-bw0half flex flex-row items-start mt-3 with-rounded with-border">
+        <div className="relative bg-bw6 dark:bg-bw0half flex flex-row items-start mt-3 with-rounded with-border">
           <TextareaAutosize
             className="bg-transparent grow pl-4 pr-8 py-3.5 rounded-xl resize-none outline-none min-h-14"
             placeholder="Leave a comment..."

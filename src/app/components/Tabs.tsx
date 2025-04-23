@@ -18,7 +18,7 @@ export const Tabs = ({
 }) => {
   return (
     <div
-      className={`w-full flex gap-${gap} overflow-x-auto whitespace-nowrap ${className}`}
+      className={`w-full px-2 pb-1 pt-2 flex gap-${gap} overflow-x-auto whitespace-nowrap ${className}`}
       style={{ ...style, WebkitOverflowScrolling: "touch" }}
       ref={ref}
     >
@@ -52,7 +52,7 @@ export const Tab = ({
           >
             {children}
             {active && activeStyle === "underline" && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-bmain rounded-full"></div>
+              <div className="absolute bottom-0.5 left-0.5 right-0 h-1 bg-bmain rounded-full"></div>
             )}
           </Link>
         </>
@@ -66,7 +66,7 @@ export const Tab = ({
         >
           {children}
           {active && activeStyle === "underline" && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-bmain rounded-full"></div>
+            <div className="absolute bottom-0.5 left-0.5 right-0.5 h-1 bg-bmain rounded-full"></div>
           )}
         </button>
       )}
