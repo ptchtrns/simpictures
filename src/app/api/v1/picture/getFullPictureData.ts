@@ -69,7 +69,12 @@ export default async function getFullPictureData(id: number[]) {
         SELECT 1
         FROM picture_likes
         WHERE picture_likes.picture_id = picture.id AND picture_likes.user_id = $1
-      ) AS is_liked
+      ) AS is_liked,
+      EXISTS (
+        SELECT 1
+        FROM highlighted_pictures
+        WHERE highlighted_pictures.picture_id = picture.id
+      ) AS is_highlighted
   `;
 
   // Add conditional fields for screeners

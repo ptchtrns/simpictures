@@ -37,6 +37,7 @@ const config: Config = {
         green: "#3EB833",
         greener: "#37A32E",
         greenest: "#309027",
+        yellow: "#E0D101",
       },
     },
   },

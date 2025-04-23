@@ -48,6 +48,7 @@ import useOnScreen from "@/lib/useOnScreen";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import { PicturesContext } from "./ListPictures";
 import ImageFullscreen from "./ImageFullscreen";
+import axios from "axios";
 
 /**
  * A normal component of picture
@@ -81,6 +82,7 @@ export default function PictureView({
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [likesModal, setLikesModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [isHighlighted, setIsHighlighted] = useState(false);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -105,6 +107,7 @@ export default function PictureView({
         setLikesNumber(pictureInfo.like_count ? pictureInfo.like_count : 0);
         setData(pictureInfo);
         setIsLiked(pictureInfo.is_liked);
+        setIsHighlighted(pictureInfo.is_highlighted);
         setLoading(false);
       }
     };
@@ -418,15 +421,28 @@ export default function PictureView({
                           setShowMenu={setDropDownMenu}
                           ref={menuRef}
                         >
-                          <StyledDropdownMenuButtonOption
-                            showMenu={dropDownMenu}
-                            setShowMenu={setDropDownMenu}
-                            icon={faMedal}
-                            text="Highlight"
-                            onClick={() => {
-                              navigator.clipboard.writeText(data.id.toString());
-                            }}
-                          />
+                          {!isHighlighted && (
+                            <StyledDropdownMenuButtonOption
+                              showMenu={dropDownMenu}
+                              setShowMenu={setDropDownMenu}
+                              icon={faMedal}
+                              text="Highlight"
+                              onClick={async () => {
+                                try {
+                                  const response = await axios.post("/api/v1/picture/highlight", {
+                                    id: data.id,
+                                  });
+                                  if (response.status === 200) setIsHighlighted(true);
+                                } catch (error) {
+                                  if (axios.isAxiosError(error) && error.response) {
+                                    console.error("Error highlighting picture:", error.response.data.error);
+                                  } else {
+                                    console.error("Unexpected error:", error);
+                                  }
+                                }
+                              }}
+                            />
+                          )}
                           <StyledDropdownMenuButtonOption
                             showMenu={dropDownMenu}
                             setShowMenu={setDropDownMenu}
@@ -443,6 +459,12 @@ export default function PictureView({
                 </div>
                 <div>
                   <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
+                    {isHighlighted && (
+                      <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-bw6 dark:bg-bw0half with-border rounded-full mr-1.5">
+                        <FontAwesomeIcon className="mr-1 text-yellow" icon={faMedal} />
+                        Highlighted
+                      </span>
+                    )}
                     <div
                       className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
                       style={{ display: "inline-flex", width: "100%" }}

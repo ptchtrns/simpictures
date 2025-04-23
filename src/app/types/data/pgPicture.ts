@@ -61,11 +61,12 @@ export interface pgFullPicture {
   notes: string | undefined;
   user_sharing: string | undefined;
   accent_color: string;
+  is_highlighted: boolean;
 }
 
 export type pgFullUnpublishedPicture = Omit<
   pgFullPicture,
-  "is_liked" | "like_count" | "comment_count" | "liked_users"
+  "is_liked" | "like_count" | "comment_count" | "liked_users" | "is_highlighted"
 > & {
   aircraft_id: number | null;
   moderation_status: string | null;

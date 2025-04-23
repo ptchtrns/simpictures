@@ -1,0 +1,49 @@
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import pgConnect from "@/lib/pgConnect";
+import { NextRequest, NextResponse } from "next/server";
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json(); // Parse the JSON body
+    const id = Number(body.id); // Extract the `id` from the body
+
+    // Validate the ID
+    if (!id || typeof id !== "number") {
+      return NextResponse.json(
+        { error: "Invalid ID format. ID must be a number." },
+        { status: 400 }
+      );
+    }
+
+    const client = await pgConnect();
+    const user = await internal_checkAuth();
+
+    // Check if the user is authorized
+    if (!user || user.status !== "moderator") {
+        return NextResponse.json(
+            { error: "Unauthorized. Only moderators can highlight pictures." },
+            { status: 403 }
+        );
+    }
+
+    await client.query(
+        `
+        INSERT INTO highlighted_pictures (picture_id, highlighted_by)
+        VALUES ($1,$2)
+        ON CONFLICT (picture_id) DO NOTHING
+        `,
+        [id,user.id]
+    );
+
+    return NextResponse.json(
+        { success: true, message: `Picture with ID ${id} highlighted successfully.` },
+        { status: 200 }
+    );
+  } catch (error: unknown) {
+    console.error("Error highlighting a picture:", error);
+    return NextResponse.json(
+      { error: "Internal Server Error" },
+      { status: 500 },
+    );
+  }
+}
