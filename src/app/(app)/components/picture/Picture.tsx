@@ -15,6 +15,7 @@ import {
   faDownload,
   faArrowRight,
   faMedal,
+  faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { faHeart as regularFaHeart } from "@fortawesome/free-regular-svg-icons";
 
@@ -80,6 +81,7 @@ export default function PictureView({
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
+  const [confirmHighlightModal, setConfirmHighlightModal] = useState<boolean>(false);
   const [likesModal, setLikesModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [isHighlighted, setIsHighlighted] = useState(false);
@@ -299,6 +301,45 @@ export default function PictureView({
                 )}
               </div>
             </Modal>
+            <Modal isOpen={confirmHighlightModal} setIsOpen={setConfirmHighlightModal} isNarrow closeOnOutsideClick={false}>
+              <h2>Confirm Highlight</h2>
+              <p>Are you sure you want to highlight this picture?</p>
+              <div className="flex justify-end gap-4 mt-4">
+                <StyledButton
+                  text="Cancel"
+                  icon={faXmark}
+                  onClick={() => setConfirmHighlightModal(false)} // Close the modal
+                  buttonClassName="btn btn-red"
+                  className="text-white"
+                />
+                <StyledButton
+                  text="Confirm"
+                  icon={faCheck}
+                  onClick={async () => {
+                    try {
+                      const response = await axios.post("/api/v1/picture/highlight", {
+                        id: data.id,
+                      });
+                      if (response.status === 200) {
+                        setIsHighlighted(true); // Update the state
+                        setConfirmHighlightModal(false); // Close the modal
+                      }
+                    } catch (error) {
+                      if (axios.isAxiosError(error) && error.response) {
+                        console.error(
+                          "Error highlighting picture:",
+                          error.response.data.error
+                        );
+                      } else {
+                        console.error("Unexpected error:", error);
+                      }
+                    }
+                  }}
+                  buttonClassName="btn btn-green"
+                  className="text-white"
+                />
+              </div>
+            </Modal>
             <ImageFullscreen
               fullscreen={fullscreen}
               setFullscreen={setFullscreen}
@@ -427,20 +468,7 @@ export default function PictureView({
                               setShowMenu={setDropDownMenu}
                               icon={faMedal}
                               text="Highlight"
-                              onClick={async () => {
-                                try {
-                                  const response = await axios.post("/api/v1/picture/highlight", {
-                                    id: data.id,
-                                  });
-                                  if (response.status === 200) setIsHighlighted(true);
-                                } catch (error) {
-                                  if (axios.isAxiosError(error) && error.response) {
-                                    console.error("Error highlighting picture:", error.response.data.error);
-                                  } else {
-                                    console.error("Unexpected error:", error);
-                                  }
-                                }
-                              }}
+                              onClick={() => setConfirmHighlightModal(true)} // Open the confirmation modal
                             />
                           )}
                           <StyledDropdownMenuButtonOption
