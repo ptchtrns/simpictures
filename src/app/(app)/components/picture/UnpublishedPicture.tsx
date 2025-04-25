@@ -100,7 +100,7 @@ export default function UnpublishedPictureView({
 
   useEffect(() => {
     if(cancelled) setTimeout(() => resetFetch(), 1500);
-  }, [cancelled]);
+  }, [cancelled, resetFetch]);
 
   return (
     <>
