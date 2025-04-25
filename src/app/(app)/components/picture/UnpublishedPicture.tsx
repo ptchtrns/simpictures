@@ -3,7 +3,7 @@
 import ImageDisplay from "./ImageDisplay";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -31,6 +31,7 @@ import SanitizeContent from "@/app/components/SanitizeContent";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
 import ImageFullscreen from "./ImageFullscreen";
+import { PicturesContext } from "./ListPictures";
 
 /**
  * Component of an unpublished picture
@@ -50,6 +51,7 @@ export default function UnpublishedPictureView({
   aspectRatio: string;
   previewHash: string;
 }) {
+  const { resetFetch } = useContext(PicturesContext);
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
@@ -95,6 +97,10 @@ export default function UnpublishedPictureView({
       urlInputRef.current.focus();
     }
   }, [attributionModal]);
+
+  useEffect(() => {
+    if(cancelled) setTimeout(() => resetFetch(), 1500);
+  }, [cancelled]);
 
   return (
     <>

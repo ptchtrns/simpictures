@@ -1,5 +1,6 @@
-import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
+import { Dispatch, SetStateAction, useContext, useEffect, useRef, useState } from "react";
 import ImageDisplay from "./ImageDisplay";
+import { ModalContext } from "@/app/components/ModalWrapper";
 
 const ImageFullscreen = ({
   fullscreen,
@@ -16,6 +17,8 @@ const ImageFullscreen = ({
   aspectRatio: string;
   previewHash: string;
 }) => {
+  const { incrementModals, decrementModals } = useContext(ModalContext);
+  const firstUpdate = useRef(true);
   const [isDragging, setIsDragging] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
@@ -48,18 +51,17 @@ const ImageFullscreen = ({
   };
 
   useEffect(() => {
+    if (firstUpdate.current) {
+      firstUpdate.current = false;
+      return;
+    }
     // Disable body scroll when the modal is open
     if (fullscreen) {
-      document.body.style.overflow = "hidden";
+      incrementModals();
     } else {
-      document.body.style.overflow = "";
+      decrementModals();
     }
-
-    return () => {
-      // Cleanup when the component is unmounted
-      document.body.style.overflow = "";
-    };
-  }, [fullscreen]);
+  }, [fullscreen, incrementModals, decrementModals]);
 
   useEffect(() => {
     const escTrigger = (event: KeyboardEvent) => {
@@ -73,10 +75,8 @@ const ImageFullscreen = ({
 
   useEffect(() => {
     if (fullscreen) {
-      document.body.style.overflow = "hidden";
       window.addEventListener("wheel", handleWheel, { passive: false });
     } else {
-      document.body.style.overflow = "";
       window.removeEventListener("wheel", handleWheel);
 
       setDragOffset({ x: 0, y: 0 });
@@ -84,7 +84,6 @@ const ImageFullscreen = ({
     }
 
     return () => {
-      document.body.style.overflow = "";
       window.removeEventListener("wheel", handleWheel);
     };
   }, [fullscreen]);
