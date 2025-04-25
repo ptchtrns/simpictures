@@ -9,7 +9,6 @@ import {
   SetStateAction,
   useContext,
   useEffect,
-  useRef,
 } from "react";
 import { ModalContext } from "./ModalWrapper";
 
@@ -37,18 +36,20 @@ export default function Modal({
   isPicture = false,
 }: ModalProps) {
   const { incrementModals, decrementModals } = useContext(ModalContext);
-  const firstUpdate = useRef(true);
 
   useEffect(() => {
-    if (firstUpdate.current) {
-      firstUpdate.current = false;
-      return;
-    }
+    let wasOpen = false;
+  
     if (isOpen) {
+      wasOpen = true;
       incrementModals();
-    } else {
-      decrementModals();
     }
+  
+    return () => {
+      if (wasOpen) {
+        decrementModals();
+      }
+    };
   }, [isOpen, incrementModals, decrementModals]);
 
   useEffect(() => {

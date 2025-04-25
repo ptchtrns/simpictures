@@ -18,7 +18,7 @@ const ModalWrapper = ({ children }: { children: ReactNode }) => {
         setModalsCount((prev) => prev + 1);
     };
     const decrementModals = () => {
-        if (modalsCount <= 1 ) document.body.style.overflow = "";
+        if (modalsCount === 1) document.body.style.overflow = "";
         setModalsCount((prev) => Math.max(prev - 1, 0));
     };
   

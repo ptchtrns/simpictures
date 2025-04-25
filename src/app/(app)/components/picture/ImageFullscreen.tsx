@@ -18,7 +18,6 @@ const ImageFullscreen = ({
   previewHash: string;
 }) => {
   const { incrementModals, decrementModals } = useContext(ModalContext);
-  const firstUpdate = useRef(true);
   const [isDragging, setIsDragging] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
@@ -51,16 +50,18 @@ const ImageFullscreen = ({
   };
 
   useEffect(() => {
-    if (firstUpdate.current) {
-      firstUpdate.current = false;
-      return;
-    }
-    // Disable body scroll when the modal is open
+    let wasFullscreen = false;
+  
     if (fullscreen) {
+      wasFullscreen = true;
       incrementModals();
-    } else {
-      decrementModals();
     }
+  
+    return () => {
+      if (wasFullscreen) {
+        decrementModals();
+      }
+    };
   }, [fullscreen, incrementModals, decrementModals]);
 
   useEffect(() => {
