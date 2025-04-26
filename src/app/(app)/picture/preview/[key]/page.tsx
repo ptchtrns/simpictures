@@ -48,13 +48,16 @@ export async function generateMetadata({
         },
       ],
       siteName: "SimPictures",
-      publishedTime: pictureRes.created_at,
-      author: pictureRes.user_username,
       locale: "en_US",
       license: pictureRes.usage_outside
         ? "https://creativecommons.org/licenses/by-nd/4.0/"
         : "All Rights Reserved",
+      type: "article",
     },
+    article: {
+      publishedTime: picture.created_at,
+      author: picture.user_username,
+    }
   };
 }
 
