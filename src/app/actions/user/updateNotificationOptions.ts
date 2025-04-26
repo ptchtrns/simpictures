@@ -18,6 +18,7 @@ const updateNotificationOptions = async (
     const client = await pgConnect();
     const submissionAccepted = formData.get("submission_accepted");
     const submissionRejected = formData.get("submission_rejected");
+    const pictureHighlighted = formData.get("picture_highlighted");
     const comments = formData.get("comments");
     const pictureLikes = formData.get("picture_likes");
     const commentLikes = formData.get("comment_likes");
@@ -25,6 +26,7 @@ const updateNotificationOptions = async (
     const optionsObject = {
       submission_accepted: submissionAccepted,
       submission_rejected: submissionRejected,
+      picture_highlighted: pictureHighlighted,
       comments: comments,
       picture_likes: pictureLikes,
       comment_likes: commentLikes,

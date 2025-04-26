@@ -13,6 +13,7 @@ export type NotificationCodename =
   | "picture_accepted"
   | "picture_rejected"
   | "comment"
+  | "picture_highlighted"
   | "picture_like_5"
   | "picture_like_15"
   | "comment_like"
@@ -24,6 +25,7 @@ export type NotificationOptions = {
   submission_accepted: NotificationOptionSetting;
   submission_rejected: NotificationOptionSetting;
   comments: NotificationOptionSetting;
+  picture_highlighted: NotificationOptionSetting;
   picture_likes: NotificationOptionSetting;
   comment_likes: NotificationOptionSetting;
   replies: NotificationOptionSetting;

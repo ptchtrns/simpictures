@@ -3,7 +3,7 @@ import pgConnect from "@/lib/pgConnect";
 import { NotificationOptions } from "@/lib/types/Notification";
 import { redirect } from "next/navigation";
 import NotificationsForm from "./NotificationsForm";
-import NewsletterForm from "./NewsletterForm";
+import Link from "next/link";
 
 const page = async () => {
   const client = await pgConnect();
@@ -25,7 +25,9 @@ const page = async () => {
         notificationOptions={data.notification_options as NotificationOptions}
       />
       <h2 className="text-xl font-bold my-2">Newsletter</h2>
-      <NewsletterForm newsletter={data.newsletter as boolean} />
+      <Link href={"https://google.com"}>
+        Proper link to be added here
+      </Link>
     </>
   );
 };

@@ -67,6 +67,25 @@ const NotificationsForm = ({
         </div>
         <div>
           <label className="flex flex-row items-center gap-6">
+            <span className="grow">Your picture highlighted</span>
+            <StyledSelect
+              name="picture_highlighted"
+              id="picture_highlighted"
+              className="inline-block w-32 shrink-0"
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                e.target.form?.requestSubmit()
+              }
+              defaultValue={notificationOptions.picture_highlighted}
+            >
+              <option value="none">None</option>
+              <option value="panel">In-app</option>
+              <option value="email">E-mail</option>
+              <option value="all">All</option>
+            </StyledSelect>
+          </label>
+        </div>
+        <div>
+          <label className="flex flex-row items-center gap-6">
             <span className="grow">Comments on your pictures</span>
             <StyledSelect
               name="comments"
