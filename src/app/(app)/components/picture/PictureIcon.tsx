@@ -4,9 +4,10 @@ import ImageDisplay from "./ImageDisplay";
 import { PictureListItem } from "./ListPictures";
 import { blurHashToDataURL } from "@/lib/pixelsToBase64";
 import Modal from "@/app/components/Modal";
-import { useEffect, useRef, useState } from "react";
+import { MouseEvent, useEffect, useRef, useState } from "react";
 import PictureView from "./Picture";
 import UnpublishedPictureView from "./UnpublishedPicture";
+import Link from "next/link";
 
 const PictureIcon = ({ data }: { data: PictureListItem }) => {
   const previewHash = data.preview_hash;
@@ -55,13 +56,19 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
           <UnpublishedPictureView id={data.id} image={data.image} aspectRatio={data.aspect_ratio} previewHash={data.preview_hash} />
         )}
       </Modal>
-      <button
-        onClick={() => setIsOpen(true)}
+      <Link
+        href={`/picture/${data.id}`}
+        onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+          if (e.button === 0) {
+            e.preventDefault();
+            setIsOpen(true);
+          }
+        }}
         className="block w-full with-rounded with-border block-element"
       >
         <ImageDisplay
           image={data.image}
-          alt={`Picture by ${data.username}`} /*  */
+          alt={`Picture by ${data.username}`}
           aspectRatio={data.aspect_ratio}
           previewHash={dataURL}
           quality={5}
@@ -69,7 +76,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
         <div className="flex gap-2 px-3 p-1">
           <span className="text-sm text-color-secondary">by {data.username}</span>
         </div>
-      </button>
+      </Link>
     </>
   );
 };
