@@ -17,6 +17,7 @@ import VatsimSlider from "./VatsimSlider";
 import IvaoSlider from "./IvaoSlider";
 import { scoreIcons, WhereToFlyAirport } from "../types/data/whereToFly";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import HomePageBlog from "./HomePageBlog";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -96,16 +97,7 @@ const HomePage = () => {
             Where2Fly
           </Tab>
         </Tabs>
-        {activityTab === "blog" && (
-          <div className="block-element with-border with-rounded">
-            <div className="m-4">
-              <h4 className="font-bold">Blog</h4>
-              <p className="text-color-secondary">
-                There will be a list of blog posts here.
-              </p>
-            </div>
-          </div>
-        )}
+        {activityTab === "blog" && <HomePageBlog />}
         {activityTab === "vatsim" && <VatsimSlider />}
         {activityTab === "ivao" && <IvaoSlider />}
         {activityTab === "where2fly" && (

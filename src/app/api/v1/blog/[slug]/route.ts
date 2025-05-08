@@ -6,11 +6,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     const { rows } = await client.query(
         `
         SELECT
+            blog_posts.uuid,
             blog_posts.title,
             blog_posts.slug,
             blog_posts.created_at,
+            CONCAT('https://dsnlhrsdkgpnq.cloudfront.net/', blog_posts.image_url) AS image_url,
+            blog_posts.summary,
             blog_posts.content,
-            users.username AS author_usersname,
+            users.username AS author_username,
             users.pfp AS author_pfp,
             users.pfp_preview_hash AS author_pfp_preview_hash,
             COALESCE(
@@ -40,6 +43,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
             created_at DESC`, [(await params).slug]
     );
     return NextResponse.json(
-        [ ...rows ]
+        rows[0]
     );
 }

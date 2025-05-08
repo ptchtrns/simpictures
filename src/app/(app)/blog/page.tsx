@@ -1,7 +1,5 @@
-import dbConnect from "@/lib/dbConnect";
-import pgConnect from "@/lib/pgConnect";
+import { PartialPost } from "@/app/types/data/blog";
 import { pfpWithPreview } from "@/lib/profileImages";
-import { Blog, BlogModel } from "@/models/Blog";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,43 +8,21 @@ export const metadata: Metadata = {
   title: "Blog",
 };
 
-export const revalidate = 0;
+export const dynamic = "force-dynamic"; // force revalidation on every request
 
 export default async function Page() {
-  await dbConnect();
-  const articles = await BlogModel.find().sort({ date: -1 });
-  const authorsUsernames = [
-    ...new Set(articles.map((article) => article.author)),
-  ];
-  const client = await pgConnect();
-  // Create a parameterized query using placeholders for the usernames
-  const placeholders = authorsUsernames
-    .map((_, index) => `$${index + 1}`)
-    .join(", ");
-  const authorsFullInfo = (
-    await client.query(
-      `SELECT username, pfp, pfp_preview_hash FROM users WHERE username IN (${placeholders})`,
-      authorsUsernames,
-    )
-  ).rows;
-  const firstArticleAuthorInfo = authorsFullInfo.find(
-    (author: { username: string; pfp: string; pfp_preview_hash: string }) =>
-      author.username === articles[0].author,
-  );
+  const response = await fetch(process.env.NEXT_PUBLIC_BASE_URL+"/api/v1/blog");
+  const articles: PartialPost[] = await response.json();
   return (
     <div className="items-center">
       <h1 className="mt-10">Blog</h1>
-      <Link href={"/blog/" + articles[0]._id.toString()}>
+      <Link href={"/blog/" + articles[0].slug}>
         <div
           className="mt-10 relative rounded-lg overflow-hidden max-h-[55vh] mx-auto"
           style={{ aspectRatio: "1.91/1" }}
         >
           <Image
-            src={
-              "https://dsnlhrsdkgpnq.cloudfront.net/" +
-              articles[0]._id.toString() +
-              ".jpg"
-            }
+            src={articles[0].image_url}
             fill
             alt={articles[0].title}
             quality={100}
@@ -54,41 +30,44 @@ export default async function Page() {
         </div>
         <h1 className="mt-6 md:mt-8">{articles[0].title}</h1>
         <span className="block mt-2 text-color-secondary">
-          {new Date(articles[0].date).toLocaleString("en-gb", {
+          {new Date(articles[0].created_at).toLocaleString("en-gb", {
             month: "long",
           })}{" "}
-          {new Date(articles[0].date).toLocaleString("de-de", {
+          {new Date(articles[0].created_at).toLocaleString("de-de", {
             day: "2-digit",
           })}
-          , {new Date(articles[0].date).getFullYear()}
+          , {new Date(articles[0].created_at).getFullYear()}
         </span>
+        {articles[0].categories.map((category) => (
+            <div
+            className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-2"
+            key={
+                "article-top-" + category.name
+            }
+            >
+            {category.display_name}
+            </div>
+        ))}
         <div className="flex items-center gap-2 mt-3">
           <div className="size-6 relative rounded-full overflow-hidden">
             <Image
               {...pfpWithPreview(
-                firstArticleAuthorInfo.pfp,
-                firstArticleAuthorInfo.pfp_preview_hash,
+                articles[0].author_pfp,
+                articles[0].author_pfp_preview_hash,
               )}
-              alt={"Profile picture of " + firstArticleAuthorInfo.username}
+              alt={"Profile picture of " + articles[0].author_username}
               fill
             />
           </div>
-          <span className="block">{firstArticleAuthorInfo.username}</span>
+          <span className="block">{articles[0].author_username}</span>
         </div>
       </Link>
       <div className="mt-10 md:mt-16 mx-8 md:mx-0 grid md:grid-cols-2 xl:grid-cols-3 gap-10">
-        {articles.slice(1).map((article: Blog) => {
-          const authorInfo = authorsFullInfo.find(
-            (author: {
-              username: string;
-              pfp: string;
-              pfp_preview_hash: string;
-            }) => author.username === article.author,
-          );
+        {articles.slice(1).map((article: PartialPost, index) => {
           return (
-            <div key={article._id.toString()}>
+            <div key={article.uuid}>
               <Link
-                href={"/blog/" + article._id.toString()}
+                href={"/blog/" + article.slug}
                 className="flex flex-col"
               >
                 <div
@@ -96,11 +75,7 @@ export default async function Page() {
                   style={{ aspectRatio: "1.91/1" }}
                 >
                   <Image
-                    src={
-                      "https://dsnlhrsdkgpnq.cloudfront.net/" +
-                      article._id.toString() +
-                      ".jpg"
-                    }
+                    src={article.image_url}
                     alt={article.title}
                     fill
                   />
@@ -109,26 +84,36 @@ export default async function Page() {
                   <div className="grow">
                     <h2 className="font-extrabold">{article.title}</h2>
                     <span className="block mt-2 text-sm text-color-secondary">
-                      {new Date(article.date).toLocaleString("en-gb", {
+                      {new Date(article.created_at).toLocaleString("en-gb", {
                         month: "long",
                       })}{" "}
-                      {new Date(article.date).toLocaleString("de-de", {
+                      {new Date(article.created_at).toLocaleString("de-de", {
                         day: "2-digit",
                       })}
-                      , {new Date(article.date).getFullYear()}
+                      , {new Date(article.created_at).getFullYear()}
                     </span>
+                    {article.categories.map((category) => (
+                      <div
+                      className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-2"
+                      key={
+                          "article-"+ index +"-" + category.name
+                      }
+                      >
+                      {category.display_name}
+                      </div>
+                    ))}
                     <div className="flex items-center gap-2 mt-3">
                       <div className="size-6 relative rounded-full overflow-hidden">
                         <Image
                           {...pfpWithPreview(
-                            authorInfo.pfp,
-                            authorInfo.pfp_preview_hash,
+                            article.author_pfp,
+                            article.author_pfp_preview_hash,
                           )}
-                          alt={"Profile picture of " + authorInfo.username}
+                          alt={"Profile picture of " + article.author_username}
                           fill
                         />
                       </div>
-                      <span className="block">{authorInfo.username}</span>
+                      <span className="block">{article.author_username}</span>
                     </div>
                   </div>
                 </div>

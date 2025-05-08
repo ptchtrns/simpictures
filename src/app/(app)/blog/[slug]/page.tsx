@@ -1,7 +1,4 @@
-import dbConnect from "@/lib/dbConnect";
-import pgConnect from "@/lib/pgConnect";
 import { pfpWithPreview } from "@/lib/profileImages";
-import { Blog, BlogModel } from "@/models/Blog";
 import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,35 +7,26 @@ import CustomMDXComponents from "../../CustomMDXComponents";
 import { CustomMDXComponentsWrapper } from "../../CustomMDXComponentsWrapper";
 import { readingTime } from "reading-time-estimator";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
-import { notFound } from "next/navigation";
 import SocialMedia from "@/app/components/SocialMedia";
+import { PartialPost, Post } from "@/app/types/data/blog";
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  await dbConnect();
-  const article = await (async () => {
-    try {
-      return await BlogModel.findById((await params).id)
-        .sort({ date: -1 })
-        .limit(3);
-    } catch (e: unknown) {
-      console.log(e);
-      return notFound();
-    }
-  })();
+  const response = await fetch(process.env.NEXT_PUBLIC_BASE_URL+"/api/v1/blog/"+(await params).slug);
+  const article: Post = await response.json();
   if (article)
     return {
       title: article.title,
-      description: article.description,
+      description: article.summary,
       openGraph: {
         title: `${article.title} - SimPictures Blog`,
-        description: article.description,
+        description: article.summary,
         images: [
           {
-            url: `https://dsnlhrsdkgpnq.cloudfront.net/${article._id.toString()}.jpg`,
+            url: `https://dsnlhrsdkgpnq.cloudfront.net/${article.image_url}`,
             type: "image/jpeg",
             width: 1200,
             height: 630,
@@ -53,27 +41,10 @@ export async function generateMetadata({
 export default async function Page({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  await dbConnect();
-  const client = await pgConnect();
-  const article = await (async () => {
-    try {
-      return await BlogModel.findById((await params).id)
-        .sort({ date: -1 })
-        .limit(3);
-    } catch (e: unknown) {
-      console.log(e);
-      return notFound();
-    }
-  })();
-  if (!article) return notFound();
-  const author: { username: string; pfp: string; pfp_preview_hash: string } = (
-    await client.query(
-      `SELECT username, pfp, pfp_preview_hash FROM users WHERE username = $1`,
-      [article.author],
-    )
-  ).rows[0];
+  const response = await fetch(process.env.NEXT_PUBLIC_BASE_URL+"/api/v1/blog/"+(await params).slug);
+  const article: Post = await response.json();
   const time = readingTime(article.content, 200);
   return (
     <div className="items-center">
@@ -83,56 +54,57 @@ export default async function Page({
           style={{ aspectRatio: "1.91/1" }}
         >
           <Image
-            src={
-              "https://dsnlhrsdkgpnq.cloudfront.net/" +
-              article._id.toString() +
-              ".jpg"
-            }
+            src={article.image_url}
             fill
             alt={article.title}
             quality={100}
           />
         </div>
-        {article.image_license && (
-          <small className="text-color-secondary mt-2 block">
-            {article.image_license}
-          </small>
-        )}
         <div className="flex flex-col md:flex-row mt-4 align-top">
           <div className="w-64 flex-shrink-0 block">
             <Link
               href={
                 process.env.NEXT_PUBLIC_APP_AVAILABLE === "TRUE"
-                  ? "https://app.simpictures.com/member/" + author.username
+                  ? "https://app.simpictures.com/member/" + article.author_username
                   : ""
               }
               className="inline-block"
             >
               <div className="size-14 md:size-20 mt-6 md:mt-16 relative rounded-full overflow-hidden">
                 <Image
-                  {...pfpWithPreview(author.pfp, author.pfp_preview_hash)}
-                  alt={author.username + " profile picture"}
+                  {...pfpWithPreview(article.author_pfp, article.author_pfp_preview_hash)}
+                  alt={article.author_username + " profile picture"}
                   fill
                 />
               </div>
               <div>
                 <span className="mt-2 block font-bold">
-                  by {author.username}
+                  by {article.author_username}
                 </span>
                 <span className="text-color-secondary block">
-                  {new Date(article.date).toLocaleString("en-gb", {
+                  {new Date(article.created_at).toLocaleString("en-gb", {
                     month: "long",
                   })}{" "}
-                  {new Date(article.date).toLocaleString("de-de", {
+                  {new Date(article.created_at).toLocaleString("de-de", {
                     day: "2-digit",
                   })}
-                  , {new Date(article.date).getFullYear()}
+                  , {new Date(article.created_at).getFullYear()}
                 </span>
               </div>
             </Link>
           </div>
           <div className="grow">
             <h1 className="mt-6 md:mt-8">{article.title}</h1>
+            {article.categories.map((category) => (
+              <div
+              className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-2"
+              key={
+                  "article-" + category.name
+              }
+              >
+              {category.display_name}
+              </div>
+            ))}
             <span className="text-color-secondary mt-2 block">{time.text}</span>
             <article>
               <CustomMDXComponentsWrapper>
@@ -166,84 +138,66 @@ export default async function Page({
           />
         </Link>
       </div>
-      <ReadMore id={(await params).id} />
+      <ReadMore uuid={article.uuid} />
     </div>
   );
 }
 
-const ReadMore = async ({ id }: { id: string }) => {
-  await dbConnect();
-  const articles = await BlogModel.find()
-    .where({ _id: { $ne: id } })
-    .sort({ date: 1 });
-  if (!articles.length) return <></>;
-  const authorsUsernames = [
-    ...new Set(articles.map((article) => article.author)),
-  ];
-  const client = await pgConnect();
-  // Create a parameterized query using placeholders for the usernames
-  const placeholders = authorsUsernames
-    .map((_, index) => `$${index + 1}`)
-    .join(", ");
-  const authorsFullInfo = (
-    await client.query(
-      `SELECT username, pfp, pfp_preview_hash FROM users WHERE username IN (${placeholders})`,
-      authorsUsernames,
-    )
-  ).rows;
+const ReadMore = async ({ uuid }: { uuid: string }) => {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/blog?exclude=${uuid}`);
+  const articles: PartialPost[] = await response.json();
   return (
     <>
       <h2 className="mt-8 text-2xl">More articles</h2>
       <div className="mt-8 grid md:grid-cols-2 xl:grid-cols-3 gap-10">
-        {articles.map((article: Blog) => {
-          const authorInfo = authorsFullInfo.find(
-            (author: {
-              username: string;
-              pfp: string;
-              pfp_preview_hash: string;
-            }) => author.username === article.author,
-          );
+        {articles.map((article: PartialPost, index) => {
           return (
-            <div key={article._id.toString()}>
-              <Link href={"/blog/" + article._id.toString()} className="block">
+            <div key={article.uuid}>
+              <Link href={"/blog/" + article.uuid} className="block">
                 <div
                   className="w-full relative rounded-lg overflow-hidden flex-shrink-0"
                   style={{ aspectRatio: "1.91/1" }}
                 >
                   <Image
-                    src={
-                      "https://dsnlhrsdkgpnq.cloudfront.net/" +
-                      article._id.toString() +
-                      ".jpg"
-                    }
+                    src={article.image_url}
                     fill
-                    alt={article.description}
+                    alt={article.summary}
                   />
                 </div>
                 <div className="flex grow items-center pt-6 pb-4 pr-8 gap-2">
                   <div className="grow">
                     <h2 className="font-extrabold">{article.title}</h2>
                     <span className="block mt-2 text-sm text-color-secondary">
-                      {new Date(article.date).toLocaleString("en-gb", {
+                      {new Date(article.created_at).toLocaleString("en-gb", {
                         month: "long",
                       })}{" "}
-                      {new Date(article.date).toLocaleString("de-de", {
+                      {new Date(article.created_at).toLocaleString("de-de", {
                         day: "2-digit",
                       })}
-                      , {new Date(article.date).getFullYear()}
+                      , {new Date(article.created_at).getFullYear()}
                     </span>
+                    {article.categories.map((category) => (
+                      <div
+                      className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-2"
+                      key={
+                          "article-"+ index +"-" + category.name
+                      }
+                      >
+                      {category.display_name}
+                      </div>
+                    ))}
                     <div className="flex items-center gap-2 mt-3">
                       <div className="size-6 relative rounded-full overflow-hidden">
                         <Image
                           {...pfpWithPreview(
-                            authorInfo.pfp,
-                            authorInfo.pfp_preview_hash,
+                            article.author_pfp,
+                            article.author_pfp_preview_hash,
                           )}
-                          alt={authorInfo.username + " profile picture"}
+                          alt={article.author_username + " profile picture"}
                           fill
                         />
                       </div>
-                      <span className="block">{authorInfo.username}</span>
+                      <span className="block">{article.author_username}</span>
                     </div>
                   </div>
                 </div>
