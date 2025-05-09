@@ -70,7 +70,7 @@ export default function PictureView({
   previewHash: string;
 }) {
   const { user } = useContext(AuthContext);
-  const { fullPictureInfo } = useContext(PicturesContext);
+  const { fullPictureInfo, setFullPictureInfo } = useContext(PicturesContext);
 
   const ref = useRef<HTMLDivElement>(null);
   const isVisible = useOnScreen(ref);
@@ -410,6 +410,20 @@ export default function PictureView({
                                     (likesNumber) => Number(likesNumber) - 1,
                                   );
                                 }
+                                setFullPictureInfo((prev) =>
+                                  prev.map((p) => {
+                                    if (p.id === data.id) {
+                                      return {
+                                        ...p,
+                                        is_liked: result.result === "added" ? true : false,
+                                        like_count: result.result === "added"
+                                          ? p.like_count + 1
+                                          : p.like_count - 1,
+                                      };
+                                    }
+                                    return p;
+                                  }
+                                ));
                               },
                               1000,
                               true,

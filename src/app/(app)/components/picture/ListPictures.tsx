@@ -51,6 +51,7 @@ export const PicturesContext = createContext<{
   pictures: PictureListItem[];
   setPictures: Dispatch<SetStateAction<PictureListItem[]>>;
   fullPictureInfo: pgFullPicture[];
+  setFullPictureInfo: Dispatch<SetStateAction<pgFullPicture[]>>;
   setPage: Dispatch<SetStateAction<number>>;
   setListStyle?: Dispatch<SetStateAction<"list" | "masonry">>;
   resetFetch: () => void;
@@ -58,6 +59,7 @@ export const PicturesContext = createContext<{
   pictures: [],
   setPictures: () => {},
   fullPictureInfo: [],
+  setFullPictureInfo: () =>{},
   setPage: () => {},
   setListStyle: () => {},
   resetFetch: () => {},
@@ -198,6 +200,7 @@ export default function ListPictures({
           pictures,
           setPictures,
           fullPictureInfo,
+          setFullPictureInfo,
           setPage,
           setListStyle,
           resetFetch
