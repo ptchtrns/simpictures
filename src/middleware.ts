@@ -2,8 +2,6 @@ import { get } from "@vercel/edge-config";
 import { cookies } from "next/headers";
 import { NextResponse, NextRequest } from "next/server";
 
-const requestCounts = new Map<string, number>();
-
 export default async function testing(request: NextRequest) {
   const isTesting = process.env.TESTING === "TRUE";
 

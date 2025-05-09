@@ -1,3 +1,5 @@
+import "server-only";
+
 import { pfpWithPreview } from "@/lib/profileImages";
 import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
@@ -15,7 +17,11 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const response = await fetch(process.env.NEXT_PUBLIC_BASE_URL+"/api/v1/blog/"+(await params).slug);
+  const response = await fetch(process.env.NEXT_PUBLIC_BASE_URL+"/api/v1/blog/"+(await params).slug, {
+    headers: {
+      "token": process.env.SERVER_TESTAPP_TOKEN || "",
+    }
+  });
   const article: Post = await response.json();
   if (article)
     return {
@@ -43,7 +49,11 @@ export default async function Page({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const response = await fetch(process.env.NEXT_PUBLIC_BASE_URL+"/api/v1/blog/"+(await params).slug);
+  const response = await fetch(process.env.NEXT_PUBLIC_BASE_URL+"/api/v1/blog/"+(await params).slug, {
+    headers: {
+      "token": process.env.SERVER_TESTAPP_TOKEN || "",
+    }
+  });
   const article: Post = await response.json();
   const time = readingTime(article.content, 200);
   return (
@@ -144,7 +154,11 @@ export default async function Page({
 }
 
 const ReadMore = async ({ uuid }: { uuid: string }) => {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/blog?exclude=${uuid}`);
+  const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/blog?exclude=${uuid}`, {
+    headers: {
+      "token": process.env.SERVER_TESTAPP_TOKEN || "",
+    }
+  });
   const articles: PartialPost[] = await response.json();
   return (
     <>
