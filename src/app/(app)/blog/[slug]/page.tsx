@@ -146,7 +146,7 @@ export default async function Page({
 }
 
 const ReadMore = async ({ uuid }: { uuid: string }) => {
-  const articles: PartialPost[] = await fetchBlogPosts(uuid);
+  const articles: PartialPost[] = (await fetchBlogPosts(uuid)).slice(0, 3);
   return (
     <>
       <h2 className="mt-8 text-2xl">More articles</h2>

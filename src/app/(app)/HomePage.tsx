@@ -78,7 +78,7 @@ const HomePage = () => {
       try {
         const response = await fetch("/api/v1/blog");
         const data = await response.json();
-        setPosts(data);
+        setPosts(data.slice(0, 4));
       } catch (error) {
         console.error("Failed to fetch Blog:", error);
       } finally {
