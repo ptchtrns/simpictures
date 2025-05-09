@@ -62,7 +62,7 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
                     src={chosenEvent.banner}
                     alt={chosenEvent.name}
                     fill
-                    unoptimized
+                    quality={90}
                   />
                 </div>
                 <h4 className="font-bold mt-6 text-xl">{chosenEvent.name}</h4>
