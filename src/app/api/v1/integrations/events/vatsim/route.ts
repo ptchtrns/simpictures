@@ -1,7 +1,7 @@
 import axios from "axios";
 import { NextResponse } from "next/server";
 
-export const dynamic = "force-static";
+export const revalidate = 1210; // 20 minutes 10 seconds
 
 export async function GET() {
   try {
