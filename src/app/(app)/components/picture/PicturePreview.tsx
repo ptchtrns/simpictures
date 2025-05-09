@@ -21,7 +21,6 @@ import WarningBlock from "@/app/components/WarningBlock";
 import ReadMore from "@/app/components/ReadMore";
 import axios from "axios";
 import SanitizeContent from "@/app/components/SanitizeContent";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
 
 /**
  * Component of an unpublished picture
@@ -122,9 +121,9 @@ export default function PicturePreviewView({
                           {data.location_airport_icao ? (
                             <>
                               &nbsp;
-                              <StyledLink href="/">
+                              <span>
                                 {data.location_airport_icao}
-                              </StyledLink>
+                              </span>
                             </>
                           ) : (
                             <span>&nbsp;{data.location_string}</span>
@@ -162,12 +161,11 @@ export default function PicturePreviewView({
                           <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between overflow-hidden">
                             <div className="flex items-center gap-2">
                               <div className="max-w-[40%] overflow-hidden inline-block">
-                                <Link
-                                  href=""
+                                <span
                                   className="block text-2xl font-bold flex-1"
                                 >
                                   {data.departure_airport_icao}
-                                </Link>
+                                </span>
                                 <span className="block text-left text-color-secondary truncate">
                                   {data.departure_airport_municipality ||
                                     data.departure_airport_name}
@@ -178,12 +176,11 @@ export default function PicturePreviewView({
                                 className="text-color-secondary px-2"
                               />
                               <div className="max-w-[40%] inline-block">
-                                <Link
-                                  href=""
+                                <span
                                   className="block text-2xl font-bold flex-1"
                                 >
                                   {data.arrival_airport_icao}
-                                </Link>
+                                </span>
                                 <span className="block text-left text-color-secondary truncate">
                                   {data.arrival_airport_municipality ||
                                     data.arrival_airport_name}
@@ -205,9 +202,9 @@ export default function PicturePreviewView({
                       <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between overflow-hidden">
                         {data.aircraft_registration && (
                           <>
-                            <Link href="" className="text-xl font-bold block">
+                            <span className="text-xl font-bold block">
                               {data.aircraft_registration}
-                            </Link>{" "}
+                            </span>{" "}
                           </>
                         )}
                         <span className="text-xl font-bold block">

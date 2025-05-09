@@ -10,7 +10,6 @@ import Link from "next/link";
 import ImageDisplay from "./components/picture/ImageDisplay";
 import { pgFullPicture } from "../types/data/pgPicture";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
-import { StyledLink } from "../components/styledComponents/StyledLink";
 import ReadMore from "../components/ReadMore";
 import SanitizeContent from "../components/SanitizeContent";
 import Image from "next/image";
@@ -272,8 +271,7 @@ const HighlightedSlider = () => {
                               {fullHighlightedPicture.location_airport_icao ? (
                                 <>
                                   &nbsp;
-                                  <StyledLink
-                                    href="/"
+                                  <span
                                     tabIndex={
                                       index === highlightedIndex ? 0 : -1
                                     }
@@ -281,7 +279,7 @@ const HighlightedSlider = () => {
                                     {
                                       fullHighlightedPicture.location_airport_icao
                                     }
-                                  </StyledLink>
+                                  </span>
                                 </>
                               ) : (
                                 <span>
