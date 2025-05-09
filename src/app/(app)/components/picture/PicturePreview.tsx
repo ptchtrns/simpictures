@@ -199,7 +199,7 @@ export default function PicturePreviewView({
                             )}
                           </div>
                         )}
-                      <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between overflow-hidden">
+                      <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-evenly overflow-hidden">
                         {data.aircraft_registration && (
                           <>
                             <span className="text-xl font-bold block">
@@ -214,25 +214,25 @@ export default function PicturePreviewView({
                           for {data.flightsim_name}
                         </span>
                       </div>
-                      <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between overflow-hidden">
+                      <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-evenly overflow-hidden">
                         {data.callsign && (
                           <>
-                            <span className="text-color-secondary block">
-                              {data.airline_callsign}
-                            </span>
+                            {data.airline_callsign && (
+                              <span className="text-color-secondary block">
+                                {data.airline_callsign}
+                              </span>
+                            )}
                             <span className="text-xl font-bold">
                               {data.callsign}{" "}
                               {data.flight_number && `(${data.flight_number})`}
                             </span>
                           </>
                         )}
-                        <div>
-                          <span>
-                            {(data.airline_name &&
-                              `Operated by ${data.airline_name}`) ??
-                              "Private operator"}
-                          </span>
-                        </div>
+                        <span className="block">
+                          {(data.airline_name &&
+                            `Operated by ${data.airline_name}`) ??
+                            "Private operator"}
+                        </span>
                       </div>
                     </div>
                     <WarningBlock className="mt-2" variation="warning">

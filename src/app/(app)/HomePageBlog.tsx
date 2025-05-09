@@ -2,12 +2,16 @@ import { displayDate } from "@/lib/displayDate";
 import Image from "next/image";
 import Link from "next/link";
 import { PartialPost } from "../types/data/blog";
+import { StyledLink } from "../components/styledComponents/StyledLink";
 
 const HomePageBlog = ({posts, loading}: {posts: PartialPost[], loading: boolean}) => {
     return (
         <div className="block-element with-border with-rounded">
             <div className="m-4">
-                <h4 className="font-bold my-4">Blog</h4>
+                <div className="w-full flex flex-row justify-between items-center my-4">
+                    <h4 className="font-bold">Blog</h4>
+                    <StyledLink href="/blog" className="font-bold">Read more</StyledLink>
+                </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {loading ? Array.from({ length: 4 }).map((_, index) => (
                             <div

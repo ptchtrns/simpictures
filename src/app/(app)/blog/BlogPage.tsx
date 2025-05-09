@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PartialPost } from "@/app/types/data/blog";
-import { pfpWithPreview } from "@/lib/profileImages";
 import { useEffect, useState } from "react";
 
 const BlogPost = () => {
@@ -29,10 +28,6 @@ const BlogPost = () => {
                     ></div>
                     <div className="with-rounded font-bold background-color-secondary h-10 max-w-96 animate-pulse mt-6 md:mt-8"></div>
                     <div className="with-rounded text-color-secondary background-color-secondary h-5 max-w-40 animate-pulse mt-2"></div>
-                    <div className="mt-3">
-                        <div className="inline-block with-rounded text-color-secondary background-color-secondary size-5 animate-pulse mr-2"></div>
-                        <div className="inline-block with-rounded text-color-secondary background-color-secondary h-5 w-32 animate-pulse mr-2"></div>
-                    </div>
                     <div className="mx-8 md:mx-0 grid md:grid-cols-2 xl:grid-cols-3 gap-10">
                         <div>
                             <div
@@ -41,10 +36,6 @@ const BlogPost = () => {
                             ></div>
                             <div className="with-rounded font-bold background-color-secondary h-6 max-w-64 animate-pulse mt-6"></div>
                             <div className="with-rounded text-color-secondary background-color-secondary h-4 max-w-40 animate-pulse mt-2"></div>
-                            <div className="mt-3">
-                                <div className="inline-block with-rounded text-color-secondary background-color-secondary size-5 animate-pulse mr-2"></div>
-                                <div className="inline-block with-rounded text-color-secondary background-color-secondary h-5 w-32 animate-pulse mr-2"></div>
-                            </div>
                         </div>
                         <div>
                             <div
@@ -53,10 +44,6 @@ const BlogPost = () => {
                             ></div>
                             <div className="with-rounded font-bold background-color-secondary h-6 max-w-64 animate-pulse mt-6"></div>
                             <div className="with-rounded text-color-secondary background-color-secondary h-4 max-w-40 animate-pulse mt-2"></div>
-                            <div className="mt-3">
-                                <div className="inline-block with-rounded text-color-secondary background-color-secondary size-5 animate-pulse mr-2"></div>
-                                <div className="inline-block with-rounded text-color-secondary background-color-secondary h-5 w-32 animate-pulse mr-2"></div>
-                            </div>
                         </div>
                         <div>
                             <div
@@ -65,10 +52,6 @@ const BlogPost = () => {
                             ></div>
                             <div className="with-rounded font-bold background-color-secondary h-6 max-w-64 animate-pulse mt-6"></div>
                             <div className="with-rounded text-color-secondary background-color-secondary h-4 max-w-40 animate-pulse mt-2"></div>
-                            <div className="mt-3">
-                                <div className="inline-block with-rounded text-color-secondary background-color-secondary size-5 animate-pulse mr-2"></div>
-                                <div className="inline-block with-rounded text-color-secondary background-color-secondary h-5 w-32 animate-pulse mr-2"></div>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -106,19 +89,6 @@ const BlogPost = () => {
                             {category.display_name}
                             </div>
                         ))}
-                        <div className="flex items-center gap-2 mt-3">
-                        <div className="size-6 relative rounded-full overflow-hidden">
-                            <Image
-                            {...pfpWithPreview(
-                                articles[0].author_pfp,
-                                articles[0].author_pfp_preview_hash,
-                            )}
-                            alt={"Profile picture of " + articles[0].author_username}
-                            fill
-                            />
-                        </div>
-                        <span className="block">{articles[0].author_username}</span>
-                        </div>
                     </Link>
                     <div className="mt-10 md:mt-16 mx-8 md:mx-0 grid md:grid-cols-2 xl:grid-cols-3 gap-10">
                         {articles.slice(1).map((article: PartialPost, index) => {
@@ -160,19 +130,6 @@ const BlogPost = () => {
                                     {category.display_name}
                                     </div>
                                     ))}
-                                    <div className="flex items-center gap-2 mt-3">
-                                    <div className="size-6 relative rounded-full overflow-hidden">
-                                        <Image
-                                        {...pfpWithPreview(
-                                            article.author_pfp,
-                                            article.author_pfp_preview_hash,
-                                        )}
-                                        alt={"Profile picture of " + article.author_username}
-                                        fill
-                                        />
-                                    </div>
-                                    <span className="block">{article.author_username}</span>
-                                    </div>
                                 </div>
                                 </div>
                             </Link>

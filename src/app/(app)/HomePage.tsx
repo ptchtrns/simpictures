@@ -21,6 +21,7 @@ import HomePageBlog from "./HomePageBlog";
 import { IvaoEvent } from "../types/data/ivaoEvent";
 import { VatsimEvent } from "../types/data/vatsimEvent";
 import { PartialPost } from "../types/data/blog";
+import { StyledLink } from "../components/styledComponents/StyledLink";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -146,12 +147,10 @@ const HomePage = () => {
         {activityTab === "where2fly" && (
           <div className="block-element with-border with-rounded">
             <div className="m-4">
-              <h4 className="font-bold">Challenging weather</h4>
-              <p className="text-color-secondary">
-                This is a list of the most challenging weather conditions in the
-                world. You can use this to find your next flight. Powered by
-                Where2Fly.
-              </p>
+              <div className="w-full flex flex-row justify-between items-center my-4">
+                  <h4 className="font-bold">Challenging weather</h4>
+                  <span>Powered by <StyledLink isExternal href="https://where2fly.today/" className="font-bold">Where2Fly</StyledLink></span>
+              </div>
 
               <div className="overflow-auto mt-4">
                 <table className="min-w-full divide-y divide-bw5 dark:divide-bw2">

@@ -2,9 +2,6 @@ import { pfpWithPreview } from "@/lib/profileImages";
 import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
 import Link from "next/link";
-import { MDXRemote } from "next-mdx-remote/rsc";
-import CustomMDXComponents from "../../CustomMDXComponents";
-import { CustomMDXComponentsWrapper } from "../../CustomMDXComponentsWrapper";
 import { readingTime } from "reading-time-estimator";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import SocialMedia from "@/app/components/SocialMedia";
@@ -12,6 +9,8 @@ import { PartialPost, Post } from "@/app/types/data/blog";
 import fetchBlogPost from "@/app/api/v1/blog/[slug]/fetchBlogPost";
 import { notFound } from "next/navigation";
 import fetchBlogPosts from "@/app/api/v1/blog/fetchBlogPosts";
+import { MDXRemote } from "next-mdx-remote-client/rsc";
+import { CustomMDXComponents } from "../../CustomMDXComponents";
 
 export async function generateMetadata({
   params,
@@ -97,9 +96,17 @@ export default async function Page({
           </div>
           <div className="grow">
             <h1 className="mt-6 md:mt-8">{article.title}</h1>
+            <span className="text-color-secondary mt-3 block">{time.text}</span>
+            <article>
+              <MDXRemote
+                source={article.content}
+                components={CustomMDXComponents}
+              />
+            </article>
+            <span className="block text-color-secondary">Tags:</span>
             {article.categories.map((category) => (
               <div
-              className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-2"
+              className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-3"
               key={
                   "article-" + category.name
               }
@@ -107,15 +114,6 @@ export default async function Page({
               {category.display_name}
               </div>
             ))}
-            <span className="text-color-secondary mt-2 block">{time.text}</span>
-            <article>
-              <CustomMDXComponentsWrapper>
-                <MDXRemote
-                  source={article.content}
-                  components={CustomMDXComponents}
-                />
-              </CustomMDXComponentsWrapper>
-            </article>
             <h5 className="mt-6 mb-2 text-color-secondary">
               Follow SimPictures on:
             </h5>
@@ -187,19 +185,6 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
                       {category.display_name}
                       </div>
                     ))}
-                    <div className="flex items-center gap-2 mt-3">
-                      <div className="size-6 relative rounded-full overflow-hidden">
-                        <Image
-                          {...pfpWithPreview(
-                            article.author_pfp,
-                            article.author_pfp_preview_hash,
-                          )}
-                          alt={article.author_username + " profile picture"}
-                          fill
-                        />
-                      </div>
-                      <span className="block">{article.author_username}</span>
-                    </div>
                   </div>
                 </div>
               </Link>

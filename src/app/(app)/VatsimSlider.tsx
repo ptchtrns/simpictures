@@ -2,14 +2,16 @@ import { Dispatch, SetStateAction, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAngleLeft, faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
-import Link from "next/link";
 import { displayDate } from "@/lib/displayDate";
 import Modal from "../components/Modal";
 import { VatsimEvent } from "../types/data/vatsimEvent";
+import Markdown from 'react-markdown'
+import { CustomMDComponents } from "./CustomMDXComponents";
 
 const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: VatsimEvent[], page: number, setPage: Dispatch<SetStateAction<number>>, loading: boolean, setLoading: Dispatch<SetStateAction<boolean>>}) => {
   const step = 4;
   const [eventInfoModal, setEventInfoModal] = useState(false);
+  const [chosenEvent, setChosenEvent] = useState<VatsimEvent | null>(null);
 
   const handlePageChange = (newPage: number) => {
     setLoading(true);
@@ -50,7 +52,45 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal}>
-            Test
+            {chosenEvent && (
+              <div>
+                <div
+                  className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
+                  style={{ aspectRatio: "16/9" }}
+                >
+                  <Image
+                    src={chosenEvent.banner}
+                    alt={chosenEvent.name}
+                    fill
+                    unoptimized
+                  />
+                </div>
+                <h4 className="font-bold mt-6 text-xl">{chosenEvent.name}</h4>
+                <p className="text-color-secondary mt-2">
+                  {displayDate(new Date(chosenEvent.start_time), true)} -{" "}
+                  {`${new Date(chosenEvent.end_time)
+                    .getUTCHours()
+                    .toString()
+                    .padStart(2, "0")}${new Date(chosenEvent.end_time)
+                    .getUTCMinutes()
+                    .toString()
+                    .padStart(2, "0")}Z`}
+                </p>
+                <div className="mt-2">
+                  {chosenEvent.airports.map((airport) => (
+                    <div
+                      className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
+                      key={"vatsim-event-airport-popup-" + airport.icao}
+                    >
+                      {airport.icao}
+                    </div>
+                  ))}
+                </div>
+                <div>
+                  <Markdown components={CustomMDComponents}>{chosenEvent.description}</Markdown>
+                </div>
+              </div>
+            )}
           </Modal>
           {loading
             ? Array.from({ length: step }).map((_, index) => (
@@ -73,6 +113,7 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
                     key={"vatsim-event-" + index}
                     onClick={() => {
                       setEventInfoModal(true);
+                      setChosenEvent(networkEvent);
                     }}
                     className="flex flex-col items-start gap-1 text-left"
                   >
@@ -101,15 +142,14 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
                     </p>
                     <div>
                       {networkEvent.airports.map((airport) => (
-                        <Link
-                          href="#"
+                        <div
                           className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
                           key={
                             "vatsim-event-" + index + "-airport-" + airport.icao
                           }
                         >
                           {airport.icao}
-                        </Link>
+                        </div>
                       ))}
                     </div>
                   </button>
