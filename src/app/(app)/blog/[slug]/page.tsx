@@ -1,5 +1,3 @@
-import "server-only";
-
 import { pfpWithPreview } from "@/lib/profileImages";
 import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
@@ -11,37 +9,35 @@ import { readingTime } from "reading-time-estimator";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import SocialMedia from "@/app/components/SocialMedia";
 import { PartialPost, Post } from "@/app/types/data/blog";
+import fetchBlogPost from "@/app/api/v1/blog/[slug]/fetchBlogPost";
+import { notFound } from "next/navigation";
+import fetchBlogPosts from "@/app/api/v1/blog/fetchBlogPosts";
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const response = await fetch(process.env.NEXT_PUBLIC_BASE_URL+"/api/v1/blog/"+(await params).slug, {
-    headers: {
-      "testing_token": process.env.SERVER_TESTAPP_TOKEN || "",
-    }
-  });
-  const article: Post = await response.json();
-  if (article)
-    return {
-      title: article.title,
+  const article: Post | null = await fetchBlogPost((await params).slug);
+  if(!article) return notFound();
+  return {
+    title: article.title,
+    description: article.summary,
+    openGraph: {
+      title: `${article.title} - SimPictures Blog`,
       description: article.summary,
-      openGraph: {
-        title: `${article.title} - SimPictures Blog`,
-        description: article.summary,
-        images: [
-          {
-            url: `https://dsnlhrsdkgpnq.cloudfront.net/${article.image_url}`,
-            type: "image/jpeg",
-            width: 1200,
-            height: 630,
-          },
-        ],
-        card: `${article.title} - SimPictures Blog`,
-        siteName: "SimPictures",
-      },
-    };
+      images: [
+        {
+          url: `https://dsnlhrsdkgpnq.cloudfront.net/${article.image_url}`,
+          type: "image/jpeg",
+          width: 1200,
+          height: 630,
+        },
+      ],
+      card: `${article.title} - SimPictures Blog`,
+      siteName: "SimPictures",
+    },
+  };
 }
 
 export default async function Page({
@@ -49,12 +45,8 @@ export default async function Page({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const response = await fetch(process.env.NEXT_PUBLIC_BASE_URL+"/api/v1/blog/"+(await params).slug, {
-    headers: {
-      "testing_token": process.env.SERVER_TESTAPP_TOKEN || "",
-    }
-  });
-  const article: Post = await response.json();
+  const article: Post | null = await fetchBlogPost((await params).slug);
+  if(!article) return notFound();
   const time = readingTime(article.content, 200);
   return (
     <div className="items-center">
@@ -154,12 +146,7 @@ export default async function Page({
 }
 
 const ReadMore = async ({ uuid }: { uuid: string }) => {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/blog?exclude=${uuid}`, {
-    headers: {
-      "testing_token": process.env.SERVER_TESTAPP_TOKEN || "",
-    }
-  });
-  const articles: PartialPost[] = await response.json();
+  const articles: PartialPost[] = await fetchBlogPosts(uuid);
   return (
     <>
       <h2 className="mt-8 text-2xl">More articles</h2>

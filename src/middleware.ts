@@ -25,13 +25,11 @@ export default async function testing(request: NextRequest) {
   if (!isTesting || path === "/testing") return NextResponse.next();
 
   const authHeader = request.headers.get('authorization');
-    if (authHeader === `Bearer ${process.env.CRON_SECRET}`)
-      return NextResponse.next();
+  if (authHeader === `Bearer ${process.env.CRON_SECRET}`)
+    return NextResponse.next();
 
   const cookieStore = await cookies();
   const token = cookieStore.get("testing_token")?.value;
-
-  if(token === process.env.SERVER_TESTAPP_TOKEN) return NextResponse.next();
 
   if (!token) return NextResponse.redirect(new URL("/testing", request.url));
 
