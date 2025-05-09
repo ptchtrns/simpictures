@@ -53,7 +53,7 @@ const HomePageBlog = () => {
                                 </div>
                                 <h4 className="font-bold">{post.title}</h4>
                                 <p className="text-color-secondary">
-                                {displayDate(new Date(post.created_at), true)}
+                                {displayDate(new Date(post.created_at), false)}
                                 </p>
                                 <div>
                                 {post.categories.map((category) => (
