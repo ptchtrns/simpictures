@@ -62,7 +62,7 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
                     src={chosenEvent.imageUrl}
                     alt={chosenEvent.title}
                     fill
-                    quality={90}
+                    unoptimized
                   />
                 </div>
                 <h4 className="font-bold mt-6 text-xl">{chosenEvent.title}</h4>
@@ -127,7 +127,7 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
                         src={networkEvent.imageUrl}
                         alt={networkEvent.title}
                         fill
-                        quality={20}
+                        unoptimized
                       />
                     </div>
                     <h4 className="font-bold">{networkEvent.title}</h4>
