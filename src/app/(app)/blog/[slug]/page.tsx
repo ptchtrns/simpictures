@@ -19,7 +19,7 @@ export async function generateMetadata({
 }) {
   const response = await fetch(process.env.NEXT_PUBLIC_BASE_URL+"/api/v1/blog/"+(await params).slug, {
     headers: {
-      "token": process.env.SERVER_TESTAPP_TOKEN || "",
+      "testing_token": process.env.SERVER_TESTAPP_TOKEN || "",
     }
   });
   const article: Post = await response.json();
@@ -51,7 +51,7 @@ export default async function Page({
 }) {
   const response = await fetch(process.env.NEXT_PUBLIC_BASE_URL+"/api/v1/blog/"+(await params).slug, {
     headers: {
-      "token": process.env.SERVER_TESTAPP_TOKEN || "",
+      "testing_token": process.env.SERVER_TESTAPP_TOKEN || "",
     }
   });
   const article: Post = await response.json();
@@ -156,7 +156,7 @@ export default async function Page({
 const ReadMore = async ({ uuid }: { uuid: string }) => {
   const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/blog?exclude=${uuid}`, {
     headers: {
-      "token": process.env.SERVER_TESTAPP_TOKEN || "",
+      "testing_token": process.env.SERVER_TESTAPP_TOKEN || "",
     }
   });
   const articles: PartialPost[] = await response.json();
