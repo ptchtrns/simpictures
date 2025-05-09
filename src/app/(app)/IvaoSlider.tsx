@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { Dispatch, SetStateAction, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAngleLeft, faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
@@ -8,27 +7,9 @@ import { displayDate } from "@/lib/displayDate";
 import Modal from "../components/Modal";
 import { IvaoEvent } from "../types/data/ivaoEvent";
 
-const IvaoSlider = () => {
+const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoEvent[], page: number, setPage: Dispatch<SetStateAction<number>>, loading: boolean, setLoading: Dispatch<SetStateAction<boolean>>}) => {
   const step = 4;
-  const [ivaoEvents, setIvaoEvents] = useState<IvaoEvent[]>([]);
-  const [page, setPage] = useState(0);
-  const [loading, setLoading] = useState(true);
   const [eventInfoModal, setEventInfoModal] = useState(false);
-
-  useEffect(() => {
-    const fetchIvaoEvents = async () => {
-      try {
-        const response = await axios.get("/api/v1/integrations/events/ivao");
-        setIvaoEvents(response.data);
-      } catch (error) {
-        console.error("Failed to fetch IVAO events:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchIvaoEvents();
-  }, []);
 
   const handlePageChange = (newPage: number) => {
     setLoading(true);
@@ -52,15 +33,15 @@ const IvaoSlider = () => {
               <FontAwesomeIcon icon={faAngleLeft} />
             </button>
             <span className="text-color-secondary select-none">
-              {page + 1} out of {Math.ceil(ivaoEvents.length / step)}
+              {page + 1} out of {Math.ceil(events.length / step)}
             </span>
             <button
               onClick={() =>
                 handlePageChange(
-                  Math.min(page + 1, Math.ceil(ivaoEvents.length / step) - 1),
+                  Math.min(page + 1, Math.ceil(events.length / step) - 1),
                 )
               }
-              disabled={page >= Math.ceil(ivaoEvents.length / step) - 1}
+              disabled={page >= Math.ceil(events.length / step) - 1}
               className="disabled:text-color-secondary pl-4 py-2 -my-2 pr-2 -mr-2"
             >
               <FontAwesomeIcon icon={faAngleRight} />
@@ -85,7 +66,7 @@ const IvaoSlider = () => {
                   <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse"></div>
                 </div>
               ))
-            : ivaoEvents
+            : events
                 .slice(page * step, (page + 1) * step)
                 .map((networkEvent: IvaoEvent, index: number) => (
                   <button

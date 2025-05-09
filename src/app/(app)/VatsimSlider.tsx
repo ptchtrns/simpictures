@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { Dispatch, SetStateAction, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAngleLeft, faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
@@ -8,27 +7,9 @@ import { displayDate } from "@/lib/displayDate";
 import Modal from "../components/Modal";
 import { VatsimEvent } from "../types/data/vatsimEvent";
 
-const VatsimSlider = () => {
+const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: VatsimEvent[], page: number, setPage: Dispatch<SetStateAction<number>>, loading: boolean, setLoading: Dispatch<SetStateAction<boolean>>}) => {
   const step = 4;
-  const [vatsimEvents, setVatsimEvents] = useState<VatsimEvent[]>([]);
-  const [page, setPage] = useState(0);
-  const [loading, setLoading] = useState(true);
   const [eventInfoModal, setEventInfoModal] = useState(false);
-
-  useEffect(() => {
-    const fetchVatsimEvents = async () => {
-      try {
-        const response = await axios.get("/api/v1/integrations/events/vatsim");
-        setVatsimEvents(response.data);
-      } catch (error) {
-        console.error("Failed to fetch VATSIM events:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchVatsimEvents();
-  }, []);
 
   const handlePageChange = (newPage: number) => {
     setLoading(true);
@@ -52,15 +33,15 @@ const VatsimSlider = () => {
               <FontAwesomeIcon icon={faAngleLeft} />
             </button>
             <span className="text-color-secondary select-none">
-              {page + 1} out of {Math.ceil(vatsimEvents.length / step)}
+              {page + 1} out of {Math.ceil(events.length / step)}
             </span>
             <button
               onClick={() =>
                 handlePageChange(
-                  Math.min(page + 1, Math.ceil(vatsimEvents.length / step) - 1),
+                  Math.min(page + 1, Math.ceil(events.length / step) - 1),
                 )
               }
-              disabled={page >= Math.ceil(vatsimEvents.length / step) - 1}
+              disabled={page >= Math.ceil(events.length / step) - 1}
               className="disabled:text-color-secondary pl-4 py-2 -my-2 pr-2 -mr-2"
             >
               <FontAwesomeIcon icon={faAngleRight} />
@@ -85,7 +66,7 @@ const VatsimSlider = () => {
                   <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse"></div>
                 </div>
               ))
-            : vatsimEvents
+            : events
                 .slice(page * step, (page + 1) * step)
                 .map((networkEvent: VatsimEvent, index: number) => (
                   <button

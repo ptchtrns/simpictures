@@ -18,6 +18,9 @@ import IvaoSlider from "./IvaoSlider";
 import { scoreIcons, WhereToFlyAirport } from "../types/data/whereToFly";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import HomePageBlog from "./HomePageBlog";
+import { IvaoEvent } from "../types/data/ivaoEvent";
+import { VatsimEvent } from "../types/data/vatsimEvent";
+import { PartialPost } from "../types/data/blog";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -43,10 +46,50 @@ const HomePage = () => {
   >("blog");
   const [whereToFly, setWhereToFly] = useState<WhereToFlyAirport[]>([]);
 
+  const [ivaoEvents, setIvaoEvents] = useState<IvaoEvent[]>([]);
+  const [ivaoPage, setIvaoPage] = useState(0);
+  const [ivaoLoading, setIvaoLoading] = useState(true);
+
+  const [vatsimEvents, setVatsimEvents] = useState<VatsimEvent[]>([]);
+  const [vatsimPage, setVatsimPage] = useState(0);
+  const [vatsimLoading, setVatsimLoading] = useState(true);
+
+  const [posts, setPosts] = useState<PartialPost[]>([]);
+  const [blogLoading, setBlogLoading] = useState(true);
+
   useEffect(() => {
     const fetchStuff = async () => {
-      const newWhereToFly = await axios.get("/api/v1/integrations/where2fly");
-      setWhereToFly(newWhereToFly.data.data);
+      try {
+        const response = await axios.get("/api/v1/integrations/events/ivao");
+        setIvaoEvents(response.data);
+      } catch (error) {
+        console.error("Failed to fetch IVAO events:", error);
+      } finally {
+        setIvaoLoading(false);
+      }
+      try {
+        const response = await axios.get("/api/v1/integrations/events/vatsim");
+        setVatsimEvents(response.data);
+      } catch (error) {
+        console.error("Failed to fetch VATSIM events:", error);
+      } finally {
+        setVatsimLoading(false);
+      }
+      try {
+        const response = await fetch("/api/v1/blog");
+        const data = await response.json();
+        setPosts(data);
+      } catch (error) {
+        console.error("Failed to fetch Blog:", error);
+      } finally {
+        setBlogLoading(false);
+      }
+      try {
+        const newWhereToFly = await axios.get("/api/v1/integrations/where2fly");
+        setWhereToFly(newWhereToFly.data.data);
+      } catch (error) {
+        console.error("Failed to fetch Where2fly:", error);
+      }
     };
 
     fetchStuff();
@@ -97,9 +140,9 @@ const HomePage = () => {
             Where2Fly
           </Tab>
         </Tabs>
-        {activityTab === "blog" && <HomePageBlog />}
-        {activityTab === "vatsim" && <VatsimSlider />}
-        {activityTab === "ivao" && <IvaoSlider />}
+        {activityTab === "blog" && <HomePageBlog posts={posts} loading={blogLoading} />}
+        {activityTab === "vatsim" && <VatsimSlider events={vatsimEvents} page={vatsimPage} setPage={setVatsimPage} loading={vatsimLoading} setLoading={setVatsimLoading} />}
+        {activityTab === "ivao" && <IvaoSlider events={ivaoEvents} page={ivaoPage} setPage={setIvaoPage} loading={ivaoLoading} setLoading={setIvaoLoading} />}
         {activityTab === "where2fly" && (
           <div className="block-element with-border with-rounded">
             <div className="m-4">

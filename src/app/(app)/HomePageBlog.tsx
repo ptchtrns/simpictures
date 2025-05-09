@@ -1,21 +1,9 @@
-import { useEffect, useState } from "react";
-import { PartialPost } from "../types/data/blog";
 import { displayDate } from "@/lib/displayDate";
 import Image from "next/image";
 import Link from "next/link";
+import { PartialPost } from "../types/data/blog";
 
-const HomePageBlog = () => {
-    const [posts, setPosts] = useState<PartialPost[]>([]);
-    const [loading, setLoading] = useState(true);
-    useEffect(() => {
-        const fetchPosts = async () => {
-            const response = await fetch("/api/v1/blog");
-            const data = await response.json();
-            setPosts(data);
-            setLoading(false);
-        };
-        fetchPosts();
-    }, []);
+const HomePageBlog = ({posts, loading}: {posts: PartialPost[], loading: boolean}) => {
     return (
         <div className="block-element with-border with-rounded">
             <div className="m-4">
