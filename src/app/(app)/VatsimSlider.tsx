@@ -67,7 +67,7 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
                 </div>
                 <h4 className="font-bold mt-6 text-xl">{chosenEvent.name}</h4>
                 <p className="text-color-secondary mt-2">
-                  {displayDate(new Date(chosenEvent.start_time), true)} -{" "}
+                  {displayDate(new Date(chosenEvent.start_time), true, true)} -{" "}
                   {`${new Date(chosenEvent.end_time)
                     .getUTCHours()
                     .toString()
@@ -131,7 +131,7 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
                     </div>
                     <h4 className="font-bold">{networkEvent.name}</h4>
                     <p className="text-color-secondary">
-                      {displayDate(new Date(networkEvent.start_time), true)} -{" "}
+                      {displayDate(new Date(networkEvent.start_time), true, true)} -{" "}
                       {`${new Date(networkEvent.end_time)
                         .getUTCHours()
                         .toString()

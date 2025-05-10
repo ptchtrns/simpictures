@@ -67,7 +67,7 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
                 </div>
                 <h4 className="font-bold mt-6 text-xl">{chosenEvent.title}</h4>
                 <p className="text-color-secondary mt-2">
-                  {displayDate(new Date(chosenEvent.startDate), true)} -{" "}
+                  {displayDate(new Date(chosenEvent.startDate), true, true)} -{" "}
                   {`${new Date(chosenEvent.endDate)
                     .getUTCHours()
                     .toString()
@@ -132,7 +132,7 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
                     </div>
                     <h4 className="font-bold">{networkEvent.title}</h4>
                     <p className="text-color-secondary">
-                      {displayDate(new Date(networkEvent.startDate), true)} -{" "}
+                      {displayDate(new Date(networkEvent.startDate), true, true)} -{" "}
                       {`${new Date(networkEvent.endDate)
                         .getUTCHours()
                         .toString()
