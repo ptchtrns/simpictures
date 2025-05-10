@@ -61,13 +61,13 @@ export default async function Page({ searchParams }: HomeProps) {
       result = "Data outdated or incorrect";
     } else {
       if(user.newsletter) {
-        let apiInstance = new ContactsApi();
+        const apiInstance = new ContactsApi();
         apiInstance.setApiKey(
             ContactsApiApiKeys.apiKey,
             process.env.SECRET_BREVO_API_KEY ?? ''
         );
         
-        let createContact = new CreateContact();
+        const createContact = new CreateContact();
 
         createContact.email = user.email;
         createContact.listIds = [2];

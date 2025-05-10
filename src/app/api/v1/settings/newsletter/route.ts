@@ -16,7 +16,7 @@ export async function GET() {
                 { error: "Error checking newsletter subscription" },
                 { status: 401 },
             );
-        let apiInstance = new ContactsApi();
+        const apiInstance = new ContactsApi();
         apiInstance.setApiKey(
             ContactsApiApiKeys.apiKey,
             process.env.SECRET_BREVO_API_KEY ?? ''
@@ -49,7 +49,7 @@ export async function DELETE() {
                 { error: "Error checking newsletter subscription" },
                 { status: 401 },
             );
-        let apiInstance = new ContactsApi();
+        const apiInstance = new ContactsApi();
         apiInstance.setApiKey(
             ContactsApiApiKeys.apiKey,
             process.env.SECRET_BREVO_API_KEY ?? ''
@@ -81,13 +81,13 @@ export async function POST() {
                 { error: "Error checking newsletter subscription" },
                 { status: 401 },
             );
-        let apiInstance = new ContactsApi();
+        const apiInstance = new ContactsApi();
         apiInstance.setApiKey(
             ContactsApiApiKeys.apiKey,
             process.env.SECRET_BREVO_API_KEY ?? ''
         );
         
-        let createContact = new CreateContact();
+        const createContact = new CreateContact();
 
         createContact.email = user.email;
         createContact.listIds = [2];

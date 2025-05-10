@@ -33,8 +33,9 @@ const NewsletterForm = () => {
     try {
       await axios.post("/api/v1/settings/newsletter");
       setNewsletter(true);
-    } catch (err: any) {
+    } catch (e: unknown) {
       setError("Subscription failed. Please try again later.");
+      console.log(e);
     } finally {
       setLoading(false);
     }
@@ -47,8 +48,9 @@ const NewsletterForm = () => {
     try {
       await axios.delete("/api/v1/settings/newsletter");
       setNewsletter(false);
-    } catch (err: any) {
+    } catch (e: unknown) {
       setError("Unsubscription failed. Please try again later.");
+      console.log(e);
     } finally {
       setLoading(false);
     }
