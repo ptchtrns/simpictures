@@ -51,9 +51,9 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
           </div>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal}>
+          <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal} withCloseButton>
             {chosenEvent && (
-              <div>
+              <div className="pt-10">
                 <div
                   className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
                   style={{ aspectRatio: "16/9" }}

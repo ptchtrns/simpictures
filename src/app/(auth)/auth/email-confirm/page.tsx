@@ -2,6 +2,7 @@ import { z, ZodError } from "zod";
 import { redirect } from "next/navigation";
 import { Metadata } from "next";
 import pgConnect from "@/lib/pgConnect";
+import { ContactsApi, ContactsApiApiKeys, CreateContact } from "@getbrevo/brevo";
 
 export const metadata: Metadata = {
   title: "E-mail confirm",
@@ -52,15 +53,28 @@ export default async function Page({ searchParams }: HomeProps) {
   try {
     const user = (
       await client.query(
-        `SELECT id FROM users WHERE email = $1 AND email_verify_key = $2`,
+        `SELECT id, newsletter FROM users WHERE email = $1 AND email_verify_key = $2`,
         [email, emailKey],
       )
     ).rows[0];
     if (!user) {
       result = "Data outdated or incorrect";
     } else {
+      if(user.newsletter) {
+        let apiInstance = new ContactsApi();
+        apiInstance.setApiKey(
+            ContactsApiApiKeys.apiKey,
+            process.env.SECRET_BREVO_API_KEY ?? ''
+        );
+        
+        let createContact = new CreateContact();
+
+        createContact.email = user.email;
+        createContact.listIds = [2];
+        await apiInstance.createContact(createContact);
+      }
       await client.query(
-        `UPDATE users SET email_verify_key = null, status = 'normal' WHERE id = $1`,
+        `UPDATE users SET email_verify_key = null, status = 'normal', newsletter = null WHERE id = $1`,
         [user.id],
       );
     }

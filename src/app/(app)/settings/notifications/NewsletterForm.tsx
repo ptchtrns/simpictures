@@ -1,46 +1,91 @@
 "use client";
 
-import updateNewsletterPreference from "@/app/actions/user/settings/updateNewsletterPreference";
-import Checkbox from "@/app/components/styledComponents/Checkbox";
-import handleSubmit from "@/lib/submitWrapper";
-import { ChangeEvent, useActionState, useEffect, useState } from "react";
+import FormMessage from "@/app/components/FormMessage";
+import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
+import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
+import axios from "axios";
+import { useEffect, useState } from "react";
 
-const NewsletterForm = ({ newsletter }: { newsletter: boolean }) => {
-  const initialState = {
-    message: "",
-  };
-
-  const [disabled, setDisabled] = useState(false);
-
-  const [state, formAction, isPending] = useActionState(
-    updateNewsletterPreference,
-    initialState,
-  );
+const NewsletterForm = () => {
+  const [newsletter, setNewsletter] = useState<boolean | null>(null);
+  const [blacklisted, setBlacklisted] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
 
   useEffect(() => {
-    if (!isPending) {
-      const timer = setTimeout(() => setDisabled(false), 3000);
-      return () => clearTimeout(timer);
-    } else setDisabled(true);
-  }, [isPending, setDisabled]);
+    const fetch = async () => {
+      const res = await axios.get("/api/v1/settings/newsletter").catch(() => null);
+
+      if(res && !res.data.blacklisted) setNewsletter(true)
+      else setNewsletter(false)
+
+      if(res && res.data.blacklisted) setBlacklisted(true)
+    }
+    
+    fetch();
+  }, [])
+
+  const handleSubscribe = async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      await axios.post("/api/v1/settings/newsletter");
+      setNewsletter(true);
+    } catch (err: any) {
+      setError("Subscription failed. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUnsubscribe = async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      await axios.delete("/api/v1/settings/newsletter");
+      setNewsletter(false);
+    } catch (err: any) {
+      setError("Unsubscription failed. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (newsletter === null) return <SmallLoadingAnimationCircle />;
 
   return (
-    <form onSubmit={(e) => handleSubmit(e, formAction)}>
-      <Checkbox
-        id="newsletter"
-        name="newsletter"
-        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-          e.target.form?.requestSubmit()
-        }
-        className="my-4"
-        checked={newsletter}
-        message={state.message}
-        disabled={disabled}
-      >
-        I would like to receive the newsletter and stay informed about the
-        latest news.
-      </Checkbox>
-    </form>
+    <>
+      {newsletter ? (
+        <StyledButton
+          icon={faEnvelope}
+          text={loading ? "Unsubscribing..." : "Unsubscribe"}
+          buttonClassName="btn-red"
+          className="text-white inline-block mt-4"
+          onClick={handleUnsubscribe}
+          disabled={loading}
+        />
+      ) : (
+        <>
+          <StyledButton
+            icon={faEnvelope}
+            text={loading ? "Subscribing..." : "Subscribe"}
+            buttonClassName="btn-blue"
+            className="text-white inline-block mt-4"
+            onClick={handleSubscribe}
+            disabled={loading || blacklisted}
+          />
+          {blacklisted && (
+            <FormMessage>
+              Please contact support to subscribe to the newsletter
+            </FormMessage>
+          )}
+        </>
+      )}
+      {error && <FormMessage className="mt-2">{error}</FormMessage>}
+    </>
   );
 };
 

@@ -77,7 +77,7 @@ const HighlightedSlider = () => {
   useEffect(() => {
     const fetchHighlighted = async () => {
       const newHighlightedPictures = await axios.get(
-        "/api/v1/pictures?highlighted=true&limit=5",
+        "/api/v1/pictures?highlighted=true&limit=8",
       );
       setHighlightedPictures(newHighlightedPictures.data);
 

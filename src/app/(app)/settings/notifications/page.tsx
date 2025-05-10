@@ -14,20 +14,19 @@ const page = async () => {
   }
   const data = (
     await client.query(
-      `SELECT notification_options, newsletter FROM users WHERE id = $1`,
+      `SELECT notification_options FROM users WHERE id = $1`,
       [user.id],
     )
   ).rows[0];
   return (
     <>
-      <h2 className="text-xl font-bold mb-2">Notifications</h2>
+      <h2 className="text-xl font-bold mb-2">Notification management</h2>
       <NotificationsForm
         notificationOptions={data.notification_options as NotificationOptions}
       />
-      <h2 className="text-xl font-bold mb-2">Newsletter</h2>
-      <NewsletterForm
-        newsletter={data.newsletter}
-      />
+      <h2 className="text-xl font-bold">Newsletter subscription</h2>
+      <p className="mt-2">Get notified about new SimPictures improvements, news and more stuff related to virtual aviation!</p>
+      <NewsletterForm />
     </>
   );
 };
