@@ -24,13 +24,12 @@ export default function UploadPart() {
 
   const [lineWidth, setLineWidth] = useState(0);
 
-  useEffect(() => {
+  const setHorizontalLine = () => {
     const el = document.querySelector('div.reactEasyCrop_CropArea.reactEasyCrop_CropAreaGrid');
     if (el) {
-      setLineWidth(el.clientWidth / 3);
+      setTimeout(() => setLineWidth(el.clientWidth / 3), 5);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [crop]);
+  }
 
   const [isDragging, setIsDragging] = useState(false);
 
@@ -147,6 +146,7 @@ export default function UploadPart() {
             aspect={ratio}
             onCropChange={setCrop}
             onCropComplete={onCropComplete}
+            onCropAreaChange={() => setHorizontalLine()}
             onZoomChange={setZoom}
             zoomSpeed={0.07}
           />
