@@ -26,10 +26,9 @@ const NotificationsForm = ({
         handleSubmit(e, formAction);
       }}
     >
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-4">
         <div>
           <label className="flex flex-row items-center gap-6">
-            <span className="grow">Submission accepted</span>
             <StyledSelect
               name="submission_accepted"
               id="submission_accepted"
@@ -38,17 +37,18 @@ const NotificationsForm = ({
                 e.target.form?.requestSubmit()
               }
               defaultValue={notificationOptions.submission_accepted}
+              noBottomMargin
             >
               <option value="none">None</option>
               <option value="panel">In-app</option>
               <option value="email">E-mail</option>
               <option value="all">All</option>
             </StyledSelect>
+            <span className="grow">Submission accepted</span>
           </label>
         </div>
         <div>
           <label className="flex flex-row items-center gap-6">
-            <span className="grow">Submission rejected</span>
             <StyledSelect
               name="submission_rejected"
               id="submission_rejected"
@@ -57,17 +57,18 @@ const NotificationsForm = ({
                 e.target.form?.requestSubmit()
               }
               defaultValue={notificationOptions.submission_rejected}
+              noBottomMargin
             >
               <option value="none">None</option>
               <option value="panel">In-app</option>
               <option value="email">E-mail</option>
               <option value="all">All</option>
             </StyledSelect>
+            <span className="grow">Submission rejected</span>
           </label>
         </div>
         <div>
           <label className="flex flex-row items-center gap-6">
-            <span className="grow">Your picture highlighted</span>
             <StyledSelect
               name="picture_highlighted"
               id="picture_highlighted"
@@ -76,17 +77,18 @@ const NotificationsForm = ({
                 e.target.form?.requestSubmit()
               }
               defaultValue={notificationOptions.picture_highlighted}
+              noBottomMargin
             >
               <option value="none">None</option>
               <option value="panel">In-app</option>
               <option value="email">E-mail</option>
               <option value="all">All</option>
             </StyledSelect>
+            <span className="grow">Picture highlighted</span>
           </label>
         </div>
         <div>
           <label className="flex flex-row items-center gap-6">
-            <span className="grow">Comments on your pictures</span>
             <StyledSelect
               name="comments"
               id="comments"
@@ -95,17 +97,18 @@ const NotificationsForm = ({
                 e.target.form?.requestSubmit()
               }
               defaultValue={notificationOptions.comments}
+              noBottomMargin
             >
               <option value="none">None</option>
               <option value="panel">In-app</option>
               <option value="email">E-mail</option>
               <option value="all">All</option>
             </StyledSelect>
+            <span className="grow">Comments on your pictures</span>
           </label>
         </div>
         <div>
           <label className="flex flex-row items-center gap-6">
-            <span className="grow">Likes on your pictures</span>
             <StyledSelect
               name="picture_likes"
               id="picture_likes"
@@ -114,17 +117,18 @@ const NotificationsForm = ({
                 e.target.form?.requestSubmit()
               }
               defaultValue={notificationOptions.picture_likes}
+              noBottomMargin
             >
               <option value="none">None</option>
               <option value="panel">In-app</option>
               <option value="email">E-mail</option>
               <option value="all">All</option>
             </StyledSelect>
+            <span className="grow">Likes on your pictures</span>
           </label>
         </div>
         <div>
           <label className="flex flex-row items-center gap-6">
-            <span className="grow">Likes on your comments</span>
             <StyledSelect
               name="comment_likes"
               id="comment_likes"
@@ -133,17 +137,18 @@ const NotificationsForm = ({
                 e.target.form?.requestSubmit()
               }
               defaultValue={notificationOptions.comment_likes}
+              noBottomMargin
             >
               <option value="none">None</option>
               <option value="panel">In-app</option>
               <option value="email">E-mail</option>
               <option value="all">All</option>
             </StyledSelect>
+            <span className="grow">Likes on your comments</span>
           </label>
         </div>
         <div>
           <label className="flex flex-row items-center gap-6">
-            <span className="grow">Replies to your comments</span>
             <StyledSelect
               name="replies"
               id="replies"
@@ -152,12 +157,14 @@ const NotificationsForm = ({
                 e.target.form?.requestSubmit()
               }
               defaultValue={notificationOptions.replies}
+              noBottomMargin
             >
               <option value="none">None</option>
               <option value="panel">In-app</option>
               <option value="email">E-mail</option>
               <option value="all">All</option>
             </StyledSelect>
+            <span className="grow">Replies to your comments</span>
           </label>
         </div>
         <FormMessage>{state.message}</FormMessage>

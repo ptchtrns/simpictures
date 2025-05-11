@@ -8,6 +8,7 @@ import {
 import {
   sendCommentEmail,
   sendCommentLikeEmail,
+  sendPictureHighlightedEmail,
   sendPictureLikeEmail,
   sendReplyEmail,
   sendSubmissionAcceptEmail,
@@ -48,6 +49,16 @@ const sendNotification = async (
       else if (notificationOptions.submission_rejected === "email")
         sendEmail = true;
       else if (notificationOptions.submission_rejected === "all") {
+        sendNotification = true;
+        sendEmail = true;
+      }
+      break;
+    case "picture_highlighted":
+      if (notificationOptions.picture_highlighted === "panel")
+        sendNotification = true;
+      else if (notificationOptions.picture_highlighted === "email")
+        sendEmail = true;
+      else if (notificationOptions.picture_highlighted === "all") {
         sendNotification = true;
         sendEmail = true;
       }
@@ -110,6 +121,13 @@ const sendNotification = async (
         break;
       case "picture_rejected":
         sendSubmissionRejectionEmail(
+          moreUserInfo.email,
+          moreUserInfo.username,
+          image as string,
+        );
+        break;
+      case "picture_highlighted":
+        sendPictureHighlightedEmail(
           moreUserInfo.email,
           moreUserInfo.username,
           image as string,

@@ -1,4 +1,5 @@
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import sendNotification from "@/lib/notificationsControl";
 import pgConnect from "@/lib/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -33,6 +34,22 @@ export async function POST(req: NextRequest) {
         ON CONFLICT (picture_id) DO NOTHING
         `,
         [id,user.id]
+    );
+
+    const info = (await client.query(
+        `
+        SELECT user_id, image FROM pictures WHERE id = $1
+        `,
+        [id]
+    )).rows[0];
+
+    await sendNotification( 
+      info.user_id,
+      `/picture/${id}`,
+      id,
+      "Congrats, your picture has been highlighted!",
+      "picture_highlighted",
+      `https://d1ikoftgz8tdc3.cloudfront.net/${info.image}.jpg`,
     );
 
     return NextResponse.json(

@@ -20,7 +20,7 @@ const page = async () => {
   ).rows[0];
   return (
     <>
-      <h2 className="text-xl font-bold mb-2">Notification management</h2>
+      <h2 className="text-xl font-bold mb-4">Notification management</h2>
       <NotificationsForm
         notificationOptions={data.notification_options as NotificationOptions}
       />
