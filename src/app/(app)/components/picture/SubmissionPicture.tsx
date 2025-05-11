@@ -136,6 +136,7 @@ export default function SubmissionPictureView({ id }: { id: number }) {
   const [actionValue, setActionValue] = useState<"edit" | "reject" | "accept">(
     "edit",
   );
+  const [submissionMessage, setSubmissionMessage] = useState<string>("");
 
   useEffect(() => {
     const fetch = async () => {
@@ -895,7 +896,15 @@ export default function SubmissionPictureView({ id }: { id: number }) {
                             id="submissionMessage"
                             name="submissionMessage"
                             maxLength={200}
-                            message={state.submissionMessage}
+                            defaultValue={submissionMessage}
+                            onChange={(e) => setSubmissionMessage(e.target.value)}
+                            message={
+                              (!state.submissionMessage && submissionMessage.length === 0)
+                                ? "Required"
+                                : state.submissionMessage
+                            }
+                            withCount
+                            required={actionValue === "reject"}
                           ></StyledTextarea>
                           <Checkbox
                             id="allowAppeals"
