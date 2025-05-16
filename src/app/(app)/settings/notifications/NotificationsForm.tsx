@@ -18,6 +18,7 @@ const NotificationsForm = () => {
         setNotificationOptions(res.data as NotificationOptions);
       } catch (err) {
         setFormMessage("Failed to load notification settings. Please try again later.");
+        console.log(err)
       }
     };
 
@@ -41,7 +42,8 @@ const NotificationsForm = () => {
       // Optional: clear message or show success
       setFormMessage("");
     } catch (err) {
-      setFormMessage("Failed to update settings. Please try again.");
+      setFormMessage("Failed to update settings. Please try again.");7
+      console.log(err)
     }
   };
 
