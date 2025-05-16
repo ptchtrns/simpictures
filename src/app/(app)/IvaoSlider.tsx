@@ -1,12 +1,13 @@
 import { Dispatch, SetStateAction, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAngleLeft, faAngleRight } from "@fortawesome/free-solid-svg-icons";
+import { faAngleLeft, faAngleRight, faPlane } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
 import { displayDate } from "@/lib/displayDate";
 import Modal from "../components/Modal";
 import { IvaoEvent } from "../types/data/ivaoEvent";
 import Markdown from "react-markdown";
 import { CustomMDComponents } from "./CustomMDXComponents";
+import { StyledButtonLink } from "../components/styledComponents/StyledButton";
 
 const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoEvent[], page: number, setPage: Dispatch<SetStateAction<number>>, loading: boolean, setLoading: Dispatch<SetStateAction<boolean>>}) => {
   const step = 4;
@@ -89,6 +90,9 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
                 </div>
                 <div>
                   <Markdown components={CustomMDComponents}>{chosenEvent.description}</Markdown>
+                </div>
+                <div>
+                  <StyledButtonLink icon={faPlane} text="More info" href={chosenEvent.infoUrl} isExternal btnClassName="btn-green" className="inline-block" />
                 </div>
               </div>
             )}

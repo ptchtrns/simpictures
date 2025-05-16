@@ -59,6 +59,26 @@ const HighlightedSlider = () => {
       }
     }
   }, []);
+  
+  useEffect(() => {
+    const updateWidth = () => {
+      const slider = document.getElementById("highlighted-slider");
+      if (slider) {
+        const child = slider.children[highlightedIndex];
+        if (child) {
+          slider.scrollTo({
+            left: child.clientWidth * highlightedIndex,
+            behavior: "smooth",
+          });
+        }
+      }
+    }
+
+    window.addEventListener("resize", updateWidth);
+    return () => {
+      window.removeEventListener("resize", updateWidth);
+    }
+  }, [highlightedIndex]);
 
   const checkSizes = useCallback(() => {
     if (
@@ -126,7 +146,7 @@ const HighlightedSlider = () => {
         setHighlightedIndex(newIndex);
         scrollToHighlighted(newIndex);
       }
-    }, 5000);
+    }, 2500);
 
     return () => clearInterval(interval);
   }, [
@@ -232,7 +252,7 @@ const HighlightedSlider = () => {
                   <div
                     id={`highlighted-picture-${index}`}
                     key={`highlighted-picture-${index}`}
-                    className="flex-shrink-0 w-full"
+                    className="flex-shrink-0 w-full px-0.5"
                     ref={(el) => {
                       highlightedRefs.current[index] = el;
                     }}

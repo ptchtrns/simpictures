@@ -43,8 +43,8 @@ const HomePage = () => {
   );
   const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
   const [activityTab, setActivityTab] = useState<
-    "blog" | "vatsim" | "ivao" | "where2fly"
-  >("blog");
+    "vatsim" | "ivao" | "where2fly"
+  >("vatsim");
   const [whereToFly, setWhereToFly] = useState<WhereToFlyAirport[]>([]);
 
   const [ivaoEvents, setIvaoEvents] = useState<IvaoEvent[]>([]);
@@ -110,18 +110,22 @@ const HomePage = () => {
 
   return (
     <div>
-      <Tabs gap={6} className="mb-2">
-        <Tab active={true}>Highlighted</Tab>
-      </Tabs>
-      <HighlightedSlider />
+      <div className="w-full flex flex-col lg:flex-row lg:gap-2">
+        <div className="lg:w-2/3">
+          <Tabs gap={6} className="mb-2">
+            <Tab active={true}>Highlighted</Tab>
+          </Tabs>
+          <HighlightedSlider />
+        </div>
+        <div className="lg:w-1/3">
+          <Tabs gap={6} className="mb-2">
+            <Tab active={true}>Blog</Tab>
+          </Tabs>
+          <HomePageBlog posts={posts} loading={blogLoading} />
+        </div>
+      </div>
       <div className="mt-4">
         <Tabs gap={6} className="mb-2">
-          <Tab
-            active={activityTab === "blog"}
-            onClick={() => setActivityTab("blog")}
-          >
-            Blog
-          </Tab>
           <Tab
             active={activityTab === "vatsim"}
             onClick={() => setActivityTab("vatsim")}
@@ -141,7 +145,6 @@ const HomePage = () => {
             Where2Fly
           </Tab>
         </Tabs>
-        {activityTab === "blog" && <HomePageBlog posts={posts} loading={blogLoading} />}
         {activityTab === "vatsim" && <VatsimSlider events={vatsimEvents} page={vatsimPage} setPage={setVatsimPage} loading={vatsimLoading} setLoading={setVatsimLoading} />}
         {activityTab === "ivao" && <IvaoSlider events={ivaoEvents} page={ivaoPage} setPage={setIvaoPage} loading={ivaoLoading} setLoading={setIvaoLoading} />}
         {activityTab === "where2fly" && (
@@ -149,7 +152,7 @@ const HomePage = () => {
             <div className="m-4">
               <div className="w-full flex flex-row justify-between items-center my-4">
                   <h4 className="font-bold">Challenging weather</h4>
-                  <span>Powered by <StyledLink isExternal href="https://where2fly.today/" className="font-bold">Where2Fly</StyledLink></span>
+                  <span className="block text-right">Powered by <StyledLink isExternal href="https://where2fly.today/" className="font-bold">Where2Fly</StyledLink></span>
               </div>
 
               <div className="overflow-auto mt-4">
