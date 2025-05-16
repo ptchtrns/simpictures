@@ -41,12 +41,12 @@ export async function DELETE() {
         const user = await internal_checkAuth();
         if(!user)
             return NextResponse.json(
-                { error: "Error checking newsletter subscription" },
+                { error: "Error removing newsletter subscription" },
                 { status: 401 },
             );
         if (user.status === "banned" || user.status === "unverified")
             return NextResponse.json(
-                { error: "Error checking newsletter subscription" },
+                { error: "Error removing newsletter subscription" },
                 { status: 401 },
             );
         const apiInstance = new ContactsApi();

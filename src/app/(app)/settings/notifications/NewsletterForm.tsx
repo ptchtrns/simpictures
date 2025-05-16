@@ -56,7 +56,7 @@ const NewsletterForm = () => {
     }
   };
 
-  if (newsletter === null) return <SmallLoadingAnimationCircle />;
+  if (newsletter === null) return <div className="my-4"><SmallLoadingAnimationCircle /></div>;
 
   return (
     <>
