@@ -10,55 +10,77 @@ import { ChangeEvent, useEffect, useState } from "react";
 const NotificationsForm = () => {
   const [notificationOptions, setNotificationOptions] = useState<NotificationOptions | null>(null);
   const [formMessage, setFormMessage] = useState("");
+
   useEffect(() => {
     const fetch = async () => {
-      const res = await axios.get("/api/v1/settings/notifications").catch(() => null);
-      setNotificationOptions(res?.data as NotificationOptions | null);
-    }
+      try {
+        const res = await axios.get("/api/v1/settings/notifications");
+        setNotificationOptions(res.data as NotificationOptions);
+      } catch (err) {
+        setFormMessage("Failed to load notification settings. Please try again later.");
+      }
+    };
 
     fetch();
-  }, [])
+  }, []);
 
   const requestUpdateOptions = async (newNotificationOptions: NotificationOptions) => {
-    if(!newNotificationOptions) return;
-    await axios.post("/api/v1/settings/notifications", {
-      submission_accepted: newNotificationOptions.submission_accepted,
-      submission_rejected: newNotificationOptions.submission_rejected,
-      picture_highlighted: newNotificationOptions.picture_highlighted,
-      comments: newNotificationOptions.comments,
-      picture_likes: newNotificationOptions.picture_likes,
-      comment_likes: newNotificationOptions.comment_likes,
-      replies: newNotificationOptions.replies,
-    }).catch(() => null);
-  }
+    if (!newNotificationOptions) return;
+
+    try {
+      await axios.post("/api/v1/settings/notifications", {
+        submission_accepted: newNotificationOptions.submission_accepted,
+        submission_rejected: newNotificationOptions.submission_rejected,
+        picture_highlighted: newNotificationOptions.picture_highlighted,
+        comments: newNotificationOptions.comments,
+        picture_likes: newNotificationOptions.picture_likes,
+        comment_likes: newNotificationOptions.comment_likes,
+        replies: newNotificationOptions.replies,
+      });
+
+      // Optional: clear message or show success
+      setFormMessage("");
+    } catch (err) {
+      setFormMessage("Failed to update settings. Please try again.");
+    }
+  };
 
   if (notificationOptions === null) return <div className="my-4"><SmallLoadingAnimationCircle /></div>;
 
+  const createSelectHandler = (field: keyof NotificationOptions) => {
+    return (e: ChangeEvent<HTMLSelectElement>) => {
+      const newValue = e.target.value as NotificationOptionSetting;
+
+      setNotificationOptions(prev => {
+        if (!prev) return null;
+
+        const updated = { ...prev, [field]: newValue };
+        requestUpdateOptions(updated);
+        return updated;
+      });
+    };
+  };
+
   return (
     <div>
-      {notificationOptions && (
-        <div className="flex flex-col gap-4">
-          <div>
+      <div className="flex flex-col gap-4">
+        {[
+          ["submission_accepted", "Submission accepted"],
+          ["submission_rejected", "Submission rejected"],
+          ["picture_highlighted", "Picture highlighted"],
+          ["comments", "Comments on your pictures"],
+          ["picture_likes", "Likes on your pictures"],
+          ["comment_likes", "Likes on your comments"],
+          ["replies", "Replies to your comments"]
+        ].map(([field, label]) => (
+          <div key={field}>
             <label className="flex flex-row items-center gap-6">
               <StyledSelect
-                name="submission_accepted"
-                id="submission_accepted"
+                name={field}
+                id={field}
                 className="inline-block w-32 shrink-0"
-                onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                  setNotificationOptions(prev => {
-                    if (!prev) return null;
-
-                    const newNotificationOptions = {
-                      ...prev,
-                      submission_accepted: e.target.value as NotificationOptionSetting
-                    };
-
-                    requestUpdateOptions(newNotificationOptions);
-
-                    return newNotificationOptions;
-                  });
-                }}
-                defaultValue={notificationOptions.submission_accepted}
+                onChange={createSelectHandler(field as keyof NotificationOptions)}
+                defaultValue={notificationOptions?.[field as keyof NotificationOptions]}
                 noBottomMargin
               >
                 <option value="none">None</option>
@@ -66,198 +88,12 @@ const NotificationsForm = () => {
                 <option value="email">E-mail</option>
                 <option value="all">All</option>
               </StyledSelect>
-              <span className="grow">Submission accepted</span>
+              <span className="grow">{label}</span>
             </label>
           </div>
-          <div>
-            <label className="flex flex-row items-center gap-6">
-              <StyledSelect
-                name="submission_rejected"
-                id="submission_rejected"
-                className="inline-block w-32 shrink-0"
-                onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                  setNotificationOptions(prev => {
-                    if (!prev) return null;
-
-                    const newNotificationOptions = {
-                      ...prev,
-                      submission_rejected: e.target.value as NotificationOptionSetting
-                    };
-
-                    requestUpdateOptions(newNotificationOptions);
-
-                    return newNotificationOptions;
-                  });
-                }}
-                defaultValue={notificationOptions.submission_rejected}
-                noBottomMargin
-              >
-                <option value="none">None</option>
-                <option value="panel">In-app</option>
-                <option value="email">E-mail</option>
-                <option value="all">All</option>
-              </StyledSelect>
-              <span className="grow">Submission rejected</span>
-            </label>
-          </div>
-          <div>
-            <label className="flex flex-row items-center gap-6">
-              <StyledSelect
-                name="picture_highlighted"
-                id="picture_highlighted"
-                className="inline-block w-32 shrink-0"
-                onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                  setNotificationOptions(prev => {
-                    if (!prev) return null;
-
-                    const newNotificationOptions = {
-                      ...prev,
-                      picture_highlighted: e.target.value as NotificationOptionSetting
-                    };
-
-                    requestUpdateOptions(newNotificationOptions);
-
-                    return newNotificationOptions;
-                  });
-                }}
-                defaultValue={notificationOptions.picture_highlighted}
-                noBottomMargin
-              >
-                <option value="none">None</option>
-                <option value="panel">In-app</option>
-                <option value="email">E-mail</option>
-                <option value="all">All</option>
-              </StyledSelect>
-              <span className="grow">Picture highlighted</span>
-            </label>
-          </div>
-          <div>
-            <label className="flex flex-row items-center gap-6">
-              <StyledSelect
-                name="comments"
-                id="comments"
-                className="inline-block w-32 shrink-0"
-                onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                  setNotificationOptions(prev => {
-                    if (!prev) return null;
-
-                    const newNotificationOptions = {
-                      ...prev,
-                      comments: e.target.value as NotificationOptionSetting
-                    };
-
-                    requestUpdateOptions(newNotificationOptions);
-
-                    return newNotificationOptions;
-                  });
-                }}
-                defaultValue={notificationOptions.comments}
-                noBottomMargin
-              >
-                <option value="none">None</option>
-                <option value="panel">In-app</option>
-                <option value="email">E-mail</option>
-                <option value="all">All</option>
-              </StyledSelect>
-              <span className="grow">Comments on your pictures</span>
-            </label>
-          </div>
-          <div>
-            <label className="flex flex-row items-center gap-6">
-              <StyledSelect
-                name="picture_likes"
-                id="picture_likes"
-                className="inline-block w-32 shrink-0"
-                onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                  setNotificationOptions(prev => {
-                    if (!prev) return null;
-
-                    const newNotificationOptions = {
-                      ...prev,
-                      picture_likes: e.target.value as NotificationOptionSetting
-                    };
-
-                    requestUpdateOptions(newNotificationOptions);
-
-                    return newNotificationOptions;
-                  });
-                }}
-                defaultValue={notificationOptions.picture_likes}
-                noBottomMargin
-              >
-                <option value="none">None</option>
-                <option value="panel">In-app</option>
-                <option value="email">E-mail</option>
-                <option value="all">All</option>
-              </StyledSelect>
-              <span className="grow">Likes on your pictures</span>
-            </label>
-          </div>
-          <div>
-            <label className="flex flex-row items-center gap-6">
-              <StyledSelect
-                name="comment_likes"
-                id="comment_likes"
-                className="inline-block w-32 shrink-0"
-                onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                  setNotificationOptions(prev => {
-                    if (!prev) return null;
-
-                    const newNotificationOptions = {
-                      ...prev,
-                      comment_likes: e.target.value as NotificationOptionSetting
-                    };
-
-                    requestUpdateOptions(newNotificationOptions);
-
-                    return newNotificationOptions;
-                  });
-                }}
-                defaultValue={notificationOptions.comment_likes}
-                noBottomMargin
-              >
-                <option value="none">None</option>
-                <option value="panel">In-app</option>
-                <option value="email">E-mail</option>
-                <option value="all">All</option>
-              </StyledSelect>
-              <span className="grow">Likes on your comments</span>
-            </label>
-          </div>
-          <div>
-            <label className="flex flex-row items-center gap-6">
-              <StyledSelect
-                name="replies"
-                id="replies"
-                className="inline-block w-32 shrink-0"
-                onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                  setNotificationOptions(prev => {
-                    if (!prev) return null;
-
-                    const newNotificationOptions = {
-                      ...prev,
-                      replies: e.target.value as NotificationOptionSetting
-                    };
-
-                    requestUpdateOptions(newNotificationOptions);
-
-                    return newNotificationOptions;
-                  });
-                }}
-                defaultValue={notificationOptions.replies}
-                noBottomMargin
-              >
-                <option value="none">None</option>
-                <option value="panel">In-app</option>
-                <option value="email">E-mail</option>
-                <option value="all">All</option>
-              </StyledSelect>
-              <span className="grow">Replies to your comments</span>
-            </label>
-          </div>
-          <FormMessage>{formMessage}</FormMessage>
-        </div>
-      )}
+        ))}
+        <FormMessage>{formMessage}</FormMessage>
+      </div>
     </div>
   );
 };
