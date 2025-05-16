@@ -42,7 +42,7 @@ const NotificationsForm = () => {
       // Optional: clear message or show success
       setFormMessage("");
     } catch (err) {
-      setFormMessage("Failed to update settings. Please try again.");7
+      setFormMessage("Failed to update settings. Please try again.");
       console.log(err)
     }
   };
