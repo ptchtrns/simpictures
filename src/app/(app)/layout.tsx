@@ -7,7 +7,6 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import { config } from "@fortawesome/fontawesome-svg-core";
 config.autoAddCss = false;
 
-import { Mulish } from "next/font/google";
 import CookieMessage from "@/app/components/CookieMessage";
 import ToastWrapper from "./components/ToastWrapper";
 import ThemeWrapper from "../components/ThemeWrapper";
@@ -17,11 +16,7 @@ import UnverifiedMessage from "./components/UnverifiedMessage";
 import AppFooter from "./components/AppFooter";
 import ModalWrapper from "../components/ModalWrapper";
 
-const mulish = Mulish({
-  variable: "--font-mulish",
-  subsets: ["latin"],
-  weight: "variable",
-});
+
 
 export const metadata: Metadata = {
   title: {
@@ -44,7 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <NotificationWrapper>
             <ModalWrapper>
               <div
-                className={`${mulish.variable} font-sans bg-bw6 dark:bg-bw0 text-bw1 dark:text-bw6 relative`}
+                className={`font-sans bg-bw6 dark:bg-bw0 text-bw1 dark:text-bw6 relative`}
               >
                 <Suspense>
                   <AppHeader />

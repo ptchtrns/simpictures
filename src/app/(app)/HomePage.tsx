@@ -15,13 +15,16 @@ import axios from "axios";
 import HighlightedSlider from "./HighlightedSlider";
 import VatsimSlider from "./VatsimSlider";
 import IvaoSlider from "./IvaoSlider";
-import { scoreIcons, WhereToFlyAirport } from "../types/data/whereToFly";
+import { scoreIcons, scoreLabels, WhereToFlyAirport } from "../types/data/whereToFly";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import HomePageBlog from "./HomePageBlog";
 import { IvaoEvent } from "../types/data/ivaoEvent";
 import { VatsimEvent } from "../types/data/vatsimEvent";
 import { PartialPost } from "../types/data/blog";
 import { StyledLink } from "../components/styledComponents/StyledLink";
+import { SmallLoadingAnimationCircle } from "../components/LoadingAnimation";
+import countryCodeToEmoji from "@/lib/countryCodeToEmoji";
+import Tooltip from "../components/Tooltip";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -154,66 +157,52 @@ const HomePage = () => {
                   <h4 className="font-bold">Challenging weather</h4>
                   <span className="block text-right">Powered by <StyledLink isExternal href="https://where2fly.today/" className="font-bold">Where2Fly</StyledLink></span>
               </div>
-
               <div className="overflow-auto mt-4">
-                <table className="min-w-full divide-y divide-bw5 dark:divide-bw2">
-                  <thead className="">
-                    <tr>
-                      <th className="px-2 py-1 text-left text-xs text-color-secondary">
-                        Airport
-                      </th>
-                      <th className="px-2 py-1 text-left text-xs text-color-secondary">
-                        Continent
-                      </th>
-                      <th className="px-2 py-1 text-left text-xs text-color-secondary">
-                        Country
-                      </th>
-                      <th className="px-2 py-1 text-left text-xs text-color-secondary">
-                        Region
-                      </th>
-                      <th className="px-2 py-1 text-right text-xs text-color-secondary">
-                        Longest RWY (ft)
-                      </th>
-                      <th className="px-2 py-1 text-left text-xs text-color-secondary">
-                        Scores
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-bw5 dark:divide-bw2">
-                    {whereToFly.map((airport, idx) => (
-                      <tr key={idx}>
-                        <td className="px-2 py-1 whitespace-nowrap">
-                          {airport.name}
-                          <span className="text-color-secondary block">
-                            {airport.icao}
-                          </span>
-                        </td>
-                        <td className="px-2 py-1 whitespace-nowrap">
-                          {airport.contient}
-                        </td>
-                        <td className="px-2 py-1 whitespace-nowrap">
-                          {airport.country}
-                        </td>
-                        <td className="px-2 py-1 whitespace-nowrap">
-                          {airport.region}
-                        </td>
-                        <td className="px-2 py-1 whitespace-nowrap text-right">
-                          {airport.longestRwyFt}
-                        </td>
-                        <td className="px-2 py-1 whitespace-nowrap">
-                          <ul className="list-disc list-inside">
-                            {airport.scores.map((score) => (
-                              <FontAwesomeIcon
-                                icon={scoreIcons[score]}
-                                key={score}
-                              />
-                            ))}
-                          </ul>
-                        </td>
+                {!whereToFly && <div className="my-2"><SmallLoadingAnimationCircle /></div>}
+                {whereToFly && (
+                  <table className="min-w-full divide-y divide-bw5 dark:divide-bw2">
+                    <thead className="">
+                      <tr>
+                        <th className="px-2 py-1 text-left text-xs text-color-secondary">
+                          Airport
+                        </th>
+                        <th className="px-2 py-1 text-right text-xs text-color-secondary">
+                          Longest RWY (ft)
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-bw5 dark:divide-bw2">
+                      {whereToFly.map((airport, idx) => (
+                        <tr key={idx}>
+                          <td className="px-2 py-1 whitespace-nowrap">
+                            <div>
+                              <span className="text-xl">
+                                {countryCodeToEmoji(airport.country)}&nbsp;&nbsp;
+                              </span>
+                              <span className="font-bold">{airport.name}&nbsp;&nbsp;</span>
+                              <span className="text-color-secondary mr-2">{airport.icao}</span>
+                            </div>
+                            <div className="block mt-1">
+                              <ul className="inline-flex gap-1">
+                                {airport.scores.map((score) => {
+                                  return (
+                                    <Tooltip key={airport+"-"+score} content={scoreLabels[score]} position="bottom">
+                                      <FontAwesomeIcon
+                                        icon={scoreIcons[score]}
+                                      />
+                                    </Tooltip>
+                                )})}
+                              </ul>
+                            </div>
+                          </td>
+                          <td className="px-2 py-1 whitespace-nowrap text-right">
+                            {airport.longestRwyFt}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </div>
             </div>
           </div>

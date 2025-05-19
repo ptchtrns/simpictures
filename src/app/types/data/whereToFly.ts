@@ -9,29 +9,57 @@ import {
   faArrowsUpToLine,
   faTowerBroadcast,
   faFire,
+  faCloudShowersHeavy,
+  faSnowflake,
+  faBolt,
+  faCalendarDay,
 } from "@fortawesome/free-solid-svg-icons";
 
 export type WhereToFlyScore =
-  | "METAR_CEILING"
-  | "METAR_CROSSWIND"
-  | "METAR_FOGGY"
-  | "METAR_GUSTS"
-  | "METAR_RVR"
-  | "METAR_SIGHT"
   | "METAR_WINDY"
+  | "METAR_GUSTS"
+  | "METAR_CROSSWIND"
+  | "METAR_SIGHT"
+  | "METAR_RVR"
+  | "METAR_CEILING"
+  | "METAR_FOGGY"
+  | "METAR_HEAVY_RAIN"
+  | "METAR_HEAVY_SNOW"
+  | "METAR_THUNDERSTORM"
   | "VATSIM_ATC"
+  | "VATSIM_EVENT"
   | "VATSIM_POPULAR";
 
 export const scoreIcons: Record<WhereToFlyScore, IconDefinition> = {
-  METAR_CEILING: faCloud, // cloud cover / ceiling
-  METAR_CROSSWIND: faArrowsAltH, // crosswind (horizontal arrows)
-  METAR_FOGGY: faSmog, // smog icon for fog
-  METAR_GUSTS: faWind, // gusty wind
-  METAR_RVR: faArrowsLeftRightToLine, // runway visual range (ruler)
-  METAR_SIGHT: faEyeLowVision, // visibility / sight
   METAR_WINDY: faArrowsUpToLine, // windy
-  VATSIM_ATC: faTowerBroadcast, // ATC tower
+  METAR_GUSTS: faWind, // gusty wind
+  METAR_CROSSWIND: faArrowsAltH, // crosswind
+  METAR_SIGHT: faEyeLowVision, // low visibility / sight
+  METAR_RVR: faArrowsLeftRightToLine, // runway visual range
+  METAR_CEILING: faCloud, // ceiling / cloud cover
+  METAR_FOGGY: faSmog, // fog
+  METAR_HEAVY_RAIN: faCloudShowersHeavy, // heavy rain
+  METAR_HEAVY_SNOW: faSnowflake, // heavy snow
+  METAR_THUNDERSTORM: faBolt, // thunderstorm
+  VATSIM_ATC: faTowerBroadcast, // ATC
+  VATSIM_EVENT: faCalendarDay, // event
   VATSIM_POPULAR: faFire, // popular
+};
+
+export const scoreLabels: Record<WhereToFlyScore, string> = {
+  METAR_WINDY: "Windy",
+  METAR_GUSTS: "Gusty Wind",
+  METAR_CROSSWIND: "Crosswind",
+  METAR_SIGHT: "Low Visibility",
+  METAR_RVR: "Runway Visual Range",
+  METAR_CEILING: "Low Ceiling",
+  METAR_FOGGY: "Foggy",
+  METAR_HEAVY_RAIN: "Heavy Rain",
+  METAR_HEAVY_SNOW: "Heavy Snow",
+  METAR_THUNDERSTORM: "Thunderstorm",
+  VATSIM_ATC: "ATC Coverage",
+  VATSIM_EVENT: "Live Event",
+  VATSIM_POPULAR: "Popular Airport",
 };
 
 export type WhereToFlyAirport = {

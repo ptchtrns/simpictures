@@ -8,6 +8,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { mulish } from "../fonts";
 
 export const ThemeContext = createContext<{
   themeState: null | "light" | "dark";
@@ -54,7 +55,7 @@ const ThemeWrapper = ({ children }: { children: ReactNode }) => {
 
   return (
     <ThemeContext.Provider value={{ themeState, setThemeState }}>
-      <body className={activeTheme || ""} suppressHydrationWarning>
+      <body className={`${mulish.variable} ${activeTheme}`} suppressHydrationWarning>
         {children}
       </body>
     </ThemeContext.Provider>

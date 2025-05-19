@@ -9,15 +9,9 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import { config } from "@fortawesome/fontawesome-svg-core";
 config.autoAddCss = false;
 
-import { Mulish } from "next/font/google";
 import CookieMessage from "@/app/components/CookieMessage";
 import TopLoadingBar from "@/app/components/TopLoadingBar";
-
-const mulish = Mulish({
-  variable: "--font-mulish",
-  subsets: ["latin"],
-  weight: "variable",
-});
+import { mulish } from "@/app/fonts";
 
 export const metadata: Metadata = {
   title: {
