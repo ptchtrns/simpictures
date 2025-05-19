@@ -92,7 +92,7 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
                   <Markdown components={CustomMDComponents}>{chosenEvent.description}</Markdown>
                 </div>
                 <div>
-                  <StyledButtonLink icon={faPlane} text="More info" href={chosenEvent.infoUrl} isExternal btnClassName="btn-green" className="inline-block" />
+                  <StyledButtonLink icon={faPlane} text="More info" href={chosenEvent.infoUrl} isExternal btnClassName="btn-green" className="inline-block text-white" />
                 </div>
               </div>
             )}
