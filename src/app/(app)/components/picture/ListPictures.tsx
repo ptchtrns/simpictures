@@ -193,6 +193,12 @@ export default function ListPictures({
     };
   }, []);
 
+  useEffect(() => {
+    if(window.location.pathname.startsWith("/picture/") && multiplePictures) {
+      window.history.back();
+    }
+  }, [multiplePictures])
+
   return (
     <div style={{ overflowAnchor: "none" }}>
       <PicturesContext.Provider
