@@ -39,7 +39,7 @@ export default async function SetUp() {
       <h2 className="mb-2 mt-4">Before you upload...</h2>
       <p className="mb-4">
         We manually check every screenshot you upload. If you want to have the best chance for your submissions getting accepted, as well as to learn
-        the best practices in virtual aviation photography, <b>I highly recommend to read <StyledLink href="/blog/test" isExternal withIcon>this article</StyledLink></b>,
+        the best practices in virtual aviation photography, <b>I highly recommend to read <StyledLink href="/blog/perfect-screenshots" isExternal withIcon>this article</StyledLink></b>,
         which will help you understand SimPictures standards.
       </p>
       <h2 className="mb-2">Join our Discord community!</h2>
