@@ -12,6 +12,7 @@ export default async function fetchBlogPost(slug: string): Promise<Post | null> 
             blog_posts.title,
             blog_posts.slug,
             blog_posts.created_at,
+            blog_posts.keywords,
             CONCAT('https://dsnlhrsdkgpnq.cloudfront.net/', blog_posts.image_url) AS image_url,
             blog_posts.summary,
             blog_posts.content,

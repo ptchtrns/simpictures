@@ -22,6 +22,7 @@ export async function generateMetadata({
   return {
     title: article.title,
     description: article.summary,
+    keywords: article.keywords,
     openGraph: {
       title: `${article.title} - SimPictures Blog`,
       description: article.summary,

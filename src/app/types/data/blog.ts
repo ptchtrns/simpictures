@@ -7,6 +7,7 @@ export type Post = {
     uuid: string;
     title: string;
     slug: string;
+    keywords: string;
     content: string;
     created_at: string; // ISO 8601 string
     author_username: string;

@@ -22,7 +22,7 @@ export const CustomMDXComponents: MDXComponents = {
       <Image
         width={1000}
         height={1000}
-        className="w-full xl:max-w-[50%] max-h-[75vh] h-auto object-cover rounded-lg my-4"
+        className="w-full xl:max-w-[70%] max-h-[75vh] h-auto object-cover rounded-lg my-6"
         alt={alt || ""}
         {...rest}
         quality={100}
