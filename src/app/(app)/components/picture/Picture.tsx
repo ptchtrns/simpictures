@@ -50,6 +50,7 @@ import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import { PicturesContext } from "./ListPictures";
 import ImageFullscreen from "./ImageFullscreen";
 import axios from "axios";
+import { ModalContext } from "@/app/components/ModalWrapper";
 
 /**
  * A normal component of picture
@@ -71,6 +72,7 @@ export default function PictureView({
 }) {
   const { user } = useContext(AuthContext);
   const { fullPictureInfo, setFullPictureInfo } = useContext(PicturesContext);
+  const { resetModals } = useContext(ModalContext)
 
   const ref = useRef<HTMLDivElement>(null);
   const isVisible = useOnScreen(ref);
@@ -101,6 +103,10 @@ export default function PictureView({
       return () => clearTimeout(timer);
     }
   }, [displayLinkCopiedMessage]);
+
+  useEffect(() => {
+    return () => resetModals(); // will be bugged on react strict mode (aka npm run dev)
+  }, [resetModals])
 
   useEffect(() => {
     const fetch = async () => {
@@ -148,7 +154,7 @@ export default function PictureView({
               <div className="mt-4">
                 <ShareLinkComponent
                   id={id.toString()}
-                  url={`https://app.simpictures.com/picture/${data.id}`}
+                  url={`https://simpictures.com/picture/${data.id}`}
                   shareText="Check out this picture!"
                 />
               </div>
@@ -181,7 +187,7 @@ export default function PictureView({
                   <p className="my-1 text-sm">
                     <i>
                       Picture by {data.user_username} on
-                      https://app.simpictures.com/member/{data.user_username},
+                      https://simpictures.com/member/{data.user_username},
                       licensed under Creative Commons BY-ND
                       (https://creativecommons.org/licenses/by-nd/4.0/).
                     </i>
@@ -237,6 +243,7 @@ export default function PictureView({
                       <Link
                         href={"/member/" + data.moderator_username}
                         className="inline-flex items-center gap-2 font-bold"
+                        onClick={() => resetModals()}
                       >
                         <div className="size-6 inline-block relative">
                           <Image

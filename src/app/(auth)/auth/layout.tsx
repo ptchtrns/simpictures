@@ -38,7 +38,7 @@ export default function RootLayout({
         <div>
           <Suspense fallback={<Loading />}>
             <main className="bg-white dark:bg-bw1 md:bg-bw6 dark:md:bg-bw0 h-screen w-full overflow-auto">
-              <div className="md:absolute md:top-1/2 md:left-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2 bg-white dark:bg-bw1 md:rounded-xl md:border-bw5 dark:md:border-bw2 md:border md:w-[600px] mx-auto">
+              <div className="block-element with-border with-rounded md:w-[600px] mx-auto md:mt-24 md:mb-12">
                 <div className="w-full p-12">{children}</div>
               </div>
             </main>

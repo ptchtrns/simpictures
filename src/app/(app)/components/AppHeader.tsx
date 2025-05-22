@@ -33,6 +33,7 @@ import {
   faEye,
   faCircle,
   faCheck,
+  faUser,
 } from "@fortawesome/free-solid-svg-icons";
 import { faBell as faRegularBell } from "@fortawesome/free-regular-svg-icons";
 import {
@@ -628,7 +629,7 @@ export default function AppHeader() {
               </button>
             </>
           )}
-          {user && !themeMenuMobile && moreMenu && (
+          {!themeMenuMobile && moreMenu && (
             <>
               <button
                 onClick={() => setMoreMenu(false)}
@@ -647,7 +648,7 @@ export default function AppHeader() {
                 <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
                 <span>Theme</span>
               </button>
-              {user.status === "moderator" && (
+              {user?.status === "moderator" && (
                 <Link
                   href="/moderation/"
                   onClick={() => setMobileMenu(false)}
@@ -673,16 +674,18 @@ export default function AppHeader() {
                 <FontAwesomeIcon icon={faCircleQuestion} className="mx-3 w-6" />
                 <span>About</span>
               </Link>
-              <button
-                onClick={() => signOutWrapper()}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
-              >
-                <FontAwesomeIcon
-                  icon={faRightFromBracket}
-                  className="mx-3 w-6"
-                />
-                <span>Log out</span>
-              </button>
+              {user && (
+                <button
+                  onClick={() => signOutWrapper()}
+                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                >
+                  <FontAwesomeIcon
+                    icon={faRightFromBracket}
+                    className="mx-3 w-6"
+                  />
+                  <span>Log out</span>
+                </button>
+              )}
             </>
           )}
           {user && themeMenuMobile && !moreMenu && (
@@ -720,6 +723,27 @@ export default function AppHeader() {
               >
                 <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
                 <span>Dark</span>
+              </button>
+            </>
+          )}
+          {!user && !themeMenuMobile && !moreMenu && (
+            <>
+              <Link
+                href="/auth/"
+                onClick={() => setMobileMenu(false)}
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+              >
+                <FontAwesomeIcon icon={faRightToBracket} className="mx-3 w-6" />
+                <span>
+                  Sign Up
+                </span>
+              </Link>
+              <button
+                onClick={() => setMoreMenu(true)}
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+              >
+                <FontAwesomeIcon icon={faChevronRight} className="mx-3 w-6" />
+                <span>More</span>
               </button>
             </>
           )}
@@ -819,15 +843,24 @@ export default function AppHeader() {
             )}
           </button>
         ) : user === null ? (
-          <Link
-            href="/auth/"
-            className={`text-color-secondary flex-1 flex flex-col items-center`}
+          <button
+            onClick={() => {
+              setMobileMenu((prev) => !prev);
+              setThemeMenuMobile(false);
+              setMoreMenu(false);
+            }}
+            className={`${mobileTab === "menu" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
           >
-            <FontAwesomeIcon
-              icon={faRightToBracket}
-              className="block text-lg"
-            />
-          </Link>
+            <FontAwesomeIcon icon={faUser} className={`block text-lg ${mobileTab === "find" && "mt-1"}`} />
+            {notificationCount > 0 && (
+              <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-bmain text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
+                <span className="">{notificationCount}</span>
+              </div>
+            )}
+            {mobileTab === "menu" && (
+              <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>
+            )}
+          </button>
         ) : (
           <div
             className={`${mobileTab === "menu" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}

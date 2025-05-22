@@ -119,7 +119,7 @@ export default function UnpublishedPictureView({
               <div className="mt-4">
                 <ShareLinkComponent
                   id={id.toString()}
-                  url={`https://app.simpictures.com/picture/preview/${data.preview_uuid}`}
+                  url={`https://simpictures.com/picture/preview/${data.preview_uuid}`}
                   shareText="Check out this picture!"
                 />
               </div>

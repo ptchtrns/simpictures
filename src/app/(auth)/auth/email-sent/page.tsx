@@ -11,7 +11,7 @@ export default async function EmailSent() {
   return (
     <>
       <h1 className="text-3xl font-extrabold block mb-2">
-        Welcome to SimPictures!
+        Please confirm your e-mail
       </h1>
       <span className="text-base font-normal block mb-12">
         Please check your inbox and follow the link provided for verification.

@@ -14,7 +14,7 @@ export async function generateMetadata({
   const picture: pgFullPicture = (
     await getFullPictureData([Number((await params).id)])
   )[0];
-  if (!picture)
+  if (!picture || picture.is_published === false)
     return {
       title: `Picture not found`,
     };
@@ -44,7 +44,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
       description: picture.description,
-      url: "https://app.simpictures.com/picture/" + picture.id, // Replace with the actual URL
+      url: "https://simpictures.com/picture/" + picture.id, // Replace with the actual URL
       images: [
         {
           url: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,

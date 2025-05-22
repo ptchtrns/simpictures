@@ -243,5 +243,5 @@ export async function signUp(
     return { ...nextState };
   }
 
-  redirect("/auth/email-sent");
+  redirect("/auth/set-up");
 }

@@ -6,6 +6,7 @@ export const ModalContext = createContext({
     modalsCount: 0,
     incrementModals: () => {},
     decrementModals: () => {},
+    resetModals: () => {},
 });
 
 // For managing multiple modals in the app
@@ -21,9 +22,13 @@ const ModalWrapper = ({ children }: { children: ReactNode }) => {
         if (modalsCount === 1) document.body.style.overflow = "";
         setModalsCount((prev) => Math.max(prev - 1, 0));
     };
+    const resetModals = () => {
+      document.body.style.overflow = "";
+      setModalsCount(0);
+    }
   
     return (
-      <ModalContext.Provider value={{ modalsCount, incrementModals, decrementModals }}>
+      <ModalContext.Provider value={{ modalsCount, incrementModals, decrementModals, resetModals }}>
         {children}
       </ModalContext.Provider>
     );

@@ -31,14 +31,10 @@ export default function AppFooter() {
               Blog
             </Link>
             <Link
-              href={
-                process.env.NEXT_PUBLIC_APP_AVAILABLE === "TRUE"
-                  ? "https://app.simpictures.com/"
-                  : ""
-              }
+              href="/"
               className="whitespace-nowrap"
             >
-              Go to app
+              Home page
             </Link>
           </div>
         </div>

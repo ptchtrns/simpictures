@@ -66,7 +66,7 @@ export default async function Page({
             <Link
               href={
                 process.env.NEXT_PUBLIC_APP_AVAILABLE === "TRUE"
-                  ? "https://app.simpictures.com/member/" + article.author_username
+                  ? "https://simpictures.com/member/" + article.author_username
                   : ""
               }
               className="inline-block"
@@ -123,7 +123,7 @@ export default async function Page({
         <Link
           href={
             process.env.NEXT_PUBLIC_APP_AVAILABLE === "TRUE"
-              ? "https://app.simpictures.com/"
+              ? "https://simpictures.com/"
               : "/"
           }
           className="block-element bg-gradient-to-l dark:bg-gradient-to-r from-bd2 via-bb1 to-bb3 with-border p-8 mt-8 block"

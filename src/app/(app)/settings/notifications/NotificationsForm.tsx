@@ -76,7 +76,7 @@ const NotificationsForm = () => {
           ["replies", "Replies to your comments"]
         ].map(([field, label]) => (
           <div key={field}>
-            <label className="flex flex-row items-center gap-6">
+            <label className="flex flex-row items-center gap-3">
               <StyledSelect
                 name={field}
                 id={field}
@@ -94,7 +94,7 @@ const NotificationsForm = () => {
             </label>
           </div>
         ))}
-        <FormMessage>{formMessage}</FormMessage>
+        {formMessage && <FormMessage>{formMessage}</FormMessage>}
       </div>
     </div>
   );

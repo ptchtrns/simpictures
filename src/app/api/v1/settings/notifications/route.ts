@@ -11,7 +11,7 @@ export async function GET() {
                 { error: "Error checking notifications" },
                 { status: 401 },
             );
-        if (user.status === "banned" || user.status === "unverified")
+        if (user.status === "banned")
             return NextResponse.json(
                 { error: "Error checking notifications" },
                 { status: 401 },
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
                 { error: "Error checking updating notifications" },
                 { status: 401 },
             );
-        if (user.status === "banned" || user.status === "unverified")
+        if (user.status === "banned")
             return NextResponse.json(
                 { error: "Error checking updating notifications" },
                 { status: 401 },
