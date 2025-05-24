@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
       `https://d1ikoftgz8tdc3.cloudfront.net/${info.image}.jpg`,
     );
 
-    await discordLogger("Submission highlighted", `Submission #${id} highlighted by ${info.user_id}`)
+    await discordLogger("Submission highlighted", `Submission #${id} highlighted by ${user.username}`)
 
     return NextResponse.json(
         { success: true, message: `Picture with ID ${id} highlighted successfully.` },

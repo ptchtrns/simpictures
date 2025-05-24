@@ -169,6 +169,23 @@ export default async function submission(
       console.error('Error:', error);
     });
 
+    // Add picture to discord feed
+    await axios.post(
+      `${process.env.BACKEND_BASE_URL}/discord/feed?id=${pictureId}`,
+      null,
+      {
+        headers: {
+          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
+        }
+      }
+    )
+    .then(response => {
+      console.log('Success:', response.data);
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
+
     newState.message = "success";
 
     return { ...newState };
