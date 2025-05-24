@@ -13,9 +13,9 @@ import { verify } from "hcaptcha";
 import logger from "@/lib/logger";
 import setPassword from "@/lib/setPassword";
 import { get } from "@vercel/edge-config";
-import sendSNS from "@/lib/sendSNS";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import handleValidationError from "@/lib/handleValidationError";
+import discordLogger from "@/lib/discordLogger";
 
 /**
  *
@@ -229,8 +229,7 @@ export async function signUp(
 
       logger.info(`${username} | user_created`);
 
-      // send SNS notification
-      await sendSNS("sign_up", "New user signed up: " + username);
+      await discordLogger("New user signed up", `[${username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${username})`, process.env.NODE_ENV ?? "unknown")
     } catch (error) {
       logger.info(`${username} | unsuccessful_user_create`);
       console.log(error);

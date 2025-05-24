@@ -4,6 +4,7 @@ import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import axios from "axios";
 
 export default async function cancelPicture(id: string) {
   const user = await internal_checkAuth();
@@ -29,6 +30,23 @@ export default async function cancelPicture(id: string) {
       // if user is not the same or not moderator
       return false;
     }
+
+    // Remove submission from discord queue channel
+    // Important: done BEFORE deleting from the database
+    await axios.delete(
+      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${picture.id}`,
+      {
+        headers: {
+          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
+        }
+      }
+    )
+    .then(response => {
+      console.log('Success:', response.data);
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
 
     await client.query(`DELETE FROM pictures WHERE id = $1`, [id]);
 

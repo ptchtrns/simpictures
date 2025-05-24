@@ -17,11 +17,12 @@ import { imageSizes } from "@/lib/imageSizes";
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
 import { Readable } from "stream";
-import sendSNS from "@/lib/sendSNS";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import handleValidationError from "@/lib/handleValidationError";
 import { analyzeImageForModeration } from "@/lib/rekognitionControl";
 import getAccentColor from "@/lib/getAccentColor";
+import discordLogger from "@/lib/discordLogger";
+import axios from "axios";
 
 type CroppedAreaPixels = {
   width: number;
@@ -557,8 +558,24 @@ export async function uploadPicture(
 
     logger.info(`${user.username} | picture_submit`);
 
-    // send SNS notification
-    await sendSNS("picture_submitted", "Picture submitted: " + user.username);
+    await discordLogger("New submission", `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a picture`, process.env.NODE_ENV ?? "unknown / development")
+
+    // Add submission to queue channel in discord
+    await axios.post(
+      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${queryResult.rows[0]["id"]}`,
+      null,
+      {
+        headers: {
+          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
+        }
+      }
+    )
+    .then(response => {
+      console.log('Success:', response.data);
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
 
     newState.message = "OK";
 
