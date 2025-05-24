@@ -112,6 +112,23 @@ export default async function submission(
       [submissionMessage, pictureId, allowAppeals, userId],
     );
 
+    // Reject submission in discord queue channel
+    await axios.patch(
+      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${pictureId}&status=rejected`,
+      null,
+      {
+        headers: {
+          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
+        }
+      }
+    )
+    .then(response => {
+      console.log('Success:', response.data);
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
+
     newState.message = "success";
 
     return { ...newState };
@@ -134,6 +151,23 @@ export default async function submission(
       `,
       [userId, pictureId],
     );
+
+    // Accept submission in discord queue channel
+    await axios.patch(
+      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${pictureId}&status=accepted`,
+      null,
+      {
+        headers: {
+          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
+        }
+      }
+    )
+    .then(response => {
+      console.log('Success:', response.data);
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
 
     newState.message = "success";
 
@@ -288,23 +322,7 @@ export default async function submission(
     logger.info(
       `${user.username} | picture_accepted | picture_id ${pictureId}`,
     );
-    await discordLogger("Picture accepted", `${user.username} accepted submission #${pictureId} by ${byUser.username}`, process.env.NODE_ENV ?? "unknown")
-    // Accept submission in discord queue channel
-    await axios.patch(
-      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${pictureId}&status=accepted`,
-      null,
-      {
-        headers: {
-          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
-        }
-      }
-    )
-    .then(response => {
-      console.log('Success:', response.data);
-    })
-    .catch(error => {
-      console.error('Error:', error);
-    });
+    await discordLogger("Picture accepted", `${user.username} accepted submission #${pictureId} by ${byUser.username}`)
     await sendNotification(
       picture.user_id,
       `/picture/${pictureId}`,
@@ -318,23 +336,7 @@ export default async function submission(
     logger.info(
       `${user.username} | picture_rejected | picture_id ${pictureId}`,
     );
-    await discordLogger("Picture rejected", `${user.username} rejected submission #${pictureId} by ${byUser.username}`, process.env.NODE_ENV ?? "unknown")
-    // Reject submission in discord queue channel
-    await axios.patch(
-      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${pictureId}&status=rejected`,
-      null,
-      {
-        headers: {
-          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
-        }
-      }
-    )
-    .then(response => {
-      console.log('Success:', response.data);
-    })
-    .catch(error => {
-      console.error('Error:', error);
-    });
+    await discordLogger("Picture rejected", `${user.username} rejected submission #${pictureId} by ${byUser.username}`)
     // send user notification
     await sendNotification(
       picture.user_id,

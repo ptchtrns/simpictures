@@ -2,7 +2,7 @@ import { z, ZodError } from "zod";
 import { redirect } from "next/navigation";
 import { Metadata } from "next";
 import pgConnect from "@/lib/pgConnect";
-import { ContactsApi, ContactsApiApiKeys, CreateContact } from "@getbrevo/brevo";
+import axios from "axios";
 
 export const metadata: Metadata = {
   title: "E-mail confirm",
@@ -61,17 +61,18 @@ export default async function Page({ searchParams }: HomeProps) {
       result = "Data outdated or incorrect";
     } else {
       if(user.newsletter) {
-        const apiInstance = new ContactsApi();
-        apiInstance.setApiKey(
-            ContactsApiApiKeys.apiKey,
-            process.env.SECRET_BREVO_API_KEY ?? ''
-        );
-        
-        const createContact = new CreateContact();
-
-        createContact.email = user.email;
-        createContact.listIds = [2];
-        await apiInstance.createContact(createContact);
+        await axios.post(
+          `https://api.brevo.com/v3/contacts`,
+          {
+            email: user.email,
+            listIds: [2]
+          },
+          {
+            headers: {
+              'api-key': process.env.SECRET_BREVO_API_KEY ?? ''
+            }
+          }
+        )
       }
       await client.query(
         `UPDATE users SET email_verify_key = null, status = 'normal', newsletter = null WHERE id = $1`,

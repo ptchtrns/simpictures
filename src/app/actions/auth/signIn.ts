@@ -12,7 +12,6 @@ import bcrypt from "bcryptjs";
 import { get } from "@vercel/edge-config";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import handleValidationError from "@/lib/handleValidationError";
-import discordLogger from "@/lib/discordLogger";
 
 /**
  *

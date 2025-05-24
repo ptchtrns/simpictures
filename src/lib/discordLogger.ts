@@ -1,13 +1,13 @@
 import axios from "axios";
 import "server-only"
 
-const discordLogger = async (title: string, message: string, environment: string) => {
+const discordLogger = async (title: string, message: string) => {
     await axios.post(
       `${process.env.BACKEND_BASE_URL}/discord/log`,
       {
         title,
         message,
-        environment,
+        environment: process.env.NODE_ENV ?? "unknown",
       },
       {
         headers: {

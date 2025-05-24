@@ -1,3 +1,4 @@
+import discordLogger from "@/lib/discordLogger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import sendNotification from "@/lib/notificationsControl";
 import pgConnect from "@/lib/pgConnect";
@@ -51,6 +52,8 @@ export async function POST(req: NextRequest) {
       "picture_highlighted",
       `https://d1ikoftgz8tdc3.cloudfront.net/${info.image}.jpg`,
     );
+
+    await discordLogger("Submission highlighted", `Submission #${id} highlighted by ${info.user_id}`)
 
     return NextResponse.json(
         { success: true, message: `Picture with ID ${id} highlighted successfully.` },

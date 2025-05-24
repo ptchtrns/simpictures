@@ -1,6 +1,6 @@
 import { internal_checkAuth } from '@/lib/internalCheckAuth';
 
-import { ContactsApi, ContactsApiApiKeys, CreateContact } from '@getbrevo/brevo';
+import axios from 'axios';
 import { NextResponse } from 'next/server';
 
 export async function GET() {
@@ -16,22 +16,32 @@ export async function GET() {
                 { error: "Error checking newsletter subscription" },
                 { status: 401 },
             );
-        const apiInstance = new ContactsApi();
-        apiInstance.setApiKey(
-            ContactsApiApiKeys.apiKey,
-            process.env.SECRET_BREVO_API_KEY ?? ''
-        );
-        const response = await apiInstance.getContactInfo(user.email).catch(() => null);
-        if(!response) return NextResponse.json({ error: "No contact found" }, { status: 404 });
+        const response = await axios.get(
+            `https://api.brevo.com/v3/contacts/${user.email}`,
+            {
+                headers: {
+                    'api-key': process.env.SECRET_BREVO_API_KEY ?? ''
+                }
+            }
+        )
         const result = {
-            blacklisted: response.body.emailBlacklisted
+            blacklisted: response.data.emailBlacklisted
         }
         return NextResponse.json(result);
     } catch (error) {
+        if (axios.isAxiosError(error)) {
+            if (error.response?.status === 404) {
+                return NextResponse.json(
+                    { error: "No contact found" },
+                    { status: 404 }
+                );
+            }
+        }
+
         console.error("Error fetching newsletter subscription:", error);
         return NextResponse.json(
-        { error: "Error fetching newsletter subscription" },
-        { status: 500 },
+            { error: "Error fetching newsletter subscription" },
+            { status: 500 },
         );
   }
 }
@@ -49,20 +59,22 @@ export async function DELETE() {
                 { error: "Error removing newsletter subscription" },
                 { status: 401 },
             );
-        const apiInstance = new ContactsApi();
-        apiInstance.setApiKey(
-            ContactsApiApiKeys.apiKey,
-            process.env.SECRET_BREVO_API_KEY ?? ''
-        );
-        await apiInstance.deleteContact(user.email);
+        await axios.delete(
+            `https://api.brevo.com/v3/contacts/${user.email}`,
+            {
+                headers: {
+                    'api-key': process.env.SECRET_BREVO_API_KEY ?? ''
+                }
+            }
+        )
         return new NextResponse(null, {
             status: 204,
           })
     } catch (error) {
         console.error("Error unsubscribing from the newsletter:", error);
         return NextResponse.json(
-        { error: "Error unsubscribing from the newsletter" },
-        { status: 500 },
+            { error: "Error unsubscribing from the newsletter" },
+            { status: 500 },
         );
   }
 }
@@ -81,25 +93,26 @@ export async function POST() {
                 { error: "Error checking newsletter subscription" },
                 { status: 401 },
             );
-        const apiInstance = new ContactsApi();
-        apiInstance.setApiKey(
-            ContactsApiApiKeys.apiKey,
-            process.env.SECRET_BREVO_API_KEY ?? ''
-        );
-        
-        const createContact = new CreateContact();
-
-        createContact.email = user.email;
-        createContact.listIds = [2];
-        await apiInstance.createContact(createContact);
+        await axios.post(
+            `https://api.brevo.com/v3/contacts`,
+            {
+                email: user.email,
+                listIds: [2]
+            },
+            {
+                headers: {
+                    'api-key': process.env.SECRET_BREVO_API_KEY ?? ''
+                }
+            }
+        )
         return new NextResponse(null, {
             status: 204,
         })
     } catch (error) {
         console.error("Error unsubscribing from the newsletter:", error);
         return NextResponse.json(
-        { error: "Error unsubscribing from the newsletter" },
-        { status: 500 },
+            { error: "Error unsubscribing from the newsletter" },
+            { status: 500 },
         );
   }
 }

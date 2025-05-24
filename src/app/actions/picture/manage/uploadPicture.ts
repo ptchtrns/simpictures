@@ -558,7 +558,7 @@ export async function uploadPicture(
 
     logger.info(`${user.username} | picture_submit`);
 
-    await discordLogger("New submission", `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a picture`, process.env.NODE_ENV ?? "unknown / development")
+    await discordLogger("New submission", `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a picture`)
 
     // Add submission to queue channel in discord
     await axios.post(
