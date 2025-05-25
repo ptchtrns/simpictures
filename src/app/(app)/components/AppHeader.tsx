@@ -688,7 +688,7 @@ export default function AppHeader() {
               )}
             </>
           )}
-          {user && themeMenuMobile && !moreMenu && (
+          {themeMenuMobile && !moreMenu && (
             <>
               <button
                 onClick={() => {
