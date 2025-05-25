@@ -50,9 +50,9 @@ export default async function Page({
   const time = readingTime(article.content, 200);
   return (
     <div className="items-center">
-      <div className="mt-8">
+      <div className="mt-6">
         <div
-          className="mt-10 relative rounded-lg overflow-hidden max-h-[55vh] mx-auto"
+          className="relative rounded-lg overflow-hidden max-h-[55vh] mx-auto"
           style={{ aspectRatio: "1.91/1" }}
         >
           <Image

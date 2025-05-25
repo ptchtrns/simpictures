@@ -19,7 +19,7 @@ const BlogPost = () => {
     }, []);
     return (
         <div className="items-center">
-            <h1 className="mt-10">Blog</h1>
+            <h1 className="mt-6">Blog</h1>
             {loading ? (
                 <div>
                     <div
@@ -90,7 +90,7 @@ const BlogPost = () => {
                             </div>
                         ))}
                     </Link>
-                    <div className="mt-10 md:mt-16 mx-8 md:mx-0 grid md:grid-cols-2 xl:grid-cols-3 gap-10">
+                    <div className="mt-10 md:mt-16 mx-0 grid grid-cols-2 xl:grid-cols-3 gap-4 md:gap-10">
                         {articles.slice(1).map((article: PartialPost, index) => {
                         return (
                             <div key={article.uuid}>
@@ -108,9 +108,9 @@ const BlogPost = () => {
                                     fill
                                 />
                                 </div>
-                                <div className="flex grow items-center pt-6 pb-4 pr-8 gap-2">
+                                <div className="flex grow items-center mt-4 pb-2 pr-8 gap-2">
                                 <div className="grow">
-                                    <h2 className="font-extrabold">{article.title}</h2>
+                                    <h2 className="font-extrabold text-lg md:text-lg">{article.title}</h2>
                                     <span className="block mt-2 text-color-secondary">
                                     {new Date(article.created_at).toLocaleString("en-gb", {
                                         month: "long",

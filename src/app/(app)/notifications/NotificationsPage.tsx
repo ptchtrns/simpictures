@@ -58,7 +58,7 @@ const NotificationsPage = () => {
   return (
     <div>
       <div className="flex gap-2 items-end">
-        <h2 className="mt-4 grow">{notificationCount} unread notificaitions</h2>
+        <h2 className="sm:mt-4 grow">{notificationCount} unread notificaitions</h2>
         <RoundedButton
           icon={faEye}
           onClick={async () => {
@@ -72,11 +72,13 @@ const NotificationsPage = () => {
                 })),
             );
           }}
+          className="flex-shrink-0"
           contrast
         />
         <RoundedButtonLink
           icon={faGear}
           href="/settings/notifications/"
+          className="flex-shrink-0"
           contrast
         />
       </div>
