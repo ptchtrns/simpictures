@@ -23,6 +23,17 @@ const nextConfig: NextConfig = {
         destination: "/docs/about",
         permanent: true,
       },
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "app.simpictures.com",
+          },
+        ],
+        destination: "https://simpictures.com/:path*",
+        permanent: true,
+      },
     ];
   },
   images: {
