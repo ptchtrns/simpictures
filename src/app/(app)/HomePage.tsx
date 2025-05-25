@@ -25,6 +25,7 @@ import { StyledLink } from "../components/styledComponents/StyledLink";
 import { SmallLoadingAnimationCircle } from "../components/LoadingAnimation";
 import countryCodeToEmoji from "@/lib/countryCodeToEmoji";
 import Tooltip from "../components/Tooltip";
+import getCountryName from "@/lib/getCountryName";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -157,52 +158,36 @@ const HomePage = () => {
                   <h4 className="font-bold">Challenging weather</h4>
                   <span className="block text-right">Powered by <StyledLink isExternal href="https://where2fly.today/" className="font-bold">Where2Fly</StyledLink></span>
               </div>
-              <div className="overflow-auto mt-4">
+              <div className="overflow-auto mt-4 flex flex-col gap-2">
                 {!whereToFly && <div className="my-2"><SmallLoadingAnimationCircle /></div>}
-                {whereToFly && (
-                  <table className="min-w-full divide-y divide-bw5 dark:divide-bw2">
-                    <thead className="">
-                      <tr>
-                        <th className="px-2 py-1 text-left text-xs text-color-secondary">
-                          Airport
-                        </th>
-                        <th className="px-2 py-1 text-right text-xs text-color-secondary">
-                          Longest RWY (ft)
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-bw5 dark:divide-bw2">
-                      {whereToFly.map((airport, idx) => (
-                        <tr key={idx}>
-                          <td className="px-2 py-1 whitespace-nowrap">
-                            <div>
-                              <span className="text-xl">
-                                {countryCodeToEmoji(airport.country)}&nbsp;&nbsp;
-                              </span>
-                              <span className="font-bold">{airport.name}&nbsp;&nbsp;</span>
-                              <span className="text-color-secondary mr-2">{airport.icao}</span>
-                            </div>
-                            <div className="block mt-1">
-                              <ul className="inline-flex gap-1">
-                                {airport.scores.map((score) => {
-                                  return (
-                                    <Tooltip key={airport+"-"+score} content={scoreLabels[score]} position="bottom">
-                                      <FontAwesomeIcon
-                                        icon={scoreIcons[score]}
-                                      />
-                                    </Tooltip>
-                                )})}
-                              </ul>
-                            </div>
-                          </td>
-                          <td className="px-2 py-1 whitespace-nowrap text-right">
-                            {airport.longestRwyFt}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
+                {whereToFly && whereToFly.map((airport, idx) => (
+                  <div key={idx} className="with-border with-rounded py-2 px-3 bg-bw6 dark:bg-bw0half">
+                    <div>
+                      <Tooltip content={getCountryName(airport.country)} position="bottom">
+                        <span className="text-xl cursor-default">
+                          {countryCodeToEmoji(airport.country)}
+                        </span>
+                      </Tooltip>
+                      <span className="font-bold ml-2">{airport.name}&nbsp;&nbsp;</span>
+                      <span className="text-color-secondary mr-2">{airport.icao}</span>
+                    </div>
+                    <div className="block mt-1">
+                      <div className="inline-flex gap-1">
+                        {airport.scores.map((score) => {
+                          return (
+                            <Tooltip key={airport+"-"+score} content={scoreLabels[score]} position="bottom">
+                              <FontAwesomeIcon
+                                icon={scoreIcons[score]}
+                              />
+                            </Tooltip>
+                        )})}
+                      </div>
+                      <span className="ml-3 font-mono">
+                        {airport.longestRwyFt}ft
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
