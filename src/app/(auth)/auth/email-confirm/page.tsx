@@ -64,7 +64,7 @@ export default async function Page({ searchParams }: HomeProps) {
         await axios.post(
           `https://api.brevo.com/v3/contacts`,
           {
-            email: user.email,
+            email: email,
             listIds: [2]
           },
           {
