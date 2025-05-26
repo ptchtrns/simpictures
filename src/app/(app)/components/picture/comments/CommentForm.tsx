@@ -24,9 +24,10 @@ import { AuthContext } from "../../AuthWrapper";
 import Image from "next/image";
 import { pfpWithPreview } from "@/lib/profileImages";
 
-import EmojiPicker, { EmojiClickData } from "emoji-picker-react";
+import EmojiPicker, { EmojiClickData, Theme } from "emoji-picker-react";
 import { faFaceSmileBeam } from "@fortawesome/free-regular-svg-icons";
 import useClickOutside from "@/lib/useClickOutside";
+import { ThemeContext } from "@/app/components/ThemeWrapper";
 
 type CommentFormStateType = {
   comment: pgComment | null;
@@ -57,6 +58,8 @@ export default function CommentForm({
   }, []);
 
   const commentFormContext = useContext(CommentFormContext);
+
+  const { themeState } = useContext(ThemeContext);
 
   const [state, formAction] = useActionState(createEditComment, initialState);
   const [commentValue, setCommentValue] = useState("");
@@ -245,7 +248,7 @@ export default function CommentForm({
               className="absolute top-[calc(100%+16px)] right-0 z-10"
               ref={emojiMenuRef}
             >
-              <EmojiPicker onEmojiClick={handleEmojiClick} />
+              <EmojiPicker onEmojiClick={handleEmojiClick} theme={themeState == "dark" ? Theme.DARK : Theme.LIGHT} />
             </div>
           )}
           <button className="text-bmain p-4">
