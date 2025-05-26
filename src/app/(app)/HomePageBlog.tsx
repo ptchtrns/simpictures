@@ -19,24 +19,12 @@ const HomePageBlog = ({posts, loading}: {posts: PartialPost[], loading: boolean}
                             <Link
                             href={"/blog/" + post.slug}
                             key={"vatsim-event-" + index}
-                            className="flex flex-col items-start gap-1 text-left"
+                            className="flex flex-col items-start gap-1 text-left [&:not(:last-child)]:pb-3 [&:not(:last-child)]:border-b border-b-bw5 dark:border-b-bw1half"
                             >
                                 <h4 className="font-bold">{post.title}</h4>
                                 <p className="text-color-secondary">
                                 {displayDate(new Date(post.created_at), false)}
                                 </p>
-                                <div>
-                                {post.categories.map((category) => (
-                                    <div
-                                    className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                                    key={
-                                        "article-" + index + "-" + category.name
-                                    }
-                                    >
-                                    {category.display_name}
-                                    </div>
-                                ))}
-                                </div>
                             </Link>
                     ))}
                 </div>

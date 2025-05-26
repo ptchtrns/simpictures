@@ -161,13 +161,19 @@ const HighlightedSlider = () => {
     if (slider) {
       const handleMouseEnter = () => setIsHovered(true);
       const handleMouseLeave = () => setIsHovered(false);
+      const handleFocusIn = () => setIsHovered(true);
+      const handleFocusOut = () => setIsHovered(false);
 
       slider.addEventListener("mouseenter", handleMouseEnter);
       slider.addEventListener("mouseleave", handleMouseLeave);
+      slider.addEventListener("focusin", handleFocusIn);
+      slider.addEventListener("focusout", handleFocusOut);
 
       return () => {
         slider.removeEventListener("mouseenter", handleMouseEnter);
         slider.removeEventListener("mouseleave", handleMouseLeave);
+        slider.removeEventListener("focusin", handleFocusIn);
+        slider.removeEventListener("focusout", handleFocusOut);
       };
     }
   }, []);
@@ -291,11 +297,7 @@ const HighlightedSlider = () => {
                               {fullHighlightedPicture.location_airport_icao ? (
                                 <>
                                   &nbsp;
-                                  <span
-                                    tabIndex={
-                                      index === highlightedIndex ? 0 : -1
-                                    }
-                                  >
+                                  <span>
                                     {
                                       fullHighlightedPicture.location_airport_icao
                                     }
