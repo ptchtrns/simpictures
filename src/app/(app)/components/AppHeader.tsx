@@ -344,7 +344,7 @@ export default function AppHeader() {
         )}
       </header>
       <Modal isOpen={changelogModal} setIsOpen={setChangelogModal}>
-        <Changelog />
+        <Changelog closeModal={() => setChangelogModal(false)} />
         <StyledButton
           text="Awesome!"
           icon={faCheck}
