@@ -38,7 +38,11 @@ export async function generateMetadata({
   picture.addons.forEach((addon) => keywords.push(addon.name));
   return {
     title: `${picture.aircraft_registration || picture.aircraft_code} ${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ?? picture.location_string}`,
-    author: picture.user_username,
+    author: {
+      name: picture.user_username,
+      icon_url: picture.user_pfp,
+      url: "https://simpictures.com/member/" + picture.user_id,
+    },
     description: picture.description,
     keywords: keywords,
     openGraph: {
