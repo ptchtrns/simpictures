@@ -28,7 +28,7 @@ export async function generateMetadata({
       description: article.summary,
       images: [
         {
-          url: `https://dsnlhrsdkgpnq.cloudfront.net/${article.image_url}`,
+          url: article.image_url,
           type: "image/jpeg",
           width: 1200,
           height: 630,
