@@ -5,6 +5,7 @@ import pgConnect from "@/lib/pgConnect";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
 import getFullPictureData from "@/app/api/v1/picture/getFullPictureData";
 import NotFound from "../../not-found";
+import { pfpUrl } from "@/lib/profileImages";
 
 export async function generateMetadata({
   params,
@@ -38,17 +39,15 @@ export async function generateMetadata({
   picture.addons.forEach((addon) => keywords.push(addon.name));
   return {
     title: `${picture.aircraft_registration || picture.aircraft_code} ${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ?? picture.location_string}`,
-    author: {
-      name: picture.user_username,
-      icon_url: picture.user_pfp,
-      url: "https://simpictures.com/member/" + picture.user_id,
-    },
+    author_name: picture.user_username,
+    author_url: `https://simpictures.com/member/${picture.user_id}`,
+    author_icon_url: pfpUrl(picture.user_pfp),
     description: picture.description,
     keywords: keywords,
     openGraph: {
       title: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
       description: picture.description,
-      url: "https://simpictures.com/picture/" + picture.id, // Replace with the actual URL
+      url: "https://simpictures.com/picture/" + picture.id,
       images: [
         {
           url: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
