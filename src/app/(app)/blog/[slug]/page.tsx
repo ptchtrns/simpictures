@@ -153,7 +153,7 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
         {articles.map((article: PartialPost, index) => {
           return (
             <div key={article.uuid}>
-              <Link href={"/blog/" + article.uuid} className="block">
+              <Link href={"/blog/" + article.slug} className="block">
                 <div
                   className="w-full relative rounded-lg overflow-hidden flex-shrink-0"
                   style={{ aspectRatio: "1.91/1" }}

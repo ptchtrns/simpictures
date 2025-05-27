@@ -11,6 +11,7 @@ import {
   useEffect,
 } from "react";
 import { ModalContext } from "./ModalWrapper";
+import { RoundedButton } from "./styledComponents/RoundedButton";
 
 interface ModalProps {
   children: ReactNode;
@@ -76,13 +77,12 @@ export default function Modal({
         onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
       >
         {withCloseButton && (
-          <button
-            className="absolute top-0 right-2 p-4 dark:text-white text-2xl opacity-70 z-20"
-            style={{ filter: "drop-shadow(4px 4px 8px rgba(0, 0, 0, 0.8))" }}
-            onClick={() => setIsOpen(false)}
-          >
-            <FontAwesomeIcon icon={faXmark} />
-          </button>
+          <div className="block absolute top-3 right-3 z-20">
+            <RoundedButton 
+              icon={faXmark}
+              onClick={() => setIsOpen(false)}
+              />
+          </div>
         )}
         {children}
       </div>
