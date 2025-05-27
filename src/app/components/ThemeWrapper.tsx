@@ -8,6 +8,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { mulish } from "../fonts";
 
 export const ThemeContext = createContext<{
   themeState: null | "light" | "dark";
@@ -40,10 +41,6 @@ const ThemeWrapper = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    // Define a callback function to handle changes in dark mode preference
-  }, []);
-
-  useEffect(() => {
     if (themeState === "light" || themeState === "dark") {
       localStorage.setItem("theme", themeState);
       setActiveTheme(themeState);
@@ -58,7 +55,7 @@ const ThemeWrapper = ({ children }: { children: ReactNode }) => {
 
   return (
     <ThemeContext.Provider value={{ themeState, setThemeState }}>
-      <body className={activeTheme || ""} suppressHydrationWarning>
+      <body className={`${mulish.variable} ${activeTheme}`} suppressHydrationWarning>
         {children}
       </body>
     </ThemeContext.Provider>

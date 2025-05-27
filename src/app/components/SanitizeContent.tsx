@@ -5,13 +5,17 @@ import sanitizeHtml from "sanitize-html";
 const SanitizeContent = ({
   data,
   className,
+  allowedTags,
+  allowedAttributes,
 }: {
   data: string;
   className?: string;
+  allowedTags?: string[];
+  allowedAttributes?: { [key: string]: string[] };
 }) => {
   const sanitizedContent = sanitizeHtml(data, {
-    allowedTags: [],
-    allowedAttributes: {},
+    allowedTags: allowedTags || [],
+    allowedAttributes: allowedAttributes || {},
     disallowedTagsMode: "escape",
   });
 

@@ -18,20 +18,52 @@ import axios from "axios";
 import throttle from "@/lib/throttle";
 import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 import PicturePreviewView from "./PicturePreview";
+import PictureIcon from "./PictureIcon";
+import dynamic from "next/dynamic";
+import { pgFullPicture } from "@/app/types/data/pgPicture";
 
-type PictureListItem = {
+const ResponsiveMasonry = dynamic(
+  () => import("react-responsive-masonry").then((mod) => mod.ResponsiveMasonry),
+  {
+    ssr: false,
+  },
+);
+const Masonry = dynamic(
+  () => import("react-responsive-masonry").then((mod) => mod.default),
+  {
+    ssr: false,
+  },
+);
+
+export type PictureListItem = {
   id: number;
   is_published: boolean;
   user_id?: number;
   image: string;
   aspect_ratio: string;
   preview_hash: string;
+  username: string;
+  pfp_preview_hash: string;
+  pfp: string;
+  created_at: Date;
 };
 export const PicturesContext = createContext<{
   pictures: PictureListItem[];
   setPictures: Dispatch<SetStateAction<PictureListItem[]>>;
+  fullPictureInfo: pgFullPicture[];
+  setFullPictureInfo: Dispatch<SetStateAction<pgFullPicture[]>>;
   setPage: Dispatch<SetStateAction<number>>;
-}>({ pictures: [], setPictures: () => {}, setPage: () => {} });
+  setListStyle?: Dispatch<SetStateAction<"list" | "masonry">>;
+  resetFetch: () => void;
+}>({
+  pictures: [],
+  setPictures: () => {},
+  fullPictureInfo: [],
+  setFullPictureInfo: () =>{},
+  setPage: () => {},
+  setListStyle: () => {},
+  resetFetch: () => {},
+});
 
 export default function ListPictures({
   filter,
@@ -39,7 +71,11 @@ export default function ListPictures({
   submissionMode,
   inverted,
   multiplePictures = true,
+  listStyle = "masonry",
+  setListStyle,
   previewId,
+  highlighted = false,
+  onResetFetch,
 }: {
   filter: string;
   isPublished?:
@@ -50,10 +86,15 @@ export default function ListPictures({
   submissionMode?: boolean;
   inverted?: boolean;
   multiplePictures?: boolean;
+  listStyle?: "list" | "masonry";
+  setListStyle?: Dispatch<SetStateAction<"list" | "masonry">>;
   previewId?: string;
+  highlighted?: boolean;
+  onResetFetch?: (resetFetch: () => void) => void;
 }) {
-  const step = 3;
+  const step = 18;
   const [pictures, setPictures] = useState<PictureListItem[]>([]);
+  const [fullPictureInfo, setFullPictureInfo] = useState<pgFullPicture[]>([]);
   const [page, setPage] = useState<number>(0);
   const [isEnded, setIsEnded] = useState<boolean>(false);
   const fetchInProgressRef = useRef<boolean>(false);
@@ -72,6 +113,7 @@ export default function ListPictures({
             isPublished,
             inverted,
             preview_id: previewId,
+            highlighted,
             ...JSON.parse(filter),
           },
         })
@@ -81,11 +123,39 @@ export default function ListPictures({
         setIsEnded(true);
       } else {
         setPictures((prevPictures) => [...prevPictures, ...picturesFetch]);
+
+        const pictureIds = picturesFetch.map((p) => p.id);
+
+        const fullPictureInfoFetch: pgFullPicture[] = (
+          await axios.get("/api/v1/picture", {
+            params: {
+              id: pictureIds,
+            },
+            paramsSerializer: {
+              indexes: null,
+            },
+          })
+        ).data;
+
+        setFullPictureInfo((prev) => [...prev, ...fullPictureInfoFetch]);
       }
     } finally {
       fetchInProgressRef.current = false;
     }
-  }, [page, filter, isPublished, inverted, previewId]);
+  }, [page, filter, isPublished, inverted, previewId, highlighted]);
+
+  const resetFetch = useCallback(() => {
+    setPictures([]);
+    setPage(0);
+    setIsEnded(false);
+    fetchInProgressRef.current = false;
+  }, []);
+
+  useEffect(() => {
+    if (onResetFetch) {
+      onResetFetch(resetFetch);
+    }
+  }, [onResetFetch, resetFetch]);
 
   useEffect(() => {
     if (!isEnded && !fetchInProgressRef.current) {
@@ -109,62 +179,101 @@ export default function ListPictures({
     return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
+  /* This fixes resizing for masonry for some reason */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_windowWidth, setWindowWidth] = useState(
+    typeof window !== "undefined" ? window.innerWidth : 0,
+  );
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    if(window.location.pathname.startsWith("/picture/") && multiplePictures) {
+      window.history.back();
+    }
+  }, [multiplePictures])
+
   return (
     <div style={{ overflowAnchor: "none" }}>
       <PicturesContext.Provider
         value={{
-          pictures: pictures,
-          setPictures: setPictures,
-          setPage: setPage,
+          pictures,
+          setPictures,
+          fullPictureInfo,
+          setFullPictureInfo,
+          setPage,
+          setListStyle,
+          resetFetch
         }}
       >
-        {pictures.map((picture, index) => {
-          const previewHash = picture.preview_hash;
-          const dataURL = blurHashToDataURL(previewHash) || "";
-          if (submissionMode)
-            return (
-              <SubmissionPictureView
-                id={picture.id}
-                key={picture.id.toString() + "-" + index}
-              />
-            );
-          else if (picture.is_published)
-            return (
-              <PictureView
-                id={picture.id}
-                key={picture.id.toString() + "-" + index}
-                image={picture.image}
-                aspectRatio={picture.aspect_ratio}
-                previewHash={dataURL}
-              />
-            );
-          else if (previewId)
-            return (
-              <PicturePreviewView
-                id={picture.id}
-                key={picture.id.toString() + "-" + index}
-                image={picture.image}
-                aspectRatio={picture.aspect_ratio}
-                previewHash={dataURL}
-              />
-            );
-          else
-            return (
-              <UnpublishedPictureView
-                id={picture.id}
-                key={picture.id.toString() + "-" + index}
-                image={picture.image}
-                aspectRatio={picture.aspect_ratio}
-                previewHash={dataURL}
-              />
-            );
-        })}
+        {listStyle === "list" &&
+          pictures.map((picture, index) => {
+            const previewHash = picture.preview_hash;
+            const dataURL = blurHashToDataURL(previewHash) || "";
+            if (submissionMode)
+              return (
+                <SubmissionPictureView
+                  id={picture.id}
+                  key={picture.id.toString() + "-" + index}
+                />
+              );
+            else if (picture.is_published)
+              return (
+                <PictureView
+                  id={picture.id}
+                  key={picture.id.toString() + "-" + index}
+                  image={picture.image}
+                  aspectRatio={picture.aspect_ratio}
+                  previewHash={dataURL}
+                />
+              );
+            else if (previewId)
+              return (
+                <PicturePreviewView
+                  id={picture.id}
+                  key={picture.id.toString() + "-" + index}
+                  image={picture.image}
+                  aspectRatio={picture.aspect_ratio}
+                  previewHash={dataURL}
+                />
+              );
+            else
+              return (
+                <UnpublishedPictureView
+                  id={picture.id}
+                  key={picture.id.toString() + "-" + index}
+                  image={picture.image}
+                  aspectRatio={picture.aspect_ratio}
+                  previewHash={dataURL}
+                />
+              );
+          })}
+        {listStyle === "masonry" && (
+          <ResponsiveMasonry columnsCountBreakPoints={{ 350: 2, 900: 3 }}>
+            <Masonry gutter="6px">
+              {pictures.map((picture, index) => {
+                return (
+                  <PictureIcon
+                    key={picture.id.toString() + "-" + index}
+                    data={picture}
+                  />
+                );
+              })}
+            </Masonry>
+          </ResponsiveMasonry>
+        )}
         {!isEnded && multiplePictures && (
           <div className="mt-24">
             <LoadingAnimationCircle />
           </div>
         )}
-        {pictures.length !== 1 && !multiplePictures && (
+        {pictures.length !== 1 && !multiplePictures && listStyle === "list" && (
           <div className="block-element with-border">
             <PictureSkeleton />
           </div>

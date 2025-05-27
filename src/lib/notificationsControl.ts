@@ -8,6 +8,7 @@ import {
 import {
   sendCommentEmail,
   sendCommentLikeEmail,
+  sendPictureHighlightedEmail,
   sendPictureLikeEmail,
   sendReplyEmail,
   sendSubmissionAcceptEmail,
@@ -48,6 +49,16 @@ const sendNotification = async (
       else if (notificationOptions.submission_rejected === "email")
         sendEmail = true;
       else if (notificationOptions.submission_rejected === "all") {
+        sendNotification = true;
+        sendEmail = true;
+      }
+      break;
+    case "picture_highlighted":
+      if (notificationOptions.picture_highlighted === "panel")
+        sendNotification = true;
+      else if (notificationOptions.picture_highlighted === "email")
+        sendEmail = true;
+      else if (notificationOptions.picture_highlighted === "all") {
         sendNotification = true;
         sendEmail = true;
       }
@@ -115,6 +126,13 @@ const sendNotification = async (
           image as string,
         );
         break;
+      case "picture_highlighted":
+        sendPictureHighlightedEmail(
+          moreUserInfo.email,
+          moreUserInfo.username,
+          image as string,
+        );
+        break;
       case "comment":
         const moreCommentInfo = (
           await client.query(
@@ -129,7 +147,7 @@ const sendNotification = async (
           pfpUrl(moreCommentInfo.pfp),
           moreCommentInfo.content,
           moreCommentInfo.username,
-          `https://app.simpictures.com/picture/${moreCommentInfo.picture_id}`,
+          `https://simpictures.com/picture/${moreCommentInfo.picture_id}`,
         );
         break;
       case "picture_like_5":
@@ -164,7 +182,7 @@ const sendNotification = async (
           pfpUrl(moreLikedCommentInfo.pfp),
           moreLikedCommentInfo.content,
           moreLikedCommentInfo.username,
-          `https://app.simpictures.com/picture/${moreLikedCommentInfo.picture_id}`,
+          `https://simpictures.com/picture/${moreLikedCommentInfo.picture_id}`,
         );
         break;
       case "reply":
@@ -181,7 +199,7 @@ const sendNotification = async (
           pfpUrl(moreReplyInfo.pfp),
           moreReplyInfo.content,
           moreReplyInfo.username,
-          `https://app.simpictures.com/picture/${moreReplyInfo.picture_id}`,
+          `https://simpictures.com/picture/${moreReplyInfo.picture_id}`,
         );
         break;
     }

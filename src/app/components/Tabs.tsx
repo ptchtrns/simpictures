@@ -1,16 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { MouseEvent, ReactNode } from "react";
+import { CSSProperties, MouseEvent, ReactNode, Ref } from "react";
 
 export const Tabs = ({
   className,
   children,
+  gap = 12,
+  style,
+  ref,
 }: {
   className?: string;
   children: ReactNode;
+  gap?: number;
+  style?: CSSProperties;
+  ref?: Ref<HTMLDivElement>;
 }) => {
-  return <div className={`w-full flex gap-12 ${className}`}>{children}</div>;
+  return (
+    <div
+      className={`w-full px-2 pb-1 pt-2 flex gap-${gap} overflow-x-auto whitespace-nowrap ${className}`}
+      style={{ ...style, WebkitOverflowScrolling: "touch" }}
+      ref={ref}
+    >
+      {children}
+    </div>
+  );
 };
 
 export const Tab = ({
@@ -18,11 +32,15 @@ export const Tab = ({
   href,
   onClick,
   children,
+  className,
+  activeStyle = "underline",
 }: {
   active?: boolean;
   href?: string;
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   children: ReactNode;
+  className?: string;
+  activeStyle?: "underline" | "color";
 }) => {
   return (
     <>
@@ -30,11 +48,11 @@ export const Tab = ({
         <>
           <Link
             href={href}
-            className={`relative flex justify-center py-3 ${active ? "font-bold" : "text-color-secondary"}`}
+            className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === "color" ? "text-bmain" : "font-bold") : "text-color-secondary"} ${className}`}
           >
             {children}
-            {active && (
-              <div className="absolute bottom-0 w-12 h-1 bg-bmain left-1/2 -translate-x-1/2 rounded-full"></div>
+            {active && activeStyle === "underline" && (
+              <div className="absolute bottom-0.5 left-0.5 right-0 h-1 bg-bmain rounded-full"></div>
             )}
           </Link>
         </>
@@ -44,11 +62,11 @@ export const Tab = ({
             e.preventDefault();
             if (onClick) onClick(e);
           }}
-          className={`relative flex justify-center py-3 ${active ? "font-bold" : "text-color-secondary"}`}
+          className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === "color" ? "text-bmain" : "font-bold") : "text-color-secondary"} ${className}`}
         >
           {children}
-          {active && (
-            <div className="absolute bottom-0 w-12 h-1 bg-bmain left-1/2 -translate-x-1/2 rounded-full"></div>
+          {active && activeStyle === "underline" && (
+            <div className="absolute bottom-0.5 left-0.5 right-0.5 h-1 bg-bmain rounded-full"></div>
           )}
         </button>
       )}

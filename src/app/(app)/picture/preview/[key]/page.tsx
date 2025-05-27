@@ -48,13 +48,45 @@ export async function generateMetadata({
         },
       ],
       siteName: "SimPictures",
-      publishedTime: pictureRes.created_at,
-      author: pictureRes.user_username,
       locale: "en_US",
       license: pictureRes.usage_outside
         ? "https://creativecommons.org/licenses/by-nd/4.0/"
         : "All Rights Reserved",
+      type: "article",
     },
+    article: {
+      publishedTime: picture.created_at,
+      author: picture.user_username,
+    }
+  };
+}
+
+export async function generateViewport({
+  params,
+}: {
+  params: Promise<{ key: string }>;
+}) {
+  if (!isValidUUID((await params).key))
+    return {
+      themeColor: "#1DA4DE",
+    };
+
+  const client = await pgConnect();
+  const picture = (
+    await client.query(
+      `SELECT id, moderation_status, is_published, accent_color FROM pictures WHERE preview_uuid = $1`,
+      [(await params).key],
+    )
+  ).rows[0];
+  if (!picture || picture.moderation_status === "rejected")
+    return {
+      themeColor: "#1DA4DE",
+    };
+
+  if (picture && picture.is_published) redirect("/picture/" + picture.id);
+
+  return {
+    themeColor: "#"+picture.accent_color,
   };
 }
 
@@ -84,6 +116,7 @@ export default async function PicturePage({
           isPublished="unpublished"
           multiplePictures={false}
           previewId={(await params).key}
+          listStyle="list"
         />
       </>
     );

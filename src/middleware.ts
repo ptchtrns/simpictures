@@ -2,8 +2,6 @@ import { get } from "@vercel/edge-config";
 import { cookies } from "next/headers";
 import { NextResponse, NextRequest } from "next/server";
 
-const requestCounts = new Map<string, number>();
-
 export default async function testing(request: NextRequest) {
   const isTesting = process.env.TESTING === "TRUE";
 
@@ -26,6 +24,10 @@ export default async function testing(request: NextRequest) {
 
   if (!isTesting || path === "/testing") return NextResponse.next();
 
+  const authHeader = request.headers.get('authorization');
+  if (authHeader === `Bearer ${process.env.CRON_SECRET}`)
+    return NextResponse.next();
+
   const cookieStore = await cookies();
   const token = cookieStore.get("testing_token")?.value;
 
@@ -35,19 +37,6 @@ export default async function testing(request: NextRequest) {
 
   if (!tokens.includes(token))
     return NextResponse.redirect(new URL("/testing", request.url));
-
-  const count = requestCounts.get(token) || 0;
-  requestCounts.set(token, count + 1);
-  if (count % 50 === 0)
-    console.log(`Token ${token} has made ${count} requests`);
-
-  /*   const response = NextResponse.next({
-    request: {
-      headers: request.headers,
-    },
-  });
-
-  response.headers.set('x-current-path', request.nextUrl.pathname); */
 
   return NextResponse.next();
 }

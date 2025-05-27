@@ -11,8 +11,10 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const picture: pgFullPicture = await getFullPictureData((await params).id);
-  if (!picture)
+  const picture: pgFullPicture = (
+    await getFullPictureData([Number((await params).id)])
+  )[0];
+  if (!picture || picture.is_published === false)
     return {
       title: `Picture not found`,
     };
@@ -35,14 +37,14 @@ export async function generateMetadata({
     keywords.push(picture.aircraft_registration);
   picture.addons.forEach((addon) => keywords.push(addon.name));
   return {
-    title: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
+    title: `${picture.aircraft_registration || picture.aircraft_code} ${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ?? picture.location_string}`,
     author: picture.user_username,
     description: picture.description,
     keywords: keywords,
     openGraph: {
       title: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
       description: picture.description,
-      url: "https://app.simpictures.com/picture/" + picture.id, // Replace with the actual URL
+      url: "https://simpictures.com/picture/" + picture.id, // Replace with the actual URL
       images: [
         {
           url: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
@@ -53,13 +55,34 @@ export async function generateMetadata({
         },
       ],
       siteName: "SimPictures",
-      publishedTime: picture.created_at,
-      author: picture.user_username,
       locale: "en_US",
       license: picture.usage_outside
         ? "https://creativecommons.org/licenses/by-nd/4.0/"
         : "All Rights Reserved",
+      type: "article",
     },
+    article: {
+      publishedTime: picture.created_at,
+      author: picture.user_username,
+    }
+  };
+}
+
+export async function generateViewport({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const picture: pgFullPicture = (
+    await getFullPictureData([Number((await params).id)])
+  )[0];
+  if (!picture)
+    return {
+      themeColor: "#1DA4DE",
+    };
+
+  return {
+    themeColor: "#"+picture.accent_color,
   };
 }
 
@@ -81,6 +104,7 @@ export default async function PicturePage({
         <ListPictures
           filter={JSON.stringify({ id: (await params).id })}
           multiplePictures={false}
+          listStyle="list"
         />
       </>
     );

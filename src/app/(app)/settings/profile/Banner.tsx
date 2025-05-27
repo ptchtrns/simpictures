@@ -337,7 +337,7 @@ const BannerPart = forwardRef(
           </div>
           <div className="inline-block align-top md:pl-6 w-full md:w-1/2 xl:w-2/3">
             <input type="hidden" name="bannerType" value={bannerMode} />
-            <Tabs className="mb-4">
+            <Tabs className="mb-2" gap={3}>
               <Tab
                 onClick={() => handleBannerSelect("color")}
                 active={bannerMode === "color"}

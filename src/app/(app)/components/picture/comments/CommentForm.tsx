@@ -12,6 +12,7 @@ import {
   useActionState,
   Dispatch,
   SetStateAction,
+  useRef,
 } from "react";
 
 import TextareaAutosize from "react-textarea-autosize";
@@ -19,6 +20,14 @@ import { CommentFormContext } from "./ListComments";
 import { pgComment } from "@/app/types/data/pgComment";
 import FormMessage from "@/app/components/FormMessage";
 import handleSubmit from "@/lib/submitWrapper";
+import { AuthContext } from "../../AuthWrapper";
+import Image from "next/image";
+import { pfpWithPreview } from "@/lib/profileImages";
+
+import EmojiPicker, { EmojiClickData, Theme } from "emoji-picker-react";
+import { faFaceSmileBeam } from "@fortawesome/free-regular-svg-icons";
+import useClickOutside from "@/lib/useClickOutside";
+import { ThemeContext } from "@/app/components/ThemeWrapper";
 
 type CommentFormStateType = {
   comment: pgComment | null;
@@ -39,6 +48,7 @@ export default function CommentForm({
   data: pgComment[];
   setData: Dispatch<SetStateAction<pgComment[]>>;
 }) {
+  const { user } = useContext(AuthContext);
   const initialState: CommentFormStateType = useMemo(() => {
     return {
       // initial messages state
@@ -49,8 +59,38 @@ export default function CommentForm({
 
   const commentFormContext = useContext(CommentFormContext);
 
+  const { themeState } = useContext(ThemeContext);
+
   const [state, formAction] = useActionState(createEditComment, initialState);
   const [commentValue, setCommentValue] = useState("");
+  const [emojiPickerVisible, setEmojiPickerVisible] = useState(false);
+
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const handleEmojiClick = (emojiObject: EmojiClickData) => {
+    if (textareaRef.current) {
+      const { selectionStart, selectionEnd } = textareaRef.current;
+      const newText =
+        commentValue.slice(0, selectionStart) +
+        emojiObject.emoji +
+        commentValue.slice(selectionEnd);
+      setCommentValue(newText);
+
+      // Update the cursor position
+      setTimeout(() => {
+        textareaRef.current!.selectionStart =
+          textareaRef.current!.selectionEnd =
+            selectionStart + emojiObject.emoji.length;
+      }, 0);
+    }
+  };
+
+  const emojiButtonRef = useRef(null);
+  const emojiMenuRef = useRef(null);
+  useClickOutside(
+    () => setEmojiPickerVisible(false),
+    [emojiButtonRef, emojiMenuRef],
+  );
 
   const updateComments = useCallback(
     (newComment: pgComment) => {
@@ -136,35 +176,54 @@ export default function CommentForm({
         id="reply_to_id"
         value={commentFormContext.replyTo ? commentFormContext.replyTo.id : ""}
       />
-      <div className="mx-3">
-        <span className="">
+      <div className="mt-2">
+        <div className="flex flex-col sm:flex-row gap-1 md:gap-4">
+          <div>
+            Comment as&nbsp;&nbsp;
+            <div className="relative w-5 h-5 rounded-full inline-block align-middle">
+              <Image
+                {...pfpWithPreview(
+                  user?.pfp || "",
+                  user?.pfp_preview_hash || "",
+                )}
+                fill
+                alt="profile picture"
+                quality={20}
+                className="rounded-full"
+              />
+            </div>
+            &nbsp;&nbsp;
+            <span>{user?.username}</span>
+          </div>
           {commentFormContext.replyTo && (
-            <button
-              onClick={() => commentFormContext.setReplyTo(null)}
-              className="text-color-secondary"
-            >
-              Replying to {commentFormContext.replyTo.user_username}{" "}
-              <FontAwesomeIcon icon={faXmark} />
-            </button>
+            <div>
+              <button
+                onClick={() => commentFormContext.setReplyTo(null)}
+                className="text-color-secondary"
+              >
+                Replying to {commentFormContext.replyTo.user_username}{" "}
+                <FontAwesomeIcon icon={faXmark} />
+              </button>
+            </div>
           )}
-        </span>
-        <span className="">
           {commentFormContext.editId && (
-            <button
-              onClick={() => {
-                commentFormContext.setEditId("");
-                commentFormContext.setEditText("");
-              }}
-              className="text-color-secondary"
-            >
-              Editing a comment <FontAwesomeIcon icon={faXmark} />
-            </button>
+            <div>
+              <button
+                onClick={() => {
+                  commentFormContext.setEditId("");
+                  commentFormContext.setEditText("");
+                }}
+                className="text-color-secondary"
+              >
+                Editing a comment <FontAwesomeIcon icon={faXmark} />
+              </button>
+            </div>
           )}
-        </span>
-        <div className="flex flex-row items-start mt-4 with-rounded with-border with-background">
+        </div>
+        <div className="relative bg-bw6 dark:bg-bw0half flex flex-row items-start mt-3 with-rounded with-border">
           <TextareaAutosize
-            className="bg-transparent grow pl-4 pr-8 py-2 rounded-2xl resize-none outline-none min-h-20"
-            placeholder="Write a comment"
+            className="bg-transparent grow pl-4 pr-8 py-3.5 rounded-xl resize-none outline-none min-h-14"
+            placeholder="Leave a comment..."
             name="comment"
             id="comment"
             value={commentValue}
@@ -174,8 +233,25 @@ export default function CommentForm({
                 commentFormContext.setEditText(e.target.value);
               }
             }}
+            ref={textareaRef}
           />
-          <button className="bg-bmain border-2 border-bd1 rounded-2xl text-white py-3 px-4 m-3">
+          <button
+            type="button"
+            className="p-4 text-color-secondary"
+            onClick={() => setEmojiPickerVisible((prev) => !prev)}
+            ref={emojiButtonRef}
+          >
+            <FontAwesomeIcon icon={faFaceSmileBeam} />
+          </button>
+          {emojiPickerVisible && (
+            <div
+              className="absolute top-[calc(100%+16px)] right-0 z-10"
+              ref={emojiMenuRef}
+            >
+              <EmojiPicker onEmojiClick={handleEmojiClick} theme={themeState == "dark" ? Theme.DARK : Theme.LIGHT} />
+            </div>
+          )}
+          <button className="text-bmain p-4">
             <FontAwesomeIcon icon={faPaperPlane} />
           </button>
         </div>

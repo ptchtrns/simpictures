@@ -23,6 +23,7 @@ import emailConfirmTemplate from "../emailTemplates/emailConfirm.html";
 import passwordResetTemplate from "../emailTemplates/passwordReset.html";
 import pictureAcceptedTemplate from "../emailTemplates/pictureAccepted.html";
 import pictureRejectedTemplate from "../emailTemplates/pictureRejected.html";
+import pictureHighlightedTemplate from "../emailTemplates/pictureHighlighted.html";
 import commentTemplate from "../emailTemplates/comment.html";
 import replyTemplate from "../emailTemplates/reply.html";
 import pictureLikesTemplate from "../emailTemplates/pictureLikes.html";
@@ -193,6 +194,48 @@ export async function sendSubmissionRejectionEmail(
         },
       ],
       subject: "Your picture got rejected",
+      htmlbody: htmlContent,
+    })
+    .catch((error: Error) => console.log("E-mail send error: " + error));
+}
+
+export async function sendPictureHighlightedEmail(
+  email: string,
+  username: string,
+  imageSrc: string,
+) {
+  // Define the dynamic content
+  const replacements = {
+    username,
+    imageSrc,
+  };
+
+  const htmlContent = ejs.render(pictureHighlightedTemplate, replacements);
+
+  if (!process.env.ZEPTOMAIL_URL || !process.env.ZEPTOMAIL_TOKEN) {
+    return console.log("No zeptomail token or url");
+  }
+
+  const client = new SendMailClient({
+    url: process.env.ZEPTOMAIL_URL,
+    token: process.env.ZEPTOMAIL_TOKEN,
+  });
+
+  client
+    .sendMail({
+      from: {
+        address: "notifications@simpictures.com",
+        name: "SimPictures",
+      },
+      to: [
+        {
+          email_address: {
+            address: email,
+            name: username,
+          },
+        },
+      ],
+      subject: "Your picture got highlighted",
       htmlbody: htmlContent,
     })
     .catch((error: Error) => console.log("E-mail send error: " + error));

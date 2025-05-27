@@ -17,10 +17,12 @@ import { imageSizes } from "@/lib/imageSizes";
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
 import { Readable } from "stream";
-import sendSNS from "@/lib/sendSNS";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import handleValidationError from "@/lib/handleValidationError";
-import analyzeImageForModeration from "@/lib/rekognitionControl";
+import { analyzeImageForModeration } from "@/lib/rekognitionControl";
+import getAccentColor from "@/lib/getAccentColor";
+import discordLogger from "@/lib/discordLogger";
+import axios from "axios";
 
 type CroppedAreaPixels = {
   width: number;
@@ -459,6 +461,8 @@ export async function uploadPicture(
       return { ...newState };
     }
 
+    const accentColor = await getAccentColor(fileBufferFullPicture);
+
     // Create uint8ClampedArray and blurHash
     const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
     const blurHash = encode(
@@ -504,9 +508,10 @@ export async function uploadPicture(
             image,
             description,
             is_published,
-            inappropriate_detected
+            inappropriate_detected,
+            accent_color
           )
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
           RETURNING id
         `,
         [
@@ -533,6 +538,7 @@ export async function uploadPicture(
           description,
           false, // is_published
           inappropriateDetected,
+          accentColor,
         ],
       ),
     ]);
@@ -552,8 +558,24 @@ export async function uploadPicture(
 
     logger.info(`${user.username} | picture_submit`);
 
-    // send SNS notification
-    await sendSNS("picture_submitted", "Picture submitted: " + user.username);
+    await discordLogger("New submission", `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a picture`)
+
+    // Add submission to queue channel in discord
+    await axios.post(
+      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${queryResult.rows[0]["id"]}`,
+      null,
+      {
+        headers: {
+          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
+        }
+      }
+    )
+    .then(response => {
+      console.log('Success:', response.data);
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
 
     newState.message = "OK";
 

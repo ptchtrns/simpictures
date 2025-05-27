@@ -24,7 +24,6 @@ export interface pgUser {
   created_at: Date;
   username: string;
   status: "unverified" | "banned" | "normal" | "moderator";
-  email: string;
   banner: string;
   banner_preview_hash: string;
   quick_bio: string;

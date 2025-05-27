@@ -9,7 +9,7 @@ import pgConnect from "@/lib/pgConnect";
 
 /**
  *
- * A function, which checks whether a user is authorised or not
+ * A function, which creates a session and logs a user in
  *
  * @returns false or _id
  */

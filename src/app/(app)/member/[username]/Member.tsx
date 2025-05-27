@@ -16,23 +16,40 @@ import {
   RoundedButton,
   RoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
-import { faCheck, faEnvelope, faLink } from "@fortawesome/free-solid-svg-icons";
+import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import Modal from "@/app/components/Modal";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
 import {
-  faBluesky,
-  faFacebook,
-  faLinkedin,
-  faPinterest,
-  faReddit,
-  faTelegram,
-  faThreads,
-  faTwitter,
-  faWhatsapp,
-} from "@fortawesome/free-brands-svg-icons";
-import { useEffect, useRef, useState } from "react";
+  createContext,
+  Dispatch,
+  SetStateAction,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { pgUser } from "@/app/types/data/pgUser";
+import ShareLinkComponent from "@/app/components/ShareLinkComponent";
+import MemberTabs from "./MemberTabs";
+import { AuthContext } from "../../components/AuthWrapper";
+
+export const MemberTabsContext = createContext<{
+  listOption: "newest" | "highlighted" | "unpublished";
+  setListOption: Dispatch<
+    SetStateAction<"newest" | "highlighted" | "unpublished">
+  >;
+  listStyle: "list" | "masonry";
+  setListStyle: Dispatch<SetStateAction<"list" | "masonry">>;
+  triggerResetFetch: () => void;
+  showUnpublished: boolean;
+}>({
+  listStyle: "masonry",
+  setListStyle: () => {},
+  listOption: "newest",
+  setListOption: () => {},
+  triggerResetFetch: () => {},
+  showUnpublished: false,
+});
 
 const Member = ({
   userObject,
@@ -44,7 +61,6 @@ const Member = ({
   const [shareModal, setShareModal] = useState(false);
   const [displayLinkCopiedMessage, setDisplayLinkCopiedMessage] =
     useState(false);
-  const urlInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (displayLinkCopiedMessage) {
       const timer = setTimeout(() => setDisplayLinkCopiedMessage(false), 1000);
@@ -52,100 +68,35 @@ const Member = ({
     }
   }, [displayLinkCopiedMessage]);
 
+  const [listOption, setListOption] = useState<
+    "newest" | "highlighted" | "unpublished"
+  >("newest");
+  const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
+
+  const resetFetchRef = useRef<() => void>(() => {});
+
+  const handleResetFetch = (resetFetch: () => void) => {
+    resetFetchRef.current = resetFetch;
+  };
+
+  const triggerResetFetch = () => {
+    if (resetFetchRef.current) {
+      resetFetchRef.current();
+    }
+  };
+
+  const user = useContext(AuthContext).user;
+
   return (
     <>
       <Modal isOpen={shareModal} setIsOpen={setShareModal}>
         <h2>Share</h2>
         <div className="my-4">
-          <StyledInput
-            ref={urlInputRef}
-            label="Address"
-            className="block"
-            type="text"
-            placeholder="URL"
-            id={`URL-${userObject.username}`}
-            name="URL"
-            value={`https://app.simpictures.com/member/${userObject.username}`}
-            icon={faLink}
-            onFocus={(e) => {
-              e.target.select();
-              navigator.clipboard.writeText(
-                `https://app.simpictures.com/member/${userObject.username}`,
-              );
-              setDisplayLinkCopiedMessage(true);
-            }}
-            inputMode="none"
-            noBottomMargin
+          <ShareLinkComponent
+            id={`member`}
+            url={`https://simpictures.com/member/${userObject.username}`}
+            shareText={`Check out ${userObject.username} on SimPictures!`}
           />
-          <div className="h-2">
-            {displayLinkCopiedMessage && (
-              <span className="text-greener font-bold">Link copied!</span>
-            )}
-          </div>
-          <div className="mt-4 mb-2">
-            <label className="block">Share</label>
-          </div>
-          <div className="flex gap-2 md:gap-4 flex-wrap">
-            <RoundedButtonLink
-              href={`https://www.facebook.com/sharer/sharer.php?u=${`https://app.simpictures.com/member/${userObject.username}`}`}
-              isExternal
-              icon={faFacebook}
-            />
-            <RoundedButtonLink
-              href={`https://bsky.app/intent/compose?text=Check%20this%20out!%20${`https://app.simpictures.com/member/${userObject.username}`}`}
-              isExternal
-              icon={faBluesky}
-            />
-            <RoundedButtonLink
-              href={`https://twitter.com/intent/tweet?url=${`https://app.simpictures.com/member/${userObject.username}`}&text=Check%20this%20out!`}
-              isExternal
-              icon={faTwitter}
-            />
-            <RoundedButtonLink
-              href={`https://threads.net/intent/post?text=Check%20this%20out!%20${`https://app.simpictures.com/member/${userObject.username}`}`}
-              isExternal
-              icon={faThreads}
-            />
-            <RoundedButtonLink
-              href={`https://www.linkedin.com/sharing/share-offsite/?url=${`https://app.simpictures.com/member/${userObject.username}`}`}
-              isExternal
-              icon={faLinkedin}
-            />
-            <RoundedButtonLink
-              href={`https://api.whatsapp.com/send?text=Check%20this%20out:%20${`https://app.simpictures.com/member/${userObject.username}`}`}
-              isExternal
-              icon={faWhatsapp}
-            />
-            <RoundedButtonLink
-              href={`https://www.reddit.com/submit?url=${`https://app.simpictures.com/member/${userObject.username}`}&title=Check%20this%20out!`}
-              isExternal
-              icon={faReddit}
-            />
-            <RoundedButtonLink
-              href={`https://t.me/share/url?url=${`https://app.simpictures.com/member/${userObject.username}`}&text=Check%20this%20out!`}
-              isExternal
-              icon={faTelegram}
-            />
-            <RoundedButtonLink
-              href={`https://pinterest.com/pin/create/button/?url=${`https://app.simpictures.com/member/${userObject.username}`}&media=${`https://app.simpictures.com/member/${userObject.username}`}/image.jpg&description=Check%20this%20out!`}
-              isExternal
-              icon={faPinterest}
-            />
-            <RoundedButtonLink
-              href={`mailto:?subject=Check%20this%20out!&body=${`https://app.simpictures.com/member/${userObject.username}`}`}
-              isExternal
-              icon={faEnvelope}
-            />
-            <RoundedButton
-              icon={faLink}
-              onClick={() => {
-                navigator.clipboard.writeText(
-                  `https://app.simpictures.com/member/${userObject.username}`,
-                );
-                setDisplayLinkCopiedMessage(true);
-              }}
-            />
-          </div>
         </div>
         <StyledButton
           text="Ok"
@@ -157,7 +108,7 @@ const Member = ({
       </Modal>
       <div className="">
         {/* <MemberData user={JSON.stringify(userObject)} sameUserMode={sameUserMode} /> */}
-        <div className="block-element with-border mb-6">
+        <div className="block-element with-border">
           <div className="relative z-[0]">
             <div className="relative">
               <div
@@ -336,10 +287,28 @@ const Member = ({
             </div>
           </div>
         </div>
-        <ListPictures
-          filter={JSON.stringify({ user_id: userObject.id })}
-          isPublished="all"
-        />
+        <MemberTabsContext.Provider
+          value={{
+            listOption,
+            setListOption,
+            listStyle,
+            setListStyle,
+            triggerResetFetch,
+            showUnpublished: user?.status === "moderator" || sameUserMode,
+          }}
+        >
+          <MemberTabs />
+          <ListPictures
+            filter={JSON.stringify({ user_id: userObject.id })}
+            isPublished={
+              listOption === "unpublished" ? "unpublished" : "published"
+            }
+            listStyle={listStyle}
+            setListStyle={setListStyle}
+            highlighted={listOption === "highlighted"}
+            onResetFetch={handleResetFetch}
+          />
+        </MemberTabsContext.Provider>
       </div>
     </>
   );

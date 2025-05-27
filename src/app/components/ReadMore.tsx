@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, ReactNode } from "react";
 
 interface ReadMoreProps {
-  children: React.ReactNode;
+  children: ReactNode;
   maxLines: number;
+  onToggle?: () => void;
 }
 
 /**
@@ -13,7 +14,7 @@ interface ReadMoreProps {
  * @returns
  */
 
-const ReadMore: React.FC<ReadMoreProps> = ({ children, maxLines }) => {
+const ReadMore = ({ children, maxLines, onToggle }: ReadMoreProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showToggle, setShowToggle] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -46,7 +47,10 @@ const ReadMore: React.FC<ReadMoreProps> = ({ children, maxLines }) => {
     };
   }, [children, maxLines]);
 
-  const toggleContent = () => setIsExpanded(!isExpanded);
+  const toggleContent = () => {
+    setIsExpanded(!isExpanded);
+    if (onToggle) onToggle();
+  };
 
   return (
     <div>

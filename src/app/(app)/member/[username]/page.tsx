@@ -66,7 +66,7 @@ export async function generateMetadata({
       username: userObject.username,
       title: userObject.username,
       description: userObject.quick_bio,
-      url: "https://app.simpictures.com/member/" + userObject.username, // Replace with the actual URL
+      url: "https://simpictures.com/member/" + userObject.username, // Replace with the actual URL
       siteName: "SimPictures",
       locale: "en_US",
     },

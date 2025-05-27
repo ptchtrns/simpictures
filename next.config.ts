@@ -1,6 +1,8 @@
 import { NextConfig } from "next";
+import createMDX from "@next/mdx";
 
 const nextConfig: NextConfig = {
+  pageExtensions: ["md", "mdx", "ts", "tsx"],
   webpack: (config) => {
     config.resolve.fallback = {
       "mongodb-client-encryption": false,
@@ -13,6 +15,26 @@ const nextConfig: NextConfig = {
     });
 
     return config;
+  },
+  async redirects() {
+    return [
+      {
+        source: "/docs",
+        destination: "/docs/about",
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "app.simpictures.com",
+          },
+        ],
+        destination: "https://simpictures.com/:path*",
+        permanent: true,
+      },
+    ];
   },
   images: {
     remotePatterns: [
@@ -40,9 +62,20 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "vatsim-my.nyc3.digitaloceanspaces.com", // vatsim event images
+        port: "",
+        pathname: "/events/**",
+      },
     ],
   },
   serverExternalPackages: ["pino", "pino-mongodb"],
 };
 
-module.exports = nextConfig;
+const withMDX = createMDX({
+  // Add markdown plugins here, as desired
+  // components: useMDXComponents(),
+});
+
+export default withMDX(nextConfig);

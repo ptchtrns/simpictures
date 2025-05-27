@@ -125,7 +125,7 @@ export default function CommentDisplay({ comment }: { comment: string }) {
                   <SmallRoundedButtonLink
                     icon={regularFaHeart}
                     href="/auth/"
-                    className="with-border with-background with-text-color"
+                    className=""
                   />
                 )}
                 <span className="block text-xs text-center text-color-secondary">

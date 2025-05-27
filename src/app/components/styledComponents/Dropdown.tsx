@@ -19,23 +19,18 @@ export const StyledDropwdownMenu = forwardRef<
     children: ReactNode;
     showMenu: boolean;
     setShowMenu: Dispatch<SetStateAction<boolean>>;
-    top?: string;
   }
->(({ children, showMenu, setShowMenu, top }, ref) => { /* eslint-disable-line @typescript-eslint/no-unused-vars */
+>(({ children, showMenu, setShowMenu }, ref) => { /* eslint-disable-line @typescript-eslint/no-unused-vars */
   return (
-    <>
-      <div
-        {...(ref && { ref })}
-        id="userMenu"
-        className={`absolute ${
-          top ? "top-" + top : "top-16"
-        } right-0 w-60 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden p-3 z-10 ${
-          showMenu ? "" : "hidden"
-        }`}
-      >
-        {children}
-      </div>
-    </>
+    <div
+      {...(ref && { ref })}
+      id="userMenu"
+      className={`shadow absolute top-[calc(100%+0.5rem)] right-0 w-64 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden p-1.5 z-20 ${
+        showMenu ? "" : "hidden"
+      }`}
+    >
+      {children}
+    </div>
   );
 });
 StyledDropwdownMenu.displayName = "StyledDropwdownMenu";

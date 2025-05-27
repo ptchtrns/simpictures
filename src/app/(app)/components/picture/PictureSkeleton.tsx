@@ -24,9 +24,10 @@ export default function PictureSkeleton({
         ></div>
       )}
       <div>
-        <div className="px-6 py-4">
-          <div className="h-12 background-color-secondary w-full rounded-xl mb-4 animate-pulse"></div>
-          <div className="h-24 background-color-secondary w-full rounded-xl animate-pulse"></div>
+        <div className="px-6 py-4 grid lg:grid-cols-2 2xl:grid-cols-3 gap-4">
+          <div className="h-24 background-color-secondary w-full rounded-xl with-rounded animate-pulse"></div>
+          <div className="h-24 background-color-secondary w-full rounded-xl with-rounded animate-pulse"></div>
+          <div className="h-24 background-color-secondary w-full rounded-xl with-rounded animate-pulse"></div>
         </div>
       </div>
     </>

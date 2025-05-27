@@ -696,11 +696,7 @@ export default function MetadataPart() {
                 required
               >
                 This content complies with{" "}
-                <StyledLink
-                  href="https://simpictures.com/docs/guidelines"
-                  withIcon
-                  isExternal
-                >
+                <StyledLink href="/docs/guidelines" withIcon isExternal>
                   Guidelines
                 </StyledLink>{" "}
               </Checkbox>

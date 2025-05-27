@@ -7,6 +7,7 @@ import {
   faDatabase,
   faPlane,
   faClockRotateLeft,
+  faToolbox,
 } from "@fortawesome/free-solid-svg-icons";
 import { StyledVerticalMenuButtonLink } from "@/app/components/styledComponents/NavigationBar";
 import MenuViewWrapper from "@/app/components/MenuViewWrapper";
@@ -46,6 +47,12 @@ export default function RootLayout({
           isExternal={false}
         />
         <div className="mt-4 mb-2 font-bold">External services</div>
+        <StyledVerticalMenuButtonLink
+          href="https://app.appsmith.com/app/simpictures/dashboard-67a18669944aad43d16e89c5"
+          text="Appsmith"
+          icon={faToolbox}
+          isExternal={true}
+        />
         <StyledVerticalMenuButtonLink
           href="https://simpictures.atlassian.net/jira/servicedesk/projects/SPS/queues/custom/1"
           text="JSM"

@@ -151,19 +151,11 @@ export default function SignUpForm() {
           required
         >
           I agree to{" "}
-          <StyledLink
-            href="https://simpictures.com/docs/terms"
-            withIcon
-            isExternal
-          >
+          <StyledLink href="/docs/terms" withIcon isExternal>
             Terms and Conditions
           </StyledLink>{" "}
           and{" "}
-          <StyledLink
-            href="https://simpictures.com/docs/privacy"
-            withIcon
-            isExternal
-          >
+          <StyledLink href="/docs/privacy" withIcon isExternal>
             Privacy Policy
           </StyledLink>
         </Checkbox>

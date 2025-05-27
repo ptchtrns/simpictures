@@ -22,6 +22,15 @@ export default function UploadPart() {
   const [crop, setCrop] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [zoom, setZoom] = useState<number>(1);
 
+  const [lineWidth, setLineWidth] = useState(0);
+
+  const setHorizontalLine = () => {
+    const el = document.querySelector('div.reactEasyCrop_CropArea.reactEasyCrop_CropAreaGrid');
+    if (el) {
+      setTimeout(() => setLineWidth(el.clientWidth / 3), 5);
+    }
+  }
+
   const [isDragging, setIsDragging] = useState(false);
 
   const onDrop = useCallback(
@@ -137,8 +146,22 @@ export default function UploadPart() {
             aspect={ratio}
             onCropChange={setCrop}
             onCropComplete={onCropComplete}
+            onCropAreaChange={() => setHorizontalLine()}
             onZoomChange={setZoom}
-            zoomSpeed={0.08}
+            zoomSpeed={0.07}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              height: '1px',
+              backgroundColor: 'rgba(255, 255, 255, 0.8)',
+              zIndex: 10,
+              pointerEvents: 'none',
+              width: `${lineWidth}px`
+            }}
           />
         </div>
       </div>

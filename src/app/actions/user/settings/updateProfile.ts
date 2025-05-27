@@ -16,7 +16,7 @@ import logger from "@/lib/logger";
 import { Readable } from "stream";
 import handleValidationError from "@/lib/handleValidationError";
 import resetFields from "@/lib/resetFields";
-import analyzeImageForModeration from "@/lib/rekognitionControl";
+import { analyzeImageForModeration } from "@/lib/rekognitionControl";
 import { PoolClient } from "pg";
 import CheckAuth from "@/lib/types/CheckAuth";
 

@@ -9,7 +9,6 @@ import StyledInput from "@/app/components/styledComponents/StyledInput";
 import Actions from "./Actions";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import CheckAuth from "@/lib/types/CheckAuth";
-import PictureSharingForm from "./PictureSharing";
 import pgConnect from "@/lib/pgConnect";
 
 export default async function Page() {
@@ -31,8 +30,6 @@ export default async function Page() {
 
   return (
     <>
-      <h2 className="text-xl font-bold mb-2">Picture sharing</h2>
-      <PictureSharingForm sharing={userData.sharing as boolean} />
       <h2 className="text-xl font-bold mb-2">E-mail</h2>
       <StyledInput
         label="Your e-mail"

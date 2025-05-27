@@ -46,6 +46,7 @@ export default async function getFullUnpublishedPictureData(id: string) {
       arrival.gps_code AS arrival_airport_icao, 
       arrival.name AS arrival_airport_name,
       picture.description,
+      picture.accent_color,
       picture.preview_uuid,
       picture.allow_appeals,
       moderator.username AS moderator_username,

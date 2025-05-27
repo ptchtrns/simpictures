@@ -4,9 +4,8 @@ import { pgFullPicture } from "@/app/types/data/pgPicture";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import pgConnect from "@/lib/pgConnect";
 
-export default async function getFullPictureData(id: string) {
+export default async function getFullPictureData(id: number[]) {
   const client = await pgConnect();
-
   const user = await internal_checkAuth();
 
   // Build base query
@@ -31,19 +30,38 @@ export default async function getFullPictureData(id: string) {
       location.gps_code AS location_airport_icao, 
       location.name AS location_airport_name, 
       airline.name AS airline_name,
+      airline.callsign AS airline_callsign,
       aircraft.name AS aircraft_name, 
+      aircraft.code AS aircraft_code, 
       picture.aircraft_registration,
       picture.flight_time,
       picture.flight_distance, 
       picture.flight_number,
       departure.gps_code AS departure_airport_icao, 
       departure.name AS departure_airport_name,
+      departure.municipality AS departure_airport_municipality,
       arrival.gps_code AS arrival_airport_icao, 
       arrival.name AS arrival_airport_name,
+      arrival.municipality AS arrival_airport_municipality,
       picture.description,
+      picture.accent_color,
       COALESCE(comment_counts.comment_count, 0) AS comment_count, 
       COALESCE(like_counts.like_count, 0) AS like_count, 
-      COALESCE(jsonb_agg(jsonb_build_object('id', addons.id, 'name', addons.name)) FILTER (WHERE addons.id IS NOT NULL), '[]'::jsonb) AS addons,
+      COALESCE(
+        jsonb_agg(
+          DISTINCT jsonb_build_object('id', addons.id, 'name', addons.name)
+        ) FILTER (WHERE addons.id IS NOT NULL), '[]'::jsonb
+      ) AS addons,
+      COALESCE(
+        jsonb_agg(
+          DISTINCT jsonb_build_object(
+            'id',               liked_users.id,
+            'username',         liked_users.username,
+            'pfp',              liked_users.pfp,
+            'pfp_preview_hash', liked_users.pfp_preview_hash
+          )
+        ) FILTER (WHERE liked_users.id IS NOT NULL), '[]'::jsonb
+      ) AS liked_users,
       moderator.username AS moderator_username,
       moderator.pfp AS moderator_pfp,
       moderator.pfp_preview_hash AS moderator_pfp_preview_hash,
@@ -51,7 +69,12 @@ export default async function getFullPictureData(id: string) {
         SELECT 1
         FROM picture_likes
         WHERE picture_likes.picture_id = picture.id AND picture_likes.user_id = $1
-      ) AS is_liked
+      ) AS is_liked,
+      EXISTS (
+        SELECT 1
+        FROM highlighted_pictures
+        WHERE highlighted_pictures.picture_id = picture.id
+      ) AS is_highlighted
   `;
 
   // Add conditional fields for screeners
@@ -87,18 +110,24 @@ export default async function getFullPictureData(id: string) {
       FROM addons_pictures_relations
       INNER JOIN addons ON addons_pictures_relations.addon_id = addons.id
     ) AS addons ON picture.id = addons.picture_id
+    LEFT JOIN (
+      SELECT picture_likes.picture_id, users.id, users.username, users.pfp, users.pfp_preview_hash
+      FROM picture_likes
+      INNER JOIN users ON picture_likes.user_id = users.id
+    ) AS liked_users ON picture.id = liked_users.picture_id
     LEFT JOIN users AS moderator ON picture.moderation_responsible = moderator.id
-    WHERE picture.id = $2
+    WHERE picture.id = ANY($2)
     GROUP BY picture.id, usr.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name, 
         airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code, 
         departure.name, arrival.id, arrival.gps_code, arrival.name, comment_counts.comment_count, 
         like_counts.like_count, moderator.id
+    ORDER BY array_position($2, picture.id)
   `;
 
   // Execute query
-  const fullPictureObject: pgFullPicture = (
+  const fullPictureObject: pgFullPicture[] = (
     await client.query(query, [user?.id, id])
-  ).rows[0];
+  ).rows;
 
   return fullPictureObject;
 }

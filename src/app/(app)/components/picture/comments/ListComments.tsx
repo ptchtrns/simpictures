@@ -1,7 +1,6 @@
 "use client";
 
-import { faAngleDown, faComment } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
 import CommentForm from "./CommentForm";
 import {
   useEffect,
@@ -80,18 +79,7 @@ export default function ListComments({
   }, [pictureId, skip, commentsNumber, step]);
 
   return (
-    <div className="mt-1">
-      <div className="flex flex-row py-1 px-6">
-        <div className="flex flex-col w-4 mr-4 items-center">
-          <FontAwesomeIcon
-            icon={faComment}
-            className="text-bw2 mt-1 text-color-secondary"
-          />
-        </div>
-        <div className="flex flex-col grow">
-          <span>Comments - {commentsNumber}</span>
-        </div>
-      </div>
+    <div className={`${user ? "mt-2 mb-4" : "mb-3"} mx-6`}>
       <CommentFormContext.Provider
         value={{
           addedReply: addedReply,
@@ -104,8 +92,8 @@ export default function ListComments({
           setEditText: setEditText,
         }}
       >
-        <div className="mt-1">
-          <div className="mx-4">
+        <div className="">
+          <div className="">
             {commentsNumber === 0 && (
               <>
                 <p className="text-color-secondary ml-4 mb-10 mt-6">

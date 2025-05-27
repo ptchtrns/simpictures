@@ -6,10 +6,11 @@ import { z } from "zod";
 import getDistanceBetweenAirports from "@/app/actions/picture/distance";
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
-import sendSNS from "@/lib/sendSNS";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import handleValidationError from "@/lib/handleValidationError";
 import sendNotification from "@/lib/notificationsControl";
+import discordLogger from "@/lib/discordLogger";
+import axios from "axios";
 
 /**
  * Accept, reject or request edits for a user's submission
@@ -111,6 +112,23 @@ export default async function submission(
       [submissionMessage, pictureId, allowAppeals, userId],
     );
 
+    // Reject submission in discord queue channel
+    await axios.patch(
+      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${pictureId}&status=rejected`,
+      null,
+      {
+        headers: {
+          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
+        }
+      }
+    )
+    .then(response => {
+      console.log('Success:', response.data);
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
+
     newState.message = "success";
 
     return { ...newState };
@@ -133,6 +151,40 @@ export default async function submission(
       `,
       [userId, pictureId],
     );
+
+    // Accept submission in discord queue channel
+    await axios.patch(
+      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${pictureId}&status=accepted`,
+      null,
+      {
+        headers: {
+          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
+        }
+      }
+    )
+    .then(response => {
+      console.log('Success:', response.data);
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
+
+    // Add picture to discord feed
+    await axios.post(
+      `${process.env.BACKEND_BASE_URL}/discord/feed?id=${pictureId}`,
+      null,
+      {
+        headers: {
+          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
+        }
+      }
+    )
+    .then(response => {
+      console.log('Success:', response.data);
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
 
     newState.message = "success";
 
@@ -287,11 +339,7 @@ export default async function submission(
     logger.info(
       `${user.username} | picture_accepted | picture_id ${pictureId}`,
     );
-    // send SNS notification
-    await sendSNS(
-      "picture_accepted",
-      `Picture (${pictureId}) submitted by (${byUser.username}) accepted by (${user.username})`,
-    );
+    await discordLogger("Picture accepted", `${user.username} accepted submission #${pictureId} by ${byUser.username}`)
     await sendNotification(
       picture.user_id,
       `/picture/${pictureId}`,
@@ -305,11 +353,7 @@ export default async function submission(
     logger.info(
       `${user.username} | picture_rejected | picture_id ${pictureId}`,
     );
-    // send SNS notification
-    await sendSNS(
-      "picture_rejected",
-      `Picture (${pictureId}) submitted by (${byUser.username}) rejected by (${user.username})`,
-    );
+    await discordLogger("Picture rejected", `${user.username} rejected submission #${pictureId} by ${byUser.username}`)
     // send user notification
     await sendNotification(
       picture.user_id,

@@ -254,6 +254,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
 
   const [visible, setVisible] = useState(false);
   const [isFixed, setIsFixed] = useState(true);
+  const buttonOriginalPositionRef = useRef<HTMLDivElement | null>(null);
 
   // Update visibility when showSubmitButton changes
   useEffect(() => {
@@ -262,11 +263,13 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
 
   useEffect(() => {
     const checkSpaceFromBottom = () => {
-      const bottomSpace =
-        document.documentElement.scrollHeight -
-        window.innerHeight -
-        window.scrollY;
-      setIsFixed(bottomSpace >= 55);
+      if (buttonOriginalPositionRef.current) {
+        const rect = buttonOriginalPositionRef.current.getBoundingClientRect();
+        const isAboveBottom = rect.bottom > window.innerHeight;
+  
+        // Set `isFixed` to true if the bottom edge of the browser is above the button
+        setIsFixed(isAboveBottom);
+      }
     };
 
     checkSpaceFromBottom();
@@ -369,11 +372,11 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
       </p>
       {showSubmitButton && (
         <>
-          <div className={visible && isFixed ? "mt-16" : ""}></div>
+          <div ref={buttonOriginalPositionRef} className={visible && isFixed ? "mt-16" : ""}></div>
           <div
             className={`${
               isFixed ? "fixed" : "block"
-            } bottom-20 md:bottom-6 left-[calc((80+30+6)px*4)] right-[calc((30)px*4)] z-10 transition-transform duration-500 ${
+            } bottom-20 md:bottom-6 left-[calc((80+30+6)px*4)] right-[calc((30)px*4)] z-20 transition-transform duration-500 ${
               visible ? "translate-y-0" : "translate-y-[400%] fixed"
             }`}
           >

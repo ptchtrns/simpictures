@@ -96,15 +96,15 @@ ul {
 }
 
 .btn-round {
-  @apply rounded-full w-10 h-10 relative text-bw2 dark:text-bw3 hover:text-bw0 dark:hover:text-bw4 align-top;
+  @apply rounded-full w-10 h-10 relative text-bw2 dark:text-bw3 hover:text-bw0 dark:hover:text-bw4 group-hover:text-bw0 dark:group-hover:text-bw4 align-top;
 }
 
 .btn-round-sm {
-  @apply rounded-full w-8 h-8 relative text-bw2 dark:text-bw3 hover:text-bw0 dark:hover:text-bw4 align-top;
+  @apply rounded-full w-8 h-8 relative text-bw2 dark:text-bw3 hover:text-bw0 dark:hover:text-bw4 group-hover:text-bw0 dark:group-hover:text-bw4 align-top;
 }
 
 .btn-round-normal {
-  @apply bg-bw6 hover:bg-bw6 dark:bg-bw1 dark:hover:bg-bw1;
+  @apply bg-bw6 hover:bg-bw6 dark:bg-bw0half dark:hover:bg-bw0half;
 }
 
 .btn-round-sm-normal {
@@ -186,23 +186,23 @@ textarea::placeholder {
 }
 
 .with-border {
-  @apply outline-none border border-bw5 dark:border-bw2;
+  @apply outline-none border border-bw5 dark:border-bw1half;
 }
 
 .with-border-active {
-  @apply outline-none border border-bw5 dark:border-bw2 active:border-bw4 dark:active:border-bw3;
+  @apply outline-none border border-bw5 dark:border-bw1half active:border-bw4 dark:active:border-bw3;
 }
 
 .with-border-group-active {
-  @apply outline-none border border-bw5 dark:border-bw2 active:border-bw4 dark:active:border-bw3;
+  @apply outline-none border border-bw5 dark:border-bw1half active:border-bw4 dark:active:border-bw3;
 }
 
 .with-border-focus {
-  @apply outline-none border border-bw5 dark:border-bw2 focus:border-bw4 dark:focus:border-bw3;
+  @apply outline-none border border-bw5 dark:border-bw1half focus:border-bw4 dark:focus:border-bw3;
 }
 
 .with-border-group-focus {
-  @apply outline-none border border-bw5 dark:border-bw2 focus:border-bw4 dark:focus:border-bw3;
+  @apply outline-none border border-bw5 dark:border-bw1half focus:border-bw4 dark:focus:border-bw3;
 }
 
 .with-active-border {
@@ -253,6 +253,10 @@ input[data-autocompleted] {
 }
 
 .text-color-secondary {
+  @apply text-bw2 dark:text-bw3;
+}
+
+.disabled\:text-color-secondary:disabled {
   @apply text-bw2 dark:text-bw3;
 }
 
