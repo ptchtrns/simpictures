@@ -8,6 +8,7 @@ import { MouseEvent, useEffect, useRef, useState } from "react";
 import PictureView from "./Picture";
 import UnpublishedPictureView from "./UnpublishedPicture";
 import Link from "next/link";
+import locationPrefixConverter from "@/lib/locationPrefixConverter";
 
 const PictureIcon = ({ data }: { data: PictureListItem }) => {
   const previewHash = data.preview_hash;
@@ -68,7 +69,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
       >
         <ImageDisplay
           image={data.image}
-          alt={`Picture by ${data.username}`}
+          alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.username}`}
           aspectRatio={data.aspect_ratio}
           previewHash={dataURL}
           quality={5}

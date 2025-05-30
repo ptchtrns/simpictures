@@ -89,7 +89,12 @@ export async function GET(req: NextRequest) {
         u.username,
         u.pfp_preview_hash,
         u.pfp,
-        picture.created_at
+        picture.created_at,
+        picture.aircraft_registration,
+        aircraft.code AS aircraft_code, 
+        picture.location_prefix,
+        location.gps_code AS location_airport_icao, 
+        picture.location_string
       ${
         filter.highlighed
           ? `
@@ -100,7 +105,9 @@ export async function GET(req: NextRequest) {
           FROM pictures AS picture
         `
       }
-      LEFT JOIN users AS u ON picture.user_id = u.id`;
+      LEFT JOIN users AS u ON picture.user_id = u.id
+      LEFT JOIN aircraft ON picture.aircraft_id = aircraft.id
+      LEFT JOIN airports AS location ON picture.location_airport_id = location.id`;
     if (conditions.length > 0) {
       query += ` WHERE ${conditions.join(" AND ")}`;
     }

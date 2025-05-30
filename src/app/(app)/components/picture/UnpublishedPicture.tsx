@@ -111,7 +111,7 @@ export default function UnpublishedPictureView({
               <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
                 <ImageDisplay
                   image={data.image}
-                  alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
+                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
                   aspectRatio={data.aspect_ratio}
                   previewHash={previewHash}
                 />
@@ -141,13 +141,13 @@ export default function UnpublishedPictureView({
                   fullscreen={fullscreen}
                   setFullscreen={setFullscreen}
                   image={data.image}
-                  alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
+                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
                   aspectRatio={data.aspect_ratio}
                   previewHash={previewHash}
                 />
                 <ImageDisplay
                   image={data.image}
-                  alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
+                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
                   aspectRatio={data.aspect_ratio}
                   previewHash={previewHash}
                   onClick={() => setFullscreen(true)}

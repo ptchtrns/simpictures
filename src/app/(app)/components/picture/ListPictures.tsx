@@ -46,6 +46,11 @@ export type PictureListItem = {
   pfp_preview_hash: string;
   pfp: string;
   created_at: Date;
+  aircraft_registration: string;
+  aircraft_code: string;
+  location_prefix: string;
+  location_airport_icao: string | null;
+  location_string: string | null;
 };
 export const PicturesContext = createContext<{
   pictures: PictureListItem[];
