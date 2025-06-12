@@ -1,4 +1,5 @@
 import {
+  faBluesky,
   faDiscord,
   faFacebookF,
   faInstagram,
@@ -27,6 +28,12 @@ export default function SocialMedia() {
         className="hover:text-bw1 dark:hover:text-white"
       >
         <FontAwesomeIcon icon={faFacebookF} />
+      </Link>
+      <Link
+        href="https://bsky.app/profile/simpictures.com"
+        className="hover:text-bw1 dark:hover:text-white"
+      >
+        <FontAwesomeIcon icon={faBluesky} />
       </Link>
       <Link
         href="https://www.youtube.com/channel/UCaxodXxPg5wg5XFN1C2lrRg"
