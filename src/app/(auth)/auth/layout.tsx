@@ -16,10 +16,10 @@ import { mulish } from "@/app/fonts";
 export const metadata: Metadata = {
   title: {
     template: "%s - SimPictures",
-    default: "Authorize - SimPictures",
+    default: "Authenticate - SimPictures",
   },
   description:
-    "A revolutionary website catering specifically to flight simmers.",
+    "The perfect place for your screenshots. Find all the beauties of virtual aviation. Share flight simulator screenshots with your friends.",
 };
 
 export const viewport: Viewport = {
@@ -38,7 +38,7 @@ export default function RootLayout({
         <div>
           <Suspense fallback={<Loading />}>
             <main className="bg-white dark:bg-bw1 md:bg-bw6 dark:md:bg-bw0 h-screen w-full overflow-auto">
-              <div className="block-element with-border with-rounded md:w-[600px] mx-auto md:mt-24 md:mb-12">
+              <div className="block-element md:border-bw5 md:dark:border-bw1half with-rounded md:w-[600px] mx-auto md:mt-24 md:mb-12">
                 <div className="w-full p-12">{children}</div>
               </div>
             </main>

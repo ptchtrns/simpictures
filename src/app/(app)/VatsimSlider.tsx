@@ -8,6 +8,7 @@ import { VatsimEvent } from "../types/data/vatsimEvent";
 import Markdown from 'react-markdown'
 import { CustomMDComponents } from "./CustomMDXComponents";
 import { StyledButtonLink } from "../components/styledComponents/StyledButton";
+import { useSwipeable } from "react-swipeable";
 
 const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: VatsimEvent[], page: number, setPage: Dispatch<SetStateAction<number>>, loading: boolean, setLoading: Dispatch<SetStateAction<boolean>>}) => {
   const step = 4;
@@ -22,8 +23,13 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
     }, 50); // Adjust the timeout duration as needed
   };
 
+  const swipeHandlers = useSwipeable({
+    onSwipedLeft: () => eventInfoModal ? null : handlePageChange(Math.min(page + 1, Math.ceil(events.length / step) - 1)),
+    onSwipedRight: () => eventInfoModal ? null : handlePageChange(Math.max(page - 1, 0)),
+  });
+
   return (
-    <div className="block-element with-border with-rounded">
+    <div {...swipeHandlers} className="block-element with-border with-rounded">
       <div className="m-4">
         <div className="w-full flex flex-row justify-between items-center my-4">
           <h4 className="font-bold">VATSIM Events</h4>
@@ -54,7 +60,8 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal} withCloseButton>
             {chosenEvent && (
-              <div className="pt-10">
+              <div
+                className="pt-10">
                 <div
                   className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
                   style={{ aspectRatio: "16/9" }}
@@ -107,7 +114,7 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
                     style={{ aspectRatio: "16/9" }}
                   ></div>
                   <div className="with-rounded font-bold background-color-secondary h-6 w-3/4 animate-pulse"></div>
-                  <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse"></div>
+                  <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse mt-1"></div>
                 </div>
               ))
             : events
@@ -144,18 +151,6 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
                         .toString()
                         .padStart(2, "0")}Z`}
                     </p>
-                    <div>
-                      {networkEvent.airports.map((airport) => (
-                        <div
-                          className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                          key={
-                            "vatsim-event-" + index + "-airport-" + airport.icao
-                          }
-                        >
-                          {airport.icao}
-                        </div>
-                      ))}
-                    </div>
                   </button>
                 ))}
         </div>

@@ -311,11 +311,11 @@ export default function AppHeader() {
               </>
             ) : user === null ? (
               <StyledButtonLink
-                icon={faRightFromBracket}
+                icon={faRightToBracket}
                 href="/auth"
                 btnClassName="btn btn-blue w-full"
                 className="text-white ml-3"
-                text="Sign Up"
+                text="Join"
               />
             ) : (
               <div className="w-10 h-10 rounded-full animate-pulse bg-bw4 dark:bg-bw1 ml-3 with-border"></div>
@@ -735,7 +735,7 @@ export default function AppHeader() {
               >
                 <FontAwesomeIcon icon={faRightToBracket} className="mx-3 w-6" />
                 <span>
-                  Sign Up
+                  Join
                 </span>
               </Link>
               <button

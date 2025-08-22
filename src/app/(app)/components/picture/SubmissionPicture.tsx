@@ -29,6 +29,7 @@ import {
   faCheck,
   faComment,
   faNoteSticky,
+  faDatabase,
 } from "@fortawesome/free-solid-svg-icons";
 
 import PictureSkeleton from "./PictureSkeleton";
@@ -398,6 +399,17 @@ export default function SubmissionPictureView({ id }: { id: number }) {
 
                   <div className="pt-4">
                     <div className="flex flex-col flex-1 py-1">
+                      <div className="flex flex-row py-1 grow">
+                        <div className="flex flex-col w-4 mr-4 items-center">
+                          <FontAwesomeIcon
+                            icon={faDatabase}
+                            className="text-color-secondary mt-1"
+                          />
+                        </div>
+                        <div className="flex flex-col">
+                          <span>{data.id}</span>
+                        </div>
+                      </div>
                       <div className="flex flex-row py-1 grow">
                         <div className="flex flex-col w-4 mr-4 items-center">
                           <FontAwesomeIcon

@@ -53,6 +53,7 @@
     "react-markdown": "^10.1.0",
     "react-responsive-masonry": "^2.6.0",
     "react-select": "^5.8.0",
+    "react-swipeable": "^7.0.2",
     "react-textarea-autosize": "^8.5.3",
     "reading-time-estimator": "^1.11.0",
     "sanitize-html": "^2.13.1",

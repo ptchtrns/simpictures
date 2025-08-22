@@ -21,6 +21,7 @@ import PicturePreviewView from "./PicturePreview";
 import PictureIcon from "./PictureIcon";
 import dynamic from "next/dynamic";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
+import { usePathname } from "next/navigation";
 
 const ResponsiveMasonry = dynamic(
   () => import("react-responsive-masonry").then((mod) => mod.ResponsiveMasonry),
@@ -53,6 +54,7 @@ export type PictureListItem = {
   location_string: string | null;
 };
 export const PicturesContext = createContext<{
+  initialPage: string;
   pictures: PictureListItem[];
   setPictures: Dispatch<SetStateAction<PictureListItem[]>>;
   fullPictureInfo: pgFullPicture[];
@@ -60,7 +62,11 @@ export const PicturesContext = createContext<{
   setPage: Dispatch<SetStateAction<number>>;
   setListStyle?: Dispatch<SetStateAction<"list" | "masonry">>;
   resetFetch: () => void;
+  currentPicture: number | null;
+  setCurrentPicture: Dispatch<SetStateAction<number | null>>;
+  switchPicture: (picture: "next" | "previous") => void;
 }>({
+  initialPage: "",
   pictures: [],
   setPictures: () => {},
   fullPictureInfo: [],
@@ -68,6 +74,9 @@ export const PicturesContext = createContext<{
   setPage: () => {},
   setListStyle: () => {},
   resetFetch: () => {},
+  currentPicture: null,
+  setCurrentPicture: () => {},
+  switchPicture: () => {},
 });
 
 export default function ListPictures({
@@ -103,6 +112,9 @@ export default function ListPictures({
   const [page, setPage] = useState<number>(0);
   const [isEnded, setIsEnded] = useState<boolean>(false);
   const fetchInProgressRef = useRef<boolean>(false);
+  const [currentPicture, setCurrentPicture] = useState<number | null>(null);
+  const pathname = usePathname();
+  const [initialPage] = useState(pathname);
 
   const fetchNextPage = useCallback(async () => {
     if (fetchInProgressRef.current) return;
@@ -203,18 +215,40 @@ export default function ListPictures({
       window.history.back();
     }
   }, [multiplePictures])
+  
+  useEffect(() => {
+    if(!pathname.startsWith("/picture/")) {
+      setCurrentPicture(null);
+    }
+  }, [pathname]);
+
+  const switchPicture = (picture: "next" | "previous") => {
+    if(picture === "next" && currentPicture !== null) 
+      setCurrentPicture(pictures[pictures.findIndex(obj => obj.id === currentPicture) + 1].id);
+    else if(picture === "previous" && currentPicture !== null)
+      setCurrentPicture(pictures[pictures.findIndex(obj => obj.id === currentPicture) - 1].id);
+    else
+      setCurrentPicture(null);
+    
+    if(!pictures[pictures.findIndex(obj => obj.id === currentPicture) + 4] && !isEnded)
+      setPage((prevPage) => prevPage + step);
+  }
 
   return (
     <div style={{ overflowAnchor: "none" }}>
       <PicturesContext.Provider
         value={{
+          initialPage,
           pictures,
           setPictures,
           fullPictureInfo,
           setFullPictureInfo,
           setPage,
           setListStyle,
-          resetFetch
+          resetFetch,
+          currentPicture,
+          setCurrentPicture,
+          switchPicture,
         }}
       >
         {listStyle === "list" &&

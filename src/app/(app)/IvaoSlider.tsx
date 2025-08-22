@@ -8,6 +8,7 @@ import { IvaoEvent } from "../types/data/ivaoEvent";
 import Markdown from "react-markdown";
 import { CustomMDComponents } from "./CustomMDXComponents";
 import { StyledButtonLink } from "../components/styledComponents/StyledButton";
+import { useSwipeable } from "react-swipeable";
 
 const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoEvent[], page: number, setPage: Dispatch<SetStateAction<number>>, loading: boolean, setLoading: Dispatch<SetStateAction<boolean>>}) => {
   const step = 4;
@@ -22,8 +23,13 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
     }, 50); // Adjust the timeout duration as needed
   };
 
+  const swipeHandlers = useSwipeable({
+    onSwipedLeft: () => eventInfoModal ? null : handlePageChange(Math.min(page + 1, Math.ceil(events.length / step) - 1)),
+    onSwipedRight: () => eventInfoModal ? null : handlePageChange(Math.max(page - 1, 0)),
+  });
+
   return (
-    <div className="block-element with-border with-rounded">
+    <div {...swipeHandlers} className="block-element with-border with-rounded">
       <div className="m-4">
         <div className="w-full flex flex-row justify-between items-center my-4">
           <h4 className="font-bold">IVAO Events</h4>
@@ -108,7 +114,7 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
                     style={{ aspectRatio: "16/9" }}
                   ></div>
                   <div className="with-rounded font-bold background-color-secondary h-6 w-3/4 animate-pulse"></div>
-                  <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse"></div>
+                  <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse mt-1"></div>
                 </div>
               ))
             : events
@@ -145,18 +151,6 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
                         .toString()
                         .padStart(2, "0")}Z`}
                     </p>
-                    <div>
-                      {/* Airports with removed duplicates */}
-                      {networkEvent.routes &&
-                        [...new Set(networkEvent.airports)].map((airport) => (
-                          <div
-                            className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                            key={"ivao-event-" + index + "-airport-" + airport}
-                          >
-                            {airport}
-                          </div>
-                        ))}
-                    </div>
                   </button>
                 ))}
         </div>

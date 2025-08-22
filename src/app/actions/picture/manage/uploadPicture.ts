@@ -284,10 +284,10 @@ export async function uploadPicture(
       });
     };
 
-    const fileBuffer = await streamToBuffer(s3Object.Body as Readable);
+    const fileBuffer = await streamToBuffer(s3Object.Body as Readable) as Buffer;
 
     // If working in a Node.js environment, create a File-like object using node-fetch
-    const file = new File([fileBuffer as Buffer], uuid, {
+    const file = new File([new Uint8Array(fileBuffer)], uuid, {
       type: s3Object.ContentType,
     });
 

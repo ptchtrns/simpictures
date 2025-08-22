@@ -11,6 +11,7 @@ import {
   faCheck,
   faShare,
   faArrowRight,
+  faCopy,
 } from "@fortawesome/free-solid-svg-icons";
 
 import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
@@ -203,6 +204,24 @@ export default function UnpublishedPictureView({
                               </span>
                             </div>
                           )}
+                          <div
+                            className="flex items-center cursor-pointer group gap-1"
+                            onClick={() =>
+                              cancelPicture(id.toString()).then(() => {
+                                setCancelled(true);
+                              })
+                            }
+                          >
+                            <RoundedButton
+                              icon={faCopy}
+                              onClick={() => {
+                                navigator.clipboard.writeText(data.id.toString());
+                              }}
+                            />
+                            <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                              Copy ID
+                            </span>
+                          </div>
                           <div
                             className="flex items-center cursor-pointer group gap-1"
                             onClick={() =>
