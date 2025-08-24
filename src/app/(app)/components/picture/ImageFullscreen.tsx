@@ -37,7 +37,7 @@ const ImageFullscreen = ({
     const delta = e.deltaY * -0.0007;
 
     setFullscreenScale((oldScale) => {
-      const newScale = clamp(oldScale + delta, 0.8, 2.5);
+      const newScale = clamp(oldScale + delta, 0.9, 2.5);
 
       setDragOffset((oldOffset) => {
         const scaleChange = newScale / oldScale;
@@ -49,8 +49,8 @@ const ImageFullscreen = ({
         if (newScale > 1) {
           // zooming in — keep cursor point stationary
           newOffset = {
-            x: (oldOffset.x - (mouseX - window.innerWidth / 2)) * scaleChange + (mouseX - window.innerWidth / 2),
-            y: (oldOffset.y - (mouseY - window.innerHeight / 2)) * scaleChange + (mouseY - window.innerHeight / 2),
+            x: (oldOffset.x - (mouseX - window.innerWidth / 2)) * scaleChange + (mouseX - window.innerWidth / 2) * 0.99995,
+            y: (oldOffset.y - (mouseY - window.innerHeight / 2)) * scaleChange + (mouseY - window.innerHeight / 2) * 0.99995,
           };
         } else {
           // zooming out or normal — keep image roughly centered
