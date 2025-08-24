@@ -17,17 +17,23 @@ import {
   faAngleRight,
   faCheck,
   faCrop,
+  faMinus,
+  faPlus,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { uploadPicture } from "@/app/actions/picture/manage/uploadPicture";
 import { UploadPictureData } from "@/app/types/forms/upload";
-import SuccessPart from "./(formParts)/Success";
 import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
 import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
 import resetFields from "@/lib/resetFields";
 import handleSubmit from "@/lib/submitWrapper";
 import StyledSelect from "@/app/components/styledComponents/StyledSelect";
+import Slider from "@/app/components/styledComponents/Slider";
+import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useRouter } from "next/navigation";
+import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 
 const initialState: UploadPictureData = {
   picture: "",
@@ -47,6 +53,7 @@ const initialState: UploadPictureData = {
   addons: "",
   description: "",
   agree: "",
+  preview_uuid: "",
   message: "",
 };
 
@@ -62,6 +69,8 @@ export const UploadContext = createContext<{
   setStep: Dispatch<SetStateAction<number>>;
   ratio: number;
   setRatio: Dispatch<SetStateAction<number>>;
+  zoom: number;
+  setZoom: Dispatch<SetStateAction<number>>;
   previewURL: string;
   setPreviewURL: Dispatch<SetStateAction<string>>;
   croppedAreaPixels: CroppedAreaPixels;
@@ -75,6 +84,8 @@ export const UploadContext = createContext<{
   setStep: () => {},
   ratio: 3 / 2,
   setRatio: () => {},
+  zoom: 1,
+  setZoom: () => {},
   previewURL: "",
   setPreviewURL: () => {},
   croppedAreaPixels: {
@@ -94,6 +105,7 @@ export default function UploadForm() {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [current, setCurrent] = useState<number>(0);
   const [limit, setLimit] = useState<number>(0);
+  const [zoom, setZoom] = useState<number>(1);
 
   useEffect(() => {
     const fetch = async () => {
@@ -162,6 +174,7 @@ export default function UploadForm() {
   );
 
   /**
+   * Steps:
    * 1 - User must upload an image
    * 2 - User must crop and image and go to the next step
    * 3 - Metadata not entered yet
@@ -182,20 +195,28 @@ export default function UploadForm() {
     },
   );
 
+  const router = useRouter();
+
+  useEffect(() => {
+    if(step === 5) router.push("/picture/preview/"+state.preview_uuid);
+  }, [step, router, state.preview_uuid])
+
   return (
     <UploadContext.Provider
       value={{
-        step: step,
-        setStep: setStep,
-        ratio: ratio,
-        setRatio: setRatio,
-        previewURL: previewURL,
-        setPreviewURL: setPreviewURL,
-        croppedAreaPixels: croppedAreaPixels,
-        setCroppedAreaPixels: setCroppedAreaPixels,
-        acceptedFile: acceptedFile,
-        setAcceptedFile: setAcceptedFile,
-        state: state,
+        step,
+        setStep,
+        ratio,
+        setRatio,
+        zoom,
+        setZoom,
+        previewURL,
+        setPreviewURL,
+        croppedAreaPixels,
+        setCroppedAreaPixels,
+        acceptedFile,
+        setAcceptedFile,
+        state,
         inputRef,
       }}
     >
@@ -212,8 +233,9 @@ export default function UploadForm() {
             <div className={step === 3 || step === 4 ? "block" : "hidden"}>
               <MetadataPart />
             </div>
-            <div className={step === 5 ? "block" : "hidden"}>
-              <SuccessPart />
+            <div className={`${step === 5 ? "block" : "hidden"} my-24 flex flex-col gap-16 items-center`}>
+              <LoadingAnimationCircle />
+              <p>Success! Redirecting to your picture...</p>
             </div>
           </div>
           <div className="flex justify-end items-center p-4 gap-4">
@@ -229,7 +251,7 @@ export default function UploadForm() {
               </div>
             )}
             {step === 2 && (
-              <div className="grow">
+              <div className="flex grow items-center gap-4">
                 <div className="hidden lg:block">
                   <StyledButton
                     icon={faCrop}
@@ -286,7 +308,7 @@ export default function UploadForm() {
                       }
                     }}
                     noBottomMargin
-                    className="max-w-36"
+                    className="w-24"
                   >
                     <option value="3/2">3/2</option>
                     <option value="16/10">16/10</option>
@@ -341,6 +363,14 @@ export default function UploadForm() {
               </>
             )}
           </div>
+          {step === 2 && (
+            <div className="flex gap-4 p-4">
+              <FontAwesomeIcon icon={faMinus} className="text-color-secondary" />
+              <Slider min={100} max={300} value={zoom*100} onChange={(value: number) => {setZoom(value/100);}} />
+              <FontAwesomeIcon icon={faPlus} className="text-color-secondary" />
+              <StyledLink href="/blog/perfect-screenshots" isExternal className="-mt-1.5 font-bold ml-2">How do I crop?</StyledLink>
+            </div>
+          )}
         </form>
       </div>
     </UploadContext.Provider>

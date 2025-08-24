@@ -13,6 +13,7 @@ import {
   faArrowRight,
   faCopy,
 } from "@fortawesome/free-solid-svg-icons";
+import clsx from "clsx";
 
 import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
 import PictureSkeleton from "./PictureSkeleton";
@@ -32,6 +33,7 @@ import SanitizeContent from "@/app/components/SanitizeContent";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import ImageFullscreen from "./ImageFullscreen";
 import { PicturesContext } from "./ListPictures";
+import { useInViewAnimation } from "@/lib/useInViewAnimation";
 
 /**
  * Component of an unpublished picture
@@ -45,16 +47,19 @@ export default function UnpublishedPictureView({
   image,
   aspectRatio,
   previewHash,
+  initialAnimation = "slideInUp",
 }: {
   id: number;
   image: string;
   aspectRatio: string;
   previewHash: string;
+  initialAnimation?: "slideInUp" | "fadeIn" | "none";
 }) {
   const { resetFetch } = useContext(PicturesContext);
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
+  const { ref: inViewRef, isVisible: inViewVisible } = useInViewAnimation<HTMLDivElement>();
 
   const [cancelled, setCancelled] = useState<boolean>(false);
 
@@ -104,48 +109,61 @@ export default function UnpublishedPictureView({
 
   return (
     <>
-      <div className="block-element with-border mb-4" id={id.toString()}>
+      {!loading && data && (
+        <>
+          <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
+            <h2>Share preview</h2>
+            <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
+              <ImageDisplay
+                image={data.image}
+                alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+                aspectRatio={data.aspect_ratio}
+                previewHash={previewHash}
+              />
+            </div>
+            <div className="mt-4">
+              <ShareLinkComponent
+                id={id.toString()}
+                url={`https://simpictures.com/picture/preview/${data.preview_uuid}`}
+                shareText="Check out this picture!"
+              />
+            </div>
+            <StyledButton
+              text="Ok"
+              icon={faCheck}
+              onClick={() => setAttributionModal(false)}
+              buttonClassName="btn btn-blue"
+              className="text-white mt-4 inline-block"
+            />
+          </Modal>
+          <ImageFullscreen
+            fullscreen={fullscreen}
+            setFullscreen={setFullscreen}
+            image={data.image}
+            alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+            aspectRatio={data.aspect_ratio}
+            previewHash={previewHash}
+          />
+        </>
+      )}
+      <div
+        id={id.toString()}
+        ref={inViewRef}
+        className={clsx(
+          "block-element with-border mb-4",
+          initialAnimation !== "none" && "duration-500 ease-out",
+          inViewVisible ? "opacity-100" : "opacity-0",
+          initialAnimation === "slideInUp" && (inViewVisible ? "translate-y-0" : "translate-y-4")
+        )}
+      >
         {!loading && data ? (
           <>
-            <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
-              <h2>Share preview</h2>
-              <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
-                <ImageDisplay
-                  image={data.image}
-                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-                  aspectRatio={data.aspect_ratio}
-                  previewHash={previewHash}
-                />
-              </div>
-              <div className="mt-4">
-                <ShareLinkComponent
-                  id={id.toString()}
-                  url={`https://simpictures.com/picture/preview/${data.preview_uuid}`}
-                  shareText="Check out this picture!"
-                />
-              </div>
-              <StyledButton
-                text="Ok"
-                icon={faCheck}
-                onClick={() => setAttributionModal(false)}
-                buttonClassName="btn btn-blue"
-                className="text-white mt-4 inline-block"
-              />
-            </Modal>
             {cancelled ? (
               <div
                 className={`w-full relative background-color-secondary aspect-[16/9] rounded-[14px]`}
               ></div>
             ) : (
               <>
-                <ImageFullscreen
-                  fullscreen={fullscreen}
-                  setFullscreen={setFullscreen}
-                  image={data.image}
-                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-                  aspectRatio={data.aspect_ratio}
-                  previewHash={previewHash}
-                />
                 <ImageDisplay
                   image={data.image}
                   alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}

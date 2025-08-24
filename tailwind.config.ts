@@ -39,6 +39,20 @@ const config: Config = {
         greenest: "#309027",
         yellow: "#E0D101",
       },
+      keyframes: {
+        fadeInUp: {
+          "0%": { opacity: "0", transform: "translateY(8px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        fadeInDown: {
+          "0%": { opacity: "0", transform: "translateY(-8px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+      },
+      animation: {
+        "fade-in-up": "fadeInUp 0.2s ease-out forwards",
+        "fade-in-down": "fadeInDown 0.2s ease-out forwards",
+      },
     },
   },
   plugins: [],

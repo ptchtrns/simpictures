@@ -61,6 +61,7 @@ const HomePage = () => {
 
   const [posts, setPosts] = useState<PartialPost[]>([]);
   const [blogLoading, setBlogLoading] = useState(true);
+  const firstRender = useRef(true);
 
   useEffect(() => {
     const fetchStuff = async () => {
@@ -97,8 +98,30 @@ const HomePage = () => {
       }
     };
 
+    const defaultPictureListOptions = () => {
+      const pictureListStyle = localStorage.getItem("pictureListStyle")
+      if(!pictureListStyle) {
+        localStorage.setItem("pictureListStyle", "masonry")
+      } else if(pictureListStyle === "masonry")
+        setListStyle("masonry")
+      else if(pictureListStyle === "list") {
+        setListStyle("list")
+      }
+    }
+
     fetchStuff();
+    defaultPictureListOptions();
   }, []);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false; // skip the first run
+      return;
+    }
+
+    if(listStyle === "masonry") localStorage.setItem("pictureListStyle", "masonry")
+    else if(listStyle === "list") localStorage.setItem("pictureListStyle", "list")
+  }, [listStyle])
 
   const resetFetchRef = useRef<() => void>(() => {});
 

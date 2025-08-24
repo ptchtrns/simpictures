@@ -16,7 +16,7 @@ const Tooltip = ({ content, children, position = "top" }: TooltipProps) => {
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (visible && wrapperRef.current && tooltipRef.current) {
+    if (wrapperRef.current && tooltipRef.current) {
       const wrapperRect = wrapperRef.current.getBoundingClientRect();
       const tooltipRect = tooltipRef.current.getBoundingClientRect();
 
@@ -68,7 +68,8 @@ const Tooltip = ({ content, children, position = "top" }: TooltipProps) => {
           <div
             ref={tooltipRef}
             style={{ top: coords.top, left: coords.left }}
-            className={`font-sans fixed z-50 px-4 py-1.5 rounded bg-bmain text-white font-bold text-sm whitespace-nowrap pointer-events-none`}
+            className={`font-sans fixed z-50 px-4 py-1.5 rounded bg-bmain text-white font-bold text-sm whitespace-nowrap pointer-events-none transition-opacity duration-300
+            ${visible ? "opacity-100" : "opacity-0"}`}
           >
             {content}
             <div

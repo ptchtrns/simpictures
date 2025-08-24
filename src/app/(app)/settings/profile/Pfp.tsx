@@ -290,7 +290,6 @@ const PfpPart = forwardRef(
         <Modal
           isOpen={pfpCropWindow}
           setIsOpen={setPfpCropWindow}
-          mode="css"
           fullHeight
           closeOnOutsideClick
         >

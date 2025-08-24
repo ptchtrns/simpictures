@@ -74,6 +74,7 @@ const Member = ({
   const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
 
   const resetFetchRef = useRef<() => void>(() => {});
+  const firstRender = useRef(true);
 
   const handleResetFetch = (resetFetch: () => void) => {
     resetFetchRef.current = resetFetch;
@@ -86,6 +87,31 @@ const Member = ({
   };
 
   const user = useContext(AuthContext).user;
+
+  useEffect(() => {
+    const defaultPictureListOptions = () => {
+      const pictureListStyle = localStorage.getItem("pictureListStyle")
+      if(!pictureListStyle) {
+        localStorage.setItem("pictureListStyle", "masonry")
+      } else if(pictureListStyle === "masonry")
+        setListStyle("masonry")
+      else if(pictureListStyle === "list") {
+        setListStyle("list")
+      }
+    }
+
+    defaultPictureListOptions();
+  }, []);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false; // skip the first run
+      return;
+    }
+
+    if(listStyle === "masonry") localStorage.setItem("pictureListStyle", "masonry")
+    else if(listStyle === "list") localStorage.setItem("pictureListStyle", "list")
+  }, [listStyle])
 
   return (
     <>

@@ -353,125 +353,123 @@ export default function AppHeader() {
           className="text-white mt-4 inline-block"
         />
       </Modal>
-      {user && notificationsMenu && (
-        <div
-          className={`hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-10`}
-          style={{ top: headerTop + 8 + "px" }}
-          ref={notificationMenuRef}
-        >
-          <div className="w-96 absolute z-10 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar">
-            <div className="mx-4 my-3 flex items-center gap-2">
-              <div className="grow">
-                <Link
-                  href="/notifications/"
-                  className="text-color-secondary"
-                  onClick={() => setNotificationsMenu(false)}
-                >
-                  {notificationCount} unread notifications
-                </Link>
-              </div>
-              <SmallRoundedButton
-                icon={faEye}
-                className="!bg-transparent"
-                onClick={async () => {
-                  await readNotifications(null);
-                  setNotifications(
-                    (prevNotifications) =>
-                      prevNotifications &&
-                      prevNotifications.map((prevNotification) => ({
-                        ...prevNotification,
-                        seen: new Date(),
-                      })),
-                  );
-                }}
-              />
-              <SmallRoundedButtonLink
-                icon={faGear}
-                href="/settings/notifications/"
-                className="!bg-transparent"
+      <div
+        className={`fixed right-12 xl:right-48 2xl:right-standard z-10 ${user && notificationsMenu ? "hidden md:block animate-fade-in-down" : "hidden"}`}
+        style={{ top: headerTop + 8 + "px" }}
+        ref={notificationMenuRef}
+      >
+        <div className="w-96 absolute z-10 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar">
+          <div className="mx-4 my-3 flex items-center gap-2">
+            <div className="grow">
+              <Link
+                href="/notifications/"
+                className="text-color-secondary"
                 onClick={() => setNotificationsMenu(false)}
-              />
+              >
+                {notificationCount} unread notifications
+              </Link>
             </div>
-            <div
-              className={`flex flex-col gap-4 my-4 ${!notifications || (notifications.length === 0 && "items-center mt-28")}`}
-            >
-              {!notifications && (
-                <div className="mt-28">
-                  <SmallLoadingAnimationCircle />
-                </div>
-              )}
-              {notifications && notifications.length === 0 && (
-                <>
+            <SmallRoundedButton
+              icon={faEye}
+              className="!bg-transparent"
+              onClick={async () => {
+                await readNotifications(null);
+                setNotifications(
+                  (prevNotifications) =>
+                    prevNotifications &&
+                    prevNotifications.map((prevNotification) => ({
+                      ...prevNotification,
+                      seen: new Date(),
+                    })),
+                );
+              }}
+            />
+            <SmallRoundedButtonLink
+              icon={faGear}
+              href="/settings/notifications/"
+              className="!bg-transparent"
+              onClick={() => setNotificationsMenu(false)}
+            />
+          </div>
+          <div
+            className={`flex flex-col gap-4 my-4 ${!notifications || (notifications.length === 0 && "items-center mt-28")}`}
+          >
+            {!notifications && (
+              <div className="mt-28">
+                <SmallLoadingAnimationCircle />
+              </div>
+            )}
+            {notifications && notifications.length === 0 && (
+              <>
+                <FontAwesomeIcon
+                  icon={faBell}
+                  className="size-12 text-color-secondary"
+                />
+                <span className="text-color-secondary">
+                  No notifications yet
+                </span>
+              </>
+            )}
+            {notifications &&
+              notifications.map((notification, index) => (
+                <Link
+                  href={notification.link}
+                  className="mx-4 flex gap-4 items-center"
+                  key={notification.id + "-" + index}
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    setNotificationsMenu(false);
+                    if (!notification.seen) {
+                      await readNotifications(notification.id);
+                      setNotifications(
+                        (prevNotifications) =>
+                          prevNotifications &&
+                          prevNotifications.map((prevNotification) =>
+                            prevNotification.id === notification.id
+                              ? { ...prevNotification, seen: new Date() }
+                              : prevNotification,
+                          ),
+                      );
+                    }
+                    router.push(notification.link);
+                  }}
+                  onMouseDown={async (e) => {
+                    if (e.button === 1 && !notification.seen) {
+                      await readNotifications(notification.id);
+                      setNotifications(
+                        (prevNotifications) =>
+                          prevNotifications &&
+                          prevNotifications.map((prevNotification) =>
+                            prevNotification.id === notification.id
+                              ? { ...prevNotification, seen: new Date() }
+                              : prevNotification,
+                          ),
+                      );
+                    }
+                  }}
+                >
+                  {notification.image && (
+                    <NotificationImage image={notification.image} />
+                  )}
+                  <div className="text-sm grow">
+                    <span
+                      className={`block ${!notification.seen && "font-bold"}`}
+                    >
+                      {notification.content}
+                    </span>
+                    <span className="block text-color-secondary">
+                      {displayDate(new Date(notification.created_at))}
+                    </span>
+                  </div>
                   <FontAwesomeIcon
-                    icon={faBell}
-                    className="size-12 text-color-secondary"
+                    icon={faCircle}
+                    className={`text-bmain size-2 ${notification.seen && "hidden"}`}
                   />
-                  <span className="text-color-secondary">
-                    No notifications yet
-                  </span>
-                </>
-              )}
-              {notifications &&
-                notifications.map((notification, index) => (
-                  <Link
-                    href={notification.link}
-                    className="mx-4 flex gap-4 items-center"
-                    key={notification.id + "-" + index}
-                    onClick={async (e) => {
-                      e.preventDefault();
-                      setNotificationsMenu(false);
-                      if (!notification.seen) {
-                        await readNotifications(notification.id);
-                        setNotifications(
-                          (prevNotifications) =>
-                            prevNotifications &&
-                            prevNotifications.map((prevNotification) =>
-                              prevNotification.id === notification.id
-                                ? { ...prevNotification, seen: new Date() }
-                                : prevNotification,
-                            ),
-                        );
-                      }
-                      router.push(notification.link);
-                    }}
-                    onMouseDown={async (e) => {
-                      if (e.button === 1 && !notification.seen) {
-                        await readNotifications(notification.id);
-                        setNotifications(
-                          (prevNotifications) =>
-                            prevNotifications &&
-                            prevNotifications.map((prevNotification) =>
-                              prevNotification.id === notification.id
-                                ? { ...prevNotification, seen: new Date() }
-                                : prevNotification,
-                            ),
-                        );
-                      }
-                    }}
-                  >
-                    {notification.image && (
-                      <NotificationImage image={notification.image} />
-                    )}
-                    <div className="text-sm grow">
-                      <span
-                        className={`block ${!notification.seen && "font-bold"}`}
-                      >
-                        {notification.content}
-                      </span>
-                      <span className="block text-color-secondary">
-                        {displayDate(new Date(notification.created_at))}
-                      </span>
-                    </div>
-                    <FontAwesomeIcon
-                      icon={faCircle}
-                      className={`text-bmain size-2 ${notification.seen && "hidden"}`}
-                    />
-                  </Link>
-                ))}
-            </div>
+                </Link>
+              ))}
           </div>
         </div>
-      )}
+      </div>
       {user && (
         <div
           className="hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-10"
@@ -572,7 +570,7 @@ export default function AppHeader() {
         </div>
       )}
       {mobileMenu && (
-        <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded z-10 flex flex-col py-3 px-3">
+        <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded z-10 flex flex-col py-3 px-3 animate-fade-in-up">
           {user && !themeMenuMobile && !moreMenu && (
             <>
               <Link

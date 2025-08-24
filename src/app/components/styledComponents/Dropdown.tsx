@@ -26,7 +26,7 @@ export const StyledDropwdownMenu = forwardRef<
       {...(ref && { ref })}
       id="userMenu"
       className={`shadow absolute top-[calc(100%+0.5rem)] right-0 w-64 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden p-1.5 z-20 ${
-        showMenu ? "" : "hidden"
+        showMenu ? "animate-fade-in-down" : "hidden"
       }`}
     >
       {children}

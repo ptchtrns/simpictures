@@ -6,9 +6,9 @@ import {
   ReactNode,
   SetStateAction,
   useEffect,
+  useRef,
   useState,
 } from "react";
-import { mulish } from "../fonts";
 
 export const ThemeContext = createContext<{
   themeState: null | "light" | "dark";
@@ -17,47 +17,51 @@ export const ThemeContext = createContext<{
 
 const ThemeWrapper = ({ children }: { children: ReactNode }) => {
   const [themeState, setThemeState] = useState<null | "light" | "dark">(null);
-  const [activeTheme, setActiveTheme] = useState<null | "light" | "dark">(null);
+  const firstRender = useRef(true);
 
+  // Initialize theme from localStorage
   useEffect(() => {
-    const theme = localStorage.getItem("theme") as string;
-    if (theme === "light" || theme === "dark") {
-      setThemeState(theme);
-    } else {
-      setThemeState(null);
-    }
-
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const handleDarkModeChange = (e: MediaQueryListEvent) => {
-      setActiveTheme(e.matches ? "dark" : "light");
-    };
-
-    mediaQuery.addEventListener("change", handleDarkModeChange);
-
-    return () => {
-      mediaQuery.removeEventListener("change", handleDarkModeChange);
-    };
+    try {
+      const theme = localStorage.getItem("theme");
+      if (theme === "light" || theme === "dark") {
+        setThemeState(theme);
+      }
+    } catch (_) {} /* eslint-disable-line @typescript-eslint/no-unused-vars */
   }, []);
 
   useEffect(() => {
+    const root = document.documentElement;
+
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+
+    // Determine which theme to apply
+    const appliedTheme: "light" | "dark" =
+      themeState === "light" || themeState === "dark"
+        ? themeState
+        : window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+
+    // Only change classes if necessary
+    if (!root.classList.contains(appliedTheme)) {
+      root.classList.toggle("dark", appliedTheme === "dark");
+      root.classList.toggle("light", appliedTheme === "light");
+    }
+
+    // Save user choice if explicitly set
     if (themeState === "light" || themeState === "dark") {
       localStorage.setItem("theme", themeState);
-      setActiveTheme(themeState);
     } else {
       localStorage.removeItem("theme");
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)",
-      ).matches;
-      setActiveTheme(prefersDark ? "dark" : "light");
     }
   }, [themeState]);
 
   return (
     <ThemeContext.Provider value={{ themeState, setThemeState }}>
-      <body className={`${mulish.variable} ${activeTheme}`} suppressHydrationWarning>
-        {children}
-      </body>
+      {children}
     </ThemeContext.Provider>
   );
 };

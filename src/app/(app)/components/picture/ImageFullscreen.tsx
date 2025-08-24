@@ -4,6 +4,7 @@ import { ModalContext } from "@/app/components/ModalWrapper";
 import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
 import { faClose, faMagnifyingGlassMinus, faMagnifyingGlassPlus } from "@fortawesome/free-solid-svg-icons";
 import clamp from "@/lib/clamp";
+import { AnimatePresence, motion } from "framer-motion";
 
 const ImageFullscreen = ({
   fullscreen,
@@ -20,7 +21,7 @@ const ImageFullscreen = ({
   aspectRatio: string;
   previewHash: string;
 }) => {
-  const { incrementModals, decrementModals } = useContext(ModalContext);
+  const { incrementModals, decrementModals, modalsCount } = useContext(ModalContext);
   const [isDragging, setIsDragging] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
@@ -28,6 +29,7 @@ const ImageFullscreen = ({
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const imageRef = useRef<HTMLDivElement>(null);
   const [fullscreenScale, setFullscreenScale] = useState(1);
+  const modalRef = useRef<HTMLDivElement | null>(null);
 
   const handleWheel = (e: WheelEvent) => {
     e.preventDefault();
@@ -200,11 +202,28 @@ const ImageFullscreen = ({
     };
   }, [fullscreen, lastTouchDistance, isDragging, dragStart, dragOffset.x, dragOffset.y, fullscreenScale]);
 
+  useEffect(() => {
+    if(modalsCount > 1 && modalRef.current && modalRef.current.querySelector(".simpictures-modal")) {
+      // Disable scroll for modalRef when multiple modals are open
+      modalRef.current.style.overflowY = "hidden";
+      modalRef.current.scrollTop = 0;
+    } else if(modalsCount <= 1 && modalRef.current) {
+      // Enable scroll for modalRef when no or one modal is open
+      modalRef.current.style.overflowY = "auto";
+    }
+  }, [modalsCount])
+
   return (
-    <>
+    <AnimatePresence>
       {fullscreen && (
         <>
-          <div className="fixed top-4 right-4 z-[25] flex items-center gap-2">
+          <motion.div
+            className="simpictures-modal fixed top-4 right-4 z-[25] flex items-center gap-2"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.1 }}
+            ref={modalRef}>
             <RoundedButton
               icon={faMagnifyingGlassMinus}
               onClick={() => {
@@ -247,8 +266,8 @@ const ImageFullscreen = ({
               icon={faClose}
               onClick={() => setFullscreen(false)}
             />
-          </div>
-          <div
+          </motion.div>
+          <motion.div
             className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg z-[20] flex justify-center items-center overflow-hidden select-none`}
             style={{ cursor: isDragging ? "grabbing" : "grab" }}
             onClick={() => {
@@ -258,6 +277,10 @@ const ImageFullscreen = ({
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.1 }}
           >
             <div
               ref={imageRef}
@@ -277,10 +300,10 @@ const ImageFullscreen = ({
                 draggable={false}
               />
             </div>
-          </div>
+          </motion.div>
         </>
       )}
-    </>
+    </AnimatePresence>
   );
 };
 

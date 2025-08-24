@@ -4,6 +4,7 @@ import ImageDisplay from "./ImageDisplay";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useRef, useState } from "react";
+import clsx from "clsx";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -51,6 +52,8 @@ import { PicturesContext } from "./ListPictures";
 import ImageFullscreen from "./ImageFullscreen";
 import axios from "axios";
 import { ModalContext } from "@/app/components/ModalWrapper";
+import { useInViewAnimation } from "@/lib/useInViewAnimation";
+import { mergeRefs } from "@/lib/mergeRefs";
 
 /**
  * A normal component of picture
@@ -64,11 +67,13 @@ export default function PictureView({
   image,
   aspectRatio,
   previewHash,
+  initialAnimation = "slideInUp",
 }: {
   id: number;
   image: string;
   aspectRatio: string;
   previewHash: string;
+  initialAnimation?: "slideInUp" | "fadeIn" | "none";
 }) {
   const { user } = useContext(AuthContext);
   const { fullPictureInfo, setFullPictureInfo } = useContext(PicturesContext);
@@ -91,6 +96,7 @@ export default function PictureView({
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
+  const { ref: inViewRef, isVisible: inViewVisible } = useInViewAnimation<HTMLDivElement>();
 
   const urlInputRef = useRef<HTMLInputElement>(null);
 
@@ -134,227 +140,236 @@ export default function PictureView({
 
   return (
     <>
-      <div
-        className="block-element with-border mb-4"
-        id={`picture-${id.toString()}`}
-        ref={ref}
-      >
-        {!loading && data ? (
-          <>
-            <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
-              <h2>Share</h2>
-              <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
-                <ImageDisplay
-                  image={data.image}
-                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-                  aspectRatio={data.aspect_ratio}
-                  previewHash={previewHash}
-                />
-              </div>
-              <div className="mt-4">
-                <ShareLinkComponent
-                  id={id.toString()}
-                  url={`https://simpictures.com/picture/${data.id}`}
-                  shareText="Check out this picture!"
-                />
-              </div>
-              <h3 className="mb-2 mt-5">License information</h3>
-              {data.usage_outside && (
-                <>
-                  <p className="my-1">
-                    The image may be copied and distributed for any purpose,
-                    including commercial use, provided attribution is given.
-                    Learn more about this license here:{" "}
-                    <StyledLink
-                      withIcon
-                      href="https://creativecommons.org/licenses/by-nd/4.0/"
-                      isExternal
-                    >
-                      Creative Commons BY-ND 4.0
-                    </StyledLink>
-                    .
-                  </p>
-                  <p className="my-1">
-                    If you remix, transform, or build upon the image, you may
-                    not distribute the modified material. Attribution is
-                    required, but the use of the image does not imply
-                    endorsement by the author.
-                  </p>
-                  <p className="my-1">
-                    Here is an example of how you can attribute the author under
-                    this license:
-                  </p>
-                  <p className="my-1 text-sm">
-                    <i>
-                      Picture by {data.user_username} on
-                      https://simpictures.com/member/{data.user_username},
-                      licensed under Creative Commons BY-ND
-                      (https://creativecommons.org/licenses/by-nd/4.0/).
-                    </i>
-                  </p>
-                </>
-              )}
-              {!data.usage_outside && (
-                <>
-                  <p className="my-1">
-                    This image cannot be copied or redistributed without the
-                    author&apos;s explicit permission. Sharing the URL to the
-                    image on the website is allowed.
-                  </p>
-                </>
-              )}
-              {data.usage_outside && (
-                <>
-                  <h3 className="mb-2 mt-5">Download</h3>
-                  <StyledButton
-                    onClick={() =>
-                      downloadFile(
-                        `https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`,
-                        `Picture by ${data.user_username}.jpg`,
-                      )
-                    }
-                    icon={faDownload}
-                    text="Download"
-                    buttonClassName="btn btn-green"
-                    className="text-white my-2"
-                  />
-                  <p className="my-1">
-                    Please read license information before downloading this
-                    image.
-                  </p>
-                </>
-              )}
-              {user && user.status === "moderator" && (
-                <>
-                  <h3 className="mb-2 mt-5">Info for screeners</h3>
-                  <p className="my-1">
-                    Download link:{" "}
-                    <StyledLink
-                      isExternal
-                      withIcon
-                      href={`https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`}
-                    >
-                      https://d1ikoftgz8tdc3.cloudfront.net/{data.image}.jpg
-                    </StyledLink>
-                  </p>
-                  {data.moderator_username && (
-                    <div className="py-1 flex items-center gap-2">
-                      Screened by{" "}
-                      <Link
-                        href={"/member/" + data.moderator_username}
-                        className="inline-flex items-center gap-2 font-bold"
-                        onClick={() => resetModals()}
-                      >
-                        <div className="size-6 inline-block relative">
-                          <Image
-                            {...pfpWithPreview(
-                              data.moderator_pfp ?? "",
-                              data.moderator_pfp_preview_hash,
-                            )}
-                            fill
-                            alt="profile picture"
-                            quality={100}
-                            className="rounded-full"
-                          />
-                        </div>
-                        {data.moderator_username}
-                      </Link>
-                    </div>
-                  )}
-                  <p className="my-1">
-                    Users allows sharing on social media:{" "}
-                    {data.user_sharing ? "Yes" : "No"}
-                  </p>
-                  <p className="my-1">Moderator notes: {data.notes}</p>
-                </>
-              )}
-              <StyledButton
-                text="Ok"
-                icon={faCheck}
-                onClick={() => setAttributionModal(false)}
-                buttonClassName="btn btn-blue"
-                className="text-white mt-4 inline-block"
+      {!loading && data && (
+        <>
+          <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
+            <h2>Share</h2>
+            <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
+              <ImageDisplay
+                image={data.image}
+                alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+                aspectRatio={data.aspect_ratio}
+                previewHash={previewHash}
               />
-            </Modal>
-            <Modal
-              isOpen={likesModal}
-              setIsOpen={setLikesModal}
-              isNarrow
-              withCloseButton
-            >
-              <h3>Likes</h3>
-              <div className="flex flex-col gap-4 mt-6">
-                {data.liked_users.length > 0 ? (
-                  data.liked_users.map((user) => (
+            </div>
+            <div className="mt-4">
+              <ShareLinkComponent
+                id={id.toString()}
+                url={`https://simpictures.com/picture/${data.id}`}
+                shareText="Check out this picture!"
+              />
+            </div>
+            <h3 className="mb-2 mt-5">License information</h3>
+            {data.usage_outside && (
+              <>
+                <p className="my-1">
+                  The image may be copied and distributed for any purpose,
+                  including commercial use, provided attribution is given.
+                  Learn more about this license here:{" "}
+                  <StyledLink
+                    withIcon
+                    href="https://creativecommons.org/licenses/by-nd/4.0/"
+                    isExternal
+                  >
+                    Creative Commons BY-ND 4.0
+                  </StyledLink>
+                  .
+                </p>
+                <p className="my-1">
+                  If you remix, transform, or build upon the image, you may
+                  not distribute the modified material. Attribution is
+                  required, but the use of the image does not imply
+                  endorsement by the author.
+                </p>
+                <p className="my-1">
+                  Here is an example of how you can attribute the author under
+                  this license:
+                </p>
+                <p className="my-1 text-sm">
+                  <i>
+                    Picture by {data.user_username} on
+                    https://simpictures.com/member/{data.user_username},
+                    licensed under Creative Commons BY-ND
+                    (https://creativecommons.org/licenses/by-nd/4.0/).
+                  </i>
+                </p>
+              </>
+            )}
+            {!data.usage_outside && (
+              <>
+                <p className="my-1">
+                  This image cannot be copied or redistributed without the
+                  author&apos;s explicit permission. Sharing the URL to the
+                  image on the website is allowed.
+                </p>
+              </>
+            )}
+            {data.usage_outside && (
+              <>
+                <h3 className="mb-2 mt-5">Download</h3>
+                <StyledButton
+                  onClick={() =>
+                    downloadFile(
+                      `https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`,
+                      `Picture by ${data.user_username}.jpg`,
+                    )
+                  }
+                  icon={faDownload}
+                  text="Download"
+                  buttonClassName="btn btn-green"
+                  className="text-white my-2"
+                />
+                <p className="my-1">
+                  Please read license information before downloading this
+                  image.
+                </p>
+              </>
+            )}
+            {user && user.status === "moderator" && (
+              <>
+                <h3 className="mb-2 mt-5">Info for screeners</h3>
+                <p className="my-1">
+                  Download link:{" "}
+                  <StyledLink
+                    isExternal
+                    withIcon
+                    href={`https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`}
+                  >
+                    https://d1ikoftgz8tdc3.cloudfront.net/{data.image}.jpg
+                  </StyledLink>
+                </p>
+                {data.moderator_username && (
+                  <div className="py-1 flex items-center gap-2">
+                    Screened by{" "}
                     <Link
-                      href={`/member/${user.username}`}
-                      className="flex gap-4 items-center"
-                      key={id + "-like-" + user.id}
+                      href={"/member/" + data.moderator_username}
+                      className="inline-flex items-center gap-2 font-bold"
+                      onClick={() => resetModals()}
                     >
-                      <div className="relative size-10 rounded-full">
+                      <div className="size-6 inline-block relative">
                         <Image
-                          {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
+                          {...pfpWithPreview(
+                            data.moderator_pfp ?? "",
+                            data.moderator_pfp_preview_hash,
+                          )}
                           fill
-                          alt={user.username + " profile picture"}
+                          alt="profile picture"
                           quality={100}
                           className="rounded-full"
                         />
                       </div>
-                      <span>{user.username}</span>
+                      {data.moderator_username}
                     </Link>
-                  ))
-                ) : (
-                  <p>No likes yet</p>
+                  </div>
                 )}
-              </div>
-            </Modal>
-            <Modal isOpen={confirmHighlightModal} setIsOpen={setConfirmHighlightModal} isNarrow closeOnOutsideClick={false}>
-              <h2>Confirm Highlight</h2>
-              <p>Are you sure you want to highlight this picture?</p>
-              <div className="flex justify-end gap-4 mt-4">
-                <StyledButton
-                  text="Cancel"
-                  icon={faXmark}
-                  onClick={() => setConfirmHighlightModal(false)} // Close the modal
-                  buttonClassName="btn btn-red"
-                  className="text-white"
-                />
-                <StyledButton
-                  text="Confirm"
-                  icon={faCheck}
-                  onClick={async () => {
-                    try {
-                      const response = await axios.post("/api/v1/picture/highlight", {
-                        id: data.id,
-                      });
-                      if (response.status === 200) {
-                        setIsHighlighted(true); // Update the state
-                        setConfirmHighlightModal(false); // Close the modal
-                      }
-                    } catch (error) {
-                      if (axios.isAxiosError(error) && error.response) {
-                        console.error(
-                          "Error highlighting picture:",
-                          error.response.data.error
-                        );
-                      } else {
-                        console.error("Unexpected error:", error);
-                      }
-                    }
-                  }}
-                  buttonClassName="btn btn-green"
-                  className="text-white"
-                />
-              </div>
-            </Modal>
-            <ImageFullscreen
-              fullscreen={fullscreen}
-              setFullscreen={setFullscreen}
-              image={data.image}
-              alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-              aspectRatio={data.aspect_ratio}
-              previewHash={previewHash}
+                <p className="my-1">
+                  Users allows sharing on social media:{" "}
+                  {data.user_sharing ? "Yes" : "No"}
+                </p>
+                <p className="my-1">Moderator notes: {data.notes}</p>
+              </>
+            )}
+            <StyledButton
+              text="Ok"
+              icon={faCheck}
+              onClick={() => setAttributionModal(false)}
+              buttonClassName="btn btn-blue"
+              className="text-white mt-4 inline-block"
             />
+          </Modal>
+          <Modal
+            isOpen={likesModal}
+            setIsOpen={setLikesModal}
+            isNarrow
+            withCloseButton
+          >
+            <h3>Likes</h3>
+            <div className="flex flex-col gap-4 mt-6">
+              {data.liked_users.length > 0 ? (
+                data.liked_users.map((user) => (
+                  <Link
+                    href={`/member/${user.username}`}
+                    className="flex gap-4 items-center"
+                    key={id + "-like-" + user.id}
+                  >
+                    <div className="relative size-10 rounded-full">
+                      <Image
+                        {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
+                        fill
+                        alt={user.username + " profile picture"}
+                        quality={100}
+                        className="rounded-full"
+                      />
+                    </div>
+                    <span>{user.username}</span>
+                  </Link>
+                ))
+              ) : (
+                <p>No likes yet</p>
+              )}
+            </div>
+          </Modal>
+          <Modal isOpen={confirmHighlightModal} setIsOpen={setConfirmHighlightModal} isNarrow closeOnOutsideClick={false}>
+            <h2>Confirm Highlight</h2>
+            <p>Are you sure you want to highlight this picture?</p>
+            <div className="flex justify-end gap-4 mt-4">
+              <StyledButton
+                text="Cancel"
+                icon={faXmark}
+                onClick={() => setConfirmHighlightModal(false)} // Close the modal
+                buttonClassName="btn btn-red"
+                className="text-white"
+              />
+              <StyledButton
+                text="Confirm"
+                icon={faCheck}
+                onClick={async () => {
+                  try {
+                    const response = await axios.post("/api/v1/picture/highlight", {
+                      id: data.id,
+                    });
+                    if (response.status === 200) {
+                      setIsHighlighted(true); // Update the state
+                      setConfirmHighlightModal(false); // Close the modal
+                    }
+                  } catch (error) {
+                    if (axios.isAxiosError(error) && error.response) {
+                      console.error(
+                        "Error highlighting picture:",
+                        error.response.data.error
+                      );
+                    } else {
+                      console.error("Unexpected error:", error);
+                    }
+                  }
+                }}
+                buttonClassName="btn btn-green"
+                className="text-white"
+              />
+            </div>
+          </Modal>
+          <ImageFullscreen
+            fullscreen={fullscreen}
+            setFullscreen={setFullscreen}
+            image={data.image}
+            alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+            aspectRatio={data.aspect_ratio}
+            previewHash={previewHash}
+          />
+        </>
+      )}
+      <div
+        className={clsx(
+          "block-element with-border mb-4",
+          initialAnimation !== "none" && "duration-500 ease-out",
+          inViewVisible ? "opacity-100" : "opacity-0",
+          initialAnimation === "slideInUp" && (inViewVisible ? "translate-y-0" : "translate-y-4")
+        )}
+        id={`picture-${id.toString()}`}
+        ref={mergeRefs(ref, inViewRef)}
+      >
+        {!loading && data ? (
+          <>
             <ImageDisplay
               image={data.image}
               alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}

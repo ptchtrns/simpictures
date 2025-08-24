@@ -52,7 +52,6 @@ const MemberTabs = () => {
             onClick={() => {
               if(listOption === "unpublished") return;
               setListOption("unpublished");
-              setListStyle("list");
               triggerResetFetch();
             }}
           >

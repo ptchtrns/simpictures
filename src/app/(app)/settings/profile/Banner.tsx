@@ -445,7 +445,6 @@ const BannerPart = forwardRef(
         <Modal
           isOpen={bannerCropWindow}
           setIsOpen={setBannerCropWindow}
-          mode="css"
           fullHeight
           closeOnOutsideClick
         >

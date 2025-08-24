@@ -68,6 +68,8 @@ const ReadMore = ({ children, maxLines, onToggle }: ReadMoreProps) => {
         <span
           className={`cursor-pointer ${isExpanded ? "text-color-secondary" : "text-bmain"}`}
           onClick={toggleContent}
+          onKeyDown={(e) => e.key === "Enter" && toggleContent()}
+          tabIndex={0}
         >
           {isExpanded ? "Read less" : "Read more..."}
         </span>

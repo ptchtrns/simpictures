@@ -11,6 +11,8 @@ export default function UploadPart() {
     step,
     setStep,
     ratio,
+    zoom,
+    setZoom,
     previewURL,
     setPreviewURL,
     croppedAreaPixels,
@@ -20,14 +22,17 @@ export default function UploadPart() {
   } = useContext(UploadContext);
 
   const [crop, setCrop] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState<number>(1);
 
   const [lineWidth, setLineWidth] = useState(0);
+  const [lineHeight, setLineHeight] = useState(0);
 
   const setHorizontalLine = () => {
     const el = document.querySelector('div.reactEasyCrop_CropArea.reactEasyCrop_CropAreaGrid');
     if (el) {
-      setTimeout(() => setLineWidth(el.clientWidth / 3), 5);
+      setTimeout(() => {
+        setLineWidth(el.clientWidth / 3);
+        setLineHeight(el.clientHeight / 3);
+      }, 5);
     }
   }
 
@@ -157,10 +162,23 @@ export default function UploadPart() {
               left: '50%',
               transform: 'translateX(-50%)',
               height: '1px',
-              backgroundColor: 'rgba(255, 255, 255, 0.8)',
+              backgroundColor: 'rgba(255, 255, 255, 0.5)',
               zIndex: 10,
               pointerEvents: 'none',
               width: `${lineWidth}px`
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translateY(-50%)',
+              width: '1px',
+              backgroundColor: 'rgba(255, 255, 255, 0.5)',
+              zIndex: 10,
+              pointerEvents: 'none',
+              height: `${lineHeight}px`
             }}
           />
         </div>

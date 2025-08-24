@@ -10,6 +10,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import clsx from "clsx";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -62,6 +63,7 @@ import Checkbox from "@/app/components/styledComponents/Checkbox";
 import StyledSelect from "@/app/components/styledComponents/StyledSelect";
 import FormMessage from "@/app/components/FormMessage";
 import ImageFullscreen from "./ImageFullscreen";
+import { useInViewAnimation } from "@/lib/useInViewAnimation";
 
 /**
  * Submission picture component is used on the submissions page, where screeners review pictures as submissions
@@ -89,7 +91,7 @@ const initialState: SubmissionData = {
   message: "",
 };
 
-export default function SubmissionPictureView({ id }: { id: number }) {
+export default function SubmissionPictureView({ id, initialAnimation = "slideInUp", }: { id: number, initialAnimation?: "slideInUp" | "fadeIn" | "none"; }) {
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
   const [previewHash, setPreviewHash] = useState<string>("");
@@ -138,6 +140,7 @@ export default function SubmissionPictureView({ id }: { id: number }) {
     "edit",
   );
   const [submissionMessage, setSubmissionMessage] = useState<string>("");
+  const { ref: inViewRef, isVisible: inViewVisible } = useInViewAnimation<HTMLDivElement>();
 
   useEffect(() => {
     const fetch = async () => {
@@ -336,7 +339,16 @@ export default function SubmissionPictureView({ id }: { id: number }) {
 
   return (
     <>
-      <div className="block-element with-border mb-4 pt-4" id={id.toString()}>
+      <div
+        id={id.toString()}
+        ref={inViewRef}
+        className={clsx(
+          "block-element with-border mb-4 pt-4",
+          initialAnimation !== "none" && "duration-500 ease-out",
+          inViewVisible ? "opacity-100" : "opacity-0",
+          initialAnimation === "slideInUp" && (inViewVisible ? "translate-y-0" : "translate-y-4")
+        )}
+      >
         {!loading && data ? (
           <>
             <ImageFullscreen

@@ -15,6 +15,7 @@ import SanitizeContent from "../components/SanitizeContent";
 import Image from "next/image";
 import { pfpWithPreview } from "@/lib/profileImages";
 import PaginationDots from "../components/PaginationDots";
+import { useSwipeable } from "react-swipeable";
 
 const HighlightedSlider = () => {
   const [highlightedPictures, setHighlightedPictures] = useState<
@@ -46,8 +47,9 @@ const HighlightedSlider = () => {
           (leftButton as HTMLButtonElement).disabled = true;
           (rightButton as HTMLButtonElement).disabled = true;
         }
+        const sliderWidth = sliderRef.current!.getBoundingClientRect().width;
         slider.scrollTo({
-          left: child.clientWidth * index,
+          left: sliderWidth * index,
           behavior: "smooth",
         });
         setTimeout(() => {
@@ -178,54 +180,32 @@ const HighlightedSlider = () => {
     }
   }, []);
 
-  const touchStartX = useRef<number | null>(null);
-  const touchEndX = useRef<number | null>(null);
+  const swipeHandlers = useSwipeable({
+    onSwipedLeft: () => {
+      const newIndex =
+        highlightedIndex === highlightedPictures.length - 1
+          ? 0
+          : highlightedIndex + 1;
+      setHighlightedIndex(newIndex);
+      scrollToHighlighted(newIndex);
+    },
+    onSwipedRight: () => {
+      const newIndex =
+        highlightedIndex === 0
+          ? highlightedPictures.length - 1
+          : Math.max(highlightedIndex - 1, 0);
+      setHighlightedIndex(newIndex);
+      scrollToHighlighted(newIndex);
+    },
+  });
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndX.current = e.touches[0].clientX;
-  };
-
-  const handleTouchEnd = () => {
-    if (touchStartX.current !== null && touchEndX.current !== null) {
-      const deltaX = touchStartX.current - touchEndX.current;
-
-      if (Math.abs(deltaX) > 50) {
-        if (deltaX > 0) {
-          // Swipe left
-          const newIndex =
-            highlightedIndex === highlightedPictures.length - 1
-              ? 0
-              : highlightedIndex + 1;
-          setHighlightedIndex(newIndex);
-          scrollToHighlighted(newIndex);
-        } else {
-          // Swipe right
-          const newIndex =
-            highlightedIndex === 0
-              ? highlightedPictures.length - 1
-              : highlightedIndex - 1;
-          setHighlightedIndex(newIndex);
-          scrollToHighlighted(newIndex);
-        }
-      }
-    }
-
-    touchStartX.current = null;
-    touchEndX.current = null;
-  };
 
   return (
     <>
       <div
         className={`relative`}
+        {...swipeHandlers}
         ref={sliderRef}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
       >
         <button
           className="absolute left-0 top-0 pl-4 md:pl-8 pr-16 md:pr-36 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-r from-black/25 to-transparent rounded-xl"
@@ -258,11 +238,10 @@ const HighlightedSlider = () => {
                   <div
                     id={`highlighted-picture-${index}`}
                     key={`highlighted-picture-${index}`}
-                    className="flex-shrink-0 w-full px-0.5"
+                    className="flex-shrink-0 w-full"
                     ref={(el) => {
                       highlightedRefs.current[index] = el;
                     }}
-                    tabIndex={index === highlightedIndex ? 0 : -1}
                   >
                     <div className="block-element with-border with-rounded">
                       <Link
