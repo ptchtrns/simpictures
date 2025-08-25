@@ -65,10 +65,10 @@ const ImageFullscreen = ({
           newOffset = {
             x:
               (oldOffset.x - (mouseX - window.innerWidth / 2)) * scaleChange +
-              (mouseX - window.innerWidth / 2) * 0.99995,
+              (mouseX - window.innerWidth / 2) * 0.9999,
             y:
               (oldOffset.y - (mouseY - window.innerHeight / 2)) * scaleChange +
-              (mouseY - window.innerHeight / 2) * 0.99995,
+              (mouseY - window.innerHeight / 2) * 0.9999,
           };
         } else {
           // zooming out or normal — keep image roughly centered
