@@ -26,7 +26,7 @@ const config: Config = {
         "sp-gray-800": "#1D1D1D", // black-white 0.5
         "sp-gray-900": "#131313", // black-white 0 old 181818
         "sp-blue-100": "#C6E9F9", // blue (something with b) 3
-        "sp-blue-200": "#8sp-blue-600F0", // blue (something with b) 2
+        "sp-blue-200": "#8BD2F0", // blue (something with b) 2
         "sp-blue-300": "#47B5E4", // blue (something with b) 1
         "sp-blue-400": "#1DA4DE", // blue main
         "sp-blue-500": "#0B99D6", // blue dark 1
