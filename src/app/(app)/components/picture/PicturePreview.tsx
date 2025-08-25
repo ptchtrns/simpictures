@@ -238,7 +238,7 @@ export default function PicturePreviewView({
                     <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
                       {data.departure_airport_icao &&
                         data.arrival_airport_icao && (
-                          <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between overflow-hidden">
+                          <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-between overflow-hidden">
                             <div className="flex items-center gap-2">
                               <div className="max-w-[40%] overflow-hidden inline-block">
                                 <span
@@ -279,7 +279,7 @@ export default function PicturePreviewView({
                             )}
                           </div>
                         )}
-                      <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-evenly overflow-hidden">
+                      <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
                         {data.aircraft_registration && (
                           <>
                             <span className="text-xl font-bold block">
@@ -294,7 +294,7 @@ export default function PicturePreviewView({
                           for {data.flightsim_name}
                         </span>
                       </div>
-                      <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-evenly overflow-hidden">
+                      <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
                         {data.callsign && (
                           <>
                             {data.airline_callsign && (

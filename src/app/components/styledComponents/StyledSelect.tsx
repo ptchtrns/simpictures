@@ -55,7 +55,7 @@ export default function StyledSelect({
         <select
           name={name}
           className={`form-input-select with-border-focus with-rounded ${message && "input-warning"} ${
-            contrast ? "bg-white dark:bg-bw1" : "with-background"
+            contrast ? "bg-white dark:bg-sp-gray-700" : "with-background"
           }`}
           onChange={handleSelectChange}
           value={value}

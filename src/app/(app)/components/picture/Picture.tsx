@@ -216,7 +216,7 @@ export default function PictureView({
                   }
                   icon={faDownload}
                   text="Download"
-                  buttonClassName="btn btn-green"
+                  buttonClassName="btn btn-sp-green-400"
                   className="text-white my-2"
                 />
                 <p className="my-1">
@@ -317,7 +317,7 @@ export default function PictureView({
                 text="Cancel"
                 icon={faXmark}
                 onClick={() => setConfirmHighlightModal(false)} // Close the modal
-                buttonClassName="btn btn-red"
+                buttonClassName="btn btn-sp-red-400"
                 className="text-white"
               />
               <StyledButton
@@ -343,7 +343,7 @@ export default function PictureView({
                     }
                   }
                 }}
-                buttonClassName="btn btn-green"
+                buttonClassName="btn btn-sp-green-400"
                 className="text-white"
               />
             </div>
@@ -415,7 +415,7 @@ export default function PictureView({
                         <div className="flex items-center cursor-pointer gap-1">
                           <RoundedButton
                             icon={!isLiked ? regularFaHeart : faHeart}
-                            className={`${isLiked ? "!text-red" : "hover:!text-red"}`}
+                            className={`${isLiked ? "!text-sp-red-400" : "hover:!text-sp-red-400"}`}
                             onClick={debounce(
                               async () => {
                                 const result = await controlPictureLikes(
@@ -524,8 +524,8 @@ export default function PictureView({
                 <div>
                   <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
                     {isHighlighted && (
-                      <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-bw6 dark:bg-bw0half with-border rounded-full mr-1.5">
-                        <FontAwesomeIcon className="mr-1 text-yellow" icon={faMedal} />
+                      <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 with-border rounded-full mr-1.5">
+                        <FontAwesomeIcon className="mr-1 text-sp-gold" icon={faMedal} />
                         Highlighted
                       </span>
                     )}
@@ -575,7 +575,7 @@ export default function PictureView({
                   <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
                     {data.departure_airport_icao &&
                       data.arrival_airport_icao && (
-                        <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between overflow-hidden">
+                        <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-between overflow-hidden">
                           <div className="flex items-center gap-2">
                             <div className="max-w-[40%] overflow-hidden inline-block">
                               <span
@@ -616,7 +616,7 @@ export default function PictureView({
                           )}
                         </div>
                       )}
-                    <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-evenly overflow-hidden">
+                    <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
                       {data.aircraft_registration && (
                         <>
                           <span className="text-xl font-bold block">
@@ -631,7 +631,7 @@ export default function PictureView({
                         for {data.flightsim_name}
                       </span>
                     </div>
-                    <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-evenly overflow-hidden">
+                    <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
                       {data.callsign && (
                         <>
                           {data.airline_callsign && (

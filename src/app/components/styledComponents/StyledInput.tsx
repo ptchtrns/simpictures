@@ -107,7 +107,7 @@ const StyledInput = forwardRef(
             />
             <input
               ref={ref}
-              className={`form-input with-rounded ${contrast ? "bg-white dark:bg-bw1" : "with-background"} with-border with-border-focus ${message && "input-warning"} ${className}`} // className={`form-input ${state?.username !== '' ? 'input-warning' : ''}`}
+              className={`form-input with-rounded ${contrast ? "bg-white dark:bg-sp-gray-700" : "with-background"} with-border with-border-focus ${message && "input-warning"} ${className}`} // className={`form-input ${state?.username !== '' ? 'input-warning' : ''}`}
               type={type}
               placeholder={placeholder}
               id={id}

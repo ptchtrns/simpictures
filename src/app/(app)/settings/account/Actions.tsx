@@ -20,14 +20,14 @@ const Actions = () => {
   return (
     <>
       <button
-        className="text-red font-bold block mt-1 text-left"
+        className="text-sp-red-400 font-bold block mt-1 text-left"
         onClick={signOutAllWrapper}
       >
         <FontAwesomeIcon icon={faRightFromBracket} />
         &nbsp; Log out from all devices, including the current one
       </button>
       <button
-        className="text-red font-bold block mt-1 text-left"
+        className="text-sp-red-400 font-bold block mt-1 text-left"
         onClick={() => setDeleteAccountModal(true)}
       >
         <FontAwesomeIcon icon={faTrashCan} />
@@ -45,7 +45,7 @@ const Actions = () => {
           text="Ok"
           icon={faCheck}
           onClick={() => setDeleteAccountModal(false)}
-          buttonClassName="btn btn-green"
+          buttonClassName="btn btn-sp-green-400"
           className="text-white mt-4 inline-block"
         />
       </Modal>

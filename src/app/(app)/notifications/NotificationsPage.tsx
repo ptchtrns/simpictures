@@ -135,7 +135,7 @@ const NotificationsPage = () => {
               </div>
               <FontAwesomeIcon
                 icon={faCircle}
-                className={`text-bmain size-2 ${notification.seen && "hidden"}`}
+                className={`text-sp-blue-400 size-2 ${notification.seen && "hidden"}`}
               />
             </Link>
           ))}

@@ -19,7 +19,7 @@ const HomePageBlog = ({posts, loading}: {posts: PartialPost[], loading: boolean}
                             <Link
                             href={"/blog/" + post.slug}
                             key={"vatsim-event-" + index}
-                            className="flex flex-col items-start gap-1 text-left [&:not(:last-child)]:pb-3 [&:not(:last-child)]:border-b border-b-bw5 dark:border-b-bw1half"
+                            className="flex flex-col items-start gap-1 text-left [&:not(:last-child)]:pb-3 [&:not(:last-child)]:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"
                             >
                                 <h4 className="font-bold">{post.title}</h4>
                                 <p className="text-color-secondary">

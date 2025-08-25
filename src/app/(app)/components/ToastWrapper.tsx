@@ -61,7 +61,7 @@ const ToastDisplay = ({
 
 const ToastNotification = ({ text }: { text: string }) => {
   return (
-    <div className="block-element backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border px-8 py-2 w-64">
+    <div className="block-element backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border px-8 py-2 w-64">
       {text}
     </div>
   );

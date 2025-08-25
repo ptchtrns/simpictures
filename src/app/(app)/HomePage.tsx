@@ -184,7 +184,7 @@ const HomePage = () => {
               <div className="overflow-auto mt-4 flex flex-col gap-2">
                 {!whereToFly && <div className="my-2"><SmallLoadingAnimationCircle /></div>}
                 {whereToFly && whereToFly.map((airport, idx) => (
-                  <div key={idx} className="with-border with-rounded py-2 px-3 bg-bw6 dark:bg-bw0half">
+                  <div key={idx} className="with-border with-rounded py-2 px-3 bg-sp-gray-100 dark:bg-sp-gray-800">
                     <div>
                       <Tooltip content={getCountryName(airport.country)} position="bottom">
                         <span className="text-xl cursor-default">

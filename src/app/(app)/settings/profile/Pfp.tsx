@@ -209,7 +209,7 @@ const PfpPart = forwardRef(
         <label className="mb-2 block">Profile picture</label>
         <div className="mb-4">
           <div className="inline-block align-top w-full md:w-1/2 xl:w-1/3 mb-2 md:mb-0">
-            <div className="relative border border-bw5 dark:border-bw2 rounded-xl overflow-hidden h-56 bg-bw6 dark:bg-bw1 flex items-center justify-center">
+            <div className="relative border border-sp-gray-200 dark:border-sp-gray-500 rounded-xl overflow-hidden h-56 bg-sp-gray-100 dark:bg-sp-gray-700 flex items-center justify-center">
               {pfpSrc ? (
                 <Image
                   src={pfpSrc}
@@ -311,14 +311,14 @@ const PfpPart = forwardRef(
               onClick={cropComplete}
               icon={faCheck}
               className="text-white"
-              buttonClassName="btn btn-green"
+              buttonClassName="btn btn-sp-green-400"
             />
             <StyledButton
               text="Cancel"
               onClick={cancelCrop}
               icon={faXmark}
               className="text-white"
-              buttonClassName="btn btn-red"
+              buttonClassName="btn btn-sp-red-400"
             />
           </div>
         </Modal>

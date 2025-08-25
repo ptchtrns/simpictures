@@ -127,7 +127,7 @@ export default async function Page({
               ? "https://simpictures.com/"
               : "/"
           }
-          className="block-element bg-gradient-to-l dark:bg-gradient-to-r from-bd2 via-bb1 to-bb3 with-border p-8 mt-8 block"
+          className="block-element bg-gradient-to-l dark:bg-gradient-to-r from-sp-blue-600 via-sp-blue-300 to-sp-blue-100 with-border p-8 mt-8 block"
         >
           <h2 className="font-extrabold">Discover SimPictures</h2>
           <p className="mt-2">The perfect place for your screenshots</p>
@@ -135,7 +135,7 @@ export default async function Page({
             text="Start exploring"
             icon={faAngleRight}
             className="inline-block mt-6 text-white"
-            buttonClassName="btn btn-green"
+            buttonClassName="btn btn-sp-green-400"
           />
         </Link>
       </div>

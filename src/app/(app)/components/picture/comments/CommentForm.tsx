@@ -220,7 +220,7 @@ export default function CommentForm({
             </div>
           )}
         </div>
-        <div className="relative bg-bw6 dark:bg-bw0half flex flex-row items-start mt-3 with-rounded with-border">
+        <div className="relative bg-sp-gray-100 dark:bg-sp-gray-800 flex flex-row items-start mt-3 with-rounded with-border">
           <TextareaAutosize
             className="bg-transparent grow pl-4 pr-8 py-3.5 rounded-xl resize-none outline-none min-h-14"
             placeholder="Leave a comment..."
@@ -251,7 +251,7 @@ export default function CommentForm({
               <EmojiPicker onEmojiClick={handleEmojiClick} theme={themeState == "dark" ? Theme.DARK : Theme.LIGHT} />
             </div>
           )}
-          <button className="text-bmain p-4">
+          <button className="text-sp-blue-400 p-4">
             <FontAwesomeIcon icon={faPaperPlane} />
           </button>
         </div>

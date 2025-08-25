@@ -213,7 +213,7 @@ export default function AppHeader() {
     <>
       <TopLoadingBar />
       <header
-        className={`w-full hidden md:block py-3 fixed bg-bw6 dark:bg-bw0 x-10 z-[20] px-1.5 sm:px-12 xl:px-48 2xl:px-56`}
+        className={`w-full hidden md:block py-3 fixed bg-sp-gray-100 dark:bg-sp-gray-900 x-10 z-[20] px-1.5 sm:px-12 xl:px-48 2xl:px-56`}
         style={{ top: headerTop + "px" }}
       >
         <div className={`flex items-center 2xl:max-w-[1300px] 2xl:mx-auto`}>
@@ -253,13 +253,13 @@ export default function AppHeader() {
           <div className="relative hidden md:flex text-color-secondary mr-auto">
             <Link
               href="/blog/"
-              className="text-md ml-8 hover:text-bw1 dark:hover:text-white"
+              className="text-md ml-8 hover:text-sp-gray-700 dark:hover:text-white"
             >
               Blog
             </Link>
             <Link
               href="/docs/"
-              className="text-md ml-8 mr-8 hover:text-bw1 dark:hover:text-white"
+              className="text-md ml-8 mr-8 hover:text-sp-gray-700 dark:hover:text-white"
             >
               About
             </Link>
@@ -288,7 +288,7 @@ export default function AppHeader() {
                     ref={notificationMenuButtonRef}
                   />
                   {notificationCount > 0 && (
-                    <div className="absolute right-0 bottom-0 text-xs bg-bmain text-white size-4 rounded-full flex justify-center items-center cursor-pointer">
+                    <div className="absolute right-0 bottom-0 text-xs bg-sp-blue-400 text-white size-4 rounded-full flex justify-center items-center cursor-pointer">
                       <span className="">{notificationCount}</span>
                     </div>
                   )}
@@ -318,7 +318,7 @@ export default function AppHeader() {
                 text="Join"
               />
             ) : (
-              <div className="w-10 h-10 rounded-full animate-pulse bg-bw4 dark:bg-bw1 ml-3 with-border"></div>
+              <div className="w-10 h-10 rounded-full animate-pulse bg-sp-gray-300 dark:bg-sp-gray-700 ml-3 with-border"></div>
             )}
           </div>
         </div>
@@ -330,13 +330,13 @@ export default function AppHeader() {
           >
             <Link
               href="/blog/"
-              className="text-md py-2 block hover:text-bw1 dark:hover:text-white"
+              className="text-md py-2 block hover:text-sp-gray-700 dark:hover:text-white"
             >
               Blog
             </Link>
             <Link
               href="/docs/"
-              className="text-md py-2 block hover:text-bw1 dark:hover:text-white"
+              className="text-md py-2 block hover:text-sp-gray-700 dark:hover:text-white"
             >
               About
             </Link>
@@ -349,7 +349,7 @@ export default function AppHeader() {
           text="Awesome!"
           icon={faCheck}
           onClick={() => setChangelogModal(false)}
-          buttonClassName="btn btn-green"
+          buttonClassName="btn btn-sp-green-400"
           className="text-white mt-4 inline-block"
         />
       </Modal>
@@ -358,7 +358,7 @@ export default function AppHeader() {
         style={{ top: headerTop + 8 + "px" }}
         ref={notificationMenuRef}
       >
-        <div className="w-96 absolute z-10 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar">
+        <div className="w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar">
           <div className="mx-4 my-3 flex items-center gap-2">
             <div className="grow">
               <Link
@@ -463,7 +463,7 @@ export default function AppHeader() {
                   </div>
                   <FontAwesomeIcon
                     icon={faCircle}
-                    className={`text-bmain size-2 ${notification.seen && "hidden"}`}
+                    className={`text-sp-blue-400 size-2 ${notification.seen && "hidden"}`}
                   />
                 </Link>
               ))}
@@ -486,7 +486,7 @@ export default function AppHeader() {
                   <Link
                     href={"/member/" + user.username}
                     onClick={() => setShowUserMenu(false)}
-                    className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-bw5 dark:active:bg-bw2 with-rounded text-left"
+                    className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-left"
                   >
                     <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
                       <Image
@@ -547,21 +547,21 @@ export default function AppHeader() {
                     onClick={() => setThemeState(null)}
                     icon={faCircleHalfStroke}
                     text={"System preference"}
-                    className={`${themeState === null && "!text-bd2"}`}
+                    className={`${themeState === null && "!text-sp-blue-600"}`}
                   />
                   <StyledDropdownMenuButtonOption
                     showMenu={showUserMenu}
                     onClick={() => setThemeState("light")}
                     icon={faLightbulb}
                     text={"Light"}
-                    className={`${themeState === "light" && "!text-bd2"}`}
+                    className={`${themeState === "light" && "!text-sp-blue-600"}`}
                   />
                   <StyledDropdownMenuButtonOption
                     showMenu={showUserMenu}
                     onClick={() => setThemeState("dark")}
                     icon={faMoon}
                     text={"Dark"}
-                    className={`${themeState === "dark" && "!text-bd2"}`}
+                    className={`${themeState === "dark" && "!text-sp-blue-600"}`}
                   />
                 </>
               )}
@@ -570,13 +570,13 @@ export default function AppHeader() {
         </div>
       )}
       {mobileMenu && (
-        <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded z-10 flex flex-col py-3 px-3 animate-fade-in-up">
+        <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded z-10 flex flex-col py-3 px-3 animate-fade-in-up">
           {user && !themeMenuMobile && !moreMenu && (
             <>
               <Link
                 href={"/member/" + user.username}
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row gap-4 w-full items-center active:bg-bw5 dark:active:bg-bw2 with-rounded px-4 py-4 mb-2"
+                className="flex flex-row gap-4 w-full items-center active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded px-4 py-4 mb-2"
               >
                 <div className="w-12 h-12 relative block align-top rounded-full shrink-0">
                   <Image
@@ -598,13 +598,13 @@ export default function AppHeader() {
               <Link
                 href="/notifications/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faBell} className="mx-3 w-6" />
                 <span>
                   Notifications
                   {notificationCount > 0 && (
-                    <span className="text-bmain">
+                    <span className="text-sp-blue-400">
                       &nbsp;{notificationCount}
                     </span>
                   )}
@@ -613,14 +613,14 @@ export default function AppHeader() {
               <Link
                 href="/settings/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faGear} className="mx-3 w-6" />
                 <span>Settings</span>
               </Link>
               <button
                 onClick={() => setMoreMenu(true)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faChevronRight} className="mx-3 w-6" />
                 <span>More</span>
@@ -631,7 +631,7 @@ export default function AppHeader() {
             <>
               <button
                 onClick={() => setMoreMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faChevronLeft} className="mx-3 w-6" />
                 <span>Back</span>
@@ -641,7 +641,7 @@ export default function AppHeader() {
                   setThemeMenuMobile(true);
                   setMoreMenu(false);
                 }}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
                 <span>Theme</span>
@@ -650,7 +650,7 @@ export default function AppHeader() {
                 <Link
                   href="/moderation/"
                   onClick={() => setMobileMenu(false)}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
                 >
                   <FontAwesomeIcon icon={faHammer} className="mx-3 w-6" />
                   <span>Moderation</span>
@@ -659,7 +659,7 @@ export default function AppHeader() {
               <Link
                 href="/blog/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faNewspaper} className="mx-3 w-6" />
                 <span>Blog</span>
@@ -667,7 +667,7 @@ export default function AppHeader() {
               <Link
                 href="/docs/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faCircleQuestion} className="mx-3 w-6" />
                 <span>About</span>
@@ -675,7 +675,7 @@ export default function AppHeader() {
               {user && (
                 <button
                   onClick={() => signOutWrapper()}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
                 >
                   <FontAwesomeIcon
                     icon={faRightFromBracket}
@@ -693,14 +693,14 @@ export default function AppHeader() {
                   setThemeMenuMobile(false);
                   setMoreMenu(true);
                 }}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faChevronLeft} className="mx-3 w-6" />
                 <span>Back</span>
               </button>
               <button
                 onClick={() => setThemeState(null)}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded ${themeState === null ? "text-bd2" : "text-color-secondary"}`}
+                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded ${themeState === null ? "text-sp-blue-600" : "text-color-secondary"}`}
               >
                 <FontAwesomeIcon
                   icon={faCircleHalfStroke}
@@ -710,14 +710,14 @@ export default function AppHeader() {
               </button>
               <button
                 onClick={() => setThemeState("light")}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded ${themeState === "light" ? "text-bd2" : "text-color-secondary"}`}
+                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded ${themeState === "light" ? "text-sp-blue-600" : "text-color-secondary"}`}
               >
                 <FontAwesomeIcon icon={faLightbulb} className="mx-3 w-6" />
                 <span>Light</span>
               </button>
               <button
                 onClick={() => setThemeState("dark")}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded ${themeState === "dark" ? "text-bd2" : "text-color-secondary"}`}
+                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded ${themeState === "dark" ? "text-sp-blue-600" : "text-color-secondary"}`}
               >
                 <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
                 <span>Dark</span>
@@ -729,7 +729,7 @@ export default function AppHeader() {
               <Link
                 href="/auth/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faRightToBracket} className="mx-3 w-6" />
                 <span>
@@ -738,7 +738,7 @@ export default function AppHeader() {
               </Link>
               <button
                 onClick={() => setMoreMenu(true)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faChevronRight} className="mx-3 w-6" />
                 <span>More</span>
@@ -760,21 +760,21 @@ export default function AppHeader() {
           }}
         />
       </div>
-      <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] flex items-center with-border">
+      <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] flex items-center with-border">
         <Link
           href="/"
           onClick={() => {
             setMobileTab("home");
             setMobileMenu(false);
           }}
-          className={`${mobileTab === "home" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+          className={`${mobileTab === "home" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
         >
           <FontAwesomeIcon
             icon={faHome}
             className={`block text-lg ${mobileTab === "home" && "mt-1"}`}
           />
           {mobileTab === "home" && (
-            <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>
+            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
           )}
         </Link>
         <Link
@@ -783,14 +783,14 @@ export default function AppHeader() {
             setMobileTab("find");
             setMobileMenu(false);
           }}
-          className={`${mobileTab === "find" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+          className={`${mobileTab === "find" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
         >
           <FontAwesomeIcon
             icon={faMagnifyingGlass}
             className={`block text-lg ${mobileTab === "find" && "mt-1"}`}
           />
           {mobileTab === "find" && (
-            <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>
+            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
           )}
         </Link>
         <Link
@@ -802,14 +802,14 @@ export default function AppHeader() {
             setMobileTab("upload");
             setMobileMenu(false);
           }}
-          className={`${mobileTab === "upload" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+          className={`${mobileTab === "upload" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
         >
           <FontAwesomeIcon
             icon={faPlus}
             className={`block text-xl ${mobileTab === "upload" && "mt-1"}`}
           />
           {mobileTab === "upload" && (
-            <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>
+            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
           )}
         </Link>
         {user ? (
@@ -819,7 +819,7 @@ export default function AppHeader() {
               setThemeMenuMobile(false);
               setMoreMenu(false);
             }}
-            className={`${mobileTab === "menu" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
           >
             <div
               className={`w-7 h-7 relative inline-block align-top rounded-full ${mobileTab === "menu" && "mt-1"}`}
@@ -831,13 +831,13 @@ export default function AppHeader() {
                 className="rounded-full"
               />
               {notificationCount > 0 && (
-                <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-bmain text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
+                <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
                   <span className="">{notificationCount}</span>
                 </div>
               )}
             </div>
             {mobileTab === "menu" && (
-              <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>
+              <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
             )}
           </button>
         ) : user === null ? (
@@ -847,23 +847,23 @@ export default function AppHeader() {
               setThemeMenuMobile(false);
               setMoreMenu(false);
             }}
-            className={`${mobileTab === "menu" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
           >
             <FontAwesomeIcon icon={faUser} className={`block text-lg ${mobileTab === "find" && "mt-1"}`} />
             {notificationCount > 0 && (
-              <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-bmain text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
+              <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
                 <span className="">{notificationCount}</span>
               </div>
             )}
             {mobileTab === "menu" && (
-              <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>
+              <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
             )}
           </button>
         ) : (
           <div
-            className={`${mobileTab === "menu" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
           >
-            <div className="w-7 h-7 rounded-full animate-pulse bg-bw4 dark:bg-bw1 with-border"></div>
+            <div className="w-7 h-7 rounded-full animate-pulse bg-sp-gray-300 dark:bg-sp-gray-700 with-border"></div>
           </div>
         )}
       </div>

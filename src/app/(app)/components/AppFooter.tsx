@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function AppFooter() {
   return (
-    <footer className="w-full bg-bw5 dark:bg-bw1 mt-16 px-4 sm:px-16 md:px-12 xl:px-16 2xl:px-0 pt-8 pb-32">
+    <footer className="w-full bg-sp-gray-200 dark:bg-sp-gray-700 mt-16 px-4 sm:px-16 md:px-12 xl:px-16 2xl:px-0 pt-8 pb-32">
       <div className="flex items-end lg:items-start flex-col lg:flex-row 2xl:w-[1300px] 2xl:mx-auto">
         <div className="mr-auto flex flex-1 space-x-8 md:space-x-12 text-sm md:text-md">
           <div className="flex flex-col flex-1">

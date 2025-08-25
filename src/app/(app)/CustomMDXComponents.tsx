@@ -10,7 +10,7 @@ export const CustomMDXComponents: MDXComponents = {
   h3: ({ children }) => <h3 className="mb-3 mt-3 block">{children}</h3>,
   p: ({ children }) => <p className="mb-4 mt-2 block">{children}</p>,
   code: ({ children }) => <code className="break-words whitespace-break-spaces">{children}</code>,
-  blockquote: ({ children }) => <blockquote className="mb-4 mt-2 block border-l-bw4 border-l-4 pl-4 py-0.5">{children}</blockquote>,
+  blockquote: ({ children }) => <blockquote className="mb-4 mt-2 block border-l-sp-gray-300 border-l-4 pl-4 py-0.5">{children}</blockquote>,
   ul: ({ children }) => (
     <ul className="list-disc pl-6 mb-2 mt-1 [&>li>ul]:list-circle [&>li>ul]:pl-6 [&>li>ul>li>ul]:list-square [&>li>ul>li>ul]:pl-6">
       {children}
@@ -48,7 +48,7 @@ export const CustomMDComponents: Components = {
   h3: ({ children }) => <h3 className="mb-3 mt-3 block">{children}</h3>,
   p: ({ children }) => <p className="mb-4 mt-3 block">{children}</p>,
   code: ({ children }) => <code className="break-words whitespace-break-spaces">{children}</code>,
-  blockquote: ({ children }) => <blockquote className="mb-4 mt-2 block border-l-bw4 border-l-4 pl-4">{children}</blockquote>,
+  blockquote: ({ children }) => <blockquote className="mb-4 mt-2 block border-l-sp-gray-300 border-l-4 pl-4">{children}</blockquote>,
   ul: ({ children }) => (
     <ul className="list-disc pl-6 mb-2 mt-1 [&>li>ul]:list-circle [&>li>ul]:pl-6 [&>li>ul>li>ul]:list-square [&>li>ul>li>ul]:pl-6">
       {children}

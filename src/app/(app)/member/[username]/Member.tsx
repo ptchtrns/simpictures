@@ -172,7 +172,7 @@ const Member = ({
                     fill
                     alt="profile picture"
                     quality={100}
-                    className="border-8 border-white dark:border-bw1 rounded-full"
+                    className="border-8 border-white dark:border-sp-gray-700 rounded-full"
                   />
                 </div>
                 <div className="mr-auto lg:inline-block hidden">

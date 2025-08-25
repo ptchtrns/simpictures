@@ -64,7 +64,7 @@ const NewsletterForm = () => {
         <StyledButton
           icon={faEnvelope}
           text={loading ? "Unsubscribing..." : "Unsubscribe"}
-          buttonClassName="btn-red"
+          buttonClassName="btn-sp-red-400"
           className="text-white inline-block mt-4"
           onClick={handleUnsubscribe}
           disabled={loading}

@@ -46,10 +46,10 @@ const Tooltip = ({ content, children, position = "top" }: TooltipProps) => {
   }, [visible, position]);
 
   const arrowClasses = {
-    top: "border-l-8 border-r-8 border-t-0 border-b-8 border-b-bmain left-1/2 -translate-x-1/2 top-full",
-    bottom: "border-l-8 border-r-8 border-t-8 border-b-0 border-t-bmain left-1/2 -translate-x-1/2 bottom-full",
-    left: "border-t-8 border-b-8 border-l-0 border-r-8 border-r-bmain top-1/2 -translate-y-1/2 right-full",
-    right: "border-t-8 border-b-8 border-l-8 border-r-0 border-l-bmain top-1/2 -translate-y-1/2 left-full",
+    top: "border-l-8 border-r-8 border-t-0 border-b-8 border-b-sp-blue-400 left-1/2 -translate-x-1/2 top-full",
+    bottom: "border-l-8 border-r-8 border-t-8 border-b-0 border-t-sp-blue-400 left-1/2 -translate-x-1/2 bottom-full",
+    left: "border-t-8 border-b-8 border-l-0 border-r-8 border-r-sp-blue-400 top-1/2 -translate-y-1/2 right-full",
+    right: "border-t-8 border-b-8 border-l-8 border-r-0 border-l-sp-blue-400 top-1/2 -translate-y-1/2 left-full",
   };
 
   return (
@@ -68,7 +68,7 @@ const Tooltip = ({ content, children, position = "top" }: TooltipProps) => {
           <div
             ref={tooltipRef}
             style={{ top: coords.top, left: coords.left }}
-            className={`font-sans fixed z-50 px-4 py-1.5 rounded bg-bmain text-white font-bold text-sm whitespace-nowrap pointer-events-none transition-opacity duration-300
+            className={`font-sans fixed z-50 px-4 py-1.5 rounded bg-sp-blue-400 text-white font-bold text-sm whitespace-nowrap pointer-events-none transition-opacity duration-300
             ${visible ? "opacity-100" : "opacity-0"}`}
           >
             {content}

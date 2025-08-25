@@ -119,7 +119,7 @@ export default function CommentDisplay({ comment }: { comment: string }) {
                       1000,
                       true,
                     )}
-                    className={isLiked ? "!text-red" : "hover:!text-red"}
+                    className={isLiked ? "!text-sp-red-400" : "hover:!text-sp-red-400"}
                   />
                 ) : (
                   <SmallRoundedButtonLink

@@ -26,7 +26,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
         }
       }}
       ref={inViewRef}
-      className={`block w-full with-rounded outline-none border ${data.moderation_status === "rejected" ? "border-red" : "border-bw5 dark:border-bw1half"} ${data.is_highlighted && "shadow-[0_0_12px_rgba(250,204,21,1)]"} block-element ${modalsInSwitch && `transition-all duration-500 ease-out ${inViewVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`} focus-visible:ring-4`}
+      className={`block w-full with-rounded outline-none border ${data.moderation_status === "rejected" ? "border-sp-red-400" : "border-sp-gray-200 dark:border-sp-gray-600"} ${data.is_highlighted && "shadow-[0_0_12px_rgba(250,204,21,1)]"} block-element ${modalsInSwitch && `transition-all duration-500 ease-out ${inViewVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`} focus-visible:ring-4`}
       data-id={data.id}
     >
       <ImageDisplay

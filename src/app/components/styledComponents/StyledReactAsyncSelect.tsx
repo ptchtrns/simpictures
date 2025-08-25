@@ -78,13 +78,13 @@ export default function StyledReactAsyncSelect({
                 state.menuIsOpen && "!rounded-b-none hover:!cursor-text"
               } ${state.isFocused ? "with-active-border" : "with-border"}`,
             menu: () =>
-              "block-element !rounded-t-none !border-t-0 !border !border-bw4 !dark:border-bw3",
-            option: () => "px-4 py-2 dark:hover:bg-bw2 hover:bg-bw5 rounded-xl",
+              "block-element !rounded-t-none !border-t-0 !border !border-sp-gray-300 !dark:border-sp-gray-400",
+            option: () => "px-4 py-2 dark:hover:bg-sp-gray-500 hover:bg-sp-gray-200 rounded-xl",
             multiValue: () =>
-              "bg-bmain px-3 rounded-full border-2 border-bd1 mr-2",
+              "bg-sp-blue-400 px-3 rounded-full border-2 border-sp-blue-500 mr-2",
             multiValueLabel: () => "pr-3",
           }}
-          placeholder={<div className="text-bw3">{placeholder}</div>}
+          placeholder={<div className="text-sp-gray-400">{placeholder}</div>}
           components={{
             DropdownIndicator: () => null,
             IndicatorSeparator: () => null,

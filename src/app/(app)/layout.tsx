@@ -60,7 +60,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <NotificationWrapper>
               <ModalWrapper>
                 <div
-                  className={`font-sans bg-bw6 dark:bg-bw0 text-bw1 dark:text-bw6 relative`}
+                  className={`font-sans bg-sp-gray-100 dark:bg-sp-gray-900 text-sp-gray-700 dark:text-sp-gray-100 relative`}
                 >
                   <Suspense>
                     <AppHeader />

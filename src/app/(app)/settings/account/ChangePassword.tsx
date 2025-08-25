@@ -85,7 +85,7 @@ const ChangePassword = () => {
         <p
           aria-live="polite"
           className={
-            state?.result === "success" ? `text-green` : `text-color-warning`
+            state?.result === "success" ? `text-sp-green-400` : `text-color-warning`
           }
         >
           {state?.result === "success"

@@ -367,7 +367,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         placeholder="EFHK - Helsinki Vantaa Airport"
         message={state.homeAirport}
       />
-      <p aria-live="polite" className="text-red">
+      <p aria-live="polite" className="text-sp-red-400">
         {state.result !== "success" ? state.result : ""}
       </p>
       {showSubmitButton && (
