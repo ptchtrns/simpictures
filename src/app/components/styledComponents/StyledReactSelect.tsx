@@ -72,7 +72,8 @@ export default function StyledReactSelect({
               } ${state.isFocused ? "with-active-border" : "with-border"}`,
             menu: () =>
               "block-element !rounded-t-none !border-t-0 !border !border-sp-gray-300 !dark:border-sp-gray-400",
-            option: () => "px-4 py-2 dark:hover:bg-sp-gray-500 hover:bg-sp-gray-200 rounded-xl",
+            option: () =>
+              "px-4 py-2 dark:hover:bg-sp-gray-500 hover:bg-sp-gray-200 rounded-xl",
           }}
           placeholder={<div className="text-sp-gray-400">{placeholder}</div>}
           components={{

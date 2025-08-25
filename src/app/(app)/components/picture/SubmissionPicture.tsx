@@ -91,7 +91,13 @@ const initialState: SubmissionData = {
   message: "",
 };
 
-export default function SubmissionPictureView({ id, initialAnimation = "slideInUp", }: { id: number, initialAnimation?: "slideInUp" | "fadeIn" | "none"; }) {
+export default function SubmissionPictureView({
+  id,
+  initialAnimation = "slideInUp",
+}: {
+  id: number;
+  initialAnimation?: "slideInUp" | "fadeIn" | "none";
+}) {
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
   const [previewHash, setPreviewHash] = useState<string>("");
@@ -140,7 +146,8 @@ export default function SubmissionPictureView({ id, initialAnimation = "slideInU
     "edit",
   );
   const [submissionMessage, setSubmissionMessage] = useState<string>("");
-  const { ref: inViewRef, isVisible: inViewVisible } = useInViewAnimation<HTMLDivElement>();
+  const { ref: inViewRef, isVisible: inViewVisible } =
+    useInViewAnimation<HTMLDivElement>();
 
   useEffect(() => {
     const fetch = async () => {
@@ -346,7 +353,8 @@ export default function SubmissionPictureView({ id, initialAnimation = "slideInU
           "block-element with-border mb-4 pt-4",
           initialAnimation !== "none" && "duration-500 ease-out",
           inViewVisible ? "opacity-100" : "opacity-0",
-          initialAnimation === "slideInUp" && (inViewVisible ? "translate-y-0" : "translate-y-4")
+          initialAnimation === "slideInUp" &&
+            (inViewVisible ? "translate-y-0" : "translate-y-4"),
         )}
       >
         {!loading && data ? (
@@ -921,9 +929,12 @@ export default function SubmissionPictureView({ id, initialAnimation = "slideInU
                             name="submissionMessage"
                             maxLength={200}
                             defaultValue={submissionMessage}
-                            onChange={(e) => setSubmissionMessage(e.target.value)}
+                            onChange={(e) =>
+                              setSubmissionMessage(e.target.value)
+                            }
                             message={
-                              (!state.submissionMessage && submissionMessage.length === 0)
+                              !state.submissionMessage &&
+                              submissionMessage.length === 0
                                 ? "Required"
                                 : state.submissionMessage
                             }

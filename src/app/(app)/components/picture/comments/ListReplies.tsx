@@ -91,10 +91,7 @@ export default function ListReplies({
       <div className="absolute left-1 top-2.5 bottom-2.5 w-0.5 bg-sp-gray-200 dark:bg-sp-gray-500 rounded-full"></div>
       <div className="ml-4">
         {replies.map((reply: pgComment, index) => (
-          <CommentDisplay
-            comment={reply}
-            key={reply.id + "-" + index}
-          />
+          <CommentDisplay comment={reply} key={reply.id + "-" + index} />
         ))}
         {loading && repliesNumber != 0 && (
           <>

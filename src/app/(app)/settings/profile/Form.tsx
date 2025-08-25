@@ -266,7 +266,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
       if (buttonOriginalPositionRef.current) {
         const rect = buttonOriginalPositionRef.current.getBoundingClientRect();
         const isAboveBottom = rect.bottom > window.innerHeight;
-  
+
         // Set `isFixed` to true if the bottom edge of the browser is above the button
         setIsFixed(isAboveBottom);
       }
@@ -372,7 +372,10 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
       </p>
       {showSubmitButton && (
         <>
-          <div ref={buttonOriginalPositionRef} className={visible && isFixed ? "mt-16" : ""}></div>
+          <div
+            ref={buttonOriginalPositionRef}
+            className={visible && isFixed ? "mt-16" : ""}
+          ></div>
           <div
             className={`${
               isFixed ? "fixed" : "block"

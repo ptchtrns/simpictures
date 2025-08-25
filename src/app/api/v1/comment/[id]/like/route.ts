@@ -5,7 +5,10 @@ import pgConnect from "@/lib/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 
 // eslint-disable-next-line no-unused-vars
-export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const commentId = Number((await params).id); // Extract the `id` from the body
 
@@ -13,7 +16,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (!commentId || typeof commentId !== "number") {
       return NextResponse.json(
         { error: "Invalid ID format. ID must be a number." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -21,39 +24,33 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const user = await internal_checkAuth();
 
     if (!user) {
-        return NextResponse.json(
-            { error: "Not authenticated." },
-            { status: 403 }
-        );
+      return NextResponse.json(
+        { error: "Not authenticated." },
+        { status: 403 },
+      );
     }
 
     if (user.status === "banned" || user.status === "unverified") {
-        return NextResponse.json(
-            { error: "Unauthorized." },
-            { status: 403 }
-        );
+      return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
     }
 
     let action: "removed" | "added" | null = null;
 
     const commentExists = (
-        await client.query(
-            `
+      await client.query(
+        `
         SELECT EXISTS (
             SELECT 1
             FROM comments
             WHERE id = $1 AND is_deleted = false
         ) AS exists;
         `,
-            [commentId],
-        )
+        [commentId],
+      )
     ).rows[0].exists;
 
     if (!commentExists) {
-        return NextResponse.json(
-            { error: "No such comment." },
-            { status: 404 }
-        );
+      return NextResponse.json({ error: "No such comment." }, { status: 404 });
     }
 
     const comment = (
@@ -125,22 +122,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           )
         ).rows[0]["exists"]
       ) {
-            await sendNotification(
-                comment.user_id,
-                `/picture/${comment.picture_id}`,
-                commentId,
-                "Someone liked your comment!",
-                "comment_like",
-                `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
-            );
-        }
+        await sendNotification(
+          comment.user_id,
+          `/picture/${comment.picture_id}`,
+          commentId,
+          "Someone liked your comment!",
+          "comment_like",
+          `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+        );
+      }
 
-        action = "added";
+      action = "added";
     }
-    return NextResponse.json(
-        { success: true, action },
-        { status: 200 }
-    );
+    return NextResponse.json({ success: true, action }, { status: 200 });
   } catch (error: unknown) {
     console.error("Error highlighting a picture:", error);
     return NextResponse.json(

@@ -28,7 +28,7 @@ const HomeTabs = () => {
         <Tab
           active={listOption === "newest"}
           onClick={() => {
-            if(listOption === "newest") return;
+            if (listOption === "newest") return;
             setListOption("newest");
             triggerResetFetch();
           }}
@@ -38,7 +38,7 @@ const HomeTabs = () => {
         <Tab
           active={listOption === "highlighted"}
           onClick={() => {
-            if(listOption === "highlighted") return;
+            if (listOption === "highlighted") return;
             setListOption("highlighted");
             triggerResetFetch();
           }}

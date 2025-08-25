@@ -248,7 +248,10 @@ export default function CommentForm({
               className="absolute top-[calc(100%+16px)] right-0 z-10"
               ref={emojiMenuRef}
             >
-              <EmojiPicker onEmojiClick={handleEmojiClick} theme={themeState == "dark" ? Theme.DARK : Theme.LIGHT} />
+              <EmojiPicker
+                onEmojiClick={handleEmojiClick}
+                theme={themeState == "dark" ? Theme.DARK : Theme.LIGHT}
+              />
             </div>
           )}
           <button className="text-sp-blue-400 p-4">

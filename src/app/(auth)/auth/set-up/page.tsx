@@ -31,20 +31,34 @@ export default async function SetUp() {
       />
       <h2 className="mb-2">Notification options</h2>
       <p className="mb-4">
-        Here you can set up notifications you&apos;d like to receive - you can always change these settings later.
+        Here you can set up notifications you&apos;d like to receive - you can
+        always change these settings later.
       </p>
       <div className="block-element with-border with-rounded p-4">
         <NotificationsForm />
       </div>
       <h2 className="mb-2 mt-4">Before you upload...</h2>
       <p className="mb-4">
-        We manually check every screenshot you upload. If you want to have the best chance for your submissions getting accepted, as well as to learn
-        the best practices in virtual aviation photography, <b>I highly recommend to read <StyledLink href="/blog/perfect-screenshots" isExternal withIcon>this article</StyledLink></b>,
-        which will help you understand SimPictures standards.
+        We manually check every screenshot you upload. If you want to have the
+        best chance for your submissions getting accepted, as well as to learn
+        the best practices in virtual aviation photography,{" "}
+        <b>
+          I highly recommend to read{" "}
+          <StyledLink href="/blog/perfect-screenshots" isExternal withIcon>
+            this article
+          </StyledLink>
+        </b>
+        , which will help you understand SimPictures standards.
       </p>
       <h2 className="mb-2">Join our Discord community!</h2>
       <p className="mb-8">
-        Hang out with the community in our <b><StyledLink href="https://discord.gg/s2AkCsBPj3" isExternal withIcon>Discord server</StyledLink></b>!
+        Hang out with the community in our{" "}
+        <b>
+          <StyledLink href="https://discord.gg/s2AkCsBPj3" isExternal withIcon>
+            Discord server
+          </StyledLink>
+        </b>
+        !
       </p>
       <div className="block relative mb-4">
         <FontAwesomeIcon

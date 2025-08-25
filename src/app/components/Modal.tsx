@@ -46,13 +46,13 @@ export default function Modal({
 
   useEffect(() => {
     let wasOpen = false;
-  
+
     if (isOpen) {
       wasOpen = true;
       onOpen();
       incrementModals();
     }
-  
+
     return () => {
       if (wasOpen) {
         onClose();
@@ -86,10 +86,7 @@ export default function Modal({
       >
         {withCloseButton && (
           <div className="block absolute top-3 right-3 z-20">
-            <RoundedButton 
-              icon={faXmark}
-              onClick={() => setIsOpen(false)}
-              />
+            <RoundedButton icon={faXmark} onClick={() => setIsOpen(false)} />
           </div>
         )}
         {children}

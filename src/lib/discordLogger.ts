@@ -1,8 +1,9 @@
 import axios from "axios";
-import "server-only"
+import "server-only";
 
 const discordLogger = async (title: string, message: string) => {
-    await axios.post(
+  await axios
+    .post(
       `${process.env.BACKEND_BASE_URL}/discord/log`,
       {
         title,
@@ -11,17 +12,17 @@ const discordLogger = async (title: string, message: string) => {
       },
       {
         headers: {
-          'Content-Type': 'application/json',
-          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
-        }
-      }
+          "Content-Type": "application/json",
+          "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+        },
+      },
     )
-    .then(response => {
-      console.log('Success:', response.data);
+    .then((response) => {
+      console.log("Success:", response.data);
     })
-    .catch(error => {
-      console.error('Error:', error);
+    .catch((error) => {
+      console.error("Error:", error);
     });
-}
+};
 
-export default discordLogger
+export default discordLogger;

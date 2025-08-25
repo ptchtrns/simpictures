@@ -27,14 +27,16 @@ export default function UploadPart() {
   const [lineHeight, setLineHeight] = useState(0);
 
   const setHorizontalLine = () => {
-    const el = document.querySelector('div.reactEasyCrop_CropArea.reactEasyCrop_CropAreaGrid');
+    const el = document.querySelector(
+      "div.reactEasyCrop_CropArea.reactEasyCrop_CropAreaGrid",
+    );
     if (el) {
       setTimeout(() => {
         setLineWidth(el.clientWidth / 3);
         setLineHeight(el.clientHeight / 3);
       }, 5);
     }
-  }
+  };
 
   const [isDragging, setIsDragging] = useState(false);
 
@@ -157,28 +159,28 @@ export default function UploadPart() {
           />
           <div
             style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              height: '1px',
-              backgroundColor: 'rgba(255, 255, 255, 0.5)',
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translateX(-50%)",
+              height: "1px",
+              backgroundColor: "rgba(255, 255, 255, 0.5)",
               zIndex: 10,
-              pointerEvents: 'none',
-              width: `${lineWidth}px`
+              pointerEvents: "none",
+              width: `${lineWidth}px`,
             }}
           />
           <div
             style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translateY(-50%)',
-              width: '1px',
-              backgroundColor: 'rgba(255, 255, 255, 0.5)',
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translateY(-50%)",
+              width: "1px",
+              backgroundColor: "rgba(255, 255, 255, 0.5)",
               zIndex: 10,
-              pointerEvents: 'none',
-              height: `${lineHeight}px`
+              pointerEvents: "none",
+              height: `${lineHeight}px`,
             }}
           />
         </div>

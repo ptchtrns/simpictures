@@ -229,7 +229,10 @@ export async function signUp(
 
       logger.info(`${username} | user_created`);
 
-      await discordLogger("New user signed up", `[${username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${username})`)
+      await discordLogger(
+        "New user signed up",
+        `[${username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${username})`,
+      );
     } catch (error) {
       logger.info(`${username} | unsuccessful_user_create`);
       console.log(error);

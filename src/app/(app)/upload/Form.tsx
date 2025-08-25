@@ -198,8 +198,8 @@ export default function UploadForm() {
   const router = useRouter();
 
   useEffect(() => {
-    if(step === 5) router.push("/picture/preview/"+state.preview_uuid);
-  }, [step, router, state.preview_uuid])
+    if (step === 5) router.push("/picture/preview/" + state.preview_uuid);
+  }, [step, router, state.preview_uuid]);
 
   return (
     <UploadContext.Provider
@@ -233,7 +233,9 @@ export default function UploadForm() {
             <div className={step === 3 || step === 4 ? "block" : "hidden"}>
               <MetadataPart />
             </div>
-            <div className={`${step === 5 ? "block" : "hidden"} my-24 flex flex-col gap-16 items-center`}>
+            <div
+              className={`${step === 5 ? "block" : "hidden"} my-24 flex flex-col gap-16 items-center`}
+            >
               <LoadingAnimationCircle />
               <p>Success! Redirecting to your picture...</p>
             </div>
@@ -365,10 +367,26 @@ export default function UploadForm() {
           </div>
           {step === 2 && (
             <div className="flex gap-4 p-4">
-              <FontAwesomeIcon icon={faMinus} className="text-color-secondary" />
-              <Slider min={100} max={300} value={zoom*100} onChange={(value: number) => {setZoom(value/100);}} />
+              <FontAwesomeIcon
+                icon={faMinus}
+                className="text-color-secondary"
+              />
+              <Slider
+                min={100}
+                max={300}
+                value={zoom * 100}
+                onChange={(value: number) => {
+                  setZoom(value / 100);
+                }}
+              />
               <FontAwesomeIcon icon={faPlus} className="text-color-secondary" />
-              <StyledLink href="/blog/perfect-screenshots" isExternal className="-mt-1.5 font-bold ml-2">How do I crop?</StyledLink>
+              <StyledLink
+                href="/blog/perfect-screenshots"
+                isExternal
+                className="-mt-1.5 font-bold ml-2"
+              >
+                How do I crop?
+              </StyledLink>
             </div>
           )}
         </form>

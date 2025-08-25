@@ -17,8 +17,6 @@ import UnverifiedMessage from "./components/UnverifiedMessage";
 import AppFooter from "./components/AppFooter";
 import ModalWrapper from "../components/ModalWrapper";
 
-
-
 export const metadata: Metadata = {
   title: {
     template: "%s - SimPictures",

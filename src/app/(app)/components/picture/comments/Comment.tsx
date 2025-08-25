@@ -47,9 +47,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
   useEffect(() => {
     const fetch = async () => {
       setCommentObject(comment);
-      setLikesNumber(
-        comment.like_count ? comment.like_count : 0,
-      );
+      setLikesNumber(comment.like_count ? comment.like_count : 0);
       setIsLiked(comment.is_liked);
     };
 
@@ -61,52 +59,46 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
   const handleLikeClick = useRef<() => void>(null);
 
   useEffect(() => {
-    if(!comment) return;
+    if (!comment) return;
     handleLikeClick.current = debounce(
       async () => {
         // Set assumed like info
         let assumedIsLikeAdded = isLiked;
         let assumedLikeCount = likesNumber;
-        setIsLiked(prevIsLiked => {
+        setIsLiked((prevIsLiked) => {
           assumedIsLikeAdded = !prevIsLiked;
-          setLikesNumber(
-            prevLikesNumber => {
-              assumedLikeCount = assumedIsLikeAdded ? Number(prevLikesNumber) + 1 : Number(prevLikesNumber) - 1;
-              return assumedLikeCount;
-            }
-          );
+          setLikesNumber((prevLikesNumber) => {
+            assumedLikeCount = assumedIsLikeAdded
+              ? Number(prevLikesNumber) + 1
+              : Number(prevLikesNumber) - 1;
+            return assumedLikeCount;
+          });
           return assumedIsLikeAdded;
         });
         // Make request
-        const result = await axios.post<{action: "removed" | "added";}>(`/api/v1/comment/${commentObject.id}/like`);
-        if(result.status !== 200) {
+        const result = await axios.post<{ action: "removed" | "added" }>(
+          `/api/v1/comment/${commentObject.id}/like`,
+        );
+        if (result.status !== 200) {
           if (result.data.action === "added" && !assumedIsLikeAdded) {
-          setIsLiked(true);
-          setLikesNumber(
-            (likesNumber) => Number(likesNumber) + 1,
-          );
-        } else if (result.data.action === "removed" && assumedIsLikeAdded) {
-          setIsLiked(false);
-          setLikesNumber(
-            (likesNumber) => Number(likesNumber) - 1,
-          );
-        }
+            setIsLiked(true);
+            setLikesNumber((likesNumber) => Number(likesNumber) + 1);
+          } else if (result.data.action === "removed" && assumedIsLikeAdded) {
+            setIsLiked(false);
+            setLikesNumber((likesNumber) => Number(likesNumber) - 1);
+          }
         }
         if (result.data.action === "added" && !assumedIsLikeAdded) {
           setIsLiked(true);
-          setLikesNumber(
-            (likesNumber) => Number(likesNumber) + 2,
-          );
+          setLikesNumber((likesNumber) => Number(likesNumber) + 2);
         } else if (result.data.action === "removed" && assumedIsLikeAdded) {
           setIsLiked(false);
-          setLikesNumber(
-            (likesNumber) => Number(likesNumber) - 2,
-          );
+          setLikesNumber((likesNumber) => Number(likesNumber) - 2);
         }
       },
       500,
       true,
-    )
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [comment]);
   return (
@@ -150,7 +142,9 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                   <SmallRoundedButton
                     icon={!isLiked ? regularFaHeart : faHeart}
                     onClick={() => handleLikeClick.current?.()}
-                    className={isLiked ? "!text-sp-red-400" : "hover:!text-sp-red-400"}
+                    className={
+                      isLiked ? "!text-sp-red-400" : "hover:!text-sp-red-400"
+                    }
                   />
                 ) : (
                   <SmallRoundedButtonLink

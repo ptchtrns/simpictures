@@ -240,10 +240,10 @@ input[data-autocompleted] {
   background-color: transparent !important;
 }
 
-input[type='range']::-webkit-slider-thumb {
+input[type="range"]::-webkit-slider-thumb {
   @apply bg-sp-blue-400 rounded-full cursor-pointer w-4 h-4 appearance-none border-none;
 }
-input[type='range']::-moz-range-thumb {
+input[type="range"]::-moz-range-thumb {
   @apply bg-sp-blue-400 rounded-full cursor-pointer w-4 h-4 appearance-none border-none;
 }
 

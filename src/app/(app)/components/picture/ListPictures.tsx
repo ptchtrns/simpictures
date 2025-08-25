@@ -83,7 +83,7 @@ export const PicturesContext = createContext<{
   pictures: [],
   setPictures: () => {},
   fullPictureInfo: [],
-  setFullPictureInfo: () =>{},
+  setFullPictureInfo: () => {},
   setPage: () => {},
   setListStyle: () => {},
   resetFetch: () => {},
@@ -135,33 +135,34 @@ export default function ListPictures({
   const [isOpen, setIsOpen] = useState(false);
   const { modalsCount } = useContext(ModalContext);
   const openedProgrammatically = useRef(false); // Track if the modal was opened programmatically
-  const scrollRef = useRef<{getScrollTop: () => number; setTranslate: (value: string) => void;} | null>(null);
+  const scrollRef = useRef<{
+    getScrollTop: () => number;
+    setTranslate: (value: string) => void;
+  } | null>(null);
   const masonryContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-  if (scrollRef.current) {
-    console.log("Modal is mounted, ref is ready:", scrollRef.current);
-  }
-}, [isOpen]); // run when modal opens
+    if (scrollRef.current) {
+      console.log("Modal is mounted, ref is ready:", scrollRef.current);
+    }
+  }, [isOpen]); // run when modal opens
 
-const swipeHandlers = useSwipeable({
-  onSwipedLeft: () => {
-    if (
-      pictures[pictures.findIndex((obj) => obj.id === currentPicture) + 1] &&
-      modalsCount < 2
-    )
-      switchPicture("next");
-  },
-  onSwipedRight: () => {
-    if (
-      pictures[pictures.findIndex((obj) => obj.id === currentPicture) - 1] &&
-      modalsCount < 2
-    )
-      switchPicture("previous");
-  },
-});
-
-
+  const swipeHandlers = useSwipeable({
+    onSwipedLeft: () => {
+      if (
+        pictures[pictures.findIndex((obj) => obj.id === currentPicture) + 1] &&
+        modalsCount < 2
+      )
+        switchPicture("next");
+    },
+    onSwipedRight: () => {
+      if (
+        pictures[pictures.findIndex((obj) => obj.id === currentPicture) - 1] &&
+        modalsCount < 2
+      )
+        switchPicture("previous");
+    },
+  });
 
   const fetchNextPage = useCallback(async () => {
     if (fetchInProgressRef.current) return;
@@ -258,13 +259,13 @@ const swipeHandlers = useSwipeable({
   }, []);
 
   useEffect(() => {
-    if(window.location.pathname.startsWith("/picture/") && multiplePictures) {
+    if (window.location.pathname.startsWith("/picture/") && multiplePictures) {
       window.history.back();
     }
-  }, [multiplePictures])
-  
+  }, [multiplePictures]);
+
   useEffect(() => {
-    if(!pathname.startsWith("/picture/")) {
+    if (!pathname.startsWith("/picture/")) {
       setCurrentPicture(null);
     }
   }, [pathname]);
@@ -272,23 +273,31 @@ const swipeHandlers = useSwipeable({
   const switchPicture = (picture: "next" | "previous") => {
     modalsInSwitch.current = true;
 
-    if(picture === "next" && currentPicture !== null) 
-      setCurrentPicture(pictures[pictures.findIndex(obj => obj.id === currentPicture) + 1].id);
-    else if(picture === "previous" && currentPicture !== null)
-      setCurrentPicture(pictures[pictures.findIndex(obj => obj.id === currentPicture) - 1].id);
-    else
-      setCurrentPicture(null);
-    
-    if(!pictures[pictures.findIndex(obj => obj.id === currentPicture) + 4] && !isEnded)
+    if (picture === "next" && currentPicture !== null)
+      setCurrentPicture(
+        pictures[pictures.findIndex((obj) => obj.id === currentPicture) + 1].id,
+      );
+    else if (picture === "previous" && currentPicture !== null)
+      setCurrentPicture(
+        pictures[pictures.findIndex((obj) => obj.id === currentPicture) - 1].id,
+      );
+    else setCurrentPicture(null);
+
+    if (
+      !pictures[pictures.findIndex((obj) => obj.id === currentPicture) + 4] &&
+      !isEnded
+    )
       setPage((prevPage) => prevPage + step);
-    
+
     modalsInSwitch.current = false;
-  }
+  };
 
   useEffect(() => {
     if (isOpen) {
       openedProgrammatically.current = true;
-      if (window.location.pathname !== `/picture/${currentPicture}`) {window.history.pushState({}, "", `/picture/${currentPicture}`);}
+      if (window.location.pathname !== `/picture/${currentPicture}`) {
+        window.history.pushState({}, "", `/picture/${currentPicture}`);
+      }
     } else if (!isOpen && openedProgrammatically.current) {
       window.history.pushState({}, "", initialPage);
       openedProgrammatically.current = false;
@@ -345,13 +354,80 @@ const swipeHandlers = useSwipeable({
             fullHeight={true}
             swipeHandlers={swipeHandlers}
           >
-            <Modal isOpen={isOpen} setIsOpen={setIsOpen} isPicture={true} withCloseButton={true} backgroundVisible={false}>
-              {pictures[pictures.findIndex(obj => obj.id === currentPicture) - 1] && <div className="hidden md:block fixed left-4 top-1/2 -translate-y-1/2"><RoundedButton icon={faArrowLeft} onClick={() => switchPicture("previous")} /></div>}
-              {pictures[pictures.findIndex(obj => obj.id === currentPicture) + 1] && <div className="hidden md:block fixed right-4 top-1/2 -translate-y-1/2"><RoundedButton icon={faArrowRight} onClick={() => switchPicture("next")} /></div>}
-              {pictures[pictures.findIndex(obj => obj.id === currentPicture)].is_published ? (
-                <PictureView key={`published-${currentPicture}-${pictures[pictures.findIndex(obj => obj.id === currentPicture)].is_published}`} id={currentPicture} image={pictures[pictures.findIndex(obj => obj.id === currentPicture)].image} aspectRatio={pictures[pictures.findIndex(obj => obj.id === currentPicture)].aspect_ratio} previewHash={blurHashToDataURL(pictures[pictures.findIndex(obj => obj.id === currentPicture)].preview_hash) ?? ""} initialAnimation="fadeIn" />
+            <Modal
+              isOpen={isOpen}
+              setIsOpen={setIsOpen}
+              isPicture={true}
+              withCloseButton={true}
+              backgroundVisible={false}
+            >
+              {pictures[
+                pictures.findIndex((obj) => obj.id === currentPicture) - 1
+              ] && (
+                <div className="hidden md:block fixed left-4 top-1/2 -translate-y-1/2">
+                  <RoundedButton
+                    icon={faArrowLeft}
+                    onClick={() => switchPicture("previous")}
+                  />
+                </div>
+              )}
+              {pictures[
+                pictures.findIndex((obj) => obj.id === currentPicture) + 1
+              ] && (
+                <div className="hidden md:block fixed right-4 top-1/2 -translate-y-1/2">
+                  <RoundedButton
+                    icon={faArrowRight}
+                    onClick={() => switchPicture("next")}
+                  />
+                </div>
+              )}
+              {pictures[pictures.findIndex((obj) => obj.id === currentPicture)]
+                .is_published ? (
+                <PictureView
+                  key={`published-${currentPicture}-${pictures[pictures.findIndex((obj) => obj.id === currentPicture)].is_published}`}
+                  id={currentPicture}
+                  image={
+                    pictures[
+                      pictures.findIndex((obj) => obj.id === currentPicture)
+                    ].image
+                  }
+                  aspectRatio={
+                    pictures[
+                      pictures.findIndex((obj) => obj.id === currentPicture)
+                    ].aspect_ratio
+                  }
+                  previewHash={
+                    blurHashToDataURL(
+                      pictures[
+                        pictures.findIndex((obj) => obj.id === currentPicture)
+                      ].preview_hash,
+                    ) ?? ""
+                  }
+                  initialAnimation="fadeIn"
+                />
               ) : (
-                <UnpublishedPictureView key={`unpublished-${currentPicture}-${pictures[pictures.findIndex(obj => obj.id === currentPicture)].is_published}`} id={currentPicture} image={pictures[pictures.findIndex(obj => obj.id === currentPicture)].image} aspectRatio={pictures[pictures.findIndex(obj => obj.id === currentPicture)].aspect_ratio} previewHash={blurHashToDataURL(pictures[pictures.findIndex(obj => obj.id === currentPicture)].preview_hash) ?? ""} initialAnimation="fadeIn" />
+                <UnpublishedPictureView
+                  key={`unpublished-${currentPicture}-${pictures[pictures.findIndex((obj) => obj.id === currentPicture)].is_published}`}
+                  id={currentPicture}
+                  image={
+                    pictures[
+                      pictures.findIndex((obj) => obj.id === currentPicture)
+                    ].image
+                  }
+                  aspectRatio={
+                    pictures[
+                      pictures.findIndex((obj) => obj.id === currentPicture)
+                    ].aspect_ratio
+                  }
+                  previewHash={
+                    blurHashToDataURL(
+                      pictures[
+                        pictures.findIndex((obj) => obj.id === currentPicture)
+                      ].preview_hash,
+                    ) ?? ""
+                  }
+                  initialAnimation="fadeIn"
+                />
               )}
             </Modal>
           </ModalBackground>
@@ -410,13 +486,18 @@ const swipeHandlers = useSwipeable({
               if (!masonryContainerRef.current) return;
 
               if (e.key === "Tab") {
-                
-
                 const focusable = Array.from(
-                  masonryContainerRef.current.querySelectorAll<HTMLElement>('button, [href]')
-                ).sort((a, b) => parseInt(b.dataset.id!, 10) - parseInt(a.dataset.id!, 10));
+                  masonryContainerRef.current.querySelectorAll<HTMLElement>(
+                    "button, [href]",
+                  ),
+                ).sort(
+                  (a, b) =>
+                    parseInt(b.dataset.id!, 10) - parseInt(a.dataset.id!, 10),
+                );
 
-                const currentIndex = focusable.indexOf(document.activeElement as HTMLElement);
+                const currentIndex = focusable.indexOf(
+                  document.activeElement as HTMLElement,
+                );
                 let nextIndex;
 
                 if (e.shiftKey) {
@@ -426,7 +507,7 @@ const swipeHandlers = useSwipeable({
                     nextIndex = currentIndex - 1;
                   } else {
                     // Allow Shift+Tab to move to the previous element outside
-                    return; 
+                    return;
                   }
                 } else {
                   // Move forward
@@ -435,7 +516,7 @@ const swipeHandlers = useSwipeable({
                     nextIndex = currentIndex + 1;
                   } else {
                     // Allow Tab to move to the next element outside
-                    return; 
+                    return;
                   }
                 }
 
@@ -443,7 +524,8 @@ const swipeHandlers = useSwipeable({
                   (focusable[nextIndex] as HTMLElement).focus();
                 }
               }
-            }}>
+            }}
+          >
             <ResponsiveMasonry columnsCountBreakPoints={{ 350: 2, 900: 3 }}>
               <Masonry gutter="6px">
                 {pictures.map((picture, index) => {

@@ -15,16 +15,18 @@ const NewsletterForm = () => {
 
   useEffect(() => {
     const fetch = async () => {
-      const res = await axios.get("/api/v1/settings/newsletter").catch(() => null);
+      const res = await axios
+        .get("/api/v1/settings/newsletter")
+        .catch(() => null);
 
-      if(res && !res.data.blacklisted) setNewsletter(true)
-      else setNewsletter(false)
+      if (res && !res.data.blacklisted) setNewsletter(true);
+      else setNewsletter(false);
 
-      if(res && res.data.blacklisted) setBlacklisted(true)
-    }
-    
+      if (res && res.data.blacklisted) setBlacklisted(true);
+    };
+
     fetch();
-  }, [])
+  }, []);
 
   const handleSubscribe = async () => {
     setLoading(true);
@@ -56,7 +58,12 @@ const NewsletterForm = () => {
     }
   };
 
-  if (newsletter === null) return <div className="my-4"><SmallLoadingAnimationCircle /></div>;
+  if (newsletter === null)
+    return (
+      <div className="my-4">
+        <SmallLoadingAnimationCircle />
+      </div>
+    );
 
   return (
     <>

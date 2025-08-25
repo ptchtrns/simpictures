@@ -30,10 +30,7 @@ export default function AppFooter() {
             <Link href="/blog" className="whitespace-nowrap">
               Blog
             </Link>
-            <Link
-              href="/"
-              className="whitespace-nowrap"
-            >
+            <Link href="/" className="whitespace-nowrap">
               Home page
             </Link>
           </div>

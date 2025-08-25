@@ -5,7 +5,7 @@ export function mergeRefs<T extends HTMLElement>(
   ...refs: (Ref<T | null> | null | undefined)[]
 ) {
   return (node: T | null) => {
-    refs.forEach(ref => {
+    refs.forEach((ref) => {
       if (!ref) return;
 
       if (typeof ref === "function") {

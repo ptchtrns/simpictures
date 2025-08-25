@@ -60,19 +60,19 @@ export default async function Page({ searchParams }: HomeProps) {
     if (!user) {
       result = "Data outdated or incorrect";
     } else {
-      if(user.newsletter) {
+      if (user.newsletter) {
         await axios.post(
           `https://api.brevo.com/v3/contacts`,
           {
             email: email,
-            listIds: [2]
+            listIds: [2],
           },
           {
             headers: {
-              'api-key': process.env.SECRET_BREVO_API_KEY ?? ''
-            }
-          }
-        )
+              "api-key": process.env.SECRET_BREVO_API_KEY ?? "",
+            },
+          },
+        );
       }
       await client.query(
         `UPDATE users SET email_verify_key = null, status = 'normal', newsletter = null WHERE id = $1`,

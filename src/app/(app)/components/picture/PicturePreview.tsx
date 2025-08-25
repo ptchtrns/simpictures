@@ -53,7 +53,8 @@ export default function PicturePreviewView({
 }) {
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
-  const { ref: inViewRef, isVisible: inViewVisible } = useInViewAnimation<HTMLDivElement>();
+  const { ref: inViewRef, isVisible: inViewVisible } =
+    useInViewAnimation<HTMLDivElement>();
   const [fullscreen, setFullscreen] = useState(false);
   const urlInputRef = useRef<HTMLInputElement>(null);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
@@ -130,7 +131,8 @@ export default function PicturePreviewView({
           "block-element with-border mb-4",
           initialAnimation !== "none" && "duration-500 ease-out",
           inViewVisible ? "opacity-100" : "opacity-0",
-          initialAnimation === "slideInUp" && (inViewVisible ? "translate-y-0" : "translate-y-4")
+          initialAnimation === "slideInUp" &&
+            (inViewVisible ? "translate-y-0" : "translate-y-4"),
         )}
       >
         {!loading && data ? (
@@ -191,137 +193,131 @@ export default function PicturePreviewView({
                   </div>
                 </div>
                 <div>
-                    <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
-                      <div
-                        className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
-                        style={{ display: "inline-flex", width: "100%" }}
-                      >
-                        <span className="">
-                          {locationPrefixConverter(data.location_prefix)}
-                          {data.location_airport_icao ? (
-                            <>
-                              &nbsp;
-                              <span>
-                                {data.location_airport_icao}
-                              </span>
-                            </>
-                          ) : (
-                            <span>&nbsp;{data.location_string}</span>
-                          )}
-                        </span>
-                      </div>
-                      <div className="mt-1">
-                        {data.description && (
-                          <ReadMore maxLines={2}>
-                            <SanitizeContent
-                              data={data.description as string}
-                              className="text-md block"
-                            />
-                          </ReadMore>
+                  <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
+                    <div
+                      className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
+                      style={{ display: "inline-flex", width: "100%" }}
+                    >
+                      <span className="">
+                        {locationPrefixConverter(data.location_prefix)}
+                        {data.location_airport_icao ? (
+                          <>
+                            &nbsp;
+                            <span>{data.location_airport_icao}</span>
+                          </>
+                        ) : (
+                          <span>&nbsp;{data.location_string}</span>
+                        )}
+                      </span>
+                    </div>
+                    <div className="mt-1">
+                      {data.description && (
+                        <ReadMore maxLines={2}>
+                          <SanitizeContent
+                            data={data.description as string}
+                            className="text-md block"
+                          />
+                        </ReadMore>
+                      )}
+                    </div>
+                    {data.addons && data.addons.length > 0 && (
+                      <div className="mt-3">
+                        {data.addons.map(
+                          (addon: { id: number; name: string }) => (
+                            <button
+                              className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
+                              key={id + "-" + addon.id}
+                            >
+                              {addon.name}
+                            </button>
+                          ),
                         )}
                       </div>
-                      {data.addons && data.addons.length > 0 && (
-                        <div className="mt-3">
-                          {data.addons.map(
-                            (addon: { id: number; name: string }) => (
-                              <button
-                                className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                                key={id + "-" + addon.id}
-                              >
-                                {addon.name}
-                              </button>
-                            ),
+                    )}
+                  </div>
+                  <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
+                    {data.departure_airport_icao &&
+                      data.arrival_airport_icao && (
+                        <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-between overflow-hidden">
+                          <div className="flex items-center gap-2">
+                            <div className="max-w-[40%] overflow-hidden inline-block">
+                              <span className="block text-2xl font-bold flex-1">
+                                {data.departure_airport_icao}
+                              </span>
+                              <span className="block text-left text-color-secondary truncate">
+                                {data.departure_airport_municipality ||
+                                  data.departure_airport_name}
+                              </span>
+                            </div>
+                            <FontAwesomeIcon
+                              icon={faArrowRight}
+                              className="text-color-secondary px-2"
+                            />
+                            <div className="max-w-[40%] inline-block">
+                              <span className="block text-2xl font-bold flex-1">
+                                {data.arrival_airport_icao}
+                              </span>
+                              <span className="block text-left text-color-secondary truncate">
+                                {data.arrival_airport_municipality ||
+                                  data.arrival_airport_name}
+                              </span>
+                            </div>
+                          </div>
+                          {data.flight_time && data.flight_time > 0 ? (
+                            <span className="block">
+                              {convertZuluToFullTime(
+                                data.flight_time.toString(),
+                              )}
+                              , {data.flight_distance}nm
+                            </span>
+                          ) : (
+                            <></>
                           )}
                         </div>
                       )}
+                    <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
+                      {data.aircraft_registration && (
+                        <>
+                          <span className="text-xl font-bold block">
+                            {data.aircraft_registration}
+                          </span>{" "}
+                        </>
+                      )}
+                      <span className="text-xl font-bold block">
+                        {data.aircraft_name}
+                      </span>
+                      <span className="block text-color-secondary">
+                        for {data.flightsim_name}
+                      </span>
                     </div>
-                    <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
-                      {data.departure_airport_icao &&
-                        data.arrival_airport_icao && (
-                          <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-between overflow-hidden">
-                            <div className="flex items-center gap-2">
-                              <div className="max-w-[40%] overflow-hidden inline-block">
-                                <span
-                                  className="block text-2xl font-bold flex-1"
-                                >
-                                  {data.departure_airport_icao}
-                                </span>
-                                <span className="block text-left text-color-secondary truncate">
-                                  {data.departure_airport_municipality ||
-                                    data.departure_airport_name}
-                                </span>
-                              </div>
-                              <FontAwesomeIcon
-                                icon={faArrowRight}
-                                className="text-color-secondary px-2"
-                              />
-                              <div className="max-w-[40%] inline-block">
-                                <span
-                                  className="block text-2xl font-bold flex-1"
-                                >
-                                  {data.arrival_airport_icao}
-                                </span>
-                                <span className="block text-left text-color-secondary truncate">
-                                  {data.arrival_airport_municipality ||
-                                    data.arrival_airport_name}
-                                </span>
-                              </div>
-                            </div>
-                            {data.flight_time && data.flight_time > 0 ? (
-                              <span className="block">
-                                {convertZuluToFullTime(
-                                  data.flight_time.toString(),
-                                )}
-                                , {data.flight_distance}nm
-                              </span>
-                            ) : (
-                              <></>
-                            )}
-                          </div>
-                        )}
-                      <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
-                        {data.aircraft_registration && (
-                          <>
-                            <span className="text-xl font-bold block">
-                              {data.aircraft_registration}
-                            </span>{" "}
-                          </>
-                        )}
-                        <span className="text-xl font-bold block">
-                          {data.aircraft_name}
-                        </span>
-                        <span className="block text-color-secondary">
-                          for {data.flightsim_name}
-                        </span>
-                      </div>
-                      <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
-                        {data.callsign && (
-                          <>
-                            {data.airline_callsign && (
-                              <span className="text-color-secondary block">
-                                {data.airline_callsign}
-                              </span>
-                            )}
-                            <span className="text-xl font-bold">
-                              {data.callsign}{" "}
-                              {data.flight_number && `(${data.flight_number})`}
+                    <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
+                      {data.callsign && (
+                        <>
+                          {data.airline_callsign && (
+                            <span className="text-color-secondary block">
+                              {data.airline_callsign}
                             </span>
-                          </>
-                        )}
-                        <span className="block">
-                          {(data.airline_name &&
-                            `Operated by ${data.airline_name}`) ??
-                            "Private operator"}
-                        </span>
-                      </div>
+                          )}
+                          <span className="text-xl font-bold">
+                            {data.callsign}{" "}
+                            {data.flight_number && `(${data.flight_number})`}
+                          </span>
+                        </>
+                      )}
+                      <span className="block">
+                        {(data.airline_name &&
+                          `Operated by ${data.airline_name}`) ??
+                          "Private operator"}
+                      </span>
                     </div>
-                    <WarningBlock className="mt-2" variation="warning">
+                  </div>
+                  <WarningBlock className="mt-2" variation="warning">
                     <p>
                       Please note that this content has not yet been reviewed by
                       screeners.
                     </p>
                   </WarningBlock>
-                  </div>
+                </div>
               </div>
             </div>
           </>

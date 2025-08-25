@@ -8,7 +8,13 @@ interface SliderProps {
   onChange: (value: number) => void;
 }
 
-const Slider = ({ min = 0, max = 100, step = 1, value, onChange }: SliderProps) => {
+const Slider = ({
+  min = 0,
+  max = 100,
+  step = 1,
+  value,
+  onChange,
+}: SliderProps) => {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange(Number(e.target.value));
   };

@@ -24,7 +24,7 @@ export default async function testing(request: NextRequest) {
 
   if (!isTesting || path === "/testing") return NextResponse.next();
 
-  const authHeader = request.headers.get('authorization');
+  const authHeader = request.headers.get("authorization");
   if (authHeader === `Bearer ${process.env.CRON_SECRET}`)
     return NextResponse.next();
 

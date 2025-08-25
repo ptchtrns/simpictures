@@ -61,7 +61,7 @@ const HighlightedSlider = () => {
       }
     }
   }, []);
-  
+
   useEffect(() => {
     const updateWidth = () => {
       const slider = document.getElementById("highlighted-slider");
@@ -74,12 +74,12 @@ const HighlightedSlider = () => {
           });
         }
       }
-    }
+    };
 
     window.addEventListener("resize", updateWidth);
     return () => {
       window.removeEventListener("resize", updateWidth);
-    }
+    };
   }, [highlightedIndex]);
 
   const checkSizes = useCallback(() => {
@@ -199,14 +199,9 @@ const HighlightedSlider = () => {
     },
   });
 
-
   return (
     <>
-      <div
-        className={`relative`}
-        {...swipeHandlers}
-        ref={sliderRef}
-      >
+      <div className={`relative`} {...swipeHandlers} ref={sliderRef}>
         <button
           className="absolute left-0 top-0 pl-4 md:pl-8 pr-16 md:pr-36 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-r from-black/25 to-transparent rounded-xl"
           style={{ height: highlightedPictureHeight }}

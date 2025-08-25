@@ -1,8 +1,19 @@
-import { Dispatch, SetStateAction, useContext, useEffect, useRef, useState } from "react";
+import {
+  Dispatch,
+  SetStateAction,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import ImageDisplay from "./ImageDisplay";
 import { ModalContext } from "@/app/components/ModalWrapper";
 import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
-import { faClose, faMagnifyingGlassMinus, faMagnifyingGlassPlus } from "@fortawesome/free-solid-svg-icons";
+import {
+  faClose,
+  faMagnifyingGlassMinus,
+  faMagnifyingGlassPlus,
+} from "@fortawesome/free-solid-svg-icons";
 import clamp from "@/lib/clamp";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -21,11 +32,14 @@ const ImageFullscreen = ({
   aspectRatio: string;
   previewHash: string;
 }) => {
-  const { incrementModals, decrementModals, modalsCount } = useContext(ModalContext);
+  const { incrementModals, decrementModals, modalsCount } =
+    useContext(ModalContext);
   const [isDragging, setIsDragging] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [lastTouchDistance, setLastTouchDistance] = useState<number | null>(null);
+  const [lastTouchDistance, setLastTouchDistance] = useState<number | null>(
+    null,
+  );
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const imageRef = useRef<HTMLDivElement>(null);
   const [fullscreenScale, setFullscreenScale] = useState(1);
@@ -49,8 +63,12 @@ const ImageFullscreen = ({
         if (newScale > 1) {
           // zooming in — keep cursor point stationary
           newOffset = {
-            x: (oldOffset.x - (mouseX - window.innerWidth / 2)) * scaleChange + (mouseX - window.innerWidth / 2) * 0.99995,
-            y: (oldOffset.y - (mouseY - window.innerHeight / 2)) * scaleChange + (mouseY - window.innerHeight / 2) * 0.99995,
+            x:
+              (oldOffset.x - (mouseX - window.innerWidth / 2)) * scaleChange +
+              (mouseX - window.innerWidth / 2) * 0.99995,
+            y:
+              (oldOffset.y - (mouseY - window.innerHeight / 2)) * scaleChange +
+              (mouseY - window.innerHeight / 2) * 0.99995,
           };
         } else {
           // zooming out or normal — keep image roughly centered
@@ -60,8 +78,14 @@ const ImageFullscreen = ({
         // clamp newOffset so image never leaves viewport
         if (imageRef.current) {
           const rect = imageRef.current.getBoundingClientRect();
-          const maxX = Math.max(0, (rect.width * newScale - window.innerWidth) / 2);
-          const maxY = Math.max(0, (rect.height * newScale - window.innerHeight) / 2);
+          const maxX = Math.max(
+            0,
+            (rect.width * newScale - window.innerWidth) / 2,
+          );
+          const maxY = Math.max(
+            0,
+            (rect.height * newScale - window.innerHeight) / 2,
+          );
           newOffset.x = clamp(newOffset.x, -maxX, maxX);
           newOffset.y = clamp(newOffset.y, -maxY, maxY);
         }
@@ -80,11 +104,20 @@ const ImageFullscreen = ({
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (isDragging) {
-      const newOffset = { x: e.clientX - dragStart.x, y: e.clientY - dragStart.y };
+      const newOffset = {
+        x: e.clientX - dragStart.x,
+        y: e.clientY - dragStart.y,
+      };
       if (imageRef.current) {
         const rect = imageRef.current.getBoundingClientRect();
-        const maxX = Math.max(0, (rect.width * fullscreenScale - window.innerWidth) / 2);
-        const maxY = Math.max(0, (rect.height * fullscreenScale - window.innerHeight) / 2);
+        const maxX = Math.max(
+          0,
+          (rect.width * fullscreenScale - window.innerWidth) / 2,
+        );
+        const maxY = Math.max(
+          0,
+          (rect.height * fullscreenScale - window.innerHeight) / 2,
+        );
         newOffset.x = clamp(newOffset.x, -maxX, maxX);
         newOffset.y = clamp(newOffset.y, -maxY, maxY);
       }
@@ -100,12 +133,12 @@ const ImageFullscreen = ({
 
   useEffect(() => {
     let wasFullscreen = false;
-  
+
     if (fullscreen) {
       wasFullscreen = true;
       incrementModals();
     }
-  
+
     return () => {
       if (wasFullscreen) {
         decrementModals();
@@ -140,7 +173,10 @@ const ImageFullscreen = ({
 
   const getDistance = (touches: TouchList) => {
     const [touch1, touch2] = [touches[0], touches[1]];
-    return Math.hypot(touch2.clientX - touch1.clientX, touch2.clientY - touch1.clientY);
+    return Math.hypot(
+      touch2.clientX - touch1.clientX,
+      touch2.clientY - touch1.clientY,
+    );
   };
 
   const handleTouchEnd = (e: TouchEvent) => {
@@ -158,7 +194,10 @@ const ImageFullscreen = ({
       } else if (e.touches.length === 1) {
         const touch = e.touches[0];
         setIsDragging(true);
-        setDragStart({ x: touch.clientX - dragOffset.x, y: touch.clientY - dragOffset.y });
+        setDragStart({
+          x: touch.clientX - dragOffset.x,
+          y: touch.clientY - dragOffset.y,
+        });
       }
     };
 
@@ -171,11 +210,20 @@ const ImageFullscreen = ({
         }
         setLastTouchDistance(distance);
       } else if (e.touches.length === 1 && isDragging) {
-        const newOffset = { x: e.touches[0].clientX - dragStart.x, y: e.touches[0].clientY - dragStart.y };
+        const newOffset = {
+          x: e.touches[0].clientX - dragStart.x,
+          y: e.touches[0].clientY - dragStart.y,
+        };
         if (imageRef.current) {
           const rect = imageRef.current.getBoundingClientRect();
-          const maxX = Math.max(0, (rect.width * fullscreenScale - window.innerWidth) / 2);
-          const maxY = Math.max(0, (rect.height * fullscreenScale - window.innerHeight) / 2);
+          const maxX = Math.max(
+            0,
+            (rect.width * fullscreenScale - window.innerWidth) / 2,
+          );
+          const maxY = Math.max(
+            0,
+            (rect.height * fullscreenScale - window.innerHeight) / 2,
+          );
           newOffset.x = clamp(newOffset.x, -maxX, maxX);
           newOffset.y = clamp(newOffset.y, -maxY, maxY);
         }
@@ -185,7 +233,9 @@ const ImageFullscreen = ({
     };
 
     if (fullscreen) {
-      window.addEventListener("touchstart", handleTouchStart, { passive: false });
+      window.addEventListener("touchstart", handleTouchStart, {
+        passive: false,
+      });
       window.addEventListener("touchmove", handleTouchMove, { passive: false });
       window.addEventListener("touchend", handleTouchEnd);
     } else {
@@ -200,18 +250,30 @@ const ImageFullscreen = ({
       window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("touchend", handleTouchEnd);
     };
-  }, [fullscreen, lastTouchDistance, isDragging, dragStart, dragOffset.x, dragOffset.y, fullscreenScale]);
+  }, [
+    fullscreen,
+    lastTouchDistance,
+    isDragging,
+    dragStart,
+    dragOffset.x,
+    dragOffset.y,
+    fullscreenScale,
+  ]);
 
   useEffect(() => {
-    if(modalsCount > 1 && modalRef.current && modalRef.current.querySelector(".simpictures-modal")) {
+    if (
+      modalsCount > 1 &&
+      modalRef.current &&
+      modalRef.current.querySelector(".simpictures-modal")
+    ) {
       // Disable scroll for modalRef when multiple modals are open
       modalRef.current.style.overflowY = "hidden";
       modalRef.current.scrollTop = 0;
-    } else if(modalsCount <= 1 && modalRef.current) {
+    } else if (modalsCount <= 1 && modalRef.current) {
       // Enable scroll for modalRef when no or one modal is open
       modalRef.current.style.overflowY = "auto";
     }
-  }, [modalsCount])
+  }, [modalsCount]);
 
   return (
     <AnimatePresence>
@@ -223,7 +285,8 @@ const ImageFullscreen = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.1 }}
-            ref={modalRef}>
+            ref={modalRef}
+          >
             <RoundedButton
               icon={faMagnifyingGlassMinus}
               onClick={() => {

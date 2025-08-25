@@ -11,7 +11,7 @@ interface ModalBackgroundProps {
   backgroundVisible?: boolean;
   mode?: "css" | "react";
   children?: ReactNode;
-  swipeHandlers?: any; /* eslint-disable-line @typescript-eslint/no-explicit-any */
+  swipeHandlers?: any /* eslint-disable-line @typescript-eslint/no-explicit-any */;
 }
 
 const ModalBackground = ({
@@ -22,7 +22,7 @@ const ModalBackground = ({
   backgroundVisible = true,
   mode = "react",
   children,
-  swipeHandlers
+  swipeHandlers,
 }: ModalBackgroundProps) => {
   const { modalsCount } = useContext(ModalContext);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -75,7 +75,10 @@ const ModalBackground = ({
   useEffect(() => {
     if (!isOpen || !scrollRef.current) return;
 
-    if (modalsCount > 1 && scrollRef.current.querySelector(".simpictures-modal")) {
+    if (
+      modalsCount > 1 &&
+      scrollRef.current.querySelector(".simpictures-modal")
+    ) {
       scrollRef.current.style.overflowY = "hidden";
       scrollRef.current.scrollTop = 0;
     } else {

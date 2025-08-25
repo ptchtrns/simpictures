@@ -76,7 +76,7 @@ export default function PictureView({
 }) {
   const { user } = useContext(AuthContext);
   const { fullPictureInfo, setFullPictureInfo } = useContext(PicturesContext);
-  const { resetModals } = useContext(ModalContext)
+  const { resetModals } = useContext(ModalContext);
 
   const ref = useRef<HTMLDivElement>(null);
   const isVisible = useOnScreen(ref);
@@ -87,7 +87,8 @@ export default function PictureView({
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
-  const [confirmHighlightModal, setConfirmHighlightModal] = useState<boolean>(false);
+  const [confirmHighlightModal, setConfirmHighlightModal] =
+    useState<boolean>(false);
   const [likesModal, setLikesModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [isHighlighted, setIsHighlighted] = useState(false);
@@ -95,7 +96,8 @@ export default function PictureView({
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
-  const { ref: inViewRef, isVisible: inViewVisible } = useInViewAnimation<HTMLDivElement>();
+  const { ref: inViewRef, isVisible: inViewVisible } =
+    useInViewAnimation<HTMLDivElement>();
 
   const urlInputRef = useRef<HTMLInputElement>(null);
 
@@ -111,7 +113,7 @@ export default function PictureView({
 
   useEffect(() => {
     return () => resetModals(); // will be bugged on react strict mode (aka npm run dev)
-  }, [resetModals])
+  }, [resetModals]);
 
   useEffect(() => {
     const fetch = async () => {
@@ -142,18 +144,18 @@ export default function PictureView({
   useEffect(() => {
     handleLikeClick.current = debounce(
       async () => {
-        if(!data || !user) return
+        if (!data || !user) return;
         // Set assumed like info
         let assumedIsLikeAdded = isLiked;
         let assumedLikeCount = likesNumber;
-        setIsLiked(prevIsLiked => {
+        setIsLiked((prevIsLiked) => {
           assumedIsLikeAdded = !prevIsLiked;
-          setLikesNumber(
-            prevLikesNumber => {
-              assumedLikeCount = assumedIsLikeAdded ? Number(prevLikesNumber) + 1 : Number(prevLikesNumber) - 1;
-              return assumedLikeCount;
-            },
-          );
+          setLikesNumber((prevLikesNumber) => {
+            assumedLikeCount = assumedIsLikeAdded
+              ? Number(prevLikesNumber) + 1
+              : Number(prevLikesNumber) - 1;
+            return assumedLikeCount;
+          });
           return assumedIsLikeAdded;
         });
         setFullPictureInfo((prev) =>
@@ -166,16 +168,16 @@ export default function PictureView({
               };
             }
             return p;
-          }
-        ));
+          }),
+        );
         // Make request
-        const result = await axios.post<{action: "removed" | "added";}>(`/api/v1/picture/${data.id}/like`);
+        const result = await axios.post<{ action: "removed" | "added" }>(
+          `/api/v1/picture/${data.id}/like`,
+        );
         if (result.status !== 200) {
           if (!assumedIsLikeAdded) {
             setIsLiked(true);
-            setLikesNumber(
-              (likesNumber) => Number(likesNumber) + 1,
-            );
+            setLikesNumber((likesNumber) => Number(likesNumber) + 1);
             setFullPictureInfo((prev) =>
               prev.map((p) => {
                 if (p.id === id) {
@@ -186,13 +188,11 @@ export default function PictureView({
                   };
                 }
                 return p;
-              }
-            ));
+              }),
+            );
           } else if (assumedIsLikeAdded) {
             setIsLiked(false);
-            setLikesNumber(
-              (likesNumber) => Number(likesNumber) - 1,
-            );
+            setLikesNumber((likesNumber) => Number(likesNumber) - 1);
             setFullPictureInfo((prev) =>
               prev.map((p) => {
                 if (p.id === id) {
@@ -203,17 +203,15 @@ export default function PictureView({
                   };
                 }
                 return p;
-              }
-            ));
+              }),
+            );
           }
           return;
         }
         // If actual update is different than assumed, correct accordingly
         if (result.data.action === "added" && !assumedIsLikeAdded) {
           setIsLiked(true);
-          setLikesNumber(
-            (likesNumber) => Number(likesNumber) + 2,
-          );
+          setLikesNumber((likesNumber) => Number(likesNumber) + 2);
           setFullPictureInfo((prev) =>
             prev.map((p) => {
               if (p.id === id) {
@@ -224,13 +222,11 @@ export default function PictureView({
                 };
               }
               return p;
-            }
-          ));
+            }),
+          );
         } else if (result.data.action === "removed" && assumedIsLikeAdded) {
           setIsLiked(false);
-          setLikesNumber(
-            (likesNumber) => Number(likesNumber) - 2,
-          );
+          setLikesNumber((likesNumber) => Number(likesNumber) - 2);
           setFullPictureInfo((prev) =>
             prev.map((p) => {
               if (p.id === id) {
@@ -241,21 +237,23 @@ export default function PictureView({
                 };
               }
               return p;
-            }
-          ));
+            }),
+          );
         }
         // Update the list of users, who liked the picture
-        setFullPictureInfo(prev =>
-          prev.map(p => {
+        setFullPictureInfo((prev) =>
+          prev.map((p) => {
             if (p.id === data.id) {
               let updatedUsers: typeof p.liked_users;
               if (result.data.action === "added") {
                 // Add user if not already in the list
-                const exists = p.liked_users.some(u => u.id == user.id);
-                updatedUsers = exists ? p.liked_users : [...p.liked_users, user];
+                const exists = p.liked_users.some((u) => u.id == user.id);
+                updatedUsers = exists
+                  ? p.liked_users
+                  : [...p.liked_users, user];
               } else {
                 // Remove user from the list
-                updatedUsers = p.liked_users.filter(u => u.id != user.id);
+                updatedUsers = p.liked_users.filter((u) => u.id != user.id);
               }
 
               return {
@@ -264,12 +262,12 @@ export default function PictureView({
               };
             }
             return p;
-          })
+          }),
         );
       },
       500,
       true,
-    )
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
@@ -299,8 +297,8 @@ export default function PictureView({
               <>
                 <p className="my-1">
                   The image may be copied and distributed for any purpose,
-                  including commercial use, provided attribution is given.
-                  Learn more about this license here:{" "}
+                  including commercial use, provided attribution is given. Learn
+                  more about this license here:{" "}
                   <StyledLink
                     withIcon
                     href="https://creativecommons.org/licenses/by-nd/4.0/"
@@ -311,10 +309,9 @@ export default function PictureView({
                   .
                 </p>
                 <p className="my-1">
-                  If you remix, transform, or build upon the image, you may
-                  not distribute the modified material. Attribution is
-                  required, but the use of the image does not imply
-                  endorsement by the author.
+                  If you remix, transform, or build upon the image, you may not
+                  distribute the modified material. Attribution is required, but
+                  the use of the image does not imply endorsement by the author.
                 </p>
                 <p className="my-1">
                   Here is an example of how you can attribute the author under
@@ -355,8 +352,7 @@ export default function PictureView({
                   className="text-white my-2"
                 />
                 <p className="my-1">
-                  Please read license information before downloading this
-                  image.
+                  Please read license information before downloading this image.
                 </p>
               </>
             )}
@@ -420,31 +416,40 @@ export default function PictureView({
           >
             <h3>Likes</h3>
             <div className="flex flex-col gap-4 mt-6">
-              {(fullPictureInfo.find(p => p.id === data.id)?.liked_users ?? []).length > 0 ?
-                fullPictureInfo.find(p => p.id === data.id)?.liked_users.map(user => (
-                  <Link
-                    href={`/member/${user.username}`}
-                    className="flex gap-4 items-center"
-                    key={id + "-like-" + user.id}
-                  >
-                    <div className="relative size-10 rounded-full">
-                      <Image
-                        {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
-                        fill
-                        alt={user.username + " profile picture"}
-                        quality={100}
-                        className="rounded-full"
-                      />
-                    </div>
-                    <span>{user.username}</span>
-                  </Link>
-                )
+              {(
+                fullPictureInfo.find((p) => p.id === data.id)?.liked_users ?? []
+              ).length > 0 ? (
+                fullPictureInfo
+                  .find((p) => p.id === data.id)
+                  ?.liked_users.map((user) => (
+                    <Link
+                      href={`/member/${user.username}`}
+                      className="flex gap-4 items-center"
+                      key={id + "-like-" + user.id}
+                    >
+                      <div className="relative size-10 rounded-full">
+                        <Image
+                          {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
+                          fill
+                          alt={user.username + " profile picture"}
+                          quality={100}
+                          className="rounded-full"
+                        />
+                      </div>
+                      <span>{user.username}</span>
+                    </Link>
+                  ))
               ) : (
                 <p>No likes yet</p>
               )}
             </div>
           </Modal>
-          <Modal isOpen={confirmHighlightModal} setIsOpen={setConfirmHighlightModal} isNarrow closeOnOutsideClick={false}>
+          <Modal
+            isOpen={confirmHighlightModal}
+            setIsOpen={setConfirmHighlightModal}
+            isNarrow
+            closeOnOutsideClick={false}
+          >
             <h2>Confirm Highlight</h2>
             <p>Are you sure you want to highlight this picture?</p>
             <div className="flex justify-end gap-4 mt-4">
@@ -460,7 +465,9 @@ export default function PictureView({
                 icon={faCheck}
                 onClick={async () => {
                   try {
-                    const response = await axios.post(`/api/v1/picture/${data.id}/highlight`);
+                    const response = await axios.post(
+                      `/api/v1/picture/${data.id}/highlight`,
+                    );
                     if (response.status === 200) {
                       setIsHighlighted(true); // Update the state
                       setConfirmHighlightModal(false); // Close the modal
@@ -469,7 +476,7 @@ export default function PictureView({
                     if (axios.isAxiosError(error) && error.response) {
                       console.error(
                         "Error highlighting picture:",
-                        error.response.data.error
+                        error.response.data.error,
                       );
                     } else {
                       console.error("Unexpected error:", error);
@@ -496,7 +503,8 @@ export default function PictureView({
           "block-element with-border mb-4",
           initialAnimation !== "none" && "duration-500 ease-out",
           inViewVisible ? "opacity-100" : "opacity-0",
-          initialAnimation === "slideInUp" && (inViewVisible ? "translate-y-0" : "translate-y-4")
+          initialAnimation === "slideInUp" &&
+            (inViewVisible ? "translate-y-0" : "translate-y-4"),
         )}
         id={`picture-${id.toString()}`}
         ref={mergeRefs(ref, inViewRef)}
@@ -626,7 +634,10 @@ export default function PictureView({
                   <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
                     {isHighlighted && (
                       <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 with-border rounded-full mr-1.5">
-                        <FontAwesomeIcon className="mr-1 text-sp-gold" icon={faMedal} />
+                        <FontAwesomeIcon
+                          className="mr-1 text-sp-gold"
+                          icon={faMedal}
+                        />
                         Highlighted
                       </span>
                     )}
@@ -639,9 +650,7 @@ export default function PictureView({
                         {data.location_airport_icao ? (
                           <>
                             &nbsp;
-                            <span>
-                              {data.location_airport_icao}
-                            </span>
+                            <span>{data.location_airport_icao}</span>
                           </>
                         ) : (
                           <span>&nbsp;{data.location_string}</span>
@@ -679,9 +688,7 @@ export default function PictureView({
                         <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-between overflow-hidden">
                           <div className="flex items-center gap-2">
                             <div className="max-w-[40%] overflow-hidden inline-block">
-                              <span
-                                className="block text-2xl font-bold flex-1"
-                              >
+                              <span className="block text-2xl font-bold flex-1">
                                 {data.departure_airport_icao}
                               </span>
                               <span className="block text-left text-color-secondary truncate">
@@ -694,9 +701,7 @@ export default function PictureView({
                               className="text-color-secondary px-2"
                             />
                             <div className="max-w-[40%] inline-block">
-                              <span
-                                className="block text-2xl font-bold flex-1"
-                              >
+                              <span className="block text-2xl font-bold flex-1">
                                 {data.arrival_airport_icao}
                               </span>
                               <span className="block text-left text-color-secondary truncate">

@@ -42,8 +42,8 @@ const ThemeWrapper = ({ children }: { children: ReactNode }) => {
       themeState === "light" || themeState === "dark"
         ? themeState
         : window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
+          ? "dark"
+          : "light";
 
     // Only change classes if necessary
     if (!root.classList.contains(appliedTheme)) {

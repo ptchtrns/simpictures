@@ -11,9 +11,11 @@ import { useInViewAnimation } from "@/lib/useInViewAnimation";
 const PictureIcon = ({ data }: { data: PictureListItem }) => {
   const previewHash = data.preview_hash;
   const dataURL = blurHashToDataURL(previewHash) || "";
-  const { setCurrentPicture, modalsInSwitch, setIsOpen } = useContext(PicturesContext);
+  const { setCurrentPicture, modalsInSwitch, setIsOpen } =
+    useContext(PicturesContext);
 
-  const { ref: inViewRef, isVisible: inViewVisible } = useInViewAnimation<HTMLAnchorElement>();
+  const { ref: inViewRef, isVisible: inViewVisible } =
+    useInViewAnimation<HTMLAnchorElement>();
 
   return (
     <Link

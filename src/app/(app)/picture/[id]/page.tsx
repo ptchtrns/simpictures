@@ -64,7 +64,7 @@ export async function generateMetadata({
     article: {
       publishedTime: picture.created_at,
       author: picture.user_username,
-    }
+    },
   };
 }
 
@@ -82,7 +82,7 @@ export async function generateViewport({
     };
 
   return {
-    themeColor: "#"+picture.accent_color,
+    themeColor: "#" + picture.accent_color,
   };
 }
 

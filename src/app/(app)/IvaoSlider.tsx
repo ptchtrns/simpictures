@@ -1,6 +1,10 @@
 import { Dispatch, SetStateAction, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAngleLeft, faAngleRight, faPlane } from "@fortawesome/free-solid-svg-icons";
+import {
+  faAngleLeft,
+  faAngleRight,
+  faPlane,
+} from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
 import { displayDate } from "@/lib/displayDate";
 import Modal from "../components/Modal";
@@ -10,7 +14,19 @@ import { CustomMDComponents } from "./CustomMDXComponents";
 import { StyledButtonLink } from "../components/styledComponents/StyledButton";
 import { useSwipeable } from "react-swipeable";
 
-const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoEvent[], page: number, setPage: Dispatch<SetStateAction<number>>, loading: boolean, setLoading: Dispatch<SetStateAction<boolean>>}) => {
+const IvaoSlider = ({
+  events,
+  page,
+  setPage,
+  loading,
+  setLoading,
+}: {
+  events: IvaoEvent[];
+  page: number;
+  setPage: Dispatch<SetStateAction<number>>;
+  loading: boolean;
+  setLoading: Dispatch<SetStateAction<boolean>>;
+}) => {
   const step = 4;
   const [eventInfoModal, setEventInfoModal] = useState(false);
   const [chosenEvent, setChosenEvent] = useState<IvaoEvent | null>(null);
@@ -24,8 +40,14 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
   };
 
   const swipeHandlers = useSwipeable({
-    onSwipedLeft: () => eventInfoModal ? null : handlePageChange(Math.min(page + 1, Math.ceil(events.length / step) - 1)),
-    onSwipedRight: () => eventInfoModal ? null : handlePageChange(Math.max(page - 1, 0)),
+    onSwipedLeft: () =>
+      eventInfoModal
+        ? null
+        : handlePageChange(
+            Math.min(page + 1, Math.ceil(events.length / step) - 1),
+          ),
+    onSwipedRight: () =>
+      eventInfoModal ? null : handlePageChange(Math.max(page - 1, 0)),
   });
 
   return (
@@ -58,7 +80,11 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
           </div>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal} withCloseButton>
+          <Modal
+            isOpen={eventInfoModal}
+            setIsOpen={setEventInfoModal}
+            withCloseButton
+          >
             {chosenEvent && (
               <div className="pt-10">
                 <div
@@ -92,13 +118,22 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
                       >
                         {airport}
                       </div>
-                  ))}
+                    ))}
                 </div>
                 <div>
-                  <Markdown components={CustomMDComponents}>{chosenEvent.description}</Markdown>
+                  <Markdown components={CustomMDComponents}>
+                    {chosenEvent.description}
+                  </Markdown>
                 </div>
                 <div>
-                  <StyledButtonLink icon={faPlane} text="More info" href={chosenEvent.infoUrl} isExternal btnClassName="btn-green" className="inline-block text-white" />
+                  <StyledButtonLink
+                    icon={faPlane}
+                    text="More info"
+                    href={chosenEvent.infoUrl}
+                    isExternal
+                    btnClassName="btn-green"
+                    className="inline-block text-white"
+                  />
                 </div>
               </div>
             )}
@@ -142,7 +177,12 @@ const IvaoSlider = ({events, page, setPage, loading, setLoading}: {events: IvaoE
                     </div>
                     <h4 className="font-bold">{networkEvent.title}</h4>
                     <p className="text-color-secondary">
-                      {displayDate(new Date(networkEvent.startDate), true, true)} -{" "}
+                      {displayDate(
+                        new Date(networkEvent.startDate),
+                        true,
+                        true,
+                      )}{" "}
+                      -{" "}
                       {`${new Date(networkEvent.endDate)
                         .getUTCHours()
                         .toString()

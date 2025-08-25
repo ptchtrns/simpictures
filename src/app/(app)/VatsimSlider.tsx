@@ -1,16 +1,32 @@
 import { Dispatch, SetStateAction, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAngleLeft, faAngleRight, faPlane } from "@fortawesome/free-solid-svg-icons";
+import {
+  faAngleLeft,
+  faAngleRight,
+  faPlane,
+} from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
 import { displayDate } from "@/lib/displayDate";
 import Modal from "../components/Modal";
 import { VatsimEvent } from "../types/data/vatsimEvent";
-import Markdown from 'react-markdown'
+import Markdown from "react-markdown";
 import { CustomMDComponents } from "./CustomMDXComponents";
 import { StyledButtonLink } from "../components/styledComponents/StyledButton";
 import { useSwipeable } from "react-swipeable";
 
-const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: VatsimEvent[], page: number, setPage: Dispatch<SetStateAction<number>>, loading: boolean, setLoading: Dispatch<SetStateAction<boolean>>}) => {
+const VatsimSlider = ({
+  events,
+  page,
+  setPage,
+  loading,
+  setLoading,
+}: {
+  events: VatsimEvent[];
+  page: number;
+  setPage: Dispatch<SetStateAction<number>>;
+  loading: boolean;
+  setLoading: Dispatch<SetStateAction<boolean>>;
+}) => {
   const step = 4;
   const [eventInfoModal, setEventInfoModal] = useState(false);
   const [chosenEvent, setChosenEvent] = useState<VatsimEvent | null>(null);
@@ -24,8 +40,14 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
   };
 
   const swipeHandlers = useSwipeable({
-    onSwipedLeft: () => eventInfoModal ? null : handlePageChange(Math.min(page + 1, Math.ceil(events.length / step) - 1)),
-    onSwipedRight: () => eventInfoModal ? null : handlePageChange(Math.max(page - 1, 0)),
+    onSwipedLeft: () =>
+      eventInfoModal
+        ? null
+        : handlePageChange(
+            Math.min(page + 1, Math.ceil(events.length / step) - 1),
+          ),
+    onSwipedRight: () =>
+      eventInfoModal ? null : handlePageChange(Math.max(page - 1, 0)),
   });
 
   return (
@@ -58,10 +80,13 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
           </div>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal} withCloseButton>
+          <Modal
+            isOpen={eventInfoModal}
+            setIsOpen={setEventInfoModal}
+            withCloseButton
+          >
             {chosenEvent && (
-              <div
-                className="pt-10">
+              <div className="pt-10">
                 <div
                   className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
                   style={{ aspectRatio: "16/9" }}
@@ -95,10 +120,19 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
                   ))}
                 </div>
                 <div>
-                  <Markdown components={CustomMDComponents}>{chosenEvent.description}</Markdown>
+                  <Markdown components={CustomMDComponents}>
+                    {chosenEvent.description}
+                  </Markdown>
                 </div>
                 <div>
-                  <StyledButtonLink icon={faPlane} text="More info" href={chosenEvent.link} isExternal btnClassName="btn-green" className="inline-block text-white" />
+                  <StyledButtonLink
+                    icon={faPlane}
+                    text="More info"
+                    href={chosenEvent.link}
+                    isExternal
+                    btnClassName="btn-green"
+                    className="inline-block text-white"
+                  />
                 </div>
               </div>
             )}
@@ -142,7 +176,12 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
                     </div>
                     <h4 className="font-bold">{networkEvent.name}</h4>
                     <p className="text-color-secondary">
-                      {displayDate(new Date(networkEvent.start_time), true, true)} -{" "}
+                      {displayDate(
+                        new Date(networkEvent.start_time),
+                        true,
+                        true,
+                      )}{" "}
+                      -{" "}
                       {`${new Date(networkEvent.end_time)
                         .getUTCHours()
                         .toString()

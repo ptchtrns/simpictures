@@ -733,9 +733,7 @@ export default function AppHeader() {
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faRightToBracket} className="mx-3 w-6" />
-                <span>
-                  Join
-                </span>
+                <span>Join</span>
               </Link>
               <button
                 onClick={() => setMoreMenu(true)}
@@ -850,7 +848,10 @@ export default function AppHeader() {
             }}
             className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
           >
-            <FontAwesomeIcon icon={faUser} className={`block text-lg ${mobileTab === "find" && "mt-1"}`} />
+            <FontAwesomeIcon
+              icon={faUser}
+              className={`block text-lg ${mobileTab === "find" && "mt-1"}`}
+            />
             {notificationCount > 0 && (
               <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
                 <span className="">{notificationCount}</span>

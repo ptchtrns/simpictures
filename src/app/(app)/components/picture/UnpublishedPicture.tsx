@@ -59,7 +59,8 @@ export default function UnpublishedPictureView({
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
-  const { ref: inViewRef, isVisible: inViewVisible } = useInViewAnimation<HTMLDivElement>();
+  const { ref: inViewRef, isVisible: inViewVisible } =
+    useInViewAnimation<HTMLDivElement>();
 
   const [cancelled, setCancelled] = useState<boolean>(false);
 
@@ -104,7 +105,7 @@ export default function UnpublishedPictureView({
   }, [attributionModal]);
 
   useEffect(() => {
-    if(cancelled) setTimeout(() => resetFetch(), 1500);
+    if (cancelled) setTimeout(() => resetFetch(), 1500);
   }, [cancelled, resetFetch]);
 
   return (
@@ -153,7 +154,8 @@ export default function UnpublishedPictureView({
           "block-element with-border mb-4",
           initialAnimation !== "none" && "duration-500 ease-out",
           inViewVisible ? "opacity-100" : "opacity-0",
-          initialAnimation === "slideInUp" && (inViewVisible ? "translate-y-0" : "translate-y-4")
+          initialAnimation === "slideInUp" &&
+            (inViewVisible ? "translate-y-0" : "translate-y-4"),
         )}
       >
         {!loading && data ? (
@@ -233,7 +235,9 @@ export default function UnpublishedPictureView({
                             <RoundedButton
                               icon={faCopy}
                               onClick={() => {
-                                navigator.clipboard.writeText(data.id.toString());
+                                navigator.clipboard.writeText(
+                                  data.id.toString(),
+                                );
                               }}
                             />
                             <span className="leading-10 text-color-secondary select-none px-1 text-sm">
@@ -248,9 +252,7 @@ export default function UnpublishedPictureView({
                               })
                             }
                           >
-                            <RoundedButton
-                              icon={faXmark}
-                            />
+                            <RoundedButton icon={faXmark} />
                             <span className="leading-10 text-color-secondary select-none px-1 text-sm">
                               Cancel
                             </span>
@@ -276,9 +278,7 @@ export default function UnpublishedPictureView({
                           {data.location_airport_icao ? (
                             <>
                               &nbsp;
-                              <span>
-                                {data.location_airport_icao}
-                              </span>
+                              <span>{data.location_airport_icao}</span>
                             </>
                           ) : (
                             <span>&nbsp;{data.location_string}</span>
@@ -316,9 +316,7 @@ export default function UnpublishedPictureView({
                           <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-between overflow-hidden">
                             <div className="flex items-center gap-2">
                               <div className="max-w-[40%] overflow-hidden inline-block">
-                                <span
-                                  className="block text-2xl font-bold flex-1"
-                                >
+                                <span className="block text-2xl font-bold flex-1">
                                   {data.departure_airport_icao}
                                 </span>
                                 <span className="block text-left text-color-secondary truncate">
@@ -331,9 +329,7 @@ export default function UnpublishedPictureView({
                                 className="text-color-secondary px-2"
                               />
                               <div className="max-w-[40%] inline-block">
-                                <span
-                                  className="block text-2xl font-bold flex-1"
-                                >
+                                <span className="block text-2xl font-bold flex-1">
                                   {data.arrival_airport_icao}
                                 </span>
                                 <span className="block text-left text-color-secondary truncate">
@@ -370,7 +366,7 @@ export default function UnpublishedPictureView({
                         </span>
                       </div>
                       <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
-                      {data.callsign && (
+                        {data.callsign && (
                           <>
                             {data.airline_callsign && (
                               <span className="text-color-secondary block">

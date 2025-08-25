@@ -47,13 +47,12 @@ export interface pgFullPicture {
       name: string;
     },
   ];
-  liked_users: 
-    {
-      id: number;
-      username: string;
-      pfp: string;
-      pfp_preview_hash: string;
-    }[];
+  liked_users: {
+    id: number;
+    username: string;
+    pfp: string;
+    pfp_preview_hash: string;
+  }[];
   moderator_username: string | null;
   moderator_pfp: string | null;
   moderator_pfp_preview_hash: string | null;

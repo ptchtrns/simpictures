@@ -29,7 +29,7 @@ const MemberTabs = () => {
         <Tab
           active={listOption === "newest"}
           onClick={() => {
-            if(listOption === "newest") return;
+            if (listOption === "newest") return;
             setListOption("newest");
             triggerResetFetch();
           }}
@@ -39,7 +39,7 @@ const MemberTabs = () => {
         <Tab
           active={listOption === "highlighted"}
           onClick={() => {
-            if(listOption === "highlighted") return;
+            if (listOption === "highlighted") return;
             setListOption("highlighted");
             triggerResetFetch();
           }}
@@ -50,7 +50,7 @@ const MemberTabs = () => {
           <Tab
             active={listOption === "unpublished"}
             onClick={() => {
-              if(listOption === "unpublished") return;
+              if (listOption === "unpublished") return;
               setListOption("unpublished");
               triggerResetFetch();
             }}

@@ -284,7 +284,9 @@ export async function uploadPicture(
       });
     };
 
-    const fileBuffer = await streamToBuffer(s3Object.Body as Readable) as Buffer;
+    const fileBuffer = (await streamToBuffer(
+      s3Object.Body as Readable,
+    )) as Buffer;
 
     // If working in a Node.js environment, create a File-like object using node-fetch
     const file = new File([new Uint8Array(fileBuffer)], uuid, {
@@ -558,24 +560,28 @@ export async function uploadPicture(
 
     logger.info(`${user.username} | picture_submit`);
 
-    await discordLogger("New submission", `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a picture`)
+    await discordLogger(
+      "New submission",
+      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a picture`,
+    );
 
     // Add submission to queue channel in discord
-    await axios.post(
-      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${queryResult.rows[0]["id"]}`,
-      null,
-      {
-        headers: {
-          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
-        }
-      }
-    )
-    .then(response => {
-      console.log('Success:', response.data);
-    })
-    .catch(error => {
-      console.error('Error:', error);
-    });
+    await axios
+      .post(
+        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${queryResult.rows[0]["id"]}`,
+        null,
+        {
+          headers: {
+            "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+          },
+        },
+      )
+      .then((response) => {
+        console.log("Success:", response.data);
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
 
     newState.preview_uuid = queryResult.rows[0]["preview_uuid"];
     newState.message = "OK";

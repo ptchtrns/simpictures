@@ -90,15 +90,14 @@ const Member = ({
 
   useEffect(() => {
     const defaultPictureListOptions = () => {
-      const pictureListStyle = localStorage.getItem("pictureListStyle")
-      if(!pictureListStyle) {
-        localStorage.setItem("pictureListStyle", "masonry")
-      } else if(pictureListStyle === "masonry")
-        setListStyle("masonry")
-      else if(pictureListStyle === "list") {
-        setListStyle("list")
+      const pictureListStyle = localStorage.getItem("pictureListStyle");
+      if (!pictureListStyle) {
+        localStorage.setItem("pictureListStyle", "masonry");
+      } else if (pictureListStyle === "masonry") setListStyle("masonry");
+      else if (pictureListStyle === "list") {
+        setListStyle("list");
       }
-    }
+    };
 
     defaultPictureListOptions();
   }, []);
@@ -109,9 +108,11 @@ const Member = ({
       return;
     }
 
-    if(listStyle === "masonry") localStorage.setItem("pictureListStyle", "masonry")
-    else if(listStyle === "list") localStorage.setItem("pictureListStyle", "list")
-  }, [listStyle])
+    if (listStyle === "masonry")
+      localStorage.setItem("pictureListStyle", "masonry");
+    else if (listStyle === "list")
+      localStorage.setItem("pictureListStyle", "list");
+  }, [listStyle]);
 
   return (
     <>

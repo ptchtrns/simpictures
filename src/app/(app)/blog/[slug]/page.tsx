@@ -18,7 +18,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const article: Post | null = await fetchBlogPost((await params).slug);
-  if(!article) return notFound();
+  if (!article) return notFound();
   return {
     title: article.title,
     description: article.summary,
@@ -46,7 +46,7 @@ export default async function Page({
   params: Promise<{ slug: string }>;
 }) {
   const article: Post | null = await fetchBlogPost((await params).slug);
-  if(!article) return notFound();
+  if (!article) return notFound();
   const time = readingTime(article.content, 200);
   return (
     <div className="items-center">
@@ -74,7 +74,10 @@ export default async function Page({
             >
               <div className="size-14 md:size-20 mt-6 md:mt-16 relative rounded-full overflow-hidden">
                 <Image
-                  {...pfpWithPreview(article.author_pfp, article.author_pfp_preview_hash)}
+                  {...pfpWithPreview(
+                    article.author_pfp,
+                    article.author_pfp_preview_hash,
+                  )}
                   alt={article.author_username + " profile picture"}
                   fill
                 />
@@ -107,12 +110,10 @@ export default async function Page({
             <span className="block text-color-secondary">Tags:</span>
             {article.categories.map((category) => (
               <div
-              className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-3"
-              key={
-                  "article-" + category.name
-              }
+                className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-3"
+                key={"article-" + category.name}
               >
-              {category.display_name}
+                {category.display_name}
               </div>
             ))}
             <h5 className="mt-6 mb-2 text-color-secondary">
@@ -158,11 +159,7 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
                   className="w-full relative rounded-lg overflow-hidden flex-shrink-0"
                   style={{ aspectRatio: "1.91/1" }}
                 >
-                  <Image
-                    src={article.image_url}
-                    fill
-                    alt={article.summary}
-                  />
+                  <Image src={article.image_url} fill alt={article.summary} />
                 </div>
                 <div className="flex grow items-center pt-6 pb-4 pr-8 gap-2">
                   <div className="grow">
@@ -178,12 +175,10 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
                     </span>
                     {article.categories.map((category) => (
                       <div
-                      className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-2"
-                      key={
-                          "article-"+ index +"-" + category.name
-                      }
+                        className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-2"
+                        key={"article-" + index + "-" + category.name}
                       >
-                      {category.display_name}
+                        {category.display_name}
                       </div>
                     ))}
                   </div>
