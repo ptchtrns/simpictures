@@ -30,7 +30,6 @@ import {
   StyledDropdownMenuButtonOption,
 } from "@/app/components/styledComponents/Dropdown";
 import PictureSkeleton from "./PictureSkeleton";
-import controlPictureLikes from "@/app/actions/picture/likes/controlPictureLikes";
 
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
 import convertZuluToFullTime from "@/lib/convertMinutesToReadableTime";
@@ -137,6 +136,142 @@ export default function PictureView({
       urlInputRef.current.focus();
     }
   }, [attributionModal]);
+
+  const handleLikeClick = useRef<() => void>(null);
+
+  useEffect(() => {
+    handleLikeClick.current = debounce(
+      async () => {
+        if(!data || !user) return
+        // Set assumed like info
+        let assumedIsLikeAdded = isLiked;
+        let assumedLikeCount = likesNumber;
+        setIsLiked(prevIsLiked => {
+          assumedIsLikeAdded = !prevIsLiked;
+          setLikesNumber(
+            prevLikesNumber => {
+              assumedLikeCount = assumedIsLikeAdded ? Number(prevLikesNumber) + 1 : Number(prevLikesNumber) - 1;
+              return assumedLikeCount;
+            },
+          );
+          return assumedIsLikeAdded;
+        });
+        setFullPictureInfo((prev) =>
+          prev.map((p) => {
+            if (p.id === id) {
+              return {
+                ...p,
+                is_liked: assumedIsLikeAdded,
+                like_count: assumedLikeCount,
+              };
+            }
+            return p;
+          }
+        ));
+        // Make request
+        const result = await axios.post<{action: "removed" | "added";}>(`/api/v1/picture/${data.id}/like`);
+        if (result.status !== 200) {
+          if (!assumedIsLikeAdded) {
+            setIsLiked(true);
+            setLikesNumber(
+              (likesNumber) => Number(likesNumber) + 1,
+            );
+            setFullPictureInfo((prev) =>
+              prev.map((p) => {
+                if (p.id === id) {
+                  return {
+                    ...p,
+                    is_liked: true,
+                    like_count: p.like_count + 1,
+                  };
+                }
+                return p;
+              }
+            ));
+          } else if (assumedIsLikeAdded) {
+            setIsLiked(false);
+            setLikesNumber(
+              (likesNumber) => Number(likesNumber) - 1,
+            );
+            setFullPictureInfo((prev) =>
+              prev.map((p) => {
+                if (p.id === id) {
+                  return {
+                    ...p,
+                    is_liked: false,
+                    like_count: p.like_count - 1,
+                  };
+                }
+                return p;
+              }
+            ));
+          }
+          return;
+        }
+        // If actual update is different than assumed, correct accordingly
+        if (result.data.action === "added" && !assumedIsLikeAdded) {
+          setIsLiked(true);
+          setLikesNumber(
+            (likesNumber) => Number(likesNumber) + 2,
+          );
+          setFullPictureInfo((prev) =>
+            prev.map((p) => {
+              if (p.id === id) {
+                return {
+                  ...p,
+                  is_liked: true,
+                  like_count: p.like_count + 2,
+                };
+              }
+              return p;
+            }
+          ));
+        } else if (result.data.action === "removed" && assumedIsLikeAdded) {
+          setIsLiked(false);
+          setLikesNumber(
+            (likesNumber) => Number(likesNumber) - 2,
+          );
+          setFullPictureInfo((prev) =>
+            prev.map((p) => {
+              if (p.id === id) {
+                return {
+                  ...p,
+                  is_liked: false,
+                  like_count: p.like_count - 2,
+                };
+              }
+              return p;
+            }
+          ));
+        }
+        // Update the list of users, who liked the picture
+        setFullPictureInfo(prev =>
+          prev.map(p => {
+            if (p.id === data.id) {
+              let updatedUsers: typeof p.liked_users;
+              if (result.data.action === "added") {
+                // Add user if not already in the list
+                const exists = p.liked_users.some(u => u.id == user.id);
+                updatedUsers = exists ? p.liked_users : [...p.liked_users, user];
+              } else {
+                // Remove user from the list
+                updatedUsers = p.liked_users.filter(u => u.id != user.id);
+              }
+
+              return {
+                ...p,
+                liked_users: updatedUsers,
+              };
+            }
+            return p;
+          })
+        );
+      },
+      500,
+      true,
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
 
   return (
     <>
@@ -285,8 +420,8 @@ export default function PictureView({
           >
             <h3>Likes</h3>
             <div className="flex flex-col gap-4 mt-6">
-              {data.liked_users.length > 0 ? (
-                data.liked_users.map((user) => (
+              {(fullPictureInfo.find(p => p.id === data.id)?.liked_users ?? []).length > 0 ?
+                fullPictureInfo.find(p => p.id === data.id)?.liked_users.map(user => (
                   <Link
                     href={`/member/${user.username}`}
                     className="flex gap-4 items-center"
@@ -303,7 +438,7 @@ export default function PictureView({
                     </div>
                     <span>{user.username}</span>
                   </Link>
-                ))
+                )
               ) : (
                 <p>No likes yet</p>
               )}
@@ -325,9 +460,7 @@ export default function PictureView({
                 icon={faCheck}
                 onClick={async () => {
                   try {
-                    const response = await axios.post("/api/v1/picture/highlight", {
-                      id: data.id,
-                    });
+                    const response = await axios.post(`/api/v1/picture/${data.id}/highlight`);
                     if (response.status === 200) {
                       setIsHighlighted(true); // Update the state
                       setConfirmHighlightModal(false); // Close the modal
@@ -416,44 +549,12 @@ export default function PictureView({
                           <RoundedButton
                             icon={!isLiked ? regularFaHeart : faHeart}
                             className={`${isLiked ? "!text-sp-red-400" : "hover:!text-sp-red-400"}`}
-                            onClick={debounce(
-                              async () => {
-                                const result = await controlPictureLikes(
-                                  data.id,
-                                );
-                                if (result.result === "added") {
-                                  setIsLiked(true);
-                                  setLikesNumber(
-                                    (likesNumber) => Number(likesNumber) + 1,
-                                  );
-                                } else if (result.result === "removed") {
-                                  setIsLiked(false);
-                                  setLikesNumber(
-                                    (likesNumber) => Number(likesNumber) - 1,
-                                  );
-                                }
-                                setFullPictureInfo((prev) =>
-                                  prev.map((p) => {
-                                    if (p.id === id) {
-                                      return {
-                                        ...p,
-                                        is_liked: result.result === "added" ? true : false,
-                                        like_count: result.result === "added"
-                                          ? (Number(p.like_count) + 1)
-                                          : (Number(p.like_count) - 1),
-                                      };
-                                    }
-                                    return p;
-                                  }
-                                ));
-                              },
-                              1000,
-                              true,
-                            )}
+                            onClick={() => handleLikeClick.current?.()}
                           />
                           <span
-                            className="leading-10 text-color-secondary px-1 text-sm select-none line-clamp-1"
+                            className="leading-10 text-color-secondary px-1 text-sm select-none line-clamp-1 focus-visible:ring"
                             onClick={() => setLikesModal(true)}
+                            tabIndex={0}
                           >
                             {likesNumber} Likes
                           </span>

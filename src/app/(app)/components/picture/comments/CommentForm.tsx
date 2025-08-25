@@ -199,7 +199,7 @@ export default function CommentForm({
             <div>
               <button
                 onClick={() => commentFormContext.setReplyTo(null)}
-                className="text-color-secondary"
+                className="text-sp-blue-400 font-bold"
               >
                 Replying to {commentFormContext.replyTo.user_username}{" "}
                 <FontAwesomeIcon icon={faXmark} />

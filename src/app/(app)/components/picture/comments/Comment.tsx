@@ -22,7 +22,6 @@ import {
 import { useContext, useEffect, useRef, useState } from "react";
 import { CommentFormContext } from "./ListComments";
 import deleteComment from "@/app/actions/picture/comments/deleteComment";
-import controlCommentLikes from "@/app/actions/picture/comments/likes/controlCommentLikes";
 import { pgComment } from "@/app/types/data/pgComment";
 import { pfpWithPreview } from "@/lib/profileImages";
 import { displayDate } from "@/lib/displayDate";
@@ -31,14 +30,13 @@ import ReadMore from "@/app/components/ReadMore";
 import useClickOutside from "@/lib/useClickOutside";
 import SanitizeContent from "@/app/components/SanitizeContent";
 import { AuthContext } from "../../AuthWrapper";
+import axios from "axios";
 
-export default function CommentDisplay({ comment }: { comment: string }) {
+export default function CommentDisplay({ comment }: { comment: pgComment }) {
   const { user } = useContext(AuthContext);
 
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
-  const [commentObject, setCommentObject] = useState<pgComment>(
-    JSON.parse(comment),
-  );
+  const [commentObject, setCommentObject] = useState<pgComment>(comment);
   const [likesNumber, setLikesNumber] = useState<number>(0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
 
@@ -48,17 +46,69 @@ export default function CommentDisplay({ comment }: { comment: string }) {
 
   useEffect(() => {
     const fetch = async () => {
-      const defaultCommentData = JSON.parse(comment);
-      setCommentObject(defaultCommentData);
+      setCommentObject(comment);
       setLikesNumber(
-        defaultCommentData.like_count ? defaultCommentData.like_count : 0,
+        comment.like_count ? comment.like_count : 0,
       );
-      setIsLiked(defaultCommentData.is_liked);
+      setIsLiked(comment.is_liked);
     };
 
     fetch();
   }, [comment]);
+
   const commentFormContext = useContext(CommentFormContext);
+
+  const handleLikeClick = useRef<() => void>(null);
+
+  useEffect(() => {
+    if(!comment) return;
+    handleLikeClick.current = debounce(
+      async () => {
+        // Set assumed like info
+        let assumedIsLikeAdded = isLiked;
+        let assumedLikeCount = likesNumber;
+        setIsLiked(prevIsLiked => {
+          assumedIsLikeAdded = !prevIsLiked;
+          setLikesNumber(
+            prevLikesNumber => {
+              assumedLikeCount = assumedIsLikeAdded ? Number(prevLikesNumber) + 1 : Number(prevLikesNumber) - 1;
+              return assumedLikeCount;
+            }
+          );
+          return assumedIsLikeAdded;
+        });
+        // Make request
+        const result = await axios.post<{action: "removed" | "added";}>(`/api/v1/comment/${commentObject.id}/like`);
+        if(result.status !== 200) {
+          if (result.data.action === "added" && !assumedIsLikeAdded) {
+          setIsLiked(true);
+          setLikesNumber(
+            (likesNumber) => Number(likesNumber) + 1,
+          );
+        } else if (result.data.action === "removed" && assumedIsLikeAdded) {
+          setIsLiked(false);
+          setLikesNumber(
+            (likesNumber) => Number(likesNumber) - 1,
+          );
+        }
+        }
+        if (result.data.action === "added" && !assumedIsLikeAdded) {
+          setIsLiked(true);
+          setLikesNumber(
+            (likesNumber) => Number(likesNumber) + 2,
+          );
+        } else if (result.data.action === "removed" && assumedIsLikeAdded) {
+          setIsLiked(false);
+          setLikesNumber(
+            (likesNumber) => Number(likesNumber) - 2,
+          );
+        }
+      },
+      500,
+      true,
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [comment]);
   return (
     <div className="px-2 sm:px-2 py-2">
       <div className="flex flex-row">
@@ -99,26 +149,7 @@ export default function CommentDisplay({ comment }: { comment: string }) {
                 {user ? (
                   <SmallRoundedButton
                     icon={!isLiked ? regularFaHeart : faHeart}
-                    onClick={debounce(
-                      async () => {
-                        const result = await controlCommentLikes(
-                          commentObject.id,
-                        );
-                        if (result.result === "added") {
-                          setIsLiked(true);
-                          setLikesNumber(
-                            (likesNumber) => Number(likesNumber) + 1,
-                          );
-                        } else if (result.result === "removed") {
-                          setIsLiked(false);
-                          setLikesNumber(
-                            (likesNumber) => Number(likesNumber) - 1,
-                          );
-                        }
-                      },
-                      1000,
-                      true,
-                    )}
+                    onClick={() => handleLikeClick.current?.()}
                     className={isLiked ? "!text-sp-red-400" : "hover:!text-sp-red-400"}
                   />
                 ) : (

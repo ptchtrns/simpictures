@@ -32,13 +32,32 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={`${mulish.variable} font-sans bg-sp-gray-100 dark:bg-sp-gray-900`}>
+    <html lang="en" className="" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (() => {
+                try {
+                  const theme = localStorage.getItem("theme");
+                  if (theme === "light" || theme === "dark") {
+                    document.documentElement.classList.add(theme);
+                  } else {
+                    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                    document.documentElement.classList.add(prefersDark ? "dark" : "light");
+                  }
+                } catch(_) {}
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body className={`${mulish.variable} font-sans`}>
         <TopLoadingBar />
-        <div>
+        <div className="text-sp-gray-700 dark:text-sp-gray-100">
           <Suspense fallback={<Loading />}>
             <main className="bg-white dark:bg-sp-gray-700 md:bg-sp-gray-100 dark:md:bg-sp-gray-900 h-screen w-full overflow-auto">
-              <div className="block-element md:border-sp-gray-200 md:dark:border-sp-gray-600 with-rounded md:w-[600px] mx-auto md:mt-24 md:mb-12">
+              <div className="block-element with-border with-rounded md:w-[600px] mx-auto md:mt-24 md:mb-12">
                 <div className="w-full p-12">{children}</div>
               </div>
             </main>

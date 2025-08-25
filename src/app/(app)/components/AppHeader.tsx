@@ -204,6 +204,7 @@ export default function AppHeader() {
   }, [pathname, mobileMenu, updateMobileMenuIndicator]);
 
   async function signOutWrapper() {
+    setThemeState(null);
     setMobileMenu(false);
     await signOut();
     location.reload();

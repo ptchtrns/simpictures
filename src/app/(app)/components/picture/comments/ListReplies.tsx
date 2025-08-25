@@ -92,7 +92,7 @@ export default function ListReplies({
       <div className="ml-4">
         {replies.map((reply: pgComment, index) => (
           <CommentDisplay
-            comment={JSON.stringify(reply)}
+            comment={reply}
             key={reply.id + "-" + index}
           />
         ))}
