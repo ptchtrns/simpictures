@@ -174,7 +174,7 @@ export default function SignUpForm() {
             icon={faUserPlus}
             text={isPending ? "Loading..." : "Sign up"}
             submit
-            buttonClassName="btn-sp-green-400"
+            buttonClassName="btn-green"
             className="text-white mt-6"
             disabled={isPending}
           />

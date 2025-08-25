@@ -150,27 +150,27 @@ ul {
   @apply bg-sp-blue-300 !cursor-default;
 }
 
-.btn-sp-red-400 {
+.btn-red {
   @apply bg-sp-red-400 text-white;
 }
 
-.btn-sp-red-400:active {
+.btn-red:active {
   @apply bg-sp-red-400;
 }
 
-.btn-sp-red-400[aria-disabled="true"] {
+.btn-red[aria-disabled="true"] {
   @apply bg-sp-red-400;
 }
 
-.btn-sp-green-400 {
+.btn-green {
   @apply bg-sp-green-400 text-white;
 }
 
-.btn-sp-green-400:active {
+.btn-green:active {
   @apply bg-sp-green-400;
 }
 
-.btn-sp-green-400[aria-disabled="true"] {
+.btn-green[aria-disabled="true"] {
   @apply bg-sp-green-400;
 }
 

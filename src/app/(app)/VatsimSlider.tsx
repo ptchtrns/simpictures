@@ -98,7 +98,7 @@ const VatsimSlider = ({events, page, setPage, loading, setLoading}: {events: Vat
                   <Markdown components={CustomMDComponents}>{chosenEvent.description}</Markdown>
                 </div>
                 <div>
-                  <StyledButtonLink icon={faPlane} text="More info" href={chosenEvent.link} isExternal btnClassName="btn-sp-green-400" className="inline-block text-white" />
+                  <StyledButtonLink icon={faPlane} text="More info" href={chosenEvent.link} isExternal btnClassName="btn-green" className="inline-block text-white" />
                 </div>
               </div>
             )}

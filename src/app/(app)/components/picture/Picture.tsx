@@ -216,7 +216,7 @@ export default function PictureView({
                   }
                   icon={faDownload}
                   text="Download"
-                  buttonClassName="btn btn-sp-green-400"
+                  buttonClassName="btn btn-green"
                   className="text-white my-2"
                 />
                 <p className="my-1">
@@ -317,7 +317,7 @@ export default function PictureView({
                 text="Cancel"
                 icon={faXmark}
                 onClick={() => setConfirmHighlightModal(false)} // Close the modal
-                buttonClassName="btn btn-sp-red-400"
+                buttonClassName="btn btn-red"
                 className="text-white"
               />
               <StyledButton
@@ -343,7 +343,7 @@ export default function PictureView({
                     }
                   }
                 }}
-                buttonClassName="btn btn-sp-green-400"
+                buttonClassName="btn btn-green"
                 className="text-white"
               />
             </div>

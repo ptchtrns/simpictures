@@ -311,14 +311,14 @@ const PfpPart = forwardRef(
               onClick={cropComplete}
               icon={faCheck}
               className="text-white"
-              buttonClassName="btn btn-sp-green-400"
+              buttonClassName="btn btn-green"
             />
             <StyledButton
               text="Cancel"
               onClick={cancelCrop}
               icon={faXmark}
               className="text-white"
-              buttonClassName="btn btn-sp-red-400"
+              buttonClassName="btn btn-red"
             />
           </div>
         </Modal>

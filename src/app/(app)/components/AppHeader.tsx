@@ -349,7 +349,7 @@ export default function AppHeader() {
           text="Awesome!"
           icon={faCheck}
           onClick={() => setChangelogModal(false)}
-          buttonClassName="btn btn-sp-green-400"
+          buttonClassName="btn btn-green"
           className="text-white mt-4 inline-block"
         />
       </Modal>

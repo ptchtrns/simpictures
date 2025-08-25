@@ -36,7 +36,7 @@ export default function CookieMessage({
               setConsent(true);
               localStorage.setItem("cookie_message", "accept");
             }}
-            buttonClassName="btn-sp-green-400"
+            buttonClassName="btn-green"
             className="text-white inline-block"
           />
         </div>

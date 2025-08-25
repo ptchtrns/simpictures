@@ -56,7 +56,7 @@ export default function InitialForm() {
           href={signUpHref}
           text="Sign up"
           className="mb-2 text-white"
-          btnClassName="btn-sp-green-400"
+          btnClassName="btn-green"
         />
       </div>
     </>

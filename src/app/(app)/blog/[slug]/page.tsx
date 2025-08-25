@@ -135,7 +135,7 @@ export default async function Page({
             text="Start exploring"
             icon={faAngleRight}
             className="inline-block mt-6 text-white"
-            buttonClassName="btn btn-sp-green-400"
+            buttonClassName="btn btn-green"
           />
         </Link>
       </div>

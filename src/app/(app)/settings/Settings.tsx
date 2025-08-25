@@ -94,7 +94,7 @@ export default function Settings({ children }: { children: ReactNode }) {
           text="Ok"
           icon={faCheck}
           onClick={() => setModal(false)}
-          buttonClassName="btn btn-sp-green-400"
+          buttonClassName="btn btn-green"
           className="text-white mt-4 inline-block"
         />
       </Modal>

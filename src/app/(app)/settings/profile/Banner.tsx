@@ -465,14 +465,14 @@ const BannerPart = forwardRef(
               icon={faCheck}
               text="Crop"
               className="text-white"
-              buttonClassName="btn btn-sp-green-400"
+              buttonClassName="btn btn-green"
               onClick={cropComplete}
             />
             <StyledButton
               icon={faXmark}
               text="Cancel"
               className="text-white"
-              buttonClassName="btn btn-sp-red-400"
+              buttonClassName="btn btn-red"
               onClick={cancelCrop}
             />
           </div>
