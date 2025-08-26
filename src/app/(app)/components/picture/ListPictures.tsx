@@ -96,6 +96,7 @@ export const PicturesContext = createContext<{
 });
 
 export default function ListPictures({
+  initialPage,
   filter,
   isPublished = "published",
   submissionMode,
@@ -107,6 +108,7 @@ export default function ListPictures({
   highlighted = false,
   onResetFetch,
 }: {
+  initialPage: string;
   filter: string;
   isPublished?:
     | "published"
@@ -130,11 +132,9 @@ export default function ListPictures({
   const fetchInProgressRef = useRef<boolean>(false);
   const [currentPicture, setCurrentPicture] = useState<number | null>(null);
   const pathname = usePathname();
-  const [initialPage] = useState(pathname);
   const modalsInSwitch = useRef<boolean>(false);
   const [isOpen, setIsOpen] = useState(false);
   const { modalsCount } = useContext(ModalContext);
-  const openedProgrammatically = useRef(false); // Track if the modal was opened programmatically
   const scrollRef = useRef<{
     getScrollTop: () => number;
     setTranslate: (value: string) => void;
@@ -258,33 +258,23 @@ export default function ListPictures({
     };
   }, []);
 
-  useEffect(() => {
-    if (window.location.pathname.startsWith("/picture/") && multiplePictures) {
-      window.history.back();
-    }
-  }, [multiplePictures]);
-
-  useEffect(() => {
-    if (!pathname.startsWith("/picture/")) {
-      setCurrentPicture(null);
-    }
-  }, [pathname]);
+  /* This is all switching between picture modals and pages logic */
 
   const switchPicture = (picture: "next" | "previous") => {
     modalsInSwitch.current = true;
 
     if (picture === "next" && currentPicture !== null)
       setCurrentPicture(
-        pictures[pictures.findIndex((obj) => obj.id === currentPicture) + 1].id,
+        pictures[pictures.findIndex((obj) => obj.id == currentPicture) + 1].id,
       );
     else if (picture === "previous" && currentPicture !== null)
       setCurrentPicture(
-        pictures[pictures.findIndex((obj) => obj.id === currentPicture) - 1].id,
+        pictures[pictures.findIndex((obj) => obj.id == currentPicture) - 1].id,
       );
     else setCurrentPicture(null);
 
     if (
-      !pictures[pictures.findIndex((obj) => obj.id === currentPicture) + 4] &&
+      !pictures[pictures.findIndex((obj) => obj.id == currentPicture) + 4] &&
       !isEnded
     )
       setPage((prevPage) => prevPage + step);
@@ -293,38 +283,58 @@ export default function ListPictures({
   };
 
   useEffect(() => {
-    if (isOpen) {
-      openedProgrammatically.current = true;
-      if (currentPicture && window.location.pathname !== `/picture/${currentPicture}`) {
-        window.history.pushState({}, "", `/picture/${currentPicture}`);
-      }
-    } else if (!isOpen && openedProgrammatically.current) {
-      window.history.pushState({}, "", initialPage);
-      openedProgrammatically.current = false;
+    if (currentPicture && window.location.pathname !== `/picture/${currentPicture}`) {
+      window.history.pushState({}, "", `/picture/${currentPicture}`);
     }
-  }, [isOpen, initialPage, currentPicture]);
+  }, [initialPage, currentPicture]);
 
-  // Handler for the history buttons (back/forward)
   useEffect(() => {
-    const handlePopState = () => {
-      if (isOpen) {
-        setIsOpen(false);
-        openedProgrammatically.current = false;
-      }
+    if (pathname == initialPage) {
+      setCurrentPicture(null);
+    }
+  }, [pathname, initialPage]);
 
-      // If URL is /picture/:id, and id equals currentPicture, open the modal
-      if (window.location.pathname === `/picture/${currentPicture}`) {
+  useEffect(() => {
+    if(!isOpen && pathname != initialPage && currentPicture) {
+      window.history.back();
+    }
+  }, [isOpen, pathname, currentPicture, initialPage])
+
+  useEffect(() => {
+    const onPopState = () => {
+      const path = window.location.pathname;
+
+      if (path.startsWith("/picture/")) {
         setIsOpen(true);
-        openedProgrammatically.current = true; // Mark as opened programmatically
+        const id = Number(path.split("/picture/")[1]);
+        setCurrentPicture(id)
+      } else if (path === initialPage) {
+        setIsOpen(false);
+        console.log("Initial page, closed");
       }
     };
 
-    window.addEventListener("popstate", handlePopState);
+    window.addEventListener("popstate", onPopState);
 
     return () => {
-      window.removeEventListener("popstate", handlePopState);
+      window.removeEventListener("popstate", onPopState);
     };
-  }, [isOpen, currentPicture]);
+  }, [pictures, currentPicture, initialPage, currentPicture]);
+
+  useEffect(() => {
+    if (pathname != initialPage && pathname.startsWith("/picture/")) {
+      const parts = pathname.split("/");
+      const id = Number(parts[2]);
+      if (!isNaN(id) && ((fetchInProgressRef.current && pictures.length == 0) || pictures.findIndex(p => p.id == id) !== -1)) {
+        setCurrentPicture(id);
+        setIsOpen(true);
+      } else if (pathname != initialPage) {
+        window.location.reload();
+      }
+    }
+  }, [pictures, pathname, initialPage])
+
+  /* End of switching between picture modals and pages logic */
 
   return (
     <div style={{ overflowAnchor: "none" }}>
@@ -346,92 +356,63 @@ export default function ListPictures({
           setIsOpen,
         }}
       >
-        {isOpen && currentPicture && (
-          <ModalBackground
-            isOpen={isOpen || modalsInSwitch?.current}
-            setIsOpen={setIsOpen}
-            closeOnOutsideClick
-            fullHeight={true}
-            swipeHandlers={swipeHandlers}
-          >
-            <Modal
+        {isOpen && currentPicture && pictures.length > 0 && (() => {
+          const idx = pictures.findIndex(p => p.id == currentPicture);
+          if (idx === -1) return null;
+
+          const picture = pictures[idx];
+          const hasPrev = idx > 0;
+          const hasNext = idx < pictures.length - 1;
+
+          return (
+            <ModalBackground
               isOpen={isOpen}
               setIsOpen={setIsOpen}
-              isPicture={true}
-              withCloseButton={true}
-              backgroundVisible={false}
+              closeOnOutsideClick
+              fullHeight
+              swipeHandlers={swipeHandlers}
             >
-              {pictures[
-                pictures.findIndex((obj) => obj.id === currentPicture) - 1
-              ] && (
-                <div className="hidden md:block fixed left-4 top-1/2 -translate-y-1/2">
-                  <RoundedButton
-                    icon={faArrowLeft}
-                    onClick={() => switchPicture("previous")}
+              <Modal
+                isOpen={isOpen}
+                setIsOpen={setIsOpen}
+                isPicture
+                withCloseButton
+                backgroundVisible={false}
+              >
+                {hasPrev && (
+                  <div className="hidden md:block fixed left-4 top-1/2 -translate-y-1/2">
+                    <RoundedButton icon={faArrowLeft} onClick={() => switchPicture("previous")} />
+                  </div>
+                )}
+                {hasNext && (
+                  <div className="hidden md:block fixed right-4 top-1/2 -translate-y-1/2">
+                    <RoundedButton icon={faArrowRight} onClick={() => switchPicture("next")} />
+                  </div>
+                )}
+
+                {picture.is_published ? (
+                  <PictureView
+                    key={`published-${currentPicture}-${picture.is_published}`}
+                    id={currentPicture}
+                    image={picture.image}
+                    aspectRatio={picture.aspect_ratio}
+                    previewHash={blurHashToDataURL(picture.preview_hash) ?? ""}
+                    initialAnimation="fadeIn"
                   />
-                </div>
-              )}
-              {pictures[
-                pictures.findIndex((obj) => obj.id === currentPicture) + 1
-              ] && (
-                <div className="hidden md:block fixed right-4 top-1/2 -translate-y-1/2">
-                  <RoundedButton
-                    icon={faArrowRight}
-                    onClick={() => switchPicture("next")}
+                ) : (
+                  <UnpublishedPictureView
+                    key={`unpublished-${currentPicture}-${picture.is_published}`}
+                    id={currentPicture}
+                    image={picture.image}
+                    aspectRatio={picture.aspect_ratio}
+                    previewHash={blurHashToDataURL(picture.preview_hash) ?? ""}
+                    initialAnimation="fadeIn"
                   />
-                </div>
-              )}
-              {pictures[pictures.findIndex((obj) => obj.id === currentPicture)]
-                .is_published ? (
-                <PictureView
-                  key={`published-${currentPicture}-${pictures[pictures.findIndex((obj) => obj.id === currentPicture)].is_published}`}
-                  id={currentPicture}
-                  image={
-                    pictures[
-                      pictures.findIndex((obj) => obj.id === currentPicture)
-                    ].image
-                  }
-                  aspectRatio={
-                    pictures[
-                      pictures.findIndex((obj) => obj.id === currentPicture)
-                    ].aspect_ratio
-                  }
-                  previewHash={
-                    blurHashToDataURL(
-                      pictures[
-                        pictures.findIndex((obj) => obj.id === currentPicture)
-                      ].preview_hash,
-                    ) ?? ""
-                  }
-                  initialAnimation="fadeIn"
-                />
-              ) : (
-                <UnpublishedPictureView
-                  key={`unpublished-${currentPicture}-${pictures[pictures.findIndex((obj) => obj.id === currentPicture)].is_published}`}
-                  id={currentPicture}
-                  image={
-                    pictures[
-                      pictures.findIndex((obj) => obj.id === currentPicture)
-                    ].image
-                  }
-                  aspectRatio={
-                    pictures[
-                      pictures.findIndex((obj) => obj.id === currentPicture)
-                    ].aspect_ratio
-                  }
-                  previewHash={
-                    blurHashToDataURL(
-                      pictures[
-                        pictures.findIndex((obj) => obj.id === currentPicture)
-                      ].preview_hash,
-                    ) ?? ""
-                  }
-                  initialAnimation="fadeIn"
-                />
-              )}
-            </Modal>
-          </ModalBackground>
-        )}
+                )}
+              </Modal>
+            </ModalBackground>
+          );
+        })()}
         {listStyle === "list" &&
           pictures.map((picture, index) => {
             const previewHash = picture.preview_hash;

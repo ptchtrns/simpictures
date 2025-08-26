@@ -71,7 +71,7 @@ const ModalBackground = ({
     };
   }, [isOpen, setIsOpen]);
 
-  // Scroll management (your existing logic)
+  // Scroll management
   useEffect(() => {
     if (!isOpen || !scrollRef.current) return;
 
@@ -96,7 +96,7 @@ const ModalBackground = ({
               !fullHeight && "pt-8 pb-20"
             } overflow-y-scroll w-full ${
               backgroundVisible && "bg-black/70 backdrop-blur-lg"
-            } min-h-screen top-0 left-0 z-20 ${mode === "css" && !isOpen && "hidden"}`}
+            } h-screen top-0 left-0 z-20 ${mode === "css" && !isOpen && "hidden"}`}
             ref={scrollRef}
             onClick={(e) => {
               if (closeOnOutsideClick && e.target === scrollRef.current) {

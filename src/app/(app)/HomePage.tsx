@@ -276,6 +276,7 @@ const HomePage = () => {
         >
           <HomeTabs />
           <ListPictures
+            initialPage="/"
             filter={JSON.stringify({ is_published: true })}
             listStyle={listStyle}
             setListStyle={setListStyle}

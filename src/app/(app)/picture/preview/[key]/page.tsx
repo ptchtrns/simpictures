@@ -13,7 +13,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ key: string }>;
 }) {
-  if (!isValidUUID((await params).key))
+  const key = (await params).key
+  if (!isValidUUID(key))
     return {
       title: `Picture not found`,
     };
@@ -21,7 +22,7 @@ export async function generateMetadata({
   const picture = (
     await client.query(
       `SELECT id, moderation_status, is_published FROM pictures WHERE preview_uuid = $1`,
-      [(await params).key],
+      [key],
     )
   ).rows[0];
   if (!picture || picture.moderation_status === "rejected")
@@ -66,7 +67,8 @@ export async function generateViewport({
 }: {
   params: Promise<{ key: string }>;
 }) {
-  if (!isValidUUID((await params).key))
+  const key = (await params).key
+  if (!isValidUUID(key))
     return {
       themeColor: "#1DA4DE",
     };
@@ -75,7 +77,7 @@ export async function generateViewport({
   const picture = (
     await client.query(
       `SELECT id, moderation_status, is_published, accent_color FROM pictures WHERE preview_uuid = $1`,
-      [(await params).key],
+      [key],
     )
   ).rows[0];
   if (!picture || picture.moderation_status === "rejected")
@@ -95,12 +97,13 @@ export default async function PicturePage({
 }: {
   params: Promise<{ key: string }>;
 }) {
-  if (!isValidUUID((await params).key)) return <NotFound />;
+  const key = (await params).key
+  if (!isValidUUID(key)) return <NotFound />;
   const client = await pgConnect();
   const picture = (
     await client.query(
       `SELECT id, moderation_status, is_published FROM pictures WHERE preview_uuid = $1`,
-      [(await params).key],
+      [key],
     )
   ).rows[0];
   if (picture && picture.is_published) redirect("/picture/" + picture.id);
@@ -112,6 +115,7 @@ export default async function PicturePage({
     return (
       <>
         <ListPictures
+          initialPage={"/picture/preview/"+key}
           filter={JSON.stringify({})}
           isPublished="unpublished"
           multiplePictures={false}

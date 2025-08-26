@@ -122,6 +122,7 @@ export default async function PicturePage({
     return (
       <>
         <ListPictures
+          initialPage={"/picture/"+idNumber}
           filter={JSON.stringify({ id: idNumber })}
           multiplePictures={false}
           listStyle="list"
