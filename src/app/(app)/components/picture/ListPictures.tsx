@@ -295,7 +295,7 @@ export default function ListPictures({
   useEffect(() => {
     if (isOpen) {
       openedProgrammatically.current = true;
-      if (window.location.pathname !== `/picture/${currentPicture}`) {
+      if (currentPicture && window.location.pathname !== `/picture/${currentPicture}`) {
         window.history.pushState({}, "", `/picture/${currentPicture}`);
       }
     } else if (!isOpen && openedProgrammatically.current) {

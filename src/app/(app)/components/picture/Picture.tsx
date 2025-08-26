@@ -92,6 +92,7 @@ export default function PictureView({
   const [likesModal, setLikesModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [isHighlighted, setIsHighlighted] = useState(false);
+  const [showHeart, setShowHeart] = useState(false);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -270,6 +271,14 @@ export default function PictureView({
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
+
+  const handleDoubleClick = () => {
+    if(!isLiked) handleLikeClick.current?.()
+    setShowHeart(true);
+
+    // Hide the heart after animation
+    setTimeout(() => setShowHeart(false), 800); // match animation duration
+  }
 
   return (
     <>
@@ -517,6 +526,8 @@ export default function PictureView({
               aspectRatio={data.aspect_ratio}
               previewHash={previewHash}
               onClick={() => setFullscreen(true)}
+              onDoubleClick={() => handleDoubleClick()}
+              showHeart={showHeart}
             />
             <div className="">
               <div className="px-6 pt-4">
