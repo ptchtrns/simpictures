@@ -41,13 +41,6 @@ import StyledReactSelect from "@/app/components/styledComponents/StyledReactSele
 import locationPrefixOptionsArray from "@/lib/locationPrefixOptionsArray";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
 import StyledReactAsyncSelect from "@/app/components/styledComponents/StyledReactAsyncSelect";
-import {
-  getAddons,
-  getAirlines,
-  getAirports,
-  getAircraft,
-  getAirlineById,
-} from "@/app/actions/picture/getMetadata";
 import StyledTextarea from "@/app/components/styledComponents/StyledTextarea";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import submission from "@/app/actions/moderation/submission";
@@ -159,8 +152,7 @@ export default function SubmissionPictureView({
           },
         })
       ).data;
-      // Assuming dataFetch.picture?.preview_hash is of type string | undefined
-      // and setPreviewHash is a function to set the preview hash
+
       const previewHash = dataFetch.preview_hash;
       const dataURL = previewHash ? blurHashToDataURL(previewHash) : undefined;
 
@@ -184,8 +176,12 @@ export default function SubmissionPictureView({
 
     const fetchAirlineInfo = async () => {
       if (!data.airline_id) return;
-      const airlineData = await getAirlineById(data.airline_id.toString());
-      setAirlineInfo(JSON.parse(airlineData));
+      axios
+        .get(`/api/v1/data/airline/${data.airline_id}`)
+        .then((response) => {
+          const airline = response.data;
+          setAirlineInfo(airline);
+        });
     };
 
     setFlightsim(data.flightsim_id.toString());
@@ -258,90 +254,130 @@ export default function SubmissionPictureView({
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirports(inputValue).then((airports: string) => {
-      const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; gps_code: string; name: string }) => ({
-          value: airport.id,
-          label: `${airport.gps_code} - ${airport.name}`,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airports", {
+        params: {
+          q: inputValue
+        }
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          (airport: { id: string; gps_code: string; name: string }) => ({
+            value: airport.id,
+            label: `${airport.gps_code} - ${airport.name}`,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   const loadDepartureOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirports(inputValue).then((airports: string) => {
-      const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; gps_code: string; name: string }) => ({
-          value: airport.id,
-          label: `${airport.gps_code} - ${airport.name}`,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airports", {
+        params: {
+          q: inputValue
+        }
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          (airport: { id: string; gps_code: string; name: string }) => ({
+            value: airport.id,
+            label: `${airport.gps_code} - ${airport.name}`,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   const loadArrivalOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirports(inputValue).then((airports: string) => {
-      const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; gps_code: string; name: string }) => ({
-          value: airport.id,
-          label: `${airport.gps_code} - ${airport.name}`,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airports", {
+        params: {
+          q: inputValue
+        }
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          (airport: { id: string; gps_code: string; name: string }) => ({
+            value: airport.id,
+            label: `${airport.gps_code} - ${airport.name}`,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   const loadAircraftOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAircraft(inputValue, flightsim).then((planes: string) => {
-      const planesOptions = JSON.parse(planes).map(
-        ({ id: value, name: label }: { id: string; name: string }) => ({
-          value,
-          label,
-        }),
-      );
-      callback(planesOptions);
-    });
+    axios
+      .get("/api/v1/data/aircraft", {
+        params: {
+          q: inputValue,
+          flightsim_id: flightsim
+        }
+      })
+      .then((response) => {
+        // Axios automatically parses JSON, no need for JSON.parse
+        const planesOptions = response.data.map(
+          ({ id: value, name: label }: { id: string; name: string }) => ({
+            value,
+            label,
+          }),
+        );
+        callback(planesOptions);
+      });
   };
 
   const loadAirlineOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirlines(inputValue).then((airlines: string) => {
-      const airlinesOptions = JSON.parse(airlines).map(
-        ({ id: value, name: label }: { id: string; name: string }) => ({
-          value,
-          label,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airlines", {
+        params: {
+          q: inputValue
+        }
+      })
+      .then((response) => {
+        // Axios automatically parses JSON, no need for JSON.parse
+        const airlinesOptions = response.data.map(
+          ({ id: value, name: label }: { id: string; name: string }) => ({
+            value,
+            label,
+          }),
+        );
+        callback(airlinesOptions);
+      });
   };
 
   const loadAddonsOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAddons(inputValue, flightsim).then((addons: string) => {
-      const addonsOptions = JSON.parse(addons).map(
-        ({ id: value, name: label }: { id: string; name: string }) => ({
-          value,
-          label,
-        }),
-      );
-      callback(addonsOptions);
-    });
+    axios
+      .get("/api/v1/data/addons", {
+        params: {
+          q: inputValue,
+          flightsim
+        }
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          ({ id: value, name: label }: { id: string; name: string }) => ({
+            value,
+            label,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   return (
@@ -692,10 +728,12 @@ export default function SubmissionPictureView({
                               setAirlineLabel(e.label || "");
 
                               if (e.value) {
-                                const airlineData = await getAirlineById(
-                                  e.value,
-                                );
-                                setAirlineInfo(JSON.parse(airlineData));
+                                axios
+                                  .get(`/api/v1/data/airline/${e.value}`)
+                                  .then((response) => {
+                                    const airline = response.data;
+                                    setAirlineInfo(airline);
+                                  });
                               } else {
                                 setAirlineInfo(null); // or whatever the default value should be
                               }

@@ -79,64 +79,64 @@ const VatsimSlider = ({
             </button>
           </div>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Modal
-            isOpen={eventInfoModal}
-            setIsOpen={setEventInfoModal}
-            withCloseButton
-          >
-            {chosenEvent && (
-              <div className="pt-10">
-                <div
-                  className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
-                  style={{ aspectRatio: "16/9" }}
-                >
-                  <Image
-                    src={chosenEvent.banner}
-                    alt={chosenEvent.name}
-                    fill
-                    quality={90}
-                  />
-                </div>
-                <h4 className="font-bold mt-6 text-xl">{chosenEvent.name}</h4>
-                <p className="text-color-secondary mt-2">
-                  {displayDate(new Date(chosenEvent.start_time), true, true)} -{" "}
-                  {`${new Date(chosenEvent.end_time)
-                    .getUTCHours()
-                    .toString()
-                    .padStart(2, "0")}${new Date(chosenEvent.end_time)
-                    .getUTCMinutes()
-                    .toString()
-                    .padStart(2, "0")}Z`}
-                </p>
-                <div className="mt-2">
-                  {chosenEvent.airports.map((airport) => (
-                    <div
-                      className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                      key={"vatsim-event-airport-popup-" + airport.icao}
-                    >
-                      {airport.icao}
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <Markdown components={CustomMDComponents}>
-                    {chosenEvent.description}
-                  </Markdown>
-                </div>
-                <div>
-                  <StyledButtonLink
-                    icon={faPlane}
-                    text="More info"
-                    href={chosenEvent.link}
-                    isExternal
-                    btnClassName="btn-green"
-                    className="inline-block text-white"
-                  />
-                </div>
+        <Modal
+          isOpen={eventInfoModal}
+          setIsOpen={setEventInfoModal}
+          withCloseButton
+        >
+          {chosenEvent && (
+            <div className="pt-10">
+              <div
+                className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
+                style={{ aspectRatio: "16/9" }}
+              >
+                <Image
+                  src={chosenEvent.banner}
+                  alt={chosenEvent.name}
+                  fill
+                  quality={90}
+                />
               </div>
-            )}
-          </Modal>
+              <h4 className="font-bold mt-6 text-xl">{chosenEvent.name}</h4>
+              <p className="text-color-secondary mt-2">
+                {displayDate(new Date(chosenEvent.start_time), true, true)} -{" "}
+                {`${new Date(chosenEvent.end_time)
+                  .getUTCHours()
+                  .toString()
+                  .padStart(2, "0")}${new Date(chosenEvent.end_time)
+                  .getUTCMinutes()
+                  .toString()
+                  .padStart(2, "0")}Z`}
+              </p>
+              <div className="mt-2">
+                {chosenEvent.airports.map((airport) => (
+                  <div
+                    className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
+                    key={"vatsim-event-airport-popup-" + airport.icao}
+                  >
+                    {airport.icao}
+                  </div>
+                ))}
+              </div>
+              <div>
+                <Markdown components={CustomMDComponents}>
+                  {chosenEvent.description}
+                </Markdown>
+              </div>
+              <div>
+                <StyledButtonLink
+                  icon={faPlane}
+                  text="More info"
+                  href={chosenEvent.link}
+                  isExternal
+                  btnClassName="btn-green"
+                  className="inline-block text-white"
+                />
+              </div>
+            </div>
+          )}
+        </Modal>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {loading
             ? Array.from({ length: step }).map((_, index) => (
                 <div

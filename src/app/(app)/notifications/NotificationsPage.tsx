@@ -3,7 +3,6 @@
 import { useContext, useEffect, useState } from "react";
 import { NotificationContext } from "../components/NotificationWrapper";
 import Link from "next/link";
-import readNotifications from "@/app/actions/user/readNotifications";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircle, faEye, faGear } from "@fortawesome/free-solid-svg-icons";
 import { displayDate } from "@/lib/displayDate";
@@ -13,6 +12,7 @@ import {
   RoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
 import { useRouter } from "next/navigation";
+import axios from "axios";
 
 export function NotificationImage({ image }: { image: string }) {
   const [imageSrc, setImageSrc] = useState(image);
@@ -64,7 +64,9 @@ const NotificationsPage = () => {
         <RoundedButton
           icon={faEye}
           onClick={async () => {
-            await readNotifications(null);
+            await axios.post(
+              `/api/v1/notifications/view`
+            );
             setNotifications(
               (prevNotifications) =>
                 prevNotifications &&
@@ -94,7 +96,12 @@ const NotificationsPage = () => {
               onClick={async (e) => {
                 e.preventDefault();
                 if (!notification.seen) {
-                  await readNotifications(notification.id);
+                  await axios.post(
+                    `/api/v1/notifications/view`,
+                    {
+                      id: notification.id
+                    }
+                  );
                   setNotifications(
                     (prevNotifications) =>
                       prevNotifications &&
@@ -109,7 +116,12 @@ const NotificationsPage = () => {
               }}
               onMouseDown={async (e) => {
                 if (e.button === 1 && !notification.seen) {
-                  await readNotifications(notification.id);
+                  await axios.post(
+                    `/api/v1/notifications/view`,
+                    {
+                      id: notification.id
+                    }
+                  );
                   setNotifications(
                     (prevNotifications) =>
                       prevNotifications &&

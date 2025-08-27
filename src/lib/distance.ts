@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 
 import haversine from "@/lib/haversine";
 import pgConnect from "@/lib/pgConnect";

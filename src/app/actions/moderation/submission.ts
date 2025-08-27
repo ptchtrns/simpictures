@@ -3,7 +3,7 @@
 import { SubmissionData } from "@/app/types/forms/upload";
 import resetFields from "@/lib/resetFields";
 import { z } from "zod";
-import getDistanceBetweenAirports from "@/app/actions/picture/distance";
+import getDistanceBetweenAirports from "@/lib/distance";
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";

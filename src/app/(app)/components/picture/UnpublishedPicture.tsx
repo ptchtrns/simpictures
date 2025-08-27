@@ -165,15 +165,13 @@ export default function UnpublishedPictureView({
                 className={`w-full relative background-color-secondary aspect-[16/9] rounded-[14px]`}
               ></div>
             ) : (
-              <>
-                <ImageDisplay
-                  image={data.image}
-                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-                  aspectRatio={data.aspect_ratio}
-                  previewHash={previewHash}
-                  onClick={() => setFullscreen(true)}
-                />
-              </>
+              <ImageDisplay
+                image={data.image}
+                alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+                aspectRatio={data.aspect_ratio}
+                previewHash={previewHash}
+                onClick={() => setFullscreen(true)}
+              />
             )}
             <div>
               <div className="px-6 py-4">

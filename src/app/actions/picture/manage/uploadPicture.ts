@@ -7,7 +7,7 @@ import {
   DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
 import sharp from "sharp";
-import getDistanceBetweenAirports from "../distance";
+import getDistanceBetweenAirports from "../../../../lib/distance";
 import { encode } from "blurhash";
 import { UploadPictureData } from "@/app/types/forms/upload";
 import resetFields from "@/lib/resetFields";

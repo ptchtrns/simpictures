@@ -59,7 +59,6 @@ import useClickOutside from "@/lib/useClickOutside";
 import TopLoadingBar from "@/app/components/TopLoadingBar";
 import { ThemeContext } from "@/app/components/ThemeWrapper";
 import { displayDate } from "@/lib/displayDate";
-import readNotifications from "@/app/actions/user/readNotifications";
 import { NotificationContext } from "./NotificationWrapper";
 import { AuthContext } from "./AuthWrapper";
 import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
@@ -68,6 +67,7 @@ import Changelog from "./Changelog";
 import viewChangelog from "@/app/actions/user/viewChangelog";
 import { NotificationImage } from "../notifications/NotificationsPage";
 import { useAppState } from "@/store/headerState";
+import axios from "axios";
 
 /**
  *
@@ -359,7 +359,7 @@ export default function AppHeader() {
         style={{ top: headerTop + 8 + "px" }}
         ref={notificationMenuRef}
       >
-        <div className="w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar">
+        <div className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar ${notifications && notifications.length != 0 && "bg-gradient-to-t from-black/10 to-20% to-transparent"}`}>
           <div className="mx-4 my-3 flex items-center gap-2">
             <div className="grow">
               <Link
@@ -374,7 +374,9 @@ export default function AppHeader() {
               icon={faEye}
               className="!bg-transparent"
               onClick={async () => {
-                await readNotifications(null);
+                await axios.post(
+                  `/api/v1/notifications/view`
+                );
                 setNotifications(
                   (prevNotifications) =>
                     prevNotifications &&
@@ -421,7 +423,12 @@ export default function AppHeader() {
                     e.preventDefault();
                     setNotificationsMenu(false);
                     if (!notification.seen) {
-                      await readNotifications(notification.id);
+                      await axios.post(
+                        `/api/v1/notifications/view`,
+                        {
+                          id: notification.id
+                        }
+                      );
                       setNotifications(
                         (prevNotifications) =>
                           prevNotifications &&
@@ -436,7 +443,12 @@ export default function AppHeader() {
                   }}
                   onMouseDown={async (e) => {
                     if (e.button === 1 && !notification.seen) {
-                      await readNotifications(notification.id);
+                      await axios.post(
+                        `/api/v1/notifications/view`,
+                        {
+                          id: notification.id
+                        }
+                      );
                       setNotifications(
                         (prevNotifications) =>
                           prevNotifications &&

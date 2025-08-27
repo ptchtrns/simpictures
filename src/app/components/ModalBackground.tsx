@@ -12,6 +12,7 @@ interface ModalBackgroundProps {
   mode?: "css" | "react";
   children?: ReactNode;
   swipeHandlers?: any /* eslint-disable-line @typescript-eslint/no-explicit-any */;
+  onCloseByUser?: () => void;
 }
 
 const ModalBackground = ({
@@ -23,6 +24,7 @@ const ModalBackground = ({
   mode = "react",
   children,
   swipeHandlers,
+  onCloseByUser,
 }: ModalBackgroundProps) => {
   const { modalsCount } = useContext(ModalContext);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -59,7 +61,10 @@ const ModalBackground = ({
         }
       }
 
-      if (e.key === "Escape") setIsOpen(false);
+      if (e.key === "Escape") {
+        onCloseByUser?.();
+        setIsOpen(false)
+      };
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -69,7 +74,7 @@ const ModalBackground = ({
       // Restore previous focus
       previouslyFocused?.focus();
     };
-  }, [isOpen, setIsOpen]);
+  }, [isOpen, setIsOpen, onCloseByUser]);
 
   // Scroll management
   useEffect(() => {
@@ -100,6 +105,9 @@ const ModalBackground = ({
             ref={scrollRef}
             onClick={(e) => {
               if (closeOnOutsideClick && e.target === scrollRef.current) {
+                console.log("this does get triggered")
+                console.log(onCloseByUser)
+                onCloseByUser?.();
                 setIsOpen(false);
               }
             }}

@@ -282,6 +282,14 @@ const HomePage = () => {
             setListStyle={setListStyle}
             highlighted={listOption === "highlighted"}
             onResetFetch={handleResetFetch}
+            initialMetadata={{
+              title: "Home - SimPictures",
+              description:
+                "The perfect place for your screenshots. Find all the beauties of virtual aviation. Share flight simulator screenshots with your friends.",
+            }}
+            initialViewport={{
+              themeColor: "#1DA4DE",
+            }}
           />
         </HomeTabsContext.Provider>
       </div>

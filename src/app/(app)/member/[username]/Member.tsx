@@ -335,6 +335,41 @@ const Member = ({
             setListStyle={setListStyle}
             highlighted={listOption === "highlighted"}
             onResetFetch={handleResetFetch}
+            initialMetadata={{
+              title: userObject.username + " - SimPictures",
+              description: userObject.quick_bio,
+              keywords: [
+                userObject.username,
+                "profile",
+                userObject.quick_bio,
+                userObject.home_airport_icao,
+              ],
+              openGraph: {
+                type: "profile",
+                images: [
+                  ...(userObject.pfp
+                    ? [
+                        {
+                          url: `https://d857qi8ux23to.cloudfront.net/${userObject.pfp}.jpg`,
+                          type: "image/jpeg",
+                          width: 300,
+                          height: 300,
+                          alt: `${userObject.username} profile picture`,
+                        },
+                      ]
+                    : []),
+                ],
+                username: userObject.username,
+                title: userObject.username,
+                description: userObject.quick_bio,
+                url: "https://simpictures.com/member/" + userObject.username, // Replace with the actual URL
+                siteName: "SimPictures",
+                locale: "en_US",
+              },
+            }}
+            initialViewport={{
+              themeColor: "#1DA4DE",
+            }}
           />
         </MemberTabsContext.Provider>
       </div>

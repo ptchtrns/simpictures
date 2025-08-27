@@ -30,6 +30,10 @@ import ModalBackground from "@/app/components/ModalBackground";
 import Modal from "@/app/components/Modal";
 import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
 import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import setMeta, { MetadataObject } from "@/lib/setMetadata";
+import locationPrefixConverter from "@/lib/locationPrefixConverter";
+import { imageSizes } from "@/lib/imageSizes";
+import { setViewportMeta, ViewportObject } from "@/lib/setViewport";
 
 const ResponsiveMasonry = dynamic(
   () => import("react-responsive-masonry").then((mod) => mod.ResponsiveMasonry),
@@ -107,6 +111,8 @@ export default function ListPictures({
   previewId,
   highlighted = false,
   onResetFetch,
+  initialMetadata,
+  initialViewport,
 }: {
   initialPage: string;
   filter: string;
@@ -123,6 +129,8 @@ export default function ListPictures({
   previewId?: string;
   highlighted?: boolean;
   onResetFetch?: (resetFetch: () => void) => void;
+  initialMetadata?: MetadataObject;
+  initialViewport?: ViewportObject;
 }) {
   const step = 18;
   const [pictures, setPictures] = useState<PictureListItem[]>([]);
@@ -135,6 +143,7 @@ export default function ListPictures({
   const modalsInSwitch = useRef<boolean>(false);
   const [isOpen, setIsOpen] = useState(false);
   const { modalsCount } = useContext(ModalContext);
+  const closedByUser = useRef(false);
   const scrollRef = useRef<{
     getScrollTop: () => number;
     setTranslate: (value: string) => void;
@@ -296,7 +305,13 @@ export default function ListPictures({
 
   useEffect(() => {
     if(!isOpen && pathname != initialPage && currentPicture) {
-      window.history.back();
+      console.log(closedByUser.current)
+      if(closedByUser.current) {
+        closedByUser.current = false
+        window.history.pushState({}, "", initialPage);
+      } else{
+        window.history.back();
+      }
     }
   }, [isOpen, pathname, currentPicture, initialPage])
 
@@ -310,7 +325,6 @@ export default function ListPictures({
         setCurrentPicture(id)
       } else if (path === initialPage) {
         setIsOpen(false);
-        console.log("Initial page, closed");
       }
     };
 
@@ -333,6 +347,83 @@ export default function ListPictures({
       }
     }
   }, [pictures, pathname, initialPage])
+
+  useEffect(() => {
+    // This sets meatadata and viewport according to the current pictures opened
+    if(pathname != initialPage && pathname.startsWith("/picture/")) {
+      const idx = fullPictureInfo.findIndex(p => p.id == currentPicture);
+      if (idx === -1) return;
+
+      const picture = fullPictureInfo[idx];
+      const rawKeywords = [
+        picture.flightsim_name,
+        picture.flightsim_short_name,
+        picture.aircraft_name,
+      ];
+
+      if (picture.departure_airport_id && picture.arrival_airport_id) {
+        rawKeywords.push(
+          picture.departure_airport_icao,
+          picture.departure_airport_name,
+          picture.arrival_airport_icao,
+          picture.arrival_airport_name,
+        );
+      }
+
+      if (picture.airline_id) rawKeywords.push(picture.airline_name);
+      if (picture.callsign) rawKeywords.push(picture.callsign);
+      if (picture.aircraft_registration) rawKeywords.push(picture.aircraft_registration);
+
+      picture.addons.forEach((addon) => rawKeywords.push(addon.name));
+
+      const keywords = rawKeywords.filter(
+        (kw): kw is string => typeof kw === "string" && kw.length > 0
+      );
+
+      const metadataObject: MetadataObject = {
+        title: `${picture.aircraft_registration || picture.aircraft_code} ${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ?? picture.location_string}`,
+        author: picture.user_username,
+        description: picture.description,
+        keywords,
+        openGraph: {
+          title: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
+          description: picture.description,
+          url: "https://simpictures.com/picture/" + picture.id,
+          images: [
+            {
+              url: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+              type: "image/jpeg",
+              width: imageSizes(picture.aspect_ratio).width,
+              height: imageSizes(picture.aspect_ratio).height,
+              alt: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
+            },
+          ],
+          siteName: "SimPictures",
+          locale: "en_US",
+          license: picture.usage_outside
+            ? "https://creativecommons.org/licenses/by-nd/4.0/"
+            : "All Rights Reserved",
+          type: "article",
+        },
+        article: {
+          publishedTime: new Date(picture.created_at).toISOString(),
+          author: picture.user_username,
+        },
+      };
+
+      const viewportMetaObject = {
+        themeColor: "#" + picture.accent_color
+      }
+
+      setMeta(metadataObject);
+      setViewportMeta(viewportMetaObject);
+    } else {
+      if(initialMetadata)
+        setMeta(initialMetadata)
+      if(initialViewport)
+        setViewportMeta(initialViewport)
+    }
+  }, [initialPage, pathname, currentPicture, fullPictureInfo, initialMetadata, initialViewport])
 
   /* End of switching between picture modals and pages logic */
 
@@ -371,6 +462,7 @@ export default function ListPictures({
               closeOnOutsideClick
               fullHeight
               swipeHandlers={swipeHandlers}
+              onCloseByUser={() => {closedByUser.current = true;}}
             >
               <Modal
                 isOpen={isOpen}
@@ -378,6 +470,7 @@ export default function ListPictures({
                 isPicture
                 withCloseButton
                 backgroundVisible={false}
+                onCloseByUser={() => {closedByUser.current = true;}}
               >
                 {hasPrev && (
                   <div className="hidden md:block fixed left-4 top-1/2 -translate-y-1/2">

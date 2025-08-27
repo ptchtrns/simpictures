@@ -26,6 +26,7 @@ interface ModalProps {
   onOpen?: () => void;
   onClose?: () => void;
   backgroundVisible?: boolean;
+  onCloseByUser?: () => void;
 }
 
 export default function Modal({
@@ -41,6 +42,7 @@ export default function Modal({
   onOpen = () => {},
   onClose = () => {},
   backgroundVisible = true,
+  onCloseByUser,
 }: ModalProps) {
   const { incrementModals, decrementModals } = useContext(ModalContext);
 
@@ -63,13 +65,16 @@ export default function Modal({
 
   useEffect(() => {
     const escTrigger = (event: KeyboardEvent) => {
-      if (closeOnOutsideClick && event.key === "Escape") setIsOpen(false);
+      if (closeOnOutsideClick && event.key === "Escape") {
+        onCloseByUser?.();
+        setIsOpen(false)
+      };
     };
 
     window.addEventListener("keydown", escTrigger);
 
     return () => window.removeEventListener("keydown", escTrigger);
-  }, [closeOnOutsideClick, setIsOpen]);
+  }, [closeOnOutsideClick, setIsOpen, onCloseByUser]);
 
   return (
     <ModalBackground
@@ -79,6 +84,7 @@ export default function Modal({
       fullHeight={fullHeight}
       backgroundVisible={backgroundVisible}
       mode={mode}
+      onCloseByUser={onCloseByUser}
     >
       <div
         className={`relative my-auto ${!isPicture && "backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded p-6"} overflow-hidden mx-3 sm:mx-14 ${isNarrow ? "md:w-[560px] md:mx-auto" : `md:mx-32 xl:mx-52 ${isPicture ? "2xl:w-[1300px] 2xl:mx-auto" : "2xl:w-[1180px] 2xl:mx-auto"}`} w-full ${fullHeight ? "h-3/4 md:h-1/2" : ""} flex flex-col`}
@@ -86,7 +92,10 @@ export default function Modal({
       >
         {withCloseButton && (
           <div className="block absolute top-3 right-3 z-20">
-            <RoundedButton icon={faXmark} onClick={() => setIsOpen(false)} />
+            <RoundedButton icon={faXmark} onClick={() => {
+              onCloseByUser?.();
+              setIsOpen(false)
+            }} />
           </div>
         )}
         {children}
