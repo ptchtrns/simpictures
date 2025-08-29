@@ -382,6 +382,26 @@ export default function SubmissionPictureView({
 
   return (
     <>
+      {!loading && data && (
+        <>
+          <ImageFullscreen
+            fullscreen={fullscreen}
+            setFullscreen={setFullscreen}
+            image={data.image}
+            alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
+            aspectRatio={data.aspect_ratio}
+            previewHash={previewHash}
+          />
+          <ImageDisplay
+            image={data.image}
+            alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
+            aspectRatio={data.aspect_ratio}
+            previewHash={previewHash}
+            noRounded
+            onClick={() => setFullscreen(true)}
+          />
+        </>
+      )}
       <div
         id={id.toString()}
         ref={inViewRef}
@@ -395,22 +415,6 @@ export default function SubmissionPictureView({
       >
         {!loading && data ? (
           <>
-            <ImageFullscreen
-              fullscreen={fullscreen}
-              setFullscreen={setFullscreen}
-              image={data.image}
-              alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
-              aspectRatio={data.aspect_ratio}
-              previewHash={previewHash}
-            />
-            <ImageDisplay
-              image={data.image}
-              alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
-              aspectRatio={data.aspect_ratio}
-              previewHash={previewHash}
-              noRounded
-              onClick={() => setFullscreen(true)}
-            />
             <div>
               <form
                 onSubmit={(e) => {

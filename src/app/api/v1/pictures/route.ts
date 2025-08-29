@@ -95,6 +95,7 @@ export async function GET(req: NextRequest) {
         picture.location_prefix,
         location.gps_code AS location_airport_icao, 
         picture.location_string,
+        picture.preview_uuid,
         EXISTS (
           SELECT 1
           FROM highlighted_pictures

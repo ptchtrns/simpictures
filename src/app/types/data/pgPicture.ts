@@ -60,6 +60,7 @@ export interface pgFullPicture {
   user_sharing: string | undefined;
   accent_color: string;
   is_highlighted: boolean;
+  preview_uuid: string;
 }
 
 export type pgFullUnpublishedPicture = Omit<
@@ -75,6 +76,5 @@ export type pgFullUnpublishedPicture = Omit<
       name: string;
     },
   ];
-  preview_uuid: string;
   allow_appeals: boolean;
 };

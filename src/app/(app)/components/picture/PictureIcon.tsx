@@ -11,7 +11,7 @@ import { useInViewAnimation } from "@/lib/useInViewAnimation";
 const PictureIcon = ({ data }: { data: PictureListItem }) => {
   const previewHash = data.preview_hash;
   const dataURL = blurHashToDataURL(previewHash) || "";
-  const { setCurrentPicture, modalsInSwitch, setIsOpen } =
+  const { setCurrentPicture, setCurrentPictureUuid, modalsInSwitch, setIsOpen } =
     useContext(PicturesContext);
 
   const { ref: inViewRef, isVisible: inViewVisible } =
@@ -25,6 +25,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
           e.preventDefault();
           setIsOpen(true);
           setCurrentPicture(data.id);
+          setCurrentPictureUuid(data.preview_uuid);
         }
       }}
       ref={inViewRef}

@@ -7,6 +7,8 @@ import getFullUnpublishedPictureData from "@/app/api/v1/unpublished-picture/getF
 import { redirect } from "next/navigation";
 import { validate as isValidUUID } from "uuid";
 import NotFound from "@/app/(app)/not-found";
+import CheckAuth from "@/lib/types/CheckAuth";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
 
 export async function generateMetadata({
   params,
@@ -25,11 +27,12 @@ export async function generateMetadata({
       [key],
     )
   ).rows[0];
-  if (!picture || picture.moderation_status === "rejected")
+  if (picture && picture.is_published) redirect("/picture/" + picture.id);
+  const user: CheckAuth | null = await internal_checkAuth();
+  if (!picture || picture.moderation_status === "rejected" || (user && user.status !== "moderator"))
     return {
       title: `Picture not found`,
     };
-  if (picture && picture.is_published) redirect("/picture/" + picture.id);
   const pictureRes: pgFullUnpublishedPicture =
     await getFullUnpublishedPictureData(picture.id);
   return {
@@ -80,7 +83,8 @@ export async function generateViewport({
       [key],
     )
   ).rows[0];
-  if (!picture || picture.moderation_status === "rejected")
+  const user: CheckAuth | null = await internal_checkAuth();
+  if (!picture || picture.moderation_status === "rejected" || (user && user.status !== "moderator"))
     return {
       themeColor: "#1DA4DE",
     };
@@ -107,24 +111,19 @@ export default async function PicturePage({
     )
   ).rows[0];
   if (picture && picture.is_published) redirect("/picture/" + picture.id);
-  if (
-    picture &&
-    !picture.is_published &&
-    picture.moderation_status !== "rejected"
-  ) {
-    return (
-      <>
-        <ListPictures
-          initialPage={"/picture/preview/"+key}
-          filter={JSON.stringify({})}
-          isPublished="unpublished"
-          multiplePictures={false}
-          previewId={(await params).key}
-          listStyle="list"
-        />
-      </>
-    );
-  } else {
+  const user: CheckAuth | null = await internal_checkAuth();
+  if (!picture || picture.moderation_status === "rejected" || (user && user.status !== "moderator"))
     return <NotFound />;
-  }
+  return (
+    <>
+      <ListPictures
+        initialPage={"/picture/preview/"+key}
+        filter={JSON.stringify({})}
+        isPublished="unpublished"
+        multiplePictures={false}
+        previewId={(await params).key}
+        listStyle="list"
+      />
+    </>
+  );
 }

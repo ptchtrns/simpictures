@@ -29,6 +29,24 @@ const ThemeWrapper = ({ children }: { children: ReactNode }) => {
     } catch (_) {} /* eslint-disable-line @typescript-eslint/no-unused-vars */
   }, []);
 
+  // Event listener to get theme changes (only work on multiple tabs)
+  useEffect(() => {
+    const handleStorageChange = () => {
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark") {
+          setThemeState(theme);
+        } else {
+          setThemeState(null)
+        }
+      } catch (_) {} /* eslint-disable-line @typescript-eslint/no-unused-vars */
+    }
+    window.addEventListener("storage", handleStorageChange);
+    return () => {
+      window.removeEventListener("storage", handleStorageChange)
+    }
+  }, [])
+
   useEffect(() => {
     const root = document.documentElement;
 
