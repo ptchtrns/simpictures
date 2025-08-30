@@ -31,6 +31,8 @@ import {
   faComment,
   faNoteSticky,
   faDatabase,
+  faShare,
+  faCopy,
 } from "@fortawesome/free-solid-svg-icons";
 
 import PictureSkeleton from "./PictureSkeleton";
@@ -57,6 +59,8 @@ import StyledSelect from "@/app/components/styledComponents/StyledSelect";
 import FormMessage from "@/app/components/FormMessage";
 import ImageFullscreen from "./ImageFullscreen";
 import { useInViewAnimation } from "@/lib/useInViewAnimation";
+import Modal from "@/app/components/Modal";
+import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 
 /**
  * Submission picture component is used on the submissions page, where screeners review pictures as submissions
@@ -119,6 +123,7 @@ export default function SubmissionPictureView({
   const [flightNumber, setFlightNumber] = useState<string>("");
   const [callsign, setCallsign] = useState<string>("");
   const [flightTime, setFlightTime] = useState<string>("");
+  const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [addonsValue, setAddonsValue] = useState<
     {
       readonly label: string;
@@ -384,6 +389,31 @@ export default function SubmissionPictureView({
     <>
       {!loading && data && (
         <>
+          <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
+            <h2>Share preview</h2>
+            <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
+              <ImageDisplay
+                image={data.image}
+                alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+                aspectRatio={data.aspect_ratio}
+                previewHash={previewHash}
+              />
+            </div>
+            <div className="mt-4">
+              <ShareLinkComponent
+                id={id.toString()}
+                url={`https://simpictures.com/picture/preview/${data.preview_uuid}`}
+                shareText="Check out this picture!"
+              />
+            </div>
+            <StyledButton
+              text="Ok"
+              icon={faCheck}
+              onClick={() => setAttributionModal(false)}
+              buttonClassName="btn btn-blue"
+              className="text-white mt-4 inline-block"
+            />
+          </Modal>
           <ImageFullscreen
             fullscreen={fullscreen}
             setFullscreen={setFullscreen}
@@ -391,14 +421,6 @@ export default function SubmissionPictureView({
             alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
             aspectRatio={data.aspect_ratio}
             previewHash={previewHash}
-          />
-          <ImageDisplay
-            image={data.image}
-            alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
-            aspectRatio={data.aspect_ratio}
-            previewHash={previewHash}
-            noRounded
-            onClick={() => setFullscreen(true)}
           />
         </>
       )}
@@ -459,15 +481,30 @@ export default function SubmissionPictureView({
 
                   <div className="pt-4">
                     <div className="flex flex-col flex-1 py-1">
-                      <div className="flex flex-row py-1 grow">
-                        <div className="flex flex-col w-4 mr-4 items-center">
-                          <FontAwesomeIcon
-                            icon={faDatabase}
-                            className="text-color-secondary mt-1"
+                      <div className="flex flex-row w-full my-0 justify-end gap-4">
+                        <div
+                          className="flex items-center cursor-pointer group gap-1"
+                          onClick={() => {
+                            navigator.clipboard.writeText(data.id.toString());
+                          }}
+                        >
+                          <RoundedButton
+                            icon={faCopy}
                           />
+                          <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                            Copy ID
+                          </span>
                         </div>
-                        <div className="flex flex-col">
-                          <span>{data.id}</span>
+                        <div
+                          className="flex items-center cursor-pointer group gap-1"
+                          onClick={() => {
+                            setAttributionModal(true);
+                          }}
+                        >
+                          <RoundedButton icon={faShare} />
+                          <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                            Share
+                          </span>
                         </div>
                       </div>
                       <div className="flex flex-row py-1 grow">

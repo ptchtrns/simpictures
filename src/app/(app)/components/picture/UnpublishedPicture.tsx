@@ -224,19 +224,12 @@ export default function UnpublishedPictureView({
                           )}
                           <div
                             className="flex items-center cursor-pointer group gap-1"
-                            onClick={() =>
-                              cancelPicture(id.toString()).then(() => {
-                                setCancelled(true);
-                              })
-                            }
+                            onClick={() => {
+                              navigator.clipboard.writeText(data.id.toString());
+                            }}
                           >
                             <RoundedButton
                               icon={faCopy}
-                              onClick={() => {
-                                navigator.clipboard.writeText(
-                                  data.id.toString(),
-                                );
-                              }}
                             />
                             <span className="leading-10 text-color-secondary select-none px-1 text-sm">
                               Copy ID

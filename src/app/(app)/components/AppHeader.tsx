@@ -359,7 +359,7 @@ export default function AppHeader() {
         style={{ top: headerTop + 8 + "px" }}
         ref={notificationMenuRef}
       >
-        <div className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar ${notifications && notifications.length != 0 && "bg-gradient-to-t from-black/10 to-20% to-transparent"}`}>
+        <div className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar ${notifications && notifications.length != 0 && "bg-gradient-to-t from-black/5 to-20% to-transparent"}`}>
           <div className="mx-4 my-3 flex items-center gap-2">
             <div className="grow">
               <Link

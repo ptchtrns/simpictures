@@ -228,6 +228,7 @@ export default function ListPictures({
     setPage(0);
     setIsEnded(false);
     fetchInProgressRef.current = false;
+    window.history.pushState({}, "", initialPage);
   }, []);
 
   useEffect(() => {
