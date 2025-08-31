@@ -92,8 +92,8 @@ export default async function submission(
   async function reject(userId: number) {
     const Data = z.object({
       pictureId: z.number(),
-      submissionMessage: z.string().max(200, {
-        message: "Subumission message must be 200 or less characters long",
+      submissionMessage: z.string().max(800, {
+        message: "Subumission message must be 800 or less characters long",
       }),
     });
 
@@ -237,8 +237,8 @@ export default async function submission(
       description: z.string().max(1000, {
         message: "Description must be 1000 or less characters long",
       }),
-      submissionMessage: z.string().max(200, {
-        message: "Subumission message must be 200 or less characters long",
+      submissionMessage: z.string().max(800, {
+        message: "Subumission message must be 800 or less characters long",
       }),
       submissionNotes: z.string().max(200, {
         message: "Subumission notes must be 1000 or less characters long",

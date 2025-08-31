@@ -30,7 +30,6 @@ import {
   faCheck,
   faComment,
   faNoteSticky,
-  faDatabase,
   faShare,
   faCopy,
 } from "@fortawesome/free-solid-svg-icons";
@@ -421,6 +420,7 @@ export default function SubmissionPictureView({
             alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
             aspectRatio={data.aspect_ratio}
             previewHash={previewHash}
+            noRounded
           />
         </>
       )}
@@ -443,6 +443,14 @@ export default function SubmissionPictureView({
                   handleSubmit(e, formAction);
                 }}
               >
+                <ImageDisplay
+                  image={data.image}
+                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+                  aspectRatio={data.aspect_ratio}
+                  previewHash={previewHash}
+                  onClick={() => setFullscreen(true)}
+                  noRounded
+                />
                 <input type="hidden" name="pictureId" value={data.id} />
                 <div className="px-6 py-6">
                   <div className="relative">
@@ -1006,7 +1014,7 @@ export default function SubmissionPictureView({
                             rows={3}
                             id="submissionMessage"
                             name="submissionMessage"
-                            maxLength={200}
+                            maxLength={800}
                             defaultValue={submissionMessage}
                             onChange={(e) =>
                               setSubmissionMessage(e.target.value)

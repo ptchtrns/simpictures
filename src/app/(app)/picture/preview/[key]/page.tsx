@@ -23,13 +23,13 @@ export async function generateMetadata({
   const client = await pgConnect();
   const picture = (
     await client.query(
-      `SELECT id, moderation_status, is_published FROM pictures WHERE preview_uuid = $1`,
+      `SELECT id, moderation_status, is_published, user_id FROM pictures WHERE preview_uuid = $1`,
       [key],
     )
   ).rows[0];
   if (picture && picture.is_published) redirect("/picture/" + picture.id);
   const user: CheckAuth | null = await internal_checkAuth();
-  if (!picture || picture.moderation_status === "rejected" || (user && user.status !== "moderator"))
+  if (!picture || (picture.moderation_status === "rejected" && (!user || user.status !== "moderator") && (!user || user.id !== picture.user_id)))
     return {
       title: `Picture not found`,
     };
@@ -79,12 +79,12 @@ export async function generateViewport({
   const client = await pgConnect();
   const picture = (
     await client.query(
-      `SELECT id, moderation_status, is_published, accent_color FROM pictures WHERE preview_uuid = $1`,
+      `SELECT id, moderation_status, is_published, accent_color, user_id FROM pictures WHERE preview_uuid = $1`,
       [key],
     )
   ).rows[0];
   const user: CheckAuth | null = await internal_checkAuth();
-  if (!picture || picture.moderation_status === "rejected" || (user && user.status !== "moderator"))
+  if (!picture || (picture.moderation_status === "rejected" && (!user || user.status !== "moderator") && (!user || user.id !== picture.user_id)))
     return {
       themeColor: "#1DA4DE",
     };
@@ -106,13 +106,13 @@ export default async function PicturePage({
   const client = await pgConnect();
   const picture = (
     await client.query(
-      `SELECT id, moderation_status, is_published FROM pictures WHERE preview_uuid = $1`,
+      `SELECT id, moderation_status, is_published, user_id FROM pictures WHERE preview_uuid = $1`,
       [key],
     )
   ).rows[0];
   if (picture && picture.is_published) redirect("/picture/" + picture.id);
   const user: CheckAuth | null = await internal_checkAuth();
-  if (!picture || picture.moderation_status === "rejected" || (user && user.status !== "moderator"))
+  if (!picture || (picture.moderation_status === "rejected" && (!user || user.status !== "moderator") && (!user || user.id !== picture.user_id)))
     return <NotFound />;
   return (
     <>

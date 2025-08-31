@@ -9,8 +9,9 @@ import { PartialPost, Post } from "@/app/types/data/blog";
 import fetchBlogPost from "@/app/api/v1/blog/[slug]/fetchBlogPost";
 import { notFound } from "next/navigation";
 import fetchBlogPosts from "@/app/api/v1/blog/fetchBlogPosts";
-import { MDXRemote } from "next-mdx-remote-client/rsc";
+import { MDXRemote, MDXRemoteOptions } from "next-mdx-remote-client/rsc";
 import { CustomMDXComponents } from "../../CustomMDXComponents";
+import rehypeSlug from "rehype-slug";
 
 export async function generateMetadata({
   params,
@@ -48,6 +49,13 @@ export default async function Page({
   const article: Post | null = await fetchBlogPost((await params).slug);
   if (!article) return notFound();
   const time = readingTime(article.content, 200);
+  const options: MDXRemoteOptions = {
+    mdxOptions: {
+      rehypePlugins: [
+        rehypeSlug,
+      ],
+    },
+  };
   return (
     <div className="items-center">
       <div className="mt-6">
@@ -105,6 +113,7 @@ export default async function Page({
               <MDXRemote
                 source={article.content}
                 components={CustomMDXComponents}
+                options={options}
               />
             </article>
             <span className="block text-color-secondary">Tags:</span>

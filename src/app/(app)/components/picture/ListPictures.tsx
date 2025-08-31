@@ -35,6 +35,7 @@ import locationPrefixConverter from "@/lib/locationPrefixConverter";
 import { imageSizes } from "@/lib/imageSizes";
 import { setViewportMeta, ViewportObject } from "@/lib/setViewport";
 import { validate as isValidUUID } from "uuid";
+import { AuthContext } from "../AuthWrapper";
 
 const ResponsiveMasonry = dynamic(
   () => import("react-responsive-masonry").then((mod) => mod.ResponsiveMasonry),
@@ -148,6 +149,7 @@ export default function ListPictures({
   const modalsInSwitch = useRef<boolean>(false);
   const [isOpen, setIsOpen] = useState(false);
   const { modalsCount } = useContext(ModalContext);
+  const { user } = useContext(AuthContext);
   const closedByUser = useRef(false);
   const scrollRef = useRef<{
     getScrollTop: () => number;
@@ -163,15 +165,17 @@ export default function ListPictures({
 
   const swipeHandlers = useSwipeable({
     onSwipedLeft: () => {
+      const currentIndex = pictures.findIndex((obj) => obj.id == currentPicture)
       if (
-        pictures[pictures.findIndex((obj) => obj.id === currentPicture) + 1] &&
+        pictures[currentIndex + 1] &&
         modalsCount < 2
       )
         switchPicture("next");
     },
     onSwipedRight: () => {
+      const currentIndex = pictures.findIndex((obj) => obj.id == currentPicture)
       if (
-        pictures[pictures.findIndex((obj) => obj.id === currentPicture) - 1] &&
+        pictures[currentIndex - 1] &&
         modalsCount < 2
       )
         switchPicture("previous");
@@ -229,7 +233,7 @@ export default function ListPictures({
     setIsEnded(false);
     fetchInProgressRef.current = false;
     window.history.pushState({}, "", initialPage);
-  }, []);
+  }, [initialPage]);
 
   useEffect(() => {
     if (onResetFetch) {
@@ -583,7 +587,7 @@ export default function ListPictures({
                   initialAnimation={!multiplePictures ? "none" : "slideInUp"}
                 />
               );
-            else if (previewId)
+            else if (previewId && user?.id != picture.user_id)
               return (
                 <PicturePreviewView
                   id={picture.id}

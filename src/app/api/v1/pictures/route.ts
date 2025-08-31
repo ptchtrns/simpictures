@@ -82,6 +82,7 @@ export async function GET(req: NextRequest) {
 
     let query = `SELECT
         picture.id,
+        picture.user_id,
         picture.is_published,
         picture.image,
         picture.aspect_ratio,

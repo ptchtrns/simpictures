@@ -1,5 +1,6 @@
 import { NextConfig } from "next";
 import createMDX from "@next/mdx";
+import rehypeSlug from "rehype-slug";
 
 const nextConfig: NextConfig = {
   pageExtensions: ["md", "mdx", "ts", "tsx"],
@@ -77,6 +78,9 @@ const nextConfig: NextConfig = {
 const withMDX = createMDX({
   // Add markdown plugins here, as desired
   // components: useMDXComponents(),
+  options: {
+    rehypePlugins: [rehypeSlug]
+  }
 });
 
 export default withMDX(nextConfig);

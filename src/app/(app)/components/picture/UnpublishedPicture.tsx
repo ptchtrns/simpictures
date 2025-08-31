@@ -407,7 +407,7 @@ export default function UnpublishedPictureView({
                           {data.moderation_message && (
                             <>
                               <p>Reason:</p>
-                              <p>{data.moderation_message}</p>
+                              <p className="whitespace-pre-line">{data.moderation_message}</p>
                             </>
                           )}
                           {data.allow_appeals && (

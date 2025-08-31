@@ -381,7 +381,7 @@ export default function UploadForm() {
               />
               <FontAwesomeIcon icon={faPlus} className="text-color-secondary" />
               <StyledLink
-                href="/blog/perfect-screenshots"
+                href="/blog/perfect-screenshots#cropping"
                 isExternal
                 className="-mt-1.5 font-bold ml-2"
               >

@@ -5,9 +5,9 @@ import Image, { ImageProps } from "next/image";
 import { Components } from "react-markdown";
 
 export const CustomMDXComponents: MDXComponents = {
-  h1: ({ children }) => <h1 className="mb-6 mt-6 block">{children}</h1>,
-  h2: ({ children }) => <h2 className="mb-4 mt-4 block">{children}</h2>,
-  h3: ({ children }) => <h3 className="mb-3 mt-3 block">{children}</h3>,
+  h1: ({ id, children }) => <h1 className="mb-6 mt-6 block" id={id}>{children}</h1>,
+  h2: ({ id, children }) => <h2 className="mb-4 mt-4 block" id={id}>{children}</h2>,
+  h3: ({ id, children }) => <h3 className="mb-3 mt-3 block" id={id}>{children}</h3>,
   p: ({ children }) => <p className="mb-4 mt-2 block">{children}</p>,
   code: ({ children }) => (
     <code className="break-words whitespace-break-spaces">{children}</code>
@@ -49,9 +49,9 @@ export const CustomMDXComponents: MDXComponents = {
 };
 
 export const CustomMDComponents: Components = {
-  h1: ({ children }) => <h1 className="mb-6 mt-6 block">{children}</h1>,
-  h2: ({ children }) => <h2 className="mb-4 mt-4 block">{children}</h2>,
-  h3: ({ children }) => <h3 className="mb-3 mt-3 block">{children}</h3>,
+  h1: ({ id, children }) => <h1 className="mb-6 mt-6 block" id={id}>{children}</h1>,
+  h2: ({ id, children }) => <h2 className="mb-4 mt-4 block" id={id}>{children}</h2>,
+  h3: ({ id, children }) => <h3 className="mb-3 mt-3 block" id={id}>{children}</h3>,
   p: ({ children }) => <p className="mb-4 mt-3 block">{children}</p>,
   code: ({ children }) => (
     <code className="break-words whitespace-break-spaces">{children}</code>

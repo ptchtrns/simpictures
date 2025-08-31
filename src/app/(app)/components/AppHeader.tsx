@@ -316,7 +316,7 @@ export default function AppHeader() {
                 href="/auth"
                 btnClassName="btn btn-blue w-full"
                 className="text-white ml-3"
-                text="Join"
+                text="Log in"
               />
             ) : (
               <div className="w-10 h-10 rounded-full animate-pulse bg-sp-gray-300 dark:bg-sp-gray-700 ml-3 with-border"></div>
@@ -745,7 +745,7 @@ export default function AppHeader() {
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faRightToBracket} className="mx-3 w-6" />
-                <span>Join</span>
+                <span>Log in</span>
               </Link>
               <button
                 onClick={() => setMoreMenu(true)}

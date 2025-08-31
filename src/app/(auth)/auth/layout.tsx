@@ -52,17 +52,15 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${mulish.variable} font-sans`}>
+      <body className={`${mulish.variable} font-sans text-sp-gray-700 dark:text-sp-gray-100`}>
         <TopLoadingBar />
-        <div className="text-sp-gray-700 dark:text-sp-gray-100">
-          <Suspense fallback={<Loading />}>
-            <main className="bg-white dark:bg-sp-gray-700 md:bg-sp-gray-100 dark:md:bg-sp-gray-900 h-screen w-full overflow-auto">
-              <div className="block-element with-border with-rounded md:w-[600px] mx-auto md:mt-24 md:mb-12">
-                <div className="w-full p-12">{children}</div>
-              </div>
-            </main>
-          </Suspense>
-        </div>
+        <Suspense fallback={<Loading />}>
+          <main className="bg-white dark:bg-sp-gray-700 md:bg-sp-gray-100 dark:md:bg-sp-gray-900 h-screen w-full overflow-auto">
+            <div className="block-element with-border with-rounded md:w-[600px] mx-auto md:mt-24 md:mb-12">
+              <div className="w-full p-12">{children}</div>
+            </div>
+          </main>
+        </Suspense>
         <CookieMessage />
       </body>
     </html>
