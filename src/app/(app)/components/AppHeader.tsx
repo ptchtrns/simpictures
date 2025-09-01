@@ -111,14 +111,13 @@ export default function AppHeader() {
     useContext(NotificationContext);
   const { themeState, setThemeState } = useContext(ThemeContext);
   const { user } = useContext(AuthContext);
-  const [notificationsReadPending, setNotificationsReadPending] = useState(false)
-  
+  const [notificationsReadPending, setNotificationsReadPending] =
+    useState(false);
+
   const readNotificationsHandler = async () => {
-    if(notificationCount == 0) return;
-    setNotificationsReadPending(true)
-    await axios.post(
-      `/api/v1/notifications/view`
-    );
+    if (notificationCount == 0) return;
+    setNotificationsReadPending(true);
+    await axios.post(`/api/v1/notifications/view`);
     setNotifications(
       (prevNotifications) =>
         prevNotifications &&
@@ -128,16 +127,13 @@ export default function AppHeader() {
         })),
     );
     setNotificationsReadPending(false);
-  }
+  };
 
   const readNotificationHandler = async (notification: Notification) => {
     if (notification.seen) return;
-    await axios.post(
-      `/api/v1/notifications/view`,
-      {
-        id: notification.id
-      }
-    );
+    await axios.post(`/api/v1/notifications/view`, {
+      id: notification.id,
+    });
     setNotifications(
       (prevNotifications) =>
         prevNotifications &&
@@ -147,7 +143,7 @@ export default function AppHeader() {
             : prevNotification,
         ),
     );
-  }
+  };
 
   const [changelogViewed, setChangelogViewed] = useState(true);
   const [changelogModal, setChangelogModal] = useState(false);
@@ -397,7 +393,9 @@ export default function AppHeader() {
         style={{ top: headerTop + 8 + "px" }}
         ref={notificationMenuRef}
       >
-        <div className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar ${notifications && notifications.length != 0 && "bg-gradient-to-t from-black/5 to-20% to-transparent"}`}>
+        <div
+          className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar ${notifications && notifications.length != 0 && "bg-gradient-to-t from-black/5 to-20% to-transparent"}`}
+        >
           <div className="mx-4 my-3 flex items-center gap-2">
             <div className="grow">
               <Link
@@ -408,14 +406,15 @@ export default function AppHeader() {
                 {notificationCount} unread notifications
               </Link>
             </div>
-            {!notificationsReadPending ?
+            {!notificationsReadPending ? (
               <SmallRoundedButton
                 icon={faEye}
                 onClick={readNotificationsHandler}
                 className="!bg-transparent"
-              /> : 
+              />
+            ) : (
               <SmallLoadingAnimationCircle />
-            }
+            )}
             <SmallRoundedButtonLink
               icon={faGear}
               href="/settings/notifications/"
@@ -451,12 +450,12 @@ export default function AppHeader() {
                   onClick={async (e) => {
                     e.preventDefault();
                     setNotificationsMenu(false);
-                    readNotificationHandler(notification)
+                    readNotificationHandler(notification);
                     router.push(notification.link);
                   }}
                   onMouseDown={async (e) => {
                     if (e.button != 1) return;
-                    readNotificationHandler(notification)
+                    readNotificationHandler(notification);
                   }}
                 >
                   {notification.image && (

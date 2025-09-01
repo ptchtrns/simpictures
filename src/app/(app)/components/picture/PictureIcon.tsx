@@ -13,8 +13,12 @@ import { faMedal } from "@fortawesome/free-solid-svg-icons";
 const PictureIcon = ({ data }: { data: PictureListItem }) => {
   const previewHash = data.preview_hash;
   const dataURL = blurHashToDataURL(previewHash) || "";
-  const { setCurrentPicture, setCurrentPictureUuid, modalsInSwitch, setIsOpen } =
-    useContext(PicturesContext);
+  const {
+    setCurrentPicture,
+    setCurrentPictureUuid,
+    modalsInSwitch,
+    setIsOpen,
+  } = useContext(PicturesContext);
 
   const { ref: inViewRef, isVisible: inViewVisible } =
     useInViewAnimation<HTMLAnchorElement>();
@@ -47,8 +51,12 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
         />
       </div>
       <div className="flex items-center gap-2 px-3 p-1">
-        <span className="text-sm text-color-secondary grow">by {data.username}</span>
-        {data.is_highlighted && <FontAwesomeIcon icon={faMedal} className="text-sp-gold" />}
+        <span className="text-sm text-color-secondary grow">
+          by {data.username}
+        </span>
+        {data.is_highlighted && (
+          <FontAwesomeIcon icon={faMedal} className="text-sp-gold" />
+        )}
       </div>
     </Link>
   );

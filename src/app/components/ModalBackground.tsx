@@ -63,8 +63,8 @@ const ModalBackground = ({
 
       if (e.key === "Escape") {
         onCloseByUser?.();
-        setIsOpen(false)
-      };
+        setIsOpen(false);
+      }
     };
 
     document.addEventListener("keydown", handleKeyDown);

@@ -165,8 +165,8 @@ export default function MetadataPart() {
     axios
       .get("/api/v1/data/flightsims", {
         params: {
-          q: inputValue
-        }
+          q: inputValue,
+        },
       })
       .then((response) => {
         // Axios automatically parses JSON, no need for JSON.parse
@@ -188,8 +188,8 @@ export default function MetadataPart() {
       .get("/api/v1/data/aircraft", {
         params: {
           q: inputValue,
-          flightsim_id: flightsim
-        }
+          flightsim_id: flightsim,
+        },
       })
       .then((response) => {
         // Axios automatically parses JSON, no need for JSON.parse
@@ -210,8 +210,8 @@ export default function MetadataPart() {
     axios
       .get("/api/v1/data/airlines", {
         params: {
-          q: inputValue
-        }
+          q: inputValue,
+        },
       })
       .then((response) => {
         const airlinesOptions = response.data.map(
@@ -231,8 +231,8 @@ export default function MetadataPart() {
     axios
       .get("/api/v1/data/airports", {
         params: {
-          q: inputValue
-        }
+          q: inputValue,
+        },
       })
       .then((response) => {
         const airportOptions = response.data.map(
@@ -252,8 +252,8 @@ export default function MetadataPart() {
     axios
       .get("/api/v1/data/airports", {
         params: {
-          q: inputValue
-        }
+          q: inputValue,
+        },
       })
       .then((response) => {
         const airportOptions = response.data.map(
@@ -273,8 +273,8 @@ export default function MetadataPart() {
     axios
       .get("/api/v1/data/airports", {
         params: {
-          q: inputValue
-        }
+          q: inputValue,
+        },
       })
       .then((response) => {
         const airportOptions = response.data.map(
@@ -295,8 +295,8 @@ export default function MetadataPart() {
       .get("/api/v1/data/addons", {
         params: {
           q: inputValue,
-          flightsim
-        }
+          flightsim,
+        },
       })
       .then((response) => {
         const airportOptions = response.data.map(
@@ -307,7 +307,7 @@ export default function MetadataPart() {
         );
         callback(airportOptions);
       });
-    }
+  };
 
   return (
     <div className="px-6 sm:px-12 py-8 !overflow-visible">
@@ -409,7 +409,7 @@ export default function MetadataPart() {
                   selected: { value: string; label: string } | null,
                 ) => {
                   async function fetch() {
-                    if(!selected){
+                    if (!selected) {
                       setDeparture("");
                       setDepartureValue(null);
                       return;
@@ -441,7 +441,7 @@ export default function MetadataPart() {
                   selected: { value: string; label: string } | null,
                 ) => {
                   async function fetch() {
-                    if(!selected){
+                    if (!selected) {
                       setArrival("");
                       setArrivalValue(null);
                       return;
@@ -613,7 +613,7 @@ export default function MetadataPart() {
                   placeholder="EFHK - Helsinki Vantaa Airport"
                   onChange={(selected: { value: string; label: string }) => {
                     async function fetch() {
-                      if(!selected){
+                      if (!selected) {
                         setLocationAirport("");
                         return;
                       }
@@ -621,7 +621,9 @@ export default function MetadataPart() {
                         .get(`/api/v1/data/airport/${selected.value}`)
                         .then((response) => {
                           const airport = response.data;
-                          setLocationAirport(`${airport.gps_code} - ${airport.name}`);
+                          setLocationAirport(
+                            `${airport.gps_code} - ${airport.name}`,
+                          );
                         });
                     }
                     fetch();

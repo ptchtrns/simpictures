@@ -37,15 +37,15 @@ const ThemeWrapper = ({ children }: { children: ReactNode }) => {
         if (theme === "light" || theme === "dark") {
           setThemeState(theme);
         } else {
-          setThemeState(null)
+          setThemeState(null);
         }
       } catch (_) {} /* eslint-disable-line @typescript-eslint/no-unused-vars */
-    }
+    };
     window.addEventListener("storage", handleStorageChange);
     return () => {
-      window.removeEventListener("storage", handleStorageChange)
-    }
-  }, [])
+      window.removeEventListener("storage", handleStorageChange);
+    };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;

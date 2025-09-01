@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
         [q],
       )
     ).rows;
-    
+
     return NextResponse.json(airlines, { status: 200 });
   } catch (error: unknown) {
     console.error("Error fetching:", error);

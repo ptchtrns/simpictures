@@ -57,13 +57,12 @@ const NotificationsPage = () => {
   const { notifications, setNotifications, notificationCount } =
     useContext(NotificationContext);
   const router = useRouter();
-  const [notificationsReadPending, setNotificationsReadPending] = useState(false)
+  const [notificationsReadPending, setNotificationsReadPending] =
+    useState(false);
   const readNotificationsHandler = async () => {
-    if(notificationCount == 0) return;
-    setNotificationsReadPending(true)
-    await axios.post(
-      `/api/v1/notifications/view`
-    );
+    if (notificationCount == 0) return;
+    setNotificationsReadPending(true);
+    await axios.post(`/api/v1/notifications/view`);
     setNotifications(
       (prevNotifications) =>
         prevNotifications &&
@@ -73,15 +72,12 @@ const NotificationsPage = () => {
         })),
     );
     setNotificationsReadPending(false);
-  }
+  };
   const readNotificationHandler = async (notification: Notification) => {
     if (notification.seen) return;
-    await axios.post(
-      `/api/v1/notifications/view`,
-      {
-        id: notification.id
-      }
-    );
+    await axios.post(`/api/v1/notifications/view`, {
+      id: notification.id,
+    });
     setNotifications(
       (prevNotifications) =>
         prevNotifications &&
@@ -91,22 +87,23 @@ const NotificationsPage = () => {
             : prevNotification,
         ),
     );
-  }
+  };
   return (
     <div>
       <div className="flex gap-2 items-end">
         <h2 className="sm:mt-4 grow">
           {notificationCount} unread notificaitions
         </h2>
-        {!notificationsReadPending ?
+        {!notificationsReadPending ? (
           <RoundedButton
             icon={faEye}
             onClick={readNotificationsHandler}
             className="flex-shrink-0"
             contrast
-          /> : 
+          />
+        ) : (
           <SmallLoadingAnimationCircle />
-        }
+        )}
         <RoundedButtonLink
           icon={faGear}
           href="/settings/notifications/"

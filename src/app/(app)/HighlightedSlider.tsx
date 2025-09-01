@@ -280,7 +280,8 @@ const HighlightedSlider = () => {
                                   </>
                                 ) : (
                                   <span>
-                                    &nbsp;{fullHighlightedPicture.location_string}
+                                    &nbsp;
+                                    {fullHighlightedPicture.location_string}
                                   </span>
                                 )}
                               </span>
@@ -320,7 +321,9 @@ const HighlightedSlider = () => {
                                   className="rounded-full"
                                 />
                               </div>
-                              <span>{fullHighlightedPicture.user_username}</span>
+                              <span>
+                                {fullHighlightedPicture.user_username}
+                              </span>
                             </Link>
                           </div>
                         ) : (

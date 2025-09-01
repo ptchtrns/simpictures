@@ -33,7 +33,9 @@ export async function GET(
     }
 
     const flightsim = (
-        await client.query(`SELECT id, name FROM flightsims WHERE id = $1`, [flightsimId])
+      await client.query(`SELECT id, name FROM flightsims WHERE id = $1`, [
+        flightsimId,
+      ])
     ).rows[0];
 
     return NextResponse.json(flightsim, { status: 200 });

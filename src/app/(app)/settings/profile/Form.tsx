@@ -192,13 +192,11 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
 
   useEffect(() => {
     const fetch = async () => {
-      if(!homeAirportId) return setHomeAirportInputValue("");
-      axios
-        .get(`/api/v1/data/airport/${homeAirportId}`)
-        .then((response) => {
-          const airport = response.data;
-          setHomeAirportInputValue(`${airport.gps_code} - ${airport.name}`);
-        });
+      if (!homeAirportId) return setHomeAirportInputValue("");
+      axios.get(`/api/v1/data/airport/${homeAirportId}`).then((response) => {
+        const airport = response.data;
+        setHomeAirportInputValue(`${airport.gps_code} - ${airport.name}`);
+      });
     };
     fetch();
   }, [homeAirportId]);
@@ -247,8 +245,8 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     axios
       .get("/api/v1/data/airports", {
         params: {
-          q: inputValue
-        }
+          q: inputValue,
+        },
       })
       .then((response) => {
         const airportOptions = response.data.map(
@@ -356,12 +354,14 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         onChange={(e: { value: string; label: string }) => {
           setHomeAirportId(e ? Number(e.value) : null);
           const fetch = async () => {
-            if(!homeAirportId) return setHomeAirportInputValue("");
+            if (!homeAirportId) return setHomeAirportInputValue("");
             axios
               .get(`/api/v1/data/airport/${homeAirportId}`)
               .then((response) => {
                 const airport = response.data;
-                setHomeAirportInputValue(`${airport.gps_code} - ${airport.name}`);
+                setHomeAirportInputValue(
+                  `${airport.gps_code} - ${airport.name}`,
+                );
               });
           };
           fetch();

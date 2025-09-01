@@ -145,9 +145,9 @@ export default function PictureView({
   const updateLikes = (action: "add" | "remove", flip?: boolean) => {
     if (!user) return;
     const currentLikesNumber = likesNumber;
-    if(action == "add") {
-      setIsLiked(true)
-      setLikesNumber(Number(currentLikesNumber) + (flip ? 2 : 1))
+    if (action == "add") {
+      setIsLiked(true);
+      setLikesNumber(Number(currentLikesNumber) + (flip ? 2 : 1));
       setFullPictureInfo((prev) =>
         prev.map((p) => {
           if (p.id == id) {
@@ -165,9 +165,9 @@ export default function PictureView({
           return p;
         }),
       );
-    } else if(action == "remove") {
-      setIsLiked(false)
-      setLikesNumber(Number(currentLikesNumber) - (flip ? 2 : 1))
+    } else if (action == "remove") {
+      setIsLiked(false);
+      setLikesNumber(Number(currentLikesNumber) - (flip ? 2 : 1));
       setFullPictureInfo((prev) =>
         prev.map((p) => {
           if (p.id == id) {
@@ -183,7 +183,7 @@ export default function PictureView({
         }),
       );
     }
-  }
+  };
 
   useEffect(() => {
     handleLikeClick.current = debounce(
@@ -191,20 +191,20 @@ export default function PictureView({
         if (!data || !user) return;
         // Set assumed like info
         const assumedIsLikeAdded = !isLiked;
-        updateLikes(assumedIsLikeAdded ? "add" : "remove")
+        updateLikes(assumedIsLikeAdded ? "add" : "remove");
         // Make request
         const result = await axios.post<{ action: "removed" | "added" }>(
           `/api/v1/picture/${data.id}/like`,
         );
         if (result.status !== 200) {
-          updateLikes(assumedIsLikeAdded ? "remove" : "add")
+          updateLikes(assumedIsLikeAdded ? "remove" : "add");
           return;
         }
         // If actual update is different than assumed, correct accordingly
         if (result.data.action === "added" && !assumedIsLikeAdded) {
-          updateLikes("add", true)
+          updateLikes("add", true);
         } else if (result.data.action === "removed" && assumedIsLikeAdded) {
-          updateLikes("remove", true)
+          updateLikes("remove", true);
         }
       },
       500,
@@ -214,13 +214,13 @@ export default function PictureView({
   }, [data]);
 
   const handleDoubleClick = () => {
-    if(!user) return;
-    if(!isLiked) handleLikeClick.current?.();
+    if (!user) return;
+    if (!isLiked) handleLikeClick.current?.();
     setShowHeart(true);
 
     // Hide the heart after animation
     setTimeout(() => setShowHeart(false), 800); // match animation duration
-  }
+  };
 
   return (
     <>

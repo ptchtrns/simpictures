@@ -79,8 +79,8 @@ const withMDX = createMDX({
   // Add markdown plugins here, as desired
   // components: useMDXComponents(),
   options: {
-    rehypePlugins: [rehypeSlug]
-  }
+    rehypePlugins: [rehypeSlug],
+  },
 });
 
 export default withMDX(nextConfig);

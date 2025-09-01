@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
     }
 
     const flightsims = (
-        await client.query(
+      await client.query(
         `SELECT
         fs.id, fs.name, COUNT(p.id) AS picture_count
         FROM flightsims fs
@@ -34,9 +34,9 @@ export async function GET(request: NextRequest) {
         ORDER BY picture_count DESC
         LIMIT 15`,
         [q],
-        )
+      )
     ).rows;
-    
+
     return NextResponse.json(flightsims, { status: 200 });
   } catch (error: unknown) {
     console.error("Error fetching:", error);

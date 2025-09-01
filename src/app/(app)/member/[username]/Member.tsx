@@ -326,7 +326,7 @@ const Member = ({
         >
           <MemberTabs />
           <ListPictures
-            initialPage={"/member/"+userObject.username}
+            initialPage={"/member/" + userObject.username}
             filter={JSON.stringify({ user_id: userObject.id })}
             isPublished={
               listOption === "unpublished" ? "unpublished" : "published"

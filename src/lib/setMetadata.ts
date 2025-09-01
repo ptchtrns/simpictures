@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 export interface OpenGraphImage {
   url: string;
@@ -34,12 +34,17 @@ export interface MetadataObject {
   article?: Article;
 }
 
-
 function setMeta(meta: MetadataObject) {
   const head = document.head;
 
-  function setMetaTag(nameOrProperty: string, content: string, isProperty = false) {
-    const selector = isProperty ? `meta[property="${nameOrProperty}"]` : `meta[name="${nameOrProperty}"]`;
+  function setMetaTag(
+    nameOrProperty: string,
+    content: string,
+    isProperty = false,
+  ) {
+    const selector = isProperty
+      ? `meta[property="${nameOrProperty}"]`
+      : `meta[name="${nameOrProperty}"]`;
     let tag = head.querySelector<HTMLMetaElement>(selector);
     if (!tag) {
       tag = document.createElement("meta");
@@ -76,11 +81,12 @@ function setMeta(meta: MetadataObject) {
     if (og.license) setMetaTag("og:license", og.license, true);
     if (og.username) setMetaTag("og:username", og.username, true);
 
-    og.images?.forEach(img => {
+    og.images?.forEach((img) => {
       setMetaTag("og:image", img.url, true);
       if (img.type) setMetaTag("og:image:type", img.type, true);
       if (img.width) setMetaTag("og:image:width", img.width.toString(), true);
-      if (img.height) setMetaTag("og:image:height", img.height.toString(), true);
+      if (img.height)
+        setMetaTag("og:image:height", img.height.toString(), true);
       if (img.alt) setMetaTag("og:image:alt", img.alt, true);
     });
   }
@@ -88,7 +94,8 @@ function setMeta(meta: MetadataObject) {
   // Article
   if (meta.article) {
     const art = meta.article;
-    if (art.publishedTime) setMetaTag("article:published_time", art.publishedTime, true);
+    if (art.publishedTime)
+      setMetaTag("article:published_time", art.publishedTime, true);
     if (art.author) setMetaTag("article:author", art.author, true);
   }
 }

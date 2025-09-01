@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     }
 
     const aircraft = (
-        await client.query(
+      await client.query(
         `
         SELECT a.id, a.name
         FROM aircraft a
@@ -34,9 +34,9 @@ export async function GET(request: NextRequest) {
         LIMIT 15
         `,
         [q, flightsimId],
-        )
+      )
     ).rows;
-    
+
     return NextResponse.json(aircraft, { status: 200 });
   } catch (error: unknown) {
     console.error("Error fetching:", error);

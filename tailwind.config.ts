@@ -49,16 +49,22 @@ const config: Config = {
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         heartPop: {
-          '0%': { transform: 'translate(-50%, -50%) scale(0)', opacity: '0' },
-          '30%': { transform: 'translate(-50%, -50%) scale(1.5)', opacity: '1' },
-          '85%': { transform: 'translate(-50%, -50%) scale(1.4)', opacity: '1' },
-          '100%': { transform: 'translate(-50%, -50%) scale(1)', opacity: '0' },
+          "0%": { transform: "translate(-50%, -50%) scale(0)", opacity: "0" },
+          "30%": {
+            transform: "translate(-50%, -50%) scale(1.5)",
+            opacity: "1",
+          },
+          "85%": {
+            transform: "translate(-50%, -50%) scale(1.4)",
+            opacity: "1",
+          },
+          "100%": { transform: "translate(-50%, -50%) scale(1)", opacity: "0" },
         },
       },
       animation: {
         "fade-in-up": "fadeInUp 0.2s ease-out forwards",
         "fade-in-down": "fadeInDown 0.2s ease-out forwards",
-        "heart": "heartPop 0.8s ease forwards",
+        heart: "heartPop 0.8s ease forwards",
       },
     },
   },

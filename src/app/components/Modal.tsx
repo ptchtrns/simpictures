@@ -67,8 +67,8 @@ export default function Modal({
     const escTrigger = (event: KeyboardEvent) => {
       if (closeOnOutsideClick && event.key === "Escape") {
         onCloseByUser?.();
-        setIsOpen(false)
-      };
+        setIsOpen(false);
+      }
     };
 
     window.addEventListener("keydown", escTrigger);
@@ -92,10 +92,13 @@ export default function Modal({
       >
         {withCloseButton && (
           <div className="block absolute top-3 right-3 z-20">
-            <RoundedButton icon={faXmark} onClick={() => {
-              onCloseByUser?.();
-              setIsOpen(false)
-            }} />
+            <RoundedButton
+              icon={faXmark}
+              onClick={() => {
+                onCloseByUser?.();
+                setIsOpen(false);
+              }}
+            />
           </div>
         )}
         {children}

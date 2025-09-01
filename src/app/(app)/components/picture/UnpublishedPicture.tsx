@@ -228,9 +228,7 @@ export default function UnpublishedPictureView({
                               navigator.clipboard.writeText(data.id.toString());
                             }}
                           >
-                            <RoundedButton
-                              icon={faCopy}
-                            />
+                            <RoundedButton icon={faCopy} />
                             <span className="leading-10 text-color-secondary select-none px-1 text-sm">
                               Copy ID
                             </span>
@@ -407,7 +405,9 @@ export default function UnpublishedPictureView({
                           {data.moderation_message && (
                             <>
                               <p>Reason:</p>
-                              <p className="whitespace-pre-line">{data.moderation_message}</p>
+                              <p className="whitespace-pre-line">
+                                {data.moderation_message}
+                              </p>
                             </>
                           )}
                           {data.allow_appeals && (

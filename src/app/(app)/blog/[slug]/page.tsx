@@ -51,9 +51,7 @@ export default async function Page({
   const time = readingTime(article.content, 200);
   const options: MDXRemoteOptions = {
     mdxOptions: {
-      rehypePlugins: [
-        rehypeSlug,
-      ],
+      rehypePlugins: [rehypeSlug],
     },
   };
   return (

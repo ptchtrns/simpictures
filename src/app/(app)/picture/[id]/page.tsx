@@ -12,14 +12,12 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }) {
   const idNumber = Number((await params).id);
-  if(!Number.isInteger(idNumber)) {
+  if (!Number.isInteger(idNumber)) {
     return {
       title: `Picture not found`,
     };
   }
-  const picture: pgFullPicture = (
-    await getFullPictureData([idNumber])
-  )[0];
+  const picture: pgFullPicture = (await getFullPictureData([idNumber]))[0];
   if (!picture || picture.is_published === false)
     return {
       title: `Picture not found`,
@@ -80,14 +78,12 @@ export async function generateViewport({
   params: Promise<{ id: string }>;
 }) {
   const idNumber = Number((await params).id);
-  if(!Number.isInteger(idNumber)) {
+  if (!Number.isInteger(idNumber)) {
     return {
       themeColor: "#1DA4DE",
     };
   }
-  const picture: pgFullPicture = (
-    await getFullPictureData([idNumber])
-  )[0];
+  const picture: pgFullPicture = (await getFullPictureData([idNumber]))[0];
   if (!picture)
     return {
       themeColor: "#1DA4DE",
@@ -104,7 +100,7 @@ export default async function PicturePage({
   params: Promise<{ id: string }>;
 }) {
   const idNumber = Number((await params).id);
-  if(!Number.isInteger(idNumber)) {
+  if (!Number.isInteger(idNumber)) {
     return (
       <>
         <NotFound />
@@ -122,7 +118,7 @@ export default async function PicturePage({
     return (
       <>
         <ListPictures
-          initialPage={"/picture/"+idNumber}
+          initialPage={"/picture/" + idNumber}
           filter={JSON.stringify({ id: idNumber })}
           multiplePictures={false}
           listStyle="list"

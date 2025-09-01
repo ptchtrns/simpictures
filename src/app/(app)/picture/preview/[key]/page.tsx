@@ -15,7 +15,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ key: string }>;
 }) {
-  const key = (await params).key
+  const key = (await params).key;
   if (!isValidUUID(key))
     return {
       title: `Picture not found`,
@@ -29,7 +29,12 @@ export async function generateMetadata({
   ).rows[0];
   if (picture && picture.is_published) redirect("/picture/" + picture.id);
   const user: CheckAuth | null = await internal_checkAuth();
-  if (!picture || (picture.moderation_status === "rejected" && (!user || user.status !== "moderator") && (!user || user.id !== picture.user_id)))
+  if (
+    !picture ||
+    (picture.moderation_status === "rejected" &&
+      (!user || user.status !== "moderator") &&
+      (!user || user.id !== picture.user_id))
+  )
     return {
       title: `Picture not found`,
     };
@@ -70,7 +75,7 @@ export async function generateViewport({
 }: {
   params: Promise<{ key: string }>;
 }) {
-  const key = (await params).key
+  const key = (await params).key;
   if (!isValidUUID(key))
     return {
       themeColor: "#1DA4DE",
@@ -84,7 +89,12 @@ export async function generateViewport({
     )
   ).rows[0];
   const user: CheckAuth | null = await internal_checkAuth();
-  if (!picture || (picture.moderation_status === "rejected" && (!user || user.status !== "moderator") && (!user || user.id !== picture.user_id)))
+  if (
+    !picture ||
+    (picture.moderation_status === "rejected" &&
+      (!user || user.status !== "moderator") &&
+      (!user || user.id !== picture.user_id))
+  )
     return {
       themeColor: "#1DA4DE",
     };
@@ -101,7 +111,7 @@ export default async function PicturePage({
 }: {
   params: Promise<{ key: string }>;
 }) {
-  const key = (await params).key
+  const key = (await params).key;
   if (!isValidUUID(key)) return <NotFound />;
   const client = await pgConnect();
   const picture = (
@@ -112,12 +122,17 @@ export default async function PicturePage({
   ).rows[0];
   if (picture && picture.is_published) redirect("/picture/" + picture.id);
   const user: CheckAuth | null = await internal_checkAuth();
-  if (!picture || (picture.moderation_status === "rejected" && (!user || user.status !== "moderator") && (!user || user.id !== picture.user_id)))
+  if (
+    !picture ||
+    (picture.moderation_status === "rejected" &&
+      (!user || user.status !== "moderator") &&
+      (!user || user.id !== picture.user_id))
+  )
     return <NotFound />;
   return (
     <>
       <ListPictures
-        initialPage={"/picture/preview/"+key}
+        initialPage={"/picture/preview/" + key}
         filter={JSON.stringify({})}
         isPublished="unpublished"
         multiplePictures={false}

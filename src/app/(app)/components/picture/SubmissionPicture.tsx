@@ -180,12 +180,10 @@ export default function SubmissionPictureView({
 
     const fetchAirlineInfo = async () => {
       if (!data.airline_id) return;
-      axios
-        .get(`/api/v1/data/airline/${data.airline_id}`)
-        .then((response) => {
-          const airline = response.data;
-          setAirlineInfo(airline);
-        });
+      axios.get(`/api/v1/data/airline/${data.airline_id}`).then((response) => {
+        const airline = response.data;
+        setAirlineInfo(airline);
+      });
     };
 
     setFlightsim(data.flightsim_id.toString());
@@ -261,8 +259,8 @@ export default function SubmissionPictureView({
     axios
       .get("/api/v1/data/airports", {
         params: {
-          q: inputValue
-        }
+          q: inputValue,
+        },
       })
       .then((response) => {
         const airportOptions = response.data.map(
@@ -282,8 +280,8 @@ export default function SubmissionPictureView({
     axios
       .get("/api/v1/data/airports", {
         params: {
-          q: inputValue
-        }
+          q: inputValue,
+        },
       })
       .then((response) => {
         const airportOptions = response.data.map(
@@ -303,8 +301,8 @@ export default function SubmissionPictureView({
     axios
       .get("/api/v1/data/airports", {
         params: {
-          q: inputValue
-        }
+          q: inputValue,
+        },
       })
       .then((response) => {
         const airportOptions = response.data.map(
@@ -325,8 +323,8 @@ export default function SubmissionPictureView({
       .get("/api/v1/data/aircraft", {
         params: {
           q: inputValue,
-          flightsim_id: flightsim
-        }
+          flightsim_id: flightsim,
+        },
       })
       .then((response) => {
         // Axios automatically parses JSON, no need for JSON.parse
@@ -347,8 +345,8 @@ export default function SubmissionPictureView({
     axios
       .get("/api/v1/data/airlines", {
         params: {
-          q: inputValue
-        }
+          q: inputValue,
+        },
       })
       .then((response) => {
         // Axios automatically parses JSON, no need for JSON.parse
@@ -370,8 +368,8 @@ export default function SubmissionPictureView({
       .get("/api/v1/data/addons", {
         params: {
           q: inputValue,
-          flightsim
-        }
+          flightsim,
+        },
       })
       .then((response) => {
         const airportOptions = response.data.map(
@@ -496,9 +494,7 @@ export default function SubmissionPictureView({
                             navigator.clipboard.writeText(data.id.toString());
                           }}
                         >
-                          <RoundedButton
-                            icon={faCopy}
-                          />
+                          <RoundedButton icon={faCopy} />
                           <span className="leading-10 text-color-secondary select-none px-1 text-sm">
                             Copy ID
                           </span>

@@ -54,7 +54,7 @@ const ImageFullscreen = ({
 
     setFullscreenScale((oldScale) => {
       const newScale = clamp(oldScale + delta, 0.9, 2.5);
-      if(newScale == 0.9 || newScale == 2.5) return newScale
+      if (newScale == 0.9 || newScale == 2.5) return newScale;
 
       setDragOffset((oldOffset) => {
         const scaleChange = newScale / oldScale;
@@ -181,14 +181,14 @@ const ImageFullscreen = ({
       touch2.clientY - touch1.clientY,
     );
   };
-  
+
   const getMidpoint = (touches: TouchList) => {
     return {
       x: (touches[0].clientX + touches[1].clientX) / 2,
       y: (touches[0].clientY + touches[1].clientY) / 2,
     };
   };
-  
+
   const handleTouchEnd = (e: TouchEvent) => {
     if (e.touches.length < 2) setLastTouchDistance(null);
     if (e.touches.length === 0) {
@@ -199,60 +199,62 @@ const ImageFullscreen = ({
 
   useEffect(() => {
     const handleTouchStart = (e: TouchEvent) => {
-    if (e.touches.length === 2) {
-      const distance = getDistance(e.touches);
-      const midpoint = getMidpoint(e.touches);
+      if (e.touches.length === 2) {
+        const distance = getDistance(e.touches);
+        const midpoint = getMidpoint(e.touches);
 
-      if (lastTouchDistance) {
-        const scaleChange = distance / lastTouchDistance;
+        if (lastTouchDistance) {
+          const scaleChange = distance / lastTouchDistance;
 
-        setFullscreenScale((oldScale) => {
-          const newScale = clamp(oldScale * scaleChange, 0.9, 2.5);
+          setFullscreenScale((oldScale) => {
+            const newScale = clamp(oldScale * scaleChange, 0.9, 2.5);
 
-          setDragOffset((oldOffset) => {
-            const scaleRatio = newScale / oldScale;
+            setDragOffset((oldOffset) => {
+              const scaleRatio = newScale / oldScale;
 
-            let newOffset;
+              let newOffset;
 
-            if (newScale > 1) {
-              // zooming in — keep pinch midpoint stationary
-              newOffset = {
-                x:
-                  (oldOffset.x - (midpoint.x - window.innerWidth / 2)) * scaleRatio +
-                  (midpoint.x - window.innerWidth / 2) * 0.999,
-                y:
-                  (oldOffset.y - (midpoint.y - window.innerHeight / 2)) * scaleRatio +
-                  (midpoint.y - window.innerHeight / 2) * 0.999,
-              };
-            } else {
-              // zooming out or normal — keep centered
-              newOffset = { x: 0, y: 0 };
-            }
+              if (newScale > 1) {
+                // zooming in — keep pinch midpoint stationary
+                newOffset = {
+                  x:
+                    (oldOffset.x - (midpoint.x - window.innerWidth / 2)) *
+                      scaleRatio +
+                    (midpoint.x - window.innerWidth / 2) * 0.999,
+                  y:
+                    (oldOffset.y - (midpoint.y - window.innerHeight / 2)) *
+                      scaleRatio +
+                    (midpoint.y - window.innerHeight / 2) * 0.999,
+                };
+              } else {
+                // zooming out or normal — keep centered
+                newOffset = { x: 0, y: 0 };
+              }
 
-            // clamp offsets like in wheel zoom
-            if (imageRef.current) {
-              const rect = imageRef.current.getBoundingClientRect();
-              const maxX = Math.max(
-                0,
-                (rect.width * newScale - window.innerWidth) / 2,
-              );
-              const maxY = Math.max(
-                0,
-                (rect.height * newScale - window.innerHeight) / 2,
-              );
-              newOffset.x = clamp(newOffset.x, -maxX, maxX);
-              newOffset.y = clamp(newOffset.y, -maxY, maxY);
-            }
+              // clamp offsets like in wheel zoom
+              if (imageRef.current) {
+                const rect = imageRef.current.getBoundingClientRect();
+                const maxX = Math.max(
+                  0,
+                  (rect.width * newScale - window.innerWidth) / 2,
+                );
+                const maxY = Math.max(
+                  0,
+                  (rect.height * newScale - window.innerHeight) / 2,
+                );
+                newOffset.x = clamp(newOffset.x, -maxX, maxX);
+                newOffset.y = clamp(newOffset.y, -maxY, maxY);
+              }
 
-            return newOffset;
+              return newOffset;
+            });
+
+            return newScale;
           });
+        }
 
-          return newScale;
-        });
-      }
-
-      setLastTouchDistance(distance);
-    } else if (e.touches.length === 1) {
+        setLastTouchDistance(distance);
+      } else if (e.touches.length === 1) {
         const touch = e.touches[0];
         setIsDragging(true);
         setDragStart({
@@ -263,60 +265,62 @@ const ImageFullscreen = ({
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-          if (e.touches.length === 2) {
-      const distance = getDistance(e.touches);
-      const midpoint = getMidpoint(e.touches);
+      if (e.touches.length === 2) {
+        const distance = getDistance(e.touches);
+        const midpoint = getMidpoint(e.touches);
 
-      if (lastTouchDistance) {
-        const scaleChange = distance / lastTouchDistance;
+        if (lastTouchDistance) {
+          const scaleChange = distance / lastTouchDistance;
 
-        setFullscreenScale((oldScale) => {
-          const newScale = clamp(oldScale * scaleChange, 0.9, 2.5);
+          setFullscreenScale((oldScale) => {
+            const newScale = clamp(oldScale * scaleChange, 0.9, 2.5);
 
-          setDragOffset((oldOffset) => {
-            const scaleRatio = newScale / oldScale;
+            setDragOffset((oldOffset) => {
+              const scaleRatio = newScale / oldScale;
 
-            let newOffset;
+              let newOffset;
 
-            if (newScale > 1) {
-              // zooming in — keep pinch midpoint stationary
-              newOffset = {
-                x:
-                  (oldOffset.x - (midpoint.x - window.innerWidth / 2)) * scaleRatio +
-                  (midpoint.x - window.innerWidth / 2) * 0.9999,
-                y:
-                  (oldOffset.y - (midpoint.y - window.innerHeight / 2)) * scaleRatio +
-                  (midpoint.y - window.innerHeight / 2) * 0.9999,
-              };
-            } else {
-              // zooming out or normal — keep centered
-              newOffset = { x: 0, y: 0 };
-            }
+              if (newScale > 1) {
+                // zooming in — keep pinch midpoint stationary
+                newOffset = {
+                  x:
+                    (oldOffset.x - (midpoint.x - window.innerWidth / 2)) *
+                      scaleRatio +
+                    (midpoint.x - window.innerWidth / 2) * 0.9999,
+                  y:
+                    (oldOffset.y - (midpoint.y - window.innerHeight / 2)) *
+                      scaleRatio +
+                    (midpoint.y - window.innerHeight / 2) * 0.9999,
+                };
+              } else {
+                // zooming out or normal — keep centered
+                newOffset = { x: 0, y: 0 };
+              }
 
-            // clamp offsets like in wheel zoom
-            if (imageRef.current) {
-              const rect = imageRef.current.getBoundingClientRect();
-              const maxX = Math.max(
-                0,
-                (rect.width * newScale - window.innerWidth) / 2,
-              );
-              const maxY = Math.max(
-                0,
-                (rect.height * newScale - window.innerHeight) / 2,
-              );
-              newOffset.x = clamp(newOffset.x, -maxX, maxX);
-              newOffset.y = clamp(newOffset.y, -maxY, maxY);
-            }
+              // clamp offsets like in wheel zoom
+              if (imageRef.current) {
+                const rect = imageRef.current.getBoundingClientRect();
+                const maxX = Math.max(
+                  0,
+                  (rect.width * newScale - window.innerWidth) / 2,
+                );
+                const maxY = Math.max(
+                  0,
+                  (rect.height * newScale - window.innerHeight) / 2,
+                );
+                newOffset.x = clamp(newOffset.x, -maxX, maxX);
+                newOffset.y = clamp(newOffset.y, -maxY, maxY);
+              }
 
-            return newOffset;
+              return newOffset;
+            });
+
+            return newScale;
           });
+        }
 
-          return newScale;
-        });
-      }
-
-      setLastTouchDistance(distance);
-    } else if (e.touches.length === 1 && isDragging) {
+        setLastTouchDistance(distance);
+      } else if (e.touches.length === 1 && isDragging) {
         const newOffset = {
           x: e.touches[0].clientX * 2.7 - dragStart.x,
           y: e.touches[0].clientY * 2.7 - dragStart.y,
@@ -383,11 +387,9 @@ const ImageFullscreen = ({
   }, [modalsCount]);
 
   useEffect(() => {
-    if(fullscreen)
-      document.body.style.touchAction = "none";
-    else
-      document.body.style.touchAction = "auto";
-  }, [fullscreen])
+    if (fullscreen) document.body.style.touchAction = "none";
+    else document.body.style.touchAction = "auto";
+  }, [fullscreen]);
 
   return (
     <AnimatePresence>

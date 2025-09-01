@@ -54,7 +54,7 @@ export default function PicturePreviewView({
   previewHash: string;
   initialAnimation?: "slideInUp" | "fadeIn" | "none";
 }) {
-  const { user } = useContext(AuthContext)
+  const { user } = useContext(AuthContext);
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
   const { ref: inViewRef, isVisible: inViewVisible } =
@@ -202,7 +202,8 @@ export default function PicturePreviewView({
                           </span>
                         </div>
                       </div>
-                      {(user?.username == data.user_username || user?.status == "moderator") && (
+                      {(user?.username == data.user_username ||
+                        user?.status == "moderator") && (
                         <div
                           className="flex items-center cursor-pointer group gap-1"
                           onClick={() =>
@@ -346,8 +347,8 @@ export default function PicturePreviewView({
                     </div>
                     <WarningBlock className="mt-2" variation="warning">
                       <p>
-                        Please note that this content has not yet been reviewed by
-                        screeners.
+                        Please note that this content has not yet been reviewed
+                        by screeners.
                       </p>
                     </WarningBlock>
                   </div>

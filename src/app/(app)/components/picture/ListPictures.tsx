@@ -144,7 +144,9 @@ export default function ListPictures({
   const [isEnded, setIsEnded] = useState<boolean>(false);
   const fetchInProgressRef = useRef<boolean>(false);
   const [currentPicture, setCurrentPicture] = useState<number | null>(null);
-  const [currentPictureUuid, setCurrentPictureUuid] = useState<string | null>(null);
+  const [currentPictureUuid, setCurrentPictureUuid] = useState<string | null>(
+    null,
+  );
   const pathname = usePathname();
   const modalsInSwitch = useRef<boolean>(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -155,19 +157,16 @@ export default function ListPictures({
 
   const swipeHandlers = useSwipeable({
     onSwipedLeft: () => {
-      const currentIndex = pictures.findIndex((obj) => obj.id == currentPicture)
-      if (
-        pictures[currentIndex + 1] &&
-        modalsCount < 2
-      )
-        switchPicture("next");
+      const currentIndex = pictures.findIndex(
+        (obj) => obj.id == currentPicture,
+      );
+      if (pictures[currentIndex + 1] && modalsCount < 2) switchPicture("next");
     },
     onSwipedRight: () => {
-      const currentIndex = pictures.findIndex((obj) => obj.id == currentPicture)
-      if (
-        pictures[currentIndex - 1] &&
-        modalsCount < 2
-      )
+      const currentIndex = pictures.findIndex(
+        (obj) => obj.id == currentPicture,
+      );
+      if (pictures[currentIndex - 1] && modalsCount < 2)
         switchPicture("previous");
     },
   });
@@ -273,21 +272,15 @@ export default function ListPictures({
     modalsInSwitch.current = true;
 
     if (picture === "next" && currentPicture !== null) {
-      const pic = pictures[pictures.findIndex((obj) => obj.id == currentPicture) + 1]
-      setCurrentPicture(
-        pic.id,
-      );
-      setCurrentPictureUuid(
-        pic.preview_uuid,
-      )
+      const pic =
+        pictures[pictures.findIndex((obj) => obj.id == currentPicture) + 1];
+      setCurrentPicture(pic.id);
+      setCurrentPictureUuid(pic.preview_uuid);
     } else if (picture === "previous" && currentPicture !== null) {
-      const pic = pictures[pictures.findIndex((obj) => obj.id == currentPicture) - 1]
-      setCurrentPicture(
-        pic.id,
-      );
-      setCurrentPictureUuid(
-        pic.preview_uuid,
-      )
+      const pic =
+        pictures[pictures.findIndex((obj) => obj.id == currentPicture) - 1];
+      setCurrentPicture(pic.id);
+      setCurrentPictureUuid(pic.preview_uuid);
     } else {
       setCurrentPicture(null);
       setCurrentPictureUuid(null);
@@ -303,14 +296,25 @@ export default function ListPictures({
   };
 
   useEffect(() => {
-    const idx = fullPictureInfo.findIndex(p => p.id == currentPicture);
+    const idx = fullPictureInfo.findIndex((p) => p.id == currentPicture);
     if (idx === -1) return;
     const picture = fullPictureInfo[idx];
-    if (currentPicture && ((picture.is_published && window.location.pathname !== `/picture/${currentPicture}`) || (!picture.is_published && window.location.pathname !== `/picture/preview/${currentPictureUuid}`))) {
-      if(picture.is_published)
+    if (
+      currentPicture &&
+      ((picture.is_published &&
+        window.location.pathname !== `/picture/${currentPicture}`) ||
+        (!picture.is_published &&
+          window.location.pathname !==
+            `/picture/preview/${currentPictureUuid}`))
+    ) {
+      if (picture.is_published)
         window.history.pushState({}, "", `/picture/${currentPicture}`);
       else
-        window.history.pushState({}, "", `/picture/preview/${picture.preview_uuid}`);
+        window.history.pushState(
+          {},
+          "",
+          `/picture/preview/${picture.preview_uuid}`,
+        );
     }
   }, [initialPage, currentPicture, currentPictureUuid, fullPictureInfo]);
 
@@ -322,15 +326,15 @@ export default function ListPictures({
   }, [pathname, initialPage]);
 
   useEffect(() => {
-    if(!isOpen && pathname != initialPage && currentPicture) {
-      if(closedByUser.current) {
-        closedByUser.current = false
+    if (!isOpen && pathname != initialPage && currentPicture) {
+      if (closedByUser.current) {
+        closedByUser.current = false;
         window.history.pushState({}, "", initialPage);
-      } else{
+      } else {
         window.history.back();
       }
     }
-  }, [isOpen, pathname, currentPicture, initialPage])
+  }, [isOpen, pathname, currentPicture, initialPage]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -339,23 +343,19 @@ export default function ListPictures({
       if (path.startsWith("/picture/preview")) {
         setIsOpen(true);
         const uuid = path.split("/picture/preview/")[1];
-        const idx = fullPictureInfo.findIndex(p => p.preview_uuid == uuid);
+        const idx = fullPictureInfo.findIndex((p) => p.preview_uuid == uuid);
         if (idx === -1) return;
         const picture = fullPictureInfo[idx];
-        setCurrentPicture(picture.id)
-        setCurrentPictureUuid(
-          picture.preview_uuid,
-        )
+        setCurrentPicture(picture.id);
+        setCurrentPictureUuid(picture.preview_uuid);
       } else if (path.startsWith("/picture/")) {
         setIsOpen(true);
         const id = Number(path.split("/picture/")[1]);
-        const idx = fullPictureInfo.findIndex(p => p.id == id);
+        const idx = fullPictureInfo.findIndex((p) => p.id == id);
         if (idx === -1) return;
         const picture = fullPictureInfo[idx];
-        setCurrentPicture(id)
-        setCurrentPictureUuid(
-          picture.preview_uuid,
-        )
+        setCurrentPicture(id);
+        setCurrentPictureUuid(picture.preview_uuid);
       } else if (path === initialPage) {
         setIsOpen(false);
       }
@@ -371,10 +371,14 @@ export default function ListPictures({
   useEffect(() => {
     if (pathname != initialPage && pathname.startsWith("/picture/preview/")) {
       const uuid = pathname.split("/picture/preview/")[1];
-      const idx = fullPictureInfo.findIndex(p => p.preview_uuid == uuid);
+      const idx = fullPictureInfo.findIndex((p) => p.preview_uuid == uuid);
       if (idx === -1) return;
       const picture = fullPictureInfo[idx];
-      if (isValidUUID(uuid) && ((fetchInProgressRef.current && pictures.length == 0) || fullPictureInfo.findIndex(p => p.preview_uuid == uuid) !== -1)) {
+      if (
+        isValidUUID(uuid) &&
+        ((fetchInProgressRef.current && pictures.length == 0) ||
+          fullPictureInfo.findIndex((p) => p.preview_uuid == uuid) !== -1)
+      ) {
         setCurrentPicture(picture.id);
         setCurrentPictureUuid(uuid);
         setIsOpen(true);
@@ -384,9 +388,13 @@ export default function ListPictures({
     } else if (pathname != initialPage && pathname.startsWith("/picture/")) {
       const parts = pathname.split("/");
       const id = Number(parts[2]);
-      if (!isNaN(id) && ((fetchInProgressRef.current && pictures.length == 0) || fullPictureInfo.findIndex(p => p.id == id) !== -1)) {
+      if (
+        !isNaN(id) &&
+        ((fetchInProgressRef.current && pictures.length == 0) ||
+          fullPictureInfo.findIndex((p) => p.id == id) !== -1)
+      ) {
         setCurrentPicture(id);
-        const idx = fullPictureInfo.findIndex(p => p.id == id);
+        const idx = fullPictureInfo.findIndex((p) => p.id == id);
         if (idx === -1) return;
         const picture = pictures[idx];
         setCurrentPictureUuid(picture.preview_uuid);
@@ -395,12 +403,12 @@ export default function ListPictures({
         window.location.reload();
       }
     }
-  }, [fullPictureInfo, pictures, pathname, initialPage])
+  }, [fullPictureInfo, pictures, pathname, initialPage]);
 
   useEffect(() => {
     // This sets meatadata and viewport according to the current pictures opened
-    if(pathname != initialPage && pathname.startsWith("/picture/")) {
-      const idx = fullPictureInfo.findIndex(p => p.id == currentPicture);
+    if (pathname != initialPage && pathname.startsWith("/picture/")) {
+      const idx = fullPictureInfo.findIndex((p) => p.id == currentPicture);
       if (idx === -1) return;
 
       const picture = fullPictureInfo[idx];
@@ -421,23 +429,28 @@ export default function ListPictures({
 
       if (picture.airline_id) rawKeywords.push(picture.airline_name);
       if (picture.callsign) rawKeywords.push(picture.callsign);
-      if (picture.aircraft_registration) rawKeywords.push(picture.aircraft_registration);
+      if (picture.aircraft_registration)
+        rawKeywords.push(picture.aircraft_registration);
 
       picture.addons.forEach((addon) => rawKeywords.push(addon.name));
 
       const keywords = rawKeywords.filter(
-        (kw): kw is string => typeof kw === "string" && kw.length > 0
+        (kw): kw is string => typeof kw === "string" && kw.length > 0,
       );
 
       const metadataObject: MetadataObject = {
-        title: picture.is_published ? `${picture.aircraft_registration || picture.aircraft_code} ${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ?? picture.location_string}` : `Picture by ${picture.user_username} (Preview)`,
+        title: picture.is_published
+          ? `${picture.aircraft_registration || picture.aircraft_code} ${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ?? picture.location_string}`
+          : `Picture by ${picture.user_username} (Preview)`,
         author: picture.user_username,
         description: picture.description,
         keywords,
         openGraph: {
           title: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
           description: picture.description,
-          url: picture.is_published ? "https://simpictures.com/picture/" + picture.id : "https://simpictures.com/picture/preview/" + picture.preview_uuid,
+          url: picture.is_published
+            ? "https://simpictures.com/picture/" + picture.id
+            : "https://simpictures.com/picture/preview/" + picture.preview_uuid,
           images: [
             {
               url: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
@@ -461,18 +474,23 @@ export default function ListPictures({
       };
 
       const viewportMetaObject = {
-        themeColor: "#" + picture.accent_color
-      }
+        themeColor: "#" + picture.accent_color,
+      };
 
       setMeta(metadataObject);
       setViewportMeta(viewportMetaObject);
     } else {
-      if(initialMetadata)
-        setMeta(initialMetadata)
-      if(initialViewport)
-        setViewportMeta(initialViewport)
+      if (initialMetadata) setMeta(initialMetadata);
+      if (initialViewport) setViewportMeta(initialViewport);
     }
-  }, [initialPage, pathname, currentPicture, fullPictureInfo, initialMetadata, initialViewport])
+  }, [
+    initialPage,
+    pathname,
+    currentPicture,
+    fullPictureInfo,
+    initialMetadata,
+    initialViewport,
+  ]);
 
   /* End of switching between picture modals and pages logic */
 
@@ -497,65 +515,82 @@ export default function ListPictures({
           setIsOpen,
         }}
       >
-        {isOpen && currentPicture && pictures.length > 0 && (() => {
-          const idx = pictures.findIndex(p => p.id == currentPicture);
-          if (idx === -1) return null;
+        {isOpen &&
+          currentPicture &&
+          pictures.length > 0 &&
+          (() => {
+            const idx = pictures.findIndex((p) => p.id == currentPicture);
+            if (idx === -1) return null;
 
-          const picture = pictures[idx];
-          const hasPrev = idx > 0;
-          const hasNext = idx < pictures.length - 1;
+            const picture = pictures[idx];
+            const hasPrev = idx > 0;
+            const hasNext = idx < pictures.length - 1;
 
-          return (
-            <ModalBackground
-              isOpen={isOpen}
-              setIsOpen={setIsOpen}
-              closeOnOutsideClick
-              fullHeight
-              swipeHandlers={swipeHandlers}
-              onCloseByUser={() => {closedByUser.current = true;}}
-            >
-              <Modal
+            return (
+              <ModalBackground
                 isOpen={isOpen}
                 setIsOpen={setIsOpen}
-                isPicture
-                withCloseButton
-                backgroundVisible={false}
-                onCloseByUser={() => {closedByUser.current = true;}}
+                closeOnOutsideClick
+                fullHeight
+                swipeHandlers={swipeHandlers}
+                onCloseByUser={() => {
+                  closedByUser.current = true;
+                }}
               >
-                {hasPrev && (
-                  <div className="hidden sm:block fixed left-2 md:left-4 top-1/2 -translate-y-1/2">
-                    <RoundedButton icon={faArrowLeft} onClick={() => switchPicture("previous")} />
-                  </div>
-                )}
-                {hasNext && (
-                  <div className="hidden sm:block fixed right-2 md:right-4 top-1/2 -translate-y-1/2">
-                    <RoundedButton icon={faArrowRight} onClick={() => switchPicture("next")} />
-                  </div>
-                )}
+                <Modal
+                  isOpen={isOpen}
+                  setIsOpen={setIsOpen}
+                  isPicture
+                  withCloseButton
+                  backgroundVisible={false}
+                  onCloseByUser={() => {
+                    closedByUser.current = true;
+                  }}
+                >
+                  {hasPrev && (
+                    <div className="hidden sm:block fixed left-2 md:left-4 top-1/2 -translate-y-1/2">
+                      <RoundedButton
+                        icon={faArrowLeft}
+                        onClick={() => switchPicture("previous")}
+                      />
+                    </div>
+                  )}
+                  {hasNext && (
+                    <div className="hidden sm:block fixed right-2 md:right-4 top-1/2 -translate-y-1/2">
+                      <RoundedButton
+                        icon={faArrowRight}
+                        onClick={() => switchPicture("next")}
+                      />
+                    </div>
+                  )}
 
-                {picture.is_published ? (
-                  <PictureView
-                    key={`published-${currentPicture}-${picture.is_published}`}
-                    id={currentPicture}
-                    image={picture.image}
-                    aspectRatio={picture.aspect_ratio}
-                    previewHash={blurHashToDataURL(picture.preview_hash) ?? ""}
-                    initialAnimation="fadeIn"
-                  />
-                ) : (
-                  <UnpublishedPictureView
-                    key={`unpublished-${currentPicture}-${picture.is_published}`}
-                    id={currentPicture}
-                    image={picture.image}
-                    aspectRatio={picture.aspect_ratio}
-                    previewHash={blurHashToDataURL(picture.preview_hash) ?? ""}
-                    initialAnimation="fadeIn"
-                  />
-                )}
-              </Modal>
-            </ModalBackground>
-          );
-        })()}
+                  {picture.is_published ? (
+                    <PictureView
+                      key={`published-${currentPicture}-${picture.is_published}`}
+                      id={currentPicture}
+                      image={picture.image}
+                      aspectRatio={picture.aspect_ratio}
+                      previewHash={
+                        blurHashToDataURL(picture.preview_hash) ?? ""
+                      }
+                      initialAnimation="fadeIn"
+                    />
+                  ) : (
+                    <UnpublishedPictureView
+                      key={`unpublished-${currentPicture}-${picture.is_published}`}
+                      id={currentPicture}
+                      image={picture.image}
+                      aspectRatio={picture.aspect_ratio}
+                      previewHash={
+                        blurHashToDataURL(picture.preview_hash) ?? ""
+                      }
+                      initialAnimation="fadeIn"
+                    />
+                  )}
+                </Modal>
+              </ModalBackground>
+            );
+          })()}
         {listStyle === "list" &&
           pictures.map((picture, index) => {
             const previewHash = picture.preview_hash;

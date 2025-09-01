@@ -99,9 +99,10 @@ const IvaoSlider = ({
               </div>
               <h4 className="font-bold mt-6 text-xl">
                 {new Date(chosenEvent.startDate) <= new Date() &&
-                new Date() <= new Date(chosenEvent.endDate) && (
-                  <div className="inline-block w-2.5 h-2.5 rounded-full mb-0.5 bg-sp-green-400 animate-pulse"></div>
-                )}{" "}{chosenEvent.title}
+                  new Date() <= new Date(chosenEvent.endDate) && (
+                    <div className="inline-block w-2.5 h-2.5 rounded-full mb-0.5 bg-sp-green-400 animate-pulse"></div>
+                  )}{" "}
+                {chosenEvent.title}
               </h4>
               <p className="text-color-secondary mt-2">
                 {displayDate(new Date(chosenEvent.startDate), true, true)} -{" "}

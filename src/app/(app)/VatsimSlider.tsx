@@ -176,9 +176,10 @@ const VatsimSlider = ({
                     </div>
                     <h4 className="font-bold">
                       {new Date(networkEvent.start_time) <= new Date() &&
-                      new Date() <= new Date(networkEvent.end_time) && (
-                        <div className="inline-block w-2.5 h-2.5 rounded-full mb-0.5 bg-sp-green-400 animate-pulse"></div>
-                      )}{" "}{networkEvent.name}
+                        new Date() <= new Date(networkEvent.end_time) && (
+                          <div className="inline-block w-2.5 h-2.5 rounded-full mb-0.5 bg-sp-green-400 animate-pulse"></div>
+                        )}{" "}
+                      {networkEvent.name}
                     </h4>
                     <p className="text-color-secondary">
                       {displayDate(

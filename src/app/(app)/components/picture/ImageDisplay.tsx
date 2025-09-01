@@ -52,7 +52,13 @@ export default function ImageDisplay({
       style={{ aspectRatio: aspectRatio }}
       ref={imageDisplayRef}
     >
-      {showHeart && <FontAwesomeIcon icon={faHeart} className="absolute top-1/2 left-1/2 text-7xl md:text-9xl z-10 text-sp-red-400 animate-heart" style={{ filter: "drop-shadow(0 0 16px rgba(255, 255, 255, 0.1))" }} />}
+      {showHeart && (
+        <FontAwesomeIcon
+          icon={faHeart}
+          className="absolute top-1/2 left-1/2 text-7xl md:text-9xl z-10 text-sp-red-400 animate-heart"
+          style={{ filter: "drop-shadow(0 0 16px rgba(255, 255, 255, 0.1))" }}
+        />
+      )}
       <Image
         src={src}
         alt={alt}
