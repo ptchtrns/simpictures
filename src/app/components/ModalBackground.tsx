@@ -105,8 +105,6 @@ const ModalBackground = ({
             ref={scrollRef}
             onClick={(e) => {
               if (closeOnOutsideClick && e.target === scrollRef.current) {
-                console.log("this does get triggered")
-                console.log(onCloseByUser)
                 onCloseByUser?.();
                 setIsOpen(false);
               }

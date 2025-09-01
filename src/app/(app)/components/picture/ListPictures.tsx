@@ -151,17 +151,7 @@ export default function ListPictures({
   const { modalsCount } = useContext(ModalContext);
   const { user } = useContext(AuthContext);
   const closedByUser = useRef(false);
-  const scrollRef = useRef<{
-    getScrollTop: () => number;
-    setTranslate: (value: string) => void;
-  } | null>(null);
   const masonryContainerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (scrollRef.current) {
-      console.log("Modal is mounted, ref is ready:", scrollRef.current);
-    }
-  }, [isOpen]); // run when modal opens
 
   const swipeHandlers = useSwipeable({
     onSwipedLeft: () => {
@@ -283,18 +273,20 @@ export default function ListPictures({
     modalsInSwitch.current = true;
 
     if (picture === "next" && currentPicture !== null) {
+      const pic = pictures[pictures.findIndex((obj) => obj.id == currentPicture) + 1]
       setCurrentPicture(
-        pictures[pictures.findIndex((obj) => obj.id == currentPicture) + 1].id,
+        pic.id,
       );
       setCurrentPictureUuid(
-        pictures[pictures.findIndex((obj) => obj.id == currentPicture) + 1].preview_uuid,
+        pic.preview_uuid,
       )
     } else if (picture === "previous" && currentPicture !== null) {
+      const pic = pictures[pictures.findIndex((obj) => obj.id == currentPicture) - 1]
       setCurrentPicture(
-        pictures[pictures.findIndex((obj) => obj.id == currentPicture) - 1].id,
+        pic.id,
       );
       setCurrentPictureUuid(
-        pictures[pictures.findIndex((obj) => obj.id == currentPicture) + 1].preview_uuid,
+        pic.preview_uuid,
       )
     } else {
       setCurrentPicture(null);
@@ -531,12 +523,12 @@ export default function ListPictures({
                 onCloseByUser={() => {closedByUser.current = true;}}
               >
                 {hasPrev && (
-                  <div className="hidden md:block fixed left-4 top-1/2 -translate-y-1/2">
+                  <div className="hidden sm:block fixed left-2 md:left-4 top-1/2 -translate-y-1/2">
                     <RoundedButton icon={faArrowLeft} onClick={() => switchPicture("previous")} />
                   </div>
                 )}
                 {hasNext && (
-                  <div className="hidden md:block fixed right-4 top-1/2 -translate-y-1/2">
+                  <div className="hidden sm:block fixed right-2 md:right-4 top-1/2 -translate-y-1/2">
                     <RoundedButton icon={faArrowRight} onClick={() => switchPicture("next")} />
                   </div>
                 )}

@@ -5,6 +5,7 @@ interface UseDoubleClickOptions<T extends HTMLElement> {
   onDoubleClick?: (e: MouseEvent | TouchEvent) => void;
   ref: React.RefObject<T | null>;
   latency?: number;
+  moveThreshold?: number; // how much finger can move before we cancel tap
 }
 
 export function useDoubleClick<T extends HTMLElement>({
@@ -12,29 +13,27 @@ export function useDoubleClick<T extends HTMLElement>({
   onDoubleClick,
   ref,
   latency = 250,
+  moveThreshold = 10, // px
 }: UseDoubleClickOptions<T>) {
   const clickTimeout = useRef<NodeJS.Timeout | null>(null);
   const lastTapTime = useRef<number>(0);
   const lastTouchTime = useRef<number>(0);
 
+  const touchStartX = useRef<number>(0);
+  const touchStartY = useRef<number>(0);
+  const touchMoved = useRef<boolean>(false);
+
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
 
-    const handleEvent = (e: MouseEvent | TouchEvent) => {
+    const handleClick = (e: MouseEvent) => {
       const now = Date.now();
 
-      // Ignore click events immediately after touch
-      if (e.type === "click" && now - lastTouchTime.current < 500) {
-        return;
-      }
-
-      if (e.type === "touchend") {
-        lastTouchTime.current = now;
-      }
+      // Ignore synthetic clicks from touch
+      if (now - lastTouchTime.current < 500) return;
 
       if (now - lastTapTime.current < latency) {
-        // Double click/tap detected
         if (clickTimeout.current) {
           clearTimeout(clickTimeout.current);
           clickTimeout.current = null;
@@ -42,10 +41,8 @@ export function useDoubleClick<T extends HTMLElement>({
         lastTapTime.current = 0;
         onDoubleClick?.(e);
       } else {
-        // Start single-click/tap timer
         lastTapTime.current = now;
         if (clickTimeout.current) clearTimeout(clickTimeout.current);
-
         clickTimeout.current = setTimeout(() => {
           onSingleClick?.(e);
           clickTimeout.current = null;
@@ -54,13 +51,59 @@ export function useDoubleClick<T extends HTMLElement>({
       }
     };
 
-    element.addEventListener("click", handleEvent);
-    element.addEventListener("touchend", handleEvent);
+    const handleTouchStart = (e: TouchEvent) => {
+      const touch = e.changedTouches[0];
+      touchStartX.current = touch.clientX;
+      touchStartY.current = touch.clientY;
+      touchMoved.current = false;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      const touch = e.changedTouches[0];
+      const dx = Math.abs(touch.clientX - touchStartX.current);
+      const dy = Math.abs(touch.clientY - touchStartY.current);
+      if (dx > moveThreshold || dy > moveThreshold) {
+        touchMoved.current = true;
+      }
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      const now = Date.now();
+      lastTouchTime.current = now;
+
+      if (touchMoved.current) {
+        return; // Ignore if it was actually a scroll
+      }
+
+      if (now - lastTapTime.current < latency) {
+        if (clickTimeout.current) {
+          clearTimeout(clickTimeout.current);
+          clickTimeout.current = null;
+        }
+        lastTapTime.current = 0;
+        onDoubleClick?.(e);
+      } else {
+        lastTapTime.current = now;
+        if (clickTimeout.current) clearTimeout(clickTimeout.current);
+        clickTimeout.current = setTimeout(() => {
+          onSingleClick?.(e);
+          clickTimeout.current = null;
+          lastTapTime.current = 0;
+        }, latency);
+      }
+    };
+
+    element.addEventListener("click", handleClick);
+    element.addEventListener("touchstart", handleTouchStart);
+    element.addEventListener("touchmove", handleTouchMove);
+    element.addEventListener("touchend", handleTouchEnd);
 
     return () => {
-      element.removeEventListener("click", handleEvent);
-      element.removeEventListener("touchend", handleEvent);
+      element.removeEventListener("click", handleClick);
+      element.removeEventListener("touchstart", handleTouchStart);
+      element.removeEventListener("touchmove", handleTouchMove);
+      element.removeEventListener("touchend", handleTouchEnd);
       if (clickTimeout.current) clearTimeout(clickTimeout.current);
     };
-  }, [ref, latency, onSingleClick, onDoubleClick]);
+  }, [ref, latency, moveThreshold, onSingleClick, onDoubleClick]);
 }

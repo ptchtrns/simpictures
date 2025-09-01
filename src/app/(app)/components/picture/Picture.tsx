@@ -142,129 +142,70 @@ export default function PictureView({
 
   const handleLikeClick = useRef<() => void>(null);
 
+  const updateLikes = (action: "add" | "remove", flip?: boolean) => {
+    if (!user) return;
+    const currentLikesNumber = likesNumber;
+    if(action == "add") {
+      setIsLiked(true)
+      setLikesNumber(Number(currentLikesNumber) + (flip ? 2 : 1))
+      setFullPictureInfo((prev) =>
+        prev.map((p) => {
+          if (p.id == id) {
+            const exists = p.liked_users.some((u) => u.id == user.id);
+            const updatedUsers = exists
+              ? p.liked_users
+              : [...p.liked_users, user];
+            return {
+              ...p,
+              is_liked: true,
+              like_count: Number(currentLikesNumber) + (flip ? 2 : 1),
+              liked_users: updatedUsers,
+            };
+          }
+          return p;
+        }),
+      );
+    } else if(action == "remove") {
+      setIsLiked(false)
+      setLikesNumber(Number(currentLikesNumber) - (flip ? 2 : 1))
+      setFullPictureInfo((prev) =>
+        prev.map((p) => {
+          if (p.id == id) {
+            const updatedUsers = p.liked_users.filter((u) => u.id != user.id);
+            return {
+              ...p,
+              is_liked: false,
+              like_count: Number(currentLikesNumber) - (flip ? 2 : 1),
+              liked_users: updatedUsers,
+            };
+          }
+          return p;
+        }),
+      );
+    }
+  }
+
   useEffect(() => {
     handleLikeClick.current = debounce(
       async () => {
         if (!data || !user) return;
         // Set assumed like info
-        let assumedIsLikeAdded = isLiked;
-        let assumedLikeCount = likesNumber;
-        setIsLiked((prevIsLiked) => {
-          assumedIsLikeAdded = !prevIsLiked;
-          setLikesNumber((prevLikesNumber) => {
-            assumedLikeCount = assumedIsLikeAdded
-              ? Number(prevLikesNumber) + 1
-              : Number(prevLikesNumber) - 1;
-            return assumedLikeCount;
-          });
-          return assumedIsLikeAdded;
-        });
-        setFullPictureInfo((prev) =>
-          prev.map((p) => {
-            if (p.id === id) {
-              return {
-                ...p,
-                is_liked: assumedIsLikeAdded,
-                like_count: assumedLikeCount,
-              };
-            }
-            return p;
-          }),
-        );
+        const assumedIsLikeAdded = !isLiked;
+        updateLikes(assumedIsLikeAdded ? "add" : "remove")
         // Make request
         const result = await axios.post<{ action: "removed" | "added" }>(
           `/api/v1/picture/${data.id}/like`,
         );
         if (result.status !== 200) {
-          if (!assumedIsLikeAdded) {
-            setIsLiked(true);
-            setLikesNumber((likesNumber) => Number(likesNumber) + 1);
-            setFullPictureInfo((prev) =>
-              prev.map((p) => {
-                if (p.id === id) {
-                  return {
-                    ...p,
-                    is_liked: true,
-                    like_count: p.like_count + 1,
-                  };
-                }
-                return p;
-              }),
-            );
-          } else if (assumedIsLikeAdded) {
-            setIsLiked(false);
-            setLikesNumber((likesNumber) => Number(likesNumber) - 1);
-            setFullPictureInfo((prev) =>
-              prev.map((p) => {
-                if (p.id === id) {
-                  return {
-                    ...p,
-                    is_liked: false,
-                    like_count: p.like_count - 1,
-                  };
-                }
-                return p;
-              }),
-            );
-          }
+          updateLikes(assumedIsLikeAdded ? "remove" : "add")
           return;
         }
         // If actual update is different than assumed, correct accordingly
         if (result.data.action === "added" && !assumedIsLikeAdded) {
-          setIsLiked(true);
-          setLikesNumber((likesNumber) => Number(likesNumber) + 2);
-          setFullPictureInfo((prev) =>
-            prev.map((p) => {
-              if (p.id === id) {
-                return {
-                  ...p,
-                  is_liked: true,
-                  like_count: p.like_count + 2,
-                };
-              }
-              return p;
-            }),
-          );
+          updateLikes("add", true)
         } else if (result.data.action === "removed" && assumedIsLikeAdded) {
-          setIsLiked(false);
-          setLikesNumber((likesNumber) => Number(likesNumber) - 2);
-          setFullPictureInfo((prev) =>
-            prev.map((p) => {
-              if (p.id === id) {
-                return {
-                  ...p,
-                  is_liked: false,
-                  like_count: p.like_count - 2,
-                };
-              }
-              return p;
-            }),
-          );
+          updateLikes("remove", true)
         }
-        // Update the list of users, who liked the picture
-        setFullPictureInfo((prev) =>
-          prev.map((p) => {
-            if (p.id === data.id) {
-              let updatedUsers: typeof p.liked_users;
-              if (result.data.action === "added") {
-                // Add user if not already in the list
-                const exists = p.liked_users.some((u) => u.id == user.id);
-                updatedUsers = exists
-                  ? p.liked_users
-                  : [...p.liked_users, user];
-              } else {
-                // Remove user from the list
-                updatedUsers = p.liked_users.filter((u) => u.id != user.id);
-              }
-
-              return {
-                ...p,
-                liked_users: updatedUsers,
-              };
-            }
-            return p;
-          }),
-        );
       },
       500,
       true,
