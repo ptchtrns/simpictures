@@ -214,7 +214,8 @@ export default function PictureView({
   }, [data]);
 
   const handleDoubleClick = () => {
-    if(!isLiked) handleLikeClick.current?.()
+    if(!user) return;
+    if(!isLiked) handleLikeClick.current?.();
     setShowHeart(true);
 
     // Hide the heart after animation

@@ -54,6 +54,7 @@ const ImageFullscreen = ({
 
     setFullscreenScale((oldScale) => {
       const newScale = clamp(oldScale + delta, 0.9, 2.5);
+      if(newScale == 0.9 || newScale == 2.5) return newScale
 
       setDragOffset((oldOffset) => {
         const scaleChange = newScale / oldScale;
@@ -67,10 +68,10 @@ const ImageFullscreen = ({
           newOffset = {
             x:
               (oldOffset.x - (mouseX - window.innerWidth / 2)) * scaleChange +
-              (mouseX - window.innerWidth / 2) * 0.9999,
+              (mouseX - window.innerWidth / 2) * 0.999,
             y:
               (oldOffset.y - (mouseY - window.innerHeight / 2)) * scaleChange +
-              (mouseY - window.innerHeight / 2) * 0.9999,
+              (mouseY - window.innerHeight / 2) * 0.999,
           };
         } else {
           // zooming out or normal — keep image roughly centered
@@ -218,10 +219,10 @@ const ImageFullscreen = ({
               newOffset = {
                 x:
                   (oldOffset.x - (midpoint.x - window.innerWidth / 2)) * scaleRatio +
-                  (midpoint.x - window.innerWidth / 2) * 0.9999,
+                  (midpoint.x - window.innerWidth / 2) * 0.999,
                 y:
                   (oldOffset.y - (midpoint.y - window.innerHeight / 2)) * scaleRatio +
-                  (midpoint.y - window.innerHeight / 2) * 0.9999,
+                  (midpoint.y - window.innerHeight / 2) * 0.999,
               };
             } else {
               // zooming out or normal — keep centered

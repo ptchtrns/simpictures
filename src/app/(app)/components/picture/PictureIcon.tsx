@@ -23,6 +23,8 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
       onClick={(e: MouseEvent<HTMLAnchorElement>) => {
         if (e.button === 0) {
           e.preventDefault();
+          e.stopPropagation();
+          e.nativeEvent.stopImmediatePropagation();
           setIsOpen(true);
           setCurrentPicture(data.id);
           setCurrentPictureUuid(data.preview_uuid);
