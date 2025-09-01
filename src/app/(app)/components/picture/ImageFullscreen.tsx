@@ -54,34 +54,41 @@ const ImageFullscreen = ({
 
     setFullscreenScale((oldScale) => {
       const newScale = clamp(oldScale + delta, 0.9, 2.5);
-      if (newScale === 0.9 || newScale === 2.45) return newScale;
+      if (newScale == 0.9 || newScale == 2.5) return newScale;
 
       setDragOffset((oldOffset) => {
         const scaleChange = newScale / oldScale;
         const mouseX = e.clientX;
         const mouseY = e.clientY;
 
-        const relMouseX = mouseX - window.innerWidth / 2;
-        const relMouseY = mouseY - window.innerHeight / 2;
-
         let newOffset;
 
         if (newScale > 1) {
-          // exact math: keep cursor point stationary
+          // zooming in — keep cursor point stationary
           newOffset = {
-            x: oldOffset.x * scaleChange + relMouseX * (1 - scaleChange),
-            y: oldOffset.y * scaleChange + relMouseY * (1 - scaleChange),
+            x:
+              (oldOffset.x - (mouseX - window.innerWidth / 2)) * scaleChange +
+              (mouseX - window.innerWidth / 2) * 0.999,
+            y:
+              (oldOffset.y - (mouseY - window.innerHeight / 2)) * scaleChange +
+              (mouseY - window.innerHeight / 2) * 0.999,
           };
         } else {
-          // zooming out to ≤ 1 — recenter
+          // zooming out or normal — keep image roughly centered
           newOffset = { x: 0, y: 0 };
         }
 
         // clamp newOffset so image never leaves viewport
         if (imageRef.current) {
           const rect = imageRef.current.getBoundingClientRect();
-          const maxX = Math.max(0, (rect.width * newScale - window.innerWidth) / 2);
-          const maxY = Math.max(0, (rect.height * newScale - window.innerHeight) / 2);
+          const maxX = Math.max(
+            0,
+            (rect.width * newScale - window.innerWidth) / 2,
+          );
+          const maxY = Math.max(
+            0,
+            (rect.height * newScale - window.innerHeight) / 2,
+          );
           newOffset.x = clamp(newOffset.x, -maxX, maxX);
           newOffset.y = clamp(newOffset.y, -maxY, maxY);
         }
@@ -209,14 +216,16 @@ const ImageFullscreen = ({
 
               if (newScale > 1) {
                 // zooming in — keep pinch midpoint stationary
-                const relMidX = midpoint.x - window.innerWidth / 2;
-                const relMidY = midpoint.y - window.innerHeight / 2;
-
                 newOffset = {
-                  x: oldOffset.x * scaleRatio + relMidX * (1 - scaleRatio),
-                  y: oldOffset.y * scaleRatio + relMidY * (1 - scaleRatio),
+                  x:
+                    (oldOffset.x - (midpoint.x - window.innerWidth / 2)) *
+                      scaleRatio +
+                    (midpoint.x - window.innerWidth / 2) * 0.999,
+                  y:
+                    (oldOffset.y - (midpoint.y - window.innerHeight / 2)) *
+                      scaleRatio +
+                    (midpoint.y - window.innerHeight / 2) * 0.999,
                 };
-
               } else {
                 // zooming out or normal — keep centered
                 newOffset = { x: 0, y: 0 };
