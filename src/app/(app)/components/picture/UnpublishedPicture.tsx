@@ -162,7 +162,7 @@ export default function UnpublishedPictureView({
           <>
             {cancelled ? (
               <div
-                className={`w-full relative background-color-secondary aspect-[16/9] rounded-[14px]`}
+                className={`w-full relative background-color-secondary aspect-[16/9] rounded-[11px]`}
               ></div>
             ) : (
               <ImageDisplay

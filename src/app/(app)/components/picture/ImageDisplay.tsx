@@ -16,6 +16,7 @@ export default function ImageDisplay({
   onClick,
   onDoubleClick,
   showHeart = false,
+  className,
 }: {
   image: string;
   alt: string;
@@ -28,6 +29,7 @@ export default function ImageDisplay({
   onClick?: (e: MouseEvent | TouchEvent) => void;
   onDoubleClick?: (e: MouseEvent | TouchEvent) => void;
   showHeart?: boolean;
+  className?: string;
 }) {
   const src = `https://d1ikoftgz8tdc3.cloudfront.net/${image}.jpg`;
 
@@ -46,7 +48,7 @@ export default function ImageDisplay({
 
   return (
     <div
-      className={`w-full relative ${onClick && "cursor-pointer"}`}
+      className={`w-full relative ${onClick && "cursor-pointer"} ${className}`}
       style={{ aspectRatio: aspectRatio }}
       ref={imageDisplayRef}
     >

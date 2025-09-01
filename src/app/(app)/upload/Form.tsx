@@ -201,6 +201,14 @@ export default function UploadForm() {
     if (step === 5) router.push("/picture/preview/" + state.preview_uuid);
   }, [step, router, state.preview_uuid]);
 
+  useEffect(() => {
+    if(isPending)
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+  }, [isPending])
+
   return (
     <UploadContext.Provider
       value={{
@@ -220,7 +228,10 @@ export default function UploadForm() {
         inputRef,
       }}
     >
-      <div className="block-element with-border grow flex flex-col">
+      <div className="block-element with-border grow flex flex-col relative">
+        <div className={`${isPending ? "block" : "hidden"} with-rounded absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-600/75 dark:bg-sp-gray-600/75 z-10 flex items-center justify-center`}>
+          <LoadingAnimationCircle />
+        </div>
         <form
           onSubmit={(e) => {
             handleSubmit(e, formAction);

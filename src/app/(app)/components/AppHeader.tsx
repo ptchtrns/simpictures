@@ -68,6 +68,7 @@ import viewChangelog from "@/app/actions/user/viewChangelog";
 import { NotificationImage } from "../notifications/NotificationsPage";
 import { useAppState } from "@/store/headerState";
 import axios from "axios";
+import { Notification } from "@/lib/types/Notification";
 
 /**
  *
@@ -110,6 +111,43 @@ export default function AppHeader() {
     useContext(NotificationContext);
   const { themeState, setThemeState } = useContext(ThemeContext);
   const { user } = useContext(AuthContext);
+  const [notificationsReadPending, setNotificationsReadPending] = useState(false)
+  
+  const readNotificationsHandler = async () => {
+    if(notificationCount == 0) return;
+    setNotificationsReadPending(true)
+    await axios.post(
+      `/api/v1/notifications/view`
+    );
+    setNotifications(
+      (prevNotifications) =>
+        prevNotifications &&
+        prevNotifications.map((prevNotification) => ({
+          ...prevNotification,
+          seen: new Date(),
+        })),
+    );
+    setNotificationsReadPending(false);
+  }
+
+  const readNotificationHandler = async (notification: Notification) => {
+    if (notification.seen) return;
+    await axios.post(
+      `/api/v1/notifications/view`,
+      {
+        id: notification.id
+      }
+    );
+    setNotifications(
+      (prevNotifications) =>
+        prevNotifications &&
+        prevNotifications.map((prevNotification) =>
+          prevNotification.id === notification.id
+            ? { ...prevNotification, seen: new Date() }
+            : prevNotification,
+        ),
+    );
+  }
 
   const [changelogViewed, setChangelogViewed] = useState(true);
   const [changelogModal, setChangelogModal] = useState(false);
@@ -370,23 +408,14 @@ export default function AppHeader() {
                 {notificationCount} unread notifications
               </Link>
             </div>
-            <SmallRoundedButton
-              icon={faEye}
-              className="!bg-transparent"
-              onClick={async () => {
-                await axios.post(
-                  `/api/v1/notifications/view`
-                );
-                setNotifications(
-                  (prevNotifications) =>
-                    prevNotifications &&
-                    prevNotifications.map((prevNotification) => ({
-                      ...prevNotification,
-                      seen: new Date(),
-                    })),
-                );
-              }}
-            />
+            {!notificationsReadPending ?
+              <SmallRoundedButton
+                icon={faEye}
+                onClick={readNotificationsHandler}
+                className="!bg-transparent"
+              /> : 
+              <SmallLoadingAnimationCircle />
+            }
             <SmallRoundedButtonLink
               icon={faGear}
               href="/settings/notifications/"
@@ -422,43 +451,12 @@ export default function AppHeader() {
                   onClick={async (e) => {
                     e.preventDefault();
                     setNotificationsMenu(false);
-                    if (!notification.seen) {
-                      await axios.post(
-                        `/api/v1/notifications/view`,
-                        {
-                          id: notification.id
-                        }
-                      );
-                      setNotifications(
-                        (prevNotifications) =>
-                          prevNotifications &&
-                          prevNotifications.map((prevNotification) =>
-                            prevNotification.id === notification.id
-                              ? { ...prevNotification, seen: new Date() }
-                              : prevNotification,
-                          ),
-                      );
-                    }
+                    readNotificationHandler(notification)
                     router.push(notification.link);
                   }}
                   onMouseDown={async (e) => {
-                    if (e.button === 1 && !notification.seen) {
-                      await axios.post(
-                        `/api/v1/notifications/view`,
-                        {
-                          id: notification.id
-                        }
-                      );
-                      setNotifications(
-                        (prevNotifications) =>
-                          prevNotifications &&
-                          prevNotifications.map((prevNotification) =>
-                            prevNotification.id === notification.id
-                              ? { ...prevNotification, seen: new Date() }
-                              : prevNotification,
-                          ),
-                      );
-                    }
+                    if (e.button != 1) return;
+                    readNotificationHandler(notification)
                   }}
                 >
                   {notification.image && (

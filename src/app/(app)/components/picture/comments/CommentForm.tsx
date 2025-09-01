@@ -62,7 +62,7 @@ export default function CommentForm({
 
   const { themeState } = useContext(ThemeContext);
 
-  const [state, formAction] = useActionState(createEditComment, initialState);
+  const [state, formAction, isPending] = useActionState(createEditComment, initialState);
   const [commentValue, setCommentValue] = useState("");
   const [emojiPickerVisible, setEmojiPickerVisible] = useState(false);
 
@@ -260,7 +260,9 @@ export default function CommentForm({
               />
             </motion.div>
           )}
-          <button className="text-sp-blue-400 p-4">
+          <button
+            className="text-sp-blue-400 disabled:text-sp-gray-400 p-4"
+            disabled={isPending}>
             <FontAwesomeIcon icon={faPaperPlane} />
           </button>
         </div>

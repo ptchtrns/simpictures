@@ -7,6 +7,8 @@ import { MouseEvent, useContext } from "react";
 import Link from "next/link";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
 import { useInViewAnimation } from "@/lib/useInViewAnimation";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faMedal } from "@fortawesome/free-solid-svg-icons";
 
 const PictureIcon = ({ data }: { data: PictureListItem }) => {
   const previewHash = data.preview_hash;
@@ -31,18 +33,22 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
         }
       }}
       ref={inViewRef}
-      className={`block w-full with-rounded outline-none border ${data.moderation_status === "rejected" ? "border-sp-red-400" : "border-sp-gray-200 dark:border-sp-gray-600"} ${data.is_highlighted && "shadow-[0_0_12px_rgba(250,204,21,1)]"} block-element ${modalsInSwitch && `transition-all duration-500 ease-out ${inViewVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`} focus-visible:ring-4`}
+      className={`block w-full with-rounded outline-none border ${data.moderation_status === "rejected" ? "border-sp-red-400" : "border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500"} group block-element ${modalsInSwitch && `transition-all duration-500 ease-out ${inViewVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`} focus-visible:ring-4`}
       data-id={data.id}
     >
-      <ImageDisplay
-        image={data.image}
-        alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.username}`}
-        aspectRatio={data.aspect_ratio}
-        previewHash={dataURL}
-        quality={5}
-      />
-      <div className="flex gap-2 px-3 p-1">
-        <span className="text-sm text-color-secondary">by {data.username}</span>
+      <div className="overflow-hidden rounded-[11px]">
+        <ImageDisplay
+          image={data.image}
+          alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.username}`}
+          aspectRatio={data.aspect_ratio}
+          previewHash={dataURL}
+          quality={5}
+          className="group-hover:scale-[102.5%] transition-all duration-[800ms] ease-out"
+        />
+      </div>
+      <div className="flex items-center gap-2 px-3 p-1">
+        <span className="text-sm text-color-secondary grow">by {data.username}</span>
+        {data.is_highlighted && <FontAwesomeIcon icon={faMedal} className="text-sp-gold" />}
       </div>
     </Link>
   );
