@@ -154,10 +154,16 @@ export default function PictureView({
     setFullPictureInfo(prev =>
       prev.map(p => {
         if (p.id === id) {
+          const currentUser = {
+            id: user.id,
+            username: user.username,
+            pfp: user.pfp,
+            pfp_preview_hash: user.pfp_preview_hash,
+          }
           const updatedUsers =
             action === "add"
-              ? [...new Set([...p.liked_users, user])]
-              : p.liked_users.filter(u => u.id !== user.id);
+              ? [...new Set([...p.liked_users, currentUser])]
+              : p.liked_users.filter(u => u.id !== currentUser.id);
           return {
             ...p,
             is_liked: action === "add",
@@ -198,8 +204,7 @@ export default function PictureView({
       500,
       true,
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+  }, [data, user]);
 
   const handleDoubleClick = () => {
     if (!user) return;
