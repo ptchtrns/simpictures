@@ -162,7 +162,10 @@ export default function PictureView({
           }
           const updatedUsers =
             action === "add"
-              ? [...new Set([...p.liked_users, currentUser])]
+              ? [
+                  ...p.liked_users.filter(u => u.id !== currentUser.id),
+                  currentUser,
+                ]
               : p.liked_users.filter(u => u.id !== currentUser.id);
           return {
             ...p,
