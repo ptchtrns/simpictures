@@ -153,7 +153,7 @@ export default function PictureView({
 
     setFullPictureInfo(prev =>
       prev.map(p => {
-        if (p.id === id) {
+        if (p.id == id) {
           const currentUser = {
             id: user.id,
             username: user.username,
