@@ -9,8 +9,8 @@ const Nikolai = () => {
                 <Image 
                     src="https://dsnlhrsdkgpnq.cloudfront.net/about_lisandro.jpg" 
                     alt="Lisandro" 
-                    width={100} 
-                    height={100} 
+                    width={500} 
+                    height={500} 
                     className="w-1/2 mt-2 sm:w-full sm:mt-5 with-rounded object-cover aspect-square"
                     placeholder="blur"
                     blurDataURL={blurHashToDataURL("UVF=N,D+%eRQ~UIpxtR+E1t7jGt6Rjt6IVof")} // Generate it here https://rtcd.io/image-blurhash/
