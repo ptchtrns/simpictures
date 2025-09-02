@@ -12,6 +12,9 @@ export default function AppFooter() {
             <Link href="/docs/about" className="whitespace-nowrap">
               About
             </Link>
+            <Link href="/docs/faq" className="whitespace-nowrap">
+              FAQ
+            </Link>
             <Link href="/docs/guidelines" className="whitespace-nowrap">
               Guidelines
             </Link>
