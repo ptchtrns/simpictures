@@ -85,6 +85,10 @@ export default function PictureView({
   const [data, setData] = useState<pgFullPicture | null>();
   const [likesNumber, setLikesNumber] = useState<number>(0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
+  const isLikedRef = useRef(false);
+    useEffect(() => {
+    isLikedRef.current = isLiked;
+  }, [isLiked]);
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [confirmHighlightModal, setConfirmHighlightModal] =
@@ -120,7 +124,7 @@ export default function PictureView({
     const fetch = async () => {
       const pictureInfo = fullPictureInfo.find((p) => p.id == id);
       if (pictureInfo) {
-        setLikesNumber(pictureInfo.like_count ? pictureInfo.like_count : 0);
+        setLikesNumber(pictureInfo.like_count ? Number(pictureInfo.like_count) : 0);
         setData(pictureInfo);
         setIsLiked(pictureInfo.is_liked);
         setIsHighlighted(pictureInfo.is_highlighted);
@@ -144,45 +148,29 @@ export default function PictureView({
 
   const updateLikes = (action: "add" | "remove", flip?: boolean) => {
     if (!user) return;
-    const currentLikesNumber = likesNumber;
-    if (action == "add") {
-      setIsLiked(true);
-      setLikesNumber(Number(currentLikesNumber) + (flip ? 2 : 1));
-      setFullPictureInfo((prev) =>
-        prev.map((p) => {
-          if (p.id == id) {
-            const exists = p.liked_users.some((u) => u.id == user.id);
-            const updatedUsers = exists
-              ? p.liked_users
-              : [...p.liked_users, user];
-            return {
-              ...p,
-              is_liked: true,
-              like_count: Number(currentLikesNumber) + (flip ? 2 : 1),
-              liked_users: updatedUsers,
-            };
-          }
-          return p;
-        }),
-      );
-    } else if (action == "remove") {
-      setIsLiked(false);
-      setLikesNumber(Number(currentLikesNumber) - (flip ? 2 : 1));
-      setFullPictureInfo((prev) =>
-        prev.map((p) => {
-          if (p.id == id) {
-            const updatedUsers = p.liked_users.filter((u) => u.id != user.id);
-            return {
-              ...p,
-              is_liked: false,
-              like_count: Number(currentLikesNumber) - (flip ? 2 : 1),
-              liked_users: updatedUsers,
-            };
-          }
-          return p;
-        }),
-      );
-    }
+
+    setLikesNumber(prev => action === "add" ? prev + (flip ? 2 : 1) : prev - (flip ? 2 : 1));
+
+    setFullPictureInfo(prev =>
+      prev.map(p => {
+        if (p.id === id) {
+          const updatedUsers =
+            action === "add"
+              ? [...new Set([...p.liked_users, user])]
+              : p.liked_users.filter(u => u.id !== user.id);
+          return {
+            ...p,
+            is_liked: action === "add",
+            like_count: action === "add"
+              ? (p.like_count ?? 0) + (flip ? 2 : 1)
+              : (p.like_count ?? 0) - (flip ? 2 : 1),
+            liked_users: updatedUsers,
+          };
+        }
+        return p;
+      })
+    );
+    setIsLiked(action === "add");
   };
 
   useEffect(() => {
@@ -190,7 +178,7 @@ export default function PictureView({
       async () => {
         if (!data || !user) return;
         // Set assumed like info
-        const assumedIsLikeAdded = !isLiked;
+        const assumedIsLikeAdded = !isLikedRef.current;
         updateLikes(assumedIsLikeAdded ? "add" : "remove");
         // Make request
         const result = await axios.post<{ action: "removed" | "added" }>(

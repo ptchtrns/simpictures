@@ -180,7 +180,7 @@ const ImageFullscreen = ({
             <TransformComponent>
               <div
                 ref={imageRef}
-                className="w-screen h-screen flex justify-center items-center p-0 sm:p-4 box-border"
+                className="w-screen h-screen flex justify-center items-center p-0.5 sm:p-4 box-border"
               >
                 <ImageDisplay
                   image={image}
