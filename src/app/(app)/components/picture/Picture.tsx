@@ -146,43 +146,40 @@ export default function PictureView({
 
   const handleLikeClick = useRef<() => void>(null);
 
-  const updateLikes = (action: "add" | "remove", flip?: boolean) => {
-    if (!user) return;
-
-    setLikesNumber(prev => action === "add" ? prev + (flip ? 2 : 1) : prev - (flip ? 2 : 1));
-
-    setFullPictureInfo(prev =>
-      prev.map(p => {
-        if (p.id == id) {
-          const currentUser = {
-            id: user.id,
-            username: user.username,
-            pfp: user.pfp,
-            pfp_preview_hash: user.pfp_preview_hash,
-          }
-          const updatedUsers =
-            action === "add"
-              ? [
-                  ...p.liked_users.filter(u => u.id !== currentUser.id),
-                  currentUser,
-                ]
-              : p.liked_users.filter(u => u.id !== currentUser.id);
-          return {
-            ...p,
-            is_liked: action === "add",
-            like_count: action === "add"
-              ? Number(p.like_count ?? 0) + (flip ? 2 : 1)
-              : Number(p.like_count ?? 0) - (flip ? 2 : 1),
-            liked_users: updatedUsers,
-          };
-        }
-        return p;
-      })
-    );
-    setIsLiked(action === "add");
-  };
-
   useEffect(() => {
+    const updateLikes = (action: "add" | "remove", flip?: boolean) => {
+      if (!user) return;
+  
+      setLikesNumber(prev => action === "add" ? prev + (flip ? 2 : 1) : prev - (flip ? 2 : 1));
+  
+      setFullPictureInfo(prev =>
+        prev.map(p => {
+          if (p.id == id) {
+            const currentUser = {
+              id: user.id,
+              username: user.username,
+              pfp: user.pfp,
+              pfp_preview_hash: user.pfp_preview_hash,
+            }
+            const updatedUsers =
+              action === "add"
+                ? [...p.liked_users.filter(u => u.id != currentUser.id), currentUser]
+                : p.liked_users.filter(u => u.id != currentUser.id);
+  
+            const delta = flip ? 2 : 1;
+            return {
+              ...p,
+              is_liked: action === "add",
+              like_count: Number(p.like_count ?? 0) + (action === "add" ? delta : -delta),
+              liked_users: updatedUsers,
+            };
+          }
+          return p;
+        })
+      );
+      setIsLiked(action === "add");
+    };
+
     handleLikeClick.current = debounce(
       async () => {
         if (!data || !user) return;
@@ -207,7 +204,7 @@ export default function PictureView({
       500,
       true,
     );
-  }, [data, user]);
+  }, [data, user, id, setFullPictureInfo]);
 
   const handleDoubleClick = () => {
     if (!user) return;
