@@ -168,8 +168,8 @@ export default function PictureView({
             ...p,
             is_liked: action === "add",
             like_count: action === "add"
-              ? (p.like_count ?? 0) + (flip ? 2 : 1)
-              : (p.like_count ?? 0) - (flip ? 2 : 1),
+              ? Number(p.like_count ?? 0) + (flip ? 2 : 1)
+              : Number(p.like_count ?? 0) - (flip ? 2 : 1),
             liked_users: updatedUsers,
           };
         }
