@@ -206,12 +206,12 @@ export default function UnpublishedPictureView({
                         </div>
                       </Link>
                     </div>
-                    <div className="flex flex-row w-full my-0 justify-end gap-4">
+                    <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
                       {!cancelled && (
                         <>
                           {data.moderation_status !== "rejected" && (
                             <div
-                              className="flex items-center cursor-pointer group gap-1"
+                              className="flex items-center cursor-pointer group gap-1 shrink-0"
                               onClick={() => {
                                 setAttributionModal(true);
                               }}
@@ -223,7 +223,7 @@ export default function UnpublishedPictureView({
                             </div>
                           )}
                           <div
-                            className="flex items-center cursor-pointer group gap-1"
+                            className="flex items-center cursor-pointer group gap-1 shrink-0"
                             onClick={() => {
                               navigator.clipboard.writeText(data.id.toString());
                             }}
@@ -234,7 +234,7 @@ export default function UnpublishedPictureView({
                             </span>
                           </div>
                           <div
-                            className="flex items-center cursor-pointer group gap-1"
+                            className="flex items-center cursor-pointer group gap-1 shrink-0"
                             onClick={() =>
                               cancelPicture(id.toString()).then(() => {
                                 setCancelled(true);

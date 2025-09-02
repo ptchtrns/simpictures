@@ -159,7 +159,7 @@ export default function PicturePreviewView({
               <div className="px-6 py-4">
                 <div className="relative">
                   {!cancelled && (
-                    <div className="flex flex-row w-full my-0 justify-end gap-4">
+                    <div className="flex flex-col sm:flex-row">
                       <div className="w-full">
                         <Link
                           href={`/member/${data.user_username}`}
@@ -189,35 +189,37 @@ export default function PicturePreviewView({
                           </div>
                         </Link>
                       </div>
-                      <div className="flex flex-row w-full my-0 justify-end">
-                        <div
-                          className="flex items-center cursor-pointer group gap-1"
-                          onClick={() => {
-                            setAttributionModal(true);
-                          }}
-                        >
-                          <RoundedButton icon={faShare} />
-                          <span className="leading-10 text-color-secondary select-none px-1 text-sm">
-                            Share
-                          </span>
+                      <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
+                        <div className="flex flex-row w-full my-0 justify-end">
+                          <div
+                            className="flex items-center cursor-pointer group gap-1"
+                            onClick={() => {
+                              setAttributionModal(true);
+                            }}
+                          >
+                            <RoundedButton icon={faShare} />
+                            <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                              Share
+                            </span>
+                          </div>
                         </div>
+                        {(user?.username == data.user_username ||
+                          user?.status == "moderator") && (
+                          <div
+                            className="flex items-center cursor-pointer group gap-1"
+                            onClick={() =>
+                              cancelPicture(id.toString()).then(() => {
+                                setCancelled(true);
+                              })
+                            }
+                          >
+                            <RoundedButton icon={faXmark} />
+                            <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                              Cancel
+                            </span>
+                          </div>
+                        )}
                       </div>
-                      {(user?.username == data.user_username ||
-                        user?.status == "moderator") && (
-                        <div
-                          className="flex items-center cursor-pointer group gap-1"
-                          onClick={() =>
-                            cancelPicture(id.toString()).then(() => {
-                              setCancelled(true);
-                            })
-                          }
-                        >
-                          <RoundedButton icon={faXmark} />
-                          <span className="leading-10 text-color-secondary select-none px-1 text-sm">
-                            Cancel
-                          </span>
-                        </div>
-                      )}
                     </div>
                   )}
                 </div>
