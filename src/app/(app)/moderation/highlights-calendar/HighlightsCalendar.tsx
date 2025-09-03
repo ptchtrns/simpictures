@@ -38,16 +38,28 @@ const WeekRow = ({
     const menuButtonRef = useRef(null);
     const menuRef = useRef(null);
     useClickOutside(() => setShowMenu(false), [menuButtonRef, menuRef]);
+    // 🔒 Lock if week ended less than 14 days ago
+    const now = new Date();
+    const twoWeeksAgo = new Date();
+    twoWeeksAgo.setUTCDate(now.getUTCDate() - 14);
+
+    const isLockedWeek = week.end < now;
     return (
-        <tr key={`${week.year}-${week.week_number}`} className="first:bg-sp-blue-500">
-            <td className="border border-gray-300 px-3 py-1">{week.year}</td>
-            <td className="border border-gray-300 px-3 py-1">{week.week_number}</td>
-            <td className="border border-gray-300 px-3 py-1">{week.start.toISOString().slice(0, 10)}</td>
-            <td className="border border-gray-300 px-3 py-1">{week.end.toISOString().slice(0, 10)}</td>
-            <td className="border border-gray-300 px-3 py-1">
+        <tr
+            key={`${week.year}-${week.week_number}`}
+            className={
+                new Date() >= week.start && new Date() <= week.end
+                ? "bg-sp-blue-500/80"
+                : week.moderator_id && !isLockedWeek ? "bg-sp-green-400/80" : isLockedWeek ? "bg-sp-gray-300 dark:bg-sp-gray-600" : ""
+            }>
+            <td className="border border-sp-gray-500 px-3 py-1">{week.year}</td>
+            <td className="border border-sp-gray-500 px-3 py-1">{week.week_number}</td>
+            <td className="border border-sp-gray-500 px-3 py-1">{week.start.toISOString().slice(0, 10)}</td>
+            <td className="border border-sp-gray-500 px-3 py-1">{week.end.toISOString().slice(0, 10)}</td>
+            <td className="border border-sp-gray-500 px-3 py-1">
                 {!week.moderator_id ?
                 <div className="relative">
-                    <button onClick={() => {setShowMenu(true)}} ref={menuButtonRef} className="hover:bg-sp-blue-500 p-2">Assign</button>
+                    <button onClick={() => {setShowMenu(true)}} ref={menuButtonRef} className="hover:enabled:bg-sp-blue-500 p-2" disabled={isLockedWeek}>Assign</button>
                     <StyledDropwdownMenu showMenu={showMenu} setShowMenu={setShowMenu} ref={menuRef}>
                         {moderators.map((moderator) => (
                             <button
@@ -93,7 +105,8 @@ const WeekRow = ({
                     </StyledDropwdownMenu>
                 </div> :
                 <button
-                    className="w-full p-2 text-left hover:bg-sp-red-400 inline-flex items-center gap-2"
+                    className="w-full p-2 text-left hover:enabled:bg-sp-red-400 hover:text-white inline-flex items-center gap-2"
+                    disabled={isLockedWeek}
                     onClick={async () => {
                         await axios.delete("/api/v1/moderation/highlights-calendar", {
                             data: {
@@ -152,7 +165,7 @@ const HighlightsCalendar = () => {
                 // 2️⃣ Generate weeks
                 const now = new Date();
                 const utcNow = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-                const years = [utcNow.getUTCFullYear(), utcNow.getUTCFullYear() + 1];
+                const years = [utcNow.getUTCFullYear() - 1, utcNow.getUTCFullYear(), utcNow.getUTCFullYear() + 1];
                 const weeksArray: Week[] = [];
 
                 for (const year of years) {
@@ -161,25 +174,28 @@ const HighlightsCalendar = () => {
                     let weekNumber = 1;
 
                     while (d.getUTCFullYear() === year) {
-                    const startOfWeek = new Date(d);
-                    const endOfWeek = new Date(d);
-                    endOfWeek.setUTCDate(d.getUTCDate() + 6);
+                        const startOfWeek = new Date(d);
+                        const endOfWeek = new Date(d);
+                        endOfWeek.setUTCDate(d.getUTCDate() + 6);
 
-                    if (endOfWeek >= utcNow) {
-                        weeksArray.push({
-                        year,
-                        week_number: weekNumber,
-                        start: startOfWeek,
-                        end: endOfWeek,
-                        moderator_id: null,
-                        username: null,
-                        pfp: null,
-                        pfp_preview_hash: null,
-                        });
-                    }
+                        const twoWeeksAgo = new Date(utcNow);
+                        twoWeeksAgo.setUTCDate(twoWeeksAgo.getUTCDate() - 14);
 
-                    d.setUTCDate(d.getUTCDate() + 7);
-                    weekNumber++;
+                        if (endOfWeek >= twoWeeksAgo) {
+                            weeksArray.push({
+                                year,
+                                week_number: weekNumber,
+                                start: startOfWeek,
+                                end: endOfWeek,
+                                moderator_id: null,
+                                username: null,
+                                pfp: null,
+                                pfp_preview_hash: null,
+                            });
+                        }
+
+                        d.setUTCDate(d.getUTCDate() + 7);
+                        weekNumber++;
                     }
                 }
 
@@ -216,14 +232,14 @@ const HighlightsCalendar = () => {
         <div>
             <h1 className="mb-6 mt-6 block">Highlights calendar</h1>
             <p className="mb-4 mt-3 block">Here you can schedule the weeks you wish to handle highlights.</p>
-            <table className="table-auto border-collapse border border-gray-300">
+            <table className="table-auto border-collapse border border-sp-gray-500">
                 <thead>
                 <tr>
-                    <th className="border border-gray-300 px-3 py-1">Year</th>
-                    <th className="border border-gray-300 px-3 py-1">Week</th>
-                    <th className="border border-gray-300 px-3 py-1">Start</th>
-                    <th className="border border-gray-300 px-3 py-1">End</th>
-                    <th className="border border-gray-300 px-3 py-1">Moderator</th>
+                    <th className="border border-sp-gray-500 px-3 py-1">Year</th>
+                    <th className="border border-sp-gray-500 px-3 py-1">Week</th>
+                    <th className="border border-sp-gray-500 px-3 py-1">Start</th>
+                    <th className="border border-sp-gray-500 px-3 py-1">End</th>
+                    <th className="border border-sp-gray-500 px-3 py-1">Moderator</th>
                 </tr>
                 </thead>
                 <tbody>

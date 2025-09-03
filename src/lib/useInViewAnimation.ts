@@ -14,7 +14,7 @@ export function useInViewAnimation<T extends HTMLElement>() {
           observer.disconnect();
         }
       },
-      { threshold: 0.1 },
+      { threshold: 0.02 },
     );
 
     observer.observe(ref.current);
