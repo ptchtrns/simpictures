@@ -69,7 +69,7 @@ export default async function Page({
           />
         </div>
         <div className="flex flex-col md:flex-row mt-4 align-top">
-          <div className="w-64 flex-shrink-0 block">
+          <div className="w-48 xl:w-64 flex-shrink-0 block">
             <Link
               href={
                 process.env.NEXT_PUBLIC_APP_AVAILABLE === "TRUE"
@@ -104,7 +104,7 @@ export default async function Page({
               </div>
             </Link>
           </div>
-          <div className="grow">
+          <div className="grow min-w-0">
             <h1 className="mt-6 md:mt-8">{article.title}</h1>
             <span className="text-color-secondary mt-3 block">{time.text}</span>
             <article>
