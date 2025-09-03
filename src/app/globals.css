@@ -13,7 +13,7 @@
 }
 
 body {
-  @apply dark:bg-bw0 bg-bw6;
+  @apply dark:bg-sp-gray-900 bg-sp-gray-100;
 }
 
 h1 {
@@ -48,7 +48,7 @@ ul {
 }
 
 .custom-checkbox input:checked + .custom-checkbox-box {
-  @apply border-bd1 bg-bmain;
+  @apply border-sp-blue-500 bg-sp-blue-400;
   background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M12.207 4.793a1 1 0 00-1.414-1.414l-4.586 4.586-1.793-1.793a1 1 0 00-1.414 1.414l2.5 2.5a1 1 0 001.414 0l5.293-5.293z" fill="white"/%3E%3C/svg%3E');
   background-size: 1rem;
   background-position: center;
@@ -56,7 +56,7 @@ ul {
 }
 
 .custom-radio input:checked + .custom-radio-box {
-  @apply border-bd1 bg-bmain;
+  @apply border-sp-blue-500 bg-sp-blue-400;
   background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"%3E%3Ccircle cx="8" cy="8" r="5" fill="white"/%3E%3C/svg%3E');
   background-size: 0.75rem;
   background-position: center;
@@ -92,31 +92,31 @@ ul {
 }
 
 .block-element {
-  @apply bg-white dark:bg-bw1 rounded-xl overflow-visible;
+  @apply bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible;
 }
 
 .btn-round {
-  @apply rounded-full w-10 h-10 relative text-bw2 dark:text-bw3 hover:text-bw0 dark:hover:text-bw4 group-hover:text-bw0 dark:group-hover:text-bw4 align-top;
+  @apply rounded-full w-10 h-10 relative text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-900 dark:hover:text-sp-gray-300 group-hover:text-sp-gray-900 dark:group-hover:text-sp-gray-300 align-top;
 }
 
 .btn-round-sm {
-  @apply rounded-full w-8 h-8 relative text-bw2 dark:text-bw3 hover:text-bw0 dark:hover:text-bw4 group-hover:text-bw0 dark:group-hover:text-bw4 align-top;
+  @apply rounded-full w-8 h-8 relative text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-900 dark:hover:text-sp-gray-300 group-hover:text-sp-gray-900 dark:group-hover:text-sp-gray-300 align-top;
 }
 
 .btn-round-normal {
-  @apply bg-bw6 hover:bg-bw6 dark:bg-bw0half dark:hover:bg-bw0half;
+  @apply bg-sp-gray-100 hover:bg-sp-gray-100 dark:bg-sp-gray-800 dark:hover:bg-sp-gray-800;
 }
 
 .btn-round-sm-normal {
-  @apply bg-bw6 hover:bg-bw6 dark:bg-bw1 dark:hover:bg-bw1;
+  @apply bg-sp-gray-100 hover:bg-sp-gray-100 dark:bg-sp-gray-700 dark:hover:bg-sp-gray-700;
 }
 
 .btn-round-contrast {
-  @apply bg-white hover:bg-white dark:bg-bw1 dark:hover:bg-bw1;
+  @apply bg-white hover:bg-white dark:bg-sp-gray-700 dark:hover:bg-sp-gray-700;
 }
 
 .btn-round-sm-contrast {
-  @apply bg-white hover:bg-white dark:bg-bw1 dark:hover:bg-bw1;
+  @apply bg-white hover:bg-white dark:bg-sp-gray-700 dark:hover:bg-sp-gray-700;
 }
 
 .btn {
@@ -139,74 +139,74 @@ ul {
 }
 
 .btn-blue {
-  @apply bg-bmain text-white;
+  @apply bg-sp-blue-400 text-white;
 }
 
 .btn-blue:active {
-  @apply bg-bd1;
+  @apply bg-sp-blue-500;
 }
 
 .btn-blue[aria-disabled="true"] {
-  @apply bg-bb1 !cursor-default;
+  @apply bg-sp-blue-300 !cursor-default;
 }
 
 .btn-red {
-  @apply bg-red text-white;
+  @apply bg-sp-red-400 text-white;
 }
 
 .btn-red:active {
-  @apply bg-redder;
+  @apply bg-sp-red-400;
 }
 
 .btn-red[aria-disabled="true"] {
-  @apply bg-red;
+  @apply bg-sp-red-400;
 }
 
 .btn-green {
-  @apply bg-green text-white;
+  @apply bg-sp-green-400 text-white;
 }
 
 .btn-green:active {
-  @apply bg-greener;
+  @apply bg-sp-green-400;
 }
 
 .btn-green[aria-disabled="true"] {
-  @apply bg-greener;
+  @apply bg-sp-green-400;
 }
 
 .form-input {
-  @apply pl-10 pr-3 py-2 dark:text-bw6 w-full;
+  @apply pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full;
 }
 
 input[type="text"]::placeholder,
 input[type="search"]::placeholder,
 input[type="password"]::placeholder,
 textarea::placeholder {
-  @apply text-bw3;
+  @apply text-sp-gray-400;
 }
 
 .with-border {
-  @apply outline-none border border-bw5 dark:border-bw1half;
+  @apply outline-none border border-sp-gray-200 dark:border-sp-gray-600;
 }
 
 .with-border-active {
-  @apply outline-none border border-bw5 dark:border-bw1half active:border-bw4 dark:active:border-bw3;
+  @apply outline-none border border-sp-gray-200 dark:border-sp-gray-600 active:border-sp-gray-300 dark:active:border-sp-gray-400;
 }
 
 .with-border-group-active {
-  @apply outline-none border border-bw5 dark:border-bw1half active:border-bw4 dark:active:border-bw3;
+  @apply outline-none border border-sp-gray-200 dark:border-sp-gray-600 active:border-sp-gray-300 dark:active:border-sp-gray-400;
 }
 
 .with-border-focus {
-  @apply outline-none border border-bw5 dark:border-bw1half focus:border-bw4 dark:focus:border-bw3;
+  @apply outline-none border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400;
 }
 
 .with-border-group-focus {
-  @apply outline-none border border-bw5 dark:border-bw1half focus:border-bw4 dark:focus:border-bw3;
+  @apply outline-none border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400;
 }
 
 .with-active-border {
-  @apply outline-none border border-bw4 dark:border-bw3;
+  @apply outline-none border border-sp-gray-300 dark:border-sp-gray-400;
 }
 
 .with-rounded {
@@ -214,20 +214,20 @@ textarea::placeholder {
 }
 
 .with-background {
-  @apply bg-bw6 dark:bg-bw1;
+  @apply bg-sp-gray-100 dark:bg-sp-gray-700;
 }
 
 .with-text-color {
-  @apply text-bw2 dark:text-bw3 hover:text-bw1 dark:hover:text-bw4;
+  @apply text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-700 dark:hover:text-sp-gray-300;
 }
 
 .form-input-select {
-  @apply pl-3 pr-3 py-2 rounded-xl border-bw5 dark:border-bw2 border w-full;
+  @apply pl-3 pr-3 py-2 rounded-xl border-sp-gray-200 dark:border-sp-gray-500 border w-full;
   appearance: none;
 }
 
 .link {
-  @apply text-bmain underline;
+  @apply text-sp-blue-400 underline;
 }
 
 input:-webkit-autofill,
@@ -240,12 +240,19 @@ input[data-autocompleted] {
   background-color: transparent !important;
 }
 
+input[type="range"]::-webkit-slider-thumb {
+  @apply bg-sp-blue-400 rounded-full cursor-pointer w-4 h-4 appearance-none border-none;
+}
+input[type="range"]::-moz-range-thumb {
+  @apply bg-sp-blue-400 rounded-full cursor-pointer w-4 h-4 appearance-none border-none;
+}
+
 .input-warning {
-  @apply border-red hover:border-red;
+  @apply border-sp-red-400 hover:border-sp-red-400;
 }
 
 .text-color-warning {
-  @apply dark:text-red text-redder;
+  @apply dark:text-sp-red-400 text-sp-red-400;
 }
 
 .form-input-file::file-selector-button {
@@ -253,33 +260,33 @@ input[data-autocompleted] {
 }
 
 .text-color-secondary {
-  @apply text-bw2 dark:text-bw3;
+  @apply text-sp-gray-500 dark:text-sp-gray-400;
 }
 
 .disabled\:text-color-secondary:disabled {
-  @apply text-bw2 dark:text-bw3;
+  @apply text-sp-gray-500 dark:text-sp-gray-400;
 }
 
 .background-color-secondary {
-  @apply bg-bw4 dark:bg-bw2;
+  @apply bg-sp-gray-300 dark:bg-sp-gray-500;
 }
 
 progress {
-  @apply rounded-full bg-transparent bg-bw4 h-3;
+  @apply rounded-full bg-transparent bg-sp-gray-300 h-3;
 }
 progress::-webkit-progress-bar {
   @apply rounded-full bg-transparent;
 }
 progress::-webkit-progress-value {
-  @apply rounded-full bg-bmain;
+  @apply rounded-full bg-sp-blue-400;
 }
 progress::-moz-progress-bar {
-  @apply rounded-full bg-bmain;
+  @apply rounded-full bg-sp-blue-400;
 }
 
 .styled-scrollbar::-webkit-scrollbar {
   @apply bg-transparent rounded w-1.5;
 }
 .styled-scrollbar::-webkit-scrollbar-thumb {
-  @apply bg-bw4 dark:bg-bw2 rounded;
+  @apply bg-sp-gray-300 dark:bg-sp-gray-500 rounded;
 }

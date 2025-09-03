@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { ReactNode, useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -16,27 +16,32 @@ const Tooltip = ({ content, children, position = "top" }: TooltipProps) => {
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (visible && wrapperRef.current && tooltipRef.current) {
+    if (wrapperRef.current && tooltipRef.current) {
       const wrapperRect = wrapperRef.current.getBoundingClientRect();
       const tooltipRect = tooltipRef.current.getBoundingClientRect();
 
-      let top = 0, left = 0;
+      let top = 0,
+        left = 0;
 
       switch (position) {
         case "top":
           top = wrapperRect.top - tooltipRect.height - 8;
-          left = wrapperRect.left + wrapperRect.width / 2 - tooltipRect.width / 2;
+          left =
+            wrapperRect.left + wrapperRect.width / 2 - tooltipRect.width / 2;
           break;
         case "bottom":
           top = wrapperRect.bottom + 8;
-          left = wrapperRect.left + wrapperRect.width / 2 - tooltipRect.width / 2;
+          left =
+            wrapperRect.left + wrapperRect.width / 2 - tooltipRect.width / 2;
           break;
         case "left":
-          top = wrapperRect.top + wrapperRect.height / 2 - tooltipRect.height / 2;
+          top =
+            wrapperRect.top + wrapperRect.height / 2 - tooltipRect.height / 2;
           left = wrapperRect.left - tooltipRect.width - 8;
           break;
         case "right":
-          top = wrapperRect.top + wrapperRect.height / 2 - tooltipRect.height / 2;
+          top =
+            wrapperRect.top + wrapperRect.height / 2 - tooltipRect.height / 2;
           left = wrapperRect.right + 8;
           break;
       }
@@ -46,10 +51,12 @@ const Tooltip = ({ content, children, position = "top" }: TooltipProps) => {
   }, [visible, position]);
 
   const arrowClasses = {
-    top: "border-l-8 border-r-8 border-t-0 border-b-8 border-b-bmain left-1/2 -translate-x-1/2 top-full",
-    bottom: "border-l-8 border-r-8 border-t-8 border-b-0 border-t-bmain left-1/2 -translate-x-1/2 bottom-full",
-    left: "border-t-8 border-b-8 border-l-0 border-r-8 border-r-bmain top-1/2 -translate-y-1/2 right-full",
-    right: "border-t-8 border-b-8 border-l-8 border-r-0 border-l-bmain top-1/2 -translate-y-1/2 left-full",
+    top: "border-l-8 border-r-8 border-t-0 border-b-8 border-b-sp-blue-400 left-1/2 -translate-x-1/2 top-full",
+    bottom:
+      "border-l-8 border-r-8 border-t-8 border-b-0 border-t-sp-blue-400 left-1/2 -translate-x-1/2 bottom-full",
+    left: "border-t-8 border-b-8 border-l-0 border-r-8 border-r-sp-blue-400 top-1/2 -translate-y-1/2 right-full",
+    right:
+      "border-t-8 border-b-8 border-l-8 border-r-0 border-l-sp-blue-400 top-1/2 -translate-y-1/2 left-full",
   };
 
   return (
@@ -68,14 +75,15 @@ const Tooltip = ({ content, children, position = "top" }: TooltipProps) => {
           <div
             ref={tooltipRef}
             style={{ top: coords.top, left: coords.left }}
-            className={`font-sans fixed z-50 px-4 py-1.5 rounded bg-bmain text-white font-bold text-sm whitespace-nowrap pointer-events-none`}
+            className={`font-sans fixed z-50 px-4 py-1.5 rounded bg-sp-blue-400 text-white font-bold text-sm whitespace-nowrap pointer-events-none transition-opacity duration-300
+            ${visible ? "opacity-100" : "opacity-0"}`}
           >
             {content}
             <div
               className={`absolute w-0 h-0 border-transparent rotate-180 ${arrowClasses[position]}`}
             />
           </div>,
-          document.body
+          document.body,
         )}
     </>
   );

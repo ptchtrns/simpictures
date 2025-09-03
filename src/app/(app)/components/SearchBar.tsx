@@ -54,7 +54,7 @@ const SearchBar = forwardRef(
         <div>
           <div className="block relative">
             <input
-              className={`form-input !pl-3 with-rounded bg-white dark:bg-bw1 with-border with-border-focus`}
+              className={`form-input !pl-3 with-rounded bg-white dark:bg-sp-gray-700 with-border with-border-focus`}
               type="text"
               placeholder="Start search here..."
               maxLength={100}

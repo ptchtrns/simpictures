@@ -11,7 +11,9 @@ import {
   faCheck,
   faShare,
   faArrowRight,
+  faCopy,
 } from "@fortawesome/free-solid-svg-icons";
+import clsx from "clsx";
 
 import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
 import PictureSkeleton from "./PictureSkeleton";
@@ -31,6 +33,7 @@ import SanitizeContent from "@/app/components/SanitizeContent";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import ImageFullscreen from "./ImageFullscreen";
 import { PicturesContext } from "./ListPictures";
+import { useInViewAnimation } from "@/lib/useInViewAnimation";
 
 /**
  * Component of an unpublished picture
@@ -44,16 +47,20 @@ export default function UnpublishedPictureView({
   image,
   aspectRatio,
   previewHash,
+  initialAnimation = "slideInUp",
 }: {
   id: number;
   image: string;
   aspectRatio: string;
   previewHash: string;
+  initialAnimation?: "slideInUp" | "fadeIn" | "none";
 }) {
   const { resetFetch } = useContext(PicturesContext);
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
+  const { ref: inViewRef, isVisible: inViewVisible } =
+    useInViewAnimation<HTMLDivElement>();
 
   const [cancelled, setCancelled] = useState<boolean>(false);
 
@@ -98,61 +105,73 @@ export default function UnpublishedPictureView({
   }, [attributionModal]);
 
   useEffect(() => {
-    if(cancelled) setTimeout(() => resetFetch(), 1500);
+    if (cancelled) setTimeout(() => resetFetch(), 1500);
   }, [cancelled, resetFetch]);
 
   return (
     <>
-      <div className="block-element with-border mb-4" id={id.toString()}>
+      {!loading && data && (
+        <>
+          <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
+            <h2>Share preview</h2>
+            <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
+              <ImageDisplay
+                image={data.image}
+                alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+                aspectRatio={data.aspect_ratio}
+                previewHash={previewHash}
+              />
+            </div>
+            <div className="mt-4">
+              <ShareLinkComponent
+                id={id.toString()}
+                url={`https://simpictures.com/picture/preview/${data.preview_uuid}`}
+                shareText="Check out this picture!"
+              />
+            </div>
+            <StyledButton
+              text="Ok"
+              icon={faCheck}
+              onClick={() => setAttributionModal(false)}
+              buttonClassName="btn btn-blue"
+              className="text-white mt-4 inline-block"
+            />
+          </Modal>
+          <ImageFullscreen
+            fullscreen={fullscreen}
+            setFullscreen={setFullscreen}
+            image={data.image}
+            alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+            aspectRatio={data.aspect_ratio}
+            previewHash={previewHash}
+          />
+        </>
+      )}
+      <div
+        id={id.toString()}
+        ref={inViewRef}
+        className={clsx(
+          "block-element with-border mb-4",
+          initialAnimation !== "none" && "duration-500 ease-out",
+          inViewVisible ? "opacity-100" : "opacity-0",
+          initialAnimation === "slideInUp" &&
+            (inViewVisible ? "translate-y-0" : "translate-y-4"),
+        )}
+      >
         {!loading && data ? (
           <>
-            <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
-              <h2>Share preview</h2>
-              <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
-                <ImageDisplay
-                  image={data.image}
-                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-                  aspectRatio={data.aspect_ratio}
-                  previewHash={previewHash}
-                />
-              </div>
-              <div className="mt-4">
-                <ShareLinkComponent
-                  id={id.toString()}
-                  url={`https://simpictures.com/picture/preview/${data.preview_uuid}`}
-                  shareText="Check out this picture!"
-                />
-              </div>
-              <StyledButton
-                text="Ok"
-                icon={faCheck}
-                onClick={() => setAttributionModal(false)}
-                buttonClassName="btn btn-blue"
-                className="text-white mt-4 inline-block"
-              />
-            </Modal>
             {cancelled ? (
               <div
-                className={`w-full relative background-color-secondary aspect-[16/9] rounded-[14px]`}
+                className={`w-full relative background-color-secondary aspect-[16/9] rounded-[11px]`}
               ></div>
             ) : (
-              <>
-                <ImageFullscreen
-                  fullscreen={fullscreen}
-                  setFullscreen={setFullscreen}
-                  image={data.image}
-                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-                  aspectRatio={data.aspect_ratio}
-                  previewHash={previewHash}
-                />
-                <ImageDisplay
-                  image={data.image}
-                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-                  aspectRatio={data.aspect_ratio}
-                  previewHash={previewHash}
-                  onClick={() => setFullscreen(true)}
-                />
-              </>
+              <ImageDisplay
+                image={data.image}
+                alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+                aspectRatio={data.aspect_ratio}
+                previewHash={previewHash}
+                onClick={() => setFullscreen(true)}
+              />
             )}
             <div>
               <div className="px-6 py-4">
@@ -187,12 +206,12 @@ export default function UnpublishedPictureView({
                         </div>
                       </Link>
                     </div>
-                    <div className="flex flex-row w-full my-0 justify-end gap-4">
+                    <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
                       {!cancelled && (
                         <>
                           {data.moderation_status !== "rejected" && (
                             <div
-                              className="flex items-center cursor-pointer group gap-1"
+                              className="flex items-center cursor-pointer group gap-1 shrink-0"
                               onClick={() => {
                                 setAttributionModal(true);
                               }}
@@ -204,16 +223,25 @@ export default function UnpublishedPictureView({
                             </div>
                           )}
                           <div
-                            className="flex items-center cursor-pointer group gap-1"
+                            className="flex items-center cursor-pointer group gap-1 shrink-0"
+                            onClick={() => {
+                              navigator.clipboard.writeText(data.id.toString());
+                            }}
+                          >
+                            <RoundedButton icon={faCopy} />
+                            <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                              Copy ID
+                            </span>
+                          </div>
+                          <div
+                            className="flex items-center cursor-pointer group gap-1 shrink-0"
                             onClick={() =>
                               cancelPicture(id.toString()).then(() => {
                                 setCancelled(true);
                               })
                             }
                           >
-                            <RoundedButton
-                              icon={faXmark}
-                            />
+                            <RoundedButton icon={faXmark} />
                             <span className="leading-10 text-color-secondary select-none px-1 text-sm">
                               Cancel
                             </span>
@@ -239,9 +267,7 @@ export default function UnpublishedPictureView({
                           {data.location_airport_icao ? (
                             <>
                               &nbsp;
-                              <span>
-                                {data.location_airport_icao}
-                              </span>
+                              <span>{data.location_airport_icao}</span>
                             </>
                           ) : (
                             <span>&nbsp;{data.location_string}</span>
@@ -276,12 +302,10 @@ export default function UnpublishedPictureView({
                     <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
                       {data.departure_airport_icao &&
                         data.arrival_airport_icao && (
-                          <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between overflow-hidden">
+                          <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-between overflow-hidden">
                             <div className="flex items-center gap-2">
                               <div className="max-w-[40%] overflow-hidden inline-block">
-                                <span
-                                  className="block text-2xl font-bold flex-1"
-                                >
+                                <span className="block text-2xl font-bold flex-1">
                                   {data.departure_airport_icao}
                                 </span>
                                 <span className="block text-left text-color-secondary truncate">
@@ -294,9 +318,7 @@ export default function UnpublishedPictureView({
                                 className="text-color-secondary px-2"
                               />
                               <div className="max-w-[40%] inline-block">
-                                <span
-                                  className="block text-2xl font-bold flex-1"
-                                >
+                                <span className="block text-2xl font-bold flex-1">
                                   {data.arrival_airport_icao}
                                 </span>
                                 <span className="block text-left text-color-secondary truncate">
@@ -317,7 +339,7 @@ export default function UnpublishedPictureView({
                             )}
                           </div>
                         )}
-                      <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-evenly overflow-hidden">
+                      <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
                         {data.aircraft_registration && (
                           <>
                             <span className="text-xl font-bold block">
@@ -332,8 +354,8 @@ export default function UnpublishedPictureView({
                           for {data.flightsim_name}
                         </span>
                       </div>
-                      <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-evenly overflow-hidden">
-                      {data.callsign && (
+                      <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
+                        {data.callsign && (
                           <>
                             {data.airline_callsign && (
                               <span className="text-color-secondary block">
@@ -383,7 +405,9 @@ export default function UnpublishedPictureView({
                           {data.moderation_message && (
                             <>
                               <p>Reason:</p>
-                              <p>{data.moderation_message}</p>
+                              <p className="whitespace-pre-line">
+                                {data.moderation_message}
+                              </p>
                             </>
                           )}
                           {data.allow_appeals && (

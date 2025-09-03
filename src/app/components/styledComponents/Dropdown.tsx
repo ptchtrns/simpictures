@@ -25,8 +25,8 @@ export const StyledDropwdownMenu = forwardRef<
     <div
       {...(ref && { ref })}
       id="userMenu"
-      className={`shadow absolute top-[calc(100%+0.5rem)] right-0 w-64 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden p-1.5 z-20 ${
-        showMenu ? "" : "hidden"
+      className={`shadow absolute top-[calc(100%+0.5rem)] right-0 w-64 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded overflow-hidden p-1.5 z-20 ${
+        showMenu ? "animate-fade-in-down" : "hidden"
       }`}
     >
       {children}
@@ -66,7 +66,7 @@ export function StyledDropdownMenuLinkOption({
         href={href}
         {...(external && { target: "_blank", rel: "noopener noreferrer" })}
         className={
-          "w-full block px-3 py-2 relative active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary text-left " +
+          "w-full block px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary text-left " +
           className
         }
         download={download}
@@ -101,7 +101,7 @@ export function StyledDropdownMenuButtonOption({
           if (onClick) onClick(e);
         }}
         className={
-          "w-full block px-3 py-2 relative active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary text-left " +
+          "w-full block px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary text-left " +
           className
         }
       >

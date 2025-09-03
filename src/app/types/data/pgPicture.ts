@@ -47,14 +47,12 @@ export interface pgFullPicture {
       name: string;
     },
   ];
-  liked_users: [
-    {
-      id: number;
-      username: string;
-      pfp: string;
-      pfp_preview_hash: string;
-    },
-  ];
+  liked_users: {
+    id: number;
+    username: string;
+    pfp: string;
+    pfp_preview_hash: string;
+  }[];
   moderator_username: string | null;
   moderator_pfp: string | null;
   moderator_pfp_preview_hash: string | null;
@@ -62,6 +60,7 @@ export interface pgFullPicture {
   user_sharing: string | undefined;
   accent_color: string;
   is_highlighted: boolean;
+  preview_uuid: string;
 }
 
 export type pgFullUnpublishedPicture = Omit<
@@ -77,6 +76,5 @@ export type pgFullUnpublishedPicture = Omit<
       name: string;
     },
   ];
-  preview_uuid: string;
   allow_appeals: boolean;
 };

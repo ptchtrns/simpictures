@@ -62,7 +62,7 @@ export default function NewPasswordForm({
           message={state?.repeatNewPassword}
           label="Repeat new password"
         />
-        <p aria-live="polite" className="text-red">
+        <p aria-live="polite" className="text-sp-red-400">
           {state?.result}
         </p>
         <StyledButton

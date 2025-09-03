@@ -15,7 +15,11 @@ import axios from "axios";
 import HighlightedSlider from "./HighlightedSlider";
 import VatsimSlider from "./VatsimSlider";
 import IvaoSlider from "./IvaoSlider";
-import { scoreIcons, scoreLabels, WhereToFlyAirport } from "../types/data/whereToFly";
+import {
+  scoreIcons,
+  scoreLabels,
+  WhereToFlyAirport,
+} from "../types/data/whereToFly";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import HomePageBlog from "./HomePageBlog";
 import { IvaoEvent } from "../types/data/ivaoEvent";
@@ -61,6 +65,7 @@ const HomePage = () => {
 
   const [posts, setPosts] = useState<PartialPost[]>([]);
   const [blogLoading, setBlogLoading] = useState(true);
+  const firstRender = useRef(true);
 
   useEffect(() => {
     const fetchStuff = async () => {
@@ -97,8 +102,31 @@ const HomePage = () => {
       }
     };
 
+    const defaultPictureListOptions = () => {
+      const pictureListStyle = localStorage.getItem("pictureListStyle");
+      if (!pictureListStyle) {
+        localStorage.setItem("pictureListStyle", "masonry");
+      } else if (pictureListStyle === "masonry") setListStyle("masonry");
+      else if (pictureListStyle === "list") {
+        setListStyle("list");
+      }
+    };
+
     fetchStuff();
+    defaultPictureListOptions();
   }, []);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false; // skip the first run
+      return;
+    }
+
+    if (listStyle === "masonry")
+      localStorage.setItem("pictureListStyle", "masonry");
+    else if (listStyle === "list")
+      localStorage.setItem("pictureListStyle", "list");
+  }, [listStyle]);
 
   const resetFetchRef = useRef<() => void>(() => {});
 
@@ -149,45 +177,88 @@ const HomePage = () => {
             Where2Fly
           </Tab>
         </Tabs>
-        {activityTab === "vatsim" && <VatsimSlider events={vatsimEvents} page={vatsimPage} setPage={setVatsimPage} loading={vatsimLoading} setLoading={setVatsimLoading} />}
-        {activityTab === "ivao" && <IvaoSlider events={ivaoEvents} page={ivaoPage} setPage={setIvaoPage} loading={ivaoLoading} setLoading={setIvaoLoading} />}
+        {activityTab === "vatsim" && (
+          <VatsimSlider
+            events={vatsimEvents}
+            page={vatsimPage}
+            setPage={setVatsimPage}
+            loading={vatsimLoading}
+            setLoading={setVatsimLoading}
+          />
+        )}
+        {activityTab === "ivao" && (
+          <IvaoSlider
+            events={ivaoEvents}
+            page={ivaoPage}
+            setPage={setIvaoPage}
+            loading={ivaoLoading}
+            setLoading={setIvaoLoading}
+          />
+        )}
         {activityTab === "where2fly" && (
           <div className="block-element with-border with-rounded">
             <div className="m-4">
               <div className="w-full flex flex-row justify-between items-center my-4">
-                  <h4 className="font-bold">Challenging weather</h4>
-                  <span className="block text-right">Powered by <StyledLink isExternal href="https://where2fly.today/" className="font-bold">Where2Fly</StyledLink></span>
+                <h4 className="font-bold">Challenging weather</h4>
+                <span className="block text-right">
+                  Powered by{" "}
+                  <StyledLink
+                    isExternal
+                    href="https://where2fly.today/"
+                    className="font-bold"
+                  >
+                    Where2Fly
+                  </StyledLink>
+                </span>
               </div>
               <div className="overflow-auto mt-4 flex flex-col gap-2">
-                {!whereToFly && <div className="my-2"><SmallLoadingAnimationCircle /></div>}
-                {whereToFly && whereToFly.map((airport, idx) => (
-                  <div key={idx} className="with-border with-rounded py-2 px-3 bg-bw6 dark:bg-bw0half">
-                    <div>
-                      <Tooltip content={getCountryName(airport.country)} position="bottom">
-                        <span className="text-xl cursor-default">
-                          {countryCodeToEmoji(airport.country)}
-                        </span>
-                      </Tooltip>
-                      <span className="font-bold ml-2">{airport.name}&nbsp;&nbsp;</span>
-                      <span className="text-color-secondary mr-2">{airport.icao}</span>
-                    </div>
-                    <div className="block mt-1">
-                      <div className="inline-flex gap-1">
-                        {airport.scores.map((score) => {
-                          return (
-                            <Tooltip key={airport+"-"+score} content={scoreLabels[score]} position="bottom">
-                              <FontAwesomeIcon
-                                icon={scoreIcons[score]}
-                              />
-                            </Tooltip>
-                        )})}
-                      </div>
-                      <span className="ml-3 font-mono">
-                        {airport.longestRwyFt}ft
-                      </span>
-                    </div>
+                {!whereToFly && (
+                  <div className="my-2">
+                    <SmallLoadingAnimationCircle />
                   </div>
-                ))}
+                )}
+                {whereToFly &&
+                  whereToFly.map((airport, idx) => (
+                    <div
+                      key={idx}
+                      className="with-border with-rounded py-2 px-3 bg-sp-gray-100 dark:bg-sp-gray-800"
+                    >
+                      <div>
+                        <Tooltip
+                          content={getCountryName(airport.country)}
+                          position="bottom"
+                        >
+                          <span className="text-xl cursor-default">
+                            {countryCodeToEmoji(airport.country)}
+                          </span>
+                        </Tooltip>
+                        <span className="font-bold ml-2">
+                          {airport.name}&nbsp;&nbsp;
+                        </span>
+                        <span className="text-color-secondary mr-2">
+                          {airport.icao}
+                        </span>
+                      </div>
+                      <div className="block mt-1">
+                        <div className="inline-flex gap-1">
+                          {airport.scores.map((score) => {
+                            return (
+                              <Tooltip
+                                key={airport + "-" + score}
+                                content={scoreLabels[score]}
+                                position="bottom"
+                              >
+                                <FontAwesomeIcon icon={scoreIcons[score]} />
+                              </Tooltip>
+                            );
+                          })}
+                        </div>
+                        <span className="ml-3 font-mono">
+                          {airport.longestRwyFt}ft
+                        </span>
+                      </div>
+                    </div>
+                  ))}
               </div>
             </div>
           </div>
@@ -205,11 +276,20 @@ const HomePage = () => {
         >
           <HomeTabs />
           <ListPictures
+            initialPage="/"
             filter={JSON.stringify({ is_published: true })}
             listStyle={listStyle}
             setListStyle={setListStyle}
             highlighted={listOption === "highlighted"}
             onResetFetch={handleResetFetch}
+            initialMetadata={{
+              title: "Home - SimPictures",
+              description:
+                "The perfect place for your screenshots. Find all the beauties of virtual aviation. Share flight simulator screenshots with your friends.",
+            }}
+            initialViewport={{
+              themeColor: "#1DA4DE",
+            }}
           />
         </HomeTabsContext.Provider>
       </div>

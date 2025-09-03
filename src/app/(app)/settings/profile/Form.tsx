@@ -19,12 +19,12 @@ import {
 import StyledTextarea from "@/app/components/styledComponents/StyledTextarea";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
 import StyledReactAsyncSelect from "@/app/components/styledComponents/StyledReactAsyncSelect";
-import { getAirportById, getAirports } from "@/app/actions/picture/getMetadata";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
 import resetFields from "@/lib/resetFields";
 import handleSubmit from "@/lib/submitWrapper";
 import { pgUser } from "@/app/types/data/pgUser";
+import axios from "axios";
 
 const initialState: {
   banner: string;
@@ -192,10 +192,11 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
 
   useEffect(() => {
     const fetch = async () => {
-      const res = homeAirportId
-        ? JSON.parse(await getAirportById(homeAirportId))
-        : null;
-      setHomeAirportInputValue(res ? `${res.gps_code} - ${res.name}` : "");
+      if (!homeAirportId) return setHomeAirportInputValue("");
+      axios.get(`/api/v1/data/airport/${homeAirportId}`).then((response) => {
+        const airport = response.data;
+        setHomeAirportInputValue(`${airport.gps_code} - ${airport.name}`);
+      });
     };
     fetch();
   }, [homeAirportId]);
@@ -241,15 +242,21 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirports(inputValue).then((airports: string) => {
-      const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; gps_code: string; name: string }) => ({
-          value: airport.id,
-          label: `${airport.gps_code} - ${airport.name}`,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airports", {
+        params: {
+          q: inputValue,
+        },
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          (airport: { id: string; gps_code: string; name: string }) => ({
+            value: airport.id,
+            label: `${airport.gps_code} - ${airport.name}`,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   const [visible, setVisible] = useState(false);
@@ -266,7 +273,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
       if (buttonOriginalPositionRef.current) {
         const rect = buttonOriginalPositionRef.current.getBoundingClientRect();
         const isAboveBottom = rect.bottom > window.innerHeight;
-  
+
         // Set `isFixed` to true if the bottom edge of the browser is above the button
         setIsFixed(isAboveBottom);
       }
@@ -347,12 +354,15 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         onChange={(e: { value: string; label: string }) => {
           setHomeAirportId(e ? Number(e.value) : null);
           const fetch = async () => {
-            const res = e
-              ? JSON.parse(await getAirportById(Number(e.value)))
-              : null;
-            setHomeAirportInputValue(
-              res ? `${res.gps_code} - ${res.name}` : "",
-            );
+            if (!homeAirportId) return setHomeAirportInputValue("");
+            axios
+              .get(`/api/v1/data/airport/${homeAirportId}`)
+              .then((response) => {
+                const airport = response.data;
+                setHomeAirportInputValue(
+                  `${airport.gps_code} - ${airport.name}`,
+                );
+              });
           };
           fetch();
         }}
@@ -367,12 +377,15 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         placeholder="EFHK - Helsinki Vantaa Airport"
         message={state.homeAirport}
       />
-      <p aria-live="polite" className="text-red">
+      <p aria-live="polite" className="text-sp-red-400">
         {state.result !== "success" ? state.result : ""}
       </p>
       {showSubmitButton && (
         <>
-          <div ref={buttonOriginalPositionRef} className={visible && isFixed ? "mt-16" : ""}></div>
+          <div
+            ref={buttonOriginalPositionRef}
+            className={visible && isFixed ? "mt-16" : ""}
+          ></div>
           <div
             className={`${
               isFixed ? "fixed" : "block"

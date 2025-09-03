@@ -25,7 +25,7 @@ export function StyledLink({
   return (
     <>
       <Link
-        className={`text-bd2 hover:text-bd1 ${className}`}
+        className={`text-sp-blue-600 hover:text-sp-blue-500 ${className}`}
         href={href}
         tabIndex={tabIndex}
         onClick={onClick}

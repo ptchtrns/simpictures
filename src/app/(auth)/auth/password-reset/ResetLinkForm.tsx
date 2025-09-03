@@ -77,7 +77,7 @@ export default function ResetLinkForm() {
         </div>
 
         <div>
-          <p aria-live="polite" className="text-red">
+          <p aria-live="polite" className="text-sp-red-400">
             {state?.result}
           </p>
         </div>

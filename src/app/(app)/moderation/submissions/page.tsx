@@ -24,6 +24,7 @@ export default async function MemberData() {
   return (
     <div className="py-8">
       <ListPictures
+        initialPage="/moderation/submissions"
         filter={JSON.stringify({})}
         isPublished="unpublishedWithoutRejected"
         listStyle="list"

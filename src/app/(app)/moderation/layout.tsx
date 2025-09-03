@@ -8,6 +8,7 @@ import {
   faPlane,
   faClockRotateLeft,
   faToolbox,
+  faCalendar,
 } from "@fortawesome/free-solid-svg-icons";
 import { StyledVerticalMenuButtonLink } from "@/app/components/styledComponents/NavigationBar";
 import MenuViewWrapper from "@/app/components/MenuViewWrapper";
@@ -28,8 +29,8 @@ export default function RootLayout({
       case "/moderation/submissions":
         setCurrentPage("Submissions");
         break;
-      case "/moderation/logs":
-        setCurrentPage("Logs");
+      case "/moderation/highlights-calendar":
+        setCurrentPage("Highlights calendar");
         break;
       default:
         setCurrentPage("Menu");
@@ -44,6 +45,12 @@ export default function RootLayout({
           icon={faListCheck}
           href="/moderation/submissions"
           text="Submissions"
+          isExternal={false}
+        />
+      <StyledVerticalMenuButtonLink
+          icon={faCalendar}
+          href="/moderation/highlights-calendar"
+          text="Highlights calendar"
           isExternal={false}
         />
         <div className="mt-4 mb-2 font-bold">External services</div>

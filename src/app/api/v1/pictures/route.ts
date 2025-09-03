@@ -82,6 +82,7 @@ export async function GET(req: NextRequest) {
 
     let query = `SELECT
         picture.id,
+        picture.user_id,
         picture.is_published,
         picture.image,
         picture.aspect_ratio,
@@ -94,7 +95,14 @@ export async function GET(req: NextRequest) {
         aircraft.code AS aircraft_code, 
         picture.location_prefix,
         location.gps_code AS location_airport_icao, 
-        picture.location_string
+        picture.location_string,
+        picture.preview_uuid,
+        EXISTS (
+          SELECT 1
+          FROM highlighted_pictures
+          WHERE highlighted_pictures.picture_id = picture.id
+        ) AS is_highlighted,
+        picture.moderation_status
       ${
         filter.highlighed
           ? `

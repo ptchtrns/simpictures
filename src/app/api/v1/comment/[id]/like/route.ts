@@ -1,41 +1,56 @@
-"use server";
-
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import logger from "@/lib/logger";
 import sendNotification from "@/lib/notificationsControl";
 import pgConnect from "@/lib/pgConnect";
+import { NextRequest, NextResponse } from "next/server";
 
-export default async function controlCommentLikes(commentId: number) {
-  const user = await internal_checkAuth();
-
-  const client = await pgConnect();
-
-  const result = {
-    result: "",
-  };
-
-  if (!user) {
-    result.result = "No user";
-    return result;
-  }
-
+// eslint-disable-next-line no-unused-vars
+export async function POST(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
+    const commentId = Number((await params).id); // Extract the `id` from the body
+
+    // Validate the ID
+    if (!commentId || typeof commentId !== "number") {
+      return NextResponse.json(
+        { error: "Invalid ID format. ID must be a number." },
+        { status: 400 },
+      );
+    }
+
+    const client = await pgConnect();
+    const user = await internal_checkAuth();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Not authenticated." },
+        { status: 403 },
+      );
+    }
+
+    if (user.status === "banned" || user.status === "unverified") {
+      return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
+    }
+
+    let action: "removed" | "added" | null = null;
+
     const commentExists = (
       await client.query(
         `
-      SELECT EXISTS (
-          SELECT 1
-          FROM comments
-          WHERE id = $1 AND is_deleted = false
-      ) AS exists;
-    `,
+        SELECT EXISTS (
+            SELECT 1
+            FROM comments
+            WHERE id = $1 AND is_deleted = false
+        ) AS exists;
+        `,
         [commentId],
       )
     ).rows[0].exists;
 
     if (!commentExists) {
-      result.result = "No such comment";
-      return result;
+      return NextResponse.json({ error: "No such comment." }, { status: 404 });
     }
 
     const comment = (
@@ -54,9 +69,9 @@ export default async function controlCommentLikes(commentId: number) {
       await client.query(
         `
       SELECT EXISTS (
-          SELECT 1
-          FROM comment_likes
-          WHERE comment_id = $1 AND user_id = $2
+            SELECT 1
+            FROM comment_likes
+            WHERE comment_id = $1 AND user_id = $2
       ) AS exists;
     `,
         [commentId, user.id],
@@ -71,7 +86,7 @@ export default async function controlCommentLikes(commentId: number) {
       logger.info(
         `${user.username} | comment_like_added | picture_id ${commentId}`,
       );
-      result.result = "removed";
+      action = "removed";
     } else {
       await client.query(
         `INSERT INTO comment_likes (comment_id, user_id) VALUES ($1, $2)`,
@@ -117,11 +132,14 @@ export default async function controlCommentLikes(commentId: number) {
         );
       }
 
-      result.result = "added";
+      action = "added";
     }
-    return result;
-  } catch (e) {
-    result.result = "Picture like error: " + e;
-    return result;
+    return NextResponse.json({ success: true, action }, { status: 200 });
+  } catch (error: unknown) {
+    console.error("Error highlighting a picture:", error);
+    return NextResponse.json(
+      { error: "Internal Server Error" },
+      { status: 500 },
+    );
   }
 }

@@ -3,10 +3,12 @@ import "server-only";
 import { PartialPost } from "@/app/types/data/blog";
 import pgConnect from "@/lib/pgConnect";
 
-export default async function fetchBlogPosts(excludedUuid: string): Promise<PartialPost[]> {
-    const client = await pgConnect();
-    const { rows } = await client.query(
-        `
+export default async function fetchBlogPosts(
+  excludedUuid: string,
+): Promise<PartialPost[]> {
+  const client = await pgConnect();
+  const { rows } = await client.query(
+    `
         SELECT
             blog_posts.uuid,
             blog_posts.title,
@@ -40,11 +42,11 @@ export default async function fetchBlogPosts(excludedUuid: string): Promise<Part
             users ON blog_posts.user_id = users.id
         WHERE
             visibility = 'public'
-            ${excludedUuid ? `AND blog_posts.uuid != $1` : ''}
+            ${excludedUuid ? `AND blog_posts.uuid != $1` : ""}
         ORDER BY
             created_at DESC`,
-        excludedUuid ? [excludedUuid] : []
-    );
+    excludedUuid ? [excludedUuid] : [],
+  );
 
-    return rows;
+  return rows;
 }

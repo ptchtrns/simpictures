@@ -28,6 +28,7 @@ import EmojiPicker, { EmojiClickData, Theme } from "emoji-picker-react";
 import { faFaceSmileBeam } from "@fortawesome/free-regular-svg-icons";
 import useClickOutside from "@/lib/useClickOutside";
 import { ThemeContext } from "@/app/components/ThemeWrapper";
+import { motion } from "framer-motion";
 
 type CommentFormStateType = {
   comment: pgComment | null;
@@ -61,7 +62,10 @@ export default function CommentForm({
 
   const { themeState } = useContext(ThemeContext);
 
-  const [state, formAction] = useActionState(createEditComment, initialState);
+  const [state, formAction, isPending] = useActionState(
+    createEditComment,
+    initialState,
+  );
   const [commentValue, setCommentValue] = useState("");
   const [emojiPickerVisible, setEmojiPickerVisible] = useState(false);
 
@@ -199,7 +203,7 @@ export default function CommentForm({
             <div>
               <button
                 onClick={() => commentFormContext.setReplyTo(null)}
-                className="text-color-secondary"
+                className="text-sp-blue-400 font-bold"
               >
                 Replying to {commentFormContext.replyTo.user_username}{" "}
                 <FontAwesomeIcon icon={faXmark} />
@@ -220,7 +224,7 @@ export default function CommentForm({
             </div>
           )}
         </div>
-        <div className="relative bg-bw6 dark:bg-bw0half flex flex-row items-start mt-3 with-rounded with-border">
+        <div className="relative bg-sp-gray-100 dark:bg-sp-gray-800 flex flex-row items-start mt-3 with-rounded with-border">
           <TextareaAutosize
             className="bg-transparent grow pl-4 pr-8 py-3.5 rounded-xl resize-none outline-none min-h-14"
             placeholder="Leave a comment..."
@@ -244,14 +248,25 @@ export default function CommentForm({
             <FontAwesomeIcon icon={faFaceSmileBeam} />
           </button>
           {emojiPickerVisible && (
-            <div
-              className="absolute top-[calc(100%+16px)] right-0 z-10"
+            <motion.div
+              className="absolute bottom-12 right-0 z-10"
               ref={emojiMenuRef}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.1 }}
             >
-              <EmojiPicker onEmojiClick={handleEmojiClick} theme={themeState == "dark" ? Theme.DARK : Theme.LIGHT} />
-            </div>
+              <EmojiPicker
+                onEmojiClick={handleEmojiClick}
+                theme={themeState == "dark" ? Theme.DARK : Theme.LIGHT}
+                width={300}
+              />
+            </motion.div>
           )}
-          <button className="text-bmain p-4">
+          <button
+            className="text-sp-blue-400 disabled:text-sp-gray-400 p-4"
+            disabled={isPending}
+          >
             <FontAwesomeIcon icon={faPaperPlane} />
           </button>
         </div>

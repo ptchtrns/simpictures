@@ -14,7 +14,10 @@ const page = async () => {
       <h2 className="text-xl font-bold mb-4">Notification management</h2>
       <NotificationsForm />
       <h2 className="text-xl font-bold">Newsletter subscription</h2>
-      <p className="mt-2">Get notified about new SimPictures improvements, news and more stuff related to virtual aviation!</p>
+      <p className="mt-2">
+        Get notified about new SimPictures improvements, news and more stuff
+        related to virtual aviation!
+      </p>
       <NewsletterForm />
     </>
   );

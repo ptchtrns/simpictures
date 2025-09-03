@@ -30,7 +30,7 @@ export function StyledVerticalMenuButtonLink({
           `w-full block py-3 relative ${
             pathname === href
               ? "text-black dark:text-white font-bold"
-              : "text-bw2 hover:text-bw1 dark:text-bw3 dark:hover:text-bw4"
+              : "text-sp-gray-500 hover:text-sp-gray-700 dark:text-sp-gray-400 dark:hover:text-sp-gray-300"
           } text-left ` + className
         }
       >
@@ -56,7 +56,7 @@ export function StyledVerticalMenuButton({
     <>
       <button
         className={
-          "w-full block py-3 relative text-bw2 hover:text-bw1 dark:text-bw3 dark:hover:text-bw4 text-left " +
+          "w-full block py-3 relative text-sp-gray-500 hover:text-sp-gray-700 dark:text-sp-gray-400 dark:hover:text-sp-gray-300 text-left " +
           className
         }
         onClick={onClick}

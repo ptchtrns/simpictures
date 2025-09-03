@@ -316,7 +316,7 @@ const BannerPart = forwardRef(
         <div className="mb-4">
           <div className="inline-block align-top w-full md:w-1/2 xl:w-1/3 mb-2 md:mb-0">
             <div
-              className={`relative border border-bw5 dark:border-bw2 with-rounded overflow-hidden ${showBannerImage ? "bg-bw6 dark:bg-bw1" : ""} h-56 flex items-center justify-center`}
+              className={`relative border border-sp-gray-200 dark:border-sp-gray-500 with-rounded overflow-hidden ${showBannerImage ? "bg-sp-gray-100 dark:bg-sp-gray-700" : ""} h-56 flex items-center justify-center`}
             >
               {showBannerImage && bannerImage ? (
                 <Image
@@ -445,7 +445,6 @@ const BannerPart = forwardRef(
         <Modal
           isOpen={bannerCropWindow}
           setIsOpen={setBannerCropWindow}
-          mode="css"
           fullHeight
           closeOnOutsideClick
         >

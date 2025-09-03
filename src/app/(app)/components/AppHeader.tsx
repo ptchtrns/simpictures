@@ -59,7 +59,6 @@ import useClickOutside from "@/lib/useClickOutside";
 import TopLoadingBar from "@/app/components/TopLoadingBar";
 import { ThemeContext } from "@/app/components/ThemeWrapper";
 import { displayDate } from "@/lib/displayDate";
-import readNotifications from "@/app/actions/user/readNotifications";
 import { NotificationContext } from "./NotificationWrapper";
 import { AuthContext } from "./AuthWrapper";
 import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
@@ -68,6 +67,8 @@ import Changelog from "./Changelog";
 import viewChangelog from "@/app/actions/user/viewChangelog";
 import { NotificationImage } from "../notifications/NotificationsPage";
 import { useAppState } from "@/store/headerState";
+import axios from "axios";
+import { Notification } from "@/lib/types/Notification";
 
 /**
  *
@@ -110,6 +111,39 @@ export default function AppHeader() {
     useContext(NotificationContext);
   const { themeState, setThemeState } = useContext(ThemeContext);
   const { user } = useContext(AuthContext);
+  const [notificationsReadPending, setNotificationsReadPending] =
+    useState(false);
+
+  const readNotificationsHandler = async () => {
+    if (notificationCount == 0) return;
+    setNotificationsReadPending(true);
+    await axios.post(`/api/v1/notifications/view`);
+    setNotifications(
+      (prevNotifications) =>
+        prevNotifications &&
+        prevNotifications.map((prevNotification) => ({
+          ...prevNotification,
+          seen: new Date(),
+        })),
+    );
+    setNotificationsReadPending(false);
+  };
+
+  const readNotificationHandler = async (notification: Notification) => {
+    if (notification.seen) return;
+    await axios.post(`/api/v1/notifications/view`, {
+      id: notification.id,
+    });
+    setNotifications(
+      (prevNotifications) =>
+        prevNotifications &&
+        prevNotifications.map((prevNotification) =>
+          prevNotification.id === notification.id
+            ? { ...prevNotification, seen: new Date() }
+            : prevNotification,
+        ),
+    );
+  };
 
   const [changelogViewed, setChangelogViewed] = useState(true);
   const [changelogModal, setChangelogModal] = useState(false);
@@ -204,6 +238,7 @@ export default function AppHeader() {
   }, [pathname, mobileMenu, updateMobileMenuIndicator]);
 
   async function signOutWrapper() {
+    setThemeState(null);
     setMobileMenu(false);
     await signOut();
     location.reload();
@@ -213,7 +248,7 @@ export default function AppHeader() {
     <>
       <TopLoadingBar />
       <header
-        className={`w-full hidden md:block py-3 fixed bg-bw6 dark:bg-bw0 x-10 z-[20] px-1.5 sm:px-12 xl:px-48 2xl:px-56`}
+        className={`w-full hidden md:block py-3 fixed bg-sp-gray-100 dark:bg-sp-gray-900 x-10 z-[20] px-1.5 sm:px-12 xl:px-48 2xl:px-56`}
         style={{ top: headerTop + "px" }}
       >
         <div className={`flex items-center 2xl:max-w-[1300px] 2xl:mx-auto`}>
@@ -253,13 +288,13 @@ export default function AppHeader() {
           <div className="relative hidden md:flex text-color-secondary mr-auto">
             <Link
               href="/blog/"
-              className="text-md ml-8 hover:text-bw1 dark:hover:text-white"
+              className="text-md ml-8 hover:text-sp-gray-700 dark:hover:text-white"
             >
               Blog
             </Link>
             <Link
               href="/docs/"
-              className="text-md ml-8 mr-8 hover:text-bw1 dark:hover:text-white"
+              className="text-md ml-8 mr-8 hover:text-sp-gray-700 dark:hover:text-white"
             >
               About
             </Link>
@@ -288,7 +323,7 @@ export default function AppHeader() {
                     ref={notificationMenuButtonRef}
                   />
                   {notificationCount > 0 && (
-                    <div className="absolute right-0 bottom-0 text-xs bg-bmain text-white size-4 rounded-full flex justify-center items-center cursor-pointer">
+                    <div className="absolute right-0 bottom-0 text-xs bg-sp-blue-400 text-white size-4 rounded-full flex justify-center items-center cursor-pointer">
                       <span className="">{notificationCount}</span>
                     </div>
                   )}
@@ -311,14 +346,14 @@ export default function AppHeader() {
               </>
             ) : user === null ? (
               <StyledButtonLink
-                icon={faRightFromBracket}
+                icon={faRightToBracket}
                 href="/auth"
                 btnClassName="btn btn-blue w-full"
                 className="text-white ml-3"
-                text="Sign Up"
+                text="Log in"
               />
             ) : (
-              <div className="w-10 h-10 rounded-full animate-pulse bg-bw4 dark:bg-bw1 ml-3 with-border"></div>
+              <div className="w-10 h-10 rounded-full animate-pulse bg-sp-gray-300 dark:bg-sp-gray-700 ml-3 with-border"></div>
             )}
           </div>
         </div>
@@ -330,13 +365,13 @@ export default function AppHeader() {
           >
             <Link
               href="/blog/"
-              className="text-md py-2 block hover:text-bw1 dark:hover:text-white"
+              className="text-md py-2 block hover:text-sp-gray-700 dark:hover:text-white"
             >
               Blog
             </Link>
             <Link
               href="/docs/"
-              className="text-md py-2 block hover:text-bw1 dark:hover:text-white"
+              className="text-md py-2 block hover:text-sp-gray-700 dark:hover:text-white"
             >
               About
             </Link>
@@ -353,125 +388,98 @@ export default function AppHeader() {
           className="text-white mt-4 inline-block"
         />
       </Modal>
-      {user && notificationsMenu && (
+      <div
+        className={`fixed right-12 xl:right-48 2xl:right-standard z-10 ${user && notificationsMenu ? "hidden md:block animate-fade-in-down" : "hidden"}`}
+        style={{ top: headerTop + 8 + "px" }}
+        ref={notificationMenuRef}
+      >
         <div
-          className={`hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-10`}
-          style={{ top: headerTop + 8 + "px" }}
-          ref={notificationMenuRef}
+          className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar ${notifications && notifications.length != 0 && "bg-gradient-to-t from-black/5 to-20% to-transparent"}`}
         >
-          <div className="w-96 absolute z-10 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar">
-            <div className="mx-4 my-3 flex items-center gap-2">
-              <div className="grow">
-                <Link
-                  href="/notifications/"
-                  className="text-color-secondary"
-                  onClick={() => setNotificationsMenu(false)}
-                >
-                  {notificationCount} unread notifications
-                </Link>
-              </div>
+          <div className="mx-4 my-3 flex items-center gap-2">
+            <div className="grow">
+              <Link
+                href="/notifications/"
+                className="text-color-secondary"
+                onClick={() => setNotificationsMenu(false)}
+              >
+                {notificationCount} unread notifications
+              </Link>
+            </div>
+            {!notificationsReadPending ? (
               <SmallRoundedButton
                 icon={faEye}
+                onClick={readNotificationsHandler}
                 className="!bg-transparent"
-                onClick={async () => {
-                  await readNotifications(null);
-                  setNotifications(
-                    (prevNotifications) =>
-                      prevNotifications &&
-                      prevNotifications.map((prevNotification) => ({
-                        ...prevNotification,
-                        seen: new Date(),
-                      })),
-                  );
-                }}
               />
-              <SmallRoundedButtonLink
-                icon={faGear}
-                href="/settings/notifications/"
-                className="!bg-transparent"
-                onClick={() => setNotificationsMenu(false)}
-              />
-            </div>
-            <div
-              className={`flex flex-col gap-4 my-4 ${!notifications || (notifications.length === 0 && "items-center mt-28")}`}
-            >
-              {!notifications && (
-                <div className="mt-28">
-                  <SmallLoadingAnimationCircle />
-                </div>
-              )}
-              {notifications && notifications.length === 0 && (
-                <>
+            ) : (
+              <SmallLoadingAnimationCircle />
+            )}
+            <SmallRoundedButtonLink
+              icon={faGear}
+              href="/settings/notifications/"
+              className="!bg-transparent"
+              onClick={() => setNotificationsMenu(false)}
+            />
+          </div>
+          <div
+            className={`flex flex-col gap-4 my-4 ${!notifications || (notifications.length === 0 && "items-center mt-28")}`}
+          >
+            {!notifications && (
+              <div className="mt-28">
+                <SmallLoadingAnimationCircle />
+              </div>
+            )}
+            {notifications && notifications.length === 0 && (
+              <>
+                <FontAwesomeIcon
+                  icon={faBell}
+                  className="size-12 text-color-secondary"
+                />
+                <span className="text-color-secondary">
+                  No notifications yet
+                </span>
+              </>
+            )}
+            {notifications &&
+              notifications.map((notification, index) => (
+                <Link
+                  href={notification.link}
+                  className="mx-4 flex gap-4 items-center"
+                  key={notification.id + "-" + index}
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    setNotificationsMenu(false);
+                    readNotificationHandler(notification);
+                    router.push(notification.link);
+                  }}
+                  onMouseDown={async (e) => {
+                    if (e.button != 1) return;
+                    readNotificationHandler(notification);
+                  }}
+                >
+                  {notification.image && (
+                    <NotificationImage image={notification.image} />
+                  )}
+                  <div className="text-sm grow">
+                    <span
+                      className={`block ${!notification.seen && "font-bold"}`}
+                    >
+                      {notification.content}
+                    </span>
+                    <span className="block text-color-secondary">
+                      {displayDate(new Date(notification.created_at))}
+                    </span>
+                  </div>
                   <FontAwesomeIcon
-                    icon={faBell}
-                    className="size-12 text-color-secondary"
+                    icon={faCircle}
+                    className={`text-sp-blue-400 size-2 ${notification.seen && "hidden"}`}
                   />
-                  <span className="text-color-secondary">
-                    No notifications yet
-                  </span>
-                </>
-              )}
-              {notifications &&
-                notifications.map((notification, index) => (
-                  <Link
-                    href={notification.link}
-                    className="mx-4 flex gap-4 items-center"
-                    key={notification.id + "-" + index}
-                    onClick={async (e) => {
-                      e.preventDefault();
-                      setNotificationsMenu(false);
-                      if (!notification.seen) {
-                        await readNotifications(notification.id);
-                        setNotifications(
-                          (prevNotifications) =>
-                            prevNotifications &&
-                            prevNotifications.map((prevNotification) =>
-                              prevNotification.id === notification.id
-                                ? { ...prevNotification, seen: new Date() }
-                                : prevNotification,
-                            ),
-                        );
-                      }
-                      router.push(notification.link);
-                    }}
-                    onMouseDown={async (e) => {
-                      if (e.button === 1 && !notification.seen) {
-                        await readNotifications(notification.id);
-                        setNotifications(
-                          (prevNotifications) =>
-                            prevNotifications &&
-                            prevNotifications.map((prevNotification) =>
-                              prevNotification.id === notification.id
-                                ? { ...prevNotification, seen: new Date() }
-                                : prevNotification,
-                            ),
-                        );
-                      }
-                    }}
-                  >
-                    {notification.image && (
-                      <NotificationImage image={notification.image} />
-                    )}
-                    <div className="text-sm grow">
-                      <span
-                        className={`block ${!notification.seen && "font-bold"}`}
-                      >
-                        {notification.content}
-                      </span>
-                      <span className="block text-color-secondary">
-                        {displayDate(new Date(notification.created_at))}
-                      </span>
-                    </div>
-                    <FontAwesomeIcon
-                      icon={faCircle}
-                      className={`text-bmain size-2 ${notification.seen && "hidden"}`}
-                    />
-                  </Link>
-                ))}
-            </div>
+                </Link>
+              ))}
           </div>
         </div>
-      )}
+      </div>
       {user && (
         <div
           className="hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-10"
@@ -488,7 +496,7 @@ export default function AppHeader() {
                   <Link
                     href={"/member/" + user.username}
                     onClick={() => setShowUserMenu(false)}
-                    className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-bw5 dark:active:bg-bw2 with-rounded text-left"
+                    className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-left"
                   >
                     <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
                       <Image
@@ -549,21 +557,21 @@ export default function AppHeader() {
                     onClick={() => setThemeState(null)}
                     icon={faCircleHalfStroke}
                     text={"System preference"}
-                    className={`${themeState === null && "!text-bd2"}`}
+                    className={`${themeState === null && "!text-sp-blue-600"}`}
                   />
                   <StyledDropdownMenuButtonOption
                     showMenu={showUserMenu}
                     onClick={() => setThemeState("light")}
                     icon={faLightbulb}
                     text={"Light"}
-                    className={`${themeState === "light" && "!text-bd2"}`}
+                    className={`${themeState === "light" && "!text-sp-blue-600"}`}
                   />
                   <StyledDropdownMenuButtonOption
                     showMenu={showUserMenu}
                     onClick={() => setThemeState("dark")}
                     icon={faMoon}
                     text={"Dark"}
-                    className={`${themeState === "dark" && "!text-bd2"}`}
+                    className={`${themeState === "dark" && "!text-sp-blue-600"}`}
                   />
                 </>
               )}
@@ -572,13 +580,13 @@ export default function AppHeader() {
         </div>
       )}
       {mobileMenu && (
-        <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded z-10 flex flex-col py-3 px-3">
+        <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded z-10 flex flex-col py-3 px-3 animate-fade-in-up">
           {user && !themeMenuMobile && !moreMenu && (
             <>
               <Link
                 href={"/member/" + user.username}
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row gap-4 w-full items-center active:bg-bw5 dark:active:bg-bw2 with-rounded px-4 py-4 mb-2"
+                className="flex flex-row gap-4 w-full items-center active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded px-4 py-4 mb-2"
               >
                 <div className="w-12 h-12 relative block align-top rounded-full shrink-0">
                   <Image
@@ -600,13 +608,13 @@ export default function AppHeader() {
               <Link
                 href="/notifications/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faBell} className="mx-3 w-6" />
                 <span>
                   Notifications
                   {notificationCount > 0 && (
-                    <span className="text-bmain">
+                    <span className="text-sp-blue-400">
                       &nbsp;{notificationCount}
                     </span>
                   )}
@@ -615,14 +623,14 @@ export default function AppHeader() {
               <Link
                 href="/settings/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faGear} className="mx-3 w-6" />
                 <span>Settings</span>
               </Link>
               <button
                 onClick={() => setMoreMenu(true)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faChevronRight} className="mx-3 w-6" />
                 <span>More</span>
@@ -633,7 +641,7 @@ export default function AppHeader() {
             <>
               <button
                 onClick={() => setMoreMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faChevronLeft} className="mx-3 w-6" />
                 <span>Back</span>
@@ -643,7 +651,7 @@ export default function AppHeader() {
                   setThemeMenuMobile(true);
                   setMoreMenu(false);
                 }}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
                 <span>Theme</span>
@@ -652,7 +660,7 @@ export default function AppHeader() {
                 <Link
                   href="/moderation/"
                   onClick={() => setMobileMenu(false)}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
                 >
                   <FontAwesomeIcon icon={faHammer} className="mx-3 w-6" />
                   <span>Moderation</span>
@@ -661,7 +669,7 @@ export default function AppHeader() {
               <Link
                 href="/blog/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faNewspaper} className="mx-3 w-6" />
                 <span>Blog</span>
@@ -669,7 +677,7 @@ export default function AppHeader() {
               <Link
                 href="/docs/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faCircleQuestion} className="mx-3 w-6" />
                 <span>About</span>
@@ -677,7 +685,7 @@ export default function AppHeader() {
               {user && (
                 <button
                   onClick={() => signOutWrapper()}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
                 >
                   <FontAwesomeIcon
                     icon={faRightFromBracket}
@@ -695,14 +703,14 @@ export default function AppHeader() {
                   setThemeMenuMobile(false);
                   setMoreMenu(true);
                 }}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faChevronLeft} className="mx-3 w-6" />
                 <span>Back</span>
               </button>
               <button
                 onClick={() => setThemeState(null)}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded ${themeState === null ? "text-bd2" : "text-color-secondary"}`}
+                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded ${themeState === null ? "text-sp-blue-600" : "text-color-secondary"}`}
               >
                 <FontAwesomeIcon
                   icon={faCircleHalfStroke}
@@ -712,14 +720,14 @@ export default function AppHeader() {
               </button>
               <button
                 onClick={() => setThemeState("light")}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded ${themeState === "light" ? "text-bd2" : "text-color-secondary"}`}
+                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded ${themeState === "light" ? "text-sp-blue-600" : "text-color-secondary"}`}
               >
                 <FontAwesomeIcon icon={faLightbulb} className="mx-3 w-6" />
                 <span>Light</span>
               </button>
               <button
                 onClick={() => setThemeState("dark")}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded ${themeState === "dark" ? "text-bd2" : "text-color-secondary"}`}
+                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded ${themeState === "dark" ? "text-sp-blue-600" : "text-color-secondary"}`}
               >
                 <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
                 <span>Dark</span>
@@ -731,16 +739,14 @@ export default function AppHeader() {
               <Link
                 href="/auth/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faRightToBracket} className="mx-3 w-6" />
-                <span>
-                  Sign Up
-                </span>
+                <span>Log in</span>
               </Link>
               <button
                 onClick={() => setMoreMenu(true)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-bw5 dark:active:bg-bw2 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >
                 <FontAwesomeIcon icon={faChevronRight} className="mx-3 w-6" />
                 <span>More</span>
@@ -762,21 +768,21 @@ export default function AppHeader() {
           }}
         />
       </div>
-      <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] flex items-center with-border">
+      <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] flex items-center with-border">
         <Link
           href="/"
           onClick={() => {
             setMobileTab("home");
             setMobileMenu(false);
           }}
-          className={`${mobileTab === "home" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+          className={`${mobileTab === "home" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
         >
           <FontAwesomeIcon
             icon={faHome}
             className={`block text-lg ${mobileTab === "home" && "mt-1"}`}
           />
           {mobileTab === "home" && (
-            <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>
+            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
           )}
         </Link>
         <Link
@@ -785,14 +791,14 @@ export default function AppHeader() {
             setMobileTab("find");
             setMobileMenu(false);
           }}
-          className={`${mobileTab === "find" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+          className={`${mobileTab === "find" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
         >
           <FontAwesomeIcon
             icon={faMagnifyingGlass}
             className={`block text-lg ${mobileTab === "find" && "mt-1"}`}
           />
           {mobileTab === "find" && (
-            <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>
+            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
           )}
         </Link>
         <Link
@@ -804,14 +810,14 @@ export default function AppHeader() {
             setMobileTab("upload");
             setMobileMenu(false);
           }}
-          className={`${mobileTab === "upload" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+          className={`${mobileTab === "upload" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
         >
           <FontAwesomeIcon
             icon={faPlus}
             className={`block text-xl ${mobileTab === "upload" && "mt-1"}`}
           />
           {mobileTab === "upload" && (
-            <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>
+            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
           )}
         </Link>
         {user ? (
@@ -821,7 +827,7 @@ export default function AppHeader() {
               setThemeMenuMobile(false);
               setMoreMenu(false);
             }}
-            className={`${mobileTab === "menu" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
           >
             <div
               className={`w-7 h-7 relative inline-block align-top rounded-full ${mobileTab === "menu" && "mt-1"}`}
@@ -833,13 +839,13 @@ export default function AppHeader() {
                 className="rounded-full"
               />
               {notificationCount > 0 && (
-                <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-bmain text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
+                <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
                   <span className="">{notificationCount}</span>
                 </div>
               )}
             </div>
             {mobileTab === "menu" && (
-              <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>
+              <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
             )}
           </button>
         ) : user === null ? (
@@ -849,23 +855,26 @@ export default function AppHeader() {
               setThemeMenuMobile(false);
               setMoreMenu(false);
             }}
-            className={`${mobileTab === "menu" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
           >
-            <FontAwesomeIcon icon={faUser} className={`block text-lg ${mobileTab === "find" && "mt-1"}`} />
+            <FontAwesomeIcon
+              icon={faUser}
+              className={`block text-lg ${mobileTab === "find" && "mt-1"}`}
+            />
             {notificationCount > 0 && (
-              <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-bmain text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
+              <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
                 <span className="">{notificationCount}</span>
               </div>
             )}
             {mobileTab === "menu" && (
-              <span className="mt-1.5 border-b-4 border-b-bd2 rounded w-3"></span>
+              <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
             )}
           </button>
         ) : (
           <div
-            className={`${mobileTab === "menu" ? "text-bw1 dark:text-bw4" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
           >
-            <div className="w-7 h-7 rounded-full animate-pulse bg-bw4 dark:bg-bw1 with-border"></div>
+            <div className="w-7 h-7 rounded-full animate-pulse bg-sp-gray-300 dark:bg-sp-gray-700 with-border"></div>
           </div>
         )}
       </div>

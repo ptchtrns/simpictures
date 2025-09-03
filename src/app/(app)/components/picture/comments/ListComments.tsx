@@ -105,7 +105,7 @@ export default function ListComments({
               (dataPiece: pgComment, index) =>
                 !dataPiece.reply_to && (
                   <div key={dataPiece.id + "-" + index}>
-                    <CommentDisplay comment={JSON.stringify(dataPiece)} />
+                    <CommentDisplay comment={dataPiece} />
                     <ListReplies
                       commentId={dataPiece.id}
                       commentDeleted={dataPiece.is_deleted}

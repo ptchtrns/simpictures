@@ -3,7 +3,7 @@
 import { SubmissionData } from "@/app/types/forms/upload";
 import resetFields from "@/lib/resetFields";
 import { z } from "zod";
-import getDistanceBetweenAirports from "@/app/actions/picture/distance";
+import getDistanceBetweenAirports from "@/lib/distance";
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
@@ -92,8 +92,8 @@ export default async function submission(
   async function reject(userId: number) {
     const Data = z.object({
       pictureId: z.number(),
-      submissionMessage: z.string().max(200, {
-        message: "Subumission message must be 200 or less characters long",
+      submissionMessage: z.string().max(800, {
+        message: "Subumission message must be 800 or less characters long",
       }),
     });
 
@@ -113,21 +113,22 @@ export default async function submission(
     );
 
     // Reject submission in discord queue channel
-    await axios.patch(
-      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${pictureId}&status=rejected`,
-      null,
-      {
-        headers: {
-          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
-        }
-      }
-    )
-    .then(response => {
-      console.log('Success:', response.data);
-    })
-    .catch(error => {
-      console.error('Error:', error);
-    });
+    await axios
+      .patch(
+        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${pictureId}&status=rejected`,
+        null,
+        {
+          headers: {
+            "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+          },
+        },
+      )
+      .then((response) => {
+        console.log("Success:", response.data);
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
 
     newState.message = "success";
 
@@ -153,38 +154,40 @@ export default async function submission(
     );
 
     // Accept submission in discord queue channel
-    await axios.patch(
-      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${pictureId}&status=accepted`,
-      null,
-      {
-        headers: {
-          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
-        }
-      }
-    )
-    .then(response => {
-      console.log('Success:', response.data);
-    })
-    .catch(error => {
-      console.error('Error:', error);
-    });
+    await axios
+      .patch(
+        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${pictureId}&status=accepted`,
+        null,
+        {
+          headers: {
+            "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+          },
+        },
+      )
+      .then((response) => {
+        console.log("Success:", response.data);
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
 
     // Add picture to discord feed
-    await axios.post(
-      `${process.env.BACKEND_BASE_URL}/discord/feed?id=${pictureId}`,
-      null,
-      {
-        headers: {
-          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
-        }
-      }
-    )
-    .then(response => {
-      console.log('Success:', response.data);
-    })
-    .catch(error => {
-      console.error('Error:', error);
-    });
+    await axios
+      .post(
+        `${process.env.BACKEND_BASE_URL}/discord/feed?id=${pictureId}`,
+        null,
+        {
+          headers: {
+            "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+          },
+        },
+      )
+      .then((response) => {
+        console.log("Success:", response.data);
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
 
     newState.message = "success";
 
@@ -234,8 +237,8 @@ export default async function submission(
       description: z.string().max(1000, {
         message: "Description must be 1000 or less characters long",
       }),
-      submissionMessage: z.string().max(200, {
-        message: "Subumission message must be 200 or less characters long",
+      submissionMessage: z.string().max(800, {
+        message: "Subumission message must be 800 or less characters long",
       }),
       submissionNotes: z.string().max(200, {
         message: "Subumission notes must be 1000 or less characters long",
@@ -339,7 +342,10 @@ export default async function submission(
     logger.info(
       `${user.username} | picture_accepted | picture_id ${pictureId}`,
     );
-    await discordLogger("Picture accepted", `${user.username} accepted submission #${pictureId} by ${byUser.username}`)
+    await discordLogger(
+      "Picture accepted",
+      `${user.username} accepted submission #${pictureId} by ${byUser.username}`,
+    );
     await sendNotification(
       picture.user_id,
       `/picture/${pictureId}`,
@@ -353,7 +359,10 @@ export default async function submission(
     logger.info(
       `${user.username} | picture_rejected | picture_id ${pictureId}`,
     );
-    await discordLogger("Picture rejected", `${user.username} rejected submission #${pictureId} by ${byUser.username}`)
+    await discordLogger(
+      "Picture rejected",
+      `${user.username} rejected submission #${pictureId} by ${byUser.username}`,
+    );
     // send user notification
     await sendNotification(
       picture.user_id,

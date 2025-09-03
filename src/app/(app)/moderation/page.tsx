@@ -16,8 +16,9 @@ export default async function Page() {
   }
 
   return (
-    <div className="block-element px-6 py-8">
-      <h1>Welcome to the moderation panel!</h1>
+    <div>
+      <h1 className="mb-6 mt-6 block">Hey, {user.username}!</h1>
+      <p className="mb-4 mt-3 block">Welcome to the moderation panel.</p>
     </div>
   );
 }

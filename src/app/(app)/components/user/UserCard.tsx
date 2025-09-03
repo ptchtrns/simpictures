@@ -31,7 +31,7 @@ export const HorizontalUserCard = ({
           fill
           alt="profile picture"
           quality={100}
-          className="border-4 border-white dark:border-bw1 rounded-full whitespace-nowrap"
+          className="border-4 border-white dark:border-sp-gray-700 rounded-full whitespace-nowrap"
         />
       </div>
       <div className="grow">
@@ -80,7 +80,7 @@ export const VerticalUserCard = ({
             fill
             alt="profile picture"
             quality={100}
-            className="border-4 border-white dark:border-bw1 rounded-full whitespace-nowrap"
+            className="border-4 border-white dark:border-sp-gray-700 rounded-full whitespace-nowrap"
           />
         </div>
       </div>

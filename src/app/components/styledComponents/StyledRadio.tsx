@@ -29,7 +29,7 @@ export default function StyledRadio({
           value={value}
         />
         <span
-          className={`w-6 h-6 inline-block mr-2 with-border-active rounded-full transition duration-100 ease-in-out custom-radio-box ${red && "!border-red"}`}
+          className={`w-6 h-6 inline-block mr-2 with-border-active rounded-full transition duration-100 ease-in-out custom-radio-box ${red && "!border-sp-red-400"}`}
         ></span>
         <span className="">{text}</span>
       </label>

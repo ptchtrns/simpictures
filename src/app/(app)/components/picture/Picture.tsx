@@ -4,6 +4,7 @@ import ImageDisplay from "./ImageDisplay";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useRef, useState } from "react";
+import clsx from "clsx";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -29,7 +30,6 @@ import {
   StyledDropdownMenuButtonOption,
 } from "@/app/components/styledComponents/Dropdown";
 import PictureSkeleton from "./PictureSkeleton";
-import controlPictureLikes from "@/app/actions/picture/likes/controlPictureLikes";
 
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
 import convertZuluToFullTime from "@/lib/convertMinutesToReadableTime";
@@ -51,6 +51,8 @@ import { PicturesContext } from "./ListPictures";
 import ImageFullscreen from "./ImageFullscreen";
 import axios from "axios";
 import { ModalContext } from "@/app/components/ModalWrapper";
+import { useInViewAnimation } from "@/lib/useInViewAnimation";
+import { mergeRefs } from "@/lib/mergeRefs";
 
 /**
  * A normal component of picture
@@ -64,15 +66,17 @@ export default function PictureView({
   image,
   aspectRatio,
   previewHash,
+  initialAnimation = "slideInUp",
 }: {
   id: number;
   image: string;
   aspectRatio: string;
   previewHash: string;
+  initialAnimation?: "slideInUp" | "fadeIn" | "none";
 }) {
   const { user } = useContext(AuthContext);
   const { fullPictureInfo, setFullPictureInfo } = useContext(PicturesContext);
-  const { resetModals } = useContext(ModalContext)
+  const { resetModals } = useContext(ModalContext);
 
   const ref = useRef<HTMLDivElement>(null);
   const isVisible = useOnScreen(ref);
@@ -81,16 +85,24 @@ export default function PictureView({
   const [data, setData] = useState<pgFullPicture | null>();
   const [likesNumber, setLikesNumber] = useState<number>(0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
+  const isLikedRef = useRef(false);
+    useEffect(() => {
+    isLikedRef.current = isLiked;
+  }, [isLiked]);
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
-  const [confirmHighlightModal, setConfirmHighlightModal] = useState<boolean>(false);
+  const [confirmHighlightModal, setConfirmHighlightModal] =
+    useState<boolean>(false);
   const [likesModal, setLikesModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [isHighlighted, setIsHighlighted] = useState(false);
+  const [showHeart, setShowHeart] = useState(false);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
+  const { ref: inViewRef, isVisible: inViewVisible } =
+    useInViewAnimation<HTMLDivElement>();
 
   const urlInputRef = useRef<HTMLInputElement>(null);
 
@@ -106,13 +118,13 @@ export default function PictureView({
 
   useEffect(() => {
     return () => resetModals(); // will be bugged on react strict mode (aka npm run dev)
-  }, [resetModals])
+  }, [resetModals]);
 
   useEffect(() => {
     const fetch = async () => {
       const pictureInfo = fullPictureInfo.find((p) => p.id == id);
       if (pictureInfo) {
-        setLikesNumber(pictureInfo.like_count ? pictureInfo.like_count : 0);
+        setLikesNumber(pictureInfo.like_count ? Number(pictureInfo.like_count) : 0);
         setData(pictureInfo);
         setIsLiked(pictureInfo.is_liked);
         setIsHighlighted(pictureInfo.is_highlighted);
@@ -132,160 +144,228 @@ export default function PictureView({
     }
   }, [attributionModal]);
 
+  const handleLikeClick = useRef<() => void>(null);
+
+  useEffect(() => {
+    const updateLikes = (action: "add" | "remove", flip?: boolean) => {
+      if (!user) return;
+  
+      setLikesNumber(prev => action === "add" ? prev + (flip ? 2 : 1) : prev - (flip ? 2 : 1));
+  
+      setFullPictureInfo(prev =>
+        prev.map(p => {
+          if (p.id == id) {
+            const currentUser = {
+              id: user.id,
+              username: user.username,
+              pfp: user.pfp,
+              pfp_preview_hash: user.pfp_preview_hash,
+            }
+            const updatedUsers =
+              action === "add"
+                ? [...p.liked_users.filter(u => u.id != currentUser.id), currentUser]
+                : p.liked_users.filter(u => u.id != currentUser.id);
+  
+            const delta = flip ? 2 : 1;
+            return {
+              ...p,
+              is_liked: action === "add",
+              like_count: Number(p.like_count ?? 0) + (action === "add" ? delta : -delta),
+              liked_users: updatedUsers,
+            };
+          }
+          return p;
+        })
+      );
+      setIsLiked(action === "add");
+    };
+
+    handleLikeClick.current = debounce(
+      async () => {
+        if (!data || !user) return;
+        // Set assumed like info
+        const assumedIsLikeAdded = !isLikedRef.current;
+        updateLikes(assumedIsLikeAdded ? "add" : "remove");
+        // Make request
+        const result = await axios.post<{ action: "removed" | "added" }>(
+          `/api/v1/picture/${data.id}/like`,
+        );
+        if (result.status !== 200) {
+          updateLikes(assumedIsLikeAdded ? "remove" : "add");
+          return;
+        }
+        // If actual update is different than assumed, correct accordingly
+        if (result.data.action === "added" && !assumedIsLikeAdded) {
+          updateLikes("add", true);
+        } else if (result.data.action === "removed" && assumedIsLikeAdded) {
+          updateLikes("remove", true);
+        }
+      },
+      500,
+      true,
+    );
+  }, [data, user, id, setFullPictureInfo]);
+
+  const handleDoubleClick = () => {
+    if (!user) return;
+    if (!isLiked) handleLikeClick.current?.();
+    setShowHeart(true);
+
+    // Hide the heart after animation
+    setTimeout(() => setShowHeart(false), 800); // match animation duration
+  };
+
   return (
     <>
-      <div
-        className="block-element with-border mb-4"
-        id={`picture-${id.toString()}`}
-        ref={ref}
-      >
-        {!loading && data ? (
-          <>
-            <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
-              <h2>Share</h2>
-              <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
-                <ImageDisplay
-                  image={data.image}
-                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-                  aspectRatio={data.aspect_ratio}
-                  previewHash={previewHash}
-                />
-              </div>
-              <div className="mt-4">
-                <ShareLinkComponent
-                  id={id.toString()}
-                  url={`https://simpictures.com/picture/${data.id}`}
-                  shareText="Check out this picture!"
-                />
-              </div>
-              <h3 className="mb-2 mt-5">License information</h3>
-              {data.usage_outside && (
-                <>
-                  <p className="my-1">
-                    The image may be copied and distributed for any purpose,
-                    including commercial use, provided attribution is given.
-                    Learn more about this license here:{" "}
-                    <StyledLink
-                      withIcon
-                      href="https://creativecommons.org/licenses/by-nd/4.0/"
-                      isExternal
-                    >
-                      Creative Commons BY-ND 4.0
-                    </StyledLink>
-                    .
-                  </p>
-                  <p className="my-1">
-                    If you remix, transform, or build upon the image, you may
-                    not distribute the modified material. Attribution is
-                    required, but the use of the image does not imply
-                    endorsement by the author.
-                  </p>
-                  <p className="my-1">
-                    Here is an example of how you can attribute the author under
-                    this license:
-                  </p>
-                  <p className="my-1 text-sm">
-                    <i>
-                      Picture by {data.user_username} on
-                      https://simpictures.com/member/{data.user_username},
-                      licensed under Creative Commons BY-ND
-                      (https://creativecommons.org/licenses/by-nd/4.0/).
-                    </i>
-                  </p>
-                </>
-              )}
-              {!data.usage_outside && (
-                <>
-                  <p className="my-1">
-                    This image cannot be copied or redistributed without the
-                    author&apos;s explicit permission. Sharing the URL to the
-                    image on the website is allowed.
-                  </p>
-                </>
-              )}
-              {data.usage_outside && (
-                <>
-                  <h3 className="mb-2 mt-5">Download</h3>
-                  <StyledButton
-                    onClick={() =>
-                      downloadFile(
-                        `https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`,
-                        `Picture by ${data.user_username}.jpg`,
-                      )
-                    }
-                    icon={faDownload}
-                    text="Download"
-                    buttonClassName="btn btn-green"
-                    className="text-white my-2"
-                  />
-                  <p className="my-1">
-                    Please read license information before downloading this
-                    image.
-                  </p>
-                </>
-              )}
-              {user && user.status === "moderator" && (
-                <>
-                  <h3 className="mb-2 mt-5">Info for screeners</h3>
-                  <p className="my-1">
-                    Download link:{" "}
-                    <StyledLink
-                      isExternal
-                      withIcon
-                      href={`https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`}
-                    >
-                      https://d1ikoftgz8tdc3.cloudfront.net/{data.image}.jpg
-                    </StyledLink>
-                  </p>
-                  {data.moderator_username && (
-                    <div className="py-1 flex items-center gap-2">
-                      Screened by{" "}
-                      <Link
-                        href={"/member/" + data.moderator_username}
-                        className="inline-flex items-center gap-2 font-bold"
-                        onClick={() => resetModals()}
-                      >
-                        <div className="size-6 inline-block relative">
-                          <Image
-                            {...pfpWithPreview(
-                              data.moderator_pfp ?? "",
-                              data.moderator_pfp_preview_hash,
-                            )}
-                            fill
-                            alt="profile picture"
-                            quality={100}
-                            className="rounded-full"
-                          />
-                        </div>
-                        {data.moderator_username}
-                      </Link>
-                    </div>
-                  )}
-                  <p className="my-1">
-                    Users allows sharing on social media:{" "}
-                    {data.user_sharing ? "Yes" : "No"}
-                  </p>
-                  <p className="my-1">Moderator notes: {data.notes}</p>
-                </>
-              )}
-              <StyledButton
-                text="Ok"
-                icon={faCheck}
-                onClick={() => setAttributionModal(false)}
-                buttonClassName="btn btn-blue"
-                className="text-white mt-4 inline-block"
+      {!loading && data && (
+        <>
+          <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
+            <h2>Share</h2>
+            <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
+              <ImageDisplay
+                image={data.image}
+                alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+                aspectRatio={data.aspect_ratio}
+                previewHash={previewHash}
               />
-            </Modal>
-            <Modal
-              isOpen={likesModal}
-              setIsOpen={setLikesModal}
-              isNarrow
-              withCloseButton
-            >
-              <h3>Likes</h3>
-              <div className="flex flex-col gap-4 mt-6">
-                {data.liked_users.length > 0 ? (
-                  data.liked_users.map((user) => (
+            </div>
+            <div className="mt-4">
+              <ShareLinkComponent
+                id={id.toString()}
+                url={`https://simpictures.com/picture/${data.id}`}
+                shareText="Check out this picture!"
+              />
+            </div>
+            <h3 className="mb-2 mt-5">License information</h3>
+            {data.usage_outside && (
+              <>
+                <p className="my-1">
+                  The image may be copied and distributed for any purpose,
+                  including commercial use, provided attribution is given. Learn
+                  more about this license here:{" "}
+                  <StyledLink
+                    withIcon
+                    href="https://creativecommons.org/licenses/by-nd/4.0/"
+                    isExternal
+                  >
+                    Creative Commons BY-ND 4.0
+                  </StyledLink>
+                  .
+                </p>
+                <p className="my-1">
+                  If you remix, transform, or build upon the image, you may not
+                  distribute the modified material. Attribution is required, but
+                  the use of the image does not imply endorsement by the author.
+                </p>
+                <p className="my-1">
+                  Here is an example of how you can attribute the author under
+                  this license:
+                </p>
+                <p className="my-1 text-sm">
+                  <i>
+                    Picture by {data.user_username} on
+                    https://simpictures.com/member/{data.user_username},
+                    licensed under Creative Commons BY-ND
+                    (https://creativecommons.org/licenses/by-nd/4.0/).
+                  </i>
+                </p>
+              </>
+            )}
+            {!data.usage_outside && (
+              <>
+                <p className="my-1">
+                  This image cannot be copied or redistributed without the
+                  author&apos;s explicit permission. Sharing the URL to the
+                  image on the website is allowed.
+                </p>
+              </>
+            )}
+            {data.usage_outside && (
+              <>
+                <h3 className="mb-2 mt-5">Download</h3>
+                <StyledButton
+                  onClick={() =>
+                    downloadFile(
+                      `https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`,
+                      `Picture by ${data.user_username}.jpg`,
+                    )
+                  }
+                  icon={faDownload}
+                  text="Download"
+                  buttonClassName="btn btn-green"
+                  className="text-white my-2"
+                />
+                <p className="my-1">
+                  Please read license information before downloading this image.
+                </p>
+              </>
+            )}
+            {user && user.status === "moderator" && (
+              <>
+                <h3 className="mb-2 mt-5">Info for screeners</h3>
+                <p className="my-1">
+                  Download link:{" "}
+                  <StyledLink
+                    isExternal
+                    withIcon
+                    href={`https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`}
+                  >
+                    https://d1ikoftgz8tdc3.cloudfront.net/{data.image}.jpg
+                  </StyledLink>
+                </p>
+                {data.moderator_username && (
+                  <div className="py-1 flex items-center gap-2">
+                    Screened by{" "}
+                    <Link
+                      href={"/member/" + data.moderator_username}
+                      className="inline-flex items-center gap-2 font-bold"
+                      onClick={() => resetModals()}
+                    >
+                      <div className="size-6 inline-block relative">
+                        <Image
+                          {...pfpWithPreview(
+                            data.moderator_pfp ?? "",
+                            data.moderator_pfp_preview_hash,
+                          )}
+                          fill
+                          alt="profile picture"
+                          quality={100}
+                          className="rounded-full"
+                        />
+                      </div>
+                      {data.moderator_username}
+                    </Link>
+                  </div>
+                )}
+                <p className="my-1">
+                  Users allows sharing on social media:{" "}
+                  {data.user_sharing ? "Yes" : "No"}
+                </p>
+                <p className="my-1">Moderator notes: {data.notes}</p>
+              </>
+            )}
+            <StyledButton
+              text="Ok"
+              icon={faCheck}
+              onClick={() => setAttributionModal(false)}
+              buttonClassName="btn btn-blue"
+              className="text-white mt-4 inline-block"
+            />
+          </Modal>
+          <Modal
+            isOpen={likesModal}
+            setIsOpen={setLikesModal}
+            isNarrow
+            withCloseButton
+          >
+            <h3>Likes</h3>
+            <div className="flex flex-col gap-4 mt-6">
+              {(
+                fullPictureInfo.find((p) => p.id === data.id)?.liked_users ?? []
+              ).length > 0 ? (
+                fullPictureInfo
+                  .find((p) => p.id === data.id)
+                  ?.liked_users.map((user) => (
                     <Link
                       href={`/member/${user.username}`}
                       className="flex gap-4 items-center"
@@ -303,64 +383,86 @@ export default function PictureView({
                       <span>{user.username}</span>
                     </Link>
                   ))
-                ) : (
-                  <p>No likes yet</p>
-                )}
-              </div>
-            </Modal>
-            <Modal isOpen={confirmHighlightModal} setIsOpen={setConfirmHighlightModal} isNarrow closeOnOutsideClick={false}>
-              <h2>Confirm Highlight</h2>
-              <p>Are you sure you want to highlight this picture?</p>
-              <div className="flex justify-end gap-4 mt-4">
-                <StyledButton
-                  text="Cancel"
-                  icon={faXmark}
-                  onClick={() => setConfirmHighlightModal(false)} // Close the modal
-                  buttonClassName="btn btn-red"
-                  className="text-white"
-                />
-                <StyledButton
-                  text="Confirm"
-                  icon={faCheck}
-                  onClick={async () => {
-                    try {
-                      const response = await axios.post("/api/v1/picture/highlight", {
-                        id: data.id,
-                      });
-                      if (response.status === 200) {
-                        setIsHighlighted(true); // Update the state
-                        setConfirmHighlightModal(false); // Close the modal
-                      }
-                    } catch (error) {
-                      if (axios.isAxiosError(error) && error.response) {
-                        console.error(
-                          "Error highlighting picture:",
-                          error.response.data.error
-                        );
-                      } else {
-                        console.error("Unexpected error:", error);
-                      }
+              ) : (
+                <p>No likes yet</p>
+              )}
+            </div>
+          </Modal>
+          <Modal
+            isOpen={confirmHighlightModal}
+            setIsOpen={setConfirmHighlightModal}
+            isNarrow
+            closeOnOutsideClick={false}
+          >
+            <h2>Confirm Highlight</h2>
+            <p>Are you sure you want to highlight this picture?</p>
+            <div className="flex justify-end gap-4 mt-4">
+              <StyledButton
+                text="Cancel"
+                icon={faXmark}
+                onClick={() => setConfirmHighlightModal(false)} // Close the modal
+                buttonClassName="btn btn-red"
+                className="text-white"
+              />
+              <StyledButton
+                text="Confirm"
+                icon={faCheck}
+                onClick={async () => {
+                  try {
+                    const response = await axios.post(
+                      `/api/v1/picture/${data.id}/highlight`,
+                    );
+                    if (response.status === 200) {
+                      setIsHighlighted(true); // Update the state
+                      setConfirmHighlightModal(false); // Close the modal
                     }
-                  }}
-                  buttonClassName="btn btn-green"
-                  className="text-white"
-                />
-              </div>
-            </Modal>
-            <ImageFullscreen
-              fullscreen={fullscreen}
-              setFullscreen={setFullscreen}
-              image={data.image}
-              alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-              aspectRatio={data.aspect_ratio}
-              previewHash={previewHash}
-            />
+                  } catch (error) {
+                    if (axios.isAxiosError(error) && error.response) {
+                      console.error(
+                        "Error highlighting picture:",
+                        error.response.data.error,
+                      );
+                    } else {
+                      console.error("Unexpected error:", error);
+                    }
+                  }
+                }}
+                buttonClassName="btn btn-green"
+                className="text-white"
+              />
+            </div>
+          </Modal>
+          <ImageFullscreen
+            fullscreen={fullscreen}
+            setFullscreen={setFullscreen}
+            image={data.image}
+            alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+            aspectRatio={data.aspect_ratio}
+            previewHash={previewHash}
+          />
+        </>
+      )}
+      <div
+        className={clsx(
+          "block-element with-border mb-4",
+          initialAnimation !== "none" && "duration-500 ease-out",
+          inViewVisible ? "opacity-100" : "opacity-0",
+          initialAnimation === "slideInUp" &&
+            (inViewVisible ? "translate-y-0" : "translate-y-4"),
+        )}
+        id={`picture-${id.toString()}`}
+        ref={mergeRefs(ref, inViewRef)}
+      >
+        {!loading && data ? (
+          <>
             <ImageDisplay
               image={data.image}
               alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
               aspectRatio={data.aspect_ratio}
               previewHash={previewHash}
               onClick={() => setFullscreen(true)}
+              onDoubleClick={() => handleDoubleClick()}
+              showHeart={showHeart}
             />
             <div className="">
               <div className="px-6 pt-4">
@@ -400,45 +502,13 @@ export default function PictureView({
                         <div className="flex items-center cursor-pointer gap-1">
                           <RoundedButton
                             icon={!isLiked ? regularFaHeart : faHeart}
-                            className={`${isLiked ? "!text-red" : "hover:!text-red"}`}
-                            onClick={debounce(
-                              async () => {
-                                const result = await controlPictureLikes(
-                                  data.id,
-                                );
-                                if (result.result === "added") {
-                                  setIsLiked(true);
-                                  setLikesNumber(
-                                    (likesNumber) => Number(likesNumber) + 1,
-                                  );
-                                } else if (result.result === "removed") {
-                                  setIsLiked(false);
-                                  setLikesNumber(
-                                    (likesNumber) => Number(likesNumber) - 1,
-                                  );
-                                }
-                                setFullPictureInfo((prev) =>
-                                  prev.map((p) => {
-                                    if (p.id === id) {
-                                      return {
-                                        ...p,
-                                        is_liked: result.result === "added" ? true : false,
-                                        like_count: result.result === "added"
-                                          ? (Number(p.like_count) + 1)
-                                          : (Number(p.like_count) - 1),
-                                      };
-                                    }
-                                    return p;
-                                  }
-                                ));
-                              },
-                              1000,
-                              true,
-                            )}
+                            className={`${isLiked ? "!text-sp-red-400" : "hover:!text-sp-red-400"}`}
+                            onClick={() => handleLikeClick.current?.()}
                           />
                           <span
-                            className="leading-10 text-color-secondary px-1 text-sm select-none line-clamp-1"
+                            className="leading-10 text-color-secondary px-1 text-sm select-none line-clamp-1 focus-visible:ring"
                             onClick={() => setLikesModal(true)}
+                            tabIndex={0}
                           >
                             {likesNumber} Likes
                           </span>
@@ -509,8 +579,11 @@ export default function PictureView({
                 <div>
                   <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
                     {isHighlighted && (
-                      <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-bw6 dark:bg-bw0half with-border rounded-full mr-1.5">
-                        <FontAwesomeIcon className="mr-1 text-yellow" icon={faMedal} />
+                      <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 with-border rounded-full mr-1.5">
+                        <FontAwesomeIcon
+                          className="mr-1 text-sp-gold"
+                          icon={faMedal}
+                        />
                         Highlighted
                       </span>
                     )}
@@ -523,9 +596,7 @@ export default function PictureView({
                         {data.location_airport_icao ? (
                           <>
                             &nbsp;
-                            <span>
-                              {data.location_airport_icao}
-                            </span>
+                            <span>{data.location_airport_icao}</span>
                           </>
                         ) : (
                           <span>&nbsp;{data.location_string}</span>
@@ -560,12 +631,10 @@ export default function PictureView({
                   <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
                     {data.departure_airport_icao &&
                       data.arrival_airport_icao && (
-                        <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-between overflow-hidden">
+                        <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-between overflow-hidden">
                           <div className="flex items-center gap-2">
                             <div className="max-w-[40%] overflow-hidden inline-block">
-                              <span
-                                className="block text-2xl font-bold flex-1"
-                              >
+                              <span className="block text-2xl font-bold flex-1">
                                 {data.departure_airport_icao}
                               </span>
                               <span className="block text-left text-color-secondary truncate">
@@ -578,9 +647,7 @@ export default function PictureView({
                               className="text-color-secondary px-2"
                             />
                             <div className="max-w-[40%] inline-block">
-                              <span
-                                className="block text-2xl font-bold flex-1"
-                              >
+                              <span className="block text-2xl font-bold flex-1">
                                 {data.arrival_airport_icao}
                               </span>
                               <span className="block text-left text-color-secondary truncate">
@@ -601,7 +668,7 @@ export default function PictureView({
                           )}
                         </div>
                       )}
-                    <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-evenly overflow-hidden">
+                    <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
                       {data.aircraft_registration && (
                         <>
                           <span className="text-xl font-bold block">
@@ -616,7 +683,7 @@ export default function PictureView({
                         for {data.flightsim_name}
                       </span>
                     </div>
-                    <div className="with-rounded p-4 bg-bw6 dark:bg-bw0half with-border flex flex-col justify-evenly overflow-hidden">
+                    <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
                       {data.callsign && (
                         <>
                           {data.airline_callsign && (

@@ -10,6 +10,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import clsx from "clsx";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -29,6 +30,8 @@ import {
   faCheck,
   faComment,
   faNoteSticky,
+  faShare,
+  faCopy,
 } from "@fortawesome/free-solid-svg-icons";
 
 import PictureSkeleton from "./PictureSkeleton";
@@ -39,13 +42,6 @@ import StyledReactSelect from "@/app/components/styledComponents/StyledReactSele
 import locationPrefixOptionsArray from "@/lib/locationPrefixOptionsArray";
 import StyledInput from "@/app/components/styledComponents/StyledInput";
 import StyledReactAsyncSelect from "@/app/components/styledComponents/StyledReactAsyncSelect";
-import {
-  getAddons,
-  getAirlines,
-  getAirports,
-  getAircraft,
-  getAirlineById,
-} from "@/app/actions/picture/getMetadata";
 import StyledTextarea from "@/app/components/styledComponents/StyledTextarea";
 import { StyledButton } from "@/app/components/styledComponents/StyledButton";
 import submission from "@/app/actions/moderation/submission";
@@ -61,6 +57,9 @@ import Checkbox from "@/app/components/styledComponents/Checkbox";
 import StyledSelect from "@/app/components/styledComponents/StyledSelect";
 import FormMessage from "@/app/components/FormMessage";
 import ImageFullscreen from "./ImageFullscreen";
+import { useInViewAnimation } from "@/lib/useInViewAnimation";
+import Modal from "@/app/components/Modal";
+import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 
 /**
  * Submission picture component is used on the submissions page, where screeners review pictures as submissions
@@ -88,7 +87,13 @@ const initialState: SubmissionData = {
   message: "",
 };
 
-export default function SubmissionPictureView({ id }: { id: number }) {
+export default function SubmissionPictureView({
+  id,
+  initialAnimation = "slideInUp",
+}: {
+  id: number;
+  initialAnimation?: "slideInUp" | "fadeIn" | "none";
+}) {
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
   const [previewHash, setPreviewHash] = useState<string>("");
@@ -117,6 +122,7 @@ export default function SubmissionPictureView({ id }: { id: number }) {
   const [flightNumber, setFlightNumber] = useState<string>("");
   const [callsign, setCallsign] = useState<string>("");
   const [flightTime, setFlightTime] = useState<string>("");
+  const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [addonsValue, setAddonsValue] = useState<
     {
       readonly label: string;
@@ -137,6 +143,8 @@ export default function SubmissionPictureView({ id }: { id: number }) {
     "edit",
   );
   const [submissionMessage, setSubmissionMessage] = useState<string>("");
+  const { ref: inViewRef, isVisible: inViewVisible } =
+    useInViewAnimation<HTMLDivElement>();
 
   useEffect(() => {
     const fetch = async () => {
@@ -148,8 +156,7 @@ export default function SubmissionPictureView({ id }: { id: number }) {
           },
         })
       ).data;
-      // Assuming dataFetch.picture?.preview_hash is of type string | undefined
-      // and setPreviewHash is a function to set the preview hash
+
       const previewHash = dataFetch.preview_hash;
       const dataURL = previewHash ? blurHashToDataURL(previewHash) : undefined;
 
@@ -173,8 +180,10 @@ export default function SubmissionPictureView({ id }: { id: number }) {
 
     const fetchAirlineInfo = async () => {
       if (!data.airline_id) return;
-      const airlineData = await getAirlineById(data.airline_id.toString());
-      setAirlineInfo(JSON.parse(airlineData));
+      axios.get(`/api/v1/data/airline/${data.airline_id}`).then((response) => {
+        const airline = response.data;
+        setAirlineInfo(airline);
+      });
     };
 
     setFlightsim(data.flightsim_id.toString());
@@ -247,119 +256,199 @@ export default function SubmissionPictureView({ id }: { id: number }) {
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirports(inputValue).then((airports: string) => {
-      const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; gps_code: string; name: string }) => ({
-          value: airport.id,
-          label: `${airport.gps_code} - ${airport.name}`,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airports", {
+        params: {
+          q: inputValue,
+        },
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          (airport: { id: string; gps_code: string; name: string }) => ({
+            value: airport.id,
+            label: `${airport.gps_code} - ${airport.name}`,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   const loadDepartureOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirports(inputValue).then((airports: string) => {
-      const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; gps_code: string; name: string }) => ({
-          value: airport.id,
-          label: `${airport.gps_code} - ${airport.name}`,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airports", {
+        params: {
+          q: inputValue,
+        },
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          (airport: { id: string; gps_code: string; name: string }) => ({
+            value: airport.id,
+            label: `${airport.gps_code} - ${airport.name}`,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   const loadArrivalOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirports(inputValue).then((airports: string) => {
-      const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; gps_code: string; name: string }) => ({
-          value: airport.id,
-          label: `${airport.gps_code} - ${airport.name}`,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airports", {
+        params: {
+          q: inputValue,
+        },
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          (airport: { id: string; gps_code: string; name: string }) => ({
+            value: airport.id,
+            label: `${airport.gps_code} - ${airport.name}`,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   const loadAircraftOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAircraft(inputValue, flightsim).then((planes: string) => {
-      const planesOptions = JSON.parse(planes).map(
-        ({ id: value, name: label }: { id: string; name: string }) => ({
-          value,
-          label,
-        }),
-      );
-      callback(planesOptions);
-    });
+    axios
+      .get("/api/v1/data/aircraft", {
+        params: {
+          q: inputValue,
+          flightsim_id: flightsim,
+        },
+      })
+      .then((response) => {
+        // Axios automatically parses JSON, no need for JSON.parse
+        const planesOptions = response.data.map(
+          ({ id: value, name: label }: { id: string; name: string }) => ({
+            value,
+            label,
+          }),
+        );
+        callback(planesOptions);
+      });
   };
 
   const loadAirlineOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirlines(inputValue).then((airlines: string) => {
-      const airlinesOptions = JSON.parse(airlines).map(
-        ({ id: value, name: label }: { id: string; name: string }) => ({
-          value,
-          label,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airlines", {
+        params: {
+          q: inputValue,
+        },
+      })
+      .then((response) => {
+        // Axios automatically parses JSON, no need for JSON.parse
+        const airlinesOptions = response.data.map(
+          ({ id: value, name: label }: { id: string; name: string }) => ({
+            value,
+            label,
+          }),
+        );
+        callback(airlinesOptions);
+      });
   };
 
   const loadAddonsOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAddons(inputValue, flightsim).then((addons: string) => {
-      const addonsOptions = JSON.parse(addons).map(
-        ({ id: value, name: label }: { id: string; name: string }) => ({
-          value,
-          label,
-        }),
-      );
-      callback(addonsOptions);
-    });
+    axios
+      .get("/api/v1/data/addons", {
+        params: {
+          q: inputValue,
+          flightsim,
+        },
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          ({ id: value, name: label }: { id: string; name: string }) => ({
+            value,
+            label,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   return (
     <>
-      <div className="block-element with-border mb-4 pt-4" id={id.toString()}>
+      {!loading && data && (
+        <>
+          <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
+            <h2>Share preview</h2>
+            <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
+              <ImageDisplay
+                image={data.image}
+                alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+                aspectRatio={data.aspect_ratio}
+                previewHash={previewHash}
+              />
+            </div>
+            <div className="mt-4">
+              <ShareLinkComponent
+                id={id.toString()}
+                url={`https://simpictures.com/picture/preview/${data.preview_uuid}`}
+                shareText="Check out this picture!"
+              />
+            </div>
+            <StyledButton
+              text="Ok"
+              icon={faCheck}
+              onClick={() => setAttributionModal(false)}
+              buttonClassName="btn btn-blue"
+              className="text-white mt-4 inline-block"
+            />
+          </Modal>
+          <ImageFullscreen
+            fullscreen={fullscreen}
+            setFullscreen={setFullscreen}
+            image={data.image}
+            alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
+            aspectRatio={data.aspect_ratio}
+            previewHash={previewHash}
+            noRounded
+          />
+        </>
+      )}
+      <div
+        id={id.toString()}
+        ref={inViewRef}
+        className={clsx(
+          "block-element with-border mb-4 pt-4",
+          initialAnimation !== "none" && "duration-500 ease-out",
+          inViewVisible ? "opacity-100" : "opacity-0",
+          initialAnimation === "slideInUp" &&
+            (inViewVisible ? "translate-y-0" : "translate-y-4"),
+        )}
+      >
         {!loading && data ? (
           <>
-            <ImageFullscreen
-              fullscreen={fullscreen}
-              setFullscreen={setFullscreen}
-              image={data.image}
-              alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
-              aspectRatio={data.aspect_ratio}
-              previewHash={previewHash}
-            />
-            <ImageDisplay
-              image={data.image}
-              alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
-              aspectRatio={data.aspect_ratio}
-              previewHash={previewHash}
-              noRounded
-              onClick={() => setFullscreen(true)}
-            />
             <div>
               <form
                 onSubmit={(e) => {
                   handleSubmit(e, formAction);
                 }}
               >
+                <ImageDisplay
+                  image={data.image}
+                  alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+                  aspectRatio={data.aspect_ratio}
+                  previewHash={previewHash}
+                  onClick={() => setFullscreen(true)}
+                  noRounded
+                />
                 <input type="hidden" name="pictureId" value={data.id} />
                 <div className="px-6 py-6">
                   <div className="relative">
@@ -398,6 +487,30 @@ export default function SubmissionPictureView({ id }: { id: number }) {
 
                   <div className="pt-4">
                     <div className="flex flex-col flex-1 py-1">
+                      <div className="flex flex-row w-full my-0 justify-end gap-4">
+                        <div
+                          className="flex items-center cursor-pointer group gap-1"
+                          onClick={() => {
+                            navigator.clipboard.writeText(data.id.toString());
+                          }}
+                        >
+                          <RoundedButton icon={faCopy} />
+                          <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                            Copy ID
+                          </span>
+                        </div>
+                        <div
+                          className="flex items-center cursor-pointer group gap-1"
+                          onClick={() => {
+                            setAttributionModal(true);
+                          }}
+                        >
+                          <RoundedButton icon={faShare} />
+                          <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                            Share
+                          </span>
+                        </div>
+                      </div>
                       <div className="flex flex-row py-1 grow">
                         <div className="flex flex-col w-4 mr-4 items-center">
                           <FontAwesomeIcon
@@ -660,10 +773,12 @@ export default function SubmissionPictureView({ id }: { id: number }) {
                               setAirlineLabel(e.label || "");
 
                               if (e.value) {
-                                const airlineData = await getAirlineById(
-                                  e.value,
-                                );
-                                setAirlineInfo(JSON.parse(airlineData));
+                                axios
+                                  .get(`/api/v1/data/airline/${e.value}`)
+                                  .then((response) => {
+                                    const airline = response.data;
+                                    setAirlineInfo(airline);
+                                  });
                               } else {
                                 setAirlineInfo(null); // or whatever the default value should be
                               }
@@ -895,11 +1010,14 @@ export default function SubmissionPictureView({ id }: { id: number }) {
                             rows={3}
                             id="submissionMessage"
                             name="submissionMessage"
-                            maxLength={200}
+                            maxLength={800}
                             defaultValue={submissionMessage}
-                            onChange={(e) => setSubmissionMessage(e.target.value)}
+                            onChange={(e) =>
+                              setSubmissionMessage(e.target.value)
+                            }
                             message={
-                              (!state.submissionMessage && submissionMessage.length === 0)
+                              !state.submissionMessage &&
+                              submissionMessage.length === 0
                                 ? "Required"
                                 : state.submissionMessage
                             }

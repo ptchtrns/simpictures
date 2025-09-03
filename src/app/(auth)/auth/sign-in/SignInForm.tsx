@@ -129,7 +129,7 @@ export default function SignInForm() {
           <FormMessage>{state.message}</FormMessage>
           <StyledButton
             icon={faRightToBracket}
-            text={isPending ? "Loading..." : "Sign in"}
+            text={isPending ? "Loading..." : "Log in"}
             submit
             buttonClassName="btn-blue"
             className="text-white mt-6"

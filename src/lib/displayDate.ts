@@ -1,4 +1,8 @@
-export function displayDate(date: Date, showTime: boolean = false, utc: boolean = false) {
+export function displayDate(
+  date: Date,
+  showTime: boolean = false,
+  utc: boolean = false,
+) {
   const now = new Date();
   const isCurrentYear = date.getFullYear() === now.getFullYear();
 

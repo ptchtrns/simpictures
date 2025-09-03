@@ -1,5 +1,8 @@
+import { useDoubleClick } from "@/lib/useDoubleClick";
+import { faHeart } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Image from "next/image";
-import { MouseEvent } from "react";
+import { useRef } from "react";
 
 export default function ImageDisplay({
   image,
@@ -8,9 +11,12 @@ export default function ImageDisplay({
   previewHash,
   noRounded,
   quality = 100,
-  onClick,
   priority = false,
   draggable = true,
+  onClick,
+  onDoubleClick,
+  showHeart = false,
+  className,
 }: {
   image: string;
   alt: string;
@@ -18,22 +24,41 @@ export default function ImageDisplay({
   previewHash: string;
   noRounded?: boolean;
   quality?: number;
-  onClick?: (e: MouseEvent<HTMLElement>) => void;
   priority?: boolean;
   draggable?: boolean;
+  onClick?: (e: MouseEvent | TouchEvent) => void;
+  onDoubleClick?: (e: MouseEvent | TouchEvent) => void;
+  showHeart?: boolean;
+  className?: string;
 }) {
   const src = `https://d1ikoftgz8tdc3.cloudfront.net/${image}.jpg`;
 
-  const onClickHandler = (e: MouseEvent<HTMLElement>) => {
-    if (onClick) onClick(e);
-  };
+  const imageDisplayRef = useRef<HTMLDivElement | null>(null);
+
+  useDoubleClick({
+    ref: imageDisplayRef,
+    latency: 250,
+    onSingleClick: (e) => {
+      if (onClick) onClick(e);
+    },
+    onDoubleClick: (e) => {
+      if (onDoubleClick) onDoubleClick(e);
+    },
+  });
 
   return (
     <div
-      className={`w-full relative ${onClick && "cursor-pointer"}`}
+      className={`w-full relative ${onClick && "cursor-pointer"} ${className}`}
       style={{ aspectRatio: aspectRatio }}
-      onClick={onClickHandler}
+      ref={imageDisplayRef}
     >
+      {showHeart && (
+        <FontAwesomeIcon
+          icon={faHeart}
+          className="absolute top-1/2 left-1/2 text-7xl md:text-9xl z-10 text-sp-red-400 animate-heart"
+          style={{ filter: "drop-shadow(0 0 16px rgba(255, 255, 255, 0.1))" }}
+        />
+      )}
       <Image
         src={src}
         alt={alt}

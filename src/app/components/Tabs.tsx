@@ -48,11 +48,11 @@ export const Tab = ({
         <>
           <Link
             href={href}
-            className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === "color" ? "text-bmain" : "font-bold") : "text-color-secondary"} ${className}`}
+            className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === "color" ? "text-sp-blue-400" : "font-bold") : "text-color-secondary"} ${className}`}
           >
             {children}
             {active && activeStyle === "underline" && (
-              <div className="absolute bottom-0.5 left-0.5 right-0 h-1 bg-bmain rounded-full"></div>
+              <div className="absolute bottom-0.5 left-0.5 right-0 h-1 bg-sp-blue-400 rounded-full"></div>
             )}
           </Link>
         </>
@@ -62,11 +62,11 @@ export const Tab = ({
             e.preventDefault();
             if (onClick) onClick(e);
           }}
-          className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === "color" ? "text-bmain" : "font-bold") : "text-color-secondary"} ${className}`}
+          className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === "color" ? "text-sp-blue-400" : "font-bold") : "text-color-secondary"} ${className}`}
         >
           {children}
           {active && activeStyle === "underline" && (
-            <div className="absolute bottom-0.5 left-0.5 right-0.5 h-1 bg-bmain rounded-full"></div>
+            <div className="absolute bottom-0.5 left-0.5 right-0.5 h-1 bg-sp-blue-400 rounded-full"></div>
           )}
         </button>
       )}

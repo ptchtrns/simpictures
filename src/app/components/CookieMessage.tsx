@@ -21,7 +21,7 @@ export default function CookieMessage({
       <div
         className={`fixed z-10 ${bottomMenu ? "bottom-16 md:bottom-0" : "bottom-0"} left-0 right-0 w-full`}
       >
-        <div className="py-3 px-4 my-3 mx-3 sm:mx-14 md:mx-32 xl:mx-52 2xl:mx-auto w-auto 2xl:w-[1300px] flex items-center backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] x-10 z-[20] with-rounded with-border">
+        <div className="py-3 px-4 my-3 mx-3 sm:mx-14 md:mx-32 xl:mx-52 2xl:mx-auto w-auto 2xl:w-[1300px] flex items-center backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] x-10 z-[20] with-rounded with-border">
           <span className="grow pr-4 text-pretty">
             This website uses cookies for best experience.{" "}
             <StyledLink href="/docs/cookies/" withIcon isExternal>

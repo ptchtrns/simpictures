@@ -11,6 +11,7 @@ import {
 } from "react";
 import { ModalContext } from "./ModalWrapper";
 import { RoundedButton } from "./styledComponents/RoundedButton";
+import ModalBackground from "./ModalBackground";
 
 interface ModalProps {
   children: ReactNode;
@@ -22,6 +23,10 @@ interface ModalProps {
   isNarrow?: boolean;
   withCloseButton?: boolean;
   isPicture?: boolean;
+  onOpen?: () => void;
+  onClose?: () => void;
+  backgroundVisible?: boolean;
+  onCloseByUser?: () => void;
 }
 
 export default function Modal({
@@ -34,57 +39,70 @@ export default function Modal({
   isNarrow = false,
   withCloseButton = false,
   isPicture = false,
+  onOpen = () => {},
+  onClose = () => {},
+  backgroundVisible = true,
+  onCloseByUser,
 }: ModalProps) {
   const { incrementModals, decrementModals } = useContext(ModalContext);
 
   useEffect(() => {
     let wasOpen = false;
-  
+
     if (isOpen) {
       wasOpen = true;
+      onOpen();
       incrementModals();
     }
-  
+
     return () => {
       if (wasOpen) {
+        onClose();
         decrementModals();
       }
     };
-  }, [isOpen, incrementModals, decrementModals]);
+  }, [isOpen, incrementModals, decrementModals, onClose, onOpen]);
 
   useEffect(() => {
     const escTrigger = (event: KeyboardEvent) => {
-      if (closeOnOutsideClick && event.key === "Escape") setIsOpen(false);
+      if (closeOnOutsideClick && event.key === "Escape") {
+        onCloseByUser?.();
+        setIsOpen(false);
+      }
     };
 
     window.addEventListener("keydown", escTrigger);
 
     return () => window.removeEventListener("keydown", escTrigger);
-  }, [closeOnOutsideClick, setIsOpen]);
-
-  if (!isOpen && mode === "react") return null;
+  }, [closeOnOutsideClick, setIsOpen, onCloseByUser]);
 
   return (
-    <div
-      className={`fixed flex justify-center items-center ${!fullHeight && "pt-8 pb-20"} overflow-y-scroll w-full h-screen bg-black/70 top-0 left-0 z-20 ${mode === "css" && !isOpen && "hidden"} backdrop-blur-lg`}
-      onClick={() => {
-        if (closeOnOutsideClick) setIsOpen(false);
-      }}
+    <ModalBackground
+      isOpen={isOpen}
+      setIsOpen={setIsOpen}
+      closeOnOutsideClick
+      fullHeight={fullHeight}
+      backgroundVisible={backgroundVisible}
+      mode={mode}
+      onCloseByUser={onCloseByUser}
     >
       <div
-        className={`relative my-auto ${!isPicture && "backdrop-blur-3xl bg-bw6/[.92] dark:bg-bw0/[.92] with-border with-rounded p-6"} overflow-hidden mx-3 sm:mx-14 ${isNarrow ? "md:w-[560px] md:mx-auto" : `md:mx-32 xl:mx-52 ${isPicture ? "2xl:w-[1300px] 2xl:mx-auto" : "2xl:w-[1180px] 2xl:mx-auto"}`} w-full ${fullHeight ? "h-3/4 md:h-1/2" : ""} flex flex-col`}
+        className={`relative my-auto ${!isPicture && "backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded p-6"} overflow-hidden mx-3 sm:mx-14 ${isNarrow ? "md:w-[560px] md:mx-auto" : `md:mx-32 xl:mx-52 ${isPicture ? "2xl:w-[1300px] 2xl:mx-auto" : "2xl:w-[1180px] 2xl:mx-auto"}`} w-full ${fullHeight ? "h-3/4 md:h-1/2" : ""} flex flex-col`}
         onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
       >
         {withCloseButton && (
           <div className="block absolute top-3 right-3 z-20">
-            <RoundedButton 
+            <RoundedButton
               icon={faXmark}
-              onClick={() => setIsOpen(false)}
-              />
+              onClick={() => {
+                onCloseByUser?.();
+                setIsOpen(false);
+              }}
+            />
           </div>
         )}
         {children}
       </div>
-    </div>
+    </ModalBackground>
   );
 }

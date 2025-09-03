@@ -9,8 +9,9 @@ import { PartialPost, Post } from "@/app/types/data/blog";
 import fetchBlogPost from "@/app/api/v1/blog/[slug]/fetchBlogPost";
 import { notFound } from "next/navigation";
 import fetchBlogPosts from "@/app/api/v1/blog/fetchBlogPosts";
-import { MDXRemote } from "next-mdx-remote-client/rsc";
+import { MDXRemote, MDXRemoteOptions } from "next-mdx-remote-client/rsc";
 import { CustomMDXComponents } from "../../CustomMDXComponents";
+import rehypeSlug from "rehype-slug";
 
 export async function generateMetadata({
   params,
@@ -18,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const article: Post | null = await fetchBlogPost((await params).slug);
-  if(!article) return notFound();
+  if (!article) return notFound();
   return {
     title: article.title,
     description: article.summary,
@@ -46,8 +47,13 @@ export default async function Page({
   params: Promise<{ slug: string }>;
 }) {
   const article: Post | null = await fetchBlogPost((await params).slug);
-  if(!article) return notFound();
+  if (!article) return notFound();
   const time = readingTime(article.content, 200);
+  const options: MDXRemoteOptions = {
+    mdxOptions: {
+      rehypePlugins: [rehypeSlug],
+    },
+  };
   return (
     <div className="items-center">
       <div className="mt-6">
@@ -63,7 +69,7 @@ export default async function Page({
           />
         </div>
         <div className="flex flex-col md:flex-row mt-4 align-top">
-          <div className="w-64 flex-shrink-0 block">
+          <div className="w-48 xl:w-64 flex-shrink-0 block">
             <Link
               href={
                 process.env.NEXT_PUBLIC_APP_AVAILABLE === "TRUE"
@@ -74,7 +80,10 @@ export default async function Page({
             >
               <div className="size-14 md:size-20 mt-6 md:mt-16 relative rounded-full overflow-hidden">
                 <Image
-                  {...pfpWithPreview(article.author_pfp, article.author_pfp_preview_hash)}
+                  {...pfpWithPreview(
+                    article.author_pfp,
+                    article.author_pfp_preview_hash,
+                  )}
                   alt={article.author_username + " profile picture"}
                   fill
                 />
@@ -95,24 +104,23 @@ export default async function Page({
               </div>
             </Link>
           </div>
-          <div className="grow">
+          <div className="grow min-w-0">
             <h1 className="mt-6 md:mt-8">{article.title}</h1>
             <span className="text-color-secondary mt-3 block">{time.text}</span>
             <article>
               <MDXRemote
                 source={article.content}
                 components={CustomMDXComponents}
+                options={options}
               />
             </article>
             <span className="block text-color-secondary">Tags:</span>
             {article.categories.map((category) => (
               <div
-              className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-3"
-              key={
-                  "article-" + category.name
-              }
+                className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-3"
+                key={"article-" + category.name}
               >
-              {category.display_name}
+                {category.display_name}
               </div>
             ))}
             <h5 className="mt-6 mb-2 text-color-secondary">
@@ -127,7 +135,7 @@ export default async function Page({
               ? "https://simpictures.com/"
               : "/"
           }
-          className="block-element bg-gradient-to-l dark:bg-gradient-to-r from-bd2 via-bb1 to-bb3 with-border p-8 mt-8 block"
+          className="block-element bg-gradient-to-l dark:bg-gradient-to-r from-sp-blue-600 via-sp-blue-300 to-sp-blue-100 with-border p-8 mt-8 block"
         >
           <h2 className="font-extrabold">Discover SimPictures</h2>
           <p className="mt-2">The perfect place for your screenshots</p>
@@ -158,11 +166,7 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
                   className="w-full relative rounded-lg overflow-hidden flex-shrink-0"
                   style={{ aspectRatio: "1.91/1" }}
                 >
-                  <Image
-                    src={article.image_url}
-                    fill
-                    alt={article.summary}
-                  />
+                  <Image src={article.image_url} fill alt={article.summary} />
                 </div>
                 <div className="flex grow items-center pt-6 pb-4 pr-8 gap-2">
                   <div className="grow">
@@ -178,12 +182,10 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
                     </span>
                     {article.categories.map((category) => (
                       <div
-                      className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-2"
-                      key={
-                          "article-"+ index +"-" + category.name
-                      }
+                        className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-2"
+                        key={"article-" + index + "-" + category.name}
                       >
-                      {category.display_name}
+                        {category.display_name}
                       </div>
                     ))}
                   </div>

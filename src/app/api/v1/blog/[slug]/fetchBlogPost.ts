@@ -3,10 +3,12 @@ import "server-only";
 import { Post } from "@/app/types/data/blog";
 import pgConnect from "@/lib/pgConnect";
 
-export default async function fetchBlogPost(slug: string): Promise<Post | null> {
-    const client = await pgConnect();
-    const { rows } = await client.query(
-        `
+export default async function fetchBlogPost(
+  slug: string,
+): Promise<Post | null> {
+  const client = await pgConnect();
+  const { rows } = await client.query(
+    `
         SELECT
             blog_posts.uuid,
             blog_posts.title,
@@ -43,8 +45,9 @@ export default async function fetchBlogPost(slug: string): Promise<Post | null> 
         WHERE
             slug = $1
         ORDER BY
-            created_at DESC`, [slug]
-    );
+            created_at DESC`,
+    [slug],
+  );
 
-    return rows[0] || null;
+  return rows[0] || null;
 }

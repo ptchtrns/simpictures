@@ -22,13 +22,13 @@ const HomeTabs = () => {
         left: "0",
         right: "0",
       }}
-      className="backdrop-blur-3xl bg-bw6 dark:bg-bw0 z-[5]"
+      className="backdrop-blur-3xl bg-sp-gray-100 dark:bg-sp-gray-900 z-[5]"
     >
       <Tabs className={`mb-2`} gap={6}>
         <Tab
           active={listOption === "newest"}
           onClick={() => {
-            if(listOption === "newest") return;
+            if (listOption === "newest") return;
             setListOption("newest");
             triggerResetFetch();
           }}
@@ -38,7 +38,7 @@ const HomeTabs = () => {
         <Tab
           active={listOption === "highlighted"}
           onClick={() => {
-            if(listOption === "highlighted") return;
+            if (listOption === "highlighted") return;
             setListOption("highlighted");
             triggerResetFetch();
           }}

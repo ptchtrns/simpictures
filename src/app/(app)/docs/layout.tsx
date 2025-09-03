@@ -6,6 +6,7 @@ import MenuViewWrapper from "@/app/components/MenuViewWrapper";
 import { StyledVerticalMenuButtonLink } from "@/app/components/styledComponents/NavigationBar";
 import {
   faBook,
+  faCloud,
   faCookie,
   faFileLines,
   faQuestion,
@@ -25,6 +26,9 @@ export default function RootLayout({
     switch (pathname) {
       case "/docs/about":
         setCurrentPage("About");
+        break;
+      case "/docs/faq":
+        setCurrentPage("FAQ");
         break;
       case "/docs/guidelines":
         setCurrentPage("Guidelines");
@@ -48,9 +52,15 @@ export default function RootLayout({
       <MenuViewWrapper>
         <MenuViewList currentPage={currentPage}>
           <StyledVerticalMenuButtonLink
-            icon={faQuestion}
+            icon={faCloud}
             href="/docs/about"
             text="About"
+            isExternal={false}
+          />
+          <StyledVerticalMenuButtonLink
+            icon={faQuestion}
+            href="/docs/faq"
+            text="FAQ"
             isExternal={false}
           />
           <StyledVerticalMenuButtonLink

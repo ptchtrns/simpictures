@@ -27,14 +27,6 @@ import {
   faPuzzlePiece,
   faAlignLeft,
 } from "@fortawesome/free-solid-svg-icons";
-import {
-  getAddons,
-  getAirlines,
-  getAirports,
-  getFlightsims,
-  getAircraft,
-  getAirportById,
-} from "@/app/actions/picture/getMetadata";
 import StyledRadio from "@/app/components/styledComponents/StyledRadio";
 import { UploadContext } from "../Form";
 import Image from "next/image";
@@ -44,6 +36,7 @@ import FormMessage from "@/app/components/FormMessage";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
 import StyledSelect from "@/app/components/styledComponents/StyledSelect";
 import WarningBlock from "@/app/components/WarningBlock";
+import axios from "axios";
 
 export default function MetadataPart() {
   const { step, setStep, previewURL, ratio, croppedAreaPixels, state } =
@@ -107,7 +100,7 @@ export default function MetadataPart() {
     if (step !== 3 && step !== 4) return;
     if (!flightsim) return setStep(3);
     if (!aircraft) return setStep(3);
-    if (isAirline && !airline) return setStep(3);
+    if ((isAirline && !airline) || isAirline == null) return setStep(3);
     if (!locationType) return setStep(3);
     if (locationType === "cruise" && !locationString) return setStep(3);
     if (locationType !== "cruise" && !locationAirport) return setStep(3);
@@ -169,105 +162,151 @@ export default function MetadataPart() {
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getFlightsims(inputValue).then((flightsims: string) => {
-      const flightsimOptions = JSON.parse(flightsims).map(
-        ({ id: value, name: label }: { id: string; name: string }) => ({
-          value,
-          label,
-        }),
-      );
-      callback(flightsimOptions);
-    });
+    axios
+      .get("/api/v1/data/flightsims", {
+        params: {
+          q: inputValue,
+        },
+      })
+      .then((response) => {
+        // Axios automatically parses JSON, no need for JSON.parse
+        const flightsimOptions = response.data.map(
+          ({ id: value, name: label }: { id: string; name: string }) => ({
+            value,
+            label,
+          }),
+        );
+        callback(flightsimOptions);
+      });
   };
 
   const loadAircraftOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAircraft(inputValue, flightsim).then((planes: string) => {
-      const planesOptions = JSON.parse(planes).map(
-        ({ id: value, name: label }: { id: string; name: string }) => ({
-          value,
-          label,
-        }),
-      );
-      callback(planesOptions);
-    });
+    axios
+      .get("/api/v1/data/aircraft", {
+        params: {
+          q: inputValue,
+          flightsim_id: flightsim,
+        },
+      })
+      .then((response) => {
+        // Axios automatically parses JSON, no need for JSON.parse
+        const planesOptions = response.data.map(
+          ({ id: value, name: label }: { id: string; name: string }) => ({
+            value,
+            label,
+          }),
+        );
+        callback(planesOptions);
+      });
   };
 
   const loadAirlineOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirlines(inputValue).then((airlines: string) => {
-      const airlinesOptions = JSON.parse(airlines).map(
-        ({ id: value, name: label }: { id: string; name: string }) => ({
-          value,
-          label,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airlines", {
+        params: {
+          q: inputValue,
+        },
+      })
+      .then((response) => {
+        const airlinesOptions = response.data.map(
+          ({ id: value, name: label }: { id: string; name: string }) => ({
+            value,
+            label,
+          }),
+        );
+        callback(airlinesOptions);
+      });
   };
 
   const loadDepartureOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirports(inputValue).then((airports: string) => {
-      const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; gps_code: string; name: string }) => ({
-          value: airport.id,
-          label: `${airport.gps_code} - ${airport.name}`,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airports", {
+        params: {
+          q: inputValue,
+        },
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          (airport: { id: string; gps_code: string; name: string }) => ({
+            value: airport.id,
+            label: `${airport.gps_code} - ${airport.name}`,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   const loadArrivalOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirports(inputValue).then((airports: string) => {
-      const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; gps_code: string; name: string }) => ({
-          value: airport.id,
-          label: `${airport.gps_code} - ${airport.name}`,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airports", {
+        params: {
+          q: inputValue,
+        },
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          (airport: { id: string; gps_code: string; name: string }) => ({
+            value: airport.id,
+            label: `${airport.gps_code} - ${airport.name}`,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   const loadLocationAirportOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAirports(inputValue).then((airports: string) => {
-      const airlinesOptions = JSON.parse(airports).map(
-        (airport: { id: string; gps_code: string; name: string }) => ({
-          value: airport.id,
-          label: `${airport.gps_code} - ${airport.name}`,
-        }),
-      );
-      callback(airlinesOptions);
-    });
+    axios
+      .get("/api/v1/data/airports", {
+        params: {
+          q: inputValue,
+        },
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          (airport: { id: string; gps_code: string; name: string }) => ({
+            value: airport.id,
+            label: `${airport.gps_code} - ${airport.name}`,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   const loadAddonsOptions = (
     inputValue: string,
     callback: (options: { value: string; label: string }) => void,
   ) => {
-    getAddons(inputValue, flightsim).then((addons: string) => {
-      const addonsOptions = JSON.parse(addons).map(
-        ({ id: value, name: label }: { id: string; name: string }) => ({
-          value,
-          label,
-        }),
-      );
-      callback(addonsOptions);
-    });
+    axios
+      .get("/api/v1/data/addons", {
+        params: {
+          q: inputValue,
+          flightsim,
+        },
+      })
+      .then((response) => {
+        const airportOptions = response.data.map(
+          ({ id: value, name: label }: { id: string; name: string }) => ({
+            value,
+            label,
+          }),
+        );
+        callback(airportOptions);
+      });
   };
 
   return (
@@ -370,11 +409,18 @@ export default function MetadataPart() {
                   selected: { value: string; label: string } | null,
                 ) => {
                   async function fetch() {
-                    const res = selected
-                      ? JSON.parse(await getAirportById(Number(selected.value)))
-                      : null;
-                    setDeparture(res ? `${res.gps_code} - ${res.name}` : "");
-                    setDepartureValue(selected);
+                    if (!selected) {
+                      setDeparture("");
+                      setDepartureValue(null);
+                      return;
+                    }
+                    axios
+                      .get(`/api/v1/data/airport/${selected.value}`)
+                      .then((response) => {
+                        const airport = response.data;
+                        setDeparture(`${airport.gps_code} - ${airport.name}`);
+                        setDepartureValue(selected);
+                      });
                   }
                   fetch();
                 }}
@@ -395,11 +441,18 @@ export default function MetadataPart() {
                   selected: { value: string; label: string } | null,
                 ) => {
                   async function fetch() {
-                    const res = selected
-                      ? JSON.parse(await getAirportById(Number(selected.value)))
-                      : null;
-                    setArrival(res ? `${res.gps_code} - ${res.name}` : "");
-                    setArrivalValue(selected);
+                    if (!selected) {
+                      setArrival("");
+                      setArrivalValue(null);
+                      return;
+                    }
+                    axios
+                      .get(`/api/v1/data/airport/${selected.value}`)
+                      .then((response) => {
+                        const airport = response.data;
+                        setArrival(`${airport.gps_code} - ${airport.name}`);
+                        setArrivalValue(selected);
+                      });
                   }
                   fetch();
                 }}
@@ -560,14 +613,18 @@ export default function MetadataPart() {
                   placeholder="EFHK - Helsinki Vantaa Airport"
                   onChange={(selected: { value: string; label: string }) => {
                     async function fetch() {
-                      const res = selected
-                        ? JSON.parse(
-                            await getAirportById(Number(selected.value)),
-                          )
-                        : null;
-                      setLocationAirport(
-                        res ? `${res.gps_code} - ${res.name}` : "",
-                      );
+                      if (!selected) {
+                        setLocationAirport("");
+                        return;
+                      }
+                      axios
+                        .get(`/api/v1/data/airport/${selected.value}`)
+                        .then((response) => {
+                          const airport = response.data;
+                          setLocationAirport(
+                            `${airport.gps_code} - ${airport.name}`,
+                          );
+                        });
                     }
                     fetch();
                   }}

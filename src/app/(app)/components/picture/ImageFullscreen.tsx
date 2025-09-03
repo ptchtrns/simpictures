@@ -1,6 +1,45 @@
-import { Dispatch, SetStateAction, useContext, useEffect, useRef, useState } from "react";
+import {
+  Dispatch,
+  MouseEvent,
+  SetStateAction,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import ImageDisplay from "./ImageDisplay";
 import { ModalContext } from "@/app/components/ModalWrapper";
+import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
+import {
+  faClose,
+  faMagnifyingGlassMinus,
+  faMagnifyingGlassPlus,
+} from "@fortawesome/free-solid-svg-icons";
+import { AnimatePresence, motion } from "framer-motion";
+import { TransformWrapper, TransformComponent, useControls } from "react-zoom-pan-pinch";
+
+const ImageFullscreenButtons = ({ setFullscreen }: { setFullscreen: Dispatch<SetStateAction<boolean>>; }) => {
+  const { zoomIn, zoomOut, resetTransform } = useControls();
+  return (
+    <>
+      <RoundedButton
+        icon={faMagnifyingGlassMinus}
+        onClick={() => zoomOut()}
+      />
+      <RoundedButton
+        icon={faMagnifyingGlassPlus}
+        onClick={() => zoomIn()}
+      />
+      <RoundedButton
+        icon={faClose}
+        onClick={() => {
+          setFullscreen(false);
+          resetTransform();
+        }}
+      />
+    </>
+  )
+}
 
 const ImageFullscreen = ({
   fullscreen,
@@ -9,6 +48,7 @@ const ImageFullscreen = ({
   alt,
   aspectRatio,
   previewHash,
+  noRounded,
 }: {
   fullscreen: boolean;
   setFullscreen: Dispatch<SetStateAction<boolean>>;
@@ -16,47 +56,65 @@ const ImageFullscreen = ({
   alt: string;
   aspectRatio: string;
   previewHash: string;
+  noRounded?: boolean;
 }) => {
-  const { incrementModals, decrementModals } = useContext(ModalContext);
-  const [isDragging, setIsDragging] = useState(false);
-  const [isDragActive, setIsDragActive] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const { incrementModals, decrementModals, modalsCount } =
+    useContext(ModalContext);
   const imageRef = useRef<HTMLDivElement>(null);
-  const [fullscreenScale, setFullscreenScale] = useState(1);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStart = useRef({ x: 0, y: 0 });
+  const [initialScale, setInitialScale] = useState(0.8);
 
-  const handleWheel = (e: WheelEvent) => {
-    e.preventDefault();
-    setFullscreenScale((prevScale) =>
-      Math.max(1, prevScale + e.deltaY * -0.0002),
-    );
+  useEffect(() => {
+    const updateScale = () => {
+      const windowWidth = window.innerWidth;
+      const windowHeight = window.innerHeight;
+
+      // Start with full scale
+      let scale = 1;
+
+      // If window is much wider than tall, reduce the scale
+      const ratio = windowWidth / windowHeight;
+      if (ratio > 1.5) { // you can adjust this threshold
+        scale = 1 / ratio; // the wider it is, the smaller the scale
+      }
+
+      setInitialScale(scale);
+    };
+
+    updateScale();
+    window.addEventListener("resize", updateScale);
+    return () => window.removeEventListener("resize", updateScale);
+  }, []);
+
+  const handleMouseDown = (e: MouseEvent<HTMLDivElement>) => {
+    setIsDragging(false); // reset
+    dragStart.current = { x: e.clientX, y: e.clientY };
   };
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    setIsDragging(true);
-    setDragStart({ x: e.clientX - dragOffset.x, y: e.clientY - dragOffset.y });
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (isDragging) {
-      setDragOffset({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y });
-      setIsDragActive(true);
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const dx = Math.abs(e.clientX - dragStart.current.x);
+    const dy = Math.abs(e.clientY - dragStart.current.y);
+    if (dx > 5 || dy > 5) {
+      setIsDragging(true); // moved enough = dragging
     }
   };
 
-  const handleMouseUp = () => {
-    setIsDragging(false);
-    setTimeout(() => setIsDragActive(false), 100);
+  const handleClick = () => {
+    if (!isDragging) {
+      setFullscreen((prev) => !prev); // normal click
+    }
   };
 
   useEffect(() => {
     let wasFullscreen = false;
-  
+
     if (fullscreen) {
       wasFullscreen = true;
       incrementModals();
     }
-  
+
     return () => {
       if (wasFullscreen) {
         decrementModals();
@@ -75,53 +133,70 @@ const ImageFullscreen = ({
   }, [setFullscreen]);
 
   useEffect(() => {
-    if (fullscreen) {
-      window.addEventListener("wheel", handleWheel, { passive: false });
-    } else {
-      window.removeEventListener("wheel", handleWheel);
-
-      setDragOffset({ x: 0, y: 0 });
-      setFullscreenScale(1);
+    if (
+      modalsCount > 1 &&
+      modalRef.current &&
+      modalRef.current.querySelector(".simpictures-modal")
+    ) {
+      // Disable scroll for modalRef when multiple modals are open
+      modalRef.current.style.overflowY = "hidden";
+      modalRef.current.scrollTop = 0;
+    } else if (modalsCount <= 1 && modalRef.current) {
+      // Enable scroll for modalRef when no or one modal is open
+      modalRef.current.style.overflowY = "auto";
     }
+  }, [modalsCount]);
 
-    return () => {
-      window.removeEventListener("wheel", handleWheel);
-    };
+  useEffect(() => {
+    if (fullscreen) document.body.style.touchAction = "none";
+    else document.body.style.touchAction = "auto";
   }, [fullscreen]);
 
   return (
-    <>
-      {fullscreen && (
-        <div
-          className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg z-[20] cursor-pointer flex justify-center items-center overflow-hidden`}
-          onClick={() => {
-            if (!isDragActive) setFullscreen(false);
-          }}
-        >
-          <div
-            ref={imageRef}
-            style={{
-              width: `calc(${aspectRatio}*80vh)`,
-              maxWidth: "98vw",
-              transform: `scale(${fullscreenScale}) translate(${dragOffset.x}px, ${dragOffset.y}px)`,
-              cursor: isDragging ? "grabbing" : "grab",
-            }}
+    <AnimatePresence>
+        {fullscreen && (
+        <TransformWrapper minScale={initialScale} initialScale={initialScale}>
+          <motion.div
+            className="simpictures-modal fixed top-4 right-4 z-[25] flex items-center gap-2"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.1 }}
+            ref={modalRef}
+          >
+            <ImageFullscreenButtons setFullscreen={setFullscreen} />
+          </motion.div>
+          <motion.div
+            className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg z-[20] flex justify-center items-center overflow-hidden select-none`}
+            style={{ cursor: isDragging ? "grabbing" : "grab" }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
+            onClick={handleClick}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.1 }}
           >
-            <ImageDisplay
-              image={image}
-              alt={alt}
-              aspectRatio={aspectRatio}
-              previewHash={previewHash}
-              draggable={false}
-            />
-          </div>
-        </div>
-      )}
-    </>
+            <TransformComponent>
+              <div
+                ref={imageRef}
+                className="w-screen h-screen flex justify-center items-center p-0.5 sm:p-4 box-border"
+              >
+                <ImageDisplay
+                  image={image}
+                  alt={alt}
+                  aspectRatio={aspectRatio}
+                  previewHash={previewHash}
+                  draggable={false}
+                  noRounded={noRounded}
+                  className={`max-w-full object-contain`}
+                />
+              </div>
+            </TransformComponent>
+          </motion.div>
+        </TransformWrapper>
+        )}
+      </AnimatePresence>
   );
 };
 

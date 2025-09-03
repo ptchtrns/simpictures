@@ -99,7 +99,7 @@ const ShareLinkComponent = ({
       />
       <div className="h-2">
         {displayLinkCopiedMessage && (
-          <span className="text-greener font-bold">Link copied!</span>
+          <span className="text-sp-green-400 font-bold">Link copied!</span>
         )}
       </div>
       <div className="mt-4 mb-2">

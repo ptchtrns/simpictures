@@ -7,7 +7,7 @@ import {
   DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
 import sharp from "sharp";
-import getDistanceBetweenAirports from "../distance";
+import getDistanceBetweenAirports from "../../../../lib/distance";
 import { encode } from "blurhash";
 import { UploadPictureData } from "@/app/types/forms/upload";
 import resetFields from "@/lib/resetFields";
@@ -284,10 +284,12 @@ export async function uploadPicture(
       });
     };
 
-    const fileBuffer = await streamToBuffer(s3Object.Body as Readable);
+    const fileBuffer = (await streamToBuffer(
+      s3Object.Body as Readable,
+    )) as Buffer;
 
     // If working in a Node.js environment, create a File-like object using node-fetch
-    const file = new File([fileBuffer as Buffer], uuid, {
+    const file = new File([new Uint8Array(fileBuffer)], uuid, {
       type: s3Object.ContentType,
     });
 
@@ -512,7 +514,7 @@ export async function uploadPicture(
             accent_color
           )
           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
-          RETURNING id
+          RETURNING id, preview_uuid
         `,
         [
           user.id,
@@ -558,25 +560,30 @@ export async function uploadPicture(
 
     logger.info(`${user.username} | picture_submit`);
 
-    await discordLogger("New submission", `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a picture`)
+    await discordLogger(
+      "New submission",
+      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a picture`,
+    );
 
     // Add submission to queue channel in discord
-    await axios.post(
-      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${queryResult.rows[0]["id"]}`,
-      null,
-      {
-        headers: {
-          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
-        }
-      }
-    )
-    .then(response => {
-      console.log('Success:', response.data);
-    })
-    .catch(error => {
-      console.error('Error:', error);
-    });
+    await axios
+      .post(
+        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${queryResult.rows[0]["id"]}`,
+        null,
+        {
+          headers: {
+            "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+          },
+        },
+      )
+      .then((response) => {
+        console.log("Success:", response.data);
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
 
+    newState.preview_uuid = queryResult.rows[0]["preview_uuid"];
     newState.message = "OK";
 
     return { ...newState };

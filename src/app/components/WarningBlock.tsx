@@ -17,7 +17,7 @@ const WarningBlock = ({
 }) => {
   return (
     <div
-      className={`${variation === "error" ? "bg-red/20 border border-red/60" : variation === "warning" ? "bg-yellow-600/20 border border-yellow-600/60" : "with-border"} px-4 py-2.5 rounded-xl flex gap-4 items-center ${className}`}
+      className={`${variation === "error" ? "bg-sp-red-400/20 border border-sp-red-400/60" : variation === "warning" ? "bg-sp-gold-600/20 border border-sp-gold-600/60" : "with-border"} px-4 py-2.5 rounded-xl flex gap-4 items-center ${className}`}
     >
       <div>
         <FontAwesomeIcon

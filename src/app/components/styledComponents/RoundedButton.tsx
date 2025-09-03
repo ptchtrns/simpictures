@@ -25,7 +25,7 @@ export function RoundedButtonLink({
     <>
       <Link
         href={href}
-        className={`block btn-round with-border-active ${
+        className={`block btn-round with-border-active focus-visible:ring ${
           contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
         onClick={onClick}
@@ -54,7 +54,7 @@ export function RoundedButtonDiv({
   return (
     <>
       <div
-        className={`btn-round with-border-active ${
+        className={`btn-round with-border-active focus-visible:ring ${
           contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
       >
@@ -83,7 +83,7 @@ export const RoundedButton = forwardRef<
         ref={ref}
         onClick={onClick}
         type={submit ? "submit" : "button"}
-        className={`btn-round with-border-active ${
+        className={`btn-round with-border-active focus-visible:ring ${
           contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
       >
@@ -113,7 +113,7 @@ export const SmallRoundedButton = forwardRef<
         ref={ref}
         onClick={onClick}
         type={submit ? "submit" : "button"}
-        className={`btn-round-sm with-border-active ${
+        className={`btn-round-sm with-border-active focus-visible:ring ${
           contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
       >
@@ -144,7 +144,7 @@ export function SmallRoundedButtonLink({
     <>
       <Link
         href={href}
-        className={`btn-round-sm with-border-active ${
+        className={`btn-round-sm with-border-active focus-visible:ring ${
           contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
         onClick={onClick}
@@ -170,7 +170,7 @@ export function SmallRoundedButtonDiv({
   return (
     <>
       <div
-        className={`btn-round-sm with-border-active ${
+        className={`btn-round-sm with-border-active focus-visible:ring ${
           contrast ? "btn-round-contrast" : "btn-round-normal"
         } ${className}`}
       >

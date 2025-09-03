@@ -33,20 +33,18 @@ export default async function cancelPicture(id: string) {
 
     // Remove submission from discord queue channel
     // Important: done BEFORE deleting from the database
-    await axios.delete(
-      `${process.env.BACKEND_BASE_URL}/discord/queue?id=${id}`,
-      {
+    await axios
+      .delete(`${process.env.BACKEND_BASE_URL}/discord/queue?id=${id}`, {
         headers: {
-          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY
-        }
-      }
-    )
-    .then(response => {
-      console.log('Success:', response.data);
-    })
-    .catch(error => {
-      console.error('Error:', error);
-    });
+          "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+        },
+      })
+      .then((response) => {
+        console.log("Success:", response.data);
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
 
     await client.query(`DELETE FROM pictures WHERE id = $1`, [id]);
 

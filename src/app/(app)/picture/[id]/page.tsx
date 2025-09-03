@@ -11,9 +11,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const picture: pgFullPicture = (
-    await getFullPictureData([Number((await params).id)])
-  )[0];
+  const idNumber = Number((await params).id);
+  if (!Number.isInteger(idNumber)) {
+    return {
+      title: `Picture not found`,
+    };
+  }
+  const picture: pgFullPicture = (await getFullPictureData([idNumber]))[0];
   if (!picture || picture.is_published === false)
     return {
       title: `Picture not found`,
@@ -64,7 +68,7 @@ export async function generateMetadata({
     article: {
       publishedTime: picture.created_at,
       author: picture.user_username,
-    }
+    },
   };
 }
 
@@ -73,16 +77,20 @@ export async function generateViewport({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const picture: pgFullPicture = (
-    await getFullPictureData([Number((await params).id)])
-  )[0];
+  const idNumber = Number((await params).id);
+  if (!Number.isInteger(idNumber)) {
+    return {
+      themeColor: "#1DA4DE",
+    };
+  }
+  const picture: pgFullPicture = (await getFullPictureData([idNumber]))[0];
   if (!picture)
     return {
       themeColor: "#1DA4DE",
     };
 
   return {
-    themeColor: "#"+picture.accent_color,
+    themeColor: "#" + picture.accent_color,
   };
 }
 
@@ -91,18 +99,27 @@ export default async function PicturePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const idNumber = Number((await params).id);
+  if (!Number.isInteger(idNumber)) {
+    return (
+      <>
+        <NotFound />
+      </>
+    );
+  }
   const client = await pgConnect();
   const pictureExists = (
     await client.query(
       `SELECT EXISTS (SELECT 1 FROM pictures WHERE id = $1 AND is_published = true)`,
-      [(await params).id],
+      [idNumber],
     )
   ).rows[0]["exists"];
   if (pictureExists) {
     return (
       <>
         <ListPictures
-          filter={JSON.stringify({ id: (await params).id })}
+          initialPage={"/picture/" + idNumber}
+          filter={JSON.stringify({ id: idNumber })}
           multiplePictures={false}
           listStyle="list"
         />

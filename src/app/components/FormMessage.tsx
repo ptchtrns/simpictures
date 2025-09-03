@@ -6,7 +6,7 @@ export default function FormMessage({
   className?: string;
 }) {
   return (
-    <p aria-live="polite" className={`text-red ${className}`}>
+    <p aria-live="polite" className={`text-sp-red-400 ${className}`}>
       {children}
     </p>
   );

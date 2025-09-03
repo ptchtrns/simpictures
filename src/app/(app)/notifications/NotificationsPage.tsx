@@ -3,7 +3,6 @@
 import { useContext, useEffect, useState } from "react";
 import { NotificationContext } from "../components/NotificationWrapper";
 import Link from "next/link";
-import readNotifications from "@/app/actions/user/readNotifications";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircle, faEye, faGear } from "@fortawesome/free-solid-svg-icons";
 import { displayDate } from "@/lib/displayDate";
@@ -13,6 +12,9 @@ import {
   RoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
 import { useRouter } from "next/navigation";
+import axios from "axios";
+import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
+import { Notification } from "@/lib/types/Notification";
 
 export function NotificationImage({ image }: { image: string }) {
   const [imageSrc, setImageSrc] = useState(image);
@@ -55,26 +57,53 @@ const NotificationsPage = () => {
   const { notifications, setNotifications, notificationCount } =
     useContext(NotificationContext);
   const router = useRouter();
+  const [notificationsReadPending, setNotificationsReadPending] =
+    useState(false);
+  const readNotificationsHandler = async () => {
+    if (notificationCount == 0) return;
+    setNotificationsReadPending(true);
+    await axios.post(`/api/v1/notifications/view`);
+    setNotifications(
+      (prevNotifications) =>
+        prevNotifications &&
+        prevNotifications.map((prevNotification) => ({
+          ...prevNotification,
+          seen: new Date(),
+        })),
+    );
+    setNotificationsReadPending(false);
+  };
+  const readNotificationHandler = async (notification: Notification) => {
+    if (notification.seen) return;
+    await axios.post(`/api/v1/notifications/view`, {
+      id: notification.id,
+    });
+    setNotifications(
+      (prevNotifications) =>
+        prevNotifications &&
+        prevNotifications.map((prevNotification) =>
+          prevNotification.id === notification.id
+            ? { ...prevNotification, seen: new Date() }
+            : prevNotification,
+        ),
+    );
+  };
   return (
     <div>
       <div className="flex gap-2 items-end">
-        <h2 className="sm:mt-4 grow">{notificationCount} unread notificaitions</h2>
-        <RoundedButton
-          icon={faEye}
-          onClick={async () => {
-            await readNotifications(null);
-            setNotifications(
-              (prevNotifications) =>
-                prevNotifications &&
-                prevNotifications.map((prevNotification) => ({
-                  ...prevNotification,
-                  seen: new Date(),
-                })),
-            );
-          }}
-          className="flex-shrink-0"
-          contrast
-        />
+        <h2 className="sm:mt-4 grow">
+          {notificationCount} unread notificaitions
+        </h2>
+        {!notificationsReadPending ? (
+          <RoundedButton
+            icon={faEye}
+            onClick={readNotificationsHandler}
+            className="flex-shrink-0"
+            contrast
+          />
+        ) : (
+          <SmallLoadingAnimationCircle />
+        )}
         <RoundedButtonLink
           icon={faGear}
           href="/settings/notifications/"
@@ -91,33 +120,12 @@ const NotificationsPage = () => {
               key={notification.id + "-" + index}
               onClick={async (e) => {
                 e.preventDefault();
-                if (!notification.seen) {
-                  await readNotifications(notification.id);
-                  setNotifications(
-                    (prevNotifications) =>
-                      prevNotifications &&
-                      prevNotifications.map((prevNotification) =>
-                        prevNotification.id === notification.id
-                          ? { ...prevNotification, seen: new Date() }
-                          : prevNotification,
-                      ),
-                  );
-                }
+                readNotificationHandler(notification);
                 router.push(notification.link);
               }}
               onMouseDown={async (e) => {
-                if (e.button === 1 && !notification.seen) {
-                  await readNotifications(notification.id);
-                  setNotifications(
-                    (prevNotifications) =>
-                      prevNotifications &&
-                      prevNotifications.map((prevNotification) =>
-                        prevNotification.id === notification.id
-                          ? { ...prevNotification, seen: new Date() }
-                          : prevNotification,
-                      ),
-                  );
-                }
+                if (e.button != 1) return;
+                readNotificationHandler(notification);
               }}
             >
               {notification.image && (
@@ -135,7 +143,7 @@ const NotificationsPage = () => {
               </div>
               <FontAwesomeIcon
                 icon={faCircle}
-                className={`text-bmain size-2 ${notification.seen && "hidden"}`}
+                className={`text-sp-blue-400 size-2 ${notification.seen && "hidden"}`}
               />
             </Link>
           ))}

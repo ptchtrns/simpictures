@@ -74,6 +74,7 @@ const Member = ({
   const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
 
   const resetFetchRef = useRef<() => void>(() => {});
+  const firstRender = useRef(true);
 
   const handleResetFetch = (resetFetch: () => void) => {
     resetFetchRef.current = resetFetch;
@@ -86,6 +87,32 @@ const Member = ({
   };
 
   const user = useContext(AuthContext).user;
+
+  useEffect(() => {
+    const defaultPictureListOptions = () => {
+      const pictureListStyle = localStorage.getItem("pictureListStyle");
+      if (!pictureListStyle) {
+        localStorage.setItem("pictureListStyle", "masonry");
+      } else if (pictureListStyle === "masonry") setListStyle("masonry");
+      else if (pictureListStyle === "list") {
+        setListStyle("list");
+      }
+    };
+
+    defaultPictureListOptions();
+  }, []);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false; // skip the first run
+      return;
+    }
+
+    if (listStyle === "masonry")
+      localStorage.setItem("pictureListStyle", "masonry");
+    else if (listStyle === "list")
+      localStorage.setItem("pictureListStyle", "list");
+  }, [listStyle]);
 
   return (
     <>
@@ -146,7 +173,7 @@ const Member = ({
                     fill
                     alt="profile picture"
                     quality={100}
-                    className="border-8 border-white dark:border-bw1 rounded-full"
+                    className="border-8 border-white dark:border-sp-gray-700 rounded-full"
                   />
                 </div>
                 <div className="mr-auto lg:inline-block hidden">
@@ -299,6 +326,7 @@ const Member = ({
         >
           <MemberTabs />
           <ListPictures
+            initialPage={"/member/" + userObject.username}
             filter={JSON.stringify({ user_id: userObject.id })}
             isPublished={
               listOption === "unpublished" ? "unpublished" : "published"
@@ -307,6 +335,41 @@ const Member = ({
             setListStyle={setListStyle}
             highlighted={listOption === "highlighted"}
             onResetFetch={handleResetFetch}
+            initialMetadata={{
+              title: userObject.username + " - SimPictures",
+              description: userObject.quick_bio,
+              keywords: [
+                userObject.username,
+                "profile",
+                userObject.quick_bio,
+                userObject.home_airport_icao,
+              ],
+              openGraph: {
+                type: "profile",
+                images: [
+                  ...(userObject.pfp
+                    ? [
+                        {
+                          url: `https://d857qi8ux23to.cloudfront.net/${userObject.pfp}.jpg`,
+                          type: "image/jpeg",
+                          width: 300,
+                          height: 300,
+                          alt: `${userObject.username} profile picture`,
+                        },
+                      ]
+                    : []),
+                ],
+                username: userObject.username,
+                title: userObject.username,
+                description: userObject.quick_bio,
+                url: "https://simpictures.com/member/" + userObject.username, // Replace with the actual URL
+                siteName: "SimPictures",
+                locale: "en_US",
+              },
+            }}
+            initialViewport={{
+              themeColor: "#1DA4DE",
+            }}
           />
         </MemberTabsContext.Provider>
       </div>
