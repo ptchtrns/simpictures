@@ -39,6 +39,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     unoptimized: false,
+    deviceSizes: [640, 1080, 1920, 3840],
     remotePatterns: [
       {
         protocol: "https",
