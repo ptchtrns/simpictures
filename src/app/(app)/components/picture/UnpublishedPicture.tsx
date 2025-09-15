@@ -435,7 +435,7 @@ export default function UnpublishedPictureView({
                     ) : (
                       <WarningBlock className="mt-2" variation="warning">
                         <p>
-                          Your submission is going to be approved by screeners
+                          Your submission will be reviewed by screeners
                           very soon
                         </p>
                       </WarningBlock>
