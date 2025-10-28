@@ -12,27 +12,29 @@ on:
 jobs:
   pg-dump-upload:
     runs-on: ubuntu-latest
+    env:
+      supabase_db_url: ${{ secrets.SUPABASE_DB_URL }}
 
     steps:
-      # install supabase CLI
-      - name: Install Supabase CLI
-        run: |
-          curl -sL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-          sudo apt-get install -y nodejs
-          npm install -g supabase
+      # setup Supabase CLI
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
 
-      # create timestamp
+      # create timestamp for unique file names
       - name: Set timestamp
         run: echo "TIMESTAMP=$(date -u +%Y%m%dT%H%M%SZ)" >> $GITHUB_ENV
+      
+      # disable command echo
+      - name: Disable command echo
+        run: set +x
 
-      # database dump
-      - name: Dump full database
-        env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      # perform full database dump
+      - name: Full database dump
         run: |
           DUMP_FILE="dump_$TIMESTAMP.sql"
           echo "Creating full database dump: $DUMP_FILE"
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$DUMP_FILE"
+          supabase db dump --db-url "$supabase_db_url" -f "$DUMP_FILE"
 
       # AWS credentials configuration
       - name: Configure AWS
