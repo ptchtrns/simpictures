@@ -16,25 +16,17 @@ jobs:
       supabase_db_url: ${{ secrets.SUPABASE_DB_URL }}
 
     steps:
-      # setup Supabase CLI
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
-
       # create timestamp for unique file names
       - name: Set timestamp
         run: echo "TIMESTAMP=$(date -u +%Y%m%dT%H%M%SZ)" >> $GITHUB_ENV
-      
-      # disable command echo
-      - name: Disable command echo
-        run: set +x
 
       # perform full database dump
       - name: Full database dump
         run: |
+          set +x
           DUMP_FILE="dump_$TIMESTAMP.sql"
           echo "Creating full database dump: $DUMP_FILE"
-          supabase db dump --db-url "$supabase_db_url" -f "$DUMP_FILE"
+          pg_dump "$supabase_db_url" -f "$DUMP_FILE"
 
       # AWS credentials configuration
       - name: Configure AWS
