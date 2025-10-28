@@ -1,0 +1,55 @@
+name: db-backup
+
+on:
+  schedule:
+    - cron: "0 8,20 * * *" # every 8 AM and 8 PM UTC
+  workflow_dispatch:       # manual trigger
+  push:
+    branches:
+      - main
+      - dev
+
+jobs:
+  pg-dump-upload:
+    runs-on: ubuntu-latest
+
+    steps:
+      # install supabase CLI
+      - name: Install Supabase CLI
+        run: |
+          curl -sL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+          sudo apt-get install -y nodejs
+          npm install -g supabase
+
+      # create timestamp
+      - name: Set timestamp
+        run: echo "TIMESTAMP=$(date -u +%Y%m%dT%H%M%SZ)" >> $GITHUB_ENV
+
+      # database dump
+      - name: Dump full database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          DUMP_FILE="dump_$TIMESTAMP.sql"
+          echo "Creating full database dump: $DUMP_FILE"
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$DUMP_FILE"
+
+      # AWS credentials configuration
+      - name: Configure AWS
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-north-1
+
+      # upload dumps to bucket
+      - name: Upload full dump
+        run: |
+          BUCKET="simpictures-db-backups"
+          aws s3 cp "dump_$TIMESTAMP.sql" "s3://$BUCKET/dump_$TIMESTAMP.sql"
+
+      # upload verification
+      - name: Verify upload
+        run: |
+          BUCKET="simpictures-db-backups"
+          aws s3 ls "s3://$BUCKET/dump_$TIMESTAMP.sql" || (echo "Full dump upload failed!" && exit 1)
