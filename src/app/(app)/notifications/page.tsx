@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import NotificationsPage from "./NotificationsPage";
 import { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+// force-dynamic was disabled here for nextjs 16 update
 
 export const metadata: Metadata = {
   title: "Notifications",

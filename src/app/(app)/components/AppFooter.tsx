@@ -1,6 +1,12 @@
 import SocialMedia from "@/app/components/SocialMedia";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+
+async function getCurrentYear() {
+  'use cache'
+  return new Date().getFullYear()
+}
 
 export default function AppFooter() {
   return (
@@ -43,9 +49,11 @@ export default function AppFooter() {
             <Image src="/logo-square-black.svg" alt="simpictures logo" fill />
           </div>
           <SocialMedia />
-          <p className="mt-2 text-sm text-color-secondary">
-            &copy; Copyright SimPictures.com {new Date().getFullYear()}
-          </p>
+          <Suspense>
+            <p className="mt-2 text-sm text-color-secondary">
+              &copy; Copyright SimPictures.com {getCurrentYear()}
+            </p>
+          </Suspense>
           <p className="text-sm text-color-secondary">
             by{" "}
             <Link

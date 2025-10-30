@@ -259,8 +259,7 @@ export default function AppHeader() {
             >
               <Image
                 src="/logo-square-black.svg"
-                alt="simpictures logo"
-                className="min-w-10 object-cover"
+                alt="SimPictures Logo"
                 fill
               />
             </Link>

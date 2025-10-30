@@ -8,7 +8,7 @@ import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import HighlightsCalendar from "./HighlightsCalendar";
 
-export const dynamic = "force-dynamic";
+// force-dynamic was disabled here for nextjs 16 update
 
 export const metadata: Metadata = {
   title: "Highlights calendar",

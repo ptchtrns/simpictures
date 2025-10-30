@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import CheckAuth from "@/lib/types/CheckAuth";
 import { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+// force-dynamic was disabled here for nextjs 16 update
 
 export const maxDuration = 30;
 

@@ -1,9 +1,17 @@
 import axios from "axios";
 import { NextResponse } from "next/server";
 import { ivao_example_events } from "./ivao_example_events";
+import { cacheLife } from "next/cache";
 
-export const revalidate = 1210; // 20 minutes 10 seconds
+const fetchIvaoEvents = async (token: string) => {
+  "use cache"
+  cacheLife("integration")
 
+  const events = await axios.get("https://api.ivao.aero/v1/events", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return events;
+}
 export async function GET() {
   try {
     // Return example data if the EXAMPLE_EVENTS env var is set to TRUE (useful for development/testing)
@@ -22,9 +30,7 @@ export async function GET() {
         scope: "",
       })
       .then((res) => res.data.access_token);
-    const events = await axios.get("https://api.ivao.aero/v1/events", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const events = await fetchIvaoEvents(token);
     return NextResponse.json(events.data);
   } catch (error) {
     console.error("Error fetching IVAO data:", error);

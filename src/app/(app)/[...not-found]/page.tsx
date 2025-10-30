@@ -1,6 +1,12 @@
+"use cache"
+
 import { notFound } from "next/navigation";
 
-export const dynamic = "force-static";
+export async function generateMetadata() {
+  return {
+    title: "Not Found",
+  }
+}
 
 export default async function NotFound() {
   notFound();

@@ -6,17 +6,17 @@
 import type { Metadata } from "next";
 
 import { getUserData } from "@/app/api/v1/member/getUserData";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import CheckAuth from "@/lib/types/CheckAuth";
-import NotFound from "../../not-found";
 import Member from "./Member";
+import { Suspense } from "react";
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ username: string }>;
-}): Promise<Metadata> {
+}): Promise<Metadata | null> {
   const username: string = (await params).username;
 
   let userObject;
@@ -25,7 +25,7 @@ export async function generateMetadata({
   if (!user && !username) {
     // if no user and no username in url
     return {
-      title: "No such user found",
+      title: "User not found",
     };
   }
   if (username) {
@@ -35,7 +35,7 @@ export async function generateMetadata({
   if (!userObject || userObject.status === "banned") {
     // if there is not such user or user is banned, show no user
     return {
-      title: "No such user found",
+      title: "User not found",
     };
   }
 
@@ -78,18 +78,22 @@ export default async function Page({
 }: {
   params: Promise<{ username: string }>;
 }) {
-  const username: string = (await params).username;
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <MemberGate params={params} />
+    </Suspense>
+  )
+}
 
+const MemberGate = async ({ params }: { params: Promise<{ username: string }> }) => {
+  const { username } = await params;
+  
   let sameUserMode: boolean;
 
   const user: CheckAuth | null = await internal_checkAuth();
   if (!user && !username) {
     // if no user and no username in url
-    return (
-      <div className="">
-        <NotFound />
-      </div>
-    );
+    notFound();
   }
   if (user && !username) {
     // if there is user and no username in url, redirect the user
@@ -99,11 +103,7 @@ export default async function Page({
 
   if (!userObject || userObject.status === "banned") {
     // if there is not such user or user is banned, show no user
-    return (
-      <div className="">
-        <NotFound />
-      </div>
-    );
+    notFound();
   }
   if (user && userObject.username === user.username) {
     // check if user is the same as the one signed in
@@ -112,5 +112,7 @@ export default async function Page({
     sameUserMode = false;
   }
 
-  return <Member userObject={userObject} sameUserMode={sameUserMode} />;
+  return (
+    <Member userObject={userObject} sameUserMode={sameUserMode} />
+  );
 }

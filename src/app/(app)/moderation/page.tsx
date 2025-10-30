@@ -6,7 +6,7 @@ import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import CheckAuth from "@/lib/types/CheckAuth";
 import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
+// force-dynamic was disabled here for nextjs 16 update
 
 export default async function Page() {
   const user: CheckAuth | null = await internal_checkAuth();

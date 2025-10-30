@@ -1,8 +1,15 @@
 import axios from "axios";
 import { NextResponse } from "next/server";
 import { where2fly_example_conditions } from "./where2fly_example_conditions";
+import { cacheLife } from "next/cache";
 
-export const revalidate = 1210; // 20 minutes 10 seconds
+const fetchWhere2flyConditions = async () => {
+  "use cache"
+  cacheLife("integration")
+
+  const airports = await axios.get("https://where2fly.today/api/top");
+  return airports;
+}
 
 export async function GET() {
   try {
@@ -11,7 +18,7 @@ export async function GET() {
       return NextResponse.json(where2fly_example_conditions);
     }
 
-    const airports = await axios.get("https://where2fly.today/api/top");
+    const airports = await fetchWhere2flyConditions();
     return NextResponse.json(airports.data);
   } catch (error) {
     console.error("Error fetching where2fly data:", error);

@@ -1,8 +1,19 @@
 import axios from "axios";
 import { NextResponse } from "next/server";
 import { vatsim_example_events } from "./vatsim_example_events";
+import { cacheLife } from "next/cache";
 
-export const revalidate = 1210; // 20 minutes 10 seconds
+// TODO: Check if use cache behavior is appropriate here
+
+const fetchVatsimEvents = async () => {
+  "use cache"
+  cacheLife("integration")
+  
+  const events = await axios.get(
+    "https://my.vatsim.net/api/v2/events/latest",
+  );
+  return events;
+}
 
 export async function GET() {
   try {
@@ -10,10 +21,7 @@ export async function GET() {
     if (process.env.EXAMPLE_EVENTS === "TRUE") {
        return NextResponse.json(vatsim_example_events);
     }
-
-    const events = await axios.get(
-      "https://my.vatsim.net/api/v2/events/latest",
-    );
+    const events = await fetchVatsimEvents();
     return NextResponse.json(events.data.data);
   } catch (error) {
     console.error("Error fetching VATSIM data:", error);

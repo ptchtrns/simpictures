@@ -1,6 +1,5 @@
 import { NextConfig } from "next";
 import createMDX from "@next/mdx";
-import rehypeSlug from "rehype-slug";
 
 const nextConfig: NextConfig = {
   pageExtensions: ["md", "mdx", "ts", "tsx"],
@@ -16,6 +15,14 @@ const nextConfig: NextConfig = {
     });
 
     return config;
+  },
+  turbopack: {
+    rules: {
+      '*.html': {
+        loaders: ['raw-loader'],
+        as: '*.js',
+      },
+    },
   },
   async redirects() {
     return [
@@ -73,13 +80,21 @@ const nextConfig: NextConfig = {
     ],
   },
   serverExternalPackages: ["pino", "pino-mongodb"],
+  cacheComponents: true,
+  cacheLife: {
+    integration: {
+      stale: 1210, // 20 minutes 10 seconds
+      revalidate: 1230, // 20 minutes 30 seconds
+      expire: 1860, // 31 minutes
+    }
+  }
 };
 
 const withMDX = createMDX({
   // Add markdown plugins here, as desired
   // components: useMDXComponents(),
   options: {
-    rehypePlugins: [rehypeSlug],
+    rehypePlugins: ["rehype-slug"],
   },
 });
 

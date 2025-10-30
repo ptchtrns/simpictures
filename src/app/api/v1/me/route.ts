@@ -1,7 +1,7 @@
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import { NextResponse } from "next/server";
 
-export const revalidate = 300;
+// TODO: Review the need for caching here
 
 export async function GET() {
   try {

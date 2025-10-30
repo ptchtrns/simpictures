@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Blog",
 };
 
-export const dynamic = "force-dynamic"; // force revalidation on every request
+// force-dynamic was disabled here for nextjs 16 update
 
 export default async function Page() {
   return <BlogPage />;
