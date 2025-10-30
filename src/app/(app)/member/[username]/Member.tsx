@@ -11,9 +11,10 @@ import ReadMore from "@/app/components/ReadMore";
 import SanitizeContent from "@/app/components/SanitizeContent";
 import Image from "next/image";
 import { blurHashToDataURL } from "@/lib/pixelsToBase64";
-import { faPen, faShare } from "@fortawesome/free-solid-svg-icons";
+import { faEllipsis, faPen, faShare } from "@fortawesome/free-solid-svg-icons";
 import {
   RoundedButton,
+  RoundedButtonDiv,
   RoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
@@ -32,6 +33,9 @@ import { pgUser } from "@/app/types/data/pgUser";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import MemberTabs from "./MemberTabs";
 import { AuthContext } from "../../components/AuthWrapper";
+import Link from "next/link";
+import { StyledDropdownMenuButtonOption, StyledDropdownMenuLinkOption, StyledDropwdownMenu } from "@/app/components/styledComponents/Dropdown";
+import useClickOutside from "@/lib/useClickOutside";
 
 export const MemberTabsContext = createContext<{
   listOption: "newest" | "highlighted" | "unpublished";
@@ -61,6 +65,11 @@ const Member = ({
   const [shareModal, setShareModal] = useState(false);
   const [displayLinkCopiedMessage, setDisplayLinkCopiedMessage] =
     useState(false);
+  const [displayMoreDropdown, setDisplayMoreDropdown] = useState(false);
+  const menuButtonRef = useRef(null);
+  const menuRef = useRef(null);
+  useClickOutside(() => setDisplayMoreDropdown(false), [menuButtonRef, menuRef]);
+  
   useEffect(() => {
     if (displayLinkCopiedMessage) {
       const timer = setTimeout(() => setDisplayLinkCopiedMessage(false), 1000);
@@ -133,10 +142,9 @@ const Member = ({
           className="text-white mt-4 inline-block"
         />
       </Modal>
-      <div className="">
-        {/* <MemberData user={JSON.stringify(userObject)} sameUserMode={sameUserMode} /> */}
+      <div>
         <div className="block-element with-border">
-          <div className="relative z-[0]">
+          <div className="relative z-0">
             <div className="relative">
               <div
                 className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[11px] overflow-hidden`}
@@ -176,108 +184,78 @@ const Member = ({
                     className="border-8 border-white dark:border-sp-gray-700 rounded-full"
                   />
                 </div>
-                <div className="mr-auto lg:inline-block hidden">
-                  <h1 className="text-3xl font-bold mb-1">
+                <div className="lg:flex hidden flex-col gap-1">
+                  <h1 className="text-3xl font-bold">
                     {userObject.username}
                   </h1>
                   <span className="block">{userObject.quick_bio}</span>
                 </div>
-                {/*             <div className="hidden xl:inline-block">
-                  <div className="inline-block text-center w-24">
-                    <span className="block text-2xl font-extrabold">4</span>
-                    <span className="block">Followers</span>
-                  </div>
-                  <div className="inline-block text-center w-24">
-                    <span className="block text-2xl font-extrabold">4</span>
-                    <span className="block">Following</span>
-                  </div>
-                  <div className="inline-block text-center w-24">
-                    <span className="block text-2xl font-extrabold">4</span>
-                    <span className="block">Posts</span>
-                  </div>
-                </div> */}
               </div>
             </div>
-            <div className="px-3 sm:px-6 py-2 relative z-[5] text-right w-full">
-              {!sameUserMode && (
-                <div className="hidden xl:inline-block relative w-auto text-left align-top">
-                  {/*                 <FontAwesomeIcon
-                    icon={faPlus}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                    color="white"
-                  />
-                  <Link href="/auth/sign-up/" className="btn btn-blue w-full">
-                    Follow
-                  </Link> */}
-                </div>
-              )}
+            <div className="flex z-[5] gap-4 px-3 sm:px-6 my-4 relative justify-end">
               {sameUserMode && (
-                <div className="w-10 ml-2 text-center text-sm inline-flex flex-col gap-1">
-                  <RoundedButtonLink icon={faPen} href="/settings" />
-                  <span className="text-xs w-10 text-color-secondary align-middle">
+                <Link href="/settings" className="hidden md:flex items-center cursor-pointer group gap-1">
+                  <RoundedButtonDiv icon={faPen} />
+                  <span className="block leading-10 text-color-secondary select-none px-1 text-sm">
                     Edit
                   </span>
-                </div>
+                </Link>
               )}
-              <div className="w-10 ml-2 text-center text-sm inline-flex flex-col gap-1">
-                <RoundedButton
-                  icon={faShare}
-                  onClick={() => {
-                    setShareModal(true);
-                  }}
-                />
-                <span className="text-xs w-10 text-color-secondary align-middle">
+              <div
+                className="hidden md:flex items-center cursor-pointer group gap-1"
+                onClick={() => {
+                  setShareModal(true);
+                }}
+              >
+                <RoundedButton icon={faShare} />
+                <span className="block leading-10 text-color-secondary select-none px-1 text-sm">
                   Share
                 </span>
               </div>
-              {/*             <div className="inline-block relative w-auto text-left align-top">
-                <RoundedButton icon={faEllipsis} onClick={() => setDropDownMenu(!dropDownMenu)} className="ml-3" />
-                <StyledDropwdownMenu showMenu={dropDownMenu} setShowMenu={setDropDownMenu}>
-                  { sameUserMode && (
-                    <StyledDropdownMenuLinkOption showMenu={dropDownMenu} setShowMenu={setDropDownMenu} href="/settings/profile" icon={faPen} text="Edit profile" className="md:hidden" />
+              <div className="block md:hidden">
+                <div
+                  className="flex items-center cursor-pointer group gap-1"
+                  onClick={() => {
+                    setDisplayMoreDropdown(prev => !prev);
+                  }}
+                  ref={menuButtonRef}
+                >
+                  <RoundedButton icon={faEllipsis} />
+                  <span className="block leading-10 text-color-secondary select-none px-1 text-sm">
+                    More
+                  </span>
+                </div>
+                <StyledDropwdownMenu showMenu={displayMoreDropdown} setShowMenu={setDisplayMoreDropdown} ref={menuRef}>
+                  {sameUserMode && (
+                    <StyledDropdownMenuLinkOption
+                      showMenu={displayMoreDropdown}
+                      setShowMenu={setDisplayMoreDropdown}
+                      href="/settings"
+                      icon={faPen}
+                      text="Edit"
+                    />
                   )}
+                  <StyledDropdownMenuButtonOption
+                    showMenu={displayMoreDropdown}
+                    setShowMenu={setDisplayMoreDropdown}
+                    icon={faShare}
+                    text="Share"
+                    onClick={() => {
+                      setShareModal(true);
+                    }}
+                  />
                 </StyledDropwdownMenu>
-              </div> */}
+              </div>
             </div>
-            {/* Mobile version divs */}
-            <div className="md:mt-0 px-6 sm:px-12 pb-4 xl:pr-[15%]">
+            <div className="px-6 sm:px-12 pb-4 xl:pr-[15%]">
               <div className="inline-block align-top w-full">
-                <div className="block lg:hidden pb-3 text-center">
+                {/* Mobile version divs */}
+                <div className="flex flex-col items-center lg:hidden pb-3">
                   <h1 className="text-3xl font-bold mb-1">
                     {userObject.username}
                   </h1>
                   <span className="block">{userObject.quick_bio}</span>
                 </div>
-                {/*               <div className="xl:hidden flex justify-center pb-6">
-                  <div className="inline-block text-center w-24">
-                    <span className="block text-2xl font-extrabold">4</span>
-                    <span className="block">Followers</span>
-                  </div>
-                  <div className="inline-block text-center w-24">
-                    <span className="block text-2xl font-extrabold">4</span>
-                    <span className="block">Following</span>
-                  </div>
-                  <div className="inline-block text-center w-24">
-                    <span className="block text-2xl font-extrabold">4</span>
-                    <span className="block">Posts</span>
-                  </div>
-                </div> */}
-                {sameUserMode ? (
-                  ""
-                ) : (
-                  <div className="text-center">
-                    {/*                   <div className="inline-block xl:hidden relative w-auto text-left align-top mb-6">
-                      <FontAwesomeIcon
-                        icon={faPlus}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                        color="white"
-                      />
-                      <Link href="/auth/sign-up/" className="btn btn-blue w-full">
-                        Follow
-                      </Link>
-                    </div> */}
-                  </div>
-                )}
                 {/* Mobile version divs END */}
                 {userObject.bio && (
                   <div className="pb-4">
@@ -296,19 +274,15 @@ const Member = ({
                   <span className="text-color-secondary text-sm">
                     Member since
                   </span>
-                  <br />
-                  <span>{displayDate(new Date(userObject.created_at))}</span>
+                  <span className="block">{displayDate(new Date(userObject.created_at))}</span>
                 </div>
-                {userObject.home_airport_icao ? (
+                {userObject.home_airport_icao && (
                   <div className="pb-2 pr-6 inline-block">
                     <span className="text-color-secondary text-sm">
                       Based in
                     </span>
-                    <br />
-                    <span>{userObject.home_airport_icao}</span>
+                    <span className="block">{userObject.home_airport_icao}</span>
                   </div>
-                ) : (
-                  ""
                 )}
               </div>
             </div>

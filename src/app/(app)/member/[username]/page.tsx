@@ -79,7 +79,7 @@ export default async function Page({
   params: Promise<{ username: string }>;
 }) {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<MemberSkeleton />}>
       <MemberGate params={params} />
     </Suspense>
   )
@@ -87,7 +87,7 @@ export default async function Page({
 
 const MemberGate = async ({ params }: { params: Promise<{ username: string }> }) => {
   const { username } = await params;
-  
+
   let sameUserMode: boolean;
 
   const user: CheckAuth | null = await internal_checkAuth();
@@ -115,4 +115,46 @@ const MemberGate = async ({ params }: { params: Promise<{ username: string }> })
   return (
     <Member userObject={userObject} sameUserMode={sameUserMode} />
   );
+}
+
+const MemberSkeleton = () => {
+  return (
+    <div className="block-element with-border">
+      <div className="relative">
+        <div
+          className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[11px] overflow-hidden background-color-secondary`}
+        >
+          <div
+            className={`absolute inset-0 bg-gradient-to-t z-[2] from-black/20 via-transparent`}
+          ></div>
+        </div>
+        <div className="absolute bottom-[-50px] flex items-center text-white w-full px-8 z-[5]">
+          <div className="w-[125px] h-[125px] lg:w-[200px] lg:h-[200px] relative inline-block align-top mx-auto lg:ml-0 lg:mr-6">
+            <div className="border-8 border-sp-gray-100 dark:border-sp-gray-700 rounded-full background-color-secondary w-full h-full animate-pulse"></div>
+          </div>
+          <div className="lg:flex hidden flex-col gap-1">
+            <div className="h-7 w-48 bg-sp-gray-100 dark:bg-sp-gray-500 rounded-full"></div>
+            <div className="h-4 w-96 bg-sp-gray-100 dark:bg-sp-gray-500 rounded-full"></div>
+          </div>
+        </div>
+      </div>
+      <div className="md:mt-0 px-6 sm:px-12 pb-4 xl:pr-[15%]">
+        <div className="flex flex-col gap-2 items-center lg:hidden pb-3 mt-20">
+          <div className="h-7 w-40 background-color-secondary rounded-full"></div>
+          <div className="h-4 w-80 background-color-secondary rounded-full"></div>
+        </div>
+        <div className="md:mt-20">
+          <div className="flex flex-col gap-2">
+            <div className="h-4 w-12 background-color-secondary rounded-full"></div>
+            <div className="h-4 w-72 background-color-secondary rounded-full"></div>
+            <div className="h-4 w-64 background-color-secondary rounded-full"></div>
+          </div>
+          <div className="flex flex-col gap-2 mt-6">
+            <div className="h-4 w-12 background-color-secondary rounded-full"></div>
+            <div className="h-4 w-72 background-color-secondary rounded-full"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
 }
