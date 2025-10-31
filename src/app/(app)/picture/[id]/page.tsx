@@ -4,7 +4,9 @@ import { pgFullPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/pgConnect";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
 import getFullPictureData from "@/app/api/v1/picture/getFullPictureData";
-import NotFound from "../../not-found";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import PictureSkeleton from "../../components/picture/PictureSkeleton";
 
 export async function generateMetadata({
   params,
@@ -72,40 +74,24 @@ export async function generateMetadata({
   };
 }
 
-export async function generateViewport({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const idNumber = Number((await params).id);
-  if (!Number.isInteger(idNumber)) {
-    return {
-      themeColor: "#1DA4DE",
-    };
-  }
-  const picture: pgFullPicture = (await getFullPictureData([idNumber]))[0];
-  if (!picture)
-    return {
-      themeColor: "#1DA4DE",
-    };
-
-  return {
-    themeColor: "#" + picture.accent_color,
-  };
-}
+// Because of Cache Components, dynamic generateViewport had to be removed
 
 export default async function PicturePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  return (
+    <Suspense fallback={<div className="block-element with-border"><PictureSkeleton /></div>}>
+      <PictureGate params={params} />
+    </Suspense>
+  )
+}
+
+const PictureGate = async ({ params }: { params: Promise<{ id: string }> }) => {
   const idNumber = Number((await params).id);
   if (!Number.isInteger(idNumber)) {
-    return (
-      <>
-        <NotFound />
-      </>
-    );
+    notFound();
   }
   const client = await pgConnect();
   const pictureExists = (
@@ -126,10 +112,6 @@ export default async function PicturePage({
       </>
     );
   } else {
-    return (
-      <>
-        <NotFound />
-      </>
-    );
+    notFound();
   }
 }
