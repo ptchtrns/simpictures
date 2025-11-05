@@ -295,7 +295,7 @@ export default function MetadataPart() {
       .get("/api/v1/data/addons", {
         params: {
           q: inputValue,
-          flightsim,
+          flightsim_id: flightsim,
         },
       })
       .then((response) => {
