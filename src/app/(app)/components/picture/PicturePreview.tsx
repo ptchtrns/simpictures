@@ -10,6 +10,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRight,
   faCheck,
+  faCopy,
   faShare,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
@@ -60,7 +61,6 @@ export default function PicturePreviewView({
   const { ref: inViewRef, isVisible: inViewVisible } =
     useInViewAnimation<HTMLDivElement>();
   const [fullscreen, setFullscreen] = useState(false);
-  const urlInputRef = useRef<HTMLInputElement>(null);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [cancelled, setCancelled] = useState<boolean>(false);
 
@@ -83,12 +83,6 @@ export default function PicturePreviewView({
       console.log("Screenshot data fetching problem: " + e);
     }
   }, [id]);
-
-  useEffect(() => {
-    if (urlInputRef.current) {
-      urlInputRef.current.focus();
-    }
-  }, [attributionModal]);
 
   return (
     <>
@@ -149,7 +143,7 @@ export default function PicturePreviewView({
             ) : (
               <ImageDisplay
                 image={data.image}
-                alt={`${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + " (" + data.location_airport_icao + ")" : data.location_string}`}
+                alt={`${data.aircraft_registration || data.aircraft_code} ${locationPrefixConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
                 aspectRatio={data.aspect_ratio}
                 previewHash={previewHash}
                 onClick={() => setFullscreen(true)}
@@ -159,7 +153,8 @@ export default function PicturePreviewView({
               <div className="px-6 py-4">
                 <div className="relative">
                   {!cancelled && (
-                    <div className="flex flex-col sm:flex-row">
+                    <div className="flex has-[>_:nth-child(2)>_:nth-child(2)]:flex-col has-[>_:nth-child(2)>_:nth-child(2)]:sm:flex-row flex-row sm:flex-row">
+                      {/* flex-row only when there is more than 1 child in the second child and on sm screens */}
                       <div className="w-full">
                         <Link
                           href={`/member/${data.user_username}`}
@@ -189,35 +184,52 @@ export default function PicturePreviewView({
                           </div>
                         </Link>
                       </div>
-                      <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
-                        <div className="flex flex-row w-full my-0 justify-end">
-                          <div
-                            className="flex items-center cursor-pointer group gap-1"
-                            onClick={() => {
-                              setAttributionModal(true);
-                            }}
-                          >
-                            <RoundedButton icon={faShare} />
-                            <span className="leading-10 text-color-secondary select-none px-1 text-sm">
-                              Share
-                            </span>
-                          </div>
-                        </div>
-                        {(user?.username == data.user_username ||
-                          user?.status == "moderator") && (
-                          <div
-                            className="flex items-center cursor-pointer group gap-1"
-                            onClick={() =>
-                              cancelPicture(id.toString()).then(() => {
-                                setCancelled(true);
-                              })
-                            }
-                          >
-                            <RoundedButton icon={faXmark} />
-                            <span className="leading-10 text-color-secondary select-none px-1 text-sm">
-                              Cancel
-                            </span>
-                          </div>
+                      <div className="flex flex-row w-full has-[>_:nth-child(2)]:mt-4 has-[>_:nth-child(2)]:sm:mt-0 sm:my-0 justify-end has-[>_:nth-child(2)]:justify-between has-[>_:nth-child(2)]:sm:justify-end sm:justify-end gap-4">
+                        {!cancelled && (
+                          <>
+                            {data.moderation_status !== "rejected" && (
+                              <div
+                                className="flex items-center cursor-pointer group gap-1 shrink-0"
+                                onClick={() => {
+                                  setAttributionModal(true);
+                                }}
+                              >
+                                <RoundedButton icon={faShare} />
+                                <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                                  Share
+                                </span>
+                              </div>
+                            )}
+                            {(user?.username == data.user_username ||
+                              user?.status == "moderator") && (
+                              <>
+                              <div
+                                className="flex items-center cursor-pointer group gap-1 shrink-0"
+                                onClick={() => {
+                                  navigator.clipboard.writeText(data.id.toString());
+                                }}
+                                >
+                                <RoundedButton icon={faCopy} />
+                                <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                                  Copy ID
+                                </span>
+                              </div>
+                              <div
+                                className="flex items-center cursor-pointer group gap-1 shrink-0"
+                                onClick={() =>
+                                  cancelPicture(id.toString()).then(() => {
+                                    setCancelled(true);
+                                  })
+                                }
+                                >
+                                <RoundedButton icon={faXmark} />
+                                <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                                  Cancel
+                                </span>
+                              </div>
+                              </>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
@@ -225,7 +237,7 @@ export default function PicturePreviewView({
                 </div>
                 {cancelled ? (
                   <div className="mt-4 text-color-secondary">
-                    <p>Your submission has been cancelled</p>
+                    <p>Submission cancelled.</p>
                   </div>
                 ) : (
                   <div>
@@ -347,12 +359,80 @@ export default function PicturePreviewView({
                         </span>
                       </div>
                     </div>
-                    <WarningBlock className="mt-2" variation="warning">
-                      <p>
-                        Please note that this content has not yet been reviewed
-                        by screeners.
-                      </p>
-                    </WarningBlock>
+                    {(user?.username == data.user_username ||
+                    user?.status == "moderator") ?
+                    (data.moderation_status ? (
+                      <>
+                        {data.moderator_username && (
+                          <div className="py-1 flex items-center gap-2">
+                            Screened by{" "}
+                            <Link
+                              href={"/member/" + data.moderator_username}
+                              className="inline-flex items-center gap-2 font-bold"
+                            >
+                              <div className="size-6 inline-block relative">
+                                <Image
+                                  {...pfpWithPreview(
+                                    data.moderator_pfp ?? "",
+                                    data.moderator_pfp_preview_hash,
+                                  )}
+                                  fill
+                                  alt="profile picture"
+                                  quality={100}
+                                  className="rounded-full"
+                                />
+                              </div>
+                              {data.moderator_username}
+                            </Link>
+                          </div>
+                        )}
+                        <WarningBlock className="mt-2" variation="error">
+                          <p>Unfortunately, your picture has been rejected.</p>
+                          {data.moderation_message && (
+                            <>
+                              <p>Reason:</p>
+                              <p className="whitespace-pre-line">
+                                {data.moderation_message}
+                              </p>
+                            </>
+                          )}
+                          {data.allow_appeals && (
+                            <p>
+                              You can appeal by sending an email to{" "}
+                              <Link
+                                href="mailto:appeal@simpictures.com"
+                                className="font-bold"
+                              >
+                                appeal@simpictures.com
+                              </Link>{" "}
+                              or by creating a ticket on our{" "}
+                              <Link
+                                href="https://discord.gg/s2AkCsBPj3"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-bold"
+                              >
+                                Discord server
+                              </Link>
+                            </p>
+                          )}
+                        </WarningBlock>
+                      </>
+                    ) : (
+                      <WarningBlock className="mt-2" variation="warning">
+                        <p>
+                          Your submission will be reviewed by screeners
+                          soon
+                        </p>
+                      </WarningBlock>
+                    )) : (
+                      <WarningBlock className="mt-2" variation="warning">
+                        <p>
+                          Please note that this content has not yet been reviewed
+                          by screeners.
+                        </p>
+                      </WarningBlock>
+                    )}
                   </div>
                 )}
               </div>

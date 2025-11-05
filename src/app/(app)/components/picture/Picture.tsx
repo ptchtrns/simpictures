@@ -104,18 +104,6 @@ export default function PictureView({
   const { ref: inViewRef, isVisible: inViewVisible } =
     useInViewAnimation<HTMLDivElement>();
 
-  const urlInputRef = useRef<HTMLInputElement>(null);
-
-  const [displayLinkCopiedMessage, setDisplayLinkCopiedMessage] =
-    useState<boolean>(false);
-
-  useEffect(() => {
-    if (displayLinkCopiedMessage) {
-      const timer = setTimeout(() => setDisplayLinkCopiedMessage(false), 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [displayLinkCopiedMessage]);
-
   useEffect(() => {
     return () => resetModals(); // will be bugged on react strict mode (aka npm run dev)
   }, [resetModals]);
@@ -137,12 +125,6 @@ export default function PictureView({
       console.log("Screenshot data fetching problem: " + e);
     }
   }, [id, isVisible, data, fullPictureInfo]);
-
-  useEffect(() => {
-    if (urlInputRef.current) {
-      urlInputRef.current.focus();
-    }
-  }, [attributionModal]);
 
   const handleLikeClick = useRef<() => void>(null);
 

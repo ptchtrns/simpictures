@@ -12,7 +12,6 @@ import {
   useRef,
   useState,
 } from "react";
-import UnpublishedPictureView from "./UnpublishedPicture";
 import SubmissionPictureView from "./SubmissionPicture";
 import PictureSkeleton from "./PictureSkeleton";
 import { blurHashToDataURL } from "@/lib/pixelsToBase64";
@@ -576,7 +575,7 @@ export default function ListPictures({
                       initialAnimation="fadeIn"
                     />
                   ) : (
-                    <UnpublishedPictureView
+                    <PicturePreviewView
                       key={`unpublished-${currentPicture}-${picture.is_published}`}
                       id={currentPicture}
                       image={picture.image}
@@ -627,7 +626,7 @@ export default function ListPictures({
               );
             else
               return (
-                <UnpublishedPictureView
+                <PicturePreviewView
                   id={picture.id}
                   key={picture.id.toString() + "-" + index}
                   image={picture.image}

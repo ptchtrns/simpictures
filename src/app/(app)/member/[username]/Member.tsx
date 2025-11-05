@@ -63,19 +63,10 @@ const Member = ({
   sameUserMode: boolean;
 }) => {
   const [shareModal, setShareModal] = useState(false);
-  const [displayLinkCopiedMessage, setDisplayLinkCopiedMessage] =
-    useState(false);
   const [displayMoreDropdown, setDisplayMoreDropdown] = useState(false);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   useClickOutside(() => setDisplayMoreDropdown(false), [menuButtonRef, menuRef]);
-  
-  useEffect(() => {
-    if (displayLinkCopiedMessage) {
-      const timer = setTimeout(() => setDisplayLinkCopiedMessage(false), 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [displayLinkCopiedMessage]);
 
   const [listOption, setListOption] = useState<
     "newest" | "highlighted" | "unpublished"
