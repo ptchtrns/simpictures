@@ -212,7 +212,7 @@ export default function PicturePreviewView({
                                 <RoundedButton icon={faCopy} />
                                 <span className="leading-10 text-color-secondary select-none px-1 text-sm">
                                   Copy ID
-                                </span>
+                                </span>{/* Add watermark button planned */}
                               </div>
                               <div
                                 className="flex items-center cursor-pointer group gap-1 shrink-0"
