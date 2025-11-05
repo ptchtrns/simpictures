@@ -2,7 +2,7 @@ import { get } from "@vercel/edge-config";
 import { cookies } from "next/headers";
 import { NextResponse, NextRequest } from "next/server";
 
-export default async function testing(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const isTesting = process.env.TESTING === "TRUE";
 
   const path = request.nextUrl.pathname;

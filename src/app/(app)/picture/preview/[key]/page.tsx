@@ -51,8 +51,8 @@ export async function generateMetadata({
         {
           url: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureRes.image}.jpg`,
           type: "image/jpeg",
-          width: imageSizes(pictureRes.aspect_ratio).width,
-          height: imageSizes(pictureRes.aspect_ratio).height,
+          width: imageSizes(pictureRes.aspect_ratio).full.width,
+          height: imageSizes(pictureRes.aspect_ratio).full.height,
           alt: `${locationPrefixConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + " (" + pictureRes.location_airport_icao + ")" : pictureRes.location_string}`,
         },
       ],

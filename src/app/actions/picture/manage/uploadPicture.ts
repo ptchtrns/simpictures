@@ -378,7 +378,7 @@ export async function uploadPicture(
       return { ...newState };
     }
 
-    const newSizes = imageSizes(ratio);
+    const newSizes = imageSizes(ratio).full;
 
     const watermarkFileResponse = await fetch(
       `https://d1ikoftgz8tdc3.cloudfront.net/__watermark.png`,
