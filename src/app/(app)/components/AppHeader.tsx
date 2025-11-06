@@ -66,7 +66,6 @@ import Modal from "@/app/components/Modal";
 import Changelog from "./Changelog";
 import viewChangelog from "@/app/actions/user/viewChangelog";
 import { NotificationImage } from "../notifications/NotificationsPage";
-import { useAppState } from "@/store/headerState";
 import axios from "axios";
 import { Notification } from "@/lib/types/Notification";
 
@@ -160,45 +159,6 @@ export default function AppHeader() {
     if (changelogViewed === false && changelogModal === true) viewChangelog();
   }, [changelogViewed, changelogModal]);
 
-  const setHeaderPosition = useAppState((state) => state.setValue);
-
-  useEffect(() => {
-    let prevScrollPos = window.scrollY || document.documentElement.scrollTop;
-
-    const handleScroll = () => {
-      const currentScrollPos =
-        window.scrollY || document.documentElement.scrollTop;
-      const change = (currentScrollPos - prevScrollPos) * 0.85;
-      prevScrollPos = currentScrollPos;
-
-      setHeaderTop((headerTop) => {
-        if (window.scrollY <= 0) {
-          // safari scroll fix
-          return 0;
-        } else if (headerTop - change >= 0) {
-          return 0;
-        } else if (headerTop - change <= -66) {
-          return -66;
-        } else {
-          return headerTop - change;
-        }
-      });
-      setHeaderPosition(headerTop + 62); // 66px is height of the header
-      setOnTop(() => {
-        if (window.scrollY != 0) return false;
-        else return true;
-      });
-    };
-
-    // Add scroll event listener to the window
-    window.addEventListener("scroll", handleScroll);
-
-    // Cleanup function to remove the event listener when component unmounts
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, [headerTop, setHeaderPosition]);
-
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 768) {
@@ -248,8 +208,8 @@ export default function AppHeader() {
     <>
       <TopLoadingBar />
       <header
-        className={`w-full hidden md:block py-3 fixed bg-sp-gray-100 dark:bg-sp-gray-900 x-10 z-[20] px-1.5 sm:px-12 xl:px-48 2xl:px-56`}
-        style={{ top: headerTop + "px" }}
+        className={`w-full hidden md:block py-3 fixed backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] x-10 z-[20] px-1.5 sm:px-12 xl:px-48 2xl:px-56`}
+        style={{ top: "0" }}
       >
         <div className={`flex items-center 2xl:max-w-[1300px] 2xl:mx-auto`}>
           <div className="flex flex-row items-end">

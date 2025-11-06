@@ -18,7 +18,7 @@ export const Tabs = ({
 }) => {
   return (
     <div
-      className={`w-full px-2 pb-1 pt-2 flex gap-${gap} overflow-x-auto whitespace-nowrap ${className}`}
+      className={`w-full px-2 pb-1 pt-1 flex gap-${gap} overflow-x-auto whitespace-nowrap ${className}`}
       style={{ ...style, WebkitOverflowScrolling: "touch" }}
       ref={ref}
     >

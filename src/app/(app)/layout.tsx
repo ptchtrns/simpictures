@@ -67,11 +67,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                     {" "}
                     {/* Padding top is calculated from two tailwind sizes, 20 and 6. So pt-6.5rem = pt-20 + pt-6 */}
                     <div className="max-w-[1300px] mx-auto">
-                      <ToastWrapper>
-                        <UnverifiedMessage />
-                        {children}
-                        <CookieMessage bottomMenu />
-                      </ToastWrapper>
+                      <UnverifiedMessage />
+                      {children}
+                      <CookieMessage bottomMenu />
                     </div>
                   </div>
                   <AppFooter />

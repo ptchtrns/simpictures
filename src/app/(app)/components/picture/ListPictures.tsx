@@ -396,6 +396,8 @@ export default function ListPictures({
         const idx = fullPictureInfo.findIndex((p) => p.id == id);
         if (idx === -1) return;
         const picture = pictures[idx];
+        // BUG: occasionally happens:
+        // TypeError: can't access property "preview_uuid", picture is undefined
         setCurrentPictureUuid(picture.preview_uuid);
         setIsOpen(true);
       } else if (pathname != initialPage) {

@@ -3,7 +3,7 @@ import { Tab, Tabs } from "../components/Tabs";
 import { HomeTabsContext } from "./HomePage";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGrip, faGripLines } from "@fortawesome/free-solid-svg-icons";
-import { useAppState } from "@/store/headerState";
+import useSticky from "@/lib/useSticky";
 
 const HomeTabs = () => {
   const {
@@ -13,55 +13,58 @@ const HomeTabs = () => {
     setListStyle,
     triggerResetFetch,
   } = useContext(HomeTabsContext);
-  const headerPosition = useAppState((state) => state.value);
+  const {ref, isSticky} = useSticky()
   return (
-    <div
-      style={{
-        position: "sticky",
-        top: headerPosition + "px",
-        left: "0",
-        right: "0",
-      }}
-      className="backdrop-blur-3xl bg-sp-gray-100 dark:bg-sp-gray-900 z-[5]"
-    >
-      <Tabs className={`mb-2`} gap={6}>
-        <Tab
-          active={listOption === "newest"}
-          onClick={() => {
-            if (listOption === "newest") return;
-            setListOption("newest");
-            triggerResetFetch();
-          }}
-        >
-          Newest
-        </Tab>
-        <Tab
-          active={listOption === "highlighted"}
-          onClick={() => {
-            if (listOption === "highlighted") return;
-            setListOption("highlighted");
-            triggerResetFetch();
-          }}
-        >
-          Highlighted
-        </Tab>
-        <div className="flex-grow"></div>
-        <Tab
-          onClick={() => setListStyle("masonry")}
-          active={listStyle === "masonry"}
-          activeStyle="color"
-        >
-          <FontAwesomeIcon className="text-lg pt-1" icon={faGrip} />
-        </Tab>
-        <Tab
-          onClick={() => setListStyle("list")}
-          active={listStyle === "list"}
-          activeStyle="color"
-        >
-          <FontAwesomeIcon className="text-lg pt-1" icon={faGripLines} />
-        </Tab>
-      </Tabs>
-    </div>
+    <>
+      <div ref={ref} />
+      <div
+        style={{
+          position: "sticky",
+          top: "72px",
+          left: "0",
+          right: "0",
+        }}
+        className={`z-[5] backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] ${isSticky ? "mx-2 px-3 with-rounded" : ""}`}
+      >
+        <Tabs className={`mb-2`} gap={6}>
+          <Tab
+            active={listOption === "newest"}
+            onClick={() => {
+              if (listOption === "newest") return;
+              setListOption("newest");
+              triggerResetFetch();
+            }}
+          >
+            Newest
+          </Tab>
+          <Tab
+            active={listOption === "highlighted"}
+            onClick={() => {
+              if (listOption === "highlighted") return;
+              setListOption("highlighted");
+              triggerResetFetch();
+            }}
+          >
+            Highlighted
+          </Tab>
+          <div className="flex-grow"></div>
+          <Tab
+            onClick={() => setListStyle("masonry")}
+            active={listStyle === "masonry"}
+            activeStyle="color"
+          >
+            <FontAwesomeIcon className="text-lg pt-1" icon={faGrip} />
+          </Tab>
+          <Tab
+            onClick={() => setListStyle("list")}
+            active={listStyle === "list"}
+            activeStyle="color"
+          >
+            <FontAwesomeIcon className="text-lg pt-1" icon={faGripLines} />
+          </Tab>
+        </Tabs>
+      </div>
+    </>
   );
 };
 
