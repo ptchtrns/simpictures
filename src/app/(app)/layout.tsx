@@ -16,6 +16,7 @@ import AuthWrapper from "./components/AuthWrapper";
 import UnverifiedMessage from "./components/UnverifiedMessage";
 import AppFooter from "./components/AppFooter";
 import ModalWrapper from "../components/ModalWrapper";
+import HeaderSkeleton from "./components/AppHeaderSkeleton";
 
 export const metadata: Metadata = {
   title: {
@@ -60,8 +61,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <div
                   className={`bg-sp-gray-100 dark:bg-sp-gray-900 text-sp-gray-700 dark:text-sp-gray-100 relative`}
                 >
-                  <Suspense>
-                    <AppHeader />
+                  <Suspense fallback={<HeaderSkeleton />}>
+                    <HeaderSkeleton />
                   </Suspense>
                   <div className="pt-4 md:pt-[5rem] mx-3 sm:mx-12 md:mx-28 xl:mx-48 2xl:mx-56 !min-h-[calc(100vh-250px)]">
                     {" "}
