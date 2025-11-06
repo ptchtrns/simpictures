@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   className={`bg-sp-gray-100 dark:bg-sp-gray-900 text-sp-gray-700 dark:text-sp-gray-100 relative`}
                 >
                   <Suspense fallback={<HeaderSkeleton />}>
-                    <HeaderSkeleton />
+                    <AppHeader />
                   </Suspense>
                   <div className="pt-4 md:pt-[5rem] mx-3 sm:mx-12 md:mx-28 xl:mx-48 2xl:mx-56 !min-h-[calc(100vh-250px)]">
                     {" "}
