@@ -207,7 +207,7 @@ export default function AppHeader() {
     <>
       <TopLoadingBar />
       <header
-        className={`w-full hidden md:block py-3 fixed top-0 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] x-10 z-[15] px-1.5 sm:px-12 xl:px-48 2xl:px-56 h-auto ${expandHeaderHeight ? "h-[124px]" : ""}`}
+        className={`w-full hidden md:block py-3 fixed top-0 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] x-10 z-[15] px-1.5 sm:px-12 xl:px-48 2xl:px-56 ${expandHeaderHeight ? "h-[124px]" : ""}`}
       >
         {expandHeaderHeight && (
           <div className="fixed left-0 right-0 top-[66px] border-b border-sp-gray-200 dark:border-sp-gray-600" />
