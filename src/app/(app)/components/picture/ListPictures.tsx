@@ -405,7 +405,7 @@ export default function ListPictures({
   }, [fullPictureInfo, pictures, pathname, initialPage]);
 
   useEffect(() => {
-    // This sets meatadata and viewport according to the current pictures opened
+    // This sets meatadata according to the current pictures opened
     if (pathname != initialPage && pathname.startsWith("/picture/")) {
       const idx = fullPictureInfo.findIndex((p) => p.id == currentPicture);
       if (idx === -1) return;
@@ -472,15 +472,9 @@ export default function ListPictures({
         },
       };
 
-      const viewportMetaObject = {
-        themeColor: "#" + picture.accent_color,
-      };
-
       setMeta(metadataObject);
-      setViewportMeta(viewportMetaObject);
     } else {
       if (initialMetadata) setMeta(initialMetadata);
-      if (initialViewport) setViewportMeta(initialViewport);
     }
   }, [
     initialPage,
