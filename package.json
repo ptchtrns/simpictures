@@ -84,7 +84,7 @@
     "@types/sanitize-html": "^2.13.0",
     "@types/use-double-click": "^1.0.5",
     "autoprefixer": "^10.0.1",
-    "eslint": "^9.38.0",
+    "eslint": "^9.39.1",
     "eslint-config-next": "^16.0.1",
     "eslint-config-prettier": "^10.1.8",
     "pg": "^8.12.0",

@@ -1,9 +1,10 @@
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { Tab, Tabs } from "../components/Tabs";
 import { HomeTabsContext } from "./HomePage";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGrip, faGripLines } from "@fortawesome/free-solid-svg-icons";
 import useSticky from "@/lib/useSticky";
+import { ThemeContext } from "../components/ThemeWrapper";
 
 const HomeTabs = () => {
   const {
@@ -13,20 +14,24 @@ const HomeTabs = () => {
     setListStyle,
     triggerResetFetch,
   } = useContext(HomeTabsContext);
-  const {ref, isSticky} = useSticky()
+  const { setExpandHeaderHeight } = useContext(ThemeContext);
+  const {ref, isSticky} = useSticky(66)
+  useEffect(() => {
+    setExpandHeaderHeight(isSticky);
+  }, [isSticky]);
+
+  useEffect(() => {
+    return () => {
+      setExpandHeaderHeight(false);
+    }
+  }, []);
   return (
     <>
       <div ref={ref} />
       <div
-        style={{
-          position: "sticky",
-          top: "72px",
-          left: "0",
-          right: "0",
-        }}
-        className={`z-[5] backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] ${isSticky ? "mx-2 px-3 with-rounded" : ""}`}
+        className={`sticky left-0 right-0 top-[66px] ${isSticky ? "z-[15]" : ""}`}
       >
-        <Tabs className={`mb-2`} gap={6}>
+        <Tabs className={`${!isSticky ? "mb-2" : ""}`} gap={6}>
           <Tab
             active={listOption === "newest"}
             onClick={() => {

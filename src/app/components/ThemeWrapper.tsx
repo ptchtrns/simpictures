@@ -13,10 +13,18 @@ import {
 export const ThemeContext = createContext<{
   themeState: null | "light" | "dark";
   setThemeState: Dispatch<SetStateAction<null | "light" | "dark">>;
-}>({ themeState: null, setThemeState: () => {} });
+  expandHeaderHeight: boolean;
+  setExpandHeaderHeight: Dispatch<SetStateAction<boolean>>;
+}>({
+  themeState: null,
+  setThemeState: () => {},
+  expandHeaderHeight: false,
+  setExpandHeaderHeight: () => {},
+});
 
 const ThemeWrapper = ({ children }: { children: ReactNode }) => {
   const [themeState, setThemeState] = useState<null | "light" | "dark">(null);
+  const [expandHeaderHeight, setExpandHeaderHeight] = useState(false);
   const firstRender = useRef(true);
 
   // Initialize theme from localStorage
@@ -78,7 +86,7 @@ const ThemeWrapper = ({ children }: { children: ReactNode }) => {
   }, [themeState]);
 
   return (
-    <ThemeContext.Provider value={{ themeState, setThemeState }}>
+    <ThemeContext.Provider value={{ themeState, setThemeState, expandHeaderHeight, setExpandHeaderHeight }}>
       {children}
     </ThemeContext.Provider>
   );

@@ -95,7 +95,6 @@ export default function AppHeader() {
   const [inputValue, setInputValue] = useState<string>(
     (searchParams.get("q") as string) || "",
   );
-  const [headerTop, setHeaderTop] = useState(0);
   const [menu, setMenu] = useState<boolean>(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const pathname = usePathname();
@@ -108,7 +107,7 @@ export default function AppHeader() {
   const [notificationsMenu, setNotificationsMenu] = useState(false);
   const { notifications, setNotifications, notificationCount } =
     useContext(NotificationContext);
-  const { themeState, setThemeState } = useContext(ThemeContext);
+  const { themeState, setThemeState, expandHeaderHeight } = useContext(ThemeContext);
   const { user } = useContext(AuthContext);
   const [notificationsReadPending, setNotificationsReadPending] =
     useState(false);
@@ -208,9 +207,11 @@ export default function AppHeader() {
     <>
       <TopLoadingBar />
       <header
-        className={`w-full hidden md:block py-3 fixed backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] x-10 z-[20] px-1.5 sm:px-12 xl:px-48 2xl:px-56`}
-        style={{ top: "0" }}
+        className={`w-full hidden md:block py-3 fixed top-0 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] x-10 z-[15] px-1.5 sm:px-12 xl:px-48 2xl:px-56 h-auto ${expandHeaderHeight ? "h-[124px]" : ""}`}
       >
+        {expandHeaderHeight && (
+          <div className="fixed left-0 right-0 top-[66px] border-b border-sp-gray-200 dark:border-sp-gray-600" />
+        )}
         <div className={`flex items-center 2xl:max-w-[1300px] 2xl:mx-auto`}>
           <div className="flex flex-row items-end">
             <Link
@@ -349,7 +350,7 @@ export default function AppHeader() {
       </Modal>
       <div
         className={`fixed right-12 xl:right-48 2xl:right-standard z-10 ${user && notificationsMenu ? "hidden md:block animate-fade-in-down" : "hidden"}`}
-        style={{ top: headerTop + 8 + "px" }}
+        style={{ top: "8px" }}
         ref={notificationMenuRef}
       >
         <div
@@ -441,8 +442,8 @@ export default function AppHeader() {
       </div>
       {user && (
         <div
-          className="hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-10"
-          style={{ top: headerTop + 8 + "px" }}
+          className="hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-20"
+          style={{ top: "8px" }}
         >
           <div className="relative mt-14 z-20">
             <StyledDropwdownMenu
