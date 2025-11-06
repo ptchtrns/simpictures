@@ -29,7 +29,7 @@ const HomeTabs = () => {
     <>
       <div ref={ref} />
       <div
-        className={`sticky left-0 right-0 top-[66px] ${isSticky ? "z-[15]" : ""}`}
+        className={`sticky left-0 right-0 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] md:backdrop-blur-0 md:bg-transparent dark:md:bg-transparent top-0 md:top-[66px] ${isSticky ? "z-[15]" : ""}`}
       >
         <Tabs className={`${!isSticky ? "mb-2" : ""}`} gap={6}>
           <Tab
