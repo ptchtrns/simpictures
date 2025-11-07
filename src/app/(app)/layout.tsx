@@ -9,7 +9,6 @@ import { config } from "@fortawesome/fontawesome-svg-core";
 config.autoAddCss = false;
 
 import CookieMessage from "@/app/components/CookieMessage";
-import ToastWrapper from "./components/ToastWrapper";
 import ThemeWrapper from "../components/ThemeWrapper";
 import NotificationWrapper from "./components/NotificationWrapper";
 import AuthWrapper from "./components/AuthWrapper";

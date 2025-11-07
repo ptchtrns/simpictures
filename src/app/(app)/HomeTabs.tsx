@@ -18,13 +18,13 @@ const HomeTabs = () => {
   const {ref, isSticky} = useSticky(66)
   useEffect(() => {
     setExpandHeaderHeight(isSticky);
-  }, [isSticky]);
+  }, [setExpandHeaderHeight, isSticky]);
 
   useEffect(() => {
     return () => {
       setExpandHeaderHeight(false);
     }
-  }, []);
+  }, [setExpandHeaderHeight]);
   return (
     <>
       <div ref={ref} />

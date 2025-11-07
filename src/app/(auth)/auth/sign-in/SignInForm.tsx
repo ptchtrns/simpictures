@@ -34,23 +34,18 @@ const initialState = {
 export default function SignInForm() {
   const [state, formAction, isPending] = useActionState(signIn, initialState);
   const hcaptchaRef = useRef<HCaptcha>(null);
-  const [platformValue, setPlatformValue] = useState("");
+  const [platformValue] = useState(() => {
+    if (window.navigator.userAgentData) {
+      const brands = window.navigator.userAgentData.brands;
+      const browser = brands?.map(b => b.brand).join(", ") ?? "Unknown browser";
+      const platform = window.navigator.userAgentData.platform ?? "unknown platform";
+      return `${browser}, ${platform}`;
+    }
+    return navigator.userAgent ?? "Unknown";
+  });
   const router = useRouter();
   const searchParams = useSearchParams();
   const [user, setUser] = useState(searchParams.get("user") ?? "");
-
-  useEffect(() => {
-    if (window.navigator.userAgentData) {
-      const browser =
-        window.navigator.userAgentData.brands?.[0]?.brand ?? "Unknown browser";
-      const platform =
-        window.navigator.userAgentData.platform ?? "unknown platform";
-      setPlatformValue(browser + ", " + platform);
-    } else {
-      // Set a default value for platformInput if necessary
-      setPlatformValue("Unknown");
-    }
-  }, []);
 
   useEffect(() => {
     if (hcaptchaRef.current) {

@@ -4,7 +4,6 @@ import sendNotification from "@/lib/notificationsControl";
 import pgConnect from "@/lib/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 
-// eslint-disable-next-line no-unused-vars
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },

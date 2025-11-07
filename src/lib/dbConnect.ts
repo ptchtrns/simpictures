@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 
 // prettier-ignore
 declare global {
-  var mongoose: { /* eslint-disable-line no-var */
+  var mongoose: {
     conn: mongoose.Mongoose | null;
     promise: Promise<mongoose.Mongoose> | null;
   };

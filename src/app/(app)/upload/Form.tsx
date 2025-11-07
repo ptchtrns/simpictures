@@ -52,7 +52,6 @@ const initialState: UploadPictureData = {
   locationString: "",
   addons: "",
   description: "",
-  agree: "",
   preview_uuid: "",
   message: "",
 };

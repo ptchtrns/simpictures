@@ -19,7 +19,7 @@ const MemberTabs = () => {
   const {ref, isSticky} = useSticky(66)
   useEffect(() => {
     setExpandHeaderHeight(isSticky);
-  }, [isSticky]);
+  }, [setExpandHeaderHeight, isSticky]);
   return (
     <>
       <div ref={ref} />

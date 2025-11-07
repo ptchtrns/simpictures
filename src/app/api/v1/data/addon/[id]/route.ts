@@ -2,7 +2,6 @@ import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import pgConnect from "@/lib/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 
-// eslint-disable-next-line no-unused-vars
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },

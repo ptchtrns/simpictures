@@ -13,7 +13,7 @@ export default function CookieMessage({
   const [consent, setConsent] = useState(true);
   useEffect(() => {
     if (typeof window !== "undefined") {
-      setConsent(localStorage?.getItem("cookie_message") === "accept");
+      setConsent(localStorage?.getItem("cookie_message") === "accept"); // eslint-disable-line react-hooks/set-state-in-effect
     }
   }, []);
   if (!consent) {

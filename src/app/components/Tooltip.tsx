@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useState, useRef, useEffect } from "react";
+import { ReactNode, useState, useRef, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 
 interface TooltipProps {
@@ -11,11 +11,11 @@ interface TooltipProps {
 
 const Tooltip = ({ content, children, position = "top" }: TooltipProps) => {
   const [visible, setVisible] = useState(false);
-  const [coords, setCoords] = useState({ top: 0, left: 0 });
+  const coordsRef = useRef({ top: 0, left: 0 });
   const wrapperRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (wrapperRef.current && tooltipRef.current) {
       const wrapperRect = wrapperRef.current.getBoundingClientRect();
       const tooltipRect = tooltipRef.current.getBoundingClientRect();
@@ -45,8 +45,11 @@ const Tooltip = ({ content, children, position = "top" }: TooltipProps) => {
           left = wrapperRect.right + 8;
           break;
       }
-
-      setCoords({ top, left });
+      coordsRef.current = { top, left };
+      if (tooltipRef.current) {
+        tooltipRef.current.style.top = `${top}px`;
+        tooltipRef.current.style.left = `${left}px`;
+      }
     }
   }, [visible, position]);
 
@@ -74,7 +77,6 @@ const Tooltip = ({ content, children, position = "top" }: TooltipProps) => {
         createPortal(
           <div
             ref={tooltipRef}
-            style={{ top: coords.top, left: coords.left }}
             className={`font-sans fixed z-50 px-4 py-1.5 rounded bg-sp-blue-400 text-white font-bold text-sm whitespace-nowrap pointer-events-none transition-opacity duration-300
             ${visible ? "opacity-100" : "opacity-0"}`}
           >

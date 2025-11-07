@@ -4,7 +4,7 @@ import { Pool, PoolClient } from "pg";
 
 // Use a global variable to maintain the cached connection
 declare global {
-  var pgPool: { conn: PoolClient | null; promise: Promise<PoolClient> | null }; //eslint-disable-line no-var
+  var pgPool: { conn: PoolClient | null; promise: Promise<PoolClient> | null };
 }
 
 // PostgreSQL connection string

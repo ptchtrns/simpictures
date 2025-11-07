@@ -30,7 +30,6 @@ import {
 import StyledRadio from "@/app/components/styledComponents/StyledRadio";
 import { UploadContext } from "../Form";
 import Image from "next/image";
-import Checkbox from "@/app/components/styledComponents/Checkbox";
 import locationPrefixOptionsArray from "@/lib/locationPrefixOptionsArray";
 import FormMessage from "@/app/components/FormMessage";
 import { StyledLink } from "@/app/components/styledComponents/StyledLink";
@@ -70,12 +69,13 @@ export default function MetadataPart() {
   const [registration, setRegistration] = useState<string>("");
   const [isAirline, setIsAirline] = useState<boolean | null>(null);
   const [locationType, setLocationType] = useState<string>("");
-  const [locationAirport, setLocationAirport] = useState<string>("");
-  const [locationString, setLocationString] = useState<string>("");
+  const [locationAirportInput, setLocationAirportInput] = useState<string>("");
+  const [locationStringInput, setLocationStringInput] = useState<string>("");
+  const locationString = locationType === "cruise" ? locationStringInput : "";
+  const locationAirport = locationType !== "cruise" ? locationAirportInput : "";
   const [flightNumber, setFlightNumber] = useState<string>("");
   const [callsign, setCallsign] = useState<string>("");
   const [flightTime, setFlightTime] = useState<string>("");
-  const [agree, setAgree] = useState<boolean>(false);
   const [addonsValue, setAddonsValue] = useState<
     {
       readonly label: string;
@@ -84,11 +84,7 @@ export default function MetadataPart() {
   >([]);
   const [license, setLicense] = useState<string>("");
 
-  useEffect(() => {
-    // reset custom location and icao location values on location prefix change
-    setLocationString("");
-    setLocationAirport("");
-  }, [locationType]);
+
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -104,7 +100,6 @@ export default function MetadataPart() {
     if (!locationType) return setStep(3);
     if (locationType === "cruise" && !locationString) return setStep(3);
     if (locationType !== "cruise" && !locationAirport) return setStep(3);
-    if (!agree) return setStep(3);
     if (!license) return setStep(3);
     return setStep(4);
   }, [
@@ -120,7 +115,6 @@ export default function MetadataPart() {
     callsign,
     flightTime,
     license,
-    agree,
     step,
     setStep,
   ]);
@@ -614,14 +608,14 @@ export default function MetadataPart() {
                   onChange={(selected: { value: string; label: string }) => {
                     async function fetch() {
                       if (!selected) {
-                        setLocationAirport("");
+                        setLocationAirportInput("");
                         return;
                       }
                       axios
                         .get(`/api/v1/data/airport/${selected.value}`)
                         .then((response) => {
                           const airport = response.data;
-                          setLocationAirport(
+                          setLocationAirportInput(
                             `${airport.gps_code} - ${airport.name}`,
                           );
                         });
@@ -646,7 +640,7 @@ export default function MetadataPart() {
                   name="locationString"
                   maxLength={100}
                   onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    setLocationString(e.target.value)
+                    setLocationStringInput(e.target.value)
                   }
                   message={
                     state.locationString || !locationString ? "Required" : ""
@@ -741,23 +735,6 @@ export default function MetadataPart() {
                 </p>
               </WarningBlock>
             )}
-          </div>
-          <div>
-            <div>
-              <Checkbox
-                checked={false}
-                id="agree"
-                name="agree"
-                onChange={(e) => setAgree(e.target.value === "on")}
-                message={state.agree}
-                required
-              >
-                This content complies with{" "}
-                <StyledLink href="/docs/guidelines" withIcon isExternal>
-                  Guidelines
-                </StyledLink>{" "}
-              </Checkbox>
-            </div>
           </div>
           <div>
             <FormMessage>{state.message}</FormMessage>

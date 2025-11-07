@@ -1,12 +1,11 @@
 {
   "name": "simpictures",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "start": "next start"
   },
   "dependencies": {
     "@aws-sdk/client-rekognition": "^3.699.0",

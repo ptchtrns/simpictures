@@ -23,19 +23,16 @@ export const ThemeContext = createContext<{
 });
 
 const ThemeWrapper = ({ children }: { children: ReactNode }) => {
-  const [themeState, setThemeState] = useState<null | "light" | "dark">(null);
-  const [expandHeaderHeight, setExpandHeaderHeight] = useState(false);
-  const firstRender = useRef(true);
-
-  // Initialize theme from localStorage
-  useEffect(() => {
+  const [themeState, setThemeState] = useState<"light" | "dark" | null>(() => {
     try {
       const theme = localStorage.getItem("theme");
-      if (theme === "light" || theme === "dark") {
-        setThemeState(theme);
-      }
+      if (theme === "light" || theme === "dark") return theme;
     } catch (_) {} /* eslint-disable-line @typescript-eslint/no-unused-vars */
-  }, []);
+    return null;
+  });
+
+  const [expandHeaderHeight, setExpandHeaderHeight] = useState(false);
+  const firstRender = useRef(true);
 
   // Event listener to get theme changes (only work on multiple tabs)
   useEffect(() => {

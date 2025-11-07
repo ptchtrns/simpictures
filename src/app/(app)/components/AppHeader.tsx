@@ -91,7 +91,6 @@ export default function AppHeader() {
     () => setNotificationsMenu(false),
     [notificationMenuButtonRef, notificationMenuRef],
   );
-  const [onTop, setOnTop] = useState<boolean>(true);
   const [inputValue, setInputValue] = useState<string>(
     (searchParams.get("q") as string) || "",
   );
@@ -238,7 +237,7 @@ export default function AppHeader() {
             <div className="max-w-[250px]">
               <Suspense>
                 <SearchBar
-                  onTop={onTop}
+                  onTop={true}
                   inputValue={inputValue}
                   setInputValue={setInputValue}
                 />

@@ -17,7 +17,7 @@ function useSticky(precision: number) {
         observer.observe(ref.current)
 
         return () => observer.disconnect()
-    }, [])
+    }, [precision])
 
     return {ref, isSticky}
 }

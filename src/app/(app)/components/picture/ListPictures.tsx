@@ -32,7 +32,7 @@ import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import setMeta, { MetadataObject } from "@/lib/setMetadata";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
 import { imageSizes } from "@/lib/imageSizes";
-import { setViewportMeta, ViewportObject } from "@/lib/setViewport";
+import { ViewportObject } from "@/lib/setViewport";
 import { validate as isValidUUID } from "uuid";
 import { AuthContext } from "../AuthWrapper";
 

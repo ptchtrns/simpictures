@@ -15,7 +15,6 @@ export type UploadPictureData = {
   locationString: string;
   addons: string;
   description: string;
-  agree: string;
   preview_uuid: string;
   message: string;
 };

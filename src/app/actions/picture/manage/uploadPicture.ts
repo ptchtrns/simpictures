@@ -131,7 +131,6 @@ export async function uploadPicture(
       });
     const description = formData.get("description");
     const license = (formData.get("license") as string) || "";
-    const agree = formData.get("agree") ? true : false;
 
     const Data = z.object({
       flightsim: z.number(),
@@ -207,9 +206,6 @@ export async function uploadPicture(
       license: z.enum(["All Rights Reserved", "Creative Commons BY-ND 4.0"], {
         message: "Please choose a license",
       }),
-      agree: z.literal(true, {
-        errorMap: () => ({ message: "You must check this checkbox" }),
-      }),
       uuid: z.string().uuid(),
     });
 
@@ -231,7 +227,6 @@ export async function uploadPicture(
         addons: addons,
         description: description,
         license: license,
-        agree: agree,
         uuid: uuid,
       });
     } catch (error) {
