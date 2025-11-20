@@ -16,7 +16,7 @@ const MemberTabs = () => {
     showUnpublished,
   } = useContext(MemberTabsContext);
   const { setExpandHeaderHeight } = useContext(ThemeContext);
-  const {ref, isSticky} = useSticky(66)
+  const { ref, isSticky } = useSticky(62);
   useEffect(() => {
     setExpandHeaderHeight(isSticky);
   }, [setExpandHeaderHeight, isSticky]);

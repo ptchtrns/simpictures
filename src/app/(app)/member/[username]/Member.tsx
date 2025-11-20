@@ -133,7 +133,7 @@ const Member = ({
         />
       </Modal>
       <div>
-        <div className="block-element with-border">
+        <div className="block-element with-border mb-2">
           <div className="relative z-0">
             <div className="relative">
               <div

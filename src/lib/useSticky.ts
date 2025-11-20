@@ -5,19 +5,18 @@ function useSticky(precision: number) {
 
     const [isSticky, setIsSticky] = useState(false)
 
-    useEffect(() => {
-        if (!ref.current) {
-            return
-        }
+useEffect(() => {
+  const handleScroll = () => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    setIsSticky(rect.top <= precision); // triggers when top of sentinel reaches precision
+  };
 
-        const observer = new IntersectionObserver(
-            ([event]) => setIsSticky(event.intersectionRatio < 1),
-            {threshold: [1], rootMargin: `-${precision}px 0px 0px 0px`,}
-        )
-        observer.observe(ref.current)
+  window.addEventListener("scroll", handleScroll);
+  handleScroll(); // initialize state
+  return () => window.removeEventListener("scroll", handleScroll);
+}, [precision]);
 
-        return () => observer.disconnect()
-    }, [precision])
 
     return {ref, isSticky}
 }

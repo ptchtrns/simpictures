@@ -18,7 +18,7 @@ export const Tabs = ({
 }) => {
   return (
     <div
-      className={`w-full px-2 pb-1 pt-1 flex gap-${gap} overflow-x-auto whitespace-nowrap ${className}`}
+      className={`w-full px-2 flex gap-${gap} overflow-x-auto whitespace-nowrap ${className}`}
       style={{ ...style, WebkitOverflowScrolling: "touch" }}
       ref={ref}
     >
@@ -48,7 +48,7 @@ export const Tab = ({
         <>
           <Link
             href={href}
-            className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === "color" ? "text-sp-blue-400" : "font-bold") : "text-color-secondary"} ${className}`}
+            className={`relative flex justify-start text-sm md:text-base ${active ? (activeStyle === "color" ? "text-sp-blue-400" : "font-bold") : "text-color-secondary"} ${className}`}
           >
             {children}
             {active && activeStyle === "underline" && (
