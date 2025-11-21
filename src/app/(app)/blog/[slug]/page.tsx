@@ -72,9 +72,7 @@ export default async function Page({
           <div className="w-48 xl:w-64 flex-shrink-0 block">
             <Link
               href={
-                process.env.NEXT_PUBLIC_APP_AVAILABLE === "TRUE"
-                  ? "https://simpictures.com/member/" + article.author_username
-                  : ""
+                "/member/" + article.author_username
               }
               className="inline-block"
             >
@@ -130,11 +128,7 @@ export default async function Page({
           </div>
         </div>
         <Link
-          href={
-            process.env.NEXT_PUBLIC_APP_AVAILABLE === "TRUE"
-              ? "https://simpictures.com/"
-              : "/"
-          }
+          href={"/"}
           className="block-element bg-gradient-to-l dark:bg-gradient-to-r from-sp-blue-600 via-sp-blue-300 to-sp-blue-100 with-border p-8 mt-8 block"
         >
           <h2 className="font-extrabold">Discover SimPictures</h2>
