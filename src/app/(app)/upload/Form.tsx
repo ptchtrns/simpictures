@@ -70,6 +70,8 @@ export const UploadContext = createContext<{
   setRatio: Dispatch<SetStateAction<number>>;
   zoom: number;
   setZoom: Dispatch<SetStateAction<number>>;
+  crop: { x: number; y: number };
+  setCrop: Dispatch<SetStateAction<{ x: number; y: number }>>;
   previewURL: string;
   setPreviewURL: Dispatch<SetStateAction<string>>;
   croppedAreaPixels: CroppedAreaPixels;
@@ -85,6 +87,8 @@ export const UploadContext = createContext<{
   setRatio: () => {},
   zoom: 1,
   setZoom: () => {},
+  crop: { x: 0, y: 0 },
+  setCrop: () => {},
   previewURL: "",
   setPreviewURL: () => {},
   croppedAreaPixels: {
@@ -105,6 +109,7 @@ export default function UploadForm() {
   const [current, setCurrent] = useState<number>(0);
   const [limit, setLimit] = useState<number>(0);
   const [zoom, setZoom] = useState<number>(1);
+  const [crop, setCrop] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   useEffect(() => {
     const fetch = async () => {
@@ -217,6 +222,8 @@ export default function UploadForm() {
         setRatio,
         zoom,
         setZoom,
+        crop,
+        setCrop,
         previewURL,
         setPreviewURL,
         croppedAreaPixels,
@@ -239,7 +246,7 @@ export default function UploadForm() {
           }}
         >
           <div className="grow">
-            <div className={step === 1 || step === 2 ? "block" : "invisible"}>
+            <div className={step === 1 || step === 2 ? "block" : "hidden"}>
               <UploadPart />
             </div>
             <div className={step === 3 || step === 4 ? "block" : "hidden"}>

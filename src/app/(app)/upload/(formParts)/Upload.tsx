@@ -2,7 +2,7 @@
 
 import { faCloudArrowUp } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import Cropper, { Area } from "react-easy-crop";
 import { UploadContext } from "../Form";
 
@@ -19,9 +19,13 @@ export default function UploadPart() {
     setCroppedAreaPixels,
     setAcceptedFile,
     inputRef,
+    crop,
+    setCrop,
   } = useContext(UploadContext);
 
-  const [crop, setCrop] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  useEffect(() => {
+    console.log(crop);
+  }, [crop])
 
   const [lineWidth, setLineWidth] = useState(0);
   const [lineHeight, setLineHeight] = useState(0);
@@ -151,7 +155,15 @@ export default function UploadPart() {
             crop={crop}
             zoom={zoom}
             aspect={ratio}
-            onCropChange={setCrop}
+            onCropChange={(crop) => {
+              // Fix for behvaiour after library update
+              // Of x and y values becoming NaN after switching to the crop 2nd time
+              if(isNaN(crop.x) || isNaN(crop.y)) {
+                setCrop({x: 0, y: 0});
+                return;
+              }
+              setCrop(crop);
+            }}
             onCropComplete={onCropComplete}
             onCropAreaChange={() => setHorizontalLine()}
             onZoomChange={setZoom}
