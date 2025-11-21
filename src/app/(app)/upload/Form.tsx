@@ -229,7 +229,7 @@ export default function UploadForm() {
     >
       <div className="block-element with-border grow flex flex-col relative">
         <div
-          className={`${isPending ? "block" : "hidden"} with-rounded absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-600/75 dark:bg-sp-gray-600/75 z-10 flex items-center justify-center`}
+          className={`${isPending ? "block" : "hidden"} with-rounded absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex items-center justify-center`}
         >
           <LoadingAnimationCircle />
         </div>
@@ -239,7 +239,7 @@ export default function UploadForm() {
           }}
         >
           <div className="grow">
-            <div className={step === 1 || step === 2 ? "block" : "hidden"}>
+            <div className={step === 1 || step === 2 ? "block" : "invisible"}>
               <UploadPart />
             </div>
             <div className={step === 3 || step === 4 ? "block" : "hidden"}>

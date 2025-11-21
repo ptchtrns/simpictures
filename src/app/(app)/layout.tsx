@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "../globals.css";
 import { ReactNode, Suspense } from "react";
-import AppHeader from "./components/AppHeader";
+import Header from "./components/Header";
 import { mulish } from "../fonts";
 
 import "@fortawesome/fontawesome-svg-core/styles.css";
@@ -13,9 +13,12 @@ import ThemeWrapper from "../components/ThemeWrapper";
 import NotificationWrapper from "./components/NotificationWrapper";
 import AuthWrapper from "./components/AuthWrapper";
 import UnverifiedMessage from "./components/UnverifiedMessage";
-import AppFooter from "./components/AppFooter";
+import Footer from "./components/Footer";
 import ModalWrapper from "../components/ModalWrapper";
-import HeaderSkeleton from "./components/AppHeaderSkeleton";
+import HeaderSkeleton from "./components/HeaderSkeleton";
+import TopLoadingBar from "../components/TopLoadingBar";
+import MobileNavigation from "./components/MobileNavigation";
+import ChangelogModal from "./components/ChangelogModal";
 
 export const metadata: Metadata = {
   title: {
@@ -61,7 +64,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   className={`bg-sp-gray-100 dark:bg-sp-gray-900 text-sp-gray-700 dark:text-sp-gray-100 relative`}
                 >
                   <Suspense fallback={<HeaderSkeleton />}>
-                    <AppHeader />
+                    <TopLoadingBar />
+                    <Header />
+                    <MobileNavigation />
+                    <ChangelogModal />
                   </Suspense>
                   <div className="pt-4 md:pt-[5rem] mx-3 sm:mx-12 md:mx-28 xl:mx-48 2xl:mx-56 !min-h-[calc(100vh-250px)]">
                     {" "}
@@ -72,7 +78,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                       <CookieMessage bottomMenu />
                     </div>
                   </div>
-                  <AppFooter />
+                  <Footer />
                 </div>
               </ModalWrapper>
             </NotificationWrapper>

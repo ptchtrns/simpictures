@@ -10,7 +10,6 @@ import {
   useEffect,
   useState,
 } from "react";
-import clsx from "clsx";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -57,7 +56,6 @@ import Checkbox from "@/app/components/styledComponents/Checkbox";
 import StyledSelect from "@/app/components/styledComponents/StyledSelect";
 import FormMessage from "@/app/components/FormMessage";
 import ImageFullscreen from "./ImageFullscreen";
-import { useInViewAnimation } from "@/lib/useInViewAnimation";
 import Modal from "@/app/components/Modal";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 
@@ -89,10 +87,8 @@ const initialState: SubmissionData = {
 
 export default function SubmissionPictureView({
   id,
-  initialAnimation = "slideInUp",
 }: {
   id: number;
-  initialAnimation?: "slideInUp" | "fadeIn" | "none";
 }) {
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
@@ -143,8 +139,6 @@ export default function SubmissionPictureView({
     "edit",
   );
   const [submissionMessage, setSubmissionMessage] = useState<string>("");
-  const { ref: inViewRef, isVisible: inViewVisible } =
-    useInViewAnimation<HTMLDivElement>();
 
   useEffect(() => {
     const fetch = async () => {
@@ -424,14 +418,7 @@ export default function SubmissionPictureView({
       )}
       <div
         id={id.toString()}
-        ref={inViewRef}
-        className={clsx(
-          "block-element with-border mb-4 pt-4",
-          initialAnimation !== "none" && "duration-500 ease-out",
-          inViewVisible ? "opacity-100" : "opacity-0",
-          initialAnimation === "slideInUp" &&
-            (inViewVisible ? "translate-y-0" : "translate-y-4"),
-        )}
+        className={"block-element with-border mb-4 pt-4"}
       >
         {!loading && data ? (
           <>

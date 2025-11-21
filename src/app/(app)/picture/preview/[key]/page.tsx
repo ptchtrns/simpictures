@@ -4,11 +4,12 @@ import pgConnect from "@/lib/pgConnect";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
 import ListPictures from "@/app/(app)/components/picture/ListPictures";
 import getFullUnpublishedPictureData from "@/app/api/v1/unpublished-picture/getFullUnpublishedPictureData";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { validate as isValidUUID } from "uuid";
-import NotFound from "@/app/(app)/not-found";
 import CheckAuth from "@/lib/types/CheckAuth";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import { Suspense } from "react";
+import PictureSkeleton from "@/app/(app)/components/picture/PictureSkeleton";
 
 export async function generateMetadata({
   params,
@@ -29,17 +30,17 @@ export async function generateMetadata({
   ).rows[0];
   if (picture && picture.is_published) redirect("/picture/" + picture.id);
   const user: CheckAuth | null = await internal_checkAuth();
-  if (
-    !picture ||
-    (picture.moderation_status === "rejected" &&
-      (!user || user.status !== "moderator") &&
-      (!user || user.id !== picture.user_id))
-  )
+  const isModerator = user?.status === "moderator";
+  const isOwner = user?.id === picture?.user_id;
+  const isRejected = picture?.moderation_status === "rejected";
+
+  if (!picture || (isRejected && !isModerator && !isOwner)) {
     return {
       title: `Picture not found`,
     };
+  }
   const pictureRes: pgFullUnpublishedPicture =
-    await getFullUnpublishedPictureData(picture.id);
+    await getFullUnpublishedPictureData(picture.id, user);
   return {
     title: `Picture by ${pictureRes.user_username} (Preview)`,
     description: pictureRes.description,
@@ -70,49 +71,21 @@ export async function generateMetadata({
   };
 }
 
-export async function generateViewport({
+export default async function Page({
   params,
 }: {
   params: Promise<{ key: string }>;
 }) {
-  const key = (await params).key;
-  if (!isValidUUID(key))
-    return {
-      themeColor: "#1DA4DE",
-    };
-
-  const client = await pgConnect();
-  const picture = (
-    await client.query(
-      `SELECT id, moderation_status, is_published, accent_color, user_id FROM pictures WHERE preview_uuid = $1`,
-      [key],
-    )
-  ).rows[0];
-  const user: CheckAuth | null = await internal_checkAuth();
-  if (
-    !picture ||
-    (picture.moderation_status === "rejected" &&
-      (!user || user.status !== "moderator") &&
-      (!user || user.id !== picture.user_id))
-  )
-    return {
-      themeColor: "#1DA4DE",
-    };
-
-  if (picture && picture.is_published) redirect("/picture/" + picture.id);
-
-  return {
-    themeColor: "#" + picture.accent_color,
-  };
+  return (
+    <Suspense fallback={<div className="block-element with-border"><PictureSkeleton /></div>}>
+      <PreviewPictureGate params={params} />
+    </Suspense>
+  );
 }
 
-export default async function PicturePage({
-  params,
-}: {
-  params: Promise<{ key: string }>;
-}) {
+const PreviewPictureGate = async ({ params }: { params: Promise<{ key: string }> }) => {
   const key = (await params).key;
-  if (!isValidUUID(key)) return <NotFound />;
+  if (!isValidUUID(key)) return notFound();
   const client = await pgConnect();
   const picture = (
     await client.query(
@@ -122,23 +95,21 @@ export default async function PicturePage({
   ).rows[0];
   if (picture && picture.is_published) redirect("/picture/" + picture.id);
   const user: CheckAuth | null = await internal_checkAuth();
-  if (
-    !picture ||
-    (picture.moderation_status === "rejected" &&
-      (!user || user.status !== "moderator") &&
-      (!user || user.id !== picture.user_id))
-  )
-    return <NotFound />;
+  const isModerator = user?.status === "moderator";
+  const isOwner = user?.id === picture?.user_id;
+  const isRejected = picture?.moderation_status === "rejected";
+
+  if (!picture || (isRejected && !isModerator && !isOwner)) {
+    return notFound();
+  }
   return (
-    <>
-      <ListPictures
-        initialPage={"/picture/preview/" + key}
-        filter={JSON.stringify({})}
-        isPublished="unpublished"
-        multiplePictures={false}
-        previewId={(await params).key}
-        listStyle="list"
-      />
-    </>
+    <ListPictures
+      initialPage={"/picture/preview/" + key}
+      filter={JSON.stringify({})}
+      isPublished="unpublished"
+      multiplePictures={false}
+      previewId={(await params).key}
+      listStyle="list"
+    />
   );
 }

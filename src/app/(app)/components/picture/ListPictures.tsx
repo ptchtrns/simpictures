@@ -398,11 +398,14 @@ export default function ListPictures({
         const picture = pictures[idx];
         // BUG: occasionally happens:
         // TypeError: can't access property "preview_uuid", picture is undefined
+        console.log("DEBUGGING:", picture.preview_uuid, picture)
         setCurrentPictureUuid(picture.preview_uuid);
         setIsOpen(true);
       } else if (pathname != initialPage) {
         window.location.reload();
       }
+    } else {
+      setIsOpen(false);
     }
   }, [fullPictureInfo, pictures, pathname, initialPage]);
 
@@ -510,82 +513,68 @@ export default function ListPictures({
           setIsOpen,
         }}
       >
-        {isOpen &&
-          currentPicture &&
-          pictures.length > 0 &&
-          (() => {
-            const idx = pictures.findIndex((p) => p.id == currentPicture);
-            if (idx === -1) return null;
-
-            const picture = pictures[idx];
-            const hasPrev = idx > 0;
-            const hasNext = idx < pictures.length - 1;
-
-            return (
-              <ModalBackground
-                isOpen={isOpen}
-                setIsOpen={setIsOpen}
-                closeOnOutsideClick
-                fullHeight
-                swipeHandlers={swipeHandlers}
-                onCloseByUser={() => {
-                  closedByUser.current = true;
-                }}
-              >
-                <Modal
-                  isOpen={isOpen}
-                  setIsOpen={setIsOpen}
-                  isPicture
-                  withCloseButton
-                  backgroundVisible={false}
-                  onCloseByUser={() => {
-                    closedByUser.current = true;
-                  }}
-                >
-                  {hasPrev && (
-                    <div className="hidden sm:block fixed left-2 md:left-4 top-1/2 -translate-y-1/2">
-                      <RoundedButton
-                        icon={faArrowLeft}
-                        onClick={() => switchPicture("previous")}
+          <Modal
+            isOpen={isOpen}
+            setIsOpen={setIsOpen}
+            isPicture
+            withCloseButton
+            onCloseByUser={() => {
+              closedByUser.current = true;
+            }}
+            swipeHandlers={swipeHandlers}
+            >
+            {currentPicture &&
+              pictures.length > 0 &&
+              (() => {
+                const idx = pictures.findIndex((p) => p.id == currentPicture);
+                if (idx === -1) return null;
+    
+                const picture = pictures[idx];
+                const hasPrev = idx > 0;
+                const hasNext = idx < pictures.length - 1;
+                return (
+                  <>
+                    {hasPrev && (
+                      <div className="hidden sm:block fixed left-2 md:left-4 top-1/2 -translate-y-1/2">
+                        <RoundedButton
+                          icon={faArrowLeft}
+                          onClick={() => switchPicture("previous")}
+                        />
+                      </div>
+                    )}
+                    {hasNext && (
+                      <div className="hidden sm:block fixed right-2 md:right-4 top-1/2 -translate-y-1/2">
+                        <RoundedButton
+                          icon={faArrowRight}
+                          onClick={() => switchPicture("next")}
+                        />
+                      </div>
+                    )}
+                    {picture.is_published ? (
+                      <PictureView
+                        key={`published-${currentPicture}-${picture.is_published}`}
+                        id={currentPicture}
+                        image={picture.image}
+                        aspectRatio={picture.aspect_ratio}
+                        previewHash={
+                          blurHashToDataURL(picture.preview_hash) ?? ""
+                        }
                       />
-                    </div>
-                  )}
-                  {hasNext && (
-                    <div className="hidden sm:block fixed right-2 md:right-4 top-1/2 -translate-y-1/2">
-                      <RoundedButton
-                        icon={faArrowRight}
-                        onClick={() => switchPicture("next")}
+                    ) : (
+                      <PicturePreviewView
+                        key={`unpublished-${currentPicture}-${picture.is_published}`}
+                        id={currentPicture}
+                        image={picture.image}
+                        aspectRatio={picture.aspect_ratio}
+                        previewHash={
+                          blurHashToDataURL(picture.preview_hash) ?? ""
+                        }
                       />
-                    </div>
-                  )}
-
-                  {picture.is_published ? (
-                    <PictureView
-                      key={`published-${currentPicture}-${picture.is_published}`}
-                      id={currentPicture}
-                      image={picture.image}
-                      aspectRatio={picture.aspect_ratio}
-                      previewHash={
-                        blurHashToDataURL(picture.preview_hash) ?? ""
-                      }
-                      initialAnimation="fadeIn"
-                    />
-                  ) : (
-                    <PicturePreviewView
-                      key={`unpublished-${currentPicture}-${picture.is_published}`}
-                      id={currentPicture}
-                      image={picture.image}
-                      aspectRatio={picture.aspect_ratio}
-                      previewHash={
-                        blurHashToDataURL(picture.preview_hash) ?? ""
-                      }
-                      initialAnimation="fadeIn"
-                    />
-                  )}
-                </Modal>
-              </ModalBackground>
-            );
+                    )}
+                  </>
+                )
           })()}
+          </Modal>
         {listStyle === "list" &&
           pictures.map((picture, index) => {
             const previewHash = picture.preview_hash;
@@ -595,7 +584,6 @@ export default function ListPictures({
                 <SubmissionPictureView
                   id={picture.id}
                   key={picture.id.toString() + "-" + index}
-                  initialAnimation={!multiplePictures ? "none" : "slideInUp"}
                 />
               );
             else if (picture.is_published)
@@ -606,7 +594,6 @@ export default function ListPictures({
                   image={picture.image}
                   aspectRatio={picture.aspect_ratio}
                   previewHash={dataURL}
-                  initialAnimation={!multiplePictures ? "none" : "slideInUp"}
                 />
               );
             else if (previewId && user?.id != picture.user_id)
@@ -617,7 +604,6 @@ export default function ListPictures({
                   image={picture.image}
                   aspectRatio={picture.aspect_ratio}
                   previewHash={dataURL}
-                  initialAnimation={!multiplePictures ? "none" : "slideInUp"}
                 />
               );
             else
@@ -628,7 +614,6 @@ export default function ListPictures({
                   image={picture.image}
                   aspectRatio={picture.aspect_ratio}
                   previewHash={dataURL}
-                  initialAnimation={!multiplePictures ? "none" : "slideInUp"}
                 />
               );
           })}

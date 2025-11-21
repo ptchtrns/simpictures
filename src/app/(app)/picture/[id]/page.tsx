@@ -76,7 +76,7 @@ export async function generateMetadata({
 
 // Because of Cache Components, dynamic generateViewport had to be removed
 
-export default async function PicturePage({
+export default async function Page({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -102,14 +102,12 @@ const PictureGate = async ({ params }: { params: Promise<{ id: string }> }) => {
   ).rows[0]["exists"];
   if (pictureExists) {
     return (
-      <>
-        <ListPictures
-          initialPage={"/picture/" + idNumber}
-          filter={JSON.stringify({ id: idNumber })}
-          multiplePictures={false}
-          listStyle="list"
-        />
-      </>
+      <ListPictures
+        initialPage={"/picture/" + idNumber}
+        filter={JSON.stringify({ id: idNumber })}
+        multiplePictures={false}
+        listStyle="list"
+      />
     );
   } else {
     notFound();

@@ -3,12 +3,12 @@
 import { useContext, useEffect, useState } from "react";
 import { NotificationContext } from "../components/NotificationWrapper";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircle, faEye, faGear } from "@fortawesome/free-solid-svg-icons";
+import { faEye, faGear } from "@fortawesome/free-solid-svg-icons";
 import { displayDate } from "@/lib/displayDate";
 import Image from "next/image";
 import {
   RoundedButton,
+  RoundedButtonDiv,
   RoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
 import { useRouter } from "next/navigation";
@@ -89,34 +89,44 @@ const NotificationsPage = () => {
     );
   };
   return (
-    <div>
-      <div className="flex gap-2 items-end">
-        <h2 className="sm:mt-4 grow">
-          {notificationCount} unread notificaitions
-        </h2>
-        {!notificationsReadPending ? (
-          <RoundedButton
-            icon={faEye}
-            onClick={readNotificationsHandler}
-            className="flex-shrink-0"
-            contrast
-          />
+    <div className="flex flex-col gap-6">
+      <div className="mt-4">
+        <h1 className="mb-4">
+          Notifications
+        </h1>
+        {notificationCount ? (
+          <p>You currently have {notificationCount} unread notifications</p>
         ) : (
-          <SmallLoadingAnimationCircle />
+          <p>You are up to date!</p>
         )}
-        <RoundedButtonLink
-          icon={faGear}
-          href="/settings/notifications/"
-          className="flex-shrink-0"
-          contrast
-        />
       </div>
-      <div className="flex flex-col gap-4 mt-8">
+      <div className="flex gap-4">
+        <div
+          className="flex items-center cursor-pointer group gap-1"
+          onClick={readNotificationsHandler}
+        >
+          {!notificationsReadPending ? (
+            <RoundedButton icon={faEye} contrast />
+          ) : (
+            <SmallLoadingAnimationCircle />
+          )}
+          <span className="block leading-10 text-color-secondary select-none px-1 text-sm">
+            Read all
+          </span>
+        </div>
+        <Link href="/settings/notifications/" className="flex items-center cursor-pointer group gap-1">
+          <RoundedButtonDiv icon={faGear} contrast />
+          <span className="block leading-10 text-color-secondary select-none px-1 text-sm">
+            Notification Settings
+          </span>
+        </Link>
+      </div>
+      <div className="flex flex-col gap-4">
         {notifications &&
           notifications.map((notification, index) => (
             <Link
               href={notification.link}
-              className="flex gap-4 items-center"
+              className="flex gap-4 items-center block-element with-border with-rounded"
               key={notification.id + "-" + index}
               onClick={async (e) => {
                 e.preventDefault();
@@ -133,7 +143,7 @@ const NotificationsPage = () => {
               )}
               <div className="grow">
                 <span
-                  className={`block ${!notification.seen && "font-semibold"}`}
+                  className={`block ${!notification.seen && "font-bold"}`}
                 >
                   {notification.content}
                 </span>
@@ -141,17 +151,14 @@ const NotificationsPage = () => {
                   {displayDate(new Date(notification.created_at))}
                 </span>
               </div>
-              <FontAwesomeIcon
-                icon={faCircle}
-                className={`text-sp-blue-400 size-2 ${notification.seen && "hidden"}`}
-              />
+              {!notification.seen && <div className="inline-block bg-sp-blue-400 w-2 h-2 rounded-full mr-2 md:mr-6 border-box shrink-0"></div>} 
             </Link>
           ))}
         {!notifications &&
           Array.from({ length: 10 }).map((_, count) => (
             <div
               key={"notification-page-skelethon-" + count}
-              className="flex gap-4 items-center"
+              className="flex gap-4 items-center block-element with-border with-rounded"
             >
               <div className="background-color-secondary animation-pulse w-[140px] h-[85px] rounded"></div>
               <div className="grow flex flex-col gap-4">

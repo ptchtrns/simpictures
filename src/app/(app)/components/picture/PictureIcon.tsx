@@ -6,7 +6,6 @@ import { blurHashToDataURL } from "@/lib/pixelsToBase64";
 import { MouseEvent, useContext } from "react";
 import Link from "next/link";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
-import { useInViewAnimation } from "@/lib/useInViewAnimation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMedal } from "@fortawesome/free-solid-svg-icons";
 
@@ -16,12 +15,8 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
   const {
     setCurrentPicture,
     setCurrentPictureUuid,
-    modalsInSwitch,
     setIsOpen,
   } = useContext(PicturesContext);
-
-  const { ref: inViewRef, isVisible: inViewVisible } =
-    useInViewAnimation<HTMLAnchorElement>();
 
   return (
     <Link
@@ -36,8 +31,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
           setCurrentPictureUuid(data.preview_uuid);
         }
       }}
-      ref={inViewRef}
-      className={`block w-full with-rounded outline-none border ${data.moderation_status === "rejected" ? "border-sp-red-400" : "border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500"} group block-element ${modalsInSwitch && `transition-all duration-500 ease-out ${inViewVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`} focus-visible:ring-4`}
+      className={`block w-full with-rounded outline-none border ${data.moderation_status === "rejected" ? "border-sp-red-400" : "border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500"} group block-element focus-visible:ring-4`}
       data-id={data.id}
     >
       <div className="overflow-hidden rounded-[11px]">
@@ -47,7 +41,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
           aspectRatio={data.aspect_ratio}
           previewHash={dataURL}
           quality={5}
-          className="group-hover:scale-[102.5%] transition-all duration-[800ms] ease-out"
+          className="group-hover:scale-[101%] transition-all duration-[400ms] ease-out"
         />
       </div>
       <div className="flex items-center gap-2 px-3 p-1">

@@ -4,7 +4,6 @@ import ImageDisplay from "./ImageDisplay";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useState } from "react";
-import clsx from "clsx";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -26,7 +25,6 @@ import WarningBlock from "@/app/components/WarningBlock";
 import ReadMore from "@/app/components/ReadMore";
 import axios from "axios";
 import SanitizeContent from "@/app/components/SanitizeContent";
-import { useInViewAnimation } from "@/lib/useInViewAnimation";
 import ImageFullscreen from "./ImageFullscreen";
 import Modal from "@/app/components/Modal";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
@@ -47,19 +45,15 @@ export default function PicturePreviewView({
   image,
   aspectRatio,
   previewHash,
-  initialAnimation = "slideInUp",
 }: {
   id: number;
   image: string;
   aspectRatio: string;
   previewHash: string;
-  initialAnimation?: "slideInUp" | "fadeIn" | "none";
 }) {
   const { user } = useContext(AuthContext);
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
-  const { ref: inViewRef, isVisible: inViewVisible } =
-    useInViewAnimation<HTMLDivElement>();
   const [fullscreen, setFullscreen] = useState(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [cancelled, setCancelled] = useState<boolean>(false);
@@ -125,14 +119,7 @@ export default function PicturePreviewView({
       )}
       <div
         id={id.toString()}
-        ref={inViewRef}
-        className={clsx(
-          "block-element with-border mb-4",
-          initialAnimation !== "none" && "duration-500 ease-out",
-          inViewVisible ? "opacity-100" : "opacity-0",
-          initialAnimation === "slideInUp" &&
-            (inViewVisible ? "translate-y-0" : "translate-y-4"),
-        )}
+        className={"block-element with-border mb-4"}
       >
         {!loading && data ? (
           <>

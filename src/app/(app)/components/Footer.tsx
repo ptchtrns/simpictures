@@ -8,7 +8,7 @@ async function getCurrentYear() {
   return new Date().getFullYear()
 }
 
-export default function AppFooter() {
+export default function Footer() {
   return (
     <footer className="w-full bg-sp-gray-200 dark:bg-sp-gray-700 mt-16 px-4 sm:px-16 md:px-12 xl:px-16 2xl:px-0 pt-8 pb-32">
       <div className="flex items-end lg:items-start flex-col lg:flex-row 2xl:w-[1300px] 2xl:mx-auto">

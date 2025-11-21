@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   Suspense,
-  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -14,26 +13,19 @@ import { signOut } from "@/app/actions/auth/signOut";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faMagnifyingGlass,
   faRightFromBracket,
   faGear,
   faPlus,
   faHammer,
   faChevronDown,
-  faHome,
   faRightToBracket,
   faBell,
   faMoon,
   faChevronLeft,
   faCircleHalfStroke,
   faLightbulb,
-  faChevronRight,
-  faNewspaper,
-  faCircleQuestion,
   faEye,
   faCircle,
-  faCheck,
-  faUser,
 } from "@fortawesome/free-solid-svg-icons";
 import { faBell as faRegularBell } from "@fortawesome/free-regular-svg-icons";
 import {
@@ -51,31 +43,24 @@ import {
 import SearchBar from "./SearchBar";
 import { pfpWithPreview } from "@/lib/profileImages";
 import {
-  StyledButton,
   StyledButtonLink,
 } from "@/app/components/styledComponents/StyledButton";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import useClickOutside from "@/lib/useClickOutside";
-import TopLoadingBar from "@/app/components/TopLoadingBar";
 import { ThemeContext } from "@/app/components/ThemeWrapper";
 import { displayDate } from "@/lib/displayDate";
 import { NotificationContext } from "./NotificationWrapper";
 import { AuthContext } from "./AuthWrapper";
 import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
-import Modal from "@/app/components/Modal";
-import Changelog from "./Changelog";
-import viewChangelog from "@/app/actions/user/viewChangelog";
 import { NotificationImage } from "../notifications/NotificationsPage";
 import axios from "axios";
 import { Notification } from "@/lib/types/Notification";
 
-/**
- *
- * Header
- *
+/* 
+This component contains header displayed on desktop
  */
 
-export default function AppHeader() {
+export default function Header() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -95,14 +80,8 @@ export default function AppHeader() {
     (searchParams.get("q") as string) || "",
   );
   const [menu, setMenu] = useState<boolean>(false);
-  const [mobileMenu, setMobileMenu] = useState(false);
   const pathname = usePathname();
-  const [mobileTab, setMobileTab] = useState<
-    "home" | "find" | "upload" | "menu" | null
-  >(null);
-  const [themeMenuMobile, setThemeMenuMobile] = useState(false);
   const [themeMenu, setThemeMenu] = useState(false);
-  const [moreMenu, setMoreMenu] = useState(false);
   const [notificationsMenu, setNotificationsMenu] = useState(false);
   const { notifications, setNotifications, notificationCount } =
     useContext(NotificationContext);
@@ -142,26 +121,8 @@ export default function AppHeader() {
     );
   };
 
-  const [changelogViewed, setChangelogViewed] = useState(true);
-  const [changelogModal, setChangelogModal] = useState(false);
-  // If changelog is not viewed, show changelog modal
-  useEffect(() => {
-    if (!changelogViewed) setChangelogModal(true);
-  }, [changelogViewed]);
-  // if changelog is not viewed, set value to false
-  useEffect(() => {
-    if (user && !user.changelog_viewed) setChangelogViewed(false);
-  }, [user]);
-  // Once changelog is viewed, send a request to change set the changelog_viewed to true
-  useEffect(() => {
-    if (changelogViewed === false && changelogModal === true) viewChangelog();
-  }, [changelogViewed, changelogModal]);
-
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        setMobileMenu(false);
-      }
       if (window.innerWidth < 768) {
         setMenu(false);
         setNotificationsMenu(false);
@@ -177,36 +138,16 @@ export default function AppHeader() {
     };
   }, []);
 
-  const updateMobileMenuIndicator = useCallback(() => {
-    if (mobileMenu || themeMenuMobile) {
-      setMobileTab("menu");
-    } else if (pathname.startsWith("/find")) {
-      setMobileTab("find");
-    } else if (pathname.startsWith("/upload")) {
-      setMobileTab("upload");
-    } else if (pathname === "/" || pathname === "") {
-      setMobileTab("home");
-    } else {
-      setMobileTab(null);
-    }
-  }, [pathname, mobileMenu, themeMenuMobile]);
-
-  useEffect(() => {
-    updateMobileMenuIndicator();
-  }, [pathname, mobileMenu, updateMobileMenuIndicator]);
-
   async function signOutWrapper() {
     setThemeState(null);
-    setMobileMenu(false);
     await signOut();
     location.reload();
   }
 
   return (
     <>
-      <TopLoadingBar />
       <header
-        className={`w-full hidden md:block py-2.5 fixed top-0 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] x-10 z-[15] px-1.5 sm:px-12 xl:px-48 2xl:px-56 ${expandHeaderHeight ? "h-[124px]" : ""}`}
+        className={`w-full hidden md:block py-2.5 fixed top-0 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] x-10 z-[15] px-1.5 sm:px-12 xl:px-48 2xl:px-56 ${expandHeaderHeight ? "h-[114px]" : ""}`}
       >
         {expandHeaderHeight && (
           <div className="fixed left-0 right-0 top-[62px] border-b border-sp-gray-200 dark:border-sp-gray-600" />
@@ -337,16 +278,6 @@ export default function AppHeader() {
           </div>
         )}
       </header>
-      <Modal isOpen={changelogModal} setIsOpen={setChangelogModal}>
-        <Changelog closeModal={() => setChangelogModal(false)} />
-        <StyledButton
-          text="Awesome!"
-          icon={faCheck}
-          onClick={() => setChangelogModal(false)}
-          buttonClassName="btn btn-green"
-          className="text-white mt-4 inline-block"
-        />
-      </Modal>
       <div
         className={`fixed right-12 xl:right-48 2xl:right-standard z-10 ${user && notificationsMenu ? "hidden md:block animate-fade-in-down" : "hidden"}`}
         style={{ top: "8px" }}
@@ -430,10 +361,7 @@ export default function AppHeader() {
                       {displayDate(new Date(notification.created_at))}
                     </span>
                   </div>
-                  <FontAwesomeIcon
-                    icon={faCircle}
-                    className={`text-sp-blue-400 size-2 ${notification.seen && "hidden"}`}
-                  />
+                  {!notification.seen && <div className="inline-block bg-sp-blue-400 w-2 h-2 rounded-full mr-2 border-box shrink-0"></div>} 
                 </Link>
               ))}
           </div>
@@ -538,305 +466,6 @@ export default function AppHeader() {
           </div>
         </div>
       )}
-      {mobileMenu && (
-        <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded z-10 flex flex-col py-3 px-3 animate-fade-in-up">
-          {user && !themeMenuMobile && !moreMenu && (
-            <>
-              <Link
-                href={"/member/" + user.username}
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row gap-4 w-full items-center active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded px-4 py-4 mb-2"
-              >
-                <div className="w-12 h-12 relative block align-top rounded-full shrink-0">
-                  <Image
-                    {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
-                    fill
-                    alt="profile picture"
-                    className="rounded-full"
-                  />
-                </div>
-                <div>
-                  <span className="text-lg font-bold block">
-                    {user.username}
-                  </span>
-                  <p className="block text-sm line-clamp-1 text-color-secondary">
-                    {user.quick_bio}
-                  </p>
-                </div>
-              </Link>
-              <Link
-                href="/notifications/"
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
-              >
-                <FontAwesomeIcon icon={faBell} className="mx-3 w-6" />
-                <span>
-                  Notifications
-                  {notificationCount > 0 && (
-                    <span className="text-sp-blue-400">
-                      &nbsp;{notificationCount}
-                    </span>
-                  )}
-                </span>
-              </Link>
-              <Link
-                href="/settings/"
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
-              >
-                <FontAwesomeIcon icon={faGear} className="mx-3 w-6" />
-                <span>Settings</span>
-              </Link>
-              <button
-                onClick={() => setMoreMenu(true)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
-              >
-                <FontAwesomeIcon icon={faChevronRight} className="mx-3 w-6" />
-                <span>More</span>
-              </button>
-            </>
-          )}
-          {!themeMenuMobile && moreMenu && (
-            <>
-              <button
-                onClick={() => setMoreMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
-              >
-                <FontAwesomeIcon icon={faChevronLeft} className="mx-3 w-6" />
-                <span>Back</span>
-              </button>
-              <button
-                onClick={() => {
-                  setThemeMenuMobile(true);
-                  setMoreMenu(false);
-                }}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
-              >
-                <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
-                <span>Theme</span>
-              </button>
-              {user?.status === "moderator" && (
-                <Link
-                  href="/moderation/"
-                  onClick={() => setMobileMenu(false)}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
-                >
-                  <FontAwesomeIcon icon={faHammer} className="mx-3 w-6" />
-                  <span>Moderation</span>
-                </Link>
-              )}
-              <Link
-                href="/blog/"
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
-              >
-                <FontAwesomeIcon icon={faNewspaper} className="mx-3 w-6" />
-                <span>Blog</span>
-              </Link>
-              <Link
-                href="/docs/"
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
-              >
-                <FontAwesomeIcon icon={faCircleQuestion} className="mx-3 w-6" />
-                <span>About</span>
-              </Link>
-              {user && (
-                <button
-                  onClick={() => signOutWrapper()}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
-                >
-                  <FontAwesomeIcon
-                    icon={faRightFromBracket}
-                    className="mx-3 w-6"
-                  />
-                  <span>Log out</span>
-                </button>
-              )}
-            </>
-          )}
-          {themeMenuMobile && !moreMenu && (
-            <>
-              <button
-                onClick={() => {
-                  setThemeMenuMobile(false);
-                  setMoreMenu(true);
-                }}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
-              >
-                <FontAwesomeIcon icon={faChevronLeft} className="mx-3 w-6" />
-                <span>Back</span>
-              </button>
-              <button
-                onClick={() => setThemeState(null)}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded ${themeState === null ? "text-sp-blue-600" : "text-color-secondary"}`}
-              >
-                <FontAwesomeIcon
-                  icon={faCircleHalfStroke}
-                  className="mx-3 w-6"
-                />
-                <span>System preference</span>
-              </button>
-              <button
-                onClick={() => setThemeState("light")}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded ${themeState === "light" ? "text-sp-blue-600" : "text-color-secondary"}`}
-              >
-                <FontAwesomeIcon icon={faLightbulb} className="mx-3 w-6" />
-                <span>Light</span>
-              </button>
-              <button
-                onClick={() => setThemeState("dark")}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded ${themeState === "dark" ? "text-sp-blue-600" : "text-color-secondary"}`}
-              >
-                <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
-                <span>Dark</span>
-              </button>
-            </>
-          )}
-          {!user && !themeMenuMobile && !moreMenu && (
-            <>
-              <Link
-                href="/auth/"
-                onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
-              >
-                <FontAwesomeIcon icon={faRightToBracket} className="mx-3 w-6" />
-                <span>Log in</span>
-              </Link>
-              <button
-                onClick={() => setMoreMenu(true)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
-              >
-                <FontAwesomeIcon icon={faChevronRight} className="mx-3 w-6" />
-                <span>More</span>
-              </button>
-            </>
-          )}
-        </div>
-      )}
-      <div className="fixed bottom-0 left-0 right-0 h-24 md:hidden z-10">
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            backdropFilter: "blur(1px)",
-            maskImage:
-              "linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 75%)",
-            WebkitMaskImage:
-              "linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 75%)",
-          }}
-        />
-      </div>
-      <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] flex items-center with-border">
-        <Link
-          href="/"
-          onClick={() => {
-            setMobileTab("home");
-            setMobileMenu(false);
-          }}
-          className={`${mobileTab === "home" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
-        >
-          <FontAwesomeIcon
-            icon={faHome}
-            className={`block text-lg ${mobileTab === "home" && "mt-1"}`}
-          />
-          {mobileTab === "home" && (
-            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
-          )}
-        </Link>
-        <Link
-          href="/find"
-          onClick={() => {
-            setMobileTab("find");
-            setMobileMenu(false);
-          }}
-          className={`${mobileTab === "find" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
-        >
-          <FontAwesomeIcon
-            icon={faMagnifyingGlass}
-            className={`block text-lg ${mobileTab === "find" && "mt-1"}`}
-          />
-          {mobileTab === "find" && (
-            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
-          )}
-        </Link>
-        <Link
-          href="/upload/"
-          onClick={(e) => {
-            e.preventDefault();
-            if (pathname.startsWith("/upload")) location.reload();
-            else router.push("/upload");
-            setMobileTab("upload");
-            setMobileMenu(false);
-          }}
-          className={`${mobileTab === "upload" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
-        >
-          <FontAwesomeIcon
-            icon={faPlus}
-            className={`block text-xl ${mobileTab === "upload" && "mt-1"}`}
-          />
-          {mobileTab === "upload" && (
-            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
-          )}
-        </Link>
-        {user ? (
-          <button
-            onClick={() => {
-              setMobileMenu((prev) => !prev);
-              setThemeMenuMobile(false);
-              setMoreMenu(false);
-            }}
-            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
-          >
-            <div
-              className={`w-7 h-7 relative inline-block align-top rounded-full ${mobileTab === "menu" && "mt-1"}`}
-            >
-              <Image
-                {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
-                fill
-                alt="profile picture"
-                className="rounded-full"
-              />
-              {notificationCount > 0 && (
-                <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
-                  <span className="">{notificationCount}</span>
-                </div>
-              )}
-            </div>
-            {mobileTab === "menu" && (
-              <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
-            )}
-          </button>
-        ) : user === null ? (
-          <button
-            onClick={() => {
-              setMobileMenu((prev) => !prev);
-              setThemeMenuMobile(false);
-              setMoreMenu(false);
-            }}
-            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
-          >
-            <FontAwesomeIcon
-              icon={faUser}
-              className={`block text-lg ${mobileTab === "find" && "mt-1"}`}
-            />
-            {notificationCount > 0 && (
-              <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
-                <span className="">{notificationCount}</span>
-              </div>
-            )}
-            {mobileTab === "menu" && (
-              <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
-            )}
-          </button>
-        ) : (
-          <div
-            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
-          >
-            <div className="w-7 h-7 rounded-full animate-pulse bg-sp-gray-300 dark:bg-sp-gray-700 with-border"></div>
-          </div>
-        )}
-      </div>
     </>
   );
 }

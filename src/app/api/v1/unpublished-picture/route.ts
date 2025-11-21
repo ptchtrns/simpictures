@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import getFullUnpublishedPictureData from "./getFullUnpublishedPictureData";
+import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import CheckAuth from "@/lib/types/CheckAuth";
 
 export async function GET(req: NextRequest) {
   try {
@@ -7,11 +9,23 @@ export async function GET(req: NextRequest) {
 
     const id = searchParams.get("id") as string;
 
-    const fullPictureObject = await getFullUnpublishedPictureData(id);
+    const user: CheckAuth | null = await internal_checkAuth();
 
-    return fullPictureObject
-      ? NextResponse.json(fullPictureObject)
-      : NextResponse.json({ error: "Error fetching picture" }, { status: 404 });
+    const fullPictureObject = await getFullUnpublishedPictureData(id, user);
+
+    if(!fullPictureObject) {
+      return NextResponse.json({ error: "Error fetching picture" }, { status: 404 });
+    }
+
+    const isModerator = user?.status === "moderator";
+    const isOwner = user?.id === fullPictureObject?.user_id;
+    const isRejected = fullPictureObject?.moderation_status === "rejected";
+
+    if (isRejected && !isModerator && !isOwner) {
+      return NextResponse.json({ error: "Error fetching picture" }, { status: 404 });
+    }
+
+    return NextResponse.json(fullPictureObject);
   } catch (error: unknown) {
     console.error(error);
     return NextResponse.json(

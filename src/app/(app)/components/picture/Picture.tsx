@@ -51,8 +51,6 @@ import { PicturesContext } from "./ListPictures";
 import ImageFullscreen from "./ImageFullscreen";
 import axios from "axios";
 import { ModalContext } from "@/app/components/ModalWrapper";
-import { useInViewAnimation } from "@/lib/useInViewAnimation";
-import { mergeRefs } from "@/lib/mergeRefs";
 
 /**
  * A normal component of picture
@@ -66,13 +64,11 @@ export default function PictureView({
   image,
   aspectRatio,
   previewHash,
-  initialAnimation = "slideInUp",
 }: {
   id: number;
   image: string;
   aspectRatio: string;
   previewHash: string;
-  initialAnimation?: "slideInUp" | "fadeIn" | "none";
 }) {
   const { user } = useContext(AuthContext);
   const { fullPictureInfo, setFullPictureInfo } = useContext(PicturesContext);
@@ -101,8 +97,6 @@ export default function PictureView({
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
-  const { ref: inViewRef, isVisible: inViewVisible } =
-    useInViewAnimation<HTMLDivElement>();
 
   useEffect(() => {
     return () => resetModals(); // will be bugged on react strict mode (aka npm run dev)
@@ -425,15 +419,9 @@ export default function PictureView({
         </>
       )}
       <div
-        className={clsx(
-          "block-element with-border mb-4",
-          initialAnimation !== "none" && "duration-500 ease-out",
-          inViewVisible ? "opacity-100" : "opacity-0",
-          initialAnimation === "slideInUp" &&
-            (inViewVisible ? "translate-y-0" : "translate-y-4"),
-        )}
+        className={"block-element with-border mb-4"}
         id={`picture-${id.toString()}`}
-        ref={mergeRefs(ref, inViewRef)}
+        ref={ref}
       >
         {!loading && data ? (
           <>
