@@ -32,18 +32,21 @@ const MenuViewList = ({
     return () => window.removeEventListener("resize", updateScrollWidth);
   }, []);
 
+  useEffect(() => {
+    if (window.innerWidth < 1024) setMenuOpen(false);
+  }, [currentPage]);
+
   return (
     <>
       <button
-        className="block lg:hidden w-full text-color-secondary text-left p-6"
+        className="block lg:hidden w-full text-color-secondary text-left pt-3 pb-6"
         onClick={() => setMenuOpen((prev) => !prev)}
       >
         <FontAwesomeIcon icon={faBars} className="text-sm" />
         &nbsp;&nbsp;&nbsp;{currentPage}
       </button>
       <div
-        className={`${menuOpen ? "block" : "hidden"} lg:block w-80 flex-shrink-0 px-6 lg:pl-0 lg:pr-6 pb-6 lg:mt-12`}
-        onClick={() => setMenuOpen(false)}
+        className={`${menuOpen ? "block" : "hidden lg:block"} lg:fixed w-80 flex-shrink-0 lg:pl-0 lg:pr-6 pb-6 lg:mt-12`}
       >
         {children}
       </div>

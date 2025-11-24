@@ -15,7 +15,6 @@ import MenuViewWrapper from "@/app/components/MenuViewWrapper";
 import MenuViewList from "@/app/components/MenuViewList";
 import MenuViewContent from "@/app/components/MenuViewContent";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 
 export default function RootLayout({
   children,
@@ -23,20 +22,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [currentPage, setCurrentPage] = useState("Menu");
-  useEffect(() => {
-    switch (pathname) {
+  const currentPage = (() => {
+    switch(pathname) {
       case "/moderation/submissions":
-        setCurrentPage("Submissions");
-        break;
+        return "Submissions";
       case "/moderation/highlights-calendar":
-        setCurrentPage("Highlights calendar");
-        break;
+        return "Highlights calendar";
       default:
-        setCurrentPage("Menu");
-        break;
+        return "Menu";
     }
-  }, [pathname]);
+  })();
   return (
     <MenuViewWrapper>
       <MenuViewList currentPage={currentPage}>
@@ -47,7 +42,7 @@ export default function RootLayout({
           text="Submissions"
           isExternal={false}
         />
-      <StyledVerticalMenuButtonLink
+        <StyledVerticalMenuButtonLink
           icon={faCalendar}
           href="/moderation/highlights-calendar"
           text="Highlights calendar"
@@ -80,7 +75,7 @@ export default function RootLayout({
         />
         <div className="mt-4 mb-2 font-bold">External resources</div>
         <StyledVerticalMenuButtonLink
-          href="https://www.icao.int/publications/doc8643/pages/search.aspx"
+          href="https://www2023.icao.int/publications/doc8643/pages/search.aspx"
           text="ICAO Database"
           icon={faPlane}
           isExternal={true}

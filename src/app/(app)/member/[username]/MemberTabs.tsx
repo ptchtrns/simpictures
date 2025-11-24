@@ -1,4 +1,4 @@
-import { useContext, useEffect } from "react";
+import { useCallback, useContext, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGrip, faGripLines } from "@fortawesome/free-solid-svg-icons";
 import { Tab, Tabs } from "@/app/components/Tabs";
@@ -20,6 +20,11 @@ const MemberTabs = () => {
   useEffect(() => {
     setExpandHeaderHeight(isSticky);
   }, [setExpandHeaderHeight, isSticky]);
+
+  const resetHeaderHeight = useCallback(() => setExpandHeaderHeight(false), [setExpandHeaderHeight]);
+  useEffect(() => {
+    return () => resetHeaderHeight();
+  }, [resetHeaderHeight]);
   return (
     <>
       <div ref={ref} />
@@ -65,14 +70,14 @@ const MemberTabs = () => {
             active={listStyle === "masonry"}
             activeStyle="color"
           >
-            <FontAwesomeIcon className="text-lg pt-1" icon={faGrip} />
+            <FontAwesomeIcon className="text-lg pb-0.5" icon={faGrip} />
           </Tab>
           <Tab
             onClick={() => setListStyle("list")}
             active={listStyle === "list"}
             activeStyle="color"
           >
-            <FontAwesomeIcon className="text-lg pt-1" icon={faGripLines} />
+            <FontAwesomeIcon className="text-lg pb-0.5" icon={faGripLines} />
           </Tab>
         </Tabs>
       </div>

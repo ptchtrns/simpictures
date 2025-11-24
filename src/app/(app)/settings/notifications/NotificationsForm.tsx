@@ -77,42 +77,40 @@ const NotificationsForm = () => {
   };
 
   return (
-    <div>
-      <div className="flex flex-col gap-4">
-        {[
-          ["submission_accepted", "Submission accepted"],
-          ["submission_rejected", "Submission rejected"],
-          ["picture_highlighted", "Picture highlighted"],
-          ["comments", "Comments on your pictures"],
-          ["picture_likes", "Likes on your pictures"],
-          ["comment_likes", "Likes on your comments"],
-          ["replies", "Replies to your comments"],
-        ].map(([field, label]) => (
-          <div key={field}>
-            <label className="flex flex-row items-center gap-3">
-              <StyledSelect
-                name={field}
-                id={field}
-                className="inline-block w-32 shrink-0"
-                onChange={createSelectHandler(
-                  field as keyof NotificationOptions,
-                )}
-                defaultValue={
-                  notificationOptions?.[field as keyof NotificationOptions]
-                }
-                noBottomMargin
-              >
-                <option value="none">None</option>
-                <option value="panel">In-app</option>
-                <option value="email">E-mail</option>
-                <option value="all">All</option>
-              </StyledSelect>
-              <span className="grow">{label}</span>
-            </label>
-          </div>
-        ))}
-        {formMessage && <FormMessage>{formMessage}</FormMessage>}
-      </div>
+    <div className="flex flex-col gap-4 mt-4 mb-2">
+      {[
+        ["submission_accepted", "Submission accepted"],
+        ["submission_rejected", "Submission rejected"],
+        ["picture_highlighted", "Picture highlighted"],
+        ["comments", "Comments on your pictures"],
+        ["picture_likes", "Likes on your pictures"],
+        ["comment_likes", "Likes on your comments"],
+        ["replies", "Replies to your comments"],
+      ].map(([field, label]) => (
+        <div key={field}>
+          <label className="flex flex-row items-center gap-3">
+            <StyledSelect
+              name={field}
+              id={field}
+              className="inline-block w-32 shrink-0"
+              onChange={createSelectHandler(
+                field as keyof NotificationOptions,
+              )}
+              defaultValue={
+                notificationOptions?.[field as keyof NotificationOptions]
+              }
+              noBottomMargin
+            >
+              <option value="none">None</option>
+              <option value="panel">In-app</option>
+              <option value="email">E-mail</option>
+              <option value="all">All</option>
+            </StyledSelect>
+            <span className="grow">{label}</span>
+          </label>
+        </div>
+      ))}
+      {formMessage && <FormMessage>{formMessage}</FormMessage>}
     </div>
   );
 };

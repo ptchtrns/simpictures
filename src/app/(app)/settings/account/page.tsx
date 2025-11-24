@@ -29,8 +29,8 @@ export default async function Page() {
   }
 
   return (
-    <>
-      <h2 className="text-xl font-bold mb-2">E-mail</h2>
+    <div className="block-element with-border px-6 py-4 w-full">
+      <h2 className="text-xl font-bold mt-4 mb-2">E-mail</h2>
       <StyledInput
         label="Your e-mail"
         icon={faEnvelope}
@@ -41,10 +41,10 @@ export default async function Page() {
         value={userData.email as string}
         disabled
       />
-      <h2 className="text-xl font-bold mb-2">Password</h2>
+      <h2 className="text-xl font-bold mt-4 mb-2">Password</h2>
       <ChangePassword />
       <h2 className="text-xl font-bold mt-4 mb-2">Actions</h2>
       <Actions />
-    </>
+    </div>
   );
 }

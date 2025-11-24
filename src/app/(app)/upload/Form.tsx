@@ -123,16 +123,19 @@ export default function UploadForm() {
 
   const [acceptedFile, setAcceptedFile] = useState<File | null>(null);
 
+  const [uploadStateDescription, setUploadStateDescription] = useState("");
+
   const uploadPictureHandler = async (
     prevState: UploadPictureData,
     formData: FormData,
   ): Promise<UploadPictureData> => {
+    setUploadStateDescription("Initializing upload");
     const newState = resetFields(prevState);
     if (!acceptedFile) {
       newState.picture = "Error initializing picture upload.";
+      setUploadStateDescription("");
       return { ...newState };
     }
-
     const presignedUrl: {
       uuid: string | null;
       presignedUrl: string | null;
@@ -144,6 +147,7 @@ export default function UploadForm() {
       !presignedUrl.fields
     ) {
       newState.picture = "Error initializing picture upload.";
+      setUploadStateDescription("");
       return { ...newState };
     }
 
@@ -154,20 +158,24 @@ export default function UploadForm() {
     }
     uploadFormData.append("file", acceptedFile); // Ensure 'file' matches the field name expected by S3
 
+    setUploadStateDescription("Uploading the image.");
     const upload = await fetch(presignedUrl.presignedUrl, {
       method: "POST",
       body: uploadFormData,
     });
     if (!upload.ok) {
       newState.picture = "Error uploading the picture.";
+      setUploadStateDescription("");
       return { ...newState };
     }
+
+    setUploadStateDescription("Uploading metadata.");
 
     formData.delete("file"); // remove image so that we don't get error 413
 
     const res = await uploadPicture(prevState, formData, presignedUrl.uuid);
 
-    console.log(res);
+    setUploadStateDescription("Ready!");
 
     return res;
   };
@@ -236,9 +244,10 @@ export default function UploadForm() {
     >
       <div className="block-element with-border grow flex flex-col relative">
         <div
-          className={`${isPending ? "block" : "hidden"} with-rounded absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex items-center justify-center`}
+          className={`${isPending ? "block" : "hidden"} with-rounded absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center`}
         >
           <LoadingAnimationCircle />
+          <span>{uploadStateDescription}</span>
         </div>
         <form
           onSubmit={(e) => {

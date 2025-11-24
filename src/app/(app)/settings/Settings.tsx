@@ -19,28 +19,23 @@ import {
   faUser,
 } from "@fortawesome/free-solid-svg-icons";
 import { usePathname } from "next/navigation";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useState } from "react";
 
 export default function Settings({ children }: { children: ReactNode }) {
   const [modal, setModal] = useState(false);
   const pathname = usePathname();
-  const [currentPage, setCurrentPage] = useState("Menu");
-  useEffect(() => {
-    switch (pathname) {
+  const currentPage = (() => {
+    switch(pathname) {
       case "/settings/profile":
-        setCurrentPage("Profile");
-        break;
+        return "Profile";
       case "/settings/notifications":
-        setCurrentPage("Notifications & Newsletter");
-        break;
+        return "Notifications & Newsletter";
       case "/settings/account":
-        setCurrentPage("Account");
-        break;
+        return "Account";
       default:
-        setCurrentPage("Menu");
-        break;
+        return "Menu";
     }
-  }, [pathname]);
+  })();
   return (
     <>
       <MenuViewWrapper>
@@ -76,9 +71,7 @@ export default function Settings({ children }: { children: ReactNode }) {
           />
         </MenuViewList>
         <MenuViewContent>
-          <div className="block-element with-border px-6 py-8 w-full">
-            {children}
-          </div>
+          {children}
         </MenuViewContent>
       </MenuViewWrapper>
       <Modal isOpen={modal} setIsOpen={setModal}>

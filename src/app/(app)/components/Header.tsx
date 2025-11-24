@@ -25,7 +25,6 @@ import {
   faCircleHalfStroke,
   faLightbulb,
   faEye,
-  faCircle,
 } from "@fortawesome/free-solid-svg-icons";
 import { faBell as faRegularBell } from "@fortawesome/free-regular-svg-icons";
 import {
@@ -279,7 +278,7 @@ export default function Header() {
         )}
       </header>
       <div
-        className={`fixed right-12 xl:right-48 2xl:right-standard z-10 ${user && notificationsMenu ? "hidden md:block animate-fade-in-down" : "hidden"}`}
+        className={`fixed right-12 xl:right-48 2xl:right-standard z-20 ${user && notificationsMenu ? "hidden md:block animate-fade-in-down" : "hidden"}`}
         style={{ top: "8px" }}
         ref={notificationMenuRef}
       >

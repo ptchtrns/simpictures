@@ -25,7 +25,6 @@ import { pgFullPicture } from "@/app/types/data/pgPicture";
 import { usePathname } from "next/navigation";
 import { useSwipeable } from "react-swipeable";
 import { ModalContext } from "@/app/components/ModalWrapper";
-import ModalBackground from "@/app/components/ModalBackground";
 import Modal from "@/app/components/Modal";
 import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
 import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";

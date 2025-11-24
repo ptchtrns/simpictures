@@ -13,7 +13,6 @@ import {
   faShieldHalved,
 } from "@fortawesome/free-solid-svg-icons";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 
 export default function RootLayout({
   children,
@@ -21,32 +20,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [currentPage, setCurrentPage] = useState("Menu");
-  useEffect(() => {
+  const currentPage = (() => {
     switch (pathname) {
       case "/docs/about":
-        setCurrentPage("About");
-        break;
+        return "About";
       case "/docs/faq":
-        setCurrentPage("FAQ");
-        break;
+        return "FAQ";
       case "/docs/guidelines":
-        setCurrentPage("Guidelines");
-        break;
+        return "Guidelines";
       case "/docs/privacy":
-        setCurrentPage("Privacy Policy");
-        break;
+        return "Privacy Policy";
       case "/docs/terms":
-        setCurrentPage("Terms of Service");
-        break;
+        return "Terms of Service";
       case "/docs/cookies":
-        setCurrentPage("Cookies");
-        break;
+        return "Cookies";
       default:
-        setCurrentPage("Menu");
-        break;
+        return "Menu";
     }
-  }, [pathname]);
+  })();
   return (
     <div className="items-center">
       <MenuViewWrapper>

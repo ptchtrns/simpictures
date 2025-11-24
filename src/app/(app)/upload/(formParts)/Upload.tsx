@@ -2,7 +2,7 @@
 
 import { faCloudArrowUp } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import Cropper, { Area } from "react-easy-crop";
 import { UploadContext } from "../Form";
 
@@ -23,30 +23,26 @@ export default function UploadPart() {
     setCrop,
   } = useContext(UploadContext);
 
-  useEffect(() => {
-    console.log(crop);
-  }, [crop])
-
   const [lineWidth, setLineWidth] = useState(0);
   const [lineHeight, setLineHeight] = useState(0);
 
+  const cropGridRef = useRef<HTMLDivElement | null>(null);
+
   const setHorizontalLine = () => {
-    const el = document.querySelector(
-      "div.reactEasyCrop_CropArea.reactEasyCrop_CropAreaGrid",
-    );
-    if (el) {
-      setTimeout(() => {
-        setLineWidth(el.clientWidth / 3);
-        setLineHeight(el.clientHeight / 3);
-      }, 5);
+    if (!cropGridRef.current) {
+      cropGridRef.current = document.querySelector(
+        "div.reactEasyCrop_CropArea.reactEasyCrop_CropAreaGrid"
+      );
+      if (!cropGridRef.current) return;
     }
+    setLineWidth(cropGridRef.current.clientWidth / 3);
+    setLineHeight(cropGridRef.current.clientHeight / 3);
   };
 
   const [isDragging, setIsDragging] = useState(false);
 
   const onDrop = useCallback(
     (files: File[]) => {
-      console.log(files);
       if (files && files.length > 0) {
         const validFiles = files.filter(
           (file) => file.type === "image/jpeg" || file.type === "image/png",

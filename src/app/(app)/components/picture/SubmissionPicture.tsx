@@ -536,7 +536,7 @@ export default function SubmissionPictureView({
                             className="text-color-secondary mt-1"
                           />
                         </div>
-                        <div className="flex flex-col grow">
+                        <div className="flex flex-col grow min-w-0">
                           <StyledReactSelect
                             label="Location prefix"
                             id="locationPrefix"

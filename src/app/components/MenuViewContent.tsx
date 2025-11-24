@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 
 const MenuViewContent = ({ children }: { children: ReactNode }) => {
-  return <div className="md:grow">{children}</div>;
+  return <div className="lg:ml-72 grow">{children}</div>;
 };
 
 export default MenuViewContent;

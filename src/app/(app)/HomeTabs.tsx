@@ -1,4 +1,4 @@
-import { useContext, useEffect } from "react";
+import { useCallback, useContext, useEffect } from "react";
 import { Tab, Tabs } from "../components/Tabs";
 import { HomeTabsContext } from "./HomePage";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -20,11 +20,10 @@ const HomeTabs = () => {
     setExpandHeaderHeight(isSticky);
   }, [setExpandHeaderHeight, isSticky]);
 
+  const resetHeaderHeight = useCallback(() => setExpandHeaderHeight(false), [setExpandHeaderHeight]);
   useEffect(() => {
-    return () => {
-      setExpandHeaderHeight(false);
-    }
-  }, [setExpandHeaderHeight]);
+    return () => resetHeaderHeight();
+  }, [resetHeaderHeight]);
   return (
     <>
       <div ref={ref} />
@@ -58,14 +57,14 @@ const HomeTabs = () => {
             active={listStyle === "masonry"}
             activeStyle="color"
           >
-            <FontAwesomeIcon className="text-lg pt-1" icon={faGrip} />
+            <FontAwesomeIcon className="text-lg pb-0.5" icon={faGrip} />
           </Tab>
           <Tab
             onClick={() => setListStyle("list")}
             active={listStyle === "list"}
             activeStyle="color"
           >
-            <FontAwesomeIcon className="text-lg pt-1" icon={faGripLines} />
+            <FontAwesomeIcon className="text-lg pb-0.5" icon={faGripLines} />
           </Tab>
         </Tabs>
       </div>

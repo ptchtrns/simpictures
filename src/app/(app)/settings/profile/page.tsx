@@ -8,10 +8,14 @@ import GeneralFormPage from "./Form";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import CheckAuth from "@/lib/types/CheckAuth";
 import { getUserData } from "@/app/api/v1/member/getUserData";
-
-export const maxDuration = 30;
+import { Suspense } from "react";
+import Loading from "../loading";
 
 export default async function Page() {
+  return <Suspense fallback={<Loading />}><ProfileSettingsGate /></Suspense>
+}
+
+const ProfileSettingsGate = async () => {
   const user: CheckAuth | null = await internal_checkAuth();
   if (!user) {
     // if no user and no username in url
@@ -26,9 +30,9 @@ export default async function Page() {
   }
 
   return (
-    <>
-      <h1 className="text-xl font-bold mb-2">Profile</h1>
+    <div className="block-element with-border px-6 py-4 w-full">
+      <h1 className="text-xl font-bold mt-4 mb-2">Profile</h1>
       <GeneralFormPage userObject={userObject} />
-    </>
+    </div>
   );
 }
