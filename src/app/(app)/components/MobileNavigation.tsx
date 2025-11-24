@@ -155,7 +155,7 @@ export default function MobileNavigation() {
                 </span>
               </Link>
               <Link
-                href="/settings/"
+                href="/settings/profile/"
                 onClick={() => setMobileMenu(false)}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
               >

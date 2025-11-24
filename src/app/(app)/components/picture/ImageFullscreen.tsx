@@ -88,7 +88,7 @@ const ImageFullscreen = ({
     }
   };
 
-  const handleMouseUp = (e: MouseEvent<HTMLDivElement>) => {
+  const handleMouseUp = () => {
     isMouseDown.current = false;
     setIsDragging(false);
   };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { NotificationContext } from "../components/NotificationWrapper";
 import Link from "next/link";
 import { faEye, faGear } from "@fortawesome/free-solid-svg-icons";
@@ -9,7 +9,6 @@ import Image from "next/image";
 import {
   RoundedButton,
   RoundedButtonDiv,
-  RoundedButtonLink,
 } from "@/app/components/styledComponents/RoundedButton";
 import { useRouter } from "next/navigation";
 import axios from "axios";
@@ -17,14 +16,6 @@ import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 import { Notification } from "@/lib/types/Notification";
 
 export function NotificationImage({ image }: { image: string }) {
-  const [imageSrc, setImageSrc] = useState(image);
-
-  useEffect(() => {
-    if (!image) {
-      setImageSrc(createFallbackImage("#9D9D9D", 140, 90));
-    }
-  }, [image]);
-
   const createFallbackImage = (
     color: string,
     width: number,
@@ -40,6 +31,8 @@ export function NotificationImage({ image }: { image: string }) {
     }
     return canvas.toDataURL(); // Converts the canvas to a data URL
   };
+
+  const [imageSrc, setImageSrc] = useState(image ?? createFallbackImage("#9D9D9D", 140, 90));
 
   return (
     <Image

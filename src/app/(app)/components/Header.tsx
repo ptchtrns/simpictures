@@ -402,7 +402,7 @@ export default function Header() {
                   <StyledDropdownMenuLinkOption
                     showMenu={showUserMenu}
                     setShowMenu={setShowUserMenu}
-                    href="/settings"
+                    href="/settings/profile"
                     icon={faGear}
                     text={"Settings"}
                   />

@@ -11,7 +11,7 @@ const MenuViewList = ({
   children: ReactNode;
   currentPage: string;
 }) => {
-  const [menuOpen, setMenuOpen] = useState<boolean | null>(null);
+  const [menuOpen, setMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
     // Function to check the window width and update scrollWidth
@@ -30,10 +30,6 @@ const MenuViewList = ({
 
     // Cleanup the event listener on unmount
     return () => window.removeEventListener("resize", updateScrollWidth);
-  }, []);
-
-  useEffect(() => {
-    if (window.innerWidth < 1024) setMenuOpen(false);
   }, [currentPage]);
 
   return (
