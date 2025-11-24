@@ -12,6 +12,8 @@ import fetchBlogPosts from "@/app/api/v1/blog/fetchBlogPosts";
 import { MDXRemote, MDXRemoteOptions } from "next-mdx-remote-client/rsc";
 import { CustomMDXComponents } from "../../CustomMDXComponents";
 import rehypeSlug from "rehype-slug";
+import { Suspense } from "react";
+import Loading from "../loading";
 
 export async function generateMetadata({
   params,
@@ -46,6 +48,14 @@ export default async function Page({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  return <Suspense fallback={<Loading />}><BlogPost params={params} /></Suspense>
+}
+
+const BlogPost = async ({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) => {
   const article: Post | null = await fetchBlogPost((await params).slug);
   if (!article) return notFound();
   const time = readingTime(article.content, 200);
