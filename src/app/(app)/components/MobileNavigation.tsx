@@ -35,6 +35,7 @@ import { ThemeContext } from "@/app/components/ThemeWrapper";
 import { NotificationContext } from "./NotificationWrapper";
 import { AuthContext } from "./AuthWrapper";
 import viewChangelog from "@/app/actions/user/viewChangelog";
+import { GlobalLoadingContext } from "./GlobalLoadingWrapper";
 
 /* 
 This component contains bottom navigation menu displayed on mobile
@@ -53,6 +54,7 @@ export default function MobileNavigation() {
     useContext(NotificationContext);
   const { themeState, setThemeState, expandHeaderHeight } = useContext(ThemeContext);
   const { user } = useContext(AuthContext);
+  const { setGlobalLoadingWrapper } = useContext(GlobalLoadingContext);
 
   const [changelogViewed, setChangelogViewed] = useState(true);
   const [changelogModal, setChangelogModal] = useState(false);
@@ -104,9 +106,11 @@ export default function MobileNavigation() {
   }, [pathname, mobileMenu, updateMobileMenuIndicator]);
 
   async function signOutWrapper() {
+    setGlobalLoadingWrapper(true);
     setThemeState(null);
     setMobileMenu(false);
     await signOut();
+    setGlobalLoadingWrapper(false);
     location.reload();
   }
 

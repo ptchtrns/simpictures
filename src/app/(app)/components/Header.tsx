@@ -54,6 +54,7 @@ import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 import { NotificationImage } from "../notifications/NotificationsPage";
 import axios from "axios";
 import { Notification } from "@/lib/types/Notification";
+import { GlobalLoadingContext } from "./GlobalLoadingWrapper";
 
 /* 
 This component contains header displayed on desktop
@@ -88,6 +89,8 @@ export default function Header() {
   const { user } = useContext(AuthContext);
   const [notificationsReadPending, setNotificationsReadPending] =
     useState(false);
+
+  const { setGlobalLoadingWrapper } = useContext(GlobalLoadingContext);
 
   const readNotificationsHandler = async () => {
     if (notificationCount == 0) return;
@@ -138,8 +141,10 @@ export default function Header() {
   }, []);
 
   async function signOutWrapper() {
+    setGlobalLoadingWrapper(true);
     setThemeState(null);
     await signOut();
+    setGlobalLoadingWrapper(false);
     location.reload();
   }
 

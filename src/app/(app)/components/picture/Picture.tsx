@@ -50,6 +50,7 @@ import { PicturesContext } from "./ListPictures";
 import ImageFullscreen from "./ImageFullscreen";
 import axios from "axios";
 import { ModalContext } from "@/app/components/ModalWrapper";
+import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 
 /**
  * A normal component of picture
@@ -91,6 +92,7 @@ export default function PictureView({
   const [likesModal, setLikesModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [isHighlighted, setIsHighlighted] = useState(false);
+  const [highlightInProgress, setHighlightInProgress] = useState(false);
   const [showHeart, setShowHeart] = useState(false);
 
   const menuButtonRef = useRef(null);
@@ -369,6 +371,11 @@ export default function PictureView({
             isNarrow
             closeOnOutsideClick={false}
           >
+            {highlightInProgress && (
+              <div className="absolute top-0 right-0 bottom-0 left-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center">
+                <LoadingAnimationCircle />
+              </div>
+            )}
             <h2>Confirm Highlight</h2>
             <p>Are you sure you want to highlight this picture?</p>
             <div className="flex justify-end gap-4 mt-4">
@@ -383,6 +390,7 @@ export default function PictureView({
                 text="Confirm"
                 icon={faCheck}
                 onClick={async () => {
+                  setHighlightInProgress(true);
                   try {
                     const response = await axios.post(
                       `/api/v1/picture/${data.id}/highlight`,
@@ -401,6 +409,7 @@ export default function PictureView({
                       console.error("Unexpected error:", error);
                     }
                   }
+                  setHighlightInProgress(false);
                 }}
                 buttonClassName="btn btn-green"
                 className="text-white"
