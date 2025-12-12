@@ -23,7 +23,7 @@ const GlobalLoadingWrapper = ({ children }: { children: ReactNode }) => {
   return (
     <GlobalLoadingContext.Provider value={{ globalLoadingWrapper, setGlobalLoadingWrapper }}>
         <div
-            className={`${globalLoadingWrapper ? "block" : "hidden"} with-rounded fixed left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-50 flex flex-col gap-4 items-center justify-center`}
+            className={`${globalLoadingWrapper ? "block" : "hidden"} rounded-xl fixed left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-50 flex flex-col gap-4 items-center justify-center`}
         >
             <LoadingAnimationCircle />
         </div>

@@ -12,6 +12,7 @@ config.autoAddCss = false;
 import CookieMessage from "@/app/components/CookieMessage";
 import TopLoadingBar from "@/app/components/TopLoadingBar";
 import { mulish } from "@/app/fonts";
+import BlockElement from "@/app/components/BlockElement";
 
 export const metadata: Metadata = {
   title: {
@@ -58,9 +59,9 @@ export default function RootLayout({
         <TopLoadingBar />
         <Suspense fallback={<Loading />}>
           <main className="bg-white dark:bg-sp-gray-700 md:bg-sp-gray-100 dark:md:bg-sp-gray-900 h-screen w-full overflow-auto">
-            <div className="block-element with-border with-rounded md:w-[600px] mx-auto md:mt-24 md:mb-12">
+            <BlockElement className="md:w-[600px] mx-auto md:mt-24 md:mb-12">
               <div className="w-full p-12">{children}</div>
-            </div>
+            </BlockElement>
           </main>
         </Suspense>
         <CookieMessage />

@@ -14,14 +14,14 @@ import {
   faEnvelope,
   faUserPlus,
 } from "@fortawesome/free-solid-svg-icons";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
-import Checkbox from "@/app/components/styledComponents/Checkbox";
+import Input from "@/app/components/Input";
+import Checkbox from "@/app/components/Checkbox";
 import FormMessage from "@/app/components/FormMessage";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { useSearchParams } from "next/navigation";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import AuthBackButton from "../AuthBackButton";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import { ThemedLink } from "@/app/components/ThemedLink";
 import handleSubmit from "@/lib/submitWrapper";
 
 const initialState = {
@@ -79,7 +79,7 @@ export default function SignUpForm() {
           defaultValue={platformValue}
           required
         />
-        <StyledInput
+        <Input
           icon={faUser}
           type="text"
           required
@@ -93,7 +93,7 @@ export default function SignUpForm() {
           message={state?.username}
           label="Username"
         />
-        <StyledInput
+        <Input
           icon={faEnvelope}
           type="text"
           required
@@ -107,7 +107,7 @@ export default function SignUpForm() {
           message={state?.email}
           label="E-mail"
         />
-        <StyledInput
+        <Input
           icon={faKey}
           type="password"
           required
@@ -117,7 +117,7 @@ export default function SignUpForm() {
           message={state?.password}
           label="Password"
         />
-        <StyledInput
+        <Input
           icon={faKey}
           type="password"
           required
@@ -129,7 +129,7 @@ export default function SignUpForm() {
         />
         <div className="my-4">
           <label className="block mb-2">
-            Confirm you are human<span className="text-color-warning">*</span>
+            Confirm you are human<span className="dark:text-sp-red-400 text-sp-red-400">*</span>
           </label>
           <HCaptcha
             sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
@@ -146,13 +146,13 @@ export default function SignUpForm() {
           required
         >
           I agree to{" "}
-          <StyledLink href="/docs/terms" withIcon isExternal>
+          <ThemedLink href="/docs/terms" withIcon isExternal>
             Terms and Conditions
-          </StyledLink>{" "}
+          </ThemedLink>{" "}
           and{" "}
-          <StyledLink href="/docs/privacy" withIcon isExternal>
+          <ThemedLink href="/docs/privacy" withIcon isExternal>
             Privacy Policy
-          </StyledLink>
+          </ThemedLink>
         </Checkbox>
         <Checkbox
           id="newsletter"
@@ -165,12 +165,12 @@ export default function SignUpForm() {
         </Checkbox>
         <FormMessage>{state.result}</FormMessage>
         <div>
-          <StyledButton
+          <Button
             icon={faUserPlus}
             text={isPending ? "Loading..." : "Sign up"}
             submit
-            buttonClassName="btn-green"
-            className="text-white mt-6"
+            variant="green"
+            className="mt-6 w-full"
             disabled={isPending}
           />
         </div>

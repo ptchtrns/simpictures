@@ -25,11 +25,12 @@ import HomePageBlog from "./HomePageBlog";
 import { IvaoEvent } from "../types/data/ivaoEvent";
 import { VatsimEvent } from "../types/data/vatsimEvent";
 import { PartialPost } from "../types/data/blog";
-import { StyledLink } from "../components/styledComponents/StyledLink";
+import { ThemedLink } from "../components/ThemedLink";
 import { SmallLoadingAnimationCircle } from "../components/LoadingAnimation";
 import countryCodeToEmoji from "@/lib/countryCodeToEmoji";
 import Tooltip from "../components/Tooltip";
 import getCountryName from "@/lib/getCountryName";
+import BlockElement from "../components/BlockElement";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -196,19 +197,19 @@ const HomePage = () => {
           />
         )}
         {activityTab === "where2fly" && (
-          <div className="block-element with-border with-rounded">
+          <BlockElement>
             <div className="m-4">
               <div className="w-full flex flex-row justify-between items-center my-4">
                 <h4 className="font-bold">Challenging weather</h4>
                 <span className="block text-right">
                   Powered by{" "}
-                  <StyledLink
+                  <ThemedLink
                     isExternal
                     href="https://where2fly.today/"
                     className="font-bold"
                   >
                     Where2Fly
-                  </StyledLink>
+                  </ThemedLink>
                 </span>
               </div>
               <div className="overflow-auto mt-4 flex flex-col gap-2">
@@ -219,9 +220,10 @@ const HomePage = () => {
                 )}
                 {whereToFly &&
                   whereToFly.map((airport, idx) => (
-                    <div
+                    <BlockElement
                       key={idx}
-                      className="with-border with-rounded py-2 px-3 bg-sp-gray-100 dark:bg-sp-gray-800"
+                      className="py-2 px-3"
+                      bgVariant="alternative"
                     >
                       <div>
                         <Tooltip
@@ -235,7 +237,7 @@ const HomePage = () => {
                         <span className="font-bold ml-2">
                           {airport.name}&nbsp;&nbsp;
                         </span>
-                        <span className="text-color-secondary mr-2">
+                        <span className="text-sp-gray-500 dark:text-sp-gray-400 mr-2">
                           {airport.icao}
                         </span>
                       </div>
@@ -257,11 +259,11 @@ const HomePage = () => {
                           {airport.longestRwyFt}ft
                         </span>
                       </div>
-                    </div>
+                    </BlockElement>
                   ))}
               </div>
             </div>
-          </div>
+          </BlockElement>
         )}
       </div>
       <div className="mt-4">

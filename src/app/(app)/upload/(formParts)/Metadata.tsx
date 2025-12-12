@@ -8,11 +8,11 @@ import {
   FocusEvent,
 } from "react";
 
-import StyledReactAsyncCreatableSelect from "@/app/components/styledComponents/StyledReactAsyncCreatableSelect";
-import StyledReactAsyncSelect from "@/app/components/styledComponents/StyledReactAsyncSelect";
-import StyledReactSelect from "@/app/components/styledComponents/StyledReactSelect";
-import StyledTextarea from "@/app/components/styledComponents/StyledTextarea";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
+import ThemedReactAsyncCreatableSelect from "@/app/components/ThemedReactAsyncCreatableSelect";
+import ThemedReactAsyncSelect from "@/app/components/ThemedReactAsyncSelect";
+import ThemedReactSelect from "@/app/components/ThemedReactSelect";
+import Textarea from "@/app/components/Textarea";
+import Input from "@/app/components/Input";
 
 import {
   faPlay,
@@ -27,13 +27,13 @@ import {
   faPuzzlePiece,
   faAlignLeft,
 } from "@fortawesome/free-solid-svg-icons";
-import StyledRadio from "@/app/components/styledComponents/StyledRadio";
+import Radio from "@/app/components/Radio";
 import { UploadContext } from "../Form";
 import Image from "next/image";
 import locationPrefixOptionsArray from "@/lib/locationPrefixOptionsArray";
 import FormMessage from "@/app/components/FormMessage";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
-import StyledSelect from "@/app/components/styledComponents/StyledSelect";
+import { ThemedLink } from "@/app/components/ThemedLink";
+import Select from "@/app/components/Select";
 import WarningBlock from "@/app/components/WarningBlock";
 import axios from "axios";
 
@@ -318,7 +318,7 @@ export default function MetadataPart() {
       <FormMessage>{state.picture}</FormMessage>
       <div>
         {croppedImagePreviewURL && (
-          <StyledReactAsyncSelect
+          <ThemedReactAsyncSelect
             label="Flight simulator"
             required
             id="flightsimSelect"
@@ -346,7 +346,7 @@ export default function MetadataPart() {
         <div>
           <div className="flex flex-col lg:flex-row">
             <div className="flex-1 lg:pr-4">
-              <StyledReactAsyncCreatableSelect
+              <ThemedReactAsyncCreatableSelect
                 label="Aircraft"
                 required
                 id="aircraftSelect"
@@ -371,7 +371,7 @@ export default function MetadataPart() {
               />
             </div>
             <div className="flex-1">
-              <StyledInput
+              <Input
                 label="Aircraft registration"
                 icon={faPlane}
                 type="text"
@@ -391,7 +391,7 @@ export default function MetadataPart() {
           </div>
           <div className="flex flex-col lg:flex-row">
             <div className="flex-1 lg:pr-4">
-              <StyledReactAsyncSelect
+              <ThemedReactAsyncSelect
                 label="Departure"
                 id="departureSelect"
                 cacheOptions
@@ -423,7 +423,7 @@ export default function MetadataPart() {
               />
             </div>
             <div className="flex-1">
-              <StyledReactAsyncSelect
+              <ThemedReactAsyncSelect
                 label="Arrival"
                 id="arrivalSelect"
                 cacheOptions
@@ -457,11 +457,11 @@ export default function MetadataPart() {
           </div>
           <div className="mb-4">
             <label className="mb-2 block">
-              Airline type<span className="text-color-warning">*</span>
+              Airline type<span className="dark:text-sp-red-400 text-sp-red-400">*</span>
             </label>
             <div className="flex flex-row space-x-4">
               <div>
-                <StyledRadio
+                <Radio
                   name="airlineType"
                   value="withAirline"
                   text="Choose airline"
@@ -471,7 +471,7 @@ export default function MetadataPart() {
                 />
               </div>
               <div>
-                <StyledRadio
+                <Radio
                   name="airlineType"
                   value="withoutAirline"
                   text="Private/No airline"
@@ -487,7 +487,7 @@ export default function MetadataPart() {
           </div>
           {isAirline && (
             <div>
-              <StyledReactAsyncCreatableSelect
+              <ThemedReactAsyncCreatableSelect
                 label="Airline"
                 required
                 id="airlineSelect"
@@ -514,7 +514,7 @@ export default function MetadataPart() {
           )}
           <div className="flex flex-col lg:flex-row lg:gap-4">
             <div className="flex-1">
-              <StyledInput
+              <Input
                 label="Flight number"
                 icon={faHashtag}
                 type="text"
@@ -532,7 +532,7 @@ export default function MetadataPart() {
               />
             </div>
             <div className="flex-1">
-              <StyledInput
+              <Input
                 label="Callsign"
                 icon={faWalkieTalkie}
                 type="text"
@@ -550,7 +550,7 @@ export default function MetadataPart() {
               />
             </div>
             <div className="flex-1">
-              <StyledInput
+              <Input
                 label="Block time"
                 icon={faClock}
                 type="text"
@@ -577,7 +577,7 @@ export default function MetadataPart() {
           </div>
           <div className="flex flex-col lg:flex-row">
             <div className="flex-1 lg:pr-4">
-              <StyledReactSelect
+              <ThemedReactSelect
                 label="Location prefix"
                 required
                 id="locationPrefix"
@@ -595,7 +595,7 @@ export default function MetadataPart() {
             </div>
             {locationType !== "cruise" && locationType && (
               <div className="flex-1">
-                <StyledReactAsyncSelect
+                <ThemedReactAsyncSelect
                   label="Location ICAO"
                   required
                   id="locationAirportselect"
@@ -630,7 +630,7 @@ export default function MetadataPart() {
             )}
             {locationType === "cruise" && (
               <div className="flex-1">
-                <StyledInput
+                <Input
                   label="Custom location"
                   required
                   icon={faLocationDot}
@@ -651,7 +651,7 @@ export default function MetadataPart() {
             {!locationType && <div className="flex-1"></div>}
           </div>
           <div>
-            <StyledReactAsyncCreatableSelect
+            <ThemedReactAsyncCreatableSelect
               label="Addons"
               id="addonsSelect"
               cacheOptions
@@ -680,7 +680,7 @@ export default function MetadataPart() {
             />
           </div>
           <div>
-            <StyledTextarea
+            <Textarea
               label="Description"
               icon={faAlignLeft}
               placeholder="Write a description"
@@ -692,7 +692,7 @@ export default function MetadataPart() {
             />
           </div>
           <div className="mb-4">
-            <StyledSelect
+            <Select
               name="license"
               value={license}
               onChange={(e) => setLicense(e.target.value)}
@@ -706,7 +706,7 @@ export default function MetadataPart() {
               </option>
               <option>All Rights Reserved</option>
               <option>Creative Commons BY-ND 4.0</option>
-            </StyledSelect>
+            </Select>
             {license === "All Rights Reserved" && (
               <WarningBlock>
                 <h3 className="font-bold my-2">All Rights Reserved</h3>
@@ -724,13 +724,13 @@ export default function MetadataPart() {
                   The image may be copied and distributed for any purpose,
                   including commercial use, provided attribution is given. Learn
                   more about this license here:{" "}
-                  <StyledLink
+                  <ThemedLink
                     withIcon
                     href="https://creativecommons.org/licenses/by-nd/4.0/"
                     isExternal
                   >
                     Creative Commons BY-ND 4.0
-                  </StyledLink>
+                  </ThemedLink>
                   .
                 </p>
               </WarningBlock>

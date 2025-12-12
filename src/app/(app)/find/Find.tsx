@@ -44,7 +44,7 @@ const Find = () => {
         className="flex items-center my-3 py-3"
       >
         <h2 className="grow">Members</h2>
-        <span className="text-color-secondary">See more</span>
+        <span className="text-sp-gray-500 dark:text-sp-gray-400">See more</span>
       </Link>
       <ListUsers q={q} limit={4} />
     </>

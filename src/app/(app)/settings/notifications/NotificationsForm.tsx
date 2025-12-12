@@ -2,7 +2,7 @@
 
 import FormMessage from "@/app/components/FormMessage";
 import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
-import StyledSelect from "@/app/components/styledComponents/StyledSelect";
+import Select from "@/app/components/Select";
 import {
   NotificationOptions,
   NotificationOptionSetting,
@@ -89,7 +89,7 @@ const NotificationsForm = () => {
       ].map(([field, label]) => (
         <div key={field}>
           <label className="flex flex-row items-center gap-3">
-            <StyledSelect
+            <Select
               name={field}
               id={field}
               className="inline-block w-32 shrink-0"
@@ -105,7 +105,7 @@ const NotificationsForm = () => {
               <option value="panel">In-app</option>
               <option value="email">E-mail</option>
               <option value="all">All</option>
-            </StyledSelect>
+            </Select>
             <span className="grow">{label}</span>
           </label>
         </div>

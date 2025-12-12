@@ -11,8 +11,11 @@ import Modal from "../components/Modal";
 import { IvaoEvent } from "../types/data/ivaoEvent";
 import Markdown from "react-markdown";
 import { CustomMDComponents } from "./CustomMDXComponents";
-import { StyledButtonLink } from "../components/styledComponents/StyledButton";
+import { Button } from "../components/Button";
 import { useSwipeable } from "react-swipeable";
+import BlockElement from "../components/BlockElement";
+import SkeletonElement from "../components/SkeletonElement";
+import { LabelDiv } from "../components/Label";
 
 const IvaoSlider = ({
   events,
@@ -51,7 +54,7 @@ const IvaoSlider = ({
   });
 
   return (
-    <div {...swipeHandlers} className="block-element with-border with-rounded">
+    <BlockElement {...swipeHandlers}>
       <div className="m-4">
         <div className="w-full flex flex-row justify-between items-center my-4">
           <h4 className="font-bold">IVAO Events</h4>
@@ -59,11 +62,11 @@ const IvaoSlider = ({
             <button
               onClick={() => handlePageChange(Math.max(page - 1, 0))}
               disabled={page === 0}
-              className="disabled:text-color-secondary pr-4 py-2 -my-2 pl-2 -ml-2"
+              className="disabled:text-sp-gray-500 dark:text-sp-gray-400 pr-4 py-2 -my-2 pl-2 -ml-2"
             >
               <FontAwesomeIcon icon={faAngleLeft} />
             </button>
-            <span className="text-color-secondary select-none">
+            <span className="text-sp-gray-500 dark:text-sp-gray-400 select-none">
               {page + 1} out of {Math.ceil(events.length / step)}
             </span>
             <button
@@ -73,7 +76,7 @@ const IvaoSlider = ({
                 )
               }
               disabled={page >= Math.ceil(events.length / step) - 1}
-              className="disabled:text-color-secondary pl-4 py-2 -my-2 pr-2 -mr-2"
+              className="disabled:text-sp-gray-500 dark:text-sp-gray-400 pl-4 py-2 -my-2 pr-2 -mr-2"
             >
               <FontAwesomeIcon icon={faAngleRight} />
             </button>
@@ -87,7 +90,7 @@ const IvaoSlider = ({
           {chosenEvent && (
             <div className="pt-10">
               <div
-                className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
+                className="rounded-xl w-full mb-2 relative overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500"
                 style={{ aspectRatio: "16/9" }}
               >
                 <Image
@@ -104,7 +107,7 @@ const IvaoSlider = ({
                   )}{" "}
                 {chosenEvent.title}
               </h4>
-              <p className="text-color-secondary mt-2">
+              <p className="text-sp-gray-500 dark:text-sp-gray-400 mt-2">
                 {displayDate(new Date(chosenEvent.startDate), true, true)} -{" "}
                 {`${new Date(chosenEvent.endDate)
                   .getUTCHours()
@@ -117,12 +120,7 @@ const IvaoSlider = ({
               <div className="mt-2">
                 {chosenEvent.routes &&
                   [...new Set(chosenEvent.airports)].map((airport) => (
-                    <div
-                      className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                      key={"ivao-event-popup-airport-" + airport}
-                    >
-                      {airport}
-                    </div>
+                    <LabelDiv key={`ivao-event-${chosenEvent.id}-popup-airport-${airport}`} text={airport} />
                   ))}
               </div>
               <div>
@@ -131,13 +129,12 @@ const IvaoSlider = ({
                 </Markdown>
               </div>
               <div>
-                <StyledButtonLink
+                <Button
                   icon={faPlane}
                   text="More info"
                   href={chosenEvent.infoUrl}
                   isExternal
-                  btnClassName="btn-green"
-                  className="inline-block text-white"
+                  variant="green"
                 />
               </div>
             </div>
@@ -150,12 +147,9 @@ const IvaoSlider = ({
                   key={index}
                   className="flex flex-col items-start gap-1 text-left"
                 >
-                  <div
-                    className="with-rounded w-full mb-2 background-color-secondary animate-pulse"
-                    style={{ aspectRatio: "16/9" }}
-                  ></div>
-                  <div className="with-rounded font-bold background-color-secondary h-6 w-3/4 animate-pulse"></div>
-                  <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse mt-1"></div>
+                  <SkeletonElement className="w-full mb-2 aspect-[16/9]" />
+                  <SkeletonElement className="h-6 w-3/4" />
+                  <SkeletonElement className="h-4 w-1/2 mt-1" />
                 </div>
               ))
             : events
@@ -170,8 +164,7 @@ const IvaoSlider = ({
                     className="flex flex-col items-start gap-1 text-left"
                   >
                     <div
-                      className="with-rounded w-full mb-2 relative overflow-hidden background-color-secondary"
-                      style={{ aspectRatio: "16/9" }}
+                      className="rounded-xl w-full mb-2 relative overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500 aspect-[16/9]"
                     >
                       <Image
                         key={"ivao-event-image-" + index}
@@ -182,7 +175,7 @@ const IvaoSlider = ({
                       />
                     </div>
                     <h4 className="font-bold">{networkEvent.title}</h4>
-                    <p className="text-color-secondary">
+                    <p className="text-sp-gray-500 dark:text-sp-gray-400">
                       {displayDate(
                         new Date(networkEvent.startDate),
                         true,
@@ -201,7 +194,7 @@ const IvaoSlider = ({
                 ))}
         </div>
       </div>
-    </div>
+    </BlockElement>
   );
 };
 

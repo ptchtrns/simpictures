@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAngleRight, faEnvelope } from "@fortawesome/free-solid-svg-icons";
-import Link from "next/link";
 import { Metadata } from "next";
+import { Button } from "@/app/components/Button";
 
 export const metadata: Metadata = {
   title: "E-mail verified",
@@ -18,16 +18,7 @@ export default async function EmailSent() {
         icon={faEnvelope}
         className="text-8xl block text-center w-full"
       />
-      <div className="block relative mb-4 mt-12">
-        <FontAwesomeIcon
-          icon={faAngleRight}
-          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-          color="white"
-        />
-        <Link href="/auth/sign-in" className="btn btn-blue w-full">
-          Continue
-        </Link>
-      </div>
+      <Button icon={faAngleRight} href="/auth/sign-in" variant="blue" text="Continue" className="mb-4 mt-12 w-full" />
     </>
   );
 }

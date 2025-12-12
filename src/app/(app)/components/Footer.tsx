@@ -50,11 +50,11 @@ export default function Footer() {
           </div>
           <SocialMedia />
           <Suspense>
-            <p className="mt-2 text-sm text-color-secondary">
+            <p className="mt-2 text-sm text-sp-gray-500 dark:text-sp-gray-400">
               &copy; Copyright SimPictures.com {getCurrentYear()}
             </p>
           </Suspense>
-          <p className="text-sm text-color-secondary">
+          <p className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
             by{" "}
             <Link
               href={"https://www.ptchtrns.com/"}

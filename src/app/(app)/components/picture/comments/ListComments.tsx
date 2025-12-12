@@ -10,7 +10,7 @@ import {
   Dispatch,
   SetStateAction,
 } from "react";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import CommentSkeleton from "./CommentSkeleton";
 import ListReplies from "./ListReplies";
 import CommentDisplay from "./Comment";
@@ -96,7 +96,7 @@ export default function ListComments({
           <div className="">
             {commentsNumber === 0 && (
               <>
-                <p className="text-color-secondary ml-4 mb-10 mt-6">
+                <p className="text-sp-gray-500 dark:text-sp-gray-400 ml-4 mb-10 mt-6">
                   No comments yet!
                 </p>
               </>
@@ -121,11 +121,12 @@ export default function ListComments({
               </>
             )}
             {isMore && (
-              <StyledButton
+              <Button
                 icon={faAngleDown}
                 text="More"
-                className="ml-1 inline-block mx-auto my-2 text-white"
-                buttonClassName="btn-min btn-blue"
+                className="ml-1 mx-auto my-2"
+                variant="blue"
+                size="small"
                 onClick={() => {
                   setSkip(skip + step);
                 }}

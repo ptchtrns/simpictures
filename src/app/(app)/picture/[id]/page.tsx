@@ -7,6 +7,7 @@ import getFullPictureData from "@/app/api/v1/picture/getFullPictureData";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import PictureSkeleton from "../../components/picture/PictureSkeleton";
+import BlockElement from "@/app/components/BlockElement";
 
 export async function generateMetadata({
   params,
@@ -82,7 +83,7 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<div className="block-element with-border"><PictureSkeleton /></div>}>
+    <Suspense fallback={<BlockElement><PictureSkeleton /></BlockElement>}>
       <PictureGate params={params} />
     </Suspense>
   )

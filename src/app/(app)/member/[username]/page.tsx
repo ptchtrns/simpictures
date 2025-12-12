@@ -11,6 +11,8 @@ import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import CheckAuth from "@/lib/types/CheckAuth";
 import Member from "./Member";
 import { Suspense } from "react";
+import BlockElement from "@/app/components/BlockElement";
+import SkeletonElement from "@/app/components/SkeletonElement";
 
 export async function generateMetadata({
   params,
@@ -119,10 +121,10 @@ const MemberGate = async ({ params }: { params: Promise<{ username: string }> })
 
 const MemberSkeleton = () => {
   return (
-    <div className="block-element with-border">
+    <BlockElement>
       <div className="relative">
         <div
-          className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[11px] overflow-hidden background-color-secondary`}
+          className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[11px] overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500`}
         >
           <div
             className={`absolute inset-0 bg-gradient-to-t z-[2] from-black/20 via-transparent`}
@@ -130,7 +132,7 @@ const MemberSkeleton = () => {
         </div>
         <div className="absolute bottom-[-50px] flex items-center text-white w-full px-8 z-[5]">
           <div className="w-[125px] h-[125px] lg:w-[200px] lg:h-[200px] relative inline-block align-top mx-auto lg:ml-0 lg:mr-6">
-            <div className="border-8 border-sp-gray-100 dark:border-sp-gray-700 rounded-full background-color-secondary w-full h-full animate-pulse"></div>
+            <SkeletonElement className="border-8 border-sp-gray-100 dark:border-sp-gray-700 rounded-full w-full h-full" />
           </div>
           <div className="lg:flex hidden flex-col gap-1">
             <div className="h-7 w-48 bg-sp-gray-100 dark:bg-sp-gray-500 rounded-full"></div>
@@ -140,21 +142,21 @@ const MemberSkeleton = () => {
       </div>
       <div className="md:mt-0 px-6 sm:px-12 pb-4 xl:pr-[15%]">
         <div className="flex flex-col gap-2 items-center lg:hidden pb-3 mt-20">
-          <div className="h-7 w-40 background-color-secondary rounded-full"></div>
-          <div className="h-4 w-80 background-color-secondary rounded-full"></div>
+          <SkeletonElement className="h-7 w-40" />
+          <SkeletonElement className="h-4 w-80" />
         </div>
         <div className="md:mt-20">
           <div className="flex flex-col gap-2">
-            <div className="h-4 w-12 background-color-secondary rounded-full"></div>
-            <div className="h-4 w-72 background-color-secondary rounded-full"></div>
-            <div className="h-4 w-64 background-color-secondary rounded-full"></div>
+            <SkeletonElement className="h-4 w-12" />
+            <SkeletonElement className="h-4 w-72" />
+            <SkeletonElement className="h-4 w-64" />
           </div>
           <div className="flex flex-col gap-2 mt-6">
-            <div className="h-4 w-12 background-color-secondary rounded-full"></div>
-            <div className="h-4 w-72 background-color-secondary rounded-full"></div>
+            <SkeletonElement className="h-4 w-12" />
+            <SkeletonElement className="h-4 w-72" />
           </div>
         </div>
       </div>
-    </div>
+    </BlockElement>
   )
 }

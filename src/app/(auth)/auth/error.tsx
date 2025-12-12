@@ -14,7 +14,7 @@ export default function Error({
 
   return (
     <div className="flex items-center justify-center">
-      <h1 className="text-color-secondary">Something went wrong :[</h1>
+      <h1 className="text-sp-gray-500 dark:text-sp-gray-400">Something went wrong :[</h1>
     </div>
   );
 }

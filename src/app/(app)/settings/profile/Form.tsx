@@ -16,10 +16,10 @@ import {
   faLocationDot,
   faFloppyDisk,
 } from "@fortawesome/free-solid-svg-icons";
-import StyledTextarea from "@/app/components/styledComponents/StyledTextarea";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
-import StyledReactAsyncSelect from "@/app/components/styledComponents/StyledReactAsyncSelect";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import Textarea from "@/app/components/Textarea";
+import Input from "@/app/components/Input";
+import ThemedReactAsyncSelect from "@/app/components/ThemedReactAsyncSelect";
+import { Button } from "@/app/components/Button";
 import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
 import resetFields from "@/lib/resetFields";
 import handleSubmit from "@/lib/submitWrapper";
@@ -309,7 +309,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         ref={pfpPartRef}
         state={state}
       />
-      <StyledInput
+      <Input
         label="Quick bio"
         message={state.quickBio}
         icon={faQuoteLeft}
@@ -326,7 +326,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         autoComplete="off"
         withCount
       />
-      <StyledTextarea
+      <Textarea
         message={state.bio}
         label="Bio"
         icon={faFont}
@@ -343,7 +343,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         autoComplete="off"
         withCount
       />
-      <StyledReactAsyncSelect
+      <ThemedReactAsyncSelect
         label="Home airport"
         id="homeAirport"
         cacheOptions
@@ -393,12 +393,11 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
               visible ? "translate-y-0" : "translate-y-[400%] fixed"
             }`}
           >
-            <StyledButton
+            <Button
               submit
               icon={faFloppyDisk}
               text={isPending ? "Saving changes..." : "Save changes"}
-              buttonClassName="btn-blue"
-              className="inline-block text-white"
+              variant="blue"
               disabled={isPending}
             />
           </div>

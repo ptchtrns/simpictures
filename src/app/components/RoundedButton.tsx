@@ -1,6 +1,6 @@
 "use client";
 
-import React, { forwardRef, MouseEvent } from "react";
+import { forwardRef, MouseEvent } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
@@ -25,8 +25,8 @@ export function RoundedButtonLink({
     <>
       <Link
         href={href}
-        className={`block btn-round with-border-active focus-visible:ring ${
-          contrast ? "btn-round-contrast" : "btn-round-normal"
+        className={`block rounded-full w-10 h-10 relative text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-900 dark:hover:text-sp-gray-300 group-hover:text-sp-gray-900 dark:group-hover:text-sp-gray-300 align-top outline-none border border-sp-gray-200 dark:border-sp-gray-600 active:border-sp-gray-300 dark:active:border-sp-gray-400 focus-visible:ring ${
+          contrast ? "bg-white hover:bg-white dark:bg-sp-gray-700 dark:hover:bg-sp-gray-700" : "bg-sp-gray-100 hover:bg-sp-gray-100 dark:bg-sp-gray-800 dark:hover:bg-sp-gray-800"
         } ${className}`}
         onClick={onClick}
         {...(isExternal
@@ -54,8 +54,8 @@ export function RoundedButtonDiv({
   return (
     <>
       <div
-        className={`btn-round with-border-active focus-visible:ring ${
-          contrast ? "btn-round-contrast" : "btn-round-normal"
+        className={`rounded-full w-10 h-10 relative text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-900 dark:hover:text-sp-gray-300 group-hover:text-sp-gray-900 dark:group-hover:text-sp-gray-300 align-top outline-none border border-sp-gray-200 dark:border-sp-gray-600 active:border-sp-gray-300 dark:active:border-sp-gray-400 focus-visible:ring ${
+          contrast ? "bg-white hover:bg-white dark:bg-sp-gray-700 dark:hover:bg-sp-gray-700" : "bg-sp-gray-100 hover:bg-sp-gray-100 dark:bg-sp-gray-800 dark:hover:bg-sp-gray-800"
         } ${className}`}
       >
         <FontAwesomeIcon
@@ -83,8 +83,8 @@ export const RoundedButton = forwardRef<
         ref={ref}
         onClick={onClick}
         type={submit ? "submit" : "button"}
-        className={`btn-round with-border-active focus-visible:ring ${
-          contrast ? "btn-round-contrast" : "btn-round-normal"
+        className={`rounded-full w-10 h-10 relative text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-900 dark:hover:text-sp-gray-300 group-hover:text-sp-gray-900 dark:group-hover:text-sp-gray-300 align-top outline-none border border-sp-gray-200 dark:border-sp-gray-600 active:border-sp-gray-300 dark:active:border-sp-gray-400 focus-visible:ring ${
+          contrast ? "bg-white hover:bg-white dark:bg-sp-gray-700 dark:hover:bg-sp-gray-700" : "bg-sp-gray-100 hover:bg-sp-gray-100 dark:bg-sp-gray-800 dark:hover:bg-sp-gray-800"
         } ${className}`}
       >
         <FontAwesomeIcon
@@ -113,8 +113,8 @@ export const SmallRoundedButton = forwardRef<
         ref={ref}
         onClick={onClick}
         type={submit ? "submit" : "button"}
-        className={`btn-round-sm with-border-active focus-visible:ring ${
-          contrast ? "btn-round-contrast" : "btn-round-normal"
+        className={`rounded-full w-8 h-8 relative text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-900 dark:hover:text-sp-gray-300 group-hover:text-sp-gray-900 dark:group-hover:text-sp-gray-300 align-top outline-none border border-sp-gray-200 dark:border-sp-gray-600 active:border-sp-gray-300 dark:active:border-sp-gray-400 focus-visible:ring ${
+          contrast ? "bg-white hover:bg-white dark:bg-sp-gray-700 dark:hover:bg-sp-gray-700" : "bg-sp-gray-100 hover:bg-sp-gray-100 dark:bg-sp-gray-800 dark:hover:bg-sp-gray-800"
         } ${className}`}
       >
         <FontAwesomeIcon
@@ -144,8 +144,8 @@ export function SmallRoundedButtonLink({
     <>
       <Link
         href={href}
-        className={`btn-round-sm with-border-active focus-visible:ring ${
-          contrast ? "btn-round-contrast" : "btn-round-normal"
+        className={`rounded-full w-8 h-8 relative text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-900 dark:hover:text-sp-gray-300 group-hover:text-sp-gray-900 dark:group-hover:text-sp-gray-300 align-top outline-none border border-sp-gray-200 dark:border-sp-gray-600 active:border-sp-gray-300 dark:active:border-sp-gray-400 focus-visible:ring ${
+          contrast ? "bg-white hover:bg-white dark:bg-sp-gray-700 dark:hover:bg-sp-gray-700" : "bg-sp-gray-100 hover:bg-sp-gray-100 dark:bg-sp-gray-800 dark:hover:bg-sp-gray-800"
         } ${className}`}
         onClick={onClick}
       >
@@ -170,8 +170,8 @@ export function SmallRoundedButtonDiv({
   return (
     <>
       <div
-        className={`btn-round-sm with-border-active focus-visible:ring ${
-          contrast ? "btn-round-contrast" : "btn-round-normal"
+        className={`rounded-full w-8 h-8 relative text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-900 dark:hover:text-sp-gray-300 group-hover:text-sp-gray-900 dark:group-hover:text-sp-gray-300 align-top outline-none border border-sp-gray-200 dark:border-sp-gray-600 active:border-sp-gray-300 dark:active:border-sp-gray-400 focus-visible:ring ${
+          contrast ? "bg-white hover:bg-white dark:bg-sp-gray-700 dark:hover:bg-sp-gray-700" : "bg-sp-gray-100 hover:bg-sp-gray-100 dark:bg-sp-gray-800 dark:hover:bg-sp-gray-800"
         } ${className}`}
       >
         <FontAwesomeIcon

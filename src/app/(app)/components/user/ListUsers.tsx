@@ -2,11 +2,8 @@
 
 import axios from "axios";
 import { Fragment, useEffect, useState } from "react";
-import { HorizontalUserCard, VerticalUserCard } from "./UserCard";
-import {
-  HorizontalUserCardSkelethon,
-  VerticalUserCardSkelethon,
-} from "./UserSkelethon";
+import { UserCard } from "./UserCard";
+import SkeletonElement from "@/app/components/SkeletonElement";
 
 const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
   const [userResult, setUserResult] = useState<
@@ -40,31 +37,19 @@ const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
       {userResult &&
         userResult.map((user) => (
           <Fragment key={user.username}>
-            <VerticalUserCard
+            <UserCard
               username={user.username}
               pfp={user.pfp}
               previewHash={user.pfp_preview_hash}
               shortBio={user.quick_bio}
               joined={user.created_at}
-              className="hidden xl:flex"
-            />
-            <HorizontalUserCard
-              username={user.username}
-              pfp={user.pfp}
-              previewHash={user.pfp_preview_hash}
-              shortBio={user.quick_bio}
-              joined={user.created_at}
-              className="block xl:hidden"
             />
           </Fragment>
         ))}
       {q &&
         !userResult &&
         Array.from({ length: limit || 20 }).map((_, index) => (
-          <Fragment key={`user-skelethon-${index}`}>
-            <VerticalUserCardSkelethon className="hidden xl:flex" />
-            <HorizontalUserCardSkelethon className="block xl:hidden" />
-          </Fragment>
+          <SkeletonElement key={`user-skelethon-${index}`} className="h-40 xl:h-[320px]" />
         ))}
     </div>
   );

@@ -60,11 +60,15 @@ const config: Config = {
           },
           "100%": { transform: "translate(-50%, -50%) scale(1)", opacity: "0" },
         },
+        'loading-spinner': {
+          to: { transform: 'rotate(1turn)' },
+        },
       },
       animation: {
         "fade-in-up": "fadeInUp 0.2s ease-out forwards",
         "fade-in-down": "fadeInDown 0.2s ease-out forwards",
         heart: "heartPop 0.8s ease forwards",
+        'loading-spinner': 'loading-spinner 0.8s linear infinite',
       },
     },
   },

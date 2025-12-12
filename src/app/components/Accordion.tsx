@@ -3,6 +3,7 @@
 import React, { useState, createContext, useContext, ReactNode } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
+import BlockElement from "./BlockElement";
 
 type AccordionContextType = {
     openItems: string[];
@@ -57,9 +58,9 @@ export function AccordionItem({
     children: ReactNode;
 }) {
     return (
-        <div data-accordion-item={value} className="w-full px-4 block-element with-border">
+        <BlockElement data-accordion-item={value} className="w-full px-4">
             {children}
-        </div>
+        </BlockElement>
     );
 }
 

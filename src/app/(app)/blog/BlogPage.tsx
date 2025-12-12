@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { PartialPost } from "@/app/types/data/blog";
 import { useEffect, useState } from "react";
+import SkeletonElement from "@/app/components/SkeletonElement";
+import { LabelDiv } from "@/app/components/Label";
 
 const BlogPost = () => {
   const [articles, setArticles] = useState<PartialPost[]>([]);
@@ -22,36 +24,24 @@ const BlogPost = () => {
       <h1 className="mt-6">Blog</h1>
       {loading ? (
         <div>
-          <div
-            className="mt-10 relative with-rounded overflow-hidden max-h-[55vh] mx-auto with-rounded background-color-secondary animate-pulse"
-            style={{ aspectRatio: "1.91/1" }}
-          ></div>
-          <div className="with-rounded font-bold background-color-secondary h-10 max-w-96 animate-pulse mt-6 md:mt-8"></div>
-          <div className="with-rounded text-color-secondary background-color-secondary h-5 max-w-40 animate-pulse mt-2"></div>
+          <SkeletonElement className="mt-10 max-h-[55vh] mx-auto aspect-[1.91/1]" />
+          <SkeletonElement className="h-10 max-w-96 mt-6 md:mt-8" />
+          <SkeletonElement className="h-5 max-w-40 mt-2" />
           <div className="mx-8 md:mx-0 grid md:grid-cols-2 xl:grid-cols-3 gap-10">
             <div>
-              <div
-                className="mt-10 relative with-rounded overflow-hidden max-h-[55vh] mx-auto with-rounded background-color-secondary animate-pulse"
-                style={{ aspectRatio: "1.91/1" }}
-              ></div>
-              <div className="with-rounded font-bold background-color-secondary h-6 max-w-64 animate-pulse mt-6"></div>
-              <div className="with-rounded text-color-secondary background-color-secondary h-4 max-w-40 animate-pulse mt-2"></div>
+              <SkeletonElement className="mt-10 max-h-[55vh] mx-auto aspect-[1.91/1]" />
+              <SkeletonElement className="h-6 max-w-64 mt-6" />
+              <SkeletonElement className="h-4 max-w-40 mt-2" />
             </div>
             <div>
-              <div
-                className="mt-10 relative with-rounded overflow-hidden max-h-[55vh] mx-auto with-rounded background-color-secondary animate-pulse"
-                style={{ aspectRatio: "1.91/1" }}
-              ></div>
-              <div className="with-rounded font-bold background-color-secondary h-6 max-w-64 animate-pulse mt-6"></div>
-              <div className="with-rounded text-color-secondary background-color-secondary h-4 max-w-40 animate-pulse mt-2"></div>
+              <SkeletonElement className="mt-10 max-h-[55vh] mx-auto aspect-[1.91/1]" />
+              <SkeletonElement className="h-6 max-w-64 mt-6" />
+              <SkeletonElement className="h-4 max-w-40 mt-2" />
             </div>
             <div>
-              <div
-                className="mt-10 relative with-rounded overflow-hidden max-h-[55vh] mx-auto with-rounded background-color-secondary animate-pulse"
-                style={{ aspectRatio: "1.91/1" }}
-              ></div>
-              <div className="with-rounded font-bold background-color-secondary h-6 max-w-64 animate-pulse mt-6"></div>
-              <div className="with-rounded text-color-secondary background-color-secondary h-4 max-w-40 animate-pulse mt-2"></div>
+              <SkeletonElement className="mt-10 max-h-[55vh] mx-auto aspect-[1.91/1]" />
+              <SkeletonElement className="h-6 max-w-64 mt-6" />
+              <SkeletonElement className="h-4 max-w-40 mt-2" />
             </div>
           </div>
         </div>
@@ -59,7 +49,7 @@ const BlogPost = () => {
         <div>
           <Link href={"/blog/" + articles[0].slug}>
             <div
-              className="mt-10 relative with-rounded overflow-hidden max-h-[55vh] mx-auto"
+              className="mt-10 relative rounded-xl overflow-hidden max-h-[55vh] mx-auto"
               style={{ aspectRatio: "1.91/1" }}
             >
               <Image
@@ -70,7 +60,7 @@ const BlogPost = () => {
               />
             </div>
             <h1 className="mt-6 md:mt-8">{articles[0].title}</h1>
-            <span className="block mt-2 text-color-secondary">
+            <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
               {new Date(articles[0].created_at).toLocaleString("en-gb", {
                 month: "long",
               })}{" "}
@@ -80,12 +70,7 @@ const BlogPost = () => {
               , {new Date(articles[0].created_at).getFullYear()}
             </span>
             {articles[0].categories.map((category) => (
-              <div
-                className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-2"
-                key={"article-top-" + category.name}
-              >
-                {category.display_name}
-              </div>
+              <LabelDiv key={"article-top-" + category.name} text={category.display_name} className="mt-2" />
             ))}
           </Link>
           <div className="mt-10 md:mt-16 mx-0 grid grid-cols-2 xl:grid-cols-3 gap-4 md:gap-10">
@@ -97,7 +82,7 @@ const BlogPost = () => {
                     className="flex flex-col"
                   >
                     <div
-                      className="relative with-rounded overflow-hidden flex-shrink-0"
+                      className="relative rounded-xl overflow-hidden flex-shrink-0"
                       style={{ aspectRatio: "1.91/1" }}
                     >
                       <Image src={article.image_url} alt={article.title} fill />
@@ -107,7 +92,7 @@ const BlogPost = () => {
                         <h2 className="font-extrabold text-lg md:text-lg">
                           {article.title}
                         </h2>
-                        <span className="block mt-2 text-color-secondary">
+                        <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
                           {new Date(article.created_at).toLocaleString(
                             "en-gb",
                             {
@@ -123,12 +108,7 @@ const BlogPost = () => {
                           , {new Date(article.created_at).getFullYear()}
                         </span>
                         {article.categories.map((category) => (
-                          <div
-                            className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-2"
-                            key={"article-" + index + "-" + category.name}
-                          >
-                            {category.display_name}
-                          </div>
+                          <LabelDiv key={`article-${index}-${category.name}`} text={category.display_name} className="mt-2" />
                         ))}
                       </div>
                     </div>

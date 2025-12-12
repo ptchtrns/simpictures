@@ -3,7 +3,7 @@
 import MenuViewContent from "@/app/components/MenuViewContent";
 import MenuViewList from "@/app/components/MenuViewList";
 import MenuViewWrapper from "@/app/components/MenuViewWrapper";
-import { StyledVerticalMenuButtonLink } from "@/app/components/styledComponents/NavigationBar";
+import { StyledVerticalMenuButtonLink } from "@/app/components/NavigationBar";
 import {
   faBook,
   faCloud,

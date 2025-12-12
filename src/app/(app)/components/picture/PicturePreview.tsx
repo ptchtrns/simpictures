@@ -28,10 +28,13 @@ import SanitizeContent from "@/app/components/SanitizeContent";
 import ImageFullscreen from "./ImageFullscreen";
 import Modal from "@/app/components/Modal";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
-import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
+import { Button } from "@/app/components/Button";
+import { RoundedButton } from "@/app/components/RoundedButton";
 import cancelPicture from "@/app/actions/picture/manage/cancelPicture";
 import { AuthContext } from "../AuthWrapper";
+import BlockElement from "@/app/components/BlockElement";
+import { LabelDiv } from "@/app/components/Label";
+import SkeletonElement from "@/app/components/SkeletonElement";
 
 /**
  * Component of an unpublished picture
@@ -99,12 +102,12 @@ export default function PicturePreviewView({
                 shareText="Check out this picture!"
               />
             </div>
-            <StyledButton
+            <Button
               text="Ok"
               icon={faCheck}
               onClick={() => setAttributionModal(false)}
-              buttonClassName="btn btn-blue"
-              className="text-white mt-4 inline-block"
+              variant="blue"
+              className="mt-4"
             />
           </Modal>
           <ImageFullscreen
@@ -117,16 +120,13 @@ export default function PicturePreviewView({
           />
         </>
       )}
-      <div
+      <BlockElement
         id={id.toString()}
-        className={"block-element with-border mb-4"}
       >
         {!loading && data ? (
           <>
             {cancelled ? (
-              <div
-                className={`w-full relative background-color-secondary aspect-[16/9] rounded-[11px]`}
-              ></div>
+              <SkeletonElement className="w-full aspect-[16/9] rounded-[11px]" />
             ) : (
               <ImageDisplay
                 image={data.image}
@@ -165,7 +165,7 @@ export default function PicturePreviewView({
                             <span className="font-bold block whitespace-nowrap">
                               {data.user_username}
                             </span>
-                            <span className="text-color-secondary text-sm block whitespace-nowrap">
+                            <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
                               {displayDate(new Date(data.created_at))}
                             </span>
                           </div>
@@ -182,7 +182,7 @@ export default function PicturePreviewView({
                                 }}
                               >
                                 <RoundedButton icon={faShare} />
-                                <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                                <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                                   Share
                                 </span>
                               </div>
@@ -197,7 +197,7 @@ export default function PicturePreviewView({
                                 }}
                                 >
                                 <RoundedButton icon={faCopy} />
-                                <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                                <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                                   Copy ID
                                 </span>{/* Add watermark button planned */}
                               </div>
@@ -210,7 +210,7 @@ export default function PicturePreviewView({
                                 }
                                 >
                                 <RoundedButton icon={faXmark} />
-                                <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                                <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                                   Cancel
                                 </span>
                               </div>
@@ -223,7 +223,7 @@ export default function PicturePreviewView({
                   )}
                 </div>
                 {cancelled ? (
-                  <div className="mt-4 text-color-secondary">
+                  <div className="mt-4 text-sp-gray-500 dark:text-sp-gray-400">
                     <p>Submission cancelled.</p>
                   </div>
                 ) : (
@@ -259,12 +259,7 @@ export default function PicturePreviewView({
                         <div className="mt-3">
                           {data.addons.map(
                             (addon: { id: number; name: string }) => (
-                              <button
-                                className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                                key={id + "-" + addon.id}
-                              >
-                                {addon.name}
-                              </button>
+                              <LabelDiv key={`${id}-${addon.id}`} text={addon.name} />
                             ),
                           )}
                         </div>
@@ -273,26 +268,26 @@ export default function PicturePreviewView({
                     <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
                       {data.departure_airport_icao &&
                         data.arrival_airport_icao && (
-                          <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-between overflow-hidden">
+                          <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-between overflow-hidden">
                             <div className="flex items-center gap-2">
                               <div className="max-w-[40%] overflow-hidden inline-block">
                                 <span className="block text-2xl font-bold flex-1">
                                   {data.departure_airport_icao}
                                 </span>
-                                <span className="block text-left text-color-secondary truncate">
+                                <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
                                   {data.departure_airport_municipality ||
                                     data.departure_airport_name}
                                 </span>
                               </div>
                               <FontAwesomeIcon
                                 icon={faArrowRight}
-                                className="text-color-secondary px-2"
+                                className="text-sp-gray-500 dark:text-sp-gray-400 px-2"
                               />
                               <div className="max-w-[40%] inline-block">
                                 <span className="block text-2xl font-bold flex-1">
                                   {data.arrival_airport_icao}
                                 </span>
-                                <span className="block text-left text-color-secondary truncate">
+                                <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
                                   {data.arrival_airport_municipality ||
                                     data.arrival_airport_name}
                                 </span>
@@ -308,9 +303,9 @@ export default function PicturePreviewView({
                             ) : (
                               <></>
                             )}
-                          </div>
+                          </BlockElement>
                         )}
-                      <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
+                      <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-evenly overflow-hidden">
                         {data.aircraft_registration && (
                           <>
                             <span className="text-xl font-bold block">
@@ -321,15 +316,15 @@ export default function PicturePreviewView({
                         <span className="text-xl font-bold block">
                           {data.aircraft_name}
                         </span>
-                        <span className="block text-color-secondary">
+                        <span className="block text-sp-gray-500 dark:text-sp-gray-400">
                           for {data.flightsim_name}
                         </span>
-                      </div>
-                      <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
+                      </BlockElement>
+                      <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-evenly overflow-hidden">
                         {data.callsign && (
                           <>
                             {data.airline_callsign && (
-                              <span className="text-color-secondary block">
+                              <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
                                 {data.airline_callsign}
                               </span>
                             )}
@@ -344,7 +339,7 @@ export default function PicturePreviewView({
                             `Operated by ${data.airline_name}`) ??
                             "Private operator"}
                         </span>
-                      </div>
+                      </BlockElement>
                     </div>
                     {(user?.username == data.user_username ||
                     user?.status == "moderator") ?
@@ -432,7 +427,7 @@ export default function PicturePreviewView({
             previewHash={previewHash}
           />
         )}
-      </div>
+      </BlockElement>
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { StyledButtonLink } from "@/app/components/styledComponents/StyledButton";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
+import { Button } from "@/app/components/Button";
+import Input from "@/app/components/Input";
 import {
   faRightToBracket,
   faUser,
@@ -29,7 +29,7 @@ export default function InitialForm() {
       <span className="text-base font-normal block mb-6">
         Please select an option to authorise yourself
       </span>
-      <StyledInput
+      <Input
         icon={faUser}
         type="text"
         placeholder="Username"
@@ -44,19 +44,19 @@ export default function InitialForm() {
         label="Username or e-mail"
       />
       <div className="mt-8">
-        <StyledButtonLink
+        <Button
           icon={faRightToBracket}
           href={`/auth/sign-in/?user=${encodeURIComponent(userInput)}`}
           text="Log in"
-          className="mb-4 text-white"
-          btnClassName="btn-blue"
+          className="mb-4 w-full"
+          variant="blue"
         />
-        <StyledButtonLink
+        <Button
           icon={faUserPlus}
           href={signUpHref}
           text="Sign up"
-          className="mb-2 text-white"
-          btnClassName="btn-green"
+          className="mb-2 w-full"
+          variant="green"
         />
       </div>
     </>

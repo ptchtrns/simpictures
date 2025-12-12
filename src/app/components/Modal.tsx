@@ -10,8 +10,9 @@ import {
   useEffect,
 } from "react";
 import { ModalContext } from "./ModalWrapper";
-import { RoundedButton } from "./styledComponents/RoundedButton";
+import { RoundedButton } from "./RoundedButton";
 import ModalBackground from "./ModalBackground";
+import BlockElement from "./BlockElement";
 
 interface ModalProps {
   children: ReactNode;
@@ -89,8 +90,8 @@ export default function Modal({
       onCloseByUser={onCloseByUser}
       swipeHandlers={swipeHandlers}
     >
-      <div
-        className={`relative my-auto ${!isPicture && "backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded p-6"} overflow-hidden mx-3 sm:mx-14 ${isNarrow ? "md:w-[560px] md:mx-auto" : `md:mx-32 xl:mx-52 ${isPicture ? "2xl:w-[1300px] 2xl:mx-auto" : "2xl:w-[1180px] 2xl:mx-auto"}`} w-full ${fullHeight ? "h-3/4 md:h-1/2" : ""} flex flex-col`}
+      <BlockElement
+        className={`relative my-auto ${!isPicture && "backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] p-6"} overflow-hidden mx-3 sm:mx-14 ${isNarrow ? "md:w-[560px] md:mx-auto" : `md:mx-32 xl:mx-52 ${isPicture ? "2xl:w-[1300px] 2xl:mx-auto" : "2xl:w-[1180px] 2xl:mx-auto"}`} w-full ${fullHeight ? "h-3/4 md:h-1/2" : ""} flex flex-col`}
         onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
       >
         {withCloseButton && (
@@ -105,7 +106,7 @@ export default function Modal({
           </div>
         )}
         {children}
-      </div>
+      </BlockElement>
     </ModalBackground>
   );
 }

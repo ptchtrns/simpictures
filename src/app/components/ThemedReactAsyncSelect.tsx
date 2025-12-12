@@ -1,21 +1,25 @@
 "use client";
 
-import React, { useRef } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useRef } from "react";
 
-import ReactSelect from "react-select";
-import FormMessage from "../FormMessage";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import AsyncSelect from "react-select/async";
+import FormMessage from "./FormMessage";
 import { faXmark, IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import { twMerge } from "tailwind-merge";
+import clsx from "clsx";
 
 interface OptionType {
   value: string;
   label: string;
 }
 
-export default function StyledReactSelect({
+export default function ThemedReactAsyncSelect({
   isMulti,
   id,
-  options,
+  cacheOptions,
+  loadOptions,
+  defaultOptions,
   icon,
   name,
   onChange,
@@ -27,13 +31,15 @@ export default function StyledReactSelect({
 }: {
   isMulti?: boolean;
   id: string;
-  options: OptionType[];
+  cacheOptions: unknown;
+  loadOptions: (inputValue: string, callback: (options: any) => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
+  defaultOptions: boolean;
   icon: IconDefinition;
   name: string;
   onChange?: (newValue: any) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   placeholder?: string;
   message?: string;
-  value?: OptionType;
+  value?: OptionType | null;
   label?: string;
   required?: boolean;
 }) {
@@ -51,7 +57,7 @@ export default function StyledReactSelect({
           {required && (
             <>
               &nbsp;
-              <span className="text-color-warning">*</span>
+              <span className="dark:text-sp-red-400 text-sp-red-400">*</span>
             </>
           )}
         </label>
@@ -62,18 +68,30 @@ export default function StyledReactSelect({
           className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-[2] text-xs"
           color="#5E5E5E"
         />
-        <ReactSelect
-          options={options}
+        <AsyncSelect
+          cacheOptions={cacheOptions}
+          loadOptions={loadOptions}
+          defaultOptions={defaultOptions}
+          value={value}
           classNames={{
             container: () => "",
             control: (state) =>
-              `form-input with-border-focus with-rounded with-background ${message && "input-warning"} ${
-                state.menuIsOpen && "!rounded-b-none hover:!cursor-text"
-              } ${state.isFocused ? "with-active-border" : "with-border"}`,
+              twMerge(
+                clsx(
+                  "pl-10 pr-3 py-2 w-full rounded-xl bg-sp-gray-100 dark:bg-sp-gray-700 dark:text-sp-gray-100 outline-none border",
+                  "border-sp-gray-200 dark:border-sp-gray-600",
+                  message && "!border-sp-red-400 hover:!border-sp-red-400",
+                  state.menuIsOpen && "!rounded-b-none hover:!cursor-text",
+                  state.isFocused && "outline-none border border-sp-gray-300 dark:border-sp-gray-400"
+                )
+              ),
             menu: () =>
-              "block-element !rounded-t-none !border-t-0 !border !border-sp-gray-300 !dark:border-sp-gray-400",
+              "bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible !rounded-t-none !border-t-0 !border !border-sp-gray-300 !dark:border-sp-gray-400",
             option: () =>
               "px-4 py-2 dark:hover:bg-sp-gray-500 hover:bg-sp-gray-200 rounded-xl",
+            multiValue: () =>
+              "bg-sp-blue-400 px-3 rounded-full border-2 border-sp-blue-500 mr-2",
+            multiValueLabel: () => "pr-3",
           }}
           placeholder={<div className="text-sp-gray-400">{placeholder}</div>}
           components={{
@@ -84,18 +102,17 @@ export default function StyledReactSelect({
             // Fixes the overlapping problem of the component
             menu: (base) => ({ ...base, zIndex: 5 }),
           }}
-          value={value}
           unstyled={true}
           name={name}
-          onChange={onChange}
           id={id}
+          onChange={onChange}
           isMulti={isMulti}
           ref={selectInputRef}
         />
         <button
           type="button"
           onClick={onClear}
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-color-secondary"
+          className="absolute right-4 top-1/2 -translate-y-1/2 text-sp-gray-500 dark:text-sp-gray-400"
         >
           <FontAwesomeIcon icon={faXmark} />
         </button>

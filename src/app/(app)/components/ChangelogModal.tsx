@@ -4,7 +4,7 @@ import Modal from "@/app/components/Modal";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "./AuthWrapper";
 import Changelog from "./Changelog";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import viewChangelog from "@/app/actions/user/viewChangelog";
 
@@ -27,12 +27,12 @@ const ChangelogModal = () => {
     return (
         <Modal isOpen={changelogModal} setIsOpen={setChangelogModal}>
             <Changelog closeModal={() => setChangelogModal(false)} />
-            <StyledButton
+            <Button
                 text="Awesome!"
                 icon={faCheck}
                 onClick={() => setChangelogModal(false)}
-                buttonClassName="btn btn-green"
-                className="text-white mt-4 inline-block"
+                variant="green"
+                className="mt-4"
             />
         </Modal>
     )

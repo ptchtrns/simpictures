@@ -217,14 +217,14 @@ export default function CommentForm({
                   commentFormContext.setEditId("");
                   commentFormContext.setEditText("");
                 }}
-                className="text-color-secondary"
+                className="text-sp-gray-500 dark:text-sp-gray-400"
               >
                 Editing a comment <FontAwesomeIcon icon={faXmark} />
               </button>
             </div>
           )}
         </div>
-        <div className="relative bg-sp-gray-100 dark:bg-sp-gray-800 flex flex-row items-start mt-3 with-rounded with-border">
+        <div className="relative bg-sp-gray-100 dark:bg-sp-gray-800 flex flex-row items-start mt-3 rounded-xl outline-none border border-sp-gray-200 dark:border-sp-gray-600">
           <TextareaAutosize
             className="bg-transparent grow min-w-0 pl-4 pr-8 py-3.5 rounded-xl resize-none outline-none min-h-14"
             placeholder="Leave a comment..."
@@ -241,7 +241,7 @@ export default function CommentForm({
           />
           <button
             type="button"
-            className="p-4 text-color-secondary"
+            className="p-4 text-sp-gray-500 dark:text-sp-gray-400"
             onClick={() => setEmojiPickerVisible((prev) => !prev)}
             ref={emojiButtonRef}
           >

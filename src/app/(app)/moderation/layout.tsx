@@ -10,7 +10,7 @@ import {
   faToolbox,
   faCalendar,
 } from "@fortawesome/free-solid-svg-icons";
-import { StyledVerticalMenuButtonLink } from "@/app/components/styledComponents/NavigationBar";
+import { StyledVerticalMenuButtonLink } from "@/app/components/NavigationBar";
 import MenuViewWrapper from "@/app/components/MenuViewWrapper";
 import MenuViewList from "@/app/components/MenuViewList";
 import MenuViewContent from "@/app/components/MenuViewContent";

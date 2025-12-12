@@ -2,13 +2,13 @@
 
 import sendResetLink from "@/app/actions/auth/sendResetLink";
 import { faAngleRight, faEnvelope } from "@fortawesome/free-solid-svg-icons";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
+import Input from "@/app/components/Input";
 import FormMessage from "@/app/components/FormMessage";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { useActionState, useEffect, useRef } from "react";
 import AuthBackButton from "../AuthBackButton";
 import handleSubmit from "@/lib/submitWrapper";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 
 export default function ResetLinkForm() {
   const initialState = {
@@ -43,7 +43,7 @@ export default function ResetLinkForm() {
         }}
       >
         <div className="mt-2">
-          <StyledInput
+          <Input
             icon={faEnvelope}
             type="text"
             placeholder="E-mail"
@@ -57,7 +57,7 @@ export default function ResetLinkForm() {
         </div>
         <div className="mb-4">
           <label className="block mb-2">
-            Confirm you are human<span className="text-color-warning">*</span>
+            Confirm you are human<span className="dark:text-sp-red-400 text-sp-red-400">*</span>
           </label>
           <HCaptcha
             sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
@@ -66,11 +66,11 @@ export default function ResetLinkForm() {
           <FormMessage>{state.captcha}</FormMessage>
         </div>
         <div>
-          <StyledButton
+          <Button
             icon={faAngleRight}
             text={isPending ? "Loading..." : "Reset"}
-            buttonClassName="btn-blue"
-            className="text-white inline-block ml-2"
+            variant="blue"
+            className="w-full"
             submit
             disabled={isPending}
           />

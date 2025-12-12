@@ -1,4 +1,4 @@
-import { StyledLink } from "../components/styledComponents/StyledLink";
+import { ThemedLink } from "../components/ThemedLink";
 
 export default function NotFound() {
   return (
@@ -8,12 +8,12 @@ export default function NotFound() {
         <p className="mt-6">
           Oops! It looks like the page you&apos;re looking for is missing.
         </p>
-        <StyledLink href="/" className="mt-4 block" withIcon>
+        <ThemedLink href="/" className="mt-4 block" withIcon>
           Go to the app.
-        </StyledLink>
-        <StyledLink href="/" className="mt-4 block" withIcon>
+        </ThemedLink>
+        <ThemedLink href="/" className="mt-4 block" withIcon>
           Visit the home page.
-        </StyledLink>
+        </ThemedLink>
       </div>
     </>
   );

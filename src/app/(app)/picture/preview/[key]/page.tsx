@@ -10,6 +10,7 @@ import CheckAuth from "@/lib/types/CheckAuth";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import { Suspense } from "react";
 import PictureSkeleton from "@/app/(app)/components/picture/PictureSkeleton";
+import BlockElement from "@/app/components/BlockElement";
 
 export async function generateMetadata({
   params,
@@ -77,7 +78,7 @@ export default async function Page({
   params: Promise<{ key: string }>;
 }) {
   return (
-    <Suspense fallback={<div className="block-element with-border"><PictureSkeleton /></div>}>
+    <Suspense fallback={<BlockElement><PictureSkeleton /></BlockElement>}>
       <PreviewPictureGate params={params} />
     </Suspense>
   );

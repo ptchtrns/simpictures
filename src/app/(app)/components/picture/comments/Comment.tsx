@@ -14,11 +14,11 @@ import Link from "next/link";
 import {
   SmallRoundedButton,
   SmallRoundedButtonLink,
-} from "@/app/components/styledComponents/RoundedButton";
+} from "@/app/components/RoundedButton";
 import {
   StyledDropwdownMenu,
   StyledDropdownMenuButtonOption,
-} from "@/app/components/styledComponents/Dropdown";
+} from "@/app/components/Dropdown";
 import { useContext, useEffect, useRef, useState } from "react";
 import { CommentFormContext } from "./ListComments";
 import deleteComment from "@/app/actions/picture/comments/deleteComment";
@@ -109,7 +109,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
             href={`/member/${commentObject.user_username}`}
             className="flex flex-row items-start group"
           >
-            <div className="relative w-8 h-8 mt-0.5 with-border-group rounded-full mr-2">
+            <div className="relative w-8 h-8 mt-0.5 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-2">
               <Image
                 {...pfpWithPreview(
                   commentObject.user_pfp,
@@ -123,11 +123,11 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
             </div>
             <div className="flex flex-col">
               <span
-                className={`font-bold block text-sm ${commentObject.user_status === "banned" && "text-color-secondary"}`}
+                className={`font-bold block text-sm ${commentObject.user_status === "banned" && "text-sp-gray-500 dark:text-sp-gray-400"}`}
               >
                 {commentObject.user_username}
               </span>
-              <span className="text-color-secondary text-xs block">
+              <span className="text-sp-gray-500 dark:text-sp-gray-400 text-xs block">
                 {displayDate(new Date(commentObject.created_at))}{" "}
                 {commentObject.updated_at && "(edited)"}
               </span>
@@ -153,7 +153,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                     className=""
                   />
                 )}
-                <span className="block text-xs text-center text-color-secondary">
+                <span className="block text-xs text-center text-sp-gray-500 dark:text-sp-gray-400">
                   {likesNumber}
                 </span>
               </div>
@@ -230,7 +230,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
             <SanitizeContent data={commentObject.content} className="text-md" />
           </ReadMore>
         ) : (
-          <span className="italic text-color-secondary block mt-1">
+          <span className="italic text-sp-gray-500 dark:text-sp-gray-400 block mt-1">
             Comment deleted
           </span>
         )}

@@ -2,7 +2,7 @@
 
 import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
 import { useContext, useEffect, useState } from "react";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import { CommentFormContext } from "./ListComments";
 import CommentDisplay from "./Comment";
 import { pgComment } from "@/app/types/data/pgComment";
@@ -101,11 +101,12 @@ export default function ListReplies({
           </>
         )}
         {isMore && (
-          <StyledButton
+          <Button
             icon={faAngleDown}
             text="More"
-            className="inline-block mx-auto text-white my-2"
-            buttonClassName="btn-min btn-blue"
+            className="mx-automy-2"
+            variant="blue"
+            size="small"
             onClick={() => {
               setSkip(skip + step);
               if (step === 1) setStep(3); // set step to three after the initial loading

@@ -1,4 +1,4 @@
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import { ThemedLink } from "@/app/components/ThemedLink";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -10,34 +10,34 @@ export default async function Developers() {
     <div>
       <h1 className="text-2xl font-black mt-2 md:mt-10 mb-4">Docs</h1>
       <div>
-        <StyledLink withIcon href="/docs/about">
+        <ThemedLink withIcon href="/docs/about">
           About
-        </StyledLink>
+        </ThemedLink>
       </div>
       <div>
-        <StyledLink withIcon href="/docs/guidelines">
+        <ThemedLink withIcon href="/docs/guidelines">
           Guidelines
-        </StyledLink>
+        </ThemedLink>
       </div>
       <div>
-        <StyledLink withIcon href="/docs/privacy">
+        <ThemedLink withIcon href="/docs/privacy">
           Privacy Policy
-        </StyledLink>
+        </ThemedLink>
       </div>
       <div>
-        <StyledLink withIcon href="/docs/terms">
+        <ThemedLink withIcon href="/docs/terms">
           Terms of Service
-        </StyledLink>
+        </ThemedLink>
       </div>
       <div>
-        <StyledLink withIcon href="/docs/cookies">
+        <ThemedLink withIcon href="/docs/cookies">
           Cookies
-        </StyledLink>
+        </ThemedLink>
       </div>
       <div>
-        <StyledLink withIcon href="/docs/acknowledgements">
+        <ThemedLink withIcon href="/docs/acknowledgements">
           Acknowledgements
-        </StyledLink>
+        </ThemedLink>
       </div>
     </div>
   );

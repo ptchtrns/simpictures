@@ -1,6 +1,6 @@
 "use client"
 
-import { StyledDropwdownMenu } from "@/app/components/styledComponents/Dropdown";
+import { StyledDropwdownMenu } from "@/app/components/Dropdown";
 import { pfpWithPreview } from "@/lib/profileImages";
 import useClickOutside from "@/lib/useClickOutside";
 import axios from "axios";
@@ -64,7 +64,7 @@ const WeekRow = ({
                         {moderators.map((moderator) => (
                             <button
                                 key={`${week.year}-${week.week_number}-${moderator.username}`}
-                                className="w-full p-2 text-left hover:bg-sp-blue-500 inline-flex items-center gap-2 with-rounded"
+                                className="w-full p-2 text-left hover:bg-sp-blue-500 inline-flex items-center gap-2 rounded-xl"
                                 onClick={async () => {
                                     await axios.post("/api/v1/moderation/highlights-calendar", {
                                         week_year: week.year,

@@ -1,18 +1,18 @@
 "use client";
 
-import React from "react";
-
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import AsyncCreatableSelect from "react-select/async-creatable";
-import FormMessage from "../FormMessage";
+import FormMessage from "./FormMessage";
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import { twMerge } from "tailwind-merge";
+import clsx from "clsx";
 
 interface OptionType {
   value: string;
   label: string;
 }
 
-export default function StyledReactAsyncCreatableSelect({
+export default function ThemedReactAsyncCreatableSelect({
   isMulti,
   id,
   cacheOptions,
@@ -53,7 +53,7 @@ export default function StyledReactAsyncCreatableSelect({
           {required && (
             <>
               &nbsp;
-              <span className="text-color-warning">*</span>
+              <span className="dark:text-sp-red-400 text-sp-red-400">*</span>
             </>
           )}
         </label>
@@ -71,11 +71,17 @@ export default function StyledReactAsyncCreatableSelect({
           classNames={{
             container: () => "",
             control: (state) =>
-              `form-input with-rounded with-background with-border-focus ${message && "input-warning"} ${
-                state.menuIsOpen && "!rounded-b-none hover:!cursor-text"
-              } ${state.isFocused ? "with-active-border" : "with-border"}`,
+              twMerge(
+                clsx(
+                  "pl-10 pr-3 py-2 w-full rounded-xl bg-sp-gray-100 dark:bg-sp-gray-700 dark:text-sp-gray-100 outline-none border",
+                  "border-sp-gray-200 dark:border-sp-gray-600",
+                  message && "!border-sp-red-400 hover:!border-sp-red-400",
+                  state.menuIsOpen && "!rounded-b-none hover:!cursor-text",
+                  state.isFocused && "outline-none border border-sp-gray-300 dark:border-sp-gray-400"
+                )
+              ),
             menu: () =>
-              "block-element !rounded-t-none !border-t-0 !border !border-sp-gray-300 !dark:border-sp-gray-400",
+              "bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible !rounded-t-none !border-t-0 !border !border-sp-gray-300 !dark:border-sp-gray-400",
             option: () =>
               "px-4 py-2 dark:hover:bg-sp-gray-500 hover:bg-sp-gray-200 rounded-xl",
             multiValue: () =>

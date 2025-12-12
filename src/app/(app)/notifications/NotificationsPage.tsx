@@ -9,11 +9,13 @@ import Image from "next/image";
 import {
   RoundedButton,
   RoundedButtonDiv,
-} from "@/app/components/styledComponents/RoundedButton";
+} from "@/app/components/RoundedButton";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 import { Notification } from "@/lib/types/Notification";
+import BlockElement from "@/app/components/BlockElement";
+import SkeletonElement from "@/app/components/SkeletonElement";
 
 export function NotificationImage({ image }: { image: string }) {
   const createFallbackImage = (
@@ -41,7 +43,7 @@ export function NotificationImage({ image }: { image: string }) {
       width={140}
       height={90}
       onError={() => setImageSrc(createFallbackImage("#9D9D9D", 140, 90))}
-      className="rounded shrink-0"
+      className="rounded-xl shrink-0"
     />
   );
 }
@@ -103,13 +105,13 @@ const NotificationsPage = () => {
           ) : (
             <SmallLoadingAnimationCircle />
           )}
-          <span className="block leading-10 text-color-secondary select-none px-1 text-sm">
+          <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
             Read all
           </span>
         </div>
         <Link href="/settings/notifications/" className="flex items-center cursor-pointer group gap-1">
           <RoundedButtonDiv icon={faGear} contrast />
-          <span className="block leading-10 text-color-secondary select-none px-1 text-sm">
+          <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
             Notification Settings
           </span>
         </Link>
@@ -119,7 +121,6 @@ const NotificationsPage = () => {
           notifications.map((notification, index) => (
             <Link
               href={notification.link}
-              className="flex gap-4 items-center block-element with-border with-rounded"
               key={notification.id + "-" + index}
               onClick={async (e) => {
                 e.preventDefault();
@@ -131,34 +132,36 @@ const NotificationsPage = () => {
                 readNotificationHandler(notification);
               }}
             >
-              {notification.image && (
-                <NotificationImage image={notification.image} />
-              )}
-              <div className="grow">
-                <span
-                  className={`block ${!notification.seen && "font-bold"}`}
-                >
-                  {notification.content}
-                </span>
-                <span className="block text-color-secondary">
-                  {displayDate(new Date(notification.created_at))}
-                </span>
-              </div>
-              {!notification.seen && <div className="inline-block bg-sp-blue-400 w-2 h-2 rounded-full mr-2 md:mr-6 border-box shrink-0"></div>} 
+              <BlockElement className="flex gap-4 items-center">
+                {notification.image && (
+                  <NotificationImage image={notification.image} />
+                )}
+                <div className="grow">
+                  <span
+                    className={`block ${!notification.seen && "font-bold"}`}
+                  >
+                    {notification.content}
+                  </span>
+                  <span className="block text-sp-gray-500 dark:text-sp-gray-400">
+                    {displayDate(new Date(notification.created_at))}
+                  </span>
+                </div>
+                {!notification.seen && <div className="inline-block bg-sp-blue-400 w-2 h-2 rounded-full mr-2 md:mr-6 border-box shrink-0"></div>}
+              </BlockElement> 
             </Link>
           ))}
         {!notifications &&
           Array.from({ length: 10 }).map((_, count) => (
-            <div
+            <BlockElement
               key={"notification-page-skelethon-" + count}
-              className="flex gap-4 items-center block-element with-border with-rounded"
+              className="flex gap-4 items-center"
             >
-              <div className="background-color-secondary animation-pulse w-[140px] h-[85px] rounded"></div>
+              <SkeletonElement className="w-[140px] h-[85px]" />
               <div className="grow flex flex-col gap-4">
-                <div className="background-color-secondary max-w-60 rounded h-2.5"></div>
-                <div className="background-color-secondary max-w-40 rounded h-2.5"></div>
+                <SkeletonElement className="max-w-60 h-2.5" />
+                <SkeletonElement className="max-w-40 h-2.5" />
               </div>
-            </div>
+            </BlockElement>
           ))}
       </div>
     </div>

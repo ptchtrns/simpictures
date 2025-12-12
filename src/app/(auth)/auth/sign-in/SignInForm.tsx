@@ -14,13 +14,13 @@ import {
   faKey,
   faRightToBracket,
 } from "@fortawesome/free-solid-svg-icons";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import Input from "@/app/components/Input";
+import { ThemedLink } from "@/app/components/ThemedLink";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import FormMessage from "@/app/components/FormMessage";
 import { useSearchParams } from "next/navigation";
 import AuthBackButton from "../AuthBackButton";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import { useRouter } from "next/navigation";
 import handleSubmit from "@/lib/submitWrapper";
 
@@ -74,7 +74,7 @@ export default function SignInForm() {
           defaultValue={platformValue}
           required
         />
-        <StyledInput
+        <Input
           icon={faUser}
           type="text"
           placeholder="Username"
@@ -89,7 +89,7 @@ export default function SignInForm() {
           message={state?.username}
           label="Username or e-mail"
         />
-        <StyledInput
+        <Input
           icon={faKey}
           type="password"
           placeholder="Password"
@@ -101,9 +101,9 @@ export default function SignInForm() {
           label="Password"
         />
         <div>
-          <StyledLink className="text-md" href="/auth/password-reset" withIcon>
+          <ThemedLink className="text-md" href="/auth/password-reset" withIcon>
             Forgot your password?
-          </StyledLink>
+          </ThemedLink>
         </div>
         <div>
           {state.captcha && (
@@ -111,7 +111,7 @@ export default function SignInForm() {
               <div className="mb-4">
                 <label className="block mb-2">
                   Confirm you are human
-                  <span className="text-color-warning">*</span>
+                  <span className="dark:text-sp-red-400 text-sp-red-400">*</span>
                 </label>
                 <HCaptcha
                   sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
@@ -122,12 +122,12 @@ export default function SignInForm() {
             </>
           )}
           <FormMessage>{state.message}</FormMessage>
-          <StyledButton
+          <Button
             icon={faRightToBracket}
             text={isPending ? "Loading..." : "Log in"}
             submit
-            buttonClassName="btn-blue"
-            className="text-white mt-6"
+            variant="blue"
+            className="mt-6 w-full"
             disabled={isPending}
           />
         </div>

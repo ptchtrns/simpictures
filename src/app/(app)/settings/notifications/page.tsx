@@ -2,6 +2,7 @@ import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import { redirect } from "next/navigation";
 import NotificationsForm from "./NotificationsForm";
 import NewsletterForm from "./NewsletterForm";
+import BlockElement from "@/app/components/BlockElement";
 
 const page = async () => {
   const user = await internal_checkAuth();
@@ -10,7 +11,7 @@ const page = async () => {
     redirect("/auth/");
   }
   return (
-    <div className="block-element with-border px-6 py-4 w-full">
+    <BlockElement className="px-6 py-4 w-full">
       <h2 className="text-xl font-bold mt-4 mb-2">Notification management</h2>
       <NotificationsForm />
       <h2 className="text-xl font-bold mt-4 mb-2">Newsletter subscription</h2>
@@ -19,7 +20,7 @@ const page = async () => {
         related to virtual aviation!
       </p>
       <NewsletterForm />
-    </div>
+    </BlockElement>
   );
 };
 

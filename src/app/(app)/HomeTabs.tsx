@@ -57,14 +57,14 @@ const HomeTabs = () => {
             active={listStyle === "masonry"}
             activeStyle="color"
           >
-            <FontAwesomeIcon className="text-lg pb-0.5" icon={faGrip} />
+            <FontAwesomeIcon className="text-lg pt-1" icon={faGrip} />
           </Tab>
           <Tab
             onClick={() => setListStyle("list")}
             active={listStyle === "list"}
             activeStyle="color"
           >
-            <FontAwesomeIcon className="text-lg pb-0.5" icon={faGripLines} />
+            <FontAwesomeIcon className="text-lg pt-1" icon={faGripLines} />
           </Tab>
         </Tabs>
       </div>

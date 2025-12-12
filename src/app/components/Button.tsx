@@ -1,0 +1,101 @@
+"use client";
+
+import { MouseEvent } from "react";
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Link from "next/link";
+import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import { twMerge } from "tailwind-merge";
+import clsx from "clsx";
+
+const variantClasses: Record<"neutral" | "blue" | "green" | "red", string> = {
+  neutral: "bg-gray-200 text-gray-800 hover:bg-gray-300 rounded-xl", // base neutral style
+  blue: `
+    bg-sp-blue-400 text-white
+    hover:bg-sp-blue-500
+    active:bg-sp-blue-500
+    [aria-disabled="true"]:bg-sp-blue-300 !cursor-default
+    rounded-xl
+  `,
+  green: `
+    bg-sp-green-400 text-white
+    hover:bg-sp-green-400
+    active:bg-sp-green-400
+    [aria-disabled="true"]:bg-sp-green-400
+    rounded-xl
+  `,
+  red: `
+    bg-sp-red-400 text-white
+    hover:bg-sp-red-400
+    active:bg-sp-red-400
+    [aria-disabled="true"]:bg-sp-red-400
+    rounded-xl
+  `,
+};
+
+const sizeClasses: Record<"normal" | "small", string> = {
+  normal: "py-2 text-base",
+  small: "py-0.5 text-sm",
+};
+
+export function Button({
+  icon,
+  onClick,
+  href,
+  text,
+  className,
+  variant = "neutral",
+  size = "normal",
+  disabled,
+  submit,
+  value,
+  name,
+  isExternal,
+}: {
+  icon: IconDefinition;
+  onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
+  href?: string;
+  text: string;
+  className?: string;
+  variant?: "neutral" | "blue" | "green" | "red";
+  size?: "normal" | "small";
+  disabled?: boolean;
+  submit?: boolean;
+  value?: string;
+  name?: string;
+  isExternal?: boolean;
+}) {
+  const classes = twMerge(clsx("inline-flex relative rounded-xl", variantClasses[variant], className));
+  const innerClasses = twMerge(clsx("w-full pl-10 pr-4 py-2 text-left", sizeClasses[size]));
+  return (
+    <div className={classes}>
+      <FontAwesomeIcon
+        icon={icon}
+        className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs"
+      />
+      {href ? (
+        <Link
+          type="button"
+          href={href}
+          className={innerClasses}
+          {...(isExternal
+            ? { target: "_blank", rel: "noopener noreferrer" }
+            : {})}
+        >
+          {text}
+        </Link>
+      ) : (
+        <button
+          type={submit ? "submit" : "button"}
+          onClick={onClick}
+          aria-disabled={disabled}
+          name={name}
+          className={innerClasses}
+          value={value}
+        >
+          {text}
+        </button>
+      )}
+    </div>
+  );
+}

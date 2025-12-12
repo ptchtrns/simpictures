@@ -7,9 +7,9 @@ import Modal from "@/app/components/Modal";
 import {
   StyledVerticalMenuButton,
   StyledVerticalMenuButtonLink,
-} from "@/app/components/styledComponents/NavigationBar";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+} from "@/app/components/NavigationBar";
+import { Button } from "@/app/components/Button";
+import { ThemedLink } from "@/app/components/ThemedLink";
 import {
   faBell,
   faCheck,
@@ -77,18 +77,18 @@ export default function Settings({ children }: { children: ReactNode }) {
       <Modal isOpen={modal} setIsOpen={setModal}>
         <h2 className="text-2xl font-bold dark:text-white mb-2">Need help?</h2>
         <p className="dark:text-white">
-          <StyledLink isExternal href="mailto:support@simpictures.com">
+          <ThemedLink isExternal href="mailto:support@simpictures.com">
             Reach out
-          </StyledLink>{" "}
+          </ThemedLink>{" "}
           at <span className="font-bold">support@simpictures.com</span>
         </p>
         <p>Support will help with your matter as soon as possible.</p>
-        <StyledButton
+        <Button
           text="Ok"
           icon={faCheck}
           onClick={() => setModal(false)}
-          buttonClassName="btn btn-green"
-          className="text-white mt-4 inline-block"
+          variant="green"
+          className="mt-4"
         />
       </Modal>
     </>

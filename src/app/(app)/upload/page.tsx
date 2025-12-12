@@ -5,6 +5,7 @@ import CheckAuth from "@/lib/types/CheckAuth";
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
+import BlockElement from "@/app/components/BlockElement";
 
 // force-dynamic was disabled here for nextjs 16 update
 
@@ -34,9 +35,9 @@ const UploadGate = async () => {
 
 const UploadSkeleton = async () => {
   return (
-    <div className="block-element with-rounded with-border h-[75vh] flex items-center justify-center">
+    <BlockElement className="h-[75vh] flex items-center justify-center">
       <LoadingAnimationCircle />
-    </div>
+    </BlockElement>
   )
 };
 

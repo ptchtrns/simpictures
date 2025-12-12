@@ -5,7 +5,9 @@ import { Metadata } from "next";
 import NotificationsForm from "@/app/(app)/settings/notifications/NotificationsForm";
 import { redirect } from "next/navigation";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import { ThemedLink } from "@/app/components/ThemedLink";
+import BlockElement from "@/app/components/BlockElement";
+import { Button } from "@/app/components/Button";
 
 export const metadata: Metadata = {
   title: "Set up your account",
@@ -34,9 +36,9 @@ export default async function SetUp() {
         Here you can set up notifications you&apos;d like to receive - you can
         always change these settings later.
       </p>
-      <div className="block-element with-border with-rounded p-4">
+      <BlockElement className="p-4">
         <NotificationsForm />
-      </div>
+      </BlockElement>
       <h2 className="mb-2 mt-4">Before you upload...</h2>
       <p className="mb-4">
         We manually check every screenshot you upload. If you want to have the
@@ -44,9 +46,9 @@ export default async function SetUp() {
         the best practices in virtual aviation photography,{" "}
         <b>
           I highly recommend to read{" "}
-          <StyledLink href="/blog/perfect-screenshots" isExternal withIcon>
+          <ThemedLink href="/blog/perfect-screenshots" isExternal withIcon>
             this article
-          </StyledLink>
+          </ThemedLink>
         </b>
         , which will help you understand SimPictures standards.
       </p>
@@ -54,22 +56,13 @@ export default async function SetUp() {
       <p className="mb-8">
         Hang out with the community in our{" "}
         <b>
-          <StyledLink href="https://discord.gg/s2AkCsBPj3" isExternal withIcon>
+          <ThemedLink href="https://discord.gg/s2AkCsBPj3" isExternal withIcon>
             Discord server
-          </StyledLink>
+          </ThemedLink>
         </b>
         !
       </p>
-      <div className="block relative mb-4">
-        <FontAwesomeIcon
-          icon={faAngleRight}
-          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-          color="white"
-        />
-        <Link href="/auth/email-sent" className="btn btn-blue w-full">
-          Continue
-        </Link>
-      </div>
+      <Button icon={faAngleRight} href="/auth/email-sent" variant="blue" text="Continue" className="mb-4 w-full" />
     </>
   );
 }

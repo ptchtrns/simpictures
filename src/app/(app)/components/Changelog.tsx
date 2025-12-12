@@ -1,4 +1,4 @@
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import { ThemedLink } from "@/app/components/ThemedLink";
 import Image from "next/image";
 
 const Changelog = ({ closeModal }: { closeModal: () => void }) => {
@@ -9,7 +9,7 @@ const Changelog = ({ closeModal }: { closeModal: () => void }) => {
         alt="SimPictures 1.2 update"
         width={1200}
         height={630}
-        className="with-rounded mb-8"
+        className="rounded-xl mb-8"
       />
       <h2 className="text-2xl font-bold mb-6">SimPictures 1.2 is here!</h2>
       <p className="mt-4 mb-6">Here&apos;s the brief changelog:</p>
@@ -74,14 +74,14 @@ const Changelog = ({ closeModal }: { closeModal: () => void }) => {
       <p className="mt-6 mb-4">
         Thank you for being part of the community, and enjoy the new features!
         You can read the whole changelog{" "}
-        <StyledLink
+        <ThemedLink
           href="/blog/simpictures-1-2-is-here"
           onClick={() => {
             closeModal();
           }}
         >
           here
-        </StyledLink>
+        </ThemedLink>
         .
       </p>
     </div>

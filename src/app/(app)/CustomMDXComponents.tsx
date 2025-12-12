@@ -1,5 +1,5 @@
 import type { MDXComponents } from "mdx/types";
-import { StyledLink } from "../components/styledComponents/StyledLink";
+import { ThemedLink } from "../components/ThemedLink";
 import { ImgHTMLAttributes, ReactNode } from "react";
 import Image, { ImageProps } from "next/image";
 import { Components } from "react-markdown";
@@ -41,9 +41,9 @@ export const CustomMDXComponents: MDXComponents = {
   ),
   li: ({ children }) => <li className="mb-1">{children}</li>,
   a: ({ children, href }: { children?: ReactNode; href?: string }) => (
-    <StyledLink href={href ?? ""} withIcon>
+    <ThemedLink href={href ?? ""} withIcon>
       {children}
-    </StyledLink>
+    </ThemedLink>
   ),
   img: (props: ImageProps) => {
     const { alt, ...rest } = props;
@@ -97,9 +97,9 @@ export const CustomMDComponents: Components = {
   ),
   li: ({ children }) => <li className="mb-1">{children}</li>,
   a: ({ children, href }: { children?: ReactNode; href?: string }) => (
-    <StyledLink href={href ?? ""} withIcon>
+    <ThemedLink href={href ?? ""} withIcon>
       {children}
-    </StyledLink>
+    </ThemedLink>
   ),
   img: (props: ImgHTMLAttributes<HTMLImageElement>) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars

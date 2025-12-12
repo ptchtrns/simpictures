@@ -16,6 +16,8 @@ import Image from "next/image";
 import { pfpWithPreview } from "@/lib/profileImages";
 import PaginationDots from "../components/PaginationDots";
 import { useSwipeable } from "react-swipeable";
+import BlockElement from "../components/BlockElement";
+import SkeletonElement from "../components/SkeletonElement";
 
 const HighlightedSlider = () => {
   const [highlightedPictures, setHighlightedPictures] = useState<
@@ -239,7 +241,7 @@ const HighlightedSlider = () => {
                         highlightedRefs.current[index] = el;
                       }}
                     >
-                      <div className="block-element with-border with-rounded">
+                      <BlockElement>
                         <Link
                           href={`${process.env.NEXT_PUBLIC_BASE_URL}/picture/${highlightedPicture.id}`}
                           ref={(el) => {
@@ -328,27 +330,23 @@ const HighlightedSlider = () => {
                           </div>
                         ) : (
                           <div className="p-4 flex flex-col gap-2">
-                            <div className="h-5 max-w-full w-36 background-color-secondary rounded-lg with-rounded animate-pulse"></div>
-                            <div className="h-4 max-w-full w-56 background-color-secondary rounded-xl with-rounded animate-pulse"></div>
+                            <SkeletonElement className="h-5 max-w-full w-36" />
+                            <SkeletonElement className="h-4 max-w-full w-56" />
                           </div>
                         )}
-                      </div>
+                      </BlockElement>
                     </div>
                   );
                 },
               )
             ) : (
-              <div className="block-element w-full with-border with-rounded">
-                <div>
-                  <div
-                    className={`w-full relative background-color-secondary aspect-[16/9] rounded-[11px] animate-pulse`}
-                  ></div>
-                </div>
+              <BlockElement className="w-full">
+                <SkeletonElement className="w-full aspect-[16/9] rounded-[11px]" />
                 <div className="p-4 flex flex-col gap-2">
-                  <div className="h-5 max-w-full w-36 background-color-secondary rounded-lg with-rounded animate-pulse"></div>
-                  <div className="h-4 max-w-full w-56 background-color-secondary rounded-xl with-rounded animate-pulse"></div>
+                  <SkeletonElement className="h-5 max-w-full w-36" />
+                  <SkeletonElement className="h-4 max-w-full w-56" />
                 </div>
-              </div>
+              </BlockElement>
             )}
           </div>
           <button

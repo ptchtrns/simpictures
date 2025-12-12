@@ -21,19 +21,20 @@ import {
   faPlus,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import { uploadPicture } from "@/app/actions/picture/manage/uploadPicture";
 import { UploadPictureData } from "@/app/types/forms/upload";
 import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
 import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
 import resetFields from "@/lib/resetFields";
 import handleSubmit from "@/lib/submitWrapper";
-import StyledSelect from "@/app/components/styledComponents/StyledSelect";
-import Slider from "@/app/components/styledComponents/Slider";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import Select from "@/app/components/Select";
+import Slider from "@/app/components/Slider";
+import { ThemedLink } from "@/app/components/ThemedLink";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
+import BlockElement from "@/app/components/BlockElement";
 
 const initialState: UploadPictureData = {
   picture: "",
@@ -242,9 +243,9 @@ export default function UploadForm() {
         inputRef,
       }}
     >
-      <div className="block-element with-border grow flex flex-col relative">
+      <BlockElement className="grow flex flex-col relative">
         <div
-          className={`${isPending ? "block" : "hidden"} with-rounded absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center`}
+          className={`${isPending ? "block" : "hidden"} rounded-xl absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center`}
         >
           <LoadingAnimationCircle />
           <span>{uploadStateDescription}</span>
@@ -273,7 +274,15 @@ export default function UploadForm() {
               <div className="w-full flex flex-col">
                 <progress
                   value={limit !== 0 ? current / limit : 0}
-                  className="max-w-64"
+                  className="
+                    max-w-64 h-3 rounded-full bg-sp-gray-300
+                    [&::-webkit-progress-bar]:rounded-full
+                    [&::-webkit-progress-value]:rounded-full
+                    [&::-webkit-progress-bar]:bg-transparent
+                    [&::-webkit-progress-value]:bg-sp-blue-400
+                    [&::-moz-progress-bar]:rounded-full
+                    [&::-moz-progress-bar]:bg-sp-blue-400
+                  "
                 ></progress>
                 <span>
                   {current}&#47;{limit} pictures in the queue
@@ -283,37 +292,37 @@ export default function UploadForm() {
             {step === 2 && (
               <div className="flex grow items-center gap-4">
                 <div className="hidden lg:block">
-                  <StyledButton
+                  <Button
                     icon={faCrop}
                     text="3/2"
-                    buttonClassName={`with-border-active with-rounded ${ratio == 3 / 2 && ""}`}
+                    variant={ratio == 3 / 2 ? "green" : "neutral"}
                     className={`inline-block mr-2 ${ratio == 3 / 2 && "font-bold"}`}
                     onClick={() => setRatio(3 / 2)}
                   />
-                  <StyledButton
+                  <Button
                     icon={faCrop}
                     text="16/10"
-                    buttonClassName={`with-border-active with-rounded ${ratio == 16 / 10 && ""}`}
+                    variant={ratio == 16 / 10 ? "green" : "neutral"}
                     className={`inline-block mr-2 ${ratio == 16 / 10 && "font-bold"}`}
                     onClick={() => setRatio(16 / 10)}
                   />
-                  <StyledButton
+                  <Button
                     icon={faCrop}
                     text="16/9"
-                    buttonClassName={`with-border-active with-rounded ${ratio == 16 / 9 && ""}`}
+                    variant={ratio == 16 / 9 ? "green" : "neutral"}
                     className={`inline-block mr-2 ${ratio == 16 / 9 && "font-bold"}`}
                     onClick={() => setRatio(16 / 9)}
                   />
-                  <StyledButton
+                  <Button
                     icon={faCrop}
                     text="21/9"
-                    buttonClassName={`with-border-active with-rounded ${ratio == 64 / 27 && ""}`}
+                    variant={ratio == 64 / 27 ? "green" : "neutral"}
                     className={`inline-block ${ratio == 64 / 27 && "font-bold"}`}
                     onClick={() => setRatio(64 / 27)}
                   />
                 </div>
                 <div className="block lg:hidden">
-                  <StyledSelect
+                  <Select
                     value={(() => {
                       if (ratio == 3 / 2) return "3/2";
                       else if (ratio == 16 / 10) return "16/10";
@@ -344,15 +353,14 @@ export default function UploadForm() {
                     <option value="16/10">16/10</option>
                     <option value="16/9">16/9</option>
                     <option value="21/9">21/9</option>
-                  </StyledSelect>
+                  </Select>
                 </div>
               </div>
             )}
             {step === 2 && (
-              <StyledButton
+              <Button
                 icon={faXmark}
                 text="Cancel"
-                buttonClassName="with-border-active with-rounded"
                 className="inline-block"
                 onClick={() => {
                   setStep(1);
@@ -361,10 +369,10 @@ export default function UploadForm() {
               />
             )}
             {step === 2 && (
-              <StyledButton
+              <Button
                 icon={faAngleRight}
                 text="Next"
-                buttonClassName="btn-blue"
+                variant="blue"
                 className="text-white inline-block"
                 onClick={() => setStep(step + 1)}
               />
@@ -372,19 +380,18 @@ export default function UploadForm() {
             {(step === 3 || step === 4) && (
               <>
                 {!isPending && (
-                  <StyledButton
+                  <Button
                     icon={faAngleLeft}
                     text="Back"
-                    buttonClassName="with-border-active with-rounded"
                     className="inline-block"
                     onClick={() => setStep(2)}
                   />
                 )}
                 {step === 4 && (
-                  <StyledButton
+                  <Button
                     icon={faCheck}
                     text={isPending ? "Submitting..." : "Submit"}
-                    buttonClassName="btn-blue"
+                    variant="blue"
                     className="text-white inline-block"
                     submit
                     disabled={isPending}
@@ -397,7 +404,7 @@ export default function UploadForm() {
             <div className="flex gap-4 p-4">
               <FontAwesomeIcon
                 icon={faMinus}
-                className="text-color-secondary"
+                className="text-sp-gray-500 dark:text-sp-gray-400"
               />
               <Slider
                 min={100}
@@ -407,18 +414,18 @@ export default function UploadForm() {
                   setZoom(value / 100);
                 }}
               />
-              <FontAwesomeIcon icon={faPlus} className="text-color-secondary" />
-              <StyledLink
+              <FontAwesomeIcon icon={faPlus} className="text-sp-gray-500 dark:text-sp-gray-400" />
+              <ThemedLink
                 href="/blog/perfect-screenshots#cropping"
                 isExternal
                 className="-mt-1.5 font-bold ml-2"
               >
                 How do I crop?
-              </StyledLink>
+              </ThemedLink>
             </div>
           )}
         </form>
-      </div>
+      </BlockElement>
     </UploadContext.Provider>
   );
 }

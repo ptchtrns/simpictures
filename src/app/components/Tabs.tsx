@@ -48,7 +48,7 @@ export const Tab = ({
         <>
           <Link
             href={href}
-            className={`relative flex justify-start text-sm md:text-base ${active ? (activeStyle === "color" ? "text-sp-blue-400" : "font-bold") : "text-color-secondary"} ${className}`}
+            className={`relative flex justify-start text-sm md:text-base ${active ? (activeStyle === "color" ? "text-sp-blue-400" : "font-bold") : "text-sp-gray-500 dark:text-sp-gray-400"} ${className}`}
           >
             {children}
             {active && activeStyle === "underline" && (
@@ -62,7 +62,7 @@ export const Tab = ({
             e.preventDefault();
             if (onClick) onClick(e);
           }}
-          className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === "color" ? "text-sp-blue-400" : "font-bold") : "text-color-secondary"} ${className}`}
+          className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === "color" ? "text-sp-blue-400" : "font-bold") : "text-sp-gray-500 dark:text-sp-gray-400"} ${className}`}
         >
           {children}
           {active && activeStyle === "underline" && (

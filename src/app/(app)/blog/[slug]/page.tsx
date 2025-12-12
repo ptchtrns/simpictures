@@ -3,7 +3,7 @@ import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { readingTime } from "reading-time-estimator";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import SocialMedia from "@/app/components/SocialMedia";
 import { PartialPost, Post } from "@/app/types/data/blog";
 import fetchBlogPost from "@/app/api/v1/blog/[slug]/fetchBlogPost";
@@ -14,6 +14,7 @@ import { CustomMDXComponents } from "../../CustomMDXComponents";
 import rehypeSlug from "rehype-slug";
 import { Suspense } from "react";
 import Loading from "../loading";
+import { LabelDiv } from "@/app/components/Label";
 
 export async function generateMetadata({
   params,
@@ -100,7 +101,7 @@ const BlogPost = async ({
                 <span className="mt-2 block font-bold">
                   by {article.author_username}
                 </span>
-                <span className="text-color-secondary block">
+                <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
                   {new Date(article.created_at).toLocaleString("en-gb", {
                     month: "long",
                   })}{" "}
@@ -114,7 +115,7 @@ const BlogPost = async ({
           </div>
           <div className="grow min-w-0">
             <h1 className="mt-6 md:mt-8">{article.title}</h1>
-            <span className="text-color-secondary mt-3 block">{time.text}</span>
+            <span className="text-sp-gray-500 dark:text-sp-gray-400 mt-3 block">{time.text}</span>
             <article>
               <MDXRemote
                 source={article.content}
@@ -122,16 +123,11 @@ const BlogPost = async ({
                 options={options}
               />
             </article>
-            <span className="block text-color-secondary">Tags:</span>
+            <span className="block text-sp-gray-500 dark:text-sp-gray-400">Tags:</span>
             {article.categories.map((category) => (
-              <div
-                className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-3"
-                key={"article-" + category.name}
-              >
-                {category.display_name}
-              </div>
+              <LabelDiv key={`article-${category.name}`} text={category.display_name} className="mt-2" />
             ))}
-            <h5 className="mt-6 mb-2 text-color-secondary">
+            <h5 className="mt-6 mb-2 text-sp-gray-500 dark:text-sp-gray-400">
               Follow SimPictures on:
             </h5>
             <SocialMedia />
@@ -139,15 +135,15 @@ const BlogPost = async ({
         </div>
         <Link
           href={"/"}
-          className="block-element bg-gradient-to-l dark:bg-gradient-to-r from-sp-blue-600 via-sp-blue-300 to-sp-blue-100 with-border p-8 mt-8 block"
+          className="bg-gradient-to-l dark:bg-gradient-to-r from-sp-blue-600 via-sp-blue-300 to-sp-blue-100 p-8 mt-8 block rounded-xl"
         >
           <h2 className="font-extrabold">Discover SimPictures</h2>
           <p className="mt-2">The perfect place for your screenshots</p>
-          <StyledButton
+          <Button
             text="Start exploring"
             icon={faAngleRight}
-            className="inline-block mt-6 text-white"
-            buttonClassName="btn btn-green"
+            className="mt-6"
+            variant="green"
           />
         </Link>
       </div>
@@ -175,7 +171,7 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
                 <div className="flex grow items-center pt-6 pb-4 pr-8 gap-2">
                   <div className="grow">
                     <h2 className="font-extrabold">{article.title}</h2>
-                    <span className="block mt-2 text-sm text-color-secondary">
+                    <span className="block mt-2 text-sm text-sp-gray-500 dark:text-sp-gray-400">
                       {new Date(article.created_at).toLocaleString("en-gb", {
                         month: "long",
                       })}{" "}
@@ -185,12 +181,7 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
                       , {new Date(article.created_at).getFullYear()}
                     </span>
                     {article.categories.map((category) => (
-                      <div
-                        className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm mt-2"
-                        key={"article-" + index + "-" + category.name}
-                      >
-                        {category.display_name}
-                      </div>
+                      <LabelDiv key={`article-${index}-${category.name}`} text={category.display_name} className="mt-2" />
                     ))}
                   </div>
                 </div>

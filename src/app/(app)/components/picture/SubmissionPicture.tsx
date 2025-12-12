@@ -37,27 +37,28 @@ import PictureSkeleton from "./PictureSkeleton";
 
 import { blurHashToDataURL } from "@/lib/pixelsToBase64";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
-import StyledReactSelect from "@/app/components/styledComponents/StyledReactSelect";
+import ThemedReactSelect from "@/app/components/ThemedReactSelect";
 import locationPrefixOptionsArray from "@/lib/locationPrefixOptionsArray";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
-import StyledReactAsyncSelect from "@/app/components/styledComponents/StyledReactAsyncSelect";
-import StyledTextarea from "@/app/components/styledComponents/StyledTextarea";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import Input from "@/app/components/Input";
+import ThemedReactAsyncSelect from "@/app/components/ThemedReactAsyncSelect";
+import Textarea from "@/app/components/Textarea";
+import { Button } from "@/app/components/Button";
 import submission from "@/app/actions/moderation/submission";
 import { SubmissionData } from "@/app/types/forms/upload";
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import { pfpWithPreview } from "@/lib/profileImages";
 import { displayDate } from "@/lib/displayDate";
-import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
+import { RoundedButton } from "@/app/components/RoundedButton";
 import WarningBlock from "@/app/components/WarningBlock";
 import axios from "axios";
 import handleSubmit from "@/lib/submitWrapper";
-import Checkbox from "@/app/components/styledComponents/Checkbox";
-import StyledSelect from "@/app/components/styledComponents/StyledSelect";
+import Checkbox from "@/app/components/Checkbox";
+import Select from "@/app/components/Select";
 import FormMessage from "@/app/components/FormMessage";
 import ImageFullscreen from "./ImageFullscreen";
 import Modal from "@/app/components/Modal";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
+import BlockElement from "@/app/components/BlockElement";
 
 /**
  * Submission picture component is used on the submissions page, where screeners review pictures as submissions
@@ -397,12 +398,12 @@ export default function SubmissionPictureView({
                 shareText="Check out this picture!"
               />
             </div>
-            <StyledButton
+            <Button
               text="Ok"
               icon={faCheck}
               onClick={() => setAttributionModal(false)}
-              buttonClassName="btn btn-blue"
-              className="text-white mt-4 inline-block"
+              variant="blue"
+              className="mt-4"
             />
           </Modal>
           <ImageFullscreen
@@ -416,9 +417,9 @@ export default function SubmissionPictureView({
           />
         </>
       )}
-      <div
+      <BlockElement
         id={id.toString()}
-        className={"block-element with-border mb-4 pt-4"}
+        className={"mb-4 pt-4"}
       >
         {!loading && data ? (
           <>
@@ -446,7 +447,7 @@ export default function SubmissionPictureView({
                           className="flex flex-row group"
                         >
                           <div className="mr-4">
-                            <div className="relative w-[50px] h-[50px] with-border-group rounded-full">
+                            <div className="relative w-[50px] h-[50px] border border-sp-gray-200 dark:border-sp-gray-600 rounded-full">
                               <Image
                                 {...pfpWithPreview(
                                   data.user_pfp,
@@ -463,7 +464,7 @@ export default function SubmissionPictureView({
                             <span className="font-bold text-xl block whitespace-nowrap">
                               {data.user_username}
                             </span>
-                            <span className="text-color-secondary text-sm block whitespace-nowrap">
+                            <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
                               {displayDate(new Date(data.created_at))}
                             </span>
                           </div>
@@ -482,7 +483,7 @@ export default function SubmissionPictureView({
                           }}
                         >
                           <RoundedButton icon={faCopy} />
-                          <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                          <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                             Copy ID
                           </span>
                         </div>
@@ -493,7 +494,7 @@ export default function SubmissionPictureView({
                           }}
                         >
                           <RoundedButton icon={faShare} />
-                          <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                          <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                             Share
                           </span>
                         </div>
@@ -502,7 +503,7 @@ export default function SubmissionPictureView({
                         <div className="flex flex-col w-4 mr-4 items-center">
                           <FontAwesomeIcon
                             icon={faDisplay}
-                            className="text-color-secondary mt-1"
+                            className="text-sp-gray-500 dark:text-sp-gray-400 mt-1"
                           />
                         </div>
                         <div className="flex flex-col">
@@ -513,11 +514,11 @@ export default function SubmissionPictureView({
                         <div className="flex flex-col w-4 mr-4 items-center">
                           <FontAwesomeIcon
                             icon={faPuzzlePiece}
-                            className="text-color-secondary mt-1"
+                            className="text-sp-gray-500 dark:text-sp-gray-400 mt-1"
                           />
                         </div>
                         <div className="flex flex-col grow">
-                          <StyledTextarea
+                          <Textarea
                             label="Description"
                             icon={faPuzzlePiece}
                             placeholder="Description"
@@ -526,18 +527,18 @@ export default function SubmissionPictureView({
                             name="description"
                             maxLength={1000}
                             defaultValue={data.description}
-                          ></StyledTextarea>
+                          ></Textarea>
                         </div>
                       </div>
                       <div className="flex flex-row py-1">
                         <div className="flex flex-col w-4 mr-4 items-center">
                           <FontAwesomeIcon
                             icon={faEarthAmericas}
-                            className="text-color-secondary mt-1"
+                            className="text-sp-gray-500 dark:text-sp-gray-400 mt-1"
                           />
                         </div>
                         <div className="flex flex-col grow min-w-0">
-                          <StyledReactSelect
+                          <ThemedReactSelect
                             label="Location prefix"
                             id="locationPrefix"
                             options={locationPrefixOptionsArray}
@@ -557,7 +558,7 @@ export default function SubmissionPictureView({
                           />
                           {locationType !== "cruise" ? (
                             <>
-                              <StyledReactAsyncSelect
+                              <ThemedReactAsyncSelect
                                 label="Location ICAO"
                                 id="locationAirportselect"
                                 cacheOptions
@@ -592,7 +593,7 @@ export default function SubmissionPictureView({
                             </>
                           ) : (
                             <>
-                              <StyledInput
+                              <Input
                                 label="Custom location"
                                 icon={faLocationDot}
                                 type="text"
@@ -618,7 +619,7 @@ export default function SubmissionPictureView({
                         <div className="flex flex-col w-4 mr-4 items-center">
                           <FontAwesomeIcon
                             icon={faLocationDot}
-                            className="text-color-secondary mt-1"
+                            className="text-sp-gray-500 dark:text-sp-gray-400 mt-1"
                           />
                           <Image
                             alt="Route line"
@@ -629,11 +630,11 @@ export default function SubmissionPictureView({
                           />
                           <FontAwesomeIcon
                             icon={faLocationDot}
-                            className="text-color-secondary mb-1"
+                            className="text-sp-gray-500 dark:text-sp-gray-400 mb-1"
                           />
                         </div>
                         <div className="flex flex-col grow">
-                          <StyledReactAsyncSelect
+                          <ThemedReactAsyncSelect
                             label="Departure"
                             id="departureSelect"
                             cacheOptions
@@ -655,7 +656,7 @@ export default function SubmissionPictureView({
                             placeholder="EFHK - Helsinki Vantaa Airport"
                             message={state.departure}
                           />
-                          <StyledReactAsyncSelect
+                          <ThemedReactAsyncSelect
                             label="Arrival"
                             id="arrivalSelect"
                             cacheOptions
@@ -677,7 +678,7 @@ export default function SubmissionPictureView({
                             placeholder="EFRO - Rovaniemi Airport"
                             message={state.arrival}
                           />
-                          <StyledInput
+                          <Input
                             label="Block time"
                             icon={faClock}
                             type="text"
@@ -713,11 +714,11 @@ export default function SubmissionPictureView({
                         <div className="flex flex-col w-4 mr-4 items-center">
                           <FontAwesomeIcon
                             icon={faPlane}
-                            className="text-color-secondary mt-1"
+                            className="text-sp-gray-500 dark:text-sp-gray-400 mt-1"
                           />
                         </div>
                         <div className="flex flex-col grow">
-                          <StyledReactAsyncSelect
+                          <ThemedReactAsyncSelect
                             label="Aircraft"
                             id="aircraftSelect"
                             cacheOptions
@@ -743,7 +744,7 @@ export default function SubmissionPictureView({
                                   : ""
                             }
                           />
-                          <StyledReactAsyncSelect
+                          <ThemedReactAsyncSelect
                             label="Airline"
                             id="airlineSelect"
                             cacheOptions
@@ -798,7 +799,7 @@ export default function SubmissionPictureView({
                               </p>
                             </WarningBlock>
                           )}
-                          <StyledInput
+                          <Input
                             label="Aircraft registration"
                             icon={faPlane}
                             type="text"
@@ -822,11 +823,11 @@ export default function SubmissionPictureView({
                         <div className="flex flex-col w-4 mr-4 items-center">
                           <FontAwesomeIcon
                             icon={faWalkieTalkie}
-                            className="text-color-secondary mt-1"
+                            className="text-sp-gray-500 dark:text-sp-gray-400 mt-1"
                           />
                         </div>
                         <div className="flex flex-col grow">
-                          <StyledInput
+                          <Input
                             label="Callsign"
                             icon={faWalkieTalkie}
                             type="text"
@@ -844,7 +845,7 @@ export default function SubmissionPictureView({
                             }
                             message={state.callsign}
                           />
-                          <StyledInput
+                          <Input
                             label="Flight number"
                             icon={faHashtag}
                             type="text"
@@ -869,7 +870,7 @@ export default function SubmissionPictureView({
                       <div className="flex flex-col w-4 mr-4 items-center">
                         <FontAwesomeIcon
                           icon={faPuzzlePiece}
-                          className="text-color-secondary mt-1"
+                          className="text-sp-gray-500 dark:text-sp-gray-400 mt-1"
                         />
                       </div>
                       <div className="flex flex-col grow">
@@ -880,7 +881,7 @@ export default function SubmissionPictureView({
                               key={"addonSelect-" + i}
                             >
                               <div className="grow">
-                                <StyledReactAsyncSelect
+                                <ThemedReactAsyncSelect
                                   label="Addons"
                                   id={"addonSelect-" + i}
                                   cacheOptions
@@ -915,7 +916,7 @@ export default function SubmissionPictureView({
                             </div>
                           ),
                         )}
-                        <StyledReactAsyncSelect
+                        <ThemedReactAsyncSelect
                           id={"addonSelect-new"}
                           cacheOptions
                           loadOptions={loadAddonsOptions}
@@ -943,7 +944,7 @@ export default function SubmissionPictureView({
                       <div className="flex flex-col w-4 mr-4 items-center">
                         <FontAwesomeIcon
                           icon={faCopyright}
-                          className="text-color-secondary mt-1"
+                          className="text-sp-gray-500 dark:text-sp-gray-400 mt-1"
                         />
                       </div>
                       <div className="flex flex-col">
@@ -958,12 +959,12 @@ export default function SubmissionPictureView({
                       <div className="flex flex-col w-4 mr-4 items-center">
                         <FontAwesomeIcon
                           icon={faCheck}
-                          className="text-color-secondary mt-1"
+                          className="text-sp-gray-500 dark:text-sp-gray-400 mt-1"
                         />
                       </div>
                       <div className="flex flex-col grow">
                         <label className="block mb-2">Moderation</label>
-                        <StyledTextarea
+                        <Textarea
                           icon={faNoteSticky}
                           placeholder="Notes"
                           rows={3}
@@ -972,8 +973,8 @@ export default function SubmissionPictureView({
                           maxLength={1000}
                           message={state.submissionNotes}
                           defaultValue={data.notes}
-                        ></StyledTextarea>
-                        <StyledSelect
+                        ></Textarea>
+                        <Select
                           name="action"
                           id="action"
                           required
@@ -987,11 +988,11 @@ export default function SubmissionPictureView({
                           <option value="save">Save updates</option>
                           <option value="reject">Reject</option>
                           <option value="accept">Accept</option>
-                        </StyledSelect>
+                        </Select>
                         <div
                           className={`${actionValue !== "reject" && "hidden"}`}
                         >
-                          <StyledTextarea
+                          <Textarea
                             icon={faComment}
                             placeholder="Rejection message"
                             rows={3}
@@ -1010,7 +1011,7 @@ export default function SubmissionPictureView({
                             }
                             withCount
                             required={actionValue === "reject"}
-                          ></StyledTextarea>
+                          ></Textarea>
                           <Checkbox
                             id="allowAppeals"
                             name="allowAppeals"
@@ -1028,11 +1029,11 @@ export default function SubmissionPictureView({
                         ) : (
                           <>
                             <div className="flex flex-row space-x-2 mb-4 mt-4">
-                              <StyledButton
+                              <Button
                                 icon={faCheck}
                                 text="Submit"
-                                className="text-white flex-1"
-                                buttonClassName="btn-blue"
+                                className="flex-1"
+                                variant="blue"
                                 submit
                               />
                             </div>
@@ -1049,7 +1050,7 @@ export default function SubmissionPictureView({
         ) : (
           <PictureSkeleton />
         )}
-      </div>
+      </BlockElement>
     </>
   );
 }

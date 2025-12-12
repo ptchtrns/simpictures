@@ -17,12 +17,13 @@ import {
   faImage,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import { pgUser } from "@/app/types/data/pgUser";
 import { pfpUrl } from "@/lib/profileImages";
 import FormMessage from "@/app/components/FormMessage";
 import Modal from "@/app/components/Modal";
 import axios from "axios";
+import BlockElement from "@/app/components/BlockElement";
 
 const PfpPart = forwardRef(
   (
@@ -209,8 +210,11 @@ const PfpPart = forwardRef(
         <label className="mb-2 block">Profile picture</label>
         <div className="mb-4">
           <div className="inline-block align-top w-full md:w-1/2 xl:w-1/3 mb-2 md:mb-0">
-            <div className="relative border border-sp-gray-200 dark:border-sp-gray-500 rounded-xl overflow-hidden h-56 bg-sp-gray-100 dark:bg-sp-gray-700 flex items-center justify-center">
-              {pfpSrc ? (
+            <BlockElement
+              bgVariant="alternative"
+              className="relative overflow-hidden h-56 flex items-center justify-center"
+            >
+              {pfpSrc && (
                 <Image
                   src={pfpSrc}
                   width={500}
@@ -219,10 +223,8 @@ const PfpPart = forwardRef(
                   style={{ objectFit: "cover" }}
                   className="block my-auto w-36 h-36 mx-auto rounded-full"
                 />
-              ) : (
-                ""
               )}
-            </div>
+            </BlockElement>
           </div>
           <div className="inline-block align-top md:pl-6 w-full md:w-1/2 xl:w-2/3">
             <div className="block relative mb-4">
@@ -232,7 +234,7 @@ const PfpPart = forwardRef(
               />
               <label
                 htmlFor="pfp"
-                className="form-input form-input-file with-background with-border with-rounded cursor-pointer w-full flex items-center justify-start"
+                className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full [&::-webkit-progress-bar]:cursor-pointer [&::-webkit-progress-bar]:hidden border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl cursor-pointer flex items-center justify-start"
               >
                 {fileName} {/* Display the file name or default text */}
                 <input
@@ -247,17 +249,15 @@ const PfpPart = forwardRef(
               </label>
             </div>
             {isPfpActual && actualHasPfp ? (
-              <StyledButton
+              <Button
                 icon={faTrashCan}
                 onClick={handleRemovePfp}
-                buttonClassName="btn-default"
                 text="Remove"
               />
             ) : !isPfpActual && !removePfp ? (
-              <StyledButton
+              <Button
                 icon={faXmark}
                 onClick={cancelCrop}
-                buttonClassName="btn-default"
                 text="Cancel"
               />
             ) : (
@@ -265,10 +265,9 @@ const PfpPart = forwardRef(
             )}
 
             {!isPfpActual && removePfp ? (
-              <StyledButton
+              <Button
                 icon={faXmark}
                 onClick={cancelCrop}
-                buttonClassName="btn-default"
                 text="Cancel"
               />
             ) : (
@@ -306,19 +305,17 @@ const PfpPart = forwardRef(
             />
           </div>
           <div className="w-full flex gap-2 mt-6">
-            <StyledButton
+            <Button
               text="Crop"
               onClick={cropComplete}
               icon={faCheck}
-              className="text-white"
-              buttonClassName="btn btn-green"
+              variant="green"
             />
-            <StyledButton
+            <Button
               text="Cancel"
               onClick={cancelCrop}
               icon={faXmark}
-              className="text-white"
-              buttonClassName="btn btn-red"
+              variant="red"
             />
           </div>
         </Modal>

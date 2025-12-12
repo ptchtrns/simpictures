@@ -20,13 +20,14 @@ import {
   faPalette,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import { getBannerUrlByUuid, isBannerColor } from "@/lib/profileImages";
 import FormMessage from "@/app/components/FormMessage";
 import { pgUser } from "@/app/types/data/pgUser";
 import Modal from "@/app/components/Modal";
 import axios from "axios";
 import { Tab, Tabs } from "@/app/components/Tabs";
+import BlockElement from "@/app/components/BlockElement";
 
 /**
  *
@@ -315,8 +316,9 @@ const BannerPart = forwardRef(
         <label className="mb-2 block">Banner</label>
         <div className="mb-4">
           <div className="inline-block align-top w-full md:w-1/2 xl:w-1/3 mb-2 md:mb-0">
-            <div
-              className={`relative border border-sp-gray-200 dark:border-sp-gray-500 with-rounded overflow-hidden ${showBannerImage ? "bg-sp-gray-100 dark:bg-sp-gray-700" : ""} h-56 flex items-center justify-center`}
+            <BlockElement
+              bgVariant="alternative"
+              className={`relative rounded-xl overflow-hidden h-56 flex items-center justify-center`}
             >
               {showBannerImage && bannerImage ? (
                 <Image
@@ -325,7 +327,7 @@ const BannerPart = forwardRef(
                   height={1000}
                   alt="User's banner image"
                   style={{ objectFit: "cover" }}
-                  className="block w-full with-rounded"
+                  className="block w-full rounded-xl"
                 />
               ) : (
                 <div
@@ -333,7 +335,7 @@ const BannerPart = forwardRef(
                   {...(color && { style: { backgroundColor: color } })}
                 ></div>
               )}
-            </div>
+            </BlockElement>
           </div>
           <div className="inline-block align-top md:pl-6 w-full md:w-1/2 xl:w-2/3">
             <input type="hidden" name="bannerType" value={bannerMode} />
@@ -353,14 +355,13 @@ const BannerPart = forwardRef(
             </Tabs>
             {bannerMode === "color" && color ? (
               <div className="relative">
-                <StyledButton
+                <Button
                   icon={faEyeDropper}
                   text="Pick a color"
-                  buttonClassName="btn-default"
                   onClick={pickColorClick}
                 />
-                <div
-                  className={`absolute block-element p-4 z-[5] ${
+                <BlockElement
+                  className={`absolute p-4 z-[5] ${
                     showPickColor ? "" : "hidden"
                   }`}
                   id="pickColor"
@@ -375,14 +376,14 @@ const BannerPart = forwardRef(
                     <HexColorInput
                       color={color}
                       onChange={setColor}
-                      className="form-input with-background with-border with-rounded"
+                      className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full outline-none border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl"
                     />
                     <FontAwesomeIcon
                       icon={faPalette}
                       className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
                     />
                   </div>
-                </div>
+                </BlockElement>
               </div>
             ) : (
               ""
@@ -396,7 +397,7 @@ const BannerPart = forwardRef(
                   />
                   <label
                     htmlFor="bannerImage"
-                    className="form-input form-input-file with-background with-border with-rounded cursor-pointer w-full flex items-center justify-start"
+                    className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full [&::-webkit-progress-bar]:cursor-pointer [&::-webkit-progress-bar]:hidden border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl cursor-pointer flex items-center justify-start"
                   >
                     {fileName} {/* Display the file name or default text */}
                     <input
@@ -413,10 +414,9 @@ const BannerPart = forwardRef(
                 {isBannerImageActual ? (
                   ""
                 ) : (
-                  <StyledButton
+                  <Button
                     icon={faXmark}
                     text="Cancel"
-                    buttonClassName="btn-default"
                     onClick={handleCancelBannerImageUpload}
                   />
                 )}
@@ -461,18 +461,16 @@ const BannerPart = forwardRef(
             />
           </div>
           <div className="w-full flex gap-2 mt-6">
-            <StyledButton
+            <Button
               icon={faCheck}
               text="Crop"
-              className="text-white"
-              buttonClassName="btn btn-green"
+              variant="green"
               onClick={cropComplete}
             />
-            <StyledButton
+            <Button
               icon={faXmark}
               text="Cancel"
-              className="text-white"
-              buttonClassName="btn btn-red"
+              variant="red"
               onClick={cancelCrop}
             />
           </div>

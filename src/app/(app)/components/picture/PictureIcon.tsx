@@ -31,7 +31,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
           setCurrentPictureUuid(data.preview_uuid);
         }
       }}
-      className={`block w-full with-rounded outline-none border ${data.moderation_status === "rejected" ? "border-sp-red-400" : "border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500"} group block-element focus-visible:ring-4`}
+      className={`block w-full bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible outline-none border ${data.moderation_status === "rejected" ? "border-sp-red-400" : "border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500"} group focus-visible:ring-4`}
       data-id={data.id}
     >
       <div className="overflow-hidden rounded-[11px]">
@@ -45,7 +45,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
         />
       </div>
       <div className="flex items-center gap-2 px-3 p-1">
-        <span className="text-sm text-color-secondary grow">
+        <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 grow">
           by {data.username}
         </span>
         {data.is_highlighted && (

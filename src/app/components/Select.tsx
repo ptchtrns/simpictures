@@ -5,9 +5,9 @@ import { ChangeEvent, ReactNode } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { faAngleDown } from "@fortawesome/free-solid-svg-icons"; // for select input
-import FormMessage from "../FormMessage";
+import FormMessage from "./FormMessage";
 
-export default function StyledSelect({
+export default function Select({
   children,
   name,
   value,
@@ -46,7 +46,7 @@ export default function StyledSelect({
           {required && (
             <>
               &nbsp;
-              <span className="text-color-warning">*</span>
+              <span className="dark:text-sp-red-400 text-sp-red-400">*</span>
             </>
           )}
         </label>
@@ -54,8 +54,8 @@ export default function StyledSelect({
       <div className={`relative ${className}`}>
         <select
           name={name}
-          className={`form-input-select with-border-focus with-rounded ${message && "input-warning"} ${
-            contrast ? "bg-white dark:bg-sp-gray-700" : "with-background"
+          className={`appearance-none pl-3 pr-3 py-2 rounded-xl border-sp-gray-200 dark:border-sp-gray-500 border w-full outline-none focus:border-sp-gray-300 dark:focus:border-sp-gray-400 ${message && "border-sp-red-400 hover:border-sp-red-400"} ${
+            contrast ? "bg-white dark:bg-sp-gray-700" : "bg-sp-gray-100 dark:bg-sp-gray-700"
           }`}
           onChange={handleSelectChange}
           value={value}

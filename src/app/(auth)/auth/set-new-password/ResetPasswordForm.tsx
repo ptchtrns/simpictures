@@ -2,9 +2,9 @@
 
 import { faAngleRight, faKey } from "@fortawesome/free-solid-svg-icons";
 import resetPassword from "@/app/actions/auth/resetPassword";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
+import Input from "@/app/components/Input";
 import AuthBackButton from "../AuthBackButton";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import { useActionState } from "react";
 import handleSubmit from "@/lib/submitWrapper";
 
@@ -40,7 +40,7 @@ export default function NewPasswordForm({
       >
         <input type="hidden" name="resetKey" defaultValue={resetKey} />
         <input type="hidden" name="email" defaultValue={email} />
-        <StyledInput
+        <Input
           icon={faKey}
           type="password"
           placeholder="New password"
@@ -51,7 +51,7 @@ export default function NewPasswordForm({
           message={state?.newPassword}
           label="New password"
         />
-        <StyledInput
+        <Input
           icon={faKey}
           type="password"
           placeholder="Confirm password"
@@ -65,12 +65,12 @@ export default function NewPasswordForm({
         <p aria-live="polite" className="text-sp-red-400">
           {state?.result}
         </p>
-        <StyledButton
+        <Button
           icon={faAngleRight}
           text={isPending ? "Loading..." : "Reset"}
           submit
-          buttonClassName="btn-blue"
-          className="text-white mt-6"
+          variant="blue"
+          className="mt-6 w-full"
           disabled={isPending}
         />
       </form>

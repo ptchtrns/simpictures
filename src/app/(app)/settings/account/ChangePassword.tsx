@@ -2,8 +2,8 @@
 
 import { faKey, faFloppyDisk } from "@fortawesome/free-solid-svg-icons";
 import changePassword from "@/app/actions/user/settings/changePassword";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
+import { Button } from "@/app/components/Button";
+import Input from "@/app/components/Input";
 import { ChangeEvent, useActionState, useEffect, useState } from "react";
 import handleSubmit from "@/lib/submitWrapper";
 
@@ -43,7 +43,7 @@ const ChangePassword = () => {
           handleSubmit(e, formAction);
         }}
       >
-        <StyledInput
+        <Input
           label="Old password"
           message={state?.oldPassword}
           type="password"
@@ -56,7 +56,7 @@ const ChangePassword = () => {
             setOldPassword(e.target.value)
           }
         />
-        <StyledInput
+        <Input
           label="New password"
           message={state?.newPassword}
           type="password"
@@ -69,7 +69,7 @@ const ChangePassword = () => {
             setNewPassword(e.target.value)
           }
         />
-        <StyledInput
+        <Input
           label="Repeat new password"
           message={state?.repeatNewPassword}
           type="password"
@@ -87,20 +87,20 @@ const ChangePassword = () => {
           className={
             state?.result === "success"
               ? `text-sp-green-400`
-              : `text-color-warning`
+              : `dark:text-sp-red-400 text-sp-red-400`
           }
         >
           {state?.result === "success"
             ? "Password has been successfully changed!"
             : state?.result}
         </p>
-        <StyledButton
+        <Button
           icon={faFloppyDisk}
           submit={true}
           text={isPending ? "Changing..." : "Change password"}
           disabled={isPending}
-          className="text-white mt-6"
-          buttonClassName="btn-blue"
+          className="mt-6"
+          variant="blue"
         />
       </form>
     </div>

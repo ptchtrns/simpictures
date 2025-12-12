@@ -1,7 +1,7 @@
 "use client";
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/app/components/Accordion";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import { ThemedLink } from "@/app/components/ThemedLink";
 
 export default function FAQ() {
   return (
@@ -26,7 +26,7 @@ export default function FAQ() {
             How can I contact support?
           </AccordionTrigger>
           <AccordionContent value="item-3">
-            You can reach out to <StyledLink isExternal href="mailto:support@simpictures.com">support@simpictures.com</StyledLink> or create a ticket on <StyledLink isExternal href="https://discord.gg/s2AkCsBPj3">Discord server</StyledLink>.
+            You can reach out to <ThemedLink isExternal href="mailto:support@simpictures.com">support@simpictures.com</ThemedLink> or create a ticket on <ThemedLink isExternal href="https://discord.gg/s2AkCsBPj3">Discord server</ThemedLink>.
           </AccordionContent>
         </AccordionItem>
       </Accordion>

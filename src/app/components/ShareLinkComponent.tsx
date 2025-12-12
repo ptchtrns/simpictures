@@ -14,8 +14,8 @@ import {
 import {
   RoundedButton,
   RoundedButtonLink,
-} from "./styledComponents/RoundedButton";
-import StyledInput from "./styledComponents/StyledInput";
+} from "./RoundedButton";
+import Input from "./Input";
 
 const ShareLinkComponent = ({
   id,
@@ -80,7 +80,7 @@ const ShareLinkComponent = ({
 
   return (
     <>
-      <StyledInput
+      <Input
         ref={urlInputRef}
         label={"Address"}
         className="block"

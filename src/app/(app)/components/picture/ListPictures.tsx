@@ -26,7 +26,7 @@ import { usePathname } from "next/navigation";
 import { useSwipeable } from "react-swipeable";
 import { ModalContext } from "@/app/components/ModalWrapper";
 import Modal from "@/app/components/Modal";
-import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
+import { RoundedButton } from "@/app/components/RoundedButton";
 import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import setMeta, { MetadataObject } from "@/lib/setMetadata";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
@@ -34,6 +34,7 @@ import { imageSizes } from "@/lib/imageSizes";
 import { ViewportObject } from "@/lib/setViewport";
 import { validate as isValidUUID } from "uuid";
 import { AuthContext } from "../AuthWrapper";
+import BlockElement from "@/app/components/BlockElement";
 
 const ResponsiveMasonry = dynamic(
   () => import("react-responsive-masonry").then((mod) => mod.ResponsiveMasonry),
@@ -574,48 +575,51 @@ export default function ListPictures({
                 )
           })()}
           </Modal>
-        {listStyle === "list" &&
-          pictures.map((picture, index) => {
-            const previewHash = picture.preview_hash;
-            const dataURL = blurHashToDataURL(previewHash) || "";
-            if (submissionMode)
-              return (
-                <SubmissionPictureView
-                  id={picture.id}
-                  key={picture.id.toString() + "-" + index}
-                />
-              );
-            else if (picture.is_published)
-              return (
-                <PictureView
-                  id={picture.id}
-                  key={picture.id.toString() + "-" + index}
-                  image={picture.image}
-                  aspectRatio={picture.aspect_ratio}
-                  previewHash={dataURL}
-                />
-              );
-            else if (previewId && user?.id != picture.user_id)
-              return (
-                <PicturePreviewView
-                  id={picture.id}
-                  key={picture.id.toString() + "-" + index}
-                  image={picture.image}
-                  aspectRatio={picture.aspect_ratio}
-                  previewHash={dataURL}
-                />
-              );
-            else
-              return (
-                <PicturePreviewView
-                  id={picture.id}
-                  key={picture.id.toString() + "-" + index}
-                  image={picture.image}
-                  aspectRatio={picture.aspect_ratio}
-                  previewHash={dataURL}
-                />
-              );
-          })}
+        {listStyle === "list" && (
+          <div className="flex flex-col gap-4">
+            {pictures.map((picture, index) => {
+              const previewHash = picture.preview_hash;
+              const dataURL = blurHashToDataURL(previewHash) || "";
+              if (submissionMode)
+                return (
+                  <SubmissionPictureView
+                    id={picture.id}
+                    key={picture.id.toString() + "-" + index}
+                  />
+                );
+              else if (picture.is_published)
+                return (
+                  <PictureView
+                    id={picture.id}
+                    key={picture.id.toString() + "-" + index}
+                    image={picture.image}
+                    aspectRatio={picture.aspect_ratio}
+                    previewHash={dataURL}
+                  />
+                );
+              else if (previewId && user?.id != picture.user_id)
+                return (
+                  <PicturePreviewView
+                    id={picture.id}
+                    key={picture.id.toString() + "-" + index}
+                    image={picture.image}
+                    aspectRatio={picture.aspect_ratio}
+                    previewHash={dataURL}
+                  />
+                );
+              else
+                return (
+                  <PicturePreviewView
+                    id={picture.id}
+                    key={picture.id.toString() + "-" + index}
+                    image={picture.image}
+                    aspectRatio={picture.aspect_ratio}
+                    previewHash={dataURL}
+                  />
+                );
+            })}
+          </div>
+        )}
         {listStyle === "masonry" && (
           <div
             ref={masonryContainerRef}
@@ -684,9 +688,9 @@ export default function ListPictures({
           </div>
         )}
         {pictures.length !== 1 && !multiplePictures && listStyle === "list" && (
-          <div className="block-element with-border">
+          <BlockElement>
             <PictureSkeleton />
-          </div>
+          </BlockElement>
         )}
       </PicturesContext.Provider>
     </div>

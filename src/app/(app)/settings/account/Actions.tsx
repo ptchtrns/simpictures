@@ -2,8 +2,8 @@
 
 import { signOutAll } from "@/app/actions/auth/signOutAll";
 import Modal from "@/app/components/Modal";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import { Button } from "@/app/components/Button";
+import { ThemedLink } from "@/app/components/ThemedLink";
 import {
   faCheck,
   faRightFromBracket,
@@ -36,17 +36,17 @@ const Actions = () => {
       <Modal isOpen={deleteAccountModal} setIsOpen={setDeleteAccountModal}>
         <p>To delete account with all of your data, please contact support</p>
         <p className="dark:text-white">
-          <StyledLink isExternal href="mailto:support@simpictures.com">
+          <ThemedLink isExternal href="mailto:support@simpictures.com">
             Reach out
-          </StyledLink>{" "}
+          </ThemedLink>{" "}
           at <span className="font-bold">support@simpictures.com</span>
         </p>
-        <StyledButton
+        <Button
           text="Ok"
           icon={faCheck}
           onClick={() => setDeleteAccountModal(false)}
-          buttonClassName="btn btn-green"
-          className="text-white mt-4 inline-block"
+          variant="green"
+          className="mt-4"
         />
       </Modal>
     </>

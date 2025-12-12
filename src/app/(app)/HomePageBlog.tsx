@@ -1,6 +1,8 @@
 import { displayDate } from "@/lib/displayDate";
 import Link from "next/link";
 import { PartialPost } from "../types/data/blog";
+import BlockElement from "../components/BlockElement";
+import SkeletonElement from "../components/SkeletonElement";
 
 const HomePageBlog = ({
   posts,
@@ -10,17 +12,17 @@ const HomePageBlog = ({
   loading: boolean;
 }) => {
   return (
-    <div className="block-element with-border with-rounded">
+    <BlockElement>
       <div className="m-4">
         <div className="flex flex-col gap-4">
           {loading
             ? Array.from({ length: 4 }).map((_, index) => (
                 <div
-                  className="flex flex-col items-start gap-4 text-left"
+                  className="flex flex-col items-start gap-4 text-left [&:not(:last-child)]:pb-3 [&:not(:last-child)]:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"
                   key={index}
                 >
-                  <div className="with-rounded font-bold background-color-secondary h-6 w-3/4 animate-pulse"></div>
-                  <div className="with-rounded text-color-secondary background-color-secondary h-4 w-1/2 animate-pulse"></div>
+                  <SkeletonElement className="h-6 w-3/4" />
+                  <SkeletonElement className="h-4 w-1/2" />
                 </div>
               ))
             : posts.map((post, index) => (
@@ -30,14 +32,14 @@ const HomePageBlog = ({
                   className="flex flex-col items-start gap-1 text-left [&:not(:last-child)]:pb-3 [&:not(:last-child)]:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"
                 >
                   <h4 className="font-bold">{post.title}</h4>
-                  <p className="text-color-secondary">
+                  <p className="text-sp-gray-500 dark:text-sp-gray-400">
                     {displayDate(new Date(post.created_at), false)}
                   </p>
                 </Link>
               ))}
         </div>
       </div>
-    </div>
+    </BlockElement>
   );
 };
 

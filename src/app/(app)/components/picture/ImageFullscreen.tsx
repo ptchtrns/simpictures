@@ -9,7 +9,7 @@ import {
 } from "react";
 import ImageDisplay from "./ImageDisplay";
 import { ModalContext } from "@/app/components/ModalWrapper";
-import { RoundedButton } from "@/app/components/styledComponents/RoundedButton";
+import { RoundedButton } from "@/app/components/RoundedButton";
 import {
   faClose,
   faMagnifyingGlassMinus,

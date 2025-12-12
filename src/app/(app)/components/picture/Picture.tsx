@@ -23,11 +23,11 @@ import ListComments from "./comments/ListComments";
 import {
   RoundedButton,
   RoundedButtonDiv,
-} from "@/app/components/styledComponents/RoundedButton";
+} from "@/app/components/RoundedButton";
 import {
   StyledDropwdownMenu,
   StyledDropdownMenuButtonOption,
-} from "@/app/components/styledComponents/Dropdown";
+} from "@/app/components/Dropdown";
 import PictureSkeleton from "./PictureSkeleton";
 
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
@@ -37,10 +37,10 @@ import { displayDate } from "@/lib/displayDate";
 import { debounce } from "@/lib/debounce";
 import { pfpWithPreview } from "@/lib/profileImages";
 import Modal from "@/app/components/Modal";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import ReadMore from "@/app/components/ReadMore";
 import useClickOutside from "@/lib/useClickOutside";
-import { StyledLink } from "@/app/components/styledComponents/StyledLink";
+import { ThemedLink } from "@/app/components/ThemedLink";
 import downloadFile from "@/lib/downloadFile";
 import SanitizeContent from "@/app/components/SanitizeContent";
 import { AuthContext } from "../AuthWrapper";
@@ -51,6 +51,8 @@ import ImageFullscreen from "./ImageFullscreen";
 import axios from "axios";
 import { ModalContext } from "@/app/components/ModalWrapper";
 import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
+import BlockElement from "@/app/components/BlockElement";
+import { LabelDiv } from "@/app/components/Label";
 
 /**
  * A normal component of picture
@@ -220,13 +222,13 @@ export default function PictureView({
                   The image may be copied and distributed for any purpose,
                   including commercial use, provided attribution is given. Learn
                   more about this license here:{" "}
-                  <StyledLink
+                  <ThemedLink
                     withIcon
                     href="https://creativecommons.org/licenses/by-nd/4.0/"
                     isExternal
                   >
                     Creative Commons BY-ND 4.0
-                  </StyledLink>
+                  </ThemedLink>
                   .
                 </p>
                 <p className="my-1">
@@ -260,7 +262,7 @@ export default function PictureView({
             {data.usage_outside && (
               <>
                 <h3 className="mb-2 mt-5">Download</h3>
-                <StyledButton
+                <Button
                   onClick={() =>
                     downloadFile(
                       `https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`,
@@ -269,8 +271,8 @@ export default function PictureView({
                   }
                   icon={faDownload}
                   text="Download"
-                  buttonClassName="btn btn-green"
-                  className="text-white my-2"
+                  variant="green"
+                  className="my-2"
                 />
                 <p className="my-1">
                   Please read license information before downloading this image.
@@ -282,13 +284,13 @@ export default function PictureView({
                 <h3 className="mb-2 mt-5">Info for screeners</h3>
                 <p className="my-1">
                   Download link:{" "}
-                  <StyledLink
+                  <ThemedLink
                     isExternal
                     withIcon
                     href={`https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`}
                   >
                     https://d1ikoftgz8tdc3.cloudfront.net/{data.image}.jpg
-                  </StyledLink>
+                  </ThemedLink>
                 </p>
                 {data.moderator_username && (
                   <div className="py-1 flex items-center gap-2">
@@ -321,12 +323,12 @@ export default function PictureView({
                 <p className="my-1">Moderator notes: {data.notes}</p>
               </>
             )}
-            <StyledButton
+            <Button
               text="Ok"
               icon={faCheck}
               onClick={() => setAttributionModal(false)}
-              buttonClassName="btn btn-blue"
-              className="text-white mt-4 inline-block"
+              variant="blue"
+              className="mt-4"
             />
           </Modal>
           <Modal
@@ -379,14 +381,13 @@ export default function PictureView({
             <h2>Confirm Highlight</h2>
             <p>Are you sure you want to highlight this picture?</p>
             <div className="flex justify-end gap-4 mt-4">
-              <StyledButton
+              <Button
                 text="Cancel"
                 icon={faXmark}
                 onClick={() => setConfirmHighlightModal(false)} // Close the modal
-                buttonClassName="btn btn-red"
-                className="text-white"
+                variant="red"
               />
-              <StyledButton
+              <Button
                 text="Confirm"
                 icon={faCheck}
                 onClick={async () => {
@@ -411,8 +412,7 @@ export default function PictureView({
                   }
                   setHighlightInProgress(false);
                 }}
-                buttonClassName="btn btn-green"
-                className="text-white"
+                variant="green"
               />
             </div>
           </Modal>
@@ -426,8 +426,7 @@ export default function PictureView({
           />
         </>
       )}
-      <div
-        className={"block-element with-border mb-4"}
+      <BlockElement
         id={`picture-${id.toString()}`}
         ref={ref}
       >
@@ -469,7 +468,7 @@ export default function PictureView({
                           <span className="font-bold block whitespace-nowrap">
                             {data.user_username}
                           </span>
-                          <span className="text-color-secondary text-sm block whitespace-nowrap">
+                          <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
                             {displayDate(new Date(data.created_at))}
                           </span>
                         </div>
@@ -484,7 +483,7 @@ export default function PictureView({
                             onClick={() => handleLikeClick.current?.()}
                           />
                           <span
-                            className="leading-10 text-color-secondary px-1 text-sm select-none line-clamp-1 focus-visible:ring"
+                            className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring"
                             onClick={() => setLikesModal(true)}
                             tabIndex={0}
                           >
@@ -497,7 +496,7 @@ export default function PictureView({
                           className="flex items-center cursor-pointer group gap-1"
                         >
                           <RoundedButtonDiv icon={regularFaHeart} />
-                          <span className="leading-10 text-color-secondary px-1 text-sm select-none">
+                          <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none">
                             {likesNumber} Likes
                           </span>
                         </Link>
@@ -509,7 +508,7 @@ export default function PictureView({
                         }}
                       >
                         <RoundedButton icon={faShare} />
-                        <span className="leading-10 text-color-secondary select-none px-1 text-sm">
+                        <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                           Share
                         </span>
                       </div>
@@ -522,7 +521,7 @@ export default function PictureView({
                           ref={menuButtonRef}
                         >
                           <RoundedButton icon={faEllipsis} />
-                          <span className="leading-10 text-color-secondary select-none px-1 text-sm ">
+                          <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm ">
                             More
                           </span>
                         </div>
@@ -557,7 +556,7 @@ export default function PictureView({
                 <div>
                   <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
                     {isHighlighted && (
-                      <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 with-border rounded-full mr-1.5">
+                      <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-1.5">
                         <FontAwesomeIcon
                           className="mr-1 text-sp-gold"
                           icon={faMedal}
@@ -595,12 +594,7 @@ export default function PictureView({
                       <div className="mt-3">
                         {data.addons.map(
                           (addon: { id: number; name: string }) => (
-                            <button
-                              className="inline-block px-2.5 py-0.5 btn-blue rounded-full !font-normal mr-1 mb-1 text-sm"
-                              key={id + "-" + addon.id}
-                            >
-                              {addon.name}
-                            </button>
+                            <LabelDiv key={`${id}-${addon.id}`} text={addon.name} />
                           ),
                         )}
                       </div>
@@ -609,26 +603,26 @@ export default function PictureView({
                   <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
                     {data.departure_airport_icao &&
                       data.arrival_airport_icao && (
-                        <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-between overflow-hidden">
+                        <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-between overflow-hidden">
                           <div className="flex items-center gap-2">
                             <div className="max-w-[40%] overflow-hidden inline-block">
                               <span className="block text-2xl font-bold flex-1">
                                 {data.departure_airport_icao}
                               </span>
-                              <span className="block text-left text-color-secondary truncate">
+                              <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
                                 {data.departure_airport_municipality ||
                                   data.departure_airport_name}
                               </span>
                             </div>
                             <FontAwesomeIcon
                               icon={faArrowRight}
-                              className="text-color-secondary px-2"
+                              className="text-sp-gray-500 dark:text-sp-gray-400 px-2"
                             />
                             <div className="max-w-[40%] inline-block">
                               <span className="block text-2xl font-bold flex-1">
                                 {data.arrival_airport_icao}
                               </span>
-                              <span className="block text-left text-color-secondary truncate">
+                              <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
                                 {data.arrival_airport_municipality ||
                                   data.arrival_airport_name}
                               </span>
@@ -644,9 +638,9 @@ export default function PictureView({
                           ) : (
                             <></>
                           )}
-                        </div>
+                        </BlockElement>
                       )}
-                    <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
+                    <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-evenly overflow-hidden">
                       {data.aircraft_registration && (
                         <>
                           <span className="text-xl font-bold block">
@@ -657,15 +651,15 @@ export default function PictureView({
                       <span className="text-xl font-bold block">
                         {data.aircraft_name}
                       </span>
-                      <span className="block text-color-secondary">
+                      <span className="block text-sp-gray-500 dark:text-sp-gray-400">
                         for {data.flightsim_name}
                       </span>
-                    </div>
-                    <div className="with-rounded p-4 bg-sp-gray-100 dark:bg-sp-gray-800 with-border flex flex-col justify-evenly overflow-hidden">
+                    </BlockElement>
+                    <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-evenly overflow-hidden">
                       {data.callsign && (
                         <>
                           {data.airline_callsign && (
-                            <span className="text-color-secondary block">
+                            <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
                               {data.airline_callsign}
                             </span>
                           )}
@@ -680,10 +674,10 @@ export default function PictureView({
                           `Operated by ${data.airline_name}`) ??
                           "Private operator"}
                       </span>
-                    </div>
+                    </BlockElement>
                   </div>
                   <div className="py-1">
-                    <span className="text-color-secondary text-sm">
+                    <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
                       All trademarks and product names mentioned are the
                       property of their respective owners and are not affiliated
                       with SimPictures.
@@ -706,7 +700,7 @@ export default function PictureView({
             />
           </>
         )}
-      </div>
+      </BlockElement>
     </>
   );
 }

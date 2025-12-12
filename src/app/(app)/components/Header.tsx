@@ -32,18 +32,18 @@ import {
   RoundedButtonLink,
   SmallRoundedButton,
   SmallRoundedButtonLink,
-} from "@/app/components/styledComponents/RoundedButton";
+} from "@/app/components/RoundedButton";
 import {
   StyledDropwdownMenu,
   StyledDropdownMenuLinkOption,
   StyledDropdownMenuButtonOption,
-} from "@/app/components/styledComponents/Dropdown";
+} from "@/app/components/Dropdown";
 
 import SearchBar from "./SearchBar";
 import { pfpWithPreview } from "@/lib/profileImages";
 import {
-  StyledButtonLink,
-} from "@/app/components/styledComponents/StyledButton";
+  Button,
+} from "@/app/components/Button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import useClickOutside from "@/lib/useClickOutside";
 import { ThemeContext } from "@/app/components/ThemeWrapper";
@@ -168,12 +168,12 @@ export default function Header() {
                 fill
               />
             </Link>
-            <span className="text-color-secondary text-[8px] ml-1 whitespace-nowrap">
+            <span className="text-sp-gray-500 dark:text-sp-gray-400 text-[8px] ml-1 whitespace-nowrap">
               {process.env.NEXT_PUBLIC_APP_VERSION ?? ""}
             </span>
           </div>
           <button
-            className="text-md block md:hidden ml-3 text-color-secondary"
+            className="text-md block md:hidden ml-3 text-sp-gray-500 dark:text-sp-gray-400"
             onClick={() => setMenu(!menu)}
           >
             <FontAwesomeIcon icon={faChevronDown} />
@@ -189,7 +189,7 @@ export default function Header() {
               </Suspense>
             </div>
           </div>
-          <div className="relative hidden md:flex text-color-secondary mr-auto">
+          <div className="relative hidden md:flex text-sp-gray-500 dark:text-sp-gray-400 mr-auto">
             <Link
               href="/blog/"
               className="text-md ml-8 hover:text-sp-gray-700 dark:hover:text-white"
@@ -249,21 +249,20 @@ export default function Header() {
                 </button>
               </>
             ) : user === null ? (
-              <StyledButtonLink
+              <Button
                 icon={faRightToBracket}
                 href="/auth"
-                btnClassName="btn btn-blue w-full"
-                className="text-white ml-3"
+                variant="blue"
                 text="Log in"
               />
             ) : (
-              <div className="w-10 h-10 rounded-full animate-pulse bg-sp-gray-300 dark:bg-sp-gray-700 ml-3 with-border"></div>
+              <div className="w-10 h-10 rounded-full animate-pulse bg-sp-gray-300 dark:bg-sp-gray-700 ml-3 border border-sp-gray-200 dark:border-sp-gray-600"></div>
             )}
           </div>
         </div>
         {menu && (
           <div
-            className="block lg:hidden w-full pt-2 text-color-secondary"
+            className="block lg:hidden w-full pt-2 text-sp-gray-500 dark:text-sp-gray-400"
             onClick={() => setMenu(false)}
             ref={menuButtonRef}
           >
@@ -288,13 +287,13 @@ export default function Header() {
         ref={notificationMenuRef}
       >
         <div
-          className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded overflow-hidden top-16 right-0 h-96 overflow-y-scroll styled-scrollbar ${notifications && notifications.length != 0 && "bg-gradient-to-t from-black/5 to-20% to-transparent"}`}
+          className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl overflow-hidden top-16 right-0 h-96 overflow-y-scroll [&::-webkit-scrollbar]:bg-transparent [&::-webkit-scrollbar]:rounded-xl [&::-webkit-scrollbar]:w-1.5 [&::-webkit-thumb]:bg-sp-gray-300 [&::-webkit-thumb]:dark:bg-sp-gray-500 [&::-webkit-thumb]:rounded-xl ${notifications && notifications.length != 0 && "bg-gradient-to-t from-black/5 to-20% to-transparent"}`}
         >
           <div className="mx-4 my-3 flex items-center gap-2">
             <div className="grow">
               <Link
                 href="/notifications/"
-                className="text-color-secondary"
+                className="text-sp-gray-500 dark:text-sp-gray-400"
                 onClick={() => setNotificationsMenu(false)}
               >
                 {notificationCount} unread notifications
@@ -328,9 +327,9 @@ export default function Header() {
               <>
                 <FontAwesomeIcon
                   icon={faBell}
-                  className="size-12 text-color-secondary"
+                  className="size-12 text-sp-gray-500 dark:text-sp-gray-400"
                 />
-                <span className="text-color-secondary">
+                <span className="text-sp-gray-500 dark:text-sp-gray-400">
                   No notifications yet
                 </span>
               </>
@@ -361,7 +360,7 @@ export default function Header() {
                     >
                       {notification.content}
                     </span>
-                    <span className="block text-color-secondary">
+                    <span className="block text-sp-gray-500 dark:text-sp-gray-400">
                       {displayDate(new Date(notification.created_at))}
                     </span>
                   </div>
@@ -387,7 +386,7 @@ export default function Header() {
                   <Link
                     href={"/member/" + user.username}
                     onClick={() => setShowUserMenu(false)}
-                    className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-left"
+                    className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-left"
                   >
                     <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
                       <Image
@@ -399,7 +398,7 @@ export default function Header() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <span className="block font-bold">{user.username}</span>
-                      <span className="block text-color-secondary text-sm truncate">
+                      <span className="block text-sp-gray-500 dark:text-sp-gray-400 text-sm truncate">
                         {user.quick_bio}
                       </span>
                     </div>

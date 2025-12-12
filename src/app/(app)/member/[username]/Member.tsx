@@ -15,9 +15,9 @@ import { faEllipsis, faPen, faShare } from "@fortawesome/free-solid-svg-icons";
 import {
   RoundedButton,
   RoundedButtonDiv,
-} from "@/app/components/styledComponents/RoundedButton";
+} from "@/app/components/RoundedButton";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import Modal from "@/app/components/Modal";
 import {
   createContext,
@@ -33,8 +33,9 @@ import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import MemberTabs from "./MemberTabs";
 import { AuthContext } from "../../components/AuthWrapper";
 import Link from "next/link";
-import { StyledDropdownMenuButtonOption, StyledDropdownMenuLinkOption, StyledDropwdownMenu } from "@/app/components/styledComponents/Dropdown";
+import { StyledDropdownMenuButtonOption, StyledDropdownMenuLinkOption, StyledDropwdownMenu } from "@/app/components/Dropdown";
 import useClickOutside from "@/lib/useClickOutside";
+import BlockElement from "@/app/components/BlockElement";
 
 export const MemberTabsContext = createContext<{
   listOption: "newest" | "highlighted" | "unpublished";
@@ -124,16 +125,16 @@ const Member = ({
             shareText={`Check out ${userObject.username} on SimPictures!`}
           />
         </div>
-        <StyledButton
+        <Button
           text="Ok"
           icon={faCheck}
           onClick={() => setShareModal(false)}
-          buttonClassName="btn btn-blue"
-          className="text-white mt-4 inline-block"
+          variant="blue"
+          className="mt-4"
         />
       </Modal>
       <div>
-        <div className="block-element with-border mb-2">
+        <BlockElement className="mb-2">
           <div className="relative z-0">
             <div className="relative">
               <div
@@ -186,7 +187,7 @@ const Member = ({
               {sameUserMode && (
                 <Link href="/settings" className="hidden md:flex items-center cursor-pointer group gap-1">
                   <RoundedButtonDiv icon={faPen} />
-                  <span className="block leading-10 text-color-secondary select-none px-1 text-sm">
+                  <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                     Edit
                   </span>
                 </Link>
@@ -198,7 +199,7 @@ const Member = ({
                 }}
               >
                 <RoundedButton icon={faShare} />
-                <span className="block leading-10 text-color-secondary select-none px-1 text-sm">
+                <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                   Share
                 </span>
               </div>
@@ -211,7 +212,7 @@ const Member = ({
                   ref={menuButtonRef}
                 >
                   <RoundedButton icon={faEllipsis} />
-                  <span className="block leading-10 text-color-secondary select-none px-1 text-sm">
+                  <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                     More
                   </span>
                 </div>
@@ -249,7 +250,7 @@ const Member = ({
                 {/* Mobile version divs END */}
                 {userObject.bio && (
                   <div className="pb-4">
-                    <span className="text-color-secondary text-sm">Bio</span>
+                    <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">Bio</span>
                     <div style={{ whiteSpace: "pre-wrap" }} className="mt-1">
                       <ReadMore maxLines={4}>
                         <SanitizeContent
@@ -261,14 +262,14 @@ const Member = ({
                   </div>
                 )}
                 <div className="pb-2 pr-6 inline-block">
-                  <span className="text-color-secondary text-sm">
+                  <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
                     Member since
                   </span>
                   <span className="block">{displayDate(new Date(userObject.created_at))}</span>
                 </div>
                 {userObject.home_airport_icao && (
                   <div className="pb-2 pr-6 inline-block">
-                    <span className="text-color-secondary text-sm">
+                    <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
                       Based in
                     </span>
                     <span className="block">{userObject.home_airport_icao}</span>
@@ -277,7 +278,7 @@ const Member = ({
               </div>
             </div>
           </div>
-        </div>
+        </BlockElement>
         <MemberTabsContext.Provider
           value={{
             listOption,

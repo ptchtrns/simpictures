@@ -2,7 +2,7 @@
 
 import FormMessage from "@/app/components/FormMessage";
 import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
-import { StyledButton } from "@/app/components/styledComponents/StyledButton";
+import { Button } from "@/app/components/Button";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
 import { useEffect, useState } from "react";
@@ -68,21 +68,21 @@ const NewsletterForm = () => {
   return (
     <>
       {newsletter ? (
-        <StyledButton
+        <Button
           icon={faEnvelope}
           text={loading ? "Unsubscribing..." : "Unsubscribe"}
-          buttonClassName="btn-red"
-          className="text-white inline-block mt-4"
+          variant="red"
+          className="mt-4"
           onClick={handleUnsubscribe}
           disabled={loading}
         />
       ) : (
         <>
-          <StyledButton
+          <Button
             icon={faEnvelope}
             text={loading ? "Subscribing..." : "Subscribe"}
-            buttonClassName="btn-blue"
-            className="text-white inline-block mt-4"
+            variant="blue"
+            className="mt-4"
             onClick={handleSubscribe}
             disabled={loading || blacklisted}
           />

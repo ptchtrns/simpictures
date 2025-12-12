@@ -5,6 +5,7 @@ import React, {
   forwardRef,
   MouseEvent,
   ReactNode,
+  Ref,
   SetStateAction,
 } from "react";
 
@@ -12,28 +13,30 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 
-// prettier-ignore
-export const StyledDropwdownMenu = forwardRef<
-  HTMLDivElement,
+export const StyledDropwdownMenu = (
   {
+    children,
+    showMenu,
+    setShowMenu,
+    ref
+  }: {
     children: ReactNode;
     showMenu: boolean;
     setShowMenu: Dispatch<SetStateAction<boolean>>;
-  }
->(({ children, showMenu, setShowMenu }, ref) => { /* eslint-disable-line @typescript-eslint/no-unused-vars */
+    ref: Ref<HTMLDivElement>;
+  }) => {
   return (
     <div
       {...(ref && { ref })}
       id="userMenu"
-      className={`shadow absolute top-[calc(100%+0.5rem)] right-0 w-64 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded overflow-hidden p-1.5 z-20 ${
+      className={`shadow absolute top-[calc(100%+0.5rem)] right-0 w-64 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] outline-none border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl overflow-hidden p-1.5 z-20 ${
         showMenu ? "animate-fade-in-down" : "hidden"
       }`}
     >
       {children}
     </div>
   );
-});
-StyledDropwdownMenu.displayName = "StyledDropwdownMenu";
+};
 
 export function StyledDropdownMenuLinkOption({
   showMenu,
@@ -66,7 +69,7 @@ export function StyledDropdownMenuLinkOption({
         href={href}
         {...(external && { target: "_blank", rel: "noopener noreferrer" })}
         className={
-          "w-full block px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary text-left " +
+          "w-full block px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400 text-left " +
           className
         }
         download={download}
@@ -101,7 +104,7 @@ export function StyledDropdownMenuButtonOption({
           if (onClick) onClick(e);
         }}
         className={
-          "w-full block px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary text-left " +
+          "w-full block px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400 text-left " +
           className
         }
       >

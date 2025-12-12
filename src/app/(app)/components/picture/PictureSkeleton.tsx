@@ -1,3 +1,4 @@
+import SkeletonElement from "@/app/components/SkeletonElement";
 import ImageDisplay from "./ImageDisplay";
 
 export default function PictureSkeleton({
@@ -19,15 +20,13 @@ export default function PictureSkeleton({
           previewHash={previewHash}
         />
       ) : (
-        <div
-          className={`w-full relative background-color-secondary aspect-[16/9] rounded-[11px] animate-pulse`}
-        ></div>
+        <SkeletonElement className="w-full aspect-[16/9] rounded-[11px]" />
       )}
       <div>
         <div className="px-6 py-4 grid lg:grid-cols-2 2xl:grid-cols-3 gap-4">
-          <div className="h-24 background-color-secondary w-full rounded-xl with-rounded animate-pulse"></div>
-          <div className="h-24 background-color-secondary w-full rounded-xl with-rounded animate-pulse"></div>
-          <div className="h-24 background-color-secondary w-full rounded-xl with-rounded animate-pulse"></div>
+          <SkeletonElement className="h-24 w-full" />
+          <SkeletonElement className="h-24 w-full" />
+          <SkeletonElement className="h-24 w-full" />
         </div>
       </div>
     </>

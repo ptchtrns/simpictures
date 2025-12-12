@@ -5,11 +5,12 @@
 import { redirect } from "next/navigation";
 import ChangePassword from "./ChangePassword";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
-import StyledInput from "@/app/components/styledComponents/StyledInput";
+import Input from "@/app/components/Input";
 import Actions from "./Actions";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import CheckAuth from "@/lib/types/CheckAuth";
 import pgConnect from "@/lib/pgConnect";
+import BlockElement from "@/app/components/BlockElement";
 
 export default async function Page() {
   const client = await pgConnect();
@@ -29,9 +30,9 @@ export default async function Page() {
   }
 
   return (
-    <div className="block-element with-border px-6 py-4 w-full">
+    <BlockElement className="px-6 py-4 w-full">
       <h2 className="text-xl font-bold mt-4 mb-2">E-mail</h2>
-      <StyledInput
+      <Input
         label="Your e-mail"
         icon={faEnvelope}
         type="text"
@@ -45,6 +46,6 @@ export default async function Page() {
       <ChangePassword />
       <h2 className="text-xl font-bold mt-4 mb-2">Actions</h2>
       <Actions />
-    </div>
+    </BlockElement>
   );
 }

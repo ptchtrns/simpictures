@@ -10,6 +10,7 @@ import CheckAuth from "@/lib/types/CheckAuth";
 import { getUserData } from "@/app/api/v1/member/getUserData";
 import { Suspense } from "react";
 import Loading from "../loading";
+import BlockElement from "@/app/components/BlockElement";
 
 export default async function Page() {
   return <Suspense fallback={<Loading />}><ProfileSettingsGate /></Suspense>
@@ -30,9 +31,9 @@ const ProfileSettingsGate = async () => {
   }
 
   return (
-    <div className="block-element with-border px-6 py-4 w-full">
+    <BlockElement className="px-6 py-4 w-full">
       <h1 className="text-xl font-bold mt-4 mb-2">Profile</h1>
       <GeneralFormPage userObject={userObject} />
-    </div>
+    </BlockElement>
   );
 }

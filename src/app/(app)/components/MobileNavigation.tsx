@@ -118,13 +118,13 @@ export default function MobileNavigation() {
     <>
       {expandHeaderHeight && <div className="fixed md:hidden left-0 top-0 w-full h-[52px] backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] z-[15]"></div>}
       {mobileMenu && (
-        <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] with-border with-rounded z-10 flex flex-col py-3 px-3 animate-fade-in-up">
+        <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl z-10 flex flex-col py-3 px-3 animate-fade-in-up">
           {user && !themeMenuMobile && !moreMenu && (
             <>
               <Link
                 href={"/member/" + user.username}
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row gap-4 w-full items-center active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded px-4 py-4 mb-2"
+                className="flex flex-row gap-4 w-full items-center active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl px-4 py-4 mb-2"
               >
                 <div className="w-12 h-12 relative block align-top rounded-full shrink-0">
                   <Image
@@ -138,7 +138,7 @@ export default function MobileNavigation() {
                   <span className="text-lg font-bold block">
                     {user.username}
                   </span>
-                  <p className="block text-sm line-clamp-1 text-color-secondary">
+                  <p className="block text-sm line-clamp-1 text-sp-gray-500 dark:text-sp-gray-400">
                     {user.quick_bio}
                   </p>
                 </div>
@@ -146,7 +146,7 @@ export default function MobileNavigation() {
               <Link
                 href="/notifications/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon icon={faBell} className="mx-3 w-6" />
                 <span>
@@ -161,14 +161,14 @@ export default function MobileNavigation() {
               <Link
                 href="/settings/profile/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon icon={faGear} className="mx-3 w-6" />
                 <span>Settings</span>
               </Link>
               <button
                 onClick={() => setMoreMenu(true)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon icon={faChevronRight} className="mx-3 w-6" />
                 <span>More</span>
@@ -179,7 +179,7 @@ export default function MobileNavigation() {
             <>
               <button
                 onClick={() => setMoreMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon icon={faChevronLeft} className="mx-3 w-6" />
                 <span>Back</span>
@@ -189,7 +189,7 @@ export default function MobileNavigation() {
                   setThemeMenuMobile(true);
                   setMoreMenu(false);
                 }}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
                 <span>Theme</span>
@@ -198,7 +198,7 @@ export default function MobileNavigation() {
                 <Link
                   href="/moderation/"
                   onClick={() => setMobileMenu(false)}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
+                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
                 >
                   <FontAwesomeIcon icon={faHammer} className="mx-3 w-6" />
                   <span>Moderation</span>
@@ -207,7 +207,7 @@ export default function MobileNavigation() {
               <Link
                 href="/blog/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon icon={faNewspaper} className="mx-3 w-6" />
                 <span>Blog</span>
@@ -215,7 +215,7 @@ export default function MobileNavigation() {
               <Link
                 href="/docs/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon icon={faCircleQuestion} className="mx-3 w-6" />
                 <span>About</span>
@@ -223,7 +223,7 @@ export default function MobileNavigation() {
               {user && (
                 <button
                   onClick={() => signOutWrapper()}
-                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
+                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
                 >
                   <FontAwesomeIcon
                     icon={faRightFromBracket}
@@ -241,14 +241,14 @@ export default function MobileNavigation() {
                   setThemeMenuMobile(false);
                   setMoreMenu(true);
                 }}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon icon={faChevronLeft} className="mx-3 w-6" />
                 <span>Back</span>
               </button>
               <button
                 onClick={() => setThemeState(null)}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded ${themeState === null ? "text-sp-blue-600" : "text-color-secondary"}`}
+                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl ${themeState === null ? "text-sp-blue-600" : "text-sp-gray-500 dark:text-sp-gray-400"}`}
               >
                 <FontAwesomeIcon
                   icon={faCircleHalfStroke}
@@ -258,14 +258,14 @@ export default function MobileNavigation() {
               </button>
               <button
                 onClick={() => setThemeState("light")}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded ${themeState === "light" ? "text-sp-blue-600" : "text-color-secondary"}`}
+                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl ${themeState === "light" ? "text-sp-blue-600" : "text-sp-gray-500 dark:text-sp-gray-400"}`}
               >
                 <FontAwesomeIcon icon={faLightbulb} className="mx-3 w-6" />
                 <span>Light</span>
               </button>
               <button
                 onClick={() => setThemeState("dark")}
-                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded ${themeState === "dark" ? "text-sp-blue-600" : "text-color-secondary"}`}
+                className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl ${themeState === "dark" ? "text-sp-blue-600" : "text-sp-gray-500 dark:text-sp-gray-400"}`}
               >
                 <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
                 <span>Dark</span>
@@ -277,14 +277,14 @@ export default function MobileNavigation() {
               <Link
                 href="/auth/"
                 onClick={() => setMobileMenu(false)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon icon={faRightToBracket} className="mx-3 w-6" />
                 <span>Log in</span>
               </Link>
               <button
                 onClick={() => setMoreMenu(true)}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 with-rounded text-color-secondary"
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon icon={faChevronRight} className="mx-3 w-6" />
                 <span>More</span>
@@ -295,14 +295,14 @@ export default function MobileNavigation() {
       )}
       <div className="fixed bottom-0 left-0 right-0 h-24 md:hidden z-10 bg-gradient-to-t from-black/10 to-transparent">
       </div>
-      <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] flex items-center with-border">
+      <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] flex items-center border border-sp-gray-200 dark:border-sp-gray-600">
         <Link
           href="/"
           onClick={() => {
             setMobileTab("home");
             setMobileMenu(false);
           }}
-          className={`${mobileTab === "home" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+          className={`${mobileTab === "home" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-sp-gray-500 dark:text-sp-gray-400"} flex-1 flex flex-col items-center`}
         >
           <FontAwesomeIcon
             icon={faHome}
@@ -318,7 +318,7 @@ export default function MobileNavigation() {
             setMobileTab("find");
             setMobileMenu(false);
           }}
-          className={`${mobileTab === "find" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+          className={`${mobileTab === "find" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-sp-gray-500 dark:text-sp-gray-400"} flex-1 flex flex-col items-center`}
         >
           <FontAwesomeIcon
             icon={faMagnifyingGlass}
@@ -337,7 +337,7 @@ export default function MobileNavigation() {
             setMobileTab("upload");
             setMobileMenu(false);
           }}
-          className={`${mobileTab === "upload" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+          className={`${mobileTab === "upload" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-sp-gray-500 dark:text-sp-gray-400"} flex-1 flex flex-col items-center`}
         >
           <FontAwesomeIcon
             icon={faPlus}
@@ -354,7 +354,7 @@ export default function MobileNavigation() {
               setThemeMenuMobile(false);
               setMoreMenu(false);
             }}
-            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-sp-gray-500 dark:text-sp-gray-400"} flex-1 flex flex-col items-center`}
           >
             <div
               className={`w-7 h-7 relative inline-block align-top rounded-full ${mobileTab === "menu" && "mt-1"}`}
@@ -382,7 +382,7 @@ export default function MobileNavigation() {
               setThemeMenuMobile(false);
               setMoreMenu(false);
             }}
-            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-sp-gray-500 dark:text-sp-gray-400"} flex-1 flex flex-col items-center`}
           >
             <FontAwesomeIcon
               icon={faUser}
@@ -399,9 +399,9 @@ export default function MobileNavigation() {
           </button>
         ) : (
           <div
-            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-color-secondary"} flex-1 flex flex-col items-center`}
+            className={`${mobileTab === "menu" ? "text-sp-gray-700 dark:text-sp-gray-300" : "text-sp-gray-500 dark:text-sp-gray-400"} flex-1 flex flex-col items-center`}
           >
-            <div className="w-7 h-7 rounded-full animate-pulse bg-sp-gray-300 dark:bg-sp-gray-700 with-border"></div>
+            <div className="w-7 h-7 rounded-full animate-pulse bg-sp-gray-300 dark:bg-sp-gray-700 border border-sp-gray-200 dark:border-sp-gray-600"></div>
           </div>
         )}
       </div>

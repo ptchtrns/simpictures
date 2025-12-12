@@ -35,7 +35,7 @@ const MenuViewList = ({
   return (
     <>
       <button
-        className="block lg:hidden w-full text-color-secondary text-left pt-3 pb-6"
+        className="block lg:hidden w-full text-sp-gray-500 dark:text-sp-gray-400 text-left pt-3 pb-6"
         onClick={() => setMenuOpen((prev) => !prev)}
       >
         <FontAwesomeIcon icon={faBars} className="text-sm" />
