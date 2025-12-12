@@ -22,7 +22,7 @@ export const CustomMDXComponents: MDXComponents = {
   ),
   p: ({ children }) => <p className="mb-4 mt-2 block">{children}</p>,
   code: ({ children }) => (
-    <code className="break-words whitespace-break-spaces">{children}</code>
+    <code className="wrap-break-word whitespace-break-spaces">{children}</code>
   ),
   blockquote: ({ children }) => (
     <blockquote className="mb-4 mt-2 block border-l-sp-gray-300 border-l-4 pl-4 py-0.5">
@@ -78,7 +78,7 @@ export const CustomMDComponents: Components = {
   ),
   p: ({ children }) => <p className="mb-4 mt-3 block">{children}</p>,
   code: ({ children }) => (
-    <code className="break-words whitespace-break-spaces">{children}</code>
+    <code className="wrap-break-word whitespace-break-spaces">{children}</code>
   ),
   blockquote: ({ children }) => (
     <blockquote className="mb-4 mt-2 block border-l-sp-gray-300 border-l-4 pl-4">

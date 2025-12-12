@@ -32,7 +32,7 @@ export default function Radio({
           relative w-6 h-6 inline-block mr-2 shrink-0 rounded-full border border-sp-gray-200 dark:border-sp-gray-600
           transition duration-100 ease-in-out
           ${checked ? 'border-sp-blue-500 bg-sp-blue-400' : ''}
-          ${red ? '!border-sp-red-400' : ''}
+          ${red ? 'border-sp-red-400!' : ''}
           flex items-center justify-center
         `}
       >

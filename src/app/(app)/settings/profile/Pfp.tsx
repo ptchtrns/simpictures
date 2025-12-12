@@ -293,7 +293,7 @@ const PfpPart = forwardRef(
           closeOnOutsideClick
         >
           <span className="text-2xl font-bold mb-6">Crop the image</span>
-          <div className="relative w-full flex-grow rounded-2xl overflow-hidden">
+          <div className="relative w-full grow rounded-2xl overflow-hidden">
             <Cropper
               image={cropPfpSrc}
               crop={crop}

@@ -304,7 +304,7 @@ export default function MetadataPart() {
   };
 
   return (
-    <div className="px-6 sm:px-12 py-8 !overflow-visible">
+    <div className="px-6 sm:px-12 py-8 overflow-visible!">
       <div className={`w-full relative mb-4`} style={{ aspectRatio: ratio }}>
         {croppedImagePreviewURL && (
           <Image

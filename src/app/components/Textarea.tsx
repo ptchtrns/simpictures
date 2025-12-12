@@ -66,7 +66,7 @@ export default function Textarea({
           color="#5E5E5E"
         />
         <textarea
-          className={`pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full outline-none border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400 rounded-xl bg-sp-gray-100 dark:bg-sp-gray-700 overflow-auto min-h-18 ${message && "border-sp-red-400 hover:border-sp-red-400"}`}
+          className={`pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400 rounded-xl bg-sp-gray-100 dark:bg-sp-gray-700 overflow-auto min-h-18 ${message && "border-sp-red-400 hover:border-sp-red-400"}`}
           placeholder={placeholder}
           rows={rows}
           name={name}

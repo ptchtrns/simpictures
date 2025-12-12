@@ -206,7 +206,7 @@ const HighlightedSlider = () => {
       <div {...swipeHandlers}>
         <div className={`relative`} ref={sliderRef}>
           <button
-            className="absolute left-0 top-0 pl-4 md:pl-8 pr-16 md:pr-36 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-r from-black/25 to-transparent rounded-xl"
+            className="absolute left-0 top-0 pl-4 md:pl-8 pr-16 md:pr-36 z-5 opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-linear-to-r from-black/25 to-transparent rounded-xl"
             style={{ height: highlightedPictureHeight }}
             onClick={() => {
               const newIndex =
@@ -236,7 +236,7 @@ const HighlightedSlider = () => {
                     <div
                       id={`highlighted-picture-${index}`}
                       key={`highlighted-picture-${index}`}
-                      className="flex-shrink-0 w-full"
+                      className="shrink-0 w-full"
                       ref={(el) => {
                         highlightedRefs.current[index] = el;
                       }}
@@ -341,7 +341,7 @@ const HighlightedSlider = () => {
               )
             ) : (
               <BlockElement className="w-full">
-                <SkeletonElement className="w-full aspect-[16/9] rounded-[11px]" />
+                <SkeletonElement className="w-full aspect-video rounded-[11px]" />
                 <div className="p-4 flex flex-col gap-2">
                   <SkeletonElement className="h-5 max-w-full w-36" />
                   <SkeletonElement className="h-4 max-w-full w-56" />
@@ -350,7 +350,7 @@ const HighlightedSlider = () => {
             )}
           </div>
           <button
-            className="absolute right-0 top-0 pr-4 md:pr-8 pl-16 md:pl-36 z-[5] opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-gradient-to-l from-black/25 to-transparent rounded-xl"
+            className="absolute right-0 top-0 pr-4 md:pr-8 pl-16 md:pl-36 z-5 opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-linear-to-l from-black/25 to-transparent rounded-xl"
             style={{ height: highlightedPictureHeight }}
             onClick={() => {
               const newIndex =

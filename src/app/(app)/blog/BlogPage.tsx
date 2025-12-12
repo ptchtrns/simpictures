@@ -82,7 +82,7 @@ const BlogPost = () => {
                     className="flex flex-col"
                   >
                     <div
-                      className="relative rounded-xl overflow-hidden flex-shrink-0"
+                      className="relative rounded-xl overflow-hidden shrink-0"
                       style={{ aspectRatio: "1.91/1" }}
                     >
                       <Image src={article.image_url} alt={article.title} fill />

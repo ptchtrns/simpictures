@@ -126,7 +126,7 @@ export default function PicturePreviewView({
         {!loading && data ? (
           <>
             {cancelled ? (
-              <SkeletonElement className="w-full aspect-[16/9] rounded-[11px]" />
+              <SkeletonElement className="w-full aspect-video rounded-[11px]" />
             ) : (
               <ImageDisplay
                 image={data.image}
@@ -140,7 +140,7 @@ export default function PicturePreviewView({
               <div className="px-6 py-4">
                 <div className="relative">
                   {!cancelled && (
-                    <div className="flex has-[>_:nth-child(2)>_:nth-child(2)]:flex-col has-[>_:nth-child(2)>_:nth-child(2)]:sm:flex-row flex-row sm:flex-row">
+                    <div className="flex has-[>_:nth-child(2)>_:nth-child(2)]:flex-col sm:has-[>_:nth-child(2)>_:nth-child(2)]:flex-row flex-row sm:flex-row">
                       {/* flex-row only when there is more than 1 child in the second child and on sm screens */}
                       <div className="w-full">
                         <Link
@@ -171,7 +171,7 @@ export default function PicturePreviewView({
                           </div>
                         </Link>
                       </div>
-                      <div className="flex flex-row w-full has-[>_:nth-child(2)]:mt-4 has-[>_:nth-child(2)]:sm:mt-0 sm:my-0 justify-end has-[>_:nth-child(2)]:justify-between has-[>_:nth-child(2)]:sm:justify-end sm:justify-end gap-4">
+                      <div className="flex flex-row w-full has-[>_:nth-child(2)]:mt-4 sm:has-[>_:nth-child(2)]:mt-0 sm:my-0 justify-end has-[>_:nth-child(2)]:justify-between sm:has-[>_:nth-child(2)]:justify-end sm:justify-end gap-4">
                         {!cancelled && (
                           <>
                             {data.moderation_status !== "rejected" && (

@@ -31,7 +31,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
           setCurrentPictureUuid(data.preview_uuid);
         }
       }}
-      className={`block w-full bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible outline-none border ${data.moderation_status === "rejected" ? "border-sp-red-400" : "border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500"} group focus-visible:ring-4`}
+      className={`block w-full bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible outline-hidden border ${data.moderation_status === "rejected" ? "border-sp-red-400" : "border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500"} group focus-visible:ring-4`}
       data-id={data.id}
     >
       <div className="overflow-hidden rounded-[11px]">
@@ -41,7 +41,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
           aspectRatio={data.aspect_ratio}
           previewHash={dataURL}
           quality={5}
-          className="group-hover:scale-[101%] transition-all duration-[400ms] ease-out"
+          className="group-hover:scale-[101%] transition-all duration-400 ease-out"
         />
       </div>
       <div className="flex items-center gap-2 px-3 p-1">

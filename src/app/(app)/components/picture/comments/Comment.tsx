@@ -143,7 +143,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                     icon={!isLiked ? regularFaHeart : faHeart}
                     onClick={() => handleLikeClick.current?.()}
                     className={
-                      isLiked ? "!text-sp-red-400" : "hover:!text-sp-red-400"
+                      isLiked ? "text-sp-red-400!" : "hover:text-sp-red-400!"
                     }
                   />
                 ) : (

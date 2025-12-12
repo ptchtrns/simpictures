@@ -127,10 +127,10 @@ const MemberSkeleton = () => {
           className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[11px] overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500`}
         >
           <div
-            className={`absolute inset-0 bg-gradient-to-t z-[2] from-black/20 via-transparent`}
+            className={`absolute inset-0 bg-linear-to-t z-2 from-black/20 via-transparent`}
           ></div>
         </div>
-        <div className="absolute bottom-[-50px] flex items-center text-white w-full px-8 z-[5]">
+        <div className="absolute bottom-[-50px] flex items-center text-white w-full px-8 z-5">
           <div className="w-[125px] h-[125px] lg:w-[200px] lg:h-[200px] relative inline-block align-top mx-auto lg:ml-0 lg:mr-6">
             <SkeletonElement className="border-8 border-sp-gray-100 dark:border-sp-gray-700 rounded-full w-full h-full" />
           </div>

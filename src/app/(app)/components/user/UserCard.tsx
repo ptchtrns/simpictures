@@ -27,7 +27,7 @@ export const UserCard = ({
       className={`${className}`}
     >
       <BlockElement className="p-6 flex xl:flex-col flex-row gap-4 md:gap-6 items-center xl:items-baseline h-[160px] xl:h-auto">
-        <div className="w-[110px] h-[110px] xl:w-[140px] xl:h-[140px] relative inline-block align-top flex-shrink-0">
+        <div className="w-[110px] h-[110px] xl:w-[140px] xl:h-[140px] relative inline-block align-top shrink-0">
           <Image
             {...pfpWithPreview(pfp, previewHash)}
             fill
@@ -75,7 +75,7 @@ export const VerticalUserCard = ({
     <Link
       href={`/member/${username}`}
     >
-      <div className="flex-shrink-0 grow">
+      <div className="shrink-0 grow">
         <div className="w-[140px] h-[140px] relative inline-block">
           <Image
             {...pfpWithPreview(pfp, previewHash)}

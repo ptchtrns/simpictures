@@ -80,7 +80,7 @@ const BlogPost = async ({
           />
         </div>
         <div className="flex flex-col md:flex-row mt-4 align-top">
-          <div className="w-48 xl:w-64 flex-shrink-0 block">
+          <div className="w-48 xl:w-64 shrink-0 block">
             <Link
               href={
                 "/member/" + article.author_username
@@ -135,7 +135,7 @@ const BlogPost = async ({
         </div>
         <Link
           href={"/"}
-          className="bg-gradient-to-l dark:bg-gradient-to-r from-sp-blue-600 via-sp-blue-300 to-sp-blue-100 p-8 mt-8 block rounded-xl"
+          className="bg-linear-to-l dark:bg-linear-to-r from-sp-blue-600 via-sp-blue-300 to-sp-blue-100 p-8 mt-8 block rounded-xl"
         >
           <h2 className="font-extrabold">Discover SimPictures</h2>
           <p className="mt-2">The perfect place for your screenshots</p>
@@ -163,7 +163,7 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
             <div key={article.uuid}>
               <Link href={"/blog/" + article.slug} className="block">
                 <div
-                  className="w-full relative rounded-lg overflow-hidden flex-shrink-0"
+                  className="w-full relative rounded-lg overflow-hidden shrink-0"
                   style={{ aspectRatio: "1.91/1" }}
                 >
                   <Image src={article.image_url} fill alt={article.summary} />

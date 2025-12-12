@@ -175,7 +175,7 @@ const ImageFullscreen = ({
         {fullscreen && (
         <TransformWrapper minScale={initialScale} initialScale={initialScale}>
           <motion.div
-            className="simpictures-modal fixed top-4 right-4 z-[25] flex items-center gap-2"
+            className="simpictures-modal fixed top-4 right-4 z-25 flex items-center gap-2"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -186,7 +186,7 @@ const ImageFullscreen = ({
           </motion.div>
           <motion.div
             ref={bgRef}
-            className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg z-[20] flex justify-center items-center overflow-hidden select-none`}
+            className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg z-20 flex justify-center items-center overflow-hidden select-none`}
             style={{ cursor: isDragging ? "grabbing" : "grab" }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}

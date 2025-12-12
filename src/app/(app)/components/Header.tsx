@@ -151,7 +151,7 @@ export default function Header() {
   return (
     <>
       <header
-        className={`w-full hidden md:block py-2.5 fixed top-0 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] x-10 z-[15] px-1.5 sm:px-12 xl:px-48 2xl:px-56 ${expandHeaderHeight ? "h-[114px]" : ""}`}
+        className={`w-full hidden md:block py-2.5 fixed top-0 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 x-10 z-15 px-1.5 sm:px-12 xl:px-48 2xl:px-56 ${expandHeaderHeight ? "h-[114px]" : ""}`}
       >
         {expandHeaderHeight && (
           <div className="fixed left-0 right-0 top-[62px] border-b border-sp-gray-200 dark:border-sp-gray-600" />
@@ -287,7 +287,7 @@ export default function Header() {
         ref={notificationMenuRef}
       >
         <div
-          className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl overflow-hidden top-16 right-0 h-96 overflow-y-scroll [&::-webkit-scrollbar]:bg-transparent [&::-webkit-scrollbar]:rounded-xl [&::-webkit-scrollbar]:w-1.5 [&::-webkit-thumb]:bg-sp-gray-300 [&::-webkit-thumb]:dark:bg-sp-gray-500 [&::-webkit-thumb]:rounded-xl ${notifications && notifications.length != 0 && "bg-gradient-to-t from-black/5 to-20% to-transparent"}`}
+          className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl overflow-hidden top-16 right-0 h-96 overflow-y-scroll [&::-webkit-scrollbar]:bg-transparent [&::-webkit-scrollbar]:rounded-xl [&::-webkit-scrollbar]:w-1.5 [&::-webkit-thumb]:bg-sp-gray-300 dark:[&::-webkit-thumb]:bg-sp-gray-500 [&::-webkit-thumb]:rounded-xl ${notifications && notifications.length != 0 && "bg-linear-to-t from-black/5 to-20% to-transparent"}`}
         >
           <div className="mx-4 my-3 flex items-center gap-2">
             <div className="grow">
@@ -303,7 +303,7 @@ export default function Header() {
               <SmallRoundedButton
                 icon={faEye}
                 onClick={readNotificationsHandler}
-                className="!bg-transparent"
+                className="bg-transparent!"
               />
             ) : (
               <SmallLoadingAnimationCircle />
@@ -311,7 +311,7 @@ export default function Header() {
             <SmallRoundedButtonLink
               icon={faGear}
               href="/settings/notifications/"
-              className="!bg-transparent"
+              className="bg-transparent!"
               onClick={() => setNotificationsMenu(false)}
             />
           </div>
@@ -447,21 +447,21 @@ export default function Header() {
                     onClick={() => setThemeState(null)}
                     icon={faCircleHalfStroke}
                     text={"System preference"}
-                    className={`${themeState === null && "!text-sp-blue-600"}`}
+                    className={`${themeState === null && "text-sp-blue-600!"}`}
                   />
                   <StyledDropdownMenuButtonOption
                     showMenu={showUserMenu}
                     onClick={() => setThemeState("light")}
                     icon={faLightbulb}
                     text={"Light"}
-                    className={`${themeState === "light" && "!text-sp-blue-600"}`}
+                    className={`${themeState === "light" && "text-sp-blue-600!"}`}
                   />
                   <StyledDropdownMenuButtonOption
                     showMenu={showUserMenu}
                     onClick={() => setThemeState("dark")}
                     icon={faMoon}
                     text={"Dark"}
-                    className={`${themeState === "dark" && "!text-sp-blue-600"}`}
+                    className={`${themeState === "dark" && "text-sp-blue-600!"}`}
                   />
                 </>
               )}

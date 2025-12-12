@@ -14,7 +14,7 @@ const variantClasses: Record<"neutral" | "blue" | "green" | "red", string> = {
     bg-sp-blue-400 text-white
     hover:bg-sp-blue-500
     active:bg-sp-blue-500
-    [aria-disabled="true"]:bg-sp-blue-300 !cursor-default
+    [aria-disabled="true"]:bg-sp-blue-300 cursor-default!
     rounded-xl
   `,
   green: `

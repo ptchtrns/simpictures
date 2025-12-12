@@ -140,7 +140,7 @@ const VatsimSlider = ({
                   key={index}
                   className="flex flex-col items-start gap-1 text-left"
                 >
-                  <SkeletonElement className="w-full mb-2 aspect-[16/9]" />
+                  <SkeletonElement className="w-full mb-2 aspect-video" />
                   <SkeletonElement className="h-6 w-3/4" />
                   <SkeletonElement className="h-4 w-1/2 mt-1" />
                 </div>

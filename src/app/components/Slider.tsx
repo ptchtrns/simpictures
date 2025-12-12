@@ -23,9 +23,9 @@ const Slider = ({
 
   return (
     <div className="flex flex-col w-48">
-      <div className="relative w-full h-2 bg-sp-gray-400 rounded mt-1">
+      <div className="relative w-full h-2 bg-sp-gray-400 rounded-sm mt-1">
         <div
-          className="absolute h-2 bg-sp-blue-600 rounded"
+          className="absolute h-2 bg-sp-blue-600 rounded-sm"
           style={{ width: `${fillPercentage}%` }}
         />
         {/* more styles in globals.css at input[type='range']::-webkit-slider-thumb */}

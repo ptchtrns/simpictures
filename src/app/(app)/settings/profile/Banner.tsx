@@ -361,7 +361,7 @@ const BannerPart = forwardRef(
                   onClick={pickColorClick}
                 />
                 <BlockElement
-                  className={`absolute p-4 z-[5] ${
+                  className={`absolute p-4 z-5 ${
                     showPickColor ? "" : "hidden"
                   }`}
                   id="pickColor"
@@ -376,7 +376,7 @@ const BannerPart = forwardRef(
                     <HexColorInput
                       color={color}
                       onChange={setColor}
-                      className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full outline-none border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl"
+                      className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl"
                     />
                     <FontAwesomeIcon
                       icon={faPalette}
@@ -449,7 +449,7 @@ const BannerPart = forwardRef(
           closeOnOutsideClick
         >
           <span className="text-2xl font-bold mb-6">Crop the image</span>
-          <div className="relative w-full flex-grow rounded-2xl overflow-hidden">
+          <div className="relative w-full grow rounded-2xl overflow-hidden">
             <Cropper
               image={cropBannerSrc}
               crop={crop}

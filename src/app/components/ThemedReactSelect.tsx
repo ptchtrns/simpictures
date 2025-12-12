@@ -61,7 +61,7 @@ export default function ThemedReactSelect({
       <div className="block relative">
         <FontAwesomeIcon
           icon={icon}
-          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-[2] text-xs"
+          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-2 text-xs"
           color="#5E5E5E"
         />
         <ReactSelect
@@ -71,15 +71,15 @@ export default function ThemedReactSelect({
             control: (state) =>
               twMerge(
                 clsx(
-                  "pl-10 pr-3 py-2 w-full rounded-xl bg-sp-gray-100 dark:bg-sp-gray-700 dark:text-sp-gray-100 outline-none border",
+                  "pl-10 pr-3 py-2 w-full rounded-xl bg-sp-gray-100 dark:bg-sp-gray-700 dark:text-sp-gray-100 outline-hidden border",
                   "border-sp-gray-200 dark:border-sp-gray-600",
-                  message && "!border-sp-red-400 hover:!border-sp-red-400",
-                  state.menuIsOpen && "!rounded-b-none hover:!cursor-text",
-                  state.isFocused && "outline-none border border-sp-gray-300 dark:border-sp-gray-400"
+                  message && "border-sp-red-400! hover:border-sp-red-400!",
+                  state.menuIsOpen && "rounded-b-none! hover:cursor-text!",
+                  state.isFocused && "outline-hidden border border-sp-gray-300 dark:border-sp-gray-400"
                 )
               ),
             menu: () =>
-              "bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible !rounded-t-none !border-t-0 !border !border-sp-gray-300 !dark:border-sp-gray-400",
+              "bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible rounded-t-none! border-t-0! border! border-sp-gray-300! !dark:border-sp-gray-400",
             option: () =>
               "px-4 py-2 dark:hover:bg-sp-gray-500 hover:bg-sp-gray-200 rounded-xl",
           }}

@@ -108,7 +108,7 @@ const Input =
           />
           <input
             ref={ref}
-            className={`pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full rounded-xl ${contrast ? "bg-white dark:bg-sp-gray-700" : "bg-sp-gray-100 dark:bg-sp-gray-700"} outline-none border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400 ${message && "border-sp-red-400 hover:border-sp-red-400"} ${className}`} // className={`pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full ${state?.username !== '' ? 'border-sp-red-400 hover:border-sp-red-400' : ''}`}
+            className={`pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full rounded-xl ${contrast ? "bg-white dark:bg-sp-gray-700" : "bg-sp-gray-100 dark:bg-sp-gray-700"} outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400 ${message && "border-sp-red-400 hover:border-sp-red-400"} ${className}`} // className={`pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full ${state?.username !== '' ? 'border-sp-red-400 hover:border-sp-red-400' : ''}`}
             type={type}
             placeholder={placeholder}
             id={id}

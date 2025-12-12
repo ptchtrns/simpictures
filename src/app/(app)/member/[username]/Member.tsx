@@ -146,7 +146,7 @@ const Member = ({
                 }
               >
                 <div
-                  className={`absolute inset-0 bg-gradient-to-t z-[2] ${isBannerColor(userObject.banner) ? "from-black/20" : "from-black/30"} via-transparent`}
+                  className={`absolute inset-0 bg-linear-to-t z-2 ${isBannerColor(userObject.banner) ? "from-black/20" : "from-black/30"} via-transparent`}
                 ></div>
                 {!isBannerColor(userObject.banner) && (
                   <Image
@@ -162,8 +162,8 @@ const Member = ({
                   />
                 )}
               </div>
-              <div className="absolute bottom-[-50px] flex items-center text-white w-full px-8 z-[5]">
-                <div className="w-[125px] h-[125px] lg:w-[200px] lg:h-[200px] relative inline-block align-top mx-auto lg:ml-0 lg:mr-6">
+              <div className="absolute -bottom-12.5 flex items-center text-white w-full px-8 z-5">
+                <div className="w-31.25 h-31.25 lg:w-50 lg:h-50 relative inline-block align-top mx-auto lg:ml-0 lg:mr-6">
                   <Image
                     {...pfpWithPreview(
                       userObject.pfp,
@@ -183,7 +183,7 @@ const Member = ({
                 </div>
               </div>
             </div>
-            <div className="flex z-[5] gap-4 px-3 sm:px-6 my-4 relative justify-end">
+            <div className="flex z-5 gap-4 px-3 sm:px-6 my-4 relative justify-end">
               {sameUserMode && (
                 <Link href="/settings" className="hidden md:flex items-center cursor-pointer group gap-1">
                   <RoundedButtonDiv icon={faPen} />

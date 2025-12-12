@@ -479,11 +479,11 @@ export default function PictureView({
                         <div className="flex items-center cursor-pointer gap-1">
                           <RoundedButton
                             icon={!isLiked ? regularFaHeart : faHeart}
-                            className={`${isLiked ? "!text-sp-red-400" : "hover:!text-sp-red-400"}`}
+                            className={`${isLiked ? "text-sp-red-400!" : "hover:text-sp-red-400!"}`}
                             onClick={() => handleLikeClick.current?.()}
                           />
                           <span
-                            className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring"
+                            className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring-3"
                             onClick={() => setLikesModal(true)}
                             tabIndex={0}
                           >

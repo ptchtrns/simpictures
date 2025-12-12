@@ -29,7 +29,7 @@ const MemberTabs = () => {
     <>
       <div ref={ref} />
       <div
-        className={`sticky left-0 right-0 top-0 md:top-[62px] ${isSticky ? "z-[15]" : ""}`}
+        className={`sticky left-0 right-0 top-0 md:top-[62px] ${isSticky ? "z-15" : ""}`}
       >
         <Tabs className={`mb-2`} gap={6}>
           <Tab
@@ -64,7 +64,7 @@ const MemberTabs = () => {
               Unpublished
             </Tab>
           )}
-          <div className="flex-grow"></div>
+          <div className="grow"></div>
           <Tab
             onClick={() => setListStyle("masonry")}
             active={listStyle === "masonry"}

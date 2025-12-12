@@ -7,7 +7,7 @@ export default function HeaderSkeleton() {
     return (
         <>
         {/* Desktop header skeleton */}
-        <header className="hidden md:flex fixed top-0 left-0 right-0 z-20 items-center py-3 px-12 xl:px-48 2xl:px-56 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92]">
+        <header className="hidden md:flex fixed top-0 left-0 right-0 z-20 items-center py-3 px-12 xl:px-48 2xl:px-56 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92">
             <div className="flex items-center w-full max-w-[1300px] mx-auto">
                 <div className="flex items-center gap-2 grow">
                 <div className="w-10 h-10 bg-sp-gray-300 dark:bg-sp-gray-700 rounded-md animate-pulse" />
@@ -26,7 +26,7 @@ export default function HeaderSkeleton() {
         </header>
 
         {/* Mobile bottom navigation skeleton */}
-        <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] flex items-center border border-sp-gray-200 dark:border-sp-gray-600">
+        <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 flex items-center border border-sp-gray-200 dark:border-sp-gray-600">
             <div className="flex-1 flex flex-col items-center text-sp-gray-500 dark:text-sp-gray-400">
             <FontAwesomeIcon icon={faHome} className="text-lg opacity-50" />
             </div>

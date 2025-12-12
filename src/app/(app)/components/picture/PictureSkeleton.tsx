@@ -20,7 +20,7 @@ export default function PictureSkeleton({
           previewHash={previewHash}
         />
       ) : (
-        <SkeletonElement className="w-full aspect-[16/9] rounded-[11px]" />
+        <SkeletonElement className="w-full aspect-video rounded-[11px]" />
       )}
       <div>
         <div className="px-6 py-4 grid lg:grid-cols-2 2xl:grid-cols-3 gap-4">

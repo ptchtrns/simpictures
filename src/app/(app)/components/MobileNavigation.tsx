@@ -116,9 +116,9 @@ export default function MobileNavigation() {
 
   return (
     <>
-      {expandHeaderHeight && <div className="fixed md:hidden left-0 top-0 w-full h-[52px] backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] z-[15]"></div>}
+      {expandHeaderHeight && <div className="fixed md:hidden left-0 top-0 w-full h-[52px] backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 z-15"></div>}
       {mobileMenu && (
-        <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl z-10 flex flex-col py-3 px-3 animate-fade-in-up">
+        <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl z-10 flex flex-col py-3 px-3 animate-fade-in-up">
           {user && !themeMenuMobile && !moreMenu && (
             <>
               <Link
@@ -293,9 +293,9 @@ export default function MobileNavigation() {
           )}
         </div>
       )}
-      <div className="fixed bottom-0 left-0 right-0 h-24 md:hidden z-10 bg-gradient-to-t from-black/10 to-transparent">
+      <div className="fixed bottom-0 left-0 right-0 h-24 md:hidden z-10 bg-linear-to-t from-black/10 to-transparent">
       </div>
-      <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/[.92] dark:bg-sp-gray-900/[.92] flex items-center border border-sp-gray-200 dark:border-sp-gray-600">
+      <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 flex items-center border border-sp-gray-200 dark:border-sp-gray-600">
         <Link
           href="/"
           onClick={() => {
@@ -309,7 +309,7 @@ export default function MobileNavigation() {
             className={`block text-lg ${mobileTab === "home" && "mt-1"}`}
           />
           {mobileTab === "home" && (
-            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
+            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded-sm w-3"></span>
           )}
         </Link>
         <Link
@@ -325,7 +325,7 @@ export default function MobileNavigation() {
             className={`block text-lg ${mobileTab === "find" && "mt-1"}`}
           />
           {mobileTab === "find" && (
-            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
+            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded-sm w-3"></span>
           )}
         </Link>
         <Link
@@ -344,7 +344,7 @@ export default function MobileNavigation() {
             className={`block text-xl ${mobileTab === "upload" && "mt-1"}`}
           />
           {mobileTab === "upload" && (
-            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
+            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded-sm w-3"></span>
           )}
         </Link>
         {user ? (
@@ -372,7 +372,7 @@ export default function MobileNavigation() {
               )}
             </div>
             {mobileTab === "menu" && (
-              <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
+              <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded-sm w-3"></span>
             )}
           </button>
         ) : user === null ? (
@@ -394,7 +394,7 @@ export default function MobileNavigation() {
               </div>
             )}
             {mobileTab === "menu" && (
-              <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded w-3"></span>
+              <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded-sm w-3"></span>
             )}
           </button>
         ) : (

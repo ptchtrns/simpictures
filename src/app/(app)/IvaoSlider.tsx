@@ -147,7 +147,7 @@ const IvaoSlider = ({
                   key={index}
                   className="flex flex-col items-start gap-1 text-left"
                 >
-                  <SkeletonElement className="w-full mb-2 aspect-[16/9]" />
+                  <SkeletonElement className="w-full mb-2 aspect-video" />
                   <SkeletonElement className="h-6 w-3/4" />
                   <SkeletonElement className="h-4 w-1/2 mt-1" />
                 </div>
@@ -164,7 +164,7 @@ const IvaoSlider = ({
                     className="flex flex-col items-start gap-1 text-left"
                   >
                     <div
-                      className="rounded-xl w-full mb-2 relative overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500 aspect-[16/9]"
+                      className="rounded-xl w-full mb-2 relative overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500 aspect-video"
                     >
                       <Image
                         key={"ivao-event-image-" + index}

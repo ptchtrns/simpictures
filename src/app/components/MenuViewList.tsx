@@ -42,7 +42,7 @@ const MenuViewList = ({
         &nbsp;&nbsp;&nbsp;{currentPage}
       </button>
       <div
-        className={`${menuOpen ? "block" : "hidden lg:block"} lg:fixed w-80 flex-shrink-0 lg:pl-0 lg:pr-6 pb-6 lg:mt-12`}
+        className={`${menuOpen ? "block" : "hidden lg:block"} lg:fixed w-80 shrink-0 lg:pl-0 lg:pr-6 pb-6 lg:mt-12`}
       >
         {children}
       </div>

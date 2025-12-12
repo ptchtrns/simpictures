@@ -54,7 +54,7 @@ export default function Select({
       <div className={`relative ${className}`}>
         <select
           name={name}
-          className={`appearance-none pl-3 pr-3 py-2 rounded-xl border-sp-gray-200 dark:border-sp-gray-500 border w-full outline-none focus:border-sp-gray-300 dark:focus:border-sp-gray-400 ${message && "border-sp-red-400 hover:border-sp-red-400"} ${
+          className={`appearance-none pl-3 pr-3 py-2 rounded-xl border-sp-gray-200 dark:border-sp-gray-500 border w-full outline-hidden focus:border-sp-gray-300 dark:focus:border-sp-gray-400 ${message && "border-sp-red-400 hover:border-sp-red-400"} ${
             contrast ? "bg-white dark:bg-sp-gray-700" : "bg-sp-gray-100 dark:bg-sp-gray-700"
           }`}
           onChange={handleSelectChange}
