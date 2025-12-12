@@ -1,8 +1,7 @@
 "use client";
 
-import React, {
+import {
   Dispatch,
-  forwardRef,
   MouseEvent,
   ReactNode,
   Ref,
@@ -17,7 +16,7 @@ export const StyledDropwdownMenu = (
   {
     children,
     showMenu,
-    setShowMenu,
+    setShowMenu, // eslint-disable-line @typescript-eslint/no-unused-vars
     ref
   }: {
     children: ReactNode;

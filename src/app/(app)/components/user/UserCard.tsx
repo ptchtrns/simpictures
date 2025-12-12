@@ -62,7 +62,7 @@ export const VerticalUserCard = ({
   previewHash,
   shortBio,
   joined,
-  className,
+  className, // eslint-disable-line @typescript-eslint/no-unused-vars
 }: {
   username: string;
   pfp: string;

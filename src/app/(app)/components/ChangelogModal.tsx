@@ -1,7 +1,7 @@
 "use client";
 
 import Modal from "@/app/components/Modal";
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "./AuthWrapper";
 import Changelog from "./Changelog";
 import { Button } from "@/app/components/Button";
@@ -10,32 +10,45 @@ import viewChangelog from "@/app/actions/user/viewChangelog";
 
 const ChangelogModal = () => {
     const { user } = useContext(AuthContext);
-    const [changelogViewed, setChangelogViewed] = useState(true);
-    const [changelogModal, setChangelogModal] = useState(false);
-    // If changelog is not viewed, show changelog modal
+    const hasMarkedViewed = useRef(false);
+    const [manuallyDismissed, setManuallyDismissed] = useState(false);
+
+    // Derive whether modal should be open
+    const isOpen = Boolean(
+        user && 
+        !user.changelog_viewed && 
+        !manuallyDismissed
+    );
+
+    // Call viewChangelog when modal should be shown
     useEffect(() => {
-        if (!changelogViewed) setChangelogModal(true);
-    }, [changelogViewed]);
-    // if changelog is not viewed, set value to false
-    useEffect(() => {
-        if (user && !user.changelog_viewed) setChangelogViewed(false);
-    }, [user]);
-    // Once changelog is viewed, send a request to change set the changelog_viewed to true
-    useEffect(() => {
-        if (changelogViewed === false && changelogModal === true) viewChangelog();
-    }, [changelogViewed, changelogModal]);
+        if (isOpen && !hasMarkedViewed.current) {
+            viewChangelog();
+            hasMarkedViewed.current = true;
+        }
+    }, [isOpen]);
+
+    const handleClose = useCallback(() => {
+        setManuallyDismissed(true);
+    }, []);
+
+    // Don't render if user hasn't loaded yet
+    if (!user) {
+        return null;
+    }
+
     return (
-        <Modal isOpen={changelogModal} setIsOpen={setChangelogModal}>
-            <Changelog closeModal={() => setChangelogModal(false)} />
-            <Button
-                text="Awesome!"
-                icon={faCheck}
-                onClick={() => setChangelogModal(false)}
-                variant="green"
-                className="mt-4"
-            />
+        <Modal isOpen={isOpen} setIsOpen={handleClose}>
+        <Changelog closeModal={handleClose} />
+        <Button
+            text="Awesome!"
+            icon={faCheck}
+            onClick={handleClose}
+            variant="green"
+            className="mt-4"
+        />
         </Modal>
-    )
-}
+    );
+};
 
 export default ChangelogModal;

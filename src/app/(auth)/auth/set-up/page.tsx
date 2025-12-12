@@ -1,6 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAngleRight, faSliders } from "@fortawesome/free-solid-svg-icons";
-import Link from "next/link";
 import { Metadata } from "next";
 import NotificationsForm from "@/app/(app)/settings/notifications/NotificationsForm";
 import { redirect } from "next/navigation";

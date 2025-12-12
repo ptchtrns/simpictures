@@ -66,10 +66,6 @@ export default function Header() {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
-  useClickOutside(() => {
-    setShowUserMenu(false);
-    setThemeMenu(false);
-  }, [menuButtonRef, menuRef]);
   const notificationMenuButtonRef = useRef(null);
   const notificationMenuRef = useRef(null);
   useClickOutside(
@@ -84,11 +80,15 @@ export default function Header() {
   const [themeMenu, setThemeMenu] = useState(false);
   const [notificationsMenu, setNotificationsMenu] = useState(false);
   const { notifications, setNotifications, notificationCount } =
-    useContext(NotificationContext);
+  useContext(NotificationContext);
   const { themeState, setThemeState, expandHeaderHeight } = useContext(ThemeContext);
   const { user } = useContext(AuthContext);
   const [notificationsReadPending, setNotificationsReadPending] =
-    useState(false);
+  useState(false);
+  useClickOutside(() => {
+    setShowUserMenu(false);
+    setThemeMenu(false);
+  }, [menuButtonRef, menuRef]);
 
   const { setGlobalLoadingWrapper } = useContext(GlobalLoadingContext);
 

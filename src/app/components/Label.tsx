@@ -6,6 +6,7 @@ export const LabelDiv = ({text, className, ...rest}: {text: string, className?: 
     return (
         <div
             className={twMerge(clsx("inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm", className))}
+            {...rest}
         >
             {text}
         </div>
