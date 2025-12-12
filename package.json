@@ -42,7 +42,7 @@
     "jsonwebtoken": "^9.0.2",
     "marked-react": "^3.0.0",
     "mongoose": "^8.0.0",
-    "next": "^16.0.8",
+    "next": "^16.0.10",
     "next-mdx-remote-client": "^2.1.2",
     "nextjs-toploader": "^3.8.16",
     "pino": "^10.1.0",
