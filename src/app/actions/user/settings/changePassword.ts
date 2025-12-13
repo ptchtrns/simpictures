@@ -8,11 +8,12 @@ import handleValidationError from "@/lib/handleValidationError";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import resetFields from "@/lib/resetFields";
 
-type ChangePasswordState = {
+export type ChangePasswordState = {
   oldPassword: string;
   newPassword: string;
   repeatNewPassword: string;
-  result: string;
+  error: string;
+  message: string;
 };
 
 export default async function changePassword(
@@ -30,7 +31,7 @@ export default async function changePassword(
   const client = await pgConnect();
 
   if (!user) {
-    newState.result = "You are not authorized to perform this action.";
+    newState.error = "You are not authorized to perform this action.";
     return { ...newState };
   }
 
@@ -69,7 +70,7 @@ export default async function changePassword(
     }
   } catch (error) {
     console.log("Error comparing passwords: ", error);
-    newState.result = "Error comparing passwords";
+    newState.error = "Error comparing passwords";
     return { ...newState };
   }
 
@@ -87,7 +88,7 @@ export default async function changePassword(
   try {
     await setPassword(user.id, newPassword);
   } catch (error) {
-    newState.result =
+    newState.error =
       "An unexpected error occurred during setting your new password.";
     console.log(
       "An unexpected error occurred during setting a new password: ",
@@ -96,6 +97,6 @@ export default async function changePassword(
     return { ...newState };
   }
 
-  newState.result = "success";
+  newState.message = "Password has been successfully changed";
   return { ...newState };
 }

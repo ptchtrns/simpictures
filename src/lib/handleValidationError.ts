@@ -7,9 +7,11 @@ const handleValidationError = (
 ): any => { /* eslint-disable-line @typescript-eslint/no-explicit-any */
   if (error instanceof ZodError) {
     // Handle validation errors
-    error.errors.forEach((err) => {
+    error.issues.forEach((err) => {
       const field = err.path[0];
-      newState[field] = err.message; // Dynamically adding or updating properties of `newState`
+      if (typeof field === "string" || typeof field === "number") {
+        newState[field] = err.message; // Dynamically adding or updating properties of `newState`
+      }
     });
     console.log(error);
   } else {
