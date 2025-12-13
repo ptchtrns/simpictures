@@ -1,116 +1,98 @@
 "use client";
 
 import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
+import axios from "axios";
+
 import { Button } from "@/app/components/Button";
 import { CommentFormContext } from "./ListComments";
 import CommentDisplay from "./Comment";
-import { pgComment } from "@/app/types/data/pgComment";
 import CommentSkeleton from "./CommentSkeleton";
-import axios from "axios";
+import { pgComment } from "@/app/types/data/pgComment";
 
 export default function ListReplies({
   commentId,
-  commentDeleted, // eslint-disable-line @typescript-eslint/no-unused-vars
   repliesNumber,
 }: {
   commentId: number;
   commentDeleted: boolean;
   repliesNumber: number;
 }) {
-  const [step, setStep] = useState(1); // show this amount of replies at each request
-  const [replies, setReplies] = useState<pgComment[]>([]);
-  const [skip, setSkip] = useState<number>(0);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [isMore, setIsMore] = useState<boolean>(false);
+  const [skip, setSkip] = useState(0);
+  const [fetchedReplies, setFetchedReplies] = useState<pgComment[]>([]);
+  const [hasMore, setHasMore] = useState(false);
+  const [isFetching, setIsFetching] = useState(false);
 
-  const commentFormContext = useContext(CommentFormContext);
+  const { addedReply } = useContext(CommentFormContext);
 
-  /*   useEffect(() => {
-    if(commentDeleted){
-      setReplies(replies => replies.map(reply => { return { ...reply, is_deleted: true } }))
-    }
-  }, [commentDeleted]) */
+  const limit = skip === 0 ? 1 : 3;
 
   useEffect(() => {
+    let cancelled = false;
+
     async function fetchReplies() {
-      setLoading(true);
-      const result = (
-        await axios.get("/api/v1/replies", {
-          params: {
-            comment_id: commentId,
-            skip: skip,
-            limit: step,
-          },
-        })
-      ).data;
-      setReplies((replies) => [...replies, ...result.replies]);
-      setIsMore(result.more);
-      setLoading(false);
+      setIsFetching(true);
+
+      const { data } = await axios.get("/api/v1/replies", {
+        params: { comment_id: commentId, skip, limit },
+      });
+
+      if (!cancelled) {
+        setFetchedReplies(prev => [...prev, ...data.replies]);
+        setHasMore(data.more);
+        setIsFetching(false);
+      }
     }
 
     fetchReplies();
-  }, [commentId, skip, step, repliesNumber]);
+    return () => {
+      cancelled = true;
+    };
+  }, [commentId, skip, limit]);
 
-  useEffect(() => {
-    // useEffect on new reply added by through the comment form
-    if (!commentFormContext.addedReply) {
-      return;
-    }
+  const replies = useMemo(() => {
+    if (!addedReply) return fetchedReplies;
 
-    // Check if the new reply's reply_to matches any existing reply's _id
-    const newReply = commentFormContext.addedReply; // new reply variable
+    const applies =
+      addedReply.reply_to === commentId ||
+      fetchedReplies.some(r => r.id === addedReply.reply_to);
 
-    const oldReplies = [...replies];
-    const index = oldReplies.findIndex(
-      (comment: pgComment) => comment.id === newReply.id,
-    ); // index of a comment with same _id
+    if (!applies) return fetchedReplies;
+
+    const index = fetchedReplies.findIndex(r => r.id === addedReply.id);
 
     if (index !== -1) {
-      // if a reply with same _id already exists, edit the existing comment
-      oldReplies[index] = newReply;
-      setReplies(oldReplies);
-      return;
+      const copy = [...fetchedReplies];
+      copy[index] = addedReply;
+      return copy;
     }
 
-    const isAddedReplyToExistingReply = replies.some((reply) => {
-      return reply && reply.id === newReply.reply_to;
-    });
-    if (isAddedReplyToExistingReply || newReply.reply_to === commentId) {
-      // if replied to an existing reply, or to a non-reply comment
-      // Add the new reply to the replies state
-      setReplies((replies) => [...replies, newReply]);
-    }
-
-    // Reset addedRepliesContext.addedReplies
-    commentFormContext.setAddedReply(null);
-  }, [commentFormContext, commentId, replies]);
+    return [...fetchedReplies, addedReply];
+  }, [fetchedReplies, addedReply, commentId]);
 
   return (
     <div className="relative">
-      <div className="absolute left-1 top-2.5 bottom-2.5 w-0.5 bg-sp-gray-200 dark:bg-sp-gray-500 rounded-full"></div>
+      <div className="absolute left-1 top-2.5 bottom-2.5 w-0.5 bg-sp-gray-200 dark:bg-sp-gray-500 rounded-full" />
       <div className="ml-4">
-        {replies.map((reply: pgComment, index) => (
-          <CommentDisplay comment={reply} key={reply.id + "-" + index} />
+        {replies.map(reply => (
+          <CommentDisplay key={reply.id} comment={reply} />
         ))}
-        {loading && repliesNumber != 0 && (
+
+        {isFetching && repliesNumber > 0 && (
           <>
             <CommentSkeleton />
-            {repliesNumber != 1 && replies.length !== 0 && <CommentSkeleton />}
-            {repliesNumber != 1 && replies.length !== 0 && <CommentSkeleton />}
+            {replies.length > 0 && repliesNumber > 1 && <CommentSkeleton />}
+            {replies.length > 0 && repliesNumber > 2 && <CommentSkeleton />}
           </>
         )}
-        {isMore && (
+
+        {hasMore && (
           <Button
             icon={faAngleDown}
             text="More"
-            className="mx-automy-2"
             variant="blue"
             size="small"
-            onClick={() => {
-              setSkip(skip + step);
-              if (step === 1) setStep(3); // set step to three after the initial loading
-            }}
+            onClick={() => setSkip(s => s + limit)}
           />
         )}
       </div>

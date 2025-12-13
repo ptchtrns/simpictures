@@ -26,7 +26,7 @@ export const UserCard = ({
       href={`/member/${username}`}
       className={`${className}`}
     >
-      <BlockElement className="p-6 flex xl:flex-col flex-row gap-4 md:gap-6 items-center xl:items-baseline h-[160px] xl:h-auto">
+      <BlockElement className="p-6 flex xl:flex-col flex-row gap-4 md:gap-6 items-center xl:items-baseline h-[160px] xl:h-full">
         <div className="w-[110px] h-[110px] xl:w-[140px] xl:h-[140px] relative inline-block align-top shrink-0">
           <Image
             {...pfpWithPreview(pfp, previewHash)}
@@ -36,19 +36,22 @@ export const UserCard = ({
             className="border-4 border-white dark:border-sp-gray-700 rounded-full whitespace-nowrap"
           />
         </div>
-        <div className="flex items-center w-full">
+        <div className="grow"></div>
+        <div className="flex items-end w-full">
           <div className="grow">
             <span className="block text-xl font-bold">{username}</span>
             <span className="block text-sp-gray-500 dark:text-sp-gray-400 text-sm">
               Joined {displayDate(new Date(joined))}
             </span>
-            <span className="text-sp-gray-500 dark:text-sp-gray-400 mt-2 line-clamp-2">
-              {shortBio}
-            </span>
+            {shortBio && (
+              <span className="text-sp-gray-500 dark:text-sp-gray-400 mt-2 line-clamp-2 text-sm">
+                {shortBio}
+              </span>
+            )}
           </div>
           <FontAwesomeIcon
             icon={faAngleRight}
-            className="text-xl text-sp-gray-500 dark:text-sp-gray-400"
+            className="text-xl text-sp-gray-500 dark:text-sp-gray-400 mb-2"
           />
         </div>
       </BlockElement>
