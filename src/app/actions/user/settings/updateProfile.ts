@@ -218,7 +218,8 @@ export async function updateProfile(
     quickBio: string;
     bio: string;
     homeAirport: string;
-    result: string;
+    message: string;
+    error: string;
   },
   formData: FormData,
   bannerUuid: string | null,
@@ -241,7 +242,7 @@ export async function updateProfile(
   const user = await internal_checkAuth();
 
   if (!user || user.status === "unverified" || user.status === "banned") {
-    nextState.result = "Not enough permissions for this action";
+    nextState.error = "Not enough permissions for this action";
     return { ...nextState };
   }
 
@@ -250,7 +251,7 @@ export async function updateProfile(
     !process.env.AWS_ACCESS_KEY_ID ||
     !process.env.AWS_SECRET_ACCESS_KEY
   ) {
-    nextState.result = "Unexpected error";
+    nextState.error = "Unexpected error";
     return { ...nextState };
   }
 
@@ -459,11 +460,11 @@ export async function updateProfile(
 
     logger.info(`${user.username} | profile_update`);
     // If validation succeeds, set the result to "success"
-    nextState.result = "success";
+    nextState.message = "Successfully updated profile";
     return { ...nextState };
   } catch (err: unknown) {
     console.log(err);
-    nextState.result = "Unexpected error";
+    nextState.error = "Unexpected error";
     return { ...nextState };
   }
 }

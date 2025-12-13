@@ -3,10 +3,8 @@
 import {
   useState,
   useEffect,
-  forwardRef,
-  useImperativeHandle,
   ChangeEvent,
-  MouseEvent,
+  useRef,
 } from "react";
 import Image from "next/image";
 import { HexColorPicker, HexColorInput } from "react-colorful";
@@ -21,97 +19,45 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "@/app/components/Button";
-import { getBannerUrlByUuid, isBannerColor } from "@/lib/profileImages";
 import FormMessage from "@/app/components/FormMessage";
-import { pgUser } from "@/app/types/data/pgUser";
 import Modal from "@/app/components/Modal";
-import axios from "axios";
 import { Tab, Tabs } from "@/app/components/Tabs";
 import BlockElement from "@/app/components/BlockElement";
+import { ProfileFormFields, ProfileFormState } from "./Form";
 
-/**
- *
- * @param user
- * @param sendBannerState thing for submit button to appear if something has changed on the form
- * @returns
- */
-
-const BannerPart = forwardRef(
+const BannerPart =
   (
     {
-      user,
-      sendBannerState,
       state,
+      defaults,
+      resetTrigger,
+      onChange,
     }: {
-      user: pgUser;
-      sendBannerState: (pfpState: boolean) => void;
-      state: {
-        banner: string;
-        pfp: string;
-        quickBio: string;
-        bio: string;
-        homeAirport: string;
-        result: string;
-      };
+      state: ProfileFormState;
+      defaults: ProfileFormFields;
+      resetTrigger?: number;
+      onChange: (changed: boolean) => void;
     },
-    ref,
   ) => {
-    // banner input
-
-    // actual
-    const [actualBannerImage, setActualBannerImage] = useState(
-      !isBannerColor(user.banner) && getBannerUrlByUuid(user.banner),
-    ); // actual user's banner data in database
-    const [actualBannerColor, setActualBannerColor] = useState(
-      isBannerColor(user.banner) && user.banner,
-    ); // actual user's banner data in database
-    const [isBannerImageActual, setIsBannerImageActual] = useState(
-      !isBannerColor(user.banner),
-    );
-
-    // previews
-    const [bannerImage, setBannerImage] = useState(actualBannerImage); // banner image upload preview
-    const [color, setColor] = useState<false | string>(
-      actualBannerColor ? actualBannerColor : "#000000",
+    const [bannerImage, setBannerImage] = useState(
+      defaults.banner.image || ""
+    ); // banner image preview
+    const [color, setColor] = useState<string>(
+      defaults.banner.color || "#000000",
     ); // banner color preview
-
-    // control views of banner input
-    const [showPickColor, setShowPickColor] = useState(false); // color pickmenu
-    const [showBannerImage, setShowBannerImage] = useState(
-      actualBannerImage ? true : false,
-    ); // should the image be shown or color
-
-    // banner
-    const [bannerMode, setBannerMode] = useState(
-      isBannerColor(user.banner) ? "color" : "image",
-    ); // which mode of banner is selected in the input
-
-    // cropping stuff
-    const [cropBannerSrc, setCropBannerSrc] = useState(""); // crop pfp image src attribute
-    const [bannerCropWindow, setBannerCropWindow] = useState(false); // display pfp crop window
+    const [bannerMode, setBannerMode] = useState<"color" | "image">(
+      defaults.banner.image ? "image" : "color",
+    ); // which mode of banner is selected
+    const [showPickColor, setShowPickColor] = useState(false); // color pick menu
+    const [cropBannerSrc, setCropBannerSrc] = useState(""); // crop banner image src attribute
+    const [bannerCropWindow, setBannerCropWindow] = useState(false); // display banner crop window
     const [bannerCroppedAreaPixels, setBannerCroppedAreaPixels] =
       useState<Area | null>(null); // crop area
     const [crop, setCrop] = useState({ x: 0, y: 0 });
     const [zoom, setZoom] = useState(1);
-
     const [fileName, setFileName] = useState<string>("Banner image");
-
-    const setActual = async () => {
-      const newUserInfo: pgUser = (await axios.get("/api/v1/member")).data;
-      if (showBannerImage) {
-        setActualBannerImage(getBannerUrlByUuid(newUserInfo.banner));
-        setActualBannerColor(false);
-        setIsBannerImageActual(true);
-      } else {
-        setActualBannerImage(false);
-        setActualBannerColor(newUserInfo.banner);
-        setIsBannerImageActual(false);
-      }
-    };
-
-    useImperativeHandle(ref, () => ({
-      setActual,
-    }));
+    const [currentBannerFile, setCurrentBannerFile] = useState<File | null>(null);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const pickColorClick = () => {
       setShowPickColor(!showPickColor);
@@ -125,22 +71,15 @@ const BannerPart = forwardRef(
     };
 
     useEffect(() => {
-      if (
-        (bannerMode === "image" && isBannerImageActual) ||
-        (bannerMode === "color" && actualBannerColor === color)
-      ) {
-        //if no changes
-        // thing for submit button to appear if something has changed on the form
-        sendBannerState(true);
-      } //if there are changes
-      else {
-        sendBannerState(false);
+      if (!state.error) {
+        const inputElement = fileInputRef.current;
+        if (inputElement) {
+          inputElement.value = "";
+        }
       }
-      if (bannerCropWindow) {
-        document.body.classList.add("overflow-y-hidden");
-      } else {
-        document.body.classList.remove("overflow-y-hidden");
-      }
+    }, [state]);
+
+    useEffect(() => {
       const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
         if (
           event.target instanceof HTMLElement &&
@@ -151,60 +90,22 @@ const BannerPart = forwardRef(
         }
       };
 
-      // Attach the event listener when the component mounts
-      document.addEventListener(
-        "mousedown",
-        handleOutsideClick as EventListener,
-      );
-      document.addEventListener(
-        "touchstart",
-        handleOutsideClick as EventListener,
-      );
+      document.addEventListener("mousedown", handleOutsideClick as EventListener);
+      document.addEventListener("touchstart", handleOutsideClick as EventListener);
 
-      // Clean up the event listener when the component unmounts
       return () => {
-        document.removeEventListener(
-          "mousedown",
-          handleOutsideClick as EventListener,
-        );
-        document.removeEventListener(
-          "touchstart",
-          handleOutsideClick as EventListener,
-        );
+        document.removeEventListener("mousedown", handleOutsideClick as EventListener);
+        document.removeEventListener("touchstart", handleOutsideClick as EventListener);
       };
-    }, [
-      bannerImage,
-      actualBannerImage,
-      color,
-      actualBannerColor,
-      bannerMode,
-      bannerCropWindow,
-      isBannerImageActual,
-      sendBannerState,
-    ]);
-
-    useEffect(() => {
-      if (state.result === "success" || bannerMode === "color") {
-        const inputElement = document.getElementById(
-          "bannerImage",
-        ) as HTMLInputElement;
-        if (inputElement) {
-          inputElement.value = "";
-        }
-      }
-    }, [state, bannerMode]);
+    }, []);
 
     const handleBannerSelect = (value: "color" | "image") => {
-      handleCancelBannerImageUpload();
+      handleCancel();
       setBannerMode(value);
-      if (value === "image") {
-        if (actualBannerImage) {
-          setShowBannerImage(true);
-        } else {
-          setColor(actualBannerColor);
-        }
-      } else if (value === "color") {
-        setShowBannerImage(false);
+      if (value === "color") {
+        setColor(defaults.banner.color || "#000000");
+      } else {
+        setBannerImage(defaults.banner.image || "");
       }
     };
 
@@ -216,20 +117,20 @@ const BannerPart = forwardRef(
 
       const { size, type } = file;
 
+      // file size 16mb
       if (size > 16777216) {
-        // file size 16mb
-        alert("too big");
-        return handleCancelBannerImageUpload();
+        alert("File is too big");
+        return handleCancel();
       } else if (
         type !== "image/jpg" &&
         type !== "image/jpeg" &&
         type !== "image/png"
       ) {
-        alert("not the right type");
-        return handleCancelBannerImageUpload();
-      } else {
-        console.log("file valid");
+        alert("Wrong file format");
+        return handleCancel();
       }
+
+      setCurrentBannerFile(file);
 
       const reader = new FileReader();
 
@@ -244,24 +145,19 @@ const BannerPart = forwardRef(
       setFileName(file ? file.name : "Banner image");
     };
 
-    const handleCancelBannerImageUpload = () => {
-      setBannerImage(actualBannerImage);
-      setIsBannerImageActual(true);
+    const handleCancel = () => {
+      setBannerCropWindow(false);
+      setBannerImage(defaults.banner.image || "");
+      setBannerCroppedAreaPixels(null);
+      setColor(defaults.banner.color || "#000000");
       // Clear the file input value
-      const fileInput = document.getElementById(
-        "bannerImage",
-      ) as HTMLInputElement;
+      const fileInput = fileInputRef.current;
       if (fileInput) {
-        fileInput.value = ""; // Clear the file input value
+        fileInput.value = "";
       }
-
-      if (actualBannerImage) {
-        setShowBannerImage(true);
-      } else {
-        setShowBannerImage(false);
-      }
-
       setFileName("Banner image");
+      setCurrentBannerFile(null);
+      setCropBannerSrc("");
     };
 
     const cropComplete = () => {
@@ -292,7 +188,7 @@ const BannerPart = forwardRef(
         );
 
         // Convert the cropped canvas to a Data URL
-        const croppedDataURL = canvas.toDataURL("image/jpeg"); // You can change 'image/jpeg' to 'image/png' if needed
+        const croppedDataURL = canvas.toDataURL("image/jpeg");
 
         // Set the cropped image as the source for the <img> tag
         setBannerImage(croppedDataURL);
@@ -301,16 +197,38 @@ const BannerPart = forwardRef(
       };
 
       image.src = cropBannerSrc;
-
-      setIsBannerImageActual(false);
-
-      setShowBannerImage(true);
     };
 
-    const cancelCrop = () => {
-      setBannerCropWindow(false);
-      handleCancelBannerImageUpload();
-    };
+    // Reset effect: run reset when resetTrigger changes
+    useEffect(() => {
+      if (typeof resetTrigger !== "undefined") {
+        setBannerCropWindow(false);
+        setBannerImage(defaults.banner.image || "");
+        setColor(defaults.banner.color || "#000000");
+        setBannerMode(defaults.banner.image ? "image" : "color");
+        setBannerCroppedAreaPixels(null);
+        setCropBannerSrc("");
+        setCrop({ x: 0, y: 0 });
+        setZoom(1);
+        setFileName("Banner image");
+        setCurrentBannerFile(null);
+        // Clear the file input value
+        const fileInput = fileInputRef.current;
+        if (fileInput) {
+          fileInput.value = "";
+        }
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [resetTrigger]);
+
+    useEffect(() => {
+      const defaultMode = defaults.banner.image ? "image" : "color";
+      const isChanged = 
+        bannerMode !== defaultMode ||
+        (bannerMode === "image" && (!!currentBannerFile || (bannerImage !== (defaults.banner.image || "")))) ||
+        (bannerMode === "color" && color !== (defaults.banner.color || "#000000"));
+      onChange?.(isChanged);
+    }, [bannerMode, currentBannerFile, bannerImage, color, defaults.banner, onChange]);
     return (
       <>
         <label className="mb-2 block">Banner</label>
@@ -318,9 +236,9 @@ const BannerPart = forwardRef(
           <div className="inline-block align-top w-full md:w-1/2 xl:w-1/3 mb-2 md:mb-0">
             <BlockElement
               bgVariant="alternative"
-              className={`relative rounded-xl overflow-hidden h-56 flex items-center justify-center`}
+              className="relative rounded-xl overflow-hidden h-56 flex items-center justify-center"
             >
-              {showBannerImage && bannerImage ? (
+              {bannerMode === "image" && bannerImage ? (
                 <Image
                   src={bannerImage}
                   width={1000}
@@ -331,8 +249,8 @@ const BannerPart = forwardRef(
                 />
               ) : (
                 <div
-                  className={`h-56 w-full`}
-                  {...(color && { style: { backgroundColor: color } })}
+                  className="h-56 w-full"
+                  style={{ backgroundColor: color }}
                 ></div>
               )}
             </BlockElement>
@@ -353,13 +271,15 @@ const BannerPart = forwardRef(
                 Image
               </Tab>
             </Tabs>
-            {bannerMode === "color" && color ? (
+            {bannerMode === "color" && (
               <div className="relative">
-                <Button
-                  icon={faEyeDropper}
-                  text="Pick a color"
-                  onClick={pickColorClick}
-                />
+                <div id="pickColorButton">
+                  <Button
+                    icon={faEyeDropper}
+                    text="Pick a color"
+                    onClick={pickColorClick}
+                  />
+                </div>
                 <BlockElement
                   className={`absolute p-4 z-5 ${
                     showPickColor ? "" : "hidden"
@@ -385,10 +305,8 @@ const BannerPart = forwardRef(
                   </div>
                 </BlockElement>
               </div>
-            ) : (
-              ""
             )}
-            {bannerMode === "image" ? (
+            {bannerMode === "image" && (
               <>
                 <div className="block relative mb-4">
                   <FontAwesomeIcon
@@ -399,40 +317,37 @@ const BannerPart = forwardRef(
                     htmlFor="bannerImage"
                     className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full [&::-webkit-progress-bar]:cursor-pointer [&::-webkit-progress-bar]:hidden border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl cursor-pointer flex items-center justify-start"
                   >
-                    {fileName} {/* Display the file name or default text */}
+                    {fileName}
                     <input
-                      className="hidden" // Hide the default file input
+                      className="hidden"
                       type="file"
                       id="bannerImage"
                       name="bannerImage"
                       onChange={handleBannerImageChange}
-                      onClick={handleCancelBannerImageUpload}
+                      onClick={handleCancel}
+                      ref={fileInputRef}
                       accept="image/png,image/jpeg"
                     />
                   </label>
                 </div>
-                {isBannerImageActual ? (
-                  ""
-                ) : (
+                {(!!cropBannerSrc || bannerCropWindow || !!currentBannerFile) ? (
                   <Button
                     icon={faXmark}
                     text="Cancel"
-                    onClick={handleCancelBannerImageUpload}
+                    onClick={handleCancel}
                   />
-                )}
+                ) : null}
               </>
-            ) : (
-              ""
             )}
             <FormMessage>{state.banner}</FormMessage>
             <input
               type="hidden"
-              value={color ? color : "#000000"}
+              value={color || "#000000"}
               name="bannerColor"
             />
             <input
               type="hidden"
-              value={showBannerImage && bannerImage ? "image" : "color"}
+              value={bannerMode}
               name="bannerMode"
             />
             <input
@@ -471,15 +386,12 @@ const BannerPart = forwardRef(
               icon={faXmark}
               text="Cancel"
               variant="red"
-              onClick={cancelCrop}
+              onClick={handleCancel}
             />
           </div>
         </Modal>
       </>
     );
-  },
-);
-
-BannerPart.displayName = "BannerPart";
+  };
 
 export default BannerPart;

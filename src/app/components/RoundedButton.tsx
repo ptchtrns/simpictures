@@ -83,7 +83,7 @@ export const RoundedButton = forwardRef<
         ref={ref}
         onClick={onClick}
         type={submit ? "submit" : "button"}
-        className={`rounded-full w-10 h-10 relative text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-900 dark:hover:text-sp-gray-300 group-hover:text-sp-gray-900 dark:group-hover:text-sp-gray-300 align-top outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 active:border-sp-gray-300 dark:active:border-sp-gray-400 focus-visible:ring-3 ${
+        className={`cursor-pointer rounded-full w-10 h-10 relative text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-900 dark:hover:text-sp-gray-300 group-hover:text-sp-gray-900 dark:group-hover:text-sp-gray-300 align-top outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 active:border-sp-gray-300 dark:active:border-sp-gray-400 focus-visible:ring-3 ${
           contrast ? "bg-white hover:bg-white dark:bg-sp-gray-700 dark:hover:bg-sp-gray-700" : "bg-sp-gray-100 hover:bg-sp-gray-100 dark:bg-sp-gray-800 dark:hover:bg-sp-gray-800"
         } ${className}`}
       >
@@ -144,7 +144,7 @@ export function SmallRoundedButtonLink({
     <>
       <Link
         href={href}
-        className={`rounded-full w-8 h-8 relative text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-900 dark:hover:text-sp-gray-300 group-hover:text-sp-gray-900 dark:group-hover:text-sp-gray-300 align-top outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 active:border-sp-gray-300 dark:active:border-sp-gray-400 focus-visible:ring-3 ${
+        className={`cursor-pointer rounded-full w-8 h-8 relative text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-gray-900 dark:hover:text-sp-gray-300 group-hover:text-sp-gray-900 dark:group-hover:text-sp-gray-300 align-top outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 active:border-sp-gray-300 dark:active:border-sp-gray-400 focus-visible:ring-3 ${
           contrast ? "bg-white hover:bg-white dark:bg-sp-gray-700 dark:hover:bg-sp-gray-700" : "bg-sp-gray-100 hover:bg-sp-gray-100 dark:bg-sp-gray-800 dark:hover:bg-sp-gray-800"
         } ${className}`}
         onClick={onClick}

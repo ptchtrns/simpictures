@@ -9,26 +9,26 @@ import { twMerge } from "tailwind-merge";
 import clsx from "clsx";
 
 const variantClasses: Record<"neutral" | "blue" | "green" | "red", string> = {
-  neutral: "bg-gray-200 text-gray-800 hover:bg-gray-300 rounded-xl", // base neutral style
+  neutral: "bg-sp-gray-600 text-sp-gray-200 hover:bg-sp-gray-500 rounded-xl", // base neutral style
   blue: `
     bg-sp-blue-400 text-white
     hover:bg-sp-blue-500
     active:bg-sp-blue-500
-    [aria-disabled="true"]:bg-sp-blue-300 cursor-default!
+    has-[:disabled]:bg-sp-blue-300 cursor-default
     rounded-xl
   `,
   green: `
     bg-sp-green-400 text-white
     hover:bg-sp-green-400
     active:bg-sp-green-400
-    [aria-disabled="true"]:bg-sp-green-400
+    has-[:disabled]:bg-sp-green-400
     rounded-xl
   `,
   red: `
     bg-sp-red-400 text-white
     hover:bg-sp-red-400
     active:bg-sp-red-400
-    [aria-disabled="true"]:bg-sp-red-400
+    has-[:disabled]:bg-sp-red-400
     rounded-xl
   `,
 };
@@ -88,7 +88,7 @@ export function Button({
         <button
           type={submit ? "submit" : "button"}
           onClick={onClick}
-          aria-disabled={disabled}
+          disabled={disabled}
           name={name}
           className={innerClasses}
           value={value}

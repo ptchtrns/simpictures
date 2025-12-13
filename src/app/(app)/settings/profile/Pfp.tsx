@@ -3,9 +3,8 @@
 import {
   useState,
   useEffect,
-  forwardRef,
-  useImperativeHandle,
   ChangeEvent,
+  useRef,
 } from "react";
 import Image from "next/image";
 import Cropper, { Area } from "react-easy-crop";
@@ -18,49 +17,39 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "@/app/components/Button";
-import { pgUser } from "@/app/types/data/pgUser";
 import { pfpUrl } from "@/lib/profileImages";
 import FormMessage from "@/app/components/FormMessage";
 import Modal from "@/app/components/Modal";
-import axios from "axios";
 import BlockElement from "@/app/components/BlockElement";
+import { ProfileFormState, ProfileFormFields } from "./Form";
 
-const PfpPart = forwardRef(
+
+
+const PfpPart =
   (
     {
-      user,
-      sendPfpState,
       state,
+      defaults,
+      resetTrigger,
+      onChange,
     }: {
-      user: pgUser;
-      sendPfpState: (pfpState: boolean) => void;
-      state: {
-        banner: string;
-        pfp: string;
-        quickBio: string;
-        bio: string;
-        homeAirport: string;
-        result: string;
-      };
+      state: ProfileFormState;
+      defaults: ProfileFormFields;
+      resetTrigger?: number;
+      onChange: (changed: boolean) => void;
     },
-    ref,
   ) => {
-    // pfp input
-    const [actualHasPfp, setActualHasPfp] = useState(user.pfp ? true : false); // information from database if user has an image (boolean)
-    const [actualPfpImage, setActualPfpImage] = useState(pfpUrl(user.pfp)); // actual image that user has (url)
-
-    const [isPfpActual, setIsPfpActual] = useState(true); // should current pfp image be displayed in preview?
-    const [removePfp, setRemovePfp] = useState(false); // input type hidden value, which indicates if user wants to delete an existing profile picture
-    const [pfpSrc, setPfpSrc] = useState(actualPfpImage); // pfp image src attribute
-
+    const [removePfp, setRemovePfp] = useState(false); // value of hidden input, when user wants to delete an existing profile picture
+    const [pfpSrc, setPfpSrc] = useState(pfpUrl(defaults.pfp)); // pfp image src attribute
     const [cropPfpSrc, setCropPfpSrc] = useState(""); // crop pfp image src attribute
     const [pfpCropWindow, setPfpCropWindow] = useState(false); // display pfp crop window
     const [pfpCroppedAreaPixels, setPfpCroppedAreaPixels] =
       useState<Area | null>(null); // crop area
-    const [crop, setCrop] = useState({ x: 0, y: 0 }); // crop idk why
-    const [zoom, setZoom] = useState(1); // zoom idk why
-
+    const [crop, setCrop] = useState({ x: 0, y: 0 });
+    const [zoom, setZoom] = useState(1);
     const [fileName, setFileName] = useState<string>("Profile picture image");
+    const [currentPfpFile, setCurrentPfpFile] = useState<File | null>(null);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const onCropComplete = (croppedArea: Area, croppedAreaPixels: Area) => {
       if (croppedAreaPixels && !isNaN(croppedAreaPixels.width)) {
@@ -69,31 +58,9 @@ const PfpPart = forwardRef(
       }
     };
 
-    const setActual = async () => {
-      const newUserInfo: pgUser = (await axios.get("/api/v1/member")).data;
-      // if pfp is being removed, set actual haspfp in state to false
-      setActualHasPfp(!removePfp);
-      setActualPfpImage(pfpUrl(newUserInfo.pfp));
-      setIsPfpActual(true);
-    };
-
-    useImperativeHandle(ref, () => ({
-      setActual,
-    }));
-
     useEffect(() => {
-      sendPfpState(isPfpActual);
-
-      if (pfpCropWindow) {
-        document.body.classList.add("overflow-y-hidden");
-      } else {
-        document.body.classList.remove("overflow-y-hidden");
-      }
-    }, [isPfpActual, pfpCropWindow, sendPfpState]);
-
-    useEffect(() => {
-      if (state.result === "success") {
-        const inputElement = document.getElementById("pfp") as HTMLInputElement;
+      if (!state.error) {
+        const inputElement = fileInputRef.current;
         if (inputElement) {
           inputElement.value = "";
         }
@@ -109,20 +76,20 @@ const PfpPart = forwardRef(
 
       const { size, type } = file;
 
+      // file size 16mb
       if (size > 16777216) {
-        // file size 16mb
-        alert("too big");
-        return handleCancelPfpUpload();
+        alert("File is too big");
+        return handleCancel();
       } else if (
         type !== "image/jpg" &&
         type !== "image/jpeg" &&
         type !== "image/png"
       ) {
-        alert("not the right type");
-        return handleCancelPfpUpload();
-      } else {
-        console.log("file valid");
+        alert("Wrong file format");
+        return handleCancel();
       }
+
+      setCurrentPfpFile(file);
 
       const reader = new FileReader();
 
@@ -137,25 +104,24 @@ const PfpPart = forwardRef(
       setFileName(file ? file.name : "Profile picture image");
     };
 
-    const handleCancelPfpUpload = () => {
-      // cancel upload of an image on button click
-      setPfpSrc(actualPfpImage); // set pfp image src as an actual one
-      setIsPfpActual(true); // set pfp actual, as image upload has been cancelled
+    const handleCancel = () => {
+      setPfpCropWindow(false);
+      setPfpSrc(pfpUrl(defaults.pfp)); // set pfp image src as an actual one
       setPfpCroppedAreaPixels(null);
       setRemovePfp(false);
       // Clear the file input value
-      const fileInput = document.getElementById("pfp") as HTMLInputElement;
+      const fileInput = fileInputRef.current;
       if (fileInput) {
         fileInput.value = ""; // Clear the file input value
       }
       setFileName("Profile picture image");
+      setCurrentPfpFile(null);
+      setCropPfpSrc("");
     };
-
+    
     const handleRemovePfp = () => {
-      // remove an actual image on button click
-      setRemovePfp(true); // user wants image removed, set this to input type hidden
-      setIsPfpActual(false); // image is not actual because user wants image to be removed, so actual image is not displayed
-      setPfpSrc(pfpUrl("")); // image src as the default one
+      setRemovePfp(true);
+      setPfpSrc(pfpUrl(null));
     };
 
     const cropComplete = () => {
@@ -186,7 +152,7 @@ const PfpPart = forwardRef(
         );
 
         // Convert the cropped canvas to a Data URL
-        const croppedDataURL = canvas.toDataURL("image/jpeg"); // You can change 'image/jpeg' to 'image/png' if needed
+        const croppedDataURL = canvas.toDataURL("image/jpeg");
 
         // Set the cropped image as the source for the <img> tag
         setPfpSrc(croppedDataURL);
@@ -197,13 +163,34 @@ const PfpPart = forwardRef(
       image.src = cropPfpSrc;
 
       setRemovePfp(false); // set removePfp input type hidden
-      setIsPfpActual(false); // set pfp not actual, as new image was chosen
     };
 
-    const cancelCrop = () => {
-      setPfpCropWindow(false);
-      handleCancelPfpUpload();
-    };
+
+    // Reset effect: run reset when resetTrigger changes
+    useEffect(() => {
+      if (typeof resetTrigger !== "undefined") {
+        setPfpCropWindow(false);
+        setPfpSrc(pfpUrl(defaults.pfp)); // Reset to the actual profile picture from defaults
+        setPfpCroppedAreaPixels(null);
+        setRemovePfp(false);
+        setCropPfpSrc("");
+        setCrop({ x: 0, y: 0 });
+        setZoom(1);
+        setFileName("Profile picture image");
+        setCurrentPfpFile(null); // Also clear the file
+        // Clear the file input value
+        const fileInput = fileInputRef.current;
+        if (fileInput) {
+          fileInput.value = "";
+        }
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [resetTrigger]);
+
+    useEffect(() => {
+      const changed = removePfp || !!currentPfpFile;
+      onChange?.(changed);
+    }, [removePfp, currentPfpFile, onChange]);
 
     return (
       <>
@@ -243,36 +230,26 @@ const PfpPart = forwardRef(
                   id="pfp"
                   name="pfp"
                   onChange={handlePfpImageUpload}
-                  onClick={handleCancelPfpUpload}
+                  onClick={handleCancel}
+                  ref={fileInputRef}
                   accept="image/png,image/jpeg"
                 />
               </label>
             </div>
-            {isPfpActual && actualHasPfp ? (
+            {(!!cropPfpSrc || pfpCropWindow || removePfp) ? (
+              <Button
+                icon={faXmark}
+                onClick={handleCancel}
+                text="Cancel"
+              />
+            ) : defaults.pfp && (
               <Button
                 icon={faTrashCan}
                 onClick={handleRemovePfp}
                 text="Remove"
               />
-            ) : !isPfpActual && !removePfp ? (
-              <Button
-                icon={faXmark}
-                onClick={cancelCrop}
-                text="Cancel"
-              />
-            ) : (
-              ""
             )}
 
-            {!isPfpActual && removePfp ? (
-              <Button
-                icon={faXmark}
-                onClick={cancelCrop}
-                text="Cancel"
-              />
-            ) : (
-              ""
-            )}
             <input
               type="hidden"
               value={JSON.stringify(pfpCroppedAreaPixels)}
@@ -313,7 +290,7 @@ const PfpPart = forwardRef(
             />
             <Button
               text="Cancel"
-              onClick={cancelCrop}
+              onClick={handleCancel}
               icon={faXmark}
               variant="red"
             />
@@ -321,9 +298,6 @@ const PfpPart = forwardRef(
         </Modal>
       </>
     );
-  },
-);
-
-PfpPart.displayName = "PfpPart";
+  };
 
 export default PfpPart;

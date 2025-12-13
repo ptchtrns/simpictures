@@ -68,6 +68,7 @@ export default function Header() {
   const menuRef = useRef(null);
   const notificationMenuButtonRef = useRef(null);
   const notificationMenuRef = useRef(null);
+  const [notificationsMenu, setNotificationsMenu] = useState(false);
   useClickOutside(
     () => setNotificationsMenu(false),
     [notificationMenuButtonRef, notificationMenuRef],
@@ -78,7 +79,6 @@ export default function Header() {
   const [menu, setMenu] = useState<boolean>(false);
   const pathname = usePathname();
   const [themeMenu, setThemeMenu] = useState(false);
-  const [notificationsMenu, setNotificationsMenu] = useState(false);
   const { notifications, setNotifications, notificationCount } =
   useContext(NotificationContext);
   const { themeState, setThemeState, expandHeaderHeight } = useContext(ThemeContext);
@@ -238,7 +238,7 @@ export default function Header() {
                   className="ml-3 rounded-full"
                   ref={menuButtonRef}
                 >
-                  <div className="w-10 h-10 relative inline-block align-top rounded-full">
+                  <div className="w-10 h-10 relative inline-block align-top rounded-full cursor-pointer">
                     <Image
                       {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
                       fill

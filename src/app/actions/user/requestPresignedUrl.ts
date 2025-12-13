@@ -11,22 +11,29 @@ import { internal_checkAuth } from "@/lib/internalCheckAuth";
  * @returns
  */
 
+type Fields = Record<string, string>;
+
+type ReturnType = {
+  uuid: null | string;
+  presignedUrl: null | string;
+  fields: null | Fields;
+};
+
 export async function requestPresignedUrl(
   forPicture: "picture" | "pfp" | "banner",
   imageMimeType: string,
-): Promise<string> {
-  const returnState: {
-    uuid: null | string;
-    presignedUrl: null | string;
-    fields: null | string;
-  } = { uuid: null, presignedUrl: null, fields: null };
+): Promise<ReturnType> {
 
-  console.log(imageMimeType);
+  const returnState: ReturnType = {
+    uuid: null,
+    presignedUrl: null,
+    fields: null
+  };
 
   const user = await internal_checkAuth();
 
   if (!user || user.status === "unverified" || user.status === "banned")
-    return JSON.stringify(returnState);
+    return returnState;
 
   const client = await pgConnect();
 
@@ -46,7 +53,7 @@ export async function requestPresignedUrl(
     )
   ).rows[0]["count"];
 
-  if (current > 20) return JSON.stringify(returnState);
+  if (current > 20) return returnState;
 
   await client.query(`INSERT INTO upload_log (user_id) VALUES ($1)`, [user.id]);
 
@@ -55,7 +62,7 @@ export async function requestPresignedUrl(
     !process.env.AWS_ACCESS_KEY_ID ||
     !process.env.AWS_SECRET_ACCESS_KEY
   ) {
-    return JSON.stringify(returnState);
+    return returnState;
   }
 
   const s3client: S3Client = new S3Client({
@@ -85,7 +92,7 @@ export async function requestPresignedUrl(
 
   returnState.uuid = image;
   returnState.presignedUrl = url;
-  returnState.fields = JSON.stringify(fields);
+  returnState.fields = fields;
 
-  return JSON.stringify(returnState);
+  return returnState;
 }

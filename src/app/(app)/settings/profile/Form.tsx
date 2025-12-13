@@ -6,6 +6,7 @@ import {
   useRef,
   useActionState,
   ChangeEvent,
+  useCallback,
 } from "react";
 import { updateProfile } from "@/app/actions/user/settings/updateProfile";
 import BannerPart from "./Banner";
@@ -25,33 +26,43 @@ import resetFields from "@/lib/resetFields";
 import handleSubmit from "@/lib/submitWrapper";
 import { pgUser } from "@/app/types/data/pgUser";
 import axios from "axios";
+import FormMessage from "@/app/components/FormMessage";
+import { getBannerUrlByUuid, isBannerColor } from "@/lib/profileImages";
 
-const initialState: {
+export type ProfileFormFields = {
+  pfp: string;
+  banner: {
+    image: string | false;
+    color: string | false;
+  };
+  bio: string;
+  quickBio: string;
+  homeAirportId: number | null;
+};
+
+export type ProfileFormState = {
   banner: string;
   pfp: string;
   quickBio: string;
   bio: string;
   homeAirport: string;
-  result: string;
-} = {
+  message: string;
+  error: string;
+};
+
+const initialState: ProfileFormState = {
   banner: "",
   pfp: "",
   quickBio: "",
   bio: "",
   homeAirport: "",
-  result: "",
+  message: "",
+  error: "",
 };
 
 export default function GeneralForm({ userObject }: { userObject: pgUser }) {
   const updateProfileHandler = async (
-    prevState: {
-      banner: string;
-      pfp: string;
-      quickBio: string;
-      bio: string;
-      homeAirport: string;
-      result: string;
-    },
+    prevState: ProfileFormState,
     formData: FormData,
   ) => {
     const newState = resetFields(prevState);
@@ -60,20 +71,16 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     const bannerImage = formData.get("bannerImage");
     let bannerUuid: string | null = null;
 
+    // if image is uploaded and banner mode is image
     if (
       bannerImage &&
       bannerImage instanceof File &&
       bannerImage.size > 0 &&
       bannerMode === "image"
     ) {
-      // if image is uploaded and banner mode is image
       const bannerMimeType = bannerImage.type; // change this
-      const bannerPresignedUrl: {
-        uuid: string | null;
-        presignedUrl: string | null;
-        fields: string | null;
-      } = JSON.parse(await requestPresignedUrl("banner", bannerMimeType));
-
+      const bannerPresignedUrl = await requestPresignedUrl("banner", bannerMimeType);
+      // if there is no presigned url generated
       if (
         !bannerPresignedUrl.uuid ||
         !bannerPresignedUrl.presignedUrl ||
@@ -83,10 +90,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         return { ...newState };
       }
 
-      const fields = JSON.parse(bannerPresignedUrl.fields) as Record<
-        string,
-        string
-      >;
+      const fields = bannerPresignedUrl.fields;
       const pfpUploadFormData = new FormData();
       for (const [key, value] of Object.entries(fields)) {
         pfpUploadFormData.append(key, value);
@@ -112,11 +116,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     if (pfp && pfp instanceof File && pfp.size > 0 && removePfp !== "remove") {
       // if pfp is uploaded and pfp is not in delete mode
       const pfpMimeType = pfp.type; // change this
-      const pfpPresignedUrl: {
-        uuid: string | null;
-        presignedUrl: string | null;
-        fields: string | null;
-      } = JSON.parse(await requestPresignedUrl("pfp", pfpMimeType));
+      const pfpPresignedUrl = await requestPresignedUrl("pfp", pfpMimeType);
 
       if (
         !pfpPresignedUrl.uuid ||
@@ -127,10 +127,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         return { ...newState };
       }
 
-      const fields = JSON.parse(pfpPresignedUrl.fields) as Record<
-        string,
-        string
-      >;
+      const fields = pfpPresignedUrl.fields;
       const pfpUploadFormData = new FormData();
       for (const [key, value] of Object.entries(fields)) {
         pfpUploadFormData.append(key, value);
@@ -160,35 +157,31 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     initialState,
   );
 
-  // ref thingies for updating the actual state of banner and pfp
+  const [bannerResetTrigger, setBannerResetTrigger] = useState(0);
+  const [pfpResetTrigger, setPfpResetTrigger] = useState(0);
+  
+  const initial = useRef(true);
 
-  const bannerPartRef = useRef<{ setActual: () => void } | null>(null);
-  const pfpPartRef = useRef<{ setActual: () => void } | null>(null);
-
-  const [isBannerDefault, setIsBannerDefault] = useState(true);
-
-  const sendBannerState = (bannerState: boolean) => {
-    setIsBannerDefault(bannerState);
-  };
-
-  const [isPfpDefault, setIsPfpDefault] = useState(true);
-
-  const [defaultQuickBio, setDefaultQuickBio] = useState(userObject.quick_bio);
+  const [bannerChanged, setBannerChanged] = useState(false);
+  const [pfpChanged, setPfpChanged] = useState(false);
   const [quickBio, setQuickBio] = useState(userObject.quick_bio);
-
-  const [defaultBio, setDefaultBio] = useState(userObject.bio);
   const [bio, setBio] = useState(userObject.bio);
-
-  const [defaultHomeAirportId, setDefaultHomeAirportId] = useState(
-    userObject.home_airport_id,
-  );
   const [homeAirportId, setHomeAirportId] = useState(
     userObject.home_airport_id,
   );
 
-  const [homeAirportInputValue, setHomeAirportInputValue] = useState(""); // needed for the input thing to display the full name of the airport
+  const [defaults, setDefaults] = useState<ProfileFormFields>({
+    pfp: userObject.pfp,
+    banner: {
+      image: !isBannerColor(userObject.banner) && getBannerUrlByUuid(userObject.banner),
+      color: isBannerColor(userObject.banner) && userObject.banner,
+    },
+    bio: userObject.bio,
+    quickBio: userObject.quick_bio,
+    homeAirportId: userObject.home_airport_id,
+  });
 
-  const [showSubmitButton, setShowSubmitButton] = useState(false);
+  const [homeAirportInputValue, setHomeAirportInputValue] = useState(""); // needed for the input thing to display the full name of the airport
 
   useEffect(() => {
     const fetch = async () => {
@@ -201,42 +194,48 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     fetch();
   }, [homeAirportId]);
 
-  useEffect(() => {
-    // when form state changes
-    if (state.result === "success") {
-      // and the value of the state.result is success
-      bannerPartRef?.current?.setActual();
-      pfpPartRef?.current?.setActual();
-      setDefaultQuickBio(quickBio);
-      setDefaultBio(bio);
-      setDefaultHomeAirportId(homeAirportId);
-      state.result = "";
-    }
-  }, [state, state.result, bio, homeAirportId, quickBio]); // both state and state.result are required
+  const setDefaultFields = useCallback(async () => {
+    const newUserInfo: pgUser = (await axios.get("/api/v1/member")).data;
+    setDefaults({
+      pfp: newUserInfo.pfp,
+      banner: {
+        image: !isBannerColor(newUserInfo.banner) && getBannerUrlByUuid(newUserInfo.banner),
+        color: isBannerColor(newUserInfo.banner) && newUserInfo.banner,
+      },
+      bio,
+      quickBio,
+      homeAirportId,
+    });
+    setBannerResetTrigger(t => t + 1);
+    setPfpResetTrigger(t => t + 1);
+    setBannerChanged(false);
+    setPfpChanged(false);
+  }, [bio, quickBio, homeAirportId]);
 
   useEffect(() => {
-    const strictTrim = (str: string) => str.replace(/^\s+|\s+$/g, "");
-    if (
-      defaultQuickBio !== quickBio ||
-      strictTrim(defaultBio) !== strictTrim(bio) ||
-      defaultHomeAirportId !== homeAirportId ||
-      !isBannerDefault ||
-      !isPfpDefault
-    ) {
-      setShowSubmitButton(true);
-    } else {
-      setShowSubmitButton(false);
+    if(initial.current) {
+      initial.current = false;
+      return;
     }
-  }, [
-    defaultQuickBio,
-    quickBio,
-    defaultBio,
-    bio,
-    defaultHomeAirportId,
-    homeAirportId,
-    isBannerDefault,
-    isPfpDefault,
-  ]);
+    if (!state.error) {
+      setDefaultFields();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.error, state.message]);
+
+  function normalize(str: string) {
+    return (str || "")
+      .replace(/\r\n/g, "\n") // Normalize line endings
+      .replace(/[\u200B-\u200D\uFEFF]/g, "") // Remove zero-width chars
+      .trim();
+  }
+
+  const isUnchanged =
+    !bannerChanged &&
+    !pfpChanged &&
+    defaults.quickBio === quickBio &&
+    normalize(defaults.bio) === normalize(bio) &&
+    defaults.homeAirportId === homeAirportId;
 
   const loadAirportOptions = (
     inputValue: string,
@@ -259,36 +258,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
       });
   };
 
-  const [visible, setVisible] = useState(false);
-  const [isFixed, setIsFixed] = useState(true);
-  const buttonOriginalPositionRef = useRef<HTMLDivElement | null>(null);
-
-  // Update visibility when showSubmitButton changes
-  useEffect(() => {
-    setVisible(showSubmitButton);
-  }, [showSubmitButton]);
-
-  useEffect(() => {
-    const checkSpaceFromBottom = () => {
-      if (buttonOriginalPositionRef.current) {
-        const rect = buttonOriginalPositionRef.current.getBoundingClientRect();
-        const isAboveBottom = rect.bottom > window.innerHeight;
-
-        // Set `isFixed` to true if the bottom edge of the browser is above the button
-        setIsFixed(isAboveBottom);
-      }
-    };
-
-    checkSpaceFromBottom();
-    window.addEventListener("scroll", checkSpaceFromBottom);
-    window.addEventListener("resize", checkSpaceFromBottom);
-
-    return () => {
-      window.removeEventListener("scroll", checkSpaceFromBottom);
-      window.removeEventListener("resize", checkSpaceFromBottom);
-    };
-  }, []);
-
   return (
     <form
       onSubmit={(e) => {
@@ -296,18 +265,20 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
       }}
     >
       <BannerPart
-        user={userObject}
-        sendBannerState={sendBannerState}
-        ref={bannerPartRef}
         state={state}
+        defaults={defaults}
+        resetTrigger={bannerResetTrigger}
+        onChange={(changed: boolean) => {
+          setBannerChanged(changed);
+        }}
       />
       <PfpPart
-        user={userObject}
-        sendPfpState={(pfpState: boolean) => {
-          setIsPfpDefault(pfpState);
-        }}
-        ref={pfpPartRef}
         state={state}
+        defaults={defaults}
+        resetTrigger={pfpResetTrigger}
+        onChange={(changed: boolean) => {
+          setPfpChanged(changed);
+        }}
       />
       <Input
         label="Quick bio"
@@ -319,7 +290,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         id="quickBio"
         name="quickBio"
         maxLength={50}
-        defaultValue={defaultQuickBio}
+        defaultValue={defaults.quickBio}
         onChange={(e: ChangeEvent<HTMLInputElement>) =>
           setQuickBio(e.target.value)
         }
@@ -336,7 +307,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         id="bio"
         name="bio"
         maxLength={500}
-        defaultValue={defaultBio}
+        defaultValue={defaults.bio}
         onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
           setBio(e.target.value)
         }
@@ -377,32 +348,15 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         placeholder="EFHK - Helsinki Vantaa Airport"
         message={state.homeAirport}
       />
-      <p aria-live="polite" className="text-sp-red-400">
-        {state.result !== "success" ? state.result : ""}
-      </p>
-      {showSubmitButton && (
-        <>
-          <div
-            ref={buttonOriginalPositionRef}
-            className={visible && isFixed ? "mt-16" : ""}
-          ></div>
-          <div
-            className={`${
-              isFixed ? "fixed" : "block"
-            } bottom-20 md:bottom-6 left-[calc((80+30+6)px*4)] right-[calc((30)px*4)] z-20 transition-transform duration-500 ${
-              visible ? "translate-y-0" : "translate-y-[400%] fixed"
-            }`}
-          >
-            <Button
-              submit
-              icon={faFloppyDisk}
-              text={isPending ? "Saving changes..." : "Save changes"}
-              variant="blue"
-              disabled={isPending}
-            />
-          </div>
-        </>
-      )}
+      <Button
+        submit
+        icon={faFloppyDisk}
+        text={isPending ? "Saving changes..." : "Save changes"}
+        variant="blue"
+        disabled={isPending || isUnchanged}
+      />
+      { state.message && <FormMessage type="success" className="mt-2">{state.message}</FormMessage> }
+      { state.error && <FormMessage type="error" className="mt-2">{state.error}</FormMessage> }
     </form>
   );
 }
