@@ -7,15 +7,19 @@ import logger from "@/lib/logger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import resetFields from "@/lib/resetFields";
 import sendNotification from "@/lib/notificationsControl";
+import handleValidationError from "@/lib/handleValidationError";
+
+export type CommentFormState = {
+  comment: pgComment | null;
+  error: string;
+  message: string;
+}
 
 export default async function createEditComment(
-  prevState: {
-    comment: pgComment | null;
-    result: string;
-  },
+  prevState: CommentFormState,
   formData: FormData,
 ) {
-  const nextState = resetFields(prevState);
+  let nextState = resetFields(prevState);
   const client = await pgConnect();
   const comment: string = formData.get("comment") as string;
   const pictureId: number = Number(formData.get("picture_id"));
@@ -25,7 +29,7 @@ export default async function createEditComment(
   const user = await internal_checkAuth();
 
   if (!user || user.status === "unverified" || user.status === "banned") {
-    nextState.result = "User not verified";
+    nextState.error = "User not verified";
     return { ...nextState };
   }
 
@@ -46,17 +50,8 @@ export default async function createEditComment(
       replyId: replyId, // not always required
       editId: editId, // not always required
     });
-
-    // If validation succeeds, set the result to "success"
-    nextState.result = "success";
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      // Extract the error messages
-      nextState.result = error.errors.map((err) => err.message).join(", ");
-    } else {
-      // Handle unexpected errors
-      nextState.result = "An unexpected error occurred";
-    }
+    nextState = handleValidationError(error, nextState);
     return { ...nextState };
   }
 
@@ -75,38 +70,38 @@ export default async function createEditComment(
           [user.id, editId],
         )
       ).rows[0]["exists"];
-      if (checkUserRights) {
-        newComment = (
-          await client.query(
-            `
-          WITH updated_comment AS (
-            UPDATE comments SET updated_at = $1, content = $2 WHERE id = $3
-            RETURNING id, created_at, user_id, reply_to, original_reply_to, content, updated_at, is_deleted
-          )
-          SELECT 
-            uc.id,
-            uc.created_at,
-            usr.username AS user_username,
-            usr.pfp AS user_pfp,
-            uc.reply_to,
-            uc.original_reply_to,
-            uc.content,
-            uc.updated_at,
-            uc.is_deleted,
-            0 AS like_count
-          FROM updated_comment uc
-          JOIN users usr ON uc.user_id = usr.id;
-        `,
-            [new Date(), comment, editId],
-          )
-        ).rows[0];
-        logger.info(
-          `${user.username} | comment_edited | picture_id ${pictureId}`,
-        );
-      } else {
-        nextState.result = "Unauthorized to edit this comment";
+      if (!checkUserRights) {
+        nextState.error = "Unauthorized to edit this comment";
         return { ...nextState };
       }
+      newComment = (
+        await client.query(
+          `
+        WITH updated_comment AS (
+          UPDATE comments SET updated_at = $1, content = $2 WHERE id = $3
+          RETURNING id, created_at, user_id, reply_to, original_reply_to, content, updated_at, is_deleted
+        )
+        SELECT 
+          uc.id,
+          uc.created_at,
+          usr.username AS user_username,
+          usr.pfp AS user_pfp,
+          uc.reply_to,
+          uc.original_reply_to,
+          uc.content,
+          uc.updated_at,
+          uc.is_deleted,
+          0 AS like_count
+        FROM updated_comment uc
+        JOIN users usr ON uc.user_id = usr.id;
+      `,
+          [new Date(), comment, editId],
+        )
+      ).rows[0];
+      logger.info(`${user.username} | comment_created | picture_id ${pictureId}`);
+      nextState.comment = newComment;
+      nextState.message = "Successfully edited the comment";
+      return { ...nextState };
     } else {
       const startOfDay = new Date();
       startOfDay.setHours(0, 0, 0, 0);
@@ -124,7 +119,7 @@ export default async function createEditComment(
       ).rows[0]["count"];
 
       if (count >= 10) {
-        nextState.result = "Please try again later";
+        nextState.error = "Please try again later";
         return { ...nextState };
       }
 
@@ -142,7 +137,7 @@ export default async function createEditComment(
         : true;
 
       if (!replyToCheck) {
-        nextState.result = "Comment you are trying to reply to doesn't exist";
+        nextState.error = "Comment you are trying to reply to doesn't exist";
         return { ...nextState };
       }
 
@@ -221,13 +216,13 @@ export default async function createEditComment(
           `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
         );
       }
+      logger.info(`${user.username} | comment_created | picture_id ${pictureId}`);
+      nextState.comment = newComment;
+      nextState.message = "Successfully created a comment";
+      return { ...nextState };
     }
-    logger.info(`${user.username} | comment_created | picture_id ${pictureId}`);
-    nextState.comment = newComment;
-    nextState.result = "success";
-    return { ...nextState };
   } catch (e) {
-    nextState.result = "Error creating a new comment";
+    nextState.error = "Error creating a new comment";
     console.log(e);
     return { ...nextState };
   }

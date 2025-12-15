@@ -15,7 +15,7 @@ const handleValidationError = (
     });
     console.log(error);
   } else {
-    newState.message = "An unexpected error occurred during validation.";
+    newState.error = "An unexpected error occurred during validation.";
     console.log(error);
   }
 

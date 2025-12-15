@@ -2,7 +2,7 @@
 
 import { faPaperPlane, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import createEditComment from "@/app/actions/picture/comments/createEditComment";
+import createEditComment, { CommentFormState } from "@/app/actions/picture/comments/createEditComment";
 import {
   useEffect,
   useState,
@@ -30,9 +30,11 @@ import useClickOutside from "@/lib/useClickOutside";
 import { ThemeContext } from "@/app/components/ThemeWrapper";
 import { motion } from "framer-motion";
 
-type CommentFormStateType = {
-  comment: pgComment | null;
-  result: "success" | "";
+const initialState = {
+  // initial messages state
+  comment: null,
+  error: "",
+  message: "",
 };
 
 /**
@@ -50,13 +52,6 @@ export default function CommentForm({
   setData: Dispatch<SetStateAction<pgComment[]>>;
 }) {
   const { user } = useContext(AuthContext);
-  const initialState: CommentFormStateType = useMemo(() => {
-    return {
-      // initial messages state
-      comment: null,
-      result: "", // success means that comment has been successfully added
-    };
-  }, []);
 
   const commentFormContext = useContext(CommentFormContext);
 
@@ -126,7 +121,7 @@ export default function CommentForm({
 
   useEffect(() => {
     // when form state changes
-    if (state.result !== "success" || !state.comment) {
+    if (state.error || !state.comment) {
       return;
     }
 
@@ -142,9 +137,6 @@ export default function CommentForm({
     commentFormContext.setEditId("");
 
     commentFormContext.setReplyTo(null);
-
-    state.result = "";
-    state.comment = null;
   }, [state, updateComments, updateReplies, commentFormContext]);
 
   useEffect(() => {
@@ -271,9 +263,7 @@ export default function CommentForm({
           </button>
         </div>
         <div className="mt-2">
-          <FormMessage>
-            {state.result !== "success" && state.result}
-          </FormMessage>
+          {state.error && <FormMessage type="error">{state.error}</FormMessage>}
         </div>
       </div>
     </form>
