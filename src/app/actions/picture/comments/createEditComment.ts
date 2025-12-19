@@ -5,21 +5,23 @@ import pgConnect from "@/lib/pgConnect";
 import { pgComment } from "@/app/types/data/pgComment";
 import logger from "@/lib/logger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import resetFields from "@/lib/resetFields";
 import sendNotification from "@/lib/notificationsControl";
-import handleValidationError from "@/lib/handleValidationError";
 
-export type CommentFormState = {
+export type CommentFormResponse = {
   comment: pgComment | null;
   error: string;
   message: string;
 }
 
 export default async function createEditComment(
-  prevState: CommentFormState,
   formData: FormData,
-) {
-  let nextState = resetFields(prevState);
+): Promise<CommentFormResponse> {
+  const response: CommentFormResponse = {
+    comment: null,
+    error: "",
+    message: "",
+  };
+  
   const client = await pgConnect();
   const comment: string = formData.get("comment") as string;
   const pictureId: number = Number(formData.get("picture_id"));
@@ -29,8 +31,8 @@ export default async function createEditComment(
   const user = await internal_checkAuth();
 
   if (!user || user.status === "unverified" || user.status === "banned") {
-    nextState.error = "User not verified";
-    return { ...nextState };
+    response.error = "User not verified";
+    return { ...response };
   }
 
   const Data = z.object({
@@ -43,16 +45,17 @@ export default async function createEditComment(
     editId: z.number(), // not always required
   });
 
-  try {
-    Data.parse({
-      comment: comment,
-      pictureId: pictureId,
-      replyId: replyId, // not always required
-      editId: editId, // not always required
-    });
-  } catch (error) {
-    nextState = handleValidationError(error, nextState);
-    return { ...nextState };
+  const result = Data.safeParse({
+    comment: comment,
+    pictureId: pictureId,
+    replyId: replyId, // not always required
+    editId: editId, // not always required
+  });
+  
+  if (!result.success) {
+    // result.error is a ZodError
+    response.error = result.error.issues.map(issue => issue.message).join(", ");
+    return { ...response };
   }
 
   try {
@@ -71,8 +74,8 @@ export default async function createEditComment(
         )
       ).rows[0]["exists"];
       if (!checkUserRights) {
-        nextState.error = "Unauthorized to edit this comment";
-        return { ...nextState };
+        response.error = "Unauthorized to edit this comment";
+        return { ...response };
       }
       newComment = (
         await client.query(
@@ -99,9 +102,9 @@ export default async function createEditComment(
         )
       ).rows[0];
       logger.info(`${user.username} | comment_created | picture_id ${pictureId}`);
-      nextState.comment = newComment;
-      nextState.message = "Successfully edited the comment";
-      return { ...nextState };
+      response.comment = newComment;
+      response.message = "Successfully edited the comment";
+      return { ...response };
     } else {
       const startOfDay = new Date();
       startOfDay.setHours(0, 0, 0, 0);
@@ -119,8 +122,8 @@ export default async function createEditComment(
       ).rows[0]["count"];
 
       if (count >= 10) {
-        nextState.error = "Please try again later";
-        return { ...nextState };
+        response.error = "Please try again later";
+        return { ...response };
       }
 
       const replyToCheck = replyId
@@ -137,8 +140,8 @@ export default async function createEditComment(
         : true;
 
       if (!replyToCheck) {
-        nextState.error = "Comment you are trying to reply to doesn't exist";
-        return { ...nextState };
+        response.error = "Comment you are trying to reply to doesn't exist";
+        return { ...response };
       }
 
       const picture = (
@@ -217,13 +220,13 @@ export default async function createEditComment(
         );
       }
       logger.info(`${user.username} | comment_created | picture_id ${pictureId}`);
-      nextState.comment = newComment;
-      nextState.message = "Successfully created a comment";
-      return { ...nextState };
+      response.comment = newComment;
+      response.message = "Successfully created a comment";
+      return { ...response };
     }
   } catch (e) {
-    nextState.error = "Error creating a new comment";
+    response.error = "Error creating a new comment";
     console.log(e);
-    return { ...nextState };
+    return { ...response };
   }
 }

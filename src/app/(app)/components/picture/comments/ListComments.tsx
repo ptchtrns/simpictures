@@ -23,8 +23,8 @@ export const CommentFormContext = createContext<{
   setAddedReply: Dispatch<SetStateAction<pgComment | null>>;
   replyTo: pgComment | null;
   setReplyTo: Dispatch<SetStateAction<pgComment | null>>;
-  editId: string;
-  setEditId: Dispatch<SetStateAction<string>>;
+  editId: number | null;
+  setEditId: Dispatch<SetStateAction<number | null>>;
   editText: string;
   setEditText: Dispatch<SetStateAction<string>>;
 }>({
@@ -32,7 +32,7 @@ export const CommentFormContext = createContext<{
   setAddedReply: () => {},
   replyTo: null,
   setReplyTo: () => {},
-  editId: "",
+  editId: null,
   setEditId: () => {},
   editText: "",
   setEditText: () => {},
@@ -54,7 +54,7 @@ export default function ListComments({
   const [loading, setLoading] = useState<boolean>(true);
   const [isMore, setIsMore] = useState<boolean>(false);
   const [addedReply, setAddedReply] = useState<pgComment | null>(null);
-  const [editId, setEditId] = useState("");
+  const [editId, setEditId] = useState<number | null>(null);
   const [editText, setEditText] = useState("");
 
   useEffect(() => {
@@ -134,7 +134,7 @@ export default function ListComments({
             )}
           </div>
           {user && (
-            <CommentForm pictureId={pictureId} data={data} setData={setData} />
+            <CommentForm pictureId={pictureId} editId={editId} setData={setData} />
           )}
         </div>
       </CommentFormContext.Provider>

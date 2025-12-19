@@ -187,7 +187,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                         icon={faPen}
                         onClick={() => {
                           commentFormContext.setEditId(
-                            commentObject.id.toString(),
+                            commentObject.id,
                           );
                           commentFormContext.setEditText(commentObject.content);
                         }}
