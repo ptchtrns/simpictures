@@ -447,7 +447,7 @@ export default function SubmissionPictureView({
                           className="flex flex-row group"
                         >
                           <div className="mr-4">
-                            <div className="relative w-[50px] h-[50px] border border-sp-gray-200 dark:border-sp-gray-600 rounded-full">
+                            <div className="relative w-12.5 h-12.5 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full">
                               <Image
                                 {...pfpWithPreview(
                                   data.user_pfp,
