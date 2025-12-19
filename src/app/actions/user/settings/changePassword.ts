@@ -6,33 +6,30 @@ import pgConnect from "@/lib/pgConnect";
 import setPassword from "@/lib/setPassword";
 import handleValidationError from "@/lib/handleValidationError";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import resetFields from "@/lib/resetFields";
+import { createErrorResponse, createResponse } from "@/lib/createResponse";
 
-export type ChangePasswordState = {
+export type ChangePasswordPayload = {
+  oldPassword: string;
+  newPassword: string;
+}
+
+export type ChangePasswordFormInputs = {
   oldPassword: string;
   newPassword: string;
   repeatNewPassword: string;
-  error: string;
-  message: string;
-};
+}
 
 export default async function changePassword(
-  prevState: ChangePasswordState,
-  formData: FormData,
+  payload: ChangePasswordPayload,
 ) {
-  let newState = resetFields(prevState);
-
-  const oldPassword: string = formData.get("oldPassword") as string;
-  const newPassword: string = formData.get("newPassword") as string;
-  const repeatNewPassword: string = formData.get("repeatNewPassword") as string;
+  const { oldPassword, newPassword } = payload;
 
   const user = await internal_checkAuth();
 
   const client = await pgConnect();
 
   if (!user) {
-    newState.error = "You are not authorized to perform this action.";
-    return { ...newState };
+    return createErrorResponse("You are not authorized to perform this action.");
   }
 
   const Data = z
@@ -44,17 +41,6 @@ export default async function changePassword(
         .string()
         .min(8, { message: "Password should be at least 8 characters long" })
         .max(100, { message: "Password must be 100 or less characters long" }),
-      repeatNewPassword: z
-        .string()
-        .max(100, { message: "Password must be 100 or less characters long" }),
-    })
-    .refine((data) => data.newPassword === data.repeatNewPassword, {
-      message: "Passwords do not match",
-      path: ["repeatNewPassword"],
-    })
-    .refine((data) => data.newPassword !== data.oldPassword, {
-      message: "New password must not match the old password",
-      path: ["newPassword"],
     });
 
   try {
@@ -65,38 +51,28 @@ export default async function changePassword(
     const passwordMatches = bcrypt.compareSync(oldPassword, userPassword);
 
     if (!passwordMatches) {
-      newState.oldPassword = "Incorrect password";
-      return { ...newState };
+      return createErrorResponse(undefined, { oldPassword: "Incorrect password" });
     }
   } catch (error) {
-    console.log("Error comparing passwords: ", error);
-    newState.error = "Error comparing passwords";
-    return { ...newState };
+    console.log(error);
+    return createErrorResponse("Error comparing passwords");
   }
 
-  try {
-    Data.parse({
-      oldPassword: oldPassword,
-      newPassword: newPassword,
-      repeatNewPassword: repeatNewPassword,
-    });
-  } catch (error) {
-    newState = handleValidationError(error, newState);
-    return { ...newState };
+  const result = Data.safeParse({
+    oldPassword,
+    newPassword,
+  });
+
+  if (!result.success) {
+    return createErrorResponse(undefined, handleValidationError(result.error, {} as ChangePasswordFormInputs));
   }
 
   try {
     await setPassword(user.id, newPassword);
   } catch (error) {
-    newState.error =
-      "An unexpected error occurred during setting your new password.";
-    console.log(
-      "An unexpected error occurred during setting a new password: ",
-      error,
-    );
-    return { ...newState };
+    console.log(error);
+    return createErrorResponse("An unexpected error occurred during setting your new password");
   }
 
-  newState.message = "Password has been successfully changed";
-  return { ...newState };
+  return createResponse(undefined, "Password has been successfully changed");
 }

@@ -11,6 +11,8 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import FormMessage from "./FormMessage";
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import { twMerge } from "tailwind-merge";
+import clsx from "clsx";
 
 const Input = 
 (
@@ -54,7 +56,7 @@ const Input =
     disabled?: boolean;
     message?: string;
     onFocus?: FocusEventHandler<HTMLInputElement>;
-    onBlur?: () => void;
+    onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
     contrast?: boolean;
     noBottomMargin?: boolean;
     label?: string;
@@ -107,7 +109,18 @@ const Input =
           />
           <input
             ref={ref}
-            className={`pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full rounded-xl ${contrast ? "bg-white dark:bg-sp-gray-700" : "bg-sp-gray-100 dark:bg-sp-gray-700"} outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400 ${message && "border-sp-red-400 hover:border-sp-red-400"} ${className}`} // className={`pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full ${state?.username !== '' ? 'border-sp-red-400 hover:border-sp-red-400' : ''}`}
+            className={twMerge(
+              clsx(
+                "pl-10 pr-3 py-2 w-full rounded-xl outline-hidden border",
+                contrast
+                  ? "bg-white dark:bg-sp-gray-700"
+                  : "bg-sp-gray-100 dark:bg-sp-gray-700",
+                "border-sp-gray-200 dark:border-sp-gray-600",
+                "focus:border-sp-gray-300 dark:focus:border-sp-gray-400",
+                message && "border-sp-red-600! focus:border-sp-red-400!",
+                className
+              )
+            )}
             type={type}
             placeholder={placeholder}
             id={id}

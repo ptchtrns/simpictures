@@ -6,33 +6,30 @@ import { pgComment } from "@/app/types/data/pgComment";
 import logger from "@/lib/logger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import sendNotification from "@/lib/notificationsControl";
+import { ApiResponse } from "@/app/types/response";
+import { createErrorResponse, createResponse } from "@/lib/createResponse";
 
-export type CommentFormResponse = {
-  comment: pgComment | null;
-  error: string;
-  message: string;
+export type CommentFormInputs = {
+  comment: string;
 }
 
-export default async function createEditComment(
-  formData: FormData,
-): Promise<CommentFormResponse> {
-  const response: CommentFormResponse = {
-    comment: null,
-    error: "",
-    message: "",
-  };
-  
-  const client = await pgConnect();
-  const comment: string = formData.get("comment") as string;
-  const pictureId: number = Number(formData.get("picture_id"));
-  const replyId: number = Number(formData.get("reply_to_id"));
-  const editId: number = Number(formData.get("edit_id"));
+export type CommentPayload = {
+  comment: string;
+  pictureId: number;
+  replyId?: number | null;
+  editId?: number | null;
+};
 
+export default async function createEditComment(
+  payload: CommentPayload
+): Promise<ApiResponse<pgComment | null>> {
+  const { comment, pictureId, replyId, editId } = payload;
+
+  const client = await pgConnect();
   const user = await internal_checkAuth();
 
   if (!user || user.status === "unverified" || user.status === "banned") {
-    response.error = "User not verified";
-    return { ...response };
+    return createErrorResponse("User not verified");
   }
 
   const Data = z.object({
@@ -41,8 +38,8 @@ export default async function createEditComment(
       .min(2, { message: "Comment should be at least two characters long" })
       .max(500, { message: "Comment must be 500 or less characters long" }),
     pictureId: z.number(),
-    replyId: z.number(), // not always required
-    editId: z.number(), // not always required
+    replyId: z.number().optional(), // not always required
+    editId: z.number().optional(), // not always required
   });
 
   const result = Data.safeParse({
@@ -53,9 +50,7 @@ export default async function createEditComment(
   });
   
   if (!result.success) {
-    // result.error is a ZodError
-    response.error = result.error.issues.map(issue => issue.message).join(", ");
-    return { ...response };
+    return createErrorResponse(result.error.issues.map(issue => {return issue.path + " " + issue.message}).join(", "))
   }
 
   try {
@@ -74,8 +69,7 @@ export default async function createEditComment(
         )
       ).rows[0]["exists"];
       if (!checkUserRights) {
-        response.error = "Unauthorized to edit this comment";
-        return { ...response };
+        return createErrorResponse("Unauthorized to edit this comment");
       }
       newComment = (
         await client.query(
@@ -102,9 +96,7 @@ export default async function createEditComment(
         )
       ).rows[0];
       logger.info(`${user.username} | comment_created | picture_id ${pictureId}`);
-      response.comment = newComment;
-      response.message = "Successfully edited the comment";
-      return { ...response };
+      return createResponse(newComment, "Successfully edited the comment")
     } else {
       const startOfDay = new Date();
       startOfDay.setHours(0, 0, 0, 0);
@@ -122,8 +114,7 @@ export default async function createEditComment(
       ).rows[0]["count"];
 
       if (count >= 10) {
-        response.error = "Please try again later";
-        return { ...response };
+        return createErrorResponse("Please try again later");
       }
 
       const replyToCheck = replyId
@@ -140,8 +131,7 @@ export default async function createEditComment(
         : true;
 
       if (!replyToCheck) {
-        response.error = "Comment you are trying to reply to doesn't exist";
-        return { ...response };
+        return createErrorResponse("Comment you are trying to reply to doesn't exist");
       }
 
       const picture = (
@@ -220,13 +210,10 @@ export default async function createEditComment(
         );
       }
       logger.info(`${user.username} | comment_created | picture_id ${pictureId}`);
-      response.comment = newComment;
-      response.message = "Successfully created a comment";
-      return { ...response };
+      return createResponse(newComment, "Successfully created a comment")
     }
   } catch (e) {
-    response.error = "Error creating a new comment";
     console.log(e);
-    return { ...response };
+    return createErrorResponse("Error creating a new comment");
   }
 }

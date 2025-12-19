@@ -1,65 +1,91 @@
 "use client";
 
 import { faKey, faFloppyDisk } from "@fortawesome/free-solid-svg-icons";
-import changePassword, { ChangePasswordState } from "@/app/actions/user/settings/changePassword";
+import changePassword, { ChangePasswordFormInputs, ChangePasswordPayload } from "@/app/actions/user/settings/changePassword";
 import { Button } from "@/app/components/Button";
 import Input from "@/app/components/Input";
-import { useActionState } from "react";
 import FormMessage from "@/app/components/FormMessage";
-
-const initialState: ChangePasswordState = {
-  oldPassword: "",
-  newPassword: "",
-  repeatNewPassword: "",
-  error: "",
-  message: "",
-};
+import { useForm } from "react-hook-form";
 
 const ChangePassword = () => {
-  const [state, formAction, isPending] = useActionState<
-    ChangePasswordState,
-    FormData
-  >(changePassword, initialState);
+
+  const { register, handleSubmit, reset, setError, formState: { isSubmitting, errors } } = useForm<ChangePasswordFormInputs>();
+
+  const onSubmit = async (data: ChangePasswordFormInputs) => {
+    try {
+      if (data.newPassword !== data.repeatNewPassword) {
+        setError("repeatNewPassword", { type: "manual", message: "Passwords do not match" });
+        return;
+      }
+
+      const payload: ChangePasswordPayload = {
+        oldPassword: data.oldPassword,
+        newPassword: data.newPassword,
+      }
+
+      const response = await changePassword(payload);
+
+      if (response.fieldErrors) {
+        Object.entries(response.fieldErrors).forEach(([field, message]) => {
+          if (field) {
+            setError(field as keyof ChangePasswordFormInputs, {
+              type: "server",
+              message: message as string,
+            });
+          }
+        });
+      }
+
+      if (!response.success) {
+        setError("root", { type: "server", message: response.message });
+        return;
+      }
+
+      reset();
+    } catch (err) {
+      setError("root", { type: "server", message: "Failed to submit" });
+      console.log(err);
+    }
+  };
 
   return (
     <div>
       <form
-        action={formAction}
+        onSubmit={handleSubmit(onSubmit)}
       >
         <Input
           label="Old password"
-          message={state?.oldPassword}
+          message={errors.oldPassword?.message}
           type="password"
           placeholder="Old password"
           id="oldPassword"
-          name="oldPassword"
+          {...register("oldPassword", { required: "Old password is required" })}
           icon={faKey}
         />
         <Input
           label="New password"
-          message={state?.newPassword}
+          message={errors.newPassword?.message}
           type="password"
           placeholder="New password"
           id="newPassword"
-          name="newPassword"
+          {...register("newPassword", { required: "New password is required", minLength: { value: 6, message: "Minimum 6 characters" } })}
           icon={faKey}
         />
         <Input
           label="Repeat new password"
-          message={state?.repeatNewPassword}
+          message={errors.repeatNewPassword?.message}
           type="password"
           placeholder="Repeat new password"
           id="repeatNewPassword"
-          name="repeatNewPassword"
+          {...register("repeatNewPassword", { required: "Please repeat new password" })}
           icon={faKey}
         />
-        { state.message && <FormMessage type="success" className="mt-2">{state.message}</FormMessage> }
-        { state.error && <FormMessage type="error" className="mt-2">{state.error}</FormMessage> }
+        {errors.root && <FormMessage type="error" className="mt-2">{errors.root.message}</FormMessage>}
         <Button
           icon={faFloppyDisk}
           submit={true}
-          text={isPending ? "Changing..." : "Change password"}
-          disabled={isPending}
+          text={isSubmitting ? "Changing..." : "Change password"}
+          disabled={isSubmitting}
           className="mt-6"
           variant="blue"
         />

@@ -686,7 +686,7 @@ export default function PictureView({
                 </div>
               </div>
               <ListComments
-                pictureId={data.id}
+                pictureId={Number(data.id)}
                 commentsNumber={data.comment_count}
               />
             </div>

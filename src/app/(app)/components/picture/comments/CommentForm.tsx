@@ -2,13 +2,14 @@
 
 import { faPaperPlane, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import createEditComment from "@/app/actions/picture/comments/createEditComment";
+import createEditComment, { CommentFormInputs, CommentPayload } from "@/app/actions/picture/comments/createEditComment";
 import {
   useState,
   useContext,
   Dispatch,
   SetStateAction,
   useRef,
+  useEffect,
 } from "react";
 import { useForm } from "react-hook-form";
 
@@ -29,11 +30,9 @@ import { motion } from "framer-motion";
 export default function CommentForm({
   pictureId,
   setData,
-  editId,
 }: {
   pictureId: number;
   setData: Dispatch<SetStateAction<pgComment[]>>;
-  editId: number | null;
 }) {
   const { user } = useContext(AuthContext);
 
@@ -41,56 +40,49 @@ export default function CommentForm({
 
   const { themeState } = useContext(ThemeContext);
 
-  const { register, handleSubmit, reset, setValue, getValues, setError, formState: { isSubmitting, errors } } = useForm<{ comment: string }>({
-    defaultValues: { comment: editId ? commentFormContext.editText : "" },
-  });
+  const { register, handleSubmit, reset, setValue, getValues, setError, formState: { isSubmitting, errors } } = useForm<CommentFormInputs>();
 
-  const onSubmit = async (data: { comment: string }) => {
+  const onSubmit = async (data: CommentFormInputs) => {
     try {
-      const formData = new FormData();
-      formData.append("comment", data.comment);
-      formData.append("picture_id", pictureId.toString());
-      if (editId) formData.append("edit_id", editId.toString());
-      if (commentFormContext.replyTo?.id) {
-        formData.append("reply_to_id", commentFormContext.replyTo.id.toString());
-      }
+      const payload: CommentPayload = {
+        comment: data.comment,
+        pictureId,
+        editId: commentFormContext.editId ? Number(commentFormContext.editId) : undefined,
+        replyId: commentFormContext.replyTo?.id ? Number(commentFormContext.replyTo?.id) : undefined,
+      };
 
-      const response = await createEditComment(formData);
+      const response = await createEditComment(payload);
 
-      // Handle server errors via RHF setError
-      if (response.error) {
-        setError("root", { type: "server", message: response.error });
+      if (!response.success) {
+        setError("root", { type: "server", message: response.message });
         return;
       }
 
-      // Update state with new/edited comment
-      if (response.comment?.reply_to) {
-        commentFormContext.setAddedReply(response.comment);
-      } else if (response.comment) {
+      const createdComment = response.data;
+
+      if (createdComment?.reply_to) {
+        commentFormContext.setAddedReply(createdComment);
+      } else if (createdComment) {
         setData(prev => {
           const updated = [...prev];
-          const index = updated.findIndex(c => c.id === response.comment!.id);
-          if (index !== -1) updated[index] = response.comment!;
-          else updated.push(response.comment!);
+          const index = updated.findIndex(c => c.id === createdComment.id);
+          if (index !== -1) updated[index] = createdComment;
+          else updated.push(createdComment);
           return updated;
         });
       }
 
-      // Reset form
       reset();
       commentFormContext.setEditText("");
       commentFormContext.setEditId(null);
       commentFormContext.setReplyTo(null);
 
-    } catch (err: unknown) {
-      // Network or unexpected errors
-      let message = "Failed to submit";
-      if (err instanceof Error) message = err.message;
-      else if (typeof err === "string") message = err;
-
-      setError("root", { type: "server", message });
+    } catch (err) {
+      setError("root", { type: "server", message: "Failed to submit" });
+      console.log(err);
     }
   };
+
   const [emojiPickerVisible, setEmojiPickerVisible] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -120,6 +112,10 @@ export default function CommentForm({
     () => setEmojiPickerVisible(false),
     [emojiButtonRef, emojiMenuRef],
   );
+
+  useEffect(() => {
+    reset({ comment: commentFormContext.editId ? commentFormContext.editText : "" });
+  }, [commentFormContext.editId, commentFormContext.editText, reset]);
 
   return (
     <form
@@ -173,9 +169,10 @@ export default function CommentForm({
           <TextareaAutosize
             {...register("comment", { required: "Comment cannot be empty" })}
             name="comment"
-            ref={textareaRef}
-            value={getValues("comment") || ""} // controlled
-            onChange={(e) => setValue("comment", e.target.value, { shouldValidate: true, shouldDirty: true })}
+              ref={(el) => {
+              register("comment").ref(el);
+              textareaRef.current = el;
+            }}
             className="bg-transparent grow min-w-0 pl-4 pr-8 py-3.5 rounded-xl resize-none outline-hidden min-h-14"
             placeholder="Leave a comment..."
           />
@@ -211,17 +208,7 @@ export default function CommentForm({
             <FontAwesomeIcon icon={faPaperPlane} />
           </button>
         </div>
-        {/* Client-side validation error */}
-        {errors.comment && (
-          <FormMessage type="error" className="mt-2">
-            {errors.comment.message}
-          </FormMessage>
-        )}
-        {errors.root && (
-          <FormMessage type="error" className="mt-2">
-            {errors.root.message}
-          </FormMessage>
-        )}
+        {errors.root && <FormMessage type="error" className="mt-2">{errors.root.message}</FormMessage>}
       </div>
     </form>
   );

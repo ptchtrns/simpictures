@@ -134,7 +134,7 @@ export default function ListComments({
             )}
           </div>
           {user && (
-            <CommentForm pictureId={pictureId} editId={editId} setData={setData} />
+            <CommentForm pictureId={pictureId} setData={setData} />
           )}
         </div>
       </CommentFormContext.Provider>
