@@ -19,7 +19,7 @@ import logger from "@/lib/logger";
 import { Readable } from "stream";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import handleValidationError from "@/lib/handleValidationError";
-import { analyzeImageForModeration } from "@/lib/rekognitionControl";
+import { analyzeImageForModeration } from "@/lib/imageProcessing/rekognitionControl";
 import getAccentColor from "@/lib/getAccentColor";
 import discordLogger from "@/lib/discordLogger";
 import axios from "axios";

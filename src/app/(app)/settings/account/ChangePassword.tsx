@@ -1,14 +1,19 @@
 "use client";
 
 import { faKey, faFloppyDisk } from "@fortawesome/free-solid-svg-icons";
-import changePassword, { ChangePasswordFormInputs, ChangePasswordPayload } from "@/app/actions/user/settings/changePassword";
+import changePassword, { ChangePasswordPayload } from "@/app/actions/user/settings/changePassword";
 import { Button } from "@/app/components/Button";
 import Input from "@/app/components/Input";
 import FormMessage from "@/app/components/FormMessage";
 import { useForm } from "react-hook-form";
 
-const ChangePassword = () => {
+type ChangePasswordFormInputs = {
+  oldPassword: string;
+  newPassword: string;
+  repeatNewPassword: string;
+}
 
+const ChangePassword = () => {
   const { register, handleSubmit, reset, setError, formState: { isSubmitting, errors } } = useForm<ChangePasswordFormInputs>();
 
   const onSubmit = async (data: ChangePasswordFormInputs) => {

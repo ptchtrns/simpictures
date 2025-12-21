@@ -2,7 +2,7 @@
 
 import { faPaperPlane, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import createEditComment, { CommentFormInputs, CommentPayload } from "@/app/actions/picture/comments/createEditComment";
+import createEditComment, { CommentPayload } from "@/app/actions/picture/comments/createEditComment";
 import {
   useState,
   useContext,
@@ -26,6 +26,10 @@ import { faFaceSmileBeam } from "@fortawesome/free-regular-svg-icons";
 import useClickOutside from "@/lib/useClickOutside";
 import { ThemeContext } from "@/app/components/ThemeWrapper";
 import { motion } from "framer-motion";
+
+type CommentFormInputs = {
+  comment: string;
+}
 
 export default function CommentForm({
   pictureId,

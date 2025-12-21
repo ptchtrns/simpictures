@@ -9,10 +9,6 @@ import sendNotification from "@/lib/notificationsControl";
 import { ApiResponse } from "@/app/types/response";
 import { createErrorResponse, createResponse } from "@/lib/createResponse";
 
-export type CommentFormInputs = {
-  comment: string;
-}
-
 export type CommentPayload = {
   comment: string;
   pictureId: number;

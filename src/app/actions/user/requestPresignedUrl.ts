@@ -5,6 +5,8 @@ import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import { S3Client } from "@aws-sdk/client-s3";
 import { v4 as uuidv4 } from "uuid";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import { ApiResponse } from "@/app/types/response";
+import { createErrorResponse, createResponse } from "@/lib/createResponse";
 
 /**
  * Generate and return image uuid name and with presignedurl
@@ -14,26 +16,23 @@ import { internal_checkAuth } from "@/lib/internalCheckAuth";
 type Fields = Record<string, string>;
 
 type ReturnType = {
-  uuid: null | string;
-  presignedUrl: null | string;
-  fields: null | Fields;
+  uuid: string;
+  presignedUrl: string;
+  fields: Fields;
 };
 
-export async function requestPresignedUrl(
-  forPicture: "picture" | "pfp" | "banner",
+type RequestPresignedUrlPayload = {
   imageMimeType: string,
-): Promise<ReturnType> {
+}
 
-  const returnState: ReturnType = {
-    uuid: null,
-    presignedUrl: null,
-    fields: null
-  };
-
+export async function requestPresignedUrl(
+  payload: RequestPresignedUrlPayload
+): Promise<ApiResponse<ReturnType | null>> {
+  const { imageMimeType } = payload;
   const user = await internal_checkAuth();
 
   if (!user || user.status === "unverified" || user.status === "banned")
-    return returnState;
+    return createErrorResponse("You are not logged in or have permission to upload a photo");
 
   const client = await pgConnect();
 
@@ -53,7 +52,8 @@ export async function requestPresignedUrl(
     )
   ).rows[0]["count"];
 
-  if (current > 20) return returnState;
+  // TODO: Notify in logs whenever this occurs
+  if (current > 20) return createErrorResponse("Upload limit reached, please try again later or contact support");
 
   await client.query(`INSERT INTO upload_log (user_id) VALUES ($1)`, [user.id]);
 
@@ -62,7 +62,7 @@ export async function requestPresignedUrl(
     !process.env.AWS_ACCESS_KEY_ID ||
     !process.env.AWS_SECRET_ACCESS_KEY
   ) {
-    return returnState;
+    return createErrorResponse("Server error");
   }
 
   const s3client: S3Client = new S3Client({
@@ -90,9 +90,9 @@ export async function requestPresignedUrl(
     Expires: 120, // Expiration time in seconds
   });
 
-  returnState.uuid = image;
-  returnState.presignedUrl = url;
-  returnState.fields = fields;
-
-  return returnState;
+  return createResponse({
+    uuid: image,
+    presignedUrl: url,
+    fields,
+  });
 }

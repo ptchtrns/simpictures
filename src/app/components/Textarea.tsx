@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent } from "react";
+import { ChangeEvent, Ref } from "react";
 
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -17,11 +17,13 @@ export default function Textarea({
   maxLength,
   defaultValue,
   onChange,
+  onBlur,
   autoComplete,
   message,
   label,
   required,
   withCount = false,
+  ref,
 }: {
   icon: IconDefinition;
   className?: string;
@@ -29,14 +31,16 @@ export default function Textarea({
   rows: number;
   id: string;
   name: string;
-  maxLength: number;
+  maxLength?: number;
   defaultValue?: string;
   onChange?: (e: ChangeEvent<HTMLTextAreaElement>) => void;
+  onBlur?: (event: React.FocusEvent<HTMLTextAreaElement>) => void;
   autoComplete?: string;
   message?: string;
   label?: string;
   required?: boolean;
   withCount?: boolean;
+  ref?: Ref<HTMLTextAreaElement>;
 }) {
   const [inputValue, setInputValue] = useState(defaultValue);
 
@@ -76,6 +80,8 @@ export default function Textarea({
           maxLength={maxLength}
           autoComplete={autoComplete}
           required={required}
+          onBlur={onBlur}
+          ref={ref}
         ></textarea>
         {withCount && (
           <div className="absolute right-2 bottom-3.5 text-xs text-sp-gray-500 dark:text-sp-gray-400">

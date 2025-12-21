@@ -13,12 +13,6 @@ export type ChangePasswordPayload = {
   newPassword: string;
 }
 
-export type ChangePasswordFormInputs = {
-  oldPassword: string;
-  newPassword: string;
-  repeatNewPassword: string;
-}
-
 export default async function changePassword(
   payload: ChangePasswordPayload,
 ) {
@@ -64,7 +58,7 @@ export default async function changePassword(
   });
 
   if (!result.success) {
-    return createErrorResponse(undefined, handleValidationError(result.error, {} as ChangePasswordFormInputs));
+    return createErrorResponse(undefined, handleValidationError(result.error, {} as ChangePasswordPayload));
   }
 
   try {

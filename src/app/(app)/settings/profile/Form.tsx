@@ -3,360 +3,651 @@
 import {
   useState,
   useEffect,
-  useRef,
-  useActionState,
   ChangeEvent,
-  useCallback,
+  useRef,
 } from "react";
-import { updateProfile } from "@/app/actions/user/settings/updateProfile";
-import BannerPart from "./Banner";
-import PfpPart from "./Pfp";
+import { Controller, useForm } from "react-hook-form";
+import Cropper, { Area } from "react-easy-crop";
+import Image from "next/image";
+import axios from "axios";
+import { HexColorInput, HexColorPicker } from "react-colorful";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faQuoteLeft,
   faFont,
   faLocationDot,
   faFloppyDisk,
+  faPalette,
+  faEyeDropper,
+  faCheck,
+  faXmark,
+  faImage,
+  faTrashCan,
 } from "@fortawesome/free-solid-svg-icons";
+import { updateProfile, UpdateProfileFormInputs, UpdateProfilePayload } from "@/app/actions/user/settings/updateProfile";
 import Textarea from "@/app/components/Textarea";
 import Input from "@/app/components/Input";
 import ThemedReactAsyncSelect from "@/app/components/ThemedReactAsyncSelect";
 import { Button } from "@/app/components/Button";
 import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
-import resetFields from "@/lib/resetFields";
-import handleSubmit from "@/lib/submitWrapper";
 import { pgUser } from "@/app/types/data/pgUser";
-import axios from "axios";
-import FormMessage from "@/app/components/FormMessage";
-import { getBannerUrlByUuid, isBannerColor } from "@/lib/profileImages";
+import Modal from "@/app/components/Modal";
+import { Tab, Tabs } from "@/app/components/Tabs";
+import BlockElement from "@/app/components/BlockElement";
+import { getBannerUrlByUuid, isBannerColor, pfpUrl } from "@/lib/profileImages";
 
-export type ProfileFormFields = {
-  pfp: string;
-  banner: {
-    image: string | false;
-    color: string | false;
-  };
-  bio: string;
-  quickBio: string;
-  homeAirportId: number | null;
-};
-
-export type ProfileFormState = {
-  banner: string;
-  pfp: string;
-  quickBio: string;
-  bio: string;
-  homeAirport: string;
-  message: string;
-  error: string;
-};
-
-const initialState: ProfileFormState = {
-  banner: "",
-  pfp: "",
-  quickBio: "",
-  bio: "",
-  homeAirport: "",
-  message: "",
-  error: "",
-};
+// Normalize text for comparison in textarea
+const normalize = (str: string) => 
+  (str || "").replace(/\r\n/g, "\n").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
 
 export default function GeneralForm({ userObject }: { userObject: pgUser }) {
-  const updateProfileHandler = async (
-    prevState: ProfileFormState,
-    formData: FormData,
-  ) => {
-    const newState = resetFields(prevState);
-
-    const bannerMode = formData.get("bannerMode");
-    const bannerImage = formData.get("bannerImage");
-    let bannerUuid: string | null = null;
-
-    // if image is uploaded and banner mode is image
-    if (
-      bannerImage &&
-      bannerImage instanceof File &&
-      bannerImage.size > 0 &&
-      bannerMode === "image"
-    ) {
-      const bannerMimeType = bannerImage.type; // change this
-      const bannerPresignedUrl = await requestPresignedUrl("banner", bannerMimeType);
-      // if there is no presigned url generated
-      if (
-        !bannerPresignedUrl.uuid ||
-        !bannerPresignedUrl.presignedUrl ||
-        !bannerPresignedUrl.fields
-      ) {
-        newState.banner = "Error initializing picture upload.";
-        return { ...newState };
-      }
-
-      const fields = bannerPresignedUrl.fields;
-      const pfpUploadFormData = new FormData();
-      for (const [key, value] of Object.entries(fields)) {
-        pfpUploadFormData.append(key, value);
-      }
-
-      pfpUploadFormData.append("file", bannerImage); // Ensure 'file' matches the field name expected by S3
-
-      const upload = await fetch(bannerPresignedUrl.presignedUrl, {
-        method: "POST",
-        body: pfpUploadFormData,
-      });
-      if (!upload.ok) {
-        newState.banner = "Error uploading the picture.";
-        return { ...newState };
-      }
-      bannerUuid = bannerPresignedUrl.uuid;
+  const { register, handleSubmit, control, setError, reset, formState: { isSubmitting, isDirty } } = useForm<UpdateProfileFormInputs>({
+    defaultValues: {
+      quickBio: userObject.quick_bio,
+      bio: normalize(userObject.bio),
+      homeAirportId: userObject.home_airport_id ? userObject.home_airport_id.toString() : undefined,
     }
-
-    const pfp = formData.get("pfp");
-    let pfpUuid: string | null = null;
-    const removePfp = formData.get("removePfp");
-
-    if (pfp && pfp instanceof File && pfp.size > 0 && removePfp !== "remove") {
-      // if pfp is uploaded and pfp is not in delete mode
-      const pfpMimeType = pfp.type; // change this
-      const pfpPresignedUrl = await requestPresignedUrl("pfp", pfpMimeType);
-
-      if (
-        !pfpPresignedUrl.uuid ||
-        !pfpPresignedUrl.presignedUrl ||
-        !pfpPresignedUrl.fields
-      ) {
-        newState.pfp = "Error initializing picture upload.";
-        return { ...newState };
-      }
-
-      const fields = pfpPresignedUrl.fields;
-      const pfpUploadFormData = new FormData();
-      for (const [key, value] of Object.entries(fields)) {
-        pfpUploadFormData.append(key, value);
-      }
-
-      pfpUploadFormData.append("file", pfp); // Ensure 'file' matches the field name expected by S3
-
-      const upload = await fetch(pfpPresignedUrl.presignedUrl, {
-        method: "POST",
-        body: pfpUploadFormData,
-      });
-      if (!upload.ok) {
-        newState.pfp = "Error uploading the picture.";
-        return { ...newState };
-      }
-      pfpUuid = pfpPresignedUrl.uuid;
-    }
-
-    formData.delete("pfp"); // remove images so that we don't get error 413
-    formData.delete("bannerImage");
-
-    return await updateProfile(prevState, formData, bannerUuid, pfpUuid);
-  };
-
-  const [state, formAction, isPending] = useActionState(
-    updateProfileHandler,
-    initialState,
-  );
-
-  const [bannerResetTrigger, setBannerResetTrigger] = useState(0);
-  const [pfpResetTrigger, setPfpResetTrigger] = useState(0);
+  });
   
-  const initial = useRef(true);
-
-  const [bannerChanged, setBannerChanged] = useState(false);
-  const [pfpChanged, setPfpChanged] = useState(false);
-  const [quickBio, setQuickBio] = useState(userObject.quick_bio);
-  const [bio, setBio] = useState(userObject.bio);
-  const [homeAirportId, setHomeAirportId] = useState(
-    userObject.home_airport_id,
+  // Profile Picture State
+  const [pfpSrc, setPfpSrc] = useState(pfpUrl(userObject.pfp));
+  const [removePfp, setRemovePfp] = useState(false);
+  const [pfpCroppedAreaPixels, setPfpCroppedAreaPixels] = useState<Area | null>(null);
+  const [cropPfpSrc, setCropPfpSrc] = useState("");
+  const [pfpCropWindow, setPfpCropWindow] = useState(false);
+  const [pfpCrop, setPfpCrop] = useState({ x: 0, y: 0 });
+  const [pfpZoom, setPfpZoom] = useState(1);
+  const [pfpFileName, setPfpFileName] = useState("Profile picture image");
+  const [currentPfpFile, setCurrentPfpFile] = useState<File | null>(null);
+  const pfpFileInputRef = useRef<HTMLInputElement | null>(null);
+  
+  // Banner State
+  const [bannerMode, setBannerMode] = useState<"color" | "image">(
+    !isBannerColor(userObject.banner) ? "image" : "color"
   );
+  const [bannerImage, setBannerImage] = useState<string | null>(
+    !isBannerColor(userObject.banner) ? getBannerUrlByUuid(userObject.banner) : null
+  );
+  const [color, setColor] = useState(
+    isBannerColor(userObject.banner) ? userObject.banner : "#1da4de"
+  );
+  const [bannerCroppedAreaPixels, setBannerCroppedAreaPixels] = useState<Area | null>(null);
+  const [showPickColor, setShowPickColor] = useState(false);
+  const [cropBannerSrc, setCropBannerSrc] = useState("");
+  const [bannerCropWindow, setBannerCropWindow] = useState(false);
+  const [bannerCrop, setBannerCrop] = useState({ x: 0, y: 0 });
+  const [bannerZoom, setBannerZoom] = useState(1);
+  const [bannerFileName, setBannerFileName] = useState("Banner image");
+  const [currentBannerFile, setCurrentBannerFile] = useState<File | null>(null);
+  const bannerFileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [defaults, setDefaults] = useState<ProfileFormFields>({
+  // Form Fields State
+  const [homeAirportInputValue, setHomeAirportInputValue] = useState("");
+
+  // Change tracking
+  const [imageDefaults] = useState({
     pfp: userObject.pfp,
     banner: {
       image: !isBannerColor(userObject.banner) && getBannerUrlByUuid(userObject.banner),
       color: isBannerColor(userObject.banner) && userObject.banner,
     },
-    bio: userObject.bio,
-    quickBio: userObject.quick_bio,
-    homeAirportId: userObject.home_airport_id,
   });
 
-  const [homeAirportInputValue, setHomeAirportInputValue] = useState(""); // needed for the input thing to display the full name of the airport
+  const pfpChanged = removePfp || !!currentPfpFile;
+  const bannerChanged = (() => {
+    const defaultMode = imageDefaults.banner.image ? "image" : "color";
+    return (
+      bannerMode !== defaultMode ||
+      (bannerMode === "image" && (!!currentBannerFile || bannerImage !== (imageDefaults.banner.image || ""))) ||
+      (bannerMode === "color" && color !== (imageDefaults.banner.color || "#1da4de"))
+    );
+  })(); // IIFE is required here
 
-  useEffect(() => {
-    const fetch = async () => {
-      if (!homeAirportId) return setHomeAirportInputValue("");
-      axios.get(`/api/v1/data/airport/${homeAirportId}`).then((response) => {
-        const airport = response.data;
-        setHomeAirportInputValue(`${airport.gps_code} - ${airport.name}`);
-      });
+  // Form submission
+  const onSubmit = async (data: UpdateProfileFormInputs) => {
+    const payload: UpdateProfilePayload = {
+      pfpUuid: undefined,
+      pfpCrop: pfpCroppedAreaPixels ? pfpCroppedAreaPixels : undefined,
+      removePfp: removePfp,
+      bannerUuid: undefined,
+      bannerMode: bannerMode,
+      bannerCrop: bannerCroppedAreaPixels ? bannerCroppedAreaPixels : undefined,
+      bannerColor: bannerMode === "color" ? color : undefined,
+      quickBio: data.quickBio,
+      bio: data.bio,
+      homeAirportId: data.homeAirportId ? Number(data.homeAirportId) : null,
     };
-    fetch();
-  }, [homeAirportId]);
 
-  const setDefaultFields = useCallback(async () => {
-    const newUserInfo: pgUser = (await axios.get("/api/v1/member")).data;
-    setDefaults({
-      pfp: newUserInfo.pfp,
-      banner: {
-        image: !isBannerColor(newUserInfo.banner) && getBannerUrlByUuid(newUserInfo.banner),
-        color: isBannerColor(newUserInfo.banner) && newUserInfo.banner,
-      },
-      bio,
-      quickBio,
-      homeAirportId,
-    });
-    setBannerResetTrigger(t => t + 1);
-    setPfpResetTrigger(t => t + 1);
-    setBannerChanged(false);
-    setPfpChanged(false);
-  }, [bio, quickBio, homeAirportId]);
+    // Upload banner image if exists
+    if (currentBannerFile && currentBannerFile.size > 0 && bannerMode === "image") {
+      const presignedUrlResponse = await requestPresignedUrl({ imageMimeType: currentBannerFile.type });
+      
+      if (!presignedUrlResponse.success || !presignedUrlResponse.data) {
+        setError("banner", { type: "server", message: "Error initializing picture upload" });
+        return;
+      }
 
-  useEffect(() => {
-    if(initial.current) {
-      initial.current = false;
+      const formData = new FormData();
+      Object.entries(presignedUrlResponse.data.fields).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+      formData.append("file", currentBannerFile);
+
+      const upload = await fetch(presignedUrlResponse.data.presignedUrl, {
+        method: "POST",
+        body: formData,
+      });
+      
+      if (!upload.ok) {
+        setError("banner", { type: "server", message: "Error uploading the picture" });
+        return;
+      }
+      payload.bannerUuid = presignedUrlResponse.data.uuid;
+    }
+
+    // Upload profile picture if exists
+    if (currentPfpFile && currentPfpFile.size > 0 && !payload.removePfp) {
+      const presignedUrlResponse = await requestPresignedUrl({ imageMimeType: currentPfpFile.type });
+
+      if (!presignedUrlResponse.success || !presignedUrlResponse.data) {
+        setError("pfp", { type: "server", message: "Error initializing picture upload" });
+        return;
+      }
+
+      const formData = new FormData();
+      Object.entries(presignedUrlResponse.data.fields).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+      formData.append("file", currentPfpFile);
+
+      const upload = await fetch(presignedUrlResponse.data.presignedUrl, {
+        method: "POST",
+        body: formData,
+      });
+      
+      if (!upload.ok) {
+        setError("pfp", { type: "server", message: "Error uploading the picture" });
+        return;
+      }
+      payload.pfpUuid = presignedUrlResponse.data.uuid;
+    }
+
+    const response = await updateProfile(payload);
+
+    if (response.fieldErrors) {
+      Object.entries(response.fieldErrors).forEach(([field, message]) => {
+        if (field) {
+          setError(field as keyof UpdateProfileFormInputs, {
+            type: "server",
+            message: message as string,
+          });
+        }
+      });
+    }
+
+    if (!response.success) {
+      setError("root", { type: "server", message: response.message });
       return;
     }
-    if (!state.error) {
-      setDefaultFields();
+
+    reset({
+      quickBio: data.quickBio,
+      bio: data.bio,
+      homeAirportId: data.homeAirportId,
+    });
+    setCurrentPfpFile(null);
+    setCurrentBannerFile(null);
+    if(payload.removePfp) {
+      setPfpSrc(pfpUrl(null));
+    } else if(payload.pfpUuid) {
+      setPfpSrc(pfpUrl(payload.pfpUuid));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.error, state.message]);
+    setBannerImage(!isBannerColor(userObject.banner) ? getBannerUrlByUuid(userObject.banner) : null);
+  };
 
-  function normalize(str: string) {
-    return (str || "")
-      .replace(/\r\n/g, "\n") // Normalize line endings
-      .replace(/[\u200B-\u200D\uFEFF]/g, "") // Remove zero-width chars
-      .trim();
-  }
+  // Check if form is unchanged
+  const isUnchanged = !isDirty && !bannerChanged && !pfpChanged;
 
-  const isUnchanged =
-    !bannerChanged &&
-    !pfpChanged &&
-    defaults.quickBio === quickBio &&
-    normalize(defaults.bio) === normalize(bio) &&
-    defaults.homeAirportId === homeAirportId;
-
-  const loadAirportOptions = (
-    inputValue: string,
-    callback: (options: { value: string; label: string }) => void,
-  ) => {
-    axios
-      .get("/api/v1/data/airports", {
-        params: {
-          q: inputValue,
-        },
-      })
+  // Load airport options
+  const loadAirportOptions = (inputValue: string, callback: (options: { value: string; label: string }[]) => void) => {
+    axios.get("/api/v1/data/airports", { params: { q: inputValue } })
       .then((response) => {
-        const airportOptions = response.data.map(
-          (airport: { id: string; gps_code: string; name: string }) => ({
-            value: airport.id,
-            label: `${airport.gps_code} - ${airport.name}`,
-          }),
-        );
-        callback(airportOptions);
+        const options = response.data.map((airport: { id: string; gps_code: string; name: string }) => ({
+          value: airport.id,
+          label: `${airport.gps_code} - ${airport.name}`,
+        }));
+        callback(options);
+      });
+  };
+
+  // Profile Picture Handlers
+  const onPfpCropComplete = (_: Area, croppedAreaPixels: Area) => {
+    if (croppedAreaPixels && !isNaN(croppedAreaPixels.width)) {
+      setPfpCroppedAreaPixels(croppedAreaPixels);
+    }
+  };
+
+  const handlePfpImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files) return;
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 16777216) {
+      alert("File is too big");
+      handlePfpCancel();
+      return;
+    }
+    if (!["image/jpg", "image/jpeg", "image/png"].includes(file.type)) {
+      alert("Wrong file format");
+      handlePfpCancel();
+      return;
+    }
+
+    setCurrentPfpFile(file);
+    setPfpCropWindow(true);
+
+    const reader = new FileReader();
+    reader.onloadend = () => setCropPfpSrc(reader.result as string);
+    reader.readAsDataURL(file);
+    setPfpFileName(file.name);
+  };
+
+  const handlePfpCancel = () => {
+    setPfpCropWindow(false);
+    setPfpSrc(pfpUrl(imageDefaults.pfp));
+    setPfpCroppedAreaPixels(null);
+    setRemovePfp(false);
+    if (pfpFileInputRef.current) pfpFileInputRef.current.value = "";
+    setPfpFileName("Profile picture image");
+    setCurrentPfpFile(null);
+    setCropPfpSrc("");
+  };
+
+  const handleRemovePfp = () => {
+    setRemovePfp(true);
+    setPfpSrc(pfpUrl(null));
+  };
+
+  const pfpCropComplete = () => {
+    setPfpCropWindow(false);
+    if (!pfpCroppedAreaPixels) return;
+
+    const image = new window.Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d")!;
+
+      canvas.width = pfpCroppedAreaPixels.width;
+      canvas.height = pfpCroppedAreaPixels.height;
+
+      context.drawImage(
+        image,
+        pfpCroppedAreaPixels.x,
+        pfpCroppedAreaPixels.y,
+        pfpCroppedAreaPixels.width,
+        pfpCroppedAreaPixels.height,
+        0, 0,
+        canvas.width,
+        canvas.height
+      );
+
+      setPfpSrc(canvas.toDataURL("image/jpeg"));
+    };
+    image.src = cropPfpSrc;
+    setRemovePfp(false);
+  };
+
+  // Banner Handlers
+  const onBannerCropComplete = (_: Area, croppedAreaPixels: Area) => {
+    if (croppedAreaPixels && !isNaN(croppedAreaPixels.width)) {
+      setBannerCroppedAreaPixels(croppedAreaPixels);
+    }
+  };
+
+  const handleBannerSelect = (value: "color" | "image") => {
+    handleBannerCancel();
+    setBannerMode(value);
+    if (value === "color") {
+      setColor(imageDefaults.banner.color || "#000000");
+    } else {
+      setBannerImage(imageDefaults.banner.image || "");
+    }
+  };
+
+  const handleBannerImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files) return;
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 16777216) {
+      alert("File is too big");
+      handleBannerCancel();
+      return;
+    }
+    if (!["image/jpg", "image/jpeg", "image/png"].includes(file.type)) {
+      alert("Wrong file format");
+      handleBannerCancel();
+      return;
+    }
+
+    setCurrentBannerFile(file);
+    setBannerCropWindow(true);
+
+    const reader = new FileReader();
+    reader.onloadend = () => setCropBannerSrc(reader.result as string);
+    reader.readAsDataURL(file);
+    setBannerFileName(file.name);
+  };
+
+  const handleBannerCancel = () => {
+    setBannerCropWindow(false);
+    setBannerImage(imageDefaults.banner.image || "");
+    setBannerCroppedAreaPixels(null);
+    setColor(imageDefaults.banner.color || "#000000");
+    if (bannerFileInputRef.current) bannerFileInputRef.current.value = "";
+    setBannerFileName("Banner image");
+    setCurrentBannerFile(null);
+    setCropBannerSrc("");
+  };
+
+  const bannerCropComplete = () => {
+    setBannerCropWindow(false);
+    if (!bannerCroppedAreaPixels) return;
+
+    const image = new window.Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d")!;
+
+      canvas.width = bannerCroppedAreaPixels.width;
+      canvas.height = bannerCroppedAreaPixels.height;
+
+      context.drawImage(
+        image,
+        bannerCroppedAreaPixels.x,
+        bannerCroppedAreaPixels.y,
+        bannerCroppedAreaPixels.width,
+        bannerCroppedAreaPixels.height,
+        0, 0,
+        canvas.width,
+        canvas.height
+      );
+
+      setBannerImage(canvas.toDataURL("image/jpeg"));
+    };
+    image.src = cropBannerSrc;
+  };
+
+  // Effects
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
+      if (
+        event.target instanceof HTMLElement &&
+        !event.target.closest("#pickColor") &&
+        !event.target.closest("#pickColorButton")
+      ) {
+        setShowPickColor(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("touchstart", handleOutsideClick);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("touchstart", handleOutsideClick);
+    };
+  }, []);
+
+  const fetchAirportName = (airportId: number | null) => {
+    if (!airportId) {
+      setHomeAirportInputValue("");
+      return;
+    }
+    
+    axios.get(`/api/v1/data/airport/${airportId}`)
+      .then((response) => {
+        const airport = response.data;
+        setHomeAirportInputValue(`${airport.gps_code} - ${airport.name}`);
       });
   };
 
   return (
-    <form
-      onSubmit={(e) => {
-        handleSubmit(e, formAction);
-      }}
-    >
-      <BannerPart
-        state={state}
-        defaults={defaults}
-        resetTrigger={bannerResetTrigger}
-        onChange={(changed: boolean) => {
-          setBannerChanged(changed);
-        }}
-      />
-      <PfpPart
-        state={state}
-        defaults={defaults}
-        resetTrigger={pfpResetTrigger}
-        onChange={(changed: boolean) => {
-          setPfpChanged(changed);
-        }}
-      />
+    <form onSubmit={handleSubmit(onSubmit)}>
+      {/* Banner Section */}
+      <label className="mb-2 block">Banner</label>
+      <div className="mb-4">
+        <div className="inline-block align-top w-full md:w-1/2 xl:w-1/3 mb-2 md:mb-0">
+          <BlockElement
+            bgVariant="alternative"
+            className="relative rounded-xl overflow-hidden h-56 flex items-center justify-center"
+          >
+            {bannerMode === "image" && bannerImage ? (
+              <Image
+                src={bannerImage}
+                width={1000}
+                height={1000}
+                alt="User's banner image"
+                style={{ objectFit: "cover" }}
+                className="block w-full rounded-xl"
+              />
+            ) : (
+              <div className="h-56 w-full" style={{ backgroundColor: color }} />
+            )}
+          </BlockElement>
+        </div>
+        <div className="inline-block align-top md:pl-6 w-full md:w-1/2 xl:w-2/3">
+          <Tabs className="mb-2" gap={3}>
+            <Tab onClick={() => handleBannerSelect("color")} active={bannerMode === "color"}>
+              Color
+            </Tab>
+            <Tab onClick={() => handleBannerSelect("image")} active={bannerMode === "image"}>
+              Image
+            </Tab>
+          </Tabs>
+          {bannerMode === "color" && (
+            <div className="relative">
+              <div id="pickColorButton">
+                <Button icon={faEyeDropper} text="Pick a color" onClick={() => setShowPickColor(!showPickColor)} />
+              </div>
+              <BlockElement
+                className={`absolute p-4 z-5 ${showPickColor ? "" : "hidden"}`}
+                id="pickColor"
+              >
+                <HexColorPicker color={color} onChange={setColor} className="mb-2" style={{ width: "auto" }} />
+                <div className="block relative">
+                  <HexColorInput
+                    color={color}
+                    onChange={setColor}
+                    className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl"
+                  />
+                  <FontAwesomeIcon
+                    icon={faPalette}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                  />
+                </div>
+              </BlockElement>
+            </div>
+          )}
+          {bannerMode === "image" && (
+            <>
+              <div className="block relative mb-4">
+                <FontAwesomeIcon
+                  icon={faImage}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                />
+                <label
+                  htmlFor="bannerImage"
+                  className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl cursor-pointer flex items-center justify-start"
+                >
+                  {bannerFileName}
+                  <input
+                    className="hidden"
+                    type="file"
+                    id="bannerImage"
+                    onChange={handleBannerImageChange}
+                    ref={bannerFileInputRef}
+                    accept="image/png,image/jpeg"
+                  />
+                </label>
+              </div>
+              {(!!cropBannerSrc || bannerCropWindow || !!currentBannerFile) && (
+                <Button icon={faXmark} text="Cancel" onClick={handleBannerCancel} />
+              )}
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Banner Crop Modal */}
+      <Modal isOpen={bannerCropWindow} setIsOpen={setBannerCropWindow} fullHeight closeOnOutsideClick>
+        <span className="text-2xl font-bold mb-6">Crop the image</span>
+        <div className="relative w-full grow rounded-2xl overflow-hidden">
+          <Cropper
+            image={cropBannerSrc}
+            crop={bannerCrop}
+            zoom={bannerZoom}
+            aspect={2.5 / 1}
+            onCropChange={setBannerCrop}
+            onZoomChange={setBannerZoom}
+            onCropComplete={onBannerCropComplete}
+          />
+        </div>
+        <div className="w-full flex gap-2 mt-6">
+          <Button icon={faCheck} text="Crop" variant="green" onClick={bannerCropComplete} />
+          <Button icon={faXmark} text="Cancel" variant="red" onClick={handleBannerCancel} />
+        </div>
+      </Modal>
+
+      {/* Profile Picture Section */}
+      <label className="mb-2 block">Profile picture</label>
+      <div className="mb-4">
+        <div className="inline-block align-top w-full md:w-1/2 xl:w-1/3 mb-2 md:mb-0">
+          <BlockElement
+            bgVariant="alternative"
+            className="relative overflow-hidden h-56 flex items-center justify-center"
+          >
+            {pfpSrc && (
+              <Image
+                src={pfpSrc}
+                width={500}
+                height={500}
+                alt="User's profile image"
+                style={{ objectFit: "cover" }}
+                className="block my-auto w-36 h-36 mx-auto rounded-full"
+              />
+            )}
+          </BlockElement>
+        </div>
+        <div className="inline-block align-top md:pl-6 w-full md:w-1/2 xl:w-2/3">
+          <div className="block relative mb-4">
+            <FontAwesomeIcon
+              icon={faImage}
+              className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+            />
+            <label
+              htmlFor="pfp"
+              className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl cursor-pointer flex items-center justify-start"
+            >
+              {pfpFileName}
+              <input
+                className="hidden"
+                type="file"
+                id="pfp"
+                onChange={handlePfpImageUpload}
+                ref={pfpFileInputRef}
+                accept="image/png,image/jpeg"
+              />
+            </label>
+          </div>
+          {(!!cropPfpSrc || pfpCropWindow || removePfp) ? (
+            <Button icon={faXmark} onClick={handlePfpCancel} text="Cancel" />
+          ) : (
+            imageDefaults.pfp && <Button icon={faTrashCan} onClick={handleRemovePfp} text="Remove" />
+          )}
+        </div>
+      </div>
+
+      {/* PFP Crop Modal */}
+      <Modal isOpen={pfpCropWindow} setIsOpen={setPfpCropWindow} fullHeight closeOnOutsideClick>
+        <span className="text-2xl font-bold mb-6">Crop the image</span>
+        <div className="relative w-full grow rounded-2xl overflow-hidden">
+          <Cropper
+            image={cropPfpSrc}
+            crop={pfpCrop}
+            zoom={pfpZoom}
+            aspect={1}
+            onCropChange={setPfpCrop}
+            onZoomChange={setPfpZoom}
+            onCropComplete={onPfpCropComplete}
+          />
+        </div>
+        <div className="w-full flex gap-2 mt-6">
+          <Button text="Crop" onClick={pfpCropComplete} icon={faCheck} variant="green" />
+          <Button text="Cancel" onClick={handlePfpCancel} icon={faXmark} variant="red" />
+        </div>
+      </Modal>
+
+      {/* Quick Bio */}
       <Input
         label="Quick bio"
-        message={state.quickBio}
         icon={faQuoteLeft}
-        className=""
         type="text"
         placeholder="Quick bio"
         id="quickBio"
-        name="quickBio"
-        maxLength={50}
-        defaultValue={defaults.quickBio}
-        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-          setQuickBio(e.target.value)
-        }
+        {...register("quickBio", { maxLength: 50 })}
         autoComplete="off"
         withCount
       />
+
+      {/* Bio */}
       <Textarea
-        message={state.bio}
         label="Bio"
         icon={faFont}
-        className=""
         rows={8}
         placeholder="Full bio"
         id="bio"
-        name="bio"
+        {...register("bio",
+          {
+            maxLength: 500,
+            setValueAs: (value) => normalize(value),
+          }
+        )}
         maxLength={500}
-        defaultValue={defaults.bio}
-        onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-          setBio(e.target.value)
-        }
         autoComplete="off"
         withCount
       />
-      <ThemedReactAsyncSelect
-        label="Home airport"
-        id="homeAirport"
-        cacheOptions
-        loadOptions={loadAirportOptions}
-        defaultOptions
-        icon={faLocationDot}
-        name="homeAirport"
-        onChange={(e: { value: string; label: string }) => {
-          setHomeAirportId(e ? Number(e.value) : null);
-          const fetch = async () => {
-            if (!homeAirportId) return setHomeAirportInputValue("");
-            axios
-              .get(`/api/v1/data/airport/${homeAirportId}`)
-              .then((response) => {
-                const airport = response.data;
-                setHomeAirportInputValue(
-                  `${airport.gps_code} - ${airport.name}`,
-                );
-              });
-          };
-          fetch();
-        }}
-        value={
-          homeAirportId
-            ? {
-                value: homeAirportId.toString(),
-                label: `${homeAirportInputValue}`,
-              }
-            : null
+
+      {/* Home Airport */}
+      <Controller
+        name="homeAirportId"
+        control={control}
+        render={({ field }) => 
+          <ThemedReactAsyncSelect
+            label="Home airport"
+            id="homeAirport"
+            cacheOptions
+            loadOptions={loadAirportOptions}
+            defaultOptions
+            icon={faLocationDot}
+            placeholder="EFHK - Helsinki Vantaa Airport"
+            value={field.value ? { value: field.value.toString(), label: homeAirportInputValue } : null}
+            onChange={(option: { value: string; label: string } | null) => {
+              const value = option ? Number(option.value) : null;
+              field.onChange(value);
+              fetchAirportName(Number(value));
+            }}
+          />
         }
-        placeholder="EFHK - Helsinki Vantaa Airport"
-        message={state.homeAirport}
       />
+
+      {/* Submit Button */}
       <Button
         submit
         icon={faFloppyDisk}
-        text={isPending ? "Saving changes..." : "Save changes"}
+        text={isSubmitting ? "Saving changes..." : "Save changes"}
         variant="blue"
-        disabled={isPending || isUnchanged}
+        disabled={isSubmitting || isUnchanged}
       />
-      { state.message && <FormMessage type="success" className="mt-2">{state.message}</FormMessage> }
-      { state.error && <FormMessage type="error" className="mt-2">{state.error}</FormMessage> }
     </form>
   );
 }

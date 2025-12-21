@@ -35,7 +35,7 @@ export default function ThemedReactAsyncSelect({
   loadOptions: (inputValue: string, callback: (options: any) => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   defaultOptions: boolean;
   icon: IconDefinition;
-  name: string;
+  name?: string;
   onChange?: (newValue: any) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   placeholder?: string;
   message?: string;
