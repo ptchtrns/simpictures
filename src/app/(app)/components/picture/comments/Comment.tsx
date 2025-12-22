@@ -12,8 +12,8 @@ import { faHeart as regularFaHeart } from "@fortawesome/free-regular-svg-icons";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  SmallRoundedButton,
-  SmallRoundedButtonLink,
+  RoundedButton,
+  RoundedButtonLink,
 } from "@/app/components/RoundedButton";
 import {
   StyledDropwdownMenu,
@@ -139,15 +139,17 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
             <>
               <div className="ml-1 flex flex-col">
                 {user ? (
-                  <SmallRoundedButton
+                  <RoundedButton
                     icon={!isLiked ? regularFaHeart : faHeart}
+                    size="sm"
                     onClick={() => handleLikeClick.current?.()}
                     className={
                       isLiked ? "text-sp-red-400!" : "hover:text-sp-red-400!"
                     }
                   />
                 ) : (
-                  <SmallRoundedButtonLink
+                  <RoundedButtonLink
+                    size="sm"
                     icon={regularFaHeart}
                     href="/auth/"
                     className=""
@@ -159,8 +161,9 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
               </div>
               {user && (
                 <div className="ml-1 flex flex-col">
-                  <SmallRoundedButton
+                  <RoundedButton
                     icon={faReply}
+                    size="sm"
                     onClick={() => {
                       commentFormContext.setReplyTo(commentObject);
                     }}
@@ -169,8 +172,9 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
               )}
 
               <div className="ml-1 flex flex-col relative">
-                <SmallRoundedButton
+                <RoundedButton
                   icon={faEllipsis}
+                  size="sm"
                   onClick={() => setDropDownMenu(!dropDownMenu)}
                   ref={menuButtonRef}
                 />

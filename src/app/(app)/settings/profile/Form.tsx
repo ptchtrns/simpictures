@@ -2,7 +2,6 @@
 
 import {
   useState,
-  useEffect,
   ChangeEvent,
   useRef,
 } from "react";
@@ -18,11 +17,12 @@ import {
   faLocationDot,
   faFloppyDisk,
   faPalette,
-  faEyeDropper,
   faCheck,
   faXmark,
   faImage,
   faTrashCan,
+  faRotateLeft,
+  faPen,
 } from "@fortawesome/free-solid-svg-icons";
 import { updateProfile, UpdateProfileFormInputs, UpdateProfilePayload } from "@/app/actions/user/settings/updateProfile";
 import Textarea from "@/app/components/Textarea";
@@ -32,9 +32,10 @@ import { Button } from "@/app/components/Button";
 import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
 import { pgUser } from "@/app/types/data/pgUser";
 import Modal from "@/app/components/Modal";
-import { Tab, Tabs } from "@/app/components/Tabs";
 import BlockElement from "@/app/components/BlockElement";
 import { getBannerUrlByUuid, isBannerColor, pfpUrl } from "@/lib/profileImages";
+import { RoundedButton } from "@/app/components/RoundedButton";
+import useClickOutside from "@/lib/useClickOutside";
 
 // Normalize text for comparison in textarea
 const normalize = (str: string) => 
@@ -48,6 +49,8 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
       homeAirportId: userObject.home_airport_id ? userObject.home_airport_id.toString() : undefined,
     }
   });
+
+  const [showColorPicker, setShowColorPicker] = useState(false);
   
   // Profile Picture State
   const [pfpSrc, setPfpSrc] = useState(pfpUrl(userObject.pfp));
@@ -57,7 +60,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
   const [pfpCropWindow, setPfpCropWindow] = useState(false);
   const [pfpCrop, setPfpCrop] = useState({ x: 0, y: 0 });
   const [pfpZoom, setPfpZoom] = useState(1);
-  const [pfpFileName, setPfpFileName] = useState("Profile picture image");
   const [currentPfpFile, setCurrentPfpFile] = useState<File | null>(null);
   const pfpFileInputRef = useRef<HTMLInputElement | null>(null);
   
@@ -72,12 +74,10 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     isBannerColor(userObject.banner) ? userObject.banner : "#1da4de"
   );
   const [bannerCroppedAreaPixels, setBannerCroppedAreaPixels] = useState<Area | null>(null);
-  const [showPickColor, setShowPickColor] = useState(false);
   const [cropBannerSrc, setCropBannerSrc] = useState("");
   const [bannerCropWindow, setBannerCropWindow] = useState(false);
   const [bannerCrop, setBannerCrop] = useState({ x: 0, y: 0 });
   const [bannerZoom, setBannerZoom] = useState(1);
-  const [bannerFileName, setBannerFileName] = useState("Banner image");
   const [currentBannerFile, setCurrentBannerFile] = useState<File | null>(null);
   const bannerFileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -249,7 +249,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     const reader = new FileReader();
     reader.onloadend = () => setCropPfpSrc(reader.result as string);
     reader.readAsDataURL(file);
-    setPfpFileName(file.name);
   };
 
   const handlePfpCancel = () => {
@@ -258,7 +257,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     setPfpCroppedAreaPixels(null);
     setRemovePfp(false);
     if (pfpFileInputRef.current) pfpFileInputRef.current.value = "";
-    setPfpFileName("Profile picture image");
     setCurrentPfpFile(null);
     setCropPfpSrc("");
   };
@@ -304,20 +302,16 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     }
   };
 
-  const handleBannerSelect = (value: "color" | "image") => {
-    handleBannerCancel();
-    setBannerMode(value);
-    if (value === "color") {
-      setColor(imageDefaults.banner.color || "#000000");
-    } else {
-      setBannerImage(imageDefaults.banner.image || "");
-    }
-  };
-
   const handleBannerImageChange = (e: ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
+    if (!e.target.files) {
+      handleBannerCancel();
+      return;
+    }
     const file = e.target.files[0];
-    if (!file) return;
+    if (!file) {
+      handleBannerCancel();
+      return;
+    }
 
     if (file.size > 16777216) {
       alert("File is too big");
@@ -336,7 +330,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     const reader = new FileReader();
     reader.onloadend = () => setCropBannerSrc(reader.result as string);
     reader.readAsDataURL(file);
-    setBannerFileName(file.name);
   };
 
   const handleBannerCancel = () => {
@@ -345,9 +338,9 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     setBannerCroppedAreaPixels(null);
     setColor(imageDefaults.banner.color || "#000000");
     if (bannerFileInputRef.current) bannerFileInputRef.current.value = "";
-    setBannerFileName("Banner image");
     setCurrentBannerFile(null);
     setCropBannerSrc("");
+    setBannerMode(!isBannerColor(userObject.banner) ? "image" : "color");
   };
 
   const bannerCropComplete = () => {
@@ -376,28 +369,10 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
       setBannerImage(canvas.toDataURL("image/jpeg"));
     };
     image.src = cropBannerSrc;
+    setBannerMode("image");
   };
 
   // Effects
-  useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
-      if (
-        event.target instanceof HTMLElement &&
-        !event.target.closest("#pickColor") &&
-        !event.target.closest("#pickColorButton")
-      ) {
-        setShowPickColor(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("touchstart", handleOutsideClick);
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("touchstart", handleOutsideClick);
-    };
-  }, []);
-
   const fetchAirportName = (airportId: number | null) => {
     if (!airportId) {
       setHomeAirportInputValue("");
@@ -411,15 +386,38 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
       });
   };
 
+  const showColorPickerButtonRef = useRef(null);
+  const colorPickerRef = useRef(null);
+
+  useClickOutside(
+    () => setShowColorPicker(false),
+    [showColorPickerButtonRef, colorPickerRef]
+  );
+
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      {/* Banner Section */}
+      {/* Banner and pfp section */}
+      <input
+        type="file"
+        ref={bannerFileInputRef}
+        className="hidden"
+        accept="image/png,image/jpeg"
+        onChange={handleBannerImageChange}
+      />
+      <input
+        className="hidden"
+        type="file"
+        id="pfp"
+        onChange={handlePfpImageUpload}
+        ref={pfpFileInputRef}
+        accept="image/png,image/jpeg"
+      />
       <label className="mb-2 block">Banner</label>
-      <div className="mb-4">
-        <div className="inline-block align-top w-full md:w-1/2 xl:w-1/3 mb-2 md:mb-0">
+      <div className="mb-12">
+        <div className="w-full relative">
           <BlockElement
             bgVariant="alternative"
-            className="relative rounded-xl overflow-hidden h-56 flex items-center justify-center"
+            className="relative rounded-xl overflow-hidden w-full aspect-[2.5/1] flex items-center justify-center"
           >
             {bannerMode === "image" && bannerImage ? (
               <Image
@@ -428,73 +426,72 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
                 height={1000}
                 alt="User's banner image"
                 style={{ objectFit: "cover" }}
-                className="block w-full rounded-xl"
+                className="h-full w-full rounded-xl"
               />
             ) : (
-              <div className="h-56 w-full" style={{ backgroundColor: color }} />
+              <div className="h-full w-full" style={{ backgroundColor: color }} />
             )}
           </BlockElement>
-        </div>
-        <div className="inline-block align-top md:pl-6 w-full md:w-1/2 xl:w-2/3">
-          <Tabs className="mb-2" gap={3}>
-            <Tab onClick={() => handleBannerSelect("color")} active={bannerMode === "color"}>
-              Color
-            </Tab>
-            <Tab onClick={() => handleBannerSelect("image")} active={bannerMode === "image"}>
-              Image
-            </Tab>
-          </Tabs>
-          {bannerMode === "color" && (
+          <div className="absolute top-4 right-4 flex flex-row gap-2">
             <div className="relative">
-              <div id="pickColorButton">
-                <Button icon={faEyeDropper} text="Pick a color" onClick={() => setShowPickColor(!showPickColor)} />
-              </div>
-              <BlockElement
-                className={`absolute p-4 z-5 ${showPickColor ? "" : "hidden"}`}
-                id="pickColor"
-              >
-                <HexColorPicker color={color} onChange={setColor} className="mb-2" style={{ width: "auto" }} />
-                <div className="block relative">
-                  <HexColorInput
-                    color={color}
-                    onChange={setColor}
-                    className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl"
-                  />
-                  <FontAwesomeIcon
-                    icon={faPalette}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                  />
-                </div>
-              </BlockElement>
-            </div>
-          )}
-          {bannerMode === "image" && (
-            <>
-              <div className="block relative mb-4">
-                <FontAwesomeIcon
-                  icon={faImage}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                />
-                <label
-                  htmlFor="bannerImage"
-                  className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl cursor-pointer flex items-center justify-start"
+              <RoundedButton size="sm" icon={faPalette} ref={showColorPickerButtonRef} onClick={() => setShowColorPicker(prev => !prev)}  />
+              {showColorPicker && (
+                <BlockElement
+                  id="pickColor"
+                  className="absolute top-9 right-0 w-64 z-10 p-4 flex flex-col gap-4"
+                  ref={colorPickerRef}
                 >
-                  {bannerFileName}
-                  <input
-                    className="hidden"
-                    type="file"
-                    id="bannerImage"
-                    onChange={handleBannerImageChange}
-                    ref={bannerFileInputRef}
-                    accept="image/png,image/jpeg"
+                  <HexColorPicker
+                    color={color}
+                    onChange={(value) => {
+                      setBannerMode("color");
+                      setColor(value);
+                    }}
+                    className="mb-2"
+                    style={{ width: "auto" }}
                   />
-                </label>
-              </div>
-              {(!!cropBannerSrc || bannerCropWindow || !!currentBannerFile) && (
-                <Button icon={faXmark} text="Cancel" onClick={handleBannerCancel} />
+                  <div className="block relative">
+                    <HexColorInput
+                      color={color}
+                      onChange={setColor}
+                      className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl"
+                    />
+                    <FontAwesomeIcon
+                      icon={faPalette}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                    />
+                  </div>
+                </BlockElement>
               )}
-            </>
-          )}
+            </div>
+            <RoundedButton size="sm" icon={(imageDefaults.banner.image && bannerMode !== "color") ? faPen : faImage} onClick={() => bannerFileInputRef.current?.click()} />
+            {(!!cropBannerSrc || !!currentBannerFile || (bannerMode === "color" && imageDefaults.banner.image)) && (
+              <RoundedButton size="sm" icon={faRotateLeft} onClick={handleBannerCancel} />
+            )}
+          </div>
+          <div className="absolute -bottom-12 left-1/2 -translate-x-1/2">
+            <div className="relative w-full h-full">
+              {pfpSrc && (
+                <div className="relative group size-36 rounded-full border-4 border-sp-gray-200 dark:border-sp-gray-700 bg-sp-gray-700">
+                  <Image
+                    src={pfpSrc}
+                    width={500}
+                    height={500}
+                    alt="User's profile image"
+                    style={{ objectFit: "cover" }}
+                    className="group-hover:cursor-pointer group-hover:opacity-70 w-full h-full rounded-full"
+                    onClick={() => pfpFileInputRef.current?.click()}
+                  />
+                  <FontAwesomeIcon icon={faPen} className="hidden! group-hover:block! absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-2xl" />
+                </div>
+              )}
+              {(!!cropPfpSrc || pfpCropWindow || removePfp) ? (
+                <RoundedButton size="sm" icon={faRotateLeft} onClick={handlePfpCancel} className="absolute top-1 right-1" />
+              ) : (
+                imageDefaults.pfp && <RoundedButton size="sm" icon={faTrashCan} onClick={handleRemovePfp} className="absolute top-1 right-1" />
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -517,55 +514,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
           <Button icon={faXmark} text="Cancel" variant="red" onClick={handleBannerCancel} />
         </div>
       </Modal>
-
-      {/* Profile Picture Section */}
-      <label className="mb-2 block">Profile picture</label>
-      <div className="mb-4">
-        <div className="inline-block align-top w-full md:w-1/2 xl:w-1/3 mb-2 md:mb-0">
-          <BlockElement
-            bgVariant="alternative"
-            className="relative overflow-hidden h-56 flex items-center justify-center"
-          >
-            {pfpSrc && (
-              <Image
-                src={pfpSrc}
-                width={500}
-                height={500}
-                alt="User's profile image"
-                style={{ objectFit: "cover" }}
-                className="block my-auto w-36 h-36 mx-auto rounded-full"
-              />
-            )}
-          </BlockElement>
-        </div>
-        <div className="inline-block align-top md:pl-6 w-full md:w-1/2 xl:w-2/3">
-          <div className="block relative mb-4">
-            <FontAwesomeIcon
-              icon={faImage}
-              className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-            />
-            <label
-              htmlFor="pfp"
-              className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl cursor-pointer flex items-center justify-start"
-            >
-              {pfpFileName}
-              <input
-                className="hidden"
-                type="file"
-                id="pfp"
-                onChange={handlePfpImageUpload}
-                ref={pfpFileInputRef}
-                accept="image/png,image/jpeg"
-              />
-            </label>
-          </div>
-          {(!!cropPfpSrc || pfpCropWindow || removePfp) ? (
-            <Button icon={faXmark} onClick={handlePfpCancel} text="Cancel" />
-          ) : (
-            imageDefaults.pfp && <Button icon={faTrashCan} onClick={handleRemovePfp} text="Remove" />
-          )}
-        </div>
-      </div>
 
       {/* PFP Crop Modal */}
       <Modal isOpen={pfpCropWindow} setIsOpen={setPfpCropWindow} fullHeight closeOnOutsideClick>

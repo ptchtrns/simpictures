@@ -30,8 +30,6 @@ import { faBell as faRegularBell } from "@fortawesome/free-regular-svg-icons";
 import {
   RoundedButton,
   RoundedButtonLink,
-  SmallRoundedButton,
-  SmallRoundedButtonLink,
 } from "@/app/components/RoundedButton";
 import {
   StyledDropwdownMenu,
@@ -300,16 +298,18 @@ export default function Header() {
               </Link>
             </div>
             {!notificationsReadPending ? (
-              <SmallRoundedButton
+              <RoundedButton
                 icon={faEye}
+                size="sm"
                 onClick={readNotificationsHandler}
                 className="bg-transparent!"
               />
             ) : (
               <SmallLoadingAnimationCircle />
             )}
-            <SmallRoundedButtonLink
+            <RoundedButtonLink
               icon={faGear}
+              size="sm"
               href="/settings/notifications/"
               className="bg-transparent!"
               onClick={() => setNotificationsMenu(false)}
