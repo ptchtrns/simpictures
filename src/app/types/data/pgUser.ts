@@ -29,7 +29,8 @@ export interface pgUser {
   quick_bio: string;
   bio: string;
   home_airport_id: number | null;
-  home_airport_icao: string;
+  home_airport_icao: string | null;
+  home_airport_name: string | null;
   pfp: string;
   pfp_preview_hash: string;
   id_mdb?: string;

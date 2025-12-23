@@ -4,7 +4,6 @@ import {
   ChangeEvent,
   FocusEventHandler,
   ForwardedRef,
-  useEffect,
   useState,
 } from "react";
 
@@ -82,10 +81,6 @@ const Input =
     setInputValue(newValue);
     if (onChange) onChange(e);
   };
-
-  useEffect(() => {
-    setInputValue(defaultValue);
-  }, [defaultValue]);
 
   return (
     <>

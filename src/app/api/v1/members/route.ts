@@ -4,7 +4,7 @@ import pgConnect from "@/lib/pgConnect";
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
+    const searchParams = req.nextUrl.searchParams;
     const q = searchParams.get("q");
     const limit = Number(searchParams.get("limit")) || 10;
     if (!q) return NextResponse.json([]);

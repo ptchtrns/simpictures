@@ -129,8 +129,7 @@ export type UpdateProfilePayload = {
 };
 
 export type UpdateProfileFormInputs = {
-  pfp: string;
-  banner: string;
+  images: string;
   quickBio: string;
   bio: string;
   homeAirportId: string;

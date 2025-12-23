@@ -23,7 +23,7 @@ const ProfileSettingsGate = async () => {
     redirect("/auth/");
   }
 
-  const userObject = await getUserData(user.id, "id");
+  const userObject = await getUserData({ id: user.id });
 
   if (!userObject) {
     // if no user and no username in url

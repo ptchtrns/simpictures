@@ -4,72 +4,43 @@ import dbConnect from "@/lib/dbConnect";
 import pgConnect from "@/lib/pgConnect";
 import { pgUser } from "@/app/types/data/pgUser";
 
-export async function getUserData(
-  ident: string | number,
-  identType: string,
-): Promise<pgUser | null> {
+export async function getUserData({
+  id,
+  username,
+}: {
+  id?: number;
+  username?: string;
+}): Promise<pgUser | null> {
   const client = await pgConnect();
   try {
     await dbConnect();
-    let user;
-    switch (identType) {
-      case "id":
-        user = (
-          await client.query(
-            `
-          SELECT 
-              u.id,
-              u.created_at, 
-              u.username, 
-              u.status, 
-              u.banner, 
-              u.banner_preview_hash, 
-              u.quick_bio, 
-              u.bio, 
-              u.home_airport_id,
-              a.gps_code AS home_airport_icao, 
-              u.pfp, 
-              u.pfp_preview_hash
-          FROM 
-              users u
-          LEFT JOIN 
-              airports a ON u.home_airport_id = a.id 
-          WHERE 
-              u.id = $1
-          `,
-            [ident],
-          )
-        ).rows[0];
-        break;
-      case "username":
-        user = (
-          await client.query(
-            `
-          SELECT 
-              u.id,
-              u.created_at, 
-              u.username, 
-              u.status, 
-              u.banner, 
-              u.banner_preview_hash, 
-              u.quick_bio, 
-              u.bio, 
-              u.home_airport_id,
-              a.gps_code AS home_airport_icao, 
-              u.pfp, 
-              u.pfp_preview_hash
-          FROM 
-              users u
-          LEFT JOIN 
-              airports a ON u.home_airport_id = a.id 
-          WHERE 
-              u.username = $1
-          `,
-            [ident],
-          )
-        ).rows[0];
-        break;
-    }
+    const user = (
+      await client.query(
+        `
+        SELECT
+            u.id,
+            u.created_at,
+            u.username,
+            u.status,
+            u.banner,
+            u.banner_preview_hash,
+            u.quick_bio,
+            u.bio,
+            u.home_airport_id,
+            a.gps_code AS home_airport_icao,
+            a.name AS home_airport_name,
+            u.pfp,
+            u.pfp_preview_hash
+        FROM users u
+        LEFT JOIN airports a ON u.home_airport_id = a.id
+        WHERE
+            ($1::int IS NOT NULL AND u.id = $1)
+            OR ($2::text IS NOT NULL AND u.username = $2)
+        LIMIT 1;
+      `,
+        [id ?? null, username ?? null]
+      )
+    ).rows[0];
     // check user ban
     if (user && user.status === "banned") {
       user.username = "banned";

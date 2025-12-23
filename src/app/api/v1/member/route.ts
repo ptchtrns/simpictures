@@ -1,17 +1,25 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getUserData } from "./getUserData";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
 
-// get user data ONLY for user own account
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const user = await internal_checkAuth();
-    if (!user)
-      return NextResponse.json(
-        { error: "Error fetching user data" },
-        { status: 401 },
-      );
-    const userObject = await getUserData(user.id, "id");
+    const searchParams = request.nextUrl.searchParams;
+
+    const id = searchParams.get('id') ? Number(searchParams.get('id')) : undefined;
+    if (id !== undefined && (!Number.isInteger(id) || id <= 0)) {
+      return NextResponse.json({ error: "'id' must be a positive integer" }, { status: 400 });
+    }
+
+    const username = searchParams.get('username')?.trim();
+    if (username !== undefined && username.length === 0) {
+      return NextResponse.json({ error: "'username' cannot be empty" }, { status: 400 });
+    }
+
+    if (id === undefined && !username) {
+      return NextResponse.json({ error: "Either 'id' or 'username' must be provided" }, { status: 400 });
+    }
+
+    const userObject = await getUserData({ id, username });
     return userObject
       ? NextResponse.json(userObject)
       : NextResponse.json(
