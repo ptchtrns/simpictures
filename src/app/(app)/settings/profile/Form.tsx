@@ -38,6 +38,7 @@ import { getBannerUrlByUuid, isBannerColor, pfpUrl } from "@/lib/profileImages";
 import { RoundedButton } from "@/app/components/RoundedButton";
 import useClickOutside from "@/lib/useClickOutside";
 import FormMessage from "@/app/components/FormMessage";
+import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
 
 // Normalize text for comparison in textarea
 const normalize = (str: string) => 
@@ -53,17 +54,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
   });
 
   const [showColorPicker, setShowColorPicker] = useState(false);
-  
-  // Profile Picture State
-  const [pfpSrc, setPfpSrc] = useState(pfpUrl(userObject.pfp));
-  const [removePfp, setRemovePfp] = useState(false);
-  const [pfpCroppedAreaPixels, setPfpCroppedAreaPixels] = useState<Area | null>(null);
-  const [cropPfpSrc, setCropPfpSrc] = useState("");
-  const [pfpCropWindow, setPfpCropWindow] = useState(false);
-  const [pfpCrop, setPfpCrop] = useState({ x: 0, y: 0 });
-  const [pfpZoom, setPfpZoom] = useState(1);
-  const [currentPfpFile, setCurrentPfpFile] = useState<File | null>(null);
-  const pfpFileInputRef = useRef<HTMLInputElement | null>(null);
   
   // Banner State
   const [bannerMode, setBannerMode] = useState<"color" | "image">(
@@ -82,6 +72,24 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
   const [bannerZoom, setBannerZoom] = useState(1);
   const [currentBannerFile, setCurrentBannerFile] = useState<File | null>(null);
   const bannerFileInputRef = useRef<HTMLInputElement | null>(null);
+  const showColorPickerButtonRef = useRef(null);
+  const colorPickerRef = useRef(null);
+
+  // Profile Picture State
+  const [pfpSrc, setPfpSrc] = useState(pfpUrl(userObject.pfp));
+  const [removePfp, setRemovePfp] = useState(false);
+  const [pfpCroppedAreaPixels, setPfpCroppedAreaPixels] = useState<Area | null>(null);
+  const [cropPfpSrc, setCropPfpSrc] = useState("");
+  const [pfpCropWindow, setPfpCropWindow] = useState(false);
+  const [pfpCrop, setPfpCrop] = useState({ x: 0, y: 0 });
+  const [pfpZoom, setPfpZoom] = useState(1);
+  const [currentPfpFile, setCurrentPfpFile] = useState<File | null>(null);
+  const pfpFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useClickOutside(
+    () => setShowColorPicker(false),
+    [showColorPickerButtonRef, colorPickerRef]
+  );
 
   // Form Fields State
   const [homeAirportInputValue, setHomeAirportInputValue] = useState(`${userObject.home_airport_icao} - ${userObject.home_airport_name}`);
@@ -107,11 +115,10 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
       return !!currentBannerFile || bannerImage !== defaultState.image;
     }
 
-    // bannerMode === "color"
     return color !== defaultState.color;
   }, [bannerMode, bannerImage, color, currentBannerFile, imageDefaults]);
+  const isUnchanged = !isDirty && !bannerChanged && !pfpChanged;
 
-  // Form submission
   const onSubmit = async (data: UpdateProfileFormInputs) => {
     const payload: UpdateProfilePayload = {
       pfpUuid: undefined,
@@ -128,56 +135,34 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
 
     // Upload banner image if exists
     if (currentBannerFile && currentBannerFile.size > 0 && bannerMode === "image") {
-      const presignedUrlResponse = await requestPresignedUrl({ imageMimeType: currentBannerFile.type });
-      
-      if (!presignedUrlResponse.success || !presignedUrlResponse.data) {
-        setError("images", { type: "server", message: "Error initializing banner image upload" });
+      try {
+        payload.bannerUuid = await uploadImageToS3(
+          currentBannerFile, 
+          "Error uploading banner image"
+        );
+      } catch (error) {
+        setError("images", { 
+          type: "server", 
+          message: error instanceof Error ? error.message : "Error uploading banner image" 
+        });
         return;
       }
-
-      const formData = new FormData();
-      Object.entries(presignedUrlResponse.data.fields).forEach(([key, value]) => {
-        formData.append(key, value);
-      });
-      formData.append("file", currentBannerFile);
-
-      const upload = await fetch(presignedUrlResponse.data.presignedUrl, {
-        method: "POST",
-        body: formData,
-      });
-      
-      if (!upload.ok) {
-        setError("images", { type: "server", message: "Error uploading banner image" });
-        return;
-      }
-      payload.bannerUuid = presignedUrlResponse.data.uuid;
     }
 
     // Upload profile picture if exists
     if (currentPfpFile && currentPfpFile.size > 0 && !payload.removePfp) {
-      const presignedUrlResponse = await requestPresignedUrl({ imageMimeType: currentPfpFile.type });
-
-      if (!presignedUrlResponse.success || !presignedUrlResponse.data) {
-        setError("images", { type: "server", message: "Error initializing profile picture upload" });
+      try {
+        payload.pfpUuid = await uploadImageToS3(
+          currentPfpFile, 
+          "Error uploading profile picture"
+        );
+      } catch (error) {
+        setError("images", { 
+          type: "server", 
+          message: error instanceof Error ? error.message : "Error uploading profile picture" 
+        });
         return;
       }
-
-      const formData = new FormData();
-      Object.entries(presignedUrlResponse.data.fields).forEach(([key, value]) => {
-        formData.append(key, value);
-      });
-      formData.append("file", currentPfpFile);
-
-      const upload = await fetch(presignedUrlResponse.data.presignedUrl, {
-        method: "POST",
-        body: formData,
-      });
-      
-      if (!upload.ok) {
-        setError("images", { type: "server", message: "Error uploading profile picture" });
-        return;
-      }
-      payload.pfpUuid = presignedUrlResponse.data.uuid;
     }
 
     const response = await updateProfile(payload);
@@ -223,10 +208,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     }));
   };
 
-  // Check if form is unchanged
-  const isUnchanged = !isDirty && !bannerChanged && !pfpChanged;
-
-  // Load airport options
   const loadAirportOptions = (inputValue: string, callback: (options: { value: string; label: string }[]) => void) => {
     axios.get("/api/v1/data/airports", { params: { q: inputValue } })
       .then((response) => {
@@ -390,7 +371,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     setBannerMode("image");
   };
 
-  // Effects
   const fetchAirportName = (airportId: number | null) => {
     if (!airportId) {
       setHomeAirportInputValue("");
@@ -403,14 +383,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         setHomeAirportInputValue(`${airport.gps_code} - ${airport.name}`);
       });
   };
-
-  const showColorPickerButtonRef = useRef(null);
-  const colorPickerRef = useRef(null);
-
-  useClickOutside(
-    () => setShowColorPicker(false),
-    [showColorPickerButtonRef, colorPickerRef]
-  );
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -535,7 +507,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         </div>
       </Modal>
 
-      {/* PFP Crop Modal */}
+      {/* Pfp Crop Modal */}
       <Modal isOpen={pfpCropWindow} setIsOpen={setPfpCropWindow} fullHeight closeOnOutsideClick={false}>
         <span className="text-2xl font-bold mb-6">Crop the image</span>
         <div className="relative w-full grow rounded-2xl overflow-hidden">
@@ -555,7 +527,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         </div>
       </Modal>
 
-      {/* Quick Bio */}
       <Input
         label="Quick bio"
         icon={faQuoteLeft}
@@ -570,7 +541,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         withCount
       />
 
-      {/* Bio */}
       <Textarea
         label="Bio"
         icon={faFont}
@@ -590,7 +560,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         withCount
       />
 
-      {/* Home Airport */}
       <Controller
         name="homeAirportId"
         control={control}
