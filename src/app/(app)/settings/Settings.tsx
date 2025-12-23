@@ -24,18 +24,12 @@ import { ReactNode, useState } from "react";
 export default function Settings({ children }: { children: ReactNode }) {
   const [modal, setModal] = useState(false);
   const pathname = usePathname();
-  const currentPage = (() => {
-    switch(pathname) {
-      case "/settings/profile":
-        return "Profile";
-      case "/settings/notifications":
-        return "Notifications & Newsletter";
-      case "/settings/account":
-        return "Account";
-      default:
-        return "Menu";
-    }
-  })();
+  const pageTitles: Record<string, string> = {
+    "/settings/profile": "Profile",
+    "/settings/notifications": "Notifications & Newsletter",
+    "/settings/account": "Account",
+  };
+  const currentPage = pageTitles[pathname] ?? "Menu";
   return (
     <>
       <MenuViewWrapper>

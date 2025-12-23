@@ -22,16 +22,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const currentPage = (() => {
-    switch(pathname) {
-      case "/moderation/submissions":
-        return "Submissions";
-      case "/moderation/highlights-calendar":
-        return "Highlights calendar";
-      default:
-        return "Menu";
-    }
-  })();
+  const pageTitles: Record<string, string> = {
+    "/moderation/submissions": "Submissions",
+    "/moderation/highlights-calendar": "Highlights calendar",
+  };
+  const currentPage = pageTitles[pathname] ?? "Menu";
   return (
     <MenuViewWrapper>
       <MenuViewList currentPage={currentPage}>

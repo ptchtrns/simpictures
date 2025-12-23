@@ -20,24 +20,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const currentPage = (() => {
-    switch (pathname) {
-      case "/docs/about":
-        return "About";
-      case "/docs/faq":
-        return "FAQ";
-      case "/docs/guidelines":
-        return "Guidelines";
-      case "/docs/privacy":
-        return "Privacy Policy";
-      case "/docs/terms":
-        return "Terms of Service";
-      case "/docs/cookies":
-        return "Cookies";
-      default:
-        return "Menu";
-    }
-  })();
+  const pageTitles: Record<string, string> = {
+    "/docs/about": "About",
+    "/docs/faq": "FAQ",
+    "/docs/guidelines": "Guidelines",
+    "/docs/privacy": "Privacy Policy",
+    "/docs/terms": "Terms of Service",
+    "/docs/cookies": "Cookies",
+  };
+  const currentPage = pageTitles[pathname] ?? "Menu";
   return (
     <div className="items-center">
       <MenuViewWrapper>
