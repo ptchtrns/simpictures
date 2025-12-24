@@ -26,7 +26,7 @@ export default async function uploadLimit(): Promise<{ current: number; limit: n
     `,
       [user.id],
     )
-  ).rows[0]["count"];
+  ).rows[0];
 
   return { current: current, limit: limit };
 }

@@ -20,22 +20,45 @@ import { Area } from "react-easy-crop";
 
 export type UploadPictureFormInputs = {
   image: string;
-  flightsim: string;
-  aircraft: string;
+  flightsim: {
+    value: string;
+    label: string;
+  };
   aircraftReg: string;
-  operatorIsPrivate: string;
-  airline: string;
-  departure: string;
-  arrival: string;
+  airline: {
+    value: string;
+    label: string;
+  } | null;
+  departure: {
+    value: string;
+    label: string;
+  } | null;
+  arrival: {
+    value: string;
+    label: string;
+  } | null;
+  aircraft: {
+    value: string;
+    label: string;
+  };
   flightNumber: string;
   callsign: string;
   flightTime: string;
-  locationType: string;
-  locationAirport: string;
+  locationType: {
+    value: string;
+    label: string;
+  };
+  locationAirport: {
+    value: string;
+    label: string;
+  } | null;
   customLocation: string;
-  addons: string;
+  addons: {
+    value: string;
+    label: string;
+  }[];
   description: string;
-  license: string;
+  license: "CC BY-ND 4.0" | "All Rights Reserved";
 }
 
 export type UploadPicturePayload = {
@@ -43,7 +66,6 @@ export type UploadPicturePayload = {
   flightsim: number;
   aircraft: number | string;
   aircraftReg?: string;
-  operatorIsPrivate: boolean;
   airline?: number | string;
   departure?: number;
   arrival?: number;
@@ -51,7 +73,7 @@ export type UploadPicturePayload = {
   callsign: string;
   flightTime?: string;
   locationType: string;
-  locationAirport?: string;
+  locationAirport?: number;
   customLocation?: string;
   addons: (string | number)[];
   description: string;
@@ -66,7 +88,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     flightsim,
     aircraft,
     aircraftReg,
-    operatorIsPrivate,
     airline,
     departure,
     arrival,
@@ -132,7 +153,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         message:
           "Aircraft registration number must be 8 or less characters long",
       }),
-      operatorIsPrivate: z.boolean(),
       airline: z.union([
         z
           .string()
@@ -217,7 +237,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       flightsim: flightsim,
       aircraft: aircraft,
       aircraftReg: aircraftReg,
-      operatorIsPrivate: operatorIsPrivate,
       airline: airline,
       departure: departure,
       arrival: arrival,

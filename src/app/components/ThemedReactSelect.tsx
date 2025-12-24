@@ -36,7 +36,7 @@ export default function ThemedReactSelect({
   onChange?: (newValue: any) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   placeholder?: string;
   message?: string;
-  value?: OptionType;
+  value?: OptionType[] | OptionType | null;
   label?: string;
   required?: boolean;
   contrast?: boolean;

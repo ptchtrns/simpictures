@@ -118,7 +118,10 @@ export type UpdateProfileFormInputs = {
   images: string;
   quickBio: string;
   bio: string;
-  homeAirportId: string;
+  homeAirportId: {
+    value: string;
+    label: string;
+  };
 }
 
 export async function updateProfile(

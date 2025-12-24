@@ -42,5 +42,6 @@ const locationPrefixOptionsArray = [
 ];
 
 // TODO: rename prefix > type
+// TODO: use as a type e.g. in uploadPicture
 
 export default locationPrefixOptionsArray;

@@ -33,7 +33,7 @@ import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 import BlockElement from "@/app/components/BlockElement";
 import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
 import { Area } from "react-easy-crop";
-import { Control, FieldErrors, useForm, UseFormGetValues, UseFormWatch } from "react-hook-form";
+import { Control, FieldErrors, useForm, UseFormGetValues, UseFormRegister, UseFormWatch } from "react-hook-form";
 
 export const UploadContext = createContext<{
   step: number;
@@ -52,6 +52,7 @@ export const UploadContext = createContext<{
   setAcceptedFile: Dispatch<SetStateAction<File | null>>;
   control: Control<UploadPictureFormInputs, any, UploadPictureFormInputs> | null;
   watch: UseFormWatch<UploadPictureFormInputs> | null;
+  register: UseFormRegister<UploadPictureFormInputs> | null;
   getValues: UseFormGetValues<UploadPictureFormInputs> | null;
   errors: FieldErrors<UploadPictureFormInputs> | null;
   inputRef: RefObject<HTMLInputElement | null> | null;
@@ -77,6 +78,7 @@ export const UploadContext = createContext<{
   setAcceptedFile: () => {},
   control: null,
   watch: null,
+  register: null,
   getValues: null,
   errors: null,
   inputRef: null,
@@ -111,7 +113,22 @@ export default function UploadForm() {
     const payload: UploadPicturePayload = {
       imageUuid: "",
       flightsim: Number(data.flightsim),
-      aircraft: 
+      aircraft: data.aircraft.value.startsWith("Custom: ") ? data.aircraft.value : Number(data.aircraft.value),
+      aircraftReg: data.aircraftReg,
+      departure: data.departure ? Number(data.departure) : undefined,
+      arrival: data.arrival ? Number(data.arrival) : undefined,
+      airline: data.airline?.value.startsWith("Custom: ") ? data.airline.value : Number(),
+      flightNumber: data.flightNumber,
+      callsign: data.callsign,
+      flightTime: data.flightTime,
+      locationType: data.locationType.value,
+      locationAirport: data.locationAirport ? Number(data.locationAirport.value) : undefined,
+      customLocation: data.customLocation ?? undefined,
+      addons: data.addons.map(addon => addon.value),
+      description: data.description,
+      license: data.license,
+      crop: croppedAreaPixels,
+      ratio: ratio,
     }
     window.scrollTo({
       top: 0,
@@ -201,6 +218,7 @@ export default function UploadForm() {
         setAcceptedFile,
         control,
         watch,
+        register,
         getValues,
         errors,
         inputRef,
@@ -347,16 +365,14 @@ export default function UploadForm() {
                     onClick={() => setStep(2)}
                   />
                 )}
-                {step === 4 && (
-                  <Button
-                    icon={faCheck}
-                    text={isSubmitting ? "Submitting..." : "Submit"}
-                    variant="blue"
-                    className="text-white inline-block"
-                    submit
-                    disabled={isSubmitting}
-                  />
-                )}
+                <Button
+                  icon={faCheck}
+                  text={isSubmitting ? "Submitting..." : "Submit"}
+                  variant="blue"
+                  className="text-white inline-block"
+                  submit
+                  disabled={isSubmitting}
+                />
               </>
             )}
           </div>

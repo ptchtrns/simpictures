@@ -48,7 +48,10 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     defaultValues: {
       quickBio: userObject.quick_bio,
       bio: normalize(userObject.bio),
-      homeAirportId: userObject.home_airport_id ? userObject.home_airport_id.toString() : undefined,
+      homeAirportId: userObject.home_airport_id ? {
+        value: userObject.home_airport_id.toString(),
+        label: `${userObject.home_airport_icao} - ${userObject.home_airport_name}`,
+      } : undefined,
     }
   });
 
@@ -89,9 +92,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     () => setShowColorPicker(false),
     [showColorPickerButtonRef, colorPickerRef]
   );
-
-  // Form Fields State
-  const [homeAirportLabel, setHomeAirportLabel] = useState(`${userObject.home_airport_icao} - ${userObject.home_airport_name}`);
 
   // Change tracking
   const [imageDefaults, setImageDefaults] = useState({
@@ -564,12 +564,8 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
               defaultOptions
               icon={faLocationDot}
               placeholder="EFHK - Helsinki Vantaa Airport"
-              value={field.value ? { value: field.value.toString(), label: homeAirportLabel } : null}
-              onChange={(option: { value: string; label: string } | null) => {
-                const value = option ? option.value : null;
-                field.onChange(value);
-                setHomeAirportLabel(option ? option.label : "");
-              }}
+              value={field.value}
+              onChange={(option) => field.onChange(option)}
               message={errors.homeAirportId?.message}
               contrast
             />
