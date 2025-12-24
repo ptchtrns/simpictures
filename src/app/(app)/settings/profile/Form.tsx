@@ -91,7 +91,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
   );
 
   // Form Fields State
-  const [homeAirportInputValue, setHomeAirportInputValue] = useState(`${userObject.home_airport_icao} - ${userObject.home_airport_name}`);
+  const [homeAirportLabel, setHomeAirportLabel] = useState(`${userObject.home_airport_icao} - ${userObject.home_airport_name}`);
 
   // Change tracking
   const [imageDefaults, setImageDefaults] = useState({
@@ -175,6 +175,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
           });
         }
       });
+      return;
     }
 
     if (!response.success) {
@@ -370,122 +371,8 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     setBannerMode("image");
   };
 
-  const fetchAirportName = (airportId: number | null) => {
-    if (!airportId) {
-      setHomeAirportInputValue("");
-      return;
-    }
-    
-    axios.get(`/api/v1/data/airport/${airportId}`)
-      .then((response) => {
-        const airport = response.data;
-        setHomeAirportInputValue(`${airport.gps_code} - ${airport.name}`);
-      });
-  };
-
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      {/* Banner and pfp section */}
-      <input
-        type="file"
-        ref={bannerFileInputRef}
-        className="hidden"
-        accept="image/png,image/jpeg"
-        onChange={handleBannerImageChange}
-      />
-      <input
-        className="hidden"
-        type="file"
-        id="pfp"
-        onChange={handlePfpImageUpload}
-        ref={pfpFileInputRef}
-        accept="image/png,image/jpeg"
-      />
-      <label className="mb-2 block">Images</label>
-      <div className="mb-12">
-        <div className="w-full relative">
-          <BlockElement
-            bgVariant="alternative"
-            className="relative rounded-xl overflow-hidden w-full aspect-[2.5/1] flex items-center justify-center"
-          >
-            {bannerMode === "image" && bannerImage ? (
-              <Image
-                src={bannerImage}
-                width={1000}
-                height={1000}
-                alt="User's banner image"
-                style={{ objectFit: "cover" }}
-                className="h-full w-full rounded-xl"
-              />
-            ) : (
-              <div className="h-full w-full" style={{ backgroundColor: color }} />
-            )}
-          </BlockElement>
-          <div className="absolute top-4 right-4 flex flex-row gap-2">
-            <div className="relative">
-              <RoundedButton size="sm" icon={faPalette} ref={showColorPickerButtonRef} onClick={() => setShowColorPicker(prev => !prev)}  />
-              {showColorPicker && (
-                <BlockElement
-                  id="pickColor"
-                  className="absolute top-9 right-0 w-64 z-10 p-4 flex flex-col gap-4"
-                  ref={colorPickerRef}
-                >
-                  <HexColorPicker
-                    color={color}
-                    onChange={(value) => {
-                      setBannerMode("color");
-                      setColor(value);
-                    }}
-                    className="mb-2"
-                    style={{ width: "auto" }}
-                  />
-                  <div className="block relative">
-                    <HexColorInput
-                      color={color}
-                      onChange={setColor}
-                      className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl"
-                    />
-                    <FontAwesomeIcon
-                      icon={faPalette}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                    />
-                  </div>
-                </BlockElement>
-              )}
-            </div>
-            <RoundedButton size="sm" icon={(!isBannerColor(imageDefaults.banner) && bannerMode !== "color") ? faPen : faImage} onClick={() => bannerFileInputRef.current?.click()} />
-            {(!!currentBannerFile || (bannerMode == "image" && getBannerUrlByUuid(imageDefaults.banner) != bannerImage) || (bannerMode == "color" && imageDefaults.banner != color)) && (
-              <RoundedButton size="sm" icon={faRotateLeft} onClick={handleBannerCancel} />
-            )}
-          </div>
-          <div className="absolute -bottom-12 left-1/2 -translate-x-1/2">
-            <div className="relative w-full h-full">
-              {pfpSrc && (
-                <div className="relative size-48 rounded-full border-4 border-white dark:border-sp-gray-700">
-                  <Image
-                    src={pfpSrc}
-                    width={500}
-                    height={500}
-                    alt="User's profile image"
-                    style={{ objectFit: "cover" }}
-                    className="group-hover:cursor-pointer group-hover:opacity-70 w-full h-full rounded-full"
-                  />
-                </div>
-              )}
-              <div className="absolute top-1 right-1 flex gap-1">
-                <RoundedButton size="sm" icon={faPen} onClick={() => pfpFileInputRef.current?.click()} />
-                {(removePfp || currentPfpFile) ? (
-                  <RoundedButton size="sm" icon={faRotateLeft} onClick={handlePfpCancel} />
-                ) : (
-                  imageDefaults.pfp && <RoundedButton size="sm" icon={faTrashCan} onClick={handleRemovePfp} />
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      {errors.images && <FormMessage type="error">{errors.images.message}</FormMessage>}
-
       {/* Banner Crop Modal */}
       <Modal isOpen={bannerCropWindow} setIsOpen={setBannerCropWindow} fullHeight closeOnOutsideClick={false}>
         <span className="text-2xl font-bold mb-6">Crop the image</span>
@@ -526,72 +413,180 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         </div>
       </Modal>
 
-      <Input
-        label="Quick bio"
-        icon={faQuoteLeft}
-        type="text"
-        placeholder="Quick bio"
-        id="quickBio"
-        {...register("quickBio", { maxLength: 50 })}
-        message={errors.quickBio?.message}
-        defaultValue={userObject.quick_bio}
-        maxLength={50}
-        autoComplete="off"
-        withCount
+      {/* Banner and pfp section */}
+      <input
+        type="file"
+        ref={bannerFileInputRef}
+        className="hidden"
+        accept="image/png,image/jpeg"
+        onChange={handleBannerImageChange}
       />
+      <input
+        className="hidden"
+        type="file"
+        id="pfp"
+        onChange={handlePfpImageUpload}
+        ref={pfpFileInputRef}
+        accept="image/png,image/jpeg"
+      />
+      <div className="flex flex-col gap-4">
+        <div>
+          <label className="mb-2 block">Images</label>
+          <div className="mb-12">
+            <div className="w-full relative">
+              <BlockElement
+                bgVariant="alternative"
+                className="relative rounded-xl overflow-hidden w-full aspect-[2.5/1] flex items-center justify-center"
+              >
+                {bannerMode === "image" && bannerImage ? (
+                  <Image
+                    src={bannerImage}
+                    width={1000}
+                    height={1000}
+                    alt="User's banner image"
+                    style={{ objectFit: "cover" }}
+                    className="h-full w-full rounded-xl"
+                  />
+                ) : (
+                  <div className="h-full w-full" style={{ backgroundColor: color }} />
+                )}
+              </BlockElement>
+              <div className="absolute top-4 right-4 flex flex-row gap-2">
+                <div className="relative">
+                  <RoundedButton size="sm" icon={faPalette} ref={showColorPickerButtonRef} onClick={() => setShowColorPicker(prev => !prev)}  />
+                  {showColorPicker && (
+                    <BlockElement
+                      id="pickColor"
+                      className="absolute top-9 right-0 w-64 z-10 p-4 flex flex-col gap-4"
+                      ref={colorPickerRef}
+                    >
+                      <HexColorPicker
+                        color={color}
+                        onChange={(value) => {
+                          setBannerMode("color");
+                          setColor(value);
+                        }}
+                        className="mb-2"
+                        style={{ width: "auto" }}
+                      />
+                      <div className="block relative">
+                        <HexColorInput
+                          color={color}
+                          onChange={setColor}
+                          className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl"
+                        />
+                        <FontAwesomeIcon
+                          icon={faPalette}
+                          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                        />
+                      </div>
+                    </BlockElement>
+                  )}
+                </div>
+                <RoundedButton size="sm" icon={(!isBannerColor(imageDefaults.banner) && bannerMode !== "color") ? faPen : faImage} onClick={() => bannerFileInputRef.current?.click()} />
+                {(!!currentBannerFile || (bannerMode == "image" && getBannerUrlByUuid(imageDefaults.banner) != bannerImage) || (bannerMode == "color" && imageDefaults.banner != color)) && (
+                  <RoundedButton size="sm" icon={faRotateLeft} onClick={handleBannerCancel} />
+                )}
+              </div>
+              <div className="absolute -bottom-12 left-1/2 -translate-x-1/2">
+                <div className="relative w-full h-full">
+                  {pfpSrc && (
+                    <div className="relative size-48 rounded-full border-4 border-white dark:border-sp-gray-700">
+                      <Image
+                        src={pfpSrc}
+                        width={500}
+                        height={500}
+                        alt="User's profile image"
+                        style={{ objectFit: "cover" }}
+                        className="group-hover:cursor-pointer group-hover:opacity-70 w-full h-full rounded-full"
+                      />
+                    </div>
+                  )}
+                  <div className="absolute top-1 right-1 flex gap-1">
+                    <RoundedButton size="sm" icon={faPen} onClick={() => pfpFileInputRef.current?.click()} />
+                    {(removePfp || currentPfpFile) ? (
+                      <RoundedButton size="sm" icon={faRotateLeft} onClick={handlePfpCancel} />
+                    ) : (
+                      imageDefaults.pfp && <RoundedButton size="sm" icon={faTrashCan} onClick={handleRemovePfp} />
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {errors.images && <FormMessage type="error">{errors.images.message}</FormMessage>}
+        </div>
 
-      <Textarea
-        label="Bio"
-        icon={faFont}
-        rows={8}
-        placeholder="Full bio"
-        id="bio"
-        {...register("bio",
-          {
-            maxLength: 500,
-            setValueAs: (value) => normalize(value),
+        <Input
+          label="Quick bio"
+          icon={faQuoteLeft}
+          type="text"
+          placeholder="Quick bio"
+          id="quickBio"
+          {...register("quickBio", { maxLength: 50 })}
+          message={errors.quickBio?.message}
+          defaultValue={userObject.quick_bio}
+          maxLength={50}
+          autoComplete="off"
+          withCount
+          contrast
+        />
+
+        <Textarea
+          label="Bio"
+          icon={faFont}
+          rows={8}
+          placeholder="Full bio"
+          id="bio"
+          {...register("bio",
+            {
+              maxLength: 500,
+              setValueAs: (value) => normalize(value),
+            }
+          )}
+          message={errors.bio?.message}
+          defaultValue={userObject.bio}
+          maxLength={500}
+          autoComplete="off"
+          withCount
+          contrast
+        />
+
+        <Controller
+          name="homeAirportId"
+          control={control}
+          render={({ field }) => 
+            <ThemedReactAsyncSelect
+              label="Home airport"
+              id="homeAirport"
+              cacheOptions
+              loadOptions={loadAirportOptions}
+              defaultOptions
+              icon={faLocationDot}
+              placeholder="EFHK - Helsinki Vantaa Airport"
+              value={field.value ? { value: field.value.toString(), label: homeAirportLabel } : null}
+              onChange={(option: { value: string; label: string } | null) => {
+                const value = option ? option.value : null;
+                field.onChange(value);
+                setHomeAirportLabel(option ? option.label : "");
+              }}
+              message={errors.homeAirportId?.message}
+              contrast
+            />
           }
-        )}
-        message={errors.bio?.message}
-        defaultValue={userObject.bio}
-        maxLength={500}
-        autoComplete="off"
-        withCount
-      />
+        />
 
-      <Controller
-        name="homeAirportId"
-        control={control}
-        render={({ field }) => 
-          <ThemedReactAsyncSelect
-            label="Home airport"
-            id="homeAirport"
-            cacheOptions
-            loadOptions={loadAirportOptions}
-            defaultOptions
-            icon={faLocationDot}
-            placeholder="EFHK - Helsinki Vantaa Airport"
-            value={field.value ? { value: field.value.toString(), label: homeAirportInputValue } : null}
-            onChange={(option: { value: string; label: string } | null) => {
-              const value = option ? option.value : null;
-              field.onChange(value);
-              fetchAirportName(Number(value));
-            }}
-            message={errors.homeAirportId?.message}
-          />
-        }
-      />
+        {/* Submit Button */}
+        <Button
+          submit
+          icon={faFloppyDisk}
+          text={isSubmitting ? "Saving changes..." : "Save changes"}
+          variant="blue"
+          disabled={isSubmitting || isUnchanged}
+        />
 
-      {/* Submit Button */}
-      <Button
-        submit
-        icon={faFloppyDisk}
-        text={isSubmitting ? "Saving changes..." : "Save changes"}
-        variant="blue"
-        disabled={isSubmitting || isUnchanged}
-      />
-
-      {errors.root && <FormMessage type="error">{errors.root.message}</FormMessage>}
+        {errors.root && <FormMessage type="error">{errors.root.message}</FormMessage>}
+      </div>
     </form>
   );
 }

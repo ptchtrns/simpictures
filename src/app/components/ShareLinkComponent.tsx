@@ -95,7 +95,6 @@ const ShareLinkComponent = ({
           handleCopyLink();
         }}
         inputMode="none"
-        noBottomMargin
       />
       <div className="h-2">
         {displayLinkCopiedMessage && (

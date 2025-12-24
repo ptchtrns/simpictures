@@ -19,7 +19,6 @@ export default function Select({
   contrast,
   defaultValue,
   message,
-  noBottomMargin,
 }: {
   children: ReactNode;
   name?: string;
@@ -32,14 +31,13 @@ export default function Select({
   contrast?: boolean;
   defaultValue?: string;
   message?: string;
-  noBottomMargin?: boolean;
 }) {
   const handleSelectChange = (e: ChangeEvent<HTMLSelectElement>) => {
     if (onChange) onChange(e);
   };
 
   return (
-    <div className={`${!noBottomMargin && "mb-4"}`}>
+    <div>
       {label && (
         <label htmlFor={id} className="block mb-2">
           {label}

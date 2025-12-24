@@ -6,6 +6,8 @@ import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import FormMessage from "./FormMessage";
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import { twMerge } from "tailwind-merge";
+import clsx from "clsx";
 
 export default function Textarea({
   icon,
@@ -23,6 +25,7 @@ export default function Textarea({
   label,
   required,
   withCount = false,
+  contrast,
   ref,
 }: {
   icon: IconDefinition;
@@ -40,6 +43,7 @@ export default function Textarea({
   label?: string;
   required?: boolean;
   withCount?: boolean;
+  contrast?: boolean;
   ref?: Ref<HTMLTextAreaElement>;
 }) {
   const [inputValue, setInputValue] = useState(defaultValue);
@@ -51,7 +55,7 @@ export default function Textarea({
   };
 
   return (
-    <div className="mb-4">
+    <div>
       {label && (
         <label htmlFor={id} className="block mb-2">
           {label}
@@ -70,7 +74,20 @@ export default function Textarea({
           color="#5E5E5E"
         />
         <textarea
-          className={`pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400 rounded-xl bg-sp-gray-100 dark:bg-sp-gray-700 overflow-auto min-h-18 ${message && "border-sp-red-400 hover:border-sp-red-400"}`}
+          className={twMerge(
+            clsx(
+              "pl-10 pr-3 py-2 w-full min-h-18 overflow-auto rounded-xl outline-hidden",
+              "border border-sp-gray-200 dark:border-sp-gray-600",
+              "focus:border-sp-gray-300 dark:focus:border-sp-gray-400",
+              contrast
+                ? "bg-white dark:bg-sp-gray-800"
+                : "bg-sp-gray-100 dark:bg-sp-gray-700",
+              "dark:text-sp-gray-100",
+              message &&
+                "border-sp-red-400! hover:border-sp-red-400! focus:border-sp-red-400!",
+              className
+            )
+          )}
           placeholder={placeholder}
           rows={rows}
           name={name}

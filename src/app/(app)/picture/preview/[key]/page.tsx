@@ -1,4 +1,4 @@
-import { imageSizes } from "@/lib/imageSizes";
+import { imageSizes } from "@/lib/imageProcessing/imageSizes";
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/pgConnect";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";

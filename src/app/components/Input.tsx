@@ -33,7 +33,6 @@ const Input =
     onFocus,
     onBlur,
     contrast,
-    noBottomMargin,
     label,
     withCount = false,
     onKeyDown,
@@ -57,7 +56,6 @@ const Input =
     onFocus?: FocusEventHandler<HTMLInputElement>;
     onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
     contrast?: boolean;
-    noBottomMargin?: boolean;
     label?: string;
     withCount?: boolean;
     onKeyDown?: React.KeyboardEventHandler;
@@ -83,7 +81,7 @@ const Input =
   };
 
   return (
-    <>
+    <div>
       {label && (
         <label htmlFor={id} className="block mb-2">
           {label}
@@ -95,7 +93,7 @@ const Input =
           )}
         </label>
       )}
-      <div className={noBottomMargin ? "" : "mb-4"}>
+      <div>
         <div className="block relative">
           <FontAwesomeIcon
             icon={icon}
@@ -108,7 +106,7 @@ const Input =
               clsx(
                 "pl-10 pr-3 py-2 w-full rounded-xl outline-hidden border",
                 contrast
-                  ? "bg-white dark:bg-sp-gray-700"
+                  ? "bg-white dark:bg-sp-gray-800"
                   : "bg-sp-gray-100 dark:bg-sp-gray-700",
                 "border-sp-gray-200 dark:border-sp-gray-600",
                 "focus:border-sp-gray-300 dark:focus:border-sp-gray-400",
@@ -141,7 +139,7 @@ const Input =
         </div>
         <FormMessage>{message}</FormMessage>
       </div>
-    </>
+    </div>
   );
 };
 

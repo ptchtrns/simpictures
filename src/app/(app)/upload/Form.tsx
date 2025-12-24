@@ -6,7 +6,6 @@ import {
   Dispatch,
   SetStateAction,
   useEffect,
-  useActionState,
   useRef,
   RefObject,
 } from "react";
@@ -22,12 +21,9 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "@/app/components/Button";
-import { uploadPicture } from "@/app/actions/picture/manage/uploadPicture";
+import { uploadPicture, UploadPictureFormInputs, UploadPicturePayload } from "@/app/actions/picture/manage/uploadPicture";
 import { UploadPictureData } from "@/app/types/forms/upload";
 import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
-import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
-import resetFields from "@/lib/resetFields";
-import handleSubmit from "@/lib/submitWrapper";
 import Select from "@/app/components/Select";
 import Slider from "@/app/components/Slider";
 import { ThemedLink } from "@/app/components/ThemedLink";
@@ -35,34 +31,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 import BlockElement from "@/app/components/BlockElement";
-
-const initialState: UploadPictureData = {
-  picture: "",
-  flightsim: "",
-  aircraft: "",
-  aircraftReg: "",
-  airlineType: "",
-  airline: "",
-  departure: "",
-  arrival: "",
-  flightNumber: "",
-  callsign: "",
-  flightTime: "",
-  locationPrefix: "",
-  locationAirport: "",
-  locationString: "",
-  addons: "",
-  description: "",
-  preview_uuid: "",
-  message: "",
-};
-
-type CroppedAreaPixels = {
-  width: number;
-  height: number;
-  x: number;
-  y: number;
-};
+import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
+import { Area } from "react-easy-crop";
+import { Control, FieldErrors, useForm, UseFormGetValues, UseFormWatch } from "react-hook-form";
 
 export const UploadContext = createContext<{
   step: number;
@@ -75,11 +46,14 @@ export const UploadContext = createContext<{
   setCrop: Dispatch<SetStateAction<{ x: number; y: number }>>;
   previewURL: string;
   setPreviewURL: Dispatch<SetStateAction<string>>;
-  croppedAreaPixels: CroppedAreaPixels;
-  setCroppedAreaPixels: Dispatch<SetStateAction<CroppedAreaPixels>>;
+  croppedAreaPixels: Area;
+  setCroppedAreaPixels: Dispatch<SetStateAction<Area>>;
   acceptedFile: File | null;
   setAcceptedFile: Dispatch<SetStateAction<File | null>>;
-  state: UploadPictureData;
+  control: Control<UploadPictureFormInputs, any, UploadPictureFormInputs> | null;
+  watch: UseFormWatch<UploadPictureFormInputs> | null;
+  getValues: UseFormGetValues<UploadPictureFormInputs> | null;
+  errors: FieldErrors<UploadPictureFormInputs> | null;
   inputRef: RefObject<HTMLInputElement | null> | null;
 }>({
   step: 1,
@@ -101,7 +75,10 @@ export const UploadContext = createContext<{
   setCroppedAreaPixels: () => {},
   acceptedFile: null,
   setAcceptedFile: () => {},
-  state: initialState,
+  control: null,
+  watch: null,
+  getValues: null,
+  errors: null,
   inputRef: null,
 });
 
@@ -126,65 +103,63 @@ export default function UploadForm() {
 
   const [uploadStateDescription, setUploadStateDescription] = useState("");
 
-  const uploadPictureHandler = async (
-    prevState: UploadPictureData,
-    formData: FormData,
-  ): Promise<UploadPictureData> => {
-    setUploadStateDescription("Initializing upload");
-    const newState = resetFields(prevState);
-    if (!acceptedFile) {
-      newState.picture = "Error initializing picture upload.";
-      setUploadStateDescription("");
-      return { ...newState };
-    }
-    const presignedUrl: {
-      uuid: string | null;
-      presignedUrl: string | null;
-      fields: string | null;
-    } = JSON.parse(await requestPresignedUrl("picture", acceptedFile.type));
-    if (
-      !presignedUrl.uuid ||
-      !presignedUrl.presignedUrl ||
-      !presignedUrl.fields
-    ) {
-      newState.picture = "Error initializing picture upload.";
-      setUploadStateDescription("");
-      return { ...newState };
-    }
+  const router = useRouter();
 
-    const fields = JSON.parse(presignedUrl.fields) as Record<string, string>;
-    const uploadFormData = new FormData();
-    for (const [key, value] of Object.entries(fields)) {
-      uploadFormData.append(key, value);
-    }
-    uploadFormData.append("file", acceptedFile); // Ensure 'file' matches the field name expected by S3
+  const { register, handleSubmit, control, setError, watch, reset, getValues, formState: { isSubmitting, errors } } = useForm<UploadPictureFormInputs>();
 
-    setUploadStateDescription("Uploading the image.");
-    const upload = await fetch(presignedUrl.presignedUrl, {
-      method: "POST",
-      body: uploadFormData,
+  const onSubmit = async (data: UploadPictureFormInputs) => {
+    const payload: UploadPicturePayload = {
+      imageUuid: "",
+      flightsim: Number(data.flightsim),
+      aircraft: 
+    }
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
     });
-    if (!upload.ok) {
-      newState.picture = "Error uploading the picture.";
+    setUploadStateDescription("Initializing upload");
+    if (!acceptedFile) {
+      setError("image", { type: "manual", message: "Error initializing picture upload." })
       setUploadStateDescription("");
-      return { ...newState };
+      return;
+    }
+    try {
+      payload.imageUuid = await uploadImageToS3(
+        acceptedFile, 
+        "Error uploading picture"
+      );
+    } catch (error) {
+      setError("image", { 
+        type: "server", 
+        message: error instanceof Error ? error.message : "Error uploading picture" 
+      });
+      return;
     }
 
     setUploadStateDescription("Uploading metadata.");
 
-    formData.delete("file"); // remove image so that we don't get error 413
+    const response = await uploadPicture(payload);
 
-    const res = await uploadPicture(prevState, formData, presignedUrl.uuid);
+    if (response.fieldErrors) {
+      Object.entries(response.fieldErrors).forEach(([field, message]) => {
+        if (field) {
+          setError(field as keyof UploadPictureFormInputs, {
+            type: "server",
+            message: message as string,
+          });
+        }
+      });
+      return;
+    }
+  
+    if(!response.success) {
+      setError("root", { type: "server", message: response.message });
+      return;
+    }
 
     setUploadStateDescription("Ready!");
-
-    return res;
+    router.push("/picture/preview/" + response.data?.previewUuid);
   };
-
-  const [state, formAction, isPending] = useActionState(
-    uploadPictureHandler,
-    initialState,
-  );
 
   /**
    * Steps:
@@ -192,14 +167,13 @@ export default function UploadForm() {
    * 2 - User must crop and image and go to the next step
    * 3 - Metadata not entered yet
    * 4 - Metadata entered, picture can be submitted
-   * 5 - Picture submitted, success
    */
   const [step, setStep] = useState<number>(1); // on which step the user currently is, hint: steps are explained above
   const [previewURL, setPreviewURL] = useState("");
 
   const [ratio, setRatio] = useState<number>(16 / 9);
 
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState<CroppedAreaPixels>(
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area>(
     {
       width: 0,
       height: 0,
@@ -207,20 +181,6 @@ export default function UploadForm() {
       y: 0,
     },
   );
-
-  const router = useRouter();
-
-  useEffect(() => {
-    if (step === 5) router.push("/picture/preview/" + state.preview_uuid);
-  }, [step, router, state.preview_uuid]);
-
-  useEffect(() => {
-    if (isPending)
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
-  }, [isPending]);
 
   return (
     <UploadContext.Provider
@@ -239,21 +199,22 @@ export default function UploadForm() {
         setCroppedAreaPixels,
         acceptedFile,
         setAcceptedFile,
-        state,
+        control,
+        watch,
+        getValues,
+        errors,
         inputRef,
       }}
     >
       <BlockElement className="grow flex flex-col relative">
         <div
-          className={`${isPending ? "block" : "hidden"} rounded-xl absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center`}
+          className={`${isSubmitting ? "block" : "hidden"} rounded-xl absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center`}
         >
           <LoadingAnimationCircle />
           <span>{uploadStateDescription}</span>
         </div>
         <form
-          onSubmit={(e) => {
-            handleSubmit(e, formAction);
-          }}
+          onSubmit={handleSubmit(onSubmit)}
         >
           <div className="grow">
             <div className={step === 1 || step === 2 ? "block" : "hidden"}>
@@ -346,7 +307,6 @@ export default function UploadForm() {
                           break;
                       }
                     }}
-                    noBottomMargin
                     className="w-24"
                   >
                     <option value="3/2">3/2</option>
@@ -379,7 +339,7 @@ export default function UploadForm() {
             )}
             {(step === 3 || step === 4) && (
               <>
-                {!isPending && (
+                {!isSubmitting && (
                   <Button
                     icon={faAngleLeft}
                     text="Back"
@@ -390,11 +350,11 @@ export default function UploadForm() {
                 {step === 4 && (
                   <Button
                     icon={faCheck}
-                    text={isPending ? "Submitting..." : "Submit"}
+                    text={isSubmitting ? "Submitting..." : "Submit"}
                     variant="blue"
                     className="text-white inline-block"
                     submit
-                    disabled={isPending}
+                    disabled={isSubmitting}
                   />
                 )}
               </>

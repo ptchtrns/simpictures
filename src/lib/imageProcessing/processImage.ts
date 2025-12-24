@@ -2,13 +2,7 @@ import "server-only";
 import sharp from "sharp";
 import { analyzeImageForModeration } from "./rekognitionControl";
 import { encode } from "blurhash";
-
-export type CroppedAreaPixels = {
-    width: number;
-    height: number;
-    x: number;
-    y: number;
-};
+import { Area } from "react-easy-crop";
 
 export type Size = {
     width: number;
@@ -17,7 +11,7 @@ export type Size = {
 
 export default async function processImage(
   file: Buffer,
-  crop: CroppedAreaPixels,
+  crop: Area,
   size: Size,
   hashSize: Size,
 ) {

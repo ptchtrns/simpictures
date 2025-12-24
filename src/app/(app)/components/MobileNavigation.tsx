@@ -116,7 +116,7 @@ export default function MobileNavigation() {
 
   return (
     <>
-      {expandHeaderHeight && <div className="fixed md:hidden left-0 top-0 w-full h-[52px] backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 z-15"></div>}
+      {expandHeaderHeight && <div className="fixed md:hidden left-0 top-0 w-full h-13 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 z-15"></div>}
       {mobileMenu && (
         <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl z-10 flex flex-col py-3 px-3 animate-fade-in-up">
           {user && !themeMenuMobile && !moreMenu && (
@@ -366,7 +366,7 @@ export default function MobileNavigation() {
                 className="rounded-full"
               />
               {notificationCount > 0 && (
-                <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
+                <div className="absolute -right-0.5 -bottom-0.5 text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
                   <span className="">{notificationCount}</span>
                 </div>
               )}
@@ -389,7 +389,7 @@ export default function MobileNavigation() {
               className={`block text-lg ${mobileTab === "find" && "mt-1"}`}
             />
             {notificationCount > 0 && (
-              <div className="absolute right-[-2px] bottom-[-2px] text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
+              <div className="absolute -right-0.5 -bottom-0.5 text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer">
                 <span className="">{notificationCount}</span>
               </div>
             )}

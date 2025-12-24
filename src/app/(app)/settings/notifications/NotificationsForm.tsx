@@ -99,7 +99,6 @@ const NotificationsForm = () => {
               defaultValue={
                 notificationOptions?.[field as keyof NotificationOptions]
               }
-              noBottomMargin
             >
               <option value="none">None</option>
               <option value="panel">In-app</option>

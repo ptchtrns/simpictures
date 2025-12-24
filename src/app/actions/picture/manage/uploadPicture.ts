@@ -1,142 +1,125 @@
 "use server";
 
-import {
-  S3Client,
-  PutObjectCommand,
-  GetObjectCommand,
-  DeleteObjectCommand,
-} from "@aws-sdk/client-s3";
 import sharp from "sharp";
 import getDistanceBetweenAirports from "../../../../lib/distance";
 import { encode } from "blurhash";
-import { UploadPictureData } from "@/app/types/forms/upload";
-import resetFields from "@/lib/resetFields";
 import { z } from "zod";
-import uploadLimit from "./uploadLimit";
-import { imageSizes } from "@/lib/imageSizes";
 import pgConnect from "@/lib/pgConnect";
 import logger from "@/lib/logger";
-import { Readable } from "stream";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import handleValidationError from "@/lib/handleValidationError";
 import { analyzeImageForModeration } from "@/lib/imageProcessing/rekognitionControl";
 import getAccentColor from "@/lib/getAccentColor";
 import discordLogger from "@/lib/discordLogger";
 import axios from "axios";
+import { createErrorResponse, createResponse } from "@/lib/createResponse";
+import { s3Delete, s3Get, s3Upload } from "@/lib/imageProcessing/s3Operations";
+import locationPrefixOptionsArray from "@/lib/locationPrefixOptionsArray";
+import { getRatioInfo } from "@/lib/imageProcessing/imageSizes";
+import { Area } from "react-easy-crop";
 
-type CroppedAreaPixels = {
-  width: number;
-  height: number;
-  x: number;
-  y: number;
-};
+export type UploadPictureFormInputs = {
+  image: string;
+  flightsim: string;
+  aircraft: string;
+  aircraftReg: string;
+  operatorIsPrivate: string;
+  airline: string;
+  departure: string;
+  arrival: string;
+  flightNumber: string;
+  callsign: string;
+  flightTime: string;
+  locationType: string;
+  locationAirport: string;
+  customLocation: string;
+  addons: string;
+  description: string;
+  license: string;
+}
 
-export async function uploadPicture(
-  prevState: UploadPictureData,
-  formData: FormData,
-  uuid: string,
-): Promise<UploadPictureData> {
-  let newState = resetFields(prevState);
+export type UploadPicturePayload = {
+  imageUuid: string;
+  flightsim: number;
+  aircraft: number | string;
+  aircraftReg?: string;
+  operatorIsPrivate: boolean;
+  airline?: number | string;
+  departure?: number;
+  arrival?: number;
+  flightNumber: string;
+  callsign: string;
+  flightTime?: string;
+  locationType: string;
+  locationAirport?: string;
+  customLocation?: string;
+  addons: (string | number)[];
+  description: string;
+  license: "CC BY-ND 4.0" | "All Rights Reserved";
+  crop: Area;
+  ratio: number;
+}
 
+export async function uploadPicture(payload: UploadPicturePayload) {
+  const {
+    imageUuid,
+    flightsim,
+    aircraft,
+    aircraftReg,
+    operatorIsPrivate,
+    airline,
+    departure,
+    arrival,
+    flightNumber,
+    callsign,
+    flightTime,
+    locationType,
+    locationAirport,
+    customLocation,
+    addons,
+    description,
+    license,
+    crop,
+    ratio,
+  } = payload;
   const user = await internal_checkAuth();
 
   const client = await pgConnect();
 
   if (!user || user.status === "unverified" || user.status === "banned") {
-    newState.message = "User not authenticated";
-    return { ...newState };
+    return createErrorResponse("Not enough permissions for this action");
   }
 
-  if (
-    !process.env.AWS_REGION ||
-    !process.env.AWS_ACCESS_KEY_ID ||
-    !process.env.AWS_SECRET_ACCESS_KEY
-  ) {
-    newState.message = "Something went wrong";
-    console.log("s3 env key not specified");
-    return { ...newState };
-  }
+  const { current, limit } = (
+    await client.query(
+      `
+      SELECT
+        COUNT(p.id) AS current,
+        u.submissions_limit AS limit
+      FROM users u
+      LEFT JOIN pictures p
+        ON p.user_id = u.id
+      AND p.is_published = FALSE
+      AND p.moderation_status IS NULL
+      WHERE u.id = $1
+      GROUP BY u.submissions_limit;
+    `,
+      [user.id],
+    )
+  ).rows[0]["count"];
 
-  const s3client: S3Client = new S3Client({
-    region: process.env.AWS_REGION,
-    credentials: {
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    },
-  });
-
-  const removeTempImage = async () => {
-    const command = new DeleteObjectCommand({
-      Bucket: "simpictures-temp",
-      Key: uuid,
-    });
-
-    await s3client.send(command);
-  };
-
-  const limitCheck = await uploadLimit();
-
-  if (limitCheck.current >= limitCheck.limit) {
-    removeTempImage();
-    newState.message = "Upload limit exceeded";
-    return { ...newState };
+  if (current >= limit) {
+    await s3Delete("simpictures-temp", imageUuid);
+    return createErrorResponse("Submission limit exceeded");
   }
 
   try {
-    const flightsim = formData.get("flightsim")
-      ? Number(formData.get("flightsim"))
-      : null;
-    let aircraft: string | number | null = formData.get("aircraft") as string;
-    if (typeof aircraft === "string") {
-      aircraft = aircraft.startsWith("Custom: ")
-        ? aircraft.substring("Custom: ".length)
-        : Number(aircraft);
-    } else {
-      aircraft = null;
-    }
-    const aircraftReg = formData.get("aircraftReg");
-    const airlineType = formData.get("airlineType");
-    let airline: string | number | null =
-      airlineType === "withAirline"
-        ? (formData.get("airline") as string)
-        : null;
-    if (typeof airline === "string") {
-      airline = airline.startsWith("Custom: ")
-        ? airline.substring("Custom: ".length)
-        : Number(airline);
-    } else {
-      airline = null;
-    }
-    const departure: number | null = formData.get("departure")
-      ? Number(formData.get("departure"))
-      : null;
-    const arrival: number | null = formData.get("arrival")
-      ? Number(formData.get("arrival"))
-      : null;
-    const flightNumber = formData.get("flightNumber");
-    const callsign = formData.get("callsign");
-    const flightTime =
-      formData.get("flightTime") !== "" ? formData.get("flightTime") : "0000";
-    const locationPrefix = formData.get("locationPrefix");
-    const locationAirport: number | null = formData.get("locationAirport")
-      ? Number(formData.get("locationAirport"))
-      : null;
-    const locationString = formData.get("locationString") ?? "";
-    const addons: (number | string)[] = (formData.getAll("addons") as string[])
-      .filter((addon) => addon)
-      .map((addon) => {
-        return addon.startsWith("Custom: ")
-          ? addon.substring("Custom: ".length)
-          : Number(addon);
-      });
-    const description = formData.get("description");
-    const license = (formData.get("license") as string) || "";
-
     const Data = z.object({
+      imageUuid: z.uuid(),
       flightsim: z.number(),
       aircraft: z.union([
         z
-          .string({ required_error: "Name is required" })
+          .string()
           .min(2, {
             message: "Aircraft should be at least two characters long",
           })
@@ -149,7 +132,7 @@ export async function uploadPicture(
         message:
           "Aircraft registration number must be 8 or less characters long",
       }),
-      airlineType: z.enum(["withoutAirline", "withAirline"]),
+      operatorIsPrivate: z.boolean(),
       airline: z.union([
         z
           .string()
@@ -169,23 +152,12 @@ export async function uploadPicture(
       flightTime: z.string().regex(/^[0-9]{4}$/, {
         message: "Block time must be exactly 4 digits long (0-9)",
       }),
-      locationPrefix: z.enum(
-        [
-          "ramp",
-          "pushback",
-          "taxi",
-          "takeOff",
-          "landing",
-          "goAround",
-          "approach",
-          "climb",
-          "descend",
-          "cruise",
-        ],
-        { message: "Location prefix is incorrect" },
+      locationType: z.enum(
+        locationPrefixOptionsArray.map(item => item.value),
+        { message: "Location type is incorrect" },
       ),
       locationAirport: z.number().nullish(),
-      locationString: z
+      customLocation: z
         .string()
         .max(100, { message: "Location must be 100 or less characters long" })
         .nullish(),
@@ -206,54 +178,63 @@ export async function uploadPicture(
       license: z.enum(["All Rights Reserved", "Creative Commons BY-ND 4.0"], {
         message: "Please choose a license",
       }),
-      uuid: z.string().uuid(),
+    }).superRefine((data, ctx) => {
+      if (data.locationType === "cruise") {
+        if (data.customLocation == null) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Custom location is required",
+            path: ["customLocation"],
+          });
+        }
+      } else {
+        if (data.locationAirport == null) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Location airport is required",
+            path: ["locationAirport"],
+          });
+        }
+      }
+
+      if ((data.departure && !data.arrival) || (!data.departure && data.arrival)) {
+        const message = "Both departure and arrival must be provided together or neither should be present.";
+        ctx.addIssue({
+          code: "custom",
+          message,
+          path: ["departure"],
+        });
+        ctx.addIssue({
+          code: "custom",
+          message,
+          path: ["arrival"],
+        });
+      }
     });
 
-    try {
-      Data.parse({
-        flightsim: flightsim,
-        aircraft: aircraft,
-        aircraftReg: aircraftReg,
-        airlineType: airlineType,
-        airline: airline,
-        departure: departure,
-        arrival: arrival,
-        flightNumber: flightNumber,
-        callsign: callsign,
-        flightTime: flightTime,
-        locationPrefix: locationPrefix,
-        locationAirport: locationAirport,
-        locationString: locationString,
-        addons: addons,
-        description: description,
-        license: license,
-        uuid: uuid,
-      });
-    } catch (error) {
-      removeTempImage();
-      newState = handleValidationError(error, newState);
-      return { ...newState };
-    }
+    const validation = Data.safeParse({
+      imageUuid: imageUuid,
+      flightsim: flightsim,
+      aircraft: aircraft,
+      aircraftReg: aircraftReg,
+      operatorIsPrivate: operatorIsPrivate,
+      airline: airline,
+      departure: departure,
+      arrival: arrival,
+      flightNumber: flightNumber,
+      callsign: callsign,
+      flightTime: flightTime,
+      locationPrefix: locationType,
+      locationAirport: locationAirport,
+      customLocation: customLocation,
+      addons: addons,
+      description: description,
+      license: license,
+    });
 
-    if (locationPrefix === "cruise" && !locationString) {
-      removeTempImage();
-      newState.locationString = "Location is required";
-      return { ...newState };
-    }
-
-    if (locationPrefix !== "cruise" && !locationAirport) {
-      removeTempImage();
-      newState.locationAirport = "Location is required";
-      return { ...newState };
-    }
-
-    if ((departure && !arrival) || (!departure && arrival)) {
-      removeTempImage();
-      newState.departure =
-        "Both departure and arrival must be provided together or neither should be present.";
-      newState.arrival =
-        "Both departure and arrival must be provided together or neither should be present.";
-      return { ...newState };
+    if(!validation.success) {
+      await s3Delete("simpictures-temp", imageUuid)
+      return createErrorResponse(undefined, handleValidationError(validation.error, {} as UploadPictureFormInputs));
     }
 
     const distance: number =
@@ -262,34 +243,30 @@ export async function uploadPicture(
         : 0;
 
     // Fetch the object from S3
-    const command = new GetObjectCommand({
-      Bucket: "simpictures-temp",
-      Key: uuid,
-    });
-
-    const s3Object = await s3client.send(command);
-
-    // Convert the S3 object to a Buffer
-    const streamToBuffer = async (stream: Readable) => {
-      return new Promise((resolve, reject) => {
-        const chunks: Buffer[] = [];
-        stream.on("data", (chunk: Buffer) => chunks.push(chunk));
-        stream.on("error", reject);
-        stream.on("end", () => resolve(Buffer.concat(chunks)));
-      });
-    };
-
-    const fileBuffer = (await streamToBuffer(
-      s3Object.Body as Readable,
-    )) as Buffer;
+    const { buffer, s3Object } = await s3Get("simpictures-temp", imageUuid);
 
     // If working in a Node.js environment, create a File-like object using node-fetch
-    const file = new File([new Uint8Array(fileBuffer)], uuid, {
+    const file = new File([new Uint8Array(buffer)], imageUuid, {
       type: s3Object.ContentType,
     });
 
-    const fileData = z.object({
-      picture: z
+    const imageData = z.object({
+      crop: z
+        .object({
+          width: z.number().positive(),
+          height: z.number().positive(),
+          x: z.number().nonnegative(),
+          y: z.number().nonnegative(),
+        })
+        .refine(
+          crop => [64 / 27, 16 / 9, 16 / 10, 3 / 2].some(r => Math.abs(crop.width / crop.height - r) < 0.01),
+          { message: "Crop ratio is not allowed." }
+        ),
+      ratio: z.number().refine(
+          value => [64 / 27, 16 / 9, 16 / 10, 3 / 2].some(r => Math.abs(r - value) < 0.01),
+          { message: "Ratio must be one of the allowed formats." }
+        ),
+      image: z
         .any()
         .refine(
           (file: File) => file?.size <= 16777216,
@@ -319,61 +296,21 @@ export async function uploadPicture(
           return isJpeg || isPng;
         }, "The file does not match the expected image format."),
     });
-    try {
-      await fileData.parseAsync({
-        picture: file,
-      });
-    } catch (error) {
-      removeTempImage();
-      newState = handleValidationError(error, newState);
-      return { ...newState };
+
+    const validateFile = await imageData.safeParseAsync({
+      crop: crop,
+      ratio: ratio,
+      image: file,
+    });
+
+    if(!validateFile.success) {
+      await s3Delete("simpictures-temp", imageUuid);
+      const message =
+        validateFile.error.issues[0]?.message ?? "Error uploading picture.";
+      return createErrorResponse(message);
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer());
-
-    const crop = formData.get("crop") as string;
-
-    const parsedCrop: CroppedAreaPixels = JSON.parse(crop as string);
-
-    const ratio = formData.get("ratio") as string;
-
-    if (!ratio) {
-      removeTempImage();
-      newState.message = "No ratio specified";
-      return { ...newState };
-    }
-
-    const parsedRatio = () => {
-      // return ratio in readable format
-      switch (ratio) {
-        case "2.3703703703703702": // 64/27, or simply 21/9
-          return "64/27";
-        case "1.7777777777777777": // 16/9
-          return "16/9";
-        case "1.6": // 16/10
-          return "16/10";
-        case "1.5": // 3/2
-          return "3/2";
-        default:
-          return null;
-      }
-    };
-
-    const parsedRatioValue = parsedRatio();
-
-    if (!parsedRatioValue) {
-      removeTempImage();
-      newState.message = "No correct ratio specified";
-      return { ...newState };
-    }
-
-    if (!crop) {
-      removeTempImage();
-      newState.message = "No crop specified";
-      return { ...newState };
-    }
-
-    const newSizes = imageSizes(ratio).full;
+    const ratioInfo = getRatioInfo(ratio);
 
     const watermarkFileResponse = await fetch(
       `https://d1ikoftgz8tdc3.cloudfront.net/__watermark.png`,
@@ -396,7 +333,7 @@ export async function uploadPicture(
     }
 
     // Calculate the new size for the watermark
-    const watermarkWidth = newSizes.width * watermarkProportion;
+    const watermarkWidth = ratioInfo.sizes.full.width * watermarkProportion;
     const watermarkHeight =
       watermarkWidth * (watermark.height / watermark.width);
 
@@ -412,12 +349,12 @@ export async function uploadPicture(
     const processedImage = sharp(buffer)
       .rotate() // remove metadata
       .extract({
-        left: parsedCrop.x,
-        top: parsedCrop.y,
-        width: parsedCrop.width,
-        height: parsedCrop.height,
+        left: crop.x,
+        top: crop.y,
+        width: crop.width,
+        height: crop.height,
       })
-      .resize({ width: newSizes.width, height: newSizes.height, fit: "cover" })
+      .resize({ width: ratioInfo.sizes.full.width, height: ratioInfo.sizes.full.height, fit: "cover" })
       .composite([{ input: resizedWatermark, gravity: "southeast" }])
       .jpeg({ quality: 100 }); // convert to jpg
 
@@ -426,20 +363,15 @@ export async function uploadPicture(
       processedImage
         .clone()
         .resize({
-          width: newSizes.width / 4,
-          height: newSizes.height / 4,
+          width: ratioInfo.sizes.full.width / 4,
+          height: ratioInfo.sizes.full.height / 4,
           fit: "cover",
         })
         .raw()
         .ensureAlpha()
         .toBuffer(),
       processedImage.toBuffer(),
-      s3client.send(
-        new DeleteObjectCommand({
-          Bucket: "simpictures-temp",
-          Key: uuid,
-        }),
-      ),
+      s3Delete("simpictures-temp", imageUuid),
     ]);
 
     const inappropriateDetected = await analyzeImageForModeration(
@@ -454,8 +386,7 @@ export async function uploadPicture(
 
     if (!rekognitionIgnore && inappropriateDetected) {
       logger.info(`${user.username} | nsfw_error`);
-      newState.message = "Picture upload error, please contact support.";
-      return { ...newState };
+      return createErrorResponse("Picture upload error, please contact support.");
     }
 
     const accentColor = await getAccentColor(fileBufferFullPicture);
@@ -464,22 +395,15 @@ export async function uploadPicture(
     const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
     const blurHash = encode(
       uint8ClampedArray,
-      newSizes.width / 4,
-      newSizes.height / 4,
+      ratioInfo.sizes.full.width / 4,
+      ratioInfo.sizes.full.height / 4,
       4,
       4,
     );
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [s3Result, queryResult] = await Promise.all([
-      s3client.send(
-        new PutObjectCommand({
-          Bucket: "simpictures-media",
-          Key: `${uuid}.jpg`,
-          Body: fileBufferFullPicture,
-          ContentType: "image/jpeg",
-        }),
-      ), // add to simpictures-media
+      s3Upload("simpictures-media", `${imageUuid}.jpg`, fileBufferFullPicture, "image/jpeg"), // add to simpictures-media
       client.query(
         `
         INSERT INTO pictures (
@@ -513,14 +437,14 @@ export async function uploadPicture(
         `,
         [
           user.id,
-          parsedRatioValue,
+          ratioInfo.ratio,
           blurHash,
-          license === "Creative Commons BY-ND 4.0",
+          license === "CC BY-ND 4.0",
           flightsim,
           callsign,
-          locationPrefix === "cruise" ? locationString : null,
-          locationPrefix !== "cruise" ? locationAirport : null,
-          locationPrefix,
+          customLocation,
+          locationAirport,
+          locationType,
           typeof airline === "number" ? airline : null,
           typeof airline === "string" ? airline : null,
           typeof aircraft === "number" ? aircraft : null,
@@ -531,7 +455,7 @@ export async function uploadPicture(
           flightNumber,
           departure,
           arrival,
-          uuid,
+          imageUuid,
           description,
           false, // is_published
           inappropriateDetected,
@@ -578,13 +502,10 @@ export async function uploadPicture(
         console.error("Error:", error);
       });
 
-    newState.preview_uuid = queryResult.rows[0]["preview_uuid"];
-    newState.message = "OK";
-
-    return { ...newState };
+    return createResponse({ previewUuid: queryResult.rows[0]["preview_uuid"] });
   } catch (err: unknown) {
-    removeTempImage();
-    newState.message = "Unexpected error: " + err;
-    return { ...newState };
+    await s3Delete("simpictures-temp", imageUuid);
+    console.log(err);
+    return createErrorResponse("Unexpected error occured.")
   }
 }

@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import ReactSelect from "react-select";
 import FormMessage from "./FormMessage";
 import { faXmark, IconDefinition } from "@fortawesome/free-solid-svg-icons";
-import { twMerge } from "tailwind-merge";
-import clsx from "clsx";
+import createReactSelectClassNames from "./ThemedReactSelectClassNames";
 
 interface OptionType {
   value: string;
@@ -26,6 +25,8 @@ export default function ThemedReactSelect({
   value,
   label,
   required,
+  contrast,
+  className,
 }: {
   isMulti?: boolean;
   id: string;
@@ -38,6 +39,8 @@ export default function ThemedReactSelect({
   value?: OptionType;
   label?: string;
   required?: boolean;
+  contrast?: boolean;
+  className?: string;
 }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const selectInputRef = useRef<any>(null);
@@ -46,7 +49,7 @@ export default function ThemedReactSelect({
     selectInputRef.current.clearValue();
   };
   return (
-    <div className="mb-4">
+    <div>
       {label && (
         <label htmlFor={id} className="block mb-2">
           {label}
@@ -58,7 +61,7 @@ export default function ThemedReactSelect({
           )}
         </label>
       )}
-      <div className="block relative">
+      <div className={`block relative ${className}`}>
         <FontAwesomeIcon
           icon={icon}
           className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-2 text-xs"
@@ -66,23 +69,7 @@ export default function ThemedReactSelect({
         />
         <ReactSelect
           options={options}
-          classNames={{
-            container: () => "",
-            control: (state) =>
-              twMerge(
-                clsx(
-                  "pl-10 pr-3 py-2 w-full rounded-xl bg-sp-gray-100 dark:bg-sp-gray-700 dark:text-sp-gray-100 outline-hidden border",
-                  "border-sp-gray-200 dark:border-sp-gray-600",
-                  message && "border-sp-red-400! hover:border-sp-red-400!",
-                  state.menuIsOpen && "rounded-b-none! hover:cursor-text!",
-                  state.isFocused && "outline-hidden border border-sp-gray-300 dark:border-sp-gray-400"
-                )
-              ),
-            menu: () =>
-              "bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible rounded-t-none! border-t-0! border! border-sp-gray-300! !dark:border-sp-gray-400",
-            option: () =>
-              "px-4 py-2 dark:hover:bg-sp-gray-500 hover:bg-sp-gray-200 rounded-xl",
-          }}
+          classNames={createReactSelectClassNames({ message: !!message, contrast })}
           placeholder={<div className="text-sp-gray-400">{placeholder}</div>}
           components={{
             DropdownIndicator: () => null,

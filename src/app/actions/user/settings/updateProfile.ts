@@ -11,10 +11,11 @@ import CheckAuth from "@/lib/types/CheckAuth";
 import { createErrorResponse, createResponse } from "@/lib/createResponse";
 import { s3Delete, s3Get, s3Upload } from "@/lib/imageProcessing/s3Operations";
 import processImage from "@/lib/imageProcessing/processImage";
+import { Area } from "react-easy-crop";
 
 async function uploadBanner(
   file: Buffer,
-  bannerCrop: CroppedAreaPixels,
+  bannerCrop: Area,
   bannerUuid: string,
   user: CheckAuth,
   client: PoolClient,
@@ -58,7 +59,7 @@ async function uploadBanner(
 
 async function uploadPfp(
   file: Buffer,
-  pfpCrop: CroppedAreaPixels,
+  pfpCrop: Area,
   pfpUuid: string,
   user: CheckAuth,
   client: PoolClient,
@@ -100,28 +101,13 @@ async function uploadPfp(
   await s3Delete("simpictures-temp", pfpUuid);
 }
 
-export type CroppedAreaPixels = {
-  width: number;
-  height: number;
-  x: number;
-  y: number;
-};
-
-const CroppedAreaPixelsSchema = z
-  .object({
-    width: z.number().positive(),
-    height: z.number().positive(),
-    x: z.number().nonnegative(),
-    y: z.number().nonnegative(),
-  });
-
 export type UpdateProfilePayload = {
   pfpUuid?: string;
-  pfpCrop?: CroppedAreaPixels;
+  pfpCrop?: Area;
   removePfp?: boolean;
   bannerUuid?: string;
   bannerMode?: "image" | "color";
-  bannerCrop?: CroppedAreaPixels;
+  bannerCrop?: Area;
   bannerColor?: string;
   quickBio: string;
   bio: string;
@@ -166,6 +152,16 @@ export async function updateProfile(
       });
 
       const pfpData = z.object({
+        pfpCrop: z
+          .object({
+            width: z.number().positive(),
+            height: z.number().positive(),
+            x: z.number().nonnegative(),
+            y: z.number().nonnegative(),
+          })
+          .refine(
+            crop => Math.abs(crop.width / crop.height - 1 / 1) < 0.1
+          ),
         pfp: z
           .any()
           .refine(
@@ -195,19 +191,25 @@ export async function updateProfile(
 
             return isJpeg || isPng;
           }, "The file does not match the expected image format."),
-          pfpCrop: CroppedAreaPixelsSchema,
       });
 
       const pfpParse = await pfpData.safeParseAsync({
-        pfp: pfpImage,
         pfpCrop: pfpCrop,
+        pfp: pfpImage,
       });
-      const buffer = Buffer.from(await pfpImage.arrayBuffer());
       await s3Delete("simpictures-temp", pfpUuid);
       if (!pfpParse.success) {
-        return createErrorResponse("Error uploading profile picture");
+        const message =
+          pfpParse.error.issues[0]?.message ?? "Error uploading profile picture.";
+        return createErrorResponse(message);
       }
-      await uploadPfp(buffer, pfpParse.data.pfpCrop, pfpUuid, user, client);
+      await uploadPfp(
+        fileBuffer,
+        pfpParse.data.pfpCrop,
+        pfpUuid,
+        user,
+        client
+      );
       logger.info(`${user.username} | profile_pfp_upload`);
     }
 
@@ -228,6 +230,16 @@ export async function updateProfile(
         type: s3Object.ContentType,
       });
       const bannerData = z.object({
+        bannerCrop: z
+          .object({
+            width: z.number().positive(),
+            height: z.number().positive(),
+            x: z.number().nonnegative(),
+            y: z.number().nonnegative(),
+          })
+          .refine(
+            crop => Math.abs(crop.width / crop.height - 5 / 2) < 0.1
+          ),
         banner: z
           .any()
           .refine(
@@ -257,19 +269,19 @@ export async function updateProfile(
 
             return isJpeg || isPng;
           }, "The file does not match the expected image format."),
-        bannerCrop: CroppedAreaPixelsSchema,
       });
       const bannerParse = await bannerData.safeParseAsync({
+        bannerCrop: bannerCrop,
         banner: bannerImage,
-        bannerCrop: bannerCrop
       });
+      await s3Delete("simpictures-temp", bannerUuid);
       if (!bannerParse.success) {
-        await s3Delete("simpictures-temp", bannerUuid);
-        return createErrorResponse("Error occured when uploading banner image");
+        const message =
+          bannerParse.error.issues[0]?.message ?? "Error uploading banner image.";
+        return createErrorResponse(message);
       }
-      const buffer = Buffer.from(await bannerImage.arrayBuffer());
       await uploadBanner(
-        buffer,
+        fileBuffer,
         bannerParse.data.bannerCrop,
         bannerUuid,
         user,

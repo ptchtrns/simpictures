@@ -30,7 +30,7 @@ import { RoundedButton } from "@/app/components/RoundedButton";
 import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import setMeta, { MetadataObject } from "@/lib/setMetadata";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
-import { imageSizes } from "@/lib/imageSizes";
+import { getRatioInfo, RatioString } from "@/lib/imageProcessing/imageSizes";
 import { ViewportObject } from "@/lib/setViewport";
 import { validate as isValidUUID } from "uuid";
 import { AuthContext } from "../AuthWrapper";
@@ -459,8 +459,8 @@ export default function ListPictures({
             {
               url: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
               type: "image/jpeg",
-              width: imageSizes(picture.aspect_ratio).full.width,
-              height: imageSizes(picture.aspect_ratio).full.height,
+              width: getRatioInfo(picture.aspect_ratio as RatioString).sizes.full.width,
+              height: getRatioInfo(picture.aspect_ratio as RatioString).sizes.full.height,
               alt: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
             },
           ],

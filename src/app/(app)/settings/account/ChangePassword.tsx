@@ -39,6 +39,7 @@ const ChangePassword = () => {
             });
           }
         });
+        return;
       }
 
       if (!response.success) {

@@ -41,4 +41,6 @@ const locationPrefixOptionsArray = [
   },
 ];
 
+// TODO: rename prefix > type
+
 export default locationPrefixOptionsArray;
