@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, ReactNode } from "react";
+import { ChangeEvent, ReactNode, Ref } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -21,6 +21,7 @@ export default function Select({
   contrast,
   defaultValue,
   message,
+  ref,
 }: {
   children: ReactNode;
   name?: string;
@@ -33,6 +34,7 @@ export default function Select({
   contrast?: boolean;
   defaultValue?: string;
   message?: string;
+  ref?: Ref<HTMLSelectElement>;
 }) {
   const handleSelectChange = (e: ChangeEvent<HTMLSelectElement>) => {
     if (onChange) onChange(e);
@@ -53,6 +55,7 @@ export default function Select({
       )}
       <div className={`relative ${className}`}>
         <select
+          ref={ref}
           name={name}
           className={twMerge(
             clsx(

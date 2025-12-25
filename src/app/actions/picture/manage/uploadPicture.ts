@@ -23,7 +23,7 @@ export type UploadPictureFormInputs = {
   flightsim: {
     value: string;
     label: string;
-  };
+  } | null;
   aircraftReg: string;
   airline: {
     value: string;
@@ -40,14 +40,14 @@ export type UploadPictureFormInputs = {
   aircraft: {
     value: string;
     label: string;
-  };
+  } | null;
   flightNumber: string;
   callsign: string;
   flightTime: string;
   locationType: {
     value: string;
     label: string;
-  };
+  } | null;
   locationAirport: {
     value: string;
     label: string;
@@ -58,7 +58,7 @@ export type UploadPictureFormInputs = {
     label: string;
   }[];
   description: string;
-  license: "CC BY-ND 4.0" | "All Rights Reserved";
+  license: "CC BY-ND 4.0" | "All Rights Reserved" | "";
 }
 
 export type UploadPicturePayload = {
@@ -127,7 +127,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     `,
       [user.id],
     )
-  ).rows[0]["count"];
+  ).rows[0];
 
   if (current >= limit) {
     await s3Delete("simpictures-temp", imageUuid);
@@ -158,11 +158,11 @@ export async function uploadPicture(payload: UploadPicturePayload) {
           .string()
           .min(2, { message: "Airline should be at least two characters long" })
           .max(100, { message: "Airline must be 100 or less characters long" })
-          .nullable(),
+          .optional(),
         z.number(),
       ]),
-      departure: z.number().nullable(),
-      arrival: z.number().nullable(),
+      departure: z.number().optional(),
+      arrival: z.number().optional(),
       flightNumber: z.string().max(8, {
         message: "Flight number must be 200 or less characters long",
       }),
@@ -243,7 +243,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       flightNumber: flightNumber,
       callsign: callsign,
       flightTime: flightTime,
-      locationPrefix: locationType,
+      locationType: locationType,
       locationAirport: locationAirport,
       customLocation: customLocation,
       addons: addons,
@@ -261,10 +261,8 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         ? await getDistanceBetweenAirports(departure, arrival)
         : 0;
 
-    // Fetch the object from S3
     const { buffer, s3Object } = await s3Get("simpictures-temp", imageUuid);
 
-    // If working in a Node.js environment, create a File-like object using node-fetch
     const file = new File([new Uint8Array(buffer)], imageUuid, {
       type: s3Object.ContentType,
     });

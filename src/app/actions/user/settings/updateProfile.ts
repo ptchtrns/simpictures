@@ -150,7 +150,7 @@ export async function updateProfile(
     if (pfpUuid) {
       const { buffer: fileBuffer, s3Object } = await s3Get("simpictures-temp", pfpUuid);
 
-      const pfpImage = new File([fileBuffer as Buffer], pfpUuid, {
+      const pfpImage = new File([new Uint8Array(fileBuffer)], pfpUuid, {
         type: s3Object.ContentType,
       });
 
@@ -229,7 +229,7 @@ export async function updateProfile(
 
     if (bannerMode === "image" && bannerUuid) {
       const { buffer: fileBuffer, s3Object } = await s3Get("simpictures-temp", bannerUuid);
-      const bannerImage = new File([fileBuffer as Buffer], bannerUuid, {
+      const bannerImage = new File([new Uint8Array(fileBuffer)], bannerUuid, {
         type: s3Object.ContentType,
       });
       const bannerData = z.object({

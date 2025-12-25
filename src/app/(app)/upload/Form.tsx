@@ -22,7 +22,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "@/app/components/Button";
 import { uploadPicture, UploadPictureFormInputs, UploadPicturePayload } from "@/app/actions/picture/manage/uploadPicture";
-import { UploadPictureData } from "@/app/types/forms/upload";
 import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
 import Select from "@/app/components/Select";
 import Slider from "@/app/components/Slider";
@@ -33,7 +32,7 @@ import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 import BlockElement from "@/app/components/BlockElement";
 import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
 import { Area } from "react-easy-crop";
-import { Control, FieldErrors, useForm, UseFormGetValues, UseFormRegister, UseFormWatch } from "react-hook-form";
+import { Control, FieldErrors, useForm, UseFormGetValues, UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form";
 
 export const UploadContext = createContext<{
   step: number;
@@ -50,9 +49,10 @@ export const UploadContext = createContext<{
   setCroppedAreaPixels: Dispatch<SetStateAction<Area>>;
   acceptedFile: File | null;
   setAcceptedFile: Dispatch<SetStateAction<File | null>>;
-  control: Control<UploadPictureFormInputs, any, UploadPictureFormInputs> | null;
+  control: Control<UploadPictureFormInputs, any, UploadPictureFormInputs> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
   watch: UseFormWatch<UploadPictureFormInputs> | null;
   register: UseFormRegister<UploadPictureFormInputs> | null;
+  setValue: UseFormSetValue<UploadPictureFormInputs> | null;
   getValues: UseFormGetValues<UploadPictureFormInputs> | null;
   errors: FieldErrors<UploadPictureFormInputs> | null;
   inputRef: RefObject<HTMLInputElement | null> | null;
@@ -79,6 +79,7 @@ export const UploadContext = createContext<{
   control: null,
   watch: null,
   register: null,
+  setValue: null,
   getValues: null,
   errors: null,
   inputRef: null,
@@ -107,29 +108,38 @@ export default function UploadForm() {
 
   const router = useRouter();
 
-  const { register, handleSubmit, control, setError, watch, reset, getValues, formState: { isSubmitting, errors } } = useForm<UploadPictureFormInputs>();
+  const { register, handleSubmit, control, setError, watch, setValue, getValues, formState: { isSubmitting, errors } } = useForm<UploadPictureFormInputs>({
+    mode: "onChange",
+    defaultValues: {
+      flightsim: null,
+      aircraft: null,
+      locationType: null,
+      license: "",
+    }
+  });
 
   const onSubmit = async (data: UploadPictureFormInputs) => {
     const payload: UploadPicturePayload = {
       imageUuid: "",
-      flightsim: Number(data.flightsim),
-      aircraft: data.aircraft.value.startsWith("Custom: ") ? data.aircraft.value : Number(data.aircraft.value),
+      flightsim: Number(data.flightsim?.value),
+      aircraft: data.aircraft?.value.startsWith("Custom: ") ? data.aircraft.value : Number(data.aircraft?.value),
       aircraftReg: data.aircraftReg,
-      departure: data.departure ? Number(data.departure) : undefined,
-      arrival: data.arrival ? Number(data.arrival) : undefined,
+      departure: data.departure ? Number(data.departure.value) : undefined,
+      arrival: data.arrival ? Number(data.arrival.value) : undefined,
       airline: data.airline?.value.startsWith("Custom: ") ? data.airline.value : Number(),
       flightNumber: data.flightNumber,
       callsign: data.callsign,
       flightTime: data.flightTime,
-      locationType: data.locationType.value,
+      locationType: data.locationType?.value ?? "",
       locationAirport: data.locationAirport ? Number(data.locationAirport.value) : undefined,
       customLocation: data.customLocation ?? undefined,
       addons: data.addons.map(addon => addon.value),
       description: data.description,
-      license: data.license,
+      license: data.license as ("CC BY-ND 4.0" | "All Rights Reserved"),
       crop: croppedAreaPixels,
       ratio: ratio,
     }
+    console.log(payload);
     window.scrollTo({
       top: 0,
       behavior: "smooth",
@@ -219,6 +229,7 @@ export default function UploadForm() {
         control,
         watch,
         register,
+        setValue,
         getValues,
         errors,
         inputRef,

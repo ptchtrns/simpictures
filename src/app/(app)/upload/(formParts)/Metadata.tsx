@@ -5,13 +5,11 @@ import {
   useState,
   useContext,
 } from "react";
-
 import ThemedReactAsyncCreatableSelect from "@/app/components/ThemedReactAsyncCreatableSelect";
 import ThemedReactAsyncSelect from "@/app/components/ThemedReactAsyncSelect";
 import ThemedReactSelect from "@/app/components/ThemedReactSelect";
 import Textarea from "@/app/components/Textarea";
 import Input from "@/app/components/Input";
-
 import {
   faPlay,
   faPlane,
@@ -34,23 +32,14 @@ import Select from "@/app/components/Select";
 import WarningBlock from "@/app/components/WarningBlock";
 import axios from "axios";
 import { Controller } from "react-hook-form";
+import { twMerge } from "tailwind-merge";
+import clsx from "clsx";
 
 export default function MetadataPart() {
-  const { step, setStep, previewURL, ratio, croppedAreaPixels, errors, watch, control, register, getValues } =
+  const { previewURL, ratio, croppedAreaPixels, errors, watch, control, register, setValue, getValues } =
     useContext(UploadContext);
 
-  if(!watch || !control || !getValues || !register) return null;
   const [croppedImagePreviewURL, setCroppedImagePreviewURL] = useState("");
-
-  const flightsimValue = watch("flightsim");
-  const locationType = watch("locationType");
-  const [addonsValue, setAddonsValue] = useState<
-    {
-      readonly label: string;
-      readonly value: string;
-    }[]
-  >([]);
-  const [license, setLicense] = useState<string>("");
 
   useEffect(() => {
     const image = new window.Image();
@@ -75,19 +64,24 @@ export default function MetadataPart() {
         canvas.height,
       );
 
-      // Convert the cropped canvas to a Data URL
-      const croppedDataURL = canvas.toDataURL("image/jpeg"); // You can change 'image/jpeg' to 'image/png' if needed
+      const croppedDataURL = canvas.toDataURL("image/jpeg");
 
-      // Set the cropped image as the source for the <img> tag
+      // Set the cropped image as the source for the image
       setCroppedImagePreviewURL(croppedDataURL);
       canvas.parentNode?.removeChild(canvas);
     };
     image.src = previewURL;
   }, [croppedAreaPixels, previewURL]);
 
+  if(!watch || !control || !getValues || !register || !setValue) return null;
+
+  const flightsimValue = watch("flightsim");
+  const locationType = watch("locationType");
+  const license = watch("license");
+
   const loadFlightsimOptions = (
     inputValue: string,
-    callback: (options: { value: string; label: string }) => void,
+    callback: (options: { value: string; label: string }[]) => void,
   ) => {
     axios
       .get("/api/v1/data/flightsims", {
@@ -96,7 +90,6 @@ export default function MetadataPart() {
         },
       })
       .then((response) => {
-        // Axios automatically parses JSON, no need for JSON.parse
         const flightsimOptions = response.data.map(
           ({ id: value, name: label }: { id: string; name: string }) => ({
             value,
@@ -109,17 +102,20 @@ export default function MetadataPart() {
 
   const loadAircraftOptions = (
     inputValue: string,
-    callback: (options: { value: string; label: string }) => void,
+    callback: (options: { value: string; label: string }[]) => void,
   ) => {
+    if(!inputValue) {
+      callback([]);
+      return;
+    }
     axios
       .get("/api/v1/data/aircraft", {
         params: {
           q: inputValue,
-          flightsim_id: getValues("flightsim"),
+          flightsim_id: getValues("flightsim")?.value,
         },
       })
       .then((response) => {
-        // Axios automatically parses JSON, no need for JSON.parse
         const planesOptions = response.data.map(
           ({ id: value, name: label }: { id: string; name: string }) => ({
             value,
@@ -132,7 +128,7 @@ export default function MetadataPart() {
 
   const loadAirlineOptions = (
     inputValue: string,
-    callback: (options: { value: string; label: string }) => void,
+    callback: (options: { value: string; label: string }[]) => void,
   ) => {
     axios
       .get("/api/v1/data/airlines", {
@@ -151,51 +147,9 @@ export default function MetadataPart() {
       });
   };
 
-  const loadDepartureOptions = (
+  const loadAirportOptions = (
     inputValue: string,
-    callback: (options: { value: string; label: string }) => void,
-  ) => {
-    axios
-      .get("/api/v1/data/airports", {
-        params: {
-          q: inputValue,
-        },
-      })
-      .then((response) => {
-        const airportOptions = response.data.map(
-          (airport: { id: string; gps_code: string; name: string }) => ({
-            value: airport.id,
-            label: `${airport.gps_code} - ${airport.name}`,
-          }),
-        );
-        callback(airportOptions);
-      });
-  };
-
-  const loadArrivalOptions = (
-    inputValue: string,
-    callback: (options: { value: string; label: string }) => void,
-  ) => {
-    axios
-      .get("/api/v1/data/airports", {
-        params: {
-          q: inputValue,
-        },
-      })
-      .then((response) => {
-        const airportOptions = response.data.map(
-          (airport: { id: string; gps_code: string; name: string }) => ({
-            value: airport.id,
-            label: `${airport.gps_code} - ${airport.name}`,
-          }),
-        );
-        callback(airportOptions);
-      });
-  };
-
-  const loadLocationAirportOptions = (
-    inputValue: string,
-    callback: (options: { value: string; label: string }) => void,
+    callback: (options: { value: string; label: string }[]) => void,
   ) => {
     axios
       .get("/api/v1/data/airports", {
@@ -216,13 +170,17 @@ export default function MetadataPart() {
 
   const loadAddonsOptions = (
     inputValue: string,
-    callback: (options: { value: string; label: string }) => void,
+    callback: (options: { value: string; label: string }[]) => void,
   ) => {
+    if(!inputValue) {
+      callback([]);
+      return;
+    }
     axios
       .get("/api/v1/data/addons", {
         params: {
           q: inputValue,
-          flightsim_id: getValues("flightsim"),
+          flightsim_id: getValues("flightsim")?.value,
         },
       })
       .then((response) => {
@@ -248,50 +206,53 @@ export default function MetadataPart() {
           />
         )}
       </div>
-      <div className="p-6">
+      <div className="p-6 flex flex-col gap-2">
         { errors?.image && <FormMessage type="error">{errors.image.message}</FormMessage> }
-        <h2>Enter metadata</h2>
-        <div>
-          {croppedImagePreviewURL && (
-            <Controller
+        <h2 className="mb-2">Enter metadata</h2>
+        <Controller
+          name="flightsim"
+          control={control}
+          rules={{
+            required: "Flight simulator is required",
+          }}
+          render={({ field }) => 
+            <ThemedReactAsyncSelect
+              label="Flight simulator"
+              required
+              id="flightsimSelect"
+              cacheOptions
+              loadOptions={loadFlightsimOptions}
+              defaultOptions
+              icon={faPlay}
               name="flightsim"
-              control={control}
-              render={({ field }) => 
-                <ThemedReactAsyncSelect
-                  label="Flight simulator"
-                  required
-                  id="flightsimSelect"
-                  cacheOptions
-                  loadOptions={loadFlightsimOptions}
-                  defaultOptions
-                  icon={faPlay}
-                  name="flightsim"
-                  value={field.value}
-                  onChange={(option) => {
-                    field.onChange(option);
-                    // TODO: Clear aircraft and addons
-                  }}
-                  placeholder="X-Plane 12"
-                  message={errors?.flightsim?.message}
-                  contrast
-                />
-              }
+              value={field.value}
+              onChange={(option) => {
+                field.onChange(option);
+                setValue("aircraft", null);
+                setValue("addons", []);
+              }}
+              placeholder="X-Plane 12"
+              message={errors?.flightsim?.message}
+              contrast
             />
-          )}
-        </div>
+          }
+        />
         {flightsimValue && (
-          <div>
-            <div className="flex flex-col lg:flex-row">
-              <div className="flex-1 lg:pr-4">
+          <>
+            <div className="flex flex-col lg:flex-row gap-4">
+              <div className="flex-1">
                 <Controller
                   name="aircraft"
                   control={control}
+                  rules={{
+                    required: "Aircraft is required",
+                  }}
                   render={({ field }) => 
                     <ThemedReactAsyncCreatableSelect
                       label="Aircraft"
                       required
                       id="aircraftSelect"
-                      cacheOptions
+                      cacheOptions={flightsimValue}
                       loadOptions={loadAircraftOptions}
                       defaultOptions
                       icon={faPlane}
@@ -320,8 +281,8 @@ export default function MetadataPart() {
                 />
               </div>
             </div>
-            <div className="flex flex-col lg:flex-row">
-              <div className="flex-1 lg:pr-4">
+            <div className="flex flex-col lg:flex-row gap-4">
+              <div className="flex-1">
                 <Controller
                   name="departure"
                   control={control}
@@ -330,12 +291,12 @@ export default function MetadataPart() {
                       label="Departure"
                       id="departureSelect"
                       cacheOptions
-                      loadOptions={loadDepartureOptions}
+                      loadOptions={loadAirportOptions}
                       defaultOptions
                       icon={faPlaneDeparture}
                       name="departure"
                       value={field.value}
-                      onChange={(option) => field.onChange(option?.value)}
+                      onChange={(option) => field.onChange(option)}
                       placeholder="EFHK - Helsinki Vantaa Airport"
                       message={errors?.departure?.message}
                       contrast
@@ -345,19 +306,19 @@ export default function MetadataPart() {
               </div>
               <div className="flex-1">
                 <Controller
-                  name="departure"
+                  name="arrival"
                   control={control}
                   render={({ field }) => 
                     <ThemedReactAsyncSelect
                       label="Arrival"
                       id="arrivalSelect"
                       cacheOptions
-                      loadOptions={loadArrivalOptions}
+                      loadOptions={loadAirportOptions}
                       defaultOptions
                       icon={faPlaneArrival}
                       name="arrival"
                       value={field.value}
-                      onChange={(option) => field.onChange(option?.value)}
+                      onChange={(option) => field.onChange(option)}
                       placeholder="EFRO - Rovaniemi Airport"
                       message={errors?.arrival?.message}
                       contrast
@@ -373,7 +334,6 @@ export default function MetadataPart() {
                 render={({ field }) => 
                   <ThemedReactAsyncCreatableSelect
                     label="Airline"
-                    required
                     id="airlineSelect"
                     cacheOptions
                     loadOptions={loadAirlineOptions}
@@ -381,7 +341,7 @@ export default function MetadataPart() {
                     icon={faBuilding}
                     name="airline"
                     value={field.value}
-                    onChange={(option) => field.onChange(option?.value)}
+                    onChange={(option) => field.onChange(option)}
                     onCreateOption={(value: string) => field.onChange({ value: `Custom: ${value}`, label: `Custom: ${value}` })}
                     placeholder="Finnair"
                     message={errors?.airline?.message}
@@ -390,7 +350,7 @@ export default function MetadataPart() {
                 }
               />
             </div>
-            <div className="flex flex-col lg:flex-row lg:gap-4">
+            <div className="flex flex-col lg:flex-row gap-4">
               <div className="flex-1">
                 <Input
                   label="Flight number"
@@ -435,11 +395,14 @@ export default function MetadataPart() {
                 />
               </div>
             </div>
-            <div className="flex flex-col lg:flex-row">
-              <div className="flex-1 lg:pr-4">
+            <div className={twMerge(clsx("flex flex-col lg:flex-row", locationType && "gap-4"))}>
+              <div className="flex-1">
                 <Controller
                   name="locationType"
                   control={control}
+                  rules={{
+                    required: "Location type is required",
+                  }}
                   render={({ field }) => 
                     <ThemedReactSelect
                       label="Location type"
@@ -449,9 +412,9 @@ export default function MetadataPart() {
                       icon={faLocationDot}
                       name="locationType"
                       value={field.value}
-                      onChange={(option) => field.onChange(option?.value)}
+                      onChange={(option) => field.onChange(option)}
                       placeholder="Cruising above"
-                      message={errors?.locationType?.type}
+                      message={errors?.locationType?.message}
                       contrast
                     />
                   }
@@ -468,13 +431,13 @@ export default function MetadataPart() {
                         required
                         id="locationAirportselect"
                         cacheOptions
-                        loadOptions={loadLocationAirportOptions}
+                        loadOptions={loadAirportOptions}
                         defaultOptions
                         icon={faLocationDot}
                         name="locationAirport"
                         placeholder="EFHK - Helsinki Vantaa Airport"
                         value={field.value}
-                        onChange={(option) => field.onChange(option?.value)}
+                        onChange={(option) => field.onChange(option)}
                         message={errors?.locationAirport?.message}
                         contrast
                       />
@@ -502,13 +465,13 @@ export default function MetadataPart() {
             </div>
             <div>
               <Controller
-                name="locationAirport"
+                name="addons"
                 control={control}
                 render={({ field }) => 
                   <ThemedReactAsyncCreatableSelect
                     label="Addons"
                     id="addonsSelect"
-                    cacheOptions
+                    cacheOptions={flightsimValue}
                     loadOptions={loadAddonsOptions}
                     defaultOptions
                     icon={faPuzzlePiece}
@@ -516,6 +479,7 @@ export default function MetadataPart() {
                     isMulti={true}
                     placeholder="Addons"
                     message={errors?.addons?.message}
+                    value={field.value}
                     onChange={(options) => field.onChange(options)}
                     onCreateOption={(selected: string) => {
                       const currentValue = Array.isArray(field.value) ? field.value : [];
@@ -524,7 +488,6 @@ export default function MetadataPart() {
                         { label: `Custom: ${selected}`, value: `Custom: ${selected}` }
                       ]);
                     }}
-                    value={addonsValue}
                     contrast
                   />
                 }
@@ -537,7 +500,7 @@ export default function MetadataPart() {
                 placeholder="Write a description"
                 id="description"
                 {...register("flightTime")}
-                rows={8}
+                rows={4}
                 maxLength={1000}
                 message={errors?.description?.message}
                 contrast
@@ -548,7 +511,7 @@ export default function MetadataPart() {
                 label="License"
                 id="licenseChoose"
                 {...register("license", {
-                  required: "Required",
+                  required: "License is required",
                 })}
                 message={errors?.license?.message}
                 contrast
@@ -556,42 +519,42 @@ export default function MetadataPart() {
                 <option disabled value="">
                   Select a license
                 </option>
-                <option>All Rights Reserved</option>
-                <option>Creative Commons BY-ND 4.0</option>
+                <option value="All Rights Reserved">All Rights Reserved</option>
+                <option value="CC BY-ND 4.0">Creative Commons BY-ND 4.0</option>
               </Select>
-              {license === "All Rights Reserved" && (
-                <WarningBlock>
-                  <h3 className="font-bold my-2">All Rights Reserved</h3>
-                  <p className="my-2">
-                    The image cannot be copied or redistributed without the
-                    author&apos;s explicit permission. Sharing the URL to the
-                    image on the website is allowed.
-                  </p>
-                </WarningBlock>
-              )}
-              {license === "Creative Commons BY-ND 4.0" && (
-                <WarningBlock>
-                  <h3 className="font-bold my-2">Creative Commons BY-ND 4.0</h3>
-                  <p className="my-2">
-                    The image may be copied and distributed for any purpose,
-                    including commercial use, provided attribution is given. Learn
-                    more about this license here:{" "}
-                    <ThemedLink
-                      withIcon
-                      href="https://creativecommons.org/licenses/by-nd/4.0/"
-                      isExternal
-                    >
-                      Creative Commons BY-ND 4.0
-                    </ThemedLink>
-                    .
-                  </p>
-                </WarningBlock>
-              )}
             </div>
+            {license === "All Rights Reserved" && (
+              <WarningBlock>
+                <h3 className="font-bold my-2">All Rights Reserved</h3>
+                <p className="my-2">
+                  The image cannot be copied or redistributed without the
+                  author&apos;s explicit permission. Sharing the URL to the
+                  image on the website is allowed.
+                </p>
+              </WarningBlock>
+            )}
+            {license === "CC BY-ND 4.0" && (
+              <WarningBlock>
+                <h3 className="font-bold my-2">Creative Commons BY-ND 4.0</h3>
+                <p className="my-2">
+                  The image may be copied and distributed for any purpose,
+                  including commercial use, provided attribution is given. Learn
+                  more about this license here:{" "}
+                  <ThemedLink
+                    withIcon
+                    href="https://creativecommons.org/licenses/by-nd/4.0/"
+                    isExternal
+                  >
+                    Creative Commons BY-ND 4.0
+                  </ThemedLink>
+                  .
+                </p>
+              </WarningBlock>
+            )}
             <div>
               {errors?.root && <FormMessage type="error">{errors.root.message}</FormMessage>}
             </div>
-          </div>
+          </>
         )}
       </div>
     </div>
