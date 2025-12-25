@@ -33,10 +33,13 @@ import BlockElement from "@/app/components/BlockElement";
 import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
 import { Area } from "react-easy-crop";
 import { Control, FieldErrors, useForm, UseFormGetValues, UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form";
+import { getRatioInfo, RatioString } from "@/lib/imageProcessing/imageSizes";
+
+const RATIOS: RatioString[] = ["3/2", "16/10", "16/9", "64/27"];
 
 export const UploadContext = createContext<{
-  step: number;
-  setStep: Dispatch<SetStateAction<number>>;
+  step: "select" | "crop" | "metadata";
+  setStep: Dispatch<SetStateAction<"select" | "crop" | "metadata">>;
   ratio: number;
   setRatio: Dispatch<SetStateAction<number>>;
   zoom: number;
@@ -57,7 +60,7 @@ export const UploadContext = createContext<{
   errors: FieldErrors<UploadPictureFormInputs> | null;
   inputRef: RefObject<HTMLInputElement | null> | null;
 }>({
-  step: 1,
+  step: "select",
   setStep: () => {},
   ratio: 3 / 2,
   setRatio: () => {},
@@ -113,6 +116,7 @@ export default function UploadForm() {
     defaultValues: {
       flightsim: null,
       aircraft: null,
+      callsign: "",
       locationType: null,
       license: "",
     }
@@ -129,7 +133,7 @@ export default function UploadForm() {
       airline: data.airline?.value.startsWith("Custom: ") ? data.airline.value : Number(),
       flightNumber: data.flightNumber,
       callsign: data.callsign,
-      flightTime: data.flightTime,
+      blockTime: data.blockTime,
       locationType: data.locationType?.value ?? "",
       locationAirport: data.locationAirport ? Number(data.locationAirport.value) : undefined,
       customLocation: data.customLocation ?? undefined,
@@ -188,14 +192,7 @@ export default function UploadForm() {
     router.push("/picture/preview/" + response.data?.previewUuid);
   };
 
-  /**
-   * Steps:
-   * 1 - User must upload an image
-   * 2 - User must crop and image and go to the next step
-   * 3 - Metadata not entered yet
-   * 4 - Metadata entered, picture can be submitted
-   */
-  const [step, setStep] = useState<number>(1); // on which step the user currently is, hint: steps are explained above
+  const [step, setStep] = useState<"select" | "crop" | "metadata">("select");
   const [previewURL, setPreviewURL] = useState("");
 
   const [ratio, setRatio] = useState<number>(16 / 9);
@@ -246,21 +243,15 @@ export default function UploadForm() {
           onSubmit={handleSubmit(onSubmit)}
         >
           <div className="grow">
-            <div className={step === 1 || step === 2 ? "block" : "hidden"}>
+            <div className={step === "select" || step === "crop" ? "block" : "hidden"}>
               <UploadPart />
             </div>
-            <div className={step === 3 || step === 4 ? "block" : "hidden"}>
+            <div className={step === "metadata" ? "block" : "hidden"}>
               <MetadataPart />
-            </div>
-            <div
-              className={`${step === 5 ? "block" : "hidden"} my-24 flex flex-col gap-16 items-center`}
-            >
-              <LoadingAnimationCircle />
-              <p>Success! Redirecting to your picture...</p>
             </div>
           </div>
           <div className="flex justify-end items-center p-4 gap-4">
-            {step === 1 && (
+            {step === "select" && (
               <div className="w-full flex flex-col">
                 <progress
                   value={limit !== 0 ? current / limit : 0}
@@ -279,101 +270,62 @@ export default function UploadForm() {
                 </span>
               </div>
             )}
-            {step === 2 && (
+            {step === "crop" && (
               <div className="flex grow items-center gap-4">
                 <div className="hidden lg:block">
-                  <Button
-                    icon={faCrop}
-                    text="3/2"
-                    variant={ratio == 3 / 2 ? "green" : "neutral"}
-                    className={`inline-block mr-2 ${ratio == 3 / 2 && "font-bold"}`}
-                    onClick={() => setRatio(3 / 2)}
-                  />
-                  <Button
-                    icon={faCrop}
-                    text="16/10"
-                    variant={ratio == 16 / 10 ? "green" : "neutral"}
-                    className={`inline-block mr-2 ${ratio == 16 / 10 && "font-bold"}`}
-                    onClick={() => setRatio(16 / 10)}
-                  />
-                  <Button
-                    icon={faCrop}
-                    text="16/9"
-                    variant={ratio == 16 / 9 ? "green" : "neutral"}
-                    className={`inline-block mr-2 ${ratio == 16 / 9 && "font-bold"}`}
-                    onClick={() => setRatio(16 / 9)}
-                  />
-                  <Button
-                    icon={faCrop}
-                    text="21/9"
-                    variant={ratio == 64 / 27 ? "green" : "neutral"}
-                    className={`inline-block ${ratio == 64 / 27 && "font-bold"}`}
-                    onClick={() => setRatio(64 / 27)}
-                  />
+                  {RATIOS.map(key =>
+                    <Button
+                      key={`button_${key}`}
+                      icon={faCrop}
+                      text={key}
+                      variant={getRatioInfo(ratio).ratio == key ? "green" : "neutral"}
+                      className={`inline-block mr-2 ${getRatioInfo(ratio).ratio == key && "font-bold"}`}
+                      onClick={() => setRatio(getRatioInfo(key).ratioValue)}
+                    />
+                  )}
                 </div>
-                <div className="block lg:hidden">
-                  <Select
-                    value={(() => {
-                      if (ratio == 3 / 2) return "3/2";
-                      else if (ratio == 16 / 10) return "16/10";
-                      else if (ratio == 16 / 9) return "16/9";
-                      else if (ratio == 64 / 27) return "21/9";
-                      else return "";
-                    })()}
-                    onChange={(e) => {
-                      switch (e.target.value) {
-                        case "3/2":
-                          setRatio(3 / 2);
-                          break;
-                        case "16/10":
-                          setRatio(16 / 10);
-                          break;
-                        case "16/9":
-                          setRatio(16 / 9);
-                          break;
-                        case "21/9":
-                          setRatio(64 / 27);
-                          break;
-                      }
-                    }}
-                    className="w-24"
-                  >
-                    <option value="3/2">3/2</option>
-                    <option value="16/10">16/10</option>
-                    <option value="16/9">16/9</option>
-                    <option value="21/9">21/9</option>
-                  </Select>
-                </div>
+                <Select
+                  value={getRatioInfo(ratio).ratio}
+                  className="block lg:hidden w-24"
+                  onChange={(e) => setRatio(getRatioInfo(e.target.value as RatioString).ratioValue)}
+                  contrast
+                >
+                  {RATIOS.map((key) => (
+                    <option key={`option_${key}`} value={key}>
+                      {key}
+                    </option>
+                  ))}
+                </Select>
               </div>
             )}
-            {step === 2 && (
+            {step === "crop" && (
               <Button
                 icon={faXmark}
                 text="Cancel"
                 className="inline-block"
                 onClick={() => {
-                  setStep(1);
+                  setStep("select");
                   if (inputRef.current) inputRef.current.value = "";
                 }}
               />
             )}
-            {step === 2 && (
+            {step === "crop" && (
               <Button
                 icon={faAngleRight}
                 text="Next"
                 variant="blue"
                 className="text-white inline-block"
-                onClick={() => setStep(step + 1)}
+                onClick={() => setStep("metadata")}
               />
             )}
-            {(step === 3 || step === 4) && (
+            {step === "metadata" && (
               <>
                 {!isSubmitting && (
                   <Button
                     icon={faAngleLeft}
                     text="Back"
                     className="inline-block"
-                    onClick={() => setStep(2)}
+                    onClick={() => setStep("crop")}
                   />
                 )}
                 <Button
@@ -387,7 +339,7 @@ export default function UploadForm() {
               </>
             )}
           </div>
-          {step === 2 && (
+          {step === "crop" && (
             <div className="flex gap-4 p-4">
               <FontAwesomeIcon
                 icon={faMinus}

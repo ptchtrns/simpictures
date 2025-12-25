@@ -45,7 +45,7 @@ export default function StyledCheckbox({
         />
         <span
           className={`
-            relative w-6 h-6 inline-block mr-3 shrink-0 rounded-lg
+            relative w-6 h-6 inline-block mr-3 shrink-0 rounded-xl
             border transition-colors
             ${isChecked 
               ? 'border-sp-blue-500 bg-sp-blue-400' 

@@ -34,7 +34,7 @@ const variantClasses: Record<"neutral" | "blue" | "green" | "red", string> = {
 };
 
 const sizeClasses: Record<"normal" | "small", string> = {
-  normal: "py-2 text-base",
+  normal: "py-1.75 text-base",
   small: "py-0.5 text-sm",
 };
 

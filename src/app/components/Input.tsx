@@ -44,7 +44,7 @@ const Input =
     type: string;
     placeholder: string;
     id: string;
-    name: string;
+    name?: string;
     maxLength?: number;
     defaultValue?: string;
     value?: string;
@@ -104,7 +104,7 @@ const Input =
             ref={ref}
             className={twMerge(
               clsx(
-                "pl-10 pr-3 py-2 w-full rounded-xl outline-hidden border",
+                "pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border",
                 contrast
                   ? "bg-white dark:bg-sp-gray-800"
                   : "bg-sp-gray-100 dark:bg-sp-gray-700",

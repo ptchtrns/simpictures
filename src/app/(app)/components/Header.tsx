@@ -17,7 +17,6 @@ import {
   faGear,
   faPlus,
   faHammer,
-  faChevronDown,
   faRightToBracket,
   faBell,
   faMoon,
@@ -149,16 +148,16 @@ export default function Header() {
   return (
     <>
       <header
-        className={`w-full hidden md:block py-2.5 fixed top-0 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 x-10 z-15 px-1.5 sm:px-12 xl:px-48 2xl:px-56 ${expandHeaderHeight ? "h-28.5" : ""}`}
+        className={`w-full hidden md:block py-2.25 fixed top-0 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 x-10 z-15 px-1.5 sm:px-12 xl:px-48 2xl:px-56 ${expandHeaderHeight ? "h-27.5" : ""}`}
       >
         {expandHeaderHeight && (
-          <div className="fixed left-0 right-0 top-15.5 border-b border-sp-gray-200 dark:border-sp-gray-600" />
+          <div className="fixed left-0 right-0 top-14.5 border-b border-sp-gray-200 dark:border-sp-gray-600" />
         )}
         <div className={`flex items-center 2xl:max-w-325 2xl:mx-auto`}>
           <div className="flex flex-row items-end">
             <Link
               href="/"
-              className="flex items-center h-10 w-10 relative drop-shadow-xl object-cover"
+              className="flex items-center h-9 w-9 relative drop-shadow-xl object-cover"
             >
               <Image
                 src="/logo-square-black.svg"
@@ -170,13 +169,7 @@ export default function Header() {
               {process.env.NEXT_PUBLIC_APP_VERSION ?? ""}
             </span>
           </div>
-          <button
-            className="text-md block md:hidden ml-3 text-sp-gray-500 dark:text-sp-gray-400"
-            onClick={() => setMenu(!menu)}
-          >
-            <FontAwesomeIcon icon={faChevronDown} />
-          </button>
-          <div className={`hidden md:block absolute sm:relative ml-10`}>
+          <div className={`hidden md:block absolute sm:relative ml-6`}>
             <div className="max-w-62.5">
               <Suspense>
                 <SearchBar
@@ -190,13 +183,13 @@ export default function Header() {
           <div className="relative hidden md:flex text-sp-gray-500 dark:text-sp-gray-400 mr-auto">
             <Link
               href="/blog/"
-              className="text-md ml-8 hover:text-sp-gray-700 dark:hover:text-white"
+              className="text-md ml-6 hover:text-sp-gray-700 dark:hover:text-white"
             >
               Blog
             </Link>
             <Link
               href="/docs/"
-              className="text-md ml-8 mr-8 hover:text-sp-gray-700 dark:hover:text-white"
+              className="text-md ml-6 mr-6 hover:text-sp-gray-700 dark:hover:text-white"
             >
               About
             </Link>
@@ -236,7 +229,7 @@ export default function Header() {
                   className="ml-3 rounded-full"
                   ref={menuButtonRef}
                 >
-                  <div className="w-10 h-10 relative inline-block align-top rounded-full cursor-pointer">
+                  <div className="size-9.75 relative inline-block align-top rounded-full cursor-pointer">
                     <Image
                       {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
                       fill

@@ -59,7 +59,7 @@ export default function Select({
           name={name}
           className={twMerge(
             clsx(
-              "appearance-none w-full pl-3 pr-3 py-2 rounded-xl outline-hidden",
+              "appearance-none w-full pl-3 pr-3 py-1.75 rounded-xl outline-hidden",
               "border border-sp-gray-200 dark:border-sp-gray-600",
               "focus:border-sp-gray-300 dark:focus:border-sp-gray-400",
               contrast

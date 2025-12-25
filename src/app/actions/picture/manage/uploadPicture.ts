@@ -43,7 +43,7 @@ export type UploadPictureFormInputs = {
   } | null;
   flightNumber: string;
   callsign: string;
-  flightTime: string;
+  blockTime: string;
   locationType: {
     value: string;
     label: string;
@@ -71,7 +71,7 @@ export type UploadPicturePayload = {
   arrival?: number;
   flightNumber: string;
   callsign: string;
-  flightTime?: string;
+  blockTime?: string;
   locationType: string;
   locationAirport?: number;
   customLocation?: string;
@@ -93,7 +93,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     arrival,
     flightNumber,
     callsign,
-    flightTime,
+    blockTime,
     locationType,
     locationAirport,
     customLocation,
@@ -149,9 +149,9 @@ export async function uploadPicture(payload: UploadPicturePayload) {
           }),
         z.number(),
       ]),
-      aircraftReg: z.string().max(8, {
+      aircraftReg: z.string().max(10, {
         message:
-          "Aircraft registration number must be 8 or less characters long",
+          "Aircraft registration number must be 10 or less characters long",
       }),
       airline: z.union([
         z
@@ -164,11 +164,11 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       departure: z.number().optional(),
       arrival: z.number().optional(),
       flightNumber: z.string().max(8, {
-        message: "Flight number must be 200 or less characters long",
+        message: "Flight number must be 8 or less characters long",
       }),
       callsign: z
         .string()
-        .max(8, { message: "Callsign must be 200 or less characters long" }),
+        .max(10, { message: "Callsign must be 10 or less characters long" }),
       flightTime: z.string().regex(/^[0-9]{4}$/, {
         message: "Block time must be exactly 4 digits long (0-9)",
       }),
@@ -242,7 +242,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       arrival: arrival,
       flightNumber: flightNumber,
       callsign: callsign,
-      flightTime: flightTime,
+      blockTime: blockTime,
       locationType: locationType,
       locationAirport: locationAirport,
       customLocation: customLocation,
@@ -467,7 +467,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
           typeof aircraft === "number" ? aircraft : null,
           typeof aircraft === "string" ? aircraft : null,
           aircraftReg,
-          flightTime,
+          blockTime,
           distance,
           flightNumber,
           departure,

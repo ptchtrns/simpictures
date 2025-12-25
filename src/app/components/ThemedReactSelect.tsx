@@ -27,6 +27,7 @@ export default function ThemedReactSelect({
   required,
   contrast,
   className,
+  isClearable = false,
 }: {
   isMulti?: boolean;
   id: string;
@@ -41,6 +42,7 @@ export default function ThemedReactSelect({
   required?: boolean;
   contrast?: boolean;
   className?: string;
+  isClearable?: boolean;
 }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const selectInputRef = useRef<any>(null);
@@ -70,14 +72,10 @@ export default function ThemedReactSelect({
         <ReactSelect
           options={options}
           classNames={createReactSelectClassNames({ message: !!message, contrast })}
-          placeholder={<div className="text-sp-gray-400">{placeholder}</div>}
+          placeholder={<span className="text-sp-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">{placeholder}</span>}
           components={{
             DropdownIndicator: () => null,
             IndicatorSeparator: () => null,
-          }}
-          styles={{
-            // Fixes the overlapping problem of the component
-            menu: (base) => ({ ...base, zIndex: 5 }),
           }}
           value={value}
           unstyled={true}
@@ -87,13 +85,15 @@ export default function ThemedReactSelect({
           isMulti={isMulti}
           ref={selectInputRef}
         />
-        <button
-          type="button"
-          onClick={onClear}
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-sp-gray-500 dark:text-sp-gray-400"
-        >
-          <FontAwesomeIcon icon={faXmark} />
-        </button>
+        {isClearable &&
+          <button
+            type="button"
+            onClick={onClear}
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-sp-gray-500 dark:text-sp-gray-400"
+          >
+            <FontAwesomeIcon icon={faXmark} />
+          </button>
+        }
       </div>
       <FormMessage>{message}</FormMessage>
     </div>

@@ -12,7 +12,7 @@ type RoundedButtonSize = "sm" | "md";
 
 const sizeClasses: Record<RoundedButtonSize, string> = {
   sm: "size-8",
-  md: "size-10",
+  md: "size-9.75",
 };
 
 const iconSizeClasses: Record<RoundedButtonSize, string> = {

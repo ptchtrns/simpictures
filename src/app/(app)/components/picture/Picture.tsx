@@ -66,11 +66,13 @@ export default function PictureView({
   image,
   aspectRatio,
   previewHash,
+  disableBlockElementStyles = false,
 }: {
   id: number;
   image: string;
   aspectRatio: string;
   previewHash: string;
+  disableBlockElementStyles?: boolean;
 }) {
   const { user } = useContext(AuthContext);
   const { fullPictureInfo, setFullPictureInfo } = useContext(PicturesContext);
@@ -429,6 +431,8 @@ export default function PictureView({
       <BlockElement
         id={`picture-${id.toString()}`}
         ref={ref}
+        bgVariant={disableBlockElementStyles ? "none" : "default"}
+        bordered={!disableBlockElementStyles}
       >
         {!loading && data ? (
           <>

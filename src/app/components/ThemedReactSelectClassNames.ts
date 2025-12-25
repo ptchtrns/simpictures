@@ -16,7 +16,7 @@ const createReactSelectClassNames = ({
     twMerge(
       clsx(
         // layout
-        "pl-10 pr-3 py-2 w-full rounded-xl outline-hidden border",
+        "pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border",
 
         // background (contrast-aware)
         contrast
@@ -46,7 +46,7 @@ const createReactSelectClassNames = ({
   menu: () =>
     twMerge(
       clsx(
-        "rounded-xl rounded-t-none! overflow-visible border border-t-0!",
+        "z-[5]! rounded-xl rounded-t-none! overflow-visible border border-t-0!",
         contrast
           ? "bg-white dark:bg-sp-gray-800"
           : "bg-white dark:bg-sp-gray-700",
@@ -55,7 +55,7 @@ const createReactSelectClassNames = ({
     ),
 
   option: () =>
-    "px-4 py-2 rounded-xl hover:bg-sp-gray-200 dark:hover:bg-sp-gray-500",
+    "px-4 py-2 rounded-xl hover:bg-sp-gray-200 dark:hover:bg-sp-gray-500 whitespace-normal break-words",
 
   multiValue: () =>
     "bg-sp-blue-400 px-3 rounded-full border-2 border-sp-blue-500 mr-2",

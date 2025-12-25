@@ -15,7 +15,7 @@ const HomeTabs = () => {
     triggerResetFetch,
   } = useContext(HomeTabsContext);
   const { setExpandHeaderHeight } = useContext(ThemeContext);
-  const { ref, isSticky } = useSticky(62);
+  const { ref, isSticky } = useSticky(58);
   useEffect(() => {
     setExpandHeaderHeight(isSticky);
   }, [setExpandHeaderHeight, isSticky]);
@@ -28,7 +28,7 @@ const HomeTabs = () => {
     <>
       <div ref={ref} />
       <div
-        className={`sticky left-0 right-0 md:backdrop-blur-0 md:bg-transparent dark:md:bg-transparent top-0 md:top-[62px] ${isSticky ? "z-15" : ""}`}
+        className={`sticky left-0 right-0 md:backdrop-blur-0 md:bg-transparent dark:md:bg-transparent top-0 md:top-14.5 ${isSticky ? "z-15" : ""}`}
       >
         <Tabs className={`${!isSticky ? "mb-2" : ""}`} gap={6}>
           <Tab

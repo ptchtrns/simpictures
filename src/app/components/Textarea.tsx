@@ -76,7 +76,7 @@ export default function Textarea({
         <textarea
           className={twMerge(
             clsx(
-              "pl-10 pr-3 py-2 w-full min-h-18 overflow-auto rounded-xl outline-hidden",
+              "pl-10 pr-3 py-1.75 w-full min-h-18 overflow-auto rounded-xl outline-hidden",
               "border border-sp-gray-200 dark:border-sp-gray-600",
               "focus:border-sp-gray-300 dark:focus:border-sp-gray-400",
               contrast

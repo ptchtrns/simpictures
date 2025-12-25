@@ -15,7 +15,6 @@ export default function UploadPart() {
     setZoom,
     previewURL,
     setPreviewURL,
-    croppedAreaPixels,
     setCroppedAreaPixels,
     setAcceptedFile,
     inputRef,
@@ -51,7 +50,7 @@ export default function UploadPart() {
           return alert("Only .png and .jpeg files allowed");
         setPreviewURL(URL.createObjectURL(files[0]));
         setAcceptedFile(files[0]);
-        setStep(2);
+        setStep("crop");
       }
     },
     [setPreviewURL, setAcceptedFile, setStep],
@@ -115,7 +114,7 @@ export default function UploadPart() {
 
   return (
     <div>
-      <div className={step === 1 ? "block" : "hidden"}>
+      <div className={step === "select" ? "block" : "hidden"}>
         <div
           className={`h-[calc(85vh-12rem)] rounded-[11px] flex justify-center items-center text-center flex-col ${isDragging ? "bg-gray-300" : "hover:bg-sp-gray-200 dark:hover:bg-sp-gray-500"} cursor-pointer`}
           onClick={handleClick}
@@ -138,13 +137,7 @@ export default function UploadPart() {
         </div>
       </div>
 
-      <div className={step !== 1 ? "block" : "hidden"}>
-        <input
-          type="hidden"
-          name="crop"
-          value={JSON.stringify(croppedAreaPixels)}
-        />
-        <input type="hidden" name="ratio" value={ratio.toString()} />
+      <div className={step !== "select" ? "block" : "hidden"}>
         <div className="w-full h-[65vh] relative rounded-xl overflow-hidden">
           <Cropper
             image={previewURL}

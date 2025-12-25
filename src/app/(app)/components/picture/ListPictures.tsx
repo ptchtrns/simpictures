@@ -513,68 +513,70 @@ export default function ListPictures({
           setIsOpen,
         }}
       >
-          <Modal
-            isOpen={isOpen}
-            setIsOpen={setIsOpen}
-            isPicture
-            withCloseButton
-            onCloseByUser={() => {
-              closedByUser.current = true;
-            }}
-            swipeHandlers={swipeHandlers}
-            >
-            {currentPicture &&
-              pictures.length > 0 &&
-              (() => {
-                const idx = pictures.findIndex((p) => p.id == currentPicture);
-                if (idx === -1) return null;
-    
-                const picture = pictures[idx];
-                const hasPrev = idx > 0;
-                const hasNext = idx < pictures.length - 1;
-                return (
-                  <>
-                    {hasPrev && (
-                      <div className="hidden sm:block fixed left-2 md:left-4 top-1/2 -translate-y-1/2">
-                        <RoundedButton
-                          icon={faArrowLeft}
-                          onClick={() => switchPicture("previous")}
-                        />
-                      </div>
-                    )}
-                    {hasNext && (
-                      <div className="hidden sm:block fixed right-2 md:right-4 top-1/2 -translate-y-1/2">
-                        <RoundedButton
-                          icon={faArrowRight}
-                          onClick={() => switchPicture("next")}
-                        />
-                      </div>
-                    )}
-                    {picture.is_published ? (
-                      <PictureView
-                        key={`published-${currentPicture}-${picture.is_published}`}
-                        id={currentPicture}
-                        image={picture.image}
-                        aspectRatio={picture.aspect_ratio}
-                        previewHash={
-                          blurHashToDataURL(picture.preview_hash) ?? ""
-                        }
+        <Modal
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+          isPicture
+          withCloseButton
+          onCloseByUser={() => {
+            closedByUser.current = true;
+          }}
+          swipeHandlers={swipeHandlers}
+          >
+          {currentPicture &&
+            pictures.length > 0 &&
+            (() => {
+              const idx = pictures.findIndex((p) => p.id == currentPicture);
+              if (idx === -1) return null;
+  
+              const picture = pictures[idx];
+              const hasPrev = idx > 0;
+              const hasNext = idx < pictures.length - 1;
+              return (
+                <>
+                  {hasPrev && (
+                    <div className="hidden sm:block fixed left-2 md:left-4 top-1/2 -translate-y-1/2">
+                      <RoundedButton
+                        icon={faArrowLeft}
+                        onClick={() => switchPicture("previous")}
                       />
-                    ) : (
-                      <PicturePreviewView
-                        key={`unpublished-${currentPicture}-${picture.is_published}`}
-                        id={currentPicture}
-                        image={picture.image}
-                        aspectRatio={picture.aspect_ratio}
-                        previewHash={
-                          blurHashToDataURL(picture.preview_hash) ?? ""
-                        }
+                    </div>
+                  )}
+                  {hasNext && (
+                    <div className="hidden sm:block fixed right-2 md:right-4 top-1/2 -translate-y-1/2">
+                      <RoundedButton
+                        icon={faArrowRight}
+                        onClick={() => switchPicture("next")}
                       />
-                    )}
-                  </>
-                )
+                    </div>
+                  )}
+                  {picture.is_published ? (
+                    <PictureView
+                      key={`published-${currentPicture}-${picture.is_published}`}
+                      id={currentPicture}
+                      image={picture.image}
+                      aspectRatio={picture.aspect_ratio}
+                      previewHash={
+                        blurHashToDataURL(picture.preview_hash) ?? ""
+                      }
+                      disableBlockElementStyles
+                    />
+                  ) : (
+                    <PicturePreviewView
+                      key={`unpublished-${currentPicture}-${picture.is_published}`}
+                      id={currentPicture}
+                      image={picture.image}
+                      aspectRatio={picture.aspect_ratio}
+                      previewHash={
+                        blurHashToDataURL(picture.preview_hash) ?? ""
+                      }
+                      disableBlockElementStyles
+                    />
+                  )}
+                </>
+              )
           })()}
-          </Modal>
+        </Modal>
         {listStyle === "list" && (
           <div className="flex flex-col gap-4">
             {pictures.map((picture, index) => {

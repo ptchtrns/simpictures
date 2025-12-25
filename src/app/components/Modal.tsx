@@ -13,6 +13,8 @@ import { ModalContext } from "./ModalWrapper";
 import { RoundedButton } from "./RoundedButton";
 import ModalBackground from "./ModalBackground";
 import BlockElement from "./BlockElement";
+import clsx from "clsx";
+import { twMerge } from "tailwind-merge";
 
 interface ModalProps {
   children: ReactNode;
@@ -91,7 +93,23 @@ export default function Modal({
       swipeHandlers={swipeHandlers}
     >
       <BlockElement
-        className={`relative my-auto ${!isPicture && "backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 p-6"} overflow-hidden mx-3 sm:mx-14 ${isNarrow ? "md:w-140 md:mx-auto" : `md:mx-32 xl:mx-52 ${isPicture ? "2xl:w-325 2xl:mx-auto" : "2xl:w-295 2xl:mx-auto"}`} w-full ${fullHeight ? "h-3/4 md:h-1/2" : ""} flex flex-col`}
+        className={twMerge(
+          clsx(
+            "relative my-auto overflow-hidden w-full flex flex-col mx-3 sm:mx-14",
+            {
+              "backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 p-6": !isPicture,
+              "md:w-140 md:mx-auto": isNarrow,
+              "h-3/4 md:h-1/2": fullHeight,
+            },
+            !isNarrow &&
+              clsx(
+                "md:mx-32 xl:mx-52",
+                isPicture
+                  ? "2xl:w-325 2xl:mx-auto"
+                  : "2xl:w-295 2xl:mx-auto"
+              )
+          )
+        )}
         onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
       >
         {withCloseButton && (

@@ -34,6 +34,7 @@ import axios from "axios";
 import { Controller } from "react-hook-form";
 import { twMerge } from "tailwind-merge";
 import clsx from "clsx";
+import FormGroup from "@/app/components/FormGroup";
 
 export default function MetadataPart() {
   const { previewURL, ratio, croppedAreaPixels, errors, watch, control, register, setValue, getValues } =
@@ -206,9 +207,9 @@ export default function MetadataPart() {
           />
         )}
       </div>
-      <div className="p-6 flex flex-col gap-2">
+      <div className="p-6 flex flex-col gap-6">
         { errors?.image && <FormMessage type="error">{errors.image.message}</FormMessage> }
-        <h2 className="mb-2">Enter metadata</h2>
+        <h2>Enter metadata</h2>
         <Controller
           name="flightsim"
           control={control}
@@ -239,8 +240,8 @@ export default function MetadataPart() {
         />
         {flightsimValue && (
           <>
-            <div className="flex flex-col lg:flex-row gap-4">
-              <div className="flex-1">
+            <FormGroup title="Aircraft" className="flex flex-col sm:flex-row gap-4 p-4">
+              <div className="flex-2 min-w-0">
                 <Controller
                   name="aircraft"
                   control={control}
@@ -267,67 +268,96 @@ export default function MetadataPart() {
                   }
                 />
               </div>
-              <div className="flex-1">
-                <Input
-                  label="Aircraft registration"
-                  icon={faPlane}
-                  type="text"
-                  placeholder="OH-LZG"
-                  id="aircraftReg"
-                  {...register("aircraftReg")}
-                  maxLength={8}
-                  message={errors?.aircraftReg?.message}
-                  contrast
-                />
-              </div>
-            </div>
-            <div className="flex flex-col lg:flex-row gap-4">
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <Controller
-                  name="departure"
+                  name="aircraftReg"
                   control={control}
                   render={({ field }) => 
-                    <ThemedReactAsyncSelect
-                      label="Departure"
-                      id="departureSelect"
-                      cacheOptions
-                      loadOptions={loadAirportOptions}
-                      defaultOptions
-                      icon={faPlaneDeparture}
-                      name="departure"
+                    <Input
+                      label="Aircraft reg"
+                      icon={faPlane}
+                      type="text"
+                      placeholder="OH-LZG"
+                      id="aircraftReg"
                       value={field.value}
-                      onChange={(option) => field.onChange(option)}
-                      placeholder="EFHK - Helsinki Vantaa Airport"
-                      message={errors?.departure?.message}
+                      onChange={(e) => {
+                        field.onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase());
+                      }}
+                      maxLength={10}
+                      message={errors?.aircraftReg?.message}
                       contrast
                     />
                   }
                 />
               </div>
-              <div className="flex-1">
-                <Controller
-                  name="arrival"
-                  control={control}
-                  render={({ field }) => 
-                    <ThemedReactAsyncSelect
-                      label="Arrival"
-                      id="arrivalSelect"
-                      cacheOptions
-                      loadOptions={loadAirportOptions}
-                      defaultOptions
-                      icon={faPlaneArrival}
-                      name="arrival"
-                      value={field.value}
-                      onChange={(option) => field.onChange(option)}
-                      placeholder="EFRO - Rovaniemi Airport"
-                      message={errors?.arrival?.message}
-                      contrast
-                    />
-                  }
-                />
+            </FormGroup>
+            <FormGroup title="Route" className="flex flex-col gap-4 p-4">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex-1 min-w-0">
+                  <Controller
+                    name="departure"
+                    control={control}
+                    render={({ field }) => 
+                      <ThemedReactAsyncSelect
+                        label="Departure"
+                        id="departureSelect"
+                        cacheOptions
+                        loadOptions={loadAirportOptions}
+                        defaultOptions
+                        icon={faPlaneDeparture}
+                        name="departure"
+                        value={field.value}
+                        onChange={(option) => field.onChange(option)}
+                        placeholder="EFHK - Helsinki Vantaa Airport"
+                        message={errors?.departure?.message}
+                        contrast
+                        isClearable
+                      />
+                    }
+                  />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <Controller
+                    name="arrival"
+                    control={control}
+                    render={({ field }) => 
+                      <ThemedReactAsyncSelect
+                        label="Arrival"
+                        id="arrivalSelect"
+                        cacheOptions
+                        loadOptions={loadAirportOptions}
+                        defaultOptions
+                        icon={faPlaneArrival}
+                        name="arrival"
+                        value={field.value}
+                        onChange={(option) => field.onChange(option)}
+                        placeholder="EFRO - Rovaniemi Airport"
+                        className="flex-1"
+                        message={errors?.arrival?.message}
+                        contrast
+                        isClearable
+                      />
+                    }
+                  />
+                </div>
               </div>
-            </div>
-            <div>
+              <Input
+                label="Block time"
+                icon={faClock}
+                type="text"
+                placeholder="0000"
+                id="blockTime"
+                {...register("blockTime")} /* .replace(/[^0-9]/g, "" */
+                maxLength={4}
+                message={errors?.blockTime?.message}
+                contrast
+/*                    flightTime.replace(/[^0-9]/g, "").padStart(4, "0") !==
+                    "0000"
+                      ? flightTime.replace(/[^0-9]/g, "").padStart(4, "0")
+                      : "", */
+              />
+            </FormGroup>
+            <FormGroup title="Operator" className="p-4 flex flex-col gap-4">
               <Controller
                 name="airline"
                 control={control}
@@ -346,55 +376,57 @@ export default function MetadataPart() {
                     placeholder="Finnair"
                     message={errors?.airline?.message}
                     contrast
+                    isClearable
                   />
                 }
               />
-            </div>
-            <div className="flex flex-col lg:flex-row gap-4">
-              <div className="flex-1">
-                <Input
-                  label="Flight number"
-                  icon={faHashtag}
-                  type="text"
-                  placeholder="AY545"
-                  id="flightNumber"
-                  {...register("flightNumber")}
-                  maxLength={8}
-                  message={errors?.flightNumber?.message}
-                  contrast
-                />
+              <div className="flex flex-row gap-4">
+                <div className="flex-1 min-w-0">
+                  <Controller
+                    name="flightNumber"
+                    control={control}
+                    render={({ field }) => 
+                      <Input
+                        label="Flight number"
+                        icon={faHashtag}
+                        type="text"
+                        placeholder="AY545"
+                        id="flightNumber"
+                        value={field.value}
+                        onChange={(e) => {
+                          field.onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase());
+                        }}
+                        maxLength={8}
+                        message={errors?.flightNumber?.message}
+                        contrast
+                      />
+                    }
+                  />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <Controller
+                    name="callsign"
+                    control={control}
+                    render={({ field }) => 
+                      <Input
+                        label="Callsign"
+                        icon={faWalkieTalkie}
+                        type="text"
+                        placeholder="FIN1ZR"
+                        value={field.value}
+                        onChange={(e) => {
+                          field.onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase());
+                        }}
+                        id="callsign"
+                        maxLength={10}
+                        message={errors?.callsign?.message}
+                        contrast
+                      />
+                    }
+                  />
+                </div>
               </div>
-              <div className="flex-1">
-                <Input
-                  label="Callsign"
-                  icon={faWalkieTalkie}
-                  type="text"
-                  placeholder="FIN1ZR"
-                  id="callsign"
-                  {...register("callsign")} /* replace(/[^a-zA-Z0-9]/g, "").toUpperCase() */
-                  maxLength={8}
-                  message={errors?.callsign?.message}
-                  contrast
-                />
-              </div>
-              <div className="flex-1">
-                <Input
-                  label="Block time"
-                  icon={faClock}
-                  type="text"
-                  placeholder="0000"
-                  id="flightTime"
-                  {...register("flightTime")} /* .replace(/[^0-9]/g, "" */
-                  maxLength={4}
-                  message={errors?.flightTime?.message}
-                  contrast
-/*                    flightTime.replace(/[^0-9]/g, "").padStart(4, "0") !==
-                      "0000"
-                        ? flightTime.replace(/[^0-9]/g, "").padStart(4, "0")
-                        : "", */
-                />
-              </div>
-            </div>
+            </FormGroup>
             <div className={twMerge(clsx("flex flex-col lg:flex-row", locationType && "gap-4"))}>
               <div className="flex-1">
                 <Controller
@@ -463,49 +495,45 @@ export default function MetadataPart() {
               )}
               {!locationType && <div className="flex-1"></div>}
             </div>
-            <div>
-              <Controller
-                name="addons"
-                control={control}
-                render={({ field }) => 
-                  <ThemedReactAsyncCreatableSelect
-                    label="Addons"
-                    id="addonsSelect"
-                    cacheOptions={flightsimValue}
-                    loadOptions={loadAddonsOptions}
-                    defaultOptions
-                    icon={faPuzzlePiece}
-                    name="addons"
-                    isMulti={true}
-                    placeholder="Addons"
-                    message={errors?.addons?.message}
-                    value={field.value}
-                    onChange={(options) => field.onChange(options)}
-                    onCreateOption={(selected: string) => {
-                      const currentValue = Array.isArray(field.value) ? field.value : [];
-                      field.onChange([
-                        ...currentValue,
-                        { label: `Custom: ${selected}`, value: `Custom: ${selected}` }
-                      ]);
-                    }}
-                    contrast
-                  />
-                }
-              />
-            </div>
-            <div>
-              <Textarea
-                label="Description"
-                icon={faAlignLeft}
-                placeholder="Write a description"
-                id="description"
-                {...register("flightTime")}
-                rows={4}
-                maxLength={1000}
-                message={errors?.description?.message}
-                contrast
-              />
-            </div>
+            <Textarea
+              label="Description"
+              icon={faAlignLeft}
+              placeholder="Write a description"
+              id="description"
+              {...register("description")}
+              rows={4}
+              maxLength={1000}
+              message={errors?.description?.message}
+              contrast
+            />
+            <Controller
+              name="addons"
+              control={control}
+              render={({ field }) => 
+                <ThemedReactAsyncCreatableSelect
+                  label="Addons"
+                  id="addonsSelect"
+                  cacheOptions={flightsimValue}
+                  loadOptions={loadAddonsOptions}
+                  defaultOptions
+                  icon={faPuzzlePiece}
+                  name="addons"
+                  isMulti={true}
+                  placeholder="Addons"
+                  message={errors?.addons?.message}
+                  value={field.value}
+                  onChange={(options) => field.onChange(options)}
+                  onCreateOption={(selected: string) => {
+                    const currentValue = Array.isArray(field.value) ? field.value : [];
+                    field.onChange([
+                      ...currentValue,
+                      { label: `Custom: ${selected}`, value: `Custom: ${selected}` }
+                    ]);
+                  }}
+                  contrast
+                />
+              }
+            />
             <div>
               <Select
                 label="License"
@@ -514,6 +542,7 @@ export default function MetadataPart() {
                   required: "License is required",
                 })}
                 message={errors?.license?.message}
+                required
                 contrast
               >
                 <option disabled value="">

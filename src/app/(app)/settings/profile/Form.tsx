@@ -491,7 +491,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
               <div className="absolute -bottom-12 left-1/2 -translate-x-1/2">
                 <div className="relative w-full h-full">
                   {pfpSrc && (
-                    <div className="relative size-48 rounded-full border-4 border-white dark:border-sp-gray-700">
+                    <div className="relative size-32 sm:size-40 lg:size-48 rounded-full border-4 border-white dark:border-sp-gray-700">
                       <Image
                         src={pfpSrc}
                         width={500}
@@ -568,6 +568,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
               onChange={(option) => field.onChange(option)}
               message={errors.homeAirportId?.message}
               contrast
+              isClearable
             />
           }
         />

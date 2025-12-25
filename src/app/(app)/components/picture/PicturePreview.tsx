@@ -48,11 +48,13 @@ export default function PicturePreviewView({
   image,
   aspectRatio,
   previewHash,
+  disableBlockElementStyles = false,
 }: {
   id: number;
   image: string;
   aspectRatio: string;
   previewHash: string;
+  disableBlockElementStyles?: boolean;
 }) {
   const { user } = useContext(AuthContext);
   const [loading, setLoading] = useState<boolean>(true);
@@ -122,6 +124,8 @@ export default function PicturePreviewView({
       )}
       <BlockElement
         id={id.toString()}
+        bgVariant={disableBlockElementStyles ? "none" : "default"}
+        bordered={!disableBlockElementStyles}
       >
         {!loading && data ? (
           <>
