@@ -25,7 +25,6 @@ export default function ThemedReactSelect({
   value,
   label,
   required,
-  contrast,
   className,
   isClearable = false,
 }: {
@@ -40,7 +39,6 @@ export default function ThemedReactSelect({
   value?: OptionType[] | OptionType | null;
   label?: string;
   required?: boolean;
-  contrast?: boolean;
   className?: string;
   isClearable?: boolean;
 }) {
@@ -66,12 +64,11 @@ export default function ThemedReactSelect({
       <div className={`block relative ${className}`}>
         <FontAwesomeIcon
           icon={icon}
-          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-2 text-xs"
-          color="#5E5E5E"
+          className="absolute left-4 top-3.25 pointer-events-none z-2 text-xs text-sp-gray-400"
         />
         <ReactSelect
           options={options}
-          classNames={createReactSelectClassNames({ message: !!message, contrast })}
+          classNames={createReactSelectClassNames({ message: !!message })}
           placeholder={<span className="text-sp-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">{placeholder}</span>}
           components={{
             DropdownIndicator: () => null,

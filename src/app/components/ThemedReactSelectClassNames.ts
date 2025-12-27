@@ -3,12 +3,10 @@ import clsx from "clsx";
 
 type SelectClassNamesOptions = {
   message?: boolean;
-  contrast?: boolean;
 };
 
 const createReactSelectClassNames = ({
   message,
-  contrast,
 }: SelectClassNamesOptions) => ({
   container: () => "",
 
@@ -18,10 +16,8 @@ const createReactSelectClassNames = ({
         // layout
         "pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border",
 
-        // background (contrast-aware)
-        contrast
-          ? "bg-white dark:bg-sp-gray-800"
-          : "bg-sp-gray-100 dark:bg-sp-gray-700",
+        // background
+        "bg-sp-gray-100 dark:bg-sp-gray-800",
 
         // text
         "dark:text-sp-gray-100",
@@ -47,9 +43,7 @@ const createReactSelectClassNames = ({
     twMerge(
       clsx(
         "z-[5]! rounded-xl rounded-t-none! overflow-visible border border-t-0!",
-        contrast
-          ? "bg-white dark:bg-sp-gray-800"
-          : "bg-white dark:bg-sp-gray-700",
+        "bg-white dark:bg-sp-gray-800",
         "border-sp-gray-300 dark:border-sp-gray-400"
       )
     ),
@@ -58,9 +52,9 @@ const createReactSelectClassNames = ({
     "px-4 py-2 rounded-xl hover:bg-sp-gray-200 dark:hover:bg-sp-gray-500 whitespace-normal break-words",
 
   multiValue: () =>
-    "bg-sp-blue-400 px-3 rounded-full border-2 border-sp-blue-500 mr-2",
+    "bg-sp-blue-400 px-3 rounded-full border-2 border-sp-blue-500 mr-0.5 mb-0.5",
 
-  multiValueLabel: () => "pr-3",
+  multiValueLabel: () => "text-sm",
 });
 
 export default createReactSelectClassNames;

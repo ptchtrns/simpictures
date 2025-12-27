@@ -69,8 +69,8 @@ export type UploadPicturePayload = {
   airline?: number | string;
   departure?: number;
   arrival?: number;
-  flightNumber: string;
-  callsign: string;
+  flightNumber?: string;
+  callsign?: string;
   blockTime?: string;
   locationType: string;
   locationAirport?: number;
@@ -169,7 +169,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       callsign: z
         .string()
         .max(10, { message: "Callsign must be 10 or less characters long" }),
-      flightTime: z.string().regex(/^[0-9]{4}$/, {
+      blockTime: z.string().regex(/^[0-9]{4}$/, {
         message: "Block time must be exactly 4 digits long (0-9)",
       }),
       locationType: z.enum(
@@ -195,7 +195,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       description: z.string().max(1000, {
         message: "Description must be 1000 or less characters long",
       }),
-      license: z.enum(["All Rights Reserved", "Creative Commons BY-ND 4.0"], {
+      license: z.enum(["All Rights Reserved", "CC BY-ND 4.0"], {
         message: "Please choose a license",
       }),
     }).superRefine((data, ctx) => {
@@ -231,6 +231,8 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         });
       }
     });
+
+    console.log(license);
 
     const validation = Data.safeParse({
       imageUuid: imageUuid,

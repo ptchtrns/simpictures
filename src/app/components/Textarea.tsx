@@ -25,7 +25,6 @@ export default function Textarea({
   label,
   required,
   withCount = false,
-  contrast,
   ref,
 }: {
   icon: IconDefinition;
@@ -43,7 +42,6 @@ export default function Textarea({
   label?: string;
   required?: boolean;
   withCount?: boolean;
-  contrast?: boolean;
   ref?: Ref<HTMLTextAreaElement>;
 }) {
   const [inputValue, setInputValue] = useState(defaultValue);
@@ -70,8 +68,7 @@ export default function Textarea({
       <div className={`block relative ${className}`}>
         <FontAwesomeIcon
           icon={icon}
-          className="absolute left-4 top-4 pointer-events-none text-xs"
-          color="#5E5E5E"
+          className="absolute left-4 top-3.25 pointer-events-none text-xs text-sp-gray-400"
         />
         <textarea
           className={twMerge(
@@ -79,9 +76,7 @@ export default function Textarea({
               "pl-10 pr-3 py-1.75 w-full min-h-18 overflow-auto rounded-xl outline-hidden",
               "border border-sp-gray-200 dark:border-sp-gray-600",
               "focus:border-sp-gray-300 dark:focus:border-sp-gray-400",
-              contrast
-                ? "bg-white dark:bg-sp-gray-800"
-                : "bg-sp-gray-100 dark:bg-sp-gray-700",
+              "bg-sp-gray-100 dark:bg-sp-gray-800",
               "dark:text-sp-gray-100",
               message &&
                 "border-sp-red-400! hover:border-sp-red-400! focus:border-sp-red-400!",

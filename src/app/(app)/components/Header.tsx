@@ -52,6 +52,7 @@ import { NotificationImage } from "../notifications/NotificationsPage";
 import axios from "axios";
 import { Notification } from "@/lib/types/Notification";
 import { GlobalLoadingContext } from "./GlobalLoadingWrapper";
+import SimPicturesLogo from "@/app/components/Logo";
 
 /* 
 This component contains header displayed on desktop
@@ -157,13 +158,9 @@ export default function Header() {
           <div className="flex flex-row items-end">
             <Link
               href="/"
-              className="flex items-center h-9 w-9 relative drop-shadow-xl object-cover"
+              className="flex items-center size-10 relative drop-shadow-xl object-cover"
             >
-              <Image
-                src="/logo-square-black.svg"
-                alt="SimPictures Logo"
-                fill
-              />
+              <SimPicturesLogo />
             </Link>
             <span className="text-sp-gray-500 dark:text-sp-gray-400 text-[8px] ml-1 whitespace-nowrap">
               {process.env.NEXT_PUBLIC_APP_VERSION ?? ""}

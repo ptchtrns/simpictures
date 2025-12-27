@@ -529,7 +529,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
           maxLength={50}
           autoComplete="off"
           withCount
-          contrast
         />
 
         <Textarea
@@ -549,7 +548,6 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
           maxLength={500}
           autoComplete="off"
           withCount
-          contrast
         />
 
         <Controller
@@ -567,13 +565,11 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
               value={field.value}
               onChange={(option) => field.onChange(option)}
               message={errors.homeAirportId?.message}
-              contrast
               isClearable
             />
           }
         />
 
-        {/* Submit Button */}
         <Button
           submit
           icon={faFloppyDisk}

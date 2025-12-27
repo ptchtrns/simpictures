@@ -11,81 +11,72 @@ import handleValidationError from "@/lib/handleValidationError";
 import sendNotification from "@/lib/notificationsControl";
 import discordLogger from "@/lib/discordLogger";
 import axios from "axios";
+import { createErrorResponse } from "@/lib/createResponse";
 
-/**
- * Accept, reject or request edits for a user's submission
- * @param formData
- * @param prevState
- * @returns
- */
-export default async function submission(
-  prevState: SubmissionData,
-  formData: FormData,
-) {
-  let newState = resetFields(prevState);
+type SubmissionPayload = {
+  picture: number;
+  aircraft: number | string;
+  aircraftReg?: string;
+  airline?: number | string;
+  departure?: number;
+  arrival?: number;
+  flightNumber?: string;
+  callsign?: string;
+  blockTime?: string;
+  locationType: string;
+  locationAirport?: number;
+  customLocation?: string;
+  description: string;
+  addons: (string | number)[];
+  submissionNotes: string;
+  rejectionReason: string;
+  action: string;
+};
 
+export default async function submission(payload: SubmissionPayload) {
   const user = await internal_checkAuth();
 
   const client = await pgConnect();
 
   if (!user || user.status !== "moderator") {
-    newState.message = "Unauthorized to perform this action";
-    return { ...newState };
+    return createErrorResponse("Unauthorized to perform this action");
   }
 
-  const pictureId: number | null = formData.get("pictureId")
-    ? Number(formData.get("pictureId"))
-    : null;
-  const aircraft: number | null = formData.get("aircraft")
-    ? Number(formData.get("aircraft"))
-    : null;
-  const aircraftReg = (formData.get("aircraftReg") ?? "") as string;
-  const airline: number | null = formData.get("airline")
-    ? Number(formData.get("airline"))
-    : null;
-  const departureId: number | null = formData.get("departure")
-    ? Number(formData.get("departure"))
-    : null;
-  const arrivalId: number | null = formData.get("arrival")
-    ? Number(formData.get("arrival"))
-    : null;
-  const flightNumber = formData.get("flightNumber") ?? "";
-  const callsign = formData.get("callsign") ?? "";
-  const flightTime =
-    formData.get("flightTime") !== "" ? formData.get("flightTime") : "0000";
-  const locationPrefix = formData.get("locationPrefix");
-  const locationId: number | null = formData.get("locationAirport")
-    ? Number(formData.get("locationAirport"))
-    : null;
-  const locationString = formData.get("locationString") ?? "";
-  const addons: (number | null)[] = formData
-    .getAll("addons")
-    .filter((addon) => addon)
-    .map((addon) => (addon ? Number(addon) : null));
-  const description = formData.get("description") as string;
-  const submissionNotes = (formData.get("notes") ?? "") as string;
-  const submissionMessage = (formData.get("submissionMessage") ?? "") as string;
-  const action = formData.get("action");
-  console.log(action);
-  const allowAppeals = formData.get("allowAppeals") === "on";
+  const {
+    picture,
+    aircraft,
+    aircraftReg,
+    airline,
+    departure,
+    arrival,
+    flightNumber,
+    callsign,
+    blockTime,
+    locationType,
+    locationAirport,
+    customLocation,
+    addons,
+    description,
+    submissionNotes,
+    rejectionReason,
+    action
+  } = payload;
 
-  const picture = (
+  const pictureObject = (
     await client.query(
       `SELECT id, image, user_id FROM pictures WHERE id = $1`,
-      [pictureId],
+      [picture],
     )
   ).rows[0];
-  if (!picture) {
-    newState.message = "Picture not found";
-    return { ...newState };
+  if (!pictureObject) {
+    return createErrorResponse("Picture not found");
   }
-  if (picture.moderation_status) {
-    newState.message = "Decision already taken";
-    return { ...newState };
+  if (pictureObject.moderation_status) {
+    return createErrorResponse("Decision already taken");
   }
-  const byUser = (
+  const authorObject = (
     await client.query(`SELECT email, username FROM users WHERE id = $1`, [
-      picture.user_id,
+      pictureObject.user_id,
     ])
   ).rows[0];
 
@@ -99,7 +90,7 @@ export default async function submission(
 
     try {
       Data.parse({
-        pictureId: pictureId,
+        picture: picture,
         submissionMessage: submissionMessage,
       });
     } catch (error) {

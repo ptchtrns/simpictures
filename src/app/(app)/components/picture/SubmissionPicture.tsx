@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   ChangeEvent,
   FocusEvent,
-  useActionState,
   useEffect,
   useState,
 } from "react";
@@ -44,7 +43,6 @@ import ThemedReactAsyncSelect from "@/app/components/ThemedReactAsyncSelect";
 import Textarea from "@/app/components/Textarea";
 import { Button } from "@/app/components/Button";
 import submission from "@/app/actions/moderation/submission";
-import { SubmissionData } from "@/app/types/forms/upload";
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import { pfpWithPreview } from "@/lib/profileImages";
 import { displayDate } from "@/lib/displayDate";
@@ -59,6 +57,7 @@ import ImageFullscreen from "./ImageFullscreen";
 import Modal from "@/app/components/Modal";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import BlockElement from "@/app/components/BlockElement";
+import { useForm } from "react-hook-form";
 
 /**
  * Submission picture component is used on the submissions page, where screeners review pictures as submissions
@@ -66,25 +65,6 @@ import BlockElement from "@/app/components/BlockElement";
  * @param param0
  * @returns
  */
-
-const initialState: SubmissionData = {
-  aircraft: "",
-  aircraftReg: "",
-  airline: "",
-  departure: "",
-  arrival: "",
-  flightNumber: "",
-  callsign: "",
-  flightTime: "",
-  locationPrefix: "",
-  locationAirport: "",
-  locationString: "",
-  addons: "",
-  description: "",
-  submissionNotes: "",
-  submissionMessage: "",
-  message: "",
-};
 
 export default function SubmissionPictureView({
   id,
@@ -95,10 +75,7 @@ export default function SubmissionPictureView({
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
   const [previewHash, setPreviewHash] = useState<string>("");
 
-  const [state, formAction] = useActionState<SubmissionData, FormData>(
-    submission,
-    initialState,
-  );
+  const { register } = useForm<>();
 
   const [fullscreen, setFullscreen] = useState(false);
 

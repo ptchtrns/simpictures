@@ -32,7 +32,6 @@ const Input =
     message,
     onFocus,
     onBlur,
-    contrast,
     label,
     withCount = false,
     onKeyDown,
@@ -55,7 +54,6 @@ const Input =
     message?: string;
     onFocus?: FocusEventHandler<HTMLInputElement>;
     onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
-    contrast?: boolean;
     label?: string;
     withCount?: boolean;
     onKeyDown?: React.KeyboardEventHandler;
@@ -97,17 +95,14 @@ const Input =
         <div className="block relative">
           <FontAwesomeIcon
             icon={icon}
-            className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs"
-            color="#5E5E5E"
+            className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs text-sp-gray-400"
           />
           <input
             ref={ref}
             className={twMerge(
               clsx(
                 "pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border",
-                contrast
-                  ? "bg-white dark:bg-sp-gray-800"
-                  : "bg-sp-gray-100 dark:bg-sp-gray-700",
+                "bg-sp-gray-100 dark:bg-sp-gray-800",
                 "border-sp-gray-200 dark:border-sp-gray-600",
                 "focus:border-sp-gray-300 dark:focus:border-sp-gray-400",
                 message && "border-sp-red-600! focus:border-sp-red-400!",

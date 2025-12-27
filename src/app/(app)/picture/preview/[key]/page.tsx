@@ -1,4 +1,4 @@
-import { imageSizes } from "@/lib/imageProcessing/imageSizes";
+import { getRatioInfo, RatioString } from "@/lib/imageProcessing/imageSizes";
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/pgConnect";
 import locationPrefixConverter from "@/lib/locationPrefixConverter";
@@ -53,8 +53,8 @@ export async function generateMetadata({
         {
           url: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureRes.image}.jpg`,
           type: "image/jpeg",
-          width: imageSizes(pictureRes.aspect_ratio).full.width,
-          height: imageSizes(pictureRes.aspect_ratio).full.height,
+          width: getRatioInfo(pictureRes.aspect_ratio as RatioString).sizes.full.width,
+          height: getRatioInfo(pictureRes.aspect_ratio as RatioString).sizes.full.height,
           alt: `${locationPrefixConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + " (" + pictureRes.location_airport_icao + ")" : pictureRes.location_string}`,
         },
       ],

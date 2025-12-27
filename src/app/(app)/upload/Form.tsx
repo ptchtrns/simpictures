@@ -32,7 +32,7 @@ import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
 import BlockElement from "@/app/components/BlockElement";
 import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
 import { Area } from "react-easy-crop";
-import { Control, FieldErrors, useForm, UseFormGetValues, UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form";
+import { Control, FieldErrors, useForm, UseFormGetValues, UseFormRegister, UseFormSetValue, UseFormTrigger, UseFormWatch } from "react-hook-form";
 import { getRatioInfo, RatioString } from "@/lib/imageProcessing/imageSizes";
 
 const RATIOS: RatioString[] = ["3/2", "16/10", "16/9", "64/27"];
@@ -57,6 +57,7 @@ export const UploadContext = createContext<{
   register: UseFormRegister<UploadPictureFormInputs> | null;
   setValue: UseFormSetValue<UploadPictureFormInputs> | null;
   getValues: UseFormGetValues<UploadPictureFormInputs> | null;
+  trigger: UseFormTrigger<UploadPictureFormInputs> | null;
   errors: FieldErrors<UploadPictureFormInputs> | null;
   inputRef: RefObject<HTMLInputElement | null> | null;
 }>({
@@ -84,6 +85,7 @@ export const UploadContext = createContext<{
   register: null,
   setValue: null,
   getValues: null,
+  trigger: null,
   errors: null,
   inputRef: null,
 });
@@ -111,7 +113,7 @@ export default function UploadForm() {
 
   const router = useRouter();
 
-  const { register, handleSubmit, control, setError, watch, setValue, getValues, formState: { isSubmitting, errors } } = useForm<UploadPictureFormInputs>({
+  const { register, trigger, handleSubmit, control, setError, watch, setValue, getValues, formState: { isSubmitting, errors } } = useForm<UploadPictureFormInputs>({
     mode: "onChange",
     defaultValues: {
       flightsim: null,
@@ -119,6 +121,11 @@ export default function UploadForm() {
       callsign: "",
       locationType: null,
       license: "",
+      blockTime: "",
+      flightNumber: "",
+      description: "",
+      aircraftReg: "",
+      customLocation: "",
     }
   });
 
@@ -130,10 +137,10 @@ export default function UploadForm() {
       aircraftReg: data.aircraftReg,
       departure: data.departure ? Number(data.departure.value) : undefined,
       arrival: data.arrival ? Number(data.arrival.value) : undefined,
-      airline: data.airline?.value.startsWith("Custom: ") ? data.airline.value : Number(),
+      airline: data.airline?.value.startsWith("Custom: ") ? data.airline.value : data.airline ? Number(data.airline?.value) : undefined,
       flightNumber: data.flightNumber,
       callsign: data.callsign,
-      blockTime: data.blockTime,
+      blockTime: data.blockTime ? data.blockTime : "0000",
       locationType: data.locationType?.value ?? "",
       locationAirport: data.locationAirport ? Number(data.locationAirport.value) : undefined,
       customLocation: data.customLocation ?? undefined,
@@ -167,7 +174,7 @@ export default function UploadForm() {
       return;
     }
 
-    setUploadStateDescription("Uploading metadata.");
+    setUploadStateDescription("Uploading metadata and processing image.");
 
     const response = await uploadPicture(payload);
 
@@ -206,6 +213,15 @@ export default function UploadForm() {
     },
   );
 
+  useEffect(() => {
+    if (step === "metadata") {
+      trigger("flightsim");
+      trigger("aircraft");
+      trigger("locationType");
+      trigger("license");
+    }
+  }, [step, trigger]);
+
   return (
     <UploadContext.Provider
       value={{
@@ -228,6 +244,7 @@ export default function UploadForm() {
         register,
         setValue,
         getValues,
+        trigger,
         errors,
         inputRef,
       }}
@@ -288,7 +305,6 @@ export default function UploadForm() {
                   value={getRatioInfo(ratio).ratio}
                   className="block lg:hidden w-24"
                   onChange={(e) => setRatio(getRatioInfo(e.target.value as RatioString).ratioValue)}
-                  contrast
                 >
                   {RATIOS.map((key) => (
                     <option key={`option_${key}`} value={key}>

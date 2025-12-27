@@ -18,7 +18,6 @@ export default function Select({
   label,
   required = false,
   id,
-  contrast,
   defaultValue,
   message,
   ref,
@@ -31,7 +30,6 @@ export default function Select({
   label?: string;
   required?: boolean;
   id?: string;
-  contrast?: boolean;
   defaultValue?: string;
   message?: string;
   ref?: Ref<HTMLSelectElement>;
@@ -62,9 +60,7 @@ export default function Select({
               "appearance-none w-full pl-3 pr-3 py-1.75 rounded-xl outline-hidden",
               "border border-sp-gray-200 dark:border-sp-gray-600",
               "focus:border-sp-gray-300 dark:focus:border-sp-gray-400",
-              contrast
-                ? "bg-white dark:bg-sp-gray-800"
-                : "bg-sp-gray-100 dark:bg-sp-gray-700",
+              "bg-sp-gray-100 dark:bg-sp-gray-800",
               "dark:text-sp-gray-100",
               message &&
                 "border-sp-red-400! hover:border-sp-red-400! focus:border-sp-red-400!",
