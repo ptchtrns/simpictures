@@ -1,7 +1,5 @@
 "use server";
 
-import { SubmissionData } from "@/app/types/forms/upload";
-import resetFields from "@/lib/resetFields";
 import { z } from "zod";
 import getDistanceBetweenAirports from "@/lib/distance";
 import pgConnect from "@/lib/pgConnect";
@@ -11,9 +9,10 @@ import handleValidationError from "@/lib/handleValidationError";
 import sendNotification from "@/lib/notificationsControl";
 import discordLogger from "@/lib/discordLogger";
 import axios from "axios";
-import { createErrorResponse } from "@/lib/createResponse";
+import { createErrorResponse, createResponse } from "@/lib/createResponse";
+import locationPrefixOptionsArray from "@/lib/locationPrefixOptionsArray";
 
-type SubmissionPayload = {
+export type SubmissionFormInputs = {
   picture: number;
   aircraft: number | string;
   aircraftReg?: string;
@@ -28,9 +27,29 @@ type SubmissionPayload = {
   customLocation?: string;
   description: string;
   addons: (string | number)[];
-  submissionNotes: string;
+  screenerNotes: string;
   rejectionReason: string;
   action: string;
+};
+
+export type SubmissionPayload = {
+  picture: number;
+  aircraft: number | string;
+  aircraftReg?: string;
+  airline?: number | string;
+  departure?: number;
+  arrival?: number;
+  flightNumber?: string;
+  callsign?: string;
+  blockTime?: string;
+  locationType: string;
+  locationAirport?: number;
+  customLocation?: string;
+  description: string;
+  addons: (string | number)[];
+  screenerNotes: string;
+  rejectionReason: string;
+  action: "edit" | "accept" | "reject";
 };
 
 export default async function submission(payload: SubmissionPayload) {
@@ -57,7 +76,7 @@ export default async function submission(payload: SubmissionPayload) {
     customLocation,
     addons,
     description,
-    submissionNotes,
+    screenerNotes,
     rejectionReason,
     action
   } = payload;
@@ -80,55 +99,270 @@ export default async function submission(payload: SubmissionPayload) {
     ])
   ).rows[0];
 
-  async function reject(userId: number) {
+  async function edit() {
     const Data = z.object({
-      pictureId: z.number(),
-      submissionMessage: z.string().max(800, {
-        message: "Subumission message must be 800 or less characters long",
+      aircraft: z.union([
+        z
+          .string()
+          .min(2, {
+            message: "Aircraft should be at least two characters long",
+          })
+          .max(100, {
+            message: "Aircraft must be 100 or less characters long",
+          }),
+        z.number(),
+      ]),
+      aircraftReg: z.string().max(10, {
+        message:
+          "Aircraft registration number must be 10 or less characters long",
       }),
+      airline: z.union([
+        z
+          .string()
+          .min(2, { message: "Airline should be at least two characters long" })
+          .max(100, { message: "Airline must be 100 or less characters long" })
+          .optional(),
+        z.number(),
+      ]),
+      departure: z.number().optional(),
+      arrival: z.number().optional(),
+      flightNumber: z.string().max(8, {
+        message: "Flight number must be 8 or less characters long",
+      }),
+      callsign: z
+        .string()
+        .max(10, { message: "Callsign must be 10 or less characters long" }),
+      blockTime: z.string().regex(/^[0-9]{4}$/, {
+        message: "Block time must be exactly 4 digits long (0-9)",
+      }),
+      locationType: z.enum(
+        locationPrefixOptionsArray.map(item => item.value),
+        { message: "Location type is incorrect" },
+      ),
+      locationAirport: z.number().nullish(),
+      customLocation: z
+        .string()
+        .max(100, { message: "Location must be 100 or less characters long" })
+        .nullish(),
+      addons: z.array(
+        z.union([
+          z
+            .string()
+            .min(2, { message: "Addon name must be 2 or more characters long" })
+            .max(100, {
+              message: "Addon name must be 100 or less characters long",
+            }),
+          z.number(),
+        ]),
+      ),
+      description: z.string().max(1000, {
+        message: "Description must be 1000 or less characters long",
+      }),
+    }).superRefine((data, ctx) => {
+      if (data.locationType === "cruise") {
+        if (data.customLocation == null) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Custom location is required",
+            path: ["customLocation"],
+          });
+        }
+      } else {
+        if (data.locationAirport == null) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Location airport is required",
+            path: ["locationAirport"],
+          });
+        }
+      }
+
+      if ((data.departure && !data.arrival) || (!data.departure && data.arrival)) {
+        const message = "Both departure and arrival must be provided together or neither should be present.";
+        ctx.addIssue({
+          code: "custom",
+          message,
+          path: ["departure"],
+        });
+        ctx.addIssue({
+          code: "custom",
+          message,
+          path: ["arrival"],
+        });
+      }
     });
 
-    try {
-      Data.parse({
-        picture: picture,
-        submissionMessage: submissionMessage,
-      });
-    } catch (error) {
-      newState = handleValidationError(error, newState);
-      return { ...newState };
+    const validation = Data.safeParse({
+      picture: picture,
+      aircraft: aircraft,
+      aircraftReg: aircraftReg,
+      airline: airline,
+      departure: departure,
+      arrival: arrival,
+      flightNumber: flightNumber,
+      callsign: callsign,
+      blockTime: blockTime,
+      locationType: locationType,
+      locationAirport: locationAirport,
+      customLocation: customLocation,
+      addons: addons,
+      description: description,
+      screenerNotes: screenerNotes,
+    });
+    
+    if(!validation.success) {
+      return createErrorResponse(undefined, handleValidationError(validation.error, {} as SubmissionPayload));
     }
 
     await client.query(
-      `UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1, allow_appeals = $3, moderation_responsible = $4 WHERE id = $2`,
-      [submissionMessage, pictureId, allowAppeals, userId],
+      `
+      UPDATE pictures
+      SET
+        description = $1,
+        callsign = $2,
+        flight_number = $3,
+        location_prefix = $4,
+        location_string = $5,
+        location_airport_id = $6,
+        flight_time = $7,
+        airline_id = $8,
+        departure_airport_id = $9,
+        arrival_airport_id = $10,
+        aircraft_id = $11,
+        aircraft_registration = $12,
+        notes = $13
+      WHERE id = $14
+      `,
+      [
+        description,
+        callsign,
+        flightNumber,
+        locationType,
+        customLocation,
+        locationAirport,
+        blockTime,
+        airline,
+        departure,
+        arrival,
+        aircraft,
+        aircraftReg,
+        screenerNotes,
+        picture,
+      ],
     );
 
-    // Reject submission in discord queue channel
-    await axios
-      .patch(
-        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${pictureId}&status=rejected`,
-        null,
-        {
-          headers: {
-            "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
-          },
-        },
-      )
-      .then((response) => {
-        console.log("Success:", response.data);
-      })
-      .catch((error) => {
-        console.error("Error:", error);
-      });
+    await client.query(
+      `
+      DELETE FROM addons_pictures_relations WHERE picture_id = $1
+      `,
+      [picture],
+    );
+    for (const addon of addons) {
+      await client.query(
+        `
+        INSERT INTO addons_pictures_relations (picture_id, addon_id) VALUES ($1,$2)
+        `,
+        [picture, Number(addon)],
+      );
+    }
 
-    newState.message = "success";
-
-    return { ...newState };
+    return createResponse();
   }
 
   async function accept(userId: number) {
-    const saved = await save();
-    if (saved.message !== "saved") return { ...saved };
+    const Data = z.object({
+      aircraft: z.number(),
+      aircraftReg: z.string().max(10, {
+        message:
+          "Aircraft registration number must be 10 or less characters long",
+      }),
+      airline: z.number().optional(),
+      departure: z.number().optional(),
+      arrival: z.number().optional(),
+      flightNumber: z.string().max(8, {
+        message: "Flight number must be 8 or less characters long",
+      }),
+      callsign: z
+        .string()
+        .max(10, { message: "Callsign must be 10 or less characters long" }),
+      blockTime: z.string().regex(/^[0-9]{4}$/, {
+        message: "Block time must be exactly 4 digits long (0-9)",
+      }),
+      locationType: z.enum(
+        locationPrefixOptionsArray.map(item => item.value),
+        { message: "Location type is incorrect" },
+      ),
+      locationAirport: z.number().nullish(),
+      customLocation: z
+        .string()
+        .max(100, { message: "Location must be 100 or less characters long" })
+        .nullish(),
+      addons: z.array(
+        z.number(),
+      ),
+      description: z.string().max(1000, {
+        message: "Description must be 1000 or less characters long",
+      }),
+    }).superRefine((data, ctx) => {
+      if (data.locationType === "cruise") {
+        if (data.customLocation == null) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Custom location is required",
+            path: ["customLocation"],
+          });
+        }
+      } else {
+        if (data.locationAirport == null) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Location airport is required",
+            path: ["locationAirport"],
+          });
+        }
+      }
+
+      if ((data.departure && !data.arrival) || (!data.departure && data.arrival)) {
+        const message = "Both departure and arrival must be provided together or neither should be present.";
+        ctx.addIssue({
+          code: "custom",
+          message,
+          path: ["departure"],
+        });
+        ctx.addIssue({
+          code: "custom",
+          message,
+          path: ["arrival"],
+        });
+      }
+    });
+    
+    const distance: number =
+      departure && arrival
+        ? await getDistanceBetweenAirports(departure, arrival)
+        : 0;
+
+    const validation = Data.safeParse({
+      picture: picture,
+      aircraft: aircraft,
+      aircraftReg: aircraftReg,
+      airline: airline,
+      departure: departure,
+      arrival: arrival,
+      flightNumber: flightNumber,
+      callsign: callsign,
+      blockTime: blockTime,
+      locationType: locationType,
+      locationAirport: locationAirport,
+      customLocation: customLocation,
+      addons: addons,
+      description: description,
+      screenerNotes: screenerNotes,
+    });
+
+    if(!validation.success) {
+      return createErrorResponse(undefined, handleValidationError(validation.error, {} as SubmissionPayload));
+    }
 
     await client.query(
       `
@@ -137,17 +371,45 @@ export default async function submission(payload: SubmissionPayload) {
         is_published = TRUE,
         moderation_status = null,
         moderation_message = null,
-        moderation_responsible = $1
-      WHERE
-        id = $2
+        moderation_responsible = $1,
+        description = $2,
+        callsign = $3,
+        flight_number = $4,
+        location_prefix = $5,
+        location_string = $6,
+        location_airport_id = $7,
+        flight_time = $8,
+        airline_id = $9,
+        departure_airport_id = $10,
+        arrival_airport_id = $11,
+        aircraft_id = $12,
+        aircraft_registration = $13,
+        notes = $14
+      WHERE id = $15
       `,
-      [userId, pictureId],
+      [
+        userId,
+        description,
+        callsign,
+        flightNumber,
+        locationType,
+        customLocation,
+        locationAirport,
+        blockTime,
+        airline,
+        departure,
+        arrival,
+        aircraft,
+        aircraftReg,
+        screenerNotes,
+        picture,
+      ],
     );
 
     // Accept submission in discord queue channel
     await axios
       .patch(
-        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${pictureId}&status=accepted`,
+        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${picture}&status=accepted`,
         null,
         {
           headers: {
@@ -165,7 +427,7 @@ export default async function submission(payload: SubmissionPayload) {
     // Add picture to discord feed
     await axios
       .post(
-        `${process.env.BACKEND_BASE_URL}/discord/feed?id=${pictureId}`,
+        `${process.env.BACKEND_BASE_URL}/discord/feed?id=${picture}`,
         null,
         {
           headers: {
@@ -180,195 +442,90 @@ export default async function submission(payload: SubmissionPayload) {
         console.error("Error:", error);
       });
 
-    newState.message = "success";
-
-    return { ...newState };
+    return createResponse();
   }
 
-  async function save() {
+  async function reject(userId: number) {
     const Data = z.object({
-      pictureId: z.number(),
-      aircraft: z.number(),
-      aircraftReg: z.string().max(8, {
-        message:
-          "Aircraft registration number must be 8 or less characters long",
+      picture: z.number(),
+      screenerNotes: z.string().max(800, {
+        message: "Screener notes must be 800 or less characters long",
       }),
-      airline: z.number().nullable(),
-      departureId: z.number().nullable(),
-      arrivalId: z.number().nullable(),
-      flightNumber: z.string().max(8, {
-        message: "Flight number must be 200 or less characters long",
+      rejectionReason: z.string().max(800, {
+        message: "Rejection reason must be 800 or less characters long",
       }),
-      callsign: z
-        .string()
-        .max(8, { message: "Callsign must be 200 or less characters long" }),
-      flightTime: z.string().regex(/^[0-9]{4}$/, {
-        message: "Block time must be exactly 4 digits long (0-9)",
-      }),
-      locationPrefix: z.enum(
-        [
-          "ramp",
-          "pushback",
-          "taxi",
-          "takeOff",
-          "landing",
-          "goAround",
-          "approach",
-          "climb",
-          "descend",
-          "cruise",
-        ],
-        { message: "Location prefix is incorrect" },
-      ),
-      locationId: z.number().nullable(),
-      locationString: z
-        .string()
-        .max(100, { message: "Location must be 100 or less characters long" }),
-      addons: z.array(z.number()),
-      description: z.string().max(1000, {
-        message: "Description must be 1000 or less characters long",
-      }),
-      submissionMessage: z.string().max(800, {
-        message: "Subumission message must be 800 or less characters long",
-      }),
-      submissionNotes: z.string().max(200, {
-        message: "Subumission notes must be 1000 or less characters long",
-      }),
-      allowAppeals: z.boolean(),
     });
 
-    const distance: number =
-      departureId && arrivalId
-        ? await getDistanceBetweenAirports(departureId, arrivalId)
-        : 0;
+    const rejectValidation = Data.safeParse({
+      picture: picture,
+      screenerNotes: screenerNotes,
+      rejectionReason: rejectionReason,
+    });
 
-    try {
-      Data.parse({
-        pictureId: pictureId,
-        aircraft: aircraft,
-        aircraftReg: aircraftReg,
-        airline: airline,
-        departureId: departureId,
-        arrivalId: arrivalId,
-        flightNumber: flightNumber,
-        callsign: callsign,
-        flightTime: flightTime,
-        locationPrefix: locationPrefix,
-        locationId: locationId,
-        locationString: locationString,
-        addons: addons,
-        description: description,
-        submissionMessage: submissionMessage,
-        submissionNotes,
-        allowAppeals,
+    if(!rejectValidation.success) {
+      return createErrorResponse(undefined, handleValidationError(rejectValidation.error, {} as SubmissionPayload));
+    }
+
+    await client.query(
+      `UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1, allow_appeals = true, moderation_responsible = $3 WHERE id = $2`,
+      [rejectionReason, picture, userId],
+    );
+
+    // Reject submission in discord queue channel
+    await axios
+      .patch(
+        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${picture}&status=rejected`,
+        null,
+        {
+          headers: {
+            "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+          },
+        },
+      )
+      .then((response) => {
+        console.log("Success:", response.data);
+      })
+      .catch((error) => {
+        console.error("Error:", error);
       });
-    } catch (error) {
-      newState = handleValidationError(error, newState);
-      return { ...newState };
-    }
 
-    await client.query(
-      `
-      UPDATE pictures
-      SET
-        description = $1,
-        callsign = $2,
-        flight_number = $3,
-        location_prefix = $4,
-        location_string = $5,
-        location_airport_id = $6,
-        flight_time = $7,
-        flight_distance = $8,
-        airline_id = $9,
-        departure_airport_id = $10,
-        arrival_airport_id = $11,
-        aircraft_id = $12,
-        aircraft_registration = $13,
-        notes = $15
-      WHERE id = $14
-      `,
-      [
-        description,
-        callsign,
-        flightNumber,
-        locationPrefix,
-        locationString,
-        locationId,
-        flightTime,
-        distance,
-        airline,
-        departureId,
-        arrivalId,
-        aircraft,
-        aircraftReg,
-        pictureId,
-        submissionNotes,
-      ],
-    );
-
-    await client.query(
-      `
-      DELETE FROM addons_pictures_relations WHERE picture_id = $1
-      `,
-      [pictureId],
-    );
-    for (const addon of addons) {
-      console.log("Inserting", { pictureId, addonId: addon });
-      await client.query(
-        `
-        INSERT INTO addons_pictures_relations (picture_id, addon_id) VALUES ($1,$2)
-        `,
-        [pictureId, Number(addon)],
-      );
-    }
-
-    newState.message = "saved";
-
-    return { ...newState };
+    return createResponse();
   }
 
   if (action === "accept") {
-    const saved = await save();
-    if (saved.message !== "saved") return saved;
-    logger.info(
-      `${user.username} | picture_accepted | picture_id ${pictureId}`,
-    );
+    const res = await accept(user.id);
+    if(!res.success) return res
     await discordLogger(
       "Picture accepted",
-      `${user.username} accepted submission #${pictureId} by ${byUser.username}`,
+      `${user.username} accepted submission #${picture} by ${authorObject.username}`,
     );
     await sendNotification(
-      picture.user_id,
-      `/picture/${pictureId}`,
-      pictureId,
+      pictureObject.user_id,
+      `/picture/${picture}`,
+      picture,
       "Congrats, your picture has been accepted!",
       "picture_accepted",
-      `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+      `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
     );
-    return await accept(user.id);
+    return res;
   } else if (action === "reject") {
-    logger.info(
-      `${user.username} | picture_rejected | picture_id ${pictureId}`,
-    );
     await discordLogger(
       "Picture rejected",
-      `${user.username} rejected submission #${pictureId} by ${byUser.username}`,
+      `${user.username} rejected submission #${picture} by ${authorObject.username}`,
     );
     // send user notification
     await sendNotification(
-      picture.user_id,
-      `/member/${byUser.username}`,
-      pictureId,
+      pictureObject.user_id,
+      `/member/${authorObject.username}`,
+      picture,
       "Your picture has been rejected by screeners",
       "picture_rejected",
-      `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+      `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
     );
     return await reject(user.id);
-  } else if (action === "save") {
-    logger.info(`${user.username} | picture_save | picture_id ${pictureId}`);
-    return await save();
+  } else if (action === "edit") {
+    return await edit();
   } else {
-    newState.message = "Incorrect action";
-    return { ...newState };
+    return createErrorResponse("Incorrect action");
   }
 }

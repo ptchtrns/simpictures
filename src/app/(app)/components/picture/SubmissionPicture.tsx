@@ -42,7 +42,7 @@ import Input from "@/app/components/Input";
 import ThemedReactAsyncSelect from "@/app/components/ThemedReactAsyncSelect";
 import Textarea from "@/app/components/Textarea";
 import { Button } from "@/app/components/Button";
-import submission from "@/app/actions/moderation/submission";
+import submission, { SubmissionFormInputs } from "@/app/actions/moderation/submission";
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import { pfpWithPreview } from "@/lib/profileImages";
 import { displayDate } from "@/lib/displayDate";
@@ -75,7 +75,7 @@ export default function SubmissionPictureView({
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
   const [previewHash, setPreviewHash] = useState<string>("");
 
-  const { register } = useForm<>();
+  const { register } = useForm<SubmissionFormInputs>();
 
   const [fullscreen, setFullscreen] = useState(false);
 

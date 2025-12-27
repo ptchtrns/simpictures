@@ -232,8 +232,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       }
     });
 
-    console.log(license);
-
     const validation = Data.safeParse({
       imageUuid: imageUuid,
       flightsim: flightsim,
@@ -269,7 +267,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       type: s3Object.ContentType,
     });
 
-    const imageData = z.object({
+    const ImageData = z.object({
       crop: z
         .object({
           width: z.number().positive(),
@@ -316,7 +314,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         }, "The file does not match the expected image format."),
     });
 
-    const validateFile = await imageData.safeParseAsync({
+    const validateFile = await ImageData.safeParseAsync({
       crop: crop,
       ratio: ratio,
       image: file,
@@ -404,7 +402,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     ).rows[0].rekognition_ignore;
 
     if (!rekognitionIgnore && inappropriateDetected) {
-      logger.info(`${user.username} | nsfw_error`);
+      logger.info(`${user.username} | nsfw_error`); // TODO: change to discord logs
       return createErrorResponse("Picture upload error, please contact support.");
     }
 
