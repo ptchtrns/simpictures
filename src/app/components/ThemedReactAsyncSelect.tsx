@@ -31,7 +31,7 @@ export default function ThemedReactAsyncSelect({
   isClearable = false,
 }: {
   isMulti?: boolean;
-  id: string;
+  id?: string;
   cacheOptions: unknown;
   loadOptions: (inputValue: string, callback: (options: any) => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   defaultOptions: boolean;

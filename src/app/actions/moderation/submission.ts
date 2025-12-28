@@ -3,7 +3,6 @@
 import { z } from "zod";
 import getDistanceBetweenAirports from "@/lib/distance";
 import pgConnect from "@/lib/pgConnect";
-import logger from "@/lib/logger";
 import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import handleValidationError from "@/lib/handleValidationError";
 import sendNotification from "@/lib/notificationsControl";
@@ -14,19 +13,40 @@ import locationPrefixOptionsArray from "@/lib/locationPrefixOptionsArray";
 
 export type SubmissionFormInputs = {
   picture: number;
-  aircraft: number | string;
-  aircraftReg?: string;
-  airline?: number | string;
-  departure?: number;
-  arrival?: number;
+  aircraft: {
+    value: string;
+    label: string;
+  };
+  aircraftReg: string;
+  airline?: {
+    value: string;
+    label: string;
+  } | null;
+  departure: {
+    value: string;
+    label: string;
+  } | null;
+  arrival: {
+    value: string;
+    label: string;
+  } | null;
   flightNumber?: string;
-  callsign?: string;
-  blockTime?: string;
-  locationType: string;
-  locationAirport?: number;
-  customLocation?: string;
+  callsign: string;
+  blockTime: string;
+  locationType: {
+    value: string;
+    label: string;
+  };
+  locationAirport: {
+    value: string;
+    label: string;
+  } | null;
+  customLocation: string;
   description: string;
-  addons: (string | number)[];
+  addons: {
+    value: string;
+    label: string;
+  }[];
   screenerNotes: string;
   rejectionReason: string;
   action: string;

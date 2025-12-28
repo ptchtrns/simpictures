@@ -38,6 +38,8 @@ import { RoundedButton } from "@/app/components/RoundedButton";
 import useClickOutside from "@/lib/useClickOutside";
 import FormMessage from "@/app/components/FormMessage";
 import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
+import clsx from "clsx";
+import { twMerge } from "tailwind-merge";
 
 // Normalize text for comparison in textarea
 const normalize = (str: string) => 
@@ -129,7 +131,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
       bannerColor: bannerMode === "color" ? color : undefined,
       quickBio: data.quickBio,
       bio: data.bio,
-      homeAirportId: data.homeAirportId ? Number(data.homeAirportId) : null,
+      homeAirportId: data.homeAirportId ? Number(data.homeAirportId.value) : null,
     };
 
     // Upload banner image if exists
@@ -473,11 +475,11 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
                         <HexColorInput
                           color={color}
                           onChange={setColor}
-                          className="pl-10 pr-3 py-2 dark:text-sp-gray-100 w-full outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl"
+                          className={"pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border bg-sp-gray-100 dark:bg-sp-gray-800 border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400"}
                         />
                         <FontAwesomeIcon
                           icon={faPalette}
-                          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs text-sp-gray-400"
                         />
                       </div>
                     </BlockElement>
