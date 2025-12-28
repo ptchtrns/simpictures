@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  useCallback,
   useContext,
   useEffect,
   useState,
@@ -34,7 +33,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { ThemeContext } from "@/app/components/ThemeWrapper";
 import { NotificationContext } from "./NotificationWrapper";
 import { AuthContext } from "./AuthWrapper";
-import viewChangelog from "@/app/actions/user/viewChangelog";
 import { GlobalLoadingContext } from "./GlobalLoadingWrapper";
 
 /* 
@@ -56,21 +54,6 @@ export default function MobileNavigation() {
   const { user } = useContext(AuthContext);
   const { setGlobalLoadingWrapper } = useContext(GlobalLoadingContext);
 
-  const [changelogViewed, setChangelogViewed] = useState(true);
-  const [changelogModal, setChangelogModal] = useState(false);
-  // If changelog is not viewed, show changelog modal
-  useEffect(() => {
-    if (!changelogViewed) setChangelogModal(true);
-  }, [changelogViewed]);
-  // if changelog is not viewed, set value to false
-  useEffect(() => {
-    if (user && !user.changelog_viewed) setChangelogViewed(false);
-  }, [user]);
-  // Once changelog is viewed, send a request to change set the changelog_viewed to true
-  useEffect(() => {
-    if (changelogViewed === false && changelogModal === true) viewChangelog();
-  }, [changelogViewed, changelogModal]);
-
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 768) {
@@ -87,7 +70,7 @@ export default function MobileNavigation() {
     };
   }, []);
 
-  const updateMobileMenuIndicator = useCallback(() => {
+  useEffect(() => {
     if (mobileMenu || themeMenuMobile) {
       setMobileTab("menu");
     } else if (pathname.startsWith("/find")) {
@@ -99,11 +82,8 @@ export default function MobileNavigation() {
     } else {
       setMobileTab(null);
     }
-  }, [pathname, mobileMenu, themeMenuMobile]);
-
-  useEffect(() => {
-    updateMobileMenuIndicator();
-  }, [pathname, mobileMenu, updateMobileMenuIndicator]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, mobileMenu, setMobileTab]);
 
   async function signOutWrapper() {
     setGlobalLoadingWrapper(true);

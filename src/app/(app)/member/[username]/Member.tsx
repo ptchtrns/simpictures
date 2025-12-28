@@ -307,7 +307,7 @@ const Member = ({
                 userObject.username,
                 "profile",
                 userObject.quick_bio,
-                userObject.home_airport_icao,
+                userObject.home_airport_icao ?? "",
               ],
               openGraph: {
                 type: "profile",

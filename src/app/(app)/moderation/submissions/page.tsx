@@ -1,7 +1,3 @@
-/**
- * This is the page for member data on member page
- */
-
 import { redirect } from "next/navigation";
 import ListPictures from "../../components/picture/ListPictures";
 import { Metadata } from "next";
@@ -9,8 +5,6 @@ import { internal_checkAuth } from "@/lib/internalCheckAuth";
 import CheckAuth from "@/lib/types/CheckAuth";
 import { Suspense } from "react";
 import Loading from "../loading";
-
-// force-dynamic was disabled here for nextjs 16 update
 
 export const metadata: Metadata = {
   title: "Submissions",

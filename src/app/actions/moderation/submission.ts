@@ -404,8 +404,9 @@ export default async function submission(payload: SubmissionPayload) {
         arrival_airport_id = $11,
         aircraft_id = $12,
         aircraft_registration = $13,
-        notes = $14
-      WHERE id = $15
+        flight_distance = $14,
+        notes = $15
+      WHERE id = $16
       `,
       [
         userId,
@@ -421,6 +422,7 @@ export default async function submission(payload: SubmissionPayload) {
         arrival,
         aircraft,
         aircraftReg,
+        distance,
         screenerNotes,
         picture,
       ],

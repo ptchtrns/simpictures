@@ -4,20 +4,15 @@ import ImageDisplay from "./ImageDisplay";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ChangeEvent,
-  FocusEvent,
   useEffect,
   useState,
 } from "react";
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faLocationDot,
-  faDisplay,
   faPlane,
   faWalkieTalkie,
   faPuzzlePiece,
-  faCopyright,
   faXmark,
   faPlaneDeparture,
   faPlaneArrival,
@@ -48,24 +43,16 @@ import { displayDate } from "@/lib/displayDate";
 import { RoundedButton } from "@/app/components/RoundedButton";
 import WarningBlock from "@/app/components/WarningBlock";
 import axios from "axios";
-import Checkbox from "@/app/components/Checkbox";
 import Select from "@/app/components/Select";
 import FormMessage from "@/app/components/FormMessage";
 import ImageFullscreen from "./ImageFullscreen";
 import Modal from "@/app/components/Modal";
 import ShareLinkComponent from "@/app/components/ShareLinkComponent";
 import BlockElement from "@/app/components/BlockElement";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { twMerge } from "tailwind-merge";
 import clsx from "clsx";
 import FormGroup from "@/app/components/FormGroup";
-
-/**
- * Submission picture component is used on the submissions page, where screeners review pictures as submissions
- *
- * @param param0
- * @returns
- */
 
 export default function SubmissionPictureView({
   id,
@@ -76,11 +63,7 @@ export default function SubmissionPictureView({
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
   const [previewHash, setPreviewHash] = useState<string>("");
 
-  const { register, trigger, handleSubmit, getValues, watch, control, formState: { errors } } = useForm<SubmissionFormInputs>({
-    defaultValues: {
-      
-    }
-  });
+  const { register, trigger, handleSubmit, setError, getValues, control, reset, formState: { errors } } = useForm<SubmissionFormInputs>();
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -107,6 +90,20 @@ export default function SubmissionPictureView({
       rejectionReason: data.rejectionReason,
       action: data.action as ("edit" | "accept" | "reject"),
     };
+
+    const response = await submission(payload);
+
+    if (response.fieldErrors) {
+      Object.entries(response.fieldErrors).forEach(([field, message]) => {
+        if (field) {
+          setError(field as keyof SubmissionFormInputs, { // SubmissionFormInputs and UploadFormInputs may conflict
+            type: "server",
+            message: message as string,
+          });
+        }
+      });
+      return;
+    }
   };
 
   const [fullscreen, setFullscreen] = useState(false);
@@ -117,8 +114,16 @@ export default function SubmissionPictureView({
     icao: string;
     callsign: string;
   }>(null);
-  const locationType = watch("locationType");
-  const action = watch("action");
+
+  const locationType = useWatch({
+    control,
+    name: "locationType",
+  });
+
+  const action = useWatch({
+    control,
+    name: "action",
+  });
 
   useEffect(() => {
     const fetch = async () => {
@@ -139,14 +144,74 @@ export default function SubmissionPictureView({
         setPreviewHash("");
       }
       setData(dataFetch);
+      reset({
+        description: dataFetch.description,
+        aircraft: {
+          value: dataFetch.aircraft_id ? dataFetch.aircraft_id.toString() : dataFetch.aircraft_name,
+          label: dataFetch.aircraft_name,
+        },
+        aircraftReg: dataFetch.aircraft_registration,
+        locationType: {
+          value: dataFetch.location_prefix,
+          label: locationPrefixConverter(dataFetch.location_prefix),
+        },
+        locationAirport: dataFetch.location_airport_id
+          ? {
+              value: dataFetch.location_airport_id.toString(),
+              label: `${dataFetch.location_airport_icao} - ${dataFetch.location_airport_name}`,
+            }
+          : null,
+        customLocation: dataFetch.location_string ?? "",
+        addons: dataFetch.addons.map(a => ({
+          value: a.id ? a.id.toString() : a.name,
+          label: a.name,
+        })),
+        departure: dataFetch.departure_airport_id
+          ? {
+              value: dataFetch.departure_airport_id.toString(),
+              label: `${dataFetch.departure_airport_icao} - ${dataFetch.departure_airport_name}`,
+            }
+          : null,
+        arrival: dataFetch.arrival_airport_id
+          ? {
+              value: dataFetch.arrival_airport_id.toString(),
+              label: `${dataFetch.arrival_airport_icao} - ${dataFetch.arrival_airport_name}`,
+            }
+          : null,
+        blockTime: dataFetch.flight_time?.toString().padStart(4, "0") ?? "",
+        airline: dataFetch.airline_name
+          ? { value: dataFetch.airline_id ? dataFetch.airline_id.toString() : dataFetch.airline_name, label: dataFetch.airline_name }
+          : null,
+        callsign: dataFetch.callsign,
+        flightNumber: dataFetch.flight_number ?? "",
+        screenerNotes: dataFetch.notes ?? "",
+      });
+      if(!dataFetch.aircraft_id) {
+        setError("aircraft", {
+          type: "manual",
+          message: dataFetch.aircraft_name,
+        });
+      }
+      if(!dataFetch.airline_id && dataFetch.airline_name) {
+        setError("airline", {
+          type: "manual",
+          message: dataFetch.airline_name,
+        });
+      }
+      dataFetch.addons.map((addon, index) => {
+        if(!addon.id) {
+          setError(`addons.${index}`, {
+            type: "manual",
+            message: addon.name,
+          });
+        }
+      });
+      console.log(dataFetch);
       setLoading(false);
     };
-    try {
-      fetch();
-    } catch (e) {
-      console.log("Screenshot data fetching problem: " + e);
-    }
-  }, [id]);
+    
+    fetch();
+  }, [id, reset, setError]);
 
   useEffect(() => {
     if (!data) return;
@@ -288,7 +353,6 @@ export default function SubmissionPictureView({
       )}
       <BlockElement
         id={id.toString()}
-        className={"mb-4 pt-4"}
       >
         {!loading && data ? (
           <>
@@ -305,373 +369,210 @@ export default function SubmissionPictureView({
                   noRounded
                 />
                 <input type="hidden" name="pictureId" value={data.id} />
-                <div className="px-6 py-6">
-                  <div className="relative">
-                    <div className="flex flex-col sm:flex-row">
-                      <div>
-                        <Link
-                          href={`/member/${data.user_username}`}
-                          className="flex flex-row group"
-                        >
-                          <div className="mr-4">
-                            <div className="relative w-12.5 h-12.5 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full">
-                              <Image
-                                {...pfpWithPreview(
-                                  data.user_pfp,
-                                  data.user_pfp_preview_hash,
-                                )}
-                                fill
-                                alt="profile picture"
-                                quality={100}
-                                className="rounded-full"
-                              />
-                            </div>
-                          </div>
-                          <div>
-                            <span className="font-bold text-xl block whitespace-nowrap">
-                              {data.user_username}
-                            </span>
-                            <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
-                              {displayDate(new Date(data.created_at))}
-                            </span>
-                          </div>
-                        </Link>
+                <div className="px-6 pt-6">
+                  <div className="flex flex-col sm:flex-row">
+                    <Link
+                      href={`/member/${data.user_username}`}
+                      className="flex flex-row group"
+                    >
+                      <div className="mr-4">
+                        <div className="relative w-12.5 h-12.5 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full">
+                          <Image
+                            {...pfpWithPreview(
+                              data.user_pfp,
+                              data.user_pfp_preview_hash,
+                            )}
+                            fill
+                            alt="profile picture"
+                            quality={100}
+                            className="rounded-full"
+                          />
+                        </div>
                       </div>
-                    </div>
+                      <div>
+                        <span className="font-bold text-xl block whitespace-nowrap">
+                          {data.user_username}
+                        </span>
+                        <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
+                          {displayDate(new Date(data.created_at))}
+                        </span>
+                      </div>
+                    </Link>
                   </div>
                 </div>
-                  <div className="pt-4">
-                    <div className="flex flex-col flex-1 py-1">
-                      <div className="flex flex-row w-full my-0 justify-end gap-4">
-                        <div
-                          className="flex items-center cursor-pointer group gap-1"
-                          onClick={() => {
-                            navigator.clipboard.writeText(data.id.toString());
-                          }}
-                        >
-                          <RoundedButton icon={faCopy} />
-                          <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                            Copy ID
-                          </span>
-                        </div>
-                        <div
-                          className="flex items-center cursor-pointer group gap-1"
-                          onClick={() => {
-                            setAttributionModal(true);
-                          }}
-                        >
-                          <RoundedButton icon={faShare} />
-                          <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                            Share
-                          </span>
-                        </div>
+                <div className="p-6">
+                  <div className="flex flex-col flex-1 gap-4">
+                    <div className="flex flex-row w-full justify-end gap-4">
+                      <div
+                        className="flex items-center cursor-pointer group gap-1"
+                        onClick={() => {
+                          navigator.clipboard.writeText(data.id.toString());
+                        }}
+                      >
+                        <RoundedButton icon={faCopy} />
+                        <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                          Copy ID
+                        </span>
                       </div>
-                      <span>{data.flightsim_name}</span>
-                      <Textarea
-                        label="Description"
-                        icon={faPuzzlePiece}
-                        placeholder="Description"
-                        rows={5}
-                        id="description"
-                        {...register("description",
-                          {
-                            maxLength: 1000,
+                      <div
+                        className="flex items-center cursor-pointer group gap-1"
+                        onClick={() => {
+                          setAttributionModal(true);
+                        }}
+                      >
+                        <RoundedButton icon={faShare} />
+                        <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                          Share
+                        </span>
+                      </div>
+                    </div>
+                    <span className="font-bold">{data.flightsim_name}</span>
+                    <Textarea
+                      label="Description"
+                      icon={faPuzzlePiece}
+                      placeholder="Description"
+                      rows={5}
+                      id="description"
+                      {...register("description",
+                        {
+                          maxLength: 1000,
+                        }
+                      )}
+                      maxLength={1000}
+                    ></Textarea>
+                    <FormGroup title="Aircraft" className="flex flex-col sm:flex-row gap-4 p-4">
+                      <div className="flex-2 min-w-0">
+                        <Controller
+                          name="aircraft"
+                          control={control}
+                          rules={{
+                            required: "Aircraft is required",
+                          }}
+                          render={({ field }) => 
+                            <ThemedReactAsyncSelect
+                              label="Aircraft"
+                              required
+                              id="aircraftSelect"
+                              cacheOptions
+                              loadOptions={loadAircraftOptions}
+                              defaultOptions
+                              icon={faPlane}
+                              name="aircraft"
+                              value={field.value}
+                              onChange={(option) => field.onChange(option)}
+                              placeholder="Toliss A321"
+                              message={errors?.aircraft?.message}
+                            />
                           }
-                        )}
-                        maxLength={1000}
-                        defaultValue={data.description}
-                      ></Textarea>
-                      <FormGroup title="Setup" className="flex flex-col gap-4 p-4">
-                        <div className={twMerge(clsx("flex flex-col sm:flex-row", locationType && "gap-4"))}>
-                          <div className="flex-1 min-w-0">
-                            <Controller
-                              name="locationType"
-                              control={control}
-                              rules={{
-                                required: "Location type is required",
-                              }}
-                              render={({ field }) => 
-                                <ThemedReactSelect
-                                  label="Location type"
-                                  required
-                                  id="locationType"
-                                  options={locationPrefixOptionsArray}
-                                  icon={faLocationDot}
-                                  name="locationType"
-                                  value={field.value}
-                                  onChange={async (option) => {
-                                    field.onChange(option);
-                                    // Small delay to let the value update
-                                    setTimeout(() => {
-                                      trigger("locationAirport");
-                                      trigger("customLocation");
-                                    }, 0);
-                                  }}
-                                  placeholder="Cruising above"
-                                  message={errors?.locationType?.message}
-                                />
-                              }
-                            />
-                          </div>
-                          <div className={twMerge(clsx("flex-1 min-w-0", (locationType && locationType.value != "cruise") ? "block" : "hidden"))}>
-                            <Controller
-                              name="locationAirport"
-                              control={control}
-                                rules={{
-                                  validate: (value) => {
-                                    const currentLocationType = getValues("locationType");
-                                    if (currentLocationType?.value && currentLocationType.value !== "cruise" && !value) {
-                                      return "Location airport is required";
-                                    }
-                                    return true;
-                                  }
-                                }}
-                              render={({ field }) => 
-                                <ThemedReactAsyncSelect
-                                  label="Location ICAO"
-                                  required
-                                  id="locationAirportselect"
-                                  cacheOptions
-                                  loadOptions={loadAirportOptions}
-                                  defaultOptions
-                                  icon={faLocationDot}
-                                  name="locationAirport"
-                                  placeholder="EFHK - Helsinki Vantaa Airport"
-                                  value={field.value}
-                                  onChange={(option) => field.onChange(option)}
-                                  message={errors?.locationAirport?.message}
-                                />
-                              }
-                            />
-                          </div>
-                          <div className={twMerge(clsx("flex-1 min-w-0", (locationType && locationType.value == "cruise") ? "block" : "hidden"))}>
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <Controller
+                          name="aircraftReg"
+                          control={control}
+                          render={({ field }) => 
                             <Input
-                              label="Custom location"
-                              icon={faLocationDot}
+                              label="Aircraft reg"
+                              icon={faPlane}
                               type="text"
-                              placeholder="Finland"
-                              id="CustomLocation"
-                              {...register("customLocation", {
+                              placeholder="OH-LZG"
+                              id="aircraftReg"
+                              value={field.value}
+                              onChange={(e) => {
+                                field.onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase());
+                              }}
+                              maxLength={10}
+                              message={errors?.aircraftReg?.message}
+                            />
+                          }
+                        />
+                      </div>
+                    </FormGroup>
+                    <FormGroup title="Setup" className="flex flex-col gap-4 p-4">
+                      <div className={twMerge(clsx("flex flex-col sm:flex-row", locationType && "gap-4"))}>
+                        <div className="flex-1 min-w-0">
+                          <Controller
+                            name="locationType"
+                            control={control}
+                            rules={{
+                              required: "Location type is required",
+                            }}
+                            render={({ field }) => 
+                              <ThemedReactSelect
+                                label="Location type"
+                                required
+                                id="locationType"
+                                options={locationPrefixOptionsArray}
+                                icon={faLocationDot}
+                                name="locationType"
+                                value={field.value}
+                                onChange={async (option) => {
+                                  field.onChange(option);
+                                  // Small delay to let the value update
+                                  setTimeout(() => {
+                                    trigger("locationAirport");
+                                    trigger("customLocation");
+                                  }, 0);
+                                }}
+                                placeholder="Cruising above"
+                                message={errors?.locationType?.message}
+                              />
+                            }
+                          />
+                        </div>
+                        <div className={twMerge(clsx("flex-1 min-w-0", (locationType && locationType.value != "cruise") ? "block" : "hidden"))}>
+                          <Controller
+                            name="locationAirport"
+                            control={control}
+                              rules={{
                                 validate: (value) => {
                                   const currentLocationType = getValues("locationType");
-                                  if (currentLocationType?.value === "cruise" && !value) {
-                                    return "Custom location is required";
+                                  if (currentLocationType?.value && currentLocationType.value !== "cruise" && !value) {
+                                    return "Location airport is required";
                                   }
                                   return true;
                                 }
-                              })}
-                              maxLength={100}
-                              message={errors?.customLocation?.message}
-                            />
-                          </div>
-                          {!locationType && <div className="flex-1 min-w-0"></div>}
-                        </div>
-                      </FormGroup>
-                      <Controller
-                        name="departure"
-                        control={control}
-                        render={({ field }) => 
-                          <ThemedReactAsyncSelect
-                            label="Departure"
-                            id="departureSelect"
-                            cacheOptions
-                            loadOptions={loadAirportOptions}
-                            defaultOptions
-                            icon={faPlaneDeparture}
-                            name="departure"
-                            value={field.value}
-                            onChange={(option) => field.onChange(option)}
-                            placeholder="EFHK - Helsinki Vantaa Airport"
-                            message={errors?.departure?.message}
-                            isClearable
-                          />
-                        }
-                      />
-                      <Controller
-                        name="arrival"
-                        control={control}
-                        render={({ field }) => 
-                          <ThemedReactAsyncSelect
-                            label="Arrival"
-                            id="arrivalSelect"
-                            cacheOptions
-                            loadOptions={loadAirportOptions}
-                            defaultOptions
-                            icon={faPlaneArrival}
-                            name="arrival"
-                            value={field.value}
-                            onChange={(option) => field.onChange(option)}
-                            placeholder="EFRO - Rovaniemi Airport"
-                            className="flex-1"
-                            message={errors?.arrival?.message}
-                            isClearable
-                          />
-                        }
-                      />
-                      <Controller
-                        name="blockTime"
-                        control={control}
-                        render={({ field }) => 
-                          <Input
-                            label="Block time"
-                            icon={faClock}
-                            type="text"
-                            placeholder="0000"
-                            id="blockTime"
-                            value={field.value}
-                            onChange={(e) => {
-                              field.onChange(e.target.value.replace(/[^0-9]/g, ""));
-                            }}
-                            maxLength={4}
-                            message={errors?.blockTime?.message}
-                            onBlur={(e) => {
-                              field.onChange(!e.target.value.replace(/[^0-9]/g, "")
-                                  ? ""
-                                  : e.target.value.replace(/[^0-9]/g, "").padStart(4, "0"))
-                            }}
-                          />
-                        }
-                      />
-                      <div className="flex flex-row py-1">
-                        <div className="flex flex-col w-4 mr-4 items-center">
-                          <FontAwesomeIcon
-                            icon={faPlane}
-                            className="text-sp-gray-500 dark:text-sp-gray-400 mt-1"
-                          />
-                        </div>
-                        <div className="flex flex-col grow">
-                          <Controller
-                            name="aircraft"
-                            control={control}
-                            rules={{
-                              required: "Aircraft is required",
-                            }}
+                              }}
                             render={({ field }) => 
                               <ThemedReactAsyncSelect
-                                label="Aircraft"
+                                label="Location ICAO"
                                 required
-                                id="aircraftSelect"
+                                id="locationAirportselect"
                                 cacheOptions
-                                loadOptions={loadAircraftOptions}
+                                loadOptions={loadAirportOptions}
                                 defaultOptions
-                                icon={faPlane}
-                                name="aircraft"
+                                icon={faLocationDot}
+                                name="locationAirport"
+                                placeholder="EFHK - Helsinki Vantaa Airport"
                                 value={field.value}
                                 onChange={(option) => field.onChange(option)}
-                                placeholder="Toliss A321"
-                                message={errors?.aircraft?.message}
-                              />
-                            }
-                          />
-                          <Controller
-                            name="airline"
-                            control={control}
-                            render={({ field }) => 
-                              <ThemedReactAsyncSelect
-                                label="Airline"
-                                id="airlineSelect"
-                                cacheOptions
-                                loadOptions={loadAirlineOptions}
-                                defaultOptions
-                                icon={faBuilding}
-                                name="airline"
-                                value={field.value}
-                                onChange={(option) => {
-                                  field.onChange(option);
-                                  if (option.value) {
-                                    axios
-                                      .get(`/api/v1/data/airline/${option.value}`)
-                                      .then((response) => {
-                                        const airline = response.data;
-                                        setAirlineInfo(airline);
-                                      });
-                                  } else {
-                                    setAirlineInfo(null); // or whatever the default value should be
-                                  }
-                                }}
-                                placeholder="Finnair"
-                                message={errors?.airline?.message}
-                                isClearable
-                              />
-                            }
-                          />
-                          {airlineInfo && (
-                            <WarningBlock className="my-2">
-                              <h3>Airline information:</h3>
-                              <p>
-                                <b>Callsign:</b> {airlineInfo.callsign}
-                              </p>
-                              <p>
-                                <b>ICAO:</b> {airlineInfo.icao}
-                              </p>
-                              <p>
-                                <b>IATA:</b> {airlineInfo.iata}
-                              </p>
-                            </WarningBlock>
-                          )}
-                          <Controller
-                            name="aircraftReg"
-                            control={control}
-                            render={({ field }) => 
-                              <Input
-                                label="Aircraft reg"
-                                icon={faPlane}
-                                type="text"
-                                placeholder="OH-LZG"
-                                id="aircraftReg"
-                                value={field.value}
-                                onChange={(e) => {
-                                  field.onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase());
-                                }}
-                                maxLength={10}
-                                message={errors?.aircraftReg?.message}
+                                message={errors?.locationAirport?.message}
                               />
                             }
                           />
                         </div>
-                      </div>
-                      <div className="flex flex-row py-1">
-                          <Controller
-                            name="callsign"
-                            control={control}
-                            render={({ field }) => 
-                              <Input
-                                label="Callsign"
-                                icon={faWalkieTalkie}
-                                type="text"
-                                placeholder="FIN1ZR"
-                                value={field.value}
-                                onChange={(e) => {
-                                  field.onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase());
-                                }}
-                                id="callsign"
-                                maxLength={10}
-                                message={errors?.callsign?.message}
-                              />
-                            }
+                        <div className={twMerge(clsx("flex-1 min-w-0", (locationType && locationType.value == "cruise") ? "block" : "hidden"))}>
+                          <Input
+                            label="Custom location"
+                            icon={faLocationDot}
+                            type="text"
+                            placeholder="Finland"
+                            id="CustomLocation"
+                            {...register("customLocation", {
+                              validate: (value) => {
+                                const currentLocationType = getValues("locationType");
+                                if (currentLocationType?.value === "cruise" && !value) {
+                                  return "Custom location is required";
+                                }
+                                return true;
+                              }
+                            })}
+                            maxLength={100}
+                            message={errors?.customLocation?.message}
                           />
-                          <Controller
-                            name="flightNumber"
-                            control={control}
-                            render={({ field }) => 
-                              <Input
-                                label="Flight number"
-                                icon={faHashtag}
-                                type="text"
-                                placeholder="AY545"
-                                id="flightNumber"
-                                value={field.value}
-                                onChange={(e) => {
-                                  field.onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase());
-                                }}
-                                maxLength={8}
-                                message={errors?.flightNumber?.message}
-                              />
-                            }
-                          />
+                        </div>
+                        {!locationType && <div className="flex-1 min-w-0"></div>}
                       </div>
-                    </div>
-                    <div className="flex flex-row py-1">
                       {fields.map((field, index) => (
                         <div className="flex gap-4" key={field.id}>
                           <div className="grow">
@@ -706,82 +607,226 @@ export default function SubmissionPictureView({
                         loadOptions={loadAddonsOptions}
                         defaultOptions
                         icon={faPuzzlePiece}
-                        placeholder="new addon"
+                        placeholder="New addon"
                         onChange={(selected) => {
                           if (!selected) return
                           append(selected)
                         }}
                       />
-                    </div>
-                    <div className="flex flex-row py-1">
-                      <div className="flex flex-col w-4 mr-4 items-center">
-                        <FontAwesomeIcon
-                          icon={faCopyright}
-                          className="text-sp-gray-500 dark:text-sp-gray-400 mt-1"
-                        />
-                      </div>
-                      <div className="flex flex-col">
-                        <span>
-                          {data.usage_outside
-                            ? "CC BY-ND 4.0"
-                            : "All Rights Reserved"}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex flex-row py-1">
-                      <div className="flex flex-col w-4 mr-4 items-center">
-                        <FontAwesomeIcon
-                          icon={faCheck}
-                          className="text-sp-gray-500 dark:text-sp-gray-400 mt-1"
-                        />
-                      </div>
-                      <div className="flex flex-col grow">
-                        <label className="block mb-2">Moderation</label>
-                        <Textarea
-                          icon={faNoteSticky}
-                          placeholder="Notes"
-                          rows={3}
-                          id="notes"
-                          name="screenerNotes"
-                          maxLength={1000}
-                          message={errors.screenerNotes?.message}
-                          defaultValue={data.notes}
-                        ></Textarea>
-                        <Select
-                        label="Action"
-                        id="action"
-                          {...register("action", {
-                            required: "Action is required",
-                          })}
-                        >
-                          <option value="save">Save updates</option>
-                          <option value="reject">Reject</option>
-                          <option value="accept">Accept</option>
-                        </Select>
-                        <div
-                          className={`${action !== "reject" && "hidden"}`}
-                        >
-                          <Textarea
-                            icon={faComment}
-                            placeholder="Rejection message"
-                            rows={3}
-                            id="rejectionReason"
-                            {...register("rejectionReason")}
-                            maxLength={800}
-                            message={errors.rejectionReason?.message}
-                            withCount
-                          ></Textarea>
+                    </FormGroup>
+                    <FormGroup title="Route" className="flex flex-col gap-4 p-4">
+                      <div className="flex flex-col sm:flex-row gap-4">
+                        <div className="flex-1 min-w-0">
+                          <Controller
+                            name="departure"
+                            control={control}
+                            render={({ field }) => 
+                              <ThemedReactAsyncSelect
+                                label="Departure"
+                                id="departureSelect"
+                                cacheOptions
+                                loadOptions={loadAirportOptions}
+                                defaultOptions
+                                icon={faPlaneDeparture}
+                                name="departure"
+                                value={field.value}
+                                onChange={(option) => field.onChange(option)}
+                                placeholder="EFHK - Helsinki Vantaa Airport"
+                                message={errors?.departure?.message}
+                                isClearable
+                              />
+                            }
+                          />
                         </div>
-                        <Button
-                          icon={faCheck}
-                          text="Submit"
-                          className="flex-1"
-                          variant="blue"
-                          submit
+                        <div className="flex-1 min-w-0">
+                          <Controller
+                            name="arrival"
+                            control={control}
+                            render={({ field }) => 
+                              <ThemedReactAsyncSelect
+                                label="Arrival"
+                                id="arrivalSelect"
+                                cacheOptions
+                                loadOptions={loadAirportOptions}
+                                defaultOptions
+                                icon={faPlaneArrival}
+                                name="arrival"
+                                value={field.value}
+                                onChange={(option) => field.onChange(option)}
+                                placeholder="EFRO - Rovaniemi Airport"
+                                className="flex-1"
+                                message={errors?.arrival?.message}
+                                isClearable
+                              />
+                            }
+                          />
+                        </div>
+                      </div>
+                      <Controller
+                        name="blockTime"
+                        control={control}
+                        render={({ field }) => 
+                          <Input
+                            label="Block time"
+                            icon={faClock}
+                            type="text"
+                            placeholder="0000"
+                            id="blockTime"
+                            value={field.value}
+                            onChange={(e) => {
+                              field.onChange(e.target.value.replace(/[^0-9]/g, ""));
+                            }}
+                            maxLength={4}
+                            message={errors?.blockTime?.message}
+                            onBlur={(e) => {
+                              field.onChange(!e.target.value.replace(/[^0-9]/g, "")
+                                  ? ""
+                                  : e.target.value.replace(/[^0-9]/g, "").padStart(4, "0"))
+                            }}
+                          />
+                        }
+                      />
+                    </FormGroup>
+                    <FormGroup title="Airline" className="flex flex-col gap-4 p-4">
+                      <Controller
+                        name="airline"
+                        control={control}
+                        render={({ field }) => 
+                          <ThemedReactAsyncSelect
+                            label="Airline"
+                            id="airlineSelect"
+                            cacheOptions
+                            loadOptions={loadAirlineOptions}
+                            defaultOptions
+                            icon={faBuilding}
+                            name="airline"
+                            value={field.value}
+                            onChange={(option) => {
+                              field.onChange(option);
+                              if (option.value) {
+                                axios
+                                  .get(`/api/v1/data/airline/${option.value}`)
+                                  .then((response) => {
+                                    const airline = response.data;
+                                    setAirlineInfo(airline);
+                                  });
+                              } else {
+                                setAirlineInfo(null); // or whatever the default value should be
+                              }
+                            }}
+                            placeholder="Finnair"
+                            message={errors?.airline?.message}
+                            isClearable
+                          />
+                        }
+                      />
+                      {airlineInfo && (
+                        <WarningBlock className="my-2">
+                          <h3>Airline information:</h3>
+                          <p>
+                            <b>Callsign:</b> {airlineInfo.callsign}
+                          </p>
+                          <p>
+                            <b>ICAO:</b> {airlineInfo.icao}
+                          </p>
+                          <p>
+                            <b>IATA:</b> {airlineInfo.iata}
+                          </p>
+                        </WarningBlock>
+                      )}
+                    <div className="flex flex-row gap-4">
+                      <div className="flex-1 min-w-0">
+                        <Controller
+                          name="callsign"
+                          control={control}
+                          render={({ field }) => 
+                            <Input
+                              label="Callsign"
+                              icon={faWalkieTalkie}
+                              type="text"
+                              placeholder="FIN1ZR"
+                              value={field.value}
+                              onChange={(e) => {
+                                field.onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase());
+                              }}
+                              id="callsign"
+                              maxLength={10}
+                              message={errors?.callsign?.message}
+                            />
+                          }
                         />
-                      { errors.root && <FormMessage>{errors.root.message}</FormMessage> }
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <Controller
+                          name="flightNumber"
+                          control={control}
+                          render={({ field }) => 
+                            <Input
+                              label="Flight number"
+                              icon={faHashtag}
+                              type="text"
+                              placeholder="AY545"
+                              id="flightNumber"
+                              value={field.value}
+                              onChange={(e) => {
+                                field.onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase());
+                              }}
+                              maxLength={8}
+                              message={errors?.flightNumber?.message}
+                            />
+                          }
+                        />
+                      </div>
                     </div>
+                    </FormGroup>
+                    <FormGroup title="Moderation" className="flex flex-col gap-4 p-4">
+                      <Textarea
+                        label="Screener notes"
+                        icon={faNoteSticky}
+                        placeholder="Notes"
+                        rows={3}
+                        id="notes"
+                        name="screenerNotes"
+                        maxLength={1000}
+                        message={errors.screenerNotes?.message}
+                        defaultValue={data.notes}
+                      ></Textarea>
+                      <Select
+                      label="Action"
+                      id="action"
+                        {...register("action", {
+                          required: "Action is required",
+                        })}
+                      >
+                        <option value="save">Save updates</option>
+                        <option value="reject">Reject</option>
+                        <option value="accept">Accept</option>
+                      </Select>
+                      <div
+                        className={`${action !== "reject" && "hidden"}`}
+                      >
+                        <Textarea
+                          label="Rejection reason"
+                          icon={faComment}
+                          placeholder="Not centered..."
+                          rows={3}
+                          id="rejectionReason"
+                          {...register("rejectionReason")}
+                          maxLength={800}
+                          message={errors.rejectionReason?.message}
+                          withCount
+                        ></Textarea>
+                      </div>
+                      <Button
+                        icon={faCheck}
+                        text="Submit"
+                        className="flex-1"
+                        variant="blue"
+                        submit
+                      />
+                    </FormGroup>
                   </div>
+                  { errors.root && <FormMessage>{errors.root.message}</FormMessage> }
                 </div>
               </form>
             </div>

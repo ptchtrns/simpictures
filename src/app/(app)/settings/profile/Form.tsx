@@ -38,8 +38,6 @@ import { RoundedButton } from "@/app/components/RoundedButton";
 import useClickOutside from "@/lib/useClickOutside";
 import FormMessage from "@/app/components/FormMessage";
 import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
-import clsx from "clsx";
-import { twMerge } from "tailwind-merge";
 
 // Normalize text for comparison in textarea
 const normalize = (str: string) => 

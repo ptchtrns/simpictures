@@ -263,7 +263,7 @@ export default function PicturePreviewView({
                         <div className="mt-3">
                           {data.addons.map(
                             (addon: { id: number; name: string }) => (
-                              <LabelDiv key={`${id}-${addon.id}`} text={addon.name} />
+                              <LabelDiv key={`${id}-${addon.id ?? addon.name}`} text={addon.name} />
                             ),
                           )}
                         </div>

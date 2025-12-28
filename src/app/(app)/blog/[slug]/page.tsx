@@ -59,7 +59,7 @@ const BlogPost = async ({
 }) => {
   const article: Post | null = await fetchBlogPost((await params).slug);
   if (!article) return notFound();
-  const time = readingTime(article.content, 200);
+  const time = readingTime(article.content, { wordsPerMinute: 200 });
   const options: MDXRemoteOptions = {
     mdxOptions: {
       rehypePlugins: [rehypeSlug],

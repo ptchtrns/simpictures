@@ -103,9 +103,8 @@ export async function signUp(
             "Username can only contain Latin letters (both big and small), numbers, and underscores (_)",
         }),
       email: z
-        .string()
-        .max(75, { message: "E-mail must be 75 or less characters long" })
-        .email({ message: "Incorrect e-mail" }),
+        .email({ message: "Incorrect e-mail" })
+        .max(75, { message: "E-mail must be 75 or less characters long" }),
       password: z
         .string()
         .min(8, { message: "Password should be at least 8 characters long" })

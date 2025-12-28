@@ -24,30 +24,25 @@ export default async function Page({ searchParams }: HomeProps) {
 
   const Data = z.object({
     email: z
-      .string()
-      .min(2, { message: "Data outdated or incorrect" })
-      .max(75, { message: "Data outdated or incorrect" })
-      .email({ message: "Data outdated or incorrect" }),
+      .email()
+      .min(2)
+      .max(75),
     emailKey: z
       .string()
-      .min(3, { message: "Data outdated or incorrect" })
-      .max(100, { message: "Data outdated or incorrect" }),
+      .min(3)
+      .max(100),
   });
 
   let result;
 
-  try {
-    Data.parse({
-      email: email,
-      emailKey: emailKey,
-    });
-  } catch (error) {
-    if (error instanceof ZodError) {
-      // Handle validation errors
-      result = error.errors[0].message;
-    } else {
-      result = "An unexpected error occurred during validation.";
-    }
+  const validate = Data.safeParse({
+    email: email,
+    emailKey: emailKey,
+  });
+  if (!validate.success) {
+    result = "Data outdated or incorrect."
+  } else {
+    result = "An unexpected error occurred during validation.";
   }
 
   try {
@@ -87,11 +82,9 @@ export default async function Page({ searchParams }: HomeProps) {
 
   if (result) {
     return (
-      <>
-        <div>
-          <span>{result}</span>
-        </div>
-      </>
+      <div>
+        <span>{result}</span>
+      </div>
     );
   } else {
     redirect("/auth/email-confirm/success");

@@ -144,7 +144,10 @@ export default function UploadForm() {
       locationType: data.locationType?.value ?? "",
       locationAirport: data.locationAirport ? Number(data.locationAirport.value) : undefined,
       customLocation: data.customLocation ?? undefined,
-      addons: data.addons.map(addon => addon.value),
+      addons: data.addons.map(addon => {
+        const n = Number(addon.value);
+        return Number.isNaN(n) ? addon.value : n;
+      }),
       description: data.description,
       license: data.license as ("CC BY-ND 4.0" | "All Rights Reserved"),
       crop: croppedAreaPixels,

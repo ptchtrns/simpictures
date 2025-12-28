@@ -74,11 +74,6 @@ export default function MetadataPart() {
     image.src = previewURL;
   }, [croppedAreaPixels, previewURL]);
 
-  if(!watch || !control || !getValues || !register || !setValue || !trigger) return null;
-
-  const flightsimValue = watch("flightsim");
-  const locationType = watch("locationType");
-  const license = watch("license");
   const [flightsims, setFlightsims] = useState<{ value: string; label: string }[]>([]);
 
   useEffect(() => {
@@ -94,6 +89,13 @@ export default function MetadataPart() {
         setFlightsims(flightsimOptions);
       });
   }, []);
+  
+  if(!watch || !control || !getValues || !register || !setValue || !trigger) return null;
+
+  const flightsimValue = watch("flightsim");
+  const locationType = watch("locationType");
+  const license = watch("license");
+
 
   const loadAircraftOptions = (
     inputValue: string,
@@ -270,7 +272,7 @@ export default function MetadataPart() {
                     id="aircraftReg"
                     value={field.value}
                     onChange={(e) => {
-                      field.onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase());
+                      field.onChange(e.target.value.replace(/[^a-zA-Z0-9-]/g, "").toUpperCase());
                     }}
                     maxLength={10}
                     message={errors?.aircraftReg?.message}
