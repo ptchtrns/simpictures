@@ -1,11 +1,11 @@
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import UploadForm from "./Form";
 import { redirect } from "next/navigation";
-import CheckAuth from "@/lib/types/CheckAuth";
+import CheckAuth from "@/types/CheckAuth";
 import { Metadata } from "next";
 import { Suspense } from "react";
-import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
-import BlockElement from "@/app/components/BlockElement";
+import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
+import BlockElement from "@/components/common/BlockElement";
 
 // force-dynamic was disabled here for nextjs 16 update
 

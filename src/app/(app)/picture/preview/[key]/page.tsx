@@ -1,16 +1,16 @@
-import { getRatioInfo, RatioString } from "@/lib/imageProcessing/imageSizes";
+import { getRatioInfo, RatioString } from "@/constants/imageSizes";
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
-import pgConnect from "@/lib/pgConnect";
-import locationPrefixConverter from "@/lib/locationPrefixConverter";
-import ListPictures from "@/app/(app)/components/picture/ListPictures";
+import pgConnect from "@/lib/db/pgConnect";
+import locationTypeConverter from "@/lib/utils/locationTypeConverter";
+import ListPictures from "@/components/feature/picture/ListPictures";
 import getFullUnpublishedPictureData from "@/app/api/v1/unpublished-picture/getFullUnpublishedPictureData";
 import { notFound, redirect } from "next/navigation";
 import { validate as isValidUUID } from "uuid";
-import CheckAuth from "@/lib/types/CheckAuth";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import CheckAuth from "@/types/CheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import { Suspense } from "react";
-import PictureSkeleton from "@/app/(app)/components/picture/PictureSkeleton";
-import BlockElement from "@/app/components/BlockElement";
+import PictureSkeleton from "@/components/feature/picture/PictureSkeleton";
+import BlockElement from "@/components/common/BlockElement";
 
 export async function generateMetadata({
   params,
@@ -55,7 +55,7 @@ export async function generateMetadata({
           type: "image/jpeg",
           width: getRatioInfo(pictureRes.aspect_ratio as RatioString).sizes.full.width,
           height: getRatioInfo(pictureRes.aspect_ratio as RatioString).sizes.full.height,
-          alt: `${locationPrefixConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + " (" + pictureRes.location_airport_icao + ")" : pictureRes.location_string}`,
+          alt: `${locationTypeConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + " (" + pictureRes.location_airport_icao + ")" : pictureRes.location_string}`,
         },
       ],
       siteName: "SimPictures",

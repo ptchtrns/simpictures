@@ -1,15 +1,15 @@
 "use server";
 
 import { z } from "zod";
-import getDistanceBetweenAirports from "@/lib/distance";
-import pgConnect from "@/lib/pgConnect";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import handleValidationError from "@/lib/handleValidationError";
-import sendNotification from "@/lib/notificationsControl";
-import discordLogger from "@/lib/discordLogger";
+import getDistanceBetweenAirports from "@/lib/services/distance";
+import pgConnect from "@/lib/db/pgConnect";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import handleValidationError from "@/lib/utils/handleValidationError";
+import sendNotification from "@/lib/services/notificationsControl";
+import discordLogger from "@/lib/services/discordLogger";
 import axios from "axios";
-import { createErrorResponse, createResponse } from "@/lib/createResponse";
-import locationPrefixOptionsArray from "@/lib/locationPrefixOptionsArray";
+import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
+import locationTypes from "@/constants/locationTypes";
 
 export type SubmissionFormInputs = {
   picture: number;
@@ -156,7 +156,7 @@ export default async function submission(payload: SubmissionPayload) {
         message: "Block time must be exactly 4 digits long (0-9)",
       }),
       locationType: z.enum(
-        locationPrefixOptionsArray.map(item => item.value),
+        locationTypes.map(item => item.value),
         { message: "Location type is incorrect" },
       ),
       locationAirport: z.number().nullish(),
@@ -309,7 +309,7 @@ export default async function submission(payload: SubmissionPayload) {
         message: "Block time must be exactly 4 digits long (0-9)",
       }),
       locationType: z.enum(
-        locationPrefixOptionsArray.map(item => item.value),
+        locationTypes.map(item => item.value),
         { message: "Location type is incorrect" },
       ),
       locationAirport: z.number().nullish(),

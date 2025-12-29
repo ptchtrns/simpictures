@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAngleRight, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { Metadata } from "next";
-import { Button } from "@/app/components/Button";
+import { Button } from "@/components/common/Button";
 
 export const metadata: Metadata = {
   title: "E-mail verified",

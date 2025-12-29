@@ -2,11 +2,11 @@
 
 import { z } from "zod";
 import bcrypt from "bcryptjs";
-import pgConnect from "@/lib/pgConnect";
-import setPassword from "@/lib/setPassword";
-import handleValidationError from "@/lib/handleValidationError";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import { createErrorResponse, createResponse } from "@/lib/createResponse";
+import pgConnect from "@/lib/db/pgConnect";
+import setPassword from "@/lib/services/setPassword";
+import handleValidationError from "@/lib/utils/handleValidationError";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 
 export type ChangePasswordPayload = {
   oldPassword: string;

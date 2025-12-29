@@ -1,7 +1,7 @@
 "use server";
 
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import pgConnect from "@/lib/pgConnect";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import pgConnect from "@/lib/db/pgConnect";
 
 const viewChangelog = async () => {
   const client = await pgConnect();

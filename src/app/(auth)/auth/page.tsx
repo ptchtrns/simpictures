@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import InitialForm from "./InitialForm";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 
 export default async function Page() {
   const user = await internal_checkAuth();

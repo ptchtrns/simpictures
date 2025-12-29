@@ -5,12 +5,12 @@
 import { redirect } from "next/navigation";
 
 import GeneralFormPage from "./Form";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import CheckAuth from "@/lib/types/CheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import CheckAuth from "@/types/CheckAuth";
 import { getUserData } from "@/app/api/v1/member/getUserData";
 import { Suspense } from "react";
 import Loading from "../loading";
-import BlockElement from "@/app/components/BlockElement";
+import BlockElement from "@/components/common/BlockElement";
 
 export default async function Page() {
   return <Suspense fallback={<Loading />}><ProfileSettingsGate /></Suspense>

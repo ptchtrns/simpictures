@@ -1,4 +1,4 @@
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 
 import axios from "axios";
 import { NextResponse } from "next/server";

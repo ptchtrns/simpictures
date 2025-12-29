@@ -1,7 +1,7 @@
-import { z, ZodError } from "zod";
+import { z } from "zod";
 import { redirect } from "next/navigation";
 import { Metadata } from "next";
-import pgConnect from "@/lib/pgConnect";
+import pgConnect from "@/lib/db/pgConnect";
 import axios from "axios";
 
 export const metadata: Metadata = {

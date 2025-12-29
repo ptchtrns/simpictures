@@ -2,7 +2,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import SearchBar from "../components/SearchBar";
 import Link from "next/link";
-import ListUsers from "../components/user/ListUsers";
+import ListUsers from "../../../components/feature/search/ListUsers";
 
 const Find = () => {
   const searchParams = useSearchParams();

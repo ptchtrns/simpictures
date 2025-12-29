@@ -7,12 +7,12 @@ import type { Metadata } from "next";
 
 import { getUserData } from "@/app/api/v1/member/getUserData";
 import { notFound, redirect } from "next/navigation";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import CheckAuth from "@/lib/types/CheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import CheckAuth from "@/types/CheckAuth";
 import Member from "./Member";
 import { Suspense } from "react";
-import BlockElement from "@/app/components/BlockElement";
-import SkeletonElement from "@/app/components/SkeletonElement";
+import BlockElement from "@/components/common/BlockElement";
+import SkeletonElement from "@/components/common/SkeletonElement";
 
 export async function generateMetadata({
   params,

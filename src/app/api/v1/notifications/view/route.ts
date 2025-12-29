@@ -1,8 +1,8 @@
 // app/api/notifications/read/route.ts
 
 import { NextResponse } from "next/server";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import pgConnect from "@/lib/pgConnect";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import pgConnect from "@/lib/db/pgConnect";
 
 export async function POST(req: Request) {
   try {

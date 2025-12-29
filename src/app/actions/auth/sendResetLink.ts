@@ -3,12 +3,12 @@
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
-import { sendResetLinkEmail } from "@/lib/emailControl";
-import pgConnect from "@/lib/pgConnect";
-import resetFields from "@/lib/resetFields";
+import { sendResetLinkEmail } from "@/lib/services/emailControl";
+import pgConnect from "@/lib/db/pgConnect";
+import resetFields from "@/lib/utils/resetFields";
 import { verify } from "hcaptcha";
-import logger from "@/lib/logger";
-import handleValidationError from "@/lib/handleValidationError";
+import logger from "@/lib/services/logger";
+import handleValidationError from "@/lib/utils/handleValidationError";
 
 export default async function sendResetLink(
   prevState: {

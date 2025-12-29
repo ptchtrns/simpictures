@@ -5,11 +5,11 @@ import {
   useState,
   useContext,
 } from "react";
-import ThemedReactAsyncCreatableSelect from "@/app/components/ThemedReactAsyncCreatableSelect";
-import ThemedReactAsyncSelect from "@/app/components/ThemedReactAsyncSelect";
-import ThemedReactSelect from "@/app/components/ThemedReactSelect";
-import Textarea from "@/app/components/Textarea";
-import Input from "@/app/components/Input";
+import ThemedReactAsyncCreatableSelect from "@/components/common/ThemedReactAsyncCreatableSelect";
+import ThemedReactAsyncSelect from "@/components/common/ThemedReactAsyncSelect";
+import ThemedReactSelect from "@/components/common/ThemedReactSelect";
+import Textarea from "@/components/common/Textarea";
+import Input from "@/components/common/Input";
 import {
   faPlay,
   faPlane,
@@ -25,16 +25,16 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { UploadContext } from "../Form";
 import Image from "next/image";
-import locationPrefixOptionsArray from "@/lib/locationPrefixOptionsArray";
-import FormMessage from "@/app/components/FormMessage";
-import { ThemedLink } from "@/app/components/ThemedLink";
-import Select from "@/app/components/Select";
-import WarningBlock from "@/app/components/WarningBlock";
+import locationTypes from "@/constants/locationTypes";
+import FormMessage from "@/components/common/FormMessage";
+import { ThemedLink } from "@/components/common/ThemedLink";
+import Select from "@/components/common/Select";
+import WarningBlock from "@/components/common/WarningBlock";
 import axios from "axios";
 import { Controller } from "react-hook-form";
 import { twMerge } from "tailwind-merge";
 import clsx from "clsx";
-import FormGroup from "@/app/components/FormGroup";
+import FormGroup from "@/components/common/FormGroup";
 
 export default function MetadataPart() {
   const { previewURL, ratio, croppedAreaPixels, errors, watch, control, register, setValue, getValues, trigger } =
@@ -435,7 +435,7 @@ export default function MetadataPart() {
                       label="Location type"
                       required
                       id="locationType"
-                      options={locationPrefixOptionsArray}
+                      options={locationTypes}
                       icon={faLocationDot}
                       name="locationType"
                       value={field.value}

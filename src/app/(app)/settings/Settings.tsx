@@ -1,15 +1,15 @@
 "use client";
 
-import MenuViewContent from "@/app/components/MenuViewContent";
-import MenuViewList from "@/app/components/MenuViewList";
-import MenuViewWrapper from "@/app/components/MenuViewWrapper";
-import Modal from "@/app/components/Modal";
+import MenuViewContent from "@/components/feature/sidebar/MenuViewContent";
+import MenuViewList from "@/components/feature/sidebar/MenuViewList";
+import MenuViewWrapper from "@/components/feature/sidebar/MenuViewWrapper";
+import Modal from "@/components/common/Modal";
 import {
   StyledVerticalMenuButton,
   StyledVerticalMenuButtonLink,
-} from "@/app/components/NavigationBar";
-import { Button } from "@/app/components/Button";
-import { ThemedLink } from "@/app/components/ThemedLink";
+} from "@/components/feature/sidebar/NavigationBar";
+import { Button } from "@/components/common/Button";
+import { ThemedLink } from "@/components/common/ThemedLink";
 import {
   faBell,
   faCheck,

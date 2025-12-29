@@ -1,6 +1,6 @@
 import Image from "next/image"
 import LisandroBio from "@/markdown/docs/team/lisandroBio.mdx";
-import { blurHashToDataURL } from "@/lib/pixelsToBase64";
+import { blurHashToDataURL } from "@/lib/utils/pixelsToBase64";
 
 const Nikolai = () => {
     return (

@@ -3,10 +3,10 @@ import { faAngleRight, faSliders } from "@fortawesome/free-solid-svg-icons";
 import { Metadata } from "next";
 import NotificationsForm from "@/app/(app)/settings/notifications/NotificationsForm";
 import { redirect } from "next/navigation";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import { ThemedLink } from "@/app/components/ThemedLink";
-import BlockElement from "@/app/components/BlockElement";
-import { Button } from "@/app/components/Button";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { ThemedLink } from "@/components/common/ThemedLink";
+import BlockElement from "@/components/common/BlockElement";
+import { Button } from "@/components/common/Button";
 
 export const metadata: Metadata = {
   title: "Set up your account",

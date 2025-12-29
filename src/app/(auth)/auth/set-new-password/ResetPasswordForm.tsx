@@ -2,11 +2,11 @@
 
 import { faAngleRight, faKey } from "@fortawesome/free-solid-svg-icons";
 import resetPassword from "@/app/actions/auth/resetPassword";
-import Input from "@/app/components/Input";
+import Input from "@/components/common/Input";
 import AuthBackButton from "../AuthBackButton";
-import { Button } from "@/app/components/Button";
+import { Button } from "@/components/common/Button";
 import { useActionState } from "react";
-import handleSubmit from "@/lib/submitWrapper";
+import handleSubmit from "@/lib/utils/submitWrapper";
 
 export default function NewPasswordForm({
   resetKey,

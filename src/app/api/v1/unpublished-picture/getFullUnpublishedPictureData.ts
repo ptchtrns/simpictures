@@ -1,8 +1,8 @@
 "server-only";
 
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
-import pgConnect from "@/lib/pgConnect";
-import CheckAuth from "@/lib/types/CheckAuth";
+import pgConnect from "@/lib/db/pgConnect";
+import CheckAuth from "@/types/CheckAuth";
 
 export default async function getFullUnpublishedPictureData(id: string, user: CheckAuth | null) {
   const client = await pgConnect();

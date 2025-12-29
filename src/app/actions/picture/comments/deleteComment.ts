@@ -1,8 +1,8 @@
 "use server";
 
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import logger from "@/lib/logger";
-import pgConnect from "@/lib/pgConnect";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import logger from "@/lib/services/logger";
+import pgConnect from "@/lib/db/pgConnect";
 
 export default async function deleteComment(commentId: number) {
   const user = await internal_checkAuth();

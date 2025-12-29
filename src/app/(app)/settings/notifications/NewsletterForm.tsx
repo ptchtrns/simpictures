@@ -1,8 +1,8 @@
 "use client";
 
-import FormMessage from "@/app/components/FormMessage";
-import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
-import { Button } from "@/app/components/Button";
+import FormMessage from "@/components/common/FormMessage";
+import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
+import { Button } from "@/components/common/Button";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
 import { useEffect, useState } from "react";
@@ -59,11 +59,7 @@ const NewsletterForm = () => {
   };
 
   if (newsletter === null)
-    return (
-      <div className="my-4">
-        <SmallLoadingAnimationCircle />
-      </div>
-    );
+    return <LoadingAnimationCircle size="sm" className="my-4" />;
 
   return (
     <>

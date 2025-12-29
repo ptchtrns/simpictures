@@ -1,25 +1,25 @@
 import type { Metadata, Viewport } from "next";
 import "../globals.css";
 import { ReactNode, Suspense } from "react";
-import Header from "./components/Header";
+import Header from "@/components/layout/Header";
 import { mulish } from "../fonts";
 
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import { config } from "@fortawesome/fontawesome-svg-core";
 config.autoAddCss = false;
 
-import CookieMessage from "@/app/components/CookieMessage";
-import ThemeWrapper from "../components/ThemeWrapper";
-import NotificationWrapper from "./components/NotificationWrapper";
-import AuthWrapper from "./components/AuthWrapper";
-import UnverifiedMessage from "./components/UnverifiedMessage";
-import Footer from "./components/Footer";
-import ModalWrapper from "../components/ModalWrapper";
-import HeaderSkeleton from "./components/HeaderSkeleton";
-import TopLoadingBar from "../components/TopLoadingBar";
-import MobileNavigation from "./components/MobileNavigation";
-import ChangelogModal from "./components/ChangelogModal";
-import GlobalLoadingWrapper from "./components/GlobalLoadingWrapper";
+import CookieMessage from "@/components/feature/cookie/CookieMessage";
+import ThemeWrapper from "../../components/layout/ThemeWrapper";
+import NotificationWrapper from "../../components/feature/notifications/NotificationWrapper";
+import AuthWrapper from "../../components/feature/auth/AuthWrapper";
+import UnverifiedMessage from "../../components/layout/UnverifiedMessage";
+import Footer from "@/components/layout/Footer";
+import ModalWrapper from "../../components/common/ModalWrapper";
+import HeaderSkeleton from "@/components/layout/HeaderSkeleton";
+import TopLoadingBar from "../../components/layout/TopLoadingBar";
+import MobileNavigation from "@/components/layout/MobileNavigation";
+import ChangelogModal from "@/components/feature/changelog/ChangelogModal";
+import GlobalLoadingWrapper from "../../components/layout/GlobalLoadingWrapper";
 
 export const metadata: Metadata = {
   title: {

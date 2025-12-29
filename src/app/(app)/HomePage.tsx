@@ -1,6 +1,6 @@
 "use client";
 
-import ListPictures from "./components/picture/ListPictures";
+import ListPictures from "@/components/feature/picture/ListPictures";
 import {
   createContext,
   Dispatch,
@@ -10,27 +10,19 @@ import {
   useState,
 } from "react";
 import HomeTabs from "./HomeTabs";
-import { Tab, Tabs } from "../components/Tabs";
+import { Tab, Tabs } from "../../components/common/Tabs";
 import axios from "axios";
-import HighlightedSlider from "./HighlightedSlider";
-import VatsimSlider from "./VatsimSlider";
-import IvaoSlider from "./IvaoSlider";
+import HighlightedSlider from "../../components/feature/highlightedSlider/HighlightedSlider";
+import VatsimSlider from "../../components/feature/eventSliders/VatsimSlider";
+import IvaoSlider from "../../components/feature/eventSliders/IvaoSlider";
 import {
-  scoreIcons,
-  scoreLabels,
   WhereToFlyAirport,
 } from "../types/data/whereToFly";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import HomePageBlog from "./HomePageBlog";
+import HomePageBlog from "../../components/feature/homePageBlog/HomePageBlog";
 import { IvaoEvent } from "../types/data/ivaoEvent";
 import { VatsimEvent } from "../types/data/vatsimEvent";
 import { PartialPost } from "../types/data/blog";
-import { ThemedLink } from "../components/ThemedLink";
-import { SmallLoadingAnimationCircle } from "../components/LoadingAnimation";
-import countryCodeToEmoji from "@/lib/countryCodeToEmoji";
-import Tooltip from "../components/Tooltip";
-import getCountryName from "@/lib/getCountryName";
-import BlockElement from "../components/BlockElement";
+import Where2FlySlider from "../../components/feature/eventSliders/Where2FlySlider";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -87,9 +79,8 @@ const HomePage = () => {
         setVatsimLoading(false);
       }
       try {
-        const response = await fetch("/api/v1/blog");
-        const data = await response.json();
-        setPosts(data.slice(0, 4));
+        const response = await axios.get("/api/v1/blog");
+        setPosts(response.data.slice(0, 4));
       } catch (error) {
         console.error("Failed to fetch Blog:", error);
       } finally {
@@ -197,73 +188,9 @@ const HomePage = () => {
           />
         )}
         {activityTab === "where2fly" && (
-          <BlockElement>
-            <div className="m-4">
-              <div className="w-full flex flex-row justify-between items-center my-4">
-                <h4 className="font-bold">Challenging weather</h4>
-                <span className="block text-right">
-                  Powered by{" "}
-                  <ThemedLink
-                    isExternal
-                    href="https://where2fly.today/"
-                    className="font-bold"
-                  >
-                    Where2Fly
-                  </ThemedLink>
-                </span>
-              </div>
-              <div className="overflow-auto mt-4 flex flex-col gap-2">
-                {!whereToFly && (
-                  <div className="my-2">
-                    <SmallLoadingAnimationCircle />
-                  </div>
-                )}
-                {whereToFly &&
-                  whereToFly.map((airport, idx) => (
-                    <BlockElement
-                      key={idx}
-                      className="py-2 px-3"
-                      bgVariant="alternative"
-                    >
-                      <div>
-                        <Tooltip
-                          content={getCountryName(airport.country)}
-                          position="bottom"
-                        >
-                          <span className="text-xl cursor-default">
-                            {countryCodeToEmoji(airport.country)}
-                          </span>
-                        </Tooltip>
-                        <span className="font-bold ml-2">
-                          {airport.name}&nbsp;&nbsp;
-                        </span>
-                        <span className="text-sp-gray-500 dark:text-sp-gray-400 mr-2">
-                          {airport.icao}
-                        </span>
-                      </div>
-                      <div className="block mt-1">
-                        <div className="inline-flex gap-1">
-                          {airport.scores.map((score) => {
-                            return (
-                              <Tooltip
-                                key={airport + "-" + score}
-                                content={scoreLabels[score]}
-                                position="bottom"
-                              >
-                                <FontAwesomeIcon icon={scoreIcons[score]} />
-                              </Tooltip>
-                            );
-                          })}
-                        </div>
-                        <span className="ml-3 font-mono">
-                          {airport.longestRwyFt}ft
-                        </span>
-                      </div>
-                    </BlockElement>
-                  ))}
-              </div>
-            </div>
-          </BlockElement>
+          <Where2FlySlider
+            airports={whereToFly}
+          />
         )}
       </div>
       <div className="mt-4">

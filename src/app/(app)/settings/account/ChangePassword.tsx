@@ -2,9 +2,9 @@
 
 import { faKey, faFloppyDisk } from "@fortawesome/free-solid-svg-icons";
 import changePassword, { ChangePasswordPayload } from "@/app/actions/user/settings/changePassword";
-import { Button } from "@/app/components/Button";
-import Input from "@/app/components/Input";
-import FormMessage from "@/app/components/FormMessage";
+import { Button } from "@/components/common/Button";
+import Input from "@/components/common/Input";
+import FormMessage from "@/components/common/FormMessage";
 import { useForm } from "react-hook-form";
 
 type ChangePasswordFormInputs = {

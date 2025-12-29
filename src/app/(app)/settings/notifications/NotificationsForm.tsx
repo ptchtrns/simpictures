@@ -1,12 +1,12 @@
 "use client";
 
-import FormMessage from "@/app/components/FormMessage";
-import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
-import Select from "@/app/components/Select";
+import FormMessage from "@/components/common/FormMessage";
+import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
+import Select from "@/components/common/Select";
 import {
   NotificationOptions,
   NotificationOptionSetting,
-} from "@/lib/types/Notification";
+} from "@/types/Notification";
 import axios from "axios";
 import { ChangeEvent, useEffect, useState } from "react";
 
@@ -56,11 +56,7 @@ const NotificationsForm = () => {
   };
 
   if (notificationOptions === null)
-    return (
-      <div className="my-4">
-        <SmallLoadingAnimationCircle />
-      </div>
-    );
+    return <LoadingAnimationCircle size="sm" className="my-4" />;
 
   const createSelectHandler = (field: keyof NotificationOptions) => {
     return (e: ChangeEvent<HTMLSelectElement>) => {

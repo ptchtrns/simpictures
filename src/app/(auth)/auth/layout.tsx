@@ -9,10 +9,10 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import { config } from "@fortawesome/fontawesome-svg-core";
 config.autoAddCss = false;
 
-import CookieMessage from "@/app/components/CookieMessage";
-import TopLoadingBar from "@/app/components/TopLoadingBar";
+import CookieMessage from "@/components/feature/cookie/CookieMessage";
+import TopLoadingBar from "@/components/layout/TopLoadingBar";
 import { mulish } from "@/app/fonts";
-import BlockElement from "@/app/components/BlockElement";
+import BlockElement from "@/components/common/BlockElement";
 
 export const metadata: Metadata = {
   title: {

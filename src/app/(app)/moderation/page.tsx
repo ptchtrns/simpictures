@@ -2,8 +2,8 @@
  * This is the page for member data on member page
  */
 
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import CheckAuth from "@/lib/types/CheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import CheckAuth from "@/types/CheckAuth";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import Loading from "./loading";

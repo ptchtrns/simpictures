@@ -1,13 +1,13 @@
 "use server";
 
 import { z } from "zod";
-import pgConnect from "@/lib/pgConnect";
+import pgConnect from "@/lib/db/pgConnect";
 import { pgComment } from "@/app/types/data/pgComment";
-import logger from "@/lib/logger";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import sendNotification from "@/lib/notificationsControl";
+import logger from "@/lib/services/logger";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import sendNotification from "@/lib/services/notificationsControl";
 import { ApiResponse } from "@/app/types/response";
-import { createErrorResponse, createResponse } from "@/lib/createResponse";
+import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 
 export type CommentPayload = {
   comment: string;

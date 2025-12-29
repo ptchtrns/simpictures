@@ -1,10 +1,10 @@
 "use client";
 
-import { Tab, Tabs } from "@/app/components/Tabs";
+import { Tab, Tabs } from "@/components/common/Tabs";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import SearchBar from "../../components/SearchBar";
-import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
+import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
 
 const FindLayout = ({ children }: { children: ReactNode }) => {
   return (

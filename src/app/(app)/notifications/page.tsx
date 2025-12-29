@@ -1,10 +1,10 @@
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import { redirect } from "next/navigation";
 import NotificationsPage from "./NotificationsPage";
 import { Metadata } from "next";
 import { Suspense } from "react";
-import BlockElement from "@/app/components/BlockElement";
-import SkeletonElement from "@/app/components/SkeletonElement";
+import BlockElement from "@/components/common/BlockElement";
+import SkeletonElement from "@/components/common/SkeletonElement";
 
 // force-dynamic was disabled here for nextjs 16 update
 

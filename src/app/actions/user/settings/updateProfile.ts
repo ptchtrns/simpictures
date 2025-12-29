@@ -1,14 +1,14 @@
 "use server";
 
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import { z } from "zod";
-import pgConnect from "@/lib/pgConnect";
+import pgConnect from "@/lib/db/pgConnect";
 import { File } from "buffer";
-import logger from "@/lib/logger";
-import handleValidationError from "@/lib/handleValidationError";
+import logger from "@/lib/services/logger";
+import handleValidationError from "@/lib/utils/handleValidationError";
 import { PoolClient } from "pg";
-import CheckAuth from "@/lib/types/CheckAuth";
-import { createErrorResponse, createResponse } from "@/lib/createResponse";
+import CheckAuth from "@/types/CheckAuth";
+import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 import { s3Delete, s3Get, s3Upload } from "@/lib/imageProcessing/s3Operations";
 import processImage from "@/lib/imageProcessing/processImage";
 import { Area } from "react-easy-crop";

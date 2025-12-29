@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import pgConnect from "@/lib/pgConnect";
+import pgConnect from "@/lib/db/pgConnect";
 
 export async function GET(req: NextRequest) {
   try {

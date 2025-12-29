@@ -1,7 +1,7 @@
-import discordLogger from "@/lib/discordLogger";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import sendNotification from "@/lib/notificationsControl";
-import pgConnect from "@/lib/pgConnect";
+import discordLogger from "@/lib/services/discordLogger";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import sendNotification from "@/lib/services/notificationsControl";
+import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(

@@ -1,7 +1,7 @@
 import SignInForm from "./SignInForm";
 import { redirect } from "next/navigation";
 import { Metadata } from "next";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 
 export const metadata: Metadata = {
   title: "Log in",

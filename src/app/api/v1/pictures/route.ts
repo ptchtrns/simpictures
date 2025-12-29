@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import pgConnect from "@/lib/pgConnect";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import pgConnect from "@/lib/db/pgConnect";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 
 type PicturesFilter = {
   id?: number;

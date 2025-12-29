@@ -1,7 +1,7 @@
 import "server-only";
 
-import dbConnect from "@/lib/dbConnect";
-import pgConnect from "@/lib/pgConnect";
+import dbConnect from "@/lib/db/dbConnect";
+import pgConnect from "@/lib/db/pgConnect";
 import { pgUser } from "@/app/types/data/pgUser";
 
 export async function getUserData({

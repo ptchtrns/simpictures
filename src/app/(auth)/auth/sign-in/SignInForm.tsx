@@ -14,15 +14,15 @@ import {
   faKey,
   faRightToBracket,
 } from "@fortawesome/free-solid-svg-icons";
-import Input from "@/app/components/Input";
-import { ThemedLink } from "@/app/components/ThemedLink";
+import Input from "@/components/common/Input";
+import { ThemedLink } from "@/components/common/ThemedLink";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
-import FormMessage from "@/app/components/FormMessage";
+import FormMessage from "@/components/common/FormMessage";
 import { useSearchParams } from "next/navigation";
 import AuthBackButton from "../AuthBackButton";
-import { Button } from "@/app/components/Button";
+import { Button } from "@/components/common/Button";
 import { useRouter } from "next/navigation";
-import handleSubmit from "@/lib/submitWrapper";
+import handleSubmit from "@/lib/utils/submitWrapper";
 
 const initialState = {
   message: "",

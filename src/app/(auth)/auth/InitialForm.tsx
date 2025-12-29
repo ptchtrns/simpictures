@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@/app/components/Button";
-import Input from "@/app/components/Input";
+import { Button } from "@/components/common/Button";
+import Input from "@/components/common/Input";
 import {
   faRightToBracket,
   faUser,

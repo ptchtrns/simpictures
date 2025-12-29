@@ -1,13 +1,13 @@
-import ListPictures from "../../components/picture/ListPictures";
-import { getRatioInfo, RatioString } from "@/lib/imageProcessing/imageSizes";
+import ListPictures from "@/components/feature/picture/ListPictures";
+import { getRatioInfo, RatioString } from "@/constants/imageSizes";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
-import pgConnect from "@/lib/pgConnect";
-import locationPrefixConverter from "@/lib/locationPrefixConverter";
+import pgConnect from "@/lib/db/pgConnect";
+import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import getFullPictureData from "@/app/api/v1/picture/getFullPictureData";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import PictureSkeleton from "../../components/picture/PictureSkeleton";
-import BlockElement from "@/app/components/BlockElement";
+import PictureSkeleton from "@/components/feature/picture/PictureSkeleton";
+import BlockElement from "@/components/common/BlockElement";
 
 export async function generateMetadata({
   params,
@@ -44,12 +44,12 @@ export async function generateMetadata({
     keywords.push(picture.aircraft_registration);
   picture.addons.forEach((addon) => keywords.push(addon.name));
   return {
-    title: `${picture.aircraft_registration || picture.aircraft_code} ${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ?? picture.location_string}`,
+    title: `${picture.aircraft_registration || picture.aircraft_code} ${locationTypeConverter(picture.location_prefix)} ${picture.location_airport_icao ?? picture.location_string}`,
     author: picture.user_username,
     description: picture.description,
     keywords: keywords,
     openGraph: {
-      title: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
+      title: `${locationTypeConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
       description: picture.description,
       url: "https://simpictures.com/picture/" + picture.id, // Replace with the actual URL
       images: [
@@ -58,7 +58,7 @@ export async function generateMetadata({
           type: "image/jpeg",
           width: getRatioInfo(picture.aspect_ratio as RatioString).sizes.full.width,
           height: getRatioInfo(picture.aspect_ratio as RatioString).sizes.full.height,
-          alt: `${locationPrefixConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
+          alt: `${locationTypeConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
         },
       ],
       siteName: "SimPictures",

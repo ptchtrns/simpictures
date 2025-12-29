@@ -1,10 +1,10 @@
 import { useCallback, useContext, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGrip, faGripLines } from "@fortawesome/free-solid-svg-icons";
-import { Tab, Tabs } from "@/app/components/Tabs";
+import { Tab, Tabs } from "@/components/common/Tabs";
 import { MemberTabsContext } from "./Member";
-import useSticky from "@/lib/useSticky";
-import { ThemeContext } from "@/app/components/ThemeWrapper";
+import useSticky from "@/hooks/useSticky";
+import { ThemeContext } from "@/components/layout/ThemeWrapper";
 
 const MemberTabs = () => {
   const {

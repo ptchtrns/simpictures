@@ -14,15 +14,15 @@ import {
   faEnvelope,
   faUserPlus,
 } from "@fortawesome/free-solid-svg-icons";
-import Input from "@/app/components/Input";
-import Checkbox from "@/app/components/Checkbox";
-import FormMessage from "@/app/components/FormMessage";
+import Input from "@/components/common/Input";
+import Checkbox from "@/components/common/Checkbox";
+import FormMessage from "@/components/common/FormMessage";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { useSearchParams } from "next/navigation";
-import { Button } from "@/app/components/Button";
+import { Button } from "@/components/common/Button";
 import AuthBackButton from "../AuthBackButton";
-import { ThemedLink } from "@/app/components/ThemedLink";
-import handleSubmit from "@/lib/submitWrapper";
+import { ThemedLink } from "@/components/common/ThemedLink";
+import handleSubmit from "@/lib/utils/submitWrapper";
 
 const initialState = {
   username: "",

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import getFullUnpublishedPictureData from "./getFullUnpublishedPictureData";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import CheckAuth from "@/lib/types/CheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import CheckAuth from "@/types/CheckAuth";
 
 export async function GET(req: NextRequest) {
   try {

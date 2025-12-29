@@ -1,6 +1,6 @@
 import "server-only";
 import { RekognitionClient, DetectModerationLabelsCommand } from "@aws-sdk/client-rekognition";
-import logger from "../logger";
+import logger from "../services/logger";
 
 function getRekognitionClient(): RekognitionClient {
   const region = "eu-central-1";

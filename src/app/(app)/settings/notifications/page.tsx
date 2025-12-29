@@ -1,8 +1,8 @@
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import { redirect } from "next/navigation";
 import NotificationsForm from "./NotificationsForm";
 import NewsletterForm from "./NewsletterForm";
-import BlockElement from "@/app/components/BlockElement";
+import BlockElement from "@/components/common/BlockElement";
 
 const page = async () => {
   const user = await internal_checkAuth();

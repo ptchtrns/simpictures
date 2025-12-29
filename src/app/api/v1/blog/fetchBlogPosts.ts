@@ -1,7 +1,7 @@
 import "server-only";
 
 import { PartialPost } from "@/app/types/data/blog";
-import pgConnect from "@/lib/pgConnect";
+import pgConnect from "@/lib/db/pgConnect";
 
 export default async function fetchBlogPosts(
   excludedUuid: string,

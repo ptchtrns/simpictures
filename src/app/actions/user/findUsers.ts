@@ -1,6 +1,6 @@
 "use server";
 
-import pgConnect from "@/lib/pgConnect";
+import pgConnect from "@/lib/db/pgConnect";
 
 export async function findUsers(q: string) {
   const client = await pgConnect();

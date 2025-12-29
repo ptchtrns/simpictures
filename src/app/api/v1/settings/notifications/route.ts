@@ -1,5 +1,5 @@
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import pgConnect from "@/lib/pgConnect";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET() {

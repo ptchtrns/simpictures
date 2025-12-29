@@ -1,7 +1,7 @@
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import logger from "@/lib/logger";
-import sendNotification from "@/lib/notificationsControl";
-import pgConnect from "@/lib/pgConnect";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import logger from "@/lib/services/logger";
+import sendNotification from "@/lib/services/notificationsControl";
+import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(

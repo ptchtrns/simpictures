@@ -26,17 +26,17 @@ import {
   faPen,
 } from "@fortawesome/free-solid-svg-icons";
 import { updateProfile, UpdateProfileFormInputs, UpdateProfilePayload } from "@/app/actions/user/settings/updateProfile";
-import Textarea from "@/app/components/Textarea";
-import Input from "@/app/components/Input";
-import ThemedReactAsyncSelect from "@/app/components/ThemedReactAsyncSelect";
-import { Button } from "@/app/components/Button";
+import Textarea from "@/components/common/Textarea";
+import Input from "@/components/common/Input";
+import ThemedReactAsyncSelect from "@/components/common/ThemedReactAsyncSelect";
+import { Button } from "@/components/common/Button";
 import { pgUser } from "@/app/types/data/pgUser";
-import Modal from "@/app/components/Modal";
-import BlockElement from "@/app/components/BlockElement";
-import { getBannerUrlByUuid, isBannerColor, pfpUrl } from "@/lib/profileImages";
-import { RoundedButton } from "@/app/components/RoundedButton";
-import useClickOutside from "@/lib/useClickOutside";
-import FormMessage from "@/app/components/FormMessage";
+import Modal from "@/components/common/Modal";
+import BlockElement from "@/components/common/BlockElement";
+import { getBannerUrlByUuid, isBannerColor, pfpUrl } from "@/lib/utils/profileImages";
+import { RoundedButton } from "@/components/common/RoundedButton";
+import useClickOutside from "@/hooks/useClickOutside";
+import FormMessage from "@/components/common/FormMessage";
 import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
 
 // Normalize text for comparison in textarea

@@ -2,7 +2,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faKey, faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import { Metadata } from "next";
 import AuthBackButton from "../../AuthBackButton";
-import { Button } from "@/app/components/Button";
+import { Button } from "@/components/common/Button";
 
 export const metadata: Metadata = {
   title: "Password changed",

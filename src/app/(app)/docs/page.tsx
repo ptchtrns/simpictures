@@ -1,4 +1,4 @@
-import { ThemedLink } from "@/app/components/ThemedLink";
+import { ThemedLink } from "@/components/common/ThemedLink";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

@@ -3,10 +3,10 @@
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
-import pgConnect from "@/lib/pgConnect";
-import setPassword from "@/lib/setPassword";
-import resetFields from "@/lib/resetFields";
-import handleValidationError from "@/lib/handleValidationError";
+import pgConnect from "@/lib/db/pgConnect";
+import setPassword from "@/lib/services/setPassword";
+import resetFields from "@/lib/utils/resetFields";
+import handleValidationError from "@/lib/utils/handleValidationError";
 
 export default async function resetPassword(
   prevState: {

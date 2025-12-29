@@ -20,20 +20,20 @@ import {
   faPlus,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
-import { Button } from "@/app/components/Button";
+import { Button } from "@/components/common/Button";
 import { uploadPicture, UploadPictureFormInputs, UploadPicturePayload } from "@/app/actions/picture/manage/uploadPicture";
 import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
-import Select from "@/app/components/Select";
-import Slider from "@/app/components/Slider";
-import { ThemedLink } from "@/app/components/ThemedLink";
+import Select from "@/components/common/Select";
+import Slider from "@/components/common/Slider";
+import { ThemedLink } from "@/components/common/ThemedLink";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
-import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
-import BlockElement from "@/app/components/BlockElement";
+import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
+import BlockElement from "@/components/common/BlockElement";
 import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
 import { Area } from "react-easy-crop";
 import { Control, FieldErrors, useForm, UseFormGetValues, UseFormRegister, UseFormSetValue, UseFormTrigger, UseFormWatch } from "react-hook-form";
-import { getRatioInfo, RatioString } from "@/lib/imageProcessing/imageSizes";
+import { getRatioInfo, RatioString } from "@/constants/imageSizes";
 
 const RATIOS: RatioString[] = ["3/2", "16/10", "16/9", "64/27"];
 

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import FindMembers from "./FindMembers";
-import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
+import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
 
 const Page = () => {
   return (

@@ -1,21 +1,21 @@
 "use server";
 
 import sharp from "sharp";
-import getDistanceBetweenAirports from "../../../../lib/distance";
+import getDistanceBetweenAirports from "../../../../lib/services/distance";
 import { encode } from "blurhash";
 import { z } from "zod";
-import pgConnect from "@/lib/pgConnect";
-import logger from "@/lib/logger";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import handleValidationError from "@/lib/handleValidationError";
+import pgConnect from "@/lib/db/pgConnect";
+import logger from "@/lib/services/logger";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import handleValidationError from "@/lib/utils/handleValidationError";
 import { analyzeImageForModeration } from "@/lib/imageProcessing/rekognitionControl";
-import getAccentColor from "@/lib/getAccentColor";
-import discordLogger from "@/lib/discordLogger";
+import getAccentColor from "@/lib/imageProcessing/getAccentColor";
+import discordLogger from "@/lib/services/discordLogger";
 import axios from "axios";
-import { createErrorResponse, createResponse } from "@/lib/createResponse";
+import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 import { s3Delete, s3Get, s3Upload } from "@/lib/imageProcessing/s3Operations";
-import locationPrefixOptionsArray from "@/lib/locationPrefixOptionsArray";
-import { getRatioInfo } from "@/lib/imageProcessing/imageSizes";
+import locationTypes from "@/constants/locationTypes";
+import { getRatioInfo } from "@/constants/imageSizes";
 import { Area } from "react-easy-crop";
 
 export type UploadPictureFormInputs = {
@@ -173,7 +173,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         message: "Block time must be exactly 4 digits long (0-9)",
       }),
       locationType: z.enum(
-        locationPrefixOptionsArray.map(item => item.value),
+        locationTypes.map(item => item.value),
         { message: "Location type is incorrect" },
       ),
       locationAirport: z.number().nullish(),

@@ -1,20 +1,20 @@
-import { pfpWithPreview } from "@/lib/profileImages";
+import { pfpWithPreview } from "@/lib/utils/profileImages";
 import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { readingTime } from "reading-time-estimator";
-import { Button } from "@/app/components/Button";
-import SocialMedia from "@/app/components/SocialMedia";
+import { Button } from "@/components/common/Button";
+import SocialMedia from "@/components/layout/SocialMedia";
 import { PartialPost, Post } from "@/app/types/data/blog";
 import fetchBlogPost from "@/app/api/v1/blog/[slug]/fetchBlogPost";
 import { notFound } from "next/navigation";
 import fetchBlogPosts from "@/app/api/v1/blog/fetchBlogPosts";
 import { MDXRemote, MDXRemoteOptions } from "next-mdx-remote-client/rsc";
-import { CustomMDXComponents } from "../../CustomMDXComponents";
+import { CustomMDXComponents } from "@/components/feature/mdx/CustomMDXComponents";
 import rehypeSlug from "rehype-slug";
 import { Suspense } from "react";
 import Loading from "../loading";
-import { LabelDiv } from "@/app/components/Label";
+import { LabelDiv } from "@/components/common/Label";
 
 export async function generateMetadata({
   params,

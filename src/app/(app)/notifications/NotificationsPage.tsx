@@ -1,21 +1,21 @@
 "use client";
 
 import { useContext, useState } from "react";
-import { NotificationContext } from "../components/NotificationWrapper";
+import { NotificationContext } from "../../../components/feature/notifications/NotificationWrapper";
 import Link from "next/link";
 import { faEye, faGear } from "@fortawesome/free-solid-svg-icons";
-import { displayDate } from "@/lib/displayDate";
+import { displayDate } from "@/lib/utils/displayDate";
 import Image from "next/image";
 import {
   RoundedButton,
   RoundedButtonDiv,
-} from "@/app/components/RoundedButton";
+} from "@/components/common/RoundedButton";
 import { useRouter } from "next/navigation";
 import axios from "axios";
-import { SmallLoadingAnimationCircle } from "@/app/components/LoadingAnimation";
-import { Notification } from "@/lib/types/Notification";
-import BlockElement from "@/app/components/BlockElement";
-import SkeletonElement from "@/app/components/SkeletonElement";
+import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
+import { Notification } from "@/types/Notification";
+import BlockElement from "@/components/common/BlockElement";
+import SkeletonElement from "@/components/common/SkeletonElement";
 
 export function NotificationImage({ image }: { image: string }) {
   const createFallbackImage = (
@@ -103,7 +103,7 @@ const NotificationsPage = () => {
           {!notificationsReadPending ? (
             <RoundedButton icon={faEye} contrast />
           ) : (
-            <SmallLoadingAnimationCircle />
+            <LoadingAnimationCircle size="sm" />
           )}
           <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
             Read all

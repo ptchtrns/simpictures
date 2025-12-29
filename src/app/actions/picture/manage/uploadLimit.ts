@@ -1,7 +1,7 @@
 "use server";
 
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import pgConnect from "@/lib/pgConnect";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import pgConnect from "@/lib/db/pgConnect";
 
 export default async function uploadLimit(): Promise<{ current: number; limit: number; }> {
   const user = await internal_checkAuth();

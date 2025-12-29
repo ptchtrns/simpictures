@@ -4,17 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { PartialPost } from "@/app/types/data/blog";
 import { useEffect, useState } from "react";
-import SkeletonElement from "@/app/components/SkeletonElement";
-import { LabelDiv } from "@/app/components/Label";
+import SkeletonElement from "@/components/common/SkeletonElement";
+import { LabelDiv } from "@/components/common/Label";
+import axios from "axios";
 
 const BlogPost = () => {
   const [articles, setArticles] = useState<PartialPost[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const fetchArticles = async () => {
-      const response = await fetch("/api/v1/blog");
-      const data: PartialPost[] = await response.json();
-      setArticles(data);
+      const response = await axios.get("/api/v1/blog");
+      setArticles(response.data);
       setLoading(false);
     };
     fetchArticles();

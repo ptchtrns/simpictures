@@ -4,21 +4,21 @@ import {
   getBannerUrlByUuid,
   isBannerColor,
   pfpWithPreview,
-} from "@/lib/profileImages";
-import ListPictures from "../../components/picture/ListPictures";
-import { displayDate } from "@/lib/displayDate";
-import ReadMore from "@/app/components/ReadMore";
-import SanitizeContent from "@/app/components/SanitizeContent";
+} from "@/lib/utils/profileImages";
+import ListPictures from "@/components/feature/picture/ListPictures";
+import { displayDate } from "@/lib/utils/displayDate";
+import ReadMore from "@/components/common/ReadMore";
+import SanitizeContent from "@/components/common/SanitizeContent";
 import Image from "next/image";
-import { blurHashToDataURL } from "@/lib/pixelsToBase64";
+import { blurHashToDataURL } from "@/lib/utils/pixelsToBase64";
 import { faEllipsis, faPen, faShare } from "@fortawesome/free-solid-svg-icons";
 import {
   RoundedButton,
   RoundedButtonDiv,
-} from "@/app/components/RoundedButton";
+} from "@/components/common/RoundedButton";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { Button } from "@/app/components/Button";
-import Modal from "@/app/components/Modal";
+import { Button } from "@/components/common/Button";
+import Modal from "@/components/common/Modal";
 import {
   createContext,
   Dispatch,
@@ -29,13 +29,13 @@ import {
   useState,
 } from "react";
 import { pgUser } from "@/app/types/data/pgUser";
-import ShareLinkComponent from "@/app/components/ShareLinkComponent";
+import ShareLinkComponent from "@/components/common/ShareLinkComponent";
 import MemberTabs from "./MemberTabs";
-import { AuthContext } from "../../components/AuthWrapper";
+import { AuthContext } from "../../../../components/feature/auth/AuthWrapper";
 import Link from "next/link";
-import { StyledDropdownMenuButtonOption, StyledDropdownMenuLinkOption, StyledDropwdownMenu } from "@/app/components/Dropdown";
-import useClickOutside from "@/lib/useClickOutside";
-import BlockElement from "@/app/components/BlockElement";
+import { StyledDropdownMenuButtonOption, StyledDropdownMenuLinkOption, StyledDropwdownMenu } from "@/components/common/Dropdown";
+import useClickOutside from "@/hooks/useClickOutside";
+import BlockElement from "@/components/common/BlockElement";
 
 export const MemberTabsContext = createContext<{
   listOption: "newest" | "highlighted" | "unpublished";

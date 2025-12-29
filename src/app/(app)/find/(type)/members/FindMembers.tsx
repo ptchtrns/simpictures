@@ -1,6 +1,6 @@
 "use client";
 
-import ListUsers from "@/app/(app)/components/user/ListUsers";
+import ListUsers from "@/components/feature/search/ListUsers";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect } from "react";
 

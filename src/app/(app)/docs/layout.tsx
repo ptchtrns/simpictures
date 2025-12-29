@@ -1,9 +1,9 @@
 "use client";
 
-import MenuViewContent from "@/app/components/MenuViewContent";
-import MenuViewList from "@/app/components/MenuViewList";
-import MenuViewWrapper from "@/app/components/MenuViewWrapper";
-import { StyledVerticalMenuButtonLink } from "@/app/components/NavigationBar";
+import MenuViewContent from "@/components/feature/sidebar/MenuViewContent";
+import MenuViewList from "@/components/feature/sidebar/MenuViewList";
+import MenuViewWrapper from "@/components/feature/sidebar/MenuViewWrapper";
+import { StyledVerticalMenuButtonLink } from "@/components/feature/sidebar/NavigationBar";
 import {
   faBook,
   faCloud,

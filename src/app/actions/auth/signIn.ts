@@ -1,17 +1,18 @@
 "use server";
 
-import dbConnect from "@/lib/dbConnect";
-import { createNewSession } from "../../../lib/createNewSession";
+import dbConnect from "@/lib/db/dbConnect";
+import { createNewSession } from "../../../lib/services/createNewSession";
 import { z } from "zod";
 import { headers } from "next/headers";
-import pgConnect from "@/lib/pgConnect";
-import resetFields from "@/lib/resetFields";
+import pgConnect from "@/lib/db/pgConnect";
+import resetFields from "@/lib/utils/resetFields";
 import { verify } from "hcaptcha";
-import logger from "@/lib/logger";
+import logger from "@/lib/services/logger";
 import bcrypt from "bcryptjs";
 import { get } from "@vercel/edge-config";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import handleValidationError from "@/lib/handleValidationError";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import handleValidationError from "@/lib/utils/handleValidationError";
+import axios from "axios";
 
 /**
  *
@@ -65,9 +66,7 @@ export async function signIn(
 
     const ip = headersList.get("x-forwarded-for") || "121.0.0.1";
 
-    const userData = await fetch("http://ip-api.com/json/" + ip);
-
-    const userDataResult = await userData.json();
+    const userDataResult = (await axios.get("http://ip-api.com/json/" + ip)).data;
 
     const location = userDataResult.city + ", " + userDataResult.country;
 

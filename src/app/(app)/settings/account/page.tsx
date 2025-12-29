@@ -5,12 +5,12 @@
 import { redirect } from "next/navigation";
 import ChangePassword from "./ChangePassword";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
-import Input from "@/app/components/Input";
+import Input from "@/components/common/Input";
 import Actions from "./Actions";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import CheckAuth from "@/lib/types/CheckAuth";
-import pgConnect from "@/lib/pgConnect";
-import BlockElement from "@/app/components/BlockElement";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import CheckAuth from "@/types/CheckAuth";
+import pgConnect from "@/lib/db/pgConnect";
+import BlockElement from "@/components/common/BlockElement";
 
 export default async function Page() {
   const client = await pgConnect();

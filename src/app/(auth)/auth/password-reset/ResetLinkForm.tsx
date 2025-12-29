@@ -2,13 +2,13 @@
 
 import sendResetLink from "@/app/actions/auth/sendResetLink";
 import { faAngleRight, faEnvelope } from "@fortawesome/free-solid-svg-icons";
-import Input from "@/app/components/Input";
-import FormMessage from "@/app/components/FormMessage";
+import Input from "@/components/common/Input";
+import FormMessage from "@/components/common/FormMessage";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { useActionState, useEffect, useRef } from "react";
 import AuthBackButton from "../AuthBackButton";
-import handleSubmit from "@/lib/submitWrapper";
-import { Button } from "@/app/components/Button";
+import handleSubmit from "@/lib/utils/submitWrapper";
+import { Button } from "@/components/common/Button";
 
 export default function ResetLinkForm() {
   const initialState = {

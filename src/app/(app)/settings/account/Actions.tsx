@@ -1,9 +1,9 @@
 "use client";
 
 import { signOutAll } from "@/app/actions/auth/signOutAll";
-import Modal from "@/app/components/Modal";
-import { Button } from "@/app/components/Button";
-import { ThemedLink } from "@/app/components/ThemedLink";
+import Modal from "@/components/common/Modal";
+import { Button } from "@/components/common/Button";
+import { ThemedLink } from "@/components/common/ThemedLink";
 import {
   faCheck,
   faRightFromBracket,

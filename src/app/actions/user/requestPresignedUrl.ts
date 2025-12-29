@@ -1,12 +1,12 @@
 "use server";
 
-import pgConnect from "@/lib/pgConnect";
+import pgConnect from "@/lib/db/pgConnect";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import { S3Client } from "@aws-sdk/client-s3";
 import { v4 as uuidv4 } from "uuid";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import { ApiResponse } from "@/app/types/response";
-import { createErrorResponse, createResponse } from "@/lib/createResponse";
+import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 
 /**
  * Generate and return image uuid name and with presignedurl

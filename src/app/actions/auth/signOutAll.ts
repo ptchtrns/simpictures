@@ -3,9 +3,9 @@
 import { cookies } from "next/headers";
 import * as jose from "jose";
 import { redirect } from "next/navigation";
-import pgConnect from "@/lib/pgConnect";
-import logger from "@/lib/logger";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
+import pgConnect from "@/lib/db/pgConnect";
+import logger from "@/lib/services/logger";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 
 export async function signOutAll() {
   const client = await pgConnect();

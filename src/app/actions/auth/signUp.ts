@@ -1,21 +1,21 @@
 "use server";
 
-import dbConnect from "@/lib/dbConnect";
+import dbConnect from "@/lib/db/dbConnect";
 import { v4 as uuidv4 } from "uuid";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createNewSession } from "../../../lib/createNewSession";
+import { createNewSession } from "../../../lib/services/createNewSession";
 import { headers } from "next/headers";
-import { sendConfirmEmailLink } from "@/lib/emailControl";
-import pgConnect from "@/lib/pgConnect";
-import resetFields from "@/lib/resetFields";
+import { sendConfirmEmailLink } from "@/lib/services/emailControl";
+import pgConnect from "@/lib/db/pgConnect";
+import resetFields from "@/lib/utils/resetFields";
 import { verify } from "hcaptcha";
-import logger from "@/lib/logger";
-import setPassword from "@/lib/setPassword";
+import logger from "@/lib/services/logger";
+import setPassword from "@/lib/services/setPassword";
 import { get } from "@vercel/edge-config";
-import { internal_checkAuth } from "@/lib/internalCheckAuth";
-import handleValidationError from "@/lib/handleValidationError";
-import discordLogger from "@/lib/discordLogger";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import handleValidationError from "@/lib/utils/handleValidationError";
+import discordLogger from "@/lib/services/discordLogger";
 
 /**
  *

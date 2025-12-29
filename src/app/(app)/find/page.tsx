@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import Find from "./Find";
-import { LoadingAnimationCircle } from "@/app/components/LoadingAnimation";
+import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
 
 export default function Page() {
   return (

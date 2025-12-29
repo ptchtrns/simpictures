@@ -1,7 +1,7 @@
 "use client";
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/app/components/Accordion";
-import { ThemedLink } from "@/app/components/ThemedLink";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/common/Accordion";
+import { ThemedLink } from "@/components/common/ThemedLink";
 
 export default function FAQ() {
   return (
