@@ -18,48 +18,24 @@ import locationTypes from "@/constants/locationTypes";
 import { getRatioInfo } from "@/constants/imageSizes";
 import { Area } from "react-easy-crop";
 
-export type UploadPictureFormInputs = {
-  image: string;
-  flightsim: {
-    value: string;
-    label: string;
-  } | null;
-  aircraftReg: string;
-  airline: {
-    value: string;
-    label: string;
-  } | null;
-  departure: {
-    value: string;
-    label: string;
-  } | null;
-  arrival: {
-    value: string;
-    label: string;
-  } | null;
-  aircraft: {
-    value: string;
-    label: string;
-  } | null;
-  flightNumber: string;
-  callsign: string;
-  blockTime: string;
-  locationType: {
-    value: string;
-    label: string;
-  } | null;
-  locationAirport: {
-    value: string;
-    label: string;
-  } | null;
-  customLocation: string;
-  addons: {
-    value: string;
-    label: string;
-  }[];
-  description: string;
-  license: "CC BY-ND 4.0" | "All Rights Reserved" | "";
-}
+const allowedFields = [
+  "image",
+  "flightsim",
+  "aircraftReg",
+  "airline",
+  "departure",
+  "arrival",
+  "aircraft",
+  "flightNumber",
+  "callsign",
+  "blockTime",
+  "locationType",
+  "locationAirport",
+  "customLocation",
+  "addons",
+  "description",
+  "license",
+] as const; // preserves string literal types
 
 export type UploadPicturePayload = {
   imageUuid: string;
@@ -252,8 +228,9 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     });
 
     if(!validation.success) {
-      await s3Delete("simpictures-temp", imageUuid)
-      return createErrorResponse(undefined, handleValidationError(validation.error, {} as UploadPictureFormInputs));
+      await s3Delete("simpictures-temp", imageUuid);
+      const { root, fieldErrors } = handleValidationError(validation.error, allowedFields);
+      return createErrorResponse(root, fieldErrors);
     }
 
     const distance: number =

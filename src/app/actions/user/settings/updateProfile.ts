@@ -114,15 +114,12 @@ export type UpdateProfilePayload = {
   homeAirportId: number | null;
 };
 
-export type UpdateProfileFormInputs = {
-  images: string;
-  quickBio: string;
-  bio: string;
-  homeAirportId: {
-    value: string;
-    label: string;
-  };
-}
+const allowedFields = [
+  "images",
+  "quickBio",
+  "bio",
+  "homeAirport",
+] as const; // preserves string literal types
 
 export async function updateProfile(
   payload: UpdateProfilePayload,
@@ -316,7 +313,8 @@ export async function updateProfile(
     });
 
     if(!parseResult.success) {
-      return createErrorResponse(undefined, handleValidationError(parseResult.error, {} as UpdateProfileFormInputs));
+      const { root, fieldErrors } = handleValidationError(parseResult.error, allowedFields);
+      return createErrorResponse(root, fieldErrors);
     }
 
     // saving to database

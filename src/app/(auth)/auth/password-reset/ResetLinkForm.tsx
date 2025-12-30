@@ -1,34 +1,44 @@
 "use client";
 
-import sendResetLink from "@/app/actions/auth/sendResetLink";
+import sendResetLink, { ResetLinkPayload } from "@/app/actions/auth/sendResetLink";
 import { faAngleRight, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import Input from "@/components/common/Input";
 import FormMessage from "@/components/common/FormMessage";
-import HCaptcha from "@hcaptcha/react-hcaptcha";
-import { useActionState, useEffect, useRef } from "react";
 import AuthBackButton from "../AuthBackButton";
-import handleSubmit from "@/lib/utils/submitWrapper";
 import { Button } from "@/components/common/Button";
+import { useForm } from "react-hook-form";
+
+type ResetLinkFormInputs = {
+  email: string,
+}
 
 export default function ResetLinkForm() {
-  const initialState = {
-    email: "",
-    captcha: "",
-    result: "",
-  };
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<ResetLinkFormInputs>();
 
-  const [state, formAction, isPending] = useActionState(
-    sendResetLink,
-    initialState,
-  );
+  const onSubmit = async (data: ResetLinkFormInputs) => {
+    const payload: ResetLinkPayload = {
+      email: data.email,
+    };
 
-  const hcaptchaRef = useRef<HCaptcha>(null);
+    const response = await sendResetLink(payload);
 
-  useEffect(() => {
-    if (hcaptchaRef.current) {
-      hcaptchaRef.current.resetCaptcha();
+    if (response.fieldErrors) {
+      Object.entries(response.fieldErrors).forEach(([field, message]) => {
+        if (field) {
+          setError(field as keyof ResetLinkFormInputs, {
+            type: "server",
+            message: message as string,
+          });
+        }
+      });
+      return;
     }
-  }, [state]);
+
+    if (!response.success) {
+      setError("root", { type: "server", message: response.message });
+      return;
+    }
+  };
 
   return (
     <>
@@ -38,9 +48,7 @@ export default function ResetLinkForm() {
         You will get a link on your email to reset your password.
       </span>
       <form
-        onSubmit={(e) => {
-          handleSubmit(e, formAction);
-        }}
+        onSubmit={(e) => handleSubmit(onSubmit)(e)}
       >
         <div className="mt-2">
           <Input
@@ -48,39 +56,21 @@ export default function ResetLinkForm() {
             type="text"
             placeholder="E-mail"
             id="email"
-            name="email"
-            required={true}
+            { ...register("email", { required: "E-mail is required", maxLength: 100 }) }
             maxLength={100}
-            message={state?.email}
+            message={errors.email?.message}
             label="E-mail"
           />
         </div>
-        <div className="mb-4">
-          <label className="block mb-2">
-            Confirm you are human<span className="dark:text-sp-red-400 text-sp-red-400">*</span>
-          </label>
-          <HCaptcha
-            sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
-            ref={hcaptchaRef}
-          />
-          <FormMessage>{state.captcha}</FormMessage>
-        </div>
-        <div>
-          <Button
-            icon={faAngleRight}
-            text={isPending ? "Loading..." : "Reset"}
-            variant="blue"
-            className="w-full"
-            submit
-            disabled={isPending}
-          />
-        </div>
-
-        <div>
-          <p aria-live="polite" className="text-sp-red-400">
-            {state?.result}
-          </p>
-        </div>
+        <Button
+          icon={faAngleRight}
+          text={isSubmitting ? "Loading..." : "Reset"}
+          variant="blue"
+          className="w-full"
+          submit
+          disabled={isSubmitting}
+        />
+        { errors.root && <FormMessage>{errors.root.message}</FormMessage> }
       </form>
     </>
   );

@@ -36,7 +36,7 @@ import Input from "@/components/common/Input";
 import ThemedReactAsyncSelect from "@/components/common/ThemedReactAsyncSelect";
 import Textarea from "@/components/common/Textarea";
 import { Button } from "@/components/common/Button";
-import submission, { SubmissionFormInputs, SubmissionPayload } from "@/app/actions/moderation/submission";
+import submission, { SubmissionPayload } from "@/app/actions/moderation/submission";
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import { pfpWithPreview } from "@/lib/utils/profileImages";
 import { displayDate } from "@/lib/utils/displayDate";
@@ -54,6 +54,47 @@ import { twMerge } from "tailwind-merge";
 import clsx from "clsx";
 import FormGroup from "@/components/common/FormGroup";
 
+type SubmissionFormInputs = {
+  picture: number;
+  aircraft: {
+    value: string;
+    label: string;
+  };
+  aircraftReg: string;
+  airline?: {
+    value: string;
+    label: string;
+  } | null;
+  departure: {
+    value: string;
+    label: string;
+  } | null;
+  arrival: {
+    value: string;
+    label: string;
+  } | null;
+  flightNumber?: string;
+  callsign: string;
+  blockTime: string;
+  locationType: {
+    value: string;
+    label: string;
+  };
+  locationAirport: {
+    value: string;
+    label: string;
+  } | null;
+  customLocation: string;
+  description: string;
+  addons: {
+    value: string;
+    label: string;
+  }[];
+  screenerNotes: string;
+  rejectionReason: string;
+  action: string;
+};
+
 export default function SubmissionPictureView({
   id,
 }: {
@@ -63,7 +104,7 @@ export default function SubmissionPictureView({
   const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
   const [previewHash, setPreviewHash] = useState<string>("");
 
-  const { register, trigger, handleSubmit, setError, getValues, control, reset, formState: { errors } } = useForm<SubmissionFormInputs>();
+  const { register, trigger, handleSubmit, setError, getValues, clearErrors, control, reset, formState: { errors, isSubmitSuccessful, isSubmitting } } = useForm<SubmissionFormInputs>();
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -96,12 +137,17 @@ export default function SubmissionPictureView({
     if (response.fieldErrors) {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
         if (field) {
-          setError(field as keyof SubmissionFormInputs, { // SubmissionFormInputs and UploadFormInputs may conflict
+          setError(field as keyof SubmissionFormInputs, {
             type: "server",
             message: message as string,
           });
         }
       });
+      return;
+    }
+
+    if (!response.success) {
+      setError("root", { type: "server", message: response.message });
       return;
     }
   };
@@ -206,7 +252,6 @@ export default function SubmissionPictureView({
           });
         }
       });
-      console.log(dataFetch);
       setLoading(false);
     };
     
@@ -459,7 +504,10 @@ export default function SubmissionPictureView({
                               icon={faPlane}
                               name="aircraft"
                               value={field.value}
-                              onChange={(option) => field.onChange(option)}
+                              onChange={(option) => {
+                                field.onChange(option);
+                                clearErrors("aircraft");
+                              }}
                               placeholder="Toliss A321"
                               message={errors?.aircraft?.message}
                             />
@@ -589,7 +637,10 @@ export default function SubmissionPictureView({
                                   icon={faPuzzlePiece}
                                   placeholder="addon"
                                   message={errors.addons?.[index]?.message}
-                                  onChange={(value) => field.onChange(value)}
+                                  onChange={(option) => {
+                                    field.onChange(option);
+                                    clearErrors(`addons.${index}`);
+                                  }}
                                 />
                               )}
                             />
@@ -703,6 +754,7 @@ export default function SubmissionPictureView({
                             value={field.value}
                             onChange={(option) => {
                               field.onChange(option);
+                              clearErrors("airline");
                               if (option.value) {
                                 axios
                                   .get(`/api/v1/data/airline/${option.value}`)
@@ -792,13 +844,18 @@ export default function SubmissionPictureView({
                         defaultValue={data.notes}
                       ></Textarea>
                       <Select
-                      label="Action"
-                      id="action"
+                        label="Action"
+                        id="action"
                         {...register("action", {
                           required: "Action is required",
+                          onChange: (e) => {
+                            if(e.target.value == "reject") {
+                              setError("rejectionReason", { message: "Rejection reason is required" });
+                            }
+                          },
                         })}
                       >
-                        <option value="save">Save updates</option>
+                        <option value="edit">Save updates</option>
                         <option value="reject">Reject</option>
                         <option value="accept">Accept</option>
                       </Select>
@@ -817,13 +874,16 @@ export default function SubmissionPictureView({
                           withCount
                         ></Textarea>
                       </div>
-                      <Button
-                        icon={faCheck}
-                        text="Submit"
-                        className="flex-1"
-                        variant="blue"
-                        submit
-                      />
+                      { (!isSubmitSuccessful || action == "edit") &&
+                        <Button
+                          icon={faCheck}
+                          text={isSubmitting ? "Submitting..." : "Submit"}
+                          className="flex-1"
+                          variant="blue"
+                          submit
+                          disabled={isSubmitting}
+                        />
+                      }
                     </FormGroup>
                   </div>
                   { errors.root && <FormMessage>{errors.root.message}</FormMessage> }

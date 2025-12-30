@@ -21,7 +21,7 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "@/components/common/Button";
-import { uploadPicture, UploadPictureFormInputs, UploadPicturePayload } from "@/app/actions/picture/manage/uploadPicture";
+import { uploadPicture, UploadPicturePayload } from "@/app/actions/picture/manage/uploadPicture";
 import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
 import Select from "@/components/common/Select";
 import Slider from "@/components/common/Slider";
@@ -36,6 +36,49 @@ import { Control, FieldErrors, useForm, UseFormGetValues, UseFormRegister, UseFo
 import { getRatioInfo, RatioString } from "@/constants/imageSizes";
 
 const RATIOS: RatioString[] = ["3/2", "16/10", "16/9", "64/27"];
+
+type UploadPictureFormInputs = {
+  image: string;
+  flightsim: {
+    value: string;
+    label: string;
+  } | null;
+  aircraftReg: string;
+  airline: {
+    value: string;
+    label: string;
+  } | null;
+  departure: {
+    value: string;
+    label: string;
+  } | null;
+  arrival: {
+    value: string;
+    label: string;
+  } | null;
+  aircraft: {
+    value: string;
+    label: string;
+  } | null;
+  flightNumber: string;
+  callsign: string;
+  blockTime: string;
+  locationType: {
+    value: string;
+    label: string;
+  } | null;
+  locationAirport: {
+    value: string;
+    label: string;
+  } | null;
+  customLocation: string;
+  addons: {
+    value: string;
+    label: string;
+  }[];
+  description: string;
+  license: "CC BY-ND 4.0" | "All Rights Reserved" | "";
+};
 
 export const UploadContext = createContext<{
   step: "select" | "crop" | "metadata";

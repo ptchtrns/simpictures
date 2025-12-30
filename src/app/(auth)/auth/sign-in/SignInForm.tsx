@@ -1,13 +1,9 @@
 "use client";
 
 import {
-  useState,
-  useEffect,
-  useRef,
-  useActionState,
-  ChangeEvent,
+  useMemo,
 } from "react";
-import { signIn } from "@/app/actions/auth/signIn";
+import { signIn, SignInPayload } from "@/app/actions/auth/signIn";
 
 import {
   faUser,
@@ -16,43 +12,63 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import Input from "@/components/common/Input";
 import { ThemedLink } from "@/components/common/ThemedLink";
-import HCaptcha from "@hcaptcha/react-hcaptcha";
 import FormMessage from "@/components/common/FormMessage";
 import { useSearchParams } from "next/navigation";
 import AuthBackButton from "../AuthBackButton";
 import { Button } from "@/components/common/Button";
-import { useRouter } from "next/navigation";
-import handleSubmit from "@/lib/utils/submitWrapper";
+import { useForm } from "react-hook-form";
 
-const initialState = {
-  message: "",
-  captcha: "",
-  username: "",
-  password: "",
-};
+type SignInFormInputs = {
+  username: string;
+  password: string;
+}
 
 export default function SignInForm() {
-  const [state, formAction, isPending] = useActionState(signIn, initialState);
-  const hcaptchaRef = useRef<HCaptcha>(null);
-  const [platformValue] = useState(() => {
-    if (window.navigator.userAgentData) {
-      const brands = window.navigator.userAgentData.brands;
+  const searchParams = useSearchParams();
+  const user = searchParams.get("user") ?? "";
+
+  const { register, handleSubmit, setError, formState: { isSubmitting, errors } } = useForm<SignInFormInputs>({
+    defaultValues: {
+      username: user,
+    }
+  });
+
+  const platformValue = useMemo(() => {
+    if (navigator.userAgentData) {
+      const brands = navigator.userAgentData.brands;
       const browser = brands?.map(b => b.brand).join(", ") ?? "Unknown browser";
-      const platform = window.navigator.userAgentData.platform ?? "unknown platform";
+      const platform = navigator.userAgentData.platform ?? "unknown platform";
       return `${browser}, ${platform}`;
     }
     return navigator.userAgent ?? "Unknown";
-  });
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [user, setUser] = useState(searchParams.get("user") ?? "");
+  }, []);
 
-  useEffect(() => {
-    if (hcaptchaRef.current) {
-      hcaptchaRef.current.resetCaptcha();
+  const onSubmit = async (data: SignInFormInputs) => {
+    const payload: SignInPayload = {
+      username: data.username,
+      password: data.password,
+      platform: platformValue,
+    };
+
+    const response = await signIn(payload);
+
+    if (response.fieldErrors) {
+      Object.entries(response.fieldErrors).forEach(([field, message]) => {
+        if (field) {
+          setError(field as keyof SignInFormInputs, {
+            type: "server",
+            message: message as string,
+          });
+        }
+      });
+      return;
     }
-    if (state.message === "success") router.push("/member/" + user);
-  }, [state, router, user]);
+
+    if (!response.success) {
+      setError("root", { type: "server", message: response.message });
+      return;
+    }
+  };
 
   return (
     <>
@@ -63,30 +79,16 @@ export default function SignInForm() {
         back!
       </span>
       <form
-        onSubmit={(e) => {
-          handleSubmit(e, formAction);
-        }}
+        onSubmit={(e) => handleSubmit(onSubmit)(e)}
       >
-        <input
-          type="hidden"
-          id="platform"
-          name="platform"
-          defaultValue={platformValue}
-          required
-        />
         <Input
           icon={faUser}
           type="text"
           placeholder="Username"
           id="usernameLogin"
-          name="username"
-          defaultValue={user}
-          onChange={(e: ChangeEvent<HTMLInputElement>) =>
-            setUser(e.target.value)
-          }
-          required={true}
+          {...register("username", { required: "Username is required" })}
           maxLength={100}
-          message={state?.username}
+          message={errors.username?.message}
           label="Username or e-mail"
         />
         <Input
@@ -94,43 +96,23 @@ export default function SignInForm() {
           type="password"
           placeholder="Password"
           id="passwordLogin"
-          name="password"
-          required={true}
+          {...register("password", { required: "Password is required" })}
           maxLength={100}
-          message={state?.password}
+          message={errors.password?.message}
           label="Password"
         />
-        <div>
-          <ThemedLink className="text-md" href="/auth/password-reset" withIcon>
-            Forgot your password?
-          </ThemedLink>
-        </div>
-        <div>
-          {state.captcha && (
-            <>
-              <div className="mb-4">
-                <label className="block mb-2">
-                  Confirm you are human
-                  <span className="dark:text-sp-red-400 text-sp-red-400">*</span>
-                </label>
-                <HCaptcha
-                  sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
-                  ref={hcaptchaRef}
-                />
-                <FormMessage>{state.captcha}</FormMessage>
-              </div>
-            </>
-          )}
-          <FormMessage>{state.message}</FormMessage>
-          <Button
-            icon={faRightToBracket}
-            text={isPending ? "Loading..." : "Log in"}
-            submit
-            variant="blue"
-            className="mt-6 w-full"
-            disabled={isPending}
-          />
-        </div>
+        <ThemedLink className="text-md" href="/auth/password-reset" withIcon>
+          Forgot your password?
+        </ThemedLink>
+        <Button
+          icon={faRightToBracket}
+          text={isSubmitting ? "Loading..." : "Log in"}
+          submit
+          variant="blue"
+          className="mt-6 w-full"
+          disabled={isSubmitting}
+        />
+        { errors.root && <FormMessage>{errors.root.message}</FormMessage> }
       </form>
     </>
   );

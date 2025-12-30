@@ -1,25 +1,30 @@
 import { ZodError } from "zod";
 
-// prettier-ignore
 const handleValidationError = (
   error: unknown,
-  newState: Record<string, unknown>,
-): any => { /* eslint-disable-line @typescript-eslint/no-explicit-any */
+  allowedFields: readonly string[]
+): { root?: string; fieldErrors?: Record<string, string> } => {
+  const result: { root?: string; fieldErrors?: Record<string, string> } = { fieldErrors: {} };
+
   if (error instanceof ZodError) {
-    // Handle validation errors
-    error.issues.forEach((err) => {
-      const field = err.path[0];
-      if (typeof field === "string" || typeof field === "number") {
-        newState[field] = err.message; // Dynamically adding or updating properties of `newState`
+    for (const issue of error.issues) {
+      const field = issue.path[0];
+      if (typeof field === "string" && allowedFields.includes(field)) {
+        result.fieldErrors![field] = issue.message;
+      } else if (issue.path.length === 0) {
+        result.root = issue.message;
       }
-    });
-    console.log(error);
+    }
+
+    if (Object.keys(result.fieldErrors!).length === 0) {
+      delete result.fieldErrors;
+    }
   } else {
-    newState.error = "An unexpected error occurred during validation.";
-    console.log(error);
+    result.root = "An unexpected error occurred during validation.";
+    console.error(error);
   }
 
-  return { ...newState };
+  return result;
 };
 
 export default handleValidationError;

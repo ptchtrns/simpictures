@@ -11,7 +11,12 @@ import { createErrorResponse, createResponse } from "@/lib/utils/createResponse"
 export type ChangePasswordPayload = {
   oldPassword: string;
   newPassword: string;
-}
+};
+
+const allowedFields = [
+  "oldPassword",
+  "newPassword",
+] as const;
 
 export default async function changePassword(
   payload: ChangePasswordPayload,
@@ -58,7 +63,8 @@ export default async function changePassword(
   });
 
   if (!result.success) {
-    return createErrorResponse(undefined, handleValidationError(result.error, {} as ChangePasswordPayload));
+    const { root, fieldErrors } = handleValidationError(result.error, allowedFields);
+    return createErrorResponse(root, fieldErrors);
   }
 
   try {

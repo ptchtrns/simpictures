@@ -81,11 +81,7 @@ export default async function Page({ searchParams }: HomeProps) {
   }
 
   if (result) {
-    return (
-      <div>
-        <span>{result}</span>
-      </div>
-    );
+    return <span>{result}</span>;
   } else {
     redirect("/auth/email-confirm/success");
   }

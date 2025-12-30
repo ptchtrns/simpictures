@@ -25,7 +25,7 @@ import {
   faRotateLeft,
   faPen,
 } from "@fortawesome/free-solid-svg-icons";
-import { updateProfile, UpdateProfileFormInputs, UpdateProfilePayload } from "@/app/actions/user/settings/updateProfile";
+import { updateProfile, UpdateProfilePayload } from "@/app/actions/user/settings/updateProfile";
 import Textarea from "@/components/common/Textarea";
 import Input from "@/components/common/Input";
 import ThemedReactAsyncSelect from "@/components/common/ThemedReactAsyncSelect";
@@ -39,6 +39,16 @@ import useClickOutside from "@/hooks/useClickOutside";
 import FormMessage from "@/components/common/FormMessage";
 import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
 
+type UpdateProfileFormInputs = {
+  images: string;
+  quickBio: string;
+  bio: string;
+  homeAirport: {
+    value: string;
+    label: string;
+  };
+};
+
 // Normalize text for comparison in textarea
 const normalize = (str: string) => 
   (str || "").replace(/\r\n/g, "\n").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
@@ -48,7 +58,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     defaultValues: {
       quickBio: userObject.quick_bio,
       bio: normalize(userObject.bio),
-      homeAirportId: userObject.home_airport_id ? {
+      homeAirport: userObject.home_airport_id ? {
         value: userObject.home_airport_id.toString(),
         label: `${userObject.home_airport_icao} - ${userObject.home_airport_name}`,
       } : undefined,
@@ -129,7 +139,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
       bannerColor: bannerMode === "color" ? color : undefined,
       quickBio: data.quickBio,
       bio: data.bio,
-      homeAirportId: data.homeAirportId ? Number(data.homeAirportId.value) : null,
+      homeAirportId: data.homeAirport ? Number(data.homeAirport.value) : null,
     };
 
     // Upload banner image if exists
@@ -186,7 +196,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
     reset({
       quickBio: data.quickBio,
       bio: data.bio,
-      homeAirportId: data.homeAirportId,
+      homeAirport: data.homeAirport,
     });
     setCurrentPfpFile(null);
     setCurrentBannerFile(null);
@@ -551,7 +561,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
         />
 
         <Controller
-          name="homeAirportId"
+          name="homeAirport"
           control={control}
           render={({ field }) => 
             <ThemedReactAsyncSelect
@@ -564,7 +574,7 @@ export default function GeneralForm({ userObject }: { userObject: pgUser }) {
               placeholder="EFHK - Helsinki Vantaa Airport"
               value={field.value}
               onChange={(option) => field.onChange(option)}
-              message={errors.homeAirportId?.message}
+              message={errors.homeAirport?.message}
               isClearable
             />
           }

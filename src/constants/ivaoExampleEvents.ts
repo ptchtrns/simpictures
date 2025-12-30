@@ -1,4 +1,4 @@
-export const ivao_example_events = [
+export const ivaoExampleEvents = [
   {
     "id": 4928,
     "startDate": "2025-02-06T18:00:00.000Z",

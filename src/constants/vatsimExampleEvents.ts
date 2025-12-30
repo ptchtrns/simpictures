@@ -1,4 +1,4 @@
-export const vatsim_example_events = [
+export const vatsimExampleEvents = [
   {
     "id": 13323,
     "type": "Event",

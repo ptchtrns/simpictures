@@ -1,4 +1,4 @@
-export const where2fly_example_conditions = {
+export const where2flyExampleConditions = {
   "message": "Success",
   "data": [
     {

@@ -1,6 +1,6 @@
 import axios from "axios";
 import { NextResponse } from "next/server";
-import { where2fly_example_conditions } from "./where2fly_example_conditions";
+import { where2flyExampleConditions } from "@/constants/where2flyExampleConditions";
 import { cacheLife } from "next/cache";
 
 const fetchWhere2flyConditions = async () => {
@@ -15,7 +15,7 @@ export async function GET() {
   try {
     // Return example data if the EXAMPLE_EVENTS env var is set to TRUE (useful for development/testing)
     if (process.env.EXAMPLE_EVENTS === "TRUE") {
-      return NextResponse.json(where2fly_example_conditions);
+      return NextResponse.json(where2flyExampleConditions);
     }
 
     const airports = await fetchWhere2flyConditions();

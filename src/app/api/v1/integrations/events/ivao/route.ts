@@ -1,6 +1,6 @@
 import axios from "axios";
 import { NextResponse } from "next/server";
-import { ivao_example_events } from "./ivao_example_events";
+import { ivaoExampleEvents } from "@/constants/ivaoExampleEvents";
 import { cacheLife } from "next/cache";
 
 const fetchIvaoEvents = async (token: string) => {
@@ -16,7 +16,7 @@ export async function GET() {
   try {
     // Return example data if the EXAMPLE_EVENTS env var is set to TRUE (useful for development/testing)
     if (process.env.EXAMPLE_EVENTS === "TRUE") {
-      return NextResponse.json(ivao_example_events);
+      return NextResponse.json(ivaoExampleEvents);
     }
 
     const openidUrl = "https://api.ivao.aero/.well-known/openid-configuration";

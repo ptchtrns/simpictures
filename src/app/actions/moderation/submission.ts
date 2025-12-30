@@ -11,47 +11,6 @@ import axios from "axios";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 import locationTypes from "@/constants/locationTypes";
 
-export type SubmissionFormInputs = {
-  picture: number;
-  aircraft: {
-    value: string;
-    label: string;
-  };
-  aircraftReg: string;
-  airline?: {
-    value: string;
-    label: string;
-  } | null;
-  departure: {
-    value: string;
-    label: string;
-  } | null;
-  arrival: {
-    value: string;
-    label: string;
-  } | null;
-  flightNumber?: string;
-  callsign: string;
-  blockTime: string;
-  locationType: {
-    value: string;
-    label: string;
-  };
-  locationAirport: {
-    value: string;
-    label: string;
-  } | null;
-  customLocation: string;
-  description: string;
-  addons: {
-    value: string;
-    label: string;
-  }[];
-  screenerNotes: string;
-  rejectionReason: string;
-  action: string;
-};
-
 export type SubmissionPayload = {
   picture: number;
   aircraft: number | string;
@@ -71,6 +30,26 @@ export type SubmissionPayload = {
   rejectionReason: string;
   action: "edit" | "accept" | "reject";
 };
+
+const allowedFields = [
+  "picture",
+  "aircraft",
+  "aircraftReg",
+  "airline",
+  "departure",
+  "arrival",
+  "flightNumber",
+  "callsign",
+  "blockTime",
+  "locationType",
+  "locationAirport",
+  "customLocation",
+  "description",
+  "addons",
+  "screenerNotes",
+  "rejectionReason",
+  "action",
+] as const;
 
 export default async function submission(payload: SubmissionPayload) {
   const user = await internal_checkAuth();
@@ -121,6 +100,7 @@ export default async function submission(payload: SubmissionPayload) {
 
   async function edit() {
     const Data = z.object({
+      picture: z.number(),
       aircraft: z.union([
         z
           .string()
@@ -231,7 +211,8 @@ export default async function submission(payload: SubmissionPayload) {
     });
     
     if(!validation.success) {
-      return createErrorResponse(undefined, handleValidationError(validation.error, {} as SubmissionPayload));
+      const { root, fieldErrors } = handleValidationError(validation.error, allowedFields);
+      return createErrorResponse(root, fieldErrors);
     }
 
     await client.query(
@@ -289,8 +270,9 @@ export default async function submission(payload: SubmissionPayload) {
     return createResponse();
   }
 
-  async function accept(userId: number) {
+  async function accept() {
     const Data = z.object({
+      picture: z.number(),
       aircraft: z.number(),
       aircraftReg: z.string().max(10, {
         message:
@@ -381,7 +363,8 @@ export default async function submission(payload: SubmissionPayload) {
     });
 
     if(!validation.success) {
-      return createErrorResponse(undefined, handleValidationError(validation.error, {} as SubmissionPayload));
+      const { root, fieldErrors } = handleValidationError(validation.error, allowedFields);
+      return createErrorResponse(root, fieldErrors);
     }
 
     await client.query(
@@ -409,7 +392,7 @@ export default async function submission(payload: SubmissionPayload) {
       WHERE id = $16
       `,
       [
-        userId,
+        user?.id,
         description,
         callsign,
         flightNumber,
@@ -467,13 +450,15 @@ export default async function submission(payload: SubmissionPayload) {
     return createResponse();
   }
 
-  async function reject(userId: number) {
+  async function reject() {
     const Data = z.object({
       picture: z.number(),
       screenerNotes: z.string().max(800, {
         message: "Screener notes must be 800 or less characters long",
       }),
-      rejectionReason: z.string().max(800, {
+      rejectionReason: z.string().min(2, {
+        message: "Rejection reason must be at least 2 characters long",
+      }).max(800, {
         message: "Rejection reason must be 800 or less characters long",
       }),
     });
@@ -485,12 +470,13 @@ export default async function submission(payload: SubmissionPayload) {
     });
 
     if(!rejectValidation.success) {
-      return createErrorResponse(undefined, handleValidationError(rejectValidation.error, {} as SubmissionPayload));
+      const { root, fieldErrors } = handleValidationError(rejectValidation.error, allowedFields);
+      return createErrorResponse(root, fieldErrors);
     }
 
     await client.query(
       `UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1, allow_appeals = true, moderation_responsible = $3 WHERE id = $2`,
-      [rejectionReason, picture, userId],
+      [rejectionReason, picture, user?.id],
     );
 
     // Reject submission in discord queue channel
@@ -515,7 +501,7 @@ export default async function submission(payload: SubmissionPayload) {
   }
 
   if (action === "accept") {
-    const res = await accept(user.id);
+    const res = await accept();
     if(!res.success) return res
     await discordLogger(
       "Picture accepted",
@@ -531,6 +517,7 @@ export default async function submission(payload: SubmissionPayload) {
     );
     return res;
   } else if (action === "reject") {
+    const res = await reject();
     await discordLogger(
       "Picture rejected",
       `${user.username} rejected submission #${picture} by ${authorObject.username}`,
@@ -544,7 +531,7 @@ export default async function submission(payload: SubmissionPayload) {
       "picture_rejected",
       `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
     );
-    return await reject(user.id);
+    return res;
   } else if (action === "edit") {
     return await edit();
   } else {

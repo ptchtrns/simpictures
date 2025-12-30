@@ -585,7 +585,7 @@ export default function ListPictures({
               if (submissionMode)
                 return (
                   <SubmissionPictureView
-                    id={picture.id}
+                    id={Number(picture.id)}
                     key={picture.id.toString() + "-" + index}
                   />
                 );
