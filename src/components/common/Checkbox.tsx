@@ -1,7 +1,9 @@
 "use client";
 
-import { ReactNode, useState } from "react";
+import { ReactNode, Ref, useState } from "react";
 import FormMessage from "./FormMessage";
+import { twMerge } from "tailwind-merge";
+import clsx from "clsx";
 
 export default function StyledCheckbox({
   children,
@@ -13,22 +15,24 @@ export default function StyledCheckbox({
   className,
   required = false,
   disabled,
+  ref,
 }: {
   children: ReactNode;
   checked?: boolean;
   id: string;
-  name: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  name?: string;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   message?: string;
   className?: string;
   required?: boolean;
   disabled?: boolean;
+  ref?: Ref<HTMLInputElement>;
 }) {
   const [isChecked, setIsChecked] = useState<boolean>(checked);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setIsChecked(event.target.checked);
-    onChange(event);
+    if(onChange) onChange(event);
   };
 
   return (
@@ -42,19 +46,19 @@ export default function StyledCheckbox({
           onChange={handleChange}
           className="sr-only"
           disabled={disabled}
+          ref={ref}
         />
         <span
-          className={`
-            relative w-6 h-6 inline-block mr-3 shrink-0 rounded-xl
-            border transition-colors
-            ${isChecked 
-              ? 'border-sp-blue-500 bg-sp-blue-400' 
-              : message 
-                ? 'border-sp-red-400 hover:border-sp-red-400' 
-                : 'border-sp-gray-200 dark:border-sp-gray-600'
-            }
-            flex items-center justify-center
-          `}
+          className={twMerge(
+            clsx(
+              "relative w-6 h-6 mr-3 shrink-0 rounded-lg border transition-colors flex items-center justify-center",
+              {
+                "border-sp-blue-500 bg-sp-blue-400": isChecked,
+                "border-sp-red-400 hover:border-sp-red-400": !isChecked && message,
+                "border-sp-gray-200 dark:border-sp-gray-600": !isChecked && !message,
+              }
+            )
+          )}
         >
           {isChecked && (
             <svg

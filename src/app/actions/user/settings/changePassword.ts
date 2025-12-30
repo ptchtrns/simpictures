@@ -47,7 +47,7 @@ export default async function changePassword(
       await client.query(`SELECT password FROM users WHERE id = $1`, [user.id])
     ).rows[0]["password"];
 
-    const passwordMatches = bcrypt.compareSync(oldPassword, userPassword);
+    const passwordMatches = await bcrypt.compare(oldPassword, userPassword);
 
     if (!passwordMatches) {
       return createErrorResponse(undefined, { oldPassword: "Incorrect password" });

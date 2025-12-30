@@ -7,6 +7,7 @@ import AuthBackButton from "../AuthBackButton";
 import { Button } from "@/components/common/Button";
 import { useForm } from "react-hook-form";
 import FormMessage from "@/components/common/FormMessage";
+import { useMemo } from "react";
 
 type NewPasswordFormInputs = {
   newPassword: string,
@@ -22,8 +23,19 @@ export default function NewPasswordForm({
 }) {
   const { register, handleSubmit, setError, getValues, formState: { errors, isSubmitting } } = useForm<NewPasswordFormInputs>();
 
+  const platformValue = useMemo(() => {
+    if (navigator.userAgentData) {
+      const brands = navigator.userAgentData.brands;
+      const browser = brands?.map(b => b.brand).join(", ") ?? "Unknown browser";
+      const platform = navigator.userAgentData.platform ?? "unknown platform";
+      return `${browser}, ${platform}`;
+    }
+    return navigator.userAgent ?? "Unknown";
+  }, []);
+
   const onSubmit = async (data: NewPasswordFormInputs) => {
     const payload = {
+      platform: platformValue,
       resetKey: resetKey,
       email: email,
       newPassword: data.newPassword,
@@ -75,7 +87,6 @@ export default function NewPasswordForm({
           placeholder="Confirm password"
           id="newPasswordConfirm"
           {...register("newPasswordConfirm", {
-            required: "Password confirmation is required",
             validate: (value) =>
               value === getValues("newPassword") || "Passwords do not match"
           })}

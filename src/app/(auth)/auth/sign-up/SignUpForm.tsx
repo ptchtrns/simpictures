@@ -1,13 +1,8 @@
 "use client";
 
 import {
-  useState,
-  useEffect,
-  useRef,
-  useActionState,
-  ChangeEvent,
+  useMemo,
 } from "react";
-import { signUp } from "@/app/actions/auth/signUp";
 import {
   faUser,
   faKey,
@@ -17,46 +12,71 @@ import {
 import Input from "@/components/common/Input";
 import Checkbox from "@/components/common/Checkbox";
 import FormMessage from "@/components/common/FormMessage";
-import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/common/Button";
 import AuthBackButton from "../AuthBackButton";
 import { ThemedLink } from "@/components/common/ThemedLink";
-import handleSubmit from "@/lib/utils/submitWrapper";
+import { useForm } from "react-hook-form";
+import { signUp, SignUpPayload } from "@/app/actions/auth/signUp";
 
-const initialState = {
-  username: "",
-  email: "",
-  password: "",
-  passwordConfirm: "",
-  agree: "",
-  captcha: "",
-  result: "",
-};
+type SignUpFormInputs = {
+  username: string;
+  email: string;
+  password: string;
+  passwordConfirm: string;
+  agree: boolean;
+  newsletter: boolean;
+}
 
 export default function SignUpForm() {
-  const [state, formAction, isPending] = useActionState(signUp, initialState);
-  const hcaptchaRef = useRef<HCaptcha>(null);
-  const [platformValue] = useState(() => {
-    if (window.navigator.userAgentData) {
-      const brands = window.navigator.userAgentData.brands;
+  const searchParams = useSearchParams();
+  const username = searchParams.get("username") ?? "";
+  const email = searchParams.get("email") ?? "";
+  const { register, handleSubmit, setError, getValues, formState: { isSubmitting, errors } } = useForm<SignUpFormInputs>({
+    defaultValues: {
+      username: username,
+      email: email,
+    }
+  });
+  const platformValue = useMemo(() => {
+    if (navigator.userAgentData) {
+      const brands = navigator.userAgentData.brands;
       const browser = brands?.map(b => b.brand).join(", ") ?? "Unknown browser";
-      const platform = window.navigator.userAgentData.platform ?? "unknown platform";
+      const platform = navigator.userAgentData.platform ?? "unknown platform";
       return `${browser}, ${platform}`;
     }
     return navigator.userAgent ?? "Unknown";
-  });
+  }, []);
 
-  const searchParams = useSearchParams();
+  const onSubmit = async (data: SignUpFormInputs) => {
+    const payload: SignUpPayload = {
+      username: data.username,
+      email: data.email,
+      password: data.password,
+      agree: data.agree,
+      newsletter: data.newsletter,
+      platform: platformValue,
+    };
 
-  const [username, setUsername] = useState(searchParams.get("username") ?? "");
-  const [email, setEmail] = useState(searchParams.get("email") ?? "");
+    const response = await signUp(payload);
 
-  useEffect(() => {
-    if (hcaptchaRef.current) {
-      hcaptchaRef.current.resetCaptcha();
+    if (response.fieldErrors) {
+      Object.entries(response.fieldErrors).forEach(([field, message]) => {
+        if (field) {
+          setError(field as keyof SignUpFormInputs, {
+            type: "server",
+            message: message as string,
+          });
+        }
+      });
+      return;
     }
-  }, [state]);
+
+    if (!response.success) {
+      setError("root", { type: "server", message: response.message });
+      return;
+    }
+  };
 
   return (
     <>
@@ -68,81 +88,51 @@ export default function SignUpForm() {
         Welcome onboard! Get started by creating a new account.
       </span>
       <form
-        onSubmit={(e) => {
-          handleSubmit(e, formAction);
-        }}
+        onSubmit={handleSubmit(onSubmit)}
       >
-        <input
-          type="hidden"
-          id="platform"
-          name="platform"
-          defaultValue={platformValue}
-          required
-        />
         <Input
           icon={faUser}
           type="text"
-          required
-          name="username"
+          {...register("username", { required: "Username is required" })}
           placeholder="Username"
           id="usernameRegister"
-          defaultValue={username}
-          onChange={(e: ChangeEvent<HTMLInputElement>) =>
-            setUsername(e.target.value)
-          }
-          message={state?.username}
+          message={errors.username?.message}
           label="Username"
         />
         <Input
           icon={faEnvelope}
           type="text"
-          required
-          name="email"
+          {...register("email", { required: "E-mail is required" })}
           placeholder="E-mail"
-          id="usernameRegister"
-          defaultValue={email}
-          onChange={(e: ChangeEvent<HTMLInputElement>) =>
-            setEmail(e.target.value)
-          }
-          message={state?.email}
+          id="emailRegister"
+          message={errors.email?.message}
           label="E-mail"
         />
         <Input
           icon={faKey}
           type="password"
-          required
-          name="password"
+          {...register("password", { required: "Password is required" })}
           placeholder="Password"
           id="passwordRegister"
-          message={state?.password}
+          message={errors.password?.message}
           label="Password"
         />
         <Input
           icon={faKey}
           type="password"
-          required
-          name="passwordConfirm"
+          {...register("passwordConfirm", {
+            validate: (value) =>
+              value === getValues("password") || "Passwords do not match"
+          })}
           placeholder="Confirm password"
           id="passwordConfirmRegister"
-          message={state?.passwordConfirm}
+          message={errors.passwordConfirm?.message}
           label="Confirm password"
         />
-        <div className="my-4">
-          <label className="block mb-2">
-            Confirm you are human<span className="dark:text-sp-red-400 text-sp-red-400">*</span>
-          </label>
-          <HCaptcha
-            sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITEKEY ?? ""}
-            ref={hcaptchaRef}
-          />
-          <FormMessage>{state.captcha}</FormMessage>
-        </div>
         <Checkbox
           id="agree"
-          name="agree"
-          onChange={() => {}}
-          className="mb-4"
-          message={state.agree}
+          {...register("agree", { required: "You must agree to continue" })}
+          message={errors.agree?.message}
           required
         >
           I agree to{" "}
@@ -156,24 +146,20 @@ export default function SignUpForm() {
         </Checkbox>
         <Checkbox
           id="newsletter"
-          name="newsletter"
-          onChange={() => {}}
-          className="mb-4"
+          {...register("newsletter")}
         >
           I would like to receive the newsletter and stay informed about the
           latest news.
         </Checkbox>
-        <FormMessage>{state.result}</FormMessage>
-        <div>
-          <Button
-            icon={faUserPlus}
-            text={isPending ? "Loading..." : "Sign up"}
-            submit
-            variant="green"
-            className="mt-6 w-full"
-            disabled={isPending}
-          />
-        </div>
+        <Button
+          icon={faUserPlus}
+          text={isSubmitting ? "Loading..." : "Sign Up"}
+          submit
+          variant="green"
+          className="w-full"
+          disabled={isSubmitting}
+        />
+        { errors.root && <FormMessage>{errors.root.message}</FormMessage> }
       </form>
     </>
   );

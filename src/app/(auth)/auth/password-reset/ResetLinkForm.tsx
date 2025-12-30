@@ -48,7 +48,7 @@ export default function ResetLinkForm() {
         You will get a link on your email to reset your password.
       </span>
       <form
-        onSubmit={(e) => handleSubmit(onSubmit)(e)}
+        onSubmit={handleSubmit(onSubmit)}
       >
         <div className="mt-2">
           <Input

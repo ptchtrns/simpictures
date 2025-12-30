@@ -251,20 +251,6 @@ export default function ListPictures({
     return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
-  /* This fixes resizing for masonry for some reason */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [_windowWidth, setWindowWidth] = useState(
-    typeof window !== "undefined" ? window.innerWidth : 0,
-  );
-  useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
   /* This is all switching between picture modals and pages logic */
 
   const switchPicture = (picture: "next" | "previous") => {
@@ -321,6 +307,7 @@ export default function ListPictures({
     if (pathname == initialPage) {
       setCurrentPicture(null);
       setCurrentPictureUuid(null);
+      setIsOpen(false);
     }
   }, [pathname, initialPage]);
 
@@ -410,7 +397,7 @@ export default function ListPictures({
   }, [fullPictureInfo, pictures, pathname, initialPage]);
 
   useEffect(() => {
-    // This sets meatadata according to the current pictures opened
+    // This sets metadata according to the current pictures opened
     if (pathname != initialPage && pathname.startsWith("/picture/")) {
       const idx = fullPictureInfo.findIndex((p) => p.id == currentPicture);
       if (idx === -1) return;

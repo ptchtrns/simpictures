@@ -1,32 +1,17 @@
-// IMPORTANT: dont use "use server", as it will make this a server action. This doesn't need to be a server action at all.
-
 import "server-only";
 
 import { v4 as uuidv4 } from "uuid";
 import * as jose from "jose";
 import { cookies, headers } from "next/headers";
 import pgConnect from "@/lib/db/pgConnect";
-import axios from "axios";
-
-/**
- *
- * A function, which creates a session and logs a user in
- *
- * @returns false or _id
- */
+import { requestInfo } from "./requestInfo";
 
 export async function createNewSession(userId: number, platform: string) {
   const client = await pgConnect();
   try {
-    // session stuff
-
     const headersList = await headers();
 
-    const ip = headersList.get("x-forwarded-for");
-    
-    const userDataResult = (await axios.get("http://ip-api.com/json/" + ip)).data;
-
-    const location = userDataResult.city + ", " + userDataResult.country;
+    const { ip, location } = requestInfo(headersList);
 
     const newUuid = uuidv4();
 

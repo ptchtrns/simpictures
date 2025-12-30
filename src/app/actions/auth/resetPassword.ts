@@ -7,9 +7,13 @@ import pgConnect from "@/lib/db/pgConnect";
 import setPassword from "@/lib/services/setPassword";
 import handleValidationError from "@/lib/utils/handleValidationError";
 import { createErrorResponse } from "@/lib/utils/createResponse";
+import { headers } from "next/headers";
+import { requestInfo } from "@/lib/services/requestInfo";
+import { addEvent, hasTooManyAttempts } from "@/lib/services/securityEvents";
 
 export type ResetPasswordPayload = {
   resetKey: string;
+  platform: string;
   email: string;
   newPassword: string;
 }
@@ -22,11 +26,38 @@ export default async function resetPassword(payload: ResetPasswordPayload) {
   try {
     const {
       resetKey,
+      platform,
       email,
       newPassword
     } = payload;
 
     const client = await pgConnect();
+
+    const headersList = await headers();
+
+    const { ip, location } = requestInfo(headersList);
+
+    const blockedPreUser = await hasTooManyAttempts({
+      ip,
+      identifier: email,
+      limit: 10,
+      hours: 2,
+    });
+
+    if (blockedPreUser) {
+      const supportUuid = await addEvent({
+          type: "sign_in",
+          successful: false,
+          ip,
+          location,
+          platform,
+          identifier: email,
+          resultCode: "rate_limited",
+        },
+        true
+      );
+      return createErrorResponse(`Too many login attempts. ${supportUuid}`);
+    }
 
     const user = (
       await client.query(
@@ -71,7 +102,7 @@ export default async function resetPassword(payload: ResetPasswordPayload) {
       return createErrorResponse(root, fieldErrors);
     }
     
-    const passwordMatches = bcrypt.compareSync(newPassword, user.password);
+    const passwordMatches = await bcrypt.compare(newPassword, user.password);
 
     if (passwordMatches) {
       return createErrorResponse(undefined, { newPassword: "New password should not be the same as the old one." });

@@ -25,11 +25,11 @@ type SignInFormInputs = {
 
 export default function SignInForm() {
   const searchParams = useSearchParams();
-  const user = searchParams.get("user") ?? "";
+  const username = searchParams.get("username") ?? "";
 
   const { register, handleSubmit, setError, formState: { isSubmitting, errors } } = useForm<SignInFormInputs>({
     defaultValues: {
-      username: user,
+      username: username,
     }
   });
 
@@ -79,7 +79,7 @@ export default function SignInForm() {
         back!
       </span>
       <form
-        onSubmit={(e) => handleSubmit(onSubmit)(e)}
+        onSubmit={handleSubmit(onSubmit)}
       >
         <Input
           icon={faUser}

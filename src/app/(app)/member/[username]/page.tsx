@@ -119,7 +119,7 @@ const MemberGate = async ({ params }: { params: Promise<{ username: string }> })
   );
 }
 
-const MemberSkeleton = () => {
+export const MemberSkeleton = () => {
   return (
     <BlockElement>
       <div className="relative">

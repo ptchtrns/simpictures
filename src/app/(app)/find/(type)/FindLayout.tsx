@@ -3,7 +3,7 @@
 import { Tab, Tabs } from "@/components/common/Tabs";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ReactNode, Suspense, useEffect, useRef, useState } from "react";
-import SearchBar from "../../components/SearchBar";
+import SearchBar from "@/components/layout/SearchBar";
 import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
 
 const FindLayout = ({ children }: { children: ReactNode }) => {

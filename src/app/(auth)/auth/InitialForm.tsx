@@ -11,7 +11,7 @@ import { ChangeEvent, useState } from "react";
 import { z } from "zod";
 import AuthBackButton from "./AuthBackButton";
 
-const emailSchema = z.string().email();
+const emailSchema = z.email();
 
 export default function InitialForm() {
   const [userInput, setUserInput] = useState("");
