@@ -34,7 +34,7 @@ export interface MetadataObject {
   article?: Article;
 }
 
-function setMeta(meta: MetadataObject) {
+function setMetadata(meta: MetadataObject) {
   const head = document.head;
 
   function setMetaTag(
@@ -100,4 +100,4 @@ function setMeta(meta: MetadataObject) {
   }
 }
 
-export default setMeta;
+export default setMetadata;

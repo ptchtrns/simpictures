@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Image from "next/image";
 import { useRef } from "react";
 
-export default function ImageDisplay({
+export default function PictureDisplay({
   image,
   alt,
   aspectRatio,
@@ -35,10 +35,10 @@ export default function ImageDisplay({
 }) {
   const src = `https://d1ikoftgz8tdc3.cloudfront.net/${image}.jpg`;
 
-  const imageDisplayRef = useRef<HTMLDivElement | null>(null);
+  const pictureDisplayRef = useRef<HTMLDivElement | null>(null);
 
   useDoubleClick({
-    ref: imageDisplayRef,
+    ref: pictureDisplayRef,
     latency: 250,
     onSingleClick: (e) => {
       if (onClick) onClick(e);
@@ -52,7 +52,7 @@ export default function ImageDisplay({
     <div
       className={`w-full relative ${onClick && "cursor-pointer"} ${className}`}
       style={{ aspectRatio: aspectRatio }}
-      ref={imageDisplayRef}
+      ref={pictureDisplayRef}
     >
       {showHeart && (
         <FontAwesomeIcon

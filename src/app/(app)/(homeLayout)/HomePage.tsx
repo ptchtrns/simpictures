@@ -10,19 +10,20 @@ import {
   useState,
 } from "react";
 import HomeTabs from "./HomeTabs";
-import { Tab, Tabs } from "../../components/common/Tabs";
+import { Tab, Tabs } from "../../../components/common/Tabs";
 import axios from "axios";
-import HighlightedSlider from "../../components/feature/highlightedSlider/HighlightedSlider";
-import VatsimSlider from "../../components/feature/eventSliders/VatsimSlider";
-import IvaoSlider from "../../components/feature/eventSliders/IvaoSlider";
+import HighlightedSlider from "../../../components/feature/highlightedSlider/HighlightedSlider";
+import VatsimSlider from "../../../components/feature/eventSliders/VatsimSlider";
+import IvaoSlider from "../../../components/feature/eventSliders/IvaoSlider";
 import {
   WhereToFlyAirport,
-} from "../types/data/whereToFly";
-import HomePageBlog from "../../components/feature/homePageBlog/HomePageBlog";
-import { IvaoEvent } from "../types/data/ivaoEvent";
-import { VatsimEvent } from "../types/data/vatsimEvent";
-import { PartialPost } from "../types/data/blog";
-import Where2FlySlider from "../../components/feature/eventSliders/Where2FlySlider";
+} from "../../types/data/whereToFly";
+import HomePageBlog from "../../../components/feature/homePageBlog/HomePageBlog";
+import { IvaoEvent } from "../../types/data/ivaoEvent";
+import { VatsimEvent } from "../../types/data/vatsimEvent";
+import { PartialPost } from "../../types/data/blog";
+import Where2FlySlider from "../../../components/feature/eventSliders/Where2FlySlider";
+import PictureList from "@/components/feature/pictureRefactored/PictureList";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -204,7 +205,7 @@ const HomePage = () => {
           }}
         >
           <HomeTabs />
-          <ListPictures
+{/*           <ListPictures
             initialPage="/"
             filter={JSON.stringify({ is_published: true })}
             listStyle={listStyle}
@@ -219,7 +220,8 @@ const HomePage = () => {
             initialViewport={{
               themeColor: "#1DA4DE",
             }}
-          />
+          /> */}
+          <PictureList />
         </HomeTabsContext.Provider>
       </div>
     </div>

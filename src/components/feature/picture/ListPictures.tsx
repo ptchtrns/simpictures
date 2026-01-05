@@ -19,7 +19,6 @@ import axios from "axios";
 import throttle from "@/lib/utils/throttle";
 import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
 import PicturePreviewView from "./PicturePreview";
-import PictureIcon from "./PictureIcon";
 import dynamic from "next/dynamic";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import { usePathname } from "next/navigation";

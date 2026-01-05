@@ -1,6 +1,6 @@
 "use client";
 
-import ImageDisplay from "./ImageDisplay";
+import ImageDisplay from "../pictureRefactored/PictureDisplay";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useState } from "react";

@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import ImageDisplay from "./ImageDisplay";
+import ImageDisplay from "../pictureRefactored/PictureDisplay";
 import { ModalContext } from "@/components/common/ModalWrapper";
 import { RoundedButton } from "@/components/common/RoundedButton";
 import {

@@ -7,7 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
 import Link from "next/link";
-import ImageDisplay from "../picture/ImageDisplay";
+import ImageDisplay from "../pictureRefactored/PictureDisplay";
 import { pgFullPicture } from "../../../app/types/data/pgPicture";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import ReadMore from "../../common/ReadMore";
