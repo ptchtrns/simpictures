@@ -47,12 +47,6 @@ export interface pgFullPicture {
       name: string;
     },
   ];
-  liked_users: {
-    id: number;
-    username: string;
-    pfp: string;
-    pfp_preview_hash: string;
-  }[];
   moderator_username: string | null;
   moderator_pfp: string | null;
   moderator_pfp_preview_hash: string | null;
@@ -65,7 +59,7 @@ export interface pgFullPicture {
 
 export type pgFullUnpublishedPicture = Omit<
   pgFullPicture,
-  "is_liked" | "like_count" | "comment_count" | "liked_users" | "is_highlighted"
+  "is_liked" | "like_count" | "comment_count" | "is_highlighted"
 > & {
   aircraft_id: number | null;
   moderation_status: string | null;

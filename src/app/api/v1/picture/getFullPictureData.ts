@@ -53,16 +53,6 @@ export default async function getFullPictureData(id: number[]) {
           DISTINCT jsonb_build_object('id', addons.id, 'name', addons.name)
         ) FILTER (WHERE addons.id IS NOT NULL), '[]'::jsonb
       ) AS addons,
-      COALESCE(
-        jsonb_agg(
-          DISTINCT jsonb_build_object(
-            'id',               liked_users.id,
-            'username',         liked_users.username,
-            'pfp',              liked_users.pfp,
-            'pfp_preview_hash', liked_users.pfp_preview_hash
-          )
-        ) FILTER (WHERE liked_users.id IS NOT NULL), '[]'::jsonb
-      ) AS liked_users,
       moderator.username AS moderator_username,
       moderator.pfp AS moderator_pfp,
       moderator.pfp_preview_hash AS moderator_pfp_preview_hash,

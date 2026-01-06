@@ -1,6 +1,5 @@
 "use client";
 
-import ListPictures from "@/components/feature/picture/ListPictures";
 import {
   createContext,
   Dispatch,

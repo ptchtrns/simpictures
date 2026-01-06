@@ -3,6 +3,71 @@ import logger from "@/lib/services/logger";
 import sendNotification from "@/lib/services/notificationsControl";
 import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
+import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
+
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const pictureId = Number((await params).id); // Extract the `id` from the body
+
+    // Validate the ID
+    if (!pictureId || typeof pictureId !== "number") {
+      return NextResponse.json(
+        createErrorResponse("Invalid ID."),
+        { status: 400 },
+      );
+    }
+
+    const client = await pgConnect();
+    const user = await internal_checkAuth();
+
+    if (!user) {
+      return NextResponse.json(
+        createErrorResponse("Not authenticated."),
+        { status: 403 },
+      );
+    }
+
+    if (user.status === "banned" || user.status === "unverified") {
+      return NextResponse.json(createErrorResponse("Unauthorized."), { status: 403 });
+    }
+
+    const picture = (
+      await client.query(`SELECT image, user_id FROM pictures WHERE id = $1`, [
+        pictureId,
+      ])
+    ).rows[0];
+
+    if (!picture) {
+      return NextResponse.json(createErrorResponse("No picture with id found"), { status: 404 });
+    }
+
+    const likedUsers = (
+      await client.query(
+        `
+      SELECT users.id,
+        users.username,
+        users.pfp,
+        users.pfp_preview_hash
+      FROM picture_likes
+      JOIN users ON users.id = picture_likes.user_id
+      WHERE picture_likes.picture_id = $1
+      ORDER BY picture_likes.created_at DESC;
+      `,
+        [pictureId],
+      )
+    ).rows;
+    return NextResponse.json(createResponse(likedUsers));
+  } catch (error: unknown) {
+    console.error("Unexpected error:", error);
+    return NextResponse.json(
+      createErrorResponse("Internal Server Error"),
+      { status: 500 },
+    );
+  }
+}
 
 export async function POST(
   req: NextRequest,
@@ -14,7 +79,7 @@ export async function POST(
     // Validate the ID
     if (!pictureId || typeof pictureId !== "number") {
       return NextResponse.json(
-        { error: "Invalid ID format. ID must be a number." },
+        createErrorResponse("Invalid ID."),
         { status: 400 },
       );
     }
@@ -24,13 +89,13 @@ export async function POST(
 
     if (!user) {
       return NextResponse.json(
-        { error: "Not authenticated." },
+        createErrorResponse("Not authenticated."),
         { status: 403 },
       );
     }
 
     if (user.status === "banned" || user.status === "unverified") {
-      return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
+      return NextResponse.json(createErrorResponse("Unauthorized."), { status: 403 });
     }
 
     const picture = (
@@ -40,7 +105,7 @@ export async function POST(
     ).rows[0];
 
     if (!picture) {
-      return NextResponse.json({ error: "No such picture." }, { status: 404 });
+      return NextResponse.json(createErrorResponse("No picture with id found"), { status: 404 });
     }
 
     const res = await client.query(
@@ -135,11 +200,11 @@ export async function POST(
       }
       action = "added";
     }
-    return NextResponse.json({ success: true, action }, { status: 200 });
+    return NextResponse.json(createResponse({ action }));
   } catch (error: unknown) {
-    console.error("Error highlighting a picture:", error);
+    console.error("Unexpected error:", error);
     return NextResponse.json(
-      { error: "Internal Server Error" },
+      createErrorResponse("Internal Server Error"),
       { status: 500 },
     );
   }

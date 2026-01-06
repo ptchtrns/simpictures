@@ -1,6 +1,6 @@
 "use client";
 
-import ImageDisplay from "./PictureDisplay";
+import PictureDisplay from "./PictureDisplay";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useRef, useState } from "react";
@@ -28,7 +28,6 @@ import {
   StyledDropwdownMenu,
   StyledDropdownMenuButtonOption,
 } from "@/components/common/Dropdown";
-import PictureSkeleton from "./PictureSkeleton";
 
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import convertZuluToFullTime from "@/lib/utils/convertMinutesToReadableTime";
@@ -51,6 +50,7 @@ import { ModalContext } from "@/components/common/ModalWrapper";
 import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
 import BlockElement from "@/components/common/BlockElement";
 import { LabelDiv } from "@/components/common/Label";
+import { usePictureLikes } from "./usePictureLikes";
 
 export default function PictureCard({
   data,
@@ -65,21 +65,36 @@ export default function PictureCard({
 
   const ref = useRef<HTMLDivElement>(null);
 
-  const [likesNumber, setLikesNumber] = useState<number>(data.like_count);
-  const [isLiked, setIsLiked] = useState<boolean>(data.is_liked);
-  const isLikedRef = useRef(false);
-  useEffect(() => {
-    isLikedRef.current = isLiked;
-  }, [isLiked]);
+  const [likesModal, setLikesModal] = useState<boolean>(false);
+  const { likedUsers, likesNumber, isLiked, handleLikeClick, isLoading, error } = usePictureLikes(
+    Number(data.id),
+    Number(data.like_count),
+    data.is_liked,
+    !!user
+  );
+  const [showHeart, setShowHeart] = useState(false);
+
+  const handleDoubleClick = () => {
+    if (!user) return;
+
+    // Trigger the like mutation
+    if (!isLiked) handleLikeClick();  // from usePictureLikes hook
+
+    // Show heart animation
+    setShowHeart(true);
+
+    // Hide heart after animation
+    setTimeout(() => setShowHeart(false), 800); // match CSS animation duration
+  };
+
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
-  const [confirmHighlightModal, setConfirmHighlightModal] =
-    useState<boolean>(false);
-  const [likesModal, setLikesModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
+  
   const [isHighlighted, setIsHighlighted] = useState(false);
   const [highlightInProgress, setHighlightInProgress] = useState(false);
-  const [showHeart, setShowHeart] = useState(false);
+  const [confirmHighlightModal, setConfirmHighlightModal] =
+    useState<boolean>(false);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -90,7 +105,7 @@ export default function PictureCard({
       <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
         <h2>Share</h2>
         <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
-          <ImageDisplay
+          <PictureDisplay
             image={data.image}
             alt={`${data.aircraft_registration || data.aircraft_code} ${locationTypeConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
             aspectRatio={data.aspect_ratio}
@@ -221,38 +236,6 @@ export default function PictureCard({
         />
       </Modal>
       <Modal
-        isOpen={likesModal}
-        setIsOpen={setLikesModal}
-        isNarrow
-        withCloseButton
-      >
-        <h3>Likes</h3>
-        <div className="flex flex-col gap-4 mt-6">
-          {data.liked_users.length > 0 ? (
-            data.liked_users.map((user) => (
-                <Link
-                  href={`/member/${user.username}`}
-                  className="flex gap-4 items-center"
-                  key={data.id + "-like-" + user.id}
-                >
-                  <div className="relative size-10 rounded-full">
-                    <Image
-                      {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
-                      fill
-                      alt={user.username + " profile picture"}
-                      quality={100}
-                      className="rounded-full"
-                    />
-                  </div>
-                  <span>{user.username}</span>
-                </Link>
-              ))
-          ) : (
-            <p>No likes yet</p>
-          )}
-        </div>
-      </Modal>
-      <Modal
         isOpen={confirmHighlightModal}
         setIsOpen={setConfirmHighlightModal}
         isNarrow
@@ -301,6 +284,38 @@ export default function PictureCard({
           />
         </div>
       </Modal>
+      <Modal
+        isOpen={likesModal}
+        setIsOpen={setLikesModal}
+        isNarrow
+        withCloseButton
+      >
+        <h3>Likes</h3>
+        <div className="flex flex-col gap-4 mt-6">
+          {!isLoading && !error && (likedUsers.length > 0 ? (
+            likedUsers.map((user) => (
+                <Link
+                  href={`/member/${user.username}`}
+                  className="flex gap-4 items-center"
+                  key={data.id + "-like-" + user.id}
+                >
+                  <div className="relative size-10 rounded-full">
+                    <Image
+                      {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
+                      fill
+                      alt={user.username + " profile picture"}
+                      quality={100}
+                      className="rounded-full"
+                    />
+                  </div>
+                  <span>{user.username}</span>
+                </Link>
+              ))
+          ) : (
+            <p>No likes yet</p>
+          ))}
+        </div>
+      </Modal>
       <ImageFullscreen
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
@@ -315,12 +330,13 @@ export default function PictureCard({
         bgVariant={disableBlockElementStyles ? "none" : "default"}
         bordered={!disableBlockElementStyles}
       >
-        <ImageDisplay
+        <PictureDisplay
           image={data.image}
           alt={`${data.aircraft_registration || data.aircraft_code} ${locationTypeConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
           aspectRatio={data.aspect_ratio}
           previewHash={data.preview_hash}
           onClick={() => setFullscreen(true)}
+          onDoubleClick={() => handleDoubleClick()}
           showHeart={showHeart}
         />
         <div className="">
@@ -357,31 +373,32 @@ export default function PictureCard({
                   </Link>
                 </div>
                 <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
-                  {user ? (
-                    <div className="flex items-center cursor-pointer gap-1">
-                      <RoundedButton
-                        icon={!isLiked ? regularFaHeart : faHeart}
-                        className={`${isLiked ? "text-sp-red-400!" : "hover:text-sp-red-400!"}`}
-                      />
-                      <span
-                        className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring-3"
-                        onClick={() => setLikesModal(true)}
-                        tabIndex={0}
-                      >
-                        {likesNumber} Likes
-                      </span>
-                    </div>
-                  ) : (
-                    <Link
-                      href="/auth/"
-                      className="flex items-center cursor-pointer group gap-1"
+                {user ? (
+                  <div className="flex items-center cursor-pointer gap-1">
+                    <RoundedButton
+                      icon={!isLiked ? regularFaHeart : faHeart}
+                      className={`${isLiked ? "text-sp-red-400!" : "hover:text-sp-red-400!"}`}
+                      onClick={handleLikeClick}
+                    />
+                    <span
+                      className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring-3"
+                      onClick={() => setLikesModal(true)}
+                      tabIndex={0}
                     >
-                      <RoundedButtonDiv icon={regularFaHeart} />
-                      <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none">
-                        {likesNumber} Likes
-                      </span>
-                    </Link>
-                  )}
+                      {likesNumber} Likes
+                    </span>
+                  </div>
+                ) : (
+                  <Link
+                    href="/auth/"
+                    className="flex items-center cursor-pointer group gap-1"
+                  >
+                    <RoundedButtonDiv icon={regularFaHeart} />
+                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none">
+                      {likesNumber} Likes
+                    </span>
+                  </Link>
+                )}
                   <div
                     className="flex items-center cursor-pointer group gap-1"
                     onClick={() => {
