@@ -26,6 +26,7 @@ export function usePictureMetadata({
 
   // Fetch picture data by ID
   const pictureId = Number(params.id);
+  console.log(params, params.id, pictureById);
   const data = isNaN(pictureId) ? undefined : pictureById[pictureId].data;
 
   useEffect(() => {

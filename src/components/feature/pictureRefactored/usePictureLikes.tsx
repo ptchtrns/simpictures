@@ -15,17 +15,17 @@ type LikedUser = {
 // Fetch liked users
 const fetchLikedUsers = async ({ queryKey }: QueryFunctionContext): Promise<LikedUser[]> => {
   const [, pictureId] = queryKey as [string, number];
-  const res = await axios.get<ApiResponse<LikedUser[]>>(`/api/v1/picture/${pictureId}/likes`);
+  const res = await axios.get<ApiResponse<LikedUser[]>>(`/api/v1/pictures/${pictureId}/likes`);
   return res.data?.data ?? [];
 };
 
 // Toggle like function that returns what action was performed
 const toggleLike = async (pictureId: number, currentlyLiked: boolean): Promise<"added" | "removed"> => {
   if (currentlyLiked) {
-    await axios.delete(`/api/v1/picture/${pictureId}/likes`);
+    await axios.delete(`/api/v1/pictures/${pictureId}/likes`);
     return "removed";
   } else {
-    await axios.post(`/api/v1/picture/${pictureId}/likes`);
+    await axios.post(`/api/v1/pictures/${pictureId}/likes`);
     return "added";
   }
 };

@@ -262,7 +262,7 @@ export default function PictureCard({
               setHighlightInProgress(true);
               try {
                 const response = await axios.post(
-                  `/api/v1/picture/${data.id}/highlight`,
+                  `/api/v1/pictures/${data.id}/highlight`,
                 );
                 if (response.status === 200) {
                   setIsHighlighted(true); // Update the state

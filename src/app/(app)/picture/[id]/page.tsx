@@ -1,7 +1,7 @@
 import { getRatioInfo, RatioString } from "@/constants/imageSizes";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
-import getFullPictureData from "@/app/api/v1/picture/getFullPictureData";
+import getFullPictureData from "@/app/api/v1/pictures/fetch/getFullPictureData";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import BlockElement from "@/components/common/BlockElement";

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import CheckAuth from "@/types/CheckAuth";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
-import NotFound from "../not-found";
-import { MemberSkeleton } from "./[username]/page";
+import { MemberSkeleton } from "./[username]/(memberLayout)/page";
 import { Suspense } from "react";
+import NotFound from "../not-found";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {

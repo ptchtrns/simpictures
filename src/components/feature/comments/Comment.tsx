@@ -77,7 +77,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
         });
         // Make request
         const result = await axios.post<{ action: "removed" | "added" }>(
-          `/api/v1/comment/${commentObject.id}/like`,
+          `/api/v1/comments/${commentObject.id}/like`,
         );
         if (result.status !== 200) {
           if (result.data.action === "added" && !assumedIsLikeAdded) {

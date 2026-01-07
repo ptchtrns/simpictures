@@ -109,7 +109,7 @@ const HighlightedSlider = () => {
         (p) => p.id,
       );
       const fullPictureInfoFetch: pgFullPicture[] = (
-        await axios.get("/api/v1/picture", {
+        await axios.get("/api/v1/pictures/fetch", {
           params: {
             id: pictureIds,
           },

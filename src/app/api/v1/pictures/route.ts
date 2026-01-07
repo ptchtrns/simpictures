@@ -3,14 +3,14 @@ import pgConnect from "@/lib/db/pgConnect";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 
-type PicturesFilter = {
-  id?: number;
+export type PictureStatus = "published"
+        | "highlighted"
+        | "all"
+        | "unscreened";
+
+export type PicturesFilter = {
   user_id?: number;
-  highlighed?: boolean;
-  published?: "published"
-        | "unpublished"
-        | "unpublishedWithoutRejected"
-        | "all";
+  status?: PictureStatus
 };
 
 export async function GET(req: NextRequest) {
@@ -50,21 +50,12 @@ export async function GET(req: NextRequest) {
     }
 
     const filter: PicturesFilter = {
-      id: searchParams.has("id")
-        ? parseInt(searchParams.get("id") as string, 10)
-        : undefined,
       user_id: searchParams.has("user_id")
         ? parseInt(searchParams.get("user_id") as string, 10)
         : undefined,
-      highlighed: searchParams.get("highlighted") === "true",
-      published: (searchParams.get("isPublished") as
-        "published"
-        | "unpublished"
-        | "unpublishedWithoutRejected"
-        | "all") || "published",
+      status: (searchParams.get("status") as
+        PictureStatus) || "published",
     };
-
-    const previewId = searchParams.get("preview_id") as string | null;
 
     const client = await pgConnect();
     const user = await internal_checkAuth();
@@ -81,29 +72,13 @@ export async function GET(req: NextRequest) {
       conditions.push(`picture.user_id = $${values.length + 1}`);
       values.push(filter.user_id);
     }
-    if (filter.id) {
-      conditions.push(`picture.id = $${values.length + 1}`);
-      values.push(filter.id);
-    }
-    if (previewId) {
-      conditions.push(`preview_uuid = $${values.length + 1}`);
-      values.push(previewId);
-      filter.published = "unpublished";
-    }
 
-    switch (filter.published) {
+    switch (filter.status) {
       case "published":
+      case "highlighted":
         conditions.push("picture.is_published = true");
         break;
-      case "unpublished":
-        if (
-          (user && (filter.user_id == user.id || user.status == "moderator")) ||
-          previewId
-        ) {
-          conditions.push("picture.is_published = false");
-        }
-        break;
-      case "unpublishedWithoutRejected":
+      case "unscreened":
         if (user && (filter.user_id == user.id || user.status == "moderator")) {
           conditions.push("picture.is_published = false");
           conditions.push("picture.moderation_status IS NULL");
@@ -142,7 +117,7 @@ export async function GET(req: NextRequest) {
         ) AS is_highlighted,
         picture.moderation_status
       ${
-        filter.highlighed
+        filter.status === "highlighted"
           ? `
           FROM highlighted_pictures AS hp
           JOIN pictures AS picture ON hp.picture_id = picture.id

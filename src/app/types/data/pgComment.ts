@@ -4,8 +4,8 @@ export interface pgComment {
   updated_at: Date | null;
   user_username: string;
   user_id: number;
-  user_pfp: string;
-  user_pfp_preview_hash: string;
+  user_pfp: string | null;
+  user_pfp_preview_hash: string | null;
   user_status: string;
   is_reply: boolean;
   content: string;
@@ -15,4 +15,5 @@ export interface pgComment {
   like_count: number;
   reply_to?: number;
   original_reply_to?: number;
+  reply?: pgComment;
 }

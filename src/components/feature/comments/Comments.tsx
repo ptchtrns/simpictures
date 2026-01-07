@@ -40,7 +40,7 @@ export const CommentFormContext = createContext<{
 const STEP = 2;
 
 const fetchComments = async ({ pageParam, pictureId }: { pageParam?: number; pictureId: number }) => {
-  const result = await axios.get("/api/v1/comment", {
+  const result = await axios.get("/api/v1/comments", {
     params: {
       picture_id: pictureId,
       cursor: pageParam,
@@ -73,13 +73,8 @@ export default function Comments({
   } = useInfiniteQuery({
     queryKey: ['comments', pictureId],
     queryFn: ({ pageParam }) => fetchComments({ pageParam, pictureId }),
-    getNextPageParam: (lastPage, allPages) => {
-      if (lastPage.more) {
-        return allPages.length * STEP;
-      }
-      return undefined;
-    },
-    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
+    initialPageParam: undefined,
     enabled: isVisible,
   });
 

@@ -1,0 +1,245 @@
+"use client";
+
+import {
+  getBannerUrlByUuid,
+  isBannerColor,
+  pfpWithPreview,
+} from "@/lib/utils/profileImages";
+import { displayDate } from "@/lib/utils/displayDate";
+import ReadMore from "@/components/common/ReadMore";
+import SanitizeContent from "@/components/common/SanitizeContent";
+import Image from "next/image";
+import { blurHashToDataURL } from "@/lib/utils/pixelsToBase64";
+import { faEllipsis, faPen, faShare } from "@fortawesome/free-solid-svg-icons";
+import {
+  RoundedButton,
+  RoundedButtonDiv,
+} from "@/components/common/RoundedButton";
+import { faCheck } from "@fortawesome/free-solid-svg-icons";
+import { Button } from "@/components/common/Button";
+import Modal from "@/components/common/Modal";
+import {
+  createContext,
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { pgUser } from "@/app/types/data/pgUser";
+import ShareLinkComponent from "@/components/common/ShareLinkComponent";
+import MemberTabs from "./MemberTabs";
+import Link from "next/link";
+import { StyledDropdownMenuButtonOption, StyledDropdownMenuLinkOption, StyledDropwdownMenu } from "@/components/common/Dropdown";
+import useClickOutside from "@/hooks/useClickOutside";
+import BlockElement from "@/components/common/BlockElement";
+import PictureList from "../pictureRefactored/PictureList";
+import { usePictureList } from "../pictureRefactored/PictureListProvider";
+
+export const MemberTabsContext = createContext<{
+  listOption: "newest" | "highlighted" | "unpublished";
+  setListOption: Dispatch<
+    SetStateAction<"newest" | "highlighted" | "unpublished">
+  >;
+  listStyle: "list" | "masonry";
+  setListStyle: Dispatch<SetStateAction<"list" | "masonry">>;
+  triggerResetFetch: () => void;
+  showUnpublished: boolean;
+}>({
+  listStyle: "masonry",
+  setListStyle: () => {},
+  listOption: "newest",
+  setListOption: () => {},
+  triggerResetFetch: () => {},
+  showUnpublished: false,
+});
+
+const Member = ({
+  userObject,
+  sameUserMode,
+}: {
+  userObject: pgUser;
+  sameUserMode: boolean;
+}) => {
+  const [shareModal, setShareModal] = useState(false);
+  const [displayMoreDropdown, setDisplayMoreDropdown] = useState(false);
+  const menuButtonRef = useRef(null);
+  const menuRef = useRef(null);
+  useClickOutside(() => setDisplayMoreDropdown(false), [menuButtonRef, menuRef]);
+  const { setFilter } = usePictureList();
+  useEffect(() => {
+    setFilter(prev => ({ ...prev, user_id: userObject.id }));
+  }, [userObject])
+  
+
+  return (
+    <>
+      <Modal isOpen={shareModal} setIsOpen={setShareModal}>
+        <h2>Share</h2>
+        <div className="my-4">
+          <ShareLinkComponent
+            id={`member`}
+            url={`https://simpictures.com/member/${userObject.username}`}
+            shareText={`Check out ${userObject.username} on SimPictures!`}
+          />
+        </div>
+        <Button
+          text="Ok"
+          icon={faCheck}
+          onClick={() => setShareModal(false)}
+          variant="blue"
+          className="mt-4"
+        />
+      </Modal>
+      <BlockElement className="mb-2">
+        <div className="relative z-0">
+          <div className="relative">
+            <div
+              className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[11px] overflow-hidden`}
+              style={
+                isBannerColor(userObject.banner)
+                  ? { backgroundColor: userObject.banner }
+                  : undefined
+              }
+            >
+              <div
+                className={`absolute inset-0 bg-linear-to-t z-2 ${isBannerColor(userObject.banner) ? "from-black/20" : "from-black/30"} via-transparent`}
+              ></div>
+              {!isBannerColor(userObject.banner) && (
+                <Image
+                  fill
+                  src={getBannerUrlByUuid(userObject.banner)}
+                  alt="User's banner"
+                  {...(userObject.banner_preview_hash && {
+                    placeholder: "blur",
+                    blurDataURL: blurHashToDataURL(
+                      userObject.banner_preview_hash,
+                    ),
+                  })}
+                />
+              )}
+            </div>
+            <div className="absolute -bottom-12.5 flex items-center text-white w-full px-8 z-5">
+              <div className="w-31.25 h-31.25 lg:w-50 lg:h-50 relative inline-block align-top mx-auto lg:ml-0 lg:mr-6">
+                <Image
+                  {...pfpWithPreview(
+                    userObject.pfp,
+                    userObject.pfp_preview_hash,
+                  )}
+                  fill
+                  alt="profile picture"
+                  quality={100}
+                  className="border-8 border-white dark:border-sp-gray-700 rounded-full"
+                />
+              </div>
+              <div className="lg:flex hidden flex-col gap-1">
+                <h1 className="text-3xl font-bold">
+                  {userObject.username}
+                </h1>
+                <span className="block">{userObject.quick_bio}</span>
+              </div>
+            </div>
+          </div>
+          <div className="flex z-5 gap-4 px-3 sm:px-6 my-4 relative justify-end">
+            {sameUserMode && (
+              <Link href="/settings" className="hidden md:flex items-center cursor-pointer group gap-1">
+                <RoundedButtonDiv icon={faPen} />
+                <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                  Edit
+                </span>
+              </Link>
+            )}
+            <div
+              className="hidden md:flex items-center cursor-pointer group gap-1"
+              onClick={() => {
+                setShareModal(true);
+              }}
+            >
+              <RoundedButton icon={faShare} />
+              <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                Share
+              </span>
+            </div>
+            <div className="block md:hidden">
+              <div
+                className="flex items-center cursor-pointer group gap-1"
+                onClick={() => {
+                  setDisplayMoreDropdown(prev => !prev);
+                }}
+                ref={menuButtonRef}
+              >
+                <RoundedButton icon={faEllipsis} />
+                <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                  More
+                </span>
+              </div>
+              <StyledDropwdownMenu showMenu={displayMoreDropdown} setShowMenu={setDisplayMoreDropdown} ref={menuRef}>
+                {sameUserMode && (
+                  <StyledDropdownMenuLinkOption
+                    showMenu={displayMoreDropdown}
+                    setShowMenu={setDisplayMoreDropdown}
+                    href="/settings"
+                    icon={faPen}
+                    text="Edit"
+                  />
+                )}
+                <StyledDropdownMenuButtonOption
+                  showMenu={displayMoreDropdown}
+                  setShowMenu={setDisplayMoreDropdown}
+                  icon={faShare}
+                  text="Share"
+                  onClick={() => {
+                    setShareModal(true);
+                  }}
+                />
+              </StyledDropwdownMenu>
+            </div>
+          </div>
+          <div className="px-6 sm:px-12 pb-4 xl:pr-[15%]">
+            <div className="inline-block align-top w-full">
+              {/* Mobile version divs */}
+              <div className="flex flex-col items-center lg:hidden pb-3">
+                <h1 className="text-3xl font-bold mb-1">
+                  {userObject.username}
+                </h1>
+                <span className="block">{userObject.quick_bio}</span>
+              </div>
+              {/* Mobile version divs END */}
+              {userObject.bio && (
+                <div className="pb-4">
+                  <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">Bio</span>
+                  <div style={{ whiteSpace: "pre-wrap" }} className="mt-1">
+                    <ReadMore maxLines={4}>
+                      <SanitizeContent
+                        data={userObject.bio as string}
+                        className="text-md"
+                      />
+                    </ReadMore>
+                  </div>
+                </div>
+              )}
+              <div className="pb-2 pr-6 inline-block">
+                <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                  Member since
+                </span>
+                <span className="block">{displayDate(new Date(userObject.created_at))}</span>
+              </div>
+              {userObject.home_airport_icao && (
+                <div className="pb-2 pr-6 inline-block">
+                  <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                    Based in
+                  </span>
+                  <span className="block">{userObject.home_airport_icao}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </BlockElement>
+      <MemberTabs />
+      <PictureList />
+    </>
+  );
+};
+
+export default Member;

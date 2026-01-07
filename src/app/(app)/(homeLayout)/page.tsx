@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import HomePage from "./HomePage";
+import HomePage from "../../../components/feature/home/HomePage";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {

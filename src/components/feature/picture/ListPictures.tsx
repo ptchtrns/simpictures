@@ -176,7 +176,7 @@ export default function ListPictures({
 
     try {
       const picturesFetch: PictureListItem[] = (
-        await axios.get("/api/v1/pictures", {
+        await axios.get("/api/v1/pictures/fetch", {
           params: {
             skip: page,
             limit: step,
@@ -197,7 +197,7 @@ export default function ListPictures({
         const pictureIds = picturesFetch.map((p) => p.id);
 
         const fullPictureInfoFetch: pgFullPicture[] = (
-          await axios.get("/api/v1/picture", {
+          await axios.get("/api/v1/pictures", {
             params: {
               id: pictureIds,
             },

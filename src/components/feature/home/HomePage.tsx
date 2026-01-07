@@ -9,19 +9,19 @@ import {
   useState,
 } from "react";
 import HomeTabs from "./HomeTabs";
-import { Tab, Tabs } from "../../../components/common/Tabs";
+import { Tab, Tabs } from "../../common/Tabs";
 import axios from "axios";
-import HighlightedSlider from "../../../components/feature/highlightedSlider/HighlightedSlider";
-import VatsimSlider from "../../../components/feature/eventSliders/VatsimSlider";
-import IvaoSlider from "../../../components/feature/eventSliders/IvaoSlider";
+import HighlightedSlider from "../highlightedSlider/HighlightedSlider";
+import VatsimSlider from "../eventSliders/VatsimSlider";
+import IvaoSlider from "../eventSliders/IvaoSlider";
 import {
   WhereToFlyAirport,
-} from "../../types/data/whereToFly";
-import HomePageBlog from "../../../components/feature/homePageBlog/HomePageBlog";
-import { IvaoEvent } from "../../types/data/ivaoEvent";
-import { VatsimEvent } from "../../types/data/vatsimEvent";
-import { PartialPost } from "../../types/data/blog";
-import Where2FlySlider from "../../../components/feature/eventSliders/Where2FlySlider";
+} from "../../../app/types/data/whereToFly";
+import HomePageBlog from "../homePageBlog/HomePageBlog";
+import { IvaoEvent } from "../../../app/types/data/ivaoEvent";
+import { VatsimEvent } from "../../../app/types/data/vatsimEvent";
+import { PartialPost } from "../../../app/types/data/blog";
+import Where2FlySlider from "../eventSliders/Where2FlySlider";
 import PictureList from "@/components/feature/pictureRefactored/PictureList";
 
 export const HomeTabsContext = createContext<{
@@ -35,10 +35,6 @@ export const HomeTabsContext = createContext<{
 });
 
 const HomePage = () => {
-  const [listOption, setListOption] = useState<"newest" | "highlighted">(
-    "newest",
-  );
-  const [listStyle, setListStyle] = useState<"list" | "masonry">("masonry");
   const [activityTab, setActivityTab] = useState<
     "vatsim" | "ivao" | "where2fly"
   >("vatsim");
@@ -54,7 +50,6 @@ const HomePage = () => {
 
   const [posts, setPosts] = useState<PartialPost[]>([]);
   const [blogLoading, setBlogLoading] = useState(true);
-  const firstRender = useRef(true);
 
   useEffect(() => {
     const fetchStuff = async () => {
@@ -90,39 +85,8 @@ const HomePage = () => {
       }
     };
 
-    const defaultPictureListOptions = () => {
-      const pictureListStyle = localStorage.getItem("pictureListStyle");
-      if (!pictureListStyle) {
-        localStorage.setItem("pictureListStyle", "masonry");
-      } else if (pictureListStyle === "masonry") setListStyle("masonry");
-      else if (pictureListStyle === "list") {
-        setListStyle("list");
-      }
-    };
-
     fetchStuff();
-    defaultPictureListOptions();
   }, []);
-
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false; // skip the first run
-      return;
-    }
-
-    if (listStyle === "masonry")
-      localStorage.setItem("pictureListStyle", "masonry");
-    else if (listStyle === "list")
-      localStorage.setItem("pictureListStyle", "list");
-  }, [listStyle]);
-
-  const resetFetchRef = useRef<() => void>(() => {});
-
-  const triggerResetFetch = () => {
-    if (resetFetchRef.current) {
-      resetFetchRef.current();
-    }
-  };
 
   return (
     <div>
@@ -186,32 +150,8 @@ const HomePage = () => {
         )}
       </div>
       <div className="mt-4">
-        <HomeTabsContext.Provider
-          value={{
-            listOption,
-            setListOption,
-            triggerResetFetch,
-          }}
-        >
-          <HomeTabs />
-{/*           <ListPictures
-            initialPage="/"
-            filter={JSON.stringify({ is_published: true })}
-            listStyle={listStyle}
-            setListStyle={setListStyle}
-            highlighted={listOption === "highlighted"}
-            onResetFetch={handleResetFetch}
-            initialMetadata={{
-              title: "Home - SimPictures",
-              description:
-                "The perfect place for your screenshots. Find all the beauties of virtual aviation. Share flight simulator screenshots with your friends.",
-            }}
-            initialViewport={{
-              themeColor: "#1DA4DE",
-            }}
-          /> */}
-          <PictureList />
-        </HomeTabsContext.Provider>
+        <HomeTabs />
+        <PictureList />
       </div>
     </div>
   );

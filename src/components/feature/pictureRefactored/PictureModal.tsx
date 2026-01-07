@@ -6,6 +6,7 @@ import PictureCard from "@/components/feature/pictureRefactored/PictureCard";
 import { usePictureList } from "@/components/feature/pictureRefactored/PictureListProvider";
 import { faArrowLeft, faArrowRight, faClose } from "@fortawesome/free-solid-svg-icons";
 import { useParams, usePathname, useRouter } from "next/navigation";
+import PictureSkeleton from "./PictureSkeleton";
 
 export const PictureModal = () => {
     const { originUrl, pictureById, goToPrev, goToNext } = usePictureList();
@@ -32,3 +33,11 @@ export const PictureModal = () => {
         </Modal>
     );
 };
+
+export const PictureModalSkeleton = () => {
+    return (
+        <Modal isOpen={true} setIsOpen={() => {}} isPicture={true}>
+            <PictureSkeleton />
+        </Modal>
+    )
+}

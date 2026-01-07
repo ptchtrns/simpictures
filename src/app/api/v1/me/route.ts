@@ -1,8 +1,6 @@
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import { NextResponse } from "next/server";
 
-// TODO: Review the need for caching here
-
 export async function GET() {
   try {
     return NextResponse.json(await internal_checkAuth());

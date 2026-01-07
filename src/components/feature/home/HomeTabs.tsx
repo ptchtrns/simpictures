@@ -1,21 +1,14 @@
 import { useCallback, useContext, useEffect } from "react";
+import { Tab, Tabs } from "../../common/Tabs";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGrip, faGripLines } from "@fortawesome/free-solid-svg-icons";
-import { Tab, Tabs } from "@/components/common/Tabs";
-import { MemberTabsContext } from "./Member";
 import useSticky from "@/hooks/useSticky";
-import { ThemeContext } from "@/components/layout/ThemeWrapper";
+import { ThemeContext } from "../../layout/ThemeWrapper";
+import { usePictureList } from "@/components/feature/pictureRefactored/PictureListProvider";
 
-const MemberTabs = () => {
-  const {
-    listOption,
-    setListOption,
-    listStyle,
-    setListStyle,
-    triggerResetFetch,
-    showUnpublished,
-  } = useContext(MemberTabsContext);
+const HomeTabs = () => {
   const { setExpandHeaderHeight } = useContext(ThemeContext);
+  const { listStyle, setListStyle, filter, setFilter } = usePictureList();
   const { ref, isSticky } = useSticky(58);
   useEffect(() => {
     setExpandHeaderHeight(isSticky);
@@ -29,41 +22,27 @@ const MemberTabs = () => {
     <>
       <div ref={ref} />
       <div
-        className={`sticky left-0 right-0 top-0 md:top-14.5 ${isSticky ? "z-15" : ""}`}
+        className={`sticky left-0 right-0 md:backdrop-blur-0 md:bg-transparent dark:md:bg-transparent top-0 md:top-14.5 ${isSticky ? "z-15" : ""}`}
       >
-        <Tabs className={`mb-2`} gap={6}>
+        <Tabs className={`${!isSticky ? "mb-2" : ""}`} gap={6}>
           <Tab
-            active={listOption === "newest"}
+            active={filter.status === "published"}
             onClick={() => {
-              if (listOption === "newest") return;
-              setListOption("newest");
-              triggerResetFetch();
+              if (filter.status === "published") return;
+              setFilter(prev => ({ ...prev, status: "published" }));
             }}
           >
             Newest
           </Tab>
           <Tab
-            active={listOption === "highlighted"}
+            active={filter.status  === "highlighted"}
             onClick={() => {
-              if (listOption === "highlighted") return;
-              setListOption("highlighted");
-              triggerResetFetch();
+              if (filter.status  === "highlighted") return;
+              setFilter(prev => ({ ...prev, status: "highlighted" }));
             }}
           >
             Highlighted
           </Tab>
-          {showUnpublished && (
-            <Tab
-              active={listOption === "unpublished"}
-              onClick={() => {
-                if (listOption === "unpublished") return;
-                setListOption("unpublished");
-                triggerResetFetch();
-              }}
-            >
-              Unpublished
-            </Tab>
-          )}
           <div className="grow"></div>
           <Tab
             onClick={() => setListStyle("masonry")}
@@ -85,4 +64,4 @@ const MemberTabs = () => {
   );
 };
 
-export default MemberTabs;
+export default HomeTabs;

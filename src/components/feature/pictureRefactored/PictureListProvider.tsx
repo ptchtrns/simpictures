@@ -7,6 +7,7 @@ import { createContext, Dispatch, ReactNode, SetStateAction, useCallback, useCon
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { usePictureMetadata } from "./usePictureMetadata";
 import { MetadataObject } from "@/lib/utils/setMetadata";
+import { PicturesFilter } from "@/app/api/v1/pictures/route";
 
 type PictureListItem = {
   id: number;
@@ -44,6 +45,8 @@ type PictureListContextType = {
   setListStyle: Dispatch<SetStateAction<"list" | "masonry">>;
   goToPrev: () => void;
   goToNext: () => void;
+  filter: PicturesFilter;
+  setFilter: Dispatch<SetStateAction<PicturesFilter>>;
 };
 
 type PictureListResponse = {
@@ -59,14 +62,14 @@ export const usePictureList = () => {
   return ctx;
 };
 
-const fetchPictureList = async ({ pageParam }: { pageParam?: string }) => {
+const fetchPictureList = async ({ cursor, filter }: { cursor?: string, filter: PicturesFilter }) => {
   const res = await axios.get<PictureListResponse>("/api/v1/pictures", {
-    params: { cursor: pageParam, sort_by: "created_at" },
+    params: { cursor, sort_by: "created_at", status: filter.status, user_id: filter.user_id },
   });
   return res.data;
 };
 
-export const PictureListProvider = ({ children, initialMetadata }: { children: ReactNode, initialMetadata: MetadataObject }) => {
+export const PictureListProvider = ({ children, initialMetadata, initialFilter }: { children: ReactNode, initialMetadata: MetadataObject, initialFilter: PicturesFilter }) => {
   const queryClient = useQueryClient();
   const pathname = usePathname();
   const router = useRouter();
@@ -75,6 +78,8 @@ export const PictureListProvider = ({ children, initialMetadata }: { children: R
   const id: number | null = Number(params.id) ?? null;
   const [pictureById, setPictureById] = useState<PictureById>({});
   const [orderedPictures, setOrderedPictures] = useState<pgFullPicture[]>([]);
+  const [filter, setFilter] = useState<PicturesFilter>(initialFilter);
+  const firstRender = useRef(true);
 
   const [listStyle, setListStyle] = useState<"list" | "masonry">(() => {
     if (typeof window === "undefined") {
@@ -85,14 +90,32 @@ export const PictureListProvider = ({ children, initialMetadata }: { children: R
     return stored === "list" || stored === "masonry" ? stored : "masonry";
   });
 
+  useEffect(() => {
+    console.log("mount!", firstRender.current, originUrlRef);
+    return () => console.log("unmount!", firstRender.current, originUrlRef);
+  }, []);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false; // skip the first run
+      return;
+    }
+
+    if (listStyle === "masonry")
+      localStorage.setItem("pictureListStyle", "masonry");
+    else if (listStyle === "list")
+      localStorage.setItem("pictureListStyle", "list");
+  }, [listStyle]);
+
   const {
     data,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ['pictures'],
-    queryFn: fetchPictureList,
+    queryKey: ['pictures', filter],
+    queryFn: ({ pageParam }: { pageParam?: string }) =>
+      fetchPictureList({ cursor: pageParam, filter }),
     initialPageParam: undefined,
     getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
   });
@@ -111,7 +134,7 @@ export const PictureListProvider = ({ children, initialMetadata }: { children: R
     if (idsToFetch.length === 0) return;
 
     // Fetch full data
-    axios.get<pgFullPicture[]>('/api/v1/picture',
+    axios.get<pgFullPicture[]>('/api/v1/pictures/fetch',
       {
         params: { id: idsToFetch },
         paramsSerializer: { indexes: null }
@@ -207,6 +230,8 @@ export const PictureListProvider = ({ children, initialMetadata }: { children: R
         setListStyle,
         goToPrev,
         goToNext,
+        filter,
+        setFilter,
       }}
     >
       {children}
