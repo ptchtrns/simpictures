@@ -1,7 +1,7 @@
-import { useQuery, useMutation, useQueryClient, QueryFunctionContext } from "@tanstack/react-query";
+import { useQuery, useMutation, QueryFunctionContext, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { ApiResponse } from "@/app/types/response";
-import { useContext, useState, useRef, useCallback, useEffect } from "react";
+import { useContext, useState, useRef, useMemo } from "react";
 import { AuthContext } from "../auth/AuthWrapper";
 import { debounce } from "@/lib/utils/debounce";
 
@@ -19,152 +19,88 @@ const fetchLikedUsers = async ({ queryKey }: QueryFunctionContext): Promise<Like
   return res.data?.data ?? [];
 };
 
-// Toggle like mutation
-const toggleLike = async (pictureId: number) => {
-  const res = await axios.post<ApiResponse<{ action: "added" | "removed" }>>(
-    `/api/v1/picture/${pictureId}/likes`
-  );
-  if (res.status !== 200) throw new Error("Failed to toggle like");
-  return res.data.data?.action;
+// Toggle like function that returns what action was performed
+const toggleLike = async (pictureId: number, currentlyLiked: boolean): Promise<"added" | "removed"> => {
+  if (currentlyLiked) {
+    await axios.delete(`/api/v1/picture/${pictureId}/likes`);
+    return "removed";
+  } else {
+    await axios.post(`/api/v1/picture/${pictureId}/likes`);
+    return "added";
+  }
 };
 
 export const usePictureLikes = (
     pictureId: number,
     initialLikeCount: number,
     initialIsLiked: boolean,
-    userExists: boolean
+    modalOpened: boolean,
 ) => {
     const { user } = useContext(AuthContext);
+
     const queryClient = useQueryClient();
 
-    // Fetch liked users
-    const { data: likedUsers = [], isLoading, error } = useQuery<LikedUser[]>({
+    const { data: likedUsers = null, isLoading, error } = useQuery<LikedUser[]>({
         queryKey: ['likedUsers', pictureId],
         queryFn: fetchLikedUsers,
-        enabled: userExists && Number.isFinite(pictureId),
+        enabled: modalOpened && !!user && Number.isFinite(pictureId),
+        staleTime: Infinity,
+        gcTime: Infinity,
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
     });
 
     // Local state for optimistic UI
     const [likesNumber, setLikesNumber] = useState<number>(initialLikeCount);
     const [isLiked, setIsLiked] = useState<boolean>(initialIsLiked);
-    
-    // Track if we're in the middle of an optimistic update
-    const isOptimisticUpdate = useRef(false);
-    
-    // Ref to track current state for debounced function
     const isLikedRef = useRef(isLiked);
     isLikedRef.current = isLiked;
 
-    // Sync local state with query data when it changes (from other browsers/users)
-    // But don't override during optimistic updates or while loading
-    useEffect(() => {
-        if (!isOptimisticUpdate.current && !isLoading && likedUsers.length >= 0) {
-        const userLiked = user ? likedUsers.some(u => u.id === user.id) : false;
-        setIsLiked(userLiked);
-        setLikesNumber(likedUsers.length);
-        }
-    }, [likedUsers, user, isLoading]);
-
-    // Helper to update likes
-    const updateLikes = useCallback((action: "add" | "remove", flip = false) => {
-        if (!user) return;
-        
-        const delta = flip ? 2 : 1;
-        setLikesNumber(prev => action === "add" ? prev + delta : prev - delta);
-        setIsLiked(action === "add");
-
-        queryClient.setQueryData<LikedUser[]>(['likedUsers', pictureId], old => {
-        if (!old) return old;
-        
-        const currentUser = {
-            id: user.id,
-            username: user.username,
-            pfp: user.pfp,
-            pfp_preview_hash: user.pfp_preview_hash,
-        };
-
-        if (action === "add") {
-            // Remove user if exists, then add (ensures no duplicates)
-            return [...old.filter(u => u.id !== currentUser.id), currentUser];
-        } else {
-            // Remove user
-            return old.filter(u => u.id !== currentUser.id);
-        }
-        });
-    }, [user, queryClient, pictureId]);
-
     // Mutation for toggling like
     const mutation = useMutation({
-        mutationFn: () => toggleLike(pictureId),
+        mutationFn: ({ pictureId, currentlyLiked }: { pictureId: number; currentlyLiked: boolean }) => toggleLike(pictureId, currentlyLiked),
         onMutate: async () => {
-        if (!userExists || !user) return;
-
-        // Mark that we're doing an optimistic update
-        isOptimisticUpdate.current = true;
-
-        // Cancel outgoing refetches
-        await queryClient.cancelQueries({ queryKey: ['likedUsers', pictureId] });
-
-        // Snapshot current state
-        const previousLikedUsers = queryClient.getQueryData<LikedUser[]>(['likedUsers', pictureId]);
-        const previousIsLiked = isLikedRef.current;
-        const previousLikesNumber = likesNumber;
-
-        // Optimistic update based on current state
-        const assumedIsLikeAdded = !previousIsLiked;
-        updateLikes(assumedIsLikeAdded ? "add" : "remove");
-
-        // Return context for rollback
-        return { 
-            previousLikedUsers, 
-            previousIsLiked, 
-            previousLikesNumber,
-            assumedIsLikeAdded 
-        };
-        },
-        onError: (err, variables, context) => {
-        // Clear optimistic flag
-        isOptimisticUpdate.current = false;
-        
-        // Rollback to previous state
-        if (context) {
-            setIsLiked(context.previousIsLiked);
-            setLikesNumber(context.previousLikesNumber);
-            queryClient.setQueryData(['likedUsers', pictureId], context.previousLikedUsers);
-        }
-        },
-        onSuccess: (action, variables, context) => {
-        // Check if server response matches our assumption
-        if (context) {
-            if (action === "added" && !context.assumedIsLikeAdded) {
-            // We assumed remove, but server added - flip by +2
-            updateLikes("add", true);
-            } else if (action === "removed" && context.assumedIsLikeAdded) {
-            // We assumed add, but server removed - flip by -2
-            updateLikes("remove", true);
+            if (!user) return;
+            const previousLikesNumber = likesNumber;
+            const previousIsLiked = isLiked;
+            const previousLikedUsers = likedUsers;
+            setLikesNumber(prev => previousIsLiked ? prev - 1 : prev + 1);
+            setIsLiked(prev => !prev);
+            if (previousLikedUsers && user) {
+                queryClient.setQueryData<LikedUser[]>(['likedUsers', pictureId], old =>
+                    previousIsLiked
+                        ? old!.filter(u => u.id !== user.id) // remove user if unliking
+                        : [...old!, user] // add user if liking
+                );
             }
-        }
-        
-        // Refetch to ensure sync
-        queryClient.invalidateQueries({ queryKey: ['likedUsers', pictureId] });
+            return { 
+                previousLikesNumber,
+                previousIsLiked,
+                previousLikedUsers,
+            };
         },
-        onSettled: () => {
-        // Clear optimistic flag when mutation completes (success or error)
-        isOptimisticUpdate.current = false;
-        }
+        onError: (err, variables, context) => {        
+            // Rollback to previous state
+            if (context) {
+                setIsLiked(context.previousIsLiked);
+                setLikesNumber(context.previousLikesNumber);
+                if (context.previousLikedUsers) {
+                    queryClient.setQueryData<LikedUser[]>(['likedUsers', variables.pictureId], context.previousLikedUsers);
+                }
+            }
+        },
     });
 
-    // Debounced handler
-    const debouncedMutate = useRef(
-        debounce(() => {
-        if (userExists) {
-            mutation.mutate();
-        }
-        }, 500, true)
-    ).current;
+    const debouncedMutate = useMemo(
+        () => debounce(() => {
+            mutation.mutate({ pictureId, currentlyLiked: isLikedRef.current });
+        }, 500, true),
+        [mutation, pictureId]
+    );
 
     const handleLikeClick = () => {
-        if (!userExists) return;
+        if (!user) return;
         debouncedMutate();
     };
 
@@ -174,6 +110,6 @@ export const usePictureLikes = (
         isLiked, 
         handleLikeClick, 
         isLoading, 
-        error 
+        error,
     };
 };

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export function useInViewAnimation<T extends HTMLElement>() {
+export function useInView<T extends HTMLElement>() {
   const ref = useRef<T | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 

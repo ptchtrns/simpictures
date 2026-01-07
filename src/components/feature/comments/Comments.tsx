@@ -1,14 +1,12 @@
 "use client";
-
 import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
 import CommentForm from "./CommentForm";
 import {
-  useEffect,
-  useState,
   createContext,
   useContext,
   Dispatch,
   SetStateAction,
+  useState,
 } from "react";
 import { Button } from "@/components/common/Button";
 import CommentSkeleton from "./CommentSkeleton";
@@ -17,6 +15,7 @@ import CommentDisplay from "./Comment";
 import { pgComment } from "@/app/types/data/pgComment";
 import axios from "axios";
 import { AuthContext } from "../auth/AuthWrapper";
+import { useInfiniteQuery } from "@tanstack/react-query";
 
 export const CommentFormContext = createContext<{
   addedReply: pgComment | null;
@@ -38,45 +37,53 @@ export const CommentFormContext = createContext<{
   setEditText: () => {},
 });
 
-export default function ListComments({
+const STEP = 2;
+
+const fetchComments = async ({ pageParam, pictureId }: { pageParam?: number; pictureId: number }) => {
+  const result = await axios.get("/api/v1/comment", {
+    params: {
+      picture_id: pictureId,
+      cursor: pageParam,
+    },
+  });
+  return result.data;
+};
+
+export default function Comments({
   pictureId,
   commentsNumber,
+  isVisible,
 }: {
   pictureId: number;
   commentsNumber: number;
+  isVisible: boolean;
 }) {
   const { user } = useContext(AuthContext);
-
-  const step = 2;
-  const [data, setData] = useState<pgComment[]>([]); // new data is set here
   const [replyTo, setReplyTo] = useState<pgComment | null>(null);
-  const [skip, setSkip] = useState<number>(0);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [isMore, setIsMore] = useState<boolean>(false);
   const [addedReply, setAddedReply] = useState<pgComment | null>(null);
   const [editId, setEditId] = useState<number | null>(null);
   const [editText, setEditText] = useState("");
 
-  useEffect(() => {
-    async function fetchComments() {
-      setLoading(true);
-      if (commentsNumber != 0) {
-        const result = (
-          await axios.get("/api/v1/comment", {
-            params: {
-              picture_id: pictureId,
-              skip: skip,
-              limit: step,
-            },
-          })
-        ).data;
-        setData((data) => [...data, ...result.comments]);
-        setIsMore(result.more);
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+  } = useInfiniteQuery({
+    queryKey: ['comments', pictureId],
+    queryFn: ({ pageParam }) => fetchComments({ pageParam, pictureId }),
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.more) {
+        return allPages.length * STEP;
       }
-      setLoading(false);
-    }
-    fetchComments();
-  }, [pictureId, skip, commentsNumber, step]);
+      return undefined;
+    },
+    initialPageParam: 0,
+    enabled: isVisible,
+  });
+
+  const allComments = data?.pages.flatMap(page => page.data) || [];
 
   return (
     <div className={`${user ? "mt-2 mb-4" : "mb-3"} mx-6`}>
@@ -95,15 +102,13 @@ export default function ListComments({
         <div className="">
           <div className="">
             {commentsNumber === 0 && (
-              <>
-                <p className="text-sp-gray-500 dark:text-sp-gray-400 ml-4 mb-10 mt-6">
-                  No comments yet!
-                </p>
-              </>
+              <p className="text-sp-gray-500 dark:text-sp-gray-400 ml-4 mb-10 mt-6">
+                No comments yet!
+              </p>
             )}
-            {data.map(
-              (dataPiece: pgComment, index) =>
-                !dataPiece.reply_to && (
+            
+            {allComments.map(
+              (dataPiece: pgComment, index) => (
                   <div key={dataPiece.id + "-" + index}>
                     <CommentDisplay comment={dataPiece} />
                     <ListReplies
@@ -114,28 +119,28 @@ export default function ListComments({
                   </div>
                 ),
             )}
-            {loading && commentsNumber != 0 && (
+            
+            {isLoading && commentsNumber !== 0 && (
               <>
                 <CommentSkeleton />
-                {commentsNumber != 1 && <CommentSkeleton />}
+                {commentsNumber !== 1 && <CommentSkeleton />}
               </>
             )}
-            {isMore && (
+            
+            {hasNextPage && (
               <Button
                 icon={faAngleDown}
-                text="More"
+                text={isFetchingNextPage ? "Loading..." : "More"}
                 className="ml-1 mx-auto my-2"
                 variant="blue"
                 size="small"
-                onClick={() => {
-                  setSkip(skip + step);
-                }}
+                onClick={() => fetchNextPage()}
+                disabled={isFetchingNextPage}
               />
             )}
           </div>
-          {user && (
-            <CommentForm pictureId={pictureId} setData={setData} />
-          )}
+          
+          {user && <CommentForm pictureId={pictureId} />}
         </div>
       </CommentFormContext.Provider>
     </div>

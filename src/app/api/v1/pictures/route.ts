@@ -20,7 +20,6 @@ export async function GET(req: NextRequest) {
     // Allowed sort parameters and their corresponding DB columns
     const allowedSorts = {
       created_at: "picture.created_at",
-      id: "picture.id",
     } as const;
     type SortBy = keyof typeof allowedSorts; // "created_at" | "id"
 
@@ -78,7 +77,6 @@ export async function GET(req: NextRequest) {
       conditions.push(`picture.id ${operator} $${values.length + 1}`);
       values.push(cursor);
     }
-
     if (filter.user_id) {
       conditions.push(`picture.user_id = $${values.length + 1}`);
       values.push(filter.user_id);
@@ -160,12 +158,16 @@ export async function GET(req: NextRequest) {
       query += ` WHERE ${conditions.join(" AND ")}`;
     }
 
-    query += ` ORDER BY ${sortColumn} ${inverted ? "ASC" : "DESC"} LIMIT 18`;
+    query += ` ORDER BY ${sortColumn} ${inverted ? "ASC" : "DESC"}, picture.id ${inverted ? "ASC" : "DESC"} LIMIT 19`;
 
     const { rows } = await client.query(query, values);
+    const hasMore = rows.length > 18;
+    if (hasMore) {
+      rows.pop(); // remove the extra row
+    }
     const lastRow = rows[rows.length - 1];
     const nextCursor = lastRow ? lastRow.id as number : undefined;
-    return NextResponse.json(createResponse(rows, nextCursor));
+    return NextResponse.json(createResponse(rows, nextCursor, hasMore));
   } catch (error) {
     console.error("Error fetching pictures:", error);
     return NextResponse.json(

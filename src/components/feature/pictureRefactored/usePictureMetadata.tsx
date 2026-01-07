@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useParams, usePathname } from "next/navigation";
-import { pgFullPicture } from "@/app/types/data/pgPicture";
 import { getRatioInfo, RatioString } from "@/constants/imageSizes";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import setMetadata, { MetadataObject } from "@/lib/utils/setMetadata";
+import { PictureById } from "./PictureListProvider";
 
 interface UsePictureMetadataProps {
-  getPictureById: (id: number) => pgFullPicture | undefined;
+  pictureById: PictureById;
   originUrl: string;
   initialMetadata: MetadataObject;
 }
@@ -17,7 +17,7 @@ interface UsePictureMetadataProps {
  * Hook to automatically set picture metadata based on the current URL ID
  */
 export function usePictureMetadata({
-  getPictureById,
+  pictureById,
   originUrl,
   initialMetadata,
 }: UsePictureMetadataProps) {
@@ -25,11 +25,8 @@ export function usePictureMetadata({
   const pathname = usePathname();
 
   // Fetch picture data by ID
-  const data: pgFullPicture | undefined = useMemo(() => {
-    const id = Number(params.id);
-    if (isNaN(id)) return undefined;
-    return getPictureById(id);
-  }, [params.id, getPictureById]);
+  const pictureId = Number(params.id);
+  const data = isNaN(pictureId) ? undefined : pictureById[pictureId].data;
 
   useEffect(() => {
     // No data or on originUrl → fallback to initial metadata

@@ -3,18 +3,34 @@ import { NextRequest, NextResponse } from "next/server";
 import { pgComment } from "@/app/types/data/pgComment";
 import pgConnect from "@/lib/db/pgConnect";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
+
+const STEP = 2;
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const pictureId = Number(searchParams.get("picture_id"));
-    const skip = Number(searchParams.get("skip")) || 0;
-    const limit = Number(searchParams.get("limit")) || 10;
+    const rawCursor = searchParams.get("cursor");
+    // Parse cursor according to sortBy
+    let cursor: number | null = null;
+    if (rawCursor) {
+      const parsed = parseInt(rawCursor, 10);
+      if (isNaN(parsed)) {
+        return NextResponse.json(createErrorResponse("Invalid cursor"), { status: 400 });
+      }
+      cursor = parsed;
+    }
     const client = await pgConnect();
     const user = await internal_checkAuth();
-    const comments: pgComment[] = (
-      await client.query(
-        `
+    const values = [
+      pictureId, // $1
+      STEP + 1, // $2
+      user?.id, // $3
+      cursor // $4
+    ];
+
+    const query = `
       SELECT
         comment.id AS id,
         comment.created_at AS created_at,
@@ -32,38 +48,43 @@ export async function GET(req: NextRequest) {
         EXISTS (
           SELECT 1
           FROM comment_likes
-          WHERE comment_likes.comment_id = comment.id AND comment_likes.user_id = $4
+          WHERE
+            comment_likes.comment_id = comment.id
+            AND comment_likes.user_id = $3
         ) AS is_liked
       FROM comments AS comment
       LEFT JOIN users usr ON comment.user_id = usr.id
       LEFT JOIN (
-          SELECT comment_id, COUNT(*) AS like_count
-          FROM comment_likes
-          GROUP BY comment_id
-        ) AS like_counts ON comment.id = like_counts.comment_id
+        SELECT comment_id, COUNT(*) AS like_count
+        FROM comment_likes
+        GROUP BY comment_id
+      ) AS like_counts ON comment.id = like_counts.comment_id
       LEFT JOIN (
-          SELECT original_reply_to, COUNT(*) AS reply_count
-            FROM comments
-          GROUP BY original_reply_to
-        ) AS reply_counts ON comment.id = reply_counts.original_reply_to
-      WHERE picture_id = $1 AND is_reply = false
-      ORDER BY comment.is_deleted ASC, comment.created_at DESC
-      OFFSET $2
-      LIMIT $3
-    `,
-        [pictureId, skip, limit, user?.id],
-      )
-    ).rows;
-    const more: boolean = (
-      await client.query(
-        `
-      SELECT (SELECT COUNT(*)
+        SELECT original_reply_to, COUNT(*) AS reply_count
         FROM comments
-        WHERE picture_id = $1 AND is_reply = false) - $2 > $3 AS more;
-    `,
-        [pictureId, skip, limit],
-      )
-    ).rows[0]["more"];
+        GROUP BY original_reply_to
+      ) AS reply_counts ON comment.id = reply_counts.original_reply_to
+      WHERE
+        comment.picture_id = $1
+        AND comment.is_reply = false
+        AND ($4::int IS NULL OR comment.id > $4)
+      ORDER BY
+        comment.is_deleted ASC,
+        comment.id ASC
+      LIMIT $2
+    `;
+
+    const comments: pgComment[] = (
+      await client.query(query, values)
+    ).rows;
+
+    const hasMore = comments.length > STEP;
+    if (hasMore) {
+      comments.pop(); // remove the extra row
+    }
+    const lastRow = comments[comments.length - 1];
+    const nextCursor = lastRow ? lastRow.id as number : undefined;
+
     // check user ban
     const updatedComments = comments.map((comment) => {
       if (comment.user_status === "banned") {
@@ -76,11 +97,10 @@ export async function GET(req: NextRequest) {
       }
       return comment;
     });
-    return NextResponse.json({ comments: updatedComments, more });
+    return NextResponse.json(createResponse(updatedComments, nextCursor, hasMore));
   } catch (error) {
-    console.error("Error fetching comments:", error);
-    return NextResponse.json(
-      { error: "Error fetching comments" },
+    console.error("Unexpected error", error);
+    return NextResponse.json(createErrorResponse("Unexpected error"),
       { status: 500 },
     );
   }

@@ -5,16 +5,16 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGrip, faGripLines } from "@fortawesome/free-solid-svg-icons";
 import useSticky from "@/hooks/useSticky";
 import { ThemeContext } from "../../../components/layout/ThemeWrapper";
+import { usePictureList } from "@/components/feature/pictureRefactored/PictureListProvider";
 
 const HomeTabs = () => {
   const {
     listOption,
     setListOption,
-    listStyle,
-    setListStyle,
     triggerResetFetch,
   } = useContext(HomeTabsContext);
   const { setExpandHeaderHeight } = useContext(ThemeContext);
+  const { listStyle, setListStyle } = usePictureList();
   const { ref, isSticky } = useSticky(58);
   useEffect(() => {
     setExpandHeaderHeight(isSticky);

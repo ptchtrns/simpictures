@@ -6,16 +6,14 @@ import createEditComment, { CommentPayload } from "@/app/actions/picture/comment
 import {
   useState,
   useContext,
-  Dispatch,
-  SetStateAction,
   useRef,
   useEffect,
 } from "react";
 import { useForm } from "react-hook-form";
+import { useQueryClient } from "@tanstack/react-query";
 
 import TextareaAutosize from "react-textarea-autosize";
-import { CommentFormContext } from "./ListComments";
-import { pgComment } from "@/app/types/data/pgComment";
+import { CommentFormContext } from "./Comments";
 import FormMessage from "@/components/common/FormMessage";
 import { AuthContext } from "../auth/AuthWrapper";
 import Image from "next/image";
@@ -33,18 +31,23 @@ type CommentFormInputs = {
 
 export default function CommentForm({
   pictureId,
-  setData,
 }: {
   pictureId: number;
-  setData: Dispatch<SetStateAction<pgComment[]>>;
 }) {
   const { user } = useContext(AuthContext);
-
   const commentFormContext = useContext(CommentFormContext);
-
   const { themeState } = useContext(ThemeContext);
+  const queryClient = useQueryClient();
 
-  const { register, handleSubmit, reset, setValue, getValues, setError, formState: { isSubmitting, errors } } = useForm<CommentFormInputs>();
+  const { 
+    register, 
+    handleSubmit, 
+    reset, 
+    setValue, 
+    getValues, 
+    setError, 
+    formState: { isSubmitting, errors } 
+  } = useForm<CommentFormInputs>();
 
   const onSubmit = async (data: CommentFormInputs) => {
     try {
@@ -64,15 +67,13 @@ export default function CommentForm({
 
       const createdComment = response.data;
 
+      // If it's a reply, set it in context so ListReplies can handle it
       if (createdComment?.reply_to) {
         commentFormContext.setAddedReply(createdComment);
-      } else if (createdComment) {
-        setData(prev => {
-          const updated = [...prev];
-          const index = updated.findIndex(c => c.id === createdComment.id);
-          if (index !== -1) updated[index] = createdComment;
-          else updated.push(createdComment);
-          return updated;
+      } else {
+        // For top-level comments (new or edited), invalidate the comments query
+        queryClient.invalidateQueries({ 
+          queryKey: ['comments', pictureId] 
         });
       }
 
@@ -88,7 +89,6 @@ export default function CommentForm({
   };
 
   const [emojiPickerVisible, setEmojiPickerVisible] = useState(false);
-
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const handleEmojiClick = (emojiObject: EmojiClickData) => {
@@ -122,9 +122,7 @@ export default function CommentForm({
   }, [commentFormContext.editId, commentFormContext.editText, reset]);
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-    >
+    <form onSubmit={handleSubmit(onSubmit)}>
       <div className="mt-2">
         <div className="flex flex-col sm:flex-row gap-1 md:gap-4">
           <div>
@@ -147,6 +145,7 @@ export default function CommentForm({
           {commentFormContext.replyTo && (
             <div>
               <button
+                type="button"
                 onClick={() => commentFormContext.setReplyTo(null)}
                 className="text-sp-blue-400 font-bold"
               >
@@ -158,6 +157,7 @@ export default function CommentForm({
           {commentFormContext.editId && (
             <div>
               <button
+                type="button"
                 onClick={() => {
                   commentFormContext.setEditId(null);
                   commentFormContext.setEditText("");
@@ -173,7 +173,7 @@ export default function CommentForm({
           <TextareaAutosize
             {...register("comment", { required: "Comment cannot be empty" })}
             name="comment"
-              ref={(el) => {
+            ref={(el) => {
               register("comment").ref(el);
               textareaRef.current = el;
             }}
@@ -212,7 +212,11 @@ export default function CommentForm({
             <FontAwesomeIcon icon={faPaperPlane} />
           </button>
         </div>
-        {errors.root && <FormMessage type="error" className="mt-2">{errors.root.message}</FormMessage>}
+        {errors.root && (
+          <FormMessage type="error" className="mt-2">
+            {errors.root.message}
+          </FormMessage>
+        )}
       </div>
     </form>
   );

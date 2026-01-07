@@ -1,13 +1,12 @@
-import ListPictures from "@/components/feature/picture/ListPictures";
 import { getRatioInfo, RatioString } from "@/constants/imageSizes";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
-import pgConnect from "@/lib/db/pgConnect";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import getFullPictureData from "@/app/api/v1/picture/getFullPictureData";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import PictureSkeleton from "@/components/feature/picture/PictureSkeleton";
 import BlockElement from "@/components/common/BlockElement";
+import PictureCard from "@/components/feature/pictureRefactored/PictureCard";
+import PictureSkeleton from "@/components/feature/pictureRefactored/PictureSkeleton";
 
 export async function generateMetadata({
   params,
@@ -94,21 +93,10 @@ const PictureGate = async ({ params }: { params: Promise<{ id: string }> }) => {
   if (!Number.isInteger(idNumber)) {
     notFound();
   }
-  const client = await pgConnect();
-  const pictureExists = (
-    await client.query(
-      `SELECT EXISTS (SELECT 1 FROM pictures WHERE id = $1 AND is_published = true)`,
-      [idNumber],
-    )
-  ).rows[0]["exists"];
-  if (pictureExists) {
+  const data = await getFullPictureData([idNumber]);
+  if (data[0] && data[0].is_published) {
     return (
-      <ListPictures
-        initialPage={"/picture/" + idNumber}
-        filter={JSON.stringify({ id: idNumber })}
-        multiplePictures={false}
-        listStyle="list"
-      />
+      <PictureCard data={data[0]} />
     );
   } else {
     notFound();

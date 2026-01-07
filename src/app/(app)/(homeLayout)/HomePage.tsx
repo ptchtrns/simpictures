@@ -27,12 +27,8 @@ import PictureList from "@/components/feature/pictureRefactored/PictureList";
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
   setListOption: Dispatch<SetStateAction<"newest" | "highlighted">>;
-  listStyle: "list" | "masonry";
-  setListStyle: Dispatch<SetStateAction<"list" | "masonry">>;
   triggerResetFetch: () => void;
 }>({
-  listStyle: "masonry",
-  setListStyle: () => {},
   listOption: "newest",
   setListOption: () => {},
   triggerResetFetch: () => {},
@@ -122,10 +118,6 @@ const HomePage = () => {
 
   const resetFetchRef = useRef<() => void>(() => {});
 
-  const handleResetFetch = (resetFetch: () => void) => {
-    resetFetchRef.current = resetFetch;
-  };
-
   const triggerResetFetch = () => {
     if (resetFetchRef.current) {
       resetFetchRef.current();
@@ -198,8 +190,6 @@ const HomePage = () => {
           value={{
             listOption,
             setListOption,
-            listStyle,
-            setListStyle,
             triggerResetFetch,
           }}
         >

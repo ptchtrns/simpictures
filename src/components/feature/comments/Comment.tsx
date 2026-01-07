@@ -20,7 +20,7 @@ import {
   StyledDropdownMenuButtonOption,
 } from "@/components/common/Dropdown";
 import { useContext, useEffect, useRef, useState } from "react";
-import { CommentFormContext } from "./ListComments";
+import { CommentFormContext } from "./Comments";
 import deleteComment from "@/app/actions/picture/comments/deleteComment";
 import { pgComment } from "@/app/types/data/pgComment";
 import { pfpWithPreview } from "@/lib/utils/profileImages";

@@ -5,6 +5,7 @@ export type ApiResponse<T = unknown> = {
     message?: string;
     data?: T;
     fieldErrors?: FieldError;
-    nextCursor?: number;
+    cursor?: number;
+    more?: boolean;
     timestamp: string;
 }

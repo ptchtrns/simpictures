@@ -1,11 +1,12 @@
 import { ApiResponse } from "@/app/types/response";
 
-export function createResponse<T>(data?: T, nextCursor?: number, message?: string, success = true) {
+export function createResponse<T>(data?: T, cursor?: number, more?: boolean, message?: string, success = true) {
     return {
         success,
         message,
         data,
-        nextCursor,
+        cursor,
+        more,
         timestamp: new Date().toISOString(),
     } as ApiResponse<T>;
 }

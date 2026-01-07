@@ -19,7 +19,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { TransformWrapper, TransformComponent, useControls } from "react-zoom-pan-pinch";
 import { useDoubleClick } from "@/hooks/useDoubleClick";
 
-const ImageFullscreenButtons = ({ setFullscreen }: { setFullscreen: Dispatch<SetStateAction<boolean>>; }) => {
+const PictureFullscreenButtons = ({ setFullscreen }: { setFullscreen: Dispatch<SetStateAction<boolean>>; }) => {
   const { zoomIn, zoomOut, resetTransform } = useControls();
   return (
     <>
@@ -174,50 +174,50 @@ const PictureFullscreen = ({
 
   return (
     <AnimatePresence>
-        {fullscreen && (
-        <TransformWrapper minScale={initialScale} initialScale={initialScale}>
-          <motion.div
-            className="simpictures-modal fixed top-4 right-4 z-25 flex items-center gap-2"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.1 }}
-            ref={modalRef}
-          >
-            <ImageFullscreenButtons setFullscreen={setFullscreen} />
-          </motion.div>
-          <motion.div
-            ref={bgRef}
-            className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg z-20 flex justify-center items-center overflow-hidden select-none`}
-            style={{ cursor: isDragging ? "grabbing" : "grab" }}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.1 }}
-          >
-            <TransformComponent>
-              <div
-                ref={imageRef}
-                className="w-screen h-screen flex justify-center items-center p-0.5 sm:p-4 box-border"
-              >
-                <ImageDisplay
-                  image={image}
-                  alt={alt}
-                  aspectRatio={aspectRatio}
-                  previewHash={previewHash}
-                  draggable={false}
-                  noRounded={noRounded}
-                  className={`max-w-full object-contain`}
-                />
-              </div>
-            </TransformComponent>
-          </motion.div>
-        </TransformWrapper>
-        )}
-      </AnimatePresence>
+      {fullscreen && (
+      <TransformWrapper minScale={initialScale} initialScale={initialScale}>
+        <motion.div
+          className="simpictures-modal fixed top-4 right-4 flex items-center gap-2 z-30"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.1 }}
+          ref={modalRef}
+        >
+          <PictureFullscreenButtons setFullscreen={setFullscreen} />
+        </motion.div>
+        <motion.div
+          ref={bgRef}
+          className={`fixed top-0 right-0 bottom-0 left-0 bg-black/70 backdrop-blur-lg flex justify-center items-center overflow-hidden select-none z-25`}
+          style={{ cursor: isDragging ? "grabbing" : "grab" }}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.1 }}
+        >
+          <TransformComponent>
+            <div
+              ref={imageRef}
+              className="w-screen h-screen flex justify-center items-center p-0.5 sm:p-4 box-border"
+            >
+              <ImageDisplay
+                image={image}
+                alt={alt}
+                aspectRatio={aspectRatio}
+                previewHash={previewHash}
+                draggable={false}
+                noRounded={noRounded}
+                className={`max-w-full object-contain`}
+              />
+            </div>
+          </TransformComponent>
+        </motion.div>
+      </TransformWrapper>
+      )}
+    </AnimatePresence>
   );
 };
 

@@ -2,7 +2,6 @@
 
 import ImageDisplay from "./PictureDisplay";
 import { blurHashToDataURL } from "@/lib/utils/pixelsToBase64";
-import { MouseEvent, useContext } from "react";
 import Link from "next/link";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";

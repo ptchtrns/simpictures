@@ -3,7 +3,7 @@
 import PictureDisplay from "./PictureDisplay";
 import Image from "next/image";
 import Link from "next/link";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -19,7 +19,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { faHeart as regularFaHeart } from "@fortawesome/free-regular-svg-icons";
 
-import ListComments from "../comments/ListComments";
+import Comments from "../comments/Comments";
 import {
   RoundedButton,
   RoundedButtonDiv,
@@ -33,7 +33,6 @@ import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import convertZuluToFullTime from "@/lib/utils/convertMinutesToReadableTime";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import { displayDate } from "@/lib/utils/displayDate";
-import { debounce } from "@/lib/utils/debounce";
 import { pfpWithPreview } from "@/lib/utils/profileImages";
 import Modal from "@/components/common/Modal";
 import { Button } from "@/components/common/Button";
@@ -44,13 +43,14 @@ import downloadFile from "@/lib/utils/downloadFile";
 import SanitizeContent from "@/components/common/SanitizeContent";
 import { AuthContext } from "@/components/feature/auth/AuthWrapper";
 import ShareLinkComponent from "@/components/common/ShareLinkComponent";
-import ImageFullscreen from "./PictureFullscreen";
 import axios from "axios";
 import { ModalContext } from "@/components/common/ModalWrapper";
 import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
 import BlockElement from "@/components/common/BlockElement";
 import { LabelDiv } from "@/components/common/Label";
 import { usePictureLikes } from "./usePictureLikes";
+import PictureFullscreen from "./PictureFullscreen";
+import { useInView } from "@/hooks/useInView";
 
 export default function PictureCard({
   data,
@@ -59,18 +59,16 @@ export default function PictureCard({
   data: pgFullPicture;
   disableBlockElementStyles?: boolean;
 }) {
-  if(!data) return null;
   const { user } = useContext(AuthContext);
   const { resetModals } = useContext(ModalContext);
-
-  const ref = useRef<HTMLDivElement>(null);
-
+  const { ref, isVisible } = useInView<HTMLDivElement>();
+  
   const [likesModal, setLikesModal] = useState<boolean>(false);
   const { likedUsers, likesNumber, isLiked, handleLikeClick, isLoading, error } = usePictureLikes(
     Number(data.id),
     Number(data.like_count),
     data.is_liked,
-    !!user
+    likesModal
   );
   const [showHeart, setShowHeart] = useState(false);
 
@@ -91,7 +89,7 @@ export default function PictureCard({
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
   
-  const [isHighlighted, setIsHighlighted] = useState(false);
+  const [isHighlighted, setIsHighlighted] = useState(data.is_highlighted);
   const [highlightInProgress, setHighlightInProgress] = useState(false);
   const [confirmHighlightModal, setConfirmHighlightModal] =
     useState<boolean>(false);
@@ -99,6 +97,8 @@ export default function PictureCard({
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
+  
+  if(!data) return null;
 
   return (
     <>
@@ -292,7 +292,7 @@ export default function PictureCard({
       >
         <h3>Likes</h3>
         <div className="flex flex-col gap-4 mt-6">
-          {!isLoading && !error && (likedUsers.length > 0 ? (
+          {(!isLoading && !error && likedUsers) ? (likedUsers.length > 0 ? (
             likedUsers.map((user) => (
                 <Link
                   href={`/member/${user.username}`}
@@ -313,10 +313,12 @@ export default function PictureCard({
               ))
           ) : (
             <p>No likes yet</p>
-          ))}
+          )) : (
+            <LoadingAnimationCircle />
+          )}
         </div>
       </Modal>
-      <ImageFullscreen
+      <PictureFullscreen
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
         image={data.image}
@@ -583,9 +585,10 @@ export default function PictureCard({
               </div>
             </div>
           </div>
-          <ListComments
+          <Comments
             pictureId={Number(data.id)}
             commentsNumber={data.comment_count}
+            isVisible={isVisible}
           />
         </div>
       </BlockElement>

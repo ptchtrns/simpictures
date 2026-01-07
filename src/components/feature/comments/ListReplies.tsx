@@ -5,7 +5,7 @@ import { useContext, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 
 import { Button } from "@/components/common/Button";
-import { CommentFormContext } from "./ListComments";
+import { CommentFormContext } from "./Comments";
 import CommentDisplay from "./Comment";
 import CommentSkeleton from "./CommentSkeleton";
 import { pgComment } from "@/app/types/data/pgComment";

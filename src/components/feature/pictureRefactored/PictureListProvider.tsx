@@ -2,9 +2,9 @@
 
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import axios from "axios";
-import { useQueryClient, useInfiniteQuery, InfiniteData } from "@tanstack/react-query";
-import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
+import { createContext, Dispatch, ReactNode, SetStateAction, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { usePictureMetadata } from "./usePictureMetadata";
 import { MetadataObject } from "@/lib/utils/setMetadata";
 
@@ -29,20 +29,26 @@ type PictureListItem = {
   preview_uuid: string;
 };
 
+export type PictureById = Record<number, { data: pgFullPicture, prev: pgFullPicture | null, next: pgFullPicture | null }>;
+
 type PictureListContextType = {
   pictureListItems: PictureListItem[];
-  pictureDetails: Record<number, pgFullPicture>;
-  getPictureById: (id: number) => pgFullPicture | undefined;
+  pictureById: PictureById;
+  orderedPictures: pgFullPicture[];
   fetchNextPage: () => void;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   resetList: () => void;
   originUrl: string;
+  listStyle: "list" | "masonry";
+  setListStyle: Dispatch<SetStateAction<"list" | "masonry">>;
+  goToPrev: () => void;
+  goToNext: () => void;
 };
 
 type PictureListResponse = {
   data: PictureListItem[];
-  nextCursor: string | null;
+  cursor: string | null;
 };
 
 export const PictureListContext = createContext<PictureListContextType | null>(null);
@@ -63,15 +69,21 @@ const fetchPictureList = async ({ pageParam }: { pageParam?: string }) => {
 export const PictureListProvider = ({ children, initialMetadata }: { children: ReactNode, initialMetadata: MetadataObject }) => {
   const queryClient = useQueryClient();
   const pathname = usePathname();
-  const originUrlRef = useRef<string | null>(null);
-  if(!originUrlRef.current) {
-    originUrlRef.current = pathname;
-  }
-  const [pictureDetails, setPictureDetails] = useState<Record<number, pgFullPicture>>({});
-  const getPictureById = useCallback(
-    (id: number) => pictureDetails[id],
-    [pictureDetails]
-  );
+  const router = useRouter();
+  const originUrlRef = useRef<string>(pathname);
+  const params = useParams();
+  const id: number | null = Number(params.id) ?? null;
+  const [pictureById, setPictureById] = useState<PictureById>({});
+  const [orderedPictures, setOrderedPictures] = useState<pgFullPicture[]>([]);
+
+  const [listStyle, setListStyle] = useState<"list" | "masonry">(() => {
+    if (typeof window === "undefined") {
+      return "masonry";
+    }
+
+    const stored = window.localStorage.getItem("pictureListStyle");
+    return stored === "list" || stored === "masonry" ? stored : "masonry";
+  });
 
   const {
     data,
@@ -82,7 +94,7 @@ export const PictureListProvider = ({ children, initialMetadata }: { children: R
     queryKey: ['pictures'],
     queryFn: fetchPictureList,
     initialPageParam: undefined,
-    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
   });
 
   useEffect(() => {
@@ -94,7 +106,7 @@ export const PictureListProvider = ({ children, initialMetadata }: { children: R
     // Extract IDs we haven’t fetched full data for
     const idsToFetch = allItems
       .map(item => item.id)
-      .filter(id => !pictureDetails[id]);
+      .filter(id => !pictureById[id]);
 
     if (idsToFetch.length === 0) return;
 
@@ -106,40 +118,95 @@ export const PictureListProvider = ({ children, initialMetadata }: { children: R
       }
     )
       .then(res => {
-        const newDetails = res.data.reduce((acc, pic) => {
-          acc[pic.id] = pic;
-          return acc;
-        }, {} as Record<number, pgFullPicture>);
+        const newDetails = res.data.reduce((acc, pic, index, array) => {
+        // Determine prev
+        let prev: pgFullPicture | null = null;
+        if (index === 0 && orderedPictures.length > 0) {
+          // First item in new batch - prev is last item in existing ordered list
+          prev = orderedPictures[orderedPictures.length - 1];
+        } else if (index > 0) {
+          // Not first item in new batch - prev is previous item in array
+          prev = array[index - 1];
+        }
+        
+        // Determine next
+        let next: pgFullPicture | null = null;
+        if (index < array.length - 1) {
+          // Not last item in new batch - next is next item in array
+          next = array[index + 1];
+        }
+        
+        acc[pic.id] = { data: pic, prev, next };
+        return acc;
+      }, {} as PictureById);
 
-        setPictureDetails(prev => ({ ...prev, ...newDetails }));
+      setPictureById(prev => {
+        const updated = { ...prev, ...newDetails };
+        
+        // Update the last item in the existing orderedPictures to point to first new item
+        if (orderedPictures.length > 0 && res.data.length > 0) {
+          const lastExistingId = orderedPictures[orderedPictures.length - 1].id;
+          const firstNewPicture = res.data[0];
+          
+          if (updated[lastExistingId]) {
+            updated[lastExistingId] = {
+              ...updated[lastExistingId],
+              next: firstNewPicture
+            };
+          }
+        }
+        
+        return updated;
+      });
+      
+      setOrderedPictures(prev => [...prev, ...res.data]);
       })
       .catch(console.error);
-  }, [data]);
+  }, [data, orderedPictures, pictureById]);
 
   const pictureListItems = data?.pages.flatMap(page => page.data) ?? [];
 
+  // Prefetch next page when approaching the end
+  useEffect(() => {
+    if (id && pictureById[id] && !pictureById[id]?.next && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [pictureById, id, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
   const resetList = useCallback(() => {
-    setPictureDetails([]);
+    setPictureById([]);
     queryClient.resetQueries({ queryKey: ['pictures'] });
   }, [queryClient]);
 
   usePictureMetadata({
-    getPictureById,
+    pictureById,
     originUrl: originUrlRef.current,
     initialMetadata,
   });
+
+  const goToPrev = () => {
+    if(pictureById[id].prev) router.push(`/picture/${pictureById[id].prev.id}`)
+  };
+
+  const goToNext = () => {
+    if(pictureById[id].next) router.push(`/picture/${pictureById[id].next.id}`)
+  };
 
   return (
     <PictureListContext.Provider
       value={{
         pictureListItems,
-        pictureDetails,
-        getPictureById,
+        pictureById,
+        orderedPictures,
         fetchNextPage,
         hasNextPage: !!hasNextPage,
         isFetchingNextPage,
         resetList,
         originUrl: originUrlRef.current,
+        listStyle,
+        setListStyle,
+        goToPrev,
+        goToNext,
       }}
     >
       {children}

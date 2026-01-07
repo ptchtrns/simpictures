@@ -1,5 +1,5 @@
 import getFullPictureData from "@/app/api/v1/picture/getFullPictureData";
-import { PictureModal } from "./PictureModal";
+import { PictureModal } from "@/components/feature/pictureRefactored/PictureModal";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import { getRatioInfo, RatioString } from "@/constants/imageSizes";
