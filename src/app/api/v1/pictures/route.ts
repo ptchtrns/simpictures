@@ -142,7 +142,7 @@ export async function GET(req: NextRequest) {
     }
     const lastRow = rows[rows.length - 1];
     const nextCursor = lastRow ? lastRow.id as number : undefined;
-    return NextResponse.json(createResponse(rows, nextCursor, hasMore));
+    return NextResponse.json(createResponse(rows, undefined, nextCursor, hasMore));
   } catch (error) {
     console.error("Error fetching pictures:", error);
     return NextResponse.json(

@@ -1,6 +1,6 @@
 "use client";
 
-import ImageDisplay from "../pictureRefactored/PictureDisplay";
+import ImageDisplay from "./PictureDisplay";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useState } from "react";
@@ -25,7 +25,6 @@ import WarningBlock from "@/components/common/WarningBlock";
 import ReadMore from "@/components/common/ReadMore";
 import axios from "axios";
 import SanitizeContent from "@/components/common/SanitizeContent";
-import ImageFullscreen from "./ImageFullscreen";
 import Modal from "@/components/common/Modal";
 import ShareLinkComponent from "@/components/common/ShareLinkComponent";
 import { Button } from "@/components/common/Button";
@@ -35,15 +34,9 @@ import { AuthContext } from "../auth/AuthWrapper";
 import BlockElement from "@/components/common/BlockElement";
 import { LabelDiv } from "@/components/common/Label";
 import SkeletonElement from "@/components/common/SkeletonElement";
+import PictureFullscreen from "./PictureFullscreen";
 
-/**
- * Component of an unpublished picture
- *
- * @param param0
- * @returns
- */
-
-export default function PicturePreviewView({
+export default function PicturePreviewCard({
   id,
   image,
   aspectRatio,
@@ -112,7 +105,7 @@ export default function PicturePreviewView({
               className="mt-4"
             />
           </Modal>
-          <ImageFullscreen
+          <PictureFullscreen
             fullscreen={fullscreen}
             setFullscreen={setFullscreen}
             image={data.image}

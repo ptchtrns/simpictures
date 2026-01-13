@@ -48,7 +48,7 @@ import { displayDate } from "@/lib/utils/displayDate";
 import { NotificationContext } from "../feature/notifications/NotificationWrapper";
 import { AuthContext } from "../feature/auth/AuthWrapper";
 import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
-import { NotificationImage } from "@/app/(app)/notifications/NotificationsPage";
+import { NotificationImage } from "@/components/feature/notifications/NotificationsPage";
 import axios from "axios";
 import { Notification } from "@/types/Notification";
 import { GlobalLoadingContext } from "./GlobalLoadingWrapper";

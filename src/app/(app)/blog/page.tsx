@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 
-import BlogPage from "./BlogPage";
+import BlogPage from "../../../components/feature/blog/BlogPage";
 
 export const metadata: Metadata = {
   title: "Blog",

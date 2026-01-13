@@ -5,7 +5,6 @@ import {
   Dispatch,
   SetStateAction,
   useEffect,
-  useRef,
   useState,
 } from "react";
 import HomeTabs from "./HomeTabs";
@@ -151,7 +150,7 @@ const HomePage = () => {
       </div>
       <div className="mt-4">
         <HomeTabs />
-        <PictureList />
+        <PictureList filter={{ status: "published" }} />
       </div>
     </div>
   );

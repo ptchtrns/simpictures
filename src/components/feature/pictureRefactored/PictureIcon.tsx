@@ -6,7 +6,7 @@ import Link from "next/link";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMedal } from "@fortawesome/free-solid-svg-icons";
-import { PictureListItem } from "../picture/ListPictures";
+import { PictureListItem } from "./PictureListProvider";
 
 const PictureIcon = ({ data }: { data: PictureListItem }) => {
   const previewHash = data.preview_hash;
@@ -14,10 +14,9 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
 
   return (
     <Link
-      href={`/picture/${data.id}`}
+      href={data.is_published ? `/picture/${data.id}` : `/picture/preview/${data.preview_uuid}`}
       className={`block w-full bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible outline-hidden border ${data.moderation_status === "rejected" ? "border-sp-red-400" : "border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500"} group focus-visible:ring-4`}
       scroll={false}
-      data-id={data.id}
     >
       <div className="overflow-hidden rounded-[11px]">
         <ImageDisplay

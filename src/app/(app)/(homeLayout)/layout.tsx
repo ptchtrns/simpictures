@@ -1,17 +1,19 @@
 import { PictureListProvider } from "@/components/feature/pictureRefactored/PictureListProvider";
 import { ReactNode } from "react";
 
-export default function HomeLayout({
-  children,
-  pictureModal,
+export default function MemberLayout({
+    children,
+    pictureModalHome
 }: {
-  children: ReactNode;
-  pictureModal: ReactNode;
+    children: ReactNode,
+    pictureModalHome: ReactNode
 }) {
-  const initialMetadata = {
-    title: "Home - SimPictures",
-    description:
-      "The perfect place for your screenshots. Find all the beauties of virtual aviation. Share flight simulator screenshots with your friends.",
-  };
-  return <PictureListProvider initialMetadata={initialMetadata} initialFilter={{ status: "published" }}>{pictureModal}{children}</PictureListProvider>;
+    return (
+        <PictureListProvider key="home">
+            <p>asdasd</p>
+            
+            {children}
+            {pictureModalHome}
+        </PictureListProvider>
+    );
 }

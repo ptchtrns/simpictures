@@ -1,13 +1,10 @@
-import FindLayout from "./FindLayout";
+import FindLayout from "@/components/feature/find/FindLayout";
+import { ReactNode } from "react";
 
-export default function RootLayout({
+export default function Layout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
-  return (
-    <>
-      <FindLayout>{children}</FindLayout>
-    </>
-  );
+  return <FindLayout>{children}</FindLayout>;
 }

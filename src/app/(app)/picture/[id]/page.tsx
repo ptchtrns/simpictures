@@ -3,10 +3,7 @@ import { pgFullPicture } from "@/app/types/data/pgPicture";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import getFullPictureData from "@/app/api/v1/pictures/fetch/getFullPictureData";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import BlockElement from "@/components/common/BlockElement";
 import PictureCard from "@/components/feature/pictureRefactored/PictureCard";
-import PictureSkeleton from "@/components/feature/pictureRefactored/PictureSkeleton";
 
 export async function generateMetadata({
   params,
@@ -81,14 +78,6 @@ export default async function Page({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  return (
-    <Suspense fallback={<BlockElement><PictureSkeleton /></BlockElement>}>
-      <PictureGate params={params} />
-    </Suspense>
-  )
-}
-
-const PictureGate = async ({ params }: { params: Promise<{ id: string }> }) => {
   const idNumber = Number((await params).id);
   if (!Number.isInteger(idNumber)) {
     notFound();

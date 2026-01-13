@@ -9,8 +9,7 @@ import {
   useRef,
   RefObject,
 } from "react";
-import MetadataPart from "./(formParts)/Metadata";
-import UploadPart from "./(formParts)/Upload";
+import MetadataPart from "./Metadata";
 import {
   faAngleLeft,
   faAngleRight,
@@ -34,6 +33,7 @@ import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
 import { Area } from "react-easy-crop";
 import { Control, FieldErrors, useForm, UseFormGetValues, UseFormRegister, UseFormSetValue, UseFormTrigger, UseFormWatch } from "react-hook-form";
 import { getRatioInfo, RatioString } from "@/constants/imageSizes";
+import UploadPart from "./Upload";
 
 const RATIOS: RatioString[] = ["3/2", "16/10", "16/9", "64/27"];
 

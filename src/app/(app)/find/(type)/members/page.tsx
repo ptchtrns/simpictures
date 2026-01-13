@@ -1,13 +1,7 @@
-import { Suspense } from "react";
-import FindMembers from "./FindMembers";
-import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
+import FindMembers from "../../../../../components/feature/find/FindMembers";
 
 const Page = () => {
-  return (
-    <Suspense fallback={<LoadingAnimationCircle />}>
-      <FindMembers />
-    </Suspense>
-  );
+  return <FindMembers />;
 };
 
 export default Page;

@@ -1,12 +1,13 @@
-import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
-import SearchBar from "@/components/layout/SearchBar";
-import Link from "next/link";
-import ListUsers from "../../../components/feature/search/ListUsers";
+"use client";
 
-const Find = () => {
+import { Tab, Tabs } from "@/components/common/Tabs";
+import SearchBar from "@/components/layout/SearchBar";
+import { usePathname, useSearchParams } from "next/navigation";
+import { ReactNode, Suspense, useEffect, useRef, useState } from "react";
+
+const FindLayout = ({ children }: { children: ReactNode }) => {
+  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const q = searchParams.get("q") || "";
   const [inputValue, setInputValue] = useState<string>(
     (searchParams.get("q") as string) || "",
   );
@@ -39,16 +40,19 @@ const Find = () => {
           />
         </Suspense>
       </div>
-      <Link
-        href={`/find/members?q=${q}`}
-        className="flex items-center my-3 py-3"
-      >
-        <h2 className="grow">Members</h2>
-        <span className="text-sp-gray-500 dark:text-sp-gray-400">See more</span>
-      </Link>
-      <ListUsers q={q} limit={4} />
+      <div>
+        <Tabs>
+          <Tab
+            href={`/find/members?${searchParams.toString()}`}
+            active={pathname.startsWith("/find/members")}
+          >
+            Members
+          </Tab>
+        </Tabs>
+        {children}
+      </div>
     </>
   );
 };
 
-export default Find;
+export default FindLayout;

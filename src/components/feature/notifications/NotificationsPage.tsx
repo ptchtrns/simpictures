@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useState } from "react";
-import { NotificationContext } from "../../../components/feature/notifications/NotificationWrapper";
+import { NotificationContext } from "./NotificationWrapper";
 import Link from "next/link";
 import { faEye, faGear } from "@fortawesome/free-solid-svg-icons";
 import { displayDate } from "@/lib/utils/displayDate";

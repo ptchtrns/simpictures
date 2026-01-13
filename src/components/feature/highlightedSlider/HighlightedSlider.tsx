@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { PictureListItem } from "../picture/ListPictures";
+import { PictureListItem } from "../pictureRefactored/PictureListProvider";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faChevronLeft,

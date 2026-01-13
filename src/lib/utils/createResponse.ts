@@ -1,6 +1,6 @@
 import { ApiResponse } from "@/app/types/response";
 
-export function createResponse<T>(data?: T, cursor?: number, more?: boolean, message?: string, success = true) {
+export function createResponse<T>(data?: T, message?: string, cursor?: number, more?: boolean, success = true) {
     return {
         success,
         message,

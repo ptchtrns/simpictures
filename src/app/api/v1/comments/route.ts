@@ -185,7 +185,7 @@ export async function GET(req: NextRequest) {
       }
       return newComment;
     });
-    return NextResponse.json(createResponse(updatedComments, nextCursor, hasMore));
+    return NextResponse.json(createResponse(updatedComments, undefined, nextCursor, hasMore));
   } catch (error) {
     console.error("Unexpected error", error);
     return NextResponse.json(createErrorResponse("Unexpected error"),

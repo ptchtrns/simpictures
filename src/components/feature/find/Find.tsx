@@ -1,22 +1,12 @@
-"use client";
-
-import { Tab, Tabs } from "@/components/common/Tabs";
-import { usePathname, useSearchParams } from "next/navigation";
-import { ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import SearchBar from "@/components/layout/SearchBar";
-import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
+import Link from "next/link";
+import ListUsers from "../search/ListUsers";
 
-const FindLayout = ({ children }: { children: ReactNode }) => {
-  return (
-    <Suspense fallback={<LoadingAnimationCircle />}>
-      <FindLayoutInner>{children}</FindLayoutInner>
-    </Suspense>
-  );
-};
-
-const FindLayoutInner = ({ children }: { children: ReactNode }) => {
-  const pathname = usePathname();
+const Find = () => {
   const searchParams = useSearchParams();
+  const q = searchParams.get("q") || "";
   const [inputValue, setInputValue] = useState<string>(
     (searchParams.get("q") as string) || "",
   );
@@ -49,19 +39,16 @@ const FindLayoutInner = ({ children }: { children: ReactNode }) => {
           />
         </Suspense>
       </div>
-      <div>
-        <Tabs>
-          <Tab
-            href={`/find/members?${searchParams.toString()}`}
-            active={pathname.startsWith("/find/members")}
-          >
-            Members
-          </Tab>
-        </Tabs>
-        {children}
-      </div>
+      <Link
+        href={`/find/members?q=${q}`}
+        className="flex items-center my-3 py-3"
+      >
+        <h2 className="grow">Members</h2>
+        <span className="text-sp-gray-500 dark:text-sp-gray-400">See more</span>
+      </Link>
+      <ListUsers q={q} limit={4} />
     </>
   );
 };
 
-export default FindLayout;
+export default Find;

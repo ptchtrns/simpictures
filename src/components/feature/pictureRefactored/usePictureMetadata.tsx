@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useParams, usePathname } from "next/navigation";
 import { getRatioInfo, RatioString } from "@/constants/imageSizes";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
-import setMetadata, { MetadataObject } from "@/lib/utils/setMetadata";
+import { MetadataObject, setMetadata } from "@/lib/utils/setMetadata";
 import { PictureById } from "./PictureListProvider";
 
 interface UsePictureMetadataProps {

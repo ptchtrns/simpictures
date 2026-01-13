@@ -1,7 +1,7 @@
 import { useQuery, useMutation, QueryFunctionContext, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { ApiResponse } from "@/app/types/response";
-import { useContext, useState, useRef, useMemo } from "react";
+import { useContext, useState, useRef, useEffect } from "react";
 import { AuthContext } from "../auth/AuthWrapper";
 import { debounce } from "@/lib/utils/debounce";
 
@@ -55,7 +55,10 @@ export const usePictureLikes = (
     const [likesNumber, setLikesNumber] = useState<number>(initialLikeCount);
     const [isLiked, setIsLiked] = useState<boolean>(initialIsLiked);
     const isLikedRef = useRef(isLiked);
-    isLikedRef.current = isLiked;
+
+    useEffect(() => {
+        isLikedRef.current = isLiked;
+    }, [isLiked]);
 
     // Mutation for toggling like
     const mutation = useMutation({
@@ -92,16 +95,14 @@ export const usePictureLikes = (
         },
     });
 
-    const debouncedMutate = useMemo(
+    const debouncedMutate = useRef(
         () => debounce(() => {
             mutation.mutate({ pictureId, currentlyLiked: isLikedRef.current });
-        }, 500, true),
-        [mutation, pictureId]
-    );
+        }, 500, true));
 
     const handleLikeClick = () => {
         if (!user) return;
-        debouncedMutate();
+        debouncedMutate.current();
     };
 
     return { 

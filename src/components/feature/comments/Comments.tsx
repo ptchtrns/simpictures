@@ -37,8 +37,6 @@ export const CommentFormContext = createContext<{
   setEditText: () => {},
 });
 
-const STEP = 2;
-
 const fetchComments = async ({ pageParam, pictureId }: { pageParam?: number; pictureId: number }) => {
   const result = await axios.get("/api/v1/comments", {
     params: {

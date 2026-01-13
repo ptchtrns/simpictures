@@ -6,10 +6,10 @@ import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { createContext, Dispatch, ReactNode, SetStateAction, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { usePictureMetadata } from "./usePictureMetadata";
-import { MetadataObject } from "@/lib/utils/setMetadata";
+import { getMetadata, MetadataObject } from "@/lib/utils/setMetadata";
 import { PicturesFilter } from "@/app/api/v1/pictures/route";
 
-type PictureListItem = {
+export type PictureListItem = {
   id: number;
   is_published: boolean;
   user_id?: number;
@@ -69,16 +69,16 @@ const fetchPictureList = async ({ cursor, filter }: { cursor?: string, filter: P
   return res.data;
 };
 
-export const PictureListProvider = ({ children, initialMetadata, initialFilter }: { children: ReactNode, initialMetadata: MetadataObject, initialFilter: PicturesFilter }) => {
+export const PictureListProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
-  const pathname = usePathname();
   const router = useRouter();
-  const originUrlRef = useRef<string>(pathname);
+  const [originUrl,] = useState<string>(usePathname());
+  const [metadata,] = useState<MetadataObject>(getMetadata());
   const params = useParams();
   const id: number | null = Number(params.id) ?? null;
   const [pictureById, setPictureById] = useState<PictureById>({});
   const [orderedPictures, setOrderedPictures] = useState<pgFullPicture[]>([]);
-  const [filter, setFilter] = useState<PicturesFilter>(initialFilter);
+  const [filter, setFilter] = useState<PicturesFilter>({});
   const firstRender = useRef(true);
 
   const [listStyle, setListStyle] = useState<"list" | "masonry">(() => {
@@ -89,11 +89,6 @@ export const PictureListProvider = ({ children, initialMetadata, initialFilter }
     const stored = window.localStorage.getItem("pictureListStyle");
     return stored === "list" || stored === "masonry" ? stored : "masonry";
   });
-
-  useEffect(() => {
-    console.log("mount!", firstRender.current, originUrlRef);
-    return () => console.log("unmount!", firstRender.current, originUrlRef);
-  }, []);
 
   useEffect(() => {
     if (firstRender.current) {
@@ -197,14 +192,14 @@ export const PictureListProvider = ({ children, initialMetadata, initialFilter }
   }, [pictureById, id, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const resetList = useCallback(() => {
-    setPictureById([]);
+    setPictureById({});
     queryClient.resetQueries({ queryKey: ['pictures'] });
   }, [queryClient]);
 
   usePictureMetadata({
     pictureById,
-    originUrl: originUrlRef.current,
-    initialMetadata,
+    originUrl: originUrl,
+    initialMetadata: metadata,
   });
 
   const goToPrev = () => {
@@ -225,7 +220,7 @@ export const PictureListProvider = ({ children, initialMetadata, initialFilter }
         hasNextPage: !!hasNextPage,
         isFetchingNextPage,
         resetList,
-        originUrl: originUrlRef.current,
+        originUrl: originUrl,
         listStyle,
         setListStyle,
         goToPrev,

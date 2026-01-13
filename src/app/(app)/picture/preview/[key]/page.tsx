@@ -2,15 +2,13 @@ import { getRatioInfo, RatioString } from "@/constants/imageSizes";
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/db/pgConnect";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
-import ListPictures from "@/components/feature/picture/ListPictures";
 import getFullUnpublishedPictureData from "@/app/api/v1/unpublished-picture/getFullUnpublishedPictureData";
 import { notFound, redirect } from "next/navigation";
 import { validate as isValidUUID } from "uuid";
 import CheckAuth from "@/types/CheckAuth";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
-import { Suspense } from "react";
-import PictureSkeleton from "@/components/feature/picture/PictureSkeleton";
-import BlockElement from "@/components/common/BlockElement";
+import getFullPictureData from "@/app/api/v1/pictures/fetch/getFullPictureData";
+import PicturePreviewCard from "@/components/feature/pictureRefactored/PicturePreview";
 
 export async function generateMetadata({
   params,
@@ -77,14 +75,6 @@ export default async function Page({
 }: {
   params: Promise<{ key: string }>;
 }) {
-  return (
-    <Suspense fallback={<BlockElement><PictureSkeleton /></BlockElement>}>
-      <PreviewPictureGate params={params} />
-    </Suspense>
-  );
-}
-
-const PreviewPictureGate = async ({ params }: { params: Promise<{ key: string }> }) => {
   const key = (await params).key;
   if (!isValidUUID(key)) return notFound();
   const client = await pgConnect();
@@ -99,18 +89,13 @@ const PreviewPictureGate = async ({ params }: { params: Promise<{ key: string }>
   const isModerator = user?.status === "moderator";
   const isOwner = user?.id === picture?.user_id;
   const isRejected = picture?.moderation_status === "rejected";
-
+  
   if (!picture || (isRejected && !isModerator && !isOwner)) {
     return notFound();
   }
+
+  const data = await getFullPictureData([picture.id]);
   return (
-    <ListPictures
-      initialPage={"/picture/preview/" + key}
-      filter={JSON.stringify({})}
-      isPublished="unpublished"
-      multiplePictures={false}
-      previewId={(await params).key}
-      listStyle="list"
-    />
+    <PicturePreviewCard id={data[0].id} image={data[0].image} previewHash={data[0].preview_hash} aspectRatio={data[0].aspect_ratio} />
   );
 }

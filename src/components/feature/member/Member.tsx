@@ -34,7 +34,7 @@ import { StyledDropdownMenuButtonOption, StyledDropdownMenuLinkOption, StyledDro
 import useClickOutside from "@/hooks/useClickOutside";
 import BlockElement from "@/components/common/BlockElement";
 import PictureList from "../pictureRefactored/PictureList";
-import { usePictureList } from "../pictureRefactored/PictureListProvider";
+import { PictureListProvider } from "../pictureRefactored/PictureListProvider";
 
 export const MemberTabsContext = createContext<{
   listOption: "newest" | "highlighted" | "unpublished";
@@ -66,12 +66,7 @@ const Member = ({
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   useClickOutside(() => setDisplayMoreDropdown(false), [menuButtonRef, menuRef]);
-  const { setFilter } = usePictureList();
-  useEffect(() => {
-    setFilter(prev => ({ ...prev, user_id: userObject.id }));
-  }, [userObject])
   
-
   return (
     <>
       <Modal isOpen={shareModal} setIsOpen={setShareModal}>
@@ -237,7 +232,9 @@ const Member = ({
         </div>
       </BlockElement>
       <MemberTabs />
-      <PictureList />
+      <PictureList
+        filter={{ status: "all", user_id: userObject.id }}
+      />
     </>
   );
 };
