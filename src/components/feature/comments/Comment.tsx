@@ -20,89 +20,40 @@ import {
   StyledDropdownMenuButtonOption,
 } from "@/components/common/Dropdown";
 import { useContext, useEffect, useRef, useState } from "react";
-import { CommentFormContext } from "./Comments";
 import deleteComment from "@/app/actions/picture/comments/deleteComment";
 import { pgComment } from "@/app/types/data/pgComment";
 import { pfpWithPreview } from "@/lib/utils/profileImages";
 import { displayDate } from "@/lib/utils/displayDate";
-import { debounce } from "@/lib/utils/debounce";
 import ReadMore from "@/components/common/ReadMore";
 import useClickOutside from "@/hooks/useClickOutside";
 import SanitizeContent from "@/components/common/SanitizeContent";
 import { AuthContext } from "../auth/AuthWrapper";
-import axios from "axios";
+import { CommentContext } from "./CommentProvider";
+import { useCommentLikes } from "./useCommentLikes";
 
 export default function CommentDisplay({ comment }: { comment: pgComment }) {
   const { user } = useContext(AuthContext);
 
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [commentObject, setCommentObject] = useState<pgComment>(comment);
-  const [likesNumber, setLikesNumber] = useState<number>(0);
-  const [isLiked, setIsLiked] = useState<boolean>(false);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
 
   useEffect(() => {
-    const fetch = async () => {
-      setCommentObject(comment);
-      setLikesNumber(comment.like_count ? comment.like_count : 0);
-      setIsLiked(comment.is_liked);
-    };
-
-    fetch();
+    setCommentObject(comment);
   }, [comment]);
 
-  const commentFormContext = useContext(CommentFormContext);
+  const commentFormContext = useContext(CommentContext);
 
-  const handleLikeClick = useRef<() => void>(null);
-
-  useEffect(() => {
-    if (!comment) return;
-    handleLikeClick.current = debounce(
-      async () => {
-        // Set assumed like info
-        let assumedIsLikeAdded = isLiked;
-        let assumedLikeCount = likesNumber;
-        setIsLiked((prevIsLiked) => {
-          assumedIsLikeAdded = !prevIsLiked;
-          setLikesNumber((prevLikesNumber) => {
-            assumedLikeCount = assumedIsLikeAdded
-              ? Number(prevLikesNumber) + 1
-              : Number(prevLikesNumber) - 1;
-            return assumedLikeCount;
-          });
-          return assumedIsLikeAdded;
-        });
-        // Make request
-        const result = await axios.post<{ action: "removed" | "added" }>(
-          `/api/v1/comments/${commentObject.id}/like`,
-        );
-        if (result.status !== 200) {
-          if (result.data.action === "added" && !assumedIsLikeAdded) {
-            setIsLiked(true);
-            setLikesNumber((likesNumber) => Number(likesNumber) + 1);
-          } else if (result.data.action === "removed" && assumedIsLikeAdded) {
-            setIsLiked(false);
-            setLikesNumber((likesNumber) => Number(likesNumber) - 1);
-          }
-        }
-        if (result.data.action === "added" && !assumedIsLikeAdded) {
-          setIsLiked(true);
-          setLikesNumber((likesNumber) => Number(likesNumber) + 2);
-        } else if (result.data.action === "removed" && assumedIsLikeAdded) {
-          setIsLiked(false);
-          setLikesNumber((likesNumber) => Number(likesNumber) - 2);
-        }
-      },
-      500,
-      true,
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [comment]);
+  const { likesNumber, isLiked, handleLikeClick } = useCommentLikes(
+    comment,
+    comment.like_count ? Number(comment.like_count) : 0,
+    comment.is_liked,
+  );
   return (
-    <div className="px-2 sm:px-2 py-2">
+    <div className="sm:px-2 py-2">
       <div className="flex flex-row">
         <div className="flex flex-row grow">
           <Link
@@ -134,15 +85,15 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
             </div>
           </Link>
         </div>
-        <div className="flex items-start relative">
+        <div className="flex items-start gap-1 relative">
           {!commentObject.is_deleted && (
             <>
-              <div className="ml-1 flex flex-col">
+              <div className="flex flex-col">
                 {user ? (
                   <RoundedButton
                     icon={!isLiked ? regularFaHeart : faHeart}
                     size="sm"
-                    onClick={() => handleLikeClick.current?.()}
+                    onClick={handleLikeClick}
                     className={
                       isLiked ? "text-sp-red-400!" : "hover:text-sp-red-400!"
                     }
@@ -160,7 +111,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                 </span>
               </div>
               {user && (
-                <div className="ml-1 flex flex-col">
+                <div className="flex flex-col">
                   <RoundedButton
                     icon={faReply}
                     size="sm"
@@ -171,7 +122,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                 </div>
               )}
 
-              <div className="ml-1 flex flex-col relative">
+              <div className="flex flex-col relative">
                 <RoundedButton
                   icon={faEllipsis}
                   size="sm"

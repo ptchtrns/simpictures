@@ -3,7 +3,6 @@ import axios from "axios";
 import { ApiResponse } from "@/app/types/response";
 import { useContext, useState, useRef, useEffect } from "react";
 import { AuthContext } from "../auth/AuthWrapper";
-import { debounce } from "@/lib/utils/debounce";
 
 type LikedUser = {
   id: number;
@@ -12,7 +11,6 @@ type LikedUser = {
   pfp_preview_hash: string;
 };
 
-// Fetch liked users
 const fetchLikedUsers = async ({ queryKey }: QueryFunctionContext): Promise<LikedUser[]> => {
   const [, pictureId] = queryKey as [string, number];
   const res = await axios.get<ApiResponse<LikedUser[]>>(`/api/v1/pictures/${pictureId}/likes`);
@@ -51,7 +49,6 @@ export const usePictureLikes = (
         refetchOnReconnect: false,
     });
 
-    // Local state for optimistic UI
     const [likesNumber, setLikesNumber] = useState<number>(initialLikeCount);
     const [isLiked, setIsLiked] = useState<boolean>(initialIsLiked);
     const isLikedRef = useRef(isLiked);
@@ -95,14 +92,9 @@ export const usePictureLikes = (
         },
     });
 
-    const debouncedMutate = useRef(
-        () => debounce(() => {
-            mutation.mutate({ pictureId, currentlyLiked: isLikedRef.current });
-        }, 500, true));
-
     const handleLikeClick = () => {
         if (!user) return;
-        debouncedMutate.current();
+        mutation.mutate({ pictureId, currentlyLiked: isLikedRef.current });
     };
 
     return { 

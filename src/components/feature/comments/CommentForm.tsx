@@ -13,7 +13,6 @@ import { useForm } from "react-hook-form";
 import { useQueryClient } from "@tanstack/react-query";
 
 import TextareaAutosize from "react-textarea-autosize";
-import { CommentFormContext } from "./Comments";
 import FormMessage from "@/components/common/FormMessage";
 import { AuthContext } from "../auth/AuthWrapper";
 import Image from "next/image";
@@ -24,6 +23,7 @@ import { faFaceSmileBeam } from "@fortawesome/free-regular-svg-icons";
 import useClickOutside from "@/hooks/useClickOutside";
 import { ThemeContext } from "@/components/layout/ThemeWrapper";
 import { motion } from "framer-motion";
+import { CommentContext } from "./CommentProvider";
 
 type CommentFormInputs = {
   comment: string;
@@ -35,7 +35,7 @@ export default function CommentForm({
   pictureId: number;
 }) {
   const { user } = useContext(AuthContext);
-  const commentFormContext = useContext(CommentFormContext);
+  const commentFormContext = useContext(CommentContext);
   const { themeState } = useContext(ThemeContext);
   const queryClient = useQueryClient();
 

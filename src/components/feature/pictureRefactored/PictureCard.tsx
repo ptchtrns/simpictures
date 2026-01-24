@@ -19,7 +19,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { faHeart as regularFaHeart } from "@fortawesome/free-regular-svg-icons";
 
-import Comments from "../comments/Comments";
+import CommentList from "../comments/CommentList";
 import {
   RoundedButton,
   RoundedButtonDiv,
@@ -51,6 +51,8 @@ import { LabelDiv } from "@/components/common/Label";
 import { usePictureLikes } from "./usePictureLikes";
 import PictureFullscreen from "./PictureFullscreen";
 import { useInView } from "@/hooks/useInView";
+import CommentsProvider from "../comments/CommentProvider";
+import CommentForm from "../comments/CommentForm";
 
 export default function PictureCard({
   data,
@@ -341,255 +343,256 @@ export default function PictureCard({
           onDoubleClick={() => handleDoubleClick()}
           showHeart={showHeart}
         />
-        <div className="">
-          <div className="px-6 pt-4">
-            <div className="relative">
-              <div className="flex flex-col sm:flex-row">
-                <div className="grow">
-                  <Link
-                    href={`/member/${data.user_username}`}
-                    className="inline-flex flex-row group items-center w-fit-con"
-                  >
-                    <div className="mr-3">
-                      <div className="relative w-10 h-10 rounded-full">
-                        <Image
-                          {...pfpWithPreview(
-                            data.user_pfp,
-                            data.user_pfp_preview_hash,
-                          )}
-                          fill
-                          alt="profile picture"
-                          quality={100}
-                          className="rounded-full"
-                        />
-                      </div>
+        <div className="px-6 my-4">
+          <div className="relative">
+            <div className="flex flex-col sm:flex-row">
+              <div className="grow">
+                <Link
+                  href={`/member/${data.user_username}`}
+                  className="inline-flex flex-row group items-center w-fit-con"
+                >
+                  <div className="mr-3">
+                    <div className="relative w-10 h-10 rounded-full">
+                      <Image
+                        {...pfpWithPreview(
+                          data.user_pfp,
+                          data.user_pfp_preview_hash,
+                        )}
+                        fill
+                        alt="profile picture"
+                        quality={100}
+                        className="rounded-full"
+                      />
                     </div>
-                    <div>
-                      <span className="font-bold block whitespace-nowrap">
-                        {data.user_username}
-                      </span>
-                      <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
-                        {displayDate(new Date(data.created_at))}
-                      </span>
-                    </div>
-                  </Link>
-                </div>
-                <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
-                {user ? (
-                  <div className="flex items-center cursor-pointer gap-1">
-                    <RoundedButton
-                      icon={!isLiked ? regularFaHeart : faHeart}
-                      className={`${isLiked ? "text-sp-red-400!" : "hover:text-sp-red-400!"}`}
-                      onClick={handleLikeClick}
-                    />
-                    <span
-                      className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring-3"
-                      onClick={() => setLikesModal(true)}
-                      tabIndex={0}
-                    >
-                      {likesNumber} Likes
+                  </div>
+                  <div>
+                    <span className="font-bold block whitespace-nowrap">
+                      {data.user_username}
+                    </span>
+                    <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
+                      {displayDate(new Date(data.created_at))}
                     </span>
                   </div>
-                ) : (
-                  <Link
-                    href="/auth/"
-                    className="flex items-center cursor-pointer group gap-1"
+                </Link>
+              </div>
+              <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
+              {user ? (
+                <div className="flex items-center cursor-pointer gap-1">
+                  <RoundedButton
+                    icon={!isLiked ? regularFaHeart : faHeart}
+                    className={`${isLiked ? "text-sp-red-400!" : "hover:text-sp-red-400!"}`}
+                    onClick={handleLikeClick}
+                  />
+                  <span
+                    className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring-3"
+                    onClick={() => setLikesModal(true)}
+                    tabIndex={0}
                   >
-                    <RoundedButtonDiv icon={regularFaHeart} />
-                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none">
-                      {likesNumber} Likes
-                    </span>
-                  </Link>
-                )}
+                    {likesNumber} Likes
+                  </span>
+                </div>
+              ) : (
+                <Link
+                  href="/auth/"
+                  className="flex items-center cursor-pointer group gap-1"
+                >
+                  <RoundedButtonDiv icon={regularFaHeart} />
+                  <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none">
+                    {likesNumber} Likes
+                  </span>
+                </Link>
+              )}
+                <div
+                  className="flex items-center cursor-pointer group gap-1"
+                  onClick={() => {
+                    setAttributionModal(true);
+                  }}
+                >
+                  <RoundedButton icon={faShare} />
+                  <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                    Share
+                  </span>
+                </div>
+                <div className="text-center flex relative">
                   <div
                     className="flex items-center cursor-pointer group gap-1"
-                    onClick={() => {
-                      setAttributionModal(true);
-                    }}
+                    onClick={() =>
+                      setDropDownMenu((dropDownMenu) => !dropDownMenu)
+                    }
+                    ref={menuButtonRef}
                   >
-                    <RoundedButton icon={faShare} />
-                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                      Share
+                    <RoundedButton icon={faEllipsis} />
+                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm ">
+                      More
                     </span>
                   </div>
-                  <div className="text-center flex relative">
-                    <div
-                      className="flex items-center cursor-pointer group gap-1"
-                      onClick={() =>
-                        setDropDownMenu((dropDownMenu) => !dropDownMenu)
-                      }
-                      ref={menuButtonRef}
-                    >
-                      <RoundedButton icon={faEllipsis} />
-                      <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm ">
-                        More
-                      </span>
-                    </div>
-                    <StyledDropwdownMenu
-                      showMenu={dropDownMenu}
-                      setShowMenu={setDropDownMenu}
-                      ref={menuRef}
-                    >
-                      {user?.status === "moderator" && !isHighlighted && (
-                        <StyledDropdownMenuButtonOption
-                          showMenu={dropDownMenu}
-                          setShowMenu={setDropDownMenu}
-                          icon={faMedal}
-                          text="Highlight"
-                          onClick={() => setConfirmHighlightModal(true)} // Open the confirmation modal
-                        />
-                      )}
+                  <StyledDropwdownMenu
+                    showMenu={dropDownMenu}
+                    setShowMenu={setDropDownMenu}
+                    ref={menuRef}
+                  >
+                    {user?.status === "moderator" && !isHighlighted && (
                       <StyledDropdownMenuButtonOption
                         showMenu={dropDownMenu}
                         setShowMenu={setDropDownMenu}
-                        icon={faCopy}
-                        text="Copy ID"
-                        onClick={() => {
-                          navigator.clipboard.writeText(data.id.toString());
-                        }}
+                        icon={faMedal}
+                        text="Highlight"
+                        onClick={() => setConfirmHighlightModal(true)} // Open the confirmation modal
                       />
-                    </StyledDropwdownMenu>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div>
-              <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
-                {isHighlighted && (
-                  <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-1.5">
-                    <FontAwesomeIcon
-                      className="mr-1 text-sp-gold"
-                      icon={faMedal}
+                    )}
+                    <StyledDropdownMenuButtonOption
+                      showMenu={dropDownMenu}
+                      setShowMenu={setDropDownMenu}
+                      icon={faCopy}
+                      text="Copy ID"
+                      onClick={() => {
+                        navigator.clipboard.writeText(data.id.toString());
+                      }}
                     />
-                    Highlighted
-                  </span>
-                )}
-                <div
-                  className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
-                  style={{ display: "inline-flex", width: "100%" }}
-                >
-                  <span className="">
-                    {locationTypeConverter(data.location_prefix)}
-                    {data.location_airport_icao ? (
-                      <>
-                        &nbsp;
-                        <span>{data.location_airport_icao}</span>
-                      </>
-                    ) : (
-                      <span>&nbsp;{data.location_string}</span>
-                    )}
-                  </span>
+                  </StyledDropwdownMenu>
                 </div>
-                <div className="mt-1">
-                  {data.description && (
-                    <ReadMore maxLines={2}>
-                      <SanitizeContent
-                        data={data.description as string}
-                        className="text-md block"
-                      />
-                    </ReadMore>
-                  )}
-                </div>
-                {data.addons && data.addons.length > 0 && (
-                  <div className="mt-3">
-                    {data.addons.map(
-                      (addon: { id: number; name: string }) => (
-                        <LabelDiv key={`${data.id}-${addon.id}`} text={addon.name} />
-                      ),
-                    )}
-                  </div>
-                )}
-              </div>
-              <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
-                {data.departure_airport_icao &&
-                  data.arrival_airport_icao && (
-                    <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-between overflow-hidden">
-                      <div className="flex items-center gap-2">
-                        <div className="max-w-[40%] overflow-hidden inline-block">
-                          <span className="block text-2xl font-bold flex-1">
-                            {data.departure_airport_icao}
-                          </span>
-                          <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
-                            {data.departure_airport_municipality ||
-                              data.departure_airport_name}
-                          </span>
-                        </div>
-                        <FontAwesomeIcon
-                          icon={faArrowRight}
-                          className="text-sp-gray-500 dark:text-sp-gray-400 px-2"
-                        />
-                        <div className="max-w-[40%] inline-block">
-                          <span className="block text-2xl font-bold flex-1">
-                            {data.arrival_airport_icao}
-                          </span>
-                          <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
-                            {data.arrival_airport_municipality ||
-                              data.arrival_airport_name}
-                          </span>
-                        </div>
-                      </div>
-                      {data.flight_time && data.flight_time > 0 ? (
-                        <span className="block">
-                          {convertZuluToFullTime(
-                            data.flight_time.toString(),
-                          )}
-                          , {data.flight_distance}nm
-                        </span>
-                      ) : (
-                        <></>
-                      )}
-                    </BlockElement>
-                  )}
-                <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-evenly overflow-hidden">
-                  {data.aircraft_registration && (
-                    <>
-                      <span className="text-xl font-bold block">
-                        {data.aircraft_registration}
-                      </span>{" "}
-                    </>
-                  )}
-                  <span className="text-xl font-bold block">
-                    {data.aircraft_name}
-                  </span>
-                  <span className="block text-sp-gray-500 dark:text-sp-gray-400">
-                    for {data.flightsim_name}
-                  </span>
-                </BlockElement>
-                <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-evenly overflow-hidden">
-                  {data.callsign && (
-                    <>
-                      {data.airline_callsign && (
-                        <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
-                          {data.airline_callsign}
-                        </span>
-                      )}
-                      <span className="text-xl font-bold">
-                        {data.callsign}{" "}
-                        {data.flight_number && `(${data.flight_number})`}
-                      </span>
-                    </>
-                  )}
-                  <span className="block">
-                    {(data.airline_name &&
-                      `Operated by ${data.airline_name}`) ??
-                      "Private operator"}
-                  </span>
-                </BlockElement>
-              </div>
-              <div className="py-1">
-                <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
-                  All trademarks and product names mentioned are the
-                  property of their respective owners and are not affiliated
-                  with SimPictures.
-                </span>
               </div>
             </div>
           </div>
-          <Comments
-            pictureId={Number(data.id)}
-            commentsNumber={data.comment_count}
-            isVisible={isVisible}
-          />
+          <div>
+            <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
+              {isHighlighted && (
+                <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-1.5">
+                  <FontAwesomeIcon
+                    className="mr-1 text-sp-gold"
+                    icon={faMedal}
+                  />
+                  Highlighted
+                </span>
+              )}
+              <div
+                className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
+                style={{ display: "inline-flex", width: "100%" }}
+              >
+                <span className="">
+                  {locationTypeConverter(data.location_prefix)}
+                  {data.location_airport_icao ? (
+                    <>
+                      &nbsp;
+                      <span>{data.location_airport_icao}</span>
+                    </>
+                  ) : (
+                    <span>&nbsp;{data.location_string}</span>
+                  )}
+                </span>
+              </div>
+              <div className="mt-1">
+                {data.description && (
+                  <ReadMore maxLines={2}>
+                    <SanitizeContent
+                      data={data.description as string}
+                      className="text-md block"
+                    />
+                  </ReadMore>
+                )}
+              </div>
+              {data.addons && data.addons.length > 0 && (
+                <div className="mt-3">
+                  {data.addons.map(
+                    (addon: { id: number; name: string }) => (
+                      <LabelDiv key={`${data.id}-${addon.id}`} text={addon.name} />
+                    ),
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
+              {data.departure_airport_icao &&
+                data.arrival_airport_icao && (
+                  <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-between overflow-hidden">
+                    <div className="flex items-center gap-2">
+                      <div className="max-w-[40%] overflow-hidden inline-block">
+                        <span className="block text-2xl font-bold flex-1">
+                          {data.departure_airport_icao}
+                        </span>
+                        <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
+                          {data.departure_airport_municipality ||
+                            data.departure_airport_name}
+                        </span>
+                      </div>
+                      <FontAwesomeIcon
+                        icon={faArrowRight}
+                        className="text-sp-gray-500 dark:text-sp-gray-400 px-2"
+                      />
+                      <div className="max-w-[40%] inline-block">
+                        <span className="block text-2xl font-bold flex-1">
+                          {data.arrival_airport_icao}
+                        </span>
+                        <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
+                          {data.arrival_airport_municipality ||
+                            data.arrival_airport_name}
+                        </span>
+                      </div>
+                    </div>
+                    {data.flight_time && data.flight_time > 0 ? (
+                      <span className="block">
+                        {convertZuluToFullTime(
+                          data.flight_time.toString(),
+                        )}
+                        , {data.flight_distance}nm
+                      </span>
+                    ) : (
+                      <></>
+                    )}
+                  </BlockElement>
+                )}
+              <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-evenly overflow-hidden">
+                {data.aircraft_registration && (
+                  <>
+                    <span className="text-xl font-bold block">
+                      {data.aircraft_registration}
+                    </span>{" "}
+                  </>
+                )}
+                <span className="text-xl font-bold block">
+                  {data.aircraft_name}
+                </span>
+                <span className="block text-sp-gray-500 dark:text-sp-gray-400">
+                  for {data.flightsim_name}
+                </span>
+              </BlockElement>
+              <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-evenly overflow-hidden">
+                {data.callsign && (
+                  <>
+                    {data.airline_callsign && (
+                      <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
+                        {data.airline_callsign}
+                      </span>
+                    )}
+                    <span className="text-xl font-bold">
+                      {data.callsign}{" "}
+                      {data.flight_number && `(${data.flight_number})`}
+                    </span>
+                  </>
+                )}
+                <span className="block">
+                  {(data.airline_name &&
+                    `Operated by ${data.airline_name}`) ??
+                    "Private operator"}
+                </span>
+              </BlockElement>
+            </div>
+            <div className="py-1">
+              <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                All trademarks and product names mentioned are the
+                property of their respective owners and are not affiliated
+                with SimPictures.
+              </span>
+            </div>
+          </div>
+          <CommentsProvider>
+            <CommentList
+              pictureId={Number(data.id)}
+              commentsNumber={data.comment_count}
+              isVisible={isVisible}
+            />
+            {user && <CommentForm pictureId={data.id} />}
+          </CommentsProvider>
         </div>
       </BlockElement>
     </>

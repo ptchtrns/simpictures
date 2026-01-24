@@ -10,8 +10,6 @@ export default function MemberLayout({
 }) {
     return (
         <PictureListProvider key="home">
-            <p>asdasd</p>
-            
             {children}
             {pictureModalHome}
         </PictureListProvider>
