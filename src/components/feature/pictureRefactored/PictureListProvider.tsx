@@ -136,48 +136,36 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
       }
     )
       .then(res => {
-        const newDetails = res.data.reduce((acc, pic, index, array) => {
-        // Determine prev
-        let prev: pgFullPicture | null = null;
-        if (index === 0 && orderedPictures.length > 0) {
-          // First item in new batch - prev is last item in existing ordered list
-          prev = orderedPictures[orderedPictures.length - 1];
-        } else if (index > 0) {
-          // Not first item in new batch - prev is previous item in array
-          prev = array[index - 1];
-        }
-        
-        // Determine next
-        let next: pgFullPicture | null = null;
-        if (index < array.length - 1) {
-          // Not last item in new batch - next is next item in array
-          next = array[index + 1];
-        }
-        
-        acc[pic.id] = { data: pic, prev, next };
-        return acc;
-      }, {} as PictureById);
+        const newDetails = Object.fromEntries(
+          res.data.map((pic, index, array) => {
+            const prev = index === 0 && orderedPictures.length > 0
+              ? orderedPictures[orderedPictures.length - 1]
+              : index > 0
+              ? array[index - 1]
+              : null;
+            
+            const next = index < array.length - 1 ? array[index + 1] : null;
+            
+            return [pic.id, { data: pic, prev, next }];
+          })
+        );
 
-      setPictureById(prev => {
-        const updated = { ...prev, ...newDetails };
-        
-        // Update the last item in the existing orderedPictures to point to first new item
-        if (orderedPictures.length > 0 && res.data.length > 0) {
-          const lastExistingId = orderedPictures[orderedPictures.length - 1].id;
-          const firstNewPicture = res.data[0];
+        setPictureById(prev => {
+          const updated: PictureById = { ...prev, ...newDetails };
           
-          if (updated[lastExistingId]) {
+          // Update the last item in the existing orderedPictures to point to first new item
+          if (orderedPictures.length > 0 && res.data.length > 0) {
+            const lastExistingId = orderedPictures[orderedPictures.length - 1].id;
             updated[lastExistingId] = {
               ...updated[lastExistingId],
-              next: firstNewPicture
+              next: res.data[0]
             };
           }
-        }
+          
+          return updated;
+        });
         
-        return updated;
-      });
-      
-      setOrderedPictures(prev => [...prev, ...res.data]);
+        setOrderedPictures(prev => [...prev, ...res.data]);
       })
       .catch(console.error);
   }, [data, orderedPictures, pictureById]);

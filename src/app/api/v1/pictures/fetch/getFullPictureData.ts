@@ -1,4 +1,4 @@
-"server-only";
+import "server-only";
 
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
@@ -8,7 +8,6 @@ export default async function getFullPictureData(id: number[]) {
   const client = await pgConnect();
   const user = await internal_checkAuth();
 
-  // Build base query
   let query = `
     SELECT 
       picture.id,
@@ -71,12 +70,10 @@ export default async function getFullPictureData(id: number[]) {
   // Add conditional fields for screeners
   if (user && user.status === "moderator") {
     query += `,
-      picture.notes,
-      usr.sharing AS user_sharing
+      picture.notes
     `;
   }
 
-  // Continue building the query
   query += `
     FROM pictures AS picture
     LEFT JOIN users AS usr ON picture.user_id = usr.id

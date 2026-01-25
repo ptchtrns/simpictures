@@ -1,13 +1,13 @@
-"server-only";
+import "server-only";
 
 import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/db/pgConnect";
-import CheckAuth from "@/types/CheckAuth";
+import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 
-export default async function getFullUnpublishedPictureData(id: string, user: CheckAuth | null) {
+export default async function getFullUnpublishedPictureData(id: string[]) {
   const client = await pgConnect();
+  const user = await internal_checkAuth();
 
-  // Build base query
   let query = `
     SELECT 
       picture.id,
@@ -67,12 +67,10 @@ export default async function getFullUnpublishedPictureData(id: string, user: Ch
   // Add conditional fields for screeners
   if (user && user.status === "moderator") {
     query += `,
-      picture.notes,
-      usr.sharing AS user_sharing
+      picture.notes
     `;
   }
 
-  // Continue building the query
   query += `
     FROM pictures AS picture
     LEFT JOIN users AS usr ON picture.user_id = usr.id
@@ -92,16 +90,26 @@ export default async function getFullUnpublishedPictureData(id: string, user: Ch
         LEFT JOIN addons ON addons_pictures_relations.addon_id = addons.id
     ) AS addons ON picture.id = addons.picture_id
     LEFT JOIN users AS moderator ON picture.moderation_responsible = moderator.id
-    WHERE picture.id = $1
+    WHERE picture.id = ANY($2)
+    `;
+
+    if (user?.status !== "moderator") {
+      query += `,
+        AND (picture.user_id = $1 OR picture.moderation_status <> 'rejected')
+      `;
+    }
+
+    query += `
     GROUP BY picture.id, usr.id, flightsim.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name, 
         airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code, departure.name, 
         arrival.id, arrival.gps_code, arrival.name, picture.aircraft_string, picture.airline_string, moderator.id
+    ORDER BY array_position($2, picture.id)
   `;
 
   // Execute query
-  const fullPictureObject: pgFullUnpublishedPicture = (
-    await client.query(query, [id])
+  const fullUnpublishedPictureObject: pgFullUnpublishedPicture = (
+    await client.query(query, [user?.id, id])
   ).rows[0];
 
-  return fullPictureObject;
+  return fullUnpublishedPictureObject;
 }
