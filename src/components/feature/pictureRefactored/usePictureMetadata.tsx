@@ -24,10 +24,8 @@ export function usePictureMetadata({
   const params = useParams();
   const pathname = usePathname();
 
-  // Fetch picture data by ID
-  const pictureId = Number(params.id);
-  console.log(params, params.id, pictureById);
-  const data = isNaN(pictureId) ? undefined : pictureById[pictureId].data;
+  const pictureId = params.id ? Number(params.id) : null;
+  const data = pictureId && pictureById[pictureId]?.data;
 
   useEffect(() => {
     // No data or on originUrl → fallback to initial metadata

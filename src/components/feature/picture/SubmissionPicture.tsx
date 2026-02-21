@@ -26,7 +26,7 @@ import {
   faCopy,
 } from "@fortawesome/free-solid-svg-icons";
 
-import PictureSkeleton from "./PictureSkeleton";
+import PictureSkeleton from "../pictureRefactored/PictureSkeleton";
 
 import { blurHashToDataURL } from "@/lib/utils/pixelsToBase64";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
@@ -37,7 +37,6 @@ import ThemedReactAsyncSelect from "@/components/common/ThemedReactAsyncSelect";
 import Textarea from "@/components/common/Textarea";
 import { Button } from "@/components/common/Button";
 import submission, { SubmissionPayload } from "@/app/actions/moderation/submission";
-import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import { pfpWithPreview } from "@/lib/utils/profileImages";
 import { displayDate } from "@/lib/utils/displayDate";
 import { RoundedButton } from "@/components/common/RoundedButton";
@@ -45,7 +44,7 @@ import WarningBlock from "@/components/common/WarningBlock";
 import axios from "axios";
 import Select from "@/components/common/Select";
 import FormMessage from "@/components/common/FormMessage";
-import ImageFullscreen from "./ImageFullscreen";
+import PictureFullscreen from "../pictureRefactored/PictureFullscreen";
 import Modal from "@/components/common/Modal";
 import ShareLinkComponent from "@/components/common/ShareLinkComponent";
 import BlockElement from "@/components/common/BlockElement";
@@ -53,6 +52,7 @@ import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { twMerge } from "tailwind-merge";
 import clsx from "clsx";
 import FormGroup from "@/components/common/FormGroup";
+import { pgFullPicture } from "@/app/types/data/pgPicture";
 
 type SubmissionFormInputs = {
   picture: number;
@@ -101,7 +101,7 @@ export default function SubmissionPictureView({
   id: number;
 }) {
   const [loading, setLoading] = useState<boolean>(true);
-  const [data, setData] = useState<pgFullUnpublishedPicture | null>(null);
+  const [data, setData] = useState<pgFullPicture | null>(null);
   const [previewHash, setPreviewHash] = useState<string>("");
 
   const { register, trigger, handleSubmit, setError, getValues, clearErrors, control, reset, formState: { errors, isSubmitSuccessful, isSubmitting } } = useForm<SubmissionFormInputs>();
@@ -173,8 +173,8 @@ export default function SubmissionPictureView({
 
   useEffect(() => {
     const fetch = async () => {
-      const dataFetch: pgFullUnpublishedPicture = (
-        await axios.get("/api/v1/unpublished-picture", {
+      const dataFetch: pgFullPicture = (
+        await axios.get("/api/v1/pictures/fetch", {
           params: {
             id,
           },
@@ -385,7 +385,7 @@ export default function SubmissionPictureView({
               className="mt-4"
             />
           </Modal>
-          <ImageFullscreen
+          <PictureFullscreen
             fullscreen={fullscreen}
             setFullscreen={setFullscreen}
             image={data.image}

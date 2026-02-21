@@ -3,7 +3,7 @@
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import axios from "axios";
 import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
-import { createContext, Dispatch, ReactNode, SetStateAction, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, Dispatch, ReactNode, SetStateAction, useContext, useEffect, useRef, useState } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { usePictureMetadata } from "./usePictureMetadata";
 import { getMetadata, MetadataObject } from "@/lib/utils/setMetadata";
@@ -172,17 +172,18 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
 
   const pictureListItems = data?.pages.flatMap(page => page.data) ?? [];
 
-  // Prefetch next page when approaching the end
+  // Prefetch next page when approaching the end in modal
   useEffect(() => {
     if (id && pictureById[id] && !pictureById[id]?.next && hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
   }, [pictureById, id, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const resetList = useCallback(() => {
+  // is callback really worth it?
+  const resetList = () => {
     setPictureById({});
     queryClient.resetQueries({ queryKey: ['pictures'] });
-  }, [queryClient]);
+  };
 
   usePictureMetadata({
     pictureById,

@@ -18,6 +18,7 @@ export default async function getFullPictureData(id: number[]) {
       usr.pfp AS user_pfp, 
       usr.pfp_preview_hash AS user_pfp_preview_hash, 
       picture.aspect_ratio,
+      flightsim.id AS flightsim_id,
       flightsim.name AS flightsim_name, 
       flightsim.short_name AS flightsim_short_name, 
       picture.preview_hash,
@@ -26,32 +27,44 @@ export default async function getFullPictureData(id: number[]) {
       picture.callsign,
       picture.location_prefix, 
       picture.location_string,
-      location.gps_code AS location_airport_icao, 
+      location.id AS location_airport_id,
+      location.gps_code AS location_airport_icao,
       location.name AS location_airport_name, 
-      airline.name AS airline_name,
+      airline.id AS airline_id,
+      COALESCE(airline.name, picture.airline_string) AS airline_name,
       airline.callsign AS airline_callsign,
-      aircraft.name AS aircraft_name, 
-      aircraft.code AS aircraft_code, 
+      aircraft.id AS aircraft_id,
+      COALESCE(aircraft.name, picture.aircraft_string) AS aircraft_name,
+      aircraft.code AS aircraft_code,
       picture.aircraft_registration,
       picture.flight_time,
       picture.flight_distance, 
       picture.flight_number,
+      departure.id AS departure_airport_id,
       departure.gps_code AS departure_airport_icao, 
       departure.name AS departure_airport_name,
       departure.municipality AS departure_airport_municipality,
+      arrival.id AS arrival_airport_id,
       arrival.gps_code AS arrival_airport_icao, 
       arrival.name AS arrival_airport_name,
       arrival.municipality AS arrival_airport_municipality,
       picture.description,
       picture.accent_color,
       picture.preview_uuid,
+      picture.allow_appeals,
       COALESCE(comment_counts.comment_count, 0) AS comment_count, 
       COALESCE(like_counts.like_count, 0) AS like_count, 
       COALESCE(
-        jsonb_agg(
-          DISTINCT jsonb_build_object('id', addons.id, 'name', addons.name)
-        ) FILTER (WHERE addons.id IS NOT NULL), '[]'::jsonb
+          jsonb_agg(
+              jsonb_build_object(
+                  'id', addons.id,
+                  'name', COALESCE(addons.name, addons.addon_string)
+              )
+          ) FILTER (WHERE COALESCE(addons.name, addons.addon_string) IS NOT NULL),
+          '[]'::jsonb
       ) AS addons,
+      picture.moderation_status,
+      picture.moderation_message,
       moderator.username AS moderator_username,
       moderator.pfp AS moderator_pfp,
       moderator.pfp_preview_hash AS moderator_pfp_preview_hash,
@@ -68,9 +81,13 @@ export default async function getFullPictureData(id: number[]) {
   `;
 
   // Add conditional fields for screeners
-  if (user && user.status === "moderator") {
+  if (user?.status === "moderator") {
     query += `,
       picture.notes
+    `;
+  } else {
+    query += `,
+      AND (picture.user_id = $1 OR picture.moderation_status <> 'rejected')
     `;
   }
 
@@ -94,9 +111,13 @@ export default async function getFullPictureData(id: number[]) {
       GROUP BY picture_id
     ) AS like_counts ON picture.id = like_counts.picture_id
     LEFT JOIN (
-      SELECT addons_pictures_relations.picture_id, addons.id, addons.name
-      FROM addons_pictures_relations
-      INNER JOIN addons ON addons_pictures_relations.addon_id = addons.id
+        SELECT 
+            addons_pictures_relations.picture_id, 
+            addons.id,
+            addons.name,
+            addons_pictures_relations.addon_string
+        FROM addons_pictures_relations
+        LEFT JOIN addons ON addons_pictures_relations.addon_id = addons.id
     ) AS addons ON picture.id = addons.picture_id
     LEFT JOIN (
       SELECT picture_likes.picture_id, users.id, users.username, users.pfp, users.pfp_preview_hash
@@ -105,7 +126,7 @@ export default async function getFullPictureData(id: number[]) {
     ) AS liked_users ON picture.id = liked_users.picture_id
     LEFT JOIN users AS moderator ON picture.moderation_responsible = moderator.id
     WHERE picture.id = ANY($2)
-    GROUP BY picture.id, usr.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name, 
+    GROUP BY picture.id, usr.id, flightsim.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name, 
         airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code, 
         departure.name, arrival.id, arrival.gps_code, arrival.name, comment_counts.comment_count, 
         like_counts.like_count, moderator.id

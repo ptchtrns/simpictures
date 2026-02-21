@@ -1,14 +1,13 @@
 import { getRatioInfo, RatioString } from "@/constants/imageSizes";
-import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
+import { pgFullPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/db/pgConnect";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
-import getFullUnpublishedPictureData from "@/app/api/v1/unpublished-picture/getFullUnpublishedPictureData";
 import { notFound, redirect } from "next/navigation";
 import { validate as isValidUUID } from "uuid";
 import CheckAuth from "@/types/CheckAuth";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import getFullPictureData from "@/app/api/v1/pictures/fetch/getFullPictureData";
-import PicturePreviewCard from "@/components/feature/pictureRefactored/PicturePreview";
+import PictureCard from "@/components/feature/pictureRefactored/PictureCard";
 
 export async function generateMetadata({
   params,
@@ -38,8 +37,8 @@ export async function generateMetadata({
       title: `Picture not found`,
     };
   }
-  const pictureRes: pgFullUnpublishedPicture =
-    await getFullUnpublishedPictureData(picture.id, user);
+  const pictureRes =
+    (await getFullPictureData([picture.id]))[0];
   return {
     title: `Picture by ${pictureRes.user_username} (Preview)`,
     description: pictureRes.description,
@@ -94,8 +93,8 @@ export default async function Page({
     return notFound();
   }
 
-  const data = await getFullPictureData([picture.id]);
+  const data = (await getFullPictureData([picture.id]))[0];
   return (
-    <PicturePreviewCard id={data[0].id} image={data[0].image} previewHash={data[0].preview_hash} aspectRatio={data[0].aspect_ratio} />
+    <PictureCard data={data} />
   );
 }

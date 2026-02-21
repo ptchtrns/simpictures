@@ -6,7 +6,6 @@ import PictureIcon from "./PictureIcon";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
 import PictureCard from "./PictureCard";
-import PicturePreviewCard from "./PicturePreview";
 import { PicturesFilter } from "@/app/api/v1/pictures/route";
 import { useEffect } from "react";
 
@@ -23,6 +22,11 @@ const PictureList = ({ filter }: { filter: PicturesFilter }) => {
     useEffect(() => {
         setFilter(filter);
     }, [filter])
+    useEffect(() => {
+        return () => {
+            
+        }
+    }, []);
     const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage);
     return (
         <>
@@ -41,9 +45,7 @@ const PictureList = ({ filter }: { filter: PicturesFilter }) => {
             </ResponsiveMasonry>
         ) : listStyle == "list" && (
             <div className="flex flex-col gap-4">
-            {orderedPictures.map((picture, index) => (
-                picture.is_published ? <PictureCard data={picture} key={`picture-full-${index}`} /> : <PicturePreviewCard id={picture.id} image={picture.image} previewHash={picture.preview_hash} aspectRatio={picture.aspect_ratio} key={`picture-full-${index}`} />
-            ))}
+            {orderedPictures.map((picture, index) => <PictureCard data={picture} key={`picture-full-${index}`} />)}
             </div>
         )}
         <div ref={sentinelRef} className="h-48 flex items-center justify-center">

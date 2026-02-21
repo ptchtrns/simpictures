@@ -1,8 +1,8 @@
 import "server-only";
 
-import { pgFullUnpublishedPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/db/pgConnect";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { pgFullPicture } from "@/app/types/data/pgPicture";
 
 export default async function getFullUnpublishedPictureData(id: string[]) {
   const client = await pgConnect();
@@ -107,7 +107,7 @@ export default async function getFullUnpublishedPictureData(id: string[]) {
   `;
 
   // Execute query
-  const fullUnpublishedPictureObject: pgFullUnpublishedPicture = (
+  const fullUnpublishedPictureObject: pgFullPicture = (
     await client.query(query, [user?.id, id])
   ).rows[0];
 

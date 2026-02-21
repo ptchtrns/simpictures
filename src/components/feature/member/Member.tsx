@@ -22,7 +22,6 @@ import {
   createContext,
   Dispatch,
   SetStateAction,
-  useEffect,
   useRef,
   useState,
 } from "react";
@@ -34,7 +33,6 @@ import { StyledDropdownMenuButtonOption, StyledDropdownMenuLinkOption, StyledDro
 import useClickOutside from "@/hooks/useClickOutside";
 import BlockElement from "@/components/common/BlockElement";
 import PictureList from "../pictureRefactored/PictureList";
-import { PictureListProvider } from "../pictureRefactored/PictureListProvider";
 
 export const MemberTabsContext = createContext<{
   listOption: "newest" | "highlighted" | "unpublished";

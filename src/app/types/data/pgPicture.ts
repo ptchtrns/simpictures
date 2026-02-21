@@ -43,10 +43,13 @@ export interface pgFullPicture {
   comment_count: number;
   addons: [
     {
-      id: number;
+      id: number | null;
       name: string;
     },
   ];
+  allow_appeals: boolean;
+  moderation_status: string | null;
+  moderation_message: string | null;
   moderator_username: string | null;
   moderator_pfp: string | null;
   moderator_pfp_preview_hash: string | null;
@@ -56,19 +59,3 @@ export interface pgFullPicture {
   is_highlighted: boolean;
   preview_uuid: string;
 }
-
-export type pgFullUnpublishedPicture = Omit<
-  pgFullPicture,
-  "is_liked" | "like_count" | "comment_count" | "is_highlighted"
-> & {
-  aircraft_id: number | null;
-  moderation_status: string | null;
-  moderation_message: string | null;
-  addons: [
-    {
-      id: number | null;
-      name: string;
-    },
-  ];
-  allow_appeals: boolean;
-};

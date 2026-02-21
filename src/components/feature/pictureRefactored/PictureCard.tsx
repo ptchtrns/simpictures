@@ -53,6 +53,9 @@ import PictureFullscreen from "./PictureFullscreen";
 import { useInView } from "@/hooks/useInView";
 import CommentsProvider from "../comments/CommentProvider";
 import CommentForm from "../comments/CommentForm";
+import SkeletonElement from "@/components/common/SkeletonElement";
+import cancelPicture from "@/app/actions/picture/manage/cancelPicture";
+import WarningBlock from "@/components/common/WarningBlock";
 
 export default function PictureCard({
   data,
@@ -73,6 +76,7 @@ export default function PictureCard({
     likesModal
   );
   const [showHeart, setShowHeart] = useState(false);
+  const [cancelled, setCancelled] = useState<boolean>(false);
 
   const handleDoubleClick = () => {
     if (!user) return;
@@ -334,15 +338,19 @@ export default function PictureCard({
         bgVariant={disableBlockElementStyles ? "none" : "default"}
         bordered={!disableBlockElementStyles}
       >
-        <PictureDisplay
-          image={data.image}
-          alt={`${data.aircraft_registration || data.aircraft_code} ${locationTypeConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-          aspectRatio={data.aspect_ratio}
-          previewHash={data.preview_hash}
-          onClick={() => setFullscreen(true)}
-          onDoubleClick={() => handleDoubleClick()}
-          showHeart={showHeart}
-        />
+        {cancelled ? (
+          <SkeletonElement className="w-full aspect-video rounded-[11px]" />
+        ) : (
+          <PictureDisplay
+            image={data.image}
+            alt={`${data.aircraft_registration || data.aircraft_code} ${locationTypeConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+            aspectRatio={data.aspect_ratio}
+            previewHash={data.preview_hash}
+            onClick={() => setFullscreen(true)}
+            onDoubleClick={() => handleDoubleClick()}
+            showHeart={showHeart}
+          />
+        )}
         <div className="px-6 my-4">
           <div className="relative">
             <div className="flex flex-col sm:flex-row">
@@ -376,43 +384,61 @@ export default function PictureCard({
                 </Link>
               </div>
               <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
-              {user ? (
-                <div className="flex items-center cursor-pointer gap-1">
-                  <RoundedButton
-                    icon={!isLiked ? regularFaHeart : faHeart}
-                    className={`${isLiked ? "text-sp-red-400!" : "hover:text-sp-red-400!"}`}
-                    onClick={handleLikeClick}
-                  />
-                  <span
-                    className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring-3"
-                    onClick={() => setLikesModal(true)}
-                    tabIndex={0}
+              {data.is_published ? (
+                <>
+                {user ? (
+                  <div className="flex items-center cursor-pointer gap-1">
+                    <RoundedButton
+                      icon={!isLiked ? regularFaHeart : faHeart}
+                      className={`${isLiked ? "text-sp-red-400!" : "hover:text-sp-red-400!"}`}
+                      onClick={handleLikeClick}
+                    />
+                    <span
+                      className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring-3"
+                      onClick={() => setLikesModal(true)}
+                      tabIndex={0}
+                    >
+                      {likesNumber} Likes
+                    </span>
+                  </div>
+                ) : (
+                  <Link
+                    href="/auth/"
+                    className="flex items-center cursor-pointer group gap-1"
                   >
-                    {likesNumber} Likes
-                  </span>
-                </div>
+                    <RoundedButtonDiv icon={regularFaHeart} />
+                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none">
+                      {likesNumber} Likes
+                    </span>
+                  </Link>
+                )}
+                  <div
+                    className="flex items-center cursor-pointer group gap-1"
+                    onClick={() => {
+                      setAttributionModal(true);
+                    }}
+                  >
+                    <RoundedButton icon={faShare} />
+                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                      Share
+                    </span>
+                  </div>
+                </>
               ) : (
-                <Link
-                  href="/auth/"
-                  className="flex items-center cursor-pointer group gap-1"
-                >
-                  <RoundedButtonDiv icon={regularFaHeart} />
-                  <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none">
-                    {likesNumber} Likes
-                  </span>
-                </Link>
-              )}
                 <div
-                  className="flex items-center cursor-pointer group gap-1"
-                  onClick={() => {
-                    setAttributionModal(true);
-                  }}
-                >
-                  <RoundedButton icon={faShare} />
+                  className="flex items-center cursor-pointer group gap-1 shrink-0"
+                  onClick={() =>
+                    cancelPicture(data.id.toString()).then(() => {
+                      setCancelled(true);
+                    })
+                  }
+                  >
+                  <RoundedButton icon={faXmark} />
                   <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                    Share
+                    Cancel
                   </span>
                 </div>
+              )}
                 <div className="text-center flex relative">
                   <div
                     className="flex items-center cursor-pointer group gap-1"
@@ -431,7 +457,7 @@ export default function PictureCard({
                     setShowMenu={setDropDownMenu}
                     ref={menuRef}
                   >
-                    {user?.status === "moderator" && !isHighlighted && (
+                    {data.is_published && user?.status === "moderator" && !isHighlighted && (
                       <StyledDropdownMenuButtonOption
                         showMenu={dropDownMenu}
                         setShowMenu={setDropDownMenu}
@@ -494,15 +520,21 @@ export default function PictureCard({
               {data.addons && data.addons.length > 0 && (
                 <div className="mt-3">
                   {data.addons.map(
-                    (addon: { id: number; name: string }) => (
-                      <LabelDiv key={`${data.id}-${addon.id}`} text={addon.name} />
+                    (addon) => (
+                      <LabelDiv key={`${data.id}-${addon.id}-${addon.name}`} text={addon.name} />
                     ),
                   )}
                 </div>
               )}
             </div>
             <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
-              {data.departure_airport_icao &&
+              {cancelled ? (
+                <div className="mt-4 text-sp-gray-500 dark:text-sp-gray-400">
+                  <p>Submission cancelled.</p>
+                </div>
+              ) : (
+                <>
+                {data.departure_airport_icao &&
                 data.arrival_airport_icao && (
                   <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-between overflow-hidden">
                     <div className="flex items-center gap-2">
@@ -541,41 +573,43 @@ export default function PictureCard({
                     )}
                   </BlockElement>
                 )}
-              <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-evenly overflow-hidden">
-                {data.aircraft_registration && (
-                  <>
-                    <span className="text-xl font-bold block">
-                      {data.aircraft_registration}
-                    </span>{" "}
-                  </>
-                )}
-                <span className="text-xl font-bold block">
-                  {data.aircraft_name}
-                </span>
-                <span className="block text-sp-gray-500 dark:text-sp-gray-400">
-                  for {data.flightsim_name}
-                </span>
-              </BlockElement>
-              <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-evenly overflow-hidden">
-                {data.callsign && (
-                  <>
-                    {data.airline_callsign && (
-                      <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
-                        {data.airline_callsign}
+                <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-evenly overflow-hidden">
+                  {data.aircraft_registration && (
+                    <>
+                      <span className="text-xl font-bold block">
+                        {data.aircraft_registration}
+                      </span>{" "}
+                    </>
+                  )}
+                  <span className="text-xl font-bold block">
+                    {data.aircraft_name}
+                  </span>
+                  <span className="block text-sp-gray-500 dark:text-sp-gray-400">
+                    for {data.flightsim_name}
+                  </span>
+                </BlockElement>
+                <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-evenly overflow-hidden">
+                  {data.callsign && (
+                    <>
+                      {data.airline_callsign && (
+                        <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
+                          {data.airline_callsign}
+                        </span>
+                      )}
+                      <span className="text-xl font-bold">
+                        {data.callsign}{" "}
+                        {data.flight_number && `(${data.flight_number})`}
                       </span>
-                    )}
-                    <span className="text-xl font-bold">
-                      {data.callsign}{" "}
-                      {data.flight_number && `(${data.flight_number})`}
-                    </span>
-                  </>
-                )}
-                <span className="block">
-                  {(data.airline_name &&
-                    `Operated by ${data.airline_name}`) ??
-                    "Private operator"}
-                </span>
-              </BlockElement>
+                    </>
+                  )}
+                  <span className="block">
+                    {(data.airline_name &&
+                      `Operated by ${data.airline_name}`) ??
+                      "Private operator"}
+                  </span>
+                </BlockElement>
+              </>
+            )}
             </div>
             <div className="py-1">
               <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
@@ -585,14 +619,89 @@ export default function PictureCard({
               </span>
             </div>
           </div>
-          <CommentsProvider>
-            <CommentList
-              pictureId={Number(data.id)}
-              commentsNumber={data.comment_count}
-              isVisible={isVisible}
-            />
-            {user && <CommentForm pictureId={data.id} />}
-          </CommentsProvider>
+          {data.is_published ? (
+            <CommentsProvider>
+              <CommentList
+                pictureId={Number(data.id)}
+                commentsNumber={data.comment_count}
+                isVisible={isVisible}
+              />
+              {user && <CommentForm pictureId={data.id} />}
+            </CommentsProvider>
+          ) : (user?.username == data.user_username ||
+            user?.status == "moderator") ?
+            (data.moderation_status ? (
+              <>
+                {data.moderator_username && (
+                  <div className="py-1 flex items-center gap-2">
+                    Screened by{" "}
+                    <Link
+                      href={"/member/" + data.moderator_username}
+                      className="inline-flex items-center gap-2 font-bold"
+                    >
+                      <div className="size-6 inline-block relative">
+                        <Image
+                          {...pfpWithPreview(
+                            data.moderator_pfp ?? "",
+                            data.moderator_pfp_preview_hash,
+                          )}
+                          fill
+                          alt="profile picture"
+                          quality={100}
+                          className="rounded-full"
+                        />
+                      </div>
+                      {data.moderator_username}
+                    </Link>
+                  </div>
+                )}
+                <WarningBlock className="mt-2" variation="error">
+                  <p>Unfortunately, your picture has been rejected.</p>
+                  {data.moderation_message && (
+                    <>
+                      <p>Reason:</p>
+                      <p className="whitespace-pre-line">
+                        {data.moderation_message}
+                      </p>
+                    </>
+                  )}
+                  {data.allow_appeals && (
+                    <p>
+                      You can appeal by sending an email to{" "}
+                      <Link
+                        href="mailto:appeal@simpictures.com"
+                        className="font-bold"
+                      >
+                        appeal@simpictures.com
+                      </Link>{" "}
+                      or by creating a ticket on our{" "}
+                      <Link
+                        href="https://discord.gg/s2AkCsBPj3"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold"
+                      >
+                        Discord server
+                      </Link>
+                    </p>
+                  )}
+                </WarningBlock>
+              </>
+            ) : (
+              <WarningBlock className="mt-2" variation="warning">
+                <p>
+                  Your submission will be reviewed by screeners
+                  soon
+                </p>
+              </WarningBlock>
+            )) : (
+              <WarningBlock className="mt-2" variation="warning">
+                <p>
+                  Please note that this content has not yet been reviewed
+                  by screeners.
+                </p>
+              </WarningBlock>
+            )}
         </div>
       </BlockElement>
     </>

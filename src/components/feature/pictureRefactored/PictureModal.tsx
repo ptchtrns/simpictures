@@ -13,8 +13,15 @@ export const PictureModal = () => {
     const router = useRouter();
     const pathname = usePathname();
     const id = Number(params.id);
-    const data = pictureById[id];
-    if(!data || pathname == originUrl) return null;
+    const uuid = params.preview_uuid;
+    const data = pictureById?.[id];
+    // The plan is to
+    // get id or uuid from the url, if preview
+    // first find out if it is inside of PictureListProvider
+    // if not inside, then fetch by ourselves
+    // in case not exists or no access to the picture in question, return 404
+    // in case exists, render the picture. buttons for navigation will not be needed
+    if(!data || !pathname.startsWith("/picture")) return null;
     return (
         <Modal isOpen={true} setIsOpen={() => router.push(originUrl)} isPicture={true}>
             <RoundedButton onClick={() => router.push(originUrl)} icon={faClose} className="fixed top-3 right-4 z-20" />

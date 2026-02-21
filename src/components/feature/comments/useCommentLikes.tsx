@@ -1,11 +1,13 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { useContext, useState, useRef, useEffect } from "react";
 import { AuthContext } from "../auth/AuthWrapper";
 import { pgComment } from "@/app/types/data/pgComment";
 
+// TODO: behaviour seems different from picture likes
+
 // Toggle like function that returns what action was performed
-const toggleCommentLike = async (commentId: number, currentlyLiked: boolean): Promise<"added" | "removed"> => {
+const toggleCommentLike = async (commentId: number): Promise<"added" | "removed"> => {
   const result = await axios.post<{ action: "removed" | "added" }>(
     `/api/v1/comments/${commentId}/like`,
   );
@@ -18,7 +20,6 @@ export const useCommentLikes = (
   initialIsLiked: boolean,
 ) => {
   const { user } = useContext(AuthContext);
-  const queryClient = useQueryClient();
 
   // Local state for optimistic UI
   const [likesNumber, setLikesNumber] = useState<number>(initialLikeCount);
@@ -37,8 +38,8 @@ export const useCommentLikes = (
 
   // Mutation for toggling like
   const mutation = useMutation({
-    mutationFn: ({ commentId, currentlyLiked }: { commentId: number; currentlyLiked: boolean }) =>
-      toggleCommentLike(commentId, currentlyLiked),
+    mutationFn: ({ commentId }: { commentId: number }) =>
+      toggleCommentLike(commentId),
     onMutate: async () => {
       if (!user) return;
       const previousLikesNumber = likesNumber;
@@ -61,7 +62,7 @@ export const useCommentLikes = (
 
   const handleLikeClick = () => {
     if (!user || mutation.isPending) return;
-    mutation.mutate({ commentId: comment.id, currentlyLiked: isLikedRef.current });
+    mutation.mutate({ commentId: comment.id });
   };
 
   return {
