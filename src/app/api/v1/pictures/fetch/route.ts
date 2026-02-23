@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import getFullPictureData from "./getFullPictureData";
+import { getFullPictureData } from "@/lib/pictures/getPictureData";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);

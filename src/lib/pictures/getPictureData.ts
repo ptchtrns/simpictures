@@ -4,7 +4,7 @@ import { pgFullPicture } from "@/app/types/data/pgPicture";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import pgConnect from "@/lib/db/pgConnect";
 
-export default async function getFullPictureData(id: number[]) {
+export async function getFullPictureData(id: number[]) {
   const client = await pgConnect();
   const user = await internal_checkAuth();
 
@@ -85,10 +85,6 @@ export default async function getFullPictureData(id: number[]) {
     query += `,
       picture.notes
     `;
-  } else {
-    query += `,
-      AND (picture.user_id = $1 OR picture.moderation_status <> 'rejected')
-    `;
   }
 
   query += `
@@ -125,7 +121,15 @@ export default async function getFullPictureData(id: number[]) {
       INNER JOIN users ON picture_likes.user_id = users.id
     ) AS liked_users ON picture.id = liked_users.picture_id
     LEFT JOIN users AS moderator ON picture.moderation_responsible = moderator.id
-    WHERE picture.id = ANY($2)
+    WHERE picture.id = ANY($2)`;
+  
+  if(user?.status !== "moderator") {
+    query += `,
+      AND (picture.user_id = $1 OR picture.moderation_status <> 'rejected')
+    `;
+  }
+
+  query += `
     GROUP BY picture.id, usr.id, flightsim.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name, 
         airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code, 
         departure.name, arrival.id, arrival.gps_code, arrival.name, comment_counts.comment_count, 

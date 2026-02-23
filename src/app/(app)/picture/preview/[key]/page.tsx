@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { validate as isValidUUID } from "uuid";
 import CheckAuth from "@/types/CheckAuth";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
-import getFullPictureData from "@/app/api/v1/pictures/fetch/getFullPictureData";
+import { getFullPictureData } from "@/lib/pictures/getPictureData";
 import PictureCard from "@/components/feature/pictureRefactored/PictureCard";
 
 export async function generateMetadata({
