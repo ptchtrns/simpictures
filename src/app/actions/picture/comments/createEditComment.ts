@@ -3,7 +3,6 @@
 import { z } from "zod";
 import pgConnect from "@/lib/db/pgConnect";
 import { pgComment } from "@/app/types/data/pgComment";
-import logger from "@/lib/services/logger";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import sendNotification from "@/lib/services/notificationsControl";
 import { ApiResponse } from "@/app/types/response";
@@ -91,7 +90,7 @@ export default async function createEditComment(
           [new Date(), comment, editId],
         )
       ).rows[0];
-      logger.info(`${user.username} | comment_created | picture_id ${pictureId}`);
+      /* logger.info(`${user.username} | comment_created | picture_id ${pictureId}`); */
       return createResponse(newComment, "Successfully edited the comment")
     } else {
       const startOfDay = new Date();
@@ -205,7 +204,7 @@ export default async function createEditComment(
           `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
         );
       }
-      logger.info(`${user.username} | comment_created | picture_id ${pictureId}`);
+      /* logger.info(`${user.username} | comment_created | picture_id ${pictureId}`); */
       return createResponse(newComment, "Successfully created a comment")
     }
   } catch (e) {

@@ -4,9 +4,6 @@ import { pgFullPicture } from "@/app/types/data/pgPicture";
 import axios from "axios";
 import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { createContext, Dispatch, ReactNode, SetStateAction, useContext, useEffect, useRef, useState } from "react";
-import { useParams, usePathname, useRouter } from "next/navigation";
-import { usePictureMetadata } from "./usePictureMetadata";
-import { getMetadata, MetadataObject } from "@/lib/utils/setMetadata";
 import { PicturesFilter } from "@/app/api/v1/pictures/route";
 
 export type PictureListItem = {
@@ -29,7 +26,6 @@ export type PictureListItem = {
   moderation_status: "rejected" | null;
   preview_uuid: string;
 };
-
 export type PictureById = Record<number, { data: pgFullPicture, prev: pgFullPicture | null, next: pgFullPicture | null }>;
 
 type PictureListContextType = {
@@ -40,13 +36,12 @@ type PictureListContextType = {
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   resetList: () => void;
-  originUrl: string;
   listStyle: "list" | "masonry";
   setListStyle: Dispatch<SetStateAction<"list" | "masonry">>;
-  goToPrev: () => void;
-  goToNext: () => void;
   filter: PicturesFilter;
   setFilter: Dispatch<SetStateAction<PicturesFilter>>;
+  originUrl: string;
+  setOriginUrl: Dispatch<SetStateAction<string>>;
 };
 
 type PictureListResponse = {
@@ -71,43 +66,27 @@ const fetchPictureList = async ({ cursor, filter }: { cursor?: string, filter: P
 
 export const PictureListProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
-  const router = useRouter();
-  const [originUrl,] = useState<string>(usePathname());
-  const [metadata,] = useState<MetadataObject>(getMetadata());
-  const params = useParams();
-  const id: number | null = Number(params.id) ?? null;
   const [pictureById, setPictureById] = useState<PictureById>({});
   const [orderedPictures, setOrderedPictures] = useState<pgFullPicture[]>([]);
+  const [originUrl, setOriginUrl] = useState<string>("");
   const [filter, setFilter] = useState<PicturesFilter>({});
   const firstRender = useRef(true);
 
   const [listStyle, setListStyle] = useState<"list" | "masonry">(() => {
-    if (typeof window === "undefined") {
-      return "masonry";
-    }
-
+    if (typeof window === "undefined") return "masonry";
     const stored = window.localStorage.getItem("pictureListStyle");
     return stored === "list" || stored === "masonry" ? stored : "masonry";
   });
 
   useEffect(() => {
     if (firstRender.current) {
-      firstRender.current = false; // skip the first run
+      firstRender.current = false;
       return;
     }
-
-    if (listStyle === "masonry")
-      localStorage.setItem("pictureListStyle", "masonry");
-    else if (listStyle === "list")
-      localStorage.setItem("pictureListStyle", "list");
+    localStorage.setItem("pictureListStyle", listStyle);
   }, [listStyle]);
 
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useInfiniteQuery({
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ['pictures', filter],
     queryFn: ({ pageParam }: { pageParam?: string }) =>
       fetchPictureList({ cursor: pageParam, filter }),
@@ -172,31 +151,9 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
 
   const pictureListItems = data?.pages.flatMap(page => page.data) ?? [];
 
-  // Prefetch next page when approaching the end in modal
-  useEffect(() => {
-    if (id && pictureById[id] && !pictureById[id]?.next && hasNextPage && !isFetchingNextPage) {
-      fetchNextPage();
-    }
-  }, [pictureById, id, hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-  // is callback really worth it?
   const resetList = () => {
     setPictureById({});
     queryClient.resetQueries({ queryKey: ['pictures'] });
-  };
-
-  usePictureMetadata({
-    pictureById,
-    originUrl: originUrl,
-    initialMetadata: metadata,
-  });
-
-  const goToPrev = () => {
-    if(pictureById[id].prev) router.push(`/picture/${pictureById[id].prev.id}`)
-  };
-
-  const goToNext = () => {
-    if(pictureById[id].next) router.push(`/picture/${pictureById[id].next.id}`)
   };
 
   return (
@@ -209,13 +166,12 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
         hasNextPage: !!hasNextPage,
         isFetchingNextPage,
         resetList,
-        originUrl: originUrl,
         listStyle,
         setListStyle,
-        goToPrev,
-        goToNext,
         filter,
         setFilter,
+        originUrl,
+        setOriginUrl,
       }}
     >
       {children}

@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
 import { sendResetLinkEmail } from "@/lib/services/emailControl";
 import pgConnect from "@/lib/db/pgConnect";
-import logger from "@/lib/services/logger";
 import handleValidationError from "@/lib/utils/handleValidationError";
 import { createErrorResponse } from "@/lib/utils/createResponse";
 
@@ -66,7 +65,7 @@ export default async function sendResetLink(payload: ResetLinkPayload) {
       [resetKey, user.id],
     );
 
-    logger.info(`${user.username} | reset_link_sent`);
+    /* logger.info(`${user.username} | reset_link_sent`); */
   } catch (error) {
     console.log("Error setting a new password reset key: ", error);
     return createErrorResponse("Error setting a new password reset key");

@@ -4,7 +4,6 @@ import { cookies } from "next/headers";
 import * as jose from "jose";
 import { redirect } from "next/navigation";
 import pgConnect from "@/lib/db/pgConnect";
-import logger from "@/lib/services/logger";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 
 export async function signOutAll() {
@@ -43,7 +42,7 @@ export async function signOutAll() {
 
     cookieStore.delete("jwt");
 
-    logger.info(`${user?.username && "unknown"} | sign_out_all`);
+    /* logger.info(`${user?.username && "unknown"} | sign_out_all`); */
   } catch (e) {
     return { message: "Failed to log out: " + e };
   }

@@ -1,5 +1,4 @@
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
-import logger from "@/lib/services/logger";
 import sendNotification from "@/lib/services/notificationsControl";
 import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
@@ -82,18 +81,18 @@ export async function POST(
         `DELETE FROM comment_likes WHERE comment_id = $1 AND user_id = $2`,
         [commentId, user.id],
       );
-      logger.info(
+      /* logger.info(
         `${user.username} | comment_like_added | picture_id ${commentId}`,
-      );
+      ); */
       action = "removed";
     } else {
       await client.query(
         `INSERT INTO comment_likes (comment_id, user_id) VALUES ($1, $2)`,
         [commentId, user.id],
       );
-      logger.info(
+      /* logger.info(
         `${user.username} | comment_like_added | picture_id ${commentId}`,
-      );
+      ); */
 
       const currentCount = (
         await client.query(

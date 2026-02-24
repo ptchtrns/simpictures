@@ -1,6 +1,5 @@
 import "server-only";
 import { RekognitionClient, DetectModerationLabelsCommand } from "@aws-sdk/client-rekognition";
-import logger from "../services/logger";
 
 function getRekognitionClient(): RekognitionClient {
   const region = "eu-central-1";
@@ -30,7 +29,7 @@ export async function analyzeImageForModeration(imageBuffer: Buffer): Promise<bo
   const response = await client.send(command);
 
   if (response.ModerationLabels?.length) {
-    logger.info(`inappropriate_detected | ${JSON.stringify(response.ModerationLabels)}`);
+    /* logger.info(`inappropriate_detected | ${JSON.stringify(response.ModerationLabels)}`); */
     return true;
   }
 

@@ -2,7 +2,6 @@
 
 import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import pgConnect from "@/lib/db/pgConnect";
-import logger from "@/lib/services/logger";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import axios from "axios";
 
@@ -72,7 +71,7 @@ export default async function cancelPicture(id: string) {
     const command = new DeleteObjectCommand(params);
     await s3client.send(command);
 
-    logger.info(`${user.username} | picture_cancel`);
+    /* logger.info(`${user.username} | picture_cancel`); */
 
     return true;
   } catch (err: unknown) {

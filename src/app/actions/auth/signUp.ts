@@ -1,6 +1,5 @@
 "use server";
 
-import dbConnect from "@/lib/db/dbConnect";
 import { v4 as uuidv4 } from "uuid";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -48,7 +47,6 @@ export async function signUp(payload: SignUpPayload) {
     if (await internal_checkAuth()) {
       return createErrorResponse("You are already signed in");
     }
-    await dbConnect();
 
     const { platform, username, email, password, agree, newsletter } = payload;
 

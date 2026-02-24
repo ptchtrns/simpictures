@@ -150,7 +150,7 @@ const HomePage = () => {
       </div>
       <div className="mt-4">
         <HomeTabs />
-        <PictureList filter={{ status: "published" }} />
+        <PictureList filter={{ status: "published" }} originUrl="/" />
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 "use server";
 
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
-import logger from "@/lib/services/logger";
 import pgConnect from "@/lib/db/pgConnect";
 
 export default async function deleteComment(commentId: number) {
@@ -39,7 +38,7 @@ export default async function deleteComment(commentId: number) {
       `,
       [commentId],
     );
-    logger.info(`${user.username} | comment_deleted | comment_id ${commentId}`);
+    /* logger.info(`${user.username} | comment_deleted | comment_id ${commentId}`); */
     result.result = "success";
     return result;
   } catch (e) {

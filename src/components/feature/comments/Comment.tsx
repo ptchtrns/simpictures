@@ -154,9 +154,12 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                         icon={faTrashCan}
                         onClick={async () => {
                           deleteComment(commentObject.id);
-                          commentObject.updated_at = null;
-                          commentObject.is_deleted = true;
-                          commentObject.content = "";
+                          setCommentObject(prev => ({
+                            ...prev,
+                            updated_at: null,
+                            is_deleted: true,
+                            content: "",
+                          }))
                         }}
                         text="Delete"
                       />

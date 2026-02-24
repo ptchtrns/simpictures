@@ -1,7 +1,6 @@
 "server-only";
 
 import { cookies } from "next/headers";
-import dbConnect from "@/lib/db/dbConnect";
 import * as jose from "jose";
 import { checkSessionValidities } from "./checkSessionValidities";
 import pgConnect from "@/lib/db/pgConnect";
@@ -34,7 +33,6 @@ function filterAuthCheck<T extends CheckAuth>(obj: T): CheckAuth {
 export async function internal_checkAuth(): Promise<CheckAuth | null> {
   // server actions cant return string, return should be chaged
   try {
-    await dbConnect();
     const client = await pgConnect();
     let user;
     const cookieStore = await cookies();

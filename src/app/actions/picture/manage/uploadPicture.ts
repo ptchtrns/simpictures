@@ -5,7 +5,6 @@ import getDistanceBetweenAirports from "../../../../lib/services/distance";
 import { encode } from "blurhash";
 import { z } from "zod";
 import pgConnect from "@/lib/db/pgConnect";
-import logger from "@/lib/services/logger";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import handleValidationError from "@/lib/utils/handleValidationError";
 import { analyzeImageForModeration } from "@/lib/imageProcessing/rekognitionControl";
@@ -379,7 +378,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     ).rows[0].rekognition_ignore;
 
     if (!rekognitionIgnore && inappropriateDetected) {
-      logger.info(`${user.username} | nsfw_error`); // TODO: change to discord logs
+      /* logger.info(`${user.username} | nsfw_error`); */ // TODO: change to discord logs
       return createErrorResponse("Picture upload error, please contact support.");
     }
 
@@ -471,7 +470,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         );
     }
 
-    logger.info(`${user.username} | picture_submit`);
+    /* logger.info(`${user.username} | picture_submit`); */
 
     await discordLogger(
       "New submission",

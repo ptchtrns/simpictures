@@ -1,15 +1,10 @@
 "use client";
 import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
-import CommentForm from "./CommentForm";
-import {
-  useContext,
-} from "react";
 import { Button } from "@/components/common/Button";
 import CommentSkeleton from "./CommentSkeleton";
 import CommentDisplay from "./Comment";
 import { pgComment } from "@/app/types/data/pgComment";
 import axios from "axios";
-import { AuthContext } from "../auth/AuthWrapper";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { twMerge } from "tailwind-merge";
 import clsx from "clsx";

@@ -232,6 +232,7 @@ const Member = ({
       <MemberTabs />
       <PictureList
         filter={{ status: "all", user_id: userObject.id }}
+        originUrl={`/member/${userObject.username}`}
       />
     </>
   );

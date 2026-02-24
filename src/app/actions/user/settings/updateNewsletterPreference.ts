@@ -1,7 +1,6 @@
 "use server";
 
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
-import logger from "@/lib/services/logger";
 import pgConnect from "@/lib/db/pgConnect";
 
 const updateNewsletterPreference = async (
@@ -17,7 +16,7 @@ const updateNewsletterPreference = async (
 
   const newValue = formData.get("newsletter") === "on";
 
-  logger.info(`${user.username} | newsletter_preference_change`);
+  /* logger.info(`${user.username} | newsletter_preference_change`); */
 
   await client.query(`UPDATE users SET newsletter = $1 WHERE id = $2`, [
     newValue,

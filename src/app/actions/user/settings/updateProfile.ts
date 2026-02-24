@@ -4,7 +4,6 @@ import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import { z } from "zod";
 import pgConnect from "@/lib/db/pgConnect";
 import { File } from "buffer";
-import logger from "@/lib/services/logger";
 import handleValidationError from "@/lib/utils/handleValidationError";
 import { PoolClient } from "pg";
 import CheckAuth from "@/types/CheckAuth";
@@ -40,7 +39,7 @@ async function uploadBanner(
   ).rows[0].rekognition_ignore;
 
   if (!rekognitionIgnore && inappropriateDetected) {
-    logger.info(`${user.username} | nsfw_error`);
+    /* logger.info(`${user.username} | nsfw_error`); */
     throw new Error("Error uploading image. Please contact support.");
   }
 
@@ -84,7 +83,7 @@ async function uploadPfp(
   ).rows[0].rekognition_ignore;
 
   if (!rekognitionIgnore && inappropriateDetected) {
-    logger.info(`${user.username} | nsfw_error`);
+    /* logger.info(`${user.username} | nsfw_error`); */
     throw new Error("Error uploading image. Please contact support.");
   }
 
@@ -210,7 +209,7 @@ export async function updateProfile(
         user,
         client
       );
-      logger.info(`${user.username} | profile_pfp_upload`);
+      /* logger.info(`${user.username} | profile_pfp_upload`); */
     }
 
     if (removePfp) {
@@ -287,7 +286,7 @@ export async function updateProfile(
         user,
         client,
       );
-      logger.info(`${user.username} | profile_banner_upload`);
+      /* logger.info(`${user.username} | profile_banner_upload`); */
     } else if (bannerMode === "color" && bannerColor !== user.banner) {
       await s3Delete("simpictures-banner", `${user.banner}.jpg`);
       await client.query(
@@ -323,7 +322,7 @@ export async function updateProfile(
       [quickBio, bio, homeAirportId, user.id],
     );
 
-    logger.info(`${user.username} | profile_update`);
+    /* logger.info(`${user.username} | profile_update`); */
     return createResponse(undefined, "Successfully updated profile");
   } catch (err: unknown) {
     console.log(err);

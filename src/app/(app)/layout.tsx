@@ -21,7 +21,7 @@ import MobileNavigation from "@/components/layout/MobileNavigation";
 import ChangelogModal from "@/components/feature/changelog/ChangelogModal";
 import GlobalLoadingWrapper from "../../components/layout/GlobalLoadingWrapper";
 import QueryClientWrapper from "@/components/layout/QueryClientWrapper";
-import PictureListProviderWrapper from "@/components/layout/PictureListProviderWrapper";
+import { PictureListProvider } from "@/components/feature/pictureRefactored/PictureListProvider";
 
 export const metadata: Metadata = {
   title: {
@@ -65,7 +65,7 @@ export default function RootLayout({ children, pictureModal }: { children: React
               <NotificationWrapper>
                 <ModalWrapper>
                   <GlobalLoadingWrapper>
-                    <PictureListProviderWrapper>
+                    <PictureListProvider>
                       <div
                         className={`bg-sp-gray-100 dark:bg-sp-gray-900 text-sp-gray-700 dark:text-sp-gray-100 relative`}
                       >
@@ -87,7 +87,7 @@ export default function RootLayout({ children, pictureModal }: { children: React
                         </div>
                         <Footer />
                       </div>
-                    </PictureListProviderWrapper>
+                    </PictureListProvider>
                   </GlobalLoadingWrapper>
                 </ModalWrapper>
               </NotificationWrapper>

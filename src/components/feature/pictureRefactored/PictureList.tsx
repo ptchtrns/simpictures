@@ -9,7 +9,7 @@ import PictureCard from "./PictureCard";
 import { PicturesFilter } from "@/app/api/v1/pictures/route";
 import { useEffect } from "react";
 
-const PictureList = ({ filter }: { filter: PicturesFilter }) => {
+const PictureList = ({ originUrl, filter }: { originUrl: string, filter: PicturesFilter }) => {
     const {
         fetchNextPage,
         hasNextPage,
@@ -18,15 +18,12 @@ const PictureList = ({ filter }: { filter: PicturesFilter }) => {
         orderedPictures,
         listStyle,
         setFilter,
+        setOriginUrl,
     } = usePictureList();
     useEffect(() => {
+        setOriginUrl(originUrl);
         setFilter(filter);
-    }, [filter])
-    useEffect(() => {
-        return () => {
-            
-        }
-    }, []);
+    }, [originUrl, filter, setFilter, setOriginUrl]);
     const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage);
     return (
         <>

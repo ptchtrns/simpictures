@@ -1,6 +1,5 @@
 import "server-only";
 
-import dbConnect from "@/lib/db/dbConnect";
 import pgConnect from "@/lib/db/pgConnect";
 import { pgUser } from "@/app/types/data/pgUser";
 
@@ -13,7 +12,6 @@ export async function getUserData({
 }): Promise<pgUser | null> {
   const client = await pgConnect();
   try {
-    await dbConnect();
     const user = (
       await client.query(
         `

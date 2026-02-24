@@ -1,5 +1,4 @@
 import { getRatioInfo, RatioString } from "@/constants/imageSizes";
-import { pgFullPicture } from "@/app/types/data/pgPicture";
 import pgConnect from "@/lib/db/pgConnect";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import { notFound, redirect } from "next/navigation";

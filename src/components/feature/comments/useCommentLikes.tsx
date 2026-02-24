@@ -27,12 +27,6 @@ export const useCommentLikes = (
   const isLikedRef = useRef(isLiked);
 
   useEffect(() => {
-    setLikesNumber(initialLikeCount);
-    setIsLiked(initialIsLiked);
-    isLikedRef.current = initialIsLiked;
-  }, [comment.id, initialLikeCount, initialIsLiked]);
-
-  useEffect(() => {
     isLikedRef.current = isLiked;
   }, [isLiked]);
 
