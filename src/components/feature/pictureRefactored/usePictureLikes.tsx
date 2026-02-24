@@ -4,7 +4,7 @@ import { ApiResponse } from "@/app/types/response";
 import { useContext, useState, useRef, useEffect } from "react";
 import { AuthContext } from "../auth/AuthWrapper";
 
-type LikedUser = {
+export type LikedUser = {
   id: number;
   username: string;
   pfp: string;

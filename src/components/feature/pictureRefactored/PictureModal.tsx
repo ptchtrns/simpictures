@@ -4,30 +4,24 @@ import { RoundedButton, RoundedButtonDiv } from "@/components/common/RoundedButt
 import PictureCard from "@/components/feature/pictureRefactored/PictureCard";
 import { usePictureModalNavigation } from "@/components/feature/pictureRefactored/usePictureModalNavigation";
 import { faArrowLeft, faArrowRight, faClose } from "@fortawesome/free-solid-svg-icons";
+import Link from "next/link";
 
 export const PictureModal = () => {
-    const { current, goToOrigin, goToPrev, goToNext } = usePictureModalNavigation();
-    // The plan is to
-    // get id or uuid from the url, if preview
-    // first find out if it is inside of PictureListProvider
-    // if not inside, then fetch by ourselves
-    // in case not exists or no access to the picture in question, return 404
-    // in case exists, render the picture. buttons for navigation will not be needed
-
+    const { current, goToOrigin } = usePictureModalNavigation();
     if (!current) return null;
 
     return (
         <Modal isOpen={true} setIsOpen={goToOrigin} isPicture={true}>
             <RoundedButton onClick={goToOrigin} icon={faClose} className="fixed top-3 right-4 z-20" />
             {current.prev && (
-                <button onClick={goToPrev} className="fixed top-16 bottom-16 left-0 w-18 h-auto hover:bg-sp-gray-600/25 z-20 flex items-center justify-center rounded-r-lg group">
+                <Link href={current.prev.is_published ? `/picture/${current.prev.id}` : `/picture/preview/${current.prev.preview_uuid}`} className="fixed top-16 bottom-16 left-0 w-18 h-auto hover:bg-sp-gray-600/25 z-20 flex items-center justify-center rounded-r-lg group">
                     <RoundedButtonDiv icon={faArrowLeft} />
-                </button>
+                </Link>
             )}
             {current.next && (
-                <button onClick={goToNext} className="fixed top-16 right-0 bottom-16 w-18 h-auto hover:bg-sp-gray-600/25 z-20 flex items-center justify-center rounded-l-lg group">
+                <Link href={current.next.is_published ? `/picture/${current.next.id}` : `/picture/preview/${current.next.preview_uuid}`} className="fixed top-16 right-0 bottom-16 w-18 h-auto hover:bg-sp-gray-600/25 z-20 flex items-center justify-center rounded-l-lg group">
                     <RoundedButtonDiv icon={faArrowRight} />
-                </button>
+                </Link>
             )}
             <PictureCard data={current.data} disableBlockElementStyles={true} />
         </Modal>

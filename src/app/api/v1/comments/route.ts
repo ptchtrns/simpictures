@@ -154,7 +154,6 @@ export async function GET(req: NextRequest) {
     ).rows;
 
     const hasMore = comments.length > step;
-    console.log(comments);
     if (hasMore) {
       comments.pop(); // remove the extra row
     }

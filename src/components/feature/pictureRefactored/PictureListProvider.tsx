@@ -3,11 +3,23 @@
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import axios from "axios";
 import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
-import { createContext, Dispatch, ReactNode, SetStateAction, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  Dispatch,
+  ReactNode,
+  SetStateAction,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { PicturesFilter } from "@/app/api/v1/pictures/route";
+
+// ─── Types ────────────────────────────────────────────────────────────────────
 
 export type PictureListItem = {
   id: number;
+  preview_uuid: string;
   is_published: boolean;
   user_id?: number;
   image: string;
@@ -24,9 +36,17 @@ export type PictureListItem = {
   location_string: string | null;
   is_highlighted: boolean;
   moderation_status: "rejected" | null;
-  preview_uuid: string;
 };
-export type PictureById = Record<number, { data: pgFullPicture, prev: pgFullPicture | null, next: pgFullPicture | null }>;
+
+export type PictureEntry = {
+  data: pgFullPicture;
+  prev: pgFullPicture | null;
+  next: pgFullPicture | null;
+};
+
+export type PictureById = Record<number | string, PictureEntry>;
+
+type ListStyle = "list" | "masonry";
 
 type PictureListContextType = {
   pictureListItems: PictureListItem[];
@@ -36,8 +56,8 @@ type PictureListContextType = {
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   resetList: () => void;
-  listStyle: "list" | "masonry";
-  setListStyle: Dispatch<SetStateAction<"list" | "masonry">>;
+  listStyle: ListStyle;
+  setListStyle: Dispatch<SetStateAction<ListStyle>>;
   filter: PicturesFilter;
   setFilter: Dispatch<SetStateAction<PicturesFilter>>;
   originUrl: string;
@@ -49,6 +69,8 @@ type PictureListResponse = {
   cursor: string | null;
 };
 
+// ─── Context ──────────────────────────────────────────────────────────────────
+
 export const PictureListContext = createContext<PictureListContextType | null>(null);
 
 export const usePictureList = () => {
@@ -57,104 +79,150 @@ export const usePictureList = () => {
   return ctx;
 };
 
-const fetchPictureList = async ({ cursor, filter }: { cursor?: string, filter: PicturesFilter }) => {
-  const res = await axios.get<PictureListResponse>("/api/v1/pictures", {
-    params: { cursor, sort_by: "created_at", status: filter.status, user_id: filter.user_id },
+// ─── API helpers ──────────────────────────────────────────────────────────────
+
+const fetchPictureList = async ({
+  cursor,
+  filter,
+}: {
+  cursor?: string;
+  filter: PicturesFilter;
+}): Promise<PictureListResponse> => {
+  const { data } = await axios.get<PictureListResponse>("/api/v1/pictures", {
+    params: {
+      cursor,
+      sort_by: "created_at",
+      status: filter.status,
+      user_id: filter.user_id,
+    },
   });
-  return res.data;
+  return data;
 };
+
+const fetchPictureDetails = async (ids: number[]): Promise<pgFullPicture[]> => {
+  const { data } = await axios.get<pgFullPicture[]>("/api/v1/pictures/fetch", {
+    params: { id: ids },
+    paramsSerializer: { indexes: null },
+  });
+  return data;
+};
+
+/** Returns the lookup key used in `pictureById` for a given picture. */
+const pictureKey = (pic: pgFullPicture): number | string =>
+  pic.is_published ? pic.id : pic.preview_uuid;
+
+/** Reads / writes the list-style preference from localStorage. */
+const readStoredListStyle = (): ListStyle => {
+  if (typeof window === "undefined") return "masonry";
+  const stored = window.localStorage.getItem("pictureListStyle");
+  return stored === "list" || stored === "masonry" ? stored : "masonry";
+};
+
+// ─── Hook: full-detail side-fetch ─────────────────────────────────────────────
+
+/**
+ * Given the flat list of preview items, fetches full picture details for any
+ * IDs not yet in the cache, then stitches prev/next links across the ordered list.
+ */
+function usePictureDetails(listItems: PictureListItem[]) {
+  const [pictureById, setPictureById] = useState<PictureById>({});
+  const [orderedPictures, setOrderedPictures] = useState<pgFullPicture[]>([]);
+
+  // Keep a ref mirror of orderedPictures so the async .then() callback can
+  // read the latest value without closing over a stale snapshot.
+  const fetchedIds = useRef<Set<number>>(new Set());
+  const orderedPicturesRef = useRef<pgFullPicture[]>([]);
+
+  useEffect(() => {
+    const idsToFetch = listItems
+      .map((item) => item.id)
+      .filter((id) => !fetchedIds.current.has(id));
+
+    if (idsToFetch.length === 0) return;
+
+    // Mark as in-flight immediately to prevent duplicate fetches.
+    idsToFetch.forEach((id) => fetchedIds.current.add(id));
+
+    fetchPictureDetails(idsToFetch)
+      .then((newPics) => {
+        // Read the current ordered list synchronously from the ref — no stale
+        // closure, no nested setState calls.
+        const combined = [...orderedPicturesRef.current, ...newPics];
+
+        // Rebuild the full prev/next graph over the combined list in one pass.
+        const newById: PictureById = Object.fromEntries(
+          combined.map((pic, index) => [
+            pictureKey(pic),
+            {
+              data: pic,
+              prev: index > 0 ? combined[index - 1] : null,
+              next: index < combined.length - 1 ? combined[index + 1] : null,
+            },
+          ])
+        );
+
+        orderedPicturesRef.current = combined;
+        setOrderedPictures(combined);
+        setPictureById(newById);
+      })
+      .catch(console.error);
+  }, [listItems]);
+
+  const reset = () => {
+    orderedPicturesRef.current = [];
+    setPictureById({});
+    setOrderedPictures([]);
+    fetchedIds.current.clear();
+  };
+
+  return { pictureById, orderedPictures, reset };
+}
+
+// ─── Provider ─────────────────────────────────────────────────────────────────
 
 export const PictureListProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
-  const [pictureById, setPictureById] = useState<PictureById>({});
-  const [orderedPictures, setOrderedPictures] = useState<pgFullPicture[]>([]);
-  const [originUrl, setOriginUrl] = useState<string>("");
   const [filter, setFilter] = useState<PicturesFilter>({});
-  const firstRender = useRef(true);
+  const [originUrl, setOriginUrl] = useState<string>("");
+  const [listStyle, setListStyle] = useState<ListStyle>(readStoredListStyle);
 
-  const [listStyle, setListStyle] = useState<"list" | "masonry">(() => {
-    if (typeof window === "undefined") return "masonry";
-    const stored = window.localStorage.getItem("pictureListStyle");
-    return stored === "list" || stored === "masonry" ? stored : "masonry";
-  });
-
+  // Persist list-style preference (skip the initial render).
+  const isFirstRender = useRef(true);
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
       return;
     }
     localStorage.setItem("pictureListStyle", listStyle);
   }, [listStyle]);
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: ['pictures', filter],
-    queryFn: ({ pageParam }: { pageParam?: string }) =>
-      fetchPictureList({ cursor: pageParam, filter }),
-    initialPageParam: undefined,
-    getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
-  });
+  // Paginated preview list.
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteQuery({
+      queryKey: ["pictures", filter],
+      queryFn: ({ pageParam }: { pageParam?: string }) =>
+        fetchPictureList({ cursor: pageParam, filter }),
+      initialPageParam: undefined,
+      getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
+    });
 
-  useEffect(() => {
-    if (!data) return;
+  const pictureListItems = data?.pages.flatMap((page) => page.data) ?? [];
 
-    // Flatten all pages into one array
-    const allItems = data.pages.flatMap(page => page.data);
+  // Full-detail side-fetch + prev/next graph.
+  const { pictureById, orderedPictures, reset: resetDetails } =
+    usePictureDetails(pictureListItems);
 
-    // Extract IDs we haven’t fetched full data for
-    const idsToFetch = allItems
-      .map(item => item.id)
-      .filter(id => !pictureById[id]);
-
-    if (idsToFetch.length === 0) return;
-
-    // Fetch full data
-    axios.get<pgFullPicture[]>('/api/v1/pictures/fetch',
-      {
-        params: { id: idsToFetch },
-        paramsSerializer: { indexes: null }
-      }
-    )
-      .then(res => {
-        const newDetails = Object.fromEntries(
-          res.data.map((pic, index, array) => {
-            const prev = index === 0 && orderedPictures.length > 0
-              ? orderedPictures[orderedPictures.length - 1]
-              : index > 0
-              ? array[index - 1]
-              : null;
-            
-            const next = index < array.length - 1 ? array[index + 1] : null;
-            
-            return [pic.id, { data: pic, prev, next }];
-          })
-        );
-
-        setPictureById(prev => {
-          const updated: PictureById = { ...prev, ...newDetails };
-          
-          // Update the last item in the existing orderedPictures to point to first new item
-          if (orderedPictures.length > 0 && res.data.length > 0) {
-            const lastExistingId = orderedPictures[orderedPictures.length - 1].id;
-            updated[lastExistingId] = {
-              ...updated[lastExistingId],
-              next: res.data[0]
-            };
-          }
-          
-          return updated;
-        });
-        
-        setOrderedPictures(prev => [...prev, ...res.data]);
-      })
-      .catch(console.error);
-  }, [data, orderedPictures, pictureById]);
-
-  const pictureListItems = data?.pages.flatMap(page => page.data) ?? [];
-
+  // Reset everything — details cache, ordered list, and the query cache.
   const resetList = () => {
-    setPictureById({});
-    queryClient.resetQueries({ queryKey: ['pictures'] });
+    resetDetails();
+    queryClient.resetQueries({ queryKey: ["pictures"] });
   };
+
+  // When the filter changes, clear stale detail state so we don't mix results.
+  useEffect(() => {
+    resetDetails();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter]);
 
   return (
     <PictureListContext.Provider

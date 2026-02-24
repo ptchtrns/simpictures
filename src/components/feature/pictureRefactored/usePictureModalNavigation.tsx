@@ -1,4 +1,3 @@
-// usePictureNavigation.ts
 "use client";
 
 import { useParams, usePathname, useRouter } from "next/navigation";
@@ -12,17 +11,15 @@ export function usePictureModalNavigation() {
   const { pictureById, fetchNextPage, hasNextPage, isFetchingNextPage, originUrl } = usePictureList();
 
   const currentId = params.id ? Number(params.id) : null;
-  const current = (currentId && path !== originUrl && path.startsWith("/picture/")) ? pictureById[currentId] : null;
-  console.log(current)
+  const currentPreviewUuid = params.preview_uuid ? params.preview_uuid : null;
+  const current = ((currentId || currentPreviewUuid) && path !== originUrl && path.startsWith("/picture/")) ? pictureById[(currentId ?? currentPreviewUuid) as (number | string)] : null;
   useEffect(() => {
-    if (currentId && current && !current.next && hasNextPage && !isFetchingNextPage) {
+    if (current && !current.next && hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
   }, [current, currentId, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const goToPrev = () => { if (current?.prev) router.push(`/picture/${current.prev.id}`); };
-  const goToNext = () => { if (current?.next) router.push(`/picture/${current.next.id}`); };
-  const goToOrigin = () => { console.log(originUrl); router.push(originUrl); };
+  const goToOrigin = () => router.push(originUrl);
 
-  return { current, goToOrigin, goToPrev, goToNext };
+  return { current, goToOrigin };
 }

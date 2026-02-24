@@ -10,9 +10,7 @@ import {
   faEllipsis,
   faHeart,
   faCopy,
-  faCheck,
   faShare,
-  faDownload,
   faArrowRight,
   faMedal,
   faXmark,
@@ -34,18 +32,10 @@ import convertZuluToFullTime from "@/lib/utils/convertMinutesToReadableTime";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 import { displayDate } from "@/lib/utils/displayDate";
 import { pfpWithPreview } from "@/lib/utils/profileImages";
-import Modal from "@/components/common/Modal";
-import { Button } from "@/components/common/Button";
 import ReadMore from "@/components/common/ReadMore";
 import useClickOutside from "@/hooks/useClickOutside";
-import { ThemedLink } from "@/components/common/ThemedLink";
-import downloadFile from "@/lib/utils/downloadFile";
 import SanitizeContent from "@/components/common/SanitizeContent";
 import { AuthContext } from "@/components/feature/auth/AuthWrapper";
-import ShareLinkComponent from "@/components/common/ShareLinkComponent";
-import axios from "axios";
-import { ModalContext } from "@/components/common/ModalWrapper";
-import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
 import BlockElement from "@/components/common/BlockElement";
 import { LabelDiv } from "@/components/common/Label";
 import { usePictureLikes } from "./usePictureLikes";
@@ -56,6 +46,9 @@ import CommentForm from "../comments/CommentForm";
 import SkeletonElement from "@/components/common/SkeletonElement";
 import cancelPicture from "@/app/actions/picture/manage/cancelPicture";
 import WarningBlock from "@/components/common/WarningBlock";
+import PictureAttributionModal from "./PictureAttributionModal";
+import PictureLikesModal from "./PictureLikesModal";
+import PictureHighlightModal from "./PictureHighlightModal";
 
 export default function PictureCard({
   data,
@@ -65,7 +58,6 @@ export default function PictureCard({
   disableBlockElementStyles?: boolean;
 }) {
   const { user } = useContext(AuthContext);
-  const { resetModals } = useContext(ModalContext);
   const { ref, isVisible } = useInView<HTMLDivElement>();
   
   const [likesModal, setLikesModal] = useState<boolean>(false);
@@ -75,6 +67,7 @@ export default function PictureCard({
     data.is_liked,
     likesModal
   );
+
   const [showHeart, setShowHeart] = useState(false);
   const [cancelled, setCancelled] = useState<boolean>(false);
 
@@ -96,8 +89,7 @@ export default function PictureCard({
   const [fullscreen, setFullscreen] = useState(false);
   
   const [isHighlighted, setIsHighlighted] = useState(data.is_highlighted);
-  const [highlightInProgress, setHighlightInProgress] = useState(false);
-  const [confirmHighlightModal, setConfirmHighlightModal] =
+  const [highlightModal, setHighlightModal] =
     useState<boolean>(false);
 
   const menuButtonRef = useRef(null);
@@ -108,222 +100,9 @@ export default function PictureCard({
 
   return (
     <>
-      <Modal isOpen={attributionModal} setIsOpen={setAttributionModal}>
-        <h2>Share</h2>
-        <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
-          <PictureDisplay
-            image={data.image}
-            alt={`${data.aircraft_registration || data.aircraft_code} ${locationTypeConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-            aspectRatio={data.aspect_ratio}
-            previewHash={data.preview_hash}
-          />
-        </div>
-        <div className="mt-4">
-          <ShareLinkComponent
-            id={data.id.toString()}
-            url={`https://simpictures.com/picture/${data.id}`}
-            shareText="Check out this picture!"
-          />
-        </div>
-        <h3 className="mb-2 mt-5">License information</h3>
-        {data.usage_outside && (
-          <>
-            <p className="my-1">
-              The image may be copied and distributed for any purpose,
-              including commercial use, provided attribution is given. Learn
-              more about this license here:{" "}
-              <ThemedLink
-                withIcon
-                href="https://creativecommons.org/licenses/by-nd/4.0/"
-                isExternal
-              >
-                Creative Commons BY-ND 4.0
-              </ThemedLink>
-              .
-            </p>
-            <p className="my-1">
-              If you remix, transform, or build upon the image, you may not
-              distribute the modified material. Attribution is required, but
-              the use of the image does not imply endorsement by the author.
-            </p>
-            <p className="my-1">
-              Here is an example of how you can attribute the author under
-              this license:
-            </p>
-            <p className="my-1 text-sm">
-              <i>
-                Picture by {data.user_username} on
-                https://simpictures.com/member/{data.user_username},
-                licensed under Creative Commons BY-ND
-                (https://creativecommons.org/licenses/by-nd/4.0/).
-              </i>
-            </p>
-          </>
-        )}
-        {!data.usage_outside && (
-          <>
-            <p className="my-1">
-              This image cannot be copied or redistributed without the
-              author&apos;s explicit permission. Sharing the URL to the
-              image on the website is allowed.
-            </p>
-          </>
-        )}
-        {data.usage_outside && (
-          <>
-            <h3 className="mb-2 mt-5">Download</h3>
-            <Button
-              onClick={() =>
-                downloadFile(
-                  `https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`,
-                  `Picture by ${data.user_username}.jpg`,
-                )
-              }
-              icon={faDownload}
-              text="Download"
-              variant="green"
-              className="my-2"
-            />
-            <p className="my-1">
-              Please read license information before downloading this image.
-            </p>
-          </>
-        )}
-        {user && user.status === "moderator" && (
-          <>
-            <h3 className="mb-2 mt-5">Info for screeners</h3>
-            <p className="my-1">
-              Download link:{" "}
-              <ThemedLink
-                isExternal
-                withIcon
-                href={`https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`}
-              >
-                https://d1ikoftgz8tdc3.cloudfront.net/{data.image}.jpg
-              </ThemedLink>
-            </p>
-            {data.moderator_username && (
-              <div className="py-1 flex items-center gap-2">
-                Screened by{" "}
-                <Link
-                  href={"/member/" + data.moderator_username}
-                  className="inline-flex items-center gap-2 font-bold"
-                  onClick={() => resetModals()}
-                >
-                  <div className="size-6 inline-block relative">
-                    <Image
-                      {...pfpWithPreview(
-                        data.moderator_pfp ?? "",
-                        data.moderator_pfp_preview_hash,
-                      )}
-                      fill
-                      alt="profile picture"
-                      quality={100}
-                      className="rounded-full"
-                    />
-                  </div>
-                  {data.moderator_username}
-                </Link>
-              </div>
-            )}
-            <p className="my-1">
-              Users allows sharing on social media:{" "}
-              {data.user_sharing ? "Yes" : "No"}
-            </p>
-            <p className="my-1">Moderator notes: {data.notes}</p>
-          </>
-        )}
-        <Button
-          text="Ok"
-          icon={faCheck}
-          onClick={() => setAttributionModal(false)}
-          variant="blue"
-          className="mt-4"
-        />
-      </Modal>
-      <Modal
-        isOpen={confirmHighlightModal}
-        setIsOpen={setConfirmHighlightModal}
-        isNarrow
-        closeOnOutsideClick={false}
-      >
-        {highlightInProgress && (
-          <div className="absolute top-0 right-0 bottom-0 left-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center">
-            <LoadingAnimationCircle />
-          </div>
-        )}
-        <h2>Confirm Highlight</h2>
-        <p>Are you sure you want to highlight this picture?</p>
-        <div className="flex justify-end gap-4 mt-4">
-          <Button
-            text="Cancel"
-            icon={faXmark}
-            onClick={() => setConfirmHighlightModal(false)} // Close the modal
-            variant="red"
-          />
-          <Button
-            text="Confirm"
-            icon={faCheck}
-            onClick={async () => {
-              setHighlightInProgress(true);
-              try {
-                const response = await axios.post(
-                  `/api/v1/pictures/${data.id}/highlight`,
-                );
-                if (response.status === 200) {
-                  setIsHighlighted(true); // Update the state
-                  setConfirmHighlightModal(false); // Close the modal
-                }
-              } catch (error) {
-                if (axios.isAxiosError(error) && error.response) {
-                  console.error(
-                    "Error highlighting picture:",
-                    error.response.data.error,
-                  );
-                } else {
-                  console.error("Unexpected error:", error);
-                }
-              }
-              setHighlightInProgress(false);
-            }}
-            variant="green"
-          />
-        </div>
-      </Modal>
-      <Modal
-        isOpen={likesModal}
-        setIsOpen={setLikesModal}
-        isNarrow
-        withCloseButton
-      >
-        <h3>Likes</h3>
-        <div className="flex flex-col gap-4 mt-6">
-          {(!isLoading && !error && likedUsers) ? (likedUsers.length > 0 ? (
-            likedUsers.map((user) => (
-                <Link
-                  href={`/member/${user.username}`}
-                  className="flex gap-4 items-center"
-                  key={data.id + "-like-" + user.id}
-                >
-                  <div className="relative size-10 rounded-full">
-                    <Image
-                      {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
-                      fill
-                      alt={user.username + " profile picture"}
-                      quality={100}
-                      className="rounded-full"
-                    />
-                  </div>
-                  <span>{user.username}</span>
-                </Link>
-              ))
-          ) : (
-            <p>No likes yet</p>
-          )) : (
-            <LoadingAnimationCircle />
-          )}
-        </div>
-      </Modal>
+      <PictureAttributionModal isOpen={attributionModal} setIsOpen={setAttributionModal} data={data} />
+      <PictureHighlightModal isOpen={highlightModal} setIsOpen={setHighlightModal} setIsHighlighted={setIsHighlighted} data={data} />
+      <PictureLikesModal isOpen={likesModal} setIsOpen={setLikesModal} isLoading={isLoading} error={error} likedUsers={likedUsers} />
       <PictureFullscreen
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
@@ -424,7 +203,7 @@ export default function PictureCard({
                     </span>
                   </div>
                 </>
-              ) : (
+              ) : !cancelled && (
                 <div
                   className="flex items-center cursor-pointer group gap-1 shrink-0"
                   onClick={() =>
@@ -439,6 +218,7 @@ export default function PictureCard({
                   </span>
                 </div>
               )}
+              {!cancelled && (
                 <div className="text-center flex relative">
                   <div
                     className="flex items-center cursor-pointer group gap-1"
@@ -463,7 +243,7 @@ export default function PictureCard({
                         setShowMenu={setDropDownMenu}
                         icon={faMedal}
                         text="Highlight"
-                        onClick={() => setConfirmHighlightModal(true)} // Open the confirmation modal
+                        onClick={() => setHighlightModal(true)} // Open the confirmation modal
                       />
                     )}
                     <StyledDropdownMenuButtonOption
@@ -477,63 +257,64 @@ export default function PictureCard({
                     />
                   </StyledDropwdownMenu>
                 </div>
+              )}
               </div>
             </div>
           </div>
-          <div>
-            <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
-              {isHighlighted && (
-                <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-1.5">
-                  <FontAwesomeIcon
-                    className="mr-1 text-sp-gold"
-                    icon={faMedal}
-                  />
-                  Highlighted
-                </span>
-              )}
-              <div
-                className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
-                style={{ display: "inline-flex", width: "100%" }}
-              >
-                <span className="">
-                  {locationTypeConverter(data.location_prefix)}
-                  {data.location_airport_icao ? (
-                    <>
-                      &nbsp;
-                      <span>{data.location_airport_icao}</span>
-                    </>
-                  ) : (
-                    <span>&nbsp;{data.location_string}</span>
-                  )}
-                </span>
-              </div>
-              <div className="mt-1">
-                {data.description && (
-                  <ReadMore maxLines={2}>
-                    <SanitizeContent
-                      data={data.description as string}
-                      className="text-md block"
+          {cancelled ? (
+            <div className="mt-4 text-sp-gray-500 dark:text-sp-gray-400">
+              <p>Submission cancelled.</p>
+            </div>
+          ) : (
+            <>
+            <div>
+              <div className="my-3" style={{ whiteSpace: "pre-wrap" }}>
+                {isHighlighted && (
+                  <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-1.5">
+                    <FontAwesomeIcon
+                      className="mr-1 text-sp-gold"
+                      icon={faMedal}
                     />
-                  </ReadMore>
+                    Highlighted
+                  </span>
+                )}
+                <div
+                  className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
+                  style={{ display: "inline-flex", width: "100%" }}
+                >
+                  <span className="">
+                    {locationTypeConverter(data.location_prefix)}
+                    {data.location_airport_icao ? (
+                      <>
+                        &nbsp;
+                        <span>{data.location_airport_icao}</span>
+                      </>
+                    ) : (
+                      <span>&nbsp;{data.location_string}</span>
+                    )}
+                  </span>
+                </div>
+                <div className="mt-1">
+                  {data.description && (
+                    <ReadMore maxLines={2}>
+                      <SanitizeContent
+                        data={data.description as string}
+                        className="text-md block"
+                      />
+                    </ReadMore>
+                  )}
+                </div>
+                {data.addons && data.addons.length > 0 && (
+                  <div className="mt-3">
+                    {data.addons.map(
+                      (addon) => (
+                        <LabelDiv key={`${data.id}-${addon.id}-${addon.name}`} text={addon.name} />
+                      ),
+                    )}
+                  </div>
                 )}
               </div>
-              {data.addons && data.addons.length > 0 && (
-                <div className="mt-3">
-                  {data.addons.map(
-                    (addon) => (
-                      <LabelDiv key={`${data.id}-${addon.id}-${addon.name}`} text={addon.name} />
-                    ),
-                  )}
-                </div>
-              )}
-            </div>
-            <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
-              {cancelled ? (
-                <div className="mt-4 text-sp-gray-500 dark:text-sp-gray-400">
-                  <p>Submission cancelled.</p>
-                </div>
-              ) : (
-                <>
+              <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
                 {data.departure_airport_icao &&
                 data.arrival_airport_icao && (
                   <BlockElement bgVariant="alternative" className="p-4 flex flex-col justify-between overflow-hidden">
@@ -608,18 +389,18 @@ export default function PictureCard({
                       "Private operator"}
                   </span>
                 </BlockElement>
-              </>
-            )}
+              </div>
+              <div className="py-1">
+                <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                  All trademarks and product names mentioned are the
+                  property of their respective owners and are not affiliated
+                  with SimPictures.
+                </span>
+              </div>
             </div>
-            <div className="py-1">
-              <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
-                All trademarks and product names mentioned are the
-                property of their respective owners and are not affiliated
-                with SimPictures.
-              </span>
-            </div>
-          </div>
-          {data.is_published ? (
+            </>
+          )}
+          {!cancelled && (data.is_published ? (
             <CommentsProvider>
               <CommentList
                 pictureId={Number(data.id)}
@@ -701,7 +482,7 @@ export default function PictureCard({
                   by screeners.
                 </p>
               </WarningBlock>
-            )}
+            ))}
         </div>
       </BlockElement>
     </>
