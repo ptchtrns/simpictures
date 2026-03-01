@@ -8,20 +8,18 @@ import {
   useState,
 } from "react";
 import HomeTabs from "./HomeTabs";
-import { Tab, Tabs } from "../../common/Tabs";
+import { Tab, Tabs } from "@/components/common/Tabs";
 import axios from "axios";
 import HighlightedSlider from "../highlightedSlider/HighlightedSlider";
-import VatsimSlider from "../eventSliders/VatsimSlider";
-import IvaoSlider from "../eventSliders/IvaoSlider";
-import {
-  WhereToFlyAirport,
-} from "../../../app/types/data/whereToFly";
-import HomePageBlog from "../homePageBlog/HomePageBlog";
-import { IvaoEvent } from "../../../app/types/data/ivaoEvent";
-import { VatsimEvent } from "../../../app/types/data/vatsimEvent";
-import { PartialPost } from "../../../app/types/data/blog";
-import Where2FlySlider from "../eventSliders/Where2FlySlider";
+import { WhereToFlyAirport } from "@/app/types/data/whereToFly";
+import HomePageBlog from "./HomePageBlog";
+import { IvaoEvent } from "@/app/types/data/ivaoEvent";
+import { VatsimEvent } from "@/app/types/data/vatsimEvent";
+import { PartialPost } from "@/app/types/data/blog";
 import PictureList from "@/components/feature/picture/PictureList";
+import HomePageVatsim from "./HomePageVatsim";
+import HomePageIvao from "./HomePageIvao";
+import HomePageWhere2Fly from "./HomePageWhere2Fly";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";
@@ -35,8 +33,8 @@ export const HomeTabsContext = createContext<{
 
 const HomePage = () => {
   const [activityTab, setActivityTab] = useState<
-    "vatsim" | "ivao" | "where2fly"
-  >("vatsim");
+    "blog" | "vatsim" | "ivao" | "where2fly"
+  >("blog");
   const [whereToFly, setWhereToFly] = useState<WhereToFlyAirport[]>([]);
 
   const [ivaoEvents, setIvaoEvents] = useState<IvaoEvent[]>([]);
@@ -98,55 +96,60 @@ const HomePage = () => {
         </div>
         <div className="lg:w-1/3">
           <Tabs gap={6} className="mb-2">
-            <Tab active={true}>Blog</Tab>
+            <Tab
+              active={activityTab === "blog"}
+              onClick={() => setActivityTab("blog")}
+            >
+              Blog
+            </Tab>
+            <Tab
+              active={activityTab === "vatsim"}
+              onClick={() => setActivityTab("vatsim")}
+            >
+              VATSIM
+            </Tab>
+            <Tab
+              active={activityTab === "ivao"}
+              onClick={() => setActivityTab("ivao")}
+            >
+              IVAO
+            </Tab>
+            <Tab
+              active={activityTab === "where2fly"}
+              onClick={() => setActivityTab("where2fly")}
+            >
+              Where2Fly
+            </Tab>
           </Tabs>
-          <HomePageBlog posts={posts} loading={blogLoading} />
+          {activityTab === "blog" && (
+            <HomePageBlog posts={posts} loading={blogLoading} />
+          )}
+          {activityTab === "vatsim" && (
+            <HomePageVatsim
+              events={vatsimEvents}
+              page={vatsimPage}
+              setPage={setVatsimPage}
+              loading={vatsimLoading}
+              setLoading={setVatsimLoading}
+            />
+          )}
+          {activityTab === "ivao" && (
+            <HomePageIvao
+              events={ivaoEvents}
+              page={ivaoPage}
+              setPage={setIvaoPage}
+              loading={ivaoLoading}
+              setLoading={setIvaoLoading}
+            />
+          )}
+          {activityTab === "where2fly" && (
+            <HomePageWhere2Fly
+              airports={whereToFly}
+            />
+          )}
         </div>
       </div>
       <div className="mt-4">
-        <Tabs gap={6} className="mb-2">
-          <Tab
-            active={activityTab === "vatsim"}
-            onClick={() => setActivityTab("vatsim")}
-          >
-            VATSIM
-          </Tab>
-          <Tab
-            active={activityTab === "ivao"}
-            onClick={() => setActivityTab("ivao")}
-          >
-            IVAO
-          </Tab>
-          <Tab
-            active={activityTab === "where2fly"}
-            onClick={() => setActivityTab("where2fly")}
-          >
-            Where2Fly
-          </Tab>
-        </Tabs>
-        {activityTab === "vatsim" && (
-          <VatsimSlider
-            events={vatsimEvents}
-            page={vatsimPage}
-            setPage={setVatsimPage}
-            loading={vatsimLoading}
-            setLoading={setVatsimLoading}
-          />
-        )}
-        {activityTab === "ivao" && (
-          <IvaoSlider
-            events={ivaoEvents}
-            page={ivaoPage}
-            setPage={setIvaoPage}
-            loading={ivaoLoading}
-            setLoading={setIvaoLoading}
-          />
-        )}
-        {activityTab === "where2fly" && (
-          <Where2FlySlider
-            airports={whereToFly}
-          />
-        )}
       </div>
       <div className="mt-4">
         <HomeTabs />

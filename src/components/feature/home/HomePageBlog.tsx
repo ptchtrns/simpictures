@@ -14,6 +14,7 @@ const HomePageBlog = ({
   return (
     <BlockElement>
       <div className="m-4">
+        <h4 className="font-bold my-4">Blog posts</h4>
         <div className="flex flex-col gap-4">
           {loading
             ? Array.from({ length: 4 }).map((_, index) => (
