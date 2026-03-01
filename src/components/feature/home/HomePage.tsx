@@ -21,7 +21,7 @@ import { IvaoEvent } from "../../../app/types/data/ivaoEvent";
 import { VatsimEvent } from "../../../app/types/data/vatsimEvent";
 import { PartialPost } from "../../../app/types/data/blog";
 import Where2FlySlider from "../eventSliders/Where2FlySlider";
-import PictureList from "@/components/feature/pictureRefactored/PictureList";
+import PictureList from "@/components/feature/picture/PictureList";
 
 export const HomeTabsContext = createContext<{
   listOption: "newest" | "highlighted";

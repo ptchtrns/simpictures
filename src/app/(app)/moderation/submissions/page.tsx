@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Metadata } from "next";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import CheckAuth from "@/types/CheckAuth";
-import PictureList from "@/components/feature/pictureRefactored/PictureList";
+import PictureList from "@/components/feature/picture/PictureList";
 
 export const metadata: Metadata = {
   title: "Submissions",

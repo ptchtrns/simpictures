@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGrip, faGripLines } from "@fortawesome/free-solid-svg-icons";
 import useSticky from "@/hooks/useSticky";
 import { ThemeContext } from "../../layout/ThemeWrapper";
-import { usePictureList } from "@/components/feature/pictureRefactored/PictureListProvider";
+import { usePictureList } from "@/components/feature/picture/PictureListProvider";
 
 const HomeTabs = () => {
   const { setExpandHeaderHeight } = useContext(ThemeContext);

@@ -6,7 +6,7 @@ import { faGrip, faGripLines } from "@fortawesome/free-solid-svg-icons";
 import { Tab, Tabs } from "@/components/common/Tabs";
 import useSticky from "@/hooks/useSticky";
 import { ThemeContext } from "@/components/layout/ThemeWrapper";
-import { usePictureList } from "../pictureRefactored/PictureListProvider";
+import { usePictureList } from "../picture/PictureListProvider";
 
 const MemberTabs = () => {
   const { setExpandHeaderHeight } = useContext(ThemeContext);

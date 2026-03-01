@@ -1,8 +1,8 @@
 "use client";
 import Modal from "@/components/common/Modal";
 import { RoundedButton, RoundedButtonDiv } from "@/components/common/RoundedButton";
-import PictureCard from "@/components/feature/pictureRefactored/PictureCard";
-import { usePictureModalNavigation } from "@/components/feature/pictureRefactored/usePictureModalNavigation";
+import PictureCard from "@/components/feature/picture/PictureCard";
+import { usePictureModalNavigation } from "@/components/feature/picture/usePictureModalNavigation";
 import { faArrowLeft, faArrowRight, faClose } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 

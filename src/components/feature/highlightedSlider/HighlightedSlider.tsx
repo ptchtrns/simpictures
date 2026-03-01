@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { PictureListItem } from "../pictureRefactored/PictureListProvider";
+import { PictureListItem } from "../picture/PictureListProvider";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faChevronLeft,
@@ -7,7 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
 import Link from "next/link";
-import ImageDisplay from "../pictureRefactored/PictureDisplay";
+import ImageDisplay from "../picture/PictureDisplay";
 import { pgFullPicture } from "../../../app/types/data/pgPicture";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import ReadMore from "../../common/ReadMore";

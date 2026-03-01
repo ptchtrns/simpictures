@@ -1,5 +1,5 @@
 import SkeletonElement from "@/components/common/SkeletonElement";
-import ImageDisplay from "../pictureRefactored/PictureDisplay";
+import ImageDisplay from "./PictureDisplay";
 
 export default function PictureSkeleton({
   image,

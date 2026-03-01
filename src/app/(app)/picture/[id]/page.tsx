@@ -3,7 +3,7 @@ import { pgFullPicture } from "@/app/types/data/pgPicture";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import { getFullPictureData } from "@/lib/pictures/getPictureData";
 import { notFound } from "next/navigation";
-import PictureCard from "@/components/feature/pictureRefactored/PictureCard";
+import PictureCard from "@/components/feature/picture/PictureCard";
 
 export async function generateMetadata({
   params,

@@ -6,7 +6,7 @@ import { validate as isValidUUID } from "uuid";
 import CheckAuth from "@/types/CheckAuth";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 import { getFullPictureData } from "@/lib/pictures/getPictureData";
-import PictureCard from "@/components/feature/pictureRefactored/PictureCard";
+import PictureCard from "@/components/feature/picture/PictureCard";
 
 export async function generateMetadata({
   params,

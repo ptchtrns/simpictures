@@ -1,6 +1,6 @@
 "use client"
 
-import { PictureModal } from "@/components/feature/pictureRefactored/PictureModal";
+import { PictureModal } from "@/components/feature/picture/PictureModal";
 
 const Page = () => {
     return <PictureModal />;

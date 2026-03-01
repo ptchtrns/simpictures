@@ -21,7 +21,7 @@ import MobileNavigation from "@/components/layout/MobileNavigation";
 import ChangelogModal from "@/components/feature/changelog/ChangelogModal";
 import GlobalLoadingWrapper from "../../components/layout/GlobalLoadingWrapper";
 import QueryClientWrapper from "@/components/layout/QueryClientWrapper";
-import { PictureListProvider } from "@/components/feature/pictureRefactored/PictureListProvider";
+import { PictureListProvider } from "@/components/feature/picture/PictureListProvider";
 
 export const metadata: Metadata = {
   title: {

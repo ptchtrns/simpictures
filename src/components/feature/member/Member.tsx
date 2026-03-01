@@ -32,7 +32,7 @@ import Link from "next/link";
 import { StyledDropdownMenuButtonOption, StyledDropdownMenuLinkOption, StyledDropwdownMenu } from "@/components/common/Dropdown";
 import useClickOutside from "@/hooks/useClickOutside";
 import BlockElement from "@/components/common/BlockElement";
-import PictureList from "../pictureRefactored/PictureList";
+import PictureList from "../picture/PictureList";
 
 export const MemberTabsContext = createContext<{
   listOption: "newest" | "highlighted" | "unpublished";
