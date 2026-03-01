@@ -14,6 +14,8 @@ export interface pgFullPicture {
   flightsim_name: string;
   callsign: string;
   airline_callsign: string;
+  airline_icao: string;
+  airline_iata: string;
   location_prefix: string;
   location_string: string | null;
   location_airport_id: number | null;

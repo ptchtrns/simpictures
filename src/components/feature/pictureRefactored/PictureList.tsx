@@ -1,6 +1,6 @@
 "use client";
 
-import { usePictureList } from "./PictureListProvider";
+import { ListStyle, usePictureList } from "./PictureListProvider";
 import Masonry, { ResponsiveMasonry } from "react-responsive-masonry";
 import PictureIcon from "./PictureIcon";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
@@ -8,15 +8,16 @@ import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
 import PictureCard from "./PictureCard";
 import { PicturesFilter } from "@/app/api/v1/pictures/route";
 import { useEffect } from "react";
+import SubmissionPictureCard from "./SubmissionPicture";
 
-const PictureList = ({ originUrl, filter }: { originUrl: string, filter: PicturesFilter }) => {
+const PictureList = ({ originUrl, filter, overrrideListStyle }: { originUrl: string, filter: PicturesFilter, overrrideListStyle?: ListStyle }) => {
     const {
         fetchNextPage,
         hasNextPage,
         isFetchingNextPage,
         pictureListItems,
         orderedPictures,
-        listStyle,
+        listStyle: contextListStyle,
         setFilter,
         setOriginUrl,
     } = usePictureList();
@@ -25,6 +26,7 @@ const PictureList = ({ originUrl, filter }: { originUrl: string, filter: Picture
         setFilter(filter);
     }, [originUrl, filter, setFilter, setOriginUrl]);
     const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage);
+    const listStyle = overrrideListStyle ?? contextListStyle;
     return (
         <>
         {listStyle == "masonry" ? (
@@ -42,9 +44,10 @@ const PictureList = ({ originUrl, filter }: { originUrl: string, filter: Picture
             </ResponsiveMasonry>
         ) : listStyle == "list" && (
             <div className="flex flex-col gap-4">
-            {orderedPictures.map((picture, index) => <PictureCard data={picture} key={`picture-full-${index}`} />)}
+            {orderedPictures.map((picture, index) => filter.status === "unscreened" ? <SubmissionPictureCard id={picture.id} data={picture} key={`picture-full-${index}`} /> : <PictureCard data={picture} key={`picture-full-${index}`} />)}
             </div>
         )}
+        {/* Element located below the list, which triggers fetch on infinite scroll */}
         <div ref={sentinelRef} className="h-48 flex items-center justify-center">
             {isFetchingNextPage && <LoadingAnimationCircle />}
         </div>

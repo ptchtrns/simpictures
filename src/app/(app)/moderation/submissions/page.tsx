@@ -16,6 +16,6 @@ export default async function Page() {
   }
 
   return (
-    <PictureList filter={{}} originUrl="/moderation/submissions" />
+    <PictureList filter={{ status: "unscreened" }} originUrl="/moderation/submissions" overrrideListStyle="list" />
   );
 }

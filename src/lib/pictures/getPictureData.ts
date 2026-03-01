@@ -33,6 +33,8 @@ export async function getFullPictureData(id: number[]) {
       airline.id AS airline_id,
       COALESCE(airline.name, picture.airline_string) AS airline_name,
       airline.callsign AS airline_callsign,
+      airline.icao AS airline_icao,
+      airline.iata AS airline_iata,
       aircraft.id AS aircraft_id,
       COALESCE(aircraft.name, picture.aircraft_string) AS aircraft_name,
       aircraft.code AS aircraft_code,

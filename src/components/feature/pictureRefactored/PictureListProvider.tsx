@@ -15,7 +15,7 @@ import {
 } from "react";
 import { PicturesFilter } from "@/app/api/v1/pictures/route";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// Types
 
 export type PictureListItem = {
   id: number;
@@ -46,7 +46,7 @@ export type PictureEntry = {
 
 export type PictureById = Record<number | string, PictureEntry>;
 
-type ListStyle = "list" | "masonry";
+export type ListStyle = "list" | "masonry";
 
 type PictureListContextType = {
   pictureListItems: PictureListItem[];
@@ -69,7 +69,7 @@ type PictureListResponse = {
   cursor: string | null;
 };
 
-// ─── Context ──────────────────────────────────────────────────────────────────
+// Context
 
 export const PictureListContext = createContext<PictureListContextType | null>(null);
 
@@ -79,7 +79,7 @@ export const usePictureList = () => {
   return ctx;
 };
 
-// ─── API helpers ──────────────────────────────────────────────────────────────
+// API helpers
 
 const fetchPictureList = async ({
   cursor,
@@ -111,14 +111,7 @@ const fetchPictureDetails = async (ids: number[]): Promise<pgFullPicture[]> => {
 const pictureKey = (pic: pgFullPicture): number | string =>
   pic.is_published ? pic.id : pic.preview_uuid;
 
-/** Reads / writes the list-style preference from localStorage. */
-const readStoredListStyle = (): ListStyle => {
-  if (typeof window === "undefined") return "masonry";
-  const stored = window.localStorage.getItem("pictureListStyle");
-  return stored === "list" || stored === "masonry" ? stored : "masonry";
-};
-
-// ─── Hook: full-detail side-fetch ─────────────────────────────────────────────
+// Hook: full-detail side-fetch
 
 /**
  * Given the flat list of preview items, fetches full picture details for any
@@ -178,15 +171,19 @@ function usePictureDetails(listItems: PictureListItem[]) {
   return { pictureById, orderedPictures, reset };
 }
 
-// ─── Provider ─────────────────────────────────────────────────────────────────
+// Provider
 
 export const PictureListProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<PicturesFilter>({});
   const [originUrl, setOriginUrl] = useState<string>("");
-  const [listStyle, setListStyle] = useState<ListStyle>(readStoredListStyle);
+  const [listStyle, setListStyle] = useState<ListStyle>(() => {
+    if (typeof window === "undefined") return "masonry";
+    const stored = window.localStorage.getItem("pictureListStyle");
+    return stored === "list" || stored === "masonry" ? stored : "masonry";
+  });
 
-  // Persist list-style preference (skip the initial render).
+  // Persist list-style preference in the local storage.
   const isFirstRender = useRef(true);
   useEffect(() => {
     if (isFirstRender.current) {

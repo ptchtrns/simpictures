@@ -31,7 +31,7 @@ const PictureAttributionModal = ({ isOpen, setIsOpen, data }: { isOpen: boolean,
             <div className="mt-4">
                 <ShareLinkComponent
                     id={data.id.toString()}
-                    url={`https://simpictures.com/picture/${data.id}`}
+                    url={data.is_published ? `https://simpictures.com/picture/${data.id}` : `https://simpictures.com/picture/preview/${data.preview_uuid}`}
                     shareText="Check out this picture!"
                 />
             </div>

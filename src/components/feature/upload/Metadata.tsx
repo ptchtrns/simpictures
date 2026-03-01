@@ -35,6 +35,8 @@ import { Controller } from "react-hook-form";
 import { twMerge } from "tailwind-merge";
 import clsx from "clsx";
 import FormGroup from "@/components/common/FormGroup";
+import { useAsyncSelectLoaders } from "@/hooks/useAsyncSelectLoaders";
+import { useQuery } from "@tanstack/react-query";
 
 export default function MetadataPart() {
   const { previewURL, ratio, croppedAreaPixels, errors, watch, control, register, setValue, getValues, trigger } =
@@ -74,21 +76,16 @@ export default function MetadataPart() {
     image.src = previewURL;
   }, [croppedAreaPixels, previewURL]);
 
-  const [flightsims, setFlightsims] = useState<{ value: string; label: string }[]>([]);
-
-  useEffect(() => {
-    axios
-      .get("/api/v1/data/flightsims")
-      .then((response) => {
-        const flightsimOptions = response.data.map(
-          ({ id: value, name: label }: { id: string; name: string }) => ({
-            value,
-            label,
-          }),
-        );
-        setFlightsims(flightsimOptions);
-      });
-  }, []);
+  const { data: flightsims = [] } = useQuery({
+    queryKey: ["flightsims"],
+    queryFn: async () => {
+      const { data } = await axios.get("/api/v1/data/flightsims");
+      return data.map(({ id: value, name: label }: { id: string; name: string }) => ({
+        value,
+        label,
+      }));
+    },
+  });
   
   if(!watch || !control || !getValues || !register || !setValue || !trigger) return null;
 
@@ -96,100 +93,8 @@ export default function MetadataPart() {
   const locationType = watch("locationType");
   const license = watch("license");
 
-
-  const loadAircraftOptions = (
-    inputValue: string,
-    callback: (options: { value: string; label: string }[]) => void,
-  ) => {
-    if(!inputValue) {
-      callback([]);
-      return;
-    }
-    axios
-      .get("/api/v1/data/aircraft", {
-        params: {
-          q: inputValue,
-          flightsim_id: getValues("flightsim")?.value,
-        },
-      })
-      .then((response) => {
-        const planesOptions = response.data.map(
-          ({ id: value, name: label }: { id: string; name: string }) => ({
-            value,
-            label,
-          }),
-        );
-        callback(planesOptions);
-      });
-  };
-
-  const loadAirlineOptions = (
-    inputValue: string,
-    callback: (options: { value: string; label: string }[]) => void,
-  ) => {
-    axios
-      .get("/api/v1/data/airlines", {
-        params: {
-          q: inputValue,
-        },
-      })
-      .then((response) => {
-        const airlinesOptions = response.data.map(
-          ({ id: value, name: label }: { id: string; name: string }) => ({
-            value,
-            label,
-          }),
-        );
-        callback(airlinesOptions);
-      });
-  };
-
-  const loadAirportOptions = (
-    inputValue: string,
-    callback: (options: { value: string; label: string }[]) => void,
-  ) => {
-    axios
-      .get("/api/v1/data/airports", {
-        params: {
-          q: inputValue,
-        },
-      })
-      .then((response) => {
-        const airportOptions = response.data.map(
-          (airport: { id: string; gps_code: string; name: string }) => ({
-            value: airport.id,
-            label: `${airport.gps_code} - ${airport.name}`,
-          }),
-        );
-        callback(airportOptions);
-      });
-  };
-
-  const loadAddonsOptions = (
-    inputValue: string,
-    callback: (options: { value: string; label: string }[]) => void,
-  ) => {
-    if(!inputValue) {
-      callback([]);
-      return;
-    }
-    axios
-      .get("/api/v1/data/addons", {
-        params: {
-          q: inputValue,
-          flightsim_id: getValues("flightsim")?.value,
-        },
-      })
-      .then((response) => {
-        const airportOptions = response.data.map(
-          ({ id: value, name: label }: { id: string; name: string }) => ({
-            value,
-            label,
-          }),
-        );
-        callback(airportOptions);
-      });
-  };
+  const { loadAirportOptions, loadAircraftOptions, loadAirlineOptions, loadAddonsOptions } =
+    useAsyncSelectLoaders(flightsimValue?.value ? Number(flightsimValue?.value) : undefined);
 
   return (
     <div className="overflow-visible!">
