@@ -22,24 +22,18 @@ const HomePageVatsim = ({
   page,
   setPage,
   loading,
-  setLoading,
 }: {
   events: VatsimEvent[];
   page: number;
   setPage: Dispatch<SetStateAction<number>>;
   loading: boolean;
-  setLoading: Dispatch<SetStateAction<boolean>>;
 }) => {
   const step = 4;
   const [eventInfoModal, setEventInfoModal] = useState(false);
   const [chosenEvent, setChosenEvent] = useState<VatsimEvent | null>(null);
 
   const handlePageChange = (newPage: number) => {
-    setLoading(true);
     setPage(newPage);
-    setTimeout(() => {
-      setLoading(false);
-    }, 50); // Adjust the timeout duration as needed
   };
 
   const swipeHandlers = useSwipeable({
@@ -133,7 +127,7 @@ const HomePageVatsim = ({
             </div>
           )}
         </Modal>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 overflow-scroll h-116">
           {loading
             ? Array.from({ length: step }).map((_, index) => (
                 <div

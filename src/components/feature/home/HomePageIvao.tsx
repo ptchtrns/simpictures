@@ -22,24 +22,18 @@ const HomePageIvao = ({
   page,
   setPage,
   loading,
-  setLoading,
 }: {
   events: IvaoEvent[];
   page: number;
   setPage: Dispatch<SetStateAction<number>>;
   loading: boolean;
-  setLoading: Dispatch<SetStateAction<boolean>>;
 }) => {
   const step = 4;
   const [eventInfoModal, setEventInfoModal] = useState(false);
   const [chosenEvent, setChosenEvent] = useState<IvaoEvent | null>(null);
 
   const handlePageChange = (newPage: number) => {
-    setLoading(true);
     setPage(newPage);
-    setTimeout(() => {
-      setLoading(false);
-    }, 50); // Adjust the timeout duration as needed
   };
 
   const swipeHandlers = useSwipeable({
