@@ -2,13 +2,13 @@
 import Modal from "@/components/common/Modal";
 import { RoundedButton, RoundedButtonDiv } from "@/components/common/RoundedButton";
 import PictureCard from "@/components/feature/picture/PictureCard";
-import { usePictureModalNavigation } from "@/components/feature/picture/usePictureModalNavigation";
+import { usePictureModal } from "@/components/feature/picture/usePictureModal";
 import { faArrowLeft, faArrowRight, faClose } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 
 export const PictureModal = () => {
-    const { current, goToOrigin } = usePictureModalNavigation();
-    if (!current) return null;
+    const { isInPictureRoute, current, goToOrigin } = usePictureModal();
+    if (!isInPictureRoute || !current) return null;
 
     return (
         <Modal isOpen={true} setIsOpen={goToOrigin} isPicture={true}>
