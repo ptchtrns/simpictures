@@ -5,10 +5,10 @@ import {
   faChevronRight,
 } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
-import ImageDisplay from "../picture/PictureDisplay";
-import { pgFullPicture } from "../../../app/types/data/pgPicture";
+import PictureDisplay from "../picture/PictureDisplay";
+import { pgFullPicture } from "@/app/types/data/pgPicture";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
-import SanitizeContent from "../../common/SanitizeContent";
+import SanitizeContent from "@/components/common/SanitizeContent";
 import Image from "next/image";
 import { pfpWithPreview } from "@/lib/utils/profileImages";
 import PaginationDots from "./PaginationDots";
@@ -208,7 +208,7 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                           setFilter(prev => ({ ...prev, status: "highlighted" }))
                         }}
                       >
-                        <ImageDisplay
+                        <PictureDisplay
                           priority={true}
                           image={highlightedPicture.image}
                           alt={

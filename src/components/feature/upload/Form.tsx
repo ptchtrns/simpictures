@@ -26,7 +26,6 @@ import Select from "@/components/common/Select";
 import Slider from "@/components/common/Slider";
 import { ThemedLink } from "@/components/common/ThemedLink";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useRouter } from "next/navigation";
 import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
 import BlockElement from "@/components/common/BlockElement";
 import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
@@ -154,8 +153,6 @@ export default function UploadForm() {
 
   const [uploadStateDescription, setUploadStateDescription] = useState("");
 
-  const router = useRouter();
-
   const { register, trigger, handleSubmit, control, setError, watch, setValue, getValues, formState: { isSubmitting, errors } } = useForm<UploadPictureFormInputs>({
     mode: "onChange",
     defaultValues: {
@@ -242,7 +239,9 @@ export default function UploadForm() {
     }
 
     setUploadStateDescription("Ready!");
-    router.push("/picture/preview/" + response.data?.previewUuid);
+
+    // Native navigation instead of Next.js-native one, because otherwise it tries to open a modal
+    window.location.href = "/picture/preview/" + response.data?.previewUuid;
   };
 
   const [step, setStep] = useState<"select" | "crop" | "metadata">("select");
