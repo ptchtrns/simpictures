@@ -33,9 +33,6 @@ async function pgConnect() {
   if (!cached.promise) {
     cached.promise = new Pool({
       connectionString: POSTGRESQL_URI,
-      ssl: {
-        rejectUnauthorized: false,
-      },
       idleTimeoutMillis: 0,
     })
       .connect()
