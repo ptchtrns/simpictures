@@ -20,7 +20,7 @@ async function fetchPictureById(id: number): Promise<PictureEntry | null> {
   return entry;
 }
 
-export function usePictureModalNavigation() {
+export function usePictureModal() {
   const router = useRouter();
   const path = usePathname();
   const params = useParams();

@@ -37,23 +37,24 @@ const getPictureList = async (filter: PicturesFilter, cursor: number | null, inv
     }
 
     switch (filter.status) {
-      case "published":
-      case "highlighted":
-        conditions.push("picture.is_published = true");
-        break;
       case "unscreened":
         if (user && (filter.user_id == user.id || user.status == "moderator")) {
           conditions.push("picture.is_published = false");
           conditions.push("picture.moderation_status IS NULL");
+          break;
         }
-        break;
-      case "all":
-        if (user && (filter.user_id == user.id || user.status == "moderator")) {
-          // No additional conditions needed for 'all' with user privileges
-        } else {
+        case "all":
+          if (user && (filter.user_id == user.id || user.status == "moderator")) {
+            // No additional conditions needed for 'all' with user privileges
+          } else {
+            conditions.push("picture.is_published = true");
+          }
+          break;
+        default:
+        case "published":
+        case "highlighted":
           conditions.push("picture.is_published = true");
-        }
-        break;
+          break;
     }
 
     let query = `SELECT

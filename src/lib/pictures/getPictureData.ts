@@ -127,7 +127,7 @@ export async function getFullPictureData(id: number[]) {
   
   if(user?.status !== "moderator") {
     query += `
-      AND (picture.user_id = $1 OR picture.moderation_status <> 'rejected')
+      AND (picture.user_id = $1 OR picture.moderation_status IS DISTINCT FROM 'rejected')
     `;
   }
 
