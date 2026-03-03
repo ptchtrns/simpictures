@@ -1,7 +1,6 @@
 "use server";
 
 import { cookies } from "next/headers";
-import * as jose from "jose";
 import pgConnect from "@/lib/db/pgConnect";
 import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
 
@@ -12,34 +11,18 @@ export async function signOut() {
 
     const cookieStore = await cookies();
 
-    const userSessionCookie = cookieStore.get("jwt");
+    const userSessionCookie = cookieStore.get("session")?.value;
 
     if (!userSessionCookie) {
       // if there is no session cookie and the page requires authorizaion, redirect to denied
       return { message: "Failed to log out" };
     }
 
-    const jwtSecretKey = process.env.JWT_SECRET;
-
-    interface DecodedJWT {
-      payload: {
-        uuid: string;
-        user_id: string;
-        exp: number;
-        iat: number;
-      };
-    }
-
-    const decoded: DecodedJWT = await jose.jwtVerify(
-      userSessionCookie.value,
-      new TextEncoder().encode(jwtSecretKey),
-    ); // check if jwt in it is correct
-
     await client.query("DELETE FROM sessions WHERE uuid = $1", [
-      decoded.payload.uuid,
+      userSessionCookie,
     ]);
 
-    cookieStore.delete("jwt");
+    cookieStore.delete("session");
 
     /* logger.info(`${user?.username && "unknown"} | sign_out`); */
   } catch (e) {

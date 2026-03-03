@@ -23,29 +23,11 @@ export async function createNewSession(userId: number, platform: string) {
       [userId, newUuid, ip, location, platform, sixtyDaysFromNow],
     );
 
-    const jwtPayload = {
-      uuid: newUuid,
-      user_id: userId,
-      exp: Math.floor(sixtyDaysFromNow.getTime() / 1000),
-    };
-
-    const jwtSecretKey = process.env.JWT_SECRET;
-
-    if (!jwtSecretKey) {
-      return { message: "Failed to create: no jwt token set" };
-    }
-
-    const token = await new jose.SignJWT(jwtPayload)
-      .setProtectedHeader({ alg: "HS256" })
-      .setIssuedAt()
-      .setExpirationTime("60d")
-      .sign(new TextEncoder().encode(jwtSecretKey));
-
     const cookieStore = await cookies();
 
     cookieStore.set({
-      name: "jwt",
-      value: token,
+      name: "session",
+      value: newUuid,
       httpOnly: true,
       path: "/",
       secure: true,

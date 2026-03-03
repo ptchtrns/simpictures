@@ -23,61 +23,53 @@ function filterAuthCheck<T extends CheckAuth>(obj: T): CheckAuth {
   };
 }
 
-/**
- *
- * Function, which checks whether a user is authorised or not
- *
- * @returns null or user object
- */
-
+// Function, which checks whether a user is authorised or not
 export async function internal_checkAuth(): Promise<CheckAuth | null> {
   // server actions cant return string, return should be chaged
   try {
     const client = await pgConnect();
-    let user;
     const cookieStore = await cookies();
-    const userSessionCookie = cookieStore.get("jwt");
+    const userSessionCookie = cookieStore.get("session")?.value;
 
     // if there is no session cookie and the page requires authorizaion, redirect to denied
     if (!userSessionCookie) return null;
 
-    const jwtSecretKey = process.env.JWT_SECRET;
+    let activeSession;
 
     try {
-      const decoded: {
-        payload: {
-          uuid: string;
-          user_id: number;
-          exp: number;
-          iat: number;
-        };
-      } = await jose.jwtVerify(
-        userSessionCookie.value,
-        new TextEncoder().encode(jwtSecretKey),
-      ); // check if jwt in it is correct
-      await checkSessionValidities(decoded.payload.user_id);
-      user = (
+      activeSession = (
         await client.query(
-          "SELECT id, username, quick_bio, email, created_at, pfp, pfp_preview_hash, banner, banner_preview_hash, status, changelog_viewed FROM users WHERE id = $1",
-          [decoded.payload.user_id],
+          `
+          SELECT 
+            users.id,
+            users.username,
+            users.quick_bio,
+            users.email,
+            users.created_at,
+            users.pfp,
+            users.pfp_preview_hash,
+            users.banner,
+            users.banner_preview_hash,
+            users.status,
+            users.changelog_viewed
+          FROM sessions
+          JOIN users ON users.id = sessions.user_id
+          WHERE sessions.uuid = $1
+          `,
+          [userSessionCookie]
         )
       ).rows[0];
-      const activeSession = (
-        await client.query("SELECT * FROM sessions WHERE uuid = $1", [
-          decoded.payload.uuid,
-        ])
-      ).rows[0];
       if (!activeSession) {
-        cookieStore.delete("jwt");
+        cookieStore.delete("session");
         return null;
       }
     } catch (error) {
-      console.log("JWT error: " + error);
-      cookieStore.delete("jwt");
+      console.log("Check auth " + error);
+      cookieStore.delete("session");
       return null;
     }
 
-    return filterAuthCheck(user);
+    return filterAuthCheck(activeSession);
   } catch (e) {
     console.log("Failed to check auth: " + e);
     return null;
