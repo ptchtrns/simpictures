@@ -1,364 +1,536 @@
 export const ivaoExampleEvents = [
   {
-    "id": 4928,
-    "startDate": "2025-02-06T18:00:00.000Z",
-    "endDate": "2025-02-06T21:00:00.000Z",
-    "title": "IVAO Austria – 25 Year Celebration",
-    "imageUrl": "https://cloud.at.ivao.aero/uploads/DZpUIeAZ2o0LhYt5ZQP9jag7R70NHUOyM3W5bl24.png",
-    "description": "The Austrian Division is celebrating its 25th anniversary! For a quarter of a century, we have been a home for virtual pilots and controllers, sharing our passion for aviation. Now, it’s time to celebrate!\r\nJoin us for this fly-in/out at our two biggest cities. The capital, Vienna, is the right choice if you want the bustling atmosphere of a busy airport, while Graz offers the experience of a regional airport with a slightly more challenging approach. Our recommendation? Visit both cities! With a flight time of around 25 minutes between them, it's the perfect way to mark 25 years of IVAO AT.\r\nWhether as a pilot or controller, everyone is welcome to be part of this event. Start your engines and celebrate 25 years of IVAO Austria with us!",
-    "infoUrl": "https://forum.ivao.aero/threads/ivao-austria-25-year-celebration.381369/",
+    "id": 5636,
+    "startDate": "2026-03-02T18:00:00.000Z",
+    "endDate": "2026-03-02T21:00:00.000Z",
+    "title": "Cleared RFE Approach: Luton",
+    "imageUrl": "https://assets.xu.ivao.aero/uploads/LCRFEA_-_SM.png",
+    "description": "An accompaniment to the Heathrow RFE, Cleared RFE Approach: Luton focuses on positioning controllers into the vATCC at Milton Keynes ahead of the main event - the Heathrow RFE!",
+    "infoUrl": "https://forum.ivao.aero/threads/cleared-rfe-approach-luton.383943/",
     "divisions": [
-      "AT",
+      "XU"
+    ],
+    "airports": [
+      "EGGW"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": null
+  },
+  {
+    "id": 5752,
+    "startDate": "2026-03-04T15:00:00.000Z",
+    "endDate": "2026-03-04T18:00:00.000Z",
+    "title": "DZ Ramadhan Tour [Leg N°5 DABB-DAOO]",
+    "imageUrl": "https://imgur.com/a/Iolw4Rn",
+    "description": "Algerian Division invites you to continue the journey with the 5rd Leg of the Ramadhan Tour DABB-DAOO on the IVAO network.\r\n\r\nThis 5rd leg will bring pilots together for a special Ramadan group flight in a professional and friendly atmosphere. It’s the perfect opportunity to fly together, generate dynamic traffic, and enjoy another immersive experience in the Algerian skies.",
+    "infoUrl": "https://forum.ivao.aero/threads/ivao-algeria-ramadhan-tour-event-2026.384109/",
+    "divisions": [
+      "DZ"
+    ],
+    "airports": [
+      "DABB",
+      "DAOO"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": [
+      {
+        "departureIcao": "DABB",
+        "arrivalIcao": "DAOO",
+        "route": "ANB UA411 BNA UZ444 DAHRA UA411 MOS"
+      }
+    ]
+  },
+  {
+    "id": 5674,
+    "startDate": "2026-03-06T15:00:00.000Z",
+    "endDate": "2026-03-06T18:30:00.000Z",
+    "title": "Melbourne Online Day | FORMULA 1 GP",
+    "imageUrl": "https://xo.ivao.aero/wp-content/uploads/2026/02/f1.png",
+    "description": "The Formula 1 season roars to life right here in Melbourne at the iconic Australian Grand Prix – the perfect starting line for racing fans worldwide! Join us for an unforgettable adventure: take a stunning flight straight to Melbourne and back from our airport.",
+    "infoUrl": "https://forum.ivao.aero/threads/melbourne-online-day-formula-1-gp.384193/",
+    "divisions": [
+      "XO"
+    ],
+    "airports": [
+      "YMML"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": null
+  },
+  {
+    "id": 5753,
+    "startDate": "2026-03-06T15:00:00.000Z",
+    "endDate": "2026-03-06T18:00:00.000Z",
+    "title": "DZ Ramadhan Tour [Leg N°6 DAOO-DABC]",
+    "imageUrl": "https://imgur.com/Vp0YjGm.png",
+    "description": "Algerian Division invites you to continue the journey with the 6rd Leg of the Ramadhan Tour DAOO-DABC on the IVAO network.\r\n\r\nThis 6rd leg will bring pilots together for a special Ramadan group flight in a professional and friendly atmosphere. It’s the perfect opportunity to fly together, generate dynamic traffic, and enjoy another immersive experience in the Algerian skies.",
+    "infoUrl": "https://forum.ivao.aero/threads/ivao-algeria-ramadhan-tour-event-2026.384109/",
+    "divisions": [
+      "DZ"
+    ],
+    "airports": [
+      "DAOO",
+      "DABC"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": [
+      {
+        "departureIcao": "DAOO",
+        "arrivalIcao": "DABC",
+        "route": "SID51 CHE UA31 CSO"
+      }
+    ]
+  },
+  {
+    "id": 5295,
+    "startDate": "2026-03-06T19:00:00.000Z",
+    "endDate": "2026-03-06T23:00:00.000Z",
+    "title": "The Annual Ummrah Event 2026",
+    "imageUrl": "https://sa.ivao.aero/storage/events/6997ae04b94da.png",
+    "description": "The Annual Ummrah Event 2026",
+    "infoUrl": "https://forum.ivao.aero/threads/the-annual-ummrah-event-2026.384132/",
+    "divisions": [
+      "SA",
       "HQ"
     ],
     "airports": [
-      "LOWW",
-      "LOWG"
+      "OEJN"
     ],
     "eventType": "hq_event",
     "hqeAward": true,
     "routes": null
   },
   {
-    "id": 4720,
-    "startDate": "2025-02-07T12:00:00.000Z",
-    "endDate": "2025-02-07T16:00:00.000Z",
-    "title": "New SID STAR Operations 2025",
-    "imageUrl": "https://storage.th.ivao.aero/EVENTS/2025/NEWSID 1080.png",
-    "description": "In 7th February 2025;\r\n\r\nSuvarnabhumi International Airport (IATA: BKK, ICAO: VTBS) Suvarnabhumi Airport has undergone a major change, which is the arrival of a new runway 02L 20R, which has increased efficiency and supported more flights per year. Due to the arrival of this new runway, SID STAR has undergone a complete change. From having only a few SID STARs, there are now many more. To welcome the new SID STARs.",
-    "infoUrl": "https://forum.ivao.aero/threads/new-sid-star-operation-2025.381421/",
+    "id": 5044,
+    "startDate": "2026-03-07T09:00:00.000Z",
+    "endDate": "2026-03-07T16:00:00.000Z",
+    "title": "Venezia Overload",
+    "imageUrl": "https://cdn.it.ivao.aero/events/2026/VCE_Overload.png",
+    "description": "the skies of IVAO will host one of the most awaited events on the network,\r\ninvolving one of the major Italian airports,\r\nVenice (LIPZ) with an RFO event.",
+    "infoUrl": "tbd",
     "divisions": [
-      "TH"
+      "IT"
     ],
     "airports": [
-      "VTBS"
+      "LIPZ"
     ],
     "eventType": "generic",
     "hqeAward": false,
-    "routes": [
-      {
-        "departureIcao": "VTBS",
-        "arrivalIcao": "VTCC",
-        "route": "OLVUK Y26 MARNI"
-      },
-      {
-        "departureIcao": "VTBS",
-        "arrivalIcao": "VTSP",
-        "route": "VANKO Y8 SAVSA"
-      },
-      {
-        "departureIcao": "VTBS",
-        "arrivalIcao": "VTCT",
-        "route": "RIVDU Y27 IKISU W22 BENVI"
-      },
-      {
-        "departureIcao": "VTUK",
-        "arrivalIcao": "VTBS",
-        "route": "NEMTE Y2 UBLOD"
-      },
-      {
-        "departureIcao": "VVTS",
-        "arrivalIcao": "VTBS",
-        "route": "SAPEN R468 ELMOP P629 NUGPA TUMGA"
-      },
-      {
-        "departureIcao": "WSSS",
-        "arrivalIcao": "VTBS",
-        "route": "VMR B469 VPK M751 VKB M644 ALUMO Y12 ALEMI"
-      }
-    ]
+    "routes": []
   },
   {
-    "id": 4806,
-    "startDate": "2025-02-08T15:00:00.000Z",
-    "endDate": "2025-02-08T19:00:00.000Z",
-    "title": "Get To Know Portugal Center",
-    "imageUrl": "https://drive.pt.ivao.aero/drive/Conhecer-Portugal-Centro.jpg",
-    "description": "VFR flights between Portuguese aerodromes with light aircrafts aiming to discover Portugal",
-    "infoUrl": "https://forum.ivao.aero/forums/eventos.1386/",
+    "id": 5235,
+    "startDate": "2026-03-07T12:00:00.000Z",
+    "endDate": "2026-03-07T18:00:00.000Z",
+    "title": "Heathrow RFE 2026",
+    "imageUrl": "https://assets.xu.ivao.aero/uploads/Heathrow_RFE_2026.jpg",
+    "description": "This is the division’s premier event of the year, attracting pilots and controllers from across the IVAO network. With hundreds of real-world flights scheduled, this is one of the most immersive experiences IVAO has to offer.",
+    "infoUrl": "https://forum.ivao.aero/threads/heathrow-rfe-2026.383856/",
     "divisions": [
-      "PT"
+      "XU",
+      "HQ"
     ],
     "airports": [
-      "LPCB",
-      "LPCO",
-      "LPJF",
-      "LPSC",
-      "LPSO"
+      "EGLL"
+    ],
+    "eventType": "hq_event",
+    "hqeAward": true,
+    "routes": null
+  },
+  {
+    "id": 5670,
+    "startDate": "2026-03-07T18:00:00.000Z",
+    "endDate": "2026-03-07T20:00:00.000Z",
+    "title": "Sunset Shift",
+    "imageUrl": "https://assets.xu.ivao.aero/uploads/SST_-_WEB.png",
+    "description": "This is the division’s premier event of the year, attracting pilots and controllers from across the IVAO network. With hundreds of real-world flights scheduled, this is one of the most immersive experiences IVAO has to offer.",
+    "infoUrl": "https://forum.ivao.aero/threads/sunset-shift.383866/",
+    "divisions": [
+      "XU"
+    ],
+    "airports": [
+      "EGLL"
     ],
     "eventType": "generic",
     "hqeAward": false,
     "routes": null
   },
   {
-    "id": 4907,
-    "startDate": "2025-02-09T13:00:00.000Z",
-    "endDate": "2025-02-09T20:00:00.000Z",
-    "title": "Persian Gulf RFO 2025",
-    "imageUrl": "https://repo.ir.ivao.aero/uploads/PERSIAN GULF FINAL.png",
-    "description": "The Persian Gulf which is spanning around 990 kilometers southern Iran is a historically rich and strategically crucial body of water also known for its vast oil and natural gas reserves it remains a key player in the global energy economy The Persian Gulf is a vibrant blend of ancient maritime trade routes diverse marine life and modern economic hubs",
-    "infoUrl": "https://forum.ivao.aero/threads/persian-gulf-rfo-2025.381253/",
+    "id": 5451,
+    "startDate": "2026-03-07T18:00:00.000Z",
+    "endDate": "2026-03-07T23:00:00.000Z",
+    "title": "Juntos por MINAS GERAIS",
+    "imageUrl": "https://admin.br.ivao.aero/storage/images/1uf8BgSX5GTMJkKwqcjoCnEI3SdLa9EzUkaKNhaU.png",
+    "description": "The IVAO Brazil invites the entire community to participate in a special event dedicated to reinforcing the importance of unity, empathy, and solidarity with the victims of the heavy rains that have been severely impacting the state of Minas Gerais. More than just a simulation activity, this event aims to express solidarity with the victims and highlight the importance of community unity during difficult times.",
+    "infoUrl": "https://forum.ivao.aero/threads/juntos-por-minas-gerais.384180/",
+    "divisions": [
+      "BR"
+    ],
+    "airports": [
+      "SBCF",
+      "SBZM"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": [
+      {
+        "departureIcao": "SBCF",
+        "arrivalIcao": "SBCF",
+        "route": ""
+      },
+      {
+        "departureIcao": "SBZ",
+        "arrivalIcao": "SBZM",
+        "route": ""
+      }
+    ]
+  },
+  {
+    "id": 5706,
+    "startDate": "2026-03-07T19:00:00.000Z",
+    "endDate": "2026-03-08T01:00:00.000Z",
+    "title": "Cuba Destination by CubanaVA",
+    "imageUrl": "https://cu.ivao.aero/images/event/2026/03-cuba_destination.png",
+    "description": "Cuba Destination by CubanaVA invites the IVAO community to experience aviation in the Caribbean like never before. During this event, multiple airports across Cuba will be active simultaneously, allowing pilots to freely operate domestic and international routes within a lively and realistic environment.\r\n\r\nFrom major hubs to regional airports, continuous traffic flows recreate the daily operations of a real airline. With ATC support and a fully active Cuban airspace, this event offers the perfect opportunity to enjoy realistic procedures, proper flight planning, and the true spirit of Cuban aviation. Choose your destination, plan your route, and be part of this nationwide airline operation!",
+    "infoUrl": "https://forum.ivao.aero/threads/cuba-destination-by-cubanava.384185/",
+    "divisions": [
+      "CU"
+    ],
+    "airports": [
+      "MUHA"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": null
+  },
+  {
+    "id": 5231,
+    "startDate": "2026-03-08T09:00:00.000Z",
+    "endDate": "2026-03-08T16:00:00.000Z",
+    "title": "Venice RFO for Verona Model EXPO PDE",
+    "imageUrl": "https://cdn.it.ivao.aero/events/2026/VCE_RFO.png",
+    "description": "the skies of IVAO will host one of the most awaited events on the network,\r\ninvolving one of the major Italian airports,\r\nVenice (LIPZ) with an RFO event.",
+    "infoUrl": "https://forum.ivao.aero/threads/venezia-rfo-model-expo-2026.384067/",
+    "divisions": [
+      "IT",
+      "HQ"
+    ],
+    "airports": [
+      "LIPZ"
+    ],
+    "eventType": "hq_event",
+    "hqeAward": true,
+    "routes": null
+  },
+  {
+    "id": 5287,
+    "startDate": "2026-03-08T17:00:00.000Z",
+    "endDate": "2026-03-08T20:00:00.000Z",
+    "title": "Balkan Capital Connect",
+    "imageUrl": "https://si.ivao.aero/wp-content/uploads/2026/02/BCC2026.png",
+    "description": "IVAO Slovenia and IVAO Croatia, in collaboration with the IVAO Events Department, proudly present the return of Balkan Capital Connect! Explore the stunning landscapes and historic cities of the Balkans, from Slovenia’s majestic mountains to Croatia’s picturesque coastline, from the tranquil shores of Lake Ohrid in North Macedonia to the lively streets of Belgrade, Serbia. With 30 airports to choose from, the region is yours to discover—don’t miss this unforgettable experience in the Balkan skies!",
+    "infoUrl": "https://forum.ivao.aero/threads/balkan-capital-connect.384142/",
+    "divisions": [
+      "SI",
+      "HR",
+      "HQ"
+    ],
+    "airports": [
+      "LJLJ",
+      "LJMB",
+      "LJPZ",
+      "LDZA",
+      "LDDU",
+      "LDSP",
+      "LDLO",
+      "LDPL",
+      "LDZD",
+      "LDOS",
+      "LDSB",
+      "LDRI",
+      "LYBE",
+      "LYBT",
+      "LYKV",
+      "LYNI",
+      "LYPG",
+      "LYTV",
+      "LYUZ",
+      "LYVR",
+      "LQSA",
+      "LQBK",
+      "LQTZ",
+      "LQMO",
+      "BKPR",
+      "LATI",
+      "LAKU",
+      "LWSK",
+      "LWOH"
+    ],
+    "eventType": "hq_event",
+    "hqeAward": true,
+    "routes": null
+  },
+  {
+    "id": 5755,
+    "startDate": "2026-03-11T21:00:00.000Z",
+    "endDate": "2026-03-11T23:30:00.000Z",
+    "title": "DZ Ramadhan Tour [Leg N°7 DABC-DAON ]",
+    "imageUrl": "https://imgur.com/lXUBbO0.png",
+    "description": "Algerian Division invites you to continue the journey with the 7rd Leg of the Ramadhan Tour DABC-DAON on the IVAO network.\r\n\r\nThis 7rd leg will bring pilots together for a special Ramadan group flight in a professional and friendly atmosphere. It’s the perfect opportunity to fly together, generate dynamic traffic, and enjoy another immersive experience in the Algerian skies.",
+    "infoUrl": "https://forum.ivao.aero/threads/ivao-algeria-ramadhan-tour-event-2026.384109/",
+    "divisions": [
+      "DZ"
+    ],
+    "airports": [
+      "DABC",
+      "DAON"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": [
+      {
+        "departureIcao": "DABC",
+        "arrivalIcao": "DAON",
+        "route": "CSO UA31 BABOR UZ888 ESNAM MOS UA411 ORA TLM"
+      }
+    ]
+  },
+  {
+    "id": 5756,
+    "startDate": "2026-03-13T15:00:00.000Z",
+    "endDate": "2026-03-13T17:30:00.000Z",
+    "title": "DZ Ramadhan Tour [Leg N°8 DAON-DAAS]",
+    "imageUrl": "https://imgur.com/1BtX9Tu.png",
+    "description": "Algerian Division invites you to continue the journey with the 8rd Leg of the Ramadhan Tour DAON-DAAS on the IVAO network.\r\n\r\nThis 8rd leg will bring pilots together for a special Ramadan group flight in a professional and friendly atmosphere. It’s the perfect opportunity to fly together, generate dynamic traffic, and enjoy another immersive experience in the Algerian skies.",
+    "infoUrl": "https://forum.ivao.aero/threads/ivao-algeria-ramadhan-tour-event-2026.384109/",
+    "divisions": [
+      "DZ"
+    ],
+    "airports": [
+      "DAON",
+      "DAAS"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": [
+      {
+        "departureIcao": "DAON",
+        "arrivalIcao": "DAAS",
+        "route": "ORA A411 BNA J9 TAGRO DCT STF"
+      }
+    ]
+  },
+  {
+    "id": 5274,
+    "startDate": "2026-03-14T07:00:00.000Z",
+    "endDate": "2026-03-14T20:00:00.000Z",
+    "title": "Frankfurt RFE",
+    "imageUrl": "https://de.ivao.aero/wp-content/uploads/2026/01/2026-FRARFEV2.png",
+    "description": "On March 14, 2026, from 07z to 20z, one of the absolute highlights of the year in the IVAO German Division awaits you: the Frankfurt Real Flight Event!\r\n\r\nLook forward to around 800 bookable flights to and from Frankfurt, connecting to destinations all over the world. Maximum realism is ensured by our air traffic controllers working live on site in Frankfurt-Egelsbach, who will guide you through Frankfurt airspace with first-class full service for 13 hours straight.\r\n\r\nBe part of this unique event, fill the skies over Frankfurt with life!",
+    "infoUrl": "https://forum.ivao.aero/threads/frankfurt-rfe-2026.383988/",
+    "divisions": [
+      "DE",
+      "HQ"
+    ],
+    "airports": [
+      "EDDF"
+    ],
+    "eventType": "hq_event",
+    "hqeAward": true,
+    "routes": null
+  },
+  {
+    "id": 5269,
+    "startDate": "2026-03-15T14:00:00.000Z",
+    "endDate": "2026-03-15T18:00:00.000Z",
+    "title": "Airbridge Stockholm - Paris",
+    "imageUrl": "https://fr.ivao.aero/events/817.jpg",
+    "description": "This new event is very simple, but it works! We are pleased to invite you, in collaboration with the France Division’s Events Department, to a brand-new Airbridge between Stockholm Arlanda and Paris Charles de Gaulle.\r\nTake your finest aircraft and set off to explore these two iconic European capitals!",
+    "infoUrl": "https://forum.ivao.aero/threads/paris-stockholm-dual-airbridge.384186/",
+    "divisions": [
+      "FR",
+      "XN"
+    ],
+    "airports": [
+      "ESSA",
+      "LFPG"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": null
+  },
+  {
+    "id": 5260,
+    "startDate": "2026-03-19T15:00:00.000Z",
+    "endDate": "2026-03-19T18:00:00.000Z",
+    "title": "FSWeekend Fly-In",
+    "imageUrl": "https://wiki.ivao.aero/events/banners/ivao_touches_down_at_fsweekend.jpg",
+    "description": "This FS Weekend, we’re bringing the traffic to one of Europe’s busiest and most iconic hubs Amsterdam Airport Schiphol (EHAM) !\r\n\r\nKnown for its complex runway layout, constant flow of traffic, and realistic operational procedures, Schiphol, expect professional ATC coverage, carefully managed sequencing, and that authentic “major international airport” feeling from top of descent all the way to shutdown at the gate.\r\n\r\nLoad up your aircraft, file your flight plan, and join us as we fill the skies over Amsterdam.\r\nWe look forward to welcoming you into EHAM !",
+    "infoUrl": "https://forum.ivao.aero/threads/fs-weekend-fly-in.384157/",
+    "divisions": [
+      "NL",
+      "HQ",
+      "HQ"
+    ],
+    "airports": [
+      "EHAM"
+    ],
+    "eventType": "hq_event",
+    "hqeAward": true,
+    "routes": null
+  },
+  {
+    "id": 5409,
+    "startDate": "2026-03-20T18:00:00.000Z",
+    "endDate": "2026-03-20T21:00:00.000Z",
+    "title": "Channel Shuffle",
+    "imageUrl": "https://assets.xu.ivao.aero/uploads/CS_-_WEB.png",
+    "description": "Perfect for turboprops, regional aircraft, and GA traffic, Channel Shuffle is ideal for pilots who enjoy hands-on flying and frequent turnarounds. Whether you’re island-hopping or flying in from the UK or mainland Europe, all traffic is welcome.",
+    "infoUrl": "https://forum.ivao.aero/threads/channel-shuffle.383992/",
+    "divisions": [
+      "XU"
+    ],
+    "airports": [
+      "EGJJ",
+      "EGJB",
+      "EGJA"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": null
+  },
+  {
+    "id": 5635,
+    "startDate": "2026-03-21T19:00:00.000Z",
+    "endDate": "2026-03-21T23:00:00.000Z",
+    "title": "Hawaiian Island Hop",
+    "imageUrl": "https://assets.us.ivao.aero/uploads/HIH_US.jpg",
+    "description": "For the FIFTH year in a row, we are heading back to Hawaii! Escape the winter and join us for some VFR island hopping! Fly your favourite light aircraft past the stunning volcanoes of Hawai'i, the pristine beaches of Maui, the cliffs of Moloka'i, and the famous city of Honolulu, on Oahu island. ​",
+    "infoUrl": "https://forum.ivao.aero/threads/hawaiian-island-hop.384190/",
+    "divisions": [
+      "US"
+    ],
+    "airports": [
+      "PHNL",
+      "PHMK",
+      "PHOG",
+      "PHKO"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": null
+  },
+  {
+    "id": 5282,
+    "startDate": "2026-03-27T18:00:00.000Z",
+    "endDate": "2026-03-27T21:00:00.000Z",
+    "title": "First Flight MSE",
+    "imageUrl": "https://assets.lb.ivao.aero/uploads/LBFF2026_1620x1080_FORUM.png",
+    "description": "Last year’s historic tribute was a true success, bringing vintage aviation back to life.\r\n\r\nThis year, we once again honor Middle East Airlines’ first commercial flight of 01 January 1946, virtually recreating the Beirut–Cyprus route between OLBA and LCLK.\r\n\r\n? Join us for full ATC coverage and a nostalgic return to the golden era of flight.",
+    "infoUrl": "https://forum.ivao.aero/threads/first-flight.384102/",
+    "divisions": [
+      "LB",
+      "HQ"
+    ],
+    "airports": [
+      "OLBA",
+      "LCLK"
+    ],
+    "eventType": "hq_event",
+    "hqeAward": true,
+    "routes": null
+  },
+  {
+    "id": 5708,
+    "startDate": "2026-03-27T22:00:00.000Z",
+    "endDate": "2026-03-28T01:00:00.000Z",
+    "title": "Towers Ops GUANTÁNAMO ON DUTY",
+    "imageUrl": "https://cu.ivao.aero/images/event/2026/03-on_duty.png",
+    "description": "Join an immersive online aviation experience in Eastern Cuba where Guantánamo becomes a fully staffed destination. Expect complete air traffic control services from clearance to shutdown, structured arrivals and departures, and a dynamic traffic environment. Perfect for pilots seeking realism, training, and high-quality network operations while exploring Cuban airspace under professional IVAO Cuba management.",
+    "infoUrl": "https://forum.ivao.aero/threads/guantanamo-on-duty.384182/",
+    "divisions": [
+      "CU"
+    ],
+    "airports": [
+      "MUGT"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": null
+  },
+  {
+    "id": 5085,
+    "startDate": "2026-04-04T12:00:00.000Z",
+    "endDate": "2026-04-04T16:00:00.000Z",
+    "title": "SO - Low Flying Operations",
+    "imageUrl": "https://assets.xu.ivao.aero/uploads/LLOPS_-_WEB.png",
+    "description": "The United Kingdom is famous for its various LFAs (Low Level Flying Areas). Most famous are the Mach Loop in Wales and the Thirlmere Route in North England.\r\n\r\nThis event will test pilot skill, handling all types of aircraft below the terrain at high speeds.\r\n\r\nJoin us from RAF Valley (EGOV) home of the Royal Air Forces fast jet training Squadrons and Search and Rescue rotary training in any aircraft you wish to fly. You will be flying down tight scenic valleys through 1 or 2 of the popular low-level routes.",
+    "infoUrl": "https://forum.ivao.aero/threads/so-low-level-operations.384099/",
+    "divisions": [
+      "XU"
+    ],
+    "airports": [
+      "EGOV"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": null
+  },
+  {
+    "id": 5718,
+    "startDate": "2026-04-16T17:00:00.000Z",
+    "endDate": "2026-04-16T21:00:00.000Z",
+    "title": "ALEPPO-ERBIL MSE",
+    "imageUrl": "https://assets.xm.ivao.aero/uploads/ORBI_RFE_GG (1).png",
+    "description": "For the first time ever, IVAO Middle East Region is proud to host a Mega Private Slot Event (MSE) —\r\n\r\na unique and immersive flying experience for all pilots.​\r\n\r\n\r\n? What is an MSE?\r\n\r\nMSE (Mega Slot Event) is a slot-based event where all pilots must book a slot in advance using our official booking system.\r\n\r\nYou may choose your flight details freely, flying from or to Aleppo International Airport - Erbil International Airport (OSAP / ORER).\r\n\r\n⏱️ Minimum flight time: 1 hour and 30 minutes.",
+    "infoUrl": "https://forum.ivao.aero/threads/aleppo-erbil-mega-slot-event-mse.384037/",
+    "divisions": [
+      "XM"
+    ],
+    "airports": [
+      "OSAP",
+      "ORER"
+    ],
+    "eventType": "generic",
+    "hqeAward": false,
+    "routes": null
+  },
+  {
+    "id": 5754,
+    "startDate": "2026-04-25T13:00:00.000Z",
+    "endDate": "2026-04-25T20:00:00.000Z",
+    "title": "Immortal Iranian Compatriots",
+    "imageUrl": "https://repo.ir.ivao.aero/uploads/photo_2026-02-26_20-40-53.jpg",
+    "description": "We warmly invite all pilots to join us for a special domestic fly-in and fly-out event centered around Tehran Mehrabad. Whether you prefer IFR or VFR operations, this event offers a meaningful opportunity to fly together through Iran’s skies in a structured and supportive ATC environment.\r\nChoose any domestic route to or from Mehrabad, plan your flight, and be part of a shared experience that goes beyond simulation. We look forward to seeing the skies of Tehran filled with callsigns from across the network.\r\n\r\nA Short Note from the Iran Division Staff:\r\n\r\nOn behalf of the Iran Division staff, we warmly invite you to the first & final event of 2026 hosted by our division until further notice.\r\n\r\nThis event is dedicated to honoring the immortal Iranian compatriots who fought for the Eternality of Iran over history.\r\nWe look forward to seeing you in the skies of the land of Persia, as we dedicate this flight to the memory and souls of Iran’s devoted sons and daughters. It is worth noting that, due to this reason, this will be our only event this year.\r\n\r\nThank you for your sympathy and companionship with the people of this vast and ancient country.",
+    "infoUrl": "https://forum.ivao.aero/threads/immortal-iranian-compatriots.384170/",
     "divisions": [
       "IR",
       "HQ"
     ],
     "airports": [
-      "OIAA",
-      "OIBA",
-      "OIBP",
-      "OIBB",
-      "OIBK",
-      "OIKQ",
-      "OIKB",
-      "OIZC"
+      "OIIII"
     ],
     "eventType": "hq_event",
     "hqeAward": true,
     "routes": null
   },
   {
-    "id": 4931,
-    "startDate": "2025-02-09T14:00:00.000Z",
-    "endDate": "2025-02-09T20:00:00.000Z",
-    "title": "SKI SEASON DUAL AIRBRIDGE",
-    "imageUrl": "https://cloud.at.ivao.aero/uploads/Z8jgr7oZLhcvfW2LFBZ1CJZpK45jGFMTxFqEsGJc.png",
-    "description": "The skiing season is in full swing and the Austrian alps are a hotspot for tourists from all over Europe, especially popoular amongst the population of the Netherlands. So naturally both Austrian airports located close to the mountains where all the action is happening are buzzing with life, though not as much, as one of the major european hubs like Amsterdam and the neighbouring Rotterdam. We invite you to fly between the coast and the mountains transporting loads of peolpe to and from their vacation.",
-    "infoUrl": "https://forum.ivao.aero/threads/ski-season-dual-airbridge.381402/",
+    "id": 5411,
+    "startDate": "2026-04-26T17:00:00.000Z",
+    "endDate": "2026-04-26T20:00:00.000Z",
+    "title": "Ops: London City",
+    "imageUrl": "https://assets.xu.ivao.aero/uploads/OLCY_-_WEB.png",
+    "description": "With its short runway, steep approach, and complex airspace, London City offers a challenging and rewarding experience for pilots. Ensure you have the correct aircraft certified for the airport!",
+    "infoUrl": "https://forum.ivao.aero/threads/ops-london-city.383994/",
     "divisions": [
-      "AT",
-      "NL"
+      "XU"
     ],
     "airports": [
-      "LOWI",
-      "LOWS",
-      "EHAM",
-      "EHRD"
-    ],
-    "eventType": "generic",
-    "hqeAward": false,
-    "routes": null
-  },
-  {
-    "id": 4440,
-    "startDate": "2025-02-09T17:00:00.000Z",
-    "endDate": "2025-02-09T20:00:00.000Z",
-    "title": "Bremen FlyIn/Out",
-    "imageUrl": "https://de.ivao.aero/wp-content/uploads/2025/01/Banner-Bremen-FlyInout.png",
-    "description": "Bremen Fly-In: Runway Action Awaits\r\nOn February 9, 2025, from 17z to 20z, Bremen Airport (EDDW) will come alive with bustling air traffic. Pilots and ATC will need precision and coordination to navigate the busy skies and ensure smooth operations.\r\n\r\nWhether you're flying airliners, business jets, or general aviation aircraft, this is your chance to take part in an evening of dynamic aviation. Join us and experience the thrill of Bremen’s hot and busy runway atmosphere!",
-    "infoUrl": "https://forum.ivao.aero/threads/bremen-flyin-out.381326/",
-    "divisions": [
-      "DE"
-    ],
-    "airports": [
-      "EDDW"
-    ],
-    "eventType": "generic",
-    "hqeAward": false,
-    "routes": null
-  },
-  {
-    "id": 4912,
-    "startDate": "2025-02-13T16:00:00.000Z",
-    "endDate": "2025-02-13T22:00:00.000Z",
-    "title": "Frosty Flyers",
-    "imageUrl": "https://assets.xg.ivao.aero/uploads/FROSTY_FLYERS.png",
-    "description": "Start up your engines for a thrilling experience in the upcoming Frosty Flyers event!\r\nThe Frosty Flyers Event on IVAO brings together the XG and TR divisions for an exciting winter-themed flight from Kuwait International Airport (OKKK) to Ankara Esenboğa Airport (LTAC). Pilots can expect challenging weather conditions, scenic routes, and full ATC coverage as they navigate this international journey. Whether flying VFR or IFR, this event promises an immersive and thrilling aviation experience. Get ready to take off from Kuwait and land in a frosty Ankara",
-    "infoUrl": "https://forum.ivao.aero/threads/381299/",
-    "divisions": [
-      "XG",
-      "TR"
-    ],
-    "airports": [
-      "OKKK",
-      "LTAC"
-    ],
-    "eventType": "generic",
-    "hqeAward": false,
-    "routes": null
-  },
-  {
-    "id": 4635,
-    "startDate": "2025-02-15T11:00:00.000Z",
-    "endDate": "2025-02-15T15:00:00.000Z",
-    "title": "Baltics Overload",
-    "imageUrl": "https://xn.ivao.aero/images/events/Bez_nazwy_7.png",
-    "description": "Join us for a unique opportunity to explore different ATC procedures, enjoy scenic routes and enjoy route between Baltic capitals. Whether you’re a seasoned pilot or a newcomer, this event promises a blend of structured operations and breathtaking flights. Start your journey at any of the participating airports and complete the triangle at your pace, or fly a single leg to enjoy a slice of the action. Bring your best flight planning skils and enjoy the event!\r\nPrepare to connect Vilnius, Riga and Tallinn in this thrilling aviation triangle and overload it!",
-    "infoUrl": "https://forum.ivao.aero/threads/baltics-overload.381323/",
-    "divisions": [
-      "XN",
-      "HQ"
-    ],
-    "airports": [
-      "EETN",
-      "EVRA",
-      "EYVI"
-    ],
-    "eventType": "hq_event",
-    "hqeAward": true,
-    "routes": null
-  },
-  {
-    "id": 4360,
-    "startDate": "2025-02-15T15:00:00.000Z",
-    "endDate": "2025-02-15T19:00:00.000Z",
-    "title": "Adriatic Coast to Coast",
-    "imageUrl": "https://cdn.it.ivao.aero/events/2025/ADRIATIC_C2C.png",
-    "description": "Embark on an unforgettable journey across the stunning Adriatic coasts of Croatia and Italy! This unique event will take you to four incredible destinations: Split, Dubrovnik, Pescara, and Brindisi.\r\nDiscover the breathtaking Dalmatian coastline, renowned for its crystal-clear waters, historic towns, and lush green islands. From the vibrant charm of Split and the ancient allure of Dubrovnik, you’ll cross the Adriatic to explore Italy’s enchanting eastern shores.\r\nSoar over the picturesque landscapes of Pescara, with its rolling hills meeting the sea, and Brindisi, a historic port city steeped in culture and Mediterranean beauty.\r\nGet ready to immerse yourself in the unrivaled splendor of these coastal gems.​",
-    "infoUrl": "https://forum.ivao.aero/threads/381414/",
-    "divisions": [
-      "HR",
-      "IT",
-      "HQ"
-    ],
-    "airports": [
-      "LDDU",
-      "LDSP",
-      "LIBD",
-      "LIBP"
-    ],
-    "eventType": "hq_event",
-    "hqeAward": true,
-    "routes": null
-  },
-  {
-    "id": 4162,
-    "startDate": "2025-02-16T15:00:00.000Z",
-    "endDate": "2025-02-16T20:00:00.000Z",
-    "title": "Zürich - Madrid Airbridge",
-    "imageUrl": "https://ch.ivao.aero/wp-content/uploads/2025/01/Zurich-Madrid_Airbridge_Banner2.png",
-    "description": "The CH and ES Event Deparment invite you to join us on February 16th between 15:00z and 20:00z.\r\nYou may expect full ATC coverage between Zürich and Madrid,\r\nwhile enjoying a beautiful flight between Switzerland and Spain.",
-    "infoUrl": "https://forum.ivao.aero/threads/381396/",
-    "divisions": [
-      "CH",
-      "ES",
-      "HQ"
-    ],
-    "airports": [
-      "LSZH",
-      "LEMD"
-    ],
-    "eventType": "hq_event",
-    "hqeAward": true,
-    "routes": [
-      {
-        "departureIcao": "LEMD",
-        "arrivalIcao": "LSZH",
-        "route": "PINAR DCT SEGRE N871 TOPTU DCT TOU DCT GAI DCT MEN DCT NINUN UN871 OMASI DCT KINNI DCT LAMUR DCT GUDAX Z57 DOPIL"
-      },
-      {
-        "departureIcao": "LSZH",
-        "arrivalIcao": "LEMD",
-        "route": "VEBIT T50 ROTOS Z669 ULMES DCT VADAR DCT NINTU UN869 REPSI DCT LERGA DCT MINSO DCT NARAK DCT AGN DCT MAQAB DCT TIVLI N869 ZAR Z245 TERSA"
-      }
-    ]
-  },
-  {
-    "id": 4464,
-    "startDate": "2025-02-20T16:00:00.000Z",
-    "endDate": "2025-02-20T21:00:00.000Z",
-    "title": "Kuwait National Day RFO",
-    "imageUrl": "https://userhub.xg.ivao.aero/uploads/images/RFOHQXGKUWAIT.jpg",
-    "description": "Start up your engines for a thrilling experience in the upcoming Kuwait RFO event!\r\nOn the 20th of February 2025, from 16z to 21z, you have the chance to push Kuwait Airport to its maximum capacity.\r\nAt this Real Flight Operations, you will have the opportunity to book actual flights and enjoy one or more flights of your choice with full ATC coverage! It sounds like a good deal, doesn't it?",
-    "infoUrl": "https://forum.ivao.aero/threads/kuwait-national-day-rfo.381293/",
-    "divisions": [
-      "XG",
-      "HQ"
-    ],
-    "airports": [
-      "OKKK"
-    ],
-    "eventType": "hq_event",
-    "hqeAward": true,
-    "routes": null
-  },
-  {
-    "id": 4488,
-    "startDate": "2025-02-23T17:00:00.000Z",
-    "endDate": "2025-02-23T20:00:00.000Z",
-    "title": "Carnival Cologne Fly-In Fly-Out",
-    "imageUrl": "https://de.ivao.aero/wp-content/uploads/2025/01/Karneval-2025-EN-Banner-1200x800-1.png",
-    "description": "Alaaf and Alleh Hopp!\r\n\r\n...when you hear this saying it is time the fifth season is here.\r\n\r\nAfter last years success, we want to celebrate carnival with you again. This time not as an airbridge but back to the roots as a fly-in, but not only that you can also leave Cologne for your desired destination on our Cologne - Carnival Fly-In Fly-Out.\r\nOn 23.02.2025 from 17z to 20z you have the choice:\r\nFly to or from Cologne the Rhineland carnival metropolis.",
-    "infoUrl": "https://forum.ivao.aero/threads/carnival-flyin-flyout.381430/",
-    "divisions": [
-      "DE"
-    ],
-    "airports": [
-      "EDDK"
-    ],
-    "eventType": "generic",
-    "hqeAward": false,
-    "routes": null
-  },
-  {
-    "id": 4881,
-    "startDate": "2025-02-23T19:00:00.000Z",
-    "endDate": "2025-02-23T23:00:00.000Z",
-    "title": "Atlanta RFE",
-    "imageUrl": "https://assets.us.ivao.aero/uploads/AtlantaRFE1200by800.png",
-    "description": "It does not get any more impossible than this! Serving over 100 MILLION passengers a year, Atlanta Hartsfield-Jackson International Airport is far and away the busiest airport in the world! It sees more airline passengers and boasts more aircraft movements than any other airport, and on Sunday, February 23rd, from 1900z to 2300z, we will attempt to recreate a snapshot of its daily action. With 441 real (mostly Delta ;)) flights to choose from, we hope you will join us as we light up the skies over ATL!Book your flight TODAY!",
-    "infoUrl": "https://forum.ivao.aero/threads/atlanta-rfe.381385/",
-    "divisions": [
-      "US",
-      "HQ"
-    ],
-    "airports": [
-      "KATL"
-    ],
-    "eventType": "hq_event",
-    "hqeAward": true,
-    "routes": null
-  },
-  {
-    "id": 4899,
-    "startDate": "2025-03-13T19:00:00.000Z",
-    "endDate": "2025-03-13T22:00:00.000Z",
-    "title": "Spring Break",
-    "imageUrl": "https://assets.us.ivao.aero/uploads/ebusca.jpg",
-    "description": "Spring Break!!! Fly from either Portland or Vancouver on the Unidirectional airbridge event and Party on!",
-    "infoUrl": "https://forum.ivao.aero/threads/spring-break.381221/",
-    "divisions": [
-      "US",
-      "CA"
-    ],
-    "airports": [
-      "KPDX",
-      "CYVR"
-    ],
-    "eventType": "generic",
-    "hqeAward": false,
-    "routes": [
-      {
-        "departureIcao": "YVR",
-        "arrivalIcao": "ATR2",
-        "route": "J5 SEA BUWZO KR"
-      },
-      {
-        "departureIcao": "BTG",
-        "arrivalIcao": "YVR",
-        "route": "V287 OLM V165 HUH V23"
-      }
-    ]
-  },
-  {
-    "id": 4760,
-    "startDate": "2025-03-29T21:00:00.000Z",
-    "endDate": "2025-03-30T01:00:00.000Z",
-    "title": "Royal Private Pilot",
-    "imageUrl": "https://es.imgbb.com/",
-    "description": "VFR",
-    "infoUrl": "https://es.imgbb.com/",
-    "divisions": [
-      "CO"
-    ],
-    "airports": [
-      "SKNV",
-      "SKGI",
-      "SKIB",
-      "SKQU",
-      "SKGY",
-      "SKEJ",
-      "SKMD",
-      "SKMZ"
+      "EGLC"
     ],
     "eventType": "generic",
     "hqeAward": false,

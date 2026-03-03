@@ -36,5 +36,5 @@ export type VatsimEvent = {
 };
 
 export type VatsimSchema = {
-  data: Event[];
+  data: VatsimEvent[];
 };

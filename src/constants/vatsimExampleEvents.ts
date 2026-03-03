@@ -1,1946 +1,9 @@
 export const vatsimExampleEvents = [
   {
-    "id": 13323,
+    "id": 18228,
     "type": "Event",
-    "name": "Czech Online Day",
-    "link": "https://my.vatsim.net/events/czech-online-day-191",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LKPR"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-05T18:00:00.000000Z",
-    "end_time": "2025-02-05T21:00:00.000000Z",
-    "short_description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/SzyQ0xAR7qdnV2tnRaoAlPT8T3HLlbaZNoNnduWJ.png"
-  },
-  {
-    "id": 14180,
-    "type": "Controller Examination",
-    "name": "[ENBR_TWR] | S2 Exam",
-    "link": "https://my.vatsim.net/events/enbr-twr-s2-exam-26",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "ENBR"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-05T18:00:00.000000Z",
-    "end_time": "2025-02-05T19:30:00.000000Z",
-    "short_description": "Where is the party? It’s at Bergen! Fly to or from ENBR and help Ask E prove their worthiness of an S2 rating! It doesn’t matter if you fly IFR or VFR, all traffic is welcome. We hope to see you around!",
-    "description": "Where is the party? It’s at Bergen! Fly to or from ENBR and help Ask E prove their worthiness of an S2 rating! It doesn’t matter if you fly IFR or VFR, all traffic is welcome. We hope to see you around!\r\n\r\n- [Pilot Brief](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/enbr-bergen-flesland)\r\n- [Scenery](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/airport-sceneries)\r\n- [AIP Charts](https://ais.avinor.no/en/AIP/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/iKsXxW2aSfzZhDhbFQnlUil9c6YLms8PhFMAIcdF.png"
-  },
-  {
-    "id": 13795,
-    "type": "Event",
-    "name": "Slovak Online Day",
-    "link": "https://my.vatsim.net/events/slovak-online-day-207",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LZIB"
-      },
-      {
-        "icao": "LZPP"
-      },
-      {
-        "icao": "LZZI"
-      },
-      {
-        "icao": "LZTT"
-      },
-      {
-        "icao": "LZKZ"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-05T18:00:00.000000Z",
-    "end_time": "2025-02-05T21:00:00.000000Z",
-    "short_description": "Why not come to Slovakia to have a good Air Traffic Services for your flight in Bratislava FIR? We guarantee you, we won't let you down, all we can do is help! So come to Bratislava FIR to have some fun!",
-    "description": "Why not come to Slovakia to have a good Air Traffic Services for your flight in Bratislava FIR? We guarantee you, we won't let you down, all we can do is help! So come to Bratislava FIR to have some fun!\r\n\r\nAbout Slovak Online Day:\r\n\r\n-Starting event from 18:00z to 21:00z every Wednesday\r\n\r\n-Full ATC coverage in Slovakia -Friendly Slovak controllers will take you safely to your destinations\r\n\r\n-Airline Partner Sw Virtual [https://sw-virtual.eu/](http://sw-virtual.eu/)\r\n\r\nFor sceneries and charts, visit [http://vacc-slovakia.sk/](http://vacc-slovakia.sk/)\r\n\r\nSee you in there !",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/zgJJxdJCqfS74rqpTZRzFadNZYAOIW2fsH17vpiW.png"
-  },
-  {
-    "id": 14204,
-    "type": "Event",
-    "name": "EDDM - München Mittwoch",
-    "link": "https://my.vatsim.net/events/eddm-muenchen-mittwoch-174",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDM"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-05T18:30:00.000000Z",
-    "end_time": "2025-02-05T21:30:00.000000Z",
-    "short_description": "Welcome to our weekly \"München - Mittwoch\". Every Wednesday from 1830z to 2130z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!",
-    "description": "Welcome to our weekly \"München - Mittwoch\". Every Wednesday from 1830z to 2130z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/rE4oQapLmIRSt2IMkjlr0SV2kRgsjupt48P9W8rb.png"
-  },
-  {
-    "id": 14296,
-    "type": "Event",
-    "name": "vACC Austria Weekly Wednesday",
-    "link": "https://my.vatsim.net/events/vacc-austria-weekly-wednesday-193",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LOWW"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-05T18:30:00.000000Z",
-    "end_time": "2025-02-05T21:30:00.000000Z",
-    "short_description": "Weekly Wednesday - every Wednesday - 1830-2130z - FULL ATC in Austria",
-    "description": "Take your favourite aircraft out of the hanger for a spin to our major airport Vienna (LOWW). Of course, we are providing full CPDLC and PDC service along the way! Take a break from your busy schedule and enjoy an evening with 3 hours of guaranteed ATC-service \"as real as it gets\"! We are very excited to welcome you to one of our airports!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/BZ6TsaBxKMdoXf3B3BCusB2bgYyLRwyjxrZ8vi7K.jpg"
-  },
-  {
-    "id": 14053,
-    "type": "Event",
-    "name": "Cologne Wednesday",
-    "link": "https://my.vatsim.net/events/cologne-wednesday-54",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDK"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-05T19:00:00.000000Z",
-    "end_time": "2025-02-05T21:00:00.000000Z",
-    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland.",
-    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. \r\nHowever, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\r\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/uP3oCAUBroavgc5qR0MeDaNIF00i4ZhanNrgxeRu.png"
-  },
-  {
-    "id": 14139,
-    "type": "Event",
-    "name": "Montréal Wednesdays! / Mercredis Montréal!",
-    "link": "https://my.vatsim.net/events/montreal-wednesdays-mercredis-montreal-33",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAN",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "CYUL"
-      },
-      {
-        "icao": "CYOW"
-      },
-      {
-        "icao": "CYQB"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-05T23:59:00.000000Z",
-    "end_time": "2025-02-06T03:00:00.000000Z",
-    "short_description": "Montréal Wednesdays! Each week, come experience enhanced ATC coverage in the Montréal FIR, from 18:59L-22:00L (23:59-03:00Z).\r\n\r\nMercredis Montréal! Chaque semaine, venez profiter d'une couverture ATC accrue dans la FIR de Montréal, de 18:59L-22:00L (23:59-03:00Z).",
-    "description": "# **Montréal Wednesdays!**\r\n\r\nEach week, come experience enhanced ATC coverage in the Montréal FIR, from **18:59L-22:00L (23:59-03:00Z)**. \r\n\r\nLooking forward to seeing many of you then!\r\n\r\n-----\r\n\r\n# **Mercredis Montréal!**\r\n\r\nChaque semaine, venez profiter d'une couverture ATC accrue dans la FIR de Montréal, de **18:59L-22:00L (23:59-03:00Z)**.\r\n\r\nAu plaisir de vous y voir en grand nombre!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/NBs6M5PmucxYN6dZsSdp4CpB1zcf7yWPjJbQ6ruA.png"
-  },
-  {
-    "id": 14229,
-    "type": "Event",
-    "name": "Cross The Gulf",
-    "link": "https://my.vatsim.net/events/cross-the-gulf-3",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "MENA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "OEDF"
-      },
-      {
-        "icao": "OISS"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "OISS",
-        "arrival": "OEDF",
-        "route": "KATAG R659 MIDSI A453 BHR B457 NARMI"
-      }
-    ],
-    "start_time": "2025-02-06T15:00:00.000000Z",
-    "end_time": "2025-02-06T18:00:00.000000Z",
-    "short_description": "Let's embark on a journey across the Gulf sea together! Join us as we fly from Shiraz, Iran to Dammam, Saudi!",
-    "description": "*Let's embark on a journey across the Gulf together!*\r\n\r\nIn cooperation with the Iranian vACC, the Saudi Arabian vACC proudly presents **\"Cross The Gulf\"**.\r\n\r\nJoin us for a brief yet thrilling flight from** Shiraz Shahid Dastgheib International Airport, Iran (OISS)**, to **King Fahd International Airport (OEDF), Saudi Arabia**, soaring over the Gulf waters.\r\n\r\nPrepare your aircraft, chart your course, and immerse yourself in the virtual landscapes and air traffic control as we travel from Shiraz to Dammam.\r\n\r\n*See you on the scopes!*",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/dlkEdAG6z4O8ZWqJGFQeEmv8W86iWJWFDlUjpbtH.png"
-  },
-  {
-    "id": 14166,
-    "type": "Controller Examination",
-    "name": "[OBBI_TWR] | S2 Exam",
-    "link": "https://my.vatsim.net/events/obbi-twr-s2-exam",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "MENA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "OBBI"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-06T16:00:00.000000Z",
-    "end_time": "2025-02-06T18:00:00.000000Z",
-    "short_description": "Pilots are welcome to fly either IFR or VFR to prove Moiz is capable of an S2 rating!",
-    "description": "**Fly in or out of Bahrain to help Moiz earn his S2 Rating!**\r\n\r\nFly to or from **Bahrain - OBBI** and help Moiz Uddin - 1758952 prove his worthiness of an S2 rating! It doesn’t matter if you fly **IFR** or **VFR**, all traffic is welcome.\r\n\r\n**See you on the scopes!**",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/QzYu5U7qCG299CsFbhU3EaJJQTBERvbODJBRAYhB.png"
-  },
-  {
-    "id": 14230,
-    "type": "Event",
-    "name": "Caucasus Online Day: Sochi",
-    "link": "https://my.vatsim.net/events/caucasus-online-day-sochi-2",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "RUS",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "URSS"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-06T16:00:00.000000Z",
-    "end_time": "2025-02-06T19:00:00.000000Z",
-    "short_description": "We are glad to invite you to join our new regular Caucasus online day!",
-    "description": "Dear friends,\r\n\r\nWe are glad to invite you to join our new regular Caucasus online day!\r\n\r\nWhat is the new format? On this online day, we will provide ATC throughout our region, but more dispatchers will be distributed in one \"Airport of Attraction\". This time it's Sochi!\r\n\r\nOn Thursday, 02nd of February, from 16 to 19z we will be happy to provide your flight with ATC to make it pleasant.\r\n\r\nYou can find Sochi Sceneries & Charts [here](http://vatrus.info/airport/URSS)\r\n\r\nYou can also find Caucasus ACC in Social Media: [Discord](https://caucasus-acc.ru/) \r\n\r\nSee you soon at Sochi!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/UJA6jslUBKoZcA0fd6NBNLstuJdfeQg3m395h5db.png"
-  },
-  {
-    "id": 14159,
-    "type": "Event",
-    "name": "Direct to Regionals - Billund & Aalborg",
-    "link": "https://my.vatsim.net/events/direct-to-regionals-billund-aalborg",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EKBI"
-      },
-      {
-        "icao": "EKYT"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-06T18:00:00.000000Z",
-    "end_time": "2025-02-06T21:00:00.000000Z",
-    "short_description": "Whether you're a seasoned flyer or just starting out, this is your chance to explore the beauty of Denmark while connecting with the community.\r\nEnjoy the controlled airspace to, from, and between our two major regional airports",
-    "description": "Pilots, ready for a new adventure?\r\n\r\nJoin us on VATSIM as we shine the spotlight on Denmark’s regional airports.\r\nBillund Airport (EKBI) and Aalborg Airport (EKYT). \r\n\r\nWhether you're a seasoned flyer or just starting out, this is your chance to explore the beauty of Denmark while connecting with the community.\r\nEnjoy the controlled airspace to, from, and between our two major regional airports\r\nSo, file your flight plan, check your METARs, and join us for a weekly evening of aviation fun over the Danish skies.\r\n\r\n✈️ Let’s fill the skies and show some love to Denmark’s regional airports!\r\n\r\nBriefings, and Charts and everything else you need to know!\r\n\r\n![](https://i.imgur.com/JuzEDZU.png[/img) [BRIEFINGS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings)\r\n\r\n![](https://i.imgur.com/00xA1nh.png[/img) [CHARTS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts)\r\n\r\n![](https://i.imgur.com/loitXCT.png[/img) [ATC BOOKINGS]( https://vatsim-scandinavia.org/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/dlaLjzLeeVcnf92gcifzwXrIwARMG6n7krLbY4Bg.png"
-  },
-  {
-    "id": 14227,
-    "type": "Event",
-    "name": "LISBOA THURSDAYS",
-    "link": "https://my.vatsim.net/events/lisboa-thursdays-27",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LPPT"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-06T18:00:00.000000Z",
-    "end_time": "2025-02-06T20:00:00.000000Z",
-    "short_description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1800z to 2000z, expect full staffing, professional and friendly ATC service and plenty of flight options.",
-    "description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1800z to 2000z, expect full staffing, professional and friendly ATC service and plenty of flight options.\r\n\r\nLisboa Airport is the main hub of Portugal’s flag carrier TAP Air Portugal. Because of this there are a lot of options for international or domestic flights. Fly either to Porto or Faro for a short hop or fly to windy Madeira if you are looking for a challenge. For those flying into Lisboa be sure to enjoy the beautiful approach over the city for runway 02.\r\n\r\nLastly, do not forget to check if you have all the necessary charts and scenery! We hope to see you in Lisboa soon.\r\n\r\nAirfield charts available [here](https://portugal-vacc.org/charts)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/ep3Re7Fxb1ucqs3SA0PZ4DWziCQvL05wDE4aXQAm.png"
-  },
-  {
-    "id": 14235,
-    "type": "Event",
-    "name": "Welcome to HEL",
-    "link": "https://my.vatsim.net/events/welcome-to-hel-135",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EFHK"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-06T18:00:00.000000Z",
-    "end_time": "2025-02-06T21:00:00.000000Z",
-    "short_description": "VATSIM Scandinavia and Finland invite you to enjoy our weekly event, Welcome to HEL. Helsinki Airport will be fully staffed by our air traffic controllers every Thursday 1800z-2100z",
-    "description": "VATSIM Scandinavia and Finland invite you to enjoy our weekly event, Welcome to HEL. Helsinki Airport will be fully staffed by our air traffic controllers every Thursday 1800z-2100z.\r\n\r\nA rapidly growing team of controllers is looking forward to guiding you into Helsinki Airport (EFHK). Helsinki Control (EFIN_CTR) will also provide top-down service all across Finnish airspace. We guarantee professional, flexible and friendly service across the entirety of Finland.\r\n\r\nSee you on Thursday!\r\n\r\n[Briefing](https://wiki.vatsim-scandinavia.org/books/finnish-airports-charts/page/efhk-pilot-briefing) | [Charts](http://aip.intor.fi/ad/efhk.html)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/lfaFamPQ2Bqjk4blFxPirXv6gErL21m1gk2CJlWz.jpg"
-  },
-  {
-    "id": 13860,
-    "type": "Event",
-    "name": "Hamburg Thursday",
-    "link": "https://my.vatsim.net/events/hamburg-thursday-98",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDH"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-06T18:30:00.000000Z",
-    "end_time": "2025-02-06T21:00:00.000000Z",
-    "short_description": "Every second Thursday, we invite you to Germany's Northern Hub, Hamburg airport! Encounter experienced controllers motivated and ready to get you down safely into our lovely Airport in the North of Germany.",
-    "description": "We invite you to our onlineday every second Thursday. From 18:30-21:00z you can enjoy our professional ATC at the hub of the north, Hamburg Fuhlsbüttel. Look forward to perfectly controlled approaches over the city and along the harbor. Whether IFR or VFR, there is always room for your favorite aircraft in our modern airspace. Don't hesitate, start the simulators and visit us, we look forward to seeing you! In case you're not really familiar with our procedures, we've got you covered:\r\n\r\nCharts can be found at: https://chartfox.org/EDDH and our briefing can be found at: http://vats.im/eddh",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/1wQnrCGWKOWcl4Uzwm5okJ3UqaRkl6vylZbdBIlR.png"
-  },
-  {
-    "id": 14249,
-    "type": "Controller Examination",
-    "name": "[EDDW_TWR] | S2 Exam",
-    "link": "https://my.vatsim.net/events/eddw-twr-s2-exam-2",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDW"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-06T19:00:00.000000Z",
-    "end_time": "2025-02-06T20:00:00.000000Z",
-    "short_description": "The next tower CPT in the Bremen FIR is coming up. This time Finnley will be manning the Bremen tower on Thursday, 6 February 2025 from 1900z and will prove to the examiners what he is capable of. Fly to/from Bremen on 6 February. We wish Finnley lots of fun and success!",
-    "description": "Controller Practical Test on EDDW_TWR",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/VlcqUpprSHWF1In5NrpHSveaLCjMZIg2MDnkavrO.png"
-  },
-  {
-    "id": 14251,
-    "type": "Controller Examination",
-    "name": "[LOWW_APP] | S3 Exam",
-    "link": "https://my.vatsim.net/events/loww-app-s3-exam-20",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LOWW"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-06T19:00:00.000000Z",
-    "end_time": "2025-02-06T21:00:00.000000Z",
-    "short_description": "Lasse wants to put his skills to the test on Thursday, 6th of February 2025 from 19:00z until 21:00z.\r\nWe invite all pilots to fly inbound and/or outbound Vienna to make sure our trainee is provided with as much traffic as possible!",
-    "description": "Lasse wants to put his skills to the test on Thursday, 6th of February 2025 from 19:00z until 21:00z in order to be allowed to control Wien Radar on his own.\r\n\r\nWe invite all pilots to fly inbound and/or outbound Vienna to make sure our trainee is provided with as much traffic as possible.\r\n\r\nGood luck Lasse and to all pilots: we wish you an amazing evening!\r\n\r\nCharts | Briefing",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/rIggoZAcJGXxzNNfCcpa1y5yZAk8QBAYDYbsj82o.png"
-  },
-  {
-    "id": 14269,
-    "type": "Event",
-    "name": "Light up Luxembourg",
-    "link": "https://my.vatsim.net/events/light-up-luxembourg",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "ELLX"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-06T19:00:00.000000Z",
-    "end_time": "2025-02-06T22:00:00.000000Z",
-    "short_description": "Join us on the 6th of February between 1900-2200z and fly in and out of a fully staffed ELLX Luxembourg airport",
-    "description": "Belux vACC invites you to a fully staffed ELLX Luxembourg airport on the 6th of February from 1900-2200z. Whether you prefer long intercontinental flights or local traffic patterns, ELLX accommodates all types of flight!\r\n\r\nCharts & Scenery\r\n[Charts](https://beluxvacc.org/charts/) | [Scenery](https://beluxvacc.org/scenery/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/dU0wkUGbKaaqodkhBdQdXsAAoVXFK5rb42iq82R1.png"
-  },
-  {
-    "id": 14017,
-    "type": "Event",
-    "name": "Stuttgart Thursday",
-    "link": "https://my.vatsim.net/events/stuttgart-thursday-48",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDS"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-06T19:00:00.000000Z",
-    "end_time": "2025-02-06T21:00:00.000000Z",
-    "short_description": "Get ready for Stuttgart Thursday! Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.",
-    "description": "**Get ready for Stuttgart Thursday!** Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.\r\nFrom 8:00 PM to 10:00 PM local time, our mix of seasoned veterans and eager trainees will be overseeing flights to the surrounding areas and beyond.\r\nThe Swabian Alb, Lake Constance, or the Neckar and Rhine rivers invite you to indulge in VFR flying.\r\nFor IFR flights, the airports of Bremen FIR are an ideal destination.\r\n\r\nBriefing: [vats.im/edds](https://vats.im/edds)\r\nCharts: [chartfox.org/edds](https://chartfox.org/edds)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/CgyiuBtwpilZR6x3SVcLqnf72LODC07keyLWFKjf.png"
-  },
-  {
-    "id": 14236,
-    "type": "Event",
-    "name": "Focus on LIRN",
-    "link": "https://my.vatsim.net/events/focus-on-lirn",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LIRN"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-06T20:00:00.000000Z",
-    "end_time": "2025-02-06T22:00:00.000000Z",
-    "short_description": "Dear Pilots, VATITA invites you all to \"Focus on LIRN\", a special event at Naples Capodichino Airport! Get ready to experience the thrill of flying over one of Italy’s most breathtaking cities. Both VFR and IFR traffics are welcome!",
-    "description": "**Calling All Pilots!** Join Us for **\"Focus on LIRN\"** at** Naples Capodichino**!\r\n\r\nDear Pilots, **VATITA** invites you all to **\"Focus on LIRN\"**, a special event at Naples Capodichino Airport! Get ready to experience the thrill of flying over one of **Italy’s most breathtaking cities**, where stunning views of **Mount Vesuvius**, the **Amalfi Coast**, and the** Bay of Naples** await you.\r\n\r\nExpect the** TOP level of air traffic control service**, ensuring a seamless and immersive experience. Enjoy top-notch ATC coverage and the opportunity to see on of Italy's magic cities. And after your flight, why not imagine indulging in a delicious** Neapolitan pizza** or a classic **sfogliatella**?\r\n\r\nWe look forward to welcoming many of you to the skies over **Naples**!\r\n\r\nClear skies, smooth landings, and… **buon appetito**!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/tjNftMf7kU6WEdPKxndOmAXzVFOfUjz4TKJNf7f7.png"
-  },
-  {
-    "id": 13435,
-    "type": "Event",
-    "name": "Thursdays in Toronto",
-    "link": "https://my.vatsim.net/events/thursdays-in-toronto-89",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAN",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "CYYZ"
-      },
-      {
-        "icao": "CYTZ"
-      },
-      {
-        "icao": "CYXU"
-      },
-      {
-        "icao": "CYKF"
-      },
-      {
-        "icao": "CYHM"
-      },
-      {
-        "icao": "CYAM"
-      },
-      {
-        "icao": "CYOO"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-06T23:59:00.000000Z",
-    "end_time": "2025-02-07T03:00:00.000000Z",
-    "short_description": "Fly in or out of Toronto every Thursdays as we staff up Toronto! Both IFR and VFR are welcomed.",
-    "description": "Fly in or out of Toronto every Thursdays as we staff up Toronto! Both IFR and VFR are welcomed.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/W2gBk47Gn3jUM2rBDlD2EtxXJd8rUceWKHitAxcR.png"
-  },
-  {
-    "id": 14186,
-    "type": "Event",
-    "name": "Visit Mexico",
-    "link": "https://my.vatsim.net/events/visit-mexico-76",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "MCO",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "MMMX"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T01:30:00.000000Z",
-    "end_time": "2025-02-07T04:00:00.000000Z",
-    "short_description": "Each week, we extend a warm invitation for you to Visit Mexico! Every Thursday, Mexico City International Airport (MMMX) comes alive with full ATC coverage.",
-    "description": "Embark on a thrilling aviation experience every Thursday as we staff up Mexico City! Whether you're flying in or out, everyone is welcome! Date/Time: Every Thursday 19:30-22:00 CST Date/Time (zulu): Every Friday 0130-0400z",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/WynClWsLLX00s9eBHZEML0tcbj71my9k1ZvQNnUi.jpg"
-  },
-  {
-    "id": 13832,
-    "type": "Event",
-    "name": "Baltic Jam",
-    "link": "https://my.vatsim.net/events/baltic-jam-14",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EVRA"
-      },
-      {
-        "icao": "EETN"
-      },
-      {
-        "icao": "EYVI"
-      },
-      {
-        "icao": "UMKK"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T17:00:00.000000Z",
-    "end_time": "2025-02-07T20:00:00.000000Z",
-    "short_description": "EETT, EYVL, UMKK and EVRR FIR invite you to join in on the fun of the Baltic Jam return! We are staffing up the Baltic Region for you to enjoy some ATC service.",
-    "description": "The absolute classic – **Baltic Jam** is back online! Both seasoned members that remember earlier editions of this event and newcomers are welcome to experience professional ATC in the 4 Baltic FIRs! Riga, Tallinn, Vilnius, and Kaliningrad are waiting for you! The **Baltic Jam** is hosted every 1st Friday of the month. Fly under any flight rules in and out of **EVRR, EETT, EYVL, or UMKK FIR**, all of which will be staffed top-down and join the **Baltic Jam**!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/wSp15VEGYxY9LUP17Zvmxi4l3GZyPnEGWZG5bXfc.png"
-  },
-  {
-    "id": 14190,
-    "type": "Event",
-    "name": "Acropolis Nights",
-    "link": "https://my.vatsim.net/events/acropolis-nights-47",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LGAV"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T17:00:00.000000Z",
-    "end_time": "2025-02-07T20:00:00.000000Z",
-    "short_description": "🌟 Acropolis Nights Season 2! 🌟 Welcome to Acropolis Nights, the weekly event hosted by Hellenic vACC every Friday from 17:00 – 20:00z. Let’s make this season unforgettable! See you in the virtual skies! ✈️",
-    "description": "🌟 Acropolis Nights Season 2! 🌟 Welcome to Acropolis Nights, the weekly event hosted by Hellenic vACC every Friday from 17:00 – 20:00z.\r\n\r\nSeason 2 promises to be even more thrilling, with enhanced interactions and a community of passionate aviation enthusiasts eager to take to the skies. Experience the magic of flying over Greece's iconic landmarks, including the breathtaking Acropolis, and connect with fellow pilots in a friendly, welcoming environment through our discord server: https://community.vatsim.net/\r\n\r\nPrepare for an extraordinary flying experience with ATC provided by our dedicated team of skilled controllers that they will ensure your journey is as smooth and efficient as possible, allowing you to focus on the joy of flying as you navigate through the crowds under the Greek night sky. Are you ready for takeoff?\r\n\r\nSee you in the virtual skies! ✈️\r\n\r\nCharts and briefing : https://briefing.hvacc.org/",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/MP3MajaXQToTJoUmD0sE0P0oR9Q1fhKLuIDF0Lo2.png"
-  },
-  {
-    "id": 14243,
-    "type": "Event",
-    "name": "Vilnius Online",
-    "link": "https://my.vatsim.net/events/vilnius-online-16",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EYVI"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T17:00:00.000000Z",
-    "end_time": "2025-02-07T20:00:00.000000Z",
-    "short_description": "vACC Lithuania would like to invite you all to join Vilnius Online Day! Join us and explore the beautiful Baltic skies while our controllers provide professional ATC service in Vilnius!",
-    "description": "vACC Lithuania would like to invite you all to join **Vilnius Online Day**! Join us and explore the beautiful Baltic skies while our controllers provide professional ATC service in Vilnius! Don't miss this chance to discover the capital of Lithuania from the cockpit and interact with fellow aviation enthusiasts. So join us weekly on **Friday** between **17z-20z** and make your mark in the virtual skies!\r\n\r\n**We recommend you to install the latest EYVI scenery**\r\n[Charts & Sceneries](https://lithuania-vacc.org/pilots.html)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/aMNDzjQVIZVyOLAry1s8vejNdb1uH6hsGvn0mSa6.png"
-  },
-  {
-    "id": 14258,
-    "type": "Controller Examination",
-    "name": "[LROP_TWR] | S2 Exam",
-    "link": "https://my.vatsim.net/events/lrop-twr-s2-exam-31",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LROP"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T17:00:00.000000Z",
-    "end_time": "2025-02-07T19:00:00.000000Z",
-    "short_description": "We need your help! Fly IFR or VFR to or from Bucharest Otopeni Airport (LROP) and help Leonard to get his full job in Tower.",
-    "description": "Join us Friday, February 7th, starting with 17z as VFR or IFR, bring your favorite aircraft, and be prepared to test our student on the position of Otopeni Tower. You can perform touch and goes or fly in our beautiful airspace! See you there, and let’s wish Leo good luck!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/2KnEKxmL7BggCcANXMJldxjCtjgZoGabSFAzgXhL.png"
-  },
-  {
-    "id": 14259,
-    "type": "Controller Examination",
-    "name": "[LROP_APP] | S3 Exam",
-    "link": "https://my.vatsim.net/events/lrop-app-s3-exam-16",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LROP"
-      },
-      {
-        "icao": "LRBS"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T17:00:00.000000Z",
-    "end_time": "2025-02-07T19:00:00.000000Z",
-    "short_description": "We need your help! Fly IFR or VFR to or from Bucharest Airports (LROP and LRBS) and help Goran to get his full job in Approach.",
-    "description": "Join us Friday, February 7th, starting with 17z as VFR or IFR, bring your favorite aircraft, and be prepared to test our student on the position of Bucharest Approach. You can perform touch and goes or fly in our beautiful airspace! See you there, and let’s wish Gori good luck!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/MDh2O1pDLhEPneINOfBHt9iPOIVWgr6Z5dVTz4q9.png"
-  },
-  {
-    "id": 13773,
-    "type": "Event",
-    "name": "Istanbul Online",
-    "link": "https://my.vatsim.net/events/istanbul-online-39",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LTFM"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T17:00:00.000000Z",
-    "end_time": "2025-02-07T20:00:00.000000Z",
-    "short_description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays \"Istanbul Online | LTFM\" event on  7 February 2025, Friday, between 17-20z.",
-    "description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays **\"Istanbul Online | LTFM\"** event on **7 February 2024, Friday, between 17-20z.** Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!\r\n\r\n\r\n**Sceneries, Charts and Briefings**\r\nIstanbul Airport (LTFM): [https://wiki.vatsim.tr/wiki/Istanbul_Airport](http://wiki.vatsim.tr/wiki/Istanbul_Airport)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/tyjS3Fzp67PyS62Q1pmKLVa6FMhW6UwUBzohsmBt.png"
-  },
-  {
-    "id": 14291,
-    "type": "Controller Examination",
-    "name": "[OERK_TWR] | S2 Exam",
-    "link": "https://my.vatsim.net/events/oerk-twr-s2-exam",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "MENA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "OERK"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T17:00:00.000000Z",
-    "end_time": "2025-02-07T19:00:00.000000Z",
-    "short_description": "Fly in or out of Riyadh to help Shayan earn his S2 Rating!",
-    "description": "**Fly in or out of Riyadh to help Shayan earn his S2 Rating!**\r\n\r\nFly to or from **King Khalid International Airport - OERK** and help Shayan Saeed prove his worthiness of an S2 rating! It doesn’t matter if you fly IFR or VFR, all traffic is welcome.\r\n\r\nSee you on the scopes!\r\n\r\n#ManagingSkies #SecuringLives",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/1vs3BhFPGostoMmVagZIwtS96QmHS2VixQ7Jb5Y6.png"
-  },
-  {
-    "id": 14068,
-    "type": "Event",
-    "name": "Riga Friday Fun",
-    "link": "https://my.vatsim.net/events/riga-friday-fun-89",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EVRA"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T17:00:00.000000Z",
-    "end_time": "2025-02-07T21:00:00.000000Z",
-    "short_description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! Every Friday from 1700z till 2100z Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week!",
-    "description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! **Every Friday from 1700z till 2100z** Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week! Rīga FIR will be staffed top-down and will warmly welcome all pilots both in the capital and on minor airfields!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/vBBWCQytsfHGA58KKFk1FRhHMV0UmcYKebv8xjDb.png"
-  },
-  {
-    "id": 14144,
-    "type": "Event",
-    "name": "SemperOpernball - 100 years of culture",
-    "link": "https://my.vatsim.net/events/semperopernball-100-years-of-culture",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDC"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T18:00:00.000000Z",
-    "end_time": "2025-02-07T21:00:00.000000Z",
-    "short_description": "Join us on February 7, 2025 between 1800z and 2100z for the 100th anniversary of the SemperOpernball and enjoy fantastic arrivals and departures in the Saxon state capital.",
-    "description": "The SemperOpernball celebrates its 100th anniversary this year and is one of the largest and most beautiful opera balls in Europe. Only in Dresden is it possible to get the 2,000 visitors in the opera house dancing together with the thousands of guests in front of the opera. This combination makes the SemperOpernball unique in the world. More than one million viewers watch the ball every year on television or experience the glittering ball night via live stream. To celebrate the anniversary in style here on VATSIM, we cordially invite you to visit Dresden International Airport (EDDC) on February 7, 2025 between 1800z and 2100z. Look forward to three hours of full ATC coverage and fantastic arrivals and departures in the Saxon state capital.\r\nImages: bjoern85/flickr (CC-BY-NC), Cbl74/Wikipedia (CC-BY-SA)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/g2XGmiP0J3hDIlV9sKA15cnKjxqt7t5Yq3tr32bl.png"
-  },
-  {
-    "id": 14253,
-    "type": "Controller Examination",
-    "name": "[ENGM_W_TWR] | S2 Exam",
-    "link": "https://my.vatsim.net/events/engm-w-twr-s2-exam-6",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "ENGM"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T18:00:00.000000Z",
-    "end_time": "2025-02-07T19:30:00.000000Z",
-    "short_description": "Where is the party? It’s at Oslo! Fly to or from ENGM and help Anton prove their worthiness of a Tier 1 Endorsement! It doesn’t matter if you fly IFR or VFR, all traffic is welcome. We hope to see you around!",
-    "description": "Where is the party? It’s at Oslo! Fly to or from ENGM and help Anton prove their worthiness of a Tier 1 Endorsement! It doesn’t matter if you fly IFR or VFR, all traffic is welcome. We hope to see you around!\r\n\r\n- [Pilot Brief](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/engm-oslo-lufthavn)\r\n- [Scenery](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/airport-sceneries)\r\n- [AIP Charts](https://ais.avinor.no/en/AIP/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/N0BrCfQAcA7Nd3lFWRw2JAsFaSeeqlXqSshzMtHa.png"
-  },
-  {
-    "id": 14286,
-    "type": "Controller Examination",
-    "name": "[EETN_TWR] | S2 Exam",
-    "link": "https://my.vatsim.net/events/eetn-twr-s2-exam-5",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EETN"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T18:00:00.000000Z",
-    "end_time": "2025-02-07T19:30:00.000000Z",
-    "short_description": "Come and fly to Tallinn and give Jakob the traffic he needs to pass the check!",
-    "description": "Welcome to the Controller Practical Test in Tallinn! On **February 7th** from **18:00** to **19:30 UTC** (20:00 to 21:30 Tallinn time) our student Jakob will have an attempt in getting his TWR S2 rating. All IFR and depending on the weather conditions also VFR flights are welcome. Please come and fly to Tallinn and give the traffic he needs to pass the check! The event will occur during the monthly Baltic Jam supported by Latvia 🇱🇻 and 🇱🇹 Lithuania vACC-s. See you in the skies!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/k7uuhaC6Dryw00crz2ShckeBjRNwuL1qJNM14SmQ.png"
-  },
-  {
-    "id": 14207,
-    "type": "Event",
-    "name": "Hanover Friday",
-    "link": "https://my.vatsim.net/events/hanover-friday-33",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDV"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T18:30:00.000000Z",
-    "end_time": "2025-02-07T21:00:00.000000Z",
-    "short_description": "At the end of every week a special highlight awaits you at Hanover airport: The Hanover Friday of VATSIM Germany! From 1830-2100z, all ATC stations in Hanover will be staffed, and the controllers are excited to guide you out of, in to or through the control zone of Hanover.",
-    "description": "At the end of every week a special highlight awaits you at Hanover airport: The Hanover Friday of VATSIM Germany! From 18:30-21:00z, all ATC stations in Hanover will be staffed, and the controllers are excited to guide you out of, in to or through the control zone of Hanover. A short VFR trip into the countryside or a full IFR flight to the biggest airports in Europe - we are looking forward to everyone!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/6xZg6GLec1MfutnDtgulSvA5nKw9GE1HTyNb2xmU.jpg"
-  },
-  {
-    "id": 14009,
-    "type": "Event",
-    "name": "Frankfurt Friday",
-    "link": "https://my.vatsim.net/events/frankfurt-friday-155",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDF"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T19:00:00.000000Z",
-    "end_time": "2025-02-07T21:00:00.000000Z",
-    "short_description": "Frankfurt is calling! Every Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.",
-    "description": "**Frankfurt is calling!** Every Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.\r\nWhether you want to explore the picturesque landscapes of the Rhine-Main area or embark on an international flight – Frankfurt Friday is your ticket to the world of aviation.\r\nFrankfurt Airport is not only an international transportation hub but also an impressive starting point for VFR and IFR flights.\r\nExperience the fascination of flying over vast fields, picturesque rivers, and the vibrant metropolis of Frankfurt.\r\n\r\nBriefing: [vats.im/eddf](https://vats.im/eddf)\r\nCharts: [chartfox.org/eddf](https://chartfox.org/eddf)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/4umQCOzyjC5eGLoirOBPOyNbjQRsnYbPFba11Vz2.png"
-  },
-  {
-    "id": 14079,
-    "type": "Event",
-    "name": "Paris By Night",
-    "link": "https://my.vatsim.net/events/paris-by-night-23",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LFPG"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T19:30:00.000000Z",
-    "end_time": "2025-02-07T22:00:00.000000Z",
-    "short_description": "Like every first (and also third) Friday of the month, you are welcome in Paris ! On Friday 7th of February, come fly from/to Paris Charles de Gaulle (LFPG) from 1930z to 22z.",
-    "description": "Like every first (and also third) Friday of the month, you are welcome in Paris ! On Friday 7th of February, come fly from/to Paris Charles de Gaulle (LFPG) from 1930z to 22z. Experience Paris Charles de Gaulle at its busiest, with fully ATC coverage ! Come and experience multiple frequencies changes, parallel approaches in one of the busiest airports in the world",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/KSTQ4Me8k2JZ8T6hKt6UiouVNWBUnfP2rbavwVgA.jpg"
-  },
-  {
-    "id": 14282,
-    "type": "Event",
-    "name": "Northeast Corridor FNO",
-    "link": "https://my.vatsim.net/events/northeast-corridor-fno",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "KBOS"
-      },
-      {
-        "icao": "KLGA"
-      },
-      {
-        "icao": "KDCA"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T23:59:00.000000Z",
-    "end_time": "2025-02-08T04:00:00.000000Z",
-    "short_description": "Join us for the 11th Annual Northeast Corridor FNO on Feb 7th, 2025 (7-11 PM ET)! Experience high-intensity ops across Washington, NYC, and Boston airspaces, showcasing advancements in both aviation (NEC ACR) & Amtrak rail modernization. Don’t miss it!",
-    "description": "The Northeast Corridor (NEC) is a linchpin of U.S. transportation infrastructure, connecting eight states and the District of Columbia with unparalleled efficiency. From over 2,200 daily train operations to the bustling complexities of its airspace, the NEC is a marvel of integration.\r\n\r\nRecent advancements in both air and rail transport highlight the NEC's role as a beacon of modernization:\r\n\r\nThe Northeast Corridor Atlantic Coast Routes (NEC ACR) project, implemented in April 2023, has modernized the high-altitude route structure with new Q and Y routes, improving efficiency, reducing delays, and providing smoother traffic flow for aviation along the East Coast.\r\n\r\nSimultaneously, Amtrak has embarked on a transformational journey within the NEC, introducing enhanced infrastructure, modernized stations, and advanced rolling stock to boost capacity, speed, and sustainability. This initiative aims to meet the growing demand for rail travel, targeting significant ridership increases and improved service reliability.\r\n\r\nTo showcase the intricacies of this remarkable corridor, Virtual New York ARTCC, Washington Virtual ARTCC, and Boston Virtual ARTCC are proud to present the 11th Annual Northeast Corridor FNO on February 7th, 2025, from 7-11 PM ET (2359-0400z).\r\n\r\nJoin us for a night of high-intensity operations as we fully staff three of the NEC’s busiest air hubs:\r\n\r\nWashington-National (DCA)\r\n\r\nNew York-LaGuardia (LGA)\r\n\r\nBoston-Logan (BOS)\r\n\r\nExperience the cutting-edge efficiency of NEC ACR's modernized airspace as well as the realism of simulating the heavy traffic volumes characteristic of this region. Whether you’re flying short hops between major hubs or exploring longer routes along the Atlantic Coast, this event promises excitement and realism at every turn.\r\n\r\nAs airspace in the NEC evolves, so too does the vital rail network. Amtrak has launched several initiatives to modernize its flagship corridor, focusing on:\r\n\r\nHigh-Speed Rail Modernization: Amtrak’s introduction of next-generation Avelia Liberty trains will increase top speeds and passenger comfort, offering faster, more efficient service.\r\n\r\nInfrastructure Upgrades: Major bridge and tunnel projects, including the Gateway Program, aim to alleviate bottlenecks and expand capacity, ensuring smoother operations and reducing delays.\r\n\r\nStation Enhancements: Renovation projects at stations like Washington Union Station and New York Penn Station enhance passenger experiences with modern facilities and increased capacity.\r\n\r\nSustainability Goals: Investment in eco-friendly technologies and cleaner locomotives aligns with Amtrak’s goals to reduce its carbon footprint, making rail travel an even sp-green-500 alternative to driving or flying.\r\n\r\nWith these improvements, Amtrak plans to increase its ridership volume by up to 20% over the next decade, offering a more reliable, efficient, and sustainable transportation option for travelers in the NEC.\r\n\r\nTogether, these air and rail advancements underscore the Northeast Corridor’s role as a premier transportation network, bridging innovation across both the skies and the rails.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/wuUZHqtAbZhyLKADRscCtnSMkaMZLfIays3hRNsA.png"
-  },
-  {
-    "id": 14290,
-    "type": "Event",
-    "name": "Rio São Paulo Airbridge Returns",
-    "link": "https://my.vatsim.net/events/rio-sao-paulo-airbridge-returns",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "BRZ",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "SBRJ"
-      },
-      {
-        "icao": "SBGL"
-      },
-      {
-        "icao": "SBSP"
-      },
-      {
-        "icao": "SBGR"
-      },
-      {
-        "icao": "SBKP"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-07T23:59:00.000000Z",
-    "end_time": "2025-02-08T02:30:00.000000Z",
-    "short_description": "Kick off 2025 with the first Rio-São Paulo Airbridge of the year! On Friday, Jan 7th (2359z-0230z), tackle the challenging approaches of SBRJ & SBSP, or opt for SBGL, SBGR & SBKP. Expect top-tier ATC and an unforgettable flight experience!",
-    "description": "Kick off 2025 with the **First Rio-São Paulo Airbridge of the Year!**\r\n\r\nJoin us on Friday, **January 7th**, for the first edition of the iconic **Rio-São Paulo Airbridge** in 2025! Experience the challenge of flying between Brazil’s busiest airports with professional and friendly ATC coverage from **2359z to 0230z.**\r\n\r\n🛫 Santos Dumont **(SBRJ)** and Congonhas **(SBSP)** feature some of the most challenging approaches in the world, testing your piloting skills to the limit. Remember: a go-around is always an option!\r\n\r\n✈️ Prefer longer runways? Galeão **(SBGL)**, Guarulhos **(SBGR)**, and Viracopos **(SBKP)** will also be fully staffed and ready for action.\r\n\r\nDon't miss this thrilling start to 2025—fly with us and enjoy the excitement of the most famous Airbridge in Brazil!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/XvFfBi2yUPTHyVZUSXkgJs33P4eWUw9pArNBvbcH.png"
-  },
-  {
-    "id": 14128,
-    "type": "Event",
-    "name": "Cross The Land Westbound 2025",
-    "link": "https://my.vatsim.net/events/cross-the-land-westbound-2025",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      },
-      {
-        "region": "EMEA",
-        "division": "MENA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "OMDB"
-      },
-      {
-        "icao": "HECA"
-      },
-      {
-        "icao": "HAAB"
-      },
-      {
-        "icao": "OIIE"
-      },
-      {
-        "icao": "OJAI"
-      },
-      {
-        "icao": "OKKK"
-      },
-      {
-        "icao": "EHAM"
-      },
-      {
-        "icao": "LIMC"
-      },
-      {
-        "icao": "EDDH"
-      },
-      {
-        "icao": "LFMN"
-      },
-      {
-        "icao": "ESGG"
-      },
-      {
-        "icao": "EPKK"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-08T08:00:00.000000Z",
-    "end_time": "2025-02-08T23:00:00.000000Z",
-    "short_description": "CTL Westbound Edition 2025",
-    "description": "Cross the Land: Westbound 2025\r\nFrom January 14th to January 18th, 900 members participated in voting for your favorite airports for the upcoming edition. Without further ado, here are the results!\r\n\r\nMark your calendars: Preliminary bookings open on January 27th @ 15:00 UTC, and close on February 6th @ 23:59 UTC.\r\n\r\nWestbound 2025 - Voting Results\r\nDeparture Airports - Middle East & North Africa\r\n🇦🇪 OMDB - Dubai\r\n🇪🇬 HECA - Cairo\r\n🇪🇹 HAAB - Addis Ababa\r\n🇮🇷 OIIE - Tehran Ika\r\n🇯🇴 OJAI - Queen Alia\r\n🇰🇼 OKKK - Kuwait\r\n\r\nArrival Airports - Europe (Category A)\r\n🇳🇱 EHAM - Amsterdam Schiphol\r\n🇮🇹 LIMC - Milano Malpensa\r\n\r\nArrival Airports - Europe (Category B)\r\n🇩🇪 EDDH - Hamburg\r\n🇫🇷 LFMN - Nice\r\n\r\nArrival Airports - Europe (Category C)\r\n🇸🇪 ESGG - Gothenburg\r\n🇵🇱 EPKK - Krakow\r\n\r\nCaptains, we'll see you soon during the booking phase!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/SqRS2PPcpBS7ZxJz5nRT23cWYJvBpyf1BCcFonCV.png"
-  },
-  {
-    "id": 14245,
-    "type": "Event",
-    "name": "Cross Continental Trip: leg 1",
-    "link": "https://my.vatsim.net/events/cross-continental-trip-leg-1",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "RUS",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "UIII"
-      },
-      {
-        "icao": "UTTT"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "UIII",
-        "arrival": "UTTT",
-        "route": "BOGRA A815 TUTEK A91 NOSPI B156 BOKIS L135 AGZ N143 KOLAM Z580 DODUR"
-      }
-    ],
-    "start_time": "2025-02-08T10:00:00.000000Z",
-    "end_time": "2025-02-08T18:00:00.000000Z",
-    "short_description": "By crossing the borders of continents, we create new horizons, are inspired by bold discoveries and unite the world under one sky, where every height is a step towards the future!",
-    "description": "Pilots!\r\n\r\nSo the day has come when you need to pack up, call a taxi and leave for the airport to set off across the continent! We present to you the \"Cross Continental Trip\" event, an event consisting of 3 related routes that will allow you to enjoy many beautiful and amazing places, visit several airports with different landing approaches. The first route will start from Irkutsk, UIII Airport, Russia, an ancient Siberian city with harsh winters and warm summers, to Tashkent, UTTT Airport, Uzbekistan, the largest city in Central Asia by population.\r\n\r\nOn February 8, from 10-13 UTC, our journey from Irkutsk will begin under the supervision of professional ATC's, and from 15-18 UTC, as wonderful team from Central Asia will meet you.\r\n\r\nBy crossing the borders of continents, we create new horizons, are inspired by bold discoveries and unite the world under one sky, where every height is a step towards the future!\r\n\r\nSee you on the air!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/FekWdjx9xH6llTQ1gUWMmqunI9GKNygZnX9ZDZJU.png"
-  },
-  {
-    "id": 14145,
-    "type": "Event",
-    "name": "Hongkong - Jeju One way",
-    "link": "https://my.vatsim.net/events/hongkong-jeju-one-way",
-    "organisers": [
-      {
-        "region": "APAC",
-        "division": "KOR",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      },
-      {
-        "region": "APAC",
-        "division": "SEA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "VHHH"
-      },
-      {
-        "icao": "RKPC"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "VHHH",
-        "arrival": "RKPC",
-        "route": "DALOL V631 ENVAR M750 ANLOT B1 APU DRAKE Q11 WP900 L4 LIPLO Y741 ATOTI Y722 SOSDO"
-      }
-    ],
-    "start_time": "2025-02-08T12:00:00.000000Z",
-    "end_time": "2025-02-08T16:00:00.000000Z",
-    "short_description": "For the new year of 2025, VATKOR and HKvACC will hold an event together. Please show a lot of interest.",
-    "description": "For the new year of 2025, VATKOR and HKvACC will hold an event together. Please show a lot of interest.\r\nThis event is the departure of Hong Kong International Airport and the arrival of Jeju International Airport.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/gq15MFHieTJ7x41T7BNiuSHXKtsrbtmSUnzR4up9.png"
-  },
-  {
-    "id": 14163,
-    "type": "Controller Examination",
-    "name": "[[VVHM_CTR] | C1 Exam] | C1 Exam",
-    "link": "https://my.vatsim.net/events/vvhm-ctr-c1-exam-c1-exam",
-    "organisers": [
-      {
-        "region": "APAC",
-        "division": "SEA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "VVTS"
-      },
-      {
-        "icao": "VVDL"
-      },
-      {
-        "icao": "VVDN"
-      },
-      {
-        "icao": "VVCR"
-      },
-      {
-        "icao": "VVPQ"
-      },
-      {
-        "icao": "VVBM"
-      },
-      {
-        "icao": "VVPK"
-      },
-      {
-        "icao": "VVCA"
-      },
-      {
-        "icao": "VVTH"
-      },
-      {
-        "icao": "VVPB"
-      },
-      {
-        "icao": "VVPC"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-08T13:00:00.000000Z",
-    "end_time": "2025-02-08T15:00:00.000000Z",
-    "short_description": "Nguyen An Truong will be attempting to get his C1 rating! IFR and VFR within Ho Chi Minh (VVHM) FIR are all welcome!",
-    "description": "Truong will be taking his C1 CPT on Ho Chi Minh Control on 08th February 2025. Come and help him earn his rating!\r\n\r\nGood luck Truong!\r\n\r\nSceneries and Charts: [VCLvACC](https://linktr.ee/vatsimvcl)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/R9mOChLywyk5Vx0FlqREKGfX8HBLixqMZ9mc819d.png"
-  },
-  {
-    "id": 14169,
-    "type": "Event",
-    "name": "Offshore OPS",
-    "link": "https://my.vatsim.net/events/offshore-ops",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "ENBR"
-      },
-      {
-        "icao": "ENZV"
-      },
-      {
-        "icao": "ENGC"
-      },
-      {
-        "icao": "ENLE"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-08T17:00:00.000000Z",
-    "end_time": "2025-02-08T20:00:00.000000Z",
-    "short_description": "Vatsim Scandinavia welcomes you to Offshore OPS on the 8th of February from 17-20z. Please get your helicopter ready and explore one of our oil rigs in the North Sea.",
-    "description": "Vatsim Scandinavia welcomes you to **Offshore OPS** on the **8th of February** from **17-20z**. Please get your helicopter ready and explore one of our oil rigs in the North Sea. We will be staffing up both westcoast airports Bergen Flesland (ENBR) and Stavanger Sola (ENZV) including our Offshore positions in the North Sea. It's about time to get the helicopters out and explore the North Sea with us. \r\n\r\nWe hope to hear you on frequency on the 8th!\r\n\r\nIf you don't know where to fly. Check out [Where2Fly](https://where2fly.today/top)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/B6FFSLxRJ71KI6qEiil2yXFNdBqr8hse2PeEz8nE.png"
-  },
-  {
-    "id": 13937,
-    "type": "Event",
-    "name": "VATSIM Elite Wings",
-    "link": "https://my.vatsim.net/events/vatsim-elite-wings-7",
-    "organisers": [
-      {
-        "region": null,
-        "division": null,
-        "subdivision": null,
-        "organised_by_vatsim": true
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LOWW"
-      },
-      {
-        "icao": "LOWI"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-08T18:00:00.000000Z",
-    "end_time": "2025-02-08T22:00:00.000000Z",
-    "short_description": "Get ready for the next challenge in VATSIM's Elite Wings series! This edition will take you on an exciting journey through the breathtaking landscapes of Austria, connecting Innsbruck (LOWI) and Vienna (LOWW).",
-    "description": "Get ready for the next challenge in VATSIM's Elite Wings series! This edition will take you on an exciting journey through the breathtaking landscapes of Austria, connecting **Innsbruck (LOWI) and Vienna (LOWW)**.\r\n\r\nFly either way between these two iconic airports, with **departures scheduled from 1800z to 2200z on February 8th**, 2025. Whether you're climbing out of the narrow Inn Valley in Innsbruck or tackling the busy airspace around Vienna, this event is designed to put your piloting skills to the test.\r\n\r\nInnsbruck (LOWI), nestled in the heart of the Alps, offers one of the most scenic yet challenging departures and arrivals in Europe, with towering mountains on all sides. Meanwhile, Vienna (LOWW), Austria’s busiest airport, serves as a hub of activity, demanding precision and skill to navigate its bustling airspace.\r\n\r\nAre you up for the challenge? Join us for this thrilling edition of **Elite Wings**, where the scenery is as rewarding as the challenge itself!\r\n\r\nSlots are required to ensure a fun and smooth afternoon for pilots and controllers alike. Pilots without a booked flight can and will be delayed. Book [here](https://booking.vatsim.net//).",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/MEuyuih3F3rkfsTGDiv6UeEX86KNHflsp4tcpxfm.png"
-  },
-  {
-    "id": 14252,
-    "type": "Event",
-    "name": "Lviv Saturday",
-    "link": "https://my.vatsim.net/events/lviv-saturday-8",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "UKLL"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-08T18:00:00.000000Z",
-    "end_time": "2025-02-08T21:00:00.000000Z",
-    "short_description": "This Saturday evening, February 8th, from 18z to 21z, the team of vACC Ukraine invites you to the western gate of Ukraine, Lviv International Airport. Discover the skies of Western Ukraine with ATC providing professional service over the place.",
-    "description": "This Saturday evening, February 8th, from 18z to 21z, the team of vACC Ukraine invites you to the western gate of Ukraine, Lviv International Airport. Discover the skies of Western Ukraine with ATC providing professional service over the place. So gather your charts, file your flight plans, and get ready for an exciting journey through Ukrainian airspace.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/H6PIBv5c6PEDA7S0et7uCv2ZqQ4ezXv1sX01Wnjv.png"
-  },
-  {
-    "id": 12778,
-    "type": "Event",
-    "name": "Super Bowl in the Swamp",
-    "link": "https://my.vatsim.net/events/super-bowl-in-the-swamp",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "KMSY"
-      },
-      {
-        "icao": "KNEW"
-      },
-      {
-        "icao": "KHDC"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-08T23:55:00.000000Z",
-    "end_time": "2025-02-09T04:00:00.000000Z",
-    "short_description": "Super Bowl LIX is less than 24h away so get your game face on and your 6 packs cold because we're starting the countdown to gametime in ZHU! Join us as we staff KMSY, KNEW, and some other friends from 2359z to 0400z!",
-    "description": "Super Bowl LIX is less than 24h away so get your game face on and your 6 packs cold because we're starting the countdown to gametime in ZHU! Join us as we staff KMSY, KNEW, and some other friends from 2359z to 0400z!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/9i60jyvCUv0igah16i9N7o7LQi0k04aItBMql9eG.jpg"
-  },
-  {
-    "id": 14254,
-    "type": "Event",
-    "name": "Christchurch Control",
-    "link": "https://my.vatsim.net/events/christchurch-control-7",
-    "organisers": [
-      {
-        "region": "APAC",
-        "division": "NZ",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "NZAA"
-      },
-      {
-        "icao": "NZWN"
-      },
-      {
-        "icao": "NZCH"
-      },
-      {
-        "icao": "NZQN"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-09T06:00:00.000000Z",
-    "end_time": "2025-02-09T08:30:00.000000Z",
-    "short_description": "Come join us for a night of fun in the skies, picking your favourite route to fly or position to control. Experiencing the best that the NZZC has to offer! Fly one or more legs, GA or IFR, the choice is yours.",
-    "description": "Kia Ora, pilots and controllers!\r\n\r\nCome join us for a night of fun in the skies, picking your favourite route to fly or position to control. Experiencing the best that the NZZC has to offer! Fly one or more legs, GA or IFR, the choice is yours. \r\n\r\nSee you there!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/rynXwcYg1v7N3oKEOpDltWpVHEpFGv35qAJ5MUSL.png"
-  },
-  {
-    "id": 14221,
-    "type": "Event",
-    "name": "South Africa: Early Morning Operations",
-    "link": "https://my.vatsim.net/events/south-africa-early-morning-operations-3",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "SSA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "FACT"
-      },
-      {
-        "icao": "FAPE"
-      },
-      {
-        "icao": "FAOR"
-      },
-      {
-        "icao": "FALE"
-      },
-      {
-        "icao": "FABL"
-      },
-      {
-        "icao": "FAGG"
-      },
-      {
-        "icao": "FAEL"
-      },
-      {
-        "icao": "FALA"
-      },
-      {
-        "icao": "FAKM"
-      },
-      {
-        "icao": "FAKN"
-      },
-      {
-        "icao": "FAUP"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-09T08:00:00.000000Z",
-    "end_time": "2025-02-09T12:00:00.000000Z",
-    "short_description": "Join us in the morning of the 9th Febuary for some early morning operations within South Africa! Fancy an overnighter from Oceanic, the Americas or Europe? We've got you sorted.",
-    "description": "Join us in the morning of the 9th Febuary for some early morning operations within South Africa! Fancy an overnighter from Oceanic, the Americas or Europe? We've got you sorted. Or how about some early morning runs across the country, along the coast, or between the two major cities of Cape Town and Johannesburg?\r\n\r\nWe'll catch you in the morning between 0800z and 1200z, don't miss it!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/axMM6T46ZZHN3PiSElDIPWbvjUKVcBO71BOQUVfE.jpg"
-  },
-  {
-    "id": 14273,
-    "type": "Event",
-    "name": "Ceylon Express",
-    "link": "https://my.vatsim.net/events/ceylon-express",
-    "organisers": [
-      {
-        "region": "APAC",
-        "division": "WA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "VCBI"
-      },
-      {
-        "icao": "VOBL"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "VCBI",
-        "arrival": "VOBL",
-        "route": "ATETA T4 TTR W42 ADKAL"
-      },
-      {
-        "departure": "VOBL",
-        "arrival": "VCBI",
-        "route": "AKTIM V45 TTR G325 IDIBI"
-      }
-    ],
-    "start_time": "2025-02-09T10:00:00.000000Z",
-    "end_time": "2025-02-09T12:00:00.000000Z",
-    "short_description": "Ceylon Express | Join us for an exciting two-way cross-border event between India vACC & SRM vACC, featuring Air India Virtual & IndiGo Virtual! Fly between Bengaluru (VOBL) & Colombo (VCBI) with full ATC coverage. 09 Feb 2025 | 1000z-1200z",
-    "description": "Get ready for Ceylon Express, a thrilling cross-border event connecting **Bengaluru (VOBL)** and **Colombo (VCBI)**, hosted by India vACC & SRM vACC in partnership with Air India Virtual & IndiGo Virtual! Experience seamless ATC coverage as you soar across the Indian Ocean, bridging two vibrant aviation hubs.\r\n\r\n\r\n Date: **9th February 2025**\r\n Time: **1000z – 1200z**\r\n \r\n \r\n Routes:\r\n**VOBL → VCBI: AKTIM V45 TTR G325 IDIBI\r\n VCBI → VOBL: ATETA T4 TTR W42 ADKAL**\r\n\r\nJoin us for an unforgettable flight with fellow pilots and immersive ATC services! Will you be part of the journey?",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/zX6TPktbSA43PEKU5xgJ8EWmyMhGwfJ0uEpWLBCm.jpg"
-  },
-  {
-    "id": 14274,
-    "type": "Controller Examination",
-    "name": "[WIIF_CTR] | C1 Exam",
-    "link": "https://my.vatsim.net/events/wiif-ctr-c1-exam-9",
-    "organisers": [
-      {
-        "region": "APAC",
-        "division": "SEA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "WIII"
-      },
-      {
-        "icao": "WIMM"
-      },
-      {
-        "icao": "WIHH"
-      },
-      {
-        "icao": "WIOO"
-      },
-      {
-        "icao": "WIPP"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-09T12:00:00.000000Z",
-    "end_time": "2025-02-09T14:00:00.000000Z",
-    "short_description": "There will be a Controller Practical Test going on WIIF_CTR. Come to help Silvanus Krisna get his C1 rating! IFR and VFR welcome.",
-    "description": "On mentioned date and time There will be a Controller Practical Test going on Jakarta Radar (Center), Indonesia. Come to help Silvanus Krisna get his S2 rating! IFR and VFR welcome. \r\n\r\nBest of Luck, Ivan!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/jXYQL9HTO9G167wGtK7D1zAelpJZWsB1DsIGElbT.png"
-  },
-  {
-    "id": 14080,
-    "type": "Event",
-    "name": "Talented Vision - Toulouse to Seville",
-    "link": "https://my.vatsim.net/events/talented-vision-toulouse-to-seville",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LFBO"
-      },
-      {
-        "icao": "LEZL"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "LFBO",
-        "arrival": "LEZL",
-        "route": "GAUDE TIVLI N869 ZAR Z245 CJN N975 GOTOR N857 HIJ"
-      }
-    ],
-    "start_time": "2025-02-09T17:00:00.000000Z",
-    "end_time": "2025-02-09T20:00:00.000000Z",
-    "short_description": "Fly together with many of the resilient and courageous pilots of Bvi Virtual from Toulouse [LFBO] to Sevilla [LEZL] on February 9th from 17:00z to 20:00z to celebrate their amazing talent and help them gain recognition throughout the gorgeous VATSIM community!",
-    "description": "Do you think that being blind prevents you from flying in the virtual sky?  Absolutely not! Bvi Virtual, also known as \"Vision\", is a group of enthusiast blind pilots that fly around the VATSIM world! \r\n\r\nFly together with many of these resilient and courageous pilots from Toulouse [LFBO] to Sevilla [LEZL] on February 9th from 17:00z to 20:00z to celebrate their amazing talent and help them gain recognition throughout the gorgeous VATSIM community!\r\n\r\nBvi Virtual caters to totally blind pilots using screen readers and adapted software to fly through the virtual skies. They follow realistic procedures to the best of their ability, often providing support to new pilots with disabilities, and love to partake in group events such as this special VATSIM event. If you are interested in their programme, you can join or look at their community: https://www.talkingflightmonitor.com/.\r\n\r\nOn behalf of the French vACC and VATSIM Spain, we hope that you enjoy flying this beautiful route and share your time with these astonishing people!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/ykXGL8eAXNmHLm3tBKuuqyggVv5A9926ZnIgoL59.png"
-  },
-  {
-    "id": 14232,
-    "type": "Event",
-    "name": "Casablanca Fly In/Out",
-    "link": "https://my.vatsim.net/events/casablanca-fly-in-out",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "MENA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "GMMN"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-09T17:00:00.000000Z",
-    "end_time": "2025-02-09T19:00:00.000000Z",
-    "short_description": "📢 Maghreb vACC presents: Casablanca Fly In/Out! 🛫🛬\r\n\r\nJoin us on Sunday, Feb 9, 2025 (1700z-1900z) for full ATC services at GMMN and support a student earning his S2! Get your flight plans ready and #BringTheNoise 🔥\r\n\r\nMaghreb vACC – Virtually Real",
-    "description": "We are happy to announce that **Maghreb vACC** will be organizing the **Casablanca Fly In/Out** event which takes place on **Sunday February 9th, 2025** from **1700z till 1900z!** This is your chance to participate by coming and enjoying full **ATC services in Casablanca Mohammed V airport (GMMN)**. It will also be the chance for one of our students to earn his S2🤩.\r\n\r\nGet your flight plans ready and come fly to/out of the amazing city of Casablanca 🛫 🛬.\r\n\r\nSo ***#BringTheNoise 🔥***\r\n\r\n**Maghreb vACC, Virtually Real**",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/rbmCVl8CfxJZB46K8854yD1QRwC0COWAW3DWFDyP.png"
-  },
-  {
-    "id": 14288,
-    "type": "Controller Examination",
-    "name": "[GMMN_TWR] | S2 Exam",
-    "link": "https://my.vatsim.net/events/gmmn-twr-s2-exam-18",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "MENA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "GMMN"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-09T17:00:00.000000Z",
-    "end_time": "2025-02-09T19:00:00.000000Z",
-    "short_description": "Controller Practical Test at Mohammed V Int'l : S2 CPT at GMMN_TWR",
-    "description": "Maghreb vACC invites you to join us on **February 9th** for an exciting **S2 CPT** on **GMMN_TWR**! This event provide a unique chance to give the student his approvals at **Casablanca - GMMN** from **17:00z to 19:00z**.\r\n\r\nBoth IFR & VFR traffic is welcome, so #*BringTheNoise*!\r\n\r\nVisit our website [vatsim.ma](https://vatsim.ma)\r\n\r\n***Maghreb vACC, Virtually Real ***",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/QUnhva1T7BhmkcrozvfcvOXVXvZZnpC2wcN39A6Q.png"
-  },
-  {
-    "id": 14257,
-    "type": "Event",
-    "name": "Sofia Online!",
-    "link": "https://my.vatsim.net/events/sofia-online-20",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LBSF"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-09T18:00:00.000000Z",
-    "end_time": "2025-02-09T20:00:00.000000Z",
-    "short_description": "Sofia Online takes place on Sunday (09.02.2025) between 18 and 20 Zulu at LBSR FIR. You can expect full ATC coverage at LBSF. Connect with VATSIM and immerse yourself in the event on 09.02.2025. Fly High, Soar Higher!",
-    "description": "**Sofia Online** takes place on **Sunday** (**09.02.2025**) between **18** and **20 Zulu** at **LBSR FIR**. You can expect full ATC coverage at LBSF. Connect with VATSIM and immerse yourself in the event on **09.02.2025**. Fly High, Soar Higher!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/tSVLK3JyLkrxmB2Ztz4ShCvmEx0kYNX8L5OJLbZJ.jpg"
-  },
-  {
-    "id": 14275,
-    "type": "Controller Examination",
-    "name": "[LBSR_CTR] | C1 Exam",
-    "link": "https://my.vatsim.net/events/lbsr-ctr-c1-exam-3",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LBSF"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-09T18:00:00.000000Z",
-    "end_time": "2025-02-09T20:00:00.000000Z",
-    "short_description": "Fly into Sofia (LBSF) and be part of the action as Atanas showcases their skills for a C1 rating! Whether you're flying IFR or VFR, expect top-notch ATC coverage and a lively airspace. Join us for an unforgettable aviation experience!",
-    "description": "Get ready for an exciting evening in the skies over **Sofia (LBSF)**! **Atanas** is taking on the challenge to earn their **C1 rating**, and your presence will make the experience even more thrilling. Whether you're flying IFR or just enjoying the view on a VFR trip, expect top-notch ATC coverage and a buzzing airspace filled with fellow pilots. Don’t miss this opportunity to be part of a special aviation event—mark your calendar and join us for a flight to remember!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/j80vHH8s27iBWCbbXNruZYYGQfAk0nZ5QmJOsqTA.jpg"
-  },
-  {
-    "id": 14187,
-    "type": "Event",
-    "name": "Visit Cancun",
-    "link": "https://my.vatsim.net/events/visit-cancun-14",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "MCO",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "MMUN"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-09T19:00:00.000000Z",
-    "end_time": "2025-02-09T22:00:00.000000Z",
-    "short_description": "Join \"Visit Cancun\"! Cancun airport (MMUN) will be fully staffed every two Sundays at 13:00 CST / 19:00 UTC. Everyone welcome! Hosted by VATMEX.",
-    "description": "Get ready for a unique flying experience with \"Visit Cancun\"! Every two Sundays, Cancun airport (MMUN) will be fully staffed, providing a realistic and professional air traffic control experience. We start at 13:00 CST / 19:00 UTC. Don't miss out and join this amazing event! Everyone is welcome to fly with us! Hosted by VATMEX.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/ejgXVXQ5CuXgk8c0VW5IRoDCMcdZncFCsB1bQxX7.jpg"
-  },
-  {
-    "id": 14089,
-    "type": "Event",
-    "name": "🪇 Carnival Preparations | San Fernando - Gualeguaychú",
-    "link": "https://my.vatsim.net/events/carnival-preparations-san-fernando-gualeguaychu",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "SAM",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "SADF"
-      },
-      {
-        "icao": "SAAG"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-09T20:00:00.000000Z",
-    "end_time": "2025-02-09T23:00:00.000000Z",
-    "short_description": "✈️ VATSIM Argentina invites you to link San Fernando and Gualeguaychú next Sunday, February 9th. We´ll be waiting for you, don´t miss it!",
-    "description": "🪇 Carnival Preparations | San Fernando - Gualeguaychú\r\n\r\n✈️ VATSIM Argentina invites you to link San Fernando and Gualeguaychú next Sunday, February 9th. We´ll be waiting for you, don´t miss it!\r\n\r\n🗓 Sunday, February 9th de 20:00z - 23:00z\r\n📍 SAEF_CTR | BAIRES_CTR | And much more!\r\n\r\n🗄 Find more information on our social media.\r\nhttps://argentina.vatsur.org/",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/5bLmvdYLCZtP6yMaQpovgmS3zNVyqHBnad3uc0Gh.jpg"
-  },
-  {
-    "id": 14143,
-    "type": "Event",
-    "name": "AMAZON - CARIBBEAN GATEWAY",
-    "link": "https://my.vatsim.net/events/amazon-caribbean-gateway",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "BRZ",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      },
-      {
-        "region": "AMAS",
-        "division": "SAM",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "SVMI"
-      },
-      {
-        "icao": "SBEG"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "SVMI",
-        "arrival": "SBEG",
-        "route": "OSMAR2 W20 CBC UM417 VAGAN UZ6 KIGER SEMLA1A"
-      },
-      {
-        "departure": "SBEG",
-        "arrival": "SVMI",
-        "route": "ROPAB1A ARVUM UM402 ANBIX UZ24 POVLA UL304 CBC NETSI1"
-      }
-    ],
-    "start_time": "2025-02-09T20:00:00.000000Z",
-    "end_time": "2025-02-09T23:00:00.000000Z",
-    "short_description": "The Amazon and the blue Caribbean seas await!  Fly the 'Amazon - Caribbean Gateway' on Feb 9th, 2000Z-2300Z, connecting Manaus (SBEG) and Maiquetía (SVMI). Join VATBRZ & VATVEN in celebrating Brazil and Venezuela's beauty, culture, and nature!",
-    "description": "The Amazon rainforest and the blue Caribbean seas await you on an incredible flight connecting Manaus (SBEG) and Maiquetía (SVMI)!  Join the 'Amazon - Caribbean Gateway' event on February 9th, from 2000Z to 2300Z, brought to you by VATBRZ and VATVEN. Celebrate the vibrant cultures, stunning landscapes, and rich nature of Brazil and Venezuela as you fly both directions across these breathtaking regions. Don’t miss this amazing journey!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/Bbaa6H0qkJuQteOtcLj1tkRoW8DJtL7bzc2EUs65.png"
-  },
-  {
-    "id": 13988,
-    "type": "Event",
-    "name": "Havana Sunday Service",
-    "link": "https://my.vatsim.net/events/havana-sunday-service-171",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAR",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "MUHA"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-09T20:00:00.000000Z",
-    "end_time": "2025-02-09T23:00:00.000000Z",
-    "short_description": "Havana Sunday Service",
-    "description": "Every Sunday between 20:00z and 23:00z, don't miss the SUNDAY SERVICE, where there will be ATC coverage in Havana's airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean. Looking forward to seeing you this Sunday!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/CAaMOZxDMfwoGcKM70Se2URVvMRFZwTvk9drDump.png"
-  },
-  {
-    "id": 14151,
-    "type": "Event",
-    "name": "West Coast Weekends!",
-    "link": "https://my.vatsim.net/events/west-coast-weekends-40",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAN",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "CYVR"
-      },
-      {
-        "icao": "CYYJ"
-      },
-      {
-        "icao": "CYLW"
-      },
-      {
-        "icao": "CYXS"
-      },
-      {
-        "icao": "CYCD"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-09T21:00:00.000000Z",
-    "end_time": "2025-02-09T23:59:00.000000Z",
-    "short_description": "New Year New Time! Joins us over the West Coast for your favorite Sunday evening... sorry, afternoon! Yes indeed, Vancouver FIR's Weekly event, **West Coast Weekends are now on Sunday afternoon**! Join us over the West Coast for a nice FIR staff up starting at 1300 local or 2100z",
-    "description": "New Year New Time! Joins us over the West Coast for your favorite Sunday evening... sorry, afternoon! Yes indeed, Vancouver FIR's Weekly event, **West Coast Weekends are now on Sunday afternoon**! Join us over the West Coast for a nice FIR staff up starting at 1300 local or 2100z!\r\n\r\nJoins us over the West Coast for Vancouver FIR's weekly event! **Every Sunday** starting at 1300  local or **2100z**,  fly around the FIR and discover the best the North American northern West Coast has to offer! Take your airliner to or from one of the many airports within or neighboring the FIR, or bring your very own little prop plane and fly between tall mountain peaks. From wired RNAV approaches of northern airports to terrible weather, passing by Flight Service Stations (FSS) and uncontrolled fields, the Vancouver FIR will have enough to conclude your weekend in beauty every week.\r\n\r\nSee you Sunday night!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/kwcfoavEAO1wwtFb4ONmUHahm8cWUHL3GP5JuEQl.png"
-  },
-  {
-    "id": 14196,
-    "type": "Event",
-    "name": "Milk Run Monday",
-    "link": "https://my.vatsim.net/events/milk-run-monday-48",
-    "organisers": [
-      {
-        "region": "APAC",
-        "division": "PAC",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "YSSY"
-      },
-      {
-        "icao": "YMML"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "YSSY",
-        "arrival": "YMML",
-        "route": "WOL H65 LEECE Q29 LIZZI"
-      },
-      {
-        "departure": "YMML",
-        "arrival": "YSSY",
-        "route": "DOSEL Y59 RIVET"
-      }
-    ],
-    "start_time": "2025-02-10T07:00:00.000000Z",
-    "end_time": "2025-02-10T11:00:00.000000Z",
-    "short_description": "By far VATPACs most popular of all the weekly events, on any given Monday you'll find the famous \"J-Curve\" between Melbourne and Sydney well serviced by both pilots and ATC.",
-    "description": "Every Monday between 07z-11z you can expect full ATC services between Melbourne YMML and Sydney YSSY - commonly known as the Milk Run in Australia.\r\n\r\n**Pilot Briefing**\r\n\r\nWe recommend new and experienced pilots alike watch the [Milk Run Monday Pilot Briefing Video](https://www.youtube.com/watch?v=iNOThIn8Vc8) before the flying in the weekly event to prepare yourself for the frenetic four hours.\r\n\r\nThe video includes explanations of:\r\n\r\n* Connecting, flight planning, pre-flight, and receiving an airways clearance via voice/PDC\r\n* Compliance with Towbar Disconnect Point (TDP) assignments at Melbourne (YMML) during push back\r\n* En-route sequencing expectations and examples\r\n* ODALE re-routes inbound Sydney (YSSY)\r\n* Compliance with specific STAR procedures\r\n* Independent Visual Approaches at Sydney (YSSY)\r\n* Executing go-arounds",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/2dRuHOka4vHO1Y8ClnstPVlD9omOWO9tY2ksrQDh.png"
-  },
-  {
-    "id": 13729,
-    "type": "Event",
-    "name": "Bergen Monday",
-    "link": "https://my.vatsim.net/events/bergen-monday-36",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "ENBR"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-10T17:30:00.000000Z",
-    "end_time": "2025-02-10T21:00:00.000000Z",
-    "short_description": "Tired of flying to Oslo? We are now introducing our good old Bergen Monday!\r\nJoin us every second Monday from 17:30z to 21:00z. There will be full ATC service flying in and out of Bergen, Flesland. (ENBR)",
-    "description": "Tired of flying to Oslo? We are now introducing our good old **Bergen Monday!**\r\nJoin us **every second Monday** from 17:30z to 21:00z. There will be full ATC service flying in and out of **Bergen, Flesland. (ENBR)**\r\n\r\n\r\nMake sure to bring your chart and we will see you there!\r\n\r\n\r\n\r\n[Check ATC booking](https://vatsim-scandinavia.org/)\r\n\r\n\r\n[Airport briefing - ENBR](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/enbr-bergen-flesland) \r\n\r\n\r\n[Charts - Avinor](https://avinor.no/en/ais/aipnorway/)\r\n\r\n[Pilot Briefing](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/general-recommendations)\r\n\r\n[Sceneries](https://wiki.vatsim-scandinavia.org/link/391#bkmrk-enbr-%7C-bergen-flesla)\r\n\r\n*Don't know where to fly from or to, check out:*\r\n[Where2Fly](https://where2fly.today/top)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/p1TPZOGG8r4sg3HECxgHcUmSyJ6YZX98c89wYmOj.png"
-  },
-  {
-    "id": 14135,
-    "type": "Event",
-    "name": "Turn Around Budapest",
-    "link": "https://my.vatsim.net/events/turn-around-budapest-186",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LHBP"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-10T18:00:00.000000Z",
-    "end_time": "2025-02-10T21:00:00.000000Z",
-    "short_description": "We kindly invite every pilot to Turn around Budapest on Mondays - a weekly event featuring Full ATC coverage over the Hungarian airspace.",
-    "description": "From 18z until 21z you can expect full coverage in the Hungarian airspace, including LHBP - Budapest, LHDC - Debrecen and LHSM - Sármellék/Hévíz-Balaton.\r\nGrab a cup of tea or some snacks and plan for a great evening in the Budapest FIR.\r\n\r\n[Briefing Charts](http://vacchun.hu/for-pilots/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/6NwrVYakj489qnP8YZW4EQiuJ40svTvQmGIw4sPB.png"
-  },
-  {
-    "id": 14156,
-    "type": "Event",
-    "name": "Vectors to Copenhagen",
-    "link": "https://my.vatsim.net/events/vectors-to-copenhagen-199",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EKCH"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-10T18:00:00.000000Z",
-    "end_time": "2025-02-10T21:00:00.000000Z",
-    "short_description": "VATSIM Scandinavia invites you to \"Vectors to Copenhagen\"! From 18z to 21z, enjoy three hours of full ATC staffing as you fly into Denmark's capital.",
-    "description": "VATSIM Scandinavia invites you to \"Vectors to Copenhagen\"! From 18z to 21z, enjoy three hours of full ATC staffing as you fly into Denmark's capital. \r\nArrive early for a smooth landing or depart Copenhagen to explore Europe. Prepare for heavy traffic as the event progresses!\r\n\r\nEnsure your charts are in check, dust off your aircraft from the hangar, and mark your presence at this electrifying event. We look forward to seeing you in the virtual skies!\r\n\r\n\r\n![](https://i.imgur.com/JuzEDZU.png[/img) [BRIEFINGS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings)\r\n\r\n![](https://i.imgur.com/00xA1nh.png[/img) [CHARTS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts)\r\n\r\n![](https://i.imgur.com/loitXCT.png[/img) [ATC BOOKINGS]( https://vatsim-scandinavia.org/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/xiyUjyD2ZvaGKjgpt0gV4IdWocX43Nul7ZhXbmLT.png"
-  },
-  {
-    "id": 14264,
-    "type": "Event",
-    "name": "EDDN – Nürnberg Montag",
-    "link": "https://my.vatsim.net/events/eddn-nuernberg-montag-217",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDN"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-10T18:30:00.000000Z",
-    "end_time": "2025-02-10T21:30:00.000000Z",
-    "short_description": "The week has just started for most of us so it's a good time to not over-do it and refresh ourselves right away with a nice evening online as our crew at Nuremberg, EDDN is waiting for you like every week.",
-    "description": "The week has just started for most of us so it's a good time to not over-do it and refresh ourselves right away with a nice evening online as our crew at Nuremberg, EDDN is waiting for you like every week. It's always a great mixture of mainly holiday-bound mid-range airliners, VFR traffic buzzing through the CTR, a bunch of cargo traffic and business as well as medical flights in smaller jets and props. Not to forget the regular military transports in larger airliners for the close-by Grafenwoehr training area. Pick up your charts, find an IFR route that suits you or just jump into your favorite flying lawnmower and explore the beautiful Franconian countryside with its tons of small airfields to choose from.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/FdFAgOCbtxROhIKUHvV24clu4haEWh2On8tGciUy.png"
-  },
-  {
-    "id": 14043,
-    "type": "Event",
-    "name": "Düsseldorf Monday",
-    "link": "https://my.vatsim.net/events/duesseldorf-monday-154",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDL"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-10T19:00:00.000000Z",
-    "end_time": "2025-02-10T21:00:00.000000Z",
-    "short_description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.",
-    "description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.\r\nRegardless if you want to explore the beautiful Rhineland or the Ruhr area or if you want to start a long haul to the other side of the globe - we are looking forward to seeing you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/OWBUxCcSEnaidvbfR9SrWStlCFnG1wV1jlsZlbEv.png"
-  },
-  {
-    "id": 14199,
-    "type": "Event",
-    "name": "Moncton Monday",
-    "link": "https://my.vatsim.net/events/moncton-monday-83",
+    "name": "Moncton Mondays",
+    "link": "https://my.vatsim.net/events/moncton-mondays-60",
     "organisers": [
       {
         "region": "AMAS",
@@ -1952,12 +15,6 @@ export const vatsimExampleEvents = [
     "airports": [
       {
         "icao": "CYHZ"
-      },
-      {
-        "icao": "CYQM"
-      },
-      {
-        "icao": "CYQX"
       },
       {
         "icao": "CYYT"
@@ -1966,52 +23,71 @@ export const vatsimExampleEvents = [
         "icao": "CYYR"
       },
       {
-        "icao": "CYFC"
-      },
-      {
-        "icao": "CYYG"
-      },
-      {
-        "icao": "CYDF"
+        "icao": "CYQM"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-10T23:00:00.000000Z",
-    "end_time": "2025-02-11T03:00:00.000000Z",
-    "short_description": "Come out and fly in VATCAN's longest running event! Servicing Atlantic Canadian Airports including CYHZ, CYQM, CYQX, CYYT, CYYR, CYFC, CYDF, CYYG from 2300-0300Z.",
-    "description": "Moncton Monday is VATCAN’s longest running weekly event, providing full-coverage ATC every Monday night, beginning at 23h00z, encompassing over six terminal controlled airports, and dozens of smaller fields.\r\n\r\nEach Monday, airports including Halifax (CYHZ), Moncton (CYQM), St. John’s (CYYT), Gander (CYQX), CFB Goose Bay (CYYR), Fredericton (CYFC), Charlottetown (CYYG), and Deer Lake (CYDF)  welcome in aircraft from all over the world, enjoying the famous Atlantic Canadian hospitality everyone has come to know.\r\n\r\nAll kinds of traffic, whether VFR or IFR, airplane or helicopter, are welcome and pilots of all skill levels are invited.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/psgWESwLWvvNl8Fyok6wpsL1R0wfBvAeCoj2qwVW.jpg"
+    "start_time": "2026-03-02T23:00:00.000000Z",
+    "end_time": "2026-03-03T03:00:00.000000Z",
+    "short_description": "Come on out and participate in VATSIM North America's longest running weekly event!  Servicing Atlantic Canada airspace, airports include CYHZ, CYQM, CYFC, CYYT, CYQX, CYYR, CYDF & CYYG. Starting 23z to 03z.",
+    "description": "**Moncton Mondays** is VATNA's longest running weekly event! **CZQM/QX** provides full coverage ATC every Monday evening, beginning at 2300Z, encompassing over six terminal zones and dozens of smaller fields.\n\nEach Monday airports including Halifax Standfield International(**CYHZ**), Greater Moncton Roméo LeBlanc International(**CYQM**), St. John's International(**CYYT**), Gander International(**CYQX**), Fredericton International(**CYFC**), Goose Bay(**CYYR**), Charlottetown(**CYYG**) and Deer Lake Regional(**CYDF**) welcome in aircraft from all over the world, enjoying the famous Atlantic Canadian hospitality that we are known for.\n\nPilots of all experience levels are encouraged to participate; IFR or VFR, fixed wing or rotary, we welcome you to our event.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KEW7A7XCQP6XX8KX5FV84C7Q.jpg"
   },
   {
-    "id": 14263,
-    "type": "Controller Examination",
-    "name": "[CYHZ_TWR] | S2 Exam",
-    "link": "https://my.vatsim.net/events/cyhz-twr-s2-exam-19",
+    "id": 18563,
+    "type": "Event",
+    "name": "Monday Night at Metro",
+    "link": "https://my.vatsim.net/events/monday-night-at-metro",
     "organisers": [
       {
         "region": "AMAS",
-        "division": "CAN",
+        "division": "USA",
         "subdivision": null,
         "organised_by_vatsim": false
       }
     ],
     "airports": [
       {
-        "icao": "CYHZ"
+        "icao": "KDTW"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-10T23:00:00.000000Z",
-    "end_time": "2025-02-11T01:00:00.000000Z",
-    "short_description": "Come on out Monday, February 10 and help out Keegan McKim go for his S2 rating!",
-    "description": "CZQM will be holding an S2 controller examination for Keegan McKim on February 10th, from 2300-0100z. Keegan will be going for his rating on CYHZ_TWR, so come on out and help him pass! Good luck Keegan!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/mlTcnYyhI5mjjg3T5dzkhLA0nI7BiuD7aRr0VQ9J.jpg"
+    "start_time": "2026-03-02T23:59:00.000000Z",
+    "end_time": "2026-03-03T03:00:00.000000Z",
+    "short_description": "Join us at Detroit Metropolitan Wayne County Airport (KDTW), one of the Midwest’s premier international gateways and a major hub for Delta Air Lines.",
+    "description": "Join us at Detroit Metropolitan Wayne County Airport (KDTW), one of the Midwest’s premier international gateways and a major hub for Delta Air Lines, featuring six runways designed for high-volume operations. Located within Cleveland Center (ZOB) airspace, DTW offers a perfect mix of heavy international departures, busy domestic connections, regional jet traffic, and cargo operations. ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KH9VGSYCY44YGV6F8JJ63J0T.png"
   },
   {
-    "id": 13862,
+    "id": 18382,
     "type": "Event",
-    "name": "Bremen FIR Evening",
-    "link": "https://my.vatsim.net/events/bremen-fir-evening-5",
+    "name": "Tunis Tuesday",
+    "link": "https://my.vatsim.net/events/tunis-tuesday-12",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "MENA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "DTTA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-03T18:00:00.000000Z",
+    "end_time": "2026-03-03T21:00:00.000000Z",
+    "short_description": "Full ATC coverage every second Tuesday from 18z-21z.\nDepart from Tunis, enjoy scenic routes, and experience North African skies at their best.",
+    "description": "Every second Tuesday, the skies above Tunisia open up for an evening of **full ATC service** from **18z** to **21z**. This is your chance to experience the unique charm of **North African aviation**, where the Mediterranean meets the Sahara.\n\n\nDepart from **Tunis** and head across the Mediterranean to Europe, or enjoy a scenic VFR flight along **Tunisia’s** golden coastline. Whether you’re planning an international hop, a regional connection, or just a relaxed circuit, **Tunis** is the perfect starting point.\n\n\nOur controllers are ready to guide you through every clearance, every handoff, and every approach making sure your flight is as smooth as the **Tunisian skies.**\n\n\nSo file your flight plan, Get the new [GSX Profile](https://flightsim.to/file/98429/dtta-gsx-profile-prealsoft), tune in, and let Tunis Tuesday take your flying to new horizons.\n\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KFX19S53NA33W55Y3RRMN0ET.png"
+  },
+  {
+    "id": 17861,
+    "type": "Event",
+    "name": "BERlin Tuesday",
+    "link": "https://my.vatsim.net/events/berlin-tuesday-149",
     "organisers": [
       {
         "region": "EMEA",
@@ -2023,41 +99,20 @@ export const vatsimExampleEvents = [
     "airports": [
       {
         "icao": "EDDB"
-      },
-      {
-        "icao": "EDDH"
-      },
-      {
-        "icao": "EDDW"
-      },
-      {
-        "icao": "EDDV"
-      },
-      {
-        "icao": "EDAH"
-      },
-      {
-        "icao": "EDXW"
-      },
-      {
-        "icao": "EDVK"
-      },
-      {
-        "icao": "ETNL"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-11T18:30:00.000000Z",
-    "end_time": "2025-02-11T21:00:00.000000Z",
-    "short_description": "Only individual airports in the Bremen FIR are open? Why not all of them? The VATSIM Germany invites you from now on Tuesdays every two weeks between 1830z and 2100z to its Onlineday.",
-    "description": "Only individual airports in the Bremen FIR are open? Why not all of them?\r\nWe will open EDDB, EDDH, EDDW, EDDV as well as other minors like EDAH, EDXW, EDVK and ETNL for you.\r\nVATSIM Germany invites you on Tuesdays every two weeks between 1830z and 2100z to its Onlineday. From a new capital airport to one of the oldest airports in Germany with exciting runway crossings and many unique minors, the FIR EDWW has a lot to offer. Come by, we are looking forward to seeing you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/X86wGuI1wxzTenMHF36twNS2Csp-blue-3001X3gZnLH1Hma.png"
+    "start_time": "2026-03-03T18:30:00.000000Z",
+    "end_time": "2026-03-03T21:00:00.000000Z",
+    "short_description": "Every Tuesday 18:30z–21:00z, EDDB is fully staffed. Enjoy realistic flights—domestic, long-haul, IFR traffic—or VFR sightseeing over Berlin landmarks like Brandenburger Tor, Müggelsee & Spree. Experience the city’s vibe from takeoff to landing! ",
+    "description": "Berlin Weekly – Your Mission in the Capital! \n \nEvery Tuesday evening from 19:30 to 22:00 local time (18:30z–21:00z), the skies over Berlin come to life. During this time, Berlin Brandenburg Airport (EDDB) is fully staffed by controllers, transforming into the virtual hub of Germany’s capital. Whether it’s domestic hops, international long-haul departures, or busy arrival streams, Berlin offers a realistic, high-traffic experience with that unmistakable capital city vibe. \n \nFew places blend contrast like Berlin: from the wide-open landscapes of Brandenburg to the energy of the city center with iconic landmarks like the Brandenburg Gate, Alexanderplatz, and the Reichstag — every flight here becomes something special. While IFR pilots navigate the airport’s busy traffic and complex procedures, VFR flyers are treated to a stunning aerial tour: a low pass over the Victory Column, a sweeping turn over Müggelsee, or a golden-hour cruise along the shimmering River Spree. \n \nBerlin Weekly is your weekly invitation to experience the capital from a whole new angle. With full ATC coverage, dynamic procedures, challenging arrivals and departures, and a city that blends history, culture, and modern life — every Tuesday night brings the true Berlin atmosphere to your cockpit. From first clearance to final touchdown, discover what makes Berlin a destination worth flying, week after week.  ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KCTZKNZ8TTNATQ97FNEE7Z3W.jpg"
   },
   {
-    "id": 14279,
-    "type": "Event",
-    "name": "LIMA OPS",
-    "link": "https://my.vatsim.net/events/lima-ops",
+    "id": 18691,
+    "type": "Controller Examination",
+    "name": "[SUMU_TWR] | S2 Exam",
+    "link": "https://my.vatsim.net/events/sumu-twr-s2-exam-3",
     "organisers": [
       {
         "region": "AMAS",
@@ -2068,46 +123,49 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "SPJC"
+        "icao": "SUMU"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-11T23:00:00.000000Z",
-    "end_time": "2025-02-12T02:00:00.000000Z",
-    "short_description": "Join us for LIMA OPS on Tuesday, February 11! Experience 3 hours of full ATC coverage at SPJC, with skilled controllers guiding your flights in and out of Lima. Whether you're arriving, departing, or transiting, enjoy seamless operations in Peru’s busiest airspace. See you there",
-    "description": "Get ready for LIMA OPS on Tuesday, February 11! For 3 hours, Jorge Chávez International Airport (SPJC) will be fully staffed with active ATC, ensuring a seamless and immersive experience for all pilots flying in, out, or through Lima.\r\n\r\nExpect professional and efficient control as you navigate Peru’s busiest airspace, with skilled controllers handling arrivals, departures, and enroute traffic. Whether you're flying domestic hops, regional flights, or long-haul routes, this is the perfect opportunity to experience smooth and realistic operations in Lima.\r\n\r\nDon’t miss out mark your calendars, file your flight plans, and join us for an exciting evening of non-stop action in LIMA OPS! See you in the skies!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/s3THF0Dngv0VhQgY6guxv4Hag6Sr5bHl2osklMa8.png"
+    "start_time": "2026-03-03T20:00:00.000000Z",
+    "end_time": "2026-03-03T22:00:00.000000Z",
+    "short_description": "FIR Montevideo invites you to Marcel Carpio's CPT S2 at SUMU_TWR!!!\nAll traffic is welcome in Carrasco, don't miss it!!!\n\n03-03-2026 20:00 a 22:00 zulu ",
+    "description": "FIR Montevideo te inviata al CPT S2 de Marcel Carpio en SUMU_TWR !!!\nTodos los traficos son bienvenidos en Carrasco no te lo pierdas !!!\n\n03-03-2026 20:00 a 22:00 zulu\n\nFIR Montevideo invites you to Marcel Carpio's CPT S2 at SUMU_TWR!!!\nAll traffic is welcome in Carrasco, don't miss it!!!\n\n03-03-2026 20:00 a 22:00 zulu\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ65RWXEHQW22BDS7P49M69B.png"
   },
   {
-    "id": 14283,
+    "id": 18532,
     "type": "Event",
-    "name": "Tuesdays in Brasil returns: SBCT",
-    "link": "https://my.vatsim.net/events/tuesdays-in-brasil-returns-sbct",
+    "name": "Vatita Regional Rush: Apulia Edition",
+    "link": "https://my.vatsim.net/events/vatita-regional-rush-apulia-edition",
     "organisers": [
       {
-        "region": "AMAS",
-        "division": "BRZ",
+        "region": "EMEA",
+        "division": "EUD",
         "subdivision": null,
         "organised_by_vatsim": false
       }
     ],
     "airports": [
       {
-        "icao": "SBCT"
+        "icao": "LIBD"
+      },
+      {
+        "icao": "LIBR"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-11T23:00:00.000000Z",
-    "end_time": "2025-02-12T01:00:00.000000Z",
-    "short_description": "Tuesdays in Brasil Returns! After a break, we’re back! Join us on Feb 11 (2300Z-0100Z) for a special edition featuring Curitiba FIR (SBCT)! Enjoy exciting approaches, full ATC, and diverse routes as we kick off 2025 in style. Don’t miss it!",
-    "description": "After a short break at the end of 2024, Tuesdays in Brasil is back, kicking off 2025 with an exciting event in **Curitiba FIR!**\r\n\r\n📅 **Date:** February 11\r\n⏰ **Time:** 2300Z – 0100Z\r\n📍 **Featured Airport:** Afonso Pena International (SBCT)\r\n\r\nTo celebrate the first edition of the year, we're bringing a high-traffic experience at SBCT! Enjoy the thrill of operating in Curitiba’s dynamic airspace, featuring exciting approaches, smooth ATC coordination, and diverse flight options.\r\n\r\n**🔹 What’s special this time?**\r\n✅ **The return of Tuesdays in Brasil** – A long-awaited comeback after our 2024 break!\r\n✅ **Full ATC coverage** – Controllers will be ready to guide you through Curitiba FIR.\r\n✅ **Exciting approaches** – Experience the scenic arrivals into SBCT, including stunning views of Paraná’s landscape.\r\n✅ **Diverse flight options** – Short-haul hops, domestic routes, and international connections.\r\n✅ **Real-world procedures** – Fly with realistic SIDs, STARs, and ATC coordination.\r\n\r\n**About Tuesdays in Brasil:** Every Tuesday, we bring you to a different FIR in Brazil, exploring its unique airspace with engaging routes and full ATC coverage. This special comeback edition marks the start of an exciting 2025!\r\n\r\n🛫 Ready to take off? Invite your friends, plan your flights, and join us as we restart the journey across Brazilian skies!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/iTUOkatQXGDe9GfPqgkTNLVUT1qqfLFvykWdKowf.png"
+    "start_time": "2026-03-03T20:00:00.000000Z",
+    "end_time": "2026-03-03T22:00:00.000000Z",
+    "short_description": "Join VATITA Regional Rush on the 3rd of March, 20-22z, with full ATC at LIBD and LIBR. Short hops, scenic routes, and busy skies await - experience the busy airspace of Apulia like never before!",
+    "description": "The **Regional Rush** continues — welcome to the **Apulia Edition**! On the **3rd of March, 20-22z**, fly with full ATC at **LIBD (Bari)** and **LIBR (Brindisi)**. Navigate the region's busy airspace into Bari's bustling tourist hub or Brindisi's coastal gateway. Whether in a turboprop, regional jet, narrow-body, or business jet, experience short rotations, stunning landscapes, and the unique challenge of busy regional operations. A perfect evening for sharpening your skills and enjoying the vibrant atmosphere of a lively Italian FIR.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KH4HYN1BZJV9RHR8SPQK606Z.png"
   },
   {
-    "id": 13981,
+    "id": 18707,
     "type": "Event",
     "name": "Northern Lights Tuesday",
-    "link": "https://my.vatsim.net/events/northern-lights-tuesday-15",
+    "link": "https://my.vatsim.net/events/northern-lights-tuesday-64",
     "organisers": [
       {
         "region": "AMAS",
@@ -2118,9 +176,6 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "CYYC"
-      },
-      {
         "icao": "CYEG"
       },
       {
@@ -2128,48 +183,48 @@ export const vatsimExampleEvents = [
       },
       {
         "icao": "CYZF"
+      },
+      {
+        "icao": "CYYC"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-12T00:00:00.000000Z",
-    "end_time": "2025-02-12T04:00:00.000000Z",
-    "short_description": "Welcome to Northern Lights Tuesdays!! Every Tuesday, fly between Edmonton (CYEG), Ft. McMurray (CYMM) or Yellowknife (CYZF). Both VFR and IFR are encouraged. Full ATC for airfields in the Edmonton FIR from 1700 - 2100 MT.",
-    "description": "Get more info on the event at [https://edmontonfir.ca/events/northern-lights-tuesday-2022-04-27](https://edmontonfir.ca/events/northern-lights-tuesday-2022-04-27) \r\n\r\n(Fun Fact: our first ever Northern Lights Tuesday was 27 Apr 22 and we have maintained the same event every week since then)\r\n\r\nWe offer various challenge experiences for all pilots:\r\n\r\nEasy Experiences: Flights between our minors (CYMM and CYZF) are great for beginners and let you experience basic ground ops, basic Standard Instrument Departures (SIDs) and basic runway approaches. VFR flights and circuits around CYMM and CYZF are great experiences as well. (plan 1 - 3 hr flights)\r\n\r\nModerate Experiences: Flights between our minors and our majors (i.e. CYMM and CYYC or CYEG and CYZF) step up the challenge and introduce more complicated ground ops and Standard Terminal Arrival Routes (STARs) procedures. (plan 1.5 - 2.5 hrs one way)\r\n\r\nAdvanced Experience: Edmonton FIR uniquely offers you two majors and the ultimate challenge. Flight between CYYC and CYEG and tackle your ground ops, a SID, STAR and approach all within 45 mins flight time... 45 mins assumes a headwind (:p)\r\n\r\nOur event is staffed by volunteers and coverage may vary between weeks.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/qQp5Ycv3KGAyYnZ3djWO5jzXPI0rPvgH1iKYILf4.jpg"
+    "start_time": "2026-03-03T23:59:00.000000Z",
+    "end_time": "2026-03-04T04:00:00.000000Z",
+    "short_description": "Join the Edmonton FIR as we light up the north!",
+    "description": "Get more info on the event at https://edmontonfir.ca/events/northern-lights-tuesday\n\n(Fun Fact: our first ever Northern Lights Tuesday was 27 Apr 22 and we have maintained the same event every week since then)\n\nWe offer various challenge experiences for all pilots:\n\nEasy Experiences: Flights between our minors (CYMM and CYZF) are great for beginners and let you experience basic ground ops, basic Standard Instrument Departures (SIDs) and basic runway approaches. VFR flights and circuits around CYMM and CYZF are great experiences as well. (plan 1 - 3 hr flights)\n\nModerate Experiences: Flights between our minors and our majors (i.e. CYMM and CYYC or CYEG and CYZF) step up the challenge and introduce more complicated ground ops and Standard Terminal Arrival Routes (STARs) procedures. (plan 1.5 - 2.5 hrs one way)\n\nAdvanced Experience: Edmonton FIR uniquely offers you two majors and the ultimate challenge. Flight between CYYC and CYEG and tackle your ground ops, a SID, STAR and approach all within 45 mins flight time... 45 mins assumes a headwind (:p)\n\nOur event is staffed by volunteers and coverage may vary between weeks.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ8VA3HRHVTF56TZK4C9CF53.jpg"
   },
   {
-    "id": 14247,
+    "id": 18482,
     "type": "Event",
-    "name": "TRACON Tuesdays: Monterey Madness",
-    "link": "https://my.vatsim.net/events/tracon-tuesdays-monterey-madness",
+    "name": "Kosice Wednesday",
+    "link": "https://my.vatsim.net/events/kosice-wednesday-35",
     "organisers": [
       {
-        "region": "AMAS",
-        "division": "USA",
+        "region": "EMEA",
+        "division": "EUD",
         "subdivision": null,
         "organised_by_vatsim": false
       }
     ],
     "airports": [
       {
-        "icao": "KMRY"
-      },
-      {
-        "icao": "KSNS"
+        "icao": "LZKZ"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-12T01:00:00.000000Z",
-    "end_time": "2025-02-12T04:00:00.000000Z",
-    "short_description": "Airports: MRY, SNS\r\nDate/Time: February 11, 2025, 5pm-8pm PT\r\nDate/Time: February 12, 2025, 0100z-0400z",
-    "description": "Airports: MRY, SNS\r\nDate/Time: February 11, 2025, 5pm-8pm PT\r\nDate/Time: February 12, 2025, 0100z-0400z\r\n\r\nCome fly out with ZOA at our TRACON Tuesday for the month of February, Monterey Madness!! Monterey, California, is a premier flying destination for pilots, offering a diverse range of experiences set against the backdrop of stunning coastal and mountainous landscapes. The region’s primary hub, Monterey Peninsula Airport (MRY), provides smooth approaches and easy access to the picturesque Monterey Bay. From here, pilots can enjoy scenic flights along the coast or head inland to explore the rolling hills and valleys. With its controlled airspace and favorable weather, MRY is a perfect base for both casual and cross-country flights.\r\n\r\n\r\nJust to the east, Salinas Municipal Airport (SNS) offers a more relaxed atmosphere, ideal for pilots seeking a quieter, less congested airport. From there, pilots can take in panoramic views of the Salinas Valley or navigate the rugged terrain of the nearby Santa Lucia Mountains. The proximity of SNS to MRY also allows for quick, scenic flights up and down the coast.\r\n\r\nFor those seeking more of an adventure, pilots can head over to the small but challenging airports of Carmel Valley (KCVS) and King City (3O4), where they’ll find tighter approaches and more complex terrain, perfect for honing precision flying skills. These airfields offer a true test for pilots while still providing remarkable vistas of the surrounding countryside.\r\n\r\nWe can't wait to see you there!!!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/uTY1in79QeaFWeebl1lJcIyt73D8OuTkj5teDkZa.png"
+    "start_time": "2026-03-04T18:00:00.000000Z",
+    "end_time": "2026-03-04T21:00:00.000000Z",
+    "short_description": "vACC Slovak Republic invites you to an our Weekly Košice Wednesday, From 18 to 21 UTC. You can look forward to full ATC coverage at Košice (LZKZ).",
+    "description": "**vACC Slovak Republic** invites you to an our **Weekly Košice Wednesday**, **From 18 to 21 UTC**. You can look forward to **full ATC coverage at Košice (LZKZ)**.\n\n-Airline Partner [Sw Virtual](http://sw-virtual.eu/)\n\n-[For sceneries and charts, visit](http://vacc-slovakia.sk/) \n\nSee you there!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGNB2FTB957GK8Y5CTTEHXW2.png"
   },
   {
-    "id": 13324,
+    "id": 18106,
     "type": "Event",
     "name": "Czech Online Day",
-    "link": "https://my.vatsim.net/events/czech-online-day-192",
+    "link": "https://my.vatsim.net/events/czech-online-day-226",
     "organisers": [
       {
         "region": "EMEA",
@@ -2184,79 +239,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-12T18:00:00.000000Z",
-    "end_time": "2025-02-12T21:00:00.000000Z",
-    "short_description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/jBEn3Sxdn8KQ5nAKnHxv9vYEFekgabbJEIyMMAq0.png"
+    "start_time": "2026-03-04T18:00:00.000000Z",
+    "end_time": "2026-03-04T21:00:00.000000Z",
+    "short_description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC. You can look forward to full ATC coverage at Prague (LKPR).",
+    "description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC. You can look forward to full ATC coverage at Prague (LKPR).\n\nMake sure to check our pilot briefing for LKPR: vats.im/lkpr",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KE4GED5F6DG0DBQC88BGC0MT.png"
   },
   {
-    "id": 14216,
-    "type": "Controller Examination",
-    "name": "[LZIB_TWR] | S2 Exam",
-    "link": "https://my.vatsim.net/events/lzib-twr-s2-exam-8",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LZIB"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-12T18:00:00.000000Z",
-    "end_time": "2025-02-12T20:00:00.000000Z",
-    "short_description": "We would like to invite you all to the S2 practical exam of our colleague Daniel Hušák on station Stefanik Tower (LZIB_TWR) in Slovakia, Every VFR/IFR traffic is more than welcome. Wishing Daniel all the best to obtain",
-    "description": "Controller Practical Test coming in!\r\n\r\nWe would like to invite you all to the **S2** practical exam of our colleague **Daniel Hušák** on station **Stefanik Tower** **(LZIB_TWR)** in Slovakia, on the **12th of February**, from **18:00z**. Every VFR/IFR traffic is more than welcome. Wishing Daniel all the best to obtain the **Student S2** rating and become the Tower Controller of the Slovak Republic!\r\n\r\nSee you in there !",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/dz35hwgipo1mlYffAzs7pSJsXVFOHbnjCos96h8S.png"
-  },
-  {
-    "id": 13796,
-    "type": "Event",
-    "name": "Slovak Online Day",
-    "link": "https://my.vatsim.net/events/slovak-online-day-208",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LZIB"
-      },
-      {
-        "icao": "LZPP"
-      },
-      {
-        "icao": "LZZI"
-      },
-      {
-        "icao": "LZTT"
-      },
-      {
-        "icao": "LZKZ"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-12T18:00:00.000000Z",
-    "end_time": "2025-02-12T21:00:00.000000Z",
-    "short_description": "Why not come to Slovakia to have a good Air Traffic Services for your flight in Bratislava FIR? We guarantee you, we won't let you down, all we can do is help! So come to Bratislava FIR to have some fun!",
-    "description": "Why not come to Slovakia to have a good Air Traffic Services for your flight in Bratislava FIR? We guarantee you, we won't let you down, all we can do is help! So come to Bratislava FIR to have some fun!\r\n\r\nAbout Slovak Online Day:\r\n\r\n-Starting event from 18:00z to 21:00z every Wednesday\r\n\r\n-Full ATC coverage in Slovakia -Friendly Slovak controllers will take you safely to your destinations\r\n\r\n-Airline Partner Sw Virtual [https://sw-virtual.eu/](http://sw-virtual.eu/)\r\n\r\nFor sceneries and charts, visit [http://vacc-slovakia.sk/](http://vacc-slovakia.sk/)\r\n\r\nSee you in there !",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/x94K7xjl8LhuAnShfH1gO3ZWDGxwRUjQ8OZXRF5B.png"
-  },
-  {
-    "id": 14293,
+    "id": 18662,
     "type": "Event",
     "name": "vACC Austria Weekly Wednesday",
-    "link": "https://my.vatsim.net/events/vacc-austria-weekly-wednesday-190",
+    "link": "https://my.vatsim.net/events/vacc-austria-weekly-wednesday-239",
     "organisers": [
       {
         "region": "EMEA",
@@ -2271,69 +264,20 @@ export const vatsimExampleEvents = [
       },
       {
         "icao": "LOWI"
-      },
-      {
-        "icao": "LOWG"
-      },
-      {
-        "icao": "LOWK"
-      },
-      {
-        "icao": "LOWL"
-      },
-      {
-        "icao": "LOWS"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-12T18:30:00.000000Z",
-    "end_time": "2025-02-12T21:30:00.000000Z",
-    "short_description": "Weekly Wednesday - every Wednesday - 1830-2130z - FULL ATC in Austria",
-    "description": "Enjoy extended coverage of FULL ATC across the entire country. Take your favourite aircraft out of the hanger for a spin to our majors Vienna (LOWW) and/or the infamous Innsbruck Airport (LOWI). Alternatively enjoy a flight to our breath-taking minors: Salzburg (LOWS), Graz (LOWG), Klagenfurt (LOWK) or Linz (LOWL). Of course, we are providing full CPDLC and PDC service along the way!Take a break from your busy schedule and enjoy an evening with 3 hours of guaranteed ATC-service \"as real as it gets\"! We are very excited to welcome you to one of our airports!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/UZfTNNNDLIownXQ5H2S1XhxQwcvVVuB80mrXSVBf.jpg"
+    "start_time": "2026-03-04T18:30:00.000000Z",
+    "end_time": "2026-03-04T21:30:00.000000Z",
+    "short_description": "Enjoy extended full ATC coverage across Austria during our Weekly Wednesday!",
+    "description": "Enjoy extended full ATC coverage across Austria during our Weekly Wednesday. Fly into our major hubs Vienna (LOWW) and Innsbruck (LOWI) or explore the country’s regional airports: all supported by professional ATC service, including CPDLC and PDC where available.\n\nFrom short regional hops to complex alpine approaches, enjoy three hours of high-quality ATC service bringing Austrian airspace to life!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ3N3240EQP4NR535CEP2RSB.png"
   },
   {
-    "id": 14238,
-    "type": "Controller Examination",
-    "name": "[EKDK_CTR] | C1 Exam",
-    "link": "https://my.vatsim.net/events/ekdk-ctr-c1-exam-12",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EKCH"
-      },
-      {
-        "icao": "EKBI"
-      },
-      {
-        "icao": "EKRK"
-      },
-      {
-        "icao": "EKYT"
-      },
-      {
-        "icao": "EKSB"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-12T19:00:00.000000Z",
-    "end_time": "2025-02-12T21:00:00.000000Z",
-    "short_description": "Hi everyone!\r\n\r\nWe warmly welcome you to Copenhagen on the 12th of February from 19-21z . Mark is happy to provide air traffic services for your flight in order to achieve his C1 rating.",
-    "description": "Hi everyone!\r\n\r\nWe warmly welcome you to Copenhagen on the 12th of February from 19-21z . Mark is happy to provide air traffic services for your flight in order to achieve his C1 rating.\r\n\r\nBoth IFR and VFR are welcome - Come join the party in Copenhagen.\r\n\r\n[Briefings and charts here !](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/jf84tfJuthQI2bXPLw05tOH3aVinGsakKXlQNSzE.png"
-  },
-  {
-    "id": 14054,
+    "id": 18486,
     "type": "Event",
     "name": "Cologne Wednesday",
-    "link": "https://my.vatsim.net/events/cologne-wednesday-55",
+    "link": "https://my.vatsim.net/events/cologne-wednesday-110",
     "organisers": [
       {
         "region": "EMEA",
@@ -2348,42 +292,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-12T19:00:00.000000Z",
-    "end_time": "2025-02-12T21:00:00.000000Z",
-    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland.",
-    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. \r\nHowever, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\r\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/wz8oTSsXe8wPTUHtdYzxiMkCjBxzxm6jdbIGZdUd.png"
+    "start_time": "2026-03-04T19:00:00.000000Z",
+    "end_time": "2026-03-04T21:00:00.000000Z",
+    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \nEnjoy the beautiful scenery and the Rhineland.",
+    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! Enjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. However, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\n\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGPDBHCHX4APAWR51CZ0XPT2.png"
   },
   {
-    "id": 13904,
-    "type": "Event",
-    "name": "Linate Nights",
-    "link": "https://my.vatsim.net/events/linate-nights-2",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LIML"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-12T20:00:00.000000Z",
-    "end_time": "2025-02-12T22:00:00.000000Z",
-    "short_description": "Dear pilots, VATITA is welcoming you all to fly in Milano Linate (LIML). Whether you are flying with a bizjet or a famous flag carrier, our ATCOs will conduct you safely out or in this city single runway airport. We are waiting for you!",
-    "description": "Dear Pilots, VATITA is delighted to welcome you all to **Milano Linate** Airport! Whether you're arriving in style with a business jet or operating a renowned flag carrier, this iconic single-runway airport is ready for you. \r\n\r\nFrom departure clearances to smooth landings, we’re here to make your experience exceptional. \r\n\r\nFile your flight plans, and join us in **Milano Linate (LIML)**. We’re waiting for you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/xltGDjQGvR4l4xoYBokdCnPBEcJklPxvKZvGGLkN.png"
-  },
-  {
-    "id": 14140,
+    "id": 18687,
     "type": "Event",
     "name": "Montréal Wednesdays! / Mercredis Montréal!",
-    "link": "https://my.vatsim.net/events/montreal-wednesdays-mercredis-montreal-34",
+    "link": "https://my.vatsim.net/events/montreal-wednesdays-mercredis-montreal-80",
     "organisers": [
       {
         "region": "AMAS",
@@ -2404,67 +323,70 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-12T23:59:00.000000Z",
-    "end_time": "2025-02-13T03:00:00.000000Z",
-    "short_description": "Montréal Wednesdays! Each week, come experience enhanced ATC coverage in the Montréal FIR, from 18:59L-22:00L (23:59-03:00Z).\r\n\r\nMercredis Montréal! Chaque semaine, venez profiter d'une couverture ATC accrue dans la FIR de Montréal, de 18:59L-22:00L (23:59-03:00Z).",
-    "description": "# **Montréal Wednesdays!**\r\n\r\nEach week, come experience enhanced ATC coverage in the Montréal FIR, from **18:59L-22:00L (23:59-03:00Z)**. \r\n\r\nLooking forward to seeing many of you then!\r\n\r\n-----\r\n\r\n# **Mercredis Montréal!**\r\n\r\nChaque semaine, venez profiter d'une couverture ATC accrue dans la FIR de Montréal, de **18:59L-22:00L (23:59-03:00Z)**.\r\n\r\nAu plaisir de vous y voir en grand nombre!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/Fnz973GqxPCtpdmNvSbIsK7PpjUoaKJDxSw7UYbe.png"
+    "start_time": "2026-03-04T23:59:00.000000Z",
+    "end_time": "2026-03-05T03:00:00.000000Z",
+    "short_description": "Montréal Wednesdays! Each week, come experience enhanced ATC coverage in the Montréal FIR, from 18:59L-22:00L (23:59Z-03:00Z). Looking forward to seeing many of you then!",
+    "description": "# **Montréal Wednesdays!**\nEach week, come experience enhanced ATC coverage in the Montréal FIR, from **18:59L - 22:00L (23:59Z - 03:00Z)**.\n\nLooking forward to seeing many of you then!\n\n---\n\n# **Mercredis Montréal!**\nChaque semaine, venez profiter d'une couverture ATC accrue dans la FIR de Montréal, de **18:59L - 22:00L (23:59 - 03:00Z)**.\n\nAu plaisir de vous y voir en grand nombre!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ60PA120T91R745R7H966F0.png"
   },
   {
-    "id": 14098,
-    "type": "Event",
-    "name": "Minsk Online Day",
-    "link": "https://my.vatsim.net/events/minsk-online-day-10",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "RUS",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "UMMS"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-13T16:00:00.000000Z",
-    "end_time": "2025-02-13T20:00:00.000000Z",
-    "short_description": "We are pleased to invite you to our traditional online day this Thursday, 13.02 from 16 to 20z!",
-    "description": "Dear pilots,\r\n\r\nMinsk FIR controllers are happy to invite you to the online day in Belarus! Air traffic control will be provided at Minsk National Airport from 16 to 20 UTC.\r\n\r\nMoscow, Saint-Petersburg and Rostov FIRs will be also online this evening. You can find the most interesting route for you within 1 hour of flight time with full ATC!\r\n\r\nMFS2020 pilots please note default scenery doesn't have new active runway 13L/31R. We strongly recommend to install recommended scenery from: https://vatrus.info/airport/UMMS\r\n\r\nWelcome!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/JtekWEIS4jQJB628bO6wOc0tMTkUjiTbGX3NXXXM.png"
-  },
-  {
-    "id": 13965,
-    "type": "Event",
-    "name": "Cleared to LED",
-    "link": "https://my.vatsim.net/events/cleared-to-led-15",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "RUS",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "ULLI"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-13T16:00:00.000000Z",
-    "end_time": "2025-02-13T20:00:00.000000Z",
-    "short_description": "Pulkovo online day",
-    "description": "Have you ever heard about the northern capital of Russia?\r\n\r\nLocated at 59º57’ North, Saint Petersburg shares its latitude with Oslo in Norway, the southern tip of Greenland and Seward in Alaska. With over 5.5 million inhabitants, it is the largest city this far north. Climatically the city is influenced by both the cold continental tundra of Russia to the east and the balancing effect of the Baltic Sea to the west. The confluence of these two forces creates a humid continental climate of short, warm, humid summers and long, cold winters.\r\n\r\nGet your favorite aircraft ready to experience the busy airspace of Saint Petersburg. Enjoy professional ATC service provided top-down at Pulkovo Airport (ULLI/LED) every even Thursday of the month from 16 to 20 UTC.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/XwE9mxthb5UHLihrGNWZV7kycXc49XsTNvsp-gray-700it4.jpg"
-  },
-  {
-    "id": 14270,
+    "id": 18725,
     "type": "Controller Examination",
-    "name": "[LEPA_APP] | S3 Exam",
-    "link": "https://my.vatsim.net/events/lepa-app-s3-exam-29",
+    "name": "[VTBS_APP] | S3 Exam",
+    "link": "https://my.vatsim.net/events/vtbs-app-s3-exam-9",
+    "organisers": [
+      {
+        "region": "APAC",
+        "division": "SEA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "VTBS"
+      },
+      {
+        "icao": "VTBD"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-05T12:00:00.000000Z",
+    "end_time": "2026-03-05T14:00:00.000000Z",
+    "short_description": "Help Airt attempt his S3 rating by flying from/to Bangkok Suvarnabhumi (VTBS) or Don Mueang (VTBD) during the stated date and time. All IFR and VFR traffic is welcome.\n\nBest of luck, Airt!",
+    "description": "Help Airt attempt his S3 rating by flying from/to Bangkok Suvarnabhumi (VTBS) or Don Mueang (VTBD) during the stated date and time. All IFR and VFR traffic is welcome.\n\nBest of luck, Airt!\n\n---\n\n**Important: New procedures for VTBS since 3 OCT 2024**\n\nPlease be informed that new SID and STAR procedures are in place as of AIRAC 2410 (from 3 OCT 2024), along with runway redesignations. Kindly make sure you have up-to-date navigation data if you are able to do so.\n\nFor more information, please read the pilot briefing which can be accessed [here](https://vats.im/vtbs).\n\n---\n\n##### VTBS - Suvarnabhumi Airport\n* **Pilot briefing**: [Thailand vACC Wiki](https://vats.im/vtbs)\n* Charts: [Thailand AIP](https://aip.caat.or.th/)\n* Scenery: [Thailand vACC - Scenery](https://vacc-tha.org/pilot/scenery)\n\n##### VTBD - Don Mueang Airport\n* **Pilot briefing**: [Thailand vACC Wiki](https://vats.im/vtbd)\n* Charts: [Thailand AIP](https://aip.caat.or.th/)\n* Scenery: [Thailand vACC - Scenery](https://vacc-tha.org/pilot/scenery)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJJD4R69GCNGR4E038A5XKTY.jpg"
+  },
+  {
+    "id": 18704,
+    "type": "Event",
+    "name": "Caucasus Online Day: Baku",
+    "link": "https://my.vatsim.net/events/caucasus-online-day-baku-5",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "RUS",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "UBBB"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-05T16:00:00.000000Z",
+    "end_time": "2026-03-05T19:00:00.000000Z",
+    "short_description": "We are glad to invite you to join our regular Caucasus Online Day!",
+    "description": "Dear friends!\n\nWe are glad to invite you to join our regular Caucasus Online Day!\n\nOn this online day, we will provide ATC throughout our region, but more ATC's will be distributed in one \"Airport of Attraction\". This time it's Baku!\n\nOn Thursday, 05th of March, from 16 to 19z we will be happy to provide your flight with ATC to make it pleasant.\n\nYou can find Baku Sceneries & Charts [here](https://vatrus.info/airport/UBBB)\n\nYou can also find Caucasus ACC in Social Media: [Discord](https://discord.caucasus-acc.ru/)\n\nSee you soon at Baku! This event will be in collaboration with [vAMSYS Nordwind Airlines VA](https://vamsys.io/register/nws) and Russian Airways Group",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ8ECJ5YF22365MQM6VVDSPR.png"
+  },
+  {
+    "id": 18635,
+    "type": "Event",
+    "name": "Spanish Thursdays - Palma",
+    "link": "https://my.vatsim.net/events/spanish-thursdays-palma",
     "organisers": [
       {
         "region": "EMEA",
@@ -2479,17 +401,92 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-13T16:30:00.000000Z",
-    "end_time": "2025-02-13T18:30:00.000000Z",
-    "short_description": "✈️ Join Oussama for Their CPT! 🎓\r\n\r\n 📅 Date: 13rd February\r\n\r\n🕕 Time: 1630z\r\n\r\n📍 Position: Palma Approach (LEPA) Oussama will be controlling LEPA_APP as part of their Controller Practical Test (CPT) to earn their S3. 🌟",
-    "description": "✈️ Join Oussama for Their CPT! 🎓\r\n\r\n📅 Date: 13rd February\r\n\r\n🕕 Time: 1630z\r\n\r\n📍 Position: Palma Approach (LEPA)\r\n\r\nOussama will be controlling LEPA_APP as part of their Controller Practical Test (CPT) to earn their S3. 🌟\r\n\r\nWe invite all pilots, whether IFR ✈️ or VFR 🛩️, to take to the skies and fly to, from, or within LEPA to support Oussama during this important milestone. Let’s make it a busy and memorable session! 🎉",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/0LzVNjyVD1fs9S7amz3gpIx18u927DSKxDLg9o8W.png"
+    "start_time": "2026-03-05T16:00:00.000000Z",
+    "end_time": "2026-03-05T19:00:00.000000Z",
+    "short_description": "VATSIM Spain invites you to Spanish Thursdays - Palma, an event where we will fly and control the skies of the Balearic Islands.",
+    "description": "The gateway to European tourism awaits you! 🌴✈️\n\nVATSIM Spain invites you to Spanish Thursdays – Palma, an event where we will fly and control the skies of the Balearic Islands. We will open full control at Palma de Mallorca Airport (LEPA), one of the airports with the highest seasonal traffic volume in all of Europe.\n\nBetween waves of charter flights, European traffic, and continuous operations, Palma demands speed, precision, and excellent ATC coordination. Its approaches over the sea and intense operational pace make each arrival as demanding as it is spectacular.\n\n* 📅 Date and Time: March 5th | 16z - 19z\n* 🎧 ATC Coverage: Full at LEPA\n* ✨ The Experience: Intense traffic and realistic operations in the heart of the Mediterranean\n\nThe event will focus mainly on arrival traffic at Palma de Mallorca airport, recreating the constant flow characteristic of the island and ensuring a controlled and realistic experience.\n\nFly IFR or VFR and feel the pulse of the Mediterranean! 🌊 Quiet day or flood of arrivals? Palma is your destination 😎",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHVPWWA20APSWJ69Z9MG70JY.png"
   },
   {
-    "id": 14160,
+    "id": 18710,
+    "type": "Event",
+    "name": "Saratov Online Evening",
+    "link": "https://my.vatsim.net/events/saratov-online-evening-3",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "RUS",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "UWSG"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-05T17:00:00.000000Z",
+    "end_time": "2026-03-05T20:00:00.000000Z",
+    "short_description": "This Thursday, March 5, 2026, the Samara FIR of the VATRUS Division invites you to the \"Online Evening in Saratov\" event. We look forward to welcoming you to Gagarin Airport (UWSG), where full air traffic control services will be provided from 17:00 to 20:00 UTC.",
+    "description": "Boys and girls!\n\nThis Thursday, March 5, 2026, the Samara FIR of the VATRUS Division invites you to the \"Online Evening in Saratov\" event. We look forward to welcoming you to Gagarin Airport (UWSG), where full air traffic control services will be provided from 17:00 to 20:00 UTC.\n\nSaratov is a major cultural, economic, and educational center of the Volga region, a city of labor valor, and the center of the Saratov Region. The world's first cosmonaut, Yuri Gagarin, studied and mastered his flying skills in Saratov, after whom Saratov International Airport is named.\n\nOther airports in the Samara FIR will operate under the Samara Control position; lower positions will be connected when possible.\n\nBefore your flight, be sure to familiarize yourself with the latest charts and aeronautical information for the airfield.\n\nThe virtual skies of the Volga region invite you to visit!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJC6KPSGJVACN82BECZYARDC.png"
+  },
+  {
+    "id": 18701,
+    "type": "Controller Examination",
+    "name": "[ESOS_1_CTR] | C1 Exam",
+    "link": "https://my.vatsim.net/events/esos-1-ctr-c1-exam-5",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "ESSA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-05T18:00:00.000000Z",
+    "end_time": "2026-03-05T20:00:00.000000Z",
+    "short_description": "Hi everyone!\n\nWe warmly welcome you to Sweden on Thursday, March 5th, at 18:00z! Alexander is delighted to provide air traffic services for your flight as he works toward his C1 rating. All traffic is welcome, and greatly appreciated.\n\n* Sweden Control\n* 05 Mar 2026 at 18:00z",
+    "description": "Hi everyone!\n\nWe warmly welcome you to Sweden on Thursday, March 5th, at 18:00z! Alexander is delighted to provide air traffic services for your flight as he works toward his C1 rating. All traffic is welcome, and greatly appreciated.\n\n* Sweden Control\n* 05 Mar 2026 at 18:00z\n\n[Pilot Briefing](https://wiki.vatsim-scandinavia.org/books/swedish-airports-charts/chapter/airport-briefings)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ79BPR37MN4JZHM3EM3HT26.jpg"
+  },
+  {
+    "id": 18310,
+    "type": "Event",
+    "name": "Welcome to HEL",
+    "link": "https://my.vatsim.net/events/welcome-to-hel-188",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EFHK"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-05T18:00:00.000000Z",
+    "end_time": "2026-03-05T21:00:00.000000Z",
+    "short_description": "VATSIM Scandinavia and Finland invite you to enjoy our weekly event, Welcome to HEL. Helsinki Airport will be fully staffed by our air traffic controllers every Thursday 1800z-2100z.",
+    "description": "VATSIM Scandinavia and Finland invite you to enjoy our weekly event: Welcome to HEL. Helsinki Airport will be fully staffed by our air traffic controllers every Thursday from 1800z to 2100z.\n\nA rapidly growing team of controllers is looking forward to guiding you to Helsinki Airport (EFHK). Helsinki Control will also provide top-down service throughout Finnish airspace. We guarantee professional, flexible, and friendly service across Finland.\n\nSee you on Thursday!\n\n[Briefing](https://wiki.vatsim-scandinavia.org/books/finnish-airports-charts/chapter/efhk-helsinki) | [Charts](http://chartfox.org/EFHK)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KFAZHX0M7RPXDGVQRTGQZ12T.jpg"
+  },
+  {
+    "id": 18048,
     "type": "Event",
     "name": "Direct to Regionals - Billund & Aalborg",
-    "link": "https://my.vatsim.net/events/direct-to-regionals-billund-aalborg-5",
+    "link": "https://my.vatsim.net/events/direct-to-regionals-billund-aalborg-50",
     "organisers": [
       {
         "region": "EMEA",
@@ -2507,17 +504,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-13T18:00:00.000000Z",
-    "end_time": "2025-02-13T21:00:00.000000Z",
-    "short_description": "Whether you're a seasoned flyer or just starting out, this is your chance to explore the beauty of Denmark while connecting with the community.\r\nEnjoy the controlled airspace to, from, and between our two major regional airports",
-    "description": "Pilots, ready for a new adventure?\r\n\r\nJoin us on VATSIM as we shine the spotlight on Denmark’s regional airports.\r\n\r\nBillund Airport (EKBI) and Aalborg Airport (EKYT). \r\n\r\nWhether you're a seasoned flyer or just starting out, this is your chance to explore the beauty of Denmark while connecting with the community.\r\nEnjoy the controlled airspace to, from, and between our two major regional airports\r\nSo, file your flight plan, check your METARs, and join us for a weekly evening of aviation fun over the Danish skies.\r\n\r\n✈️ Let’s fill the skies and show some love to Denmark’s regional airports!\r\n\r\nBriefings, and Charts and everything else you need to know!\r\n\r\n![](https://i.imgur.com/JuzEDZU.png[/img) [BRIEFINGS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings)\r\n\r\n![](https://i.imgur.com/00xA1nh.png[/img) [CHARTS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts)\r\n\r\n![](https://i.imgur.com/loitXCT.png[/img) [ATC BOOKINGS]( https://vatsim-scandinavia.org/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/lkxbu1WKMbYHna2GWC2V5MODhv3cxxzraF8uoebm.png"
+    "start_time": "2026-03-05T18:30:00.000000Z",
+    "end_time": "2026-03-05T21:00:00.000000Z",
+    "short_description": "Pilots, ready for your next adventure? Join us on VATSIM as we turn our focus to Denmark's regional gateways: Billund Airport (EKBI) and Aalborg Airport (EKYT).",
+    "description": "Pilots, ready for your next adventure? Join us on VATSIM as we turn our focus to Denmark's regional gateways: Billund Airport (EKBI) and Aalborg Airport (EKYT).\n\nWhether you're a seasoned virtual aviator or just starting out, this is the perfect opportunity to explore Danish airspace in a relaxed yet professional environment. Expect full ATC coverage to, from, and between our two major regional airports, offering smooth operations and engaging traffic flows throughout the evening.\n\nSo file your flight plan, review your METARs, and join us for a weekly evening of regional aviation over Denmark. Let's fill the skies and give Denmark's regional airports the attention they deserve.\n\n**📚 Briefings, Charts & Resources**\nEverything you need to get started can be found below:\n[CHARTS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts) | [BRIEFINGS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings) | [ATC BOOKINGS ↗](https://vatsim-scandinavia.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDXNZ36V09V71Y94FFJGZ1ZE.png"
   },
   {
-    "id": 13863,
+    "id": 17853,
     "type": "Event",
-    "name": "Berlin Thursday",
-    "link": "https://my.vatsim.net/events/berlin-thursday-13",
+    "name": "HAMburg Thursday",
+    "link": "https://my.vatsim.net/events/hamburg-thursday-128",
     "organisers": [
       {
         "region": "EMEA",
@@ -2528,21 +525,52 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "EDDB"
+        "icao": "EDDH"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-13T18:30:00.000000Z",
-    "end_time": "2025-02-13T21:00:00.000000Z",
-    "short_description": "Every second Thursday, we invite you to Germany's newest airport! Encounter experienced controllers motivated and ready to get you down safely into our capital.",
-    "description": "We invite you every second Thursday to our Onlineday. From 18:30-21:00z you can enjoy our professional ATC services at the capital city airport Berlin Brandenburg. Expect perfectly managed transitions, crowded aprons and lots of movement on the parallel runways. No matter whether you want to fly IFR or VFR, there will be always some room for your favorite aircraft in our modern designed airspace. Don't hesitate, start your sim and give us a visit, we can't wait to see you! In case you forgot to carry the EFB with you or you aren't really familiar with our procedures, we got you covered:\r\n\r\nYou can find charts at: https://chartfox.org/EDDB Check out our briefing at: http://vats.im/eddb",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/kITl5BI6QAmZgqc8aXnLqrrOPothJGs2POfm4LDh.png"
+    "start_time": "2026-03-05T18:30:00.000000Z",
+    "end_time": "2026-03-05T21:00:00.000000Z",
+    "short_description": "Every Thursday 18:30–21:00z, Hamburg comes alive with full ATC, busy skies & Hanseatic calm. Whether IFR, VFR or holiday charter — Hamburg is your Gateway to the World! ",
+    "description": "Hamburg Weekly – Your Thursday on VATSIM \n\nEvery Thursday from 19:30 to 22:00 local time (18:30z–21:00z), it’s time to say “Welcome” or “Farewell” at Hamburg Airport (EDDH)! For this special evening, Hamburg goes all out — with full ATC coverage and a bustling airport environment that’s sure to excite every VATSIM pilot. \n\nWhether you’re arriving from Munich, Frankfurt, or Copenhagen, touching down with a regional jet over the Elbe, or departing southbound on a holiday charter, Hamburg is always busy — and that’s exactly what makes it so appealing. Expect dense traffic, professional ATC, and that signature Hanseatic calm — all while staying sharp and in control. \n\nBut Hamburg is more than just an airport — it’s the Gateway to the World. With views of the harbor cranes, the Elbphilharmonie, and the Alster River, the airspace around Hamburg offers plenty of variety — ideal for all types of IFR operations, but also perfect for scenic VFR flights over the city. \n\nSo grab your charts, fuel up, and set your course — whether you're heading to Hamburg or launching out into the world. \n\nThursdays are Hamburg days! ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KCTYZXFMP7B4SW6H3Q43T601.jpg"
   },
   {
-    "id": 14119,
+    "id": 18715,
     "type": "Event",
-    "name": "Transversal Thursday : Fly The Mistral",
-    "link": "https://my.vatsim.net/events/transversal-thursday-fly-the-mistral-2",
+    "name": "Suhoor Nights 2.0 🌙",
+    "link": "https://my.vatsim.net/events/suhoor-nights-2-0",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "MENA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "OJAI"
+      },
+      {
+        "icao": "OJAM"
+      },
+      {
+        "icao": "OJAQ"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-05T19:00:00.000000Z",
+    "end_time": "2026-03-05T21:00:00.000000Z",
+    "short_description": "Join us for another special Ramadan night with full ATC coverage across Jordan, including OJAI, OJAM, and OJAQ. Don’t miss this weekly late-night tradition — see you in the skies! ✈️",
+    "description": "The Jordan vACC proudly presents the next edition of our weekly Ramadan event **Suhoor Nights 2.0 🌙** — returning this Thursday for another unforgettable late-night experience in the skies!\n\nJoin us on **Thursday, March 05th, 2026** as we once again light up the skies of Jordan from **1900z to 2100z**. Our controllers will be fully staffing Jordan’s major airports:\n\n* **Queen Alia International Airport (OJAI)**\n* **Amman City Airport (OJAM)**\n* **King Hussein International Airport (OJAQ)**\n\n🛫 Experience the unique atmosphere of late-night operations during Ramadan as traffic flows across Jordan’s airspace in preparation for Suhoor. Whether you're flying short regional hops, long-haul arrivals, or exploring the beautiful Jordanian scenery, Suhoor Nights offers an engaging and welcoming environment for all pilots.\n\nThis event is open to everyone — whether you are observing Ramadan or not, fasting or not — all are welcome to participate and enjoy the spirit of community and aviation.\n\n## 🔗 Sceneries & Documents \n* [VATSIM Jordan Website](https://jordan.vatsim.me/)\n* [VATSIM Jordan Route Matrix](https://jordan.vatsim.me/route-matrix/)\n* [OJAI](https://chartfox.org/OJAI), [OJAM](https://chartfox.org/OJAM) & [OJAQ Charts](https://chartfox.org/OJAQ)\n* [VATSIM Jordan Sceneries](https://jordan.vatsim.me/airport-sceneries/)\n\nWe look forward to seeing you in the skies over Jordan every Thursday night during Ramadan! 🌙",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJDK0G6CA82QEFMG4WXDFX65.jpg"
+  },
+  {
+    "id": 18683,
+    "type": "Event",
+    "name": "Race the Train",
+    "link": "https://my.vatsim.net/events/race-the-train",
     "organisers": [
       {
         "region": "EMEA",
@@ -2553,7 +581,7 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "LSGG"
+        "icao": "EBBR"
       },
       {
         "icao": "LFML"
@@ -2561,73 +589,27 @@ export const vatsimExampleEvents = [
     ],
     "routes": [
       {
-        "departure": "LFML",
-        "arrival": "LSGG",
-        "route": "MTL A6 ROMAM Z16 BELUS"
+        "departure": "EBBR",
+        "arrival": "LFML",
+        "route": "CIV N872 LESDO KOVIN DUCRA UM728 KETEX KOTIS KUKOR UTUVA LERGA"
       },
       {
-        "departure": "LSGG",
-        "arrival": "LFML",
-        "route": "BALSI"
+        "departure": "LFML",
+        "arrival": "EBBR",
+        "route": "ETREK PENDU GIVOR SORAL IBERA N853 DIK Y37 BATTY"
       }
     ],
-    "start_time": "2025-02-13T19:00:00.000000Z",
-    "end_time": "2025-02-13T21:00:00.000000Z",
-    "short_description": "Join us and fly the short city shuttle between Geneva (LSGG) and Marseille Provence (LFML) on the 13th of February from 19:00z to 21:00z.",
-    "description": "The 󠁧󠁢󠁥󠁮󠁧French vACC and the Switzerland vACC are proud to reiterate one of the most popular edition of the Transversal Thursday: \"Fly the Mistral\". We are excited to announce that we are bringing this iconic event back! Join us and fly the short city shuttle between Geneva (LSGG) and Marseille Provence (LFML) on the 13th of February from 19:00z to 21:00z. \r\n\r\nChallenge yourself and face possible tempestuous weather back and forth between the two destinations. We will see you out there!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/ZgQsHt7BRNnAompCZgeCweRQFIaR3GwL8QDnEmdA.png"
+    "start_time": "2026-03-05T19:30:00.000000Z",
+    "end_time": "2026-03-05T22:00:00.000000Z",
+    "short_description": "Take your aircraft on Thursday 05/03/2026 between 1930-2200z from Brussels EBBR to Marseille LFML or vice versa, and beat the high-speed train. Hope to see you there!",
+    "description": "With modern rail reaching speeds up to 320km/h and even faster, taking the airplane might not be always the fastest option. Between **Brussels EBBR** and **Marseille LFML**, a direct high-speed line is competing with air traffic. Therefore, **Belux vACC & French vACC** are organizing a **race**! On **Thursday the 5th of March**, between **1930z and 2200z**, the game is on: take your aircraft and beat the Train à Grande Vitesse! So fasten your seatbelts, put those thrust levers on TOGA and **Race the Train**!\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJFBWRBD2TQ0E3DDTJBGA20B.jpg"
   },
   {
-    "id": 14018,
-    "type": "Event",
-    "name": "Stuttgart Thursday",
-    "link": "https://my.vatsim.net/events/stuttgart-thursday-49",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDS"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-13T19:00:00.000000Z",
-    "end_time": "2025-02-13T21:00:00.000000Z",
-    "short_description": "Get ready for Stuttgart Thursday! Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.",
-    "description": "**Get ready for Stuttgart Thursday!** Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.\r\nFrom 8:00 PM to 10:00 PM local time, our mix of seasoned veterans and eager trainees will be overseeing flights to the surrounding areas and beyond.\r\nThe Swabian Alb, Lake Constance, or the Neckar and Rhine rivers invite you to indulge in VFR flying.\r\nFor IFR flights, the airports of Bremen FIR are an ideal destination.\r\n\r\nBriefing: [vats.im/edds](https://vats.im/edds)\r\nCharts: [chartfox.org/edds](https://chartfox.org/edds)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/K3sp-blue-600O4mAMejl5aFZcjqRzD43aJwbYdUjyDSgGg7.png"
-  },
-  {
-    "id": 14088,
-    "type": "Event",
-    "name": "Daytona 500 Fly-In",
-    "link": "https://my.vatsim.net/events/daytona-500-fly-in-2",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [],
-    "routes": [],
-    "start_time": "2025-02-13T23:59:00.000000Z",
-    "end_time": "2025-02-14T03:00:00.000000Z",
-    "short_description": "Start your engines and take to the skies! Join us at KDAB on 2/13/25 from 2359z-0300z for the Daytona 500 Fly-In, where high-speed racing meets high-flying action!",
-    "description": "Start your engines and take to the skies! Join us on 2/13/25 from 2359z-0300z for the Daytona 500 Fly-In, where high-speed racing meets high-flying action. As engines roar on the track, pilots will race the skies into Daytona International (KDAB) for an adrenaline-packed aviation experience. Whether you're arriving to catch the race or departing to beat the traffic, expect full ATC coverage and non-stop excitement. Buckle up and get ready for a smooth landing—or a photo finish!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/FV25xbVcEcmGfVTQdQLiu01MXp1TNC5GSggNKqux.png"
-  },
-  {
-    "id": 13436,
+    "id": 18340,
     "type": "Event",
     "name": "Thursdays in Toronto",
-    "link": "https://my.vatsim.net/events/thursdays-in-toronto-90",
+    "link": "https://my.vatsim.net/events/thursdays-in-toronto-142",
     "organisers": [
       {
         "region": "AMAS",
@@ -2660,17 +642,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-13T23:59:00.000000Z",
-    "end_time": "2025-02-14T03:00:00.000000Z",
-    "short_description": "Fly in or out of Toronto every Thursdays as we staff up Toronto! Both IFR and VFR are welcomed.",
-    "description": "Fly in or out of Toronto every Thursdays as we staff up Toronto! Both IFR and VFR are welcomed.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/2k65aSK1qcNFMWxglnVzGNGX2nTtnMzBX4fU8N0a.png"
+    "start_time": "2026-03-06T00:00:00.000000Z",
+    "end_time": "2026-03-06T03:00:00.000000Z",
+    "short_description": "Fly in or out of Toronto every Thursday as we staff up Toronto!",
+    "description": "Fly in or out of Toronto every Thursday as we staff up Toronto!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KFFCSSP1C7WJD820X0C84T0Y.png"
   },
   {
-    "id": 14188,
+    "id": 18696,
     "type": "Event",
     "name": "Visit Mexico",
-    "link": "https://my.vatsim.net/events/visit-mexico-77",
+    "link": "https://my.vatsim.net/events/visit-mexico-123",
     "organisers": [
       {
         "region": "AMAS",
@@ -2685,42 +667,67 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-14T01:30:00.000000Z",
-    "end_time": "2025-02-14T04:00:00.000000Z",
-    "short_description": "Each week, we extend a warm invitation for you to Visit Mexico! Every Thursday, Mexico City International Airport (MMMX) comes alive with full ATC coverage.",
-    "description": "Embark on a thrilling aviation experience every Thursday as we staff up Mexico City! Whether you're flying in or out, everyone is welcome! Date/Time: Every Thursday 19:30-22:00 CST Date/Time (zulu): Every Friday 0130-0400z",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/AYAZJ9TYn8fwfskdns5YeWZEpewAAqvI8oSwAyrg.jpg"
+    "start_time": "2026-03-06T01:30:00.000000Z",
+    "end_time": "2026-03-06T04:00:00.000000Z",
+    "short_description": "Join Visit Mexico City! Mexico airport (MMMX) will be fully staffed every Thursday from 19:30 - 22:00 CST / Friday 01:30 - 04:00 UTC. Everyone welcome! Hosted by VATMEX.",
+    "description": "Each week, we extend a warm invitation for you to Visit Mexico! Every Thursday, Mexico City International Airport (MMMX) comes alive with full ATC coverage. Whether you prefer the realism of a bustling departure or the excitement of navigating a complex approach through challenging terrain, this experience promises to be nothing short of extraordinary. Everyone is not just invited but warmly welcomed!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ6666HNK5NYCJ823DM3AMCC.jpg"
   },
   {
-    "id": 14191,
+    "id": 18702,
     "type": "Event",
-    "name": "Acropolis Nights",
-    "link": "https://my.vatsim.net/events/acropolis-nights-48",
+    "name": "Novosibirsk Friday",
+    "link": "https://my.vatsim.net/events/novosibirsk-friday-9",
     "organisers": [
       {
         "region": "EMEA",
-        "division": "EUD",
+        "division": "RUS",
         "subdivision": null,
         "organised_by_vatsim": false
       }
     ],
     "airports": [
       {
-        "icao": "LGAV"
+        "icao": "UNNT"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-14T17:00:00.000000Z",
-    "end_time": "2025-02-14T20:00:00.000000Z",
-    "short_description": "🌟 Acropolis Nights Season 2! 🌟 Welcome to Acropolis Nights, the weekly event hosted by Hellenic vACC every Friday from 17:00 – 20:00z. Let’s make this season unforgettable! See you in the virtual skies! ✈️",
-    "description": "🌟 Acropolis Nights Season 2! 🌟 Welcome to Acropolis Nights, the weekly event hosted by Hellenic vACC every Friday from 17:00 – 20:00z.\r\n\r\nSeason 2 promises to be even more thrilling, with enhanced interactions and a community of passionate aviation enthusiasts eager to take to the skies. Experience the magic of flying over Greece's iconic landmarks, including the breathtaking Acropolis, and connect with fellow pilots in a friendly, welcoming environment through our discord server: https://community.vatsim.net/\r\n\r\nPrepare for an extraordinary flying experience with ATC provided by our dedicated team of skilled controllers that they will ensure your journey is as smooth and efficient as possible, allowing you to focus on the joy of flying as you navigate through the crowds under the Greek night sky. Are you ready for takeoff?\r\n\r\nSee you in the virtual skies! ✈️\r\n\r\nCharts and briefing : https://briefing.hvacc.org/",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/EYVmqH7IEMTmfoAvTPdBGZwVxpBgJ7xRp86jhMcO.png"
+    "start_time": "2026-03-06T14:00:00.000000Z",
+    "end_time": "2026-03-06T17:00:00.000000Z",
+    "short_description": "We invite you again to take part in the online day of one of the busiest airports in Russia!",
+    "description": "Dear friends!\n\nFriday is one of the most awaited days. It marks the end of the work week and the start of the precious weekend. So, why not make another flight on such a wonderful day? That's why we invite you again to an online tour of one of the most beautiful cities in Russia! **We are waiting for you in** the capital of Siberia, the city of **Novosibirsk**, on **March 6 from 14 to 17 UTC**!\n\nYou can find **charts**, **scenery and Pilotbriefing** at https://vatrus.info/airport/UNNT.\n\n**To choose a parking stand**, [please use this picture](https://imgur.com/a/novosibirsk-unnt-ovb-stands-rpz722R).\n\nSee you in Novosibirsk!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ86PN3NTEWGDPDB1M6V0Y6Q.png"
   },
   {
-    "id": 14069,
+    "id": 18703,
     "type": "Event",
-    "name": "Riga Friday Fun",
-    "link": "https://my.vatsim.net/events/riga-friday-fun-90",
+    "name": "Krasnoyarsk Friday",
+    "link": "https://my.vatsim.net/events/krasnoyarsk-friday-3",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "RUS",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "UNKL"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-06T14:00:00.000000Z",
+    "end_time": "2026-03-06T17:00:00.000000Z",
+    "short_description": "The Siberia Region team invites you to an online day in Krasnoyarsk, which will take place on Friday, March 6 from 14 to 17z.",
+    "description": "Dear friends!\n\nThe Siberia Region team invites you to brighten up your Friday evening at our online day, which will take place on Friday, **March 6 from 14 to 17 UTC**.\n\nYou can find **charts**, **scenery and Pilotbriefing** at https://vatrus.info/airport/UNKL.\n\nSee you soon!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ86T5HT9D9CH6MD6C7GB4VZ.png"
+  },
+  {
+    "id": 18719,
+    "type": "Controller Examination",
+    "name": "[EVRA_TWR] | S2 Exam",
+    "link": "https://my.vatsim.net/events/evra-twr-s2-exam-14",
     "organisers": [
       {
         "region": "EMEA",
@@ -2735,17 +742,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-14T17:00:00.000000Z",
-    "end_time": "2025-02-14T21:00:00.000000Z",
-    "short_description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! Every Friday from 1700z till 2100z Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week!",
-    "description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! **Every Friday from 1700z till 2100z** Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week! Rīga FIR will be staffed top-down and will warmly welcome all pilots both in the capital and on minor airfields!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/zxlJlkmR65uib7GvycxuFPNwY306NXn3iWofvtzj.png"
+    "start_time": "2026-03-06T17:00:00.000000Z",
+    "end_time": "2026-03-06T21:00:00.000000Z",
+    "short_description": "Come help Bartlomiej obtain his S2! There are lots of great short to medium hops from Riga! Why not fly in or out of Riga to one of our amazing Baltic neighbours or make the hop into the Scandinavian countries? You arriving and departing could make all the difference!",
+    "description": "Come help Bartlomiej obtain his S2! There are lots of great short to medium hops from Riga! Why not fly in or out of Riga to one of our amazing Baltic neighbours or make the hop into the Scandinavian countries? You arriving and departing could make all the difference!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJFWG7X1HABRP78PAM65404M.png"
   },
   {
-    "id": 13864,
+    "id": 18495,
     "type": "Event",
-    "name": "Hanover Friday",
-    "link": "https://my.vatsim.net/events/hanover-friday-30",
+    "name": "Riga Friday Fun",
+    "link": "https://my.vatsim.net/events/riga-friday-fun-140",
     "organisers": [
       {
         "region": "EMEA",
@@ -2756,21 +763,130 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "EDDV"
+        "icao": "EVRA"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-14T18:30:00.000000Z",
-    "end_time": "2025-02-14T21:00:00.000000Z",
-    "short_description": "At the end of every week a special highlight awaits you at Hanover airport: The Hanover Friday of VATSIM Germany! From 1830-2100z, all ATC stations in Hanover will be staffed, and the controllers are excited to guide you out of, in to or through the control zone of Hanover",
-    "description": "At the end of every week a special highlight awaits you at Hanover airport: The Hanover Friday of VATSIM Germany! From 18:30-21:00z, all ATC stations in Hanover will be staffed, and the controllers are excited to guide you out of, in to or through the control zone of Hanover. A short VFR trip into the countryside or a full IFR flight to the biggest airports in Europe - we are looking forward to everyone!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/VPLhvPdBJuGjOyB3BzZeSIuAKeE84MOyfW8oW4Nq.jpg"
+    "start_time": "2026-03-06T17:00:00.000000Z",
+    "end_time": "2026-03-06T21:00:00.000000Z",
+    "short_description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! Every Friday from 1700z till 2100z Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week!",
+    "description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! **Every Friday from 1700z till 2100z** Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week! Rīga FIR will be staffed top-down and will warmly welcome all pilots both in the capital and on minor airfields!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGQR7AAEGC6C7T9PV00HAAH4.png"
   },
   {
-    "id": 14010,
+    "id": 18598,
+    "type": "Controller Examination",
+    "name": "[LPPR_APP] | S3 Exam",
+    "link": "https://my.vatsim.net/events/lppr-app-s3-exam-12",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LPPR"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-06T17:00:00.000000Z",
+    "end_time": "2026-03-06T18:30:00.000000Z",
+    "short_description": "Diogo Pinto will be having their Approach (S3) CPT at LPPR on Friday, March 6th, starting at 1700z. We need lots of VFR and IFR traffic around LPPR airport. This is expected to be a busy session, so plan ahead and help Diogo Pinto earn their S3 rating.",
+    "description": "Diogo Pinto will be having their Approach (S3) CPT at LPPR on Friday, March 6th, starting at 1700z. We need lots of VFR and IFR traffic around LPPR airport. This is expected to be a busy session, so plan ahead and help Diogo Pinto earn their S3 rating.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHHJ9MQWY8M4TRW5ZRSYG7J0.jpg"
+  },
+  {
+    "id": 18172,
+    "type": "Event",
+    "name": "Acropolis Nights",
+    "link": "https://my.vatsim.net/events/acropolis-nights-79",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LGAV"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-06T17:00:00.000000Z",
+    "end_time": "2026-03-06T20:00:00.000000Z",
+    "short_description": "🌙 Acropolis Nights – Season 3! Every Friday 1700–2000z, Athens (LGAV) comes alive with full ATC, busy skies, and flights from across Europe and beyond. Are you ready to feel the magic and experience the thrill of Greece’s vibrant virtual skies once again ? See you in the air!",
+    "description": "🌙 Acropolis Nights – Season 3 You asked for it and we delivered! After two successful seasons, Acropolis Nights is back for its third year - bigger, smoother, livelier and spicier than ever bringing pilots from across the globe into the vibrant heart of Greece every Friday evening.\n\nAthens is calling once again!\n\nEvery Friday between 1700z and 2000z, the spotlight shines on Athens International Airport (LGAV) as we bring you three hours of continuous full ATC coverage and the unmistakable energy of the Greek skies, guided by our controllers.\n\n✈ What to Expect\n\n• Full ATC coverage at LGAV and surrounding airspace, staffed by our experienced Greek controllers. • A welcoming yet challenging traffic flow- perfect for both seasoned pilots and those looking to sharpen their skills. • Short hops from nearby countries (Italy, Turkey, Cyprus, Balkans) or within Greece and longer flights from central or northern Europe - both highly encouraged. • The Friday evening slot, making it the perfect start to your weekend of virtual flying.\n\n📍 Event Details:\n\n• Airport: Athens International Airport (LGAV) • Time: Every Friday from 1700z – 2000z\n\nWhether you’re flying in on a regional turboprop, departing on a flagship airliner, or simply looking for some busy airspace, Acropolis Nights offers the perfect setting to enjoy the thrill of virtual aviation.\n\n✈ File your plan, bring your callsign, tune your radios and join us for a Friday night over Athens - where history, culture, and aviation meet in the virtual skies.\n\n#AcropolisNights #AcropolisNights_Season3 #VATSIM #FlyLGAV #HvACC # HellenicVACC #LGGG #FlyGreece #VirtualAthens #GreekSkies",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KED0QEENK4R0SJNCEEPDAE0N.jpg"
+  },
+  {
+    "id": 18720,
+    "type": "Event",
+    "name": "Friday Night Bucharest",
+    "link": "https://my.vatsim.net/events/friday-night-bucharest-26",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LROP"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-06T18:00:00.000000Z",
+    "end_time": "2026-03-06T21:00:00.000000Z",
+    "short_description": "Weekly Friday Night Bucharest Event",
+    "description": "Come and fly to and from Bucharest Otopeni International Airport (LROP) while being under full control trough out the country and enjoy a friendly and welcoming atmosphere!\n\nBoth IFR and VFR flights are well received!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJG25Q337DD52MQ56W1VAV7P.png"
+  },
+  {
+    "id": 18083,
+    "type": "Event",
+    "name": "FIR Bremen Evening",
+    "link": "https://my.vatsim.net/events/fir-bremen-evening-11",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDH"
+      },
+      {
+        "icao": "EDDV"
+      },
+      {
+        "icao": "EDDW"
+      },
+      {
+        "icao": "EDDB"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-06T18:30:00.000000Z",
+    "end_time": "2026-03-06T21:00:00.000000Z",
+    "short_description": "From Sept 19, every second Friday from 18:30z–21:00z, major airports like Bremen, Hannover, Hamburg & Berlin are active. Followed by a special VFR event on the 6th week. Fly IFR or VFR, practice procedures, city-hop & explore northern Germany’s dynamic airspace!",
+    "description": "FIR Evening in Bremen Airspace – Starting September 10, 19:30–22:00 Local Time\n\nStarting at September 19, we're calling: FIR Evening in the Bremen FIR! Every second Friday From 19:30 to 22:00 local time, many of the key airports across the Bremen FIR will be staffed with live ATC — including major hubs like Bremen, Hanover, Hamburg, and Berlin, along with a variety of smaller regional airfields.\n\nPilots can look forward to a dynamic and immersive airspace, offering realistic flying conditions. Whether you're planning a short regional hop, tackling challenging approaches, flying longer IFR routes, or jumping between cities, the Bremen FIR delivers a varied and engaging experience. It’s a great opportunity to interact with experienced controllers, sharpen your skills, and enjoy realistic, high-traffic scenarios.\n\nFIR Evenings take place every two weeks, typically featuring two back-to-back IFR-focused events, followed by a VFR Special on the third. Then the cycle begins again — giving you a consistent chance to take part in a rich and ever-changing airspace environment.\n\nSo take to the skies and explore Northern Germany from above: depart Hamburg with views of the Elbe and the harbor, fly a pattern over Hanover, enjoy scenic approaches into Bremen along the Weser, or head east to the capital, Berlin. And don’t overlook the smaller fields — from the coastline to the inland plains, from the Wadden Sea to the open skies of Brandenburg, the Bremen FIR is ready for you!​\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KE20X7TQ6TZ7NH66AYSJ8G6D.jpg"
+  },
+  {
+    "id": 18636,
     "type": "Event",
     "name": "Frankfurt Friday",
-    "link": "https://my.vatsim.net/events/frankfurt-friday-156",
+    "link": "https://my.vatsim.net/events/frankfurt-friday-207",
     "organisers": [
       {
         "region": "EMEA",
@@ -2785,17 +901,67 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-14T19:00:00.000000Z",
-    "end_time": "2025-02-14T21:00:00.000000Z",
-    "short_description": "Frankfurt is calling! Every Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.",
-    "description": "**Frankfurt is calling!** Every Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.\r\nWhether you want to explore the picturesque landscapes of the Rhine-Main area or embark on an international flight – Frankfurt Friday is your ticket to the world of aviation.\r\nFrankfurt Airport is not only an international transportation hub but also an impressive starting point for VFR and IFR flights.\r\nExperience the fascination of flying over vast fields, picturesque rivers, and the vibrant metropolis of Frankfurt.\r\n\r\nBriefing: [vats.im/eddf](https://vats.im/eddf)\r\nCharts: [chartfox.org/eddf](https://chartfox.org/eddf)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/RgpC6SULBxplf4Ph1pkhifxkpjdl2YBhb0I07qVz.png"
+    "start_time": "2026-03-06T19:00:00.000000Z",
+    "end_time": "2026-03-06T21:00:00.000000Z",
+    "short_description": "Frankfurt is calling! Every second Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.",
+    "description": "**Frankfurt is calling!** Every second Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.\nWhether you want to explore the picturesque landscapes of the Rhine-Main area or embark on an international flight – Frankfurt Friday is your ticket to the world of aviation.\nFrankfurt Airport is not only an international transportation hub but also an impressive starting point for VFR and IFR flights.\nExperience the fascination of flying over vast fields, picturesque rivers, and the vibrant metropolis of Frankfurt.\n\n\nBriefing: https://vats.im/eddf  \nCharts: https://chartfox.org/eddf",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHVTPB3HNT1E45H1NTGTKSMH.png"
   },
   {
-    "id": 14028,
+    "id": 17951,
     "type": "Event",
-    "name": "Feel the Love",
-    "link": "https://my.vatsim.net/events/feel-the-love-3",
+    "name": "Paris By Night",
+    "link": "https://my.vatsim.net/events/paris-by-night-46",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LFPG"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-06T19:30:00.000000Z",
+    "end_time": "2026-03-06T22:00:00.000000Z",
+    "short_description": "On Friday 6th of March, you are welcome in Paris ! Come fly from/to Paris Charles de Gaulle (LFPG) from 1930z to 22z.",
+    "description": "On Friday 6th of March, you are welcome in Paris ! Come fly from/to Paris Charles de Gaulle (LFPG) from 1930z to 22z. Experience Paris Charles de Gaulle at its busiest, with fully ATC coverage ! Come and experience multiple frequencies changes, parallel approaches in one of the busiest airports in the world !",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KD8DM99AERCX3ASAGBM85QKR.jpg"
+  },
+  {
+    "id": 18717,
+    "type": "Event",
+    "name": "FastPass: Los Cabos",
+    "link": "https://my.vatsim.net/events/fastpass-los-cabos",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "MCO",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MMSD"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-06T23:00:00.000000Z",
+    "end_time": "2026-03-07T02:00:00.000000Z",
+    "short_description": "FastPass: Los Cabos – MMSD\nJoin us this Friday, March 6 at 17:00 CST (23:00Z) for a flight into San José del Cabo / Los Cabos Intl (MMSD).\n\nEnjoy full ATC coverage and stunning approaches in Los Cabos.\nPlan your flight and see you in Los Cabos! ",
+    "description": "FastPass: Los Cabos – MMSD\n\nJoin us this Friday, March 6 at 17:00 CST (23:00Z) for another FastPass event, this time featuring MMSD – San José del Cabo / Los Cabos International Airport.\nExperience flying into one of Mexico’s most iconic destinations. Expect realistic operations with ATC coverage, steady traffic flow, and challenging yet rewarding approaches.\nWhether you fly general aviation, regional, or commercial aircraft, this event is a great opportunity to practice procedures.\nFile your flight plan, brief your approach, and get your aircraft ready.\nSee you in Los Cabos! ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJEFTTY5E6J5APDMCJASWZZA.jpg"
+  },
+  {
+    "id": 18507,
+    "type": "Event",
+    "name": "Spring into SoCal",
+    "link": "https://my.vatsim.net/events/spring-into-socal",
     "organisers": [
       {
         "region": "AMAS",
@@ -2806,49 +972,30 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "KDAL"
+        "icao": "KLAX"
       },
       {
-        "icao": "KDFW"
+        "icao": "KSAN"
+      },
+      {
+        "icao": "KBUR"
+      },
+      {
+        "icao": "KSNA"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-14T23:59:00.000000Z",
-    "end_time": "2025-02-15T04:00:00.000000Z",
-    "short_description": "Come on down to Dallas Love Field, as our controllers show you the Love at Dallas Love! Ft. KDFW, KDAL",
-    "description": "Come on down to Dallas Love Field, as our controllers show you the Love at Dallas Love! Ft. KDFW, KDAL",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/rBzhnReb01eqZDvpdDcRoT2phDOLIPVavFFR1vnM.png"
+    "start_time": "2026-03-06T23:59:00.000000Z",
+    "end_time": "2026-03-07T04:00:00.000000Z",
+    "short_description": "Spring has arrived in Southern California! Join ZLA for Spring into SoCal as we staff the coast with some of the west coast's busiest airports. Venture into or out of KLAX, KSAN, KBUR, and KSNA as we staff on Friday, March 6th from 2359Z-0400Z (1600-2000L.",
+    "description": "Spring has arrived in Southern California! Join ZLA for Spring into SoCal as we staff the coast with some of the west coast's busiest airports. Venture into or out of KLAX, KSAN, KBUR, and KSNA as we staff on Friday, March 6th from 2359Z-0400Z (1600-2000L).",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGTYWYQH40M6CFD3W8031JNV.png"
   },
   {
-    "id": 14210,
+    "id": 18714,
     "type": "Event",
-    "name": "Port Elizabeth: Afternoon Run",
-    "link": "https://my.vatsim.net/events/port-elizabeth-afternoon-run",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "SSA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "FAPE"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-15T12:00:00.000000Z",
-    "end_time": "2025-02-15T14:00:00.000000Z",
-    "short_description": "Join us on the 15th February in Gqeberha, aka Port Elizabeth for some early afternoon shifts in and out of the coastal airport. With flight links to Cape Town, Johannesburg and Durban, what will you pick for your afternoon flight in and out of Port Elizabeth?",
-    "description": "Join us on the 15th February in Gqeberha, aka Port Elizabeth for some early afternoon shifts in and out of the coastal airport. With flight links to Cape Town, Johannesburg and Durban, what will you pick for your afternoon flight in and out of Port Elizabeth?",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/G24s5T3MyDtHFu3bi0qwb2OkZhPUWN2HGd84GIi1.png"
-  },
-  {
-    "id": 14239,
-    "type": "Event",
-    "name": "VATSIM Air Shuttle: Porto and Faro shuttle with Copenhagen",
-    "link": "https://my.vatsim.net/events/vatsim-air-shuttle-porto-and-faro-shuttle-with-copenhagen",
+    "name": "Frankfurt RealOps - Farewell Terminal 2",
+    "link": "https://my.vatsim.net/events/frankfurt-realops-farewell-terminal-2",
     "organisers": [
       {
         "region": "EMEA",
@@ -2859,106 +1006,310 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "EKCH"
+        "icao": "EDDF"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-07T04:00:00.000000Z",
+    "end_time": "2026-03-07T22:00:00.000000Z",
+    "short_description": "Frankfurt will be open and staffed during the real operation hours from 0400z to 2200z. It is also a farewell for Terminal 2 at same time. Join us and enjoy the full staffed event.",
+    "description": "Experience Frankfurt Airport in an event that focuses entirely on realistic operational procedures. Frankfurt Real Ops brings authentic procedures, realistic processes, and dense ATC coverage to EDDF – as close to reality as possible.\n\nBut this event is more than just realism.\nIt is a farewell. With the imminent opening of Terminal 3, an era is coming to an end for the time being – Terminal 2 is closing its doors for a long time. A terminal that has shaped Frankfurt's flight operations for decades is making its last big appearance at this event.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJD6HZM7B74EWGMXCX563THX.png"
+  },
+  {
+    "id": 18385,
+    "type": "Event",
+    "name": "24 Hours of VATSIM - March 2026",
+    "link": "https://my.vatsim.net/events/24-hours-of-vatsim-march-2026",
+    "organisers": [
+      {
+        "region": null,
+        "division": null,
+        "subdivision": null,
+        "organised_by_vatsim": true
+      }
+    ],
+    "airports": [],
+    "routes": [],
+    "start_time": "2026-03-07T04:00:00.000000Z",
+    "end_time": "2026-03-08T04:00:00.000000Z",
+    "short_description": "VATSIM is thrilled to announce the 7th edition of our twice-yearly flagship network event – 24 Hours of VATSIM! This March, we’re once again taking you on a global journey across all 6 continents, celebrating the incredible diversity of aviation around the world.",
+    "description": "VATSIM is thrilled to announce the **7th edition** of our twice-yearly flagship network event – **24 Hours of VATSIM**! This March, we’re once again taking you on a global journey across all 6 continents, celebrating the incredible diversity of aviation around the world.\n\nOn **March 7th, 2026**, we’ll kick off 24 hours of uninterrupted ATC coverage, featuring featured airports from Asia, Europe, Africa, Oceania, North America, and South America, connected by **12 dynamic legs**. Join thousands of pilots in this global adventure and experience the unique challenges and beauty of flying across every region of the world. Which legs will you fly?\n\nThis iconic event brings together the best of VATSIM – uniting pilots and controllers for a truly global celebration of virtual aviation like no other.\n\n**Stay tuned for more details coming soon, including:**\n\n* - The full list of featured city pairs\n\n* - Leg schedules and timings\n\n* - How to book your slot for the event\n\n**Save the date:**\n\nMarch 7th at 04z to March 8th at 04z - a full day of nonstop action in the skies!\n\nGet involved early by joining the discussion on the **[VATSIM Community Discord](https://community.vatsim.net/)**, where dedicated 24 Hours of VATSIM channels will be opening soon.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KFX4A08YT1EYABDKQNZYSPX8.png"
+  },
+  {
+    "id": 18658,
+    "type": "Event",
+    "name": "Jakarta Practice Day",
+    "link": "https://my.vatsim.net/events/jakarta-practice-day-4",
+    "organisers": [
+      {
+        "region": "APAC",
+        "division": "SEA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "WIII"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-07T07:00:00.000000Z",
+    "end_time": "2026-03-07T10:00:00.000000Z",
+    "short_description": "Join us for Jakarta Practice Day at WIII to give our new controllers the chance to handle heavy traffic over Indonesia’s capital. All Pilots levels are welcome to fly IFR and VFR!",
+    "description": "Join us for Jakarta Practice Day on 07 March 2026 from 0700z to 1000z at Soekarno–Hatta International Airport (WIII). This event is specially organized to give our new controllers the opportunity to manage busy, event-level traffic in a realistic and fast-paced environment over Indonesia’s capital, one of Southeast Asia’s major aviation hubs. Pilots of all experience levels are invited to take part in this exciting session over at Jakarta Airspace.\n\nThis two-way event allows you to plan a flight into Jakarta or depart from it to any destination of your choice. Whether you're flying IFR or VFR, expect steady arrivals and departures, constant radio activity, and tight sequencing. We look forward to you enjoying the challenge of operating in a high-traffic environment over Jakarta!\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ1Z4J4HD49BBJB9TXEA93YE.png"
+  },
+  {
+    "id": 18721,
+    "type": "Event",
+    "name": "Fiy Over Fujian",
+    "link": "https://my.vatsim.net/events/fiy-over-fujian",
+    "organisers": [
+      {
+        "region": "APAC",
+        "division": "PRC",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "ZGOW"
+      },
+      {
+        "icao": "ZSWZ"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "ZGOW",
+        "arrival": "ZSWZ",
+        "route": "VETIB W155 TEBON A470 LJG B221 MUDOD W76 UNRUP"
+      },
+      {
+        "departure": "ZSWZ",
+        "arrival": "ZGOW",
+        "route": "RUPOX B221 LJG A470 TEBON W155 VETIB"
+      }
+    ],
+    "start_time": "2026-03-07T12:00:00.000000Z",
+    "end_time": "2026-03-07T15:00:00.000000Z",
+    "short_description": "Join Fly Over Fujian as we connect the coastal skies of Wenzhou and Jieyang Chaoshan. With coordinated ATC coverage and lively regional traffic, pilots can enjoy a dynamic flying experience along China’s southeastern coast. ✈️🌊",
+    "description": "### **Charts**\n\n[[ChartFox]](https://chartfox.org/)\n\n### **NOTAM**\n* Hoppie DCL available based on ATC INFO, no readback required! Report ready for push/start to Apron/Ground\n* [Flight plan routing requirements for events](https://community.vatprc.net/t/topic/7356)\n* China mainland has implemented RVSM in Metric level system. For details, Please visit [Chinese RVSM](https://www.vatprc.net/rvsm)\n\nVATPRC 有你，更精彩\nYou make the difference!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJGT8C3ERFNVZYQ8YKK7HAFH.jpg"
+  },
+  {
+    "id": 18722,
+    "type": "Event",
+    "name": "Bengaluru Overload",
+    "link": "https://my.vatsim.net/events/bengaluru-overload-2",
+    "organisers": [
+      {
+        "region": "APAC",
+        "division": "WA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "VOBL"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-07T14:30:00.000000Z",
+    "end_time": "2026-03-07T16:30:00.000000Z",
+    "short_description": "Get ready for an evening of high intensity as we bring you Bengaluru Overload on 7th March 2026, from 1430z to 1630z.",
+    "description": "Get ready for an evening of high intensity as we bring you Bengaluru Overload on 7th March 2026, from 1430z to 1630z.\n\nFor two action-packed hours, **Kempegowda International Airport (VOBL)** will be operating at maximum capacity. Expect a steady stream of arrivals, continuous departures, busy frequencies, and realistic sequencing as our controllers work together to keep the flow smooth and efficient.\n\nDate: Saturday, 7th March, 2026 \nTime: 1430z - 1630z",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJHWMJ9QBM344K68HXHNXEQ9.png"
+  },
+  {
+    "id": 18724,
+    "type": "Event",
+    "name": "LPPC <-> LPPO AIRBRIDGE",
+    "link": "https://my.vatsim.net/events/lppc-lppo-airbridge",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LPPT"
       },
       {
         "icao": "LPPR"
       },
       {
-        "icao": "LPFR"
+        "icao": "LPPD"
+      },
+      {
+        "icao": "LPLA"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-15T16:00:00.000000Z",
-    "end_time": "2025-02-15T21:00:00.000000Z",
-    "short_description": "Take it to the virtual skies with the VATSIM Air Shuttle between PORTO / FARO and COPENHAGEN !\r\nThis thrilling event offers virtual pilots a chance to experience professional ATC, scenic routes, and community interaction,  connecting the cultural heart of southern & northern Portu",
-    "description": "Take it to the virtual skies with the VATSIM Air Shuttle between PORTO / FARO and COPENHAGEN !\r\nThis thrilling event offers virtual pilots a chance to experience professional ATC, scenic routes, and community interaction,  connecting the cultural heart of southern & northern Portugal with the vibrant capital of Denmark.\r\nDepart or Arrive in any of these airports with fully staffed ATC.  \r\n\r\nUse realistic flight planning tools for route optimization and fuel calculations.\r\nSuggested routes – already added to simbrief.\r\n\r\nEKCH-LPPR : LANGO DCT CIV DCT MEDIL UN872 ERIGA UZ218 FUJTI ATLEN INSID T326 ASPOR\r\n\r\nLPPR-EKCH : TURO9L TURON P600 ASDEB LOTEE NOVAN AZFIC UN741 ERIGA GODIX PODEM UN873 ADUTO DCT TALSA P729 TUDLO \r\n\r\nEKCH-LPFR : LANGO DCT CIV DCT MEDIL UN872 ERIGA UZ218 FUJTI BAKUP BATAX ELVAR ALAGU \r\n\r\nLPFR-EKCH : ELVAR BARDI N873 DELOG GODEM UP87 MOKOR UN873 ADUTO DCT TALSA P729 TUDLO\r\n\r\n\r\nNavigate SID/STAR procedures at Porto (LPPR) |  Faro (LPFR) and Copenhagen (EKCH) airports. \r\nUpdate your charts to ensure compliance with the latest airspace and approach rules.\r\n\r\n\r\nWe look forward to see you !\r\n\r\nBriefings and charts here !\r\n\r\n[Portugal ](https://portugal-vacc.org/charts)\r\n\r\n[Denmark](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/WGBgTqlB0xIx6sCW1BExg6r19Hi2h47vm68vBDJC.png"
+    "start_time": "2026-03-07T15:00:00.000000Z",
+    "end_time": "2026-03-07T18:00:00.000000Z",
+    "short_description": "Time to connect the Azores islands to the mainland! On the 7th of march, we will be staffing up LPPT, LPPR, LPPD and LPLA as well as top down coverage for other airports in both FIR's. ",
+    "description": "Time to connect the Azores islands to the mainland! On the 7th of march, we will be staffing up LPPT, LPPR, LPPD and LPLA as well as top down coverage for other airports in both FIR's. Fly the route you want and enjoy either challenging approaches or scenic departures then this is the event for you!\n\nCharts can be found [here](https://portugal-vacc.org/charts)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJJ63RP9WZMFEN6MY1CBHD6C.png"
   },
   {
-    "id": 14175,
-    "type": "Controller Examination",
-    "name": "[FACA_CTR] | C1 Exam",
-    "link": "https://my.vatsim.net/events/faca-ctr-c1-exam-6",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "SSA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "FACT"
-      },
-      {
-        "icao": "FAGG"
-      },
-      {
-        "icao": "FAPE"
-      },
-      {
-        "icao": "FAEL"
-      },
-      {
-        "icao": "FALW"
-      },
-      {
-        "icao": "FAYP"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-15T17:00:00.000000Z",
-    "end_time": "2025-02-15T19:00:00.000000Z",
-    "short_description": "We'll need your help on Saturday 15th between 1700z and 1900z. Fly into any airport within the Cape Town Area between 17z and 19z to help Benicio on his CPT for C1! All IFR and VFR traffic welcome!",
-    "description": "We'll need your help on Saturday 15th between 1700z and 1900z. Fly into any airport within the Cape Town Area between 17z and 19z to help Benicio on his CPT for C1! All IFR and VFR traffic welcome!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/M4qaB16i8I3GTy5dAXdZqyij0r6PmHcOGMRVgxtl.png"
-  },
-  {
-    "id": 14205,
+    "id": 18393,
     "type": "Event",
-    "name": "Belgrade – Bratislava Danube Shuttle",
-    "link": "https://my.vatsim.net/events/belgrade-bratislava-danube-shuttle-2",
+    "name": "NORTHERN SOUTH AMERICA CROSSING",
+    "link": "https://my.vatsim.net/events/northern-south-america-crossing",
     "organisers": [
       {
-        "region": "EMEA",
-        "division": "EUD",
+        "region": "AMAS",
+        "division": "SAM",
         "subdivision": null,
         "organised_by_vatsim": false
       }
     ],
     "airports": [
       {
-        "icao": "LYBE"
+        "icao": "SKBO"
       },
       {
-        "icao": "LZIB"
+        "icao": "SBBE"
       }
     ],
     "routes": [
       {
-        "departure": "LYBE",
-        "arrival": "LZIB",
-        "route": "TISAK DCT TONDO DCT JOZEP DCT PUCOG DCT BODZA DCT XOMBA"
-      },
-      {
-        "departure": "LZIB",
-        "arrival": "LYBE",
-        "route": "VAMOG DCT GITAS DCT BABIT T23 RIGMU"
+        "departure": "SKBO",
+        "arrival": "SBBE",
+        "route": "POVS5U POVSO UP527 MNS UZ81 SIMUK SIMU1A"
       }
     ],
-    "start_time": "2025-02-15T17:00:00.000000Z",
-    "end_time": "2025-02-15T20:00:00.000000Z",
-    "short_description": "VATAdria and vACC Slovakia invite you to a pleasant flight between Belgrade (LYBE) and Bratislava (LZIB). Visit two beautiful European capitals on this short flight transitioning between the Balkans and Central Europe. Return flights highly recommended, see you on the scope!",
-    "description": "Dear pilots, \r\nVATAdria and vACC Slovakia invite you to a pleasant flight between Belgrade (LYBE) and Bratislava (LZIB), taking place on February 15th, from 17 to 20z. Visit two beautiful European capitals on this short flight and enjoy a seamless transition between the Balkans and Central Europe. Return flights are highly recommended, while we kindly ask you to follow the routes listed below:\r\n\r\n**LZIB-LYBE:** VAMOG DCT GITAS DCT BABIT T23 RIGMU \r\n**LYBE-LZIB:** TISAK DCT TONDO DCT JOZEP DCT PUCOG DCT BODZA DCT XOMBA\r\n\r\nSee you on the scope!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/VcTUINe41BwHxOYzjzsO25IpHvsFcufZcNWLHtb8.png"
+    "start_time": "2026-03-07T18:00:00.000000Z",
+    "end_time": "2026-03-08T01:00:00.000000Z",
+    "short_description": "Join VATCOL and VATSIM Brazil for Northern South America Crossing, a long-haul regional flight connecting Bogotá (SKBO) and Belém (SBBE), featuring full ATC coverage and international coordination.",
+    "description": "VATCOL, in collaboration with VATSIM Brazil, invites you to participate in Northern South America Crossing, an exciting international event connecting SKBO (Bogotá) and SBBE (Belém) across northern South America.\n\nThis event offers pilots the opportunity to experience realistic cross-border operations, international coordination, and full ATC coverage along the route. Departing from Colombia and arriving in Brazil, pilots will enjoy a long-haul regional flight over diverse terrain and airspace.\n\nWhether you fly outbound, inbound, or both, you can expect an immersive and professional environment. Join us and be part of this unique crossing between two nations and two VATSIM divisions! ✈️🌎",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KG32GNHA1ZE4T1310PHGQ11E.png"
   },
   {
-    "id": 14133,
+    "id": 18735,
     "type": "Event",
-    "name": "Saturday Night Ops Budapest",
-    "link": "https://my.vatsim.net/events/saturday-night-ops-budapest-43",
+    "name": "Christchurch Control: 8th March",
+    "link": "https://my.vatsim.net/events/christchurch-control-8th-march",
+    "organisers": [
+      {
+        "region": "APAC",
+        "division": "NZ",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "NZAA"
+      },
+      {
+        "icao": "NZWN"
+      },
+      {
+        "icao": "NZCH"
+      },
+      {
+        "icao": "NZDN"
+      },
+      {
+        "icao": "NZQN"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-08T06:00:00.000000Z",
+    "end_time": "2026-03-08T08:30:00.000000Z",
+    "short_description": "Come join us for VATNZ signature event! Explore the country and what we have to offer.",
+    "description": "Kia Ora, pilots and controllers!\n\nJoin us for an exciting night in the skies, where you can choose your favourite route to fly or position to control. Experience the best of what NZZC has to offer! Whether you're flying GA or IFR, you have the freedom to fly one or more legs—it's all up to you.\n\nWe can't wait to see you there and share some great skies together!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJKGZNV99FRNB5NYE6KJGR4D.png"
+  },
+  {
+    "id": 18744,
+    "type": "Event",
+    "name": "Novosibirsk - Almaty",
+    "link": "https://my.vatsim.net/events/novosibirsk-almaty",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "RUS",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "UNNT"
+      },
+      {
+        "icao": "UAAA"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "UNNT",
+        "arrival": "UAAA",
+        "route": "ALIRO R484 RUBID G121 ELSUT L143 GENGA P984 GOGDO"
+      }
+    ],
+    "start_time": "2026-03-08T13:00:00.000000Z",
+    "end_time": "2026-03-08T16:00:00.000000Z",
+    "short_description": "This Sunday, March 7 from 11 to 16z, we invite you to beautiful flight from Novosibirsk to Almaty!",
+    "description": "Dear friends!\n\nThis Saturday, **March 7**, we invite you to **fly from** the largest city in Siberia, **Novosibirsk**, **to** the \"southern capital\" of Kazakhstan, **Almaty**!\n**ATC service** will be provided **in Novosibirsk from 11 to 13 UTC**, and **in Almaty from 13 to 16 UTC**. Full ATC will be provided throughout the entire route!\n\nYou can find **charts and scenery** at https://vatrus.info/airport/UNNT, https://vatrus.info/airport/UAAA.\n\n**For stand choosing at Novosibirsk** (UNNT/OVB), please [use this picture](https://imgur.com/a/novosibirsk-unnt-ovb-stands-rpz722R).\n\nDon't forget to bring a couple of extra tons of fuel on board in case of delays!\n\nSee you on the frequency!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJMQJKHG3X8WQBMYT7CGFDEF.png"
+  },
+  {
+    "id": 18741,
+    "type": "Event",
+    "name": "Slavic Wings",
+    "link": "https://my.vatsim.net/events/slavic-wings",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      },
+      {
+        "region": "EMEA",
+        "division": "RUS",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "UUEE"
+      },
+      {
+        "icao": "LYBE"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "UUEE",
+        "arrival": "LYBE",
+        "route": "TOKNU T288 STAPA M869 OPOKA DCT LAUGA DCT VABER DCT PODAN DCT KEKED DCT PARAK DCT TISAK"
+      }
+    ],
+    "start_time": "2026-03-08T14:00:00.000000Z",
+    "end_time": "2026-03-08T19:00:00.000000Z",
+    "short_description": "VATAdria and VATRUS presents you: SLAVIC WINGS",
+    "description": "On 8 March 2026 — a day when the whole world celebrates beauty — we’re taking to the skies with an international cross-border event:\nVATADRIA × VATRUS: Moscow (UUEE) ➜ Belgrade (LYBE) ✈️\n\nControllers from Beograd FIR and Moscow FIR, with the support of transit centers — Budapest (LHCC), Bratislava (LZBB), Warsaw (EPWW) and Minsk (UMMV) — will provide seamless ATC coverage along the entire route.\n\nFor those choosing the real-world Air Serbia routing, additional coverage will also be available from Vilnius (EYVL), Riga (EVRR), and Saint Petersburg (ULLL).\n\n🌍 One flight — six countries:\nHungary, Slovakia, Poland, Belarus, Russia\n(and on the real-world routing — Lithuania and Latvia as well).\n\nFrom Moscow —  via Saint Petersburg frequencies — over Central Europe and Belarus — to the Belgrade skies!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJMCK0P10WVSA0K3J33BHD8B.png"
+  },
+  {
+    "id": 18588,
+    "type": "Event",
+    "name": "Contact The Leaning Tower: Second Edition",
+    "link": "https://my.vatsim.net/events/contact-the-leaning-tower-second-edition",
     "organisers": [
       {
         "region": "EMEA",
@@ -2969,21 +1320,248 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "LHBP"
+        "icao": "LIRP"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-15T18:00:00.000000Z",
-    "end_time": "2025-02-15T22:00:00.000000Z",
-    "short_description": "Enjoy the night as you fly in/out of the Hungarian capital from 1800z, every second Saturday!",
-    "description": "Every two weeks, we light up the airspace over LHBP - Budapest so you can enjoy the night as you fly in/out of the Hungarian capital with a beautiful evening scenery! Budapest can easily facilitate large jets as well as small GAs, so feel free to grab your favourite aircraft and join the event! You can expect coverage from 18:00z. See you there!\r\n\r\n[Briefing Charts](http://vacchun.hu/for-pilots)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/xiS2clEWAkqxFUFpmXLomFdRqJeSe2sexcI10uef.jpg"
+    "start_time": "2026-03-08T14:00:00.000000Z",
+    "end_time": "2026-03-08T17:00:00.000000Z",
+    "short_description": "Welcome back to Contact The Leaning Tower! Fly into or out Pisa (LIRP) and enjoy top-notch ATC service as you either arrive at, or depart from, one of the most iconic Italian cities. ",
+    "description": "Join us on **Sunday, March 8**, from **1400z to 1700z** as **Pisa Galileo Galilei Airport (LIRP)** lights up with top-notch ATC staffing. Whether you are arriving from the north over the Apennines, or departing towards the sea over the Tuscan coastline, prepare for stunning views and professional ATC from climb-out to touchdown. No matter if you choose an A320, a business jet, or a relaxing VFR flight in a General Aviation aircraft: get your charts, file your flight-plan, and **Contact The Leaning Tower**!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHE9Q5YH4KR873GTWXEC70BS.png"
   },
   {
-    "id": 13565,
+    "id": 18700,
     "type": "Event",
-    "name": "West Coast Madness",
-    "link": "https://my.vatsim.net/events/west-coast-madness",
+    "name": "10 Furlongs Above",
+    "link": "https://my.vatsim.net/events/10-furlongs-above",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "GBR",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EGBJ"
+      },
+      {
+        "icao": "EGBP"
+      },
+      {
+        "icao": "EGTK"
+      },
+      {
+        "icao": "EGBC"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-08T15:30:00.000000Z",
+    "end_time": "2026-03-08T18:00:00.000000Z",
+    "short_description": "Vatsim UK are pleased to announce their latest VFR Event. Come and explore the Cotswolds as we open Cheltenham heliport, Gloucester, Kemble, and Oxford.",
+    "description": "A nice hat, a glass of bubbly and some ludicrous odds as the earth thunders with the feet of horses: giddy up, up, up and away and join us 10 furlongs above for a lovely day out to the Cotswolds. Whether you are in a pack-horse of a Zenith or a race-horse of a Mooney come and practice your instrument approaches, annoy Jeremy Clarkson or simply see the sights of the area of outstanding natural beauty, that is the Cotswolds, as we open Cheltenham heliport, Gloucester, Kemble, and Oxford and perhaps get a LARS from Brize Norton.\n\nWe will be staffing EGBJ, EGBP, EGTK and EGVN on the 08/03/2025 between 1530z-1800z.\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ6CD0CPXMQ519DY170WJQ9B.jpg"
+  },
+  {
+    "id": 17870,
+    "type": "Event",
+    "name": "Bremen/Hanover Sunday",
+    "link": "https://my.vatsim.net/events/bremen-hanover-sunday-9",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDW"
+      },
+      {
+        "icao": "EDDV"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-08T18:30:00.000000Z",
+    "end_time": "2026-03-08T21:00:00.000000Z",
+    "short_description": "Every Sunday 18:30z–21:00z, EDDW & EDDV fully staffed. Fly IFR or VFR over Weser, Maschsee & Steinhuder Meer. Special: Beluga cargo flights to/from Toulouse. Experience domestic, regional & holiday traffic for a full northern Germany flight adventure! ",
+    "description": "Bremen & Hanover Sunday \n \nAs Sunday evening rolls in and the week winds down, things are just getting started on VATSIM. Between the Weser River and Lake Maschsee, air traffic controllers in Bremen (EDDW) and Hanover (EDDV) will be live from 19:30 to 22:00 local time (18:30z–21:00z), keeping the skies busy and the frequencies buzzing. \n \nIn Bremen, you’ll be taking on a unique challenge: flying the Airbus Beluga, transporting valuable cargo either to Toulouse or back to the historic Hanseatic city. Surrounded by commercial flights, regional traffic, and VFR aircraft, this special mission demands precision flying and smart planning — a true standout in Bremen’s airspace. \n \nHanover, meanwhile, offers something for everyone. Whether it's holiday charters to the Mediterranean, late-night cargo runs, or classic domestic routes, this airport delivers a diverse and engaging experience. Prefer flying low and slow? Go VFR and explore landmarks like the exhibition grounds, Lake Maschsee, or Steinhuder Meer — or simply enjoy a relaxed scenic hop over to Bremen. \n \nBremen & Hanover Sunday is your ticket to the full northern German flight experience: precise approaches and departures, engaging IFR routes between two bustling airports, scenic VFR flying over rivers and lakes, and the rare chance to see the Airbus Beluga in action. It’s the perfect mix of challenge, variety, and relaxed Sunday evening flying — an event that lets you experience northern Germany from the skies in all its beauty. ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KCV0620B5FBPZNKANZJB30MB.jpg"
+  },
+  {
+    "id": 18692,
+    "type": "Event",
+    "name": "Visit Cancun",
+    "link": "https://my.vatsim.net/events/visit-cancun-49",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "MCO",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MMUN"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-08T19:00:00.000000Z",
+    "end_time": "2026-03-08T22:00:00.000000Z",
+    "short_description": "Join Visit Cancun! Cancun airport (MMUN) will be fully staffed every Sunday at 13:00 CST / 19:00 UTC. Everyone welcome! Hosted by VATMEX.",
+    "description": "Every week, we extend a warm invitation for you to Visit Cancun! Every Sunday, Cancún International Airport (MMUN) comes alive with full ATC coverage. Whether you prefer the thrill of a busy departure over turquoise waters or the excitement of navigating an approach surrounded by the stunning Caribbean coastline, this experience promises to be nothing short of extraordinary. Everyone is not just invited but warmly welcomed!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ65W1TV3DRN676M2XDH21WQ.jpg"
+  },
+  {
+    "id": 18071,
+    "type": "Event",
+    "name": "Stuttgart Sunday",
+    "link": "https://my.vatsim.net/events/stuttgart-sunday-139",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDS"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-08T19:00:00.000000Z",
+    "end_time": "2026-03-08T21:00:00.000000Z",
+    "short_description": "Get ready for Stuttgart Sunday! Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.",
+    "description": "Get ready for Stuttgart Sunday! Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart. From 8:00 PM to 10:00 PM local time, our mix of seasoned veterans and eager trainees will be overseeing flights to the surrounding areas and beyond. The Swabian Alb, Lake Constance, or the Neckar and Rhine rivers invite you to indulge in VFR flying. For IFR flights, the airports of Bremen FIR are an ideal destination.\n\nBriefing: vats.im/edds Charts: chartfox.org/edds",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KE08NFWSDP89F3EXNR0F7CZ0.png"
+  },
+  {
+    "id": 18673,
+    "type": "Event",
+    "name": "Havana Sunday Service",
+    "link": "https://my.vatsim.net/events/havana-sunday-service-231",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAR",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MUHA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-08T19:00:00.000000Z",
+    "end_time": "2026-03-08T22:00:00.000000Z",
+    "short_description": "Havana Sunday Service",
+    "description": "Every Sunday between 19:00Z and 22:00Z, don’t miss the SUNDAY SERVICE, where there will be ATC coverage in Havana’s airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ5EH4RCDGV0DGMNQCV9XDQT.png"
+  },
+  {
+    "id": 18263,
+    "type": "Event",
+    "name": "West Coast Weekends",
+    "link": "https://my.vatsim.net/events/west-coast-weekends-85",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAN",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "CYVR"
+      },
+      {
+        "icao": "CYYJ"
+      },
+      {
+        "icao": "CYXX"
+      },
+      {
+        "icao": "CYLW"
+      },
+      {
+        "icao": "CYXS"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-08T20:00:00.000000Z",
+    "end_time": "2026-03-08T23:00:00.000000Z",
+    "short_description": "Joins us over the West Coast for Vancouver FIR's event every Sunday from 1300 to 1600 local (2000z-2300z)! Expect local staffing at Vancouver Int'l (CYVR) as well as enroute staffing over the FIR and at local airports.",
+    "description": "Joins us over the West Coast for Vancouver FIR's event every Sunday from 1300 to 1600 local (2000z-2300z)! Expect local staffing at Vancouver Int'l (CYVR) as well as enroute staffing over the FIR and at local airports.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KF28A25EVPZ5KH3ZDV9Q1P3D.png"
+  },
+  {
+    "id": 18615,
+    "type": "Event",
+    "name": "Fly inn Asunción",
+    "link": "https://my.vatsim.net/events/fly-inn-asuncion",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "SAM",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "SGAS"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-08T22:00:00.000000Z",
+    "end_time": "2026-03-09T01:00:00.000000Z",
+    "short_description": "VATSIM Paraguay invita a todos los pilotos del mundo a participar en Fly inn Asunción, un evento con full de control aéreo completo! Viví la experiencia única en el Aeropuerto Internacional Silvio Pettirossi (SGAS), con cobertura ATC garantizada.",
+    "description": "VATSIM Paraguay te invita a participar en Fly-In Asunción, un evento especial donde el destino será el Aeropuerto Internacional Silvio Pettirossi (SGAS).\n\nPrepárate para planificar tu vuelo hacia la capital paraguaya y sumarte a una noche de operaciones dinámicas, tráfico intenso y excelente ambiente en frecuencia. El evento estará enfocado en llegadas a SGAS, convirtiendo a Asunción en el punto central de la red durante tres horas consecutivas.\n\nYa sea que vengas desde un aeropuerto regional o internacional, organizá tu plan de vuelo y disfrutá de una experiencia coordinada y realista en el espacio aéreo paraguayo.\n\n🕒 Cuándo: Domingo 8 de marzo — 22:00z hasta lunes 9 de marzo — 01:00z\n📍 Destino: SGAS / Asunción – Silvio Pettirossi\n👥 Organiza: VATPAR (VATSUR)\n✈️ Tipo de evento: Fly-In (llegadas a Asunción)\n\n¡Te esperamos en Asunción para llenar el cielo paraguayo de tráfico!\n\nVATSIM Paraguay invites you to join Fly-In Asunción, a special event where the destination will be Silvio Pettirossi International Airport (SGAS).\n\nPlan your flight to Paraguay’s capital and take part in an exciting evening of coordinated operations, busy frequencies, and realistic ATC service. This event will focus on arrivals into SGAS, making Asunción the central hub of activity for three consecutive hours.\n\nWhether you are flying from a regional or international airport, prepare your flight plan and enjoy a professional and immersive experience in Paraguayan airspace.\n\n🕒 When: Sunday, March 8th — 22:00z until Monday, March 9th — 01:00z\n📍 Destination: SGAS / Asunción – Silvio Pettirossi\n👥 Organizer: VATPAR (VATSUR)\n✈️ Event Type: Fly-In (Arrivals into Asunción)\n\nJoin us and bring the traffic to Asunción!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHW83FTT94VZAWYJ5ASZCQV5.jpg"
+  },
+  {
+    "id": 18638,
+    "type": "Event",
+    "name": "The Party At Palm Beach",
+    "link": "https://my.vatsim.net/events/the-party-at-palm-beach",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KPBI"
+      },
+      {
+        "icao": "KMIA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-08T23:00:00.000000Z",
+    "end_time": "2026-03-09T03:00:00.000000Z",
+    "short_description": "ZMA ARTCC invites you to South Florida for a fast-paced evening featuring PBI and MIA. Expect full staffing, busy frequencies, and nonstop action between Palm Beach and Miami.",
+    "description": "ZMA ARTCC invites you to South Florida for a fast-paced evening featuring PBI and MIA. Expect full staffing, busy frequencies, and nonstop action between Palm Beach and Miami.\n\nDate/Time (Zulu): Sunday, March 8th, 2026, 2300Z-0300Z\nDate/Time (Eastern): Sunday, March 8th, 2026, 1900L-2300L\nEvent Airport: KPBI, KMIA",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHW80V87S4RDHFFE103GAJXP.png"
+  },
+  {
+    "id": 18716,
+    "type": "Controller Examination",
+    "name": "[CZVR_CTR] | C1 Exam",
+    "link": "https://my.vatsim.net/events/czvr-ctr-c1-exam-13",
     "organisers": [
       {
         "region": "AMAS",
@@ -3004,356 +1582,20 @@ export const vatsimExampleEvents = [
       },
       {
         "icao": "CYXS"
-      },
-      {
-        "icao": "KSEA"
-      },
-      {
-        "icao": "KSLC"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-15T18:00:00.000000Z",
-    "end_time": "2025-02-16T06:00:00.000000Z",
-    "short_description": "The Vancouver FIR is proud to present West Coast Madness! This event will feature full ATC coverage around the FIR for 12h straight 10 PST-22 PST. Expect special routes featuring ZSE, ZLC and ZEG spread out during the day, with many giveaways for all attendants.",
-    "description": "The Vancouver FIR is proud to present their very first large event, the West Coast Madness! This unique event will feature full ATC coverage around the FIR for 12h straight... You heard that right! From 10am local to 10pm local (18z-06z), ZVR will be fully staffed at CYVR as well as variable top-down service at other locations around the FIR! If that wasn't enough, there will also be special routes featuring ZSE, ZLC and ZEG with guaranteed staffing spread out throughout the day. But wait, we're not done yet! Like every esteemed event, West Coast Madness will also feature a number of giveaways that all attendees will have the opportunity to enter into.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/B666YBMjPUIkkzHHDOI24kFqIUfRRy6JZCoD4f2y.gif"
+    "start_time": "2026-03-08T23:59:00.000000Z",
+    "end_time": "2026-03-09T02:00:00.000000Z",
+    "short_description": "It's time for another OTS in the Vancouver FIR!  Come on out and fly anywhere in the FIR as Robert takes on his C1 OTS!  Good luck Robert!",
+    "description": "It's time for another OTS in the Vancouver FIR!  Come on out and fly anywhere in the FIR as Robert takes on his C1 OTS!  Good luck Robert!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJE57AMBX2211JP4VHY1YD7A.jpg"
   },
   {
-    "id": 14260,
-    "type": "Event",
-    "name": "🌴🔥Atlantic Pacific Express - SKBQ ➡️ MROC🔥🌴",
-    "link": "https://my.vatsim.net/events/atlantic-pacific-express-skbq-mroc",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "SAM",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "SKBO"
-      },
-      {
-        "icao": "MROC"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "SKBO",
-        "arrival": "MROC",
-        "route": "SINOB ISIMO UM796 ALGEN ISEBA CUARE3I"
-      }
-    ],
-    "start_time": "2025-02-15T21:00:00.000000Z",
-    "end_time": "2025-02-16T00:00:00.000000Z",
-    "short_description": "✈️ 🌊 Atlantic Pacific Express 🌊 ✈️\r\n🗓 February 15 | ⏰ 2100Z - 0000Z\r\n📍 SKBQ 🇨🇴 ➡️ MROC 🇨🇷\r\n\r\n🔥 Guaranteed ATC | Dynamic airspace | Realistic experience 🔥\r\n\r\n📌 Route: SINOB ISIMO UM796 ALGEN ISEBA CUARE3I\r\n\r\nDon't miss it! 🌎✈️ VATCOL and VATCA",
-    "description": "🌴🔥Atlantic Pacific Express - SKBQ ➡️ MROC🔥🌴\r\n\r\n✈️ 🌊 Atlantic-Pacific Express 🌊 ✈️\r\n🗓 Date: Saturday, February 15, 2025\r\n⏰ Time: 2100Z - 0000Z\r\n📍 Path: SKBQ 🇨🇴 ➡️ MROC 🇨🇷\r\n\r\n🌎 VATSIM is ready for an unforgettable event!\r\nConnect the Colombian Caribbean with Central America in a flight full of traffic and a realistic simulation experience.\r\n\r\n📌 Recommended Flight Plan:\r\n🛫 SKBQ - MROC: SINOB ISIMO UM796 ALGEN ISEBA CUARE3I.\r\n\r\n💥 Pura Vida 💥\r\n🌐 VATCOL and VATCA 🛫",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/eCLLgU6tj4MwTTy8Tq3u01lvn2VNefxi4EOKZb9a.png"
-  },
-  {
-    "id": 13715,
-    "type": "Event",
-    "name": "Saturday Night Skyline Chili",
-    "link": "https://my.vatsim.net/events/saturday-night-skyline-chili",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "KCVG"
-      },
-      {
-        "icao": "KCMH"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-16T00:00:00.000000Z",
-    "end_time": "2025-02-16T04:00:00.000000Z",
-    "short_description": "Craving a taste of Cincinnati? Indy Center is excited to bring you the classic Saturday Skyline Chili! With that perfect blend of spices and beans, it’s a flavor you won't forget. \r\n\r\nHeads up: With all those delicious beans, be sure the aft lavatory is available after your meal!",
-    "description": "Craving a taste of Cincinnati? Indy Center is excited to bring you the classic Saturday Skyline Chili! With that perfect blend of spices and beans, it’s a flavor you won't forget. \r\n\r\nHeads up: With all those delicious beans, be sure the aft lavatory is available after your meal! \r\n\r\nEnjoy the taste, and remember, no chili is complete without a little extra napkin action.\r\n\r\nFt: KCMH & KCVG\r\nTime: 7pm-11pm ET",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/AtTPwQ1INJUgpuPLyAwaWzdlRueSTW9JzQLltO7E.png"
-  },
-  {
-    "id": 14255,
-    "type": "Event",
-    "name": "Christchurch Control",
-    "link": "https://my.vatsim.net/events/christchurch-control-8",
-    "organisers": [
-      {
-        "region": "APAC",
-        "division": "NZ",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "NZAA"
-      },
-      {
-        "icao": "NZWN"
-      },
-      {
-        "icao": "NZCH"
-      },
-      {
-        "icao": "NZQN"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-16T06:00:00.000000Z",
-    "end_time": "2025-02-16T08:30:00.000000Z",
-    "short_description": "Come join us for a night of fun in the skies, picking your favourite route to fly or position to control. Experiencing the best that the NZZC has to offer! Fly one or more legs, GA or IFR, the choice is yours.",
-    "description": "Kia Ora, pilots and controllers!\r\n\r\nCome join us for a night of fun in the skies, picking your favourite route to fly or position to control. Experiencing the best that the NZZC has to offer! Fly one or more legs, GA or IFR, the choice is yours. \r\n\r\nSee you there!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/gmHg8u7uA1buG6ZigGluyJm2IFmOnAcyA5dPznyA.png"
-  },
-  {
-    "id": 14220,
-    "type": "Event",
-    "name": "Trip to St Helena",
-    "link": "https://my.vatsim.net/events/trip-to-st-helena",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "SSA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "FYWB"
-      },
-      {
-        "icao": "FYWH"
-      },
-      {
-        "icao": "FNBJ"
-      },
-      {
-        "icao": "FNLU"
-      },
-      {
-        "icao": "FHSH"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "FNLU",
-        "arrival": "FHSH",
-        "route": "VNA UL340 ONTAR BOSNI ITPIK AVIGI EGOLI APRAS AVAKA"
-      },
-      {
-        "departure": "FNBJ",
-        "arrival": "FHSH",
-        "route": "VNA UL340 ONTAR BOSNI ITPIK AVIGI EGOLI APRAS AVAKA"
-      },
-      {
-        "departure": "FYWH",
-        "arrival": "FHSH",
-        "route": "VEDRY UN182 ETUDU DCT 21S010E DCT 18S000E DCT AVAKA"
-      },
-      {
-        "departure": "FYWB",
-        "arrival": "FHSH",
-        "route": "WBV XALVI UN183 NIBEK 22S010E 18S000E AVAKA"
-      }
-    ],
-    "start_time": "2025-02-16T12:00:00.000000Z",
-    "end_time": "2025-02-16T14:00:00.000000Z",
-    "short_description": "Fancy flying into St Helena for the St Helena Fly in Event on the 16th December, but not sure where to depart from? Do not fear, we have you covered!",
-    "description": "Fancy flying into St Helena for the St Helena Fly in Event on the 16th December, but not sure where to depart from? Do not fear, we have you covered!\r\n\r\nWe will have 4 airports staffed between 1200z to 1400z on the 16th to support the St Helena event, including Walvis Bay, Windhoek-Hosea Kutako, Luanda-4th February and Luanda-Bom Jesus staffed for the event. With many options, we look forward to welcoming you into St Helena!\r\n\r\nMake sure to light up those skies and prepare for a challenge of a lifetime into St Helena!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/lVMk4KWi5vdNKyBcsbE7ahqbjzmK7L72BeuJpU8d.png"
-  },
-  {
-    "id": 14209,
-    "type": "Event",
-    "name": "St Helena Fly-In",
-    "link": "https://my.vatsim.net/events/st-helena-fly-in",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "SSA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "FHSH"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-16T15:00:00.000000Z",
-    "end_time": "2025-02-16T17:00:00.000000Z",
-    "short_description": "Welcome to St Helena, one of the most challenging places to land in the world!\r\nWindshear on final, a short runway, and offset approaches, what more isn't there to love?",
-    "description": "Welcome to St Helena, one of the most challenging places to land in the world!\r\nWindshear on final, a short runway, and offset approaches, what more isn't there to love?\r\n\r\nWhether it be as part of the citypair event from Windhoek or Walvis Bay, from nearby Acension Island, or Luanda, we welcome all pilots to take part in the challenge to land into St Helena between 15-17z!\r\n\r\nMake sure to get some photos of the island too while you're at it. And we only have 3 parking places. So good luck.\r\nWe look forward to seeing you on the island of St Helena!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/gJPHljiW288DXiGNnHUJkxWRCgZjcoVYKahvPbji.png"
-  },
-  {
-    "id": 14172,
-    "type": "Event",
-    "name": "Sweden Sundays",
-    "link": "https://my.vatsim.net/events/sweden-sundays-3",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "ESSA"
-      },
-      {
-        "icao": "ESGG"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-16T17:00:00.000000Z",
-    "end_time": "2025-02-16T21:00:00.000000Z",
-    "short_description": "Discover Sweden Sundays! Every second Sunday, The Swedish controllers staffs ESSA, ESGG, and the rest of the Swedish airspace. Enjoy smooth ATC service and explore the beauty of Scandinavian skies.",
-    "description": "Sweden Sundays are back! Every second Sunday, VATSIM Scandinavia lights up the Swedish airspace for 4 hours with great ATC, focusing on Stockholm Arlanda (ESSA) and Gothenburg Landvetter (ESGG). Whether you're flying domestic, international, or just passing through, we’ve got you covered!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/ht0PiYF1PtWEIssdB4ZFwVEhvl23944XcfOZvNHd.png"
-  },
-  {
-    "id": 14176,
-    "type": "Controller Examination",
-    "name": "[EKCH_W_APP] | S3 Exam",
-    "link": "https://my.vatsim.net/events/ekch-w-app-s3-exam-12",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EKCH"
-      },
-      {
-        "icao": "EKRK"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-16T19:00:00.000000Z",
-    "end_time": "2025-02-16T21:00:00.000000Z",
-    "short_description": "Hi everyone!\r\n\r\nWe warmly welcome you to Copenhagen on the 16th of February from 19-21z . Rasmus is happy to provide air traffic services for your flight in order to achieve his S3 rating.\r\n\r\nBoth IFR and VFR are welcome - Come join the party in Copenhagen & Roskilde",
-    "description": "Hi everyone!\r\n\r\nWe warmly welcome you to Copenhagen on the 16th of February from 19-21z . Rasmus is happy to provide air traffic services for your flight in order to achieve his S3 rating.\r\n\r\nBoth IFR and VFR are welcome - Come join the party in Copenhagen & Roskilde\r\n\r\nBriefings, and Charts and everything else you need to know!\r\n\r\n![](https://i.imgur.com/JuzEDZU.png[/img) [BRIEFINGS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings)\r\n\r\n![](https://i.imgur.com/00xA1nh.png[/img) [CHARTS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts)\r\n\r\n![](https://i.imgur.com/loitXCT.png[/img) [ATC BOOKINGS]( https://vatsim-scandinavia.org/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/Oq02pj96j1j2yUzhmRhGGKTiWpsuoOB6dU1L7Jzb.png"
-  },
-  {
-    "id": 14212,
-    "type": "Event",
-    "name": "Adriatic Crossroads: LIPZ & LWSK",
-    "link": "https://my.vatsim.net/events/adriatic-crossroads-lipz-lwsk",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LIPZ"
-      },
-      {
-        "icao": "LWSK"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "LIPZ",
-        "arrival": "LWSK",
-        "route": "ROSKA T132 ROTAR P11 PUL DCT SONIK DCT MITNO DCT REDVA UL616 KOGAT"
-      },
-      {
-        "departure": "LWSK",
-        "arrival": "LIPZ",
-        "route": "GOSTI DCT MAVAR DCT EBITA DCT IXONA DCT LABIN Z122 BASOG"
-      }
-    ],
-    "start_time": "2025-02-16T19:30:00.000000Z",
-    "end_time": "2025-02-16T22:00:00.000000Z",
-    "short_description": "VATITA and VATAdria present you the Adriatic Crossroads. Once a month we invite you to soar the skies over the Adriatic sea. The eighth edition pairs two charming cities and their airports – Venice Marco Polo Airport (LIPZ) and Skopje Int. Airport (LWSK). See you on the scope!",
-    "description": "VATITA and VATAdria present you the first established event of ours: Adriatic Crossroads. Once a month we invite you to soar the skies over the Adriatic sea and fly between attractive Italian destinations and little but charming airports of Adria. All legs are bidirectional, so if you like doing return flights, look no further!\r\n\r\nThe eighth edition of Adriatic Crossroads pairs two charming cities and their neat airports – Venice Marco Polo Airport (LIPZ) and Skopje International Airport (LWSK). The event lasts from 1930z to 2200z. See you on the scope!\r\n\r\n**LIPZ-LWSK:** ROSKA T132 ROTAR P11 PUL DCT SONIK DCT MITNO DCT REDVA UL616 KOGAT\r\n\r\n**LWSK-LIPZ:** GOSTI DCT MAVAR DCT EBITA DCT IXONA DCT LABIN Z122 BASOG",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/3YQ3kVGY2t352qMI9517o0lITJtA8XNB73IjpKgp.png"
-  },
-  {
-    "id": 13989,
-    "type": "Event",
-    "name": "Havana Sunday Service",
-    "link": "https://my.vatsim.net/events/havana-sunday-service-172",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAR",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "MUHA"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-16T20:00:00.000000Z",
-    "end_time": "2025-02-16T23:00:00.000000Z",
-    "short_description": "Havana Sunday Service",
-    "description": "Every Sunday between 20:00z and 23:00z, don't miss the SUNDAY SERVICE, where there will be ATC coverage in Havana's airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean. Looking forward to seeing you this Sunday!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/BfTbVqKOji0Lix5CG98P0ujZsTYjuyeAE1zVnYZ6.png"
-  },
-  {
-    "id": 14248,
-    "type": "Event",
-    "name": "Cross the Lake: Tahoe",
-    "link": "https://my.vatsim.net/events/cross-the-lake-tahoe-2",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "KRNO"
-      },
-      {
-        "icao": "KTRK"
-      },
-      {
-        "icao": "KTVL"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-17T00:00:00.000000Z",
-    "end_time": "2025-02-17T04:00:00.000000Z",
-    "short_description": "Airports: RNO/TVL/TRK\r\nDate/Time: February 16, 2025, 4-8pm PT\r\nDate/Time (zulu): Feburary 17, 0000z-0400z",
-    "description": "Airports: RNO/TVL/TRK\r\nDate/Time: February 16, 2025, 4-8pm PT\r\nDate/Time (zulu): Feburary 17, 0000z-0400z\r\n\r\nReno-Tahoe International Airport (RNO) and its surrounding regional airports offer pilots an exhilarating and dynamic flying experience. With high-altitude terrain, stunning visuals, and diverse weather conditions, every approach and departure is both thrilling and rewarding. Whether navigating the Sierra Nevada’s mountainous terrain or perfecting high-density altitude landings, pilots will find a challenging yet satisfying environment that sharpens their skills.\r\n\r\nThe region’s variety of airports caters to all types of aviators. Reno-Tahoe International (RNO) provides a controlled, exciting, busy environment, while general aviation airports like Carson City (KCXP), Truckee-Tahoe (KTRK), and Minden-Tahoe (KMEV) offer unique approaches, high-altitude runways, and breathtaking scenic descents. Whether you prefer busy airspace or quiet mountain strips, Reno-Tahoe has an airport to match your flying style.\r\n\r\nFrom crisp morning departures over Lake Tahoe’s blue waters to thrilling crosswind landings in the high desert, flying in and out of Reno-Tahoe is as rewarding as it is beautiful. With ever-changing weather patterns, varied elevations, and stunning natural backdrops, every flight here is a new adventure—making it a must-visit destination for pilots seeking both challenge and enjoyment in the skies.\r\n\r\nCan't wait to see you there!!!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/ZopML1reFbNFKD6odWXiqUqjks6XXkX4ReMVar8G.png"
-  },
-  {
-    "id": 14197,
+    "id": 18759,
     "type": "Event",
     "name": "Milk Run Monday",
-    "link": "https://my.vatsim.net/events/milk-run-monday-49",
+    "link": "https://my.vatsim.net/events/milk-run-monday-81",
     "organisers": [
       {
         "region": "APAC",
@@ -3364,35 +1606,97 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
+        "icao": "YMML"
+      },
+      {
         "icao": "YSSY"
       },
       {
-        "icao": "YMML"
+        "icao": "YSCB"
       }
     ],
     "routes": [
       {
-        "departure": "YSSY",
-        "arrival": "YMML",
-        "route": "WOL H65 LEECE Q29 LIZZI"
+        "departure": "YMML",
+        "arrival": "YSSY",
+        "route": "DCT ML H129 DOSEL Y59 RIVET DCT"
       },
       {
         "departure": "YMML",
+        "arrival": "YSCB",
+        "route": "DCT ML H129 DOSEL Y59 ARRAN J42 CB DCT"
+      },
+      {
+        "departure": "YSSY",
+        "arrival": "YMML",
+        "route": "DCT TESAT H65 LEECE Q29 ML DCT"
+      },
+      {
+        "departure": "YSSY",
+        "arrival": "YSCB",
+        "route": "DCT TESAT H65 CB DCT"
+      },
+      {
+        "departure": "YSCB",
+        "arrival": "YMML",
+        "route": "DCT CB UQ215 TANTA Q29 ML DCT"
+      },
+      {
+        "departure": "YSCB",
         "arrival": "YSSY",
-        "route": "DOSEL Y59 RIVET"
+        "route": "DCT CB W423 CULIN Y59 TESAT DCT"
       }
     ],
-    "start_time": "2025-02-17T07:00:00.000000Z",
-    "end_time": "2025-02-17T11:00:00.000000Z",
-    "short_description": "By far VATPACs most popular of all the weekly events, on any given Monday you'll find the famous \"J-Curve\" between Melbourne and Sydney well serviced by both pilots and ATC.",
-    "description": "Every Monday between 07z-11z you can expect full ATC services between Melbourne YMML and Sydney YSSY - commonly known as the Milk Run in Australia.\r\n\r\n**Pilot Briefing**\r\n\r\nWe recommend new and experienced pilots alike watch the [Milk Run Monday Pilot Briefing Video](https://www.youtube.com/watch?v=iNOThIn8Vc8) before the flying in the weekly event to prepare yourself for the frenetic four hours.\r\n\r\nThe video includes explanations of:\r\n\r\n* Connecting, flight planning, pre-flight, and receiving an airways clearance via voice/PDC\r\n* Compliance with Towbar Disconnect Point (TDP) assignments at Melbourne (YMML) during push back\r\n* En-route sequencing expectations and examples\r\n* ODALE re-routes inbound Sydney (YSSY)\r\n* Compliance with specific STAR procedures\r\n* Independent Visual Approaches at Sydney (YSSY)\r\n* Executing go-arounds",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/whyZIlJlmNKh0utTAmZPR9jaaI4niIMy6BiaK9Rc.png"
+    "start_time": "2026-03-09T07:00:00.000000Z",
+    "end_time": "2026-03-09T11:00:00.000000Z",
+    "short_description": "By far our most popular of all the weekly events, on any given Monday you'll find the famous \"J-Curve\" between Melbourne and Sydney well serviced by both pilots and ATC.",
+    "description": "**Pilot Briefing**\n\nWe recommend new and experienced pilots alike watch the Milk Run Monday [Pilot Briefing Video](https://www.youtube.com/watch?v=iNOThIn8Vc8&pp=ygUPbWlsayBydW4gbW9uZGF5) before flying in the weekly event to prepare yourself for the frenetic four hours.\n\n \n\nThe video includes explanations of:\n\n* Connecting, flight planning, pre-flight, and receiving an airways clearance via voice/PDC\n* Compliance with Towbar Disconnect Point (TDP) assignments at Melbourne (YMML) during push back\n* En-route sequencing expectations and examples\n* ODALE re-routes inbound Sydney (YSSY)\n* Compliance with specific STAR procedures\n* Independent Visual Approaches at Sydney (YSSY)\n* Executing go-arounds",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJPH8F17ZH7B0ZXX7QZSVDX5.png"
   },
   {
-    "id": 13723,
+    "id": 18652,
     "type": "Event",
-    "name": "Oslo Monday",
-    "link": "https://my.vatsim.net/events/oslo-monday-20",
+    "name": "Krasnoyarsk - Irkutsk 2 ways shuttle",
+    "link": "https://my.vatsim.net/events/krasnoyarsk-irkutsk-2-ways-shuttle",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "RUS",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "UNKL"
+      },
+      {
+        "icao": "UIII"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "UNKL",
+        "arrival": "UIII",
+        "route": "ATREG R497 RO A817 RUSAM G490 NH"
+      },
+      {
+        "departure": "UIII",
+        "arrival": "UNKL",
+        "route": "BOGRA A815 TUTEK A91 SUKOR W176 TISBU A311 LALOM"
+      }
+    ],
+    "start_time": "2026-03-09T14:00:00.000000Z",
+    "end_time": "2026-03-09T17:00:00.000000Z",
+    "short_description": "We invite you to visit one more shuttle in the unique Siberia!",
+    "description": "Greetings from the Siberia Region team!\n\nWhat do you know about Siberia? Maybe its harsh climate with very low temperatures, or its unique natural beauty? We believe that its main feature is its huge size! That is why this Monday, **March 9 from 14 to 17 UTC**, we invite you to join a **shuttle flight between Krasnoyarsk and Irkutsk**. This is a great opportunity to visit another part of the majestic Siberia.\n\nYou can find **charts and scenery** at https://vatrus.info/airport/UNKL, https://vatrus.info/airport/UIII.\n\nSee you in Siberia!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ05QRWMZCG5MP02XJRFDHT8.png"
+  },
+  {
+    "id": 18467,
+    "type": "Event",
+    "name": "Bratislava Monday",
+    "link": "https://my.vatsim.net/events/bratislava-monday-39",
     "organisers": [
       {
         "region": "EMEA",
@@ -3403,21 +1707,21 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "ENGM"
+        "icao": "LZIB"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-17T17:30:00.000000Z",
-    "end_time": "2025-02-17T21:00:00.000000Z",
-    "short_description": "Join us every second Monday from 17:30z to 21:00z at Oslo Gardermoen (ENGM). Along with Sweden and Vectors to Copenhagen we light up the southern part of Scandinavia, connecting multiple airports to fly to/from.",
-    "description": "VATSIM Scandinavia and Norway invites you to our bi-weekly event, **Oslo Monday.**\r\nJoin us **every second Monday** from 17:30z to 21:00z  at **Oslo Gardermoen (ENGM).** \r\n\r\nMake sure to bring your chart and we will see you there!\r\n\r\n\r\n[Check ATC booking](https://vatsim-scandinavia.org/)\r\n\r\n\r\n[Airport briefing - ENGM](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/engm-oslo-lufthavn) \r\n\r\n[Pilot Briefing](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/general-recommendations)\r\n\r\n[Sceneries - ENGM](https://wiki.vatsim-scandinavia.org/link/391#bkmrk-engm-%7C-oslo-gardermo)\r\n\r\n\r\n*Don't know where to fly from or to, check out:*\r\n[Where2Fly](https://where2fly.today/top)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/fXwexBiwbjdqUmPxpmOsmVlfHsxSYqpRBTcGcau1.png"
+    "start_time": "2026-03-09T18:00:00.000000Z",
+    "end_time": "2026-03-09T21:00:00.000000Z",
+    "short_description": "vACC Slovak Republic invites you to an our weekly Bratislava Monday, From 18 to 21 UTC. You can look forward to full ATC coverage at Bratislava (LZIB).",
+    "description": "**vACC Slovak Republic** invites you to an our weekly **Bratislava Monday**, **From 18 to 21 UTC**. You can look forward to **full ATC coverage at Bratislava (LZIB)**.\n\n-Airline Partner [Sw Virtual](http://sw-virtual.eu/)   \n\n-[For sceneries and charts, visit](http://vacc-slovakia.sk/)\n\nSee you in there !",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGGB69X2ZHSQBVHQW82ERX7E.png"
   },
   {
-    "id": 14157,
+    "id": 18041,
     "type": "Event",
     "name": "Vectors to Copenhagen",
-    "link": "https://my.vatsim.net/events/vectors-to-copenhagen-200",
+    "link": "https://my.vatsim.net/events/vectors-to-copenhagen-256",
     "organisers": [
       {
         "region": "EMEA",
@@ -3432,17 +1736,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-17T18:00:00.000000Z",
-    "end_time": "2025-02-17T21:00:00.000000Z",
-    "short_description": "VATSIM Scandinavia invites you to \"Vectors to Copenhagen\"! From 18z to 21z, enjoy three hours of full ATC staffing as you fly into Denmark's capital.",
-    "description": "VATSIM Scandinavia invites you to \"Vectors to Copenhagen\"! From 18z to 21z, enjoy three hours of full ATC staffing as you fly into Denmark's capital. \r\nArrive early for a smooth landing or depart Copenhagen to explore Europe. Prepare for heavy traffic as the event progresses!\r\n\r\nEnsure your charts are in check, dust off your aircraft from the hangar, and mark your presence at this electrifying event. We look forward to seeing you in the virtual skies!\r\n\r\n\r\nBriefings, and Charts and everything else you need to know!\r\n\r\n![](https://i.imgur.com/JuzEDZU.png[/img) [BRIEFINGS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings)\r\n\r\n![](https://i.imgur.com/00xA1nh.png[/img) [CHARTS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts)\r\n\r\n![](https://i.imgur.com/loitXCT.png[/img) [ATC BOOKINGS]( https://vatsim-scandinavia.org/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/pYkNyGf3FmHsk8MvQxTDFnnRyq1A2ywazyKDmFoC.png"
+    "start_time": "2026-03-09T18:00:00.000000Z",
+    "end_time": "2026-03-09T21:00:00.000000Z",
+    "short_description": "VATSIM Scandinavia invites you to **Vectors to Copenhagen** – an evening dedicated to structured, high-quality operations into Denmark's capital. From **18:00z to 21:00z**, enjoy three hours of full ATC coverage as you arrive at or depart from Copenhagen Airport (EKCH).",
+    "description": "VATSIM Scandinavia invites you to **Vectors to Copenhagen** – an evening dedicated to structured, high-quality operations into Denmark's capital.\n\nFrom **18:00z to 21:00z**, enjoy three hours of full ATC coverage as you arrive at or depart from Copenhagen Airport (EKCH). Whether you're planning an early arrival for a smooth descent or a departure onwards to destinations across Europe, expect a busy and engaging airspace as traffic builds throughout the event.\n\nPilots are encouraged to come prepared: review your charts, plan for potential delays, and anticipate realistic sequencing and spacing. This event is designed to showcase coordinated ATC, high traffic volume, and professional VATSIM operations at one of Scandinavia's busiest hubs.\n\nWe look forward to welcoming you to the virtual skies over Copenhagen.\n\n**📚 Briefings, Charts & Resources**\nEverything you need to get started can be found below:\n[CHARTS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts) | [BRIEFINGS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings) | SCENERY: [FlyTampa ↗](https://www.flytampa.org/ekch.html) or [SimNord ↗](https://www.simnord.com/) | [ATC BOOKINGS ↗](https://vatsim-scandinavia.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDXN8SYMPJ74XFNNFQ94EV2R.png"
   },
   {
-    "id": 14271,
+    "id": 18668,
     "type": "Event",
     "name": "Turn Around Budapest",
-    "link": "https://my.vatsim.net/events/turn-around-budapest-187",
+    "link": "https://my.vatsim.net/events/turn-around-budapest-241",
     "organisers": [
       {
         "region": "EMEA",
@@ -3457,17 +1761,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-17T18:00:00.000000Z",
-    "end_time": "2025-02-17T21:00:00.000000Z",
-    "short_description": "We kindly invite every pilot to Turn around Budapest on Mondays - a weekly event featuring Full ATC coverage over the Hungarian airspace.",
-    "description": "From 18z until 21z you can expect full coverage in the Hungarian airspace, including LHBP - Budapest, LHDC - Debrecen and LHSM - Sármellék/Hévíz-Balaton.\r\nGrab a cup of tea or some snacks and plan for a great evening in the Budapest FIR.\r\n\r\n[Briefing Charts](http://vacchun.hu/for-pilots/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/PR8WOf0r7n2eY74m1QRC5iAtaupxpVwT0kCjzUMf.png"
+    "start_time": "2026-03-09T18:00:00.000000Z",
+    "end_time": "2026-03-09T21:00:00.000000Z",
+    "short_description": "We kindly invite every pilot to Turn around Budapest on Mondays - a weekly event featuring Full ATC coverage over the Hungarian airspace.\n",
+    "description": "From 18z until 21z you can expect full coverage in the Hungarian airspace, including LHBP - Budapest, LHDC - Debrecen and LHSM - Sármellék/Hévíz-Balaton. In partnership with vWZZ, whose very first and one of the largest bases is Budapest Airport (LHBP).\nGrab a cup of tea or some snacks and plan for a great evening in the Budapest FIR.\n\n[Briefing Charts](https://vacchun.hu/for-pilots/)\n\n[Pilot briefing](https://vacchun.hu/assets/Pilot_Briefing_Budapest_Liszt_Ferenc_Airport.pdf)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ4WB9TY4NE2RJ4M0YWX3HWD.jpg"
   },
   {
-    "id": 14265,
+    "id": 18540,
     "type": "Event",
     "name": "EDDN – Nürnberg Montag",
-    "link": "https://my.vatsim.net/events/eddn-nuernberg-montag-218",
+    "link": "https://my.vatsim.net/events/eddn-nuernberg-montag-270",
     "organisers": [
       {
         "region": "EMEA",
@@ -3482,17 +1786,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-17T18:30:00.000000Z",
-    "end_time": "2025-02-17T21:30:00.000000Z",
+    "start_time": "2026-03-09T18:30:00.000000Z",
+    "end_time": "2026-03-09T21:30:00.000000Z",
     "short_description": "The week has just started for most of us so it's a good time to not over-do it and refresh ourselves right away with a nice evening online as our crew at Nuremberg, EDDN is waiting for you like every week.",
-    "description": "The week has just started for most of us so it's a good time to not over-do it and refresh ourselves right away with a nice evening online as our crew at Nuremberg, EDDN is waiting for you like every week. It's always a great mixture of mainly holiday-bound mid-range airliners, VFR traffic buzzing through the CTR, a bunch of cargo traffic and business as well as medical flights in smaller jets and props. Not to forget the regular military transports in larger airliners for the close-by Grafenwoehr training area. Pick up your charts, find an IFR route that suits you or just jump into your favorite flying lawnmower and explore the beautiful Franconian countryside with its tons of small airfields to choose from.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/0PmVKyPx47YRuAF18M6PF013Yf2p29EIgT8ppAJt.png"
+    "description": "The week has just started for most of us so it's a good time to not over-do it and refresh ourselves right away with a nice evening online as our crew at Nuremberg, EDDN is waiting for you like every week. it's always a great mixture of mainly holiday-bound mid-range airliners, VFR traffic buzzing through the CTR, a bunch of cargo traffic and business as well as medical flights in smaller jets and props. Not to forget the regular military transports in larger airliners for the close-by Grafenwoehr training area. Pick up your charts, find an IFR route that suits you or just jump into your favorite flying lawnmower and explore the beautiful Franconian countryside with its tons of small airfields to choose from.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KH5Y9T1EQ5D2GT6DHJ976E9B.png"
   },
   {
-    "id": 14044,
+    "id": 17576,
     "type": "Event",
     "name": "Düsseldorf Monday",
-    "link": "https://my.vatsim.net/events/duesseldorf-monday-155",
+    "link": "https://my.vatsim.net/events/duesseldorf-monday-210",
     "organisers": [
       {
         "region": "EMEA",
@@ -3507,17 +1811,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-17T19:00:00.000000Z",
-    "end_time": "2025-02-17T21:00:00.000000Z",
+    "start_time": "2026-03-09T19:00:00.000000Z",
+    "end_time": "2026-03-09T21:00:00.000000Z",
     "short_description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.",
-    "description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.\r\nRegardless if you want to explore the beautiful Rhineland or the Ruhr area or if you want to start a long haul to the other side of the globe - we are looking forward to seeing you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/4BM86APNSlEmYn9cceuiTQv7zus1gw8jUgsntjGb.png"
+    "description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.\nRegardless if you want to explore the beautiful Rhineland or the Ruhr area or if you want to start a long haul to the other side of the globe - we are looking forward to seeing you!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KAKFRWX6ZCZ44FJ96V4JQ219.png"
   },
   {
-    "id": 14200,
+    "id": 18229,
     "type": "Event",
-    "name": "Moncton Monday",
-    "link": "https://my.vatsim.net/events/moncton-monday-84",
+    "name": "Moncton Mondays",
+    "link": "https://my.vatsim.net/events/moncton-mondays-61",
     "organisers": [
       {
         "region": "AMAS",
@@ -3534,36 +1838,55 @@ export const vatsimExampleEvents = [
         "icao": "CYQM"
       },
       {
-        "icao": "CYQX"
-      },
-      {
         "icao": "CYYT"
       },
       {
-        "icao": "CYYR"
-      },
-      {
-        "icao": "CYFC"
-      },
-      {
         "icao": "CYYG"
-      },
-      {
-        "icao": "CYDF"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-17T23:00:00.000000Z",
-    "end_time": "2025-02-18T03:00:00.000000Z",
-    "short_description": "Come out and fly in VATCAN's longest running event! Servicing Atlantic Canadian Airports including CYHZ, CYQM, CYQX, CYYT, CYYR, CYFC, CYDF, CYYG from 2300-0300Z.",
-    "description": "Moncton Monday is VATCAN’s longest running weekly event, providing full-coverage ATC every Monday night, beginning at 23h00z, encompassing over six terminal controlled airports, and dozens of smaller fields.\r\n\r\nEach Monday, airports including Halifax (CYHZ), Moncton (CYQM), St. John’s (CYYT), Gander (CYQX), CFB Goose Bay (CYYR), Fredericton (CYFC), Charlottetown (CYYG), and Deer Lake (CYDF)  welcome in aircraft from all over the world, enjoying the famous Atlantic Canadian hospitality everyone has come to know.\r\n\r\nAll kinds of traffic, whether VFR or IFR, airplane or helicopter, are welcome and pilots of all skill levels are invited.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/ZmFcg02zbjjhmzSWWs3oLx5orEiOVRXhNwNVFLxd.jpg"
+    "start_time": "2026-03-09T22:00:00.000000Z",
+    "end_time": "2026-03-10T02:00:00.000000Z",
+    "short_description": "Come on out and participate in VATSIM North America's longest running weekly event!  Servicing Atlantic Canada airspace, airports include CYHZ, CYQM, CYFC, CYYT, CYQX, CYYR, CYDF & CYYG. Starting 22z to 02z.",
+    "description": "**Moncton Mondays** is VATNA's longest running weekly event! **CZQM/QX** provides full coverage ATC every Monday evening, beginning at 2200Z, encompassing over six terminal zones and dozens of smaller fields.\n\nEach Monday airports including Halifax Standfield International(**CYHZ**), Greater Moncton Roméo LeBlanc International(**CYQM**), St. John's International(**CYYT**), Gander International(**CYQX**), Fredericton International(**CYFC**), Goose Bay(**CYYR**), Charlottetown(**CYYG**) and Deer Lake Regional(**CYDF**) welcome in aircraft from all over the world, enjoying the famous Atlantic Canadian hospitality that we are known for.\n\nPilots of all experience levels are encouraged to participate; IFR or VFR, fixed wing or rotary, we welcome you to our event.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KEW7ERE6ZZ351MAVSE83X3PQ.jpg"
   },
   {
-    "id": 13865,
+    "id": 18515,
     "type": "Event",
-    "name": "Bremen / Hanover Trainee Night",
-    "link": "https://my.vatsim.net/events/bremen-hanover-trainee-night-2",
+    "name": "GA on the Carolina Coast",
+    "link": "https://my.vatsim.net/events/ga-on-the-carolina-coast",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KEWN"
+      },
+      {
+        "icao": "KISO"
+      },
+      {
+        "icao": "KOAJ"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-09T23:00:00.000000Z",
+    "end_time": "2026-03-10T02:00:00.000000Z",
+    "short_description": "vZDC invites you to an evening of General Aviation flying along the Carolina coastline during GA on the Carolina Coast! This event will feature ATC coverage at Coastal Carolina Regional (KEWN), Kinston (KISO), and Albert J Ellis (KOAJ). 2300z-0200z. March 9th 2026.",
+    "description": "vZDC invites you to an evening of General Aviation flying along the Carolina coastline during GA on the Carolina Coast! This event will feature ATC coverage at Coastal Carolina Regional (KEWN), Kinston (KISO), and Albert J Ellis (KOAJ).\n\nFocused on GA operations, this event is perfect for piston aircraft, turboprops, and light twins flying both VFR and IFR. Short hops, coastal scenery, with ATC coverage, ideal for any GA adventure you can think of, from VFR cross-country flights to instrument practice.\n\nWhether you're island-hopping along the coast or shooting practice approaches into one of our fields, vZDC controllers will be ready to support any flight you can imagine.\n\nStart up your favorite GA aircraft and join vZDC for an evening of hops on the Carolina Coast!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGXBGGN6T32H7G818387PA0K.png"
+  },
+  {
+    "id": 18739,
+    "type": "Event",
+    "name": "Tallinn Express",
+    "link": "https://my.vatsim.net/events/tallinn-express-11",
     "organisers": [
       {
         "region": "EMEA",
@@ -3574,24 +1897,61 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "EDDV"
+        "icao": "EETN"
       },
       {
-        "icao": "EDDW"
+        "icao": "EEEI"
+      },
+      {
+        "icao": "EETU"
+      },
+      {
+        "icao": "EEKE"
+      },
+      {
+        "icao": "EEKA"
+      },
+      {
+        "icao": "EEPU"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-18T18:30:00.000000Z",
-    "end_time": "2025-02-18T21:00:00.000000Z",
-    "short_description": "Every second Tuesday, VATSIM Germany invites pilots to visit Bremen and Hanover airport between 1830z-2100z to our \"Bremen / Hanover Trainee Night\" event. During this time, we will provide you with full service at both northern German airports.",
-    "description": "Every second Tuesday, VATSIM Germany invites pilots to visit Bremen and Hanover airport between 1830z and 2100z to our \"Bremen / Hanover Trainee Night\" event. During this time, we will provide you with full service at northern Germanys second and third largest airport. VFR or IFR, Heavy or Light, our trainees are awaiting your visit and will guide you safely from and to the runways. So what are you waiting for? Let's get flying!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/FnVmWlcq7q0AcMzy2Mk7tPndJPS4iLKN4GnJx9VC.png"
+    "start_time": "2026-03-10T18:00:00.000000Z",
+    "end_time": "2026-03-10T21:00:00.000000Z",
+    "short_description": "Estonia vACC is happy to welcome you to our bi-weekly event, Tallinn Express. Come fly in the Tallinn FIR every other Tuesday from 1800z to 2100z.",
+    "description": "Estonia vACC is happy to welcome you to our bi-weekly event, Tallinn Express. Come fly in the Tallinn FIR every other Tuesday from 1800z to 2100z. Tallinn and regional aerodromes are staffed and ready for traffic! Find charts [here](https://chartfox.org/EETN)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJKYEP2YSS4YJ2405PZENCCX.png"
   },
   {
-    "id": 13906,
+    "id": 17862,
     "type": "Event",
-    "name": "Ciao Roma",
-    "link": "https://my.vatsim.net/events/ciao-roma-22",
+    "name": "BERlin Tuesday",
+    "link": "https://my.vatsim.net/events/berlin-tuesday-150",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDB"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-10T18:30:00.000000Z",
+    "end_time": "2026-03-10T21:00:00.000000Z",
+    "short_description": "Every Tuesday 18:30z–21:00z, EDDB is fully staffed. Enjoy realistic flights—domestic, long-haul, IFR traffic—or VFR sightseeing over Berlin landmarks like Brandenburger Tor, Müggelsee & Spree. Experience the city’s vibe from takeoff to landing! ",
+    "description": "Berlin Weekly – Your Mission in the Capital! \n \nEvery Tuesday evening from 19:30 to 22:00 local time (18:30z–21:00z), the skies over Berlin come to life. During this time, Berlin Brandenburg Airport (EDDB) is fully staffed by controllers, transforming into the virtual hub of Germany’s capital. Whether it’s domestic hops, international long-haul departures, or busy arrival streams, Berlin offers a realistic, high-traffic experience with that unmistakable capital city vibe. \n \nFew places blend contrast like Berlin: from the wide-open landscapes of Brandenburg to the energy of the city center with iconic landmarks like the Brandenburg Gate, Alexanderplatz, and the Reichstag — every flight here becomes something special. While IFR pilots navigate the airport’s busy traffic and complex procedures, VFR flyers are treated to a stunning aerial tour: a low pass over the Victory Column, a sweeping turn over Müggelsee, or a golden-hour cruise along the shimmering River Spree. \n \nBerlin Weekly is your weekly invitation to experience the capital from a whole new angle. With full ATC coverage, dynamic procedures, challenging arrivals and departures, and a city that blends history, culture, and modern life — every Tuesday night brings the true Berlin atmosphere to your cockpit. From first clearance to final touchdown, discover what makes Berlin a destination worth flying, week after week.  ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KCTZMRYREBBTH0WKPJWT0PBK.jpg"
+  },
+  {
+    "id": 18705,
+    "type": "Event",
+    "name": "The Adriatic Shuttle: Rome and Bucharest",
+    "link": "https://my.vatsim.net/events/the-adriatic-shuttle-rome-and-bucharest",
     "organisers": [
       {
         "region": "EMEA",
@@ -3605,49 +1965,32 @@ export const vatsimExampleEvents = [
         "icao": "LIRF"
       },
       {
-        "icao": "LIRA"
+        "icao": "LROP"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "LIRF",
+        "arrival": "LROP",
+        "route": "OKUNO DCT ATRUP DCT PES DCT XOLTA DCT BUNEX DCT BAJUN DCT NISVA DCT SOMOV DCT SORDU"
       },
       {
-        "icao": "LIRU"
+        "departure": "LROP",
+        "arrival": "LIRF",
+        "route": "POLUN DCT ANASA DCT MITNO DCT VELIT DCT VELUG DCT ARSOB DCT ETRIN DCT ESODU Z924 ASPIR Z924 MOPUV"
       }
     ],
-    "routes": [],
-    "start_time": "2025-02-18T20:00:00.000000Z",
-    "end_time": "2025-02-18T22:00:00.000000Z",
-    "short_description": "Dear pilots, \r\nVATITA is welcoming you all to fly in the Rome FIR, where we'll offer just the best of services, from the top to the bottom, covering the airports of Fiumicino (LIRF), Ciampino (LIRA) and Urbe (LIRU). \r\nWe'll see you there!",
-    "description": "Dear pilots, **VATITA is welcoming you all** to fly in the Rome FIR, where we'll offer **just the best of services,** from the top to the bottom, covering the airports of Fiumicino (**LIRF**), Ciampino (**LIRA**) and Urbe (**LIRU**).\r\nCome and fly in or out of the busiest airport in Italy, LIRF or for some low cost service in and out LIRA. \r\nFancy some VFR? **LIRU is waiting for you!**\r\nPick your favorite plane, and fly in and out of our beautiful country, maybe connecting to our dear neighbors!\r\nThere's something for everyone, so **contact Roma on 124.200!**\r\n\r\n[**LIRF Pilot Briefing**](https://drive.google.com/file/d/1S-4m14aWXer7lM1tS60JAWM4qkNkKoV4/view)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/N2gbHwB2jXWihpXi70H2erW42v0FKXDhmQtuP9i2.png"
+    "start_time": "2026-03-10T19:00:00.000000Z",
+    "end_time": "2026-03-10T22:00:00.000000Z",
+    "short_description": "Join The Adriatic Shuttle! On March 10th 2026 (1900z-2200z), VATITA & Romanian vACC will light up Roma Fiumicino (LIRF) and Bucharest Otopeni (LROP). Enjoy a classic airline route between two stunning capitals!",
+    "description": "Get ready for **The Adriatic Shuttle**! On **March 10th 2026**, **VATITA** and the **Romanian vACC**, in collaboration with **vWZZ**, will be connecting **Roma Fiumicino (LIRF)** and **Bucharest Otopeni (LROP)** from **1900z to 2200z**. Whether you would like to depart the historic city of Rome towards Bucharest or fly the leg back departing from the Romanian capital, grab a plane of your choice, load your passengers and enjoy a classic airline route on a Tuesday evening.\n\nFly this event with vWZZ: [vWZZ.eu](https://vwzz.eu/)\nLIRF Pilot briefing: [vats.im/it/LIRFBrief](https://cdn.vatita.net/Pilot%20briefings/Briefing_LIRF_v1_8.pdf)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ8EQE3EJ54NP798EAX3Z7SF.png"
   },
   {
-    "id": 14211,
-    "type": "Event",
-    "name": "Tuesday Nights in New York: Islip",
-    "link": "https://my.vatsim.net/events/tuesday-nights-in-new-york-islip",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "KISP"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-18T23:59:00.000000Z",
-    "end_time": "2025-02-19T03:00:00.000000Z",
-    "short_description": "Join the New York ARTCC for the return of our recurring events! New for 2025, we’re excited to announce a retheme of this series to focus on our busy satellite airports. Throughout the year, you’ll be able to enjoy our ATC services and experience the Big Apple.",
-    "description": "Join the New York ARTCC for the return of our recurring events! New for 2025, we’re excited to announce a retheme of this series to focus on our busy satellite airports. Throughout the year, you’ll be able to enjoy our ATC services and bring the hustle and bustle of the Big Apple to airports like Teterboro, Westchester, Islip, and more.\r\n\r\nPractice your approaches, fly a scheduled airliner, or start a cross-country journey - it can all be done right here on Tuesday Nights in New York!\r\n\r\nThis month's featured field is KISP.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/J0lSUDYJQ6Ap1T04dzSSCgk4GbVz4RCAGtOizuNL.png"
-  },
-  {
-    "id": 13982,
+    "id": 18737,
     "type": "Event",
     "name": "Northern Lights Tuesday",
-    "link": "https://my.vatsim.net/events/northern-lights-tuesday-16",
+    "link": "https://my.vatsim.net/events/northern-lights-tuesday-65",
     "organisers": [
       {
         "region": "AMAS",
@@ -3671,17 +2014,70 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-19T00:00:00.000000Z",
-    "end_time": "2025-02-19T04:00:00.000000Z",
-    "short_description": "Welcome to Northern Lights Tuesdays!! Every Tuesday, fly between Edmonton (CYEG), Ft. McMurray (CYMM) or Yellowknife (CYZF). Both VFR and IFR are encouraged. Full ATC for airfields in the Edmonton FIR from 1700 - 2100 MT.",
-    "description": "Get more info on the event at [https://edmontonfir.ca/events/northern-lights-tuesday-2022-04-27](https://edmontonfir.ca/events/northern-lights-tuesday-2022-04-27) \r\n\r\n(Fun Fact: our first ever Northern Lights Tuesday was 27 Apr 22 and we have maintained the same event every week since then)\r\n\r\nWe offer various challenge experiences for all pilots:\r\n\r\nEasy Experiences: Flights between our minors (CYMM and CYZF) are great for beginners and let you experience basic ground ops, basic Standard Instrument Departures (SIDs) and basic runway approaches. VFR flights and circuits around CYMM and CYZF are great experiences as well. (plan 1 - 3 hr flights)\r\n\r\nModerate Experiences: Flights between our minors and our majors (i.e. CYMM and CYYC or CYEG and CYZF) step up the challenge and introduce more complicated ground ops and Standard Terminal Arrival Routes (STARs) procedures. (plan 1.5 - 2.5 hrs one way)\r\n\r\nAdvanced Experience: Edmonton FIR uniquely offers you two majors and the ultimate challenge. Flight between CYYC and CYEG and tackle your ground ops, a SID, STAR and approach all within 45 mins flight time... 45 mins assumes a headwind (:p)\r\n\r\nOur event is staffed by volunteers and coverage may vary between weeks.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/KDNORG3s0KTkRBLtnJPxguEAnei6YoT3gGiwGF1t.jpg"
+    "start_time": "2026-03-10T23:59:00.000000Z",
+    "end_time": "2026-03-11T04:00:00.000000Z",
+    "short_description": "Join the Edmonton FIR as we light up the north!",
+    "description": "Get more info on the event at https://edmontonfir.ca/events/northern-lights-tuesday\n\n(Fun Fact: our first ever Northern Lights Tuesday was 27 Apr 22 and we have maintained the same event every week since then)\n\nWe offer various challenge experiences for all pilots:\n\nEasy Experiences: Flights between our minors (CYMM and CYZF) are great for beginners and let you experience basic ground ops, basic Standard Instrument Departures (SIDs) and basic runway approaches. VFR flights and circuits around CYMM and CYZF are great experiences as well. (plan 1 - 3 hr flights)\n\nModerate Experiences: Flights between our minors and our majors (i.e. CYMM and CYYC or CYEG and CYZF) step up the challenge and introduce more complicated ground ops and Standard Terminal Arrival Routes (STARs) procedures. (plan 1.5 - 2.5 hrs one way)\n\nAdvanced Experience: Edmonton FIR uniquely offers you two majors and the ultimate challenge. Flight between CYYC and CYEG and tackle your ground ops, a SID, STAR and approach all within 45 mins flight time... 45 mins assumes a headwind (:p)\n\nOur event is staffed by volunteers and coverage may vary between weeks.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJKHA396VG8MJBRY60ZPEK2G.jpg"
   },
   {
-    "id": 13325,
+    "id": 18128,
+    "type": "Event",
+    "name": "Vestland Wednesday",
+    "link": "https://my.vatsim.net/events/vestland-wednesday-3",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "ENBR"
+      },
+      {
+        "icao": "ENZV"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-11T17:30:00.000000Z",
+    "end_time": "2026-03-11T20:30:00.000000Z",
+    "short_description": "VATSIM Scandinavia invites you to our quarter-weekly event, **Vestland Wednesday!** Join us every fourth Monday from **17:30z to 20:30z** while we provide full ATC coverage over Southwest Norway.\n\nMake sure to read the briefing, bring your charts and we will see you there!",
+    "description": "VATSIM Scandinavia invites you to our quarter-weekly event, **Vestland Wednesday!** Join us every fourth Monday from **17:30z to 20:30z** while we provide full ATC coverage over Southwest Norway.\n\nMake sure to read the briefing, bring your charts and we will see you there!\n\n[Flying in Norway](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/general-recommendations \"‌\") | [ENBR Briefing](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/enbr-bergen-flesland \"‌\") | [ENZV Briefing](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/enzv-stavangersola \"‌\") | [Charts](https://chartfox.org/ \"‌\") | [Scenery](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/airport-sceneries \"‌\") | [ATC Bookings](https://vatsim-scandinavia.org/ \"‌\")\n\n_Don't know where to fly from or to, check out:_ [Where2Fly](https://where2fly.today/top \"‌\")",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KE7N0Y6X5T9YTAJH180TVBKE.png"
+  },
+  {
+    "id": 18483,
+    "type": "Event",
+    "name": "Kosice Wednesday",
+    "link": "https://my.vatsim.net/events/kosice-wednesday-36",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LZKZ"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-11T18:00:00.000000Z",
+    "end_time": "2026-03-11T21:00:00.000000Z",
+    "short_description": "vACC Slovak Republic invites you to an our Weekly Košice Wednesday, From 18 to 21 UTC. You can look forward to full ATC coverage at Košice (LZKZ).",
+    "description": "**vACC Slovak Republic** invites you to an our **Weekly Košice Wednesday**, **From 18 to 21 UTC**. You can look forward to **full ATC coverage at Košice (LZKZ)**.\n\n-Airline Partner [Sw Virtual](http://sw-virtual.eu/)\n\n-[For sceneries and charts, visit](http://vacc-slovakia.sk/) \n\nSee you there!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGNB4J4GGECZZ2KQEW48DRPG.png"
+  },
+  {
+    "id": 18107,
     "type": "Event",
     "name": "Czech Online Day",
-    "link": "https://my.vatsim.net/events/czech-online-day-193",
+    "link": "https://my.vatsim.net/events/czech-online-day-227",
     "organisers": [
       {
         "region": "EMEA",
@@ -3696,54 +2092,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-19T18:00:00.000000Z",
-    "end_time": "2025-02-19T21:00:00.000000Z",
-    "short_description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/ebaaNwuHdC0N0ynyaSX1ZFTxCeChIvmtFrj45fUv.png"
+    "start_time": "2026-03-11T18:00:00.000000Z",
+    "end_time": "2026-03-11T21:00:00.000000Z",
+    "short_description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC. You can look forward to full ATC coverage at Prague (LKPR).",
+    "description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC. You can look forward to full ATC coverage at Prague (LKPR).\n\nMake sure to check our pilot briefing for LKPR: vats.im/lkpr",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KE4GFQ77MTFHZSBWPYNA33RB.png"
   },
   {
-    "id": 13797,
+    "id": 18749,
     "type": "Event",
-    "name": "Slovak Online Day",
-    "link": "https://my.vatsim.net/events/slovak-online-day-209",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LZIB"
-      },
-      {
-        "icao": "LZPP"
-      },
-      {
-        "icao": "LZZI"
-      },
-      {
-        "icao": "LZTT"
-      },
-      {
-        "icao": "LZKZ"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-19T18:00:00.000000Z",
-    "end_time": "2025-02-19T21:00:00.000000Z",
-    "short_description": "Why not come to Slovakia to have a good Air Traffic Services for your flight in Bratislava FIR? We guarantee you, we won't let you down, all we can do is help! So come to Bratislava FIR to have some fun!",
-    "description": "Why not come to Slovakia to have a good Air Traffic Services for your flight in Bratislava FIR? We guarantee you, we won't let you down, all we can do is help! So come to Bratislava FIR to have some fun!\r\n\r\nAbout Slovak Online Day:\r\n\r\n-Starting event from 18:00z to 21:00z every Wednesday\r\n\r\n-Full ATC coverage in Slovakia -Friendly Slovak controllers will take you safely to your destinations\r\n\r\n-Airline Partner Sw Virtual [https://sw-virtual.eu/](http://sw-virtual.eu/)\r\n\r\nFor sceneries and charts, visit [http://vacc-slovakia.sk/](http://vacc-slovakia.sk/)\r\n\r\nSee you in there !",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/QQWsIKDc5z9m6JZudckCcEoipgfThIrFLWRvLlyu.png"
-  },
-  {
-    "id": 14267,
-    "type": "Event",
-    "name": "EDDM - München Mittwoch",
-    "link": "https://my.vatsim.net/events/eddm-muenchen-mittwoch-175",
+    "name": "Munich Wednesday",
+    "link": "https://my.vatsim.net/events/munich-wednesday",
     "organisers": [
       {
         "region": "EMEA",
@@ -3758,17 +2117,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-19T18:30:00.000000Z",
-    "end_time": "2025-02-19T21:30:00.000000Z",
-    "short_description": "Welcome to our weekly \"München - Mittwoch\". Every Wednesday from 1830z to 2130z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!",
-    "description": "Welcome to our weekly \"München - Mittwoch\". Every Wednesday from 1830z to 2130z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/OmUmhr5PnXVAxTFCVcNlK1FsKNILfod3HEnR7qnn.png"
+    "start_time": "2026-03-11T18:30:00.000000Z",
+    "end_time": "2026-03-11T21:30:00.000000Z",
+    "short_description": "Welcome to our Munich Wednesday. Every Wednesday from 1830z to 2130z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!",
+    "description": "Welcome to our Munich Wednesday. Every Wednesday from 1830z to 2130z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!\n\nPilot Briefing: https://knowledgebase.vatsim-germany.org/books/airports-munchen-fir-edmm/chapter/eddm-munchen",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJNFR7TMQDGG3P0DS39SY116.png"
   },
   {
-    "id": 14294,
+    "id": 18663,
     "type": "Event",
     "name": "vACC Austria Weekly Wednesday",
-    "link": "https://my.vatsim.net/events/vacc-austria-weekly-wednesday-191",
+    "link": "https://my.vatsim.net/events/vacc-austria-weekly-wednesday-240",
     "organisers": [
       {
         "region": "EMEA",
@@ -3783,32 +2142,20 @@ export const vatsimExampleEvents = [
       },
       {
         "icao": "LOWI"
-      },
-      {
-        "icao": "LOWG"
-      },
-      {
-        "icao": "LOWK"
-      },
-      {
-        "icao": "LOWL"
-      },
-      {
-        "icao": "LOWS"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-19T18:30:00.000000Z",
-    "end_time": "2025-02-19T21:30:00.000000Z",
-    "short_description": "Weekly Wednesday - every Wednesday - 1830-2130z - FULL ATC in Austria",
-    "description": "Enjoy extended coverage of FULL ATC across the entire country. Take your favourite aircraft out of the hanger for a spin to our majors Vienna (LOWW) and/or the infamous Innsbruck Airport (LOWI). Alternatively enjoy a flight to our breath-taking minors: Salzburg (LOWS), Graz (LOWG), Klagenfurt (LOWK) or Linz (LOWL). Of course, we are providing full CPDLC and PDC service along the way!Take a break from your busy schedule and enjoy an evening with 3 hours of guaranteed ATC-service \"as real as it gets\"! We are very excited to welcome you to one of our airports!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/GHBg8lJtyvPag9KyVHIfocnCxmadPa55XD3CmNp9.jpg"
+    "start_time": "2026-03-11T18:30:00.000000Z",
+    "end_time": "2026-03-11T21:30:00.000000Z",
+    "short_description": "Enjoy extended full ATC coverage across Austria during our Weekly Wednesday!",
+    "description": "Enjoy extended full ATC coverage across Austria during our Weekly Wednesday. Fly into our major hubs Vienna (LOWW) and Innsbruck (LOWI) or explore the country’s regional airports: all supported by professional ATC service, including CPDLC and PDC where available.\n\nFrom short regional hops to complex alpine approaches, enjoy three hours of high-quality ATC service bringing Austrian airspace to life!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ3N50BFE6SV5DPAA6CVXS28.png"
   },
   {
-    "id": 14055,
+    "id": 18487,
     "type": "Event",
     "name": "Cologne Wednesday",
-    "link": "https://my.vatsim.net/events/cologne-wednesday-56",
+    "link": "https://my.vatsim.net/events/cologne-wednesday-111",
     "organisers": [
       {
         "region": "EMEA",
@@ -3823,17 +2170,51 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-19T19:00:00.000000Z",
-    "end_time": "2025-02-19T21:00:00.000000Z",
-    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland.",
-    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. \r\nHowever, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\r\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/km7WqU2M3GlMSd1oxJa66jUTK1nA1GNPpaiXd2Iw.png"
+    "start_time": "2026-03-11T19:00:00.000000Z",
+    "end_time": "2026-03-11T21:00:00.000000Z",
+    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \nEnjoy the beautiful scenery and the Rhineland.",
+    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! Enjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. However, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\n\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGPDCJ51H1RS3H1MXGN4PCYJ.png"
   },
   {
-    "id": 14141,
+    "id": 18591,
+    "type": "Event",
+    "name": "Saudi Flag Day",
+    "link": "https://my.vatsim.net/events/saudi-flag-day",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "MENA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "OEJN"
+      },
+      {
+        "icao": "OERK"
+      },
+      {
+        "icao": "OEMA"
+      },
+      {
+        "icao": "OEDF"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-11T19:00:00.000000Z",
+    "end_time": "2026-03-11T22:00:00.000000Z",
+    "short_description": "Fly the Green Standard! The Saudi Arabian vACC invites you to celebrate Saudi Flag Day with a nationwide \"Staff-Up.\" Join us as we light up the scopes across the Kingdom, providing full ATC service at all major airports to honor the symbol of our national identity and unity.",
+    "description": "*On March 11th, 1937, the Saudi flag as we know it today was officially adopted. To commemorate this historic milestone, the Saudi Arabian vACC is proud to present the event \"Saudi Flag Day\"!*\n\nThe flag’s green field and white calligraphy represent a message of peace and faith, while the sword beneath symbolizes the strength and justice of the Kingdom. In the spirit of this unity, we are opening the skies from the Gulf to the Red Sea.\n\nExpect full ATC coverage at the Kingdom's primary hubs such as King Khalid International (OERK), King Abdulaziz International (OEJN), King Fahd International (OEDF) and Prince Mohammad Bin Abdulaziz International Airport. Whether you are flying a short-haul domestic leg or bringing a heavy jet in from across the globe, our controllers will be ready to guide you through one of the most dynamic regions in the VATSIM network. \n\n*Grab your favorite airframe and help us fill the Saudi skies*",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHYF9Y0X0JD8DYX2N2FETVT8.jpg"
+  },
+  {
+    "id": 18688,
     "type": "Event",
     "name": "Montréal Wednesdays! / Mercredis Montréal!",
-    "link": "https://my.vatsim.net/events/montreal-wednesdays-mercredis-montreal-35",
+    "link": "https://my.vatsim.net/events/montreal-wednesdays-mercredis-montreal-81",
     "organisers": [
       {
         "region": "AMAS",
@@ -3854,636 +2235,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-19T23:59:00.000000Z",
-    "end_time": "2025-02-20T03:00:00.000000Z",
-    "short_description": "Montréal Wednesdays! Each week, come experience enhanced ATC coverage in the Montréal FIR, from 18:59L-22:00L (23:59-03:00Z).\r\n\r\nMercredis Montréal! Chaque semaine, venez profiter d'une couverture ATC accrue dans la FIR de Montréal, de 18:59L-22:00L (23:59-03:00Z).",
-    "description": "# **Montréal Wednesdays!**\r\n\r\nEach week, come experience enhanced ATC coverage in the Montréal FIR, from **18:59L-22:00L (23:59-03:00Z)**. \r\n\r\nLooking forward to seeing many of you then!\r\n\r\n-----\r\n\r\n# **Mercredis Montréal!**\r\n\r\nChaque semaine, venez profiter d'une couverture ATC accrue dans la FIR de Montréal, de **18:59L-22:00L (23:59-03:00Z)**.\r\n\r\nAu plaisir de vous y voir en grand nombre!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/ZaUd2uhU8nhz8buG0d41KLLpwfK9ppKNQLVD4V04.png"
+    "start_time": "2026-03-11T23:00:00.000000Z",
+    "end_time": "2026-03-12T02:00:00.000000Z",
+    "short_description": "Montréal Wednesdays! Each week, come experience enhanced ATC coverage in the Montréal FIR, from 19:00L-22:00L (23:00Z-02:00Z). Looking forward to seeing many of you then!",
+    "description": "# **Montréal Wednesdays!**\nEach week, come experience enhanced ATC coverage in the Montréal FIR, from **19:00L - 22:00L (23:00Z - 02:00Z)**.\n\nLooking forward to seeing many of you then!\n\n---\n\n# **Mercredis Montréal!**\nChaque semaine, venez profiter d'une couverture ATC accrue dans la FIR de Montréal, de **19:00L - 22:00L (23:00Z - 02:00Z)**.\n\nAu plaisir de vous y voir en grand nombre!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ60PVDGKYKXTRFSZBGH134B.png"
   },
   {
-    "id": 14161,
+    "id": 18743,
     "type": "Event",
-    "name": "Direct to Regionals - Billund & Aalborg",
-    "link": "https://my.vatsim.net/events/direct-to-regionals-billund-aalborg-6",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EKBI"
-      },
-      {
-        "icao": "EKYT"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-20T18:00:00.000000Z",
-    "end_time": "2025-02-20T21:00:00.000000Z",
-    "short_description": "Whether you're a seasoned flyer or just starting out, this is your chance to explore the beauty of Denmark while connecting with the community.\r\nEnjoy the controlled airspace to, from, and between our two major regional airports",
-    "description": "Pilots, ready for a new adventure?\r\n\r\nJoin us on VATSIM as we shine the spotlight on Denmark’s regional airports.\r\n\r\nBillund Airport (EKBI) and Aalborg Airport (EKYT). \r\n\r\nWhether you're a seasoned flyer or just starting out, this is your chance to explore the beauty of Denmark while connecting with the community.\r\nEnjoy the controlled airspace to, from, and between our two major regional airports\r\nSo, file your flight plan, check your METARs, and join us for a weekly evening of aviation fun over the Danish skies.\r\n\r\n✈️ Let’s fill the skies and show some love to Denmark’s regional airports!\r\n\r\nBriefings, and Charts and everything else you need to know!\r\n\r\n![](https://i.imgur.com/JuzEDZU.png[/img) [BRIEFINGS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings)\r\n\r\n![](https://i.imgur.com/00xA1nh.png[/img) [CHARTS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts)\r\n\r\n![](https://i.imgur.com/loitXCT.png[/img) [ATC BOOKINGS]( https://vatsim-scandinavia.org/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/A5DJhM99t2LJq6Ba5LSr3BA6s6rVPIgeBsX9BZxX.png"
-  },
-  {
-    "id": 13866,
-    "type": "Event",
-    "name": "Hamburg Thursday",
-    "link": "https://my.vatsim.net/events/hamburg-thursday-99",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDH"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-20T18:30:00.000000Z",
-    "end_time": "2025-02-20T21:00:00.000000Z",
-    "short_description": "Every second Thursday, we invite you to Germany's Northern Hub, Hamburg airport! Encounter experienced controllers motivated and ready to get you down safely into our lovely Airport in the North of Germany.",
-    "description": "We invite you to our onlineday every second Thursday. From 18:30-21:00z you can enjoy our professional ATC at the hub of the north, Hamburg Fuhlsbüttel. Look forward to perfectly controlled approaches over the city and along the harbor. Whether IFR or VFR, there is always room for your favorite aircraft in our modern airspace. Don't hesitate, start the simulators and visit us, we look forward to seeing you! In case you're not really familiar with our procedures, we've got you covered:\r\n\r\nCharts can be found at: https://chartfox.org/EDDH and our briefing can be found at: http://vats.im/eddh",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/h6Ud0xNFdEC7NPdgT6vKxxf5cnZyao7iVis4Pc0N.png"
-  },
-  {
-    "id": 14019,
-    "type": "Event",
-    "name": "Stuttgart Thursday",
-    "link": "https://my.vatsim.net/events/stuttgart-thursday-50",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDS"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-20T19:00:00.000000Z",
-    "end_time": "2025-02-20T21:00:00.000000Z",
-    "short_description": "Get ready for Stuttgart Thursday! Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.",
-    "description": "**Get ready for Stuttgart Thursday!** Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.\r\nFrom 8:00 PM to 10:00 PM local time, our mix of seasoned veterans and eager trainees will be overseeing flights to the surrounding areas and beyond.\r\nThe Swabian Alb, Lake Constance, or the Neckar and Rhine rivers invite you to indulge in VFR flying.\r\nFor IFR flights, the airports of Bremen FIR are an ideal destination.\r\n\r\nBriefing: [vats.im/edds](https://vats.im/edds)\r\nCharts: [chartfox.org/edds](https://chartfox.org/edds)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/FtAfg9RvttgIjjqXMyYg0T0IMh6lyibiIi8jxUfP.png"
-  },
-  {
-    "id": 13437,
-    "type": "Event",
-    "name": "Thursdays in Toronto",
-    "link": "https://my.vatsim.net/events/thursdays-in-toronto-91",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAN",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "CYYZ"
-      },
-      {
-        "icao": "CYTZ"
-      },
-      {
-        "icao": "CYXU"
-      },
-      {
-        "icao": "CYKF"
-      },
-      {
-        "icao": "CYAM"
-      },
-      {
-        "icao": "CYOO"
-      },
-      {
-        "icao": "CYHM"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-20T23:59:00.000000Z",
-    "end_time": "2025-02-21T03:00:00.000000Z",
-    "short_description": "Fly in or out of Toronto every Thursdays as we staff up Toronto! Both IFR and VFR are welcomed.",
-    "description": "Fly in or out of Toronto every Thursdays as we staff up Toronto! Both IFR and VFR are welcomed.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/hOC9wN7xyY9HHF5irz3ocajEHDZPeb1ROvEowBR2.png"
-  },
-  {
-    "id": 14223,
-    "type": "Event",
-    "name": "Visit Mexico",
-    "link": "https://my.vatsim.net/events/visit-mexico-78",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "MCO",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "MMMX"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-21T01:30:00.000000Z",
-    "end_time": "2025-02-21T04:00:00.000000Z",
-    "short_description": "Each week, we extend a warm invitation for you to Visit Mexico! Every Thursday, Mexico City International Airport (MMMX) comes alive with full ATC coverage.",
-    "description": "Embark on a thrilling aviation experience every Thursday as we staff up Mexico City! Whether you're flying in or out, everyone is welcome! Date/Time: Every Thursday 19:30-22:00 CST Date/Time (zulu): Every Friday 0130-0400z",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/v5XA4ZHe7PVeK97A8NkzGNkKVQFcAfRtsv5SWW1w.jpg"
-  },
-  {
-    "id": 13774,
-    "type": "Event",
-    "name": "Istanbul Online",
-    "link": "https://my.vatsim.net/events/istanbul-online-40",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LTFM"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-21T17:00:00.000000Z",
-    "end_time": "2025-02-21T20:00:00.000000Z",
-    "short_description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays \"Istanbul Online | LTFM\" event on 21 February 2025, Friday, between 17-20z.",
-    "description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays **\"Istanbul Online | LTFM\"** event on **21 February 2025, Friday, between 17-20z.** Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!\r\n\r\n\r\n**Sceneries, Charts and Briefings**\r\n\r\nIstanbul Airport (LTFM): [https://wiki.vatsim.tr/wiki/Istanbul_Airport](http://wiki.vatsim.tr/wiki/Istanbul_Airport)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/844NaDzA5v8fGIucEie4Z72AssW20c5Y7aRZwCPK.png"
-  },
-  {
-    "id": 14070,
-    "type": "Event",
-    "name": "Riga Friday Fun",
-    "link": "https://my.vatsim.net/events/riga-friday-fun-91",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EVRA"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-21T17:00:00.000000Z",
-    "end_time": "2025-02-21T21:00:00.000000Z",
-    "short_description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! Every Friday from 1700z till 2100z Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week!",
-    "description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! **Every Friday from 1700z till 2100z** Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week! Rīga FIR will be staffed top-down and will warmly welcome all pilots both in the capital and on minor airfields!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/DXxJ4HeGRj923npmkYHjdiiJQkLXSJOWGDWaWNAH.png"
-  },
-  {
-    "id": 13867,
-    "type": "Event",
-    "name": "Hanover Friday",
-    "link": "https://my.vatsim.net/events/hanover-friday-31",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDV"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-21T18:30:00.000000Z",
-    "end_time": "2025-02-21T21:00:00.000000Z",
-    "short_description": "At the end of every week a special highlight awaits you at Hanover airport: The Hanover Friday of VATSIM Germany! From 1830-2100z, all ATC stations in Hanover will be staffed, and the controllers are excited to guide you out of, in to or through the control zone of Hanover",
-    "description": "At the end of every week a special highlight awaits you at Hanover airport: The Hanover Friday of VATSIM Germany! From 18:30-21:00z, all ATC stations in Hanover will be staffed, and the controllers are excited to guide you out of, in to or through the control zone of Hanover. A short VFR trip into the countryside or a full IFR flight to the biggest airports in Europe - we are looking forward to everyone!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/rWrht23mzYUm9sw0WVpS8eluMgiKUrup181BpEXZ.jpg"
-  },
-  {
-    "id": 14011,
-    "type": "Event",
-    "name": "Frankfurt Friday",
-    "link": "https://my.vatsim.net/events/frankfurt-friday-157",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDF"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-21T19:00:00.000000Z",
-    "end_time": "2025-02-21T21:00:00.000000Z",
-    "short_description": "Frankfurt is calling! Every Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.",
-    "description": "**Frankfurt is calling!** Every Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.\r\nWhether you want to explore the picturesque landscapes of the Rhine-Main area or embark on an international flight – Frankfurt Friday is your ticket to the world of aviation.\r\nFrankfurt Airport is not only an international transportation hub but also an impressive starting point for VFR and IFR flights.\r\nExperience the fascination of flying over vast fields, picturesque rivers, and the vibrant metropolis of Frankfurt.\r\n\r\nBriefing: [vats.im/eddf](https://vats.im/eddf)\r\nCharts: [chartfox.org/eddf](https://chartfox.org/eddf)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/zSvSBXbGU00un4DjCWpWzwZz57yt8tejkD7aDNHt.png"
-  },
-  {
-    "id": 14081,
-    "type": "Event",
-    "name": "Paris By Night",
-    "link": "https://my.vatsim.net/events/paris-by-night-24",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LFPG"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-21T19:30:00.000000Z",
-    "end_time": "2025-02-21T22:00:00.000000Z",
-    "short_description": "Like every first and third Friday of the month, you are welcome in Paris ! On Friday 21th of February, come fly from/to Paris Charles de Gaulle (LFPG) from 1930z to 22z.",
-    "description": "Like every first and third Friday of the month, you are welcome in Paris ! On Friday 21th of February, come fly from/to Paris Charles de Gaulle (LFPG) from 1930z to 22z. \r\n\r\nExperience Paris Charles de Gaulle at its busiest, with fully ATC coverage ! Come and experience multiple frequencies changes, parallel approaches in one of the busiest airports in the world !",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/6MOKEMxFX28CN6E6PIxnFWzp8UBbnKZOYz9oD8yM.jpg"
-  },
-  {
-    "id": 14237,
-    "type": "Event",
-    "name": "Focus on LIMF",
-    "link": "https://my.vatsim.net/events/focus-on-limf-3",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LIMF"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-21T20:00:00.000000Z",
-    "end_time": "2025-02-21T22:00:00.000000Z",
-    "short_description": "Dear Pilots, VATITA invites you all to \"Focus on LIMF\", a special event at Torino Caselle Airport! Get ready to experience the thrill of flying over one of Italy’s most breathtaking cities. Both VFR and IFR traffics are welcome!",
-    "description": "**Calling All Pilots!** Join Us for **\"Focus on LIMF\"** at **Torino Caselle!** \r\n\r\nDear Pilots, **VATITA** invites you all to **\"Focus on LIMF\"**, a special event at Turin Caselle Airport! Get ready to experience the thrill of flying over one of **Italy’s most fascinating cities**, where breathtaking views of the** Alps**, the **Po River**, and **Turin’s elegant skyline** await you.\r\n\r\nExpect the **TOP level of air traffic control service**, ensuring a seamless and immersive experience. Enjoy top-notch ATC coverage and the opportunity to explore one of Italy’s most historic and charming cities. And after your flight, why not imagine indulging in a delicious plate of **agnolotti** or a classic **gianduiotto**?\r\n\r\nWe look forward to welcoming many of you to the skies over Turin!\r\n\r\nClear skies, smooth landings, and… **buon appetito!**",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/8rSTIqVZUFnAEeoRzRbFvYcnIOphoR1cr4SnLOdU.png"
-  },
-  {
-    "id": 14130,
-    "type": "Event",
-    "name": "Frankfurt RealOps",
-    "link": "https://my.vatsim.net/events/frankfurt-realops-2",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDF"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-22T04:00:00.000000Z",
-    "end_time": "2025-02-22T22:00:00.000000Z",
-    "short_description": "On February 22, 2025 the FIR Langen invites you to join the Frankfurt RealOps event.\r\nFrom 04z to 22z, Frankfurt Airport will open its positions, starting with the first departure in the early morning and continuing until the last landing late in the evening.",
-    "description": "On February 22, 2025, it’s that time again!\r\nThe FIR Langen invites you to join the Frankfurt RealOps event. From 04z to 22z, Frankfurt Airport will open its positions, starting with the first departure in the early morning and continuing until the last landing late in the evening. Whether you're planning a short-haul flight with your A320, embarking on a long-haul journey with your Dreamliner, or transporting cargo across the globe with a freighter, Frankfurt Airport is always worth the trip.\r\nWe look forward to hearing you on the frequencies!\r\n\r\n[Pilotbriefing](https://vats.im/eddf)\r\n[Charts](https://chartfox.org/eddf)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/EwmIUG90SMH7L5MSxayj9USdOOiH59B7v3SM0iNc.png"
-  },
-  {
-    "id": 14244,
-    "type": "Event",
-    "name": "Bratislava - Stansted",
-    "link": "https://my.vatsim.net/events/bratislava-stansted",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "GBR",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EGSS"
-      },
-      {
-        "icao": "LZIB"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "LZIB",
-        "arrival": "EGSS",
-        "route": "TOVKA DCT DITIS DCT OKG DCT VELIS DCT SWALM DCT NOGRO M40 RINIS"
-      }
-    ],
-    "start_time": "2025-02-22T16:00:00.000000Z",
-    "end_time": "2025-02-22T20:30:00.000000Z",
-    "short_description": "vACC Slovakia, in collaboration with VATSIM UK and vRYR, are announcing an upcoming event: Bratislava - Stansted One Way. Join us on the 22nd of February from 1600-2030z.",
-    "description": "Dear pilots,\r\n\r\nvACC Slovakia in collaboration with VATSIM UK and vRYR are announcing an upcoming event: Bratislava - Stansted One Way.\r\n\r\nDepart from the largest city and Slovakia's capital - Bratislava (LZIB), and enjoy flying over Central Europe and busy German airspace. This beautiful flight will lead you to one of the six beating aviation hearts of London - London Stansted (EGSS).\r\n\r\nYou can join this flight on the 22nd of February. There will be a 2-hour pre-departure window from 1600 to 1800z, and arrivals in London Stansted are expected in between 1830 and 2030z.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/fJPY7ywu04xkhz2oyXPzguDmGN6iPJB7Ojf4tkCF.png"
-  },
-  {
-    "id": 14280,
-    "type": "Event",
-    "name": "Sylt FlyIn",
-    "link": "https://my.vatsim.net/events/sylt-flyin",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDXW"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-22T17:00:00.000000Z",
-    "end_time": "2025-02-22T21:00:00.000000Z",
-    "short_description": "Welcome to the German vacation island of Sylt! On 22.02. from 17-21z VATSIMGermany invites you to Germany's largest island. At Germany's northernmost airport, our controllers will be waiting to handle both IFR and VFR aircraft on the two intersecting runways.",
-    "description": "Welcome to the German vacation island of Sylt!\r\n\r\nOn 22.02. from 17-21z VATSIM Germany invites you to Germany's largest island. At Germany's northernmost airport, our controllers will be waiting to handle both IFR and VFR aircraft on the two intersecting runways. Whether as a scheduled flight with vacationers on board or as a sightseeing flight over the Wadden Sea and the beautiful landscape of the North Sea - we look forward to your visit!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/xBYtoNg4gADHvUveiSubEspCyQaSCLTfNKym1obp.png"
-  },
-  {
-    "id": 14284,
-    "type": "Event",
-    "name": "STX/STT Crossfire",
-    "link": "https://my.vatsim.net/events/stx-stt-crossfire",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAR",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "TIST"
-      },
-      {
-        "icao": "TISX"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "TIST",
-        "arrival": "TISX",
-        "route": "DNA"
-      },
-      {
-        "departure": "TISX",
-        "arrival": "TIST",
-        "route": "DNA"
-      }
-    ],
-    "start_time": "2025-02-22T17:00:00.000000Z",
-    "end_time": "2025-02-22T20:00:00.000000Z",
-    "short_description": "Experience a fully staffed ATC crossfire between STX and STT with three hours of uninterrupted control. Take part in the ultimate island-hopping event!",
-    "description": "A fully staffed ATC crossfire event between Henry E. Rohlsen Airport (STX) and Cyril E. King Airport (STT), providing three hours of immersive air traffic control coverage for pilots flying between the two locations.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/0MOoXsnO1FKOhysJmoBa6bDd7GDNEmBCqVPDyzPT.png"
-  },
-  {
-    "id": 13930,
-    "type": "Event",
-    "name": "VATSIM First Wings",
-    "link": "https://my.vatsim.net/events/vatsim-first-wings-45",
-    "organisers": [
-      {
-        "region": null,
-        "division": null,
-        "subdivision": null,
-        "organised_by_vatsim": true
-      }
-    ],
-    "airports": [
-      {
-        "icao": "SBFZ"
-      },
-      {
-        "icao": "SBSV"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "SBFZ",
-        "arrival": "SBSV",
-        "route": "UGEPO UZ19 FROTI"
-      }
-    ],
-    "start_time": "2025-02-22T18:00:00.000000Z",
-    "end_time": "2025-02-22T20:00:00.000000Z",
-    "short_description": "For this edition, we will be flying in Brazil. Fly from Fortaleza (SBFZ) to Salvador (SBSV), departing from 1800z to 2000z on February 22nd. This scenic route along Brazil's beautiful northeastern coastline is perfect for new pilots to practice their skills and gain confidence.",
-    "description": "Have you made a VATSIM account, but feel intimidated every time you try to speak on the frequency? Or have you yet to make an account in fear that you haven't got what it takes yet? Then this is the event for you!\r\n\r\nFor this edition, we will be flying in Brazil. On February 22nd, fly from Fortaleza (SBFZ) to Salvador (SBSV), departing from 1800 to 2000z. This scenic route along Brazil's beautiful northeastern coastline is perfect for new pilots to practice their skills and gain confidence.\r\n\r\nFirst Wings events are designed for new pilots to help them get comfortable with VATSIM. During the event, you’ll have access to knowledgeable controllers and community members who are happy to answer your questions. Join the VATSIM Community Discord (https://community.vatsim.net/) to chat with controllers and fellow pilots, or ask questions directly during the event. If you do not use Discord, VATSIM Supervisors will be on hand during the event, and can at any time be reached via a .wallop.\r\n\r\nTo ensure a fun and smooth afternoon for pilots and controllers alike, slots are required! Pilots without a booked flight can and will be delayed—book [here](http://booking.vatsim.net).",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/uA9AmlRmMUwPTNiTonmlGfmfHwjqr2ReXLANmmgX.jpg"
-  },
-  {
-    "id": 14285,
-    "type": "Controller Examination",
-    "name": "[TBPB_APP] | S3 Exam",
-    "link": "https://my.vatsim.net/events/tbpb-app-s3-exam",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAR",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "TBPB"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-22T23:00:00.000000Z",
-    "end_time": "2025-02-23T01:00:00.000000Z",
-    "short_description": "From 2300Z-0100Z, Matthew will be undergoing his S3 CPT exam in hopes of earning his S3 validation.",
-    "description": "Come and join us in helping Matthew earn his S3 rating in Barbados. For two hours, Matthew will look to earn his approach rating at the Grantley Adams International Airport.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/AFMFJD4HkmKritgujjhbrge5SJoSygc3n3AAIiEg.png"
-  },
-  {
-    "id": 14287,
-    "type": "Event",
-    "name": "South Africa: Early Morning Operations (Runway Closure Edition)",
-    "link": "https://my.vatsim.net/events/south-africa-early-morning-operations-runway-closure-edition",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "SSA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "FACT"
-      },
-      {
-        "icao": "FAOR"
-      },
-      {
-        "icao": "FALE"
-      },
-      {
-        "icao": "FAKN"
-      },
-      {
-        "icao": "FAPE"
-      },
-      {
-        "icao": "FABL"
-      },
-      {
-        "icao": "FAKM"
-      },
-      {
-        "icao": "FAGG"
-      },
-      {
-        "icao": "FAPE"
-      },
-      {
-        "icao": "FAEL"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-23T08:00:00.000000Z",
-    "end_time": "2025-02-23T12:00:00.000000Z",
-    "short_description": "Welcome to the another edition of South Africa: Early Morning Operations, where as it is the last edition of the month, we decide to shake something up to the norm for a more interesting experience flying within South Africa!",
-    "description": "Welcome to the another edition of South Africa: Early Morning Operations, where as it is the last edition of the month, we decide to shake something up to the norm for a more interesting experience flying within South Africa!\r\n\r\nThis time around, the airport engineering team have overrun on their expected deadline of opening up the western runway at Johannesburg (03L/21R) after resurfacing from many people's dodgy landings. As a result, all departures will need to be pushed to the eastern runway until 1200z.\r\n\r\nLike always, South Africa will be lit up with ATC, so whether you fancy Cape Town, Johannesburg, Durban or Port Elizabeth for some domestic runs, we look forward to welcoming you in to another edition of our popular South Africa Early Morning Operations!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/5lskn4rJcSihu0LFb8xDFCpfUxvBxlMXOu5vt8nJ.jpg"
-  },
-  {
-    "id": 14109,
-    "type": "Event",
-    "name": "Between Swiss Peaks and Danish Seas",
-    "link": "https://my.vatsim.net/events/between-swiss-peaks-and-danish-seas",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LSZH"
-      },
-      {
-        "icao": "EKCH"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "LSZH",
-        "arrival": "EKCH",
-        "route": "DEGES Z1 ETAGO DCT HAREM DCT LOHRE DCT BERXO DCT MAKEL N851 GESKA Z711 MONAK"
-      },
-      {
-        "departure": "EKCH",
-        "arrival": "LSZH",
-        "route": "NEXEN T503 GIMRU DCT MICOS DCT WRB DCT XAROL DCT SWALM DCT OMOGI T721 RILAX"
-      }
-    ],
-    "start_time": "2025-02-23T18:00:00.000000Z",
-    "end_time": "2025-02-23T21:00:00.000000Z",
-    "short_description": "Embark on an unforgettable journey between two of Europe's most iconic regions. From the breathtaking Swiss Alps to the maritime charm of Denmark. Fly with us between Copenhagen (EKCH) and Zurich (LSZH) on the 23rd of February from 18:00 to 21:00!",
-    "description": "Embark on an unforgettable journey between two of Europe's most iconic regions. From the breathtaking Swiss Alps to the maritime charm of Denmark, this is your chance to experience the best of both worlds in one exhilarating flight!\r\n\r\nJoin us on **Sunday, the 23rd of February between 18:00z and 21:00z** for the  shuttle \"Between Swiss Peaks and Danish Seas\", connecting **Zurich (LSZH)** and **Copenhagen (EKCH)** in both directions.\r\n\r\nWith both Zurich and Copenhagen manned by our skilled ATCOs, this event promises high-traffic excitement, challenging approaches and the chance to sharpen your skills while enjoying the majestic views of Europe.\r\n\r\nDon't miss this exciting opportunity to connect two incredible regions! Pack your charts, get your FMC ready and join us for an event to remember. See you in the skies!\r\n\r\n\r\n###### Routings:\r\nLSZH - EKCH: *DEGES Z1 ETAGO DCT HAREM DCT LOHRE DCT BERXO DCT MAKEL N851 GESKA Z711 MONAK*\r\n\r\nEKCH - LSZH: *NEXEN T503 GIMRU DCT MICOS DCT WRB DCT XAROL DCT SWALM DCT OMOGI T721 RILAX*\r\n\r\n\r\nLSZH: [Scenery](http://charts.vacc.ch/LSZH#sceneries) I [Charts](http://charts.vacc.ch/LSZH#charts)\r\nEKCH: [Scenery](http://www.flytampa.org/ekch.html) I [Charts](https://wiki.vatsim-scandinavia.org/attachments/384?open=true)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/FxRIi940sHzEqMe9GeGHh9HVklf8ElG4konnv0n1.png"
-  },
-  {
-    "id": 14224,
-    "type": "Event",
-    "name": "Visit Cancun",
-    "link": "https://my.vatsim.net/events/visit-cancun-15",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "MCO",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "MMUN"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-23T19:00:00.000000Z",
-    "end_time": "2025-02-23T22:00:00.000000Z",
-    "short_description": "Join \"Visit Cancun\"! Cancun airport (MMUN) will be fully staffed every two Sundays at 13:00 CST / 19:00 UTC. Everyone welcome! Hosted by VATMEX.",
-    "description": "Get ready for a unique flying experience with \"Visit Cancun\"! Every two Sundays, Cancun airport (MMUN) will be fully staffed, providing a realistic and professional air traffic control experience. We start at 13:00 CST / 19:00 UTC. Don't miss out and join this amazing event! Everyone is welcome to fly with us! Hosted by VATMEX.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/v97z6wn4E6En2hOO2r0ddVuinVZcDl8yDHUn9qA3.jpg"
-  },
-  {
-    "id": 13990,
-    "type": "Event",
-    "name": "Havana Sunday Service",
-    "link": "https://my.vatsim.net/events/havana-sunday-service-173",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAR",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "MUHA"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-23T20:00:00.000000Z",
-    "end_time": "2025-02-23T23:00:00.000000Z",
-    "short_description": "Havana Sunday Service",
-    "description": "Every Sunday between 20:00z and 23:00z, don't miss the SUNDAY SERVICE, where there will be ATC coverage in Havana's airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean. Looking forward to seeing you this Sunday!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/SnGfeaVZjrArvRWfwDd0iw1o3d6cNZqP3kixuQ2l.png"
-  },
-  {
-    "id": 14153,
-    "type": "Event",
-    "name": "Omsk Monday",
-    "link": "https://my.vatsim.net/events/omsk-monday-3",
+    "name": "Omsk Thursday",
+    "link": "https://my.vatsim.net/events/omsk-thursday-4",
     "organisers": [
       {
         "region": "EMEA",
@@ -4498,17 +2260,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-24T14:00:00.000000Z",
-    "end_time": "2025-02-24T17:00:00.000000Z",
-    "short_description": "Novosibirsk ACC invites you to take part in the online day, which will be held in Omsk on February 24th from 14z until 17z.",
-    "description": "Welcome from the Novosibirsk ACC team!\r\n\r\nMonday is the day that marks the end of the weekend and the beginning of a new work cycle. This is a day that most people dislike because it marks a return to the routine of everyday life.\r\n\r\nLet's make the transition from weekends to weekdays easier together with our team. Welcome to the online day in Omsk on **February 24th from 14z to 17z**. Please familiarize yourself with the specifics of the Omsk airfield when planning a flight.\r\n\r\nIf you plan to fly from Omsk to Novosibirsk or make turnaround, we strongly ask you to download the Novosibirsk scenery using following links: \r\n\r\n**XP 11/12** - https://modsfire.com/wSf94iQL4oo0vPv \r\n\r\n**MSFS 2020** - https://modsfire.com/0x6Ekl6fT1C5C4h\r\n\r\nWe wish you a pleasant flight!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/8Lt2BRbNsrmtD9kMStpjLPZut0THqJYkO4HPG05U.jpg"
+    "start_time": "2026-03-12T14:00:00.000000Z",
+    "end_time": "2026-03-12T17:00:00.000000Z",
+    "short_description": "Don’t miss the online day in one of the largest cities of Siberia!",
+    "description": "Dear friends,\n\nThursday is the start of the second part of the week, and the weekend is getting closer. We think it's a great day to spend with us. So, this Thursday, **March 12 from 14 to 17 UTC**, we invite you to our **online event for Omsk airport**! **Remember**, our Western colleagues are also planning their online days. Why not fly from Siberia to Western Russia?\n\nYou can find **charts**, **scenery and Pilotbriefing** at https://vatrus.info/airport/UNOO.\n\nSee you in Siberia!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJMEVENH0DPF5PF50136K5YE.png"
   },
   {
-    "id": 13730,
+    "id": 18746,
     "type": "Event",
-    "name": "Bergen Monday",
-    "link": "https://my.vatsim.net/events/bergen-monday-37",
+    "name": "Spanish Thursdays - Madrid",
+    "link": "https://my.vatsim.net/events/spanish-thursdays-madrid-2",
     "organisers": [
       {
         "region": "EMEA",
@@ -4519,557 +2281,21 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "ENBR"
+        "icao": "LEMD"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-24T17:30:00.000000Z",
-    "end_time": "2025-02-24T21:00:00.000000Z",
-    "short_description": "Tired of flying to Oslo? We are now introducing our good old Bergen Monday!\r\nJoin us every second Monday from 17:30z to 21:00z. There will be full ATC service flying in and out of Bergen, Flesland. (ENBR)",
-    "description": "Tired of flying to Oslo? We are now introducing our good old **Bergen Monday!**\r\nJoin us **every second Monday** from 17:30z to 21:00z. There will be full ATC service flying in and out of **Bergen, Flesland. (ENBR)**\r\n\r\n\r\nMake sure to bring your chart and we will see you there!\r\n\r\n\r\n\r\n[Check ATC booking](https://vatsim-scandinavia.org/)\r\n\r\n\r\n[Airport briefing - ENBR](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/enbr-bergen-flesland) \r\n\r\n\r\n[Charts - Avinor](https://avinor.no/en/ais/aipnorway/)\r\n\r\n[Pilot Briefing](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/general-recommendations)\r\n\r\n[Sceneries](https://wiki.vatsim-scandinavia.org/link/391#bkmrk-enbr-%7C-bergen-flesla)\r\n\r\n*Don't know where to fly from or to, check out:*\r\n[Where2Fly](https://where2fly.today/top)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/EYprkQdAwtFhRuBn6DESMz8ll5WwuLqQwdSbZnzO.png"
+    "start_time": "2026-03-12T16:00:00.000000Z",
+    "end_time": "2026-03-12T19:00:00.000000Z",
+    "short_description": "VATSIM Spain invites you to Spanish Thursdays - Madrid, an event where we will fly and control one of the most complex and active airspaces in the country.",
+    "description": "The aerial heart of Spain awaits you! 🏙️\n\nVATSIM Spain invites you to Spanish Thursdays - Madrid, an event where we will fly and control one of the most complex and active airspaces in the country. We will open full control at Adolfo Suárez Madrid-Barajas Airport (LEMD), Spain's main international hub and a key connection point between Europe, America, and Africa.\n\nWith multiple runways, variable configurations, and constant short-, medium-, and long-haul traffic, Madrid demands precise and perfectly coordinated management. Mass departures, sequenced arrivals, and interaction with the surrounding airspace make each operation a real operational challenge.\n\n* 📅 Date and Time: March 12th | 16z - 19z\n* 🎧 ATC Coverage: Complete at LEMD\n* ✨ The Experience: Realistic operations at one of the largest hubs in southern Europe\n\nThe event will focus mainly on arrival and departure traffic at Madrid-Barajas Airport, ensuring a smooth, realistic, and demanding experience for both pilots and controllers.\n\nFly IFR or VFR (in non-A space) and face the unstoppable pace of the capital! 🔥\nNorth or south configuration? Madrid never disappoints 😉 ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJN7HWS0WQJ4FYXZMTDB18TB.png"
   },
   {
-    "id": 14158,
-    "type": "Event",
-    "name": "Vectors to Copenhagen",
-    "link": "https://my.vatsim.net/events/vectors-to-copenhagen-201",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EKCH"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-24T18:00:00.000000Z",
-    "end_time": "2025-02-24T21:00:00.000000Z",
-    "short_description": "VATSIM Scandinavia invites you to \"Vectors to Copenhagen\"! From 18z to 21z, enjoy three hours of full ATC staffing as you fly into Denmark's capital.",
-    "description": "VATSIM Scandinavia invites you to \"Vectors to Copenhagen\"! From 18z to 21z, enjoy three hours of full ATC staffing as you fly into Denmark's capital. \r\nArrive early for a smooth landing or depart Copenhagen to explore Europe. Prepare for heavy traffic as the event progresses!\r\n\r\nEnsure your charts are in check, dust off your aircraft from the hangar, and mark your presence at this electrifying event. We look forward to seeing you in the virtual skies!\r\n\r\nBriefings, and Charts and everything else you need to know!\r\n\r\n![](https://i.imgur.com/JuzEDZU.png[/img) [BRIEFINGS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings)\r\n\r\n![](https://i.imgur.com/00xA1nh.png[/img) [CHARTS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts)\r\n\r\n![](https://i.imgur.com/loitXCT.png[/img) [ATC BOOKINGS]( https://vatsim-scandinavia.org/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/qimiYTBPkoDNNdw0P3aSRiQCLFg3LdMQNYaLAnds.png"
-  },
-  {
-    "id": 14272,
-    "type": "Event",
-    "name": "Turn Around Budapest",
-    "link": "https://my.vatsim.net/events/turn-around-budapest-188",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LHBP"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-24T18:00:00.000000Z",
-    "end_time": "2025-02-24T21:00:00.000000Z",
-    "short_description": "We kindly invite every pilot to Turn around Budapest on Mondays - a weekly event featuring Full ATC coverage over the Hungarian airspace.",
-    "description": "From 18z until 21z you can expect full coverage in the Hungarian airspace, including LHBP - Budapest, LHDC - Debrecen and LHSM - Sármellék/Hévíz-Balaton.\r\nGrab a cup of tea or some snacks and plan for a great evening in the Budapest FIR.\r\n\r\n[Briefing Charts](http://vacchun.hu/for-pilots/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/XCHuH3DsDoqjYEeECaGL4fJUNukQCjlbGeKt61Pe.png"
-  },
-  {
-    "id": 14266,
-    "type": "Event",
-    "name": "EDDN – Nürnberg Montag",
-    "link": "https://my.vatsim.net/events/eddn-nuernberg-montag-219",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDN"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-24T18:30:00.000000Z",
-    "end_time": "2025-02-24T21:30:00.000000Z",
-    "short_description": "The week has just started for most of us so it's a good time to not over-do it and refresh ourselves right away with a nice evening online as our crew at Nuremberg, EDDN is waiting for you like every week.",
-    "description": "The week has just started for most of us so it's a good time to not over-do it and refresh ourselves right away with a nice evening online as our crew at Nuremberg, EDDN is waiting for you like every week. It's always a great mixture of mainly holiday-bound mid-range airliners, VFR traffic buzzing through the CTR, a bunch of cargo traffic and business as well as medical flights in smaller jets and props. Not to forget the regular military transports in larger airliners for the close-by Grafenwoehr training area. Pick up your charts, find an IFR route that suits you or just jump into your favorite flying lawnmower and explore the beautiful Franconian countryside with its tons of small airfields to choose from.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/6sWuJc9eZTD7C79xq2PdVYhd8kG72VstV9fQkbAw.png"
-  },
-  {
-    "id": 14045,
-    "type": "Event",
-    "name": "Düsseldorf Monday",
-    "link": "https://my.vatsim.net/events/duesseldorf-monday-156",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDL"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-24T19:00:00.000000Z",
-    "end_time": "2025-02-24T21:00:00.000000Z",
-    "short_description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.",
-    "description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.\r\nRegardless if you want to explore the beautiful Rhineland or the Ruhr area or if you want to start a long haul to the other side of the globe - we are looking forward to seeing you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/nMtqVfF0HMkUcFqSzZVRQwlfoNlphJobQ1AaDlAZ.png"
-  },
-  {
-    "id": 14201,
-    "type": "Event",
-    "name": "Moncton Monday",
-    "link": "https://my.vatsim.net/events/moncton-monday-85",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAN",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "CYHZ"
-      },
-      {
-        "icao": "CYQM"
-      },
-      {
-        "icao": "CYQX"
-      },
-      {
-        "icao": "CYYT"
-      },
-      {
-        "icao": "CYYR"
-      },
-      {
-        "icao": "CYFC"
-      },
-      {
-        "icao": "CYYG"
-      },
-      {
-        "icao": "CYDF"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-24T23:00:00.000000Z",
-    "end_time": "2025-02-25T03:00:00.000000Z",
-    "short_description": "Come out and fly in VATCAN's longest running event! Servicing Atlantic Canadian Airports including CYHZ, CYQM, CYQX, CYYT, CYYR, CYFC, CYDF, CYYG from 2300-0300Z.",
-    "description": "Moncton Monday is VATCAN’s longest running weekly event, providing full-coverage ATC every Monday night, beginning at 23h00z, encompassing over six terminal controlled airports, and dozens of smaller fields.\r\n\r\nEach Monday, airports including Halifax (CYHZ), Moncton (CYQM), St. John’s (CYYT), Gander (CYQX), CFB Goose Bay (CYYR), Fredericton (CYFC), Charlottetown (CYYG), and Deer Lake (CYDF)  welcome in aircraft from all over the world, enjoying the famous Atlantic Canadian hospitality everyone has come to know.\r\n\r\nAll kinds of traffic, whether VFR or IFR, airplane or helicopter, are welcome and pilots of all skill levels are invited.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/5N6RHZdjIl0xc8QEezaLaN26d507fAmJdSwAPl2J.jpg"
-  },
-  {
-    "id": 13868,
-    "type": "Event",
-    "name": "Bremen FIR Evening",
-    "link": "https://my.vatsim.net/events/bremen-fir-evening-6",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDB"
-      },
-      {
-        "icao": "EDDH"
-      },
-      {
-        "icao": "EDDW"
-      },
-      {
-        "icao": "EDDV"
-      },
-      {
-        "icao": "EDAH"
-      },
-      {
-        "icao": "EDVK"
-      },
-      {
-        "icao": "ETNL"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-25T18:30:00.000000Z",
-    "end_time": "2025-02-25T21:00:00.000000Z",
-    "short_description": "Only individual airports in the Bremen FIR are open? Why not all of them? The VATSIM Germany invites you from now on Tuesdays every two weeks between 1830z and 2100z to its Onlineday.",
-    "description": "Only individual airports in the Bremen FIR are open? Why not all of them?\r\nWe will open EDDB, EDDH, EDDW, EDDV as well as other minors like EDAH, EDXW, EDVK and ETNL for you.\r\nVATSIM Germany invites you on Tuesdays every two weeks between 1830z and 2100z to its Onlineday. From a new capital airport to one of the oldest airports in Germany with exciting runway crossings and many unique minors, the FIR EDWW has a lot to offer. Come by, we are looking forward to seeing you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/NR866G7mDXH0yvhnH7sVgyymSj9oRIKl20bUJ3Ah.png"
-  },
-  {
-    "id": 13710,
-    "type": "Event",
-    "name": "Boston and Syracuse",
-    "link": "https://my.vatsim.net/events/boston-and-syracuse",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "KBOS"
-      },
-      {
-        "icao": "KSYR"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-25T23:59:00.000000Z",
-    "end_time": "2025-02-26T03:00:00.000000Z",
-    "short_description": "Join BVA's Regional Circuit on Feb 25, 2025 (1900-2200ET / 2359-0300Z) with ATC service at Boston (KBOS) & Syracuse (KSYR). Fly gate-to-gate, experience busy frequencies, and earn BVA pilot ratings with WINGS flights.",
-    "description": "In the Regional Circuit, we staff up multiple of our airports to provide pilots with an opportunity to receive 'gate-to-gate' ATC service for the duration of the event. Pilots are encouraged to fly between the airports and make the return flight if time allows; however, traffic from other airports is welcome as well. The Regional Circuit always creates an immersive atmosphere with busy frequencies and congested airways between the host airports.\r\n\r\nThis Regional Circuit features **Boston** (**KBOS**) and **Syracuse** (**KSYR**) airports.\r\n\r\n**February 25, 2025 1900-2200 ET {25 Feb 2025 2359-0300z}**\r\n\r\nIt’s also a great time to try out one of our WINGS flights. Remember, many of the flights have published Alternate Airports, allowing you to earn your BVA pilot ratings at event airports!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/O0Sj0GLVbaYhkOcU19xzF4viaRVlYFnoqwlQQOcz.png"
-  },
-  {
-    "id": 13983,
-    "type": "Event",
-    "name": "Northern Lights Tuesday",
-    "link": "https://my.vatsim.net/events/northern-lights-tuesday-17",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAN",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "CYYC"
-      },
-      {
-        "icao": "CYEG"
-      },
-      {
-        "icao": "CYMM"
-      },
-      {
-        "icao": "CYZF"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-26T00:00:00.000000Z",
-    "end_time": "2025-02-26T04:00:00.000000Z",
-    "short_description": "Welcome to Northern Lights Tuesdays!! Every Tuesday, fly between Edmonton (CYEG), Ft. McMurray (CYMM) or Yellowknife (CYZF). Both VFR and IFR are encouraged. Full ATC for airfields in the Edmonton FIR from 1700 - 2100 MT.",
-    "description": "Get more info on the event at [https://edmontonfir.ca/events/northern-lights-tuesday-2022-04-27](https://edmontonfir.ca/events/northern-lights-tuesday-2022-04-27) \r\n\r\n(Fun Fact: our first ever Northern Lights Tuesday was 27 Apr 22 and we have maintained the same event every week since then)\r\n\r\nWe offer various challenge experiences for all pilots:\r\n\r\nEasy Experiences: Flights between our minors (CYMM and CYZF) are great for beginners and let you experience basic ground ops, basic Standard Instrument Departures (SIDs) and basic runway approaches. VFR flights and circuits around CYMM and CYZF are great experiences as well. (plan 1 - 3 hr flights)\r\n\r\nModerate Experiences: Flights between our minors and our majors (i.e. CYMM and CYYC or CYEG and CYZF) step up the challenge and introduce more complicated ground ops and Standard Terminal Arrival Routes (STARs) procedures. (plan 1.5 - 2.5 hrs one way)\r\n\r\nAdvanced Experience: Edmonton FIR uniquely offers you two majors and the ultimate challenge. Flight between CYYC and CYEG and tackle your ground ops, a SID, STAR and approach all within 45 mins flight time... 45 mins assumes a headwind (:p)\r\n\r\nOur event is staffed by volunteers and coverage may vary between weeks.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/8LUSyi2kMiGXBitiWskSCAalah6Z1XvSEOKDKZzD.jpg"
-  },
-  {
-    "id": 13735,
-    "type": "Event",
-    "name": "Scandinavia Regional | Trønder Mix",
-    "link": "https://my.vatsim.net/events/scandinavia-regional-troender-mix",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "ENVA"
-      },
-      {
-        "icao": "ENOL"
-      },
-      {
-        "icao": "ENRO"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-26T17:00:00.000000Z",
-    "end_time": "2025-02-26T21:00:00.000000Z",
-    "short_description": "Have you ever seen the beautiful mountains of Trøndelag? Now you have the oopportunity! On the 26th February Trondheim Værnes, Ørland and Røros will be full-staffed!",
-    "description": "Have you ever seen the beautiful mountains of Trøndelag? Now you have the opportunity! On the **26th February** **Trondheim Værnes (ENVA), Ørland (ENOL) and Røros (ENRO)** will be staffed! \r\n\r\nMake sure to bring your chart and we will see you there!\r\n\r\n[Check ATC booking](https://vatsim-scandinavia.org/)\r\n\r\n[Charts - Avinor](https://avinor.no/en/ais/aipnorway/)\r\n\r\n[ENVA - Airport Briefing](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/enva-trondheim-vaernes)\r\n\r\n[Pilot Briefing](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/general-recommendations)\r\n\r\n\r\n*Don't know where to fly from or to, check out:*\r\n[Where2Fly](https://where2fly.today/top)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/pJpbE9nI75NIuDFBsAyh2cxEsfYnccIw9CNnhdac.png"
-  },
-  {
-    "id": 14278,
-    "type": "Controller Examination",
-    "name": "[ESOS_1_CTR] | C1 Exam",
-    "link": "https://my.vatsim.net/events/esos-1-ctr-c1-exam",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [],
-    "routes": [],
-    "start_time": "2025-02-26T17:30:00.000000Z",
-    "end_time": "2025-02-26T20:30:00.000000Z",
-    "short_description": "Join us as Edward takes on his C1 CPT! Expect full staffing, busy airspace, and top-notch ATC as he prove his skills. Come and fly to/from or through the Swedish airspace to help Edward prove his worthiness of the C1 rating.",
-    "description": "Join us as Edward takes on his C1 CPT! Expect full staffing, busy airspace, and top-notch ATC as he prove his skills.\r\n\r\nWe need plenty of traffic to make this a true test! Whether you're flying IFR or VFR, short-haul or long-haul, your presence will make a difference. Come fly, enjoy full coverage, and help Edward prove his worthiness of the C1 rating.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/cU3QLBx6ELknxjuKZTitHysjArptlwjZ8zBt4ezd.jpg"
-  },
-  {
-    "id": 13326,
-    "type": "Event",
-    "name": "Czech Online Day",
-    "link": "https://my.vatsim.net/events/czech-online-day-194",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LKPR"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-26T18:00:00.000000Z",
-    "end_time": "2025-02-26T21:00:00.000000Z",
-    "short_description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/I3IDQdSTwKDLZvXtJnTBCzqFJJa1mDKiThktkVea.png"
-  },
-  {
-    "id": 13798,
-    "type": "Event",
-    "name": "Slovak Online Day",
-    "link": "https://my.vatsim.net/events/slovak-online-day-210",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LZIB"
-      },
-      {
-        "icao": "LZPP"
-      },
-      {
-        "icao": "LZZI"
-      },
-      {
-        "icao": "LZTT"
-      },
-      {
-        "icao": "LZKZ"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-26T18:00:00.000000Z",
-    "end_time": "2025-02-26T21:00:00.000000Z",
-    "short_description": "Why not come to Slovakia to have a good Air Traffic Services for your flight in Bratislava FIR? We guarantee you, we won't let you down, all we can do is help! So come to Bratislava FIR to have some fun!",
-    "description": "Why not come to Slovakia to have a good Air Traffic Services for your flight in Bratislava FIR? We guarantee you, we won't let you down, all we can do is help! So come to Bratislava FIR to have some fun!\r\n\r\nAbout Slovak Online Day:\r\n\r\n-Starting event from 18:00z to 21:00z every Wednesday\r\n\r\n-Full ATC coverage in Slovakia -Friendly Slovak controllers will take you safely to your destinations\r\n\r\n-Airline Partner Sw Virtual [https://sw-virtual.eu/](http://sw-virtual.eu/)\r\n\r\nFor sceneries and charts, visit [http://vacc-slovakia.sk/](http://vacc-slovakia.sk/)\r\n\r\nSee you in there !",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/S3vwfrk3JFgfKB0wsrMKBXtFOi8DI8CKEBSBTZZe.png"
-  },
-  {
-    "id": 14268,
-    "type": "Event",
-    "name": "EDDM - München Mittwoch",
-    "link": "https://my.vatsim.net/events/eddm-muenchen-mittwoch-176",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDM"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-26T18:30:00.000000Z",
-    "end_time": "2025-02-26T21:30:00.000000Z",
-    "short_description": "Welcome to our weekly \"München - Mittwoch\". Every Wednesday from 1830z to 2130z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!",
-    "description": "Welcome to our weekly \"München - Mittwoch\". Every Wednesday from 1830z to 2130z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/VDt0nXP7p0jZEMjjqmLOcTma6MHoXk75NYh831Xz.png"
-  },
-  {
-    "id": 14295,
-    "type": "Event",
-    "name": "vACC Austria Weekly Wednesday",
-    "link": "https://my.vatsim.net/events/vacc-austria-weekly-wednesday-192",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LOWW"
-      },
-      {
-        "icao": "LOWI"
-      },
-      {
-        "icao": "LOWG"
-      },
-      {
-        "icao": "LOWK"
-      },
-      {
-        "icao": "LOWL"
-      },
-      {
-        "icao": "LOWS"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-26T18:30:00.000000Z",
-    "end_time": "2025-02-26T21:30:00.000000Z",
-    "short_description": "Weekly Wednesday - every Wednesday - 1830-2130z - FULL ATC in Austria",
-    "description": "Enjoy extended coverage of FULL ATC across the entire country. Take your favourite aircraft out of the hanger for a spin to our majors Vienna (LOWW) and/or the infamous Innsbruck Airport (LOWI). Alternatively enjoy a flight to our breath-taking minors: Salzburg (LOWS), Graz (LOWG), Klagenfurt (LOWK) or Linz (LOWL). Of course, we are providing full CPDLC and PDC service along the way!Take a break from your busy schedule and enjoy an evening with 3 hours of guaranteed ATC-service \"as real as it gets\"! We are very excited to welcome you to one of our airports!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/w9cDHRjjtJKWjtRNrK3BkfzxaOP4Un8IUBpdKNDG.jpg"
-  },
-  {
-    "id": 14056,
-    "type": "Event",
-    "name": "Cologne Wednesday",
-    "link": "https://my.vatsim.net/events/cologne-wednesday-57",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDK"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-26T19:00:00.000000Z",
-    "end_time": "2025-02-26T21:00:00.000000Z",
-    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland.",
-    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. \r\nHowever, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\r\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/44QXvTQVPsvRdvl3W6oCcxoTpfalSZ2aOic2FrR7.png"
-  },
-  {
-    "id": 13907,
-    "type": "Event",
-    "name": "Malpensa Nights",
-    "link": "https://my.vatsim.net/events/malpensa-nights-2",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LIMC"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-26T20:00:00.000000Z",
-    "end_time": "2025-02-26T22:00:00.000000Z",
-    "short_description": "Dear pilots, VATITA is welcoming you all to fly in Milano Malpensa (LIMC). Whether you are flying with a famous flag carrier or cargo, our ATCOs will conduct you safely out or in this busy airport. We are waiting for you!",
-    "description": "Dear Pilots, VATITA is delighted to welcome you all to** Milano Malpensa **Airport! Whether you're arriving in style with a cargo airplane or operating a renowned flag carrier, this iconic airport is ready for you. \r\n\r\nFrom departure clearances to smooth landings, we’re here to make your experience exceptional.\r\n\r\nFile your flight plans, and join us in **Milano Malpensa (LIMC)**. We’re waiting for you!\r\n\r\n[**LIMC Pilot Briefing**](https://drive.google.com/file/d/1C5N4A6GoVtYxpdN0t0J4O3jqJ1IOsLTU/view)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/lAi683Qu1pZgUzntBhCdRBmRLgsqMbt6m1tULhku.png"
-  },
-  {
-    "id": 14142,
-    "type": "Event",
-    "name": "Montréal Wednesdays! / Mercredis Montréal!",
-    "link": "https://my.vatsim.net/events/montreal-wednesdays-mercredis-montreal-36",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAN",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "CYUL"
-      },
-      {
-        "icao": "CYOW"
-      },
-      {
-        "icao": "CYQB"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-26T23:59:00.000000Z",
-    "end_time": "2025-02-27T03:00:00.000000Z",
-    "short_description": "Montréal Wednesdays! Each week, come experience enhanced ATC coverage in the Montréal FIR, from 18:59L-22:00L (23:59-03:00Z).\r\n\r\nMercredis Montréal! Chaque semaine, venez profiter d'une couverture ATC accrue dans la FIR de Montréal, de 18:59L-22:00L (23:59-03:00Z).",
-    "description": "# **Montréal Wednesdays!**\r\n\r\nEach week, come experience enhanced ATC coverage in the Montréal FIR, from **18:59L-22:00L (23:59-03:00Z)**. \r\n\r\nLooking forward to seeing many of you then!\r\n\r\n-----\r\n\r\n# **Mercredis Montréal!**\r\n\r\nChaque semaine, venez profiter d'une couverture ATC accrue dans la FIR de Montréal, de **18:59L-22:00L (23:59-03:00Z)**.\r\n\r\nAu plaisir de vous y voir en grand nombre!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/nwMAFnIST38Q8MSrb9TBnWlrsZTzhrjRp7Cy5Jyz.png"
-  },
-  {
-    "id": 14099,
-    "type": "Event",
-    "name": "Minsk Online Day",
-    "link": "https://my.vatsim.net/events/minsk-online-day-11",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "RUS",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "UMMS"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-27T16:00:00.000000Z",
-    "end_time": "2025-02-27T20:00:00.000000Z",
-    "short_description": "We are pleased to invite you to our traditional online day this Thursday, 27.02 from 16 to 20z!",
-    "description": "Dear pilots,\r\n\r\nMinsk FIR controllers are happy to invite you to the online day in Belarus! Air traffic control will be provided at Minsk National Airport from 16 to 20 UTC.\r\n\r\nMoscow, Saint-Petersburg and Rostov FIRs will be also online this evening. You can find the most interesting route for you within 1 hour of flight time with full ATC!\r\n\r\nMFS2020 pilots please note default scenery doesn't have new active runway 13L/31R. We strongly recommend to install recommended scenery from: https://vatrus.info/airport/UMMS\r\n\r\nWelcome!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/4h3uiHFoH5wFKiYVsj041K4xkDETQfQj02LaEVDR.png"
-  },
-  {
-    "id": 13966,
+    "id": 18629,
     "type": "Event",
     "name": "Cleared to LED",
-    "link": "https://my.vatsim.net/events/cleared-to-led-16",
+    "link": "https://my.vatsim.net/events/cleared-to-led-41",
     "organisers": [
       {
         "region": "EMEA",
@@ -5084,17 +2310,67 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-27T16:00:00.000000Z",
-    "end_time": "2025-02-27T20:00:00.000000Z",
+    "start_time": "2026-03-12T16:00:00.000000Z",
+    "end_time": "2026-03-12T20:00:00.000000Z",
     "short_description": "Pulkovo online day",
-    "description": "Have you ever heard about the northern capital of Russia?\r\n\r\nLocated at 59º57’ North, Saint Petersburg shares its latitude with Oslo in Norway, the southern tip of Greenland and Seward in Alaska. With over 5.5 million inhabitants, it is the largest city this far north. Climatically the city is influenced by both the cold continental tundra of Russia to the east and the balancing effect of the Baltic Sea to the west. The confluence of these two forces creates a humid continental climate of short, warm, humid summers and long, cold winters.\r\n\r\nGet your favorite aircraft ready to experience the busy airspace of Saint Petersburg. Enjoy professional ATC service provided top-down at Pulkovo Airport (ULLI/LED) every even Thursday of the month from 16 to 20 UTC.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/6M0Xt8cg9sGUjNB4aH6zxiltkhKyYKJMLWJ0g9aL.jpg"
+    "description": "Have you ever heard about the northern capital of Russia?\n\nLocated at 59º57’ North, Saint Petersburg shares its latitude with Oslo in Norway, the southern tip of Greenland and Seward in Alaska. With over 5.5 million inhabitants, it is the largest city this far north. Climatically the city is influenced by both the cold continental tundra of Russia to the east and the balancing effect of the Baltic Sea to the west. The confluence of these two forces creates a humid continental climate of short, warm, humid summers and long, cold winters.\n\nGet your favorite aircraft ready to experience the busy airspace of Saint Petersburg! Enjoy professional ATC service provided top-down at Pulkovo Airport (ULLI/LED) every even Thursday of the month from 16 to 20 UTC.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHSMB9VVHCAZ7QRV3SE2RE25.png"
   },
   {
-    "id": 14162,
+    "id": 18311,
+    "type": "Event",
+    "name": "Welcome to HEL",
+    "link": "https://my.vatsim.net/events/welcome-to-hel-189",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EFHK"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-12T18:00:00.000000Z",
+    "end_time": "2026-03-12T21:00:00.000000Z",
+    "short_description": "VATSIM Scandinavia and Finland invite you to enjoy our weekly event, Welcome to HEL. Helsinki Airport will be fully staffed by our air traffic controllers every Thursday 1800z-2100z.",
+    "description": "VATSIM Scandinavia and Finland invite you to enjoy our weekly event: Welcome to HEL. Helsinki Airport will be fully staffed by our air traffic controllers every Thursday from 1800z to 2100z.\n\nA rapidly growing team of controllers is looking forward to guiding you to Helsinki Airport (EFHK). Helsinki Control will also provide top-down service throughout Finnish airspace. We guarantee professional, flexible, and friendly service across Finland.\n\nSee you on Thursday!\n\n[Briefing](https://wiki.vatsim-scandinavia.org/books/finnish-airports-charts/chapter/efhk-helsinki) | [Charts](http://chartfox.org/EFHK)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KFAZHZ34K0STF9Q7W3PQ6AC9.jpg"
+  },
+  {
+    "id": 18745,
+    "type": "Event",
+    "name": "Leipzig Thursday",
+    "link": "https://my.vatsim.net/events/leipzig-thursday",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDP"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-12T18:30:00.000000Z",
+    "end_time": "2026-03-12T21:30:00.000000Z",
+    "short_description": "Join us on our Leipzig Thursday from 1830z to 2130z as we staff Leipzig/ Halle Airport (EDDP). Whether you're hauling freight or flying passengers, both IFR and VFR traffic are warmly welcomed on the frequency!\n ",
+    "description": "The week is almost over, but there’s one highlight you shouldn't miss before the weekend:\nThe Leipzig Thursday! Home to some of Europe's most legendary cargo planes.\n\nAs we do every Thursday, our crew will be staffing the DHL Cargo Hub in the Free State of Saxony.\nJoin us in your favorite freighter, or visit our passenger terminal in an airliner.\nBoth IFR and VFR traffic are more than welcome!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJMZ0ECC4VZS6ZG9PAP31SXG.png"
+  },
+  {
+    "id": 18049,
     "type": "Event",
     "name": "Direct to Regionals - Billund & Aalborg",
-    "link": "https://my.vatsim.net/events/direct-to-regionals-billund-aalborg-7",
+    "link": "https://my.vatsim.net/events/direct-to-regionals-billund-aalborg-51",
     "organisers": [
       {
         "region": "EMEA",
@@ -5112,42 +2388,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-27T18:00:00.000000Z",
-    "end_time": "2025-02-27T21:00:00.000000Z",
-    "short_description": "Whether you're a seasoned flyer or just starting out, this is your chance to explore the beauty of Denmark while connecting with the community.\r\nEnjoy the controlled airspace to, from, and between our two major regional airports",
-    "description": "Pilots, ready for a new adventure?\r\n\r\nJoin us on VATSIM as we shine the spotlight on Denmark’s regional airports.\r\n\r\nBillund Airport (EKBI) and Aalborg Airport (EKYT). \r\n\r\nWhether you're a seasoned flyer or just starting out, this is your chance to explore the beauty of Denmark while connecting with the community.\r\nEnjoy the controlled airspace to, from, and between our two major regional airports\r\nSo, file your flight plan, check your METARs, and join us for a weekly evening of aviation fun over the Danish skies.\r\n\r\n✈️ Let’s fill the skies and show some love to Denmark’s regional airports!\r\n\r\nBriefings, and Charts and everything else you need to know!\r\n\r\n![](https://i.imgur.com/JuzEDZU.png[/img) [BRIEFINGS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings)\r\n\r\n![](https://i.imgur.com/00xA1nh.png[/img) [CHARTS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts)\r\n\r\n![](https://i.imgur.com/loitXCT.png[/img) [ATC BOOKINGS]( https://vatsim-scandinavia.org/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/uCknl03YMiZjgl5zUkmF0wNnDIW6NSHRRWof9dCh.png"
+    "start_time": "2026-03-12T18:30:00.000000Z",
+    "end_time": "2026-03-12T21:00:00.000000Z",
+    "short_description": "Pilots, ready for your next adventure? Join us on VATSIM as we turn our focus to Denmark's regional gateways: Billund Airport (EKBI) and Aalborg Airport (EKYT).",
+    "description": "Pilots, ready for your next adventure? Join us on VATSIM as we turn our focus to Denmark's regional gateways: Billund Airport (EKBI) and Aalborg Airport (EKYT).\n\nWhether you're a seasoned virtual aviator or just starting out, this is the perfect opportunity to explore Danish airspace in a relaxed yet professional environment. Expect full ATC coverage to, from, and between our two major regional airports, offering smooth operations and engaging traffic flows throughout the evening.\n\nSo file your flight plan, review your METARs, and join us for a weekly evening of regional aviation over Denmark. Let's fill the skies and give Denmark's regional airports the attention they deserve.\n\n**📚 Briefings, Charts & Resources**\nEverything you need to get started can be found below:\n[CHARTS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts) | [BRIEFINGS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings) | [ATC BOOKINGS ↗](https://vatsim-scandinavia.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDXP0WZ5MH91WPR2QPJVYFFX.png"
   },
   {
-    "id": 14242,
-    "type": "Controller Examination",
-    "name": "[ENBR_W_APP] | S3 Exam",
-    "link": "https://my.vatsim.net/events/enbr-w-app-s3-exam-6",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "ENBR"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-27T18:00:00.000000Z",
-    "end_time": "2025-02-27T19:30:00.000000Z",
-    "short_description": "Where is the party? It’s at Bergen! Fly to or from ENBR and help Einar prove their worthiness of an S3 rating! It doesn’t matter if you fly IFR or VFR, all traffic is welcome. We hope to see you around!",
-    "description": "Where is the party? It's at Bergen! Fly to or from ENBR and help Einar prove their worthiness of an S3 rating! It doesn't matter if you fly IFR or VFR, all traffic is welcome. We hope to see you around!\r\n\r\n- [Pilot Brief](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/enbr-bergen-flesland)\r\n- [Scenery](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/airport-sceneries)\r\n- [AIP Charts](https://ais.avinor.no/en/AIP/)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/1mdkugxItSCpAl8lw0jxOGgNHWvHGnotkbpM1itI.png"
-  },
-  {
-    "id": 13869,
+    "id": 17854,
     "type": "Event",
-    "name": "Berlin Thursday",
-    "link": "https://my.vatsim.net/events/berlin-thursday-14",
+    "name": "HAMburg Thursday",
+    "link": "https://my.vatsim.net/events/hamburg-thursday-129",
     "organisers": [
       {
         "region": "EMEA",
@@ -5158,21 +2409,21 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "EDDB"
+        "icao": "EDDH"
       }
     ],
     "routes": [],
-    "start_time": "2025-02-27T18:30:00.000000Z",
-    "end_time": "2025-02-27T21:00:00.000000Z",
-    "short_description": "Every second Thursday, we invite you to Germany's newest airport! Encounter experienced controllers motivated and ready to get you down safely into our capital.",
-    "description": "We invite you every second Thursday to our Onlineday. From 18:30-21:00z you can enjoy our professional ATC services at the capital city airport Berlin Brandenburg. Expect perfectly managed transitions, crowded aprons and lots of movement on the parallel runways. No matter whether you want to fly IFR or VFR, there will be always some room for your favorite aircraft in our modern designed airspace. Don't hesitate, start your sim and give us a visit, we can't wait to see you! In case you forgot to carry the EFB with you or you aren't really familiar with our procedures, we got you covered:\r\n\r\nYou can find charts at: https://chartfox.org/EDDB Check out our briefing at: http://vats.im/eddb",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/FNeJY1Jd1AlAs5N00gkT52YYwJ2zVzJoykIWKkQD.png"
+    "start_time": "2026-03-12T18:30:00.000000Z",
+    "end_time": "2026-03-12T21:00:00.000000Z",
+    "short_description": "Every Thursday 18:30–21:00z, Hamburg comes alive with full ATC, busy skies & Hanseatic calm. Whether IFR, VFR or holiday charter — Hamburg is your Gateway to the World! ",
+    "description": "Hamburg Weekly – Your Thursday on VATSIM \n\nEvery Thursday from 19:30 to 22:00 local time (18:30z–21:00z), it’s time to say “Welcome” or “Farewell” at Hamburg Airport (EDDH)! For this special evening, Hamburg goes all out — with full ATC coverage and a bustling airport environment that’s sure to excite every VATSIM pilot. \n\nWhether you’re arriving from Munich, Frankfurt, or Copenhagen, touching down with a regional jet over the Elbe, or departing southbound on a holiday charter, Hamburg is always busy — and that’s exactly what makes it so appealing. Expect dense traffic, professional ATC, and that signature Hanseatic calm — all while staying sharp and in control. \n\nBut Hamburg is more than just an airport — it’s the Gateway to the World. With views of the harbor cranes, the Elbphilharmonie, and the Alster River, the airspace around Hamburg offers plenty of variety — ideal for all types of IFR operations, but also perfect for scenic VFR flights over the city. \n\nSo grab your charts, fuel up, and set your course — whether you're heading to Hamburg or launching out into the world. \n\nThursdays are Hamburg days! ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KCTZ1E73XWBKXG8MGZNQBD9N.jpg"
   },
   {
-    "id": 14020,
+    "id": 18330,
     "type": "Event",
-    "name": "Stuttgart Thursday",
-    "link": "https://my.vatsim.net/events/stuttgart-thursday-51",
+    "name": "Transversal Thursday : Ocean Breeze Edition",
+    "link": "https://my.vatsim.net/events/transversal-thursday-ocean-breeze-edition-2",
     "organisers": [
       {
         "region": "EMEA",
@@ -5183,21 +2434,35 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "EDDS"
+        "icao": "LFRS"
+      },
+      {
+        "icao": "LSGG"
       }
     ],
-    "routes": [],
-    "start_time": "2025-02-27T19:00:00.000000Z",
-    "end_time": "2025-02-27T21:00:00.000000Z",
-    "short_description": "Get ready for Stuttgart Thursday! Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.",
-    "description": "**Get ready for Stuttgart Thursday!** Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.\r\nFrom 8:00 PM to 10:00 PM local time, our mix of seasoned veterans and eager trainees will be overseeing flights to the surrounding areas and beyond.\r\nThe Swabian Alb, Lake Constance, or the Neckar and Rhine rivers invite you to indulge in VFR flying.\r\nFor IFR flights, the airports of Bremen FIR are an ideal destination.\r\n\r\nBriefing: [vats.im/edds](https://vats.im/edds)\r\nCharts: [chartfox.org/edds](https://chartfox.org/edds)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/0nn6uxmXeYUBPno4x8NKk6TnSUDagq7svpB56gVE.png"
+    "routes": [
+      {
+        "departure": "LFRS",
+        "arrival": "LSGG",
+        "route": "LUGEN UM184 TUPAR DIDRU BEBIX VALKU TIS MEBAK RUSIT Z87 BELUS"
+      },
+      {
+        "departure": "LSGG",
+        "arrival": "LFRS",
+        "route": "DEPUL T544 LSE RUSIT MEBAK BELEP TIS LMG MANAK"
+      }
+    ],
+    "start_time": "2026-03-12T19:00:00.000000Z",
+    "end_time": "2026-03-12T21:00:00.000000Z",
+    "short_description": "Join us for a smooth aerial journey between the Swiss Alps and the French Atlantic coast! ",
+    "description": "This edition connects Geneva (LSGG) and Nantes (LFRS) in a route as calm and refreshing as a sea breeze on Thursday, March 12, between 19z and 21z. Whether you're flying IFR or VFR, controlling or piloting, take part in this regular Franco-Swiss connection with an oceanic twist.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KFEW6GJGPWZ2QHM166P69HKV.png"
   },
   {
-    "id": 13438,
+    "id": 18341,
     "type": "Event",
     "name": "Thursdays in Toronto",
-    "link": "https://my.vatsim.net/events/thursdays-in-toronto-92",
+    "link": "https://my.vatsim.net/events/thursdays-in-toronto-143",
     "organisers": [
       {
         "region": "AMAS",
@@ -5230,17 +2495,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-27T23:59:00.000000Z",
-    "end_time": "2025-02-28T03:00:00.000000Z",
-    "short_description": "Fly in or out of Toronto every Thursdays as we staff up Toronto! Both IFR and VFR are welcomed.",
-    "description": "Fly in or out of Toronto every Thursdays as we staff up Toronto! Both IFR and VFR are welcomed.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/EzlIhe9jwugAZ2R1wYnpyZxmQAbORh4Yuxf6hfcd.png"
+    "start_time": "2026-03-13T00:00:00.000000Z",
+    "end_time": "2026-03-13T03:00:00.000000Z",
+    "short_description": "Fly in or out of Toronto every Thursday as we staff up Toronto!",
+    "description": "Fly in or out of Toronto every Thursday as we staff up Toronto!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KFFCVMPTYZ3FXCV3B7D5G83Y.png"
   },
   {
-    "id": 14225,
+    "id": 18697,
     "type": "Event",
     "name": "Visit Mexico",
-    "link": "https://my.vatsim.net/events/visit-mexico-79",
+    "link": "https://my.vatsim.net/events/visit-mexico-124",
     "organisers": [
       {
         "region": "AMAS",
@@ -5255,17 +2520,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-28T01:30:00.000000Z",
-    "end_time": "2025-02-28T04:00:00.000000Z",
-    "short_description": "Each week, we extend a warm invitation for you to Visit Mexico! Every Thursday, Mexico City International Airport (MMMX) comes alive with full ATC coverage.",
-    "description": "Embark on a thrilling aviation experience every Thursday as we staff up Mexico City! Whether you're flying in or out, everyone is welcome! Date/Time: Every Thursday 19:30-22:00 CST Date/Time (zulu): Every Friday 0130-0400z",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/TWHsmXEpihHJsc9zNurT4MJseh4xkPPVE3ijXD5L.jpg"
+    "start_time": "2026-03-13T01:30:00.000000Z",
+    "end_time": "2026-03-13T04:00:00.000000Z",
+    "short_description": "Join Visit Mexico City! Mexico airport (MMMX) will be fully staffed every Thursday from 19:30 - 22:00 CST / Friday 01:30 - 04:00 UTC. Everyone welcome! Hosted by VATMEX.",
+    "description": "Each week, we extend a warm invitation for you to Visit Mexico! Every Thursday, Mexico City International Airport (MMMX) comes alive with full ATC coverage. Whether you prefer the realism of a bustling departure or the excitement of navigating a complex approach through challenging terrain, this experience promises to be nothing short of extraordinary. Everyone is not just invited but warmly welcomed!.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ66899872E3ZH1V9984MJJR.jpg"
   },
   {
-    "id": 14071,
+    "id": 18496,
     "type": "Event",
     "name": "Riga Friday Fun",
-    "link": "https://my.vatsim.net/events/riga-friday-fun-92",
+    "link": "https://my.vatsim.net/events/riga-friday-fun-141",
     "organisers": [
       {
         "region": "EMEA",
@@ -5280,511 +2545,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-02-28T17:00:00.000000Z",
-    "end_time": "2025-02-28T21:00:00.000000Z",
+    "start_time": "2026-03-13T17:00:00.000000Z",
+    "end_time": "2026-03-13T21:00:00.000000Z",
     "short_description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! Every Friday from 1700z till 2100z Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week!",
     "description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! **Every Friday from 1700z till 2100z** Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week! Rīga FIR will be staffed top-down and will warmly welcome all pilots both in the capital and on minor airfields!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/4CHrQN7BhOoxpFAIR3hQiCRYNbqyUHXahVKEtXQ3.png"
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGQR95WS0XY5VN0W3TE94EFB.png"
   },
   {
-    "id": 13870,
-    "type": "Event",
-    "name": "Hanover Friday",
-    "link": "https://my.vatsim.net/events/hanover-friday-32",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDV"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-28T18:30:00.000000Z",
-    "end_time": "2025-02-28T21:00:00.000000Z",
-    "short_description": "At the end of every week a special highlight awaits you at Hanover airport: The Hanover Friday of VATSIM Germany! From 1830-2100z, all ATC stations in Hanover will be staffed, and the controllers are excited to guide you out of, in to or through the control zone of Hanover",
-    "description": "At the end of every week a special highlight awaits you at Hanover airport: The Hanover Friday of VATSIM Germany! From 18:30-21:00z, all ATC stations in Hanover will be staffed, and the controllers are excited to guide you out of, in to or through the control zone of Hanover. A short VFR trip into the countryside or a full IFR flight to the biggest airports in Europe - we are looking forward to everyone!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/8uIYwCngJd5G2BTcrUdVLrmh0QzYl7yYnMOcQMdt.jpg"
-  },
-  {
-    "id": 14012,
-    "type": "Event",
-    "name": "Frankfurt Friday",
-    "link": "https://my.vatsim.net/events/frankfurt-friday-158",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDF"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-28T19:00:00.000000Z",
-    "end_time": "2025-02-28T21:00:00.000000Z",
-    "short_description": "Frankfurt is calling! Every Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.",
-    "description": "**Frankfurt is calling!** Every Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.\r\nWhether you want to explore the picturesque landscapes of the Rhine-Main area or embark on an international flight – Frankfurt Friday is your ticket to the world of aviation.\r\nFrankfurt Airport is not only an international transportation hub but also an impressive starting point for VFR and IFR flights.\r\nExperience the fascination of flying over vast fields, picturesque rivers, and the vibrant metropolis of Frankfurt.\r\n\r\nBriefing: [vats.im/eddf](https://vats.im/eddf)\r\nCharts: [chartfox.org/eddf](https://chartfox.org/eddf)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/7imVBfdEZA5CWg0BazyXBOblPd39CC0N7sh18MpN.png"
-  },
-  {
-    "id": 14078,
-    "type": "Event",
-    "name": "Blucifer's Denver Stampede",
-    "link": "https://my.vatsim.net/events/blucifer-s-denver-stampede",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "KDEN"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-02-28T23:59:00.000000Z",
-    "end_time": "2025-03-01T04:00:00.000000Z",
-    "short_description": "Come take on the late winter weather and stampede into Denver in the late February Friday Night.",
-    "description": "Blucifer is the blue mustang that guards the eastern plains outside of Denver. He watches over the travelers coming and going through Denver International Airport daily. Come take on the late winter weather and stampede into Denver in the late February Friday Night.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/JfC47WOuqHdDVS5fwn7eqwvI16TftXcu8EBui1P3.png"
-  },
-  {
-    "id": 14096,
-    "type": "Event",
-    "name": "24 Hours of VATSIM - March 2025",
-    "link": "https://my.vatsim.net/events/24-hours-of-vatsim-march-2025",
-    "organisers": [
-      {
-        "region": null,
-        "division": null,
-        "subdivision": null,
-        "organised_by_vatsim": true
-      }
-    ],
-    "airports": [],
-    "routes": [],
-    "start_time": "2025-03-01T04:00:00.000000Z",
-    "end_time": "2025-03-02T04:00:00.000000Z",
-    "short_description": "VATSIM is thrilled to announce the 5th edition of our twice-yearly flagship network event – 24 Hours of VATSIM, uniting pilots and controllers from around the world for a truly global celebration of virtual aviation!",
-    "description": "VATSIM is thrilled to announce the 5th edition of our twice-yearly flagship network event – **24 Hours of VATSIM!** This time, we’re taking you on a journey across all 6 continents, showcasing the incredible diversity of global aviation.\r\n\r\nOn **March 1st, 2025**, we’ll kick off 24 hours of non-stop ATC coverage, featuring airports from Asia, Europe, Africa, Oceania, North America, and South America, connected by **12 thrilling legs**. Take part in this global adventure and experience the unique challenges and beauty of flying across every corner of the world. Which legs will you take?\r\n\r\nThis unforgettable event showcases the very best of what VATSIM has to offer, uniting pilots and controllers from around the world for a truly global celebration of virtual aviation!\r\n\r\nMore details will be released soon, including the list of city pairs, leg schedules, and how to [book your slot](https://booking.vatsim.net) for this exciting event.\r\n\r\nJoin us from **March 1st at 04z** to **March 2nd at 04z** and experience a one-of-a-kind journey across the skies!\r\n\r\nIn the meantime, get involved in the discussion by joining the VATSIM Community Discord (https://community.vatsim.net/) in our dedicated 24 Hours of VATSIM channels.\r\n\r\nStay tuned, plan your flights, and prepare to take part in this iconic event!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/Fj9fT7j771gvcxKoEv51ZtWaNkvrTXFbinNosMLX.png"
-  },
-  {
-    "id": 13839,
-    "type": "Event",
-    "name": "Landing Queen",
-    "link": "https://my.vatsim.net/events/landing-queen",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "KCLT"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-01T23:59:00.000000Z",
-    "end_time": "2025-03-02T04:00:00.000000Z",
-    "short_description": "Land the Queen of the Skies at the Queen City! KCLT Charlotte Douglas International Airport Mar 1 2025",
-    "description": "*Charlotte lights on my take off roll*  (KCLT)\r\n*Busy night it's the S-N-O*  (Mar 1 25 2359z)\r\n*Waiting for the my clearance\r\nFuel is in the wing\r\nLanding lights on full bling*",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/JUo3jzt4LzK02q77cprRTEph7F41c6YtwLHz1HzT.jpg"
-  },
-  {
-    "id": 14213,
-    "type": "Event",
-    "name": "In-N-Out",
-    "link": "https://my.vatsim.net/events/in-n-out",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "PHNL"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-02T16:00:00.000000Z",
-    "end_time": "2025-03-02T19:00:00.000000Z",
-    "short_description": "Fly In-N-Out of PHNL on the 2nd of March 2025 from 1600Z-1900Z!",
-    "description": "vHCF is gonna pick up In-N-Out. They just want a quick and easy breakfast. (Refer to the banner)\r\n\r\nP.S. Come fly In-N-Out of Honolulu (PHNL) on 3/2 for a chance to gobble down a ridiculous amount of burgers within three hours starting 1600z. As there is currently an endless queue in front of your favourite fast food chain during rush hour - good luck on not missing your flight! Perhaps your only option is to annihilate all this food on the plane. Don't leave a mess on your tray tables! Please.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/fKBnXJE3T2qFAIgJCnVvqkbDYMxVHjeXEz8dVYAz.png"
-  },
-  {
-    "id": 14171,
-    "type": "Event",
-    "name": "Sweden Sundays",
-    "link": "https://my.vatsim.net/events/sweden-sundays-2",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "ESGG"
-      },
-      {
-        "icao": "ESSA"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-02T17:00:00.000000Z",
-    "end_time": "2025-03-02T21:00:00.000000Z",
-    "short_description": "Discover Sweden Sundays! Every second Sunday, The Swedish controllers staffs ESSA, ESGG, and the rest of the Swedish airspace. Enjoy smooth ATC service and explore the beauty of Scandinavian skies.",
-    "description": "Sweden Sundays are back! Every second Sunday, VATSIM Scandinavia lights up the Swedish airspace for 4 hours with great ATC, focusing on Stockholm Arlanda (ESSA) and Gothenburg Landvetter (ESGG). Whether you're flying domestic, international, or just passing through, we’ve got you covered!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/4dW40Wh7MAS9ZHxffycsCXiZKTV9bud2XhQFULV8.png"
-  },
-  {
-    "id": 14177,
-    "type": "Event",
-    "name": "We're still here: Rio-São Paulo Airbridge Special Edition",
-    "link": "https://my.vatsim.net/events/we-re-still-here-rio-sao-paulo-airbridge-special-edition",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "BRZ",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "SBSP"
-      },
-      {
-        "icao": "SBRJ"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "SBSP",
-        "arrival": "SBRJ",
-        "route": "NIBRU UZ171 KEVUN"
-      }
-    ],
-    "start_time": "2025-03-02T20:00:00.000000Z",
-    "end_time": "2025-03-02T23:00:00.000000Z",
-    "short_description": "Celebrate a historic milestone for Brazilian cinema! Join the Rio-São Paulo Airbridge honoring I'm Still Here, Brazil's 1st feature film nominated for Best Picture at the Oscars. Fly from SBSP to SBRJ on March 2nd, 2000Z-2300Z, and cheer for this unique moment!",
-    "description": "VATBRZ invites you to a special edition of the Rio-São Paulo Airbridge event, honoring the film **I'm Still Here**, the first Brazilian feature film ever nominated for in the **Oscars for Best Picture**. In addition to this groundbreaking achievement, the film has also been nominated for **Best International Feature Film**, and **Fernanda Torres** has received a nomination for **Best Actress** for her outstanding performance.\r\n\r\nJoin us on this exciting journey on **March 2nd**, flying between **São Paulo (SBSP) and Rio de Janeiro (SBRJ)** — the city that served as the backdrop for this extraordinary cinematic masterpiece. The event will take place between **2000Z and 2300Z**, bringing together aviators and enthusiasts to celebrate and cheer for what could become Brazil's first Oscar win in history.\r\n\r\nBe part of this unforgettable celebration and let's soar together toward this dream! 🎬✨",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/lOP1LJnuRWFMWSYHJJLwLd6hNpgux1wP4IzZfDBx.png"
-  },
-  {
-    "id": 14241,
-    "type": "Event",
-    "name": "Havana Sunday Service",
-    "link": "https://my.vatsim.net/events/havana-sunday-service-174",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAR",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "MUHA"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-02T20:00:00.000000Z",
-    "end_time": "2025-03-02T23:00:00.000000Z",
-    "short_description": "Havana Sunday Service",
-    "description": "Every Sunday between 20:00z and 23:00z, don't miss the SUNDAY SERVICE, where there will be ATC coverage in Havana's airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean. Looking forward to seeing you this Sunday!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/tF65Vs5q5JHrTohGNTHq99w78czJxGkleL2nOMTo.png"
-  },
-  {
-    "id": 13725,
-    "type": "Event",
-    "name": "Oslo Monday",
-    "link": "https://my.vatsim.net/events/oslo-monday-22",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "ENGM"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-03T17:30:00.000000Z",
-    "end_time": "2025-03-03T21:00:00.000000Z",
-    "short_description": "Join us every second Monday from 17:30z to 21:00z at Oslo Gardermoen (ENGM). Along with Sweden and Vectors to Copenhagen we light up the southern part of Scandinavia, connecting multiple airports to fly to/from.",
-    "description": "VATSIM Scandinavia and Norway invites you to our bi-weekly event, **Oslo Monday.**\r\nJoin us **every second Monday** from 17:30z to 21:00z  at **Oslo Gardermoen (ENGM).** \r\n\r\nMake sure to bring your chart and we will see you there!\r\n\r\n\r\n[Check ATC booking](https://vatsim-scandinavia.org/)\r\n\r\n\r\n[Airport briefing - ENGM](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/engm-oslo-lufthavn) \r\n\r\n[Pilot Briefing](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/general-recommendations)\r\n\r\n[Sceneries - ENGM](https://wiki.vatsim-scandinavia.org/link/391#bkmrk-engm-%7C-oslo-gardermo)\r\n\r\n\r\n*Don't know where to fly from or to, check out:*\r\n[Where2Fly](https://where2fly.today/top)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/acwdWawZzSFtmH7bkMeYLMpeAUdz9q8aWHIoEDLv.png"
-  },
-  {
-    "id": 14046,
-    "type": "Event",
-    "name": "Düsseldorf Monday",
-    "link": "https://my.vatsim.net/events/duesseldorf-monday-157",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDL"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-03T19:00:00.000000Z",
-    "end_time": "2025-03-03T21:00:00.000000Z",
-    "short_description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.",
-    "description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.\r\nRegardless if you want to explore the beautiful Rhineland or the Ruhr area or if you want to start a long haul to the other side of the globe - we are looking forward to seeing you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/F2ZE4WVcX1tHc5nd9nxbo7pls7V2lis798SVNhG0.png"
-  },
-  {
-    "id": 13908,
-    "type": "Event",
-    "name": "Ciao Roma",
-    "link": "https://my.vatsim.net/events/ciao-roma-23",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LIRF"
-      },
-      {
-        "icao": "LIRA"
-      },
-      {
-        "icao": "LIRU"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-04T20:00:00.000000Z",
-    "end_time": "2025-03-04T22:00:00.000000Z",
-    "short_description": "Dear pilots, \r\nVATITA is welcoming you all to fly in the Rome FIR, where we'll offer just the best of services, from the top to the bottom, covering the airports of Fiumicino (LIRF), Ciampino (LIRA) and Urbe (LIRU). \r\nWe'll see you there!",
-    "description": "Dear pilots, **VATITA is welcoming you all** to fly in the Rome FIR, where we'll offer **just the best of services,** from the top to the bottom, covering the airports of Fiumicino (**LIRF**), Ciampino (**LIRA**) and Urbe (**LIRU**).\r\nCome and fly in or out of the busiest airport in Italy, LIRF or for some low cost service in and out LIRA.\r\nFancy some VFR? **LIRU is waiting for you!**\r\nPick your favorite plane, and fly in and out of our beautiful country, maybe connecting to our dear neighbors!\r\nThere's something for everyone, so **contact Roma on 124.200!**\r\n\r\n[**LIRF Pilot Briefing**](https://drive.google.com/file/d/1S-4m14aWXer7lM1tS60JAWM4qkNkKoV4/view)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/wHIi3KIc7eZlAFd945eYzsEXv8O3K87sKTVeBOWo.png"
-  },
-  {
-    "id": 13984,
-    "type": "Event",
-    "name": "Northern Lights Tuesday",
-    "link": "https://my.vatsim.net/events/northern-lights-tuesday-18",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "CAN",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "CYYC"
-      },
-      {
-        "icao": "CYEG"
-      },
-      {
-        "icao": "CYMM"
-      },
-      {
-        "icao": "CYZF"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-05T00:00:00.000000Z",
-    "end_time": "2025-03-05T04:00:00.000000Z",
-    "short_description": "Welcome to Northern Lights Tuesdays!! Every Tuesday, fly between Edmonton (CYEG), Ft. McMurray (CYMM) or Yellowknife (CYZF). Both VFR and IFR are encouraged. Full ATC for airfields in the Edmonton FIR from 1700 - 2100 MT.",
-    "description": "Get more info on the event at [https://edmontonfir.ca/events/northern-lights-tuesday-2022-04-27](https://edmontonfir.ca/events/northern-lights-tuesday-2022-04-27) \r\n\r\n(Fun Fact: our first ever Northern Lights Tuesday was 27 Apr 22 and we have maintained the same event every week since then)\r\n\r\nWe offer various challenge experiences for all pilots:\r\n\r\nEasy Experiences: Flights between our minors (CYMM and CYZF) are great for beginners and let you experience basic ground ops, basic Standard Instrument Departures (SIDs) and basic runway approaches. VFR flights and circuits around CYMM and CYZF are great experiences as well. (plan 1 - 3 hr flights)\r\n\r\nModerate Experiences: Flights between our minors and our majors (i.e. CYMM and CYYC or CYEG and CYZF) step up the challenge and introduce more complicated ground ops and Standard Terminal Arrival Routes (STARs) procedures. (plan 1.5 - 2.5 hrs one way)\r\n\r\nAdvanced Experience: Edmonton FIR uniquely offers you two majors and the ultimate challenge. Flight between CYYC and CYEG and tackle your ground ops, a SID, STAR and approach all within 45 mins flight time... 45 mins assumes a headwind (:p)\r\n\r\nOur event is staffed by volunteers and coverage may vary between weeks.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/pMcZ8gkzYWmObrGylbHvCZfTrDAMMq3YywduRmIV.jpg"
-  },
-  {
-    "id": 13327,
-    "type": "Event",
-    "name": "Czech Online Day",
-    "link": "https://my.vatsim.net/events/czech-online-day-195",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LKPR"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-05T18:00:00.000000Z",
-    "end_time": "2025-03-05T21:00:00.000000Z",
-    "short_description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/ie7gN5sRJ84yCZwWW4YkZpjWoMf1Oj116HmvYBno.png"
-  },
-  {
-    "id": 14057,
-    "type": "Event",
-    "name": "Cologne Wednesday",
-    "link": "https://my.vatsim.net/events/cologne-wednesday-58",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDK"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-05T19:00:00.000000Z",
-    "end_time": "2025-03-05T21:00:00.000000Z",
-    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland.",
-    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. \r\nHowever, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\r\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/TiEsSHa80tEfLrxObT5Da9BrZskgtAXIGsKjdK3M.png"
-  },
-  {
-    "id": 14292,
-    "type": "Event",
-    "name": "Windy City Wednesday",
-    "link": "https://my.vatsim.net/events/windy-city-wednesday-3",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "KORD"
-      },
-      {
-        "icao": "KMDW"
-      },
-      {
-        "icao": "KMKE"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-05T23:59:00.000000Z",
-    "end_time": "2025-03-06T03:00:00.000000Z",
-    "short_description": "Come one, come all, and fly into the beautiful Chicagoland area. Whether you are cruising down the FYTTE, or riding down the WYNDE, Chicago will be staffed up on this fine Wednesday evening with some of the finest controllers the Midwest has to offer!",
-    "description": "Come one, come all, and fly into the beautiful Chicagoland area. Whether you are cruising down the FYTTE, or riding down the WYNDE, Chicago will be staffed up on this fine Wednesday evening with some of the finest controllers the Midwest has to offer!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/WITuLiMeLGvB3kzRh1qc3BHA1gk9NvyM6ltM8HO6.png"
-  },
-  {
-    "id": 14021,
-    "type": "Event",
-    "name": "Stuttgart Thursday",
-    "link": "https://my.vatsim.net/events/stuttgart-thursday-52",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDS"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-06T19:00:00.000000Z",
-    "end_time": "2025-03-06T21:00:00.000000Z",
-    "short_description": "Get ready for Stuttgart Thursday! Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.",
-    "description": "**Get ready for Stuttgart Thursday!** Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.\r\nFrom 8:00 PM to 10:00 PM local time, our mix of seasoned veterans and eager trainees will be overseeing flights to the surrounding areas and beyond.\r\nThe Swabian Alb, Lake Constance, or the Neckar and Rhine rivers invite you to indulge in VFR flying.\r\nFor IFR flights, the airports of Bremen FIR are an ideal destination.\r\n\r\nBriefing: [vats.im/edds](https://vats.im/edds)\r\nCharts: [chartfox.org/edds](https://chartfox.org/edds)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/jr97YrH5GVa49uxYrbwKufif6zi6GeI948gId6Ny.png"
-  },
-  {
-    "id": 13833,
-    "type": "Event",
-    "name": "Baltic Jam",
-    "link": "https://my.vatsim.net/events/baltic-jam-15",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      },
-      {
-        "region": "EMEA",
-        "division": "RUS",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EVRA"
-      },
-      {
-        "icao": "EETN"
-      },
-      {
-        "icao": "EYVI"
-      },
-      {
-        "icao": "UMKK"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-07T17:00:00.000000Z",
-    "end_time": "2025-03-07T20:00:00.000000Z",
-    "short_description": "EETT, EYVL, UMKK and EVRR FIR invite you to join in on the fun of the Baltic Jam return! We are staffing up the Baltic Region for you to enjoy some ATC service.",
-    "description": "The absolute classic – **Baltic Jam** is back online! Both seasoned members that remember earlier editions of this event and newcomers are welcome to experience professional ATC in the 4 Baltic FIRs! Riga, Tallinn, Vilnius, and Kaliningrad are waiting for you! The **Baltic Jam** is hosted every 1st Friday of the month. Fly under any flight rules in and out of **EVRR, EETT, EYVL, or UMKK FIR**, all of which will be staffed top-down and join the **Baltic Jam**!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/b3YcAxWBsNM6r4sj89hhxCwbmaVtUVXQGuX5x7B3.png"
-  },
-  {
-    "id": 13775,
+    "id": 18002,
     "type": "Event",
     "name": "Istanbul Online",
-    "link": "https://my.vatsim.net/events/istanbul-online-41",
+    "link": "https://my.vatsim.net/events/istanbul-online-66",
     "organisers": [
       {
         "region": "EMEA",
@@ -5799,17 +2570,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-03-07T17:00:00.000000Z",
-    "end_time": "2025-03-07T20:00:00.000000Z",
-    "short_description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays \"Istanbul Online | LTFM\" event on 07 March 2025, Friday, between 17-20z.",
-    "description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays **\"Istanbul Online | LTFM\"** event on **07 March 2025, Friday, between 17-20z.** Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!\r\n\r\n\r\n**Sceneries, Charts and Briefings**\r\nIstanbul Airport (LTFM): [https://wiki.vatsim.tr/wiki/Istanbul_Airport](http://wiki.vatsim.tr/wiki/Istanbul_Airport)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/P3ag0NLTdHQtxmgBGtp5WqLHcZnFbUZ1bslflNN9.png"
+    "start_time": "2026-03-13T17:00:00.000000Z",
+    "end_time": "2026-03-13T19:00:00.000000Z",
+    "short_description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 13 March, Friday, between 17-19z. ",
+    "description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 13 March, Friday, between 17-19z. \nSee you in frequencies!\n\nSceneries, Charts and Briefings Istanbul Airport (LTFM): https://wiki.vatsim.tr/wiki/Istanbul_Airport",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDRA85CHF1FZAAB33JNSZSAP.png"
   },
   {
-    "id": 14072,
-    "type": "Event",
-    "name": "Riga Friday Fun",
-    "link": "https://my.vatsim.net/events/riga-friday-fun-93",
+    "id": 18619,
+    "type": "Controller Examination",
+    "name": "[EVRR_CTR] | C1 Exam",
+    "link": "https://my.vatsim.net/events/evrr-ctr-c1-exam-6",
     "organisers": [
       {
         "region": "EMEA",
@@ -5824,17 +2595,42 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-03-07T17:00:00.000000Z",
-    "end_time": "2025-03-07T21:00:00.000000Z",
-    "short_description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! Every Friday from 1700z till 2100z Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week!",
-    "description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! **Every Friday from 1700z till 2100z** Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week! Rīga FIR will be staffed top-down and will warmly welcome all pilots both in the capital and on minor airfields!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/O3H1M8UBMTjaUWX9kWseQI8uQ4FtgUIXcYyg4CR0.png"
+    "start_time": "2026-03-13T17:00:00.000000Z",
+    "end_time": "2026-03-13T21:00:00.000000Z",
+    "short_description": "Come and fly to Riga and help Jekabs earn his C1 rating. Arrivals and departures are welcome, no matter whether you fly IFR or VFR. The examination will take place on 13th of March, from 1700z until 2100z. He is awaiting you on Riga Control! Wish him good luck.",
+    "description": "Come and fly to Riga and help Jekabs earn his C1 rating. Arrivals and departures are welcome, no matter whether you fly IFR or VFR. The examination will take place on 13th of March, from 1700z until 2100z. He is awaiting you on Riga Control! Wish him good luck.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHNMJVSEXWPE9VZRX6C319QG.png"
   },
   {
-    "id": 14013,
+    "id": 18173,
+    "type": "Event",
+    "name": "Acropolis Nights",
+    "link": "https://my.vatsim.net/events/acropolis-nights-80",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LGAV"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-13T17:00:00.000000Z",
+    "end_time": "2026-03-13T20:00:00.000000Z",
+    "short_description": "🌙 Acropolis Nights – Season 3! Every Friday 1700–2000z, Athens (LGAV) comes alive with full ATC, busy skies, and flights from across Europe and beyond. Are you ready to feel the magic and experience the thrill of Greece’s vibrant virtual skies once again ? See you in the air!",
+    "description": "🌙 Acropolis Nights – Season 3 You asked for it and we delivered! After two successful seasons, Acropolis Nights is back for its third year - bigger, smoother, livelier and spicier than ever bringing pilots from across the globe into the vibrant heart of Greece every Friday evening.\n\nAthens is calling once again!\n\nEvery Friday between 1700z and 2000z, the spotlight shines on Athens International Airport (LGAV) as we bring you three hours of continuous full ATC coverage and the unmistakable energy of the Greek skies, guided by our controllers.\n\n✈ What to Expect\n\n• Full ATC coverage at LGAV and surrounding airspace, staffed by our experienced Greek controllers. • A welcoming yet challenging traffic flow- perfect for both seasoned pilots and those looking to sharpen their skills. • Short hops from nearby countries (Italy, Turkey, Cyprus, Balkans) or within Greece and longer flights from central or northern Europe - both highly encouraged. • The Friday evening slot, making it the perfect start to your weekend of virtual flying.\n\n📍 Event Details:\n\n• Airport: Athens International Airport (LGAV) • Time: Every Friday from 1700z – 2000z\n\nWhether you’re flying in on a regional turboprop, departing on a flagship airliner, or simply looking for some busy airspace, Acropolis Nights offers the perfect setting to enjoy the thrill of virtual aviation.\n\n✈ File your plan, bring your callsign, tune your radios and join us for a Friday night over Athens - where history, culture, and aviation meet in the virtual skies.\n\n#AcropolisNights #AcropolisNights_Season3 #VATSIM #FlyLGAV #HvACC # HellenicVACC #LGGG #FlyGreece #VirtualAthens #GreekSkies",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KED0XZCTJ784YP0VFZ2EGWYF.jpg"
+  },
+  {
+    "id": 18734,
     "type": "Event",
     "name": "Frankfurt Friday",
-    "link": "https://my.vatsim.net/events/frankfurt-friday-159",
+    "link": "https://my.vatsim.net/events/frankfurt-friday-210",
     "organisers": [
       {
         "region": "EMEA",
@@ -5849,94 +2645,17 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-03-07T19:00:00.000000Z",
-    "end_time": "2025-03-07T21:00:00.000000Z",
-    "short_description": "Frankfurt is calling! Every Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.",
-    "description": "**Frankfurt is calling!** Every Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.\r\nWhether you want to explore the picturesque landscapes of the Rhine-Main area or embark on an international flight – Frankfurt Friday is your ticket to the world of aviation.\r\nFrankfurt Airport is not only an international transportation hub but also an impressive starting point for VFR and IFR flights.\r\nExperience the fascination of flying over vast fields, picturesque rivers, and the vibrant metropolis of Frankfurt.\r\n\r\nBriefing: [vats.im/eddf](https://vats.im/eddf)\r\nCharts: [chartfox.org/eddf](https://chartfox.org/eddf)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/IwOwkKeOWrMnH0uhbY51Rw34F1VAQtTSRD0LMKh3.png"
+    "start_time": "2026-03-13T19:00:00.000000Z",
+    "end_time": "2026-03-13T21:00:00.000000Z",
+    "short_description": "Frankfurt is calling! Every second Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.",
+    "description": "Frankfurt is calling! Every second Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights. Whether you want to explore the picturesque landscapes of the Rhine-Main area or embark on an international flight – Frankfurt Friday is your ticket to the world of aviation. Frankfurt Airport is not only an international transportation hub but also an impressive starting point for VFR and IFR flights. Experience the fascination of flying over vast fields, picturesque rivers, and the vibrant metropolis of Frankfurt.\n\nBriefing: https://vats.im/eddf\nCharts: https://chartfox.org/eddf",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJKA2VRK9KHXTVXPWNKVPWWG.png"
   },
   {
-    "id": 14240,
-    "type": "VASOPS Event",
-    "name": "EVENTO PLUNA - SUR AIR",
-    "link": "https://my.vatsim.net/events/evento-pluna-sur-air",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "SAM",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "SUMU"
-      },
-      {
-        "icao": "SAEZ"
-      },
-      {
-        "icao": "SACO"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "SUMU",
-        "arrival": "SAEZ",
-        "route": "DAGUS UGIMI"
-      },
-      {
-        "departure": "SAEZ",
-        "arrival": "SACO",
-        "route": "ATOVO UW5 ASISA"
-      },
-      {
-        "departure": "SACO",
-        "arrival": "SAEZ",
-        "route": "UTRAX MJZ UW24 SNT"
-      },
-      {
-        "departure": "SAEZ",
-        "arrival": "SUMU",
-        "route": "DORVO A305 TOKAM"
-      }
-    ],
-    "start_time": "2025-03-09T20:00:00.000000Z",
-    "end_time": "2025-03-09T23:00:00.000000Z",
-    "short_description": "Pluna y SUR Air se unen para invitarlos a un gran evento que unira Cordoba - Buenos Aires - Montevideo !!!!!\r\nEste Domingo 9 de Marzo desde las 2000z hasta las 2300z los cielos son tuyos !!! Ahi te esperamos!!!!!",
-    "description": "**Pluna** y **SUR Air** se unen para invitarlos a un gran evento que unira Cordoba - Buenos Aires - Montevideo !!!!!\r\nEstaremos con full control en todo el recorrido y aeropuertos, con el apoyo y coordinacion de FIR Montevideo y VATSIM Argentina  lo que te da la posibilidad de hacerlo en un sentido u otro!!!!\r\nEste Domingo 9 de Marzo desde las 2000z hasta las 2300z los cielos son tuyos !!! Ahi te esperamos!!!!!\r\n\r\nPluna and SUR Air join forces to invite you to a great event connecting Córdoba - Buenos Aires - Montevideo!\r\n\r\nWe will have full control throughout the route and at the airports, with the support and coordination of FIR Montevideo and VATSIM Argentina, giving you the opportunity to fly in either direction!\r\n\r\nThis Sunday, March 9th, from 2000z to 2300z, the skies are yours! We’ll be waiting for you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/UTobHJoGu0AfHRzhfzV4Hndq1DaAn3RLnC01O0yI.png"
-  },
-  {
-    "id": 14281,
-    "type": "Event",
-    "name": "Raleigh's Spring Festival",
-    "link": "https://my.vatsim.net/events/raleigh-s-spring-festival",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "KRDU"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-09T22:00:00.000000Z",
-    "end_time": "2025-03-10T01:00:00.000000Z",
-    "short_description": "Join us to celebrate the final week of snow and welcome the arrival of spring!",
-    "description": "Join us to celebrate the final week of snow and welcome the arrival of spring!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/gQ0iBJgoh3EgL9mQpqIRqIUH7a2O7l0DO1ZmIJKq.png"
-  },
-  {
-    "id": 13731,
-    "type": "Event",
-    "name": "Bergen Monday",
-    "link": "https://my.vatsim.net/events/bergen-monday-38",
+    "id": 18640,
+    "type": "Controller Examination",
+    "name": "[LOWW_TWR] | S2 Exam",
+    "link": "https://my.vatsim.net/events/loww-twr-s2-exam-30",
     "organisers": [
       {
         "region": "EMEA",
@@ -5947,21 +2666,625 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "ENBR"
+        "icao": "LOWW"
       }
     ],
     "routes": [],
-    "start_time": "2025-03-10T17:30:00.000000Z",
-    "end_time": "2025-03-10T21:00:00.000000Z",
-    "short_description": "Tired of flying to Oslo? We are now introducing our good old Bergen Monday!\r\nJoin us every second Monday from 17:30z to 21:00z. There will be full ATC service flying in and out of Bergen, Flesland. (ENBR)",
-    "description": "Tired of flying to Oslo? We are now introducing our good old **Bergen Monday!**\r\nJoin us **every second Monday** from 17:30z to 21:00z. There will be full ATC service flying in and out of **Bergen, Flesland. (ENBR)**\r\n\r\n\r\nMake sure to bring your chart and we will see you there!\r\n\r\n\r\n\r\n[Check ATC booking](https://vatsim-scandinavia.org/)\r\n\r\n\r\n[Airport briefing - ENBR](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/enbr-bergen-flesland) \r\n\r\n\r\n[Charts - Avinor](https://avinor.no/en/ais/aipnorway/)\r\n\r\n[Pilot Briefing](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/general-recommendations)\r\n\r\n[Sceneries](https://wiki.vatsim-scandinavia.org/link/391#bkmrk-enbr-%7C-bergen-flesla)\r\n\r\n*Don't know where to fly from or to, check out:*\r\n[Where2Fly](https://where2fly.today/top)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/lMxXL9DFFa4VF2lwmYjxY9xflGmusd7LT7ig2gMT.png"
+    "start_time": "2026-03-13T19:00:00.000000Z",
+    "end_time": "2026-03-13T20:00:00.000000Z",
+    "short_description": "Our trainee Markus wants to take his first exam on Friday, 13th of March 2026 from 19:00z until 20:00z and prove his abilities on Wien Tower.",
+    "description": "Our trainee Markus wants to take his first exam on Friday, 13th of March 2026 from 19:00z until 20:00z and prove his abilities on Wien Tower.\n\nWe invite all pilots to fly inbound and/or outbound Vienna to make sure our trainee is provided with as much traffic as possible.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHX2N2FRSZ6HFZSYGJNZ23JP.jpg"
   },
   {
-    "id": 14047,
+    "id": 18536,
+    "type": "Event",
+    "name": "Northern Crossings IX",
+    "link": "https://my.vatsim.net/events/northern-crossings-ix",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KMSP"
+      },
+      {
+        "icao": "KDTW"
+      },
+      {
+        "icao": "KORD"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-13T23:00:00.000000Z",
+    "end_time": "2026-03-14T03:00:00.000000Z",
+    "short_description": "The premiere annual VATUSA trifecta-crossfire event returns for iteration number nine. Come fly across the Great Lakes region with full staffing, lots of traffic, and oh those northern lights!",
+    "description": "The premiere annual VATUSA trifecta-crossfire event returns for iteration number nine. Come fly across the Great Lakes region with full staffing, lots of traffic, and oh those northern lights!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KH5GE9N7JSR3R3WANB6MYHN2.jpg"
+  },
+  {
+    "id": 18577,
+    "type": "Event",
+    "name": "South African Saturday Morning Ops ",
+    "link": "https://my.vatsim.net/events/south-african-saturday-morning-ops-4",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "SSA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "FAOR"
+      },
+      {
+        "icao": "FACT"
+      },
+      {
+        "icao": "FALE"
+      },
+      {
+        "icao": "FABL"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-14T08:00:00.000000Z",
+    "end_time": "2026-03-14T12:00:00.000000Z",
+    "short_description": "South African Saturday Morning Ops is a weekly VATSIM event organized by VATSSA, which brings the South African skies to life every Saturday from 0800z to 1200z",
+    "description": "**South African Saturday Morning Ops** is a weekly VATSIM event organized by VATSSA, which brings the South African skies to life every Saturday from **0800z to 1200z**.\n\nDuring this four-hour online event, pilots can look forward to fully staffed airspace at all major South African airports and en-route sectors, providing a realistic air traffic control experience. Whether you are flying short domestic flights between Johannesburg and Cape Town or regional and international flights into South Africa, you will enjoy expert ATC services, busy frequencies, and a lively virtual aviation community.\n\nIdeal for early risers in Europe, mid-morning enthusiasts in Africa, and late-night flyers in the Americas, South African Saturday Morning Ops provides high-quality operations every week.\n\nBegin your weekend in controlled airspace — file your flight plan and join us in the South African skies!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHC84ED7ZTVXRP0FB0V5SVGM.jpg"
+  },
+  {
+    "id": 18762,
+    "type": "Event",
+    "name": "Let's Watch F1 !",
+    "link": "https://my.vatsim.net/events/let-s-watch-f1",
+    "organisers": [
+      {
+        "region": "APAC",
+        "division": "PRC",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "ZSPD"
+      },
+      {
+        "icao": "ZSSS"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-14T12:00:00.000000Z",
+    "end_time": "2026-03-14T15:00:00.000000Z",
+    "short_description": "Join us for a special Shanghai Open Day inspired by the F1 weekend !!! Experience full ATC coverage at ZSPD and ZSSS as aircraft converge on the city during one of its most exciting events. Let's bring speed, precision, and teamwork to the skies above Shanghai !!!",
+    "description": "### **Charts**\n\n[[ChartFox]](https://chartfox.org/)\n\n### **NOTAM**\n* Hoppie DCL available based on ATC INFO, no readback required! Report ready for push/start to Apron/Ground\n* [Flight plan routing requirements for events](https://community.vatprc.net/t/topic/7356)\n* China mainland has implemented RVSM in Metric level system. For details, Please visit [Chinese RVSM](https://www.vatprc.net/rvsm)\n\nVATPRC 有你，更精彩\nYou make the difference!\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJQ8PK5XRA3SG9GW05H4BERB.png"
+  },
+  {
+    "id": 18756,
+    "type": "Event",
+    "name": "Mabuhay Island Hopping",
+    "link": "https://my.vatsim.net/events/mabuhay-island-hopping",
+    "organisers": [
+      {
+        "region": "APAC",
+        "division": "SEA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "WBKK"
+      },
+      {
+        "icao": "RPLL"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "WBKK",
+        "arrival": "RPLL",
+        "route": "VETAG OSANU M646 TOKON LUBAN"
+      }
+    ],
+    "start_time": "2026-03-14T13:00:00.000000Z",
+    "end_time": "2026-03-14T17:00:00.000000Z",
+    "short_description": "Join us as we connect the skies between The Gateway to the Land Below the Wind and The Pearl of the Orient Seas. Fly from Kota Kinabalu International Airport (WBKK) to Ninoy Aquino International Airport (RPLL) on March 14th, from 13:00Z-17:00Z!",
+    "description": "Join us as we connect the skies between The Gateway to the Land Below the Wind and The Pearl of the Orient Seas. Fly from Kota Kinabalu International Airport (WBKK) to Ninoy Aquino International Airport (RPLL) on March 14th! Departures in WBKK begin 13:00Z and ends 15:00Z while RPLL will be staffed from 15:00Z to 17:00Z. What are you waiting for? Study the route, prepare your flight plans, and get excited for this amazing Island Hopping experience. Mabuhay!\n\nSceneries:\n[RPLL X-Plane (Freeware)](https://cloudsurfasia-simulations.com/rpll-mega-manila-scenery-for-x-plane-11/)\n[RPLL MSFS (Payware)](https://cloudsurfasia-simulations.com/rpll-ninoy-aquino-international-airport-for-microsoft-flight-simulator-2020-msfs/)\n[WBKK X-Plane (Freeware)](https://forums.x-plane.org/files/file/94619-kota-kinabalu-international-airport-wbkk-malaysia/)\n[WBKK MSFS (Payware)](https://orbxdirect.com/product/the-secret-studio-wbkk-msfs)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJPC72XVEE7HEK8BESX28QMK.png"
+  },
+  {
+    "id": 18604,
+    "type": "Controller Examination",
+    "name": "[LIRN_TWR] | S2 Exam",
+    "link": "https://my.vatsim.net/events/lirn-twr-s2-exam-3",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LIRN"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-14T14:00:00.000000Z",
+    "end_time": "2026-03-14T16:00:00.000000Z",
+    "short_description": "Fly in and out of LIRN as IFR of VFR to help Karol prove he is ready to obtain the S2 rating on LIRN_TWR!",
+    "description": "Fly in and out of LIRN as IFR of VFR to help Karol prove he is ready to obtain the S2 rating on LIRN_TWR!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHK2KXMEQG8CNJTV4QBNH4X2.png"
+  },
+  {
+    "id": 18729,
+    "type": "Event",
+    "name": "Eindhoven Rumble",
+    "link": "https://my.vatsim.net/events/eindhoven-rumble-3",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EHEH"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-14T18:30:00.000000Z",
+    "end_time": "2026-03-14T21:00:00.000000Z",
+    "short_description": "Come over and explore the Netherlands' busiest regional airport! On Saturday, the 14th of March the Dutch VACC presents another edition of the Eindhoven Rumble. The event runs from 18:30 till 21:00 UTC.",
+    "description": "Come over and explore the Netherlands' busiest regional airport! On **Saturday, the 14th of March** the Dutch VACC presents another edition of the **Eindhoven Rumble**. The event runs from **18:30 till 21:00 UTC**.\n\nBe amazed by the great diversity of airlines and destinations to pick from and come join us within the event time frame.\n\nScenery MSFS20/24 can be found [here](https://flightsim.to/addon/72235/eheh-eindhoven-airport), for charts click [here](https://eaip.lvnl.nl/web/eaip/AIRAC%20AMDT%2002-2026_2026_02_19/eAIP/EH-AD%202%20EHEH%201-en-GB.html#AD-2-EHEH-1)\n\nHope to talk to you on the radio!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJJZT003XXRPMJ34QXYNGFX6.png"
+  },
+  {
+    "id": 18706,
+    "type": "Controller Examination",
+    "name": "[FAOR_APP] | S3 Exam",
+    "link": "https://my.vatsim.net/events/faor-app-s3-exam-6",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "SSA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "FAOR"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-14T19:00:00.000000Z",
+    "end_time": "2026-03-14T21:00:00.000000Z",
+    "short_description": "S3 CPT On FAOR_APP on Saturday 14th March. 1700z - 1900z",
+    "description": "Join us to help Shaun complete his S3 exam on FAOR_APP! Shaun will be controlling on Saturday 14th March 1700z - 1900z, all IFR and VFR traffic will be welcome!\n\nGood luck Shaun!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ8HT8E5Z5KJZMSC9M6WFW0M.jpg"
+  },
+  {
+    "id": 18422,
+    "type": "Event",
+    "name": "DANGEROUS APPROACH PASTO",
+    "link": "https://my.vatsim.net/events/dangerous-approach-pasto",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "SAM",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "SKCL"
+      },
+      {
+        "icao": "SKPS"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "SKCL",
+        "arrival": "SKPS",
+        "route": "CLO1D ISOPA G675 MER"
+      }
+    ],
+    "start_time": "2026-03-14T19:00:00.000000Z",
+    "end_time": "2026-03-14T22:00:00.000000Z",
+    "short_description": "Dangerous Approach: Pasto challenges pilots with one of Colombia’s most demanding arrivals. On March 14th, 2026, fly from Cali (SKCL) to Pasto (SKPS) and test your skills on a terrain-critical approach, supported by full ATC coverage for an intense and realistic VATSIM experience",
+    "description": "Get ready for one of the most thrilling operations in Colombian airspace ✈️🔥. Dangerous Approach: Pasto brings pilots face to face with the challenging arrival into Antonio Nariño Airport (SKPS), known for its complex terrain 🏔️, weather considerations 🌦️, and precision-critical approaches.\n\nOn March 14th, 2026, pilots will depart from Cali (SKCL) starting at 1900z, flying south through the Andes toward one of the most demanding airports in the region. Arrivals into Pasto (SKPS) will begin at 2200z, with full ATC coverage ensuring realism, coordination, and an immersive experience for both pilots and controllers 🎧.\n\nThis event is ideal for pilots looking to push their skills, practice advanced procedures, and experience a truly challenging approach in a professional VATSIM environment. Are you ready to take on the danger? ⚠️✈️",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KG5GAH6AHT59PPAAPWWFVWGR.png"
+  },
+  {
+    "id": 18587,
+    "type": "Event",
+    "name": "The European Corridor: LIMC - EKCH",
+    "link": "https://my.vatsim.net/events/the-european-corridor-limc-ekch",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LIMC"
+      },
+      {
+        "icao": "EKCH"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "LIMC",
+        "arrival": "EKCH",
+        "route": "OSKOR DCT NESTI DCT TAGIP DCT UNTAD DCT BRENO DCT KONIN DCT EXITI DCT BKD M726 ROSOK Q296 MONAK"
+      },
+      {
+        "departure": "EKCH",
+        "arrival": "LIMC",
+        "route": "NEXEN T503 MICOS DCT BOMBI DCT GIGET DCT ABUKA DCT KRH DCT NATOR DCT DITON DCT BASGO Z424 RIXUV"
+      }
+    ],
+    "start_time": "2026-03-15T13:30:00.000000Z",
+    "end_time": "2026-03-15T17:30:00.000000Z",
+    "short_description": "Welcome back to The European Corridor! Enjoy busy airspace across Europe, this time flying between Milan and Copenhagen between 1330z and 1730z.",
+    "description": "On March 15th, VATITA and VATSIM Scandinavia invite you to **The European Corridor**, a two-way event connecting **Milano Malpensa (LIMC)** and **Copenhagen Kastrup (EKCH)** from **1330z to 1730z.** For four hours, both airports will open their doors simultaneously, with top-tier ATC staffing. Whether you depart southbound from Scandinavia or northbound from the Italian Alps, expect busy airspaces and professional ATC. \n\nWhether you would like to fly a narrow-body, wide-body, a regional or a business jet, the corridor is open to everyone.\n\n\n\nMalpensa pilotbriefing: [vats.im/it/LIMCBrief](https://cdn.vatita.net/Pilot%20briefings/Briefing%20LIMC_V2.pdf)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHE7N5HA2Z7GZQFJXM48MBP2.png"
+  },
+  {
+    "id": 18094,
+    "type": "Event",
+    "name": "Sweden Sunday",
+    "link": "https://my.vatsim.net/events/sweden-sunday-14",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "ESSA"
+      },
+      {
+        "icao": "ESGG"
+      },
+      {
+        "icao": "ESMS"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-15T17:00:00.000000Z",
+    "end_time": "2026-03-15T21:00:00.000000Z",
+    "short_description": "Discover Sweden Sundays! Every second Sunday, The Swedish controllers staffs ESSA, ESGG, and the rest of the Swedish airspace. Enjoy smooth ATC service and explore the beauty of Scandinavian skies.",
+    "description": "Sweden Sundays are back! Every second Sunday, VATSIM Scandinavia lights up the Swedish airspace for 4 hours with great ATC, focusing on Stockholm Arlanda (ESSA) and Gothenburg Landvetter (ESGG). Whether you're flying domestic, international, or just passing through, we’ve got you covered!\n\n[Pilot Briefing ESSA](https://wiki.vatsim-scandinavia.org/books/swedish-airports-charts/page/essa-stockholmarlanda)\n[Pilot Briefing ESGG](https://wiki.vatsim-scandinavia.org/books/swedish-airports-charts/page/esgg-goteborglandvetter)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KE46FC7VV34SMWVGGCWJMNDP.jpg"
+  },
+  {
+    "id": 17871,
+    "type": "Event",
+    "name": "Bremen/Hanover Sunday",
+    "link": "https://my.vatsim.net/events/bremen-hanover-sunday-10",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDW"
+      },
+      {
+        "icao": "EDDV"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-15T18:30:00.000000Z",
+    "end_time": "2026-03-15T21:00:00.000000Z",
+    "short_description": "Every Sunday 18:30z–21:00z, EDDW & EDDV fully staffed. Fly IFR or VFR over Weser, Maschsee & Steinhuder Meer. Special: Beluga cargo flights to/from Toulouse. Experience domestic, regional & holiday traffic for a full northern Germany flight adventure! ",
+    "description": "Bremen & Hanover Sunday \n \nAs Sunday evening rolls in and the week winds down, things are just getting started on VATSIM. Between the Weser River and Lake Maschsee, air traffic controllers in Bremen (EDDW) and Hanover (EDDV) will be live from 19:30 to 22:00 local time (18:30z–21:00z), keeping the skies busy and the frequencies buzzing. \n \nIn Bremen, you’ll be taking on a unique challenge: flying the Airbus Beluga, transporting valuable cargo either to Toulouse or back to the historic Hanseatic city. Surrounded by commercial flights, regional traffic, and VFR aircraft, this special mission demands precision flying and smart planning — a true standout in Bremen’s airspace. \n \nHanover, meanwhile, offers something for everyone. Whether it's holiday charters to the Mediterranean, late-night cargo runs, or classic domestic routes, this airport delivers a diverse and engaging experience. Prefer flying low and slow? Go VFR and explore landmarks like the exhibition grounds, Lake Maschsee, or Steinhuder Meer — or simply enjoy a relaxed scenic hop over to Bremen. \n \nBremen & Hanover Sunday is your ticket to the full northern German flight experience: precise approaches and departures, engaging IFR routes between two bustling airports, scenic VFR flying over rivers and lakes, and the rare chance to see the Airbus Beluga in action. It’s the perfect mix of challenge, variety, and relaxed Sunday evening flying — an event that lets you experience northern Germany from the skies in all its beauty. ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KCV074K12EKCDN9CPZCJRRF7.jpg"
+  },
+  {
+    "id": 18693,
+    "type": "Event",
+    "name": "Visit Cancun",
+    "link": "https://my.vatsim.net/events/visit-cancun-50",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "MCO",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MMUN"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-15T19:00:00.000000Z",
+    "end_time": "2026-03-15T22:00:00.000000Z",
+    "short_description": "Join Visit Cancun! Cancun airport (MMUN) will be fully staffed every Sunday at 13:00 CST / 19:00 UTC. Everyone welcome! Hosted by VATMEX.",
+    "description": "Every week, we extend a warm invitation for you to Visit Cancun! Every Sunday, Cancún International Airport (MMUN) comes alive with full ATC coverage. Whether you prefer the thrill of a busy departure over turquoise waters or the excitement of navigating an approach surrounded by the stunning Caribbean coastline, this experience promises to be nothing short of extraordinary. Everyone is not just invited but warmly welcomed!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ65XHEAFSHWWV315C62NBY4.jpg"
+  },
+  {
+    "id": 18073,
+    "type": "Event",
+    "name": "Stuttgart Sunday",
+    "link": "https://my.vatsim.net/events/stuttgart-sunday-140",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [],
+    "routes": [],
+    "start_time": "2026-03-15T19:00:00.000000Z",
+    "end_time": "2026-03-15T21:00:00.000000Z",
+    "short_description": "Get ready for Stuttgart Sunday! Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.",
+    "description": "Get ready for Stuttgart Sunday! Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart. From 8:00 PM to 10:00 PM local time, our mix of seasoned veterans and eager trainees will be overseeing flights to the surrounding areas and beyond. The Swabian Alb, Lake Constance, or the Neckar and Rhine rivers invite you to indulge in VFR flying. For IFR flights, the airports of Bremen FIR are an ideal destination.\n\nBriefing: vats.im/edds Charts: chartfox.org/edds",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KE08QN0EK68FFKT8RAVEHZV8.png"
+  },
+  {
+    "id": 18674,
+    "type": "Event",
+    "name": "Havana Sunday Service",
+    "link": "https://my.vatsim.net/events/havana-sunday-service-232",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAR",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MUHA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-15T19:00:00.000000Z",
+    "end_time": "2026-03-15T22:00:00.000000Z",
+    "short_description": "Havana Sunday Service",
+    "description": "Every Sunday between 19:00Z and 22:00Z, don’t miss the SUNDAY SERVICE, where there will be ATC coverage in Havana’s airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ5EKAQDCD3NPPMX1FTCN45F.png"
+  },
+  {
+    "id": 18758,
+    "type": "Event",
+    "name": "VATBRZ Special Edition: Oscars 2026",
+    "link": "https://my.vatsim.net/events/vatbrz-special-edition-oscars-2026",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "BRZ",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "SBSV"
+      },
+      {
+        "icao": "SBRF"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "SBSV",
+        "arrival": "SBRF",
+        "route": "ARURU ILTAT UZ23 ANBEX"
+      }
+    ],
+    "start_time": "2026-03-15T20:00:00.000000Z",
+    "end_time": "2026-03-15T23:00:00.000000Z",
+    "short_description": "Lights. Camera. Clearance. VATBRZ invites you to take part in a cinematic journey across Brazilian skies — a one-night-only event inspired by mystery, history, and coded storytelling.",
+    "description": "## The Secret Flight\n\n**SBSV → SBRF**  \nSalvador ➜ Recife  \n\n🗓 **March 15th**  \n⏰ **20:00 UTC (17:00 BRT)**  \n\nDepart from the vibrant shores of Salvador and set course toward Recife in a celebration worthy of the big screen.\n\n## A Story Between the Lines...\n\nThere was a time when headlines could not always speak plainly.  \nWhen ink needed imagination.  \nWhen certain truths grew... *creative coverings*.\n\nUrban legends would quietly appear. Curious details would distract.  \nAnd somewhere in the margins of the page, something as unusual as a certain **hairy leg** might suddenly become the talk of the town.\n\nStrange what can grow when stories need shelter.\n\nIn cinema — and in aviation — not everything is revealed at first glance.  \nSometimes, you have to look twice. Or scan carefully.\n\n## 5000 VATCoin Prize\n\nHidden in plain sight.\n\nScan the **QR Code** on the event banner and access [VATCareer](https://vatcareer.com.br/pernacabeluda/).\n\nFollow the trail, uncover what’s beneath the surface, and secure your chance to win **5000 VATCoins** on the event day.\n\nSome secrets are meant to fly.\n\nJoin us for **The Secret Flight**  \nPush back. Power up.  \nAnd let the story take off.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJPGE3NGTWQHNGDYMQD3TRS9.png"
+  },
+  {
+    "id": 18264,
+    "type": "Event",
+    "name": "West Coast Weekends",
+    "link": "https://my.vatsim.net/events/west-coast-weekends-86",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAN",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "CYVR"
+      },
+      {
+        "icao": "CYYJ"
+      },
+      {
+        "icao": "CYXX"
+      },
+      {
+        "icao": "CYLW"
+      },
+      {
+        "icao": "CYXS"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-15T20:00:00.000000Z",
+    "end_time": "2026-03-15T23:00:00.000000Z",
+    "short_description": "Joins us over the West Coast for Vancouver FIR's event every Sunday from 1300 to 1600 local (2000z-2300z)! Expect local staffing at Vancouver Int'l (CYVR) as well as enroute staffing over the FIR and at local airports.",
+    "description": "Joins us over the West Coast for Vancouver FIR's event every Sunday from 1300 to 1600 local (2000z-2300z)! Expect local staffing at Vancouver Int'l (CYVR) as well as enroute staffing over the FIR and at local airports.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KF28DRHCWV8NYZP4K28W28JX.png"
+  },
+  {
+    "id": 18594,
+    "type": "Event",
+    "name": "Battle Of The Forts",
+    "link": "https://my.vatsim.net/events/battle-of-the-forts",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KRSW"
+      },
+      {
+        "icao": "KFLL"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-15T23:00:00.000000Z",
+    "end_time": "2026-03-16T03:00:00.000000Z",
+    "short_description": "Battle Of The Forts is a high-traffic VATSIM showdown on Sunday, March 15th where pilots choose between Southwest Florida International Airport and Fort Lauderdale-Hollywood International Airport and battle for traffic dominance across the Miami ARTCC airspace.",
+    "description": "South Florida goes head-to-head as pilots choose their side in the ultimate showdown between Southwest Florida International Airport and Fort Lauderdale-Hollywood International Airport.\n\nFly into Fort Myers or Fort Lauderdale and compete for traffic dominance as Miami ARTCC staffs both airports top to bottom. Expect heavy arrivals, rapid departures, and nonstop action across the ZMA airspace.\n\nDate/Time (Zulu): Sunday, March 15th, 2026, 2300Z-0300Z\nDate/Time (Eastern): Sunday, March 15th, 2026, 1900L-2300L\nEvent Airport: KRSW, KFLL",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHF9CXNF3AX5696ANKD2YCT2.png"
+  },
+  {
+    "id": 18468,
+    "type": "Event",
+    "name": "Bratislava Monday",
+    "link": "https://my.vatsim.net/events/bratislava-monday-40",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LZIB"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-16T18:00:00.000000Z",
+    "end_time": "2026-03-16T21:00:00.000000Z",
+    "short_description": "vACC Slovak Republic invites you to an our weekly Bratislava Monday, From 18 to 21 UTC. You can look forward to full ATC coverage at Bratislava (LZIB).",
+    "description": "**vACC Slovak Republic** invites you to an our weekly **Bratislava Monday**, **From 18 to 21 UTC**. You can look forward to **full ATC coverage at Bratislava (LZIB)**.\n\n-Airline Partner [Sw Virtual](http://sw-virtual.eu/)   \n\n-[For sceneries and charts, visit](http://vacc-slovakia.sk/)\n\nSee you in there !",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGGB83TK6JABP26P1ET393K0.png"
+  },
+  {
+    "id": 18042,
+    "type": "Event",
+    "name": "Vectors to Copenhagen",
+    "link": "https://my.vatsim.net/events/vectors-to-copenhagen-257",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EKCH"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-16T18:00:00.000000Z",
+    "end_time": "2026-03-16T21:00:00.000000Z",
+    "short_description": "VATSIM Scandinavia invites you to **Vectors to Copenhagen** – an evening dedicated to structured, high-quality operations into Denmark's capital. From **18:00z to 21:00z**, enjoy three hours of full ATC coverage as you arrive at or depart from Copenhagen Airport (EKCH).",
+    "description": "VATSIM Scandinavia invites you to **Vectors to Copenhagen** – an evening dedicated to structured, high-quality operations into Denmark's capital.\n\nFrom **18:00z to 21:00z**, enjoy three hours of full ATC coverage as you arrive at or depart from Copenhagen Airport (EKCH). Whether you're planning an early arrival for a smooth descent or a departure onwards to destinations across Europe, expect a busy and engaging airspace as traffic builds throughout the event.\n\nPilots are encouraged to come prepared: review your charts, plan for potential delays, and anticipate realistic sequencing and spacing. This event is designed to showcase coordinated ATC, high traffic volume, and professional VATSIM operations at one of Scandinavia's busiest hubs.\n\nWe look forward to welcoming you to the virtual skies over Copenhagen.\n\n**📚 Briefings, Charts & Resources**\nEverything you need to get started can be found below:\n[CHARTS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts) | [BRIEFINGS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings) | SCENERY: [FlyTampa ↗](https://www.flytampa.org/ekch.html) or [SimNord ↗](https://www.simnord.com/) | [ATC BOOKINGS ↗](https://vatsim-scandinavia.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDXNCCF8E9M8FJ5KNMQF9438.png"
+  },
+  {
+    "id": 18669,
+    "type": "Event",
+    "name": "Turn Around Budapest",
+    "link": "https://my.vatsim.net/events/turn-around-budapest-242",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LHBP"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-16T18:00:00.000000Z",
+    "end_time": "2026-03-16T21:00:00.000000Z",
+    "short_description": "We kindly invite every pilot to Turn around Budapest on Mondays - a weekly event featuring Full ATC coverage over the Hungarian airspace.\n",
+    "description": "From 18z until 21z you can expect full coverage in the Hungarian airspace, including LHBP - Budapest, LHDC - Debrecen and LHSM - Sármellék/Hévíz-Balaton. In partnership with vWZZ, whose very first and one of the largest bases is Budapest Airport (LHBP).\nGrab a cup of tea or some snacks and plan for a great evening in the Budapest FIR.\n\n[Briefing Charts](https://vacchun.hu/for-pilots/)\n\n[Pilot briefing](https://vacchun.hu/assets/Pilot_Briefing_Budapest_Liszt_Ferenc_Airport.pdf)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ4WD7MDPNJ3YZV44518XHHM.jpg"
+  },
+  {
+    "id": 18541,
+    "type": "Event",
+    "name": "EDDN – Nürnberg Montag",
+    "link": "https://my.vatsim.net/events/eddn-nuernberg-montag-271",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDN"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-16T18:30:00.000000Z",
+    "end_time": "2026-03-16T21:30:00.000000Z",
+    "short_description": "The week has just started for most of us so it's a good time to not over-do it and refresh ourselves right away with a nice evening online as our crew at Nuremberg, EDDN is waiting for you like every week.",
+    "description": "The week has just started for most of us so it's a good time to not over-do it and refresh ourselves right away with a nice evening online as our crew at Nuremberg, EDDN is waiting for you like every week. it's always a great mixture of mainly holiday-bound mid-range airliners, VFR traffic buzzing through the CTR, a bunch of cargo traffic and business as well as medical flights in smaller jets and props. Not to forget the regular military transports in larger airliners for the close-by Grafenwoehr training area. Pick up your charts, find an IFR route that suits you or just jump into your favorite flying lawnmower and explore the beautiful Franconian countryside with its tons of small airfields to choose from.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KH5YC7H3BKAHFKJP3AF2YCKE.png"
+  },
+  {
+    "id": 17577,
     "type": "Event",
     "name": "Düsseldorf Monday",
-    "link": "https://my.vatsim.net/events/duesseldorf-monday-158",
+    "link": "https://my.vatsim.net/events/duesseldorf-monday-211",
     "organisers": [
       {
         "region": "EMEA",
@@ -5976,204 +3299,39 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-03-10T19:00:00.000000Z",
-    "end_time": "2025-03-10T21:00:00.000000Z",
+    "start_time": "2026-03-16T19:00:00.000000Z",
+    "end_time": "2026-03-16T21:00:00.000000Z",
     "short_description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.",
-    "description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.\r\nRegardless if you want to explore the beautiful Rhineland or the Ruhr area or if you want to start a long haul to the other side of the globe - we are looking forward to seeing you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/RtaDMl7MVMH28DnraSx4uNkd5lOKQySPyYe8cEx8.png"
+    "description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.\nRegardless if you want to explore the beautiful Rhineland or the Ruhr area or if you want to start a long haul to the other side of the globe - we are looking forward to seeing you!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KAKFTEJ3XT4QQ7A4EQP68T7A.png"
   },
   {
-    "id": 13328,
+    "id": 18230,
     "type": "Event",
-    "name": "Czech Online Day",
-    "link": "https://my.vatsim.net/events/czech-online-day-196",
+    "name": "Moncton Mondays",
+    "link": "https://my.vatsim.net/events/moncton-mondays-62",
     "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LKPR"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-12T18:00:00.000000Z",
-    "end_time": "2025-03-12T21:00:00.000000Z",
-    "short_description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/RmU0azl3bZeuO1tFWnZp46lcylvj86pwCJUV9QiG.png"
-  },
-  {
-    "id": 14058,
-    "type": "Event",
-    "name": "Cologne Wednesday",
-    "link": "https://my.vatsim.net/events/cologne-wednesday-59",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDK"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-12T19:00:00.000000Z",
-    "end_time": "2025-03-12T21:00:00.000000Z",
-    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland.",
-    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. \r\nHowever, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\r\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/ltOEGfajjkBNBllQsXW3B1rQoCxNhXRLlFm6A13d.png"
-  },
-  {
-    "id": 13909,
-    "type": "Event",
-    "name": "Bergamo Nights",
-    "link": "https://my.vatsim.net/events/bergamo-nights-2",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LIME"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-12T20:00:00.000000Z",
-    "end_time": "2025-03-12T22:00:00.000000Z",
-    "short_description": "Dear pilots, VATITA is welcoming you all to fly in Milano Bergamo (LIME). Whether you are flying with a bizjet, a famous flag carrier or a cargo airplane, our ATCOs will conduct you safely out or in this city single runway airport. We are waiting for you!",
-    "description": "Dear Pilots, VATITA is delighted to welcome you all to **Milano Bergamo Airport**! Whether you're arriving in style with a business jet or operating a renowned flag carrier, this iconic single-runway airport is ready for you.\r\n\r\nFrom departure clearances to smooth landings, we’re here to make your experience exceptional.\r\n\r\nFile your flight plans, and join us in **Milano Bergamo (LIME)**. We’re waiting for you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/UI8JWxDNwqfQVER554aR6BMCHJ41i6N5zDr3Xt7i.png"
-  },
-  {
-    "id": 14022,
-    "type": "Event",
-    "name": "Stuttgart Thursday",
-    "link": "https://my.vatsim.net/events/stuttgart-thursday-53",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDS"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-13T19:00:00.000000Z",
-    "end_time": "2025-03-13T21:00:00.000000Z",
-    "short_description": "Get ready for Stuttgart Thursday! Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.",
-    "description": "**Get ready for Stuttgart Thursday!** Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.\r\nFrom 8:00 PM to 10:00 PM local time, our mix of seasoned veterans and eager trainees will be overseeing flights to the surrounding areas and beyond.\r\nThe Swabian Alb, Lake Constance, or the Neckar and Rhine rivers invite you to indulge in VFR flying.\r\nFor IFR flights, the airports of Bremen FIR are an ideal destination.\r\n\r\nBriefing: [vats.im/edds](https://vats.im/edds)\r\nCharts: [chartfox.org/edds](https://chartfox.org/edds)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/C9emQIf2WMFGXZ24MInc68QFia6Ix84NgKFIt2iF.png"
-  },
-  {
-    "id": 14073,
-    "type": "Event",
-    "name": "Riga Friday Fun",
-    "link": "https://my.vatsim.net/events/riga-friday-fun-94",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EVRA"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-14T17:00:00.000000Z",
-    "end_time": "2025-03-14T21:00:00.000000Z",
-    "short_description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! Every Friday from 1700z till 2100z Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week!",
-    "description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! **Every Friday from 1700z till 2100z** Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week! Rīga FIR will be staffed top-down and will warmly welcome all pilots both in the capital and on minor airfields!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/VUvUjDdFpiU8zs6ceWEGxafdWGZRa4MSFse871ey.png"
-  },
-  {
-    "id": 14014,
-    "type": "Event",
-    "name": "Frankfurt Friday",
-    "link": "https://my.vatsim.net/events/frankfurt-friday-160",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDF"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-14T19:00:00.000000Z",
-    "end_time": "2025-03-14T21:00:00.000000Z",
-    "short_description": "Frankfurt is calling! Every Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.",
-    "description": "**Frankfurt is calling!** Every Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.\r\nWhether you want to explore the picturesque landscapes of the Rhine-Main area or embark on an international flight – Frankfurt Friday is your ticket to the world of aviation.\r\nFrankfurt Airport is not only an international transportation hub but also an impressive starting point for VFR and IFR flights.\r\nExperience the fascination of flying over vast fields, picturesque rivers, and the vibrant metropolis of Frankfurt.\r\n\r\nBriefing: [vats.im/eddf](https://vats.im/eddf)\r\nCharts: [chartfox.org/eddf](https://chartfox.org/eddf)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/LsTKrJn4rlCJFGMXYp8xfnEqItS5Vy1lz1WF56G9.png"
-  },
-  {
-    "id": 14208,
-    "type": "Event",
-    "name": "Cross the Land: Americas",
-    "link": "https://my.vatsim.net/events/cross-the-land-americas-2025",
-    "organisers": [
-      {
-        "region": "AMAS",
-        "division": "BRZ",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      },
-      {
-        "region": "AMAS",
-        "division": "CAM",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      },
       {
         "region": "AMAS",
         "division": "CAN",
         "subdivision": null,
         "organised_by_vatsim": false
-      },
-      {
-        "region": "AMAS",
-        "division": "CAR",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      },
-      {
-        "region": "AMAS",
-        "division": "MCO",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      },
-      {
-        "region": "AMAS",
-        "division": "SAM",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      },
+      }
+    ],
+    "airports": [],
+    "routes": [],
+    "start_time": "2026-03-16T22:00:00.000000Z",
+    "end_time": "2026-03-17T02:00:00.000000Z",
+    "short_description": "Come on out and participate in VATSIM North America's longest running weekly event!  Servicing Atlantic Canada airspace, airports include CYHZ, CYQM, CYFC, CYYT, CYQX, CYYR, CYDF & CYYG. Starting 22z to 02z.",
+    "description": "**Moncton Mondays** is VATNA's longest running weekly event! **CZQM/QX** provides full coverage ATC every Monday evening, beginning at 2200Z, encompassing over six terminal zones and dozens of smaller fields.\n\nEach Monday airports including Halifax Standfield International(**CYHZ**), Greater Moncton Roméo LeBlanc International(**CYQM**), St. John's International(**CYYT**), Gander International(**CYQX**), Fredericton International(**CYFC**), Goose Bay(**CYYR**), Charlottetown(**CYYG**) and Deer Lake Regional(**CYDF**) welcome in aircraft from all over the world, enjoying the famous Atlantic Canadian hospitality that we are known for.\n\nPilots of all experience levels are encouraged to participate; IFR or VFR, fixed wing or rotary, we welcome you to our event.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KEW7J4ZKCA2HJ5MKEJYJPHPP.jpg"
+  },
+  {
+    "id": 18564,
+    "type": "Event",
+    "name": "Monday Night at Metro",
+    "link": "https://my.vatsim.net/events/monday-night-at-metro-2",
+    "organisers": [
       {
         "region": "AMAS",
         "division": "USA",
@@ -6183,57 +3341,21 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "CYYC"
-      },
-      {
-        "icao": "CYVR"
-      },
-      {
-        "icao": "KSLC"
-      },
-      {
-        "icao": "KLAX"
-      },
-      {
-        "icao": "MMMX"
-      },
-      {
-        "icao": "MUHA"
-      },
-      {
-        "icao": "MKJS"
-      },
-      {
-        "icao": "MPTO"
-      },
-      {
-        "icao": "MDPC"
-      },
-      {
-        "icao": "SKRG"
-      },
-      {
-        "icao": "SKCL"
-      },
-      {
-        "icao": "SEQM"
-      },
-      {
-        "icao": "SBEG"
+        "icao": "KDTW"
       }
     ],
     "routes": [],
-    "start_time": "2025-03-15T12:00:00.000000Z",
-    "end_time": "2025-03-15T23:00:00.000000Z",
-    "short_description": "Get ready for Cross The Land: Americas on March 15th, 2025! Fly from Central and South America to North America with top-notch ATC and stunning routes. Featured regions include the Dominican Republic, Cuba, Panama, Colombia, Ecuador, Brazil, Jamaica, the US, Canada, and Mexico.",
-    "description": "**Cross The Land: Americas – March 15th, 2025**\r\n\r\nGet ready for the next thrilling edition of **Cross The Land: Americas**! On **March 15th, 2025**, connect vibrant airports across Central and South America to some of the most iconic destinations in North America. Expect incredible ATC coverage and stunning routes!\r\n\r\nFeatured Airports:\r\n\r\n**Departing Airports**\r\n\r\n* Punta Cana (MDPC)\r\n* Havana (MUHA)\r\n* Montego Bay (MKJS)\r\n* Panama City (MPTO)\r\n* Medellín (SKRG)\r\n* Cali (SKCL)\r\n* Quito (SEQM)\r\n* Manaus (SBEG)\r\n\r\n\r\n**Arriving Airports**\r\n\r\n* Salt Lake City (KSLC)\r\n* Los Angeles (KLAX)\r\n* Calgary (CYYC)\r\n* Vancouver (CYVR)\r\n* Mexico City (MMMX)\r\n* Panama City (MPTO)\r\n\r\n\r\nFly across the Americas and experience the best VATSIM has to offer! Stay tuned for more details, including departure windows and booking information.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/0SygCAQETPhazBjfZxMFpiT7zWXOtOqPmlQU4eKf.png"
+    "start_time": "2026-03-16T23:00:00.000000Z",
+    "end_time": "2026-03-17T02:00:00.000000Z",
+    "short_description": "Join us at Detroit Metropolitan Wayne County Airport (KDTW), one of the Midwest’s premier international gateways and a major hub for Delta Air Lines.",
+    "description": "Join us at Detroit Metropolitan Wayne County Airport (KDTW), one of the Midwest’s premier international gateways and a major hub for Delta Air Lines, featuring six runways designed for high-volume operations. Located within Cleveland Center (ZOB) airspace, DTW offers a perfect mix of heavy international departures, busy domestic connections, regional jet traffic, and cargo operations. ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KH9VJQ77R6B05XCPRCS4NVTH.png"
   },
   {
-    "id": 14214,
+    "id": 18383,
     "type": "Event",
-    "name": "Across the Persian Gulf: Tehran to Kuwait",
-    "link": "https://my.vatsim.net/events/across-the-persian-gulf-tehran-to-kuwait",
+    "name": "Tunis Tuesday",
+    "link": "https://my.vatsim.net/events/tunis-tuesday-13",
     "organisers": [
       {
         "region": "EMEA",
@@ -6244,30 +3366,21 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "OIIE"
-      },
-      {
-        "icao": "OKKK"
+        "icao": "DTTA"
       }
     ],
-    "routes": [
-      {
-        "departure": "OIIE",
-        "arrival": "OKKK",
-        "route": "EGVEL B417 ALVAX"
-      }
-    ],
-    "start_time": "2025-03-15T14:00:00.000000Z",
-    "end_time": "2025-03-15T17:15:00.000000Z",
-    "short_description": "Embark on a captivating journey across cultures, history, and landscapes as we bridge the vibrant cities of Tehran and Kuwait. \"Across the Persian Gulf\" is an immersive event celebrating the rich heritage, traditions, and connections between Iran and Kuwait.",
-    "description": "Iran vACC and the Khaleej vACC presents...\r\n\r\nAcross the Persian Gulf!\r\n\r\nEmbark on a captivating journey across cultures, history, and landscapes as we bridge the vibrant cities of **Tehran (OIIE)** and **Kuwait (OKKK)**. Across the Persian Gulf is an immersive event celebrating the rich heritage, traditions, and connections between Iran and Kuwait.\r\n\r\nThis event highlights the shared history and the diversity of the region, offering an opportunity to explore themes of trade, migration, art, and contemporary connections that unite these two unique destinations.\r\n\r\nSee you on the scopes!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/23Kxo8FysOScdJQa0Hys7hGjBGcaHRClT0qbcjdn.png"
+    "routes": [],
+    "start_time": "2026-03-17T18:00:00.000000Z",
+    "end_time": "2026-03-17T21:00:00.000000Z",
+    "short_description": "Full ATC coverage every second Tuesday from 18z–21z.\nDepart from Tunis, enjoy scenic routes, and experience North African skies at their best.",
+    "description": "Every second Tuesday, the skies above Tunisia open up for an evening of **full ATC service** from **18z** to **21z**. This is your chance to experience the unique charm of **North African aviation**, where the Mediterranean meets the Sahara.\n\n\nDepart from **Tunis** and head across the Mediterranean to Europe, or enjoy a scenic VFR flight along **Tunisia’s** golden coastline. Whether you’re planning an international hop, a regional connection, or just a relaxed circuit, **Tunis** is the perfect starting point.\n\n\nOur controllers are ready to guide you through every clearance, every handoff, and every approach making sure your flight is as smooth as the **Tunisian skies.**\n\n\nSo file your flight plan, Get the new [GSX Profile](https://flightsim.to/file/98429/dtta-gsx-profile-prealsoft), tune in, and let Tunis Tuesday take your flying to new horizons.\n\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KFX1C3BYV25ZHN8R6AXXQNT3.png"
   },
   {
-    "id": 14170,
+    "id": 17863,
     "type": "Event",
-    "name": "Sweden Sundays",
-    "link": "https://my.vatsim.net/events/sweden-sundays",
+    "name": "BERlin Tuesday",
+    "link": "https://my.vatsim.net/events/berlin-tuesday-151",
     "organisers": [
       {
         "region": "EMEA",
@@ -6278,24 +3391,46 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "ESGG"
-      },
-      {
-        "icao": "ESSA"
+        "icao": "EDDB"
       }
     ],
     "routes": [],
-    "start_time": "2025-03-16T17:00:00.000000Z",
-    "end_time": "2025-03-16T21:00:00.000000Z",
-    "short_description": "Discover Sweden Sundays! Every second Sunday, The Swedish controllers staffs ESSA, ESGG, and the rest of the Swedish airspace. Enjoy smooth ATC service and explore the beauty of Scandinavian skies.",
-    "description": "Sweden Sundays are back! Every second Sunday, VATSIM Scandinavia lights up the Swedish airspace for 4 hours with great ATC, focusing on Stockholm Arlanda (ESSA) and Gothenburg Landvetter (ESGG). Whether you're flying domestic, international, or just passing through, we’ve got you covered!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/PSkeugbcVcVr6RJwy4zxNxte7u1QgQLvu6T34uUn.png"
+    "start_time": "2026-03-17T18:30:00.000000Z",
+    "end_time": "2026-03-17T21:00:00.000000Z",
+    "short_description": "Every Tuesday 18:30z–21:00z, EDDB is fully staffed. Enjoy realistic flights—domestic, long-haul, IFR traffic—or VFR sightseeing over Berlin landmarks like Brandenburger Tor, Müggelsee & Spree. Experience the city’s vibe from takeoff to landing! ",
+    "description": "Berlin Weekly – Your Mission in the Capital! \n \nEvery Tuesday evening from 19:30 to 22:00 local time (18:30z–21:00z), the skies over Berlin come to life. During this time, Berlin Brandenburg Airport (EDDB) is fully staffed by controllers, transforming into the virtual hub of Germany’s capital. Whether it’s domestic hops, international long-haul departures, or busy arrival streams, Berlin offers a realistic, high-traffic experience with that unmistakable capital city vibe. \n \nFew places blend contrast like Berlin: from the wide-open landscapes of Brandenburg to the energy of the city center with iconic landmarks like the Brandenburg Gate, Alexanderplatz, and the Reichstag — every flight here becomes something special. While IFR pilots navigate the airport’s busy traffic and complex procedures, VFR flyers are treated to a stunning aerial tour: a low pass over the Victory Column, a sweeping turn over Müggelsee, or a golden-hour cruise along the shimmering River Spree. \n \nBerlin Weekly is your weekly invitation to experience the capital from a whole new angle. With full ATC coverage, dynamic procedures, challenging arrivals and departures, and a city that blends history, culture, and modern life — every Tuesday night brings the true Berlin atmosphere to your cockpit. From first clearance to final touchdown, discover what makes Berlin a destination worth flying, week after week.  ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KCTZP46DCYW6DTPS5Y0JGRP6.jpg"
   },
   {
-    "id": 13769,
+    "id": 18730,
+    "type": "Controller Examination",
+    "name": "[LOWW_TWR] | S2 Exam",
+    "link": "https://my.vatsim.net/events/loww-twr-s2-exam-31",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LOWW"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-17T19:00:00.000000Z",
+    "end_time": "2026-03-17T20:00:00.000000Z",
+    "short_description": "Manuel G. wants to take his first exam on Tuesday, 17th of March 2026 from 19:00z until 20:00z and prove his abilities on Wien Tower.",
+    "description": "Manuel G. wants to take his first exam on Tuesday, 17th of March 2026 from 19:00z until 20:00z and prove his abilities on Wien Tower.\n\nWe invite all pilots to fly inbound and/or outbound Vienna to make sure our trainee is provided with as much traffic as possible.\n\nGood luck Manuel and to all pilots: we wish you an amazing evening!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJJYA31ZA2PD9AQEG0P9S0NX.jpg"
+  },
+  {
+    "id": 18475,
     "type": "Event",
-    "name": "Austin 3.16",
-    "link": "https://my.vatsim.net/events/austin-3-16",
+    "name": "Long Island Sound Fly-In",
+    "link": "https://my.vatsim.net/events/long-island-sound-fly-in-2",
     "organisers": [
       {
         "region": "AMAS",
@@ -6306,127 +3441,67 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "KAUS"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-16T23:00:00.000000Z",
-    "end_time": "2025-03-17T03:00:00.000000Z",
-    "short_description": "Spring is here and the weather's warming up, time to go grab a STONE COLD beer because HOUSTON SAID SO!!!!\r\n\r\nJoin ZHU on 3/16 at KAUS for three continuous hours of Austin staffing starting 2300z!",
-    "description": "Spring is here and the weather's warming up, time to go grab a STONE COLD beer because HOUSTON SAID SO!!!!\r\n\r\nJoin ZHU on 3/16 at KAUS for three continuous hours of Austin staffing starting 2300z!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/hwC88i9Ezl1zbJpzdKJd1jMgprsko32EzjWkf3Gv.jpg"
-  },
-  {
-    "id": 13724,
-    "type": "Event",
-    "name": "Oslo Monday",
-    "link": "https://my.vatsim.net/events/oslo-monday-21",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "ENGM"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-17T17:30:00.000000Z",
-    "end_time": "2025-03-17T21:00:00.000000Z",
-    "short_description": "Join us every second Monday from 17:30z to 21:00z at Oslo Gardermoen (ENGM). Along with Sweden and Vectors to Copenhagen we light up the southern part of Scandinavia, connecting multiple airports to fly to/from.",
-    "description": "VATSIM Scandinavia and Norway invites you to our bi-weekly event, **Oslo Monday.**\r\nJoin us **every second Monday** from 17:30z to 21:00z  at **Oslo Gardermoen (ENGM).** \r\n\r\nMake sure to bring your chart and we will see you there!\r\n\r\n\r\n[Check ATC booking](https://vatsim-scandinavia.org/)\r\n\r\n\r\n[Airport briefing - ENGM](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/engm-oslo-lufthavn) \r\n\r\n[Pilot Briefing](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/general-recommendations)\r\n\r\n[Sceneries - ENGM](https://wiki.vatsim-scandinavia.org/link/391#bkmrk-engm-%7C-oslo-gardermo)\r\n\r\n\r\n*Don't know where to fly from or to, check out:*\r\n[Where2Fly](https://where2fly.today/top)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/yffhckG8ptp5Po7haOB9Ts0iddRJStCYQ0YJa21k.png"
-  },
-  {
-    "id": 14048,
-    "type": "Event",
-    "name": "Düsseldorf Monday",
-    "link": "https://my.vatsim.net/events/duesseldorf-monday-159",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDL"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-17T19:00:00.000000Z",
-    "end_time": "2025-03-17T21:00:00.000000Z",
-    "short_description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.",
-    "description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.\r\nRegardless if you want to explore the beautiful Rhineland or the Ruhr area or if you want to start a long haul to the other side of the globe - we are looking forward to seeing you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/FuLoypbR03auzXW4gfBvTOe3Ev9sG2c8VNZlngyK.png"
-  },
-  {
-    "id": 13910,
-    "type": "Event",
-    "name": "Ciao Roma",
-    "link": "https://my.vatsim.net/events/ciao-roma-24",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LIRF"
+        "icao": "KISP"
       },
       {
-        "icao": "LIRA"
+        "icao": "KPVD"
       },
       {
-        "icao": "LIRU"
+        "icao": "KBDR"
+      },
+      {
+        "icao": "KHVN"
+      },
+      {
+        "icao": "KFOK"
+      },
+      {
+        "icao": "KGON"
+      },
+      {
+        "icao": "KOQU"
+      },
+      {
+        "icao": "KEWB"
       }
     ],
     "routes": [],
-    "start_time": "2025-03-18T20:00:00.000000Z",
-    "end_time": "2025-03-18T22:00:00.000000Z",
-    "short_description": "Dear pilots, \r\nVATITA is welcoming you all to fly in the Rome FIR, where we'll offer just the best of services, from the top to the bottom, covering the airports of Fiumicino (LIRF), Ciampino (LIRA) and Urbe (LIRU). \r\nWe'll see you there!",
-    "description": "Dear pilots, **VATITA is welcoming you all** to fly in the Rome FIR, where we'll offer **just the best of services,** from the top to the bottom, covering the airports of Fiumicino (**LIRF**), Ciampino (**LIRA**) and Urbe (**LIRU**).\r\nCome and fly in or out of the busiest airport in Italy, LIRF or for some low cost service in and out LIRA.\r\nFancy some VFR? **LIRU is waiting for you!**\r\nPick your favorite plane, and fly in and out of our beautiful country, maybe connecting to our dear neighbors!\r\nThere's something for everyone, so **contact Roma on 124.200!**\r\n\r\n[**LIRF Pilot Briefing**](https://drive.google.com/file/d/1S-4m14aWXer7lM1tS60JAWM4qkNkKoV4/view)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/1alErxZGZfCaUdOT4E4MjDMzM9UY7aVRbEMgQhSR.png"
+    "start_time": "2026-03-17T23:00:00.000000Z",
+    "end_time": "2026-03-18T02:00:00.000000Z",
+    "short_description": "The Long Island Sound Fly-In invites you to join a relaxing yet engaging VATSIM evening celebrating the timeless beauty of the northeastern coastline and the unique challenges of flying in one of the busiest airspace regions in the world.",
+    "description": "The **Long Island Sound Fly-In** invites you to join a relaxing yet engaging VATSIM evening celebrating the timeless beauty of the northeastern coastline and the unique challenges of flying in one of the busiest airspace regions in the world.\n\nOn **March 17th, 2026**, from **7:00–10:00pm ET (2300–0200 UTC)**, pilots are welcome to arrive, depart, and enjoy pattern work at a selection of classic airports ringing Long Island Sound. The event centers on the Class C facilities of Long Island MacArthur Airport (**KISP**) in Islip, NY, and Rhode Island T.F. Green International Airport (**KPVD**) in Providence, RI, while also featuring a handful of welcoming Class D fields ideal for general aviation: Tweed-New Haven (**KHVN**), Bridgeport (**KBDR**), Suffolk County (**KFOK**), Groton-New London (**KGON**), Quonset State (**KOQU**), and New Bedford Regional (**KEWB**).\n\nCruising along the shores of Long Island Sound offers breathtaking views of historic seaside villages, charming getaways, and enduring maritime communities that have shaped American coastal life for generations. From the whaling-era ports and elegant Gold Coast estates of Long Island’s North Shore to the quiet harbors, sandy beaches, and fishing traditions of Connecticut and Rhode Island, the region is steeped in rich nautical and cultural history—perfectly framed by calm waters and classic New England scenery that makes every approach or low-level departure feel special.\n\nAt the same time, the event provides an excellent opportunity to sharpen your skills in the famously congested and intricately layered airspace of the Northeast corridor. Precise communication, sharp situational awareness, and smooth coordination are essential whether you're threading a visual approach into a Class C hub, working the pattern at a busy Class D airport, or sequencing amid overlapping flows from the major New York and Boston metropolitan areas.\n\nFull, professional ATC staffing will be provided throughout the event by controllers from **Virtual New York ARTCC (ZNY)** and **Boston Virtual ARTCC (ZBW)**, covering tower, approach, departure, and enroute positions to deliver an immersive and realistic experience.\n\nWhether you're bringing a light single-engine aircraft for scenic circuits, a regional jet into the bigger fields, or simply joining friends for some laid-back pattern work, come fly the historic shores of Long Island Sound and experience the thrill of Northeast operations firsthand. We look forward to seeing you on frequency—fly safe and enjoy the views!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGJNM99WC24W83BCD6GFXCM7.png"
   },
   {
-    "id": 14289,
+    "id": 18484,
     "type": "Event",
-    "name": "Tuesday Nights in New York: Teterboro",
-    "link": "https://my.vatsim.net/events/tuesday-nights-in-new-york-teterboro",
+    "name": "Kosice Wednesday",
+    "link": "https://my.vatsim.net/events/kosice-wednesday-37",
     "organisers": [
       {
-        "region": "AMAS",
-        "division": "USA",
+        "region": "EMEA",
+        "division": "EUD",
         "subdivision": null,
         "organised_by_vatsim": false
       }
     ],
     "airports": [
       {
-        "icao": "KTEB"
+        "icao": "LZKZ"
       }
     ],
     "routes": [],
-    "start_time": "2025-03-18T23:00:00.000000Z",
-    "end_time": "2025-03-19T02:00:00.000000Z",
-    "short_description": "Join the New York ARTCC for our monthly featured field series! Throughout the year, you’ll be able to enjoy our ATC services and bring the hustle and bustle of the Big Apple to our busy satellite airports like Teterboro, Westchester, Islip, and more.",
-    "description": "Join the New York ARTCC for our monthly featured field series! Throughout the year, you’ll be able to enjoy our ATC services and bring the hustle and bustle of the Big Apple to our busy satellite airports like Teterboro, Westchester, Islip, and more.\r\n\r\nPractice your approaches, fly a scheduled airliner, or start a cross-country journey - it can all be done right here on Tuesday Nights in New York!\r\n\r\nThis month's featured field is KTEB.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/5jUz3yMmUxfw7zUrOppxJkdME3EN1MEyY9jJKOfe.png"
+    "start_time": "2026-03-18T18:00:00.000000Z",
+    "end_time": "2026-03-18T21:00:00.000000Z",
+    "short_description": "vACC Slovak Republic invites you to an our Weekly Košice Wednesday, From 18 to 21 UTC. You can look forward to full ATC coverage at Košice (LZKZ).",
+    "description": "**vACC Slovak Republic** invites you to an our **Weekly Košice Wednesday**, **From 18 to 21 UTC**. You can look forward to **full ATC coverage at Košice (LZKZ)**.\n\n-Airline Partner [Sw Virtual](http://sw-virtual.eu/)\n\n-[For sceneries and charts, visit](http://vacc-slovakia.sk/) \n\nSee you there!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGNB6KD3430NFZZ93SFGQEJA.png"
   },
   {
-    "id": 13329,
+    "id": 18108,
     "type": "Event",
     "name": "Czech Online Day",
-    "link": "https://my.vatsim.net/events/czech-online-day-197",
+    "link": "https://my.vatsim.net/events/czech-online-day-228",
     "organisers": [
       {
         "region": "EMEA",
@@ -6441,17 +3516,95 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-03-19T18:00:00.000000Z",
-    "end_time": "2025-03-19T21:00:00.000000Z",
-    "short_description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/psiXQALRsARTWJseF1uSZXtxi4qZHZPyNNYw41E0.png"
+    "start_time": "2026-03-18T18:00:00.000000Z",
+    "end_time": "2026-03-18T21:00:00.000000Z",
+    "short_description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC. You can look forward to full ATC coverage at Prague (LKPR).",
+    "description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC. You can look forward to full ATC coverage at Prague (LKPR).\n\nMake sure to check our pilot briefing for LKPR: vats.im/lkpr",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KE4GH0V4K1YN907VCNPMAW2Q.png"
   },
   {
-    "id": 14059,
+    "id": 18750,
+    "type": "Event",
+    "name": "Munich Wednesday",
+    "link": "https://my.vatsim.net/events/munich-wednesday-2",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-18T18:30:00.000000Z",
+    "end_time": "2026-03-18T21:30:00.000000Z",
+    "short_description": "Welcome to our Munich Wednesday. Every Wednesday from 1830z to 2130z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!",
+    "description": "Welcome to our Munich Wednesday. Every Wednesday from 1830z to 2130z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!\n\nPilot Briefing: https://knowledgebase.vatsim-germany.org/books/airports-munchen-fir-edmm/chapter/eddm-munchen",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJNFVJJZC4EAC7S7ACSKTTHM.png"
+  },
+  {
+    "id": 18664,
+    "type": "Event",
+    "name": "vACC Austria Weekly Wednesday",
+    "link": "https://my.vatsim.net/events/vacc-austria-weekly-wednesday-241",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LOWW"
+      },
+      {
+        "icao": "LOWI"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-18T18:30:00.000000Z",
+    "end_time": "2026-03-18T21:30:00.000000Z",
+    "short_description": "Enjoy extended full ATC coverage across Austria during our Weekly Wednesday!",
+    "description": "Enjoy extended full ATC coverage across Austria during our Weekly Wednesday. Fly into our major hubs Vienna (LOWW) and Innsbruck (LOWI) or explore the country’s regional airports: all supported by professional ATC service, including CPDLC and PDC where available.\n\nFrom short regional hops to complex alpine approaches, enjoy three hours of high-quality ATC service bringing Austrian airspace to life!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ3N6AR6V8FZS69YECGP507B.png"
+  },
+  {
+    "id": 18713,
+    "type": "Controller Examination",
+    "name": "[EKCH_A_TWR] | S2 Exam",
+    "link": "https://my.vatsim.net/events/ekch-a-twr-s2-exam-21",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EKCH"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-18T19:00:00.000000Z",
+    "end_time": "2026-03-18T21:00:00.000000Z",
+    "short_description": "Mark your calendars for 18th of March as Lucas takes the hot seat for his exam on Kastrup Tower (EKCH_A_TWR)!",
+    "description": "Mark your calendars for 18th of March as Lucas takes the hot seat for his exam on Kastrup Tower (EKCH_A_TWR)!\n\nHe'll need your help to keep the skies above Copenhagen busy and show the examiners he's ready for the next level. Expect professional ATC service, busy airspace, and a smooth evening of operations at Scandinavia's busiest airport.\n\n🕒 **Time**: 19:00z – 21:00z\n🎯 **Position**: EKCH_A_TWR\n\nAll traffic — VFR, IFR, GA, and commercial — is welcome and highly appreciated! Let's make the skies busy for Lucas and help him pass his exam with flying colours.\n\n[BRIEFING & CHARTS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJCW719YA6QNKHBRXJRCKBQK.jpg"
+  },
+  {
+    "id": 18488,
     "type": "Event",
     "name": "Cologne Wednesday",
-    "link": "https://my.vatsim.net/events/cologne-wednesday-60",
+    "link": "https://my.vatsim.net/events/cologne-wednesday-112",
     "organisers": [
       {
         "region": "EMEA",
@@ -6466,17 +3619,48 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-03-19T19:00:00.000000Z",
-    "end_time": "2025-03-19T21:00:00.000000Z",
-    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland.",
-    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. \r\nHowever, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\r\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/GBtubTG4IJ1lAMqnu3Oylo62H6SwXVHmOpNAozGr.png"
+    "start_time": "2026-03-18T19:00:00.000000Z",
+    "end_time": "2026-03-18T21:00:00.000000Z",
+    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \nEnjoy the beautiful scenery and the Rhineland.",
+    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! Enjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. However, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\n\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGPDE3J79D5Y9Y0T2XWGN3AB.png"
   },
   {
-    "id": 13776,
+    "id": 18689,
     "type": "Event",
-    "name": "Istanbul Online",
-    "link": "https://my.vatsim.net/events/istanbul-online-42",
+    "name": "Montréal Wednesdays! / Mercredis Montréal!",
+    "link": "https://my.vatsim.net/events/montreal-wednesdays-mercredis-montreal-82",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAN",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "CYUL"
+      },
+      {
+        "icao": "CYOW"
+      },
+      {
+        "icao": "CYQB"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-18T23:00:00.000000Z",
+    "end_time": "2026-03-19T02:00:00.000000Z",
+    "short_description": "Montréal Wednesdays! Each week, come experience enhanced ATC coverage in the Montréal FIR, from 19:00L-22:00L (23:00Z-02:00Z). Looking forward to seeing many of you then!",
+    "description": "# **Montréal Wednesdays!**\nEach week, come experience enhanced ATC coverage in the Montréal FIR, from **19:00L - 22:00L (23:00Z - 02:00Z)**.\n\nLooking forward to seeing many of you then!\n\n---\n\n# **Mercredis Montréal!**\nChaque semaine, venez profiter d'une couverture ATC accrue dans la FIR de Montréal, de **19:00L - 22:00L (23:00Z - 02:00Z)**.\n\nAu plaisir de vous y voir en grand nombre!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ60QC76FF5C7WHT1KCMCSV0.png"
+  },
+  {
+    "id": 18747,
+    "type": "Event",
+    "name": "Spanish Thursdays - Barcelona",
+    "link": "https://my.vatsim.net/events/spanish-thursdays-barcelona-2",
     "organisers": [
       {
         "region": "EMEA",
@@ -6487,21 +3671,46 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "LTFM"
+        "icao": "LEBL"
       }
     ],
     "routes": [],
-    "start_time": "2025-03-21T17:00:00.000000Z",
-    "end_time": "2025-03-21T20:00:00.000000Z",
-    "short_description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays \"Istanbul Online | LTFM\" event on 21 March 2025, Friday, between 17-20z.",
-    "description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays **\"Istanbul Online | LTFM\"** event on **21 March 2025, Friday, between 17-20z.** Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!\r\n\r\n\r\n**Sceneries, Charts and Briefings**\r\nIstanbul Airport (LTFM): [https://wiki.vatsim.tr/wiki/Istanbul_Airport](http:///wiki.vatsim.tr/wiki/Istanbul_Airport)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/6WwkdsHVqbLmXGuH11IfA7pv1OLrMzoRsFKmnwrN.png"
+    "start_time": "2026-03-19T16:00:00.000000Z",
+    "end_time": "2026-03-19T19:00:00.000000Z",
+    "short_description": "VATSIM Spain invites you to Spanish Thursdays – Barcelona, an event where we will take control of the airspace over the northeast of the peninsula.",
+    "description": "The Mediterranean and the big city meet in the cockpit! 🌊🏙️\n\nVATSIM Spain invites you to Spanish Thursdays – Barcelona, an event where we will take control of the airspace over the northeast of the peninsula. We will open full control at Josep Tarradellas Barcelona-El Prat Airport (LEBL), one of the most dynamic and busiest airports in the western Mediterranean.\n\nBetween domestic, European, and international traffic, and with operations influenced by coastal weather, Barcelona offers a perfect balance between fluidity and complexity ⚖️✈️. Its runway configurations and procedures make every arrival and departure a technical and highly satisfying experience.\n\n* 📅 Date and Time: March 19th | 16z - 19z\n* 🎧 ATC Coverage: Full coverage at LEBL\n* ✨ The Experience: Coordinated operations at one of the largest airports in the Mediterranean\n\nThe event will focus mainly on arrival traffic at Barcelona-El Prat airport, ensuring realistic sequences and a fully immersive control environment.\n\nFly IFR or VFR and enjoy the Mediterranean from the air! 🌅\nCalm seas or crosswinds on final approach? Barcelona always puts your skills to the test 💪",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJN7NDGNP10D61DQMDZWE4PZ.png"
   },
   {
-    "id": 14074,
+    "id": 18711,
     "type": "Event",
-    "name": "Riga Friday Fun",
-    "link": "https://my.vatsim.net/events/riga-friday-fun-95",
+    "name": "Ufa Online Evening",
+    "link": "https://my.vatsim.net/events/ufa-online-evening-4",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "RUS",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "UWUU"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-19T17:00:00.000000Z",
+    "end_time": "2026-03-19T20:00:00.000000Z",
+    "short_description": "This Thursday, March 19th, the Samara FIR of the VATRUS division invites you to the event “Ufa Online Evening”. We will be glad to welcome you at Ufa International Airport (UWUU), where full ATC coverage will be provided from 17:00 to 20:00 UTC.",
+    "description": "Boys and girls!\n\nThis Thursday, March 19th, the Samara FIR of the VATRUS division invites you to the event “Ufa Online Evening”. We will be glad to welcome you at Ufa International Airport (UWUU), where full ATC coverage will be provided from 17:00 to 20:00 UTC.\n\nUfa is one of Russia’s major economic, cultural, and scientific centers, as well as the capital of the Republic of Bashkortostan. The city is closely associated with Mustai Karim — an outstanding Bashkir Soviet poet, writer, playwright, publicist, and a classic of Bashkir literature. Ufa Airport proudly bears his name.\n\nOther airports within the Samara FIR will operate under Samara Control, with lower ATC positions opened when possible.\n\nBefore your flight, please make sure to review the latest charts and aeronautical information for the airfield.\n\nThe virtual skies of the Volga region are calling — join us! ✈️",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJCBT8QQ1SE3RPTFGVDNXBRE.png"
+  },
+  {
+    "id": 18312,
+    "type": "Event",
+    "name": "Welcome to HEL",
+    "link": "https://my.vatsim.net/events/welcome-to-hel-190",
     "organisers": [
       {
         "region": "EMEA",
@@ -6512,21 +3721,99 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "EVRA"
+        "icao": "EFHK"
       }
     ],
     "routes": [],
-    "start_time": "2025-03-21T17:00:00.000000Z",
-    "end_time": "2025-03-21T21:00:00.000000Z",
-    "short_description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! Every Friday from 1700z till 2100z Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week!",
-    "description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! **Every Friday from 1700z till 2100z** Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week! Rīga FIR will be staffed top-down and will warmly welcome all pilots both in the capital and on minor airfields!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/jC0Nvt0J9WIwjh5ZfJ0TB6OO5wnXRgoE3ZMyoQDa.png"
+    "start_time": "2026-03-19T18:00:00.000000Z",
+    "end_time": "2026-03-19T21:00:00.000000Z",
+    "short_description": "VATSIM Scandinavia and Finland invite you to enjoy our weekly event, Welcome to HEL. Helsinki Airport will be fully staffed by our air traffic controllers every Thursday 1800z-2100z.",
+    "description": "VATSIM Scandinavia and Finland invite you to enjoy our weekly event: Welcome to HEL. Helsinki Airport will be fully staffed by our air traffic controllers every Thursday from 1800z to 2100z.\n\nA rapidly growing team of controllers is looking forward to guiding you to Helsinki Airport (EFHK). Helsinki Control will also provide top-down service throughout Finnish airspace. We guarantee professional, flexible, and friendly service across Finland.\n\nSee you on Thursday!\n\n[Briefing](https://wiki.vatsim-scandinavia.org/books/finnish-airports-charts/chapter/efhk-helsinki) | [Charts](http://chartfox.org/EFHK)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KFAZJ1ZKXV2HS95V7R5CTG5T.jpg"
   },
   {
-    "id": 14164,
+    "id": 18753,
     "type": "Event",
-    "name": "CASCD to SILCN FNO",
-    "link": "https://my.vatsim.net/events/cascd-to-silcn-fno",
+    "name": "Leipzig Thursday",
+    "link": "https://my.vatsim.net/events/leipzig-thursday-2",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDP"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-19T18:30:00.000000Z",
+    "end_time": "2026-03-19T21:30:00.000000Z",
+    "short_description": "Join us on our Leipzig Thursday from 1830z to 2130z as we staff Leipzig/ Halle Airport (EDDP). Whether you're hauling freight or flying passengers, both IFR and VFR traffic are warmly welcomed on the frequency!",
+    "description": "Description:\nThe week is almost over, but there’s one highlight you shouldn't miss before the weekend:\nLeipzig Thursday! Home to some of Europe's most legendary cargo planes.\n\nAs we do every Thursday, our crew will be staffing the DHL Cargo Hub in the Free State of Saxony.\nJoin us in your favorite freighter, or visit our passenger terminal in an airliner.\nBoth IFR and VFR traffic are more than welcome!\n\nCome say hello and let’s make Germany's second-largest cargo hub glow tonight.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJNJAB5QGHB37NXDPCH4MDW0.png"
+  },
+  {
+    "id": 18050,
+    "type": "Event",
+    "name": "Direct to Regionals - Billund & Aalborg",
+    "link": "https://my.vatsim.net/events/direct-to-regionals-billund-aalborg-52",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EKBI"
+      },
+      {
+        "icao": "EKYT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-19T18:30:00.000000Z",
+    "end_time": "2026-03-19T21:00:00.000000Z",
+    "short_description": "Pilots, ready for your next adventure? Join us on VATSIM as we turn our focus to Denmark's regional gateways: Billund Airport (EKBI) and Aalborg Airport (EKYT).",
+    "description": "Pilots, ready for your next adventure? Join us on VATSIM as we turn our focus to Denmark's regional gateways: Billund Airport (EKBI) and Aalborg Airport (EKYT).\n\nWhether you're a seasoned virtual aviator or just starting out, this is the perfect opportunity to explore Danish airspace in a relaxed yet professional environment. Expect full ATC coverage to, from, and between our two major regional airports, offering smooth operations and engaging traffic flows throughout the evening.\n\nSo file your flight plan, review your METARs, and join us for a weekly evening of regional aviation over Denmark. Let's fill the skies and give Denmark's regional airports the attention they deserve.\n\n**📚 Briefings, Charts & Resources**\nEverything you need to get started can be found below:\n[CHARTS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts) | [BRIEFINGS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings) | [ATC BOOKINGS ↗](https://vatsim-scandinavia.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDXP2KCMEWK130PFGHRD2QVP.png"
+  },
+  {
+    "id": 17855,
+    "type": "Event",
+    "name": "HAMburg Thursday",
+    "link": "https://my.vatsim.net/events/hamburg-thursday-130",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDH"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-19T18:30:00.000000Z",
+    "end_time": "2026-03-19T21:00:00.000000Z",
+    "short_description": "Every Thursday 18:30–21:00z, Hamburg comes alive with full ATC, busy skies & Hanseatic calm. Whether IFR, VFR or holiday charter — Hamburg is your Gateway to the World! ",
+    "description": "Hamburg Weekly – Your Thursday on VATSIM \n\nEvery Thursday from 19:30 to 22:00 local time (18:30z–21:00z), it’s time to say “Welcome” or “Farewell” at Hamburg Airport (EDDH)! For this special evening, Hamburg goes all out — with full ATC coverage and a bustling airport environment that’s sure to excite every VATSIM pilot. \n\nWhether you’re arriving from Munich, Frankfurt, or Copenhagen, touching down with a regional jet over the Elbe, or departing southbound on a holiday charter, Hamburg is always busy — and that’s exactly what makes it so appealing. Expect dense traffic, professional ATC, and that signature Hanseatic calm — all while staying sharp and in control. \n\nBut Hamburg is more than just an airport — it’s the Gateway to the World. With views of the harbor cranes, the Elbphilharmonie, and the Alster River, the airspace around Hamburg offers plenty of variety — ideal for all types of IFR operations, but also perfect for scenic VFR flights over the city. \n\nSo grab your charts, fuel up, and set your course — whether you're heading to Hamburg or launching out into the world. \n\nThursdays are Hamburg days! ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KCTZ6MF6EYWAMRHB80S67PN3.jpg"
+  },
+  {
+    "id": 18616,
+    "type": "Event",
+    "name": "Midwest TRACON Tour: Rockford",
+    "link": "https://my.vatsim.net/events/midwest-tracon-tour-rockford",
     "organisers": [
       {
         "region": "AMAS",
@@ -6535,26 +3822,83 @@ export const vatsimExampleEvents = [
         "organised_by_vatsim": false
       }
     ],
-    "airports": [],
+    "airports": [
+      {
+        "icao": "KRFD"
+      }
+    ],
     "routes": [],
-    "start_time": "2025-03-21T23:55:00.000000Z",
-    "end_time": "2025-03-22T04:00:00.000000Z",
-    "short_description": "Join the Seattle and Oakland ARTCCs in the CASCD to SILCN FNO!",
-    "description": "This regional FNO will feature 4 hours of staffing of both ZSE and ZOA, meaning the opportunities are endless for your flight choice! Fly from the beautiful Cascade Range to the modern Silicon Valley (or vice versa) with full ATC coverage on this evening.\r\n\r\nTime and Date (Zulu): March 21, 2025 2359-0400\r\nTime and Date (Pacific): March 21, 2025 1700-2100\r\nFeatured ARTCCs: ZSE, ZOA",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/FzfNxh9QEBuvbOiZe0BZDGIAom1bFDWQ2tyri5oJ.jpg"
+    "start_time": "2026-03-19T23:00:00.000000Z",
+    "end_time": "2026-03-20T02:00:00.000000Z",
+    "short_description": "The Chicago ARTCC proudly presents the Midwest TRACON Tour, an new series of events that highlights the lesser loved facilities across ZAU. Tired of flying into O'Hare and Midway over and over again? Join us for a lovely evening in Rockford, otherwise known as the Forest City",
+    "description": "The Chicago ARTCC proudly presents the Midwest TRACON Tour, an new series of events that highlights the lesser loved facilities across ZAU. Tired of flying into O'Hare and Midway over and over again? Join us for a lovely evening in Rockford, otherwise known as the Forest City! \n\nChicago Rockford International Airport has airline service to nearby Madison and Milwaukee Airports, as well as service to Las Vegas and St. Petersburg operated by Allegiant Air. The airport also has extensive cargo facilities. \n\nAll general aviation, IFR, and VFR operations and all skill levels are welcome. Surrounding facilities such as JVL, UES, and MSN will have ATC coverage as staffing permits.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHMWDHMJFZ3RS497FSXHV9K7.jpg"
   },
   {
-    "id": 13871,
+    "id": 18698,
     "type": "Event",
-    "name": "VATSIM First Wings",
-    "link": "https://my.vatsim.net/events/vatsim-first-wings-44",
+    "name": "Visit Mexico",
+    "link": "https://my.vatsim.net/events/visit-mexico-125",
     "organisers": [
       {
-        "region": null,
-        "division": null,
+        "region": "AMAS",
+        "division": "MCO",
         "subdivision": null,
-        "organised_by_vatsim": true
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MMMX"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-20T01:30:00.000000Z",
+    "end_time": "2026-03-20T04:00:00.000000Z",
+    "short_description": "Join Visit Mexico City! Mexico airport (MMMX) will be fully staffed every Thursday from 19:30 - 22:00 CST / Friday 01:30 - 04:00 UTC. Everyone welcome! Hosted by VATMEX.",
+    "description": "Each week, we extend a warm invitation for you to Visit Mexico! Every Thursday, Mexico City International Airport (MMMX) comes alive with full ATC coverage. Whether you prefer the realism of a bustling departure or the excitement of navigating a complex approach through challenging terrain, this experience promises to be nothing short of extraordinary. Everyone is not just invited but warmly welcomed!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ669GH4CP31RDT8G7KC5XA6.jpg"
+  },
+  {
+    "id": 18708,
+    "type": "Event",
+    "name": "20-23MAR26 | VATPAC Iron Mic",
+    "link": "https://my.vatsim.net/events/20-23mar26-vatpac-iron-mic",
+    "organisers": [
+      {
+        "region": "APAC",
+        "division": "PAC",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "NVVV"
       },
+      {
+        "icao": "YBCS"
+      },
+      {
+        "icao": "YMHB"
+      },
+      {
+        "icao": "YPPH"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-20T02:00:00.000000Z",
+    "end_time": "2026-03-23T02:00:00.000000Z",
+    "short_description": "Join VATPAC as we welcome back a classic! Stretching from the 20th until the 23rd of March, we'll see what our team of controllers are really made of.",
+    "description": "Brought to us by our mates over at [Impulse Simulations](https://impulsesimulations.com/), in this revamped version of Iron Mic we bring back some of the original rules with a few new ones thrown in to keep things safe!\n\n* Active Coverage - This event challenges controllers to see who will spend the highest amount of time actively managing one of our prescribed positions. \n\n* Statistics Tracking - VATPAC Event Staff will be actively monitoring connection times. To keep our controllers safe, we will be implementing a maximum connection time of four (4) hours on the network over an eight (8) hour period. You can log up to 4 hours, every 8 hours, on any of the positions. Members who exceed four (4) hours connected within an eight (8) hour period will have any time over four (4) hours will not be counted from their total for that eight hour period, the total connection time will then continue being added once the next eight (8) hour period begins.\n\n* Prizes - Thanks to our mates at Impulse Simulations, there will be prizes for the controllers who achieve the most hours over the duration of the event. Prizes will be categorised into the following: S1, S2, S3 & C1+.\n\n*In the event of a tie, one of the aerodromes will be picked at random. The user who has the most hours on that aerodrome from those that tied will be awarded the prize.*\n\n\nFind all info [here](https://forums.vatpac.org/topic/19814-20-23mar26-vatpac-iron-mic)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ97T0GM1GBNGAC4G2BZQKNY.png"
+  },
+  {
+    "id": 18174,
+    "type": "Event",
+    "name": "Acropolis Nights",
+    "link": "https://my.vatsim.net/events/acropolis-nights-81",
+    "organisers": [
       {
         "region": "EMEA",
         "division": "EUD",
@@ -6564,63 +3908,241 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "LTFM"
+        "icao": "LGAV"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-20T17:00:00.000000Z",
+    "end_time": "2026-03-20T20:00:00.000000Z",
+    "short_description": "🌙 Acropolis Nights – Season 3! Every Friday 1700–2000z, Athens (LGAV) comes alive with full ATC, busy skies, and flights from across Europe and beyond. Are you ready to feel the magic and experience the thrill of Greece’s vibrant virtual skies once again ? See you in the air!",
+    "description": "🌙 Acropolis Nights – Season 3 You asked for it and we delivered! After two successful seasons, Acropolis Nights is back for its third year - bigger, smoother, livelier and spicier than ever bringing pilots from across the globe into the vibrant heart of Greece every Friday evening.\n\nAthens is calling once again!\n\nEvery Friday between 1700z and 2000z, the spotlight shines on Athens International Airport (LGAV) as we bring you three hours of continuous full ATC coverage and the unmistakable energy of the Greek skies, guided by our controllers.\n\n✈ What to Expect\n\n• Full ATC coverage at LGAV and surrounding airspace, staffed by our experienced Greek controllers. • A welcoming yet challenging traffic flow- perfect for both seasoned pilots and those looking to sharpen their skills. • Short hops from nearby countries (Italy, Turkey, Cyprus, Balkans) or within Greece and longer flights from central or northern Europe - both highly encouraged. • The Friday evening slot, making it the perfect start to your weekend of virtual flying.\n\n📍 Event Details:\n\n• Airport: Athens International Airport (LGAV) • Time: Every Friday from 1700z – 2000z\n\nWhether you’re flying in on a regional turboprop, departing on a flagship airliner, or simply looking for some busy airspace, Acropolis Nights offers the perfect setting to enjoy the thrill of virtual aviation.\n\n✈ File your plan, bring your callsign, tune your radios and join us for a Friday night over Athens - where history, culture, and aviation meet in the virtual skies.\n\n#AcropolisNights #AcropolisNights_Season3 #VATSIM #FlyLGAV #HvACC # HellenicVACC #LGGG #FlyGreece #VirtualAthens #GreekSkies",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KED169PTN5HQPS5WX5WAWHR4.jpg"
+  },
+  {
+    "id": 17875,
+    "type": "Event",
+    "name": "FIR Bremen Evening",
+    "link": "https://my.vatsim.net/events/fir-bremen-evening-9",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDH"
       },
       {
-        "icao": "LHBP"
+        "icao": "EDDB"
+      },
+      {
+        "icao": "EDDW"
+      },
+      {
+        "icao": "EDDV"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-20T18:30:00.000000Z",
+    "end_time": "2026-03-20T21:00:00.000000Z",
+    "short_description": "From Sept 19, every second Friday from 18:30z–21:00z, major airports like Bremen, Hannover, Hamburg & Berlin are active. Followed by a special VFR event on the 6th week. Fly IFR or VFR, practice procedures, city-hop & explore northern Germany’s dynamic airspace! \n",
+    "description": "FIR Evening in Bremen Airspace – Starting September 10, 19:30–22:00 Local Time \n \nStarting at September 19, we're calling: FIR Evening in the Bremen FIR! Every second Friday From 19:30 to 22:00 local time, many of the key airports across the Bremen FIR will be staffed with live ATC — including major hubs like Bremen, Hanover, Hamburg, and Berlin, along with a variety of smaller regional airfields. \n \nPilots can look forward to a dynamic and immersive airspace, offering realistic flying conditions. Whether you're planning a short regional hop, tackling challenging approaches, flying longer IFR routes, or jumping between cities, the Bremen FIR delivers a varied and engaging experience. It’s a great opportunity to interact with experienced controllers, sharpen your skills, and enjoy realistic, high-traffic scenarios. \n \nFIR Evenings take place every two weeks, typically featuring two back-to-back IFR-focused events, followed by a VFR Special on the third. Then the cycle begins again — giving you a consistent chance to take part in a rich and ever-changing airspace environment. \n \nSo take to the skies and explore Northern Germany from above: depart Hamburg with views of the Elbe and the harbor, fly a pattern over Hanover, enjoy scenic approaches into Bremen along the Weser, or head east to the capital, Berlin. And don’t overlook the smaller fields — from the coastline to the inland plains, from the Wadden Sea to the open skies of Brandenburg, the Bremen FIR is ready for you! ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KCV0K6V6PV5PEFN32MFNSDAH.jpg"
+  },
+  {
+    "id": 18733,
+    "type": "Event",
+    "name": "Frankfurt Friday",
+    "link": "https://my.vatsim.net/events/frankfurt-friday-209",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDF"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-20T19:00:00.000000Z",
+    "end_time": "2026-03-20T21:00:00.000000Z",
+    "short_description": "Frankfurt is calling! Every second Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.",
+    "description": "Frankfurt is calling! Every second Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights. Whether you want to explore the picturesque landscapes of the Rhine-Main area or embark on an international flight – Frankfurt Friday is your ticket to the world of aviation. Frankfurt Airport is not only an international transportation hub but also an impressive starting point for VFR and IFR flights. Experience the fascination of flying over vast fields, picturesque rivers, and the vibrant metropolis of Frankfurt.\n\nBriefing: https://vats.im/eddf\nCharts: https://chartfox.org/eddf",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJKA2S1T37AZQKRR85Z4ZYG7.png"
+  },
+  {
+    "id": 17952,
+    "type": "Event",
+    "name": "Paris By Night",
+    "link": "https://my.vatsim.net/events/paris-by-night-47",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LFPG"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-20T19:30:00.000000Z",
+    "end_time": "2026-03-20T22:00:00.000000Z",
+    "short_description": "On Friday 20th of March, you are welcome in Paris ! Come fly from/to Paris Charles de Gaulle (LFPG) from 1930z to 22z.",
+    "description": "On Friday 20th of March, you are welcome in Paris ! Come fly from/to Paris Charles de Gaulle (LFPG) from 1930z to 22z. Experience Paris Charles de Gaulle at its busiest, with fully ATC coverage ! Come and experience multiple frequencies changes, parallel approaches in one of the busiest airports in the world !",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KD8DNP23M4QE78E8T5E13X2P.jpg"
+  },
+  {
+    "id": 18499,
+    "type": "Event",
+    "name": "Tri City Night",
+    "link": "https://my.vatsim.net/events/tri-city-night",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "SAM",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "SKBO"
+      },
+      {
+        "icao": "SKRG"
+      },
+      {
+        "icao": "SKCL"
       }
     ],
     "routes": [
       {
-        "departure": "LTFM",
-        "arrival": "LHBP",
-        "route": "IBLAX P727 BGS L622 KOMAN DCT DEGET DCT KEZAL"
+        "departure": "SKBO",
+        "arrival": "SKRG",
+        "route": "TOBKI4R VASIL NIRSO NIRSO3C"
       },
       {
-        "departure": "LHBP",
-        "arrival": "LTFM",
-        "route": "VETIK DCT BUDOP DCT RONBU DCT BUVAK DCT RIXEN"
+        "departure": "SKBO",
+        "arrival": "SKCL",
+        "route": "VAPOM4R OREGA OREGA5C"
+      },
+      {
+        "departure": "SKCL",
+        "arrival": "SKBO",
+        "route": "TULU1K ULQ W1 TOLIM TOLIM4E"
+      },
+      {
+        "departure": "SKCL",
+        "arrival": "SKRG",
+        "route": "TULU1K ULQ W3 ISVON ISVO4A"
+      },
+      {
+        "departure": "SKRG",
+        "arrival": "SKBO",
+        "route": "ISVAT2B ISVAT ISVAT4E"
+      },
+      {
+        "departure": "SKRG",
+        "arrival": "SKCL",
+        "route": "RNG2B RNG ISVON MATRO PEI ULQ ULQ4E"
       }
     ],
-    "start_time": "2025-03-22T17:00:00.000000Z",
-    "end_time": "2025-03-22T21:00:00.000000Z",
-    "short_description": "Have you made a VATSIM account, but feel intimidated every time you try to speak on the frequency? Or have you yet to make an account in fear that you haven't got what it takes yet? Then this is the event for you!",
-    "description": "Have you made a VATSIM account, but feel intimidated every time you try to speak on the frequency? Or have you yet to make an account in fear that you haven't got what it takes yet? Then this is the event for you!\r\n\r\nAt busy airports, or events, it can be a little tricky to learn and get used to the pace. To help overcome that VATSIM created the First Wings events, dedicated to helping pilots get used to the phraseology, the procedures, and what is expected of them.\r\n\r\nFor this edition, we will be flying in Europe. A citypair is available for you to choose from. Fly between Istanbul (LTFM) and Budapest (LHBP), departing either airport from 17 to 21 UTC. \r\n\r\nBoth before and during the event experienced and patient controllers and pilots will be on the VATSIM Discord to help answer any questions you have. You may join the discord through [here.](https://community.vatsim.net/.) If you do not use Discord, VATSIM Supervisors will be on hand during the events, and can at any time be reached via a .wallop.\r\n\r\nThese events will from now on be held on a regular basis, with one edition occurring on the second weekend of each month. To allow everyone to participate, regardless of their timezone, the location of the event rotates every month, passing through all corners of the World.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/XeUNcghPrbnethg144sjXK2KFlkrgegkhInuG6b4.png"
+    "start_time": "2026-03-20T23:59:00.000000Z",
+    "end_time": "2026-03-21T03:00:00.000000Z",
+    "short_description": "Join VATCOL for Tri City Night, a late-night event connecting SKCL, SKBO, and SKRG, featuring full ATC coverage and realistic night operations across Colombia.",
+    "description": "VATCOL proudly presents Tri City Night, a night-time aviation event connecting three of Colombia’s busiest airports: SKCL (Cali), SKBO (Bogotá), and SKRG (Medellín). This event offers pilots the opportunity to experience realistic nighttime operations, including departures, arrivals, and en-route procedures, all supported by full professional ATC coverage.\n\nFrom 23:59Z to 03:00Z, immerse yourself in busy skies, challenging approaches, and smooth coordination between major Colombian airspaces. Whether you're flying short hops or full routes, Tri City Night delivers an authentic and dynamic simulation experience you won’t want to miss. ✈️🌙",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGRBV0KVSD7RHY61B48DK98N.png"
   },
   {
-    "id": 14250,
+    "id": 18757,
     "type": "Event",
-    "name": "Maple in the Mountains",
-    "link": "https://my.vatsim.net/events/maple-in-the-mountains",
+    "name": "The Mountain Wave FNO",
+    "link": "https://my.vatsim.net/events/the-mountain-wave-fno",
     "organisers": [
       {
         "region": "AMAS",
         "division": "USA",
         "subdivision": null,
         "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "KSWF"
       },
       {
-        "icao": "KPOU"
+        "region": "AMAS",
+        "division": "CAN",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "CYVR"
+      },
+      {
+        "icao": "CYLW"
+      },
+      {
+        "icao": "CYYC"
+      },
+      {
+        "icao": "PANC"
       }
     ],
     "routes": [],
-    "start_time": "2025-03-23T19:00:00.000000Z",
-    "end_time": "2025-03-23T22:00:00.000000Z",
-    "short_description": "Have you ever wondered why your maple syrup tasted so dang good? Well, that's because it may have come from one of the best places in the whole world, New York! Join us as we celebrate Maple Weekend in the beautiful Catskills! (Pancakes will be provided.)",
-    "description": "Have you ever wondered why your maple syrup tasted so dang good? Well, that's because it may have come from one of the best places in the whole world, New York! Join us as we celebrate Maple Weekend in the beautiful Catskills! (Pancakes will be provided.)\r\n\r\nThis event's featured fields are Stewart and Hudson Valley.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/94t2brycbIj9VmdgB6sqO0TKmRmHvMw6gWcjuRFN.png"
+    "start_time": "2026-03-20T23:59:00.000000Z",
+    "end_time": "2026-03-21T04:00:00.000000Z",
+    "short_description": "Airports: CYVR,CYLW,CYYC,PANC\nDate/Time: March 20, 2026, 5pm-9pm PT\nDate/Time (zulu): March 20, 2026, 2359z - March 21, 2026, 0400z",
+    "description": "Airports: CYVR,CYLW,CYYC,PANC\nDate/Time: March 20, 2026, 5pm-9pm PT\nDate/Time (zulu): March 20, 2026, 2359z - March 21, 2026, 0400z\n\nMarch 20th CZVR FIR is proud to host The Mountain Wave FNO.  In cooperation with VATUSA, ZAN ARTCC and CZEG FIR, we bring you north for a unforgettable FNO. This edition will feature CYVR, CYLW, CYYC and PANC. Join us March 20th 2359z-0400z. With some of the most scenic routes in North America, this is one FNO you do not want to miss!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJPFT25QED1041J5252MTSRY.png"
   },
   {
-    "id": 13732,
+    "id": 18578,
     "type": "Event",
-    "name": "Bergen Monday",
-    "link": "https://my.vatsim.net/events/bergen-monday-39",
+    "name": "South African Saturday Morning Ops ",
+    "link": "https://my.vatsim.net/events/south-african-saturday-morning-ops-5",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "SSA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "FAOR"
+      },
+      {
+        "icao": "FACT"
+      },
+      {
+        "icao": "FALE"
+      },
+      {
+        "icao": "FABL"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-21T08:00:00.000000Z",
+    "end_time": "2026-03-21T12:00:00.000000Z",
+    "short_description": "South African Saturday Morning Ops is a weekly VATSIM event organized by VATSSA, which brings the South African skies to life every Saturday from 0800z to 1200z",
+    "description": "**South African Saturday Morning Ops** is a weekly VATSIM event organized by VATSSA, which brings the South African skies to life every Saturday from **0800z to 1200z**.\n\nDuring this four-hour online event, pilots can look forward to fully staffed airspace at all major South African airports and en-route sectors, providing a realistic air traffic control experience. Whether you are flying short domestic flights between Johannesburg and Cape Town or regional and international flights into South Africa, you will enjoy expert ATC services, busy frequencies, and a lively virtual aviation community.\n\nIdeal for early risers in Europe, mid-morning enthusiasts in Africa, and late-night flyers in the Americas, South African Saturday Morning Ops provides high-quality operations every week.\n\nBegin your weekend in controlled airspace — file your flight plan and join us in the South African skies!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHC88CKK81A3NVYG6DK4W6YJ.jpg"
+  },
+  {
+    "id": 18606,
+    "type": "Event",
+    "name": "Alps to Cantareira Rotation",
+    "link": "https://my.vatsim.net/events/alps-to-cantareira-rotation",
     "organisers": [
       {
         "region": "EMEA",
@@ -6631,21 +4153,104 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "ENBR"
+        "icao": "LSZH"
+      },
+      {
+        "icao": "SBGR"
       }
     ],
     "routes": [],
-    "start_time": "2025-03-24T17:30:00.000000Z",
-    "end_time": "2025-03-24T21:00:00.000000Z",
-    "short_description": "Tired of flying to Oslo? We are now introducing our good old Bergen Monday!\r\nJoin us every second Monday from 17:30z to 21:00z. There will be full ATC service flying in and out of Bergen, Flesland. (ENBR)",
-    "description": "Tired of flying to Oslo? We are now introducing our good old **Bergen Monday!**\r\nJoin us **every second Monday** from 17:30z to 21:00z. There will be full ATC service flying in and out of **Bergen, Flesland. (ENBR)**\r\n\r\n\r\nMake sure to bring your chart and we will see you there!\r\n\r\n\r\n\r\n[Check ATC booking](https://vatsim-scandinavia.org/)\r\n\r\n\r\n[Airport briefing - ENBR](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/enbr-bergen-flesland) \r\n\r\n\r\n[Charts - Avinor](https://avinor.no/en/ais/aipnorway/)\r\n\r\n[Pilot Briefing](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/general-recommendations)\r\n\r\n[Sceneries](https://wiki.vatsim-scandinavia.org/link/391#bkmrk-enbr-%7C-bergen-flesla)\r\n\r\n*Don't know where to fly from or to, check out:*\r\n[Where2Fly](https://where2fly.today/top)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/6O9uWx0LNxswHWVdeDuM9fiKMgQjw1m3AgT3CJhQ.png"
+    "start_time": "2026-03-21T10:00:00.000000Z",
+    "end_time": "2026-03-22T11:00:00.000000Z",
+    "short_description": "Ever wish you could experience a slice of some of the best scenery in the world in one ambitious and expansive adventure? Well, come kick off the spring season by flying from Zurich (LSZH) to Sao Paulo (SBGR) and back!",
+    "description": "Ever wish you could experience a slice of some of the best scenery in the world in one ambitious and expansive adventure? Well, when VATSIM Brazil and vACC Switzerland team up, such a journey is always guaranteed. So come kick off the spring season by **flying from Zurich (LSZH) to Sao Paulo (SBGR) and back**.\n\n**Depart on the 21st of March from 10:00z to 12:00z** to begin your epic trek with sun-kissed views of the thawing alpine peaks. Continue south west over France, catching glimpses of the Riviera, and head over to the Iberian Peninsula which will wave you farewell as you cross into the vast expanse of the Atlantic. Brazil will welcome you with open arms and verdant sights for an arrival into Sao Paulo and a **turnaround from 20:00z to 23:00z**. Fuel up, stretch your legs, and prepare for a return to **land in Zurich from 08:00z to 11:00z** on the 22nd of March just in time for vACC Switzerland’s largest IRL event of the year.\n\nFeel free to pick only one of the legs if you should like, or prepare your fellow pilots and share your cockpits to be able to make the full journey if you are bold enough. This event will see you stretch your plane and your skills to the breaking point – are you up for the task?\n\n\nZurich (LSZH): [Charts & Scenery](https://www.vacc.ch/en/airports_and_charts/)\nSao Paulo (SBGR): [Charts](https://chartfox.org/SBGR)\n\n\nRoutes will be announced shortly prior.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHKHWRYRREJQT4VCKQE08P7J.png"
   },
   {
-    "id": 14049,
+    "id": 18592,
     "type": "Event",
-    "name": "Düsseldorf Monday",
-    "link": "https://my.vatsim.net/events/duesseldorf-monday-160",
+    "name": "Najd To The Levant ",
+    "link": "https://my.vatsim.net/events/najd-to-the-levant",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "MENA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "OERK"
+      },
+      {
+        "icao": "OSDI"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "OERK",
+        "arrival": "OSDI",
+        "route": "LONIB T503 OVANO L678 SOKAN"
+      }
+    ],
+    "start_time": "2026-03-21T14:00:00.000000Z",
+    "end_time": "2026-03-21T19:30:00.000000Z",
+    "short_description": "Depart from King Khalid International Airport (OERK) and operate northbound across the desert to arrive at Damascus International Airport (OSDI). Expect a demanding yet rewarding experience supported by professional controllers throughout the route.",
+    "description": "**The Saudi Arabian and Levant vACCs proudly present \"Najd To The Levant\"**\n\nA carefully crafted event focused on historic trade routes, modern air operations, and regional aviation cooperation. Enjoy continuous ATC coverage, coordinated traffic management, and authentic operations across multiple FIRs. Depart from **King Khalid International Airport (OERK)** between 1400z–1600z and operate northbound across the desert to arrive at **Damascus International Airport (OSDI)** between 1630z–1930z on Saturday, 21st of March 2026.\n\n*Be part of Najd To The Levant and experience regional aviation at its finest.*",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHF23JRNZV4BJCTSYRVXGP7B.png"
+  },
+  {
+    "id": 18709,
+    "type": "Event",
+    "name": "Connect Airbus",
+    "link": "https://my.vatsim.net/events/connect-airbus",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      },
+      {
+        "region": "EMEA",
+        "division": "GBR",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EGNR"
+      },
+      {
+        "icao": "EDDW"
+      },
+      {
+        "icao": "LFBD"
+      },
+      {
+        "icao": "LFBO"
+      },
+      {
+        "icao": "LEGT"
+      },
+      {
+        "icao": "LEZL"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-21T14:30:00.000000Z",
+    "end_time": "2026-03-21T17:30:00.000000Z",
+    "short_description": "Become an Airbus captain at Connect Airbus on Mar 21st, 2026 (14:30–17:30z). Fly between EDDW, EGNR, LFBD, LFBO, LEGT and LEZL in a seamless European network and help Airbus to keep its production chain alive!",
+    "description": "The boarding door is closed. Beacon on. Pushback clearance received. It’s time for Connect Airbus on March 21st, 2026, from 14:30z to 17:30z – an event that will take you across Europe.\n\nYour Airbus rotation could begin at Bremen Airport (EDDW), heading towards the UK to Hawarden Airport (EGNR).\nOr perhaps you’ll track south into France, descending towards Bordeaux Airport (LFBD) or the main hub of Airbus Toulouse-Blagnac Airport (LFBO).\nSpain adds its own flavor to the route network, whether you line up for Girona at Girona Airport (LEGT) or capture the glide path into Seville Airport (LEZL).\nYour goal: keep Airbus production alive! Use the Beluga to deliver components from one Airbus hub to another and keep the production chain alive, or use any Airbus aircraft to transport employees to where they are needed!\n\nAcross borders and FIRs, controllers work together to create one continuous Airbus experience. From calculated takeoff performance to stabilized approach, this is your day in command. Connect cities. Connect crews. Connect Airbus.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJB5C9H3P1X2VWFJHXAZGYG8.png"
+  },
+  {
+    "id": 18731,
+    "type": "Event",
+    "name": "Vienna Fly-In/Out – Next Generation",
+    "link": "https://my.vatsim.net/events/vienna-fly-in-out-next-generation-7",
     "organisers": [
       {
         "region": "EMEA",
@@ -6656,147 +4261,28 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "EDDL"
+        "icao": "LOWW"
       }
     ],
     "routes": [],
-    "start_time": "2025-03-24T19:00:00.000000Z",
-    "end_time": "2025-03-24T21:00:00.000000Z",
-    "short_description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.",
-    "description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.\r\nRegardless if you want to explore the beautiful Rhineland or the Ruhr area or if you want to start a long haul to the other side of the globe - we are looking forward to seeing you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/wUj9zrysKQZCMrlEZ6Xzk9ySZrWvUOcVzulifSZc.png"
+    "start_time": "2026-03-21T18:00:00.000000Z",
+    "end_time": "2026-03-21T21:00:00.000000Z",
+    "short_description": "\tJoin the next generation of our controllers who are eager do demonstrate their skills whilst handling busy traffic!",
+    "description": "On this evening Vienna will be fully staffed, focusing on the next generation of our controllers who are eager to demonstrate their skills while handling busy traffic!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJJZC5T6G73EPHKTA6PNB4DC.jpeg"
   },
   {
-    "id": 13330,
-    "type": "Event",
-    "name": "Czech Online Day",
-    "link": "https://my.vatsim.net/events/czech-online-day-198",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LKPR"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-26T18:00:00.000000Z",
-    "end_time": "2025-03-26T21:00:00.000000Z",
-    "short_description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC at LKAA FIR. You can look forward to full ATC coverage at Prague LKPR.",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/fGKV9P6FHgYARPRiPXtRYSJaa8XYCKuLZ2XAUdKf.png"
-  },
-  {
-    "id": 14060,
-    "type": "Event",
-    "name": "Cologne Wednesday",
-    "link": "https://my.vatsim.net/events/cologne-wednesday-61",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EDDK"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-26T19:00:00.000000Z",
-    "end_time": "2025-03-26T21:00:00.000000Z",
-    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland.",
-    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. \r\nHowever, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\r\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/DhUdZTogJp5ldJpesWmiVABpcWNc4L9qh9GxMDXk.png"
-  },
-  {
-    "id": 13911,
-    "type": "Event",
-    "name": "Linate Nights",
-    "link": "https://my.vatsim.net/events/linate-nights-3",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LIML"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-26T20:00:00.000000Z",
-    "end_time": "2025-03-26T22:00:00.000000Z",
-    "short_description": "Dear pilots, VATITA is welcoming you all to fly in Milano Linate (LIML). Whether you are flying with a bizjet or a famous flag carrier, our ATCOs will conduct you safely out or in this city single runway airport. We are waiting for you!",
-    "description": "Dear Pilots, VATITA is delighted to welcome you all to **Milano Linate** Airport! Whether you're arriving in style with a business jet or operating a renowned flag carrier, this iconic single-runway airport is ready for you. \r\n\r\nFrom departure clearances to smooth landings, we’re here to make your experience exceptional. \r\n\r\nFile your flight plans, and join us in **Milano Linate (LIML)**. We’re waiting for you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/c6fBcMmo837hihPjQeSi7jsJxBZMufURsuxK5qcG.png"
-  },
-  {
-    "id": 14075,
-    "type": "Event",
-    "name": "Riga Friday Fun",
-    "link": "https://my.vatsim.net/events/riga-friday-fun-96",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EVRA"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-28T17:00:00.000000Z",
-    "end_time": "2025-03-28T21:00:00.000000Z",
-    "short_description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! Every Friday from 1700z till 2100z Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week!",
-    "description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! **Every Friday from 1700z till 2100z** Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week! Rīga FIR will be staffed top-down and will warmly welcome all pilots both in the capital and on minor airfields!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/iuq5WNXdeLBdIfOPeJGimPl4p8BUTVl8IpeNYI6U.png"
-  },
-  {
-    "id": 14228,
-    "type": "Event",
-    "name": "Geneva One-By-One",
-    "link": "https://my.vatsim.net/events/geneva-one-by-one-40",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LSGG"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-03-28T19:00:00.000000Z",
-    "end_time": "2025-03-28T21:00:00.000000Z",
-    "short_description": "Put your kids to bed or place them in the right seat; vACC Switzerland is hosting a new edition of one of its most popular events at Geneva (LSGG). So look out for the chain of landing lights on the ILS over the lake every last Friday of the month from 19z to 21z.",
-    "description": "Looking for the perfect mix of high traffic and a challenging airport? Last Friday night of the month? Put your kids to bed or place them in the right seat and start your engines, as vACC Switzerland hosts a new edition of one of its most popular events at Geneva International Airport (LSGG). Let us prove to you that size is less important than skill; with a single concrete runway, our controllers face the challenge of getting the timing just right in order to clear you to land just seconds after departing traffic’s gear has left the ground. Needless to say, expect late landing clearances.\r\n\r\nWaiting at the holding point? Get ready to line up behind landing traffic or perform a rolling takeoff, as there is bound to be traffic on short final waiting for that late call from Tower. \r\n\r\nWe are fully staffed and ready to get you in and out safely, one by one. We are up to the challenge, are you? If so, look out for the chain of landing lights on the ILS in Geneva, **every last Friday of the month from 19:00z to 21:00z**.\r\n\r\nGeneva (LSGG): [Charts](http://charts.vacc.ch/LSZR#charts/) | [Scenery](http://charts.vacc.ch/LSGG#sceneries)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/mNr9yeu83uy9ThZHBnkxccz1HJ3JlnfqJehGYI9O.png"
-  },
-  {
-    "id": 14246,
+    "id": 18513,
     "type": "Event",
     "name": "Caribbean Skies",
-    "link": "https://my.vatsim.net/events/caribbean-skies",
+    "link": "https://my.vatsim.net/events/caribbean-skies-3",
     "organisers": [
+      {
+        "region": "AMAS",
+        "division": "SAM",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      },
       {
         "region": "AMAS",
         "division": "MCO",
@@ -6816,20 +4302,378 @@ export const vatsimExampleEvents = [
       {
         "departure": "SKBO",
         "arrival": "MMUN",
-        "route": "TOBK4R VASIL UL423 PULOX ARORO PML UN653 SPP UM205 SIGMA"
+        "route": "TOBK4R VASIL UL423 PULOX ARORO PML UN653 SPP UM205 SIGMA SIGM2G"
       }
     ],
-    "start_time": "2025-03-30T19:00:00.000000Z",
-    "end_time": "2025-03-30T23:00:00.000000Z",
-    "short_description": "Join us for Caribbean Skies, a scenic event from Bogotá (SKBO) to Cancún (MMUN) hosted by VATMEX and VATCOL. Enjoy full ATC coverage and a smooth journey from the Andes to the Caribbean. See you in the skies!",
-    "description": "Join us for Caribbean Skies on March 30th from 1900z to 2300z, as VATMEX and VATCOL bring you a scenic flight from Bogotá (SKBO) to Cancún (MMUN). Depart from Bogotá between 1900z and 2100z and arrive in Cancún between 2100z and 2300z, with full ATC coverage along the way. Don’t miss out—file your flight plan and get ready to fly!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/VNICTHtAKxDPRndgLtq1tUVIWtf8kagqZaTm5EyY.jpg"
+    "start_time": "2026-03-21T19:00:00.000000Z",
+    "end_time": "2026-03-22T01:00:00.000000Z",
+    "short_description": "Caribbean Skies is a VATSIM event connecting Bogotá (SKBO) to Cancún (MMUN), featuring full ATC coverage and a scenic flight across the Caribbean. Join us on Saturday, March 21, from 1900z to 0100z for a tropical aviation experience.Caribbean Skies is a VATSIM event connecting Bo",
+    "description": "Take off from Bogotá and fly toward the turquoise waters of the Caribbean in this exciting VATSIM event, Caribbean Skies. On Saturday, March 21, enjoy full ATC coverage as you depart SKBO between 1900z and 2100z and arrive into Cancún (MMUN) between 2200z and 0100z.\nWhether you're flying commercial, charter, or virtual airline operations, this event offers a perfect blend of busy airspace, stunning routes, and smooth international coordination between VATCOL and VATMEX. Get ready for a memorable journey through some of the most beautiful skies in the region. 🌴✈️",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGX9XJGQ9J3D7B99XF7BJBQ9.jpg"
   },
   {
-    "id": 14050,
+    "id": 18357,
+    "type": "Event",
+    "name": "vZDC Annual Cherry Blossom Fly-In ",
+    "link": "https://my.vatsim.net/events/vzdc-annual-cherry-blossom-fly-in",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KDCA"
+      },
+      {
+        "icao": "KIAD"
+      },
+      {
+        "icao": "KBWI"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-21T23:00:00.000000Z",
+    "end_time": "2026-03-22T03:00:00.000000Z",
+    "short_description": "vZDC Washington ARTCC Presents the Annual Cherry Blossom Fly-In (featuring KDCA, KIAD, KBWI). March 21st 2300z - 0300z",
+    "description": "vZDC Washington ARTCC Presents the Annual Cherry Blossom Fly-In (featuring KDCA, KIAD, KBWI)\n\nJoin the Virtual Washington ARTCC controllers as we return to the Washington/Baltimore area for the annual Cherry Blossom Festival Fly-In on March 21st. This event coincides with Washington, DC’s world-famous Cherry Blossom Festival, held each spring from late March through early April.\n\nDuring this time, the iconic cherry blossom trees surrounding the National Mall and Tidal Basin are in full bloom, drawing visitors from across the country to experience the breathtaking scenery and vibrant festival atmosphere. The tradition dates back to 1912, when Tokyo Mayor Yukio Ozaki gifted thousands of cherry trees to the city of Washington, DC as a symbol of friendship. The first official celebration honoring these trees was held in 1934, and the festival has since become a beloved annual event.\n\nWhether you’re flying a short regional hop or a longer cross-country route, we look forward to welcoming you for a beautiful spring evening of full ATC coverage and memorable operations into the Cherry Blossom Festival.\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KFKSDYVHRPQPVJVRFYFXGQR4.png"
+  },
+  {
+    "id": 18736,
+    "type": "Event",
+    "name": "Christchurch Control: 22nd March",
+    "link": "https://my.vatsim.net/events/christchurch-control-22nd-march",
+    "organisers": [
+      {
+        "region": "APAC",
+        "division": "NZ",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "NZAA"
+      },
+      {
+        "icao": "NZWN"
+      },
+      {
+        "icao": "NZCH"
+      },
+      {
+        "icao": "NZDN"
+      },
+      {
+        "icao": "NZQN"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-22T06:00:00.000000Z",
+    "end_time": "2026-03-22T08:30:00.000000Z",
+    "short_description": "Come join is for VATNZ's signature event! Come and see what out skies have to offer and explore our beautiful country!",
+    "description": "Kia Ora, pilots and controllers!\n\nJoin us for an exciting night in the skies, where you can choose your favourite route to fly or position to control. Experience the best of what NZZC has to offer! Whether you're flying GA or IFR, you have the freedom to fly one or more legs—it's all up to you.\n\nWe can't wait to see you there and share some great skies together!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJKH5FJWBY5MSPC89FN46H6F.png"
+  },
+  {
+    "id": 17872,
+    "type": "Event",
+    "name": "Bremen/Hanover Sunday",
+    "link": "https://my.vatsim.net/events/bremen-hanover-sunday-11",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDW"
+      },
+      {
+        "icao": "EDDV"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-22T18:30:00.000000Z",
+    "end_time": "2026-03-22T21:00:00.000000Z",
+    "short_description": "Every Sunday 18:30z–21:00z, EDDW & EDDV fully staffed. Fly IFR or VFR over Weser, Maschsee & Steinhuder Meer. Special: Beluga cargo flights to/from Toulouse. Experience domestic, regional & holiday traffic for a full northern Germany flight adventure! ",
+    "description": "Bremen & Hanover Sunday \n \nAs Sunday evening rolls in and the week winds down, things are just getting started on VATSIM. Between the Weser River and Lake Maschsee, air traffic controllers in Bremen (EDDW) and Hanover (EDDV) will be live from 19:30 to 22:00 local time (18:30z–21:00z), keeping the skies busy and the frequencies buzzing. \n \nIn Bremen, you’ll be taking on a unique challenge: flying the Airbus Beluga, transporting valuable cargo either to Toulouse or back to the historic Hanseatic city. Surrounded by commercial flights, regional traffic, and VFR aircraft, this special mission demands precision flying and smart planning — a true standout in Bremen’s airspace. \n \nHanover, meanwhile, offers something for everyone. Whether it's holiday charters to the Mediterranean, late-night cargo runs, or classic domestic routes, this airport delivers a diverse and engaging experience. Prefer flying low and slow? Go VFR and explore landmarks like the exhibition grounds, Lake Maschsee, or Steinhuder Meer — or simply enjoy a relaxed scenic hop over to Bremen. \n \nBremen & Hanover Sunday is your ticket to the full northern German flight experience: precise approaches and departures, engaging IFR routes between two bustling airports, scenic VFR flying over rivers and lakes, and the rare chance to see the Airbus Beluga in action. It’s the perfect mix of challenge, variety, and relaxed Sunday evening flying — an event that lets you experience northern Germany from the skies in all its beauty. ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KCV08DWNDM2YZ4V8PND60N8K.jpg"
+  },
+  {
+    "id": 18694,
+    "type": "Event",
+    "name": "Visit Cancun",
+    "link": "https://my.vatsim.net/events/visit-cancun-51",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "MCO",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MMUN"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-22T19:00:00.000000Z",
+    "end_time": "2026-03-22T22:00:00.000000Z",
+    "short_description": "Join Visit Cancun! Cancun airport (MMUN) will be fully staffed every Sunday at 13:00 CST / 19:00 UTC. Everyone welcome! Hosted by VATMEX.",
+    "description": "Every week, we extend a warm invitation for you to Visit Cancun! Every Sunday, Cancún International Airport (MMUN) comes alive with full ATC coverage. Whether you prefer the thrill of a busy departure over turquoise waters or the excitement of navigating an approach surrounded by the stunning Caribbean coastline, this experience promises to be nothing short of extraordinary. Everyone is not just invited but warmly welcomed!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ65ZMG28PED28WKK7EF305S.jpg"
+  },
+  {
+    "id": 18074,
+    "type": "Event",
+    "name": "Stuttgart Sunday",
+    "link": "https://my.vatsim.net/events/stuttgart-sunday-141",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDS"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-22T19:00:00.000000Z",
+    "end_time": "2026-03-22T21:00:00.000000Z",
+    "short_description": "Get ready for Stuttgart Sunday! Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart.",
+    "description": "Get ready for Stuttgart Sunday! Whether it's a lawnmower or a jet engine, IFR or VFR, fixed-wing or rotary-wing, as long as it can fly, it's welcome in Stuttgart. From 8:00 PM to 10:00 PM local time, our mix of seasoned veterans and eager trainees will be overseeing flights to the surrounding areas and beyond. The Swabian Alb, Lake Constance, or the Neckar and Rhine rivers invite you to indulge in VFR flying. For IFR flights, the airports of Bremen FIR are an ideal destination.\n\nBriefing: vats.im/edds Charts: chartfox.org/edds",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KE08SE1WXP82ZB4CVEXRZT9V.png"
+  },
+  {
+    "id": 18599,
+    "type": "Controller Examination",
+    "name": "[EKCH_A_TWR] | S2 Exam",
+    "link": "https://my.vatsim.net/events/ekch-a-twr-s2-exam-20",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EKCH"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-22T19:00:00.000000Z",
+    "end_time": "2026-03-22T21:00:00.000000Z",
+    "short_description": "Mark your calendars for 22nd March as Abdel takes the hot seat for his exam on Kastrup Tower (EKCH_A_TWR)! ",
+    "description": "Mark your calendars for 22nd March as Abdel takes the hot seat for his exam on Kastrup Tower (EKCH_A_TWR)! \n\nHe'll need your help to keep the skies above Copenhagen busy and show the examiners he's ready for the next level. Expect professional ATC service, busy airspace, and a smooth evening of operations at Scandinavia's busiest airport.\n\n🕒 **Time**: 19:00z – 21:00z\n🎯 **Position**: EKCH_A_TWR\n\nAll traffic — VFR, IFR, GA, and commercial — is welcome and highly appreciated! Let's make the skies busy for Abdel and help him pass his exam with flying colours.\n\n[BRIEFING & CHARTS](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHHJWZ9X8JH1NWH93PNAVAPT.jpg"
+  },
+  {
+    "id": 18675,
+    "type": "Event",
+    "name": "Havana Sunday Service",
+    "link": "https://my.vatsim.net/events/havana-sunday-service-233",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAR",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MUHA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-22T19:00:00.000000Z",
+    "end_time": "2026-03-22T22:00:00.000000Z",
+    "short_description": "Havana Sunday Service",
+    "description": "Every Sunday between 19:00Z and 22:00Z, don’t miss the SUNDAY SERVICE, where there will be ATC coverage in Havana’s airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ5EN2HCNTJRY5K2561GACJJ.png"
+  },
+  {
+    "id": 18265,
+    "type": "Event",
+    "name": "West Coast Weekends",
+    "link": "https://my.vatsim.net/events/west-coast-weekends-87",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAN",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "CYVR"
+      },
+      {
+        "icao": "CYYJ"
+      },
+      {
+        "icao": "CYXX"
+      },
+      {
+        "icao": "CYLW"
+      },
+      {
+        "icao": "CYXS"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-22T20:00:00.000000Z",
+    "end_time": "2026-03-22T23:00:00.000000Z",
+    "short_description": "Joins us over the West Coast for Vancouver FIR's event every Sunday from 1300 to 1600 local (2000z-2300z)! Expect local staffing at Vancouver Int'l (CYVR) as well as enroute staffing over the FIR and at local airports.",
+    "description": "Joins us over the West Coast for Vancouver FIR's event every Sunday from 1300 to 1600 local (2000z-2300z)! Expect local staffing at Vancouver Int'l (CYVR) as well as enroute staffing over the FIR and at local airports.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KF28G9END11WHAQ0NMGA1C0R.png"
+  },
+  {
+    "id": 18125,
+    "type": "Event",
+    "name": "Oslo Monday",
+    "link": "https://my.vatsim.net/events/oslo-monday-40",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "ENGM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-23T17:30:00.000000Z",
+    "end_time": "2026-03-23T20:30:00.000000Z",
+    "short_description": "VATSIM Scandinavia invites you to our quarter-weekly event, **Oslo Monday**! Join us every fourth Monday from **17:30z to 20:30z** while we provide full ATC coverage at Oslo Gardermoen Airport (ENGM).\n\nMake sure to read the briefing, bring your charts and we will see you there!\n",
+    "description": "VATSIM Scandinavia invites you to our quarter-weekly event, **Oslo Monday**! Join us every fourth Monday from **17:30z to 20:30z** while we provide full ATC coverage at Oslo Gardermoen Airport (ENGM).\n\nMake sure to read the briefing, bring your charts and we will see you there!\n\n[Flying in Norway](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/general-recommendations \"‌\") | [ENGM - Airport Briefing](https://wiki.vatsim-scandinavia.org/books/norwegian-airports-charts/page/engm-oslo-lufthavn \"‌\") | [Charts](https://chartfox.org/ENGM \"‌\") | [Scenery](https://wiki.vatsim-scandinavia.org/link/391#bkmrk-engm-%7C-oslo-gardermo \"‌\") | [ATC Bookings](https://vatsim-scandinavia.org/ \"‌\")\n\n_Don't know where to fly from or to, check out:_ [Where2Fly](https://where2fly.today/top \"‌\")",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KE7MR57HHB3A1E4NT399ZGV3.png"
+  },
+  {
+    "id": 18469,
+    "type": "Event",
+    "name": "Bratislava Monday",
+    "link": "https://my.vatsim.net/events/bratislava-monday-41",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LZIB"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-23T18:00:00.000000Z",
+    "end_time": "2026-03-23T21:00:00.000000Z",
+    "short_description": "vACC Slovak Republic invites you to an our weekly Bratislava Monday, From 18 to 21 UTC. You can look forward to full ATC coverage at Bratislava (LZIB).",
+    "description": "**vACC Slovak Republic** invites you to an our weekly **Bratislava Monday**, **From 18 to 21 UTC**. You can look forward to **full ATC coverage at Bratislava (LZIB)**.\n\n-Airline Partner [Sw Virtual](http://sw-virtual.eu/)   \n\n-[For sceneries and charts, visit](http://vacc-slovakia.sk/)\n\nSee you in there !",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGGBAGF8D8SN0G8V0ZN6FZ7R.png"
+  },
+  {
+    "id": 18043,
+    "type": "Event",
+    "name": "Vectors to Copenhagen",
+    "link": "https://my.vatsim.net/events/vectors-to-copenhagen-258",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EKCH"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-23T18:00:00.000000Z",
+    "end_time": "2026-03-23T21:00:00.000000Z",
+    "short_description": "VATSIM Scandinavia invites you to **Vectors to Copenhagen** – an evening dedicated to structured, high-quality operations into Denmark's capital. From **18:00z to 21:00z**, enjoy three hours of full ATC coverage as you arrive at or depart from Copenhagen Airport (EKCH).",
+    "description": "VATSIM Scandinavia invites you to **Vectors to Copenhagen** – an evening dedicated to structured, high-quality operations into Denmark's capital.\n\nFrom **18:00z to 21:00z**, enjoy three hours of full ATC coverage as you arrive at or depart from Copenhagen Airport (EKCH). Whether you're planning an early arrival for a smooth descent or a departure onwards to destinations across Europe, expect a busy and engaging airspace as traffic builds throughout the event.\n\nPilots are encouraged to come prepared: review your charts, plan for potential delays, and anticipate realistic sequencing and spacing. This event is designed to showcase coordinated ATC, high traffic volume, and professional VATSIM operations at one of Scandinavia's busiest hubs.\n\nWe look forward to welcoming you to the virtual skies over Copenhagen.\n\n**📚 Briefings, Charts & Resources**\nEverything you need to get started can be found below:\n[CHARTS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts) | [BRIEFINGS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings) | SCENERY: [FlyTampa ↗](https://www.flytampa.org/ekch.html) or [SimNord ↗](https://www.simnord.com/) | [ATC BOOKINGS ↗](https://vatsim-scandinavia.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDXNFP7B478ET2DVBPV2BSZE.png"
+  },
+  {
+    "id": 18670,
+    "type": "Event",
+    "name": "Turn Around Budapest",
+    "link": "https://my.vatsim.net/events/turn-around-budapest-243",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LHBP"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-23T18:00:00.000000Z",
+    "end_time": "2026-03-23T21:00:00.000000Z",
+    "short_description": "We kindly invite every pilot to Turn around Budapest on Mondays - a weekly event featuring Full ATC coverage over the Hungarian airspace.\n",
+    "description": "From 18z until 21z you can expect full coverage in the Hungarian airspace, including LHBP - Budapest, LHDC - Debrecen and LHSM - Sármellék/Hévíz-Balaton. In partnership with vWZZ, whose very first and one of the largest bases is Budapest Airport (LHBP).\nGrab a cup of tea or some snacks and plan for a great evening in the Budapest FIR.\n\n[Briefing Charts](https://vacchun.hu/for-pilots/)\n\n[Pilot briefing](https://vacchun.hu/assets/Pilot_Briefing_Budapest_Liszt_Ferenc_Airport.pdf) ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ4WMPYHNWE2088VW22E861M.jpg"
+  },
+  {
+    "id": 18542,
+    "type": "Event",
+    "name": "EDDN – Nürnberg Montag:",
+    "link": "https://my.vatsim.net/events/eddn-nuernberg-montag-272",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDN"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-23T18:30:00.000000Z",
+    "end_time": "2026-03-23T21:30:00.000000Z",
+    "short_description": "The week has just started for most of us so it's a good time to not over-do it and refresh ourselves right away with a nice evening online as our crew at Nuremberg, EDDN is waiting for you like every week.",
+    "description": "The week has just started for most of us so it's a good time to not over-do it and refresh ourselves right away with a nice evening online as our crew at Nuremberg, EDDN is waiting for you like every week. it's always a great mixture of mainly holiday-bound mid-range airliners, VFR traffic buzzing through the CTR, a bunch of cargo traffic and business as well as medical flights in smaller jets and props. Not to forget the regular military transports in larger airliners for the close-by Grafenwoehr training area. Pick up your charts, find an IFR route that suits you or just jump into your favorite flying lawnmower and explore the beautiful Franconian countryside with its tons of small airfields to choose from.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KH5YE07XCSF6TJT6RMKSHABE.png"
+  },
+  {
+    "id": 17578,
     "type": "Event",
     "name": "Düsseldorf Monday",
-    "link": "https://my.vatsim.net/events/duesseldorf-monday-161",
+    "link": "https://my.vatsim.net/events/duesseldorf-monday-212",
     "organisers": [
       {
         "region": "EMEA",
@@ -6844,17 +4688,219 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-03-31T18:00:00.000000Z",
-    "end_time": "2025-03-31T20:00:00.000000Z",
+    "start_time": "2026-03-23T19:00:00.000000Z",
+    "end_time": "2026-03-23T21:00:00.000000Z",
     "short_description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.",
-    "description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.\r\nRegardless if you want to explore the beautiful Rhineland or the Ruhr area or if you want to start a long haul to the other side of the globe - we are looking forward to seeing you!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/mQz3OQFwpOBVSZwE345UUJoOWmI7fwR3852OeRVG.png"
+    "description": "Off to Düsseldorf Monday! Every Monday, we staff the Düsseldorf airport from ground up into the thin air and you are kindly invited to pay us a visit.\nRegardless if you want to explore the beautiful Rhineland or the Ruhr area or if you want to start a long haul to the other side of the globe - we are looking forward to seeing you!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KAKG3N9PQYE2A5EJT1PFWMK4.png"
   },
   {
-    "id": 14061,
+    "id": 18622,
+    "type": "Event",
+    "name": "Dare The Valley",
+    "link": "https://my.vatsim.net/events/dare-the-valley",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "SAM",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      },
+      {
+        "region": "AMAS",
+        "division": "CAM",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "SKRG"
+      },
+      {
+        "icao": "MHTG"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "SKRG",
+        "arrival": "MHTG",
+        "route": "TEDO1B TEDON KUBEK UP790 TBG UA317 MGA UZ512 TALAG TALA1A "
+      }
+    ],
+    "start_time": "2026-03-23T19:00:00.000000Z",
+    "end_time": "2026-03-23T23:00:00.000000Z",
+    "short_description": "Join Dare the Valley on the VATSIM network and fly the challenging route from SKRG to MHTG (Toncontín – Tegucigalpa). Expect full ATC coverage, complex mountainous terrain, and one of the most iconic approaches in the region, hosted by VATCOL and VATCA.",
+    "description": "Get ready for Dare the Valley, an exciting and demanding event on VATSIM that will take you from SKRG – José María Córdova International Airport (Medellín) to the legendary MHTG – Toncontín International Airport (Tegucigalpa).\n\nFamous for its dramatic surroundings and technical approach, Toncontín provides a true test of precision, planning, and aircraft handling. You will depart from the high terrain of Colombia, cruise across the Caribbean region, and finish with the iconic visual maneuver into one of the most challenging airports in the network. From high-elevation departure performance at SKRG to the demanding arrival into Tegucigalpa, every phase of this flight will challenge your operational skills.\n\nExpect full top-to-bottom ATC coverage provided by VATCOL and VATCA, ensuring a seamless and highly immersive experience across multiple FIRs.\n\nWhether you are an experienced pilot looking for a serious challenge or aiming to build confidence in complex terrain operations, this event will deliver an unforgettable journey through the heart of Central America.\n\nSuggested Route:\nTEDO1B TEDON KUBEK UP790 TBG UA317 MGA UZ512 TALAG TALA1A ✈️",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHP68YVAX14QS6062C1EQEVT.png"
+  },
+  {
+    "id": 17864,
+    "type": "Event",
+    "name": "BERlin Tuesday",
+    "link": "https://my.vatsim.net/events/berlin-tuesday-152",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDB"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-24T18:30:00.000000Z",
+    "end_time": "2026-03-24T21:00:00.000000Z",
+    "short_description": "Every Tuesday 18:30z–21:00z, EDDB is fully staffed. Enjoy realistic flights—domestic, long-haul, IFR traffic—or VFR sightseeing over Berlin landmarks like Brandenburger Tor, Müggelsee & Spree. Experience the city’s vibe from takeoff to landing! ",
+    "description": "Berlin Weekly – Your Mission in the Capital! \n \nEvery Tuesday evening from 19:30 to 22:00 local time (18:30z–21:00z), the skies over Berlin come to life. During this time, Berlin Brandenburg Airport (EDDB) is fully staffed by controllers, transforming into the virtual hub of Germany’s capital. Whether it’s domestic hops, international long-haul departures, or busy arrival streams, Berlin offers a realistic, high-traffic experience with that unmistakable capital city vibe. \n \nFew places blend contrast like Berlin: from the wide-open landscapes of Brandenburg to the energy of the city center with iconic landmarks like the Brandenburg Gate, Alexanderplatz, and the Reichstag — every flight here becomes something special. While IFR pilots navigate the airport’s busy traffic and complex procedures, VFR flyers are treated to a stunning aerial tour: a low pass over the Victory Column, a sweeping turn over Müggelsee, or a golden-hour cruise along the shimmering River Spree. \n \nBerlin Weekly is your weekly invitation to experience the capital from a whole new angle. With full ATC coverage, dynamic procedures, challenging arrivals and departures, and a city that blends history, culture, and modern life — every Tuesday night brings the true Berlin atmosphere to your cockpit. From first clearance to final touchdown, discover what makes Berlin a destination worth flying, week after week.  ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KCTZQH83NYMA331Y9G5F8J8E.jpg"
+  },
+  {
+    "id": 18748,
+    "type": "Event",
+    "name": "Malpensa Nights",
+    "link": "https://my.vatsim.net/events/malpensa-nights-9",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LIMC"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-24T20:00:00.000000Z",
+    "end_time": "2026-03-24T22:00:00.000000Z",
+    "short_description": "Dear pilots, VATITA is welcoming you all to fly in or out of Milano Malpensa (LIMC) where we'll offer just the best of services from the top to the bottom. We'll see you there!",
+    "description": "Dear Pilots, **VATITA** is delighted to welcome you all to **Milano Malpensa** airport! Whether you're arriving in style with a cargo airplane or operating a renowned flag carrier, this iconic airport is ready for you.\n\nFrom departure clearances to smooth landings, we’re here to make your **experience exceptional**.\n\nFile your flight plans, and join us in **Milano Malpensa (LIMC)**. We’re waiting for you!\n\nPilotbriefing: [vats.im/it/LIMCBrief](https://cdn.vatita.net/Pilot%20briefings/Briefing%20LIMC_V2.pdf)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJNERS6960NQX7PNF5DFC0DH.png"
+  },
+  {
+    "id": 18761,
+    "type": "Event",
+    "name": "Tuesdays in Brazil - Final Leg",
+    "link": "https://my.vatsim.net/events/tuesdays-in-brazil-final-leg",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "BRZ",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "SBCY"
+      },
+      {
+        "icao": "SBBR"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "SBCY",
+        "arrival": "SBBR",
+        "route": "TORAB UZ8 MABMA UBSUS"
+      }
+    ],
+    "start_time": "2026-03-24T23:00:00.000000Z",
+    "end_time": "2026-03-25T01:00:00.000000Z",
+    "short_description": "Every journey has a final approach. Now, it’s time for the LAST LEG. From the heart of the Midwest to the nation’s capital, this flight marks the conclusion of an odyssey that crossed one of the largest countries on Earth.",
+    "description": "## FINAL LEG — CUIABÁ → BRASÍLIA\n\nAlmost one year ago, we started an ambitious mission: to connect the capitals of this vast and vibrant country through the skies. From south to north, coast to interior, runway after runway — we explored Brazil together.\n\n\n## Route\n**SBCY → SBBR**  \nCuiabá ➜ Brasília  \n\n🗓 **March 24th**  \n⏰ **23:00Z – 01:00Z**\n\nFrom the heart of the Midwest to the nation’s capital, this flight marks the conclusion of an odyssey that crossed one of the largest countries on Earth.\n\n\n## The Grand Finale\n\nDepart the warm plains of Mato Grosso and set course toward Brasília’s iconic skyline — where modernist architecture meets the political heart of Brazil.\nExpect full ATC coverage, a busy frequency, and a celebratory atmosphere worthy of the Tour’s legacy.\n\n## Tour Rush Badge — Final Chance\n\nIf you participated in the **[Tour Rush](https://vatcareer.com.br/mission/759/)**, this is your moment.\n\nComplete the final leg and secure your exclusive **Tuesdays in Brazil Tour Badge** at:\n\n🔗 **[vatcareer.com.br](https://vatcareer.com.br/mission/759/)**\n\nProof that you flew Brazil from end to end.\n\nLet’s finish this the way we started it — together.\n\nSee you on frequency for the final call.\n\nCleared direct Brasília.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJPJWPT2W3BYN75Y651TBQGT.png"
+  },
+  {
+    "id": 18485,
+    "type": "Event",
+    "name": "Kosice Wednesday",
+    "link": "https://my.vatsim.net/events/kosice-wednesday-38",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LZKZ"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-25T18:00:00.000000Z",
+    "end_time": "2026-03-25T21:00:00.000000Z",
+    "short_description": "vACC Slovak Republic invites you to an our Weekly Košice Wednesday, From 18 to 21 UTC. You can look forward to full ATC coverage at Košice (LZKZ).",
+    "description": "**vACC Slovak Republic** invites you to an our **Weekly Košice Wednesday**, **From 18 to 21 UTC**. You can look forward to **full ATC coverage at Košice (LZKZ)**.\n\n-Airline Partner [Sw Virtual](http://sw-virtual.eu/)\n\n-[For sceneries and charts, visit](http://vacc-slovakia.sk/) \n\nSee you there!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGNB8PYJE6ZEVX9M1QKJDVPR.png"
+  },
+  {
+    "id": 18109,
+    "type": "Event",
+    "name": "Czech Online Day",
+    "link": "https://my.vatsim.net/events/czech-online-day-229",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LKPR"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-25T18:00:00.000000Z",
+    "end_time": "2026-03-25T21:00:00.000000Z",
+    "short_description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC. You can look forward to full ATC coverage at Prague (LKPR).",
+    "description": "VACC Czech Republic invites you to our weekly Czech Online Day, taking place every Wednesday from 18 to 21 UTC. You can look forward to full ATC coverage at Prague (LKPR).\n\nMake sure to check our pilot briefing for LKPR: vats.im/lkpr",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KE4GJNZ7DK1KRK9JTZT9T342.png"
+  },
+  {
+    "id": 18665,
+    "type": "Event",
+    "name": "vACC Austria Weekly Wednesday",
+    "link": "https://my.vatsim.net/events/vacc-austria-weekly-wednesday-242",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LOWW"
+      },
+      {
+        "icao": "LOWI"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-25T18:30:00.000000Z",
+    "end_time": "2026-03-25T21:30:00.000000Z",
+    "short_description": "Enjoy extended full ATC coverage across Austria during our Weekly Wednesday!",
+    "description": "Enjoy extended full ATC coverage across Austria during our Weekly Wednesday. Fly into our major hubs Vienna (LOWW) and Innsbruck (LOWI) or explore the country’s regional airports: all supported by professional ATC service, including CPDLC and PDC where available.\n\nFrom short regional hops to complex alpine approaches, enjoy three hours of high-quality ATC service bringing Austrian airspace to life!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ3N80W2MSAAKV5PQWB3YJ0T.png"
+  },
+  {
+    "id": 18489,
     "type": "Event",
     "name": "Cologne Wednesday",
-    "link": "https://my.vatsim.net/events/cologne-wednesday-62",
+    "link": "https://my.vatsim.net/events/cologne-wednesday-113",
     "organisers": [
       {
         "region": "EMEA",
@@ -6869,107 +4915,48 @@ export const vatsimExampleEvents = [
       }
     ],
     "routes": [],
-    "start_time": "2025-04-02T18:00:00.000000Z",
-    "end_time": "2025-04-02T20:00:00.000000Z",
-    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland.",
-    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \r\nEnjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. \r\nHowever, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\r\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/8wBP6rTWLSEdLKcu68PdxdtlEFupTQ0HyoDhMWfn.png"
+    "start_time": "2026-03-25T19:00:00.000000Z",
+    "end_time": "2026-03-25T21:00:00.000000Z",
+    "short_description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! \nEnjoy the beautiful scenery and the Rhineland.",
+    "description": "Hello dear Cologne enthusiasts! Every Wednesday, we collectively make the airport of the Rhine metropolis shake, and we're delighted that you're supporting us in doing so! Enjoy the beautiful scenery and the Rhineland. The surrounding areas invite you to explore after takeoff. However, Cologne-Bonn Airport is also one of the largest cargo hubs in Europe, so you'll get your fill of airliners as well.\n\nOn Wednesdays, our colleagues in Munich also have their weekly event and invite you to join. So, there are plenty of opportunities to celebrate the midweek mountain!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGPDFN6F1NSYBSEX4EJH137A.png"
   },
   {
-    "id": 13834,
+    "id": 18690,
     "type": "Event",
-    "name": "Baltic Jam",
-    "link": "https://my.vatsim.net/events/baltic-jam-16",
+    "name": "Montréal Wednesdays! / Mercredis Montréal!",
+    "link": "https://my.vatsim.net/events/montreal-wednesdays-mercredis-montreal-83",
     "organisers": [
       {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      },
-      {
-        "region": "EMEA",
-        "division": "RUS",
+        "region": "AMAS",
+        "division": "CAN",
         "subdivision": null,
         "organised_by_vatsim": false
       }
     ],
     "airports": [
       {
-        "icao": "EVRA"
+        "icao": "CYUL"
       },
       {
-        "icao": "EETN"
+        "icao": "CYOW"
       },
       {
-        "icao": "EYVI"
-      },
-      {
-        "icao": "UMKK"
+        "icao": "CYQB"
       }
     ],
     "routes": [],
-    "start_time": "2025-04-04T17:00:00.000000Z",
-    "end_time": "2025-04-04T20:00:00.000000Z",
-    "short_description": "EETT, EYVL, UMKK and EVRR FIR invite you to join in on the fun of the Baltic Jam return! We are staffing up the Baltic Region for you to enjoy some ATC service.",
-    "description": "The absolute classic – **Baltic Jam** is back online! Both seasoned members that remember earlier editions of this event and newcomers are welcome to experience professional ATC in the 4 Baltic FIRs! Riga, Tallinn, Vilnius, and Kaliningrad are waiting for you! The **Baltic Jam** is hosted every 1st Friday of the month. Fly under any flight rules in and out of **EVRR, EETT, EYVL, or UMKK FIR**, all of which will be staffed top-down and join the **Baltic Jam**!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/mIJMU9pgvwI7GE6sfzc7m6BwJlBSq9bnFnIN6fAr.png"
+    "start_time": "2026-03-25T23:00:00.000000Z",
+    "end_time": "2026-03-26T02:00:00.000000Z",
+    "short_description": "Montréal Wednesdays! Each week, come experience enhanced ATC coverage in the Montréal FIR, from 19:00L-22:00L (23:00Z-02:00Z). Looking forward to seeing many of you then!",
+    "description": "# **Montréal Wednesdays!**\nEach week, come experience enhanced ATC coverage in the Montréal FIR, from **19:00L - 22:00L (23:00Z - 02:00Z)**.\n\nLooking forward to seeing many of you then!\n\n---\n\n# **Mercredis Montréal!**\nChaque semaine, venez profiter d'une couverture ATC accrue dans la FIR de Montréal, de **19:00L - 22:00L (23:00Z - 02:00Z)**.\n\nAu plaisir de vous y voir en grand nombre!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ60QQSSHN115TNVYXY2BZ7R.png"
   },
   {
-    "id": 13876,
+    "id": 18650,
     "type": "Event",
-    "name": "Istanbul Online",
-    "link": "https://my.vatsim.net/events/istanbul-online-43",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LTFM"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-04-04T17:00:00.000000Z",
-    "end_time": "2025-04-04T20:00:00.000000Z",
-    "short_description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays \"Istanbul Online | LTFM\" event on 04 April 2025, Friday, between 17-20z.",
-    "description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays *\"Istanbul Online | LTFM\"* event on *04 April 2025, Friday, between 17-20z.* Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!\r\n\r\n\r\n*Sceneries, Charts and Briefings*\r\nIstanbul Airport (LTFM): [https://wiki.vatsim.tr/wiki/Istanbul_Airport](http://wiki.vatsim.tr/wiki/Istanbul_Airport)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/GzO2AHQ76OOvqSB5rsjfeNhAOvPRcgiVn0deCtZ3.jpg"
-  },
-  {
-    "id": 14076,
-    "type": "Event",
-    "name": "Riga Friday Fun",
-    "link": "https://my.vatsim.net/events/riga-friday-fun-97",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "EVRA"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-04-04T17:00:00.000000Z",
-    "end_time": "2025-04-04T21:00:00.000000Z",
-    "short_description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! Every Friday from 1700z till 2100z Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week!",
-    "description": "Don't know what to do on a Friday evening? Take a trip to the Baltics and visit Rīga - the heart of the Baltic region! **Every Friday from 1700z till 2100z** Latvia vACC hosts the famous Rīga Friday Fun which is a perfect way to relax at the end of the week! Rīga FIR will be staffed top-down and will warmly welcome all pilots both in the capital and on minor airfields!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/0l6EgevjBBusIPrRIUItWNdUw432dPHzbqTdJ9SB.png"
-  },
-  {
-    "id": 13145,
-    "type": "Event",
-    "name": "Sun 'N Fun 2025",
-    "link": "https://my.vatsim.net/events/sun-n-fun-2025",
+    "name": "Indy Showers, Terre Haute Flowers",
+    "link": "https://my.vatsim.net/events/indy-showers-terre-haute-flowers",
     "organisers": [
       {
         "region": "AMAS",
@@ -6980,92 +4967,28 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "KLAL"
+        "icao": "KHUF"
+      },
+      {
+        "icao": "KIND"
+      },
+      {
+        "icao": "KBMG"
       }
     ],
     "routes": [],
-    "start_time": "2025-04-06T23:00:00.000000Z",
-    "end_time": "2025-04-07T01:00:00.000000Z",
-    "short_description": "Get ready for one of the biggest fly-ins in the US! Join us at Lakeland Linder International Airport for SUN 'n FUN 2025, happening on April 6th from 2200z to 0100z (6 PM - 9 PM ET). We can’t wait to see your wing rocks—so aim for the dot and show us your best landing!",
-    "description": "Get ready for one of the biggest fly-ins in the US! Join us at Lakeland Linder International Airport for SUN 'n FUN 2025, happening on April 6th from 2200z to 0100z (6 PM - 9 PM ET). We can’t wait to see your wing rocks—so aim for the dot and show us your best landing!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/bnQfa61zEHIo9Gy5b5F6QrryTu9po6RAHQ6PxuA0.png"
+    "start_time": "2026-03-25T23:00:00.000000Z",
+    "end_time": "2026-03-26T03:00:00.000000Z",
+    "short_description": "Brave the weather for a Wednesday night run to Bloomington in your favorite bug smasher, bring the PJ to Terre Haute to visit the big Menards, or haul the boxes off of Indy.",
+    "description": "\nIt's officially spring in the Hooser state. Brave the weather for a Wednesday night run to Bloomington in your favorite bug smasher, bring the PJ to Terre Haute to visit the big Menards, or haul the boxes off of Indy. Regardless of what you do we're going to have a fun time in the corn fields.\n\nWednesday March 25th, 2026\n2300-0300 zulu | 1900-2300 east | 1800-2200 central\nFeatured Airports: IND, HUF, BMG\n\nJoin the Indy Center community: discord.indy.center",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHZ5BZKSYWA1WXDP5CYDK85N.png"
   },
   {
-    "id": 13877,
+    "id": 18630,
     "type": "Event",
-    "name": "Istanbul Online",
-    "link": "https://my.vatsim.net/events/istanbul-online-44",
+    "name": "Cleared to LED",
+    "link": "https://my.vatsim.net/events/cleared-to-led-42",
     "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      }
-    ],
-    "airports": [
-      {
-        "icao": "LTFM"
-      }
-    ],
-    "routes": [],
-    "start_time": "2025-04-18T17:00:00.000000Z",
-    "end_time": "2025-04-18T20:00:00.000000Z",
-    "short_description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays \"Istanbul Online | LTFM\" event on 18 April 2025, Friday, between 17-20z.",
-    "description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays *\"Istanbul Online | LTFM\"* event on *18 April 2025, Friday, between 17-20z.* Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!\r\n\r\n\r\n*Sceneries, Charts and Briefings*\r\nIstanbul Airport (LTFM): [https://wiki.vatsim.tr/wiki/Istanbul_Airport](http://wiki.vatsim.tr/wiki/Istanbul_Airport)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/5YcmcVmaTNJO8lcnG4sg9E0gx3NzMjlkseAzN2Ea.jpg"
-  },
-  {
-    "id": 13483,
-    "type": "Event",
-    "name": "VATSIM First Wings",
-    "link": "https://my.vatsim.net/events/vatsim-first-wings-42",
-    "organisers": [
-      {
-        "region": null,
-        "division": null,
-        "subdivision": null,
-        "organised_by_vatsim": true
-      }
-    ],
-    "airports": [
-      {
-        "icao": "VVCR"
-      },
-      {
-        "icao": "WBKK"
-      }
-    ],
-    "routes": [
-      {
-        "departure": "WBKK",
-        "arrival": "VVCR",
-        "route": "M768 DAGAG DCT PTH W2 ANKIN"
-      },
-      {
-        "departure": "VVCR",
-        "arrival": "WBKK",
-        "route": "BANKE W15 VETOM DCT ELSAS M768 ASISU Y446 ADLEX"
-      }
-    ],
-    "start_time": "2025-04-19T12:00:00.000000Z",
-    "end_time": "2025-04-19T16:00:00.000000Z",
-    "short_description": "Have you made a VATSIM account, but feel intimidated every time you try to speak on the frequency? Or have you yet to make an account in fear that you haven't got what it takes yet? Then this is the event for you!",
-    "description": "Have you made a VATSIM account, but feel intimidated every time you try to speak on the frequency? Or have you yet to make an account in fear that you haven't got what it takes yet? Then this is the event for you!\r\n\r\nAt busy airports, or events, it can be a little tricky to learn and get used to the pace. To help overcome that VATSIM created the First Wings events, dedicated to helping pilots get used to the phraseology, the procedures, and what is expected of them.\r\n\r\nThis episode of First Wings will connect two of Southeast Asia's most scenic destinations: Kota Kinabalu, Malaysia, and Cam Ranh, Vietnam! Fly between the vibrant city of Kota Kinabalu and  sandy shores of Cam Ranh soar across the azure expanse of the South China Sea. Depart from both airports from 1200z-1400z and securing your slot is very recommended to ensure less delay and flawless experience. **Note: Both VVCR and WBKK does not support A380 operation, do not bring A380s into this event (VATSIM Code of Conduct B8b) **\r\n\r\nBoth before and during the event experienced and patient controllers and pilots will be on the VATSIM Discord to help answer any questions you have. You may join the discord through https://community.vatsim.net/. If you do not use Discord, VATSIM Supervisors will be on hand during the events, and can at any time be reached via a .wallop.\r\n\r\nThese events will from now on be held on a regular basis, with one edition occurring on the second weekend of each month. To allow everyone to participate, regardless of their timezone, the location of the event rotates every month, passing through all corners of the World. Event booking period starts from 12 April 2025, 1200z until 18 April 2025, 1600z. To book your slot, visit [here](https://booking.vatsim.net/vatsim-first-wings-southeast-asia-2/bookings)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/XRD48VBIVaigTW0XUTfAK2xgmrskmCBuAezn5EC0.png"
-  },
-  {
-    "id": 13835,
-    "type": "Event",
-    "name": "Baltic Jam",
-    "link": "https://my.vatsim.net/events/baltic-jam-17",
-    "organisers": [
-      {
-        "region": "EMEA",
-        "division": "EUD",
-        "subdivision": null,
-        "organised_by_vatsim": false
-      },
       {
         "region": "EMEA",
         "division": "RUS",
@@ -7075,30 +4998,21 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "EVRA"
-      },
-      {
-        "icao": "UMKK"
-      },
-      {
-        "icao": "EETN"
-      },
-      {
-        "icao": "EYVI"
+        "icao": "ULLI"
       }
     ],
     "routes": [],
-    "start_time": "2025-05-02T17:00:00.000000Z",
-    "end_time": "2025-05-02T20:00:00.000000Z",
-    "short_description": "EETT, EYVL, UMKK and EVRR FIR invite you to join in on the fun of the Baltic Jam return! We are staffing up the Baltic Region for you to enjoy some ATC service.",
-    "description": "The absolute classic – **Baltic Jam** is back online! Both seasoned members that remember earlier editions of this event and newcomers are welcome to experience professional ATC in the 4 Baltic FIRs! Riga, Tallinn, Vilnius, and Kaliningrad are waiting for you! The **Baltic Jam** is hosted every 1st Friday of the month. Fly under any flight rules in and out of **EVRR, EETT, EYVL, or UMKK FIR**, all of which will be staffed top-down and join the **Baltic Jam**!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/c7OLb94lZ2vpOziHO1ujOW2t1SYE6vCZCoJVToIG.png"
+    "start_time": "2026-03-26T16:00:00.000000Z",
+    "end_time": "2026-03-26T20:00:00.000000Z",
+    "short_description": "Pulkovo online day",
+    "description": "Have you ever heard about the northern capital of Russia?\n\nLocated at 59º57’ North, Saint Petersburg shares its latitude with Oslo in Norway, the southern tip of Greenland and Seward in Alaska. With over 5.5 million inhabitants, it is the largest city this far north. Climatically the city is influenced by both the cold continental tundra of Russia to the east and the balancing effect of the Baltic Sea to the west. The confluence of these two forces creates a humid continental climate of short, warm, humid summers and long, cold winters.\n\nGet your favorite aircraft ready to experience the busy airspace of Saint Petersburg! Enjoy professional ATC service provided top-down at Pulkovo Airport (ULLI/LED) every even Thursday of the month from 16 to 20 UTC.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHSMDJGR54TKDJSCBSW3N2AS.png"
   },
   {
-    "id": 13878,
+    "id": 18304,
     "type": "Event",
-    "name": "Istanbul Online",
-    "link": "https://my.vatsim.net/events/istanbul-online-45",
+    "name": "Welcome to HEL",
+    "link": "https://my.vatsim.net/events/welcome-to-hel-182",
     "organisers": [
       {
         "region": "EMEA",
@@ -7109,58 +5023,503 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "LTFM"
+        "icao": "EFHK"
       }
     ],
     "routes": [],
-    "start_time": "2025-05-02T17:00:00.000000Z",
-    "end_time": "2025-05-02T20:00:00.000000Z",
-    "short_description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays \"Istanbul Online | LTFM\" event on 02 May 2025, Friday, between 17-20z.",
-    "description": "Dear Members,\r\n\r\n\r\nTRvACC is inviting you to their Biweekly Fridays *\"Istanbul Online | LTFM\"* event on *02 May 2025, Friday, between 17-20z.* Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!\r\n\r\n\r\n*Sceneries, Charts and Briefings*\r\nIstanbul Airport (LTFM): [https://wiki.vatsim.tr/wiki/Istanbul_Airport](http://wiki.vatsim.tr/wiki/Istanbul_Airport)",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/G7sp-blue-300GSzxX7WwqB4OZIV18BtKNBWGiFYVMCuUckg.jpg"
+    "start_time": "2026-03-26T18:00:00.000000Z",
+    "end_time": "2026-03-26T21:00:00.000000Z",
+    "short_description": "VATSIM Scandinavia and Finland invite you to enjoy our weekly event, Welcome to HEL. Helsinki Airport will be fully staffed by our air traffic controllers every Thursday 1800z-2100z.",
+    "description": "VATSIM Scandinavia and Finland invite you to enjoy our weekly event: Welcome to HEL. Helsinki Airport will be fully staffed by our air traffic controllers every Thursday from 1800z to 2100z.\n\nA rapidly growing team of controllers is looking forward to guiding you to Helsinki Airport (EFHK). Helsinki Control will also provide top-down service throughout Finnish airspace. We guarantee professional, flexible, and friendly service across Finland.\n\nSee you on Thursday!\n\n[Briefing](https://wiki.vatsim-scandinavia.org/books/finnish-airports-charts/chapter/efhk-helsinki) | [Charts](http://chartfox.org/EFHK)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KFAZHEHRJXFBAHFBS7H7BNC7.jpg"
   },
   {
-    "id": 13501,
+    "id": 18754,
     "type": "Event",
-    "name": "FNO Come to Brasil!",
-    "link": "https://my.vatsim.net/events/fno-come-to-brasil",
+    "name": "Leipzig Thursday",
+    "link": "https://my.vatsim.net/events/leipzig-thursday-3",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDP"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-26T18:30:00.000000Z",
+    "end_time": "2026-03-26T21:30:00.000000Z",
+    "short_description": "Join us on our Leipzig Thursday from 1830z to 2130z as we staff Leipzig/ Halle Airport (EDDP). Whether you're hauling freight or flying passengers, both IFR and VFR traffic are warmly welcomed on the frequency!",
+    "description": "The week is almost over, but there’s one highlight you shouldn't miss before the weekend:\nLeipzig Thursday! Home to some of Europe's most legendary cargo planes.\n\nAs we do every Thursday, our crew will be staffing the DHL Cargo Hub in the Free State of Saxony.\nJoin us in your favorite freighter, or visit our passenger terminal in an airliner.\nBoth IFR and VFR traffic are more than welcome!\n\nCome say hello and let’s make Germany's second-largest cargo hub glow tonight.\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJNJED4JBK7QJK690SQECG29.png"
+  },
+  {
+    "id": 18051,
+    "type": "Event",
+    "name": "Direct to Regionals - Billund & Aalborg",
+    "link": "https://my.vatsim.net/events/direct-to-regionals-billund-aalborg-53",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EKBI"
+      },
+      {
+        "icao": "EKYT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-26T18:30:00.000000Z",
+    "end_time": "2026-03-26T21:00:00.000000Z",
+    "short_description": "Pilots, ready for your next adventure? Join us on VATSIM as we turn our focus to Denmark's regional gateways: Billund Airport (EKBI) and Aalborg Airport (EKYT).",
+    "description": "Pilots, ready for your next adventure? Join us on VATSIM as we turn our focus to Denmark's regional gateways: Billund Airport (EKBI) and Aalborg Airport (EKYT).\n\nWhether you're a seasoned virtual aviator or just starting out, this is the perfect opportunity to explore Danish airspace in a relaxed yet professional environment. Expect full ATC coverage to, from, and between our two major regional airports, offering smooth operations and engaging traffic flows throughout the evening.\n\nSo file your flight plan, review your METARs, and join us for a weekly evening of regional aviation over Denmark. Let's fill the skies and give Denmark's regional airports the attention they deserve.\n\n**📚 Briefings, Charts & Resources**\nEverything you need to get started can be found below:\n[CHARTS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/page/airport-charts) | [BRIEFINGS ↗](https://wiki.vatsim-scandinavia.org/books/danish-airports-charts/chapter/airport-briefings) | [ATC BOOKINGS ↗](https://vatsim-scandinavia.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDXP4C2VQZRGNWHM9WW79RRQ.png"
+  },
+  {
+    "id": 17856,
+    "type": "Event",
+    "name": "HAMburg Thursday",
+    "link": "https://my.vatsim.net/events/hamburg-thursday-131",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDH"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-26T18:30:00.000000Z",
+    "end_time": "2026-03-26T21:00:00.000000Z",
+    "short_description": "Every Thursday 18:30–21:00z, Hamburg comes alive with full ATC, busy skies & Hanseatic calm. Whether IFR, VFR or holiday charter — Hamburg is your Gateway to the World! ",
+    "description": "Hamburg Weekly – Your Thursday on VATSIM \n\nEvery Thursday from 19:30 to 22:00 local time (18:30z–21:00z), it’s time to say “Welcome” or “Farewell” at Hamburg Airport (EDDH)! For this special evening, Hamburg goes all out — with full ATC coverage and a bustling airport environment that’s sure to excite every VATSIM pilot. \n\nWhether you’re arriving from Munich, Frankfurt, or Copenhagen, touching down with a regional jet over the Elbe, or departing southbound on a holiday charter, Hamburg is always busy — and that’s exactly what makes it so appealing. Expect dense traffic, professional ATC, and that signature Hanseatic calm — all while staying sharp and in control. \n\nBut Hamburg is more than just an airport — it’s the Gateway to the World. With views of the harbor cranes, the Elbphilharmonie, and the Alster River, the airspace around Hamburg offers plenty of variety — ideal for all types of IFR operations, but also perfect for scenic VFR flights over the city. \n\nSo grab your charts, fuel up, and set your course — whether you're heading to Hamburg or launching out into the world. \n\nThursdays are Hamburg days! ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KCTZ7T84JYA4S27475AF8DZN.jpg"
+  },
+  {
+    "id": 18195,
+    "type": "Event",
+    "name": "Steel City Surge",
+    "link": "https://my.vatsim.net/events/steel-city-surge",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KPIT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-26T23:00:00.000000Z",
+    "end_time": "2026-03-27T02:00:00.000000Z",
+    "short_description": "Join the Cleveland ARTCC as we bring the Steel City to life.",
+    "description": "Join the Cleveland ARTCC as we bring the Steel City to life. From the city that produced steel for iconic landmarks like the Golden Gate Bridge and the Empire State Building, ZOB controllers will be lighting up the skies with full coverage. Hop in your favorite aircraft and come see all the Steel City has to offer. \n\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGG0B8W4JA9KDJYWMQVX5PPQ.png"
+  },
+  {
+    "id": 18699,
+    "type": "Event",
+    "name": "Visit Mexico",
+    "link": "https://my.vatsim.net/events/visit-mexico-126",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "MCO",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MMMX"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-27T01:30:00.000000Z",
+    "end_time": "2026-03-27T04:00:00.000000Z",
+    "short_description": "Join Visit Mexico City! Mexico airport (MMMX) will be fully staffed every Thursday from 19:30 - 22:00 CST / Friday 01:30 - 04:00 UTC. Everyone welcome! Hosted by VATMEX.",
+    "description": "Each week, we extend a warm invitation for you to Visit Mexico! Every Thursday, Mexico City International Airport (MMMX) comes alive with full ATC coverage. Whether you prefer the realism of a bustling departure or the excitement of navigating a complex approach through challenging terrain, this experience promises to be nothing short of extraordinary. Everyone is not just invited but warmly welcomed!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ66BRFRM1JDWH7H7JTSAF59.jpg"
+  },
+  {
+    "id": 18175,
+    "type": "Event",
+    "name": "Acropolis Nights",
+    "link": "https://my.vatsim.net/events/acropolis-nights-82",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LGAV"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-27T17:00:00.000000Z",
+    "end_time": "2026-03-27T20:00:00.000000Z",
+    "short_description": "🌙 Acropolis Nights – Season 3! Every Friday 1700–2000z, Athens (LGAV) comes alive with full ATC, busy skies, and flights from across Europe and beyond. Are you ready to feel the magic and experience the thrill of Greece’s vibrant virtual skies once again ? See you in the air!",
+    "description": "🌙 Acropolis Nights – Season 3 You asked for it and we delivered! After two successful seasons, Acropolis Nights is back for its third year - bigger, smoother, livelier and spicier than ever bringing pilots from across the globe into the vibrant heart of Greece every Friday evening.\n\nAthens is calling once again!\n\nEvery Friday between 1700z and 2000z, the spotlight shines on Athens International Airport (LGAV) as we bring you three hours of continuous full ATC coverage and the unmistakable energy of the Greek skies, guided by our controllers.\n\n✈ What to Expect\n\n• Full ATC coverage at LGAV and surrounding airspace, staffed by our experienced Greek controllers. • A welcoming yet challenging traffic flow- perfect for both seasoned pilots and those looking to sharpen their skills. • Short hops from nearby countries (Italy, Turkey, Cyprus, Balkans) or within Greece and longer flights from central or northern Europe - both highly encouraged. • The Friday evening slot, making it the perfect start to your weekend of virtual flying.\n\n📍 Event Details:\n\n• Airport: Athens International Airport (LGAV) • Time: Every Friday from 1700z – 2000z\n\nWhether you’re flying in on a regional turboprop, departing on a flagship airliner, or simply looking for some busy airspace, Acropolis Nights offers the perfect setting to enjoy the thrill of virtual aviation.\n\n✈ File your plan, bring your callsign, tune your radios and join us for a Friday night over Athens - where history, culture, and aviation meet in the virtual skies.\n\n#AcropolisNights #AcropolisNights_Season3 #VATSIM #FlyLGAV #HvACC # HellenicVACC #LGGG #FlyGreece #VirtualAthens #GreekSkies",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KED18AKXTA33Z34290KMC8VX.jpg"
+  },
+  {
+    "id": 18732,
+    "type": "Event",
+    "name": "Frankfurt Friday",
+    "link": "https://my.vatsim.net/events/frankfurt-friday-208",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDF"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-27T19:00:00.000000Z",
+    "end_time": "2026-03-27T21:00:00.000000Z",
+    "short_description": "Frankfurt is calling! Every second Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights.",
+    "description": "Frankfurt is calling! Every second Friday, we open the gates of Frankfurt Airport and warmly invite you to start the weekend with us at lofty heights. Whether you want to explore the picturesque landscapes of the Rhine-Main area or embark on an international flight – Frankfurt Friday is your ticket to the world of aviation. Frankfurt Airport is not only an international transportation hub but also an impressive starting point for VFR and IFR flights. Experience the fascination of flying over vast fields, picturesque rivers, and the vibrant metropolis of Frankfurt.\n\nBriefing: https://vats.im/eddf\nCharts: https://chartfox.org/eddf",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJKA2NH51HXMQBQNPGVJESW0.png"
+  },
+  {
+    "id": 18718,
+    "type": "Event",
+    "name": "Texas Triangle FNO",
+    "link": "https://my.vatsim.net/events/texas-triangle-fno",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KDFW"
+      },
+      {
+        "icao": "KDAL"
+      },
+      {
+        "icao": "KSAT"
+      },
+      {
+        "icao": "KIAH"
+      },
+      {
+        "icao": "KAUS"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-27T23:00:00.000000Z",
+    "end_time": "2026-03-28T03:00:00.000000Z",
+    "short_description": "This historic route has been flown time and time again, but never with staffing and realism like this! We put our own spin on it, and have included some new airports to the mix. Join ZHU and ZFW as we put our own twist on the iconic Texas Triangle.",
+    "description": "This historic route has been flown time and time again, but never with staffing and realism like this! We put our own spin on it, and have included some new airports to the mix. Join ZHU and ZFW as we staff KDAL, KDFW, KIAH, KSAT, and KAUS for our twist on the iconic Texas Triangle!\n\nKDAL, KDFW, KIAH, KSAT, and KAUS\nMarch 27th, 2026\n2300z-0300z",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJES09BF62ZXSMQZPR0E271Y.png"
+  },
+  {
+    "id": 18656,
+    "type": "Event",
+    "name": "Vienna Overload",
+    "link": "https://my.vatsim.net/events/vienna-overload-4",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LOWW"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-28T09:00:00.000000Z",
+    "end_time": "2026-03-28T21:00:00.000000Z",
+    "short_description": "Get ready for Vienna Overload! On March 28th 2026, from 09:00 to 21:00 UTC, we will once again light up the skies above Vienna.",
+    "description": "Get ready for Vienna Overload! On March 28th 2026, from 09:00 to 21:00 UTC, we will once again light up the skies above Vienna.\n\nAs every year, our controller team will gather in Salzburg to provide professional and first-class service together on-site.\nPush Vienna to its limits and make the frequencies glow!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ10QBRT0WF5MSFS0YN27GHS.jpg"
+  },
+  {
+    "id": 18760,
+    "type": "Event",
+    "name": "Rio - São Paulo - Airbridge",
+    "link": "https://my.vatsim.net/events/rio-sao-paulo-airbridge",
     "organisers": [
       {
         "region": "AMAS",
         "division": "BRZ",
         "subdivision": null,
         "organised_by_vatsim": false
-      },
-      {
-        "region": "AMAS",
-        "division": "USA",
-        "subdivision": null,
-        "organised_by_vatsim": false
       }
     ],
     "airports": [
       {
-        "icao": "SBGR"
+        "icao": "SBSP"
       },
       {
-        "icao": "SBBR"
+        "icao": "SBRJ"
+      },
+      {
+        "icao": "SBGR"
       },
       {
         "icao": "SBGL"
       }
     ],
-    "routes": [],
-    "start_time": "2025-05-09T22:00:00.000000Z",
-    "end_time": "2025-05-10T02:00:00.000000Z",
-    "short_description": "On May 9, 2025, get ready for a special edition of VATUSA's Friday Night Ops as we take you to the skies of Brazil with VATBRZ!",
-    "description": "On **May 9, 2025**, get ready for a special edition of VATUSA's **Friday Night Ops** as we take you to the skies of Brazil with VATBRZ! \r\n\r\nFrom **2200z to 0200z**, fly in and out of three iconic Brazilian airports:\r\n\r\n**Rio de Janeiro - Galeão (SBGL)**: Soak in the sights of the famous Christ the Redeemer and Sugarloaf Mountain as you approach the stunning coastline.\r\n**São Paulo - Guarulhos (SBGR)**: Navigate the busiest airport in Brazil, serving the bustling metropolis of São Paulo.\r\n**Brasília (SBBR)**: Discover the capital of Brazil, with its unique modernist architecture and well-organized airspace.\r\n\r\nPrepare for excellent ATC coverage from VATBRZ’s controllers and immerse yourself in Brazilian aviation. Don’t miss this chance to “Come to Brasil” and see what these incredible airports have to offer!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/IWj16d3i6va10A5EVa0X4ZOQl6E9sPLdYDxkyIX7.png"
+    "routes": [
+      {
+        "departure": "SBSP",
+        "arrival": "SBRJ",
+        "route": "NIBRU UZ171 KEVUN"
+      },
+      {
+        "departure": "SBRJ",
+        "arrival": "SBSP",
+        "route": "NAXOP UZ45 IBDAL"
+      },
+      {
+        "departure": "SBGR",
+        "arrival": "SBRJ",
+        "route": "NIBRU UZ171 KEVUN"
+      },
+      {
+        "departure": "SBSP",
+        "arrival": "SBGL",
+        "route": "UREMI UZ42 VUREP"
+      },
+      {
+        "departure": "SBRJ",
+        "arrival": "SBGR",
+        "route": "ESORU UZ10 EDMUS"
+      },
+      {
+        "departure": "SBGL",
+        "arrival": "SBSP",
+        "route": "NAXOP UZ45 IBDAL"
+      }
+    ],
+    "start_time": "2026-03-28T19:00:00.000000Z",
+    "end_time": "2026-03-28T21:30:00.000000Z",
+    "short_description": "Engines roar all day, and frequencies never sleep.  \nWelcome to the busiest airbridge in the Southern Hemisphere. \nQuick turnarounds. Constant departures. Continuous arrivals.  \nA living corridor between two giants.",
+    "description": "On **March 28th | 19:00Z – 21:30Z**, VATBRZ invites you to take part in the legendary shuttle between **São Paulo and Rio de Janeiro** — a route where precision meets pressure and skyline meets sea.\n\n\n## The Route\n**São Paulo ⇄ Rio de Janeiro**\n\nFrom the endless concrete jungle, threading your descent between towers and avenues…  \nTo the breathtaking arrival over Guanabara Bay, with Sugarloaf standing guard as you line up for one of the most scenic approaches in the world.\n\nUrban intensity or postcard perfection — you choose your runway.\n\nExpect a fully staffed airspace from clearance to shutdown.  \nHigh density traffic. Tight sequencing. Professional phraseology.  \n\nThis is the real bridge.\n\n## Log Your Flight\n\nAfter parking at the gate, don’t forget to report your flight at:\n\n🔗 **[vatcareer.com.br](vatcareer.com.br)**\n\nTrack your progress, earn XP and VATCoins. Build your career. Dominate the bridge.\n\nPower up. Tune in.  \nCross the skyline.\n\nThe São Paulo – Rio Airbridge awaits.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJPJA9AA109F5ZDEK9KN6TT1.png"
   },
   {
-    "id": 13764,
+    "id": 18647,
     "type": "Event",
-    "name": "Indy Center \"Race\" Day",
-    "link": "https://my.vatsim.net/events/indy-center-race-day",
+    "name": "Freight Frenzy",
+    "link": "https://my.vatsim.net/events/freight-frenzy",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAN",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "CYWG"
+      },
+      {
+        "icao": "CYXE"
+      },
+      {
+        "icao": "CYQR"
+      },
+      {
+        "icao": "CYQT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-29T00:00:00.000000Z",
+    "end_time": "2026-03-29T03:00:00.000000Z",
+    "short_description": "Pack your suitcase, grab your coffee and get set for the evening cargo run! Winnipeg will be staffed up from 0000Z to 0300Z on March 29th for the departure or arrival of all your important online purchases!\n\nWe'll see you all then!",
+    "description": "Pack your suitcase, grab your coffee and get set for the evening cargo run! Winnipeg will be staffed up from 0000Z to 0300Z on March 29th for the departure or arrival of all your important online purchases!\n\nWe'll see you all then!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHXXVH9CNNVYFWD9ENMB9JV4.jpg"
+  },
+  {
+    "id": 18738,
+    "type": "Event",
+    "name": "Speed Run! Tauranga",
+    "link": "https://my.vatsim.net/events/speed-run-tauranga",
+    "organisers": [
+      {
+        "region": "APAC",
+        "division": "NZ",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "NZTG"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "NZTG",
+        "arrival": "NZAA",
+        "route": "DODKU"
+      },
+      {
+        "departure": "NZTG",
+        "arrival": "NZWN",
+        "route": "GOBUK H310 RO Y640 CHUTE Y780 TARUA H364 PM V252 DOGAD"
+      },
+      {
+        "departure": "NZTG",
+        "arrival": "NZCH",
+        "route": "GOBUK H310 RO Y640 CHUTE Y780 ABTOL Y226 GURBO Y804 ATBUB H159 MESIX"
+      },
+      {
+        "departure": "NZAA",
+        "arrival": "NZTG",
+        "route": "TULMI H436 URBUX"
+      },
+      {
+        "departure": "NZWN",
+        "arrival": "NZTG",
+        "route": "KAPTI Y273 DAGOM Y715 ARETI Y539 PARRA Y505 OROPI"
+      },
+      {
+        "departure": "NZCH",
+        "arrival": "NZTG",
+        "route": "ODOWD Y819 AGSOP Y737 GOPRO H482 KAPTI Y273 DAGOM Y715 ARETI Y539 PARRA Y505 OROPI"
+      }
+    ],
+    "start_time": "2026-03-29T06:00:00.000000Z",
+    "end_time": "2026-03-29T08:30:00.000000Z",
+    "short_description": "Join us tonight as we explore Tauranga in New Zealands Bay of Plenty!. ",
+    "description": "Hello Pilots and Controllers!\n\nJoin us for March's 'non-normal' Christchurch Control event. This week the show heads to Tauranga in a Speed Run! form. For those un-aware, this event is designed to try and get as much traffic in and out of Tauranga in the 2 and a half hours the event is on. With only one runway, one taxiway, and a small apron, this event will test both our controllers sequencing and offer pilots the chance to try expediting or even a go-around if they're too close.\n\n\nWe can't wait to see you in Tauranga at the end of the month, see you then!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJKHEPJTE2MGFCBTWDSPGZX9.jpg"
+  },
+  {
+    "id": 18695,
+    "type": "Event",
+    "name": "Visit Cancun",
+    "link": "https://my.vatsim.net/events/visit-cancun-52",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "MCO",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MMUN"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-29T19:00:00.000000Z",
+    "end_time": "2026-03-29T22:00:00.000000Z",
+    "short_description": "Join Visit Cancun! Cancun airport (MMUN) will be fully staffed every Sunday at 13:00 CST / 19:00 UTC. Everyone welcome! Hosted by VATMEX.",
+    "description": "Every week, we extend a warm invitation for you to Visit Cancun! Every Sunday, Cancún International Airport (MMUN) comes alive with full ATC coverage. Whether you prefer the thrill of a busy departure over turquoise waters or the excitement of navigating an approach surrounded by the stunning Caribbean coastline, this experience promises to be nothing short of extraordinary. Everyone is not just invited but warmly welcomed!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ661GYEQ886N2382HECA31D.jpg"
+  },
+  {
+    "id": 18676,
+    "type": "Event",
+    "name": "Havana Sunday Service",
+    "link": "https://my.vatsim.net/events/havana-sunday-service-234",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAR",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MUHA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-29T19:00:00.000000Z",
+    "end_time": "2026-03-29T22:00:00.000000Z",
+    "short_description": "Havana Sunday Service",
+    "description": "Every Sunday between 19:00Z and 22:00Z, don’t miss the SUNDAY SERVICE, where there will be ATC coverage in Havana’s airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ5EPJMCF29G6QBHD453ZVQ8.png"
+  },
+  {
+    "id": 18266,
+    "type": "Event",
+    "name": "West Coast Weekends",
+    "link": "https://my.vatsim.net/events/west-coast-weekends-88",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAN",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "CYVR"
+      },
+      {
+        "icao": "CYYJ"
+      },
+      {
+        "icao": "CYXX"
+      },
+      {
+        "icao": "CYLW"
+      },
+      {
+        "icao": "CYXS"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-29T20:00:00.000000Z",
+    "end_time": "2026-03-29T23:00:00.000000Z",
+    "short_description": "Joins us over the West Coast for Vancouver FIR's event every Sunday from 1300 to 1600 local (2000z-2300z)! Expect local staffing at Vancouver Int'l (CYVR) as well as enroute staffing over the FIR and at local airports.",
+    "description": "Joins us over the West Coast for Vancouver FIR's event every Sunday from 1300 to 1600 local (2000z-2300z)! Expect local staffing at Vancouver Int'l (CYVR) as well as enroute staffing over the FIR and at local airports.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KF28JY920BW5RTQYQHJYQ9H4.png"
+  },
+  {
+    "id": 18637,
+    "type": "Event",
+    "name": "Battle Of The Forts",
+    "link": "https://my.vatsim.net/events/battle-of-the-forts-2",
     "organisers": [
       {
         "region": "AMAS",
@@ -7171,48 +5530,1336 @@ export const vatsimExampleEvents = [
     ],
     "airports": [
       {
-        "icao": "KIND"
+        "icao": "KRSW"
       },
       {
-        "icao": "KSDF"
+        "icao": "KMIA"
       }
     ],
     "routes": [],
-    "start_time": "2025-05-18T00:00:00.000000Z",
-    "end_time": "2025-05-18T04:00:00.000000Z",
-    "short_description": "Get ready for an electrifying event like no other as Indy Center hosts the Indy Center Race Day, a thrilling crossover between two of the most iconic events in motorsports and horse racing – the Indy 500 and the Kentucky Derby!",
-    "description": "Get ready for an electrifying event like no other as Indy Center hosts the Indy Center Race Day, a thrilling crossover between two of the most iconic events in motorsports and horse racing – the Indy 500 and the Kentucky Derby! This unforgettable day will showcase the high-speed excitement of the Indy 500 alongside the elegance and tradition of the Kentucky Derby, all while celebrating the aviation hubs of Louisville's KSDF and Indianapolis' KIND airports.\r\n\r\nExpect a fusion of roaring engines, fast-paced action, and the classic spectacle of thoroughbred racing, all brought to life in a unique venue that combines the best of both worlds.\r\n\r\nMark your calendars for a day of fun, excitement, and unforgettable moments – only at Indy Center Race Day!\r\n\r\nFeat Fields: KSDF | KIND\r\nTime: 7-11PM ET",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/164fETum2c7PENQhuOxRO7zEgDuQuLqlDocLCYv9.png"
+    "start_time": "2026-03-29T23:00:00.000000Z",
+    "end_time": "2026-03-30T03:00:00.000000Z",
+    "short_description": "Battle Of The Forts is a high-traffic VATSIM showdown on Sunday, March 15th where pilots choose between Southwest Florida International Airport and Fort Lauderdale-Hollywood International Airport and battle for traffic dominance across the Miami ARTCC airspace.",
+    "description": "South Florida goes head-to-head as pilots choose their side in the ultimate showdown between Southwest Florida International Airport and Fort Lauderdale-Hollywood International Airport.\n\nFly into Fort Myers or Fort Lauderdale and compete for traffic dominance as Miami ARTCC staffs both airports top to bottom. Expect heavy arrivals, rapid departures, and nonstop action across the ZMA airspace.\n\nDate/Time (Zulu): Sunday, March 15th, 2026, 2300Z-0300Z Date/Time (Eastern): Sunday, March 15th, 2026, 1900L-2300L Event Airport: KRSW, KFLL",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHW7YJ4WSRZ11Q6PP6HS3VPT.png"
   },
   {
-    "id": 13976,
+    "id": 18671,
     "type": "Event",
-    "name": "The Rainbow Nation FNO",
-    "link": "https://my.vatsim.net/events/the-rainbow-nation-fno",
+    "name": "Turn Around Budapest",
+    "link": "https://my.vatsim.net/events/turn-around-budapest-244",
     "organisers": [
       {
         "region": "EMEA",
-        "division": "SSA",
+        "division": "EUD",
         "subdivision": null,
         "organised_by_vatsim": false
       }
     ],
     "airports": [
       {
-        "icao": "FACT"
-      },
-      {
-        "icao": "FALE"
-      },
-      {
-        "icao": "FAOR"
+        "icao": "LHBP"
       }
     ],
     "routes": [],
-    "start_time": "2025-06-20T21:00:00.000000Z",
-    "end_time": "2025-06-21T01:00:00.000000Z",
-    "short_description": "Welcome to the Rainbow Nation FNO, held by VATSSA in collaboration with VATUSA. Experience the beauty and magic of South Africa, filled with diversity, a rich culture and the stunning landscapes.",
-    "description": "**Time to bring the FNO down to Africa!**\r\n\r\nWelcome to the Rainbow Nation FNO, held by VATSSA in collaboration with VATUSA. Experience the beauty and magic of South Africa, filled with diversity, a rich culture and the stunning landscapes, ranging from the Table Mountain in Cape Town, all the way out east to the Kruger National Park, or across the coast into Durban, the options are endless!\r\n\r\nWith full ATC across the South African region for 4 hours, this is an event you don't want to miss! We'll be welcoming you into O.R. Tambo, Cape Town and Durban King Shaka. Make sure to come along for the ride! We'll be waiting for you on the 20th June, between 2100z and 0100z!",
-    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/7DiDLTuk2h25GPGN6pYkF8aaoMwlLVereWdsnV13.png"
+    "start_time": "2026-03-30T17:00:00.000000Z",
+    "end_time": "2026-03-30T20:00:00.000000Z",
+    "short_description": "We kindly invite every pilot to Turn around Budapest on Mondays - a weekly event featuring Full ATC coverage over the Hungarian airspace.\n",
+    "description": "From 17z until 20z you can expect full coverage in the Hungarian airspace, including LHBP - Budapest, LHDC - Debrecen and LHSM - Sármellék/Hévíz-Balaton. In partnership with vWZZ, whose very first and one of the largest bases is Budapest Airport (LHBP).\nGrab a cup of tea or some snacks and plan for a great evening in the Budapest FIR.\n\n[Briefing Charts](https://vacchun.hu/for-pilots/)\n\n[Pilot briefing](https://vacchun.hu/assets/Pilot_Briefing_Budapest_Liszt_Ferenc_Airport.pdf)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ4WRFQJ89ZAT6MW4R7VA9YK.jpg"
+  },
+  {
+    "id": 18474,
+    "type": "Event",
+    "name": "BVA Facility Showcase: Manchester",
+    "link": "https://my.vatsim.net/events/bva-facility-showcase-manchester",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KMHT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-30T23:00:00.000000Z",
+    "end_time": "2026-03-31T02:00:00.000000Z",
+    "short_description": "BVA's Facility Showcase gives pilots the opportunity to experience one of our minor airports.",
+    "description": "BVA's Facility Showcase gives pilots the opportunity to experience one of our minor airports. Local and overlying air traffic controllers will be providing service for those looking to explore the area, practice instrument approaches, arrive from afar, or just remain in the pattern. With a single focus-airport, this is the perfect opportunity to experience being sequenced at a busier airport with both IFR and VFR arrivals.\n\nThis week's event features the controlled airport of Manchester Boston Regional Airport (**KMHT**).\n\n**March 30, 2026 1900-2200ET** {*30 March 2026 2300-0200Z*}\n\n> \"Strategically situated in the heart of New England, Manchester-Boston Regional Airport is located less than fifty miles north of Boston, Massachusetts and less than an hour’s drive from the region’s most popular ski areas, scenic seacoast beaches and peaceful lakefront resorts. MHT is the premier aviation gateway for the region.\" - flymanchester.com",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGJNF0PKWSTBVDVXCKHJJR0D.png"
+  },
+  {
+    "id": 18565,
+    "type": "Event",
+    "name": "Monday Night at Metro",
+    "link": "https://my.vatsim.net/events/monday-night-at-metro-3",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KDTW"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-30T23:00:00.000000Z",
+    "end_time": "2026-03-31T02:00:00.000000Z",
+    "short_description": "Join us at Detroit Metropolitan Wayne County Airport (KDTW), one of the Midwest’s premier international gateways and a major hub for Delta Air Lines.",
+    "description": "Join us at Detroit Metropolitan Wayne County Airport (KDTW), one of the Midwest’s premier international gateways and a major hub for Delta Air Lines, featuring six runways designed for high-volume operations. Located within Cleveland Center (ZOB) airspace, DTW offers a perfect mix of heavy international departures, busy domestic connections, regional jet traffic, and cargo operations. ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KH9VNGXGXCTC3VNS90H76JKY.png"
+  },
+  {
+    "id": 18384,
+    "type": "Event",
+    "name": "Tunis Tuesday",
+    "link": "https://my.vatsim.net/events/tunis-tuesday-14",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "MENA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "DTTA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-31T18:00:00.000000Z",
+    "end_time": "2026-03-31T21:00:00.000000Z",
+    "short_description": "Full ATC coverage every second Tuesday from 18z-21z.\nDepart from Tunis, enjoy scenic routes, and experience North African skies at their best.",
+    "description": "Every second Tuesday, the skies above Tunisia open up for an evening of **full ATC service** from **18z** to **21z**. This is your chance to experience the unique charm of **North African aviation**, where the Mediterranean meets the Sahara.\n\n\nDepart from **Tunis** and head across the Mediterranean to Europe, or enjoy a scenic VFR flight along **Tunisia’s** golden coastline. Whether you’re planning an international hop, a regional connection, or just a relaxed circuit, **Tunis** is the perfect starting point.\n\n\nOur controllers are ready to guide you through every clearance, every handoff, and every approach making sure your flight is as smooth as the **Tunisian skies.**\n\n\nSo file your flight plan, Get the new [GSX Profile](https://flightsim.to/file/98429/dtta-gsx-profile-prealsoft), tune in, and let Tunis Tuesday take your flying to new horizons.\n\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KFX1E4ZGGZZWTMDQYQSMKTQY.png"
+  },
+  {
+    "id": 18672,
+    "type": "Event",
+    "name": "Vatita Regional Rush: Milano Edition",
+    "link": "https://my.vatsim.net/events/vatita-regional-rush-milano-edition-3",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LIMF"
+      },
+      {
+        "icao": "LIMJ"
+      },
+      {
+        "icao": "LIPX"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-03-31T19:00:00.000000Z",
+    "end_time": "2026-03-31T21:00:00.000000Z",
+    "short_description": "Join VATITA Regional Rush on the 31st of March, 19-21z, with full ATC at LIMF, LIMJ and LIPX. Short hops, scenic routes, and busy skies await - experience the busy airspace of Milano like never before!",
+    "description": "The Regional Rush continues — welcome back to Milano Edition! On the **31st of March, 19-21z**, fly with full ATC at **LIMF (Torino)**, **LIMJ (Genova)** and **LIPX (Verona)**. Navigate the busy airspace into Torino's or Verona's urban gateways, or tackle the approach into Genova, the gateway to the Ligurian sea. Whether in a turboprop, regional jet, narrow-body, or business jet, experience short rotations, dense airspace, and the unique challenge of a busy event. A perfect evening for sharpening your skills and enjoying the vibrant atmosphere of a lively **Italian FIR**.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ5BX96NZRH5XJBMQCBQ901B.png"
+  },
+  {
+    "id": 18751,
+    "type": "Event",
+    "name": "Munich Wednesday",
+    "link": "https://my.vatsim.net/events/munich-wednesday-3",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-01T17:30:00.000000Z",
+    "end_time": "2026-04-01T20:30:00.000000Z",
+    "short_description": "Welcome to our Munich Wednesday. Every Wednesday from 1730z to 2030z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!",
+    "description": "Welcome to our Munich Wednesday. Every Wednesday from 1730z to 2030z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!\n\nPilot Briefing: https://knowledgebase.vatsim-germany.org/books/airports-munchen-fir-edmm/chapter/eddm-munchen",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJNG0EPE2X9DWN0QD29NW5TX.png"
+  },
+  {
+    "id": 17702,
+    "type": "Event",
+    "name": "Central Mississippi Crossfire",
+    "link": "https://my.vatsim.net/events/central-mississippi-crossfire",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KJAN"
+      },
+      {
+        "icao": "KMEI"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-02T23:00:00.000000Z",
+    "end_time": "2026-04-03T02:00:00.000000Z",
+    "short_description": "Join the virtual Memphis ARTCC for an evening of musical escape in the heart of Jackson or the rich art presence that Meridian has to offer. Whether you will enjoy a musical delight in Jackson or a stunning performance in Meridian, there are options for everyone!",
+    "description": "Join the virtual Memphis ARTCC for an evening of musical escape in the heart of Jackson or the rich art presence that Meridian has to offer. Whether you will enjoy a musical delight in Jackson or a stunning performance in Meridian, there are options for everyone!\n\n\n**Event Field**: KJAN, KMEI\n\n**Time & Date**: April 2nd, 2026, 6-9 PM Central (2300-0200z)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ8H2D7B323WACCND9PYH74P.png"
+  },
+  {
+    "id": 17953,
+    "type": "Event",
+    "name": "Paris By Night",
+    "link": "https://my.vatsim.net/events/paris-by-night-48",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LFPG"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-03T18:30:00.000000Z",
+    "end_time": "2026-04-03T21:00:00.000000Z",
+    "short_description": "On Friday 3rd of January, you are welcome in Paris ! Come fly from/to Paris Charles de Gaulle (LFPG) from 1830z to 21z.",
+    "description": "On Friday 3rd of January, you are welcome in Paris ! Come fly from/to Paris Charles de Gaulle (LFPG) from 1830z to 21z. Experience Paris Charles de Gaulle at its busiest, with fully ATC coverage ! Come and experience multiple frequencies changes, parallel approaches in one of the busiest airports in the world !",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KD8DQDP3VAN5GSP0JE5263TK.jpg"
+  },
+  {
+    "id": 18666,
+    "type": "Event",
+    "name": "Cross Coast Operation",
+    "link": "https://my.vatsim.net/events/cross-coast-operation",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "SAM",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "SKCL"
+      },
+      {
+        "icao": "SKRG"
+      },
+      {
+        "icao": "SVMC"
+      },
+      {
+        "icao": "SVMG"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "SKRG",
+        "arrival": "SVMC",
+        "route": "DIPR1C DIPRA UW26 CUC UW1 ENPUT UW567 STB W1 BOBAT BOBAT1"
+      },
+      {
+        "departure": "SVMC",
+        "arrival": "SKRG",
+        "route": "ASIBA1 BOBAT W1 STB A567 CUC G431 EJA W26 DIPRA DIPR3B"
+      },
+      {
+        "departure": "SKRG",
+        "arrival": "SVMG",
+        "route": "DIPR1C DIPRA UW26 CUC UW34 LFA UW8 BRM UW40 PBL UW52 GATUG UA550 MIQ UW19 CHALO EKONU"
+      },
+      {
+        "departure": "SVMG",
+        "arrival": "SKRG",
+        "route": "ESPEP SARNI A561 CBC MASPU SUBMA CUC UW26 DIPRA DIPR3B"
+      },
+      {
+        "departure": "SKCL",
+        "arrival": "SVMC",
+        "route": "ULQ1K ULQ UW1 ENPUT UW567 STB W1 BOBAT BOBAT1"
+      },
+      {
+        "departure": "SVMC",
+        "arrival": "SKCL",
+        "route": "ASIBA1 BOBAT EJA ULQ ULQ2G"
+      },
+      {
+        "departure": "SKCL",
+        "arrival": "SVMG",
+        "route": "ULQ1K ULQ UW1 CUC UW34 LFA UW8 BRM UW40 PBL UW52 MIQ UW19 CHALO EKONU"
+      },
+      {
+        "departure": "SVMG",
+        "arrival": "SKCL",
+        "route": "ESPEP SARNI VUDOS UP410 CBC UP671 IMBAT UP533 PBL UW40 BRM UW8 LFA UW34 CUC UW1 PIE UW9 ZIP UW20 BOG GIR UN776 OREGA OREG2C"
+      }
+    ],
+    "start_time": "2026-04-04T20:00:00.000000Z",
+    "end_time": "2026-04-05T00:00:00.000000Z",
+    "short_description": "Cross Coast Operation is a fully bidirectional event connecting SKCL, SKRG, SVMG, and SVMC.\n\nFly in any direction and between any of the four aerodromes with full ATC coverage.\n\n📅 April 4th\n⏰ 2000z – 0000z\n\nMountains, coastlines, and busy skies await. See you on frequency.",
+    "description": "Get ready for an unforgettable cross-border experience in Cross Coast Operation, a special event connecting Colombia and Venezuela through four dynamic coastal destinations.\n\nThis is a fully bidirectional event, meaning you can fly in either direction and between any of the four featured aerodromes: SKCL, SKRG, SVMG, and SVMC. Create your own routing, operate short hops, or combine sectors — the airspace is yours to explore.\n\nEnjoy full ATC coverage during a four-hour window packed with realistic traffic flow, challenging terrain, coastal approaches, and professional-level coordination. Whether you’re crossing borders or flying domestically within either country, expect busy frequencies and an immersive simulation environment.\n\nTo help with your planning, here are some suggested routes:\n\nSKRG – SVMC\nDIPR1C DIPRA UW26 CUC UW1 ENPUT UW567 STB W1 BOBAT BOBAT1\n\nSKRG – SVMG\nDIPR1C DIPRA UW26 CUC UW34 LFA UW8 BRM UW40 PBL UW52 GATUG UA550 MIQ UW19 CHALO EKONU\n\nSVMG – SKRG\nESPEP SARNI A561 CBC MASPU SUBMA CUC UW26 DIPRA DIPR3B\n\nSVMC – SKRG\nASIBA1 BOBAT W1 STB A567 CUC G431 EJA W26 DIPRA DIPR3B\n\nSKCL – SVMC\nULQ1K ULQ UW1 ENPUT UW567 STB W1 BOBAT BOBAT1\n\nSVMC – SKCL\nASIBA1 BOBAT EJA ULQ ULQ2G\n\nSKCL – SVMG\nULQ1K ULQ UW1 CUC UW34 LFA UW8 BRM UW40 PBL UW52 MIQ UW19 CHALO EKONU\n\nSVMG – SKCL\nESPEP SARNI VUDOS UP410 CBC UP671 IMBAT UP533 PBL UW40 BRM UW8 LFA UW34 CUC UW1 PIE UW9 ZIP UW20 BOG GIR UN776 OREGA OREG2C\n\n📅 April 4th\n⏰ 2000z – 0000z\n\nPlan smart, brief well, and we’ll see you on frequency.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ49Y6NSYM8CZZETC16X6KPK.png"
+  },
+  {
+    "id": 18686,
+    "type": "Event",
+    "name": "HONK VI: The Real Honkwives of Boston Approach",
+    "link": "https://my.vatsim.net/events/honk-vi-the-real-honkwives-of-boston-approach",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KBOS"
+      },
+      {
+        "icao": "KACK"
+      },
+      {
+        "icao": "KASH"
+      },
+      {
+        "icao": "KBED"
+      },
+      {
+        "icao": "KBVY"
+      },
+      {
+        "icao": "KFMH"
+      },
+      {
+        "icao": "KHYA"
+      },
+      {
+        "icao": "KLWM"
+      },
+      {
+        "icao": "KMHT"
+      },
+      {
+        "icao": "KOWD"
+      },
+      {
+        "icao": "KPSM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-04T23:00:00.000000Z",
+    "end_time": "2026-04-05T03:00:00.000000Z",
+    "short_description": "Get ready to spill the tea because the sixth chaotic chapter of the legendary HONK series is here!",
+    "description": "Get ready to spill the tea because the sixth chaotic chapter of the legendary HONK series is here!\nBoston Virtual ARTCC invites you to join us on **Saturday, April 4th**, from **7:00 PM to 11:00 PM Eastern Time (2300–0300 UTC)**.\n\nAfter five honk-tastic adventures parodying blockbuster movie titles with our favorite aggressive Canadian goose, the bird is back and **drama** has landed in New England airspace. This time, it's **HONK VI: The Real Housewives of Boston Approach** — where the skies are filled with more shade, side-eyes, and \"You cannot sit with us\" vibes than a Logan International arrival rush.\n\nThis event will feature full staffing of **Boston Consolidated TRACON (A90)** airspace, providing pilots with realistic operations across the region. Controllers will cover the entire A90 TRACON and all towered airports including:\n\n**KBOS** – Boston Logan International (expect significant delays and heavy traffic)\n**KACK** – Nantucket Memorial\n**KASH** – Boire Field (Nashua)\n**KBED** – Laurence G. Hanscom Field\n**KBVY** – Beverly Regional\n**KFMH** – Cape Cod Coast Guard Air Station (Falmouth)\n**KHYA** – Cape Cod Gateway (Hyannis)\n**KLWM** - Lawrence Municipal\n**KMHT** – Manchester-Boston Regional\n**KOWD** – Norwood Memorial\n**KPSM** – Portsmouth International at Pease\n\n**Pilots are encouraged to consider satellite airports to avoid extended holds and delays into KBOS, while enjoying detailed approach and departure services.**\n\nConnect to VATSIM during the event window for full ATC coverage and a busy, realistic New England flying experience.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ600EQV6F93PER1JSNW1ZCD.png"
+  },
+  {
+    "id": 18677,
+    "type": "Event",
+    "name": "Havana Sunday Service",
+    "link": "https://my.vatsim.net/events/havana-sunday-service-235",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAR",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MUHA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-05T19:00:00.000000Z",
+    "end_time": "2026-04-05T22:00:00.000000Z",
+    "short_description": "Havana Sunday Service",
+    "description": "Every Sunday between 19:00Z and 22:00Z, don’t miss the SUNDAY SERVICE, where there will be ATC coverage in Havana’s airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ5ES2HG9S2RVEVF12213F49.png"
+  },
+  {
+    "id": 18752,
+    "type": "Event",
+    "name": "Munich Wednesday",
+    "link": "https://my.vatsim.net/events/munich-wednesday-4",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "EDDM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-08T17:30:00.000000Z",
+    "end_time": "2026-04-08T20:30:00.000000Z",
+    "short_description": "Welcome to our Munich Wednesday. Every Wednesday from 1730z to 2030z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!",
+    "description": "Welcome to our Munich Wednesday. Every Wednesday from 1730z to 2030z, all pilots are cordially invited to the Munich Airport (EDDM) with experienced controllers who will guide you safely through the Munich airspace. Whether IFR or VFR, everyone is welcome!\n\nPilot Briefing: https://knowledgebase.vatsim-germany.org/books/airports-munchen-fir-edmm/chapter/eddm-munchen",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJNG2SZV3KQBV652PWH7BCKJ.png"
+  },
+  {
+    "id": 18740,
+    "type": "Event",
+    "name": "The Masters Above Augusta",
+    "link": "https://my.vatsim.net/events/the-masters-above-augusta",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KAGS"
+      },
+      {
+        "icao": "KDNL"
+      },
+      {
+        "icao": "KAIK"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-09T23:00:00.000000Z",
+    "end_time": "2026-04-10T03:00:00.000000Z",
+    "short_description": "Join vZTL as we celebrate the most prestigious golf tournament that has been a yearly occurrence since 1934! In addition to AGS, enjoy temporary staffing at DNL and AIK.",
+    "description": "As The Masters tees off today in Augusta, join vZTL as we celebrate the most prestigious golf tournament that has been a yearly occurrence since 1934. In order to facilitate the exponential demand in business jet traffic, temporary towers are put in place to alleviate the traffic load placed on AGS. ***Enjoy temporary staffing at DNL and AIK*** as they open to help offload traffic levels from Augusta. From props to jets, bring your general aviation aircraft to have a great time with joining The Masters Above Augusta!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJM2QEH0RMH6TT33B75GNJP5.png"
+  },
+  {
+    "id": 18003,
+    "type": "Event",
+    "name": "Istanbul Online",
+    "link": "https://my.vatsim.net/events/istanbul-online-67",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LTFM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-10T17:00:00.000000Z",
+    "end_time": "2026-04-10T19:00:00.000000Z",
+    "short_description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 10th April, Friday, between 17-19z. ",
+    "description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 10th April, Friday, between 17-19z. Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!\n\nSceneries, Charts and Briefings Istanbul Airport (LTFM): https://wiki.vatsim.tr/wiki/Istanbul_Airport",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDRAA7ECN7WT53HGYABM9DZ7.png"
+  },
+  {
+    "id": 18449,
+    "type": "Event",
+    "name": "Kingdom Connection",
+    "link": "https://my.vatsim.net/events/kingdom-connection",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "MENA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "OERK"
+      },
+      {
+        "icao": "OJAI"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "OERK",
+        "arrival": "OJAI",
+        "route": "IVONU GAS G662 HIL R23 ODBUL Q163 GENEX"
+      }
+    ],
+    "start_time": "2026-04-11T15:00:00.000000Z",
+    "end_time": "2026-04-11T20:00:00.000000Z",
+    "short_description": "Depart from King Khalid International Airport (OERK) and chart a course northbound across regional skies to Queen Alia International Airport (OJAI). Enjoy a well-traveled corridor connecting Saudi Arabia’s capital with the heart of Jordan.",
+    "description": "**The Saudi Arabian and Jordan vACCs proudly present \"Kingdom Connection\"**\n\nA distinguished event highlighting regional partnership, shared history, and seamless air connectivity between neighboring kingdoms.\nExperience full ATC coverage, professional coordination, and realistic cross-border operations as you connect Saudi Arabia and Jordan.\n\nDepart from **King Khalid International Airport (OERK)** between 1500z–1700z, and fly northwest to **Queen Alia International Airport (OJAI)** with arrivals from 1700z–2000z on Saturday, 11th of April 2026. Expect a high-quality operational environment with structured traffic flows and immersive ATC service throughout the flight.\n\n*Join us for Kingdom Connection, where cooperation and horizons unite across the skies.*",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGATXD3RR9TDDYYDHRBK6YMM.png"
+  },
+  {
+    "id": 18678,
+    "type": "Event",
+    "name": "Havana Sunday Service",
+    "link": "https://my.vatsim.net/events/havana-sunday-service-236",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAR",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MUHA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-12T19:00:00.000000Z",
+    "end_time": "2026-04-12T22:00:00.000000Z",
+    "short_description": "Havana Sunday Service",
+    "description": "Every Sunday between 19:00Z and 22:00Z, don’t miss the SUNDAY SERVICE, where there will be ATC coverage in Havana’s airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ5ETGXBZXMBF0T1TF3XTX8K.png"
+  },
+  {
+    "id": 17954,
+    "type": "Event",
+    "name": "Paris By Night",
+    "link": "https://my.vatsim.net/events/paris-by-night-49",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LFPG"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-17T18:30:00.000000Z",
+    "end_time": "2026-04-17T21:00:00.000000Z",
+    "short_description": "On Friday 17th of January, you are welcome in Paris ! Come fly from/to Paris Charles de Gaulle (LFPG) from 1830z to 21z.",
+    "description": "On Friday 17th of January, you are welcome in Paris ! Come fly from/to Paris Charles de Gaulle (LFPG) from 1830z to 21z. Experience Paris Charles de Gaulle at its busiest, with fully ATC coverage ! Come and experience multiple frequencies changes, parallel approaches in one of the busiest airports in the world !",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KD8DS6B44TRCHQN511X1M6GT.jpg"
+  },
+  {
+    "id": 18508,
+    "type": "Event",
+    "name": "Boxed In FNO",
+    "link": "https://my.vatsim.net/events/boxed-in-fno",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KSLC"
+      },
+      {
+        "icao": "KOAK"
+      },
+      {
+        "icao": "KPDX"
+      },
+      {
+        "icao": "KBFI"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-17T23:00:00.000000Z",
+    "end_time": "2026-04-18T03:00:00.000000Z",
+    "short_description": "Expect full ATC coverage, heavy regional traffic, and constant coordination as pilots are boxed in between the West’s busiest corridors. File smart, fly sharp, and see if you can make it out of the box.",
+    "description": "Get ready for tight airspace and nonstop action as Salt Lake City (KSLC), Oakland (KOAK), Portland (KPDX), and Boeing Field International (KBFI) lock the skies down. Expect full ATC coverage, heavy regional traffic, and constant coordination as pilots are boxed in between the West’s busiest corridors. File smart, fly sharp, and see if you can make it out of the box. \n\n**Airports:** KSLC, KOAK, KPDX, KBFI \n**Date:** April 17th 2300z-0300z // April 17th 1700-2100 MDT",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGVE5503G8DNAAMBRV7BV8CN.png"
+  },
+  {
+    "id": 18644,
+    "type": "Event",
+    "name": "Night Ops Costa Edition",
+    "link": "https://my.vatsim.net/events/night-ops-costa-edition",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "SAM",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "SKRG"
+      },
+      {
+        "icao": "SKBQ"
+      },
+      {
+        "icao": "SKSM"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "SKRG",
+        "arrival": "SKBQ",
+        "route": "BIVI1B BIVIG UW3 SERVO LOLUD LOLU1A"
+      },
+      {
+        "departure": "SKRG",
+        "arrival": "SKSM",
+        "route": "BIVI1A BIVIG UW3 MGN DARNI DARNI1C"
+      }
+    ],
+    "start_time": "2026-04-17T23:59:00.000000Z",
+    "end_time": "2026-04-18T03:00:00.000000Z",
+    "short_description": "VATCOL presents Night Ops – Costa Edition Colombia, a realistic night-time flight event connecting SKRG, SKBQ, and SKSM. Pilots will experience immersive operations across Colombia’s Caribbean region with full ATC coverage, challenging procedures, and a vibrant VATSIM atmosphere.",
+    "description": "Join VATCOL for Night Ops – Costa Edition Colombia, an exciting night flight event designed to showcase the beauty and operational complexity of Colombia’s northern airspace. This edition features routes between SKRG (Medellín), SKBQ (Barranquilla), and SKSM (Santa Marta), offering pilots a unique combination of mountainous departures, coastal approaches, and stunning nighttime scenery.\n\nParticipants can expect professional and continuous ATC services, realistic traffic flow, and a fully coordinated environment that enhances immersion for both IFR and VFR operations. Whether you are a seasoned virtual pilot or looking to build experience in controlled airspace, this event delivers an authentic airline-style experience with detailed procedures, real-world routing, and the warmth of the Colombian aviation community.\n\nSuggested routes:\n\nSKRG → SKBQ: BIVI1B BIVIG UW3 SERVO LOLUD LOLU1A\n\nSKRG → SKSM: BIVI1A BIVIG UW3 MGN DARNI DARNI1C\n\nPrepare your aircraft, review the charts, and get ready to fly the Colombian Caribbean like never before—under the lights of Night Ops. ✈️🌙",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHXMCRNQVJZ4QYB4C7FV76E4.png"
+  },
+  {
+    "id": 18600,
+    "type": "Event",
+    "name": "Red Wings Rampage",
+    "link": "https://my.vatsim.net/events/red-wings-rampage",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KDTW"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-18T23:00:00.000000Z",
+    "end_time": "2026-04-19T03:00:00.000000Z",
+    "short_description": "Join the Cleveland ARTCC as we light Detroit in red for some Saturday Night Ops!",
+    "description": "Join the Cleveland ARTCC as we light Detroit in red for some Saturday Night Ops! Detroit Metropolitan Wayne County Airport (DTW) will be fully staffed as pilots descend upon Motor City. Whether you’re skating in from across the country or making quick regional hops, expect top-notch service and a lively atmosphere celebrating one of hockey’s most iconic franchises.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHHKFHG1DF14S21W5DG2TGB3.png"
+  },
+  {
+    "id": 18679,
+    "type": "Event",
+    "name": "Havana Sunday Service",
+    "link": "https://my.vatsim.net/events/havana-sunday-service-237",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAR",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MUHA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-19T19:00:00.000000Z",
+    "end_time": "2026-04-19T22:00:00.000000Z",
+    "short_description": "Havana Sunday Service",
+    "description": "Every Sunday between 19:00Z and 22:00Z, don’t miss the SUNDAY SERVICE, where there will be ATC coverage in Havana’s airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ5EW9FG328X04HCJF0YWH73.png"
+  },
+  {
+    "id": 18680,
+    "type": "Event",
+    "name": "Havana Sunday Service",
+    "link": "https://my.vatsim.net/events/havana-sunday-service-238",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAR",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MUHA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-26T19:00:00.000000Z",
+    "end_time": "2026-04-26T22:00:00.000000Z",
+    "short_description": "Havana Sunday Service",
+    "description": "Every Sunday between 19:00Z and 22:00Z, don’t miss the SUNDAY SERVICE, where there will be ATC coverage in Havana’s airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ5EXSSSJRJRXDKM69BZBAEB.png"
+  },
+  {
+    "id": 18196,
+    "type": "Event",
+    "name": "Rock The Lakefront",
+    "link": "https://my.vatsim.net/events/rock-the-lakefront",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KCLE"
+      },
+      {
+        "icao": "KBKL"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-04-30T23:00:00.000000Z",
+    "end_time": "2026-05-01T03:00:00.000000Z",
+    "short_description": "Cleveland, the birthplace of Rock and Roll, turns up the volume with Rock the Lakefront.",
+    "description": "Cleveland, the birthplace of Rock and Roll, turns up the volume with Rock the Lakefront. Experience the energy of the Lakefront as the Cleveland ARTCC provides staffing at both KCLE and KBKL for an event that's sure to rock your socks off.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGG0AAW83M8ZMDXYJH2SR16R.png"
+  },
+  {
+    "id": 18521,
+    "type": "Event",
+    "name": "Memphis in May FNO",
+    "link": "https://my.vatsim.net/events/memphis-in-may-fno-2",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KMEM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-05-01T23:00:00.000000Z",
+    "end_time": "2026-05-02T03:00:00.000000Z",
+    "short_description": "The Memphis in May International Festival is a month-long celebration featuring a variety of cultural events, including music, food, and sports, held annually in Memphis, Tennessee. Join vZME as we celebrate our 5th annual celebration at the Memphis International Airport!",
+    "description": "The Memphis in May International Festival is a month-long celebration featuring a variety of cultural events, including music, food, and sports, held annually in Memphis, Tennessee. Join vZME as we celebrate our 5th annual celebration at the Memphis International Airport!\n\n\n**Event Field**: KMEM\n\n**Time & Date**: May 1st, 2026, 6-10 PM Central (2300-0300z)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGZSTJQSPCER55NMC527CJK0.png"
+  },
+  {
+    "id": 18567,
+    "type": "Event",
+    "name": "Tropical Vector San Juan",
+    "link": "https://my.vatsim.net/events/tropical-vector-san-juan",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "SAM",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      },
+      {
+        "region": "AMAS",
+        "division": "CAR",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "SKBO"
+      },
+      {
+        "icao": "TJSJ"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "SKBO",
+        "arrival": "TJSJ",
+        "route": "OSUS4R KOVBU UW1 ENPUT UG431 STB UL450 ABA UG885 BEXER UL325 SCAPA L325 JOSHE JOSHE3"
+      }
+    ],
+    "start_time": "2026-05-02T19:00:00.000000Z",
+    "end_time": "2026-05-03T00:00:00.000000Z",
+    "short_description": "Join us for Tropical Vector: San Juan, an exciting VATSIM event connecting Bogotá (SKBO) and San Juan (TJSJ). Experience Caribbean vibes, stunning oceanic routes, and full ATC coverage as we bring Colombia and Puerto Rico together in one unforgettable evening.",
+    "description": "Get ready to cross the Caribbean skies in Tropical Vector: San Juan, a featured VATSIM event linking Bogotá El Dorado (SKBO) with Luis Muñoz Marín International Airport (TJSJ) in San Juan, Puerto Rico.\n\nThis event brings together the vibrant aviation communities of Colombia and Puerto Rico for an unforgettable tropical experience. Depart from the Andes and cruise northbound over the Caribbean Sea before descending into the beautiful island scenery of San Juan. Expect full ATC coverage on departure, en-route, and arrival to ensure a realistic and immersive experience for all pilots.\n\nWhether you're flying a narrow-body airliner, heavy jet, or business aircraft, this 2–3 hour route offers the perfect balance of operational challenge and scenic enjoyment.\n\n🗺 Suggested Route:\n\nOSUS4R KOVBU UW1 ENPUT UG431 STB UL450 ABA UG885 BEXER UL325 SCAPA L325 JOSHE JOSHE3",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHBNMWR0KN6MKQKBR8S5MB9K.png"
+  },
+  {
+    "id": 18681,
+    "type": "Event",
+    "name": "Havana Sunday Service",
+    "link": "https://my.vatsim.net/events/havana-sunday-service-239",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "CAR",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "MUHA"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-05-03T19:00:00.000000Z",
+    "end_time": "2026-05-03T22:00:00.000000Z",
+    "short_description": "Havana Sunday Service",
+    "description": "Every Sunday between 19:00Z and 22:00Z, don’t miss the SUNDAY SERVICE, where there will be ATC coverage in Havana’s airspace. Fly to, from or between any destination in Cuba. Come and discover this beautiful side of the Caribbean.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ5EZFP9B8Q5MVQCKFTKBSRX.png"
+  },
+  {
+    "id": 18684,
+    "type": "Event",
+    "name": "Raleigh Spring Festival 2026",
+    "link": "https://my.vatsim.net/events/raleigh-spring-festival-2026",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KRDU"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-05-06T23:00:00.000000Z",
+    "end_time": "2026-05-07T02:00:00.000000Z",
+    "short_description": "Celebrate spring in the heart of North Carolina during the Raleigh Spring Festival event at Raleigh-Durham International Airport (KRDU! Join us May 6 from 7 PM to 10 PM local (2300z – 0200z) as RDU comes alive with full ATC staffing and a steady stream of arrivals and departures.",
+    "description": "Celebrate spring in the heart of North Carolina during the Raleigh Spring Festival event at Raleigh-Durham International Airport!\n\nHosted by vZDC, this event is inspired by the real-life Raleigh Spring Festival held May 9, 2026, at Moore Square in downtown Raleigh. While the city celebrates with live music, food, and community festivities, we’re bringing the same fun to the skies over the Triangle!\n\nJoin us May 6 from 7 PM to 10 PM local (2300z – 0200z) as RDU comes alive with full ATC staffing and a steady stream of arrivals and departures. Whether you're flying a quick regional hop, a transatlantic long haul, or GA into the area’s satellite fields, join vZDC for a great spring evening around the Triangle!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KJ5Q05DM4YRZGCHD8JKA2M53.png"
+  },
+  {
+    "id": 17669,
+    "type": "Event",
+    "name": "LISBOA THURSDAYS",
+    "link": "https://my.vatsim.net/events/lisboa-thursdays-33",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LPPT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-05-07T17:00:00.000000Z",
+    "end_time": "2026-05-07T19:00:00.000000Z",
+    "short_description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1700z to 1900z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n",
+    "description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1700z to 1900z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n\nLisboa Airport is the main hub of Portugal’s flag carrier TAP Air Portugal. Because of this there are a lot of options for international or domestic flights. Fly either to Porto or Faro for a short hop or fly to windy Madeira if you are looking for a challenge. For those flying into Lisboa be sure to enjoy the beautiful approach over the city for runway 02.\n\nLastly, do not forget to check if you have all the necessary charts and scenery! We hope to see you in Lisboa soon.\n\nCharts can be found [here](https://portugal-vacc.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KB7Y38MYRH9KMTJJQMBRWZ9Q.png"
+  },
+  {
+    "id": 18004,
+    "type": "Event",
+    "name": "Istanbul Online",
+    "link": "https://my.vatsim.net/events/istanbul-online-68",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LTFM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-05-08T17:00:00.000000Z",
+    "end_time": "2026-05-08T19:00:00.000000Z",
+    "short_description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 8th May, Friday, between 17-19z. Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!",
+    "description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 8th May, Friday, between 17-19z. Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!\n\nSceneries, Charts and Briefings Istanbul Airport (LTFM): https://wiki.vatsim.tr/wiki/Istanbul_Airport ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDRAC22V4CRT410BZK8P44CT.png"
+  },
+  {
+    "id": 18613,
+    "type": "Event",
+    "name": "Night Ops Ruta Vallenata Edition",
+    "link": "https://my.vatsim.net/events/night-ops-ruta-vallenata-edition",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "SAM",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "SKRG"
+      },
+      {
+        "icao": "SKVP"
+      },
+      {
+        "icao": "SKRH"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "SKRG",
+        "arrival": "SKVP",
+        "route": "BIVI1B BIVIG UGOSA UGOS3A"
+      },
+      {
+        "departure": "SKRG",
+        "arrival": "SKRH",
+        "route": "BIVI1B BIVIG GERNA ELB ISLAG VUP VUP1S"
+      }
+    ],
+    "start_time": "2026-05-08T23:59:00.000000Z",
+    "end_time": "2026-05-09T03:00:00.000000Z",
+    "short_description": "Night Ops – Ruta Vallenata Edition brings pilots to the heart of Colombia’s Caribbean region with a scenic night journey connecting SKVP – SKRG – SKRH. Experience smooth night operations, cultural vibes, and a unique route inspired by the spirit of Valledupar and the vallenato tr",
+    "description": "Welcome to Night Ops – Ruta Vallenata Edition, a special VATSIM event inspired by the culture and rhythm of Colombia’s Caribbean region 🎶. This edition connects SKVP (Valledupar), SKRG (Medellín), and SKRH (Riohacha), offering pilots a scenic and immersive night operation across diverse landscapes.\n\nDeparting from Valledupar, the birthplace of vallenato music, pilots will fly through mountainous terrain and coastal airspace before reaching destinations along the Caribbean coast 🌊. The night environment adds an extra layer of realism, requiring careful planning, situational awareness, and smooth coordination with ATC.\n\nThis event is designed for both experienced pilots and newcomers looking to enjoy short and medium sectors under realistic traffic flow. With coordinated ATC coverage 🎧 and a strong community atmosphere, Night Ops – Ruta Vallenata Edition promises an unforgettable evening in the virtual skies.\n\nSuggested routes:\nSKRG–SKVP: BIVI1B BIVIG UGOSA UGOS3A\nSKRG–SKRH: BIVI1B BIVIG GERNA ELB ISLAG VUP VUP1S\n\nPrepare your charts, program your FMC, and join us for a night full of rhythm, lights ✨, and aviation excitement ✈️.",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHMSVPY4WVJJRY45R5YNBPAN.png"
+  },
+  {
+    "id": 18448,
+    "type": "Event",
+    "name": "Najd To The Nile",
+    "link": "https://my.vatsim.net/events/najd-to-the-nile",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "MENA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "OERK"
+      },
+      {
+        "icao": "HECA"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "OERK",
+        "arrival": "HECA",
+        "route": "IVONU M321 HLF N316 PASAM L677 CVO"
+      }
+    ],
+    "start_time": "2026-05-09T15:00:00.000000Z",
+    "end_time": "2026-05-09T20:30:00.000000Z",
+    "short_description": "Depart from King Khalid International Airport (OERK) and fly westward across regional airspace to Cairo International Airport (HECA). Enjoy a classic intercontinental route connecting the heart of Najd with the historic Nile Valley.",
+    "description": "**The Saudi Arabian and Egypt vACCs proudly present \"Najd To The Nile\"**\n\nAn immersive cross-regional event celebrating historic ties, cultural exchange, and modern aviation between Saudi Arabia and Egypt.\nExperience full ATC coverage, seamless coordination, and realistic long-haul regional operations as you link Najd with the banks of the Nile.\n\nDepart from **King Khalid International Airport (OERK)** between 1500z–1700z, and fly westbound to **Cairo International Airport (HECA)** with arrivals from 1700z–2030z on Saturday, 9th of May 2026. Expect a professionally managed environment with structured traffic flows and immersive ATC service throughout the flight.\n\n*Join us for Najd To The Nile, where tradition and horizons connect across the skies.*",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KGATK4RGQPTZWC1RY40BCVSR.png"
+  },
+  {
+    "id": 18631,
+    "type": "Event",
+    "name": "VATSIM First Wings - Southeast Asia",
+    "link": "https://my.vatsim.net/events/vatsim-first-wings-southeast-asia",
+    "organisers": [
+      {
+        "region": null,
+        "division": null,
+        "subdivision": null,
+        "organised_by_vatsim": true
+      },
+      {
+        "region": "APAC",
+        "division": "SEA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "WSSS"
+      },
+      {
+        "icao": "VVTS"
+      }
+    ],
+    "routes": [
+      {
+        "departure": "WSSS",
+        "arrival": "VVTS",
+        "route": "VMR M771 DUDIS L644 CN W9 NIXIV"
+      },
+      {
+        "departure": "VVTS",
+        "arrival": "WSSS",
+        "route": "NIXIV L643 CN L642 ESPOB Q801 ESBUM Q802 ELALO"
+      }
+    ],
+    "start_time": "2026-05-23T12:00:00.000000Z",
+    "end_time": "2026-05-23T16:00:00.000000Z",
+    "short_description": "New to VATSIM? Not sure how to handle ATC? No problem - this event is for you! First Wings is all about giving new pilots the confidence to fly online with full ATC support.",
+    "description": "New to VATSIM? Not sure how to handle ATC? No problem—this event is for you!\n\nFirst Wings is all about giving new pilots the confidence to fly online with full ATC support. Whether it’s your very first flight or you just want more practice with controllers, this is the perfect chance to learn in a low-pressure, beginner-friendly environment. ATC will be there to guide you through every step—clearance, taxi, departure, en-route, approach, and landing.\n\nThis edition takes off on **23rd May**, starting at **1200 UTC**. You’ll be flying between **Singapore (WSSS)** and **Ho Chi Minh City (VVTS)**. The route is designed to be easy to follow, so you can focus on enjoying the experience and getting comfortable with ATC.\n\nTo ensure a smooth experience for both pilots and controllers, slot booking is mandatory. Make sure to reserve your departure time [here](https://booking.vatsim.net) in advance so you can participate. If you've been waiting for the perfect moment to start flying on VATSIM, this is it!",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KHT9VK7G93PD950C90EH0XRF.png"
+  },
+  {
+    "id": 18078,
+    "type": "Event",
+    "name": "Denver Live",
+    "link": "https://my.vatsim.net/events/denver-live-4",
+    "organisers": [
+      {
+        "region": "AMAS",
+        "division": "USA",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "KDEN"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-05-29T23:00:00.000000Z",
+    "end_time": "2026-05-30T03:00:00.000000Z",
+    "short_description": "The Rocky Mountains and Denver Metro area will be alive with the crackling sound of handoffs and density altitude checks! Join the Denver ARTCC on Friday May 29, 2026, for Denver Live!",
+    "description": "The Rocky Mountains and Denver Metro area will be alive with the crackling sound of handoffs and density altitude checks! Join the Denver ARTCC on Friday May 29, 2026, for Denver Live! Come experience the beautiful sunset, Rocky Mountains, and triple approaches into Denver International Airport! Denver Live is hosted in Lakewood, Colorado you won't want to miss it\n\n**Featuring**: KDEN\n**Date and Time**: Friday May 29, 2026, 5:00PM- 9:00PM (2300-0300Z)\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KE0VY7XFZ94VTSVJ9PSGVCM7.png"
+  },
+  {
+    "id": 17670,
+    "type": "Event",
+    "name": "LISBOA THURSDAYS",
+    "link": "https://my.vatsim.net/events/lisboa-thursdays-34",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LPPT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-06-04T17:00:00.000000Z",
+    "end_time": "2026-06-04T19:00:00.000000Z",
+    "short_description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1700z to 1900z, expect full staffing, professional and friendly ATC service and plenty of flight options.",
+    "description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1700z to 1900z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n\nLisboa Airport is the main hub of Portugal’s flag carrier TAP Air Portugal. Because of this there are a lot of options for international or domestic flights. Fly either to Porto or Faro for a short hop or fly to windy Madeira if you are looking for a challenge. For those flying into Lisboa be sure to enjoy the beautiful approach over the city for runway 02.\n\nLastly, do not forget to check if you have all the necessary charts and scenery! We hope to see you in Lisboa soon.\n\nCharts can be found [here](https://portugal-vacc.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KB7Y93XW5KT05K1MF28XK8PP.png"
+  },
+  {
+    "id": 18005,
+    "type": "Event",
+    "name": "Istanbul Online",
+    "link": "https://my.vatsim.net/events/istanbul-online-69",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LTFM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-06-05T17:00:00.000000Z",
+    "end_time": "2026-06-05T19:00:00.000000Z",
+    "short_description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 5th June, Friday, between 17-19z. ",
+    "description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 5th June, Friday, between 17-19z. Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!\n\nSceneries, Charts and Briefings Istanbul Airport (LTFM): https://wiki.vatsim.tr/wiki/Istanbul_Airport ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDRAEBWSTDKM4YVQM7JW6SCC.png"
+  },
+  {
+    "id": 17671,
+    "type": "Event",
+    "name": "LISBOA THURSDAYS",
+    "link": "https://my.vatsim.net/events/lisboa-thursdays-35",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LPPT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-07-02T17:00:00.000000Z",
+    "end_time": "2026-07-02T19:00:00.000000Z",
+    "short_description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1700z to 1900z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n",
+    "description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1700z to 1900z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n\nLisboa Airport is the main hub of Portugal’s flag carrier TAP Air Portugal. Because of this there are a lot of options for international or domestic flights. Fly either to Porto or Faro for a short hop or fly to windy Madeira if you are looking for a challenge. For those flying into Lisboa be sure to enjoy the beautiful approach over the city for runway 02.\n\nLastly, do not forget to check if you have all the necessary charts and scenery! We hope to see you in Lisboa soon.\n\nCharts can be found [here](https://portugal-vacc.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KB7YBDD0R8HSAYQKVYD4GZHS.png"
+  },
+  {
+    "id": 17672,
+    "type": "Event",
+    "name": "LISBOA THURSDAYS",
+    "link": "https://my.vatsim.net/events/lisboa-thursdays-36",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LPPT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-08-06T17:00:00.000000Z",
+    "end_time": "2026-08-06T19:00:00.000000Z",
+    "short_description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1700z to 1900z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n",
+    "description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1700z to 1900z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n\nLisboa Airport is the main hub of Portugal’s flag carrier TAP Air Portugal. Because of this there are a lot of options for international or domestic flights. Fly either to Porto or Faro for a short hop or fly to windy Madeira if you are looking for a challenge. For those flying into Lisboa be sure to enjoy the beautiful approach over the city for runway 02.\n\nLastly, do not forget to check if you have all the necessary charts and scenery! We hope to see you in Lisboa soon.\n\nCharts can be found [here](https://portugal-vacc.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KB7YDZ3BA6FRT10TFP0B7RZR.png"
+  },
+  {
+    "id": 17673,
+    "type": "Event",
+    "name": "LISBOA THURSDAYS",
+    "link": "https://my.vatsim.net/events/lisboa-thursdays-37",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LPPT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-09-03T17:00:00.000000Z",
+    "end_time": "2026-09-03T19:00:00.000000Z",
+    "short_description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1700z to 1900z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n",
+    "description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1700z to 1900z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n\nLisboa Airport is the main hub of Portugal’s flag carrier TAP Air Portugal. Because of this there are a lot of options for international or domestic flights. Fly either to Porto or Faro for a short hop or fly to windy Madeira if you are looking for a challenge. For those flying into Lisboa be sure to enjoy the beautiful approach over the city for runway 02.\n\nLastly, do not forget to check if you have all the necessary charts and scenery! We hope to see you in Lisboa soon.\n\nCharts can be found [here](https://portugal-vacc.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KB7YK96MA4AHTQ2SSRS7XGFD.png"
+  },
+  {
+    "id": 18006,
+    "type": "Event",
+    "name": "Istanbul Online",
+    "link": "https://my.vatsim.net/events/istanbul-online-70",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LTFM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-09-18T17:00:00.000000Z",
+    "end_time": "2026-09-18T19:00:00.000000Z",
+    "short_description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 18th September, Friday, between 17-19z. Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!",
+    "description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 18th September, Friday, between 17-19z. Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!\n\nSceneries, Charts and Briefings Istanbul Airport (LTFM): https://wiki.vatsim.tr/wiki/Istanbul_Airport",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDRAGAY0CX9MX6PKXJFJ92A7.png"
+  },
+  {
+    "id": 17674,
+    "type": "Event",
+    "name": "LISBOA THURSDAYS",
+    "link": "https://my.vatsim.net/events/lisboa-thursdays-38",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LPPT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-10-01T17:00:00.000000Z",
+    "end_time": "2026-10-01T19:00:00.000000Z",
+    "short_description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1700z to 1900z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n\n",
+    "description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1700z to 1900z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n\nLisboa Airport is the main hub of Portugal’s flag carrier TAP Air Portugal. Because of this there are a lot of options for international or domestic flights. Fly either to Porto or Faro for a short hop or fly to windy Madeira if you are looking for a challenge. For those flying into Lisboa be sure to enjoy the beautiful approach over the city for runway 02.\n\nLastly, do not forget to check if you have all the necessary charts and scenery! We hope to see you in Lisboa soon.\n\nCharts can be found [here](https://portugal-vacc.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KB7YQK41H7XJWWVFBAJ08CS8.png"
+  },
+  {
+    "id": 18007,
+    "type": "Event",
+    "name": "Istanbul Online",
+    "link": "https://my.vatsim.net/events/istanbul-online-71",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LTFM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-10-16T17:00:00.000000Z",
+    "end_time": "2026-10-16T19:00:00.000000Z",
+    "short_description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 16th October, Friday, between 17-19z. ",
+    "description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 16th October, Friday, between 17-19z. Join us on this day as we will be staffing Istanbul (LTFM) Airport. See you in frequencies!\n\nSceneries, Charts and Briefings Istanbul Airport (LTFM): https://wiki.vatsim.tr/wiki/Istanbul_Airport",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDRAJ5P9YG9QB1MRQ3QBKDM4.png"
+  },
+  {
+    "id": 17675,
+    "type": "Event",
+    "name": "LISBOA THURSDAYS",
+    "link": "https://my.vatsim.net/events/lisboa-thursdays-39",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LPPT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-11-05T18:00:00.000000Z",
+    "end_time": "2026-11-05T20:00:00.000000Z",
+    "short_description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1800z to 2000z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n",
+    "description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1800z to 2000z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n\nLisboa Airport is the main hub of Portugal’s flag carrier TAP Air Portugal. Because of this there are a lot of options for international or domestic flights. Fly either to Porto or Faro for a short hop or fly to windy Madeira if you are looking for a challenge. For those flying into Lisboa be sure to enjoy the beautiful approach over the city for runway 02.\n\nLastly, do not forget to check if you have all the necessary charts and scenery! We hope to see you in Lisboa soon.\n\nCharts can be found [here](https://portugal-vacc.org/)\n",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KB7YXE49ZDN23DBK7TV1N7TS.png"
+  },
+  {
+    "id": 18008,
+    "type": "Event",
+    "name": "Istanbul Online",
+    "link": "https://my.vatsim.net/events/istanbul-online-72",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LTFM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-11-20T17:00:00.000000Z",
+    "end_time": "2026-11-20T19:00:00.000000Z",
+    "short_description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 20th November, Friday, between 17-19z. ",
+    "description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 20th November, Friday, between 17-19z. \nSee you in frequencies!\n\nSceneries, Charts and Briefings Istanbul Airport (LTFM): https://wiki.vatsim.tr/wiki/Istanbul_Airport",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDRAKS1PS511AY700MKQ3D2H.png"
+  },
+  {
+    "id": 17676,
+    "type": "Event",
+    "name": "LISBOA THURSDAYS",
+    "link": "https://my.vatsim.net/events/lisboa-thursdays-40",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LPPT"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-12-03T18:00:00.000000Z",
+    "end_time": "2026-12-03T20:00:00.000000Z",
+    "short_description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1800z to 2000z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n",
+    "description": "Welcome to Lisboa Thursdays, the monthly online day of Portugal’s major airport! Every first Thursday of the month from 1800z to 2000z, expect full staffing, professional and friendly ATC service and plenty of flight options.\n\nLisboa Airport is the main hub of Portugal’s flag carrier TAP Air Portugal. Because of this there are a lot of options for international or domestic flights. Fly either to Porto or Faro for a short hop or fly to windy Madeira if you are looking for a challenge. For those flying into Lisboa be sure to enjoy the beautiful approach over the city for runway 02.\n\nLastly, do not forget to check if you have all the necessary charts and scenery! We hope to see you in Lisboa soon.\n\nCharts can be found [here](https://portugal-vacc.org/)",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KB7Z1QHRG348M5RF2QWE8M4J.png"
+  },
+  {
+    "id": 18009,
+    "type": "Event",
+    "name": "Istanbul Online",
+    "link": "https://my.vatsim.net/events/istanbul-online-73",
+    "organisers": [
+      {
+        "region": "EMEA",
+        "division": "EUD",
+        "subdivision": null,
+        "organised_by_vatsim": false
+      }
+    ],
+    "airports": [
+      {
+        "icao": "LTFM"
+      }
+    ],
+    "routes": [],
+    "start_time": "2026-12-18T17:00:00.000000Z",
+    "end_time": "2026-12-18T19:00:00.000000Z",
+    "short_description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 18th December, Friday, between 17-19z. ",
+    "description": "Dear Members, TRvACC is inviting you to their monthly Friday \"Istanbul Online | LTFM\" event on 18th December, Friday, between 17-19z. \nSee you in frequencies!\n\nSceneries, Charts and Briefings Istanbul Airport (LTFM): https://wiki.vatsim.tr/wiki/Istanbul_Airport ",
+    "banner": "https://vatsim-my.nyc3.digitaloceanspaces.com/events/01KDRANFS60TCW63CKVC0SWSDT.png"
   }
 ]

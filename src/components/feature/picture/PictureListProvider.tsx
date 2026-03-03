@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { PicturesFilter } from "@/app/api/v1/pictures/route";
+import { PicturesFilter } from "@/lib/pictures/getPictureList";
 
 // Types
 

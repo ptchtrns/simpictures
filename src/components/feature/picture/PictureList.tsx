@@ -6,9 +6,9 @@ import PictureIcon from "./PictureIcon";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
 import PictureCard from "./PictureCard";
-import { PicturesFilter } from "@/app/api/v1/pictures/route";
 import { useEffect } from "react";
 import SubmissionPictureCard from "./SubmissionPicture";
+import { PicturesFilter } from "@/lib/pictures/getPictureList";
 
 const PictureList = ({ originUrl, filter, overrrideListStyle }: { originUrl: string, filter: PicturesFilter, overrrideListStyle?: ListStyle }) => {
     const {

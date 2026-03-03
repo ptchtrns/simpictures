@@ -87,14 +87,14 @@ export default function MetadataPart() {
     },
   });
   
-  if(!watch || !control || !getValues || !register || !setValue || !trigger) return null;
-
-  const flightsimValue = watch("flightsim");
-  const locationType = watch("locationType");
-  const license = watch("license");
+  const flightsimValue = watch?.("flightsim");
+  const locationType = watch?.("locationType");
+  const license = watch?.("license");
 
   const { loadAirportOptions, loadAircraftOptions, loadAirlineOptions, loadAddonsOptions } =
     useAsyncSelectLoaders(flightsimValue?.value ? Number(flightsimValue?.value) : undefined);
+  
+  if(!watch || !control || !getValues || !register || !setValue || !trigger) return null;
 
   return (
     <div className="overflow-visible!">

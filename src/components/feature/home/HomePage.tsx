@@ -10,16 +10,16 @@ import {
 import HomeTabs from "./HomeTabs";
 import { Tab, Tabs } from "@/components/common/Tabs";
 import axios from "axios";
-import { HighlightedSlider, HighlightedSliderSkeleton } from "../highlightedSlider/HighlightedSlider";
+import { HighlightedSlider, HighlightedSliderSkeleton } from "./HighlightedSlider";
 import { WhereToFlyAirport } from "@/app/types/data/whereToFly";
-import HomePageBlog from "./HomePageBlog";
+import { HomePageBlog, HomePageBlogSkeleton } from "./HomePageBlog";
 import { IvaoEvent } from "@/app/types/data/ivaoEvent";
 import { VatsimEvent } from "@/app/types/data/vatsimEvent";
 import { PartialPost } from "@/app/types/data/blog";
 import PictureList from "@/components/feature/picture/PictureList";
-import HomePageVatsim from "./HomePageVatsim";
-import HomePageIvao from "./HomePageIvao";
-import HomePageWhere2Fly from "./HomePageWhere2Fly";
+import { HomePageVatsim, HomePageVatsimSkeleton } from "./HomePageVatsim";
+import { HomePageIvao, HomePageIvaoSkeleton } from "./HomePageIvao";
+import { HomePageWhere2Fly, HomePageWhere2FlySkeleton } from "./HomePageWhere2Fly";
 import { pgFullPicture } from "@/app/types/data/pgPicture";
 
 export const HomeTabsContext = createContext<{
@@ -36,17 +36,12 @@ const HomePage = () => {
   const [activityTab, setActivityTab] = useState<
     "blog" | "vatsim" | "ivao" | "where2fly"
   >("blog");
-  const [whereToFly, setWhereToFly] = useState<WhereToFlyAirport[]>([]);
-
-  const [ivaoEvents, setIvaoEvents] = useState<IvaoEvent[]>([]);
-  const [ivaoPage, setIvaoPage] = useState(0);
+  
   const [loading, setLoading] = useState(true);
-
+  const [whereToFly, setWhereToFly] = useState<WhereToFlyAirport[]>([]);
+  const [ivaoEvents, setIvaoEvents] = useState<IvaoEvent[]>([]);
   const [vatsimEvents, setVatsimEvents] = useState<VatsimEvent[]>([]);
-  const [vatsimPage, setVatsimPage] = useState(0);
-
   const [posts, setPosts] = useState<PartialPost[]>([]);
-
   const [highlighted, setHighlighted] = useState<pgFullPicture[] | null>(null);
 
   useEffect(() => {
@@ -104,33 +99,25 @@ const HomePage = () => {
               Where2Fly
             </Tab>
           </Tabs>
-          {activityTab === "blog" && (
-            <HomePageBlog posts={posts} loading={loading} />
-          )}
-          {activityTab === "vatsim" && (
+          {activityTab === "blog" && (!loading ? (
+            <HomePageBlog data={posts} />
+          ) : <HomePageBlogSkeleton />)}
+          {activityTab === "vatsim" && (!loading ? (
             <HomePageVatsim
-              events={vatsimEvents}
-              page={vatsimPage}
-              setPage={setVatsimPage}
-              loading={loading}
+              data={vatsimEvents}
             />
-          )}
-          {activityTab === "ivao" && (
+          ) : <HomePageVatsimSkeleton />)}
+          {activityTab === "ivao" && (!loading ? (
             <HomePageIvao
-              events={ivaoEvents}
-              page={ivaoPage}
-              setPage={setIvaoPage}
-              loading={loading}
+              data={ivaoEvents}
             />
-          )}
-          {activityTab === "where2fly" && (
+          ) : <HomePageIvaoSkeleton />)}
+          {activityTab === "where2fly" && (!loading ? (
             <HomePageWhere2Fly
-              airports={whereToFly}
+              data={whereToFly}
             />
-          )}
+          ) : <HomePageWhere2FlySkeleton />)}
         </div>
-      </div>
-      <div className="mt-4">
       </div>
       <div className="mt-4">
         <HomeTabs />

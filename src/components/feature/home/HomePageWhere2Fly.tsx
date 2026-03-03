@@ -4,13 +4,13 @@ import getCountryName from "@/lib/utils/getCountryName";
 import countryCodeToEmoji from "@/lib/utils/countryCodeToEmoji";
 import Tooltip from "@/components/common/Tooltip";
 import { ThemedLink } from "@/components/common/ThemedLink";
-import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
-import { scoreIcons, scoreLabels, WhereToFlyAirport } from "../../../app/types/data/whereToFly";
+import { scoreIcons, scoreLabels, WhereToFlyAirport } from "@/app/types/data/whereToFly";
+import SkeletonElement from "@/components/common/SkeletonElement";
 
-const HomePageWhere2Fly = ({
-  airports,
+export const HomePageWhere2Fly = ({
+  data,
 }: {
-  airports: WhereToFlyAirport[];
+  data: WhereToFlyAirport[];
 }) => {
   return (
     <BlockElement>
@@ -28,14 +28,12 @@ const HomePageWhere2Fly = ({
             </ThemedLink>
           </span>
         </div>
-        <div className="overflow-auto mt-4 flex flex-col gap-2">
-          {!airports && <LoadingAnimationCircle size="sm" className="my-2" />}
-          {airports &&
-            airports.map((airport, idx) => (
-              <BlockElement
+        <div className="mt-4 flex flex-col gap-2 overflow-scroll h-96">
+          {data &&
+            data.map((airport, idx) => (
+              <div
                 key={idx}
-                className="py-2 px-3"
-                bgVariant="alternative"
+                className="not-last:pb-3 not-last:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"
               >
                 <div>
                   <Tooltip
@@ -71,7 +69,7 @@ const HomePageWhere2Fly = ({
                     {airport.longestRwyFt}ft
                   </span>
                 </div>
-              </BlockElement>
+              </div>
             ))}
         </div>
       </div>
@@ -79,4 +77,25 @@ const HomePageWhere2Fly = ({
   );
 };
 
-export default HomePageWhere2Fly;
+export const HomePageWhere2FlySkeleton = () => {
+  return (
+    <BlockElement>
+      <div className="m-4">
+        <div className="w-full flex flex-row justify-between items-center my-4">
+          <h4 className="font-bold">Challenging Weather</h4>
+        </div>
+        <div className="flex flex-col gap-4 overflow-scroll h-116">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              className="flex flex-col items-start gap-4 text-left not-last:pb-3 not-last:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"
+              key={index}
+            >
+              <SkeletonElement className="h-5 w-3/4" />
+              <SkeletonElement className="h-3 w-1/2" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </BlockElement>
+  )
+};

@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useState } from "react";
+import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faAngleLeft,
@@ -17,70 +17,132 @@ import BlockElement from "../../common/BlockElement";
 import SkeletonElement from "../../common/SkeletonElement";
 import { LabelDiv } from "../../common/Label";
 
-const HomePageVatsim = ({
-  events,
-  page,
-  setPage,
-  loading,
-}: {
-  events: VatsimEvent[];
-  page: number;
-  setPage: Dispatch<SetStateAction<number>>;
-  loading: boolean;
-}) => {
-  const step = 4;
+// date helpers (all UTC)
+
+const utcMidnight = (d: Date): number =>
+  Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+
+const formatUTCFull = (timestamp: number): string => {
+  const todayMidnight = utcMidnight(new Date());
+  const tomorrowMidnight = todayMidnight + 86_400_000;
+
+  if (timestamp === todayMidnight) return "Today";
+  if (timestamp === tomorrowMidnight) return "Tomorrow";
+
+  return new Date(timestamp).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+};
+
+// component
+
+export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
+  const todayMidnight = utcMidnight(new Date());
+
+  // sorted list of unique UTC midnight timestamps that have events
+  const eventDates = [...new Set(
+    data
+      .filter((e) => new Date(e.start_time).getTime() >= todayMidnight)
+      .map((e) => utcMidnight(new Date(e.start_time)))
+  )].sort((a, b) => a - b);
+
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const [eventInfoModal, setEventInfoModal] = useState(false);
   const [chosenEvent, setChosenEvent] = useState<VatsimEvent | null>(null);
 
-  const handlePageChange = (newPage: number) => {
-    setPage(newPage);
-  };
+  const selectedDate = eventDates[selectedIndex] ?? todayMidnight;
+  const hasPrev = selectedIndex > 0;
+  const hasNext = selectedIndex < eventDates.length - 1;
+
+  const eventsForDay = data.filter(
+    (e) => utcMidnight(new Date(e.start_time)) === selectedDate
+  );
 
   const swipeHandlers = useSwipeable({
-    onSwipedLeft: () =>
-      eventInfoModal
-        ? null
-        : handlePageChange(
-            Math.min(page + 1, Math.ceil(events.length / step) - 1),
-          ),
-    onSwipedRight: () =>
-      eventInfoModal ? null : handlePageChange(Math.max(page - 1, 0)),
+    onSwipedLeft: () => hasNext && setSelectedIndex(selectedIndex + 1),
+    onSwipedRight: () => hasPrev && setSelectedIndex(selectedIndex - 1),
   });
 
   return (
     <BlockElement {...swipeHandlers}>
       <div className="m-4">
+        {/* header */}
         <div className="w-full flex flex-row justify-between items-center my-4">
           <h4 className="font-bold">VATSIM Events</h4>
-          <div className="flex flex-row">
+          {/* date navigator */}
+          <div className="flex items-center justify-between">
             <button
-              onClick={() => handlePageChange(Math.max(page - 1, 0))}
-              disabled={page === 0}
-              className="disabled:text-sp-gray-500 dark:text-sp-gray-400 pr-4 py-2 -my-2 pl-2 -ml-2"
+              onClick={() => hasPrev && setSelectedIndex(selectedIndex - 1)}
+              disabled={!hasPrev}
+              className="p-1 text-sp-gray-500 dark:text-sp-gray-400 disabled:opacity-30"
             >
-              <FontAwesomeIcon icon={faAngleLeft} />
+              <FontAwesomeIcon icon={faAngleLeft} className="w-4 h-4" />
             </button>
-            <span className="text-sp-gray-500 dark:text-sp-gray-400 select-none">
-              {page + 1} out of {Math.ceil(events.length / step)}
+
+            <span className="text-sm font-medium text-sp-gray-700 dark:text-sp-gray-200">
+              {formatUTCFull(selectedDate)}
             </span>
+
             <button
-              onClick={() =>
-                handlePageChange(
-                  Math.min(page + 1, Math.ceil(events.length / step) - 1),
-                )
-              }
-              disabled={page >= Math.ceil(events.length / step) - 1}
-              className="disabled:text-sp-gray-500 dark:text-sp-gray-400 pl-4 py-2 -my-2 pr-2 -mr-2"
+              onClick={() => hasNext && setSelectedIndex(selectedIndex + 1)}
+              disabled={!hasNext}
+              className="p-1 text-sp-gray-500 dark:text-sp-gray-400 disabled:opacity-30"
             >
-              <FontAwesomeIcon icon={faAngleRight} />
+              <FontAwesomeIcon icon={faAngleRight} className="w-4 h-4" />
             </button>
           </div>
         </div>
-        <Modal
-          isOpen={eventInfoModal}
-          setIsOpen={setEventInfoModal}
-          withCloseButton
-        >
+
+        {/* event list */}
+        <div className="flex flex-col gap-4 overflow-scroll h-96">
+          {eventsForDay.length === 0 ? (
+            <p className="text-sm text-sp-gray-500 dark:text-sp-gray-400 text-center mt-8">
+              No events on this day
+            </p>
+          ) : (
+            eventsForDay.map((networkEvent: VatsimEvent, index: number) => (
+              <button
+                key={"vatsim-event-" + networkEvent.id + index}
+                onClick={() => {
+                  setEventInfoModal(true);
+                  setChosenEvent(networkEvent);
+                }}
+                className="flex flex-col items-start gap-1 text-left not-last:pb-3 not-last:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"
+              >
+                <h5 className="font-bold flex items-center gap-2">
+                  {new Date(networkEvent.start_time) <= new Date() &&
+                    new Date() <= new Date(networkEvent.end_time) && (
+                      <span className="inline-block w-2.5 h-2.5 rounded-full bg-sp-green-400 animate-pulse" />
+                    )}
+                  {networkEvent.name}
+                </h5>
+                <p className="text-sp-gray-500 dark:text-sp-gray-400">
+                  {`${new Date(networkEvent.start_time)
+                    .getUTCHours()
+                    .toString()
+                    .padStart(2, "0")}${new Date(networkEvent.start_time)
+                    .getUTCMinutes()
+                    .toString()
+                    .padStart(2, "0")}Z`}{" "}
+                  –{" "}
+                  {`${new Date(networkEvent.end_time)
+                    .getUTCHours()
+                    .toString()
+                    .padStart(2, "0")}${new Date(networkEvent.end_time)
+                    .getUTCMinutes()
+                    .toString()
+                    .padStart(2, "0")}Z`}
+                </p>
+              </button>
+            ))
+          )}
+        </div>
+
+        {/* event detail modal */}
+        <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal} withCloseButton>
           {chosenEvent && (
             <div className="pt-10">
               <div
@@ -96,7 +158,7 @@ const HomePageVatsim = ({
               </div>
               <h4 className="font-bold mt-6 text-xl">{chosenEvent.name}</h4>
               <p className="text-sp-gray-500 dark:text-sp-gray-400 mt-2">
-                {displayDate(new Date(chosenEvent.start_time), true, true)} -{" "}
+                {displayDate(new Date(chosenEvent.start_time), true, true)} –{" "}
                 {`${new Date(chosenEvent.end_time)
                   .getUTCHours()
                   .toString()
@@ -107,7 +169,10 @@ const HomePageVatsim = ({
               </p>
               <div className="mt-2">
                 {chosenEvent.airports.map((airport) => (
-                  <LabelDiv key={`vatsim-event-${chosenEvent.id}-popup-airport-${airport.icao}`} text={airport.icao} />
+                  <LabelDiv
+                    key={`vatsim-event-${chosenEvent.id}-popup-airport-${airport.icao}`}
+                    text={airport.icao}
+                  />
                 ))}
               </div>
               <div>
@@ -127,56 +192,30 @@ const HomePageVatsim = ({
             </div>
           )}
         </Modal>
-        <div className="flex flex-col gap-4 overflow-scroll h-116">
-          {loading
-            ? Array.from({ length: step }).map((_, index) => (
-                <div
-                  key={index}
-                  className="flex flex-col items-start gap-1 text-left"
-                >
-                  <SkeletonElement className="h-6 w-3/4" />
-                  <SkeletonElement className="h-4 w-1/2 mt-1" />
-                </div>
-              ))
-            : events
-                .slice(page * step, (page + 1) * step)
-                .map((networkEvent: VatsimEvent, index: number) => (
-                  <button
-                    key={"vatsim-event-" + index}
-                    onClick={() => {
-                      setEventInfoModal(true);
-                      setChosenEvent(networkEvent);
-                    }}
-                    className="flex flex-col items-start gap-1 text-left not-last:pb-3 not-last:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"
-                  >
-                    <h4 className="font-bold">
-                      {new Date(networkEvent.start_time) <= new Date() &&
-                        new Date() <= new Date(networkEvent.end_time) && (
-                          <div className="inline-block w-2.5 h-2.5 rounded-full mb-0.5 bg-sp-green-400 animate-pulse"></div>
-                        )}{" "}
-                      {networkEvent.name}
-                    </h4>
-                    <p className="text-sp-gray-500 dark:text-sp-gray-400">
-                      {displayDate(
-                        new Date(networkEvent.start_time),
-                        true,
-                        true,
-                      )}{" "}
-                      -{" "}
-                      {`${new Date(networkEvent.end_time)
-                        .getUTCHours()
-                        .toString()
-                        .padStart(2, "0")}${new Date(networkEvent.end_time)
-                        .getUTCMinutes()
-                        .toString()
-                        .padStart(2, "0")}Z`}
-                    </p>
-                  </button>
-                ))}
-        </div>
       </div>
     </BlockElement>
   );
 };
 
-export default HomePageVatsim;
+export const HomePageVatsimSkeleton = () => {
+  return (
+    <BlockElement>
+      <div className="m-4">
+        <div className="w-full flex flex-row justify-between items-center my-4">
+          <h4 className="font-bold">VATSIM Events</h4>
+        </div>
+        <div className="flex flex-col gap-4 overflow-scroll h-116">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              className="flex flex-col items-start gap-4 text-left not-last:pb-3 not-last:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"
+              key={index}
+            >
+              <SkeletonElement className="h-5 w-3/4" />
+              <SkeletonElement className="h-3 w-1/2" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </BlockElement>
+  )
+};

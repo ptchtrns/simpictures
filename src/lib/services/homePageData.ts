@@ -33,10 +33,10 @@ export const fetchIvaoEvents = async () => {
         })
         .then((res) => res.data.access_token);
 
-    const events = await axios.get("https://api.ivao.aero/v1/events", {
+    const { data } = await axios.get("https://api.ivao.aero/v1/events", {
         headers: { Authorization: `Bearer ${token}` },
     });
-    return events;
+    return data;
 }
 
 export const fetchVatsimEvents = async () => {
@@ -48,10 +48,10 @@ export const fetchVatsimEvents = async () => {
         return vatsimExampleEvents;
     }
     
-    const events = await axios.get(
+    const { data } = await axios.get(
         "https://my.vatsim.net/api/v2/events/latest",
     );
-    return events;
+    return data.data;
 }
 
 export const fetchWhere2flyConditions = async () => {
@@ -63,8 +63,8 @@ export const fetchWhere2flyConditions = async () => {
         return where2flyExampleConditions.data;
     }
 
-    const { data: airports } = await axios.get("https://where2fly.today/api/top");
-    return airports;
+    const { data } = await axios.get("https://where2fly.today/api/top");
+    return data.data;
 }
 
 export const fetchHighligtedPictures = async () => {

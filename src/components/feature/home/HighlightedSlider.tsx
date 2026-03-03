@@ -15,6 +15,7 @@ import PaginationDots from "./PaginationDots";
 import { useSwipeable } from "react-swipeable";
 import BlockElement from "@/components/common/BlockElement";
 import SkeletonElement from "@/components/common/SkeletonElement";
+import { usePictureList } from "../picture/PictureListProvider";
 
 export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
   const [highlightedIndex, setHighlightedIndex] = useState(0);
@@ -144,6 +145,8 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
     return () => window.removeEventListener("resize", checkSizes);
   }, [setHighlightedPictureHeight, highlightedIndex]);
 
+  const { setFilter } = usePictureList();
+
   return (
     <>
       <div {...swipeHandlers}>  
@@ -197,10 +200,13 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                   >
                     <BlockElement>
                       <Link
-                        href={`${process.env.NEXT_PUBLIC_BASE_URL}/picture/${highlightedPicture.id}`}
+                        href={`/picture/${highlightedPicture.id}`}
                         tabIndex={index === highlightedIndex ? 0 : -1}
                         ref={(el) => { highlightedPictureLinkRefs.current[index] = el; }}
                         className="aspect-video"
+                        onClick={() => {
+                          setFilter(prev => ({ ...prev, status: "highlighted" }))
+                        }}
                       >
                         <ImageDisplay
                           priority={true}

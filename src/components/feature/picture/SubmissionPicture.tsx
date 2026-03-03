@@ -107,7 +107,7 @@ export default function SubmissionPictureCard({
   id: number;
   data: pgFullPicture;
 }) {
-  const { register, trigger, handleSubmit, setError, getValues, clearErrors, control, reset, watch, formState: { errors, isSubmitSuccessful, isSubmitting } } = useForm<SubmissionFormInputs>();
+  const { register, trigger, handleSubmit, setError, getValues, clearErrors, control, reset, formState: { errors, isSubmitSuccessful, isSubmitting } } = useForm<SubmissionFormInputs>();
 
   const queryClient = useQueryClient();
 
@@ -235,15 +235,18 @@ export default function SubmissionPictureCard({
     });
   }, [data, reset, setError]);
 
-  const selectedAirlineId = watch("airline")?.value;
+  const selectedAirlineId = useWatch({
+    control,
+    name: "airline",
+  });
 
   const { data: airlineInfo } = useQuery<Airline>({
-    queryKey: ["airline", selectedAirlineId],
+    queryKey: ["airline", selectedAirlineId?.value],
     queryFn: async () => {
-      const { data } = await axios.get<Airline>(`/api/v1/data/airline/${selectedAirlineId}`);
+      const { data } = await axios.get<Airline>(`/api/v1/data/airline/${selectedAirlineId?.value}`);
       return data;
     },
-    enabled: !!selectedAirlineId && Number(selectedAirlineId) != data.airline_id,
+    enabled: !!selectedAirlineId?.value && Number(selectedAirlineId?.value) != data.airline_id,
   });
 
   const displayedAirline = airlineInfo ?? (data.airline_id ? {
@@ -394,7 +397,7 @@ export default function SubmissionPictureCard({
                         type="text"
                         placeholder="OH-LZG"
                         id="aircraftReg"
-                        value={field.value}
+                        value={field.value ?? ""}
                         onChange={(e) => {
                           field.onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase());
                         }}
@@ -592,7 +595,7 @@ export default function SubmissionPictureCard({
                       type="text"
                       placeholder="0000"
                       id="blockTime"
-                      value={field.value}
+                      value={field.value ?? ""}
                       onChange={(e) => {
                         field.onChange(e.target.value.replace(/[^0-9]/g, ""));
                       }}
@@ -625,7 +628,7 @@ export default function SubmissionPictureCard({
                         field.onChange(option);
                         clearErrors("airline");
 
-                        if (option.value) {
+                        if (option?.value) {
                           await queryClient.fetchQuery<Airline>({
                             queryKey: ["airline", option.value],
                             queryFn: async () => {
@@ -643,7 +646,7 @@ export default function SubmissionPictureCard({
                     />
                   }
                 />
-                {displayedAirline && (
+                {displayedAirline && selectedAirlineId?.value && (
                   <WarningBlock className="my-2">
                     <h3>Airline information:</h3>
                     <p>
@@ -668,7 +671,7 @@ export default function SubmissionPictureCard({
                         icon={faWalkieTalkie}
                         type="text"
                         placeholder="FIN1ZR"
-                        value={field.value}
+                        value={field.value ?? ""}
                         id="callsign"
                         maxLength={10}
                         message={errors?.callsign?.message}
@@ -687,7 +690,7 @@ export default function SubmissionPictureCard({
                         type="text"
                         placeholder="AY545"
                         id="flightNumber"
-                        value={field.value}
+                        value={field.value ?? ""}
                         onChange={(e) => {
                           field.onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase());
                         }}
