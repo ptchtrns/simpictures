@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
-import ChangePassword from "./ChangePassword";
+import ChangePassword from "@/components/feature/settings/account/ChangePassword";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import Input from "@/components/common/Input";
-import Actions from "./Actions";
+import Actions from "@/components/feature/settings/account/Actions";
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import pgConnect from "@/lib/db/pgConnect";
 import BlockElement from "@/components/common/BlockElement";
+import Sessions from "@/components/feature/settings/account/Sessions";
 
 export default async function Page() {
   const client = await pgConnect();
@@ -33,6 +34,8 @@ export default async function Page() {
       />
       <h2 className="text-xl font-bold mt-4 mb-2">Password</h2>
       <ChangePassword />
+      <h2 className="text-xl font-bold mt-4 mb-2">Sessions</h2>
+      <Sessions />
       <h2 className="text-xl font-bold mt-4 mb-2">Actions</h2>
       <Actions />
     </BlockElement>

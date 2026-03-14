@@ -1,7 +1,7 @@
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { redirect } from "next/navigation";
-import NotificationsForm from "./NotificationsForm";
-import NewsletterForm from "./NewsletterForm";
+import NotificationsForm from "@/components/feature/settings/notifications/NotificationsForm";
+import NewsletterForm from "@/components/feature/settings/notifications/NewsletterForm";
 import BlockElement from "@/components/common/BlockElement";
 
 const page = async () => {

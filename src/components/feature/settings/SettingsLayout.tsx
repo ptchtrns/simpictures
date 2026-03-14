@@ -21,7 +21,7 @@ import {
 import { usePathname } from "next/navigation";
 import { ReactNode, useState } from "react";
 
-export default function Settings({ children }: { children: ReactNode }) {
+export default function SettingsLayout({ children }: { children: ReactNode }) {
   const [modal, setModal] = useState(false);
   const pathname = usePathname();
   const pageTitles: Record<string, string> = {

@@ -53,7 +53,7 @@ type UpdateProfileFormInputs = {
 const normalize = (str: string) => 
   (str || "").replace(/\r\n/g, "\n").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
 
-export default function GeneralForm({ userObject }: { userObject: pgUser }) {
+export default function ProfileForm({ userObject }: { userObject: pgUser }) {
   const { register, handleSubmit, control, setError, reset, formState: { isSubmitting, errors, isDirty } } = useForm<UpdateProfileFormInputs>({
     defaultValues: {
       quickBio: userObject.quick_bio,
