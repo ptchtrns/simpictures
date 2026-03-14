@@ -1,20 +1,21 @@
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 
 import axios from "axios";
 import { NextResponse } from "next/server";
 
 export async function GET() {
   try {
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
     if (!user)
       return NextResponse.json(
         { error: "Error checking newsletter subscription" },
         { status: 401 },
       );
-    if (user.status === "banned" || user.status === "unverified")
+    if (!sessionUserIsActive(user))
       return NextResponse.json(
-        { error: "Error checking newsletter subscription" },
-        { status: 401 },
+        { error: "Forbidden." },
+        { status: 403 },
       );
     const response = await axios.get(
       `https://api.brevo.com/v3/contacts/${user.email}`,
@@ -48,16 +49,16 @@ export async function GET() {
 
 export async function DELETE() {
   try {
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
     if (!user)
       return NextResponse.json(
-        { error: "Error removing newsletter subscription" },
+        { error: "Forbidden." },
         { status: 401 },
       );
-    if (user.status === "banned" || user.status === "unverified")
+    if (!sessionUserIsActive(user))
       return NextResponse.json(
-        { error: "Error removing newsletter subscription" },
-        { status: 401 },
+        { error: "Forbidden." },
+        { status: 403 },
       );
     await axios.delete(`https://api.brevo.com/v3/contacts/${user.email}`, {
       headers: {
@@ -78,15 +79,15 @@ export async function DELETE() {
 
 export async function POST() {
   try {
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
     if (!user)
       return NextResponse.json(
         { error: "Error checking newsletter subscription" },
         { status: 401 },
       );
-    if (user.status === "banned" || user.status === "unverified")
+    if (!sessionUserIsActive(user))
       return NextResponse.json(
-        { error: "Error checking newsletter subscription" },
+        { error: "Forbidden." },
         { status: 401 },
       );
     await axios.post(

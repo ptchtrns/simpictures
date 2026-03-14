@@ -1,16 +1,16 @@
 import { redirect } from "next/navigation";
 import { Metadata } from "next";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
-import CheckAuth from "@/types/CheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import PictureList from "@/components/feature/picture/PictureList";
+import { sessionUserIsModerator } from "@/lib/services/auth/authPredicates";
 
 export const metadata: Metadata = {
   title: "Submissions",
 };
 
 export default async function Page() {
-  const user: CheckAuth | null = await internal_checkAuth();
-  if (!user || user.status !== "moderator") {
+  const user = await getSessionUser();
+  if (!sessionUserIsModerator(user)) {
     // if no user and no username in url
     redirect("/auth/");
   }

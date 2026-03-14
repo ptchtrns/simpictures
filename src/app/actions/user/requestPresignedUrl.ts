@@ -4,9 +4,10 @@ import pgConnect from "@/lib/db/pgConnect";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import { S3Client } from "@aws-sdk/client-s3";
 import { v4 as uuidv4 } from "uuid";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { ApiResponse } from "@/app/types/response";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
+import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
 
 /**
  * Generate and return image uuid name and with presignedurl
@@ -29,10 +30,10 @@ export async function requestPresignedUrl(
   payload: RequestPresignedUrlPayload
 ): Promise<ApiResponse<ReturnType | null>> {
   const { imageMimeType } = payload;
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
 
-  if (!user || user.status === "unverified" || user.status === "banned")
-    return createErrorResponse("You are not logged in or have permission to upload a photo");
+  if (!sessionUserIsActive(user))
+    return createErrorResponse("Not enough permissions for this action.");
 
   const client = await pgConnect();
 

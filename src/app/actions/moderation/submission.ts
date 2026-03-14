@@ -3,13 +3,14 @@
 import { z } from "zod";
 import getDistanceBetweenAirports from "@/lib/services/distance";
 import pgConnect from "@/lib/db/pgConnect";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import handleValidationError from "@/lib/utils/handleValidationError";
 import sendNotification from "@/lib/services/notificationsControl";
 import discordLogger from "@/lib/services/discordLogger";
 import axios from "axios";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 import locationTypes from "@/constants/locationTypes";
+import { sessionUserIsModerator } from "@/lib/services/auth/authPredicates";
 
 export type SubmissionPayload = {
   picture: number;
@@ -52,11 +53,11 @@ const allowedFields = [
 ] as const;
 
 export default async function submission(payload: SubmissionPayload) {
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
 
   const client = await pgConnect();
 
-  if (!user || user.status !== "moderator") {
+  if (!sessionUserIsModerator(user)) {
     return createErrorResponse("Unauthorized to perform this action");
   }
 

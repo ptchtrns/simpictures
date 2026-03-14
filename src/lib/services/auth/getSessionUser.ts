@@ -1,13 +1,11 @@
 "server-only";
 
 import { cookies } from "next/headers";
-import * as jose from "jose";
-import { checkSessionValidities } from "./checkSessionValidities";
 import pgConnect from "@/lib/db/pgConnect";
-import CheckAuth from "../../types/CheckAuth";
+import SessionUser from "@/types/SessionUser";
 
 // Function to filter object properties
-function filterAuthCheck<T extends CheckAuth>(obj: T): CheckAuth {
+function filterAuthCheck<T extends SessionUser>(obj: T): SessionUser {
   return {
     id: obj.id,
     username: obj.username,
@@ -24,7 +22,7 @@ function filterAuthCheck<T extends CheckAuth>(obj: T): CheckAuth {
 }
 
 // Function, which checks whether a user is authorised or not
-export async function internal_checkAuth(): Promise<CheckAuth | null> {
+export async function getSessionUser(): Promise<SessionUser | null> {
   // server actions cant return string, return should be chaged
   try {
     const client = await pgConnect();

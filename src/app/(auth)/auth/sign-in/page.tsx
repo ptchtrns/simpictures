@@ -1,14 +1,14 @@
 import SignInForm from "./SignInForm";
 import { redirect } from "next/navigation";
 import { Metadata } from "next";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 
 export const metadata: Metadata = {
   title: "Log in",
 };
 
 export default async function SignInPage() {
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
 
   if (user) {
     redirect("/member");

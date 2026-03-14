@@ -187,7 +187,7 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
           </button>
           <div
             id="highlighted-slider"
-            className="overflow-y-hidden overflow-x-hidden flex items-start transition-all duration-300"
+            className="overflow-y-hidden overflow-x-hidden flex items-start transition-all duration-300 gap-2 snap-x"
           >
             {data.map(
               (highlightedPicture: pgFullPicture, index: number) => {
@@ -196,7 +196,7 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                   <div
                     id={`highlighted-picture-${index}`}
                     key={`highlighted-picture-${index}`}
-                    className="shrink-0 w-full"
+                    className="shrink-0 w-full snap-center"
                   >
                     <BlockElement>
                       <Link

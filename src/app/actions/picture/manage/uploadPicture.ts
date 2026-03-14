@@ -5,7 +5,7 @@ import getDistanceBetweenAirports from "../../../../lib/services/distance";
 import { encode } from "blurhash";
 import { z } from "zod";
 import pgConnect from "@/lib/db/pgConnect";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import handleValidationError from "@/lib/utils/handleValidationError";
 import { analyzeImageForModeration } from "@/lib/imageProcessing/rekognitionControl";
 import getAccentColor from "@/lib/imageProcessing/getAccentColor";
@@ -16,6 +16,7 @@ import { s3Delete, s3Get, s3Upload } from "@/lib/imageProcessing/s3Operations";
 import locationTypes from "@/constants/locationTypes";
 import { getRatioInfo } from "@/constants/imageSizes";
 import { Area } from "react-easy-crop";
+import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
 
 const allowedFields = [
   "image",
@@ -78,12 +79,12 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     crop,
     ratio,
   } = payload;
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
 
   const client = await pgConnect();
 
-  if (!user || user.status === "unverified" || user.status === "banned") {
-    return createErrorResponse("Not enough permissions for this action");
+  if (!sessionUserIsActive(user)) {
+    return createErrorResponse("Not enough permissions for this action.");
   }
 
   const { current, limit } = (

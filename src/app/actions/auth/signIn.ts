@@ -1,12 +1,12 @@
 "use server";
 
-import { createNewSession } from "@/lib/services/createNewSession";
+import { createNewSession } from "@/lib/services/auth/createNewSession";
 import { z } from "zod";
 import { headers } from "next/headers";
 import pgConnect from "@/lib/db/pgConnect";
 import bcrypt from "bcryptjs";
 import { get } from "@vercel/edge-config";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import handleValidationError from "@/lib/utils/handleValidationError";
 import { createErrorResponse } from "@/lib/utils/createResponse";
 import { redirect } from "next/navigation";
@@ -35,7 +35,7 @@ export async function signIn(payload: SignInPayload) {
       return createErrorResponse("Please try again later.");
     }
 
-    if (await internal_checkAuth()) {
+    if (await getSessionUser()) {
       return createErrorResponse("Already signed in.");
     }
     

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import CheckAuth from "@/types/CheckAuth";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import NotFound from "../not-found";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const user: CheckAuth | null = await internal_checkAuth();
+  const user = await getSessionUser();
   if (user) {
     // if there is user and no username in url, redirect the user
     redirect("/member/" + user.username);

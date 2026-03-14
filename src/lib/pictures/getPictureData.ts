@@ -1,12 +1,12 @@
 import "server-only";
 
 import { pgFullPicture } from "@/app/types/data/pgPicture";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import pgConnect from "@/lib/db/pgConnect";
 
 export async function getFullPictureData(id: number[]) {
   const client = await pgConnect();
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
 
   let query = `
     SELECT 

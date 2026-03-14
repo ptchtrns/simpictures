@@ -1,5 +1,5 @@
 import pgConnect from "../db/pgConnect";
-import { internal_checkAuth } from "../services/internalCheckAuth";
+import { getSessionUser } from "../services/auth/getSessionUser";
 
 // Allowed sort parameters and their corresponding DB columns
 export const allowedSorts = {
@@ -19,7 +19,7 @@ export type PicturesFilter = {
 
 const getPictureList = async (filter: PicturesFilter, cursor: number | null, inverted: boolean, sortBy: SortBy) => {
     const client = await pgConnect();
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
 
     const sortColumn = allowedSorts[sortBy]; // "picture.created_at" or "picture.id"
 

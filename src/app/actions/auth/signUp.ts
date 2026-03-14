@@ -3,13 +3,13 @@
 import { v4 as uuidv4 } from "uuid";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createNewSession } from "../../../lib/services/createNewSession";
+import { createNewSession } from "../../../lib/services/auth/createNewSession";
 import { headers } from "next/headers";
 import { sendConfirmEmailLink } from "@/lib/services/emailControl";
 import pgConnect from "@/lib/db/pgConnect";
 import setPassword from "@/lib/services/setPassword";
 import { get } from "@vercel/edge-config";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import handleValidationError from "@/lib/utils/handleValidationError";
 import discordLogger from "@/lib/services/discordLogger";
 import { requestInfo } from "@/lib/services/requestInfo";
@@ -44,7 +44,7 @@ export async function signUp(payload: SignUpPayload) {
   try {
     const client = await pgConnect();
 
-    if (await internal_checkAuth()) {
+    if (await getSessionUser()) {
       return createErrorResponse("You are already signed in");
     }
 

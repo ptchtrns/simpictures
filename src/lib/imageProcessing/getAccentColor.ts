@@ -1,4 +1,4 @@
-import { Jimp } from "jimp";
+import Jimp from "jimp";
 
 const getAccentColor = async (imageBuffer: Buffer): Promise<string | null> => {
   try {

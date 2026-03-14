@@ -1,10 +1,9 @@
 import "server-only";
 
 import { v4 as uuidv4 } from "uuid";
-import * as jose from "jose";
 import { cookies, headers } from "next/headers";
 import pgConnect from "@/lib/db/pgConnect";
-import { requestInfo } from "./requestInfo";
+import { requestInfo } from "../requestInfo";
 
 export async function createNewSession(userId: number, platform: string) {
   const client = await pgConnect();

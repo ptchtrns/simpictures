@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { pgComment } from "@/app/types/data/pgComment";
 import pgConnect from "@/lib/db/pgConnect";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 
 export async function GET(req: NextRequest) {
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
     }
     const step = commentId ? 3 : 2;
     const client = await pgConnect();
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
     const values = [
       pictureId, // $1
       step + 1, // $2

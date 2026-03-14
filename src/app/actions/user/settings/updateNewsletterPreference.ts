@@ -1,6 +1,6 @@
 "use server";
 
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import pgConnect from "@/lib/db/pgConnect";
 
 const updateNewsletterPreference = async (
@@ -8,7 +8,7 @@ const updateNewsletterPreference = async (
   formData: FormData,
 ) => {
   const client = await pgConnect();
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
 
   if (!user) return { message: "Not authenticated" };
 

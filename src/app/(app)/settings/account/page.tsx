@@ -1,33 +1,22 @@
-/**
- * This is the page for member data on member page
- */
-
 import { redirect } from "next/navigation";
 import ChangePassword from "./ChangePassword";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import Input from "@/components/common/Input";
 import Actions from "./Actions";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
-import CheckAuth from "@/types/CheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import pgConnect from "@/lib/db/pgConnect";
 import BlockElement from "@/components/common/BlockElement";
 
 export default async function Page() {
   const client = await pgConnect();
-  const user: CheckAuth | null = await internal_checkAuth();
-  if (!user) {
-    // if no user and no username in url
-    redirect("/auth/");
-  }
+  const user = await getSessionUser();
+  if (!user) redirect("/auth/");
   const userData = (
     await client.query(`SELECT sharing, email FROM users WHERE id = $1`, [
       user.id,
     ])
   ).rows[0];
-  if (!userData) {
-    // if there is not such user, redirect
-    redirect("/auth/");
-  }
+  if (!userData) redirect("/auth/");
 
   return (
     <BlockElement className="px-6 py-4 w-full">

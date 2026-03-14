@@ -2,12 +2,17 @@
 
 import { cookies } from "next/headers";
 import pgConnect from "@/lib/db/pgConnect";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { createErrorResponse } from "@/lib/utils/createResponse";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 
 export async function signOut() {
   const client = await pgConnect();
   try {
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
+
+    if(!user) {
+      return createErrorResponse("Unauthorized.");
+    }
 
     const cookieStore = await cookies();
 

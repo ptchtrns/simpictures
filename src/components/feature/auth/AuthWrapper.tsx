@@ -1,6 +1,6 @@
 "use client";
 
-import CheckAuth from "@/types/CheckAuth";
+import SessionUser from "@/types/SessionUser";
 import axios from "axios";
 import {
   createContext,
@@ -12,15 +12,15 @@ import {
 } from "react";
 
 export const AuthContext = createContext<{
-  user: CheckAuth | null | undefined;
-  setUser: Dispatch<SetStateAction<CheckAuth | null | undefined>>;
+  user: SessionUser | null | undefined;
+  setUser: Dispatch<SetStateAction<SessionUser | null | undefined>>;
 }>({
   user: null,
   setUser: () => {},
 });
 
 const AuthWrapper = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<CheckAuth | null | undefined>(undefined);
+  const [user, setUser] = useState<SessionUser | null | undefined>(undefined);
   useEffect(() => {
     const fetchUser = async () => {
       try {

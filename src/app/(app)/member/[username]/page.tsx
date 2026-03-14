@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 
 import { getUserData } from "@/app/api/v1/member/getUserData";
 import { notFound, redirect } from "next/navigation";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
-import CheckAuth from "@/types/CheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import Member from "@/components/feature/member/Member";
 
 export async function generateMetadata({
@@ -15,7 +14,7 @@ export async function generateMetadata({
 
   let userObject;
 
-  const user: CheckAuth | null = await internal_checkAuth();
+  const user = await getSessionUser();
   if (!user && !username) {
     // if no user and no username in url
     return {
@@ -76,7 +75,7 @@ export default async function Page({
 
   let sameUserMode: boolean;
 
-  const user: CheckAuth | null = await internal_checkAuth();
+  const user = await getSessionUser();
   if (!user && !username) {
     // if no user and no username in url
     notFound();

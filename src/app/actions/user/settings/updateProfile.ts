@@ -1,22 +1,23 @@
 "use server";
 
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { z } from "zod";
 import pgConnect from "@/lib/db/pgConnect";
 import { File } from "buffer";
 import handleValidationError from "@/lib/utils/handleValidationError";
 import { PoolClient } from "pg";
-import CheckAuth from "@/types/CheckAuth";
+import SessionUser from "@/types/SessionUser";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 import { s3Delete, s3Get, s3Upload } from "@/lib/imageProcessing/s3Operations";
 import processImage from "@/lib/imageProcessing/processImage";
 import { Area } from "react-easy-crop";
+import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
 
 async function uploadBanner(
   file: Buffer,
   bannerCrop: Area,
   bannerUuid: string,
-  user: CheckAuth,
+  user: SessionUser,
   client: PoolClient,
 ) {
   const { fileBuffer, blurHash, inappropriateDetected } = await processImage(
@@ -60,7 +61,7 @@ async function uploadPfp(
   file: Buffer,
   pfpCrop: Area,
   pfpUuid: string,
-  user: CheckAuth,
+  user: SessionUser,
   client: PoolClient,
 ) {
   const { fileBuffer, blurHash, inappropriateDetected } = await processImage(
@@ -136,9 +137,9 @@ export async function updateProfile(
     homeAirportId,
   } = payload;
   const client = await pgConnect();
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
 
-  if (!user || user.status === "unverified" || user.status === "banned") {
+  if (!sessionUserIsActive(user)) {
     return createErrorResponse("Not enough permissions for this action");
   }
 

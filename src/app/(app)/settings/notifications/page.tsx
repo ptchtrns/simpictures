@@ -1,11 +1,11 @@
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { redirect } from "next/navigation";
 import NotificationsForm from "./NotificationsForm";
 import NewsletterForm from "./NewsletterForm";
 import BlockElement from "@/components/common/BlockElement";
 
 const page = async () => {
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
   if (!user) {
     // if no user and no username in url
     redirect("/auth/");

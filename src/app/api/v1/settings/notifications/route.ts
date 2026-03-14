@@ -1,19 +1,14 @@
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET() {
   try {
     const client = await pgConnect();
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
     if (!user)
       return NextResponse.json(
-        { error: "Error checking notifications" },
-        { status: 401 },
-      );
-    if (user.status === "banned")
-      return NextResponse.json(
-        { error: "Error checking notifications" },
+        { error: "Unauthorized." },
         { status: 401 },
       );
     const result = (
@@ -35,15 +30,10 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const client = await pgConnect();
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
     if (!user)
       return NextResponse.json(
-        { error: "Error checking updating notifications" },
-        { status: 401 },
-      );
-    if (user.status === "banned")
-      return NextResponse.json(
-        { error: "Error checking updating notifications" },
+        { error: "Unauthorized." },
         { status: 401 },
       );
     const body = await request.json();

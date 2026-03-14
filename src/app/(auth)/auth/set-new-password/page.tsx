@@ -1,4 +1,4 @@
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { redirect } from "next/navigation";
 import NewPasswordForm from "./ResetPasswordForm";
 import { Metadata } from "next";
@@ -15,7 +15,7 @@ interface HomeProps {
 }
 
 export default async function Page({ searchParams }: HomeProps) {
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
 
   if (user) {
     redirect("/member");
@@ -29,9 +29,5 @@ export default async function Page({ searchParams }: HomeProps) {
     redirect("/auth");
   }
 
-  return (
-    <>
-      <NewPasswordForm email={email} resetKey={resetKey} />
-    </>
-  );
+  return <NewPasswordForm email={email} resetKey={resetKey} />;
 }

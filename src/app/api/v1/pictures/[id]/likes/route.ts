@@ -1,8 +1,9 @@
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import sendNotification from "@/lib/services/notificationsControl";
 import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
+import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
 
 export async function GET(
   req: NextRequest,
@@ -20,16 +21,16 @@ export async function GET(
     }
 
     const client = await pgConnect();
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
 
     if (!user) {
       return NextResponse.json(
         createErrorResponse("Not authenticated."),
-        { status: 403 },
+        { status: 401 },
       );
     }
 
-    if (user.status === "banned" || user.status === "unverified") {
+    if (!sessionUserIsActive(user)) {
       return NextResponse.json(createErrorResponse("Unauthorized."), { status: 403 });
     }
 
@@ -84,17 +85,17 @@ export async function POST(
     }
 
     const client = await pgConnect();
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
 
     if (!user) {
       return NextResponse.json(
-        createErrorResponse("Not authenticated."),
-        { status: 403 },
+        createErrorResponse("Unauthorized."),
+        { status: 401 },
       );
     }
 
-    if (user.status === "banned" || user.status === "unverified") {
-      return NextResponse.json(createErrorResponse("Unauthorized."), { status: 403 });
+    if (!sessionUserIsActive(user)) {
+      return NextResponse.json(createErrorResponse("Forbidden."), { status: 403 });
     }
 
     const picture = (
@@ -215,7 +216,7 @@ export async function DELETE(
     }
 
     const client = await pgConnect();
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
 
     if (!user) {
       return NextResponse.json(

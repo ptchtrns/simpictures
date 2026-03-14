@@ -5,8 +5,7 @@
 import { redirect } from "next/navigation";
 
 import GeneralFormPage from "./Form";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
-import CheckAuth from "@/types/CheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { getUserData } from "@/app/api/v1/member/getUserData";
 import { Suspense } from "react";
 import Loading from "../loading";
@@ -17,18 +16,10 @@ export default async function Page() {
 }
 
 const ProfileSettingsGate = async () => {
-  const user: CheckAuth | null = await internal_checkAuth();
-  if (!user) {
-    // if no user and no username in url
-    redirect("/auth/");
-  }
-
+  const user = await getSessionUser();
+  if (!user) redirect("/auth/");
   const userObject = await getUserData({ id: user.id });
-
-  if (!userObject) {
-    // if no user and no username in url
-    redirect("/auth/");
-  }
+  if (!userObject) redirect("/auth/");
 
   return (
     <BlockElement className="px-6 py-4 w-full">

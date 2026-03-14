@@ -1,8 +1,9 @@
 import discordLogger from "@/lib/services/discordLogger";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import sendNotification from "@/lib/services/notificationsControl";
 import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
+import { sessionUserIsModerator } from "@/lib/services/auth/authPredicates";
 
 export async function POST(
   req: NextRequest,
@@ -20,19 +21,19 @@ export async function POST(
     }
 
     const client = await pgConnect();
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
 
     // Check if the user is authorized
     if (!user) {
       return NextResponse.json(
-        { error: "Not authenticated." },
-        { status: 403 },
+        { error: "Unauthorized." },
+        { status: 401 },
       );
     }
 
-    if (user.status !== "moderator") {
+    if (!sessionUserIsModerator(user)) {
       return NextResponse.json(
-        { error: "Unauthorized. Only moderators can highlight pictures." },
+        { error: "Forbidden. Only moderators can highlight pictures." },
         { status: 403 },
       );
     }

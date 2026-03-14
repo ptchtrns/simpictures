@@ -3,7 +3,7 @@ import { faAngleRight, faSliders } from "@fortawesome/free-solid-svg-icons";
 import { Metadata } from "next";
 import NotificationsForm from "@/app/(app)/settings/notifications/NotificationsForm";
 import { redirect } from "next/navigation";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { ThemedLink } from "@/components/common/ThemedLink";
 import BlockElement from "@/components/common/BlockElement";
 import { Button } from "@/components/common/Button";
@@ -13,11 +13,12 @@ export const metadata: Metadata = {
 };
 
 export default async function SetUp() {
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
 
   if (!user) {
     redirect("/auth");
   }
+  
   return (
     <>
       <h1 className="text-3xl font-extrabold block mb-2">

@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 import pgConnect from "@/lib/db/pgConnect";
 import setPassword from "@/lib/services/setPassword";
 import handleValidationError from "@/lib/utils/handleValidationError";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 
 export type ChangePasswordPayload = {
@@ -23,12 +23,12 @@ export default async function changePassword(
 ) {
   const { oldPassword, newPassword } = payload;
 
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
 
   const client = await pgConnect();
 
   if (!user) {
-    return createErrorResponse("You are not authorized to perform this action.");
+    return createErrorResponse("Unauthorized.");
   }
 
   const Data = z

@@ -1,7 +1,5 @@
-// app/api/notifications/read/route.ts
-
 import { NextResponse } from "next/server";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import pgConnect from "@/lib/db/pgConnect";
 
 export async function POST(req: Request) {
@@ -18,9 +16,9 @@ export async function POST(req: Request) {
     }
 
     const client = await pgConnect();
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
 
-    if (!user || user.status === "unverified" || user.status === "banned") {
+    if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

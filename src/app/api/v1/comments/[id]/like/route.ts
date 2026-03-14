@@ -1,7 +1,8 @@
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import sendNotification from "@/lib/services/notificationsControl";
 import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
+import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
 
 export async function POST(
   req: NextRequest,
@@ -19,17 +20,20 @@ export async function POST(
     }
 
     const client = await pgConnect();
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
 
     if (!user) {
       return NextResponse.json(
-        { error: "Not authenticated." },
-        { status: 403 },
+        { error: "Unauthorized." },
+        { status: 401 },
       );
     }
 
-    if (user.status === "banned" || user.status === "unverified") {
-      return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
+    if (!sessionUserIsActive(user)) {
+      return NextResponse.json(
+        { error: "Forbidden." },
+        { status: 403 }
+      );
     }
 
     let action: "removed" | "added" | null = null;

@@ -3,10 +3,11 @@
 import { z } from "zod";
 import pgConnect from "@/lib/db/pgConnect";
 import { pgComment } from "@/app/types/data/pgComment";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import sendNotification from "@/lib/services/notificationsControl";
 import { ApiResponse } from "@/app/types/response";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
+import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
 
 export type CommentPayload = {
   comment: string;
@@ -21,10 +22,10 @@ export default async function createEditComment(
   const { comment, pictureId, replyId, editId } = payload;
 
   const client = await pgConnect();
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
 
-  if (!user || user.status === "unverified" || user.status === "banned") {
-    return createErrorResponse("User not verified");
+  if (!sessionUserIsActive(user)) {
+    return createErrorResponse("Not enough permissions for this action.");
   }
 
   const Data = z.object({

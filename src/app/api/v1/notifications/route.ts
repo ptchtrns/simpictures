@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 
 import pgConnect from "@/lib/db/pgConnect";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 
 export async function GET() {
   try {
     const client = await pgConnect();
-    const user = await internal_checkAuth();
+    const user = await getSessionUser();
     if (!user)
       return NextResponse.json(
         { error: "Error fetching notifications" },

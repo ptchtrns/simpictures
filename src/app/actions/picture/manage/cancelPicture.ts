@@ -2,11 +2,11 @@
 
 import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import pgConnect from "@/lib/db/pgConnect";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import axios from "axios";
 
 export default async function cancelPicture(id: string) {
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
   const client = await pgConnect();
 
   if (!user) {

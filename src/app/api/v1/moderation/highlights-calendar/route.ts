@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 
 import pgConnect from "@/lib/db/pgConnect";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
+import { sessionUserIsModerator } from "@/lib/services/auth/authPredicates";
 
 export async function GET() {
   try {
     const client = await pgConnect();
-    const user = await internal_checkAuth();
-    if (!user || user.status != "moderator")
+    const user = await getSessionUser();
+    if (!sessionUserIsModerator(user))
       return NextResponse.json(
         { error: "Error fetching" },
         { status: 401 },
@@ -40,9 +41,9 @@ export async function GET() {
 export async function POST(req: Request) {
     try {
         const client = await pgConnect();
-        const user = await internal_checkAuth();
+        const user = await getSessionUser();
 
-        if (!user || user.status != "moderator") {
+        if (!sessionUserIsModerator(user)) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -85,9 +86,9 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
     try {
         const client = await pgConnect();
-        const user = await internal_checkAuth();
+        const user = await getSessionUser();
 
-        if (!user || user.status !== "moderator") {
+        if (!sessionUserIsModerator(user)) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 

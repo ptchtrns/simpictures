@@ -241,6 +241,7 @@ export default function UploadForm() {
     setUploadStateDescription("Ready!");
 
     // Native navigation instead of Next.js-native one, because otherwise it tries to open a modal
+    // eslint-disable-next-line react-hooks/immutability
     window.location.href = "/picture/preview/" + response.data?.previewUuid;
   };
 

@@ -57,7 +57,7 @@ export function usePictureModal() {
     if (contextPicture && !current.next && hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  }, [current, hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [current, hasNextPage, isFetchingNextPage, fetchNextPage, contextPicture]);
 
   const goToOrigin = () => router.push(originUrl);
 

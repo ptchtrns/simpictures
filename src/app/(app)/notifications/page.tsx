@@ -1,4 +1,4 @@
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { redirect } from "next/navigation";
 import NotificationsPage from "../../../components/feature/notifications/NotificationsPage";
 import { Metadata } from "next";
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const Page = async () => {
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
   if (!user) redirect("/auth/");
   return <NotificationsPage />;
 };

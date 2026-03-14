@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import InitialForm from "./InitialForm";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 
 export default async function Page() {
-  const user = await internal_checkAuth();
+  const user = await getSessionUser();
 
   if (user) {
     redirect("/member");

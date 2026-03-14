@@ -3,8 +3,7 @@ import pgConnect from "@/lib/db/pgConnect";
 import locationTypeConverter from "@/lib/utils/locationTypeConverter";
 import { notFound, redirect } from "next/navigation";
 import { validate as isValidUUID } from "uuid";
-import CheckAuth from "@/types/CheckAuth";
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { getFullPictureData } from "@/lib/pictures/getPictureData";
 import PictureCard from "@/components/feature/picture/PictureCard";
 
@@ -26,7 +25,7 @@ export async function generateMetadata({
     )
   ).rows[0];
   if (picture && picture.is_published) redirect("/picture/" + picture.id);
-  const user: CheckAuth | null = await internal_checkAuth();
+  const user = await getSessionUser();
   const isModerator = user?.status === "moderator";
   const isOwner = user?.id === picture?.user_id;
   const isRejected = picture?.moderation_status === "rejected";
@@ -83,7 +82,7 @@ export default async function Page({
     )
   ).rows[0];
   if (picture && picture.is_published) redirect("/picture/" + picture.id);
-  const user: CheckAuth | null = await internal_checkAuth();
+  const user = await getSessionUser();
   const isModerator = user?.status === "moderator";
   const isOwner = user?.id === picture?.user_id;
   const isRejected = picture?.moderation_status === "rejected";

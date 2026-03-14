@@ -1,9 +1,9 @@
-import { internal_checkAuth } from "@/lib/services/internalCheckAuth";
+import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { NextResponse } from "next/server";
 
 export async function GET() {
   try {
-    return NextResponse.json(await internal_checkAuth());
+    return NextResponse.json(await getSessionUser());
   } catch (error) {
     console.error("Error fetching current user data:", error);
     return NextResponse.json(
