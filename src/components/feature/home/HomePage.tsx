@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Activity,
   createContext,
   Dispatch,
   SetStateAction,
@@ -99,24 +100,18 @@ const HomePage = () => {
               Where2Fly
             </Tab>
           </Tabs>
-          {activityTab === "blog" && (!loading ? (
-            <HomePageBlog data={posts} />
-          ) : <HomePageBlogSkeleton />)}
-          {activityTab === "vatsim" && (!loading ? (
-            <HomePageVatsim
-              data={vatsimEvents}
-            />
-          ) : <HomePageVatsimSkeleton />)}
-          {activityTab === "ivao" && (!loading ? (
-            <HomePageIvao
-              data={ivaoEvents}
-            />
-          ) : <HomePageIvaoSkeleton />)}
-          {activityTab === "where2fly" && (!loading ? (
-            <HomePageWhere2Fly
-              data={whereToFly}
-            />
-          ) : <HomePageWhere2FlySkeleton />)}
+          <Activity mode={activityTab === "blog" ? "visible" : "hidden"}>
+            {!loading ? <HomePageBlog data={posts} /> : <HomePageBlogSkeleton />}
+          </Activity>
+          <Activity mode={activityTab === "vatsim" ? "visible" : "hidden"}>
+            {!loading ? <HomePageVatsim data={vatsimEvents} /> : <HomePageVatsimSkeleton />}
+          </Activity>
+          <Activity mode={activityTab === "ivao" ? "visible" : "hidden"}>
+            {!loading ? <HomePageIvao data={ivaoEvents} /> : <HomePageIvaoSkeleton />}
+          </Activity>
+          <Activity mode={activityTab === "where2fly" ? "visible" : "hidden"}>
+            {!loading ? <HomePageWhere2Fly data={whereToFly} /> : <HomePageWhere2FlySkeleton />}
+          </Activity>
         </div>
       </div>
       <div className="mt-4">

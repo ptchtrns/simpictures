@@ -8,6 +8,7 @@ import {
   useEffect,
   useRef,
   RefObject,
+  Activity,
 } from "react";
 import MetadataPart from "./Metadata";
 import {
@@ -306,12 +307,12 @@ export default function UploadForm() {
           onSubmit={handleSubmit(onSubmit)}
         >
           <div className="grow">
-            <div className={step === "select" || step === "crop" ? "block" : "hidden"}>
+            <Activity mode={(step === "select" || step === "crop") ? "visible" : "hidden"}>
               <UploadPart />
-            </div>
-            <div className={step === "metadata" ? "block" : "hidden"}>
+            </Activity>
+            <Activity mode={step === "metadata" ? "visible" : "hidden"}>
               <MetadataPart />
-            </div>
+            </Activity>
           </div>
           <div className="flex justify-end items-center p-4 gap-4">
             {step === "select" && (
