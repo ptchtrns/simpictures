@@ -18,7 +18,7 @@ const Actions = () => {
     signOutAll();
   }
   return (
-    <>
+    <div>
       <button
         className="text-sp-red-400 font-bold block mt-1 text-left"
         onClick={signOutAllWrapper}
@@ -49,7 +49,7 @@ const Actions = () => {
           className="mt-4"
         />
       </Modal>
-    </>
+    </div>
   );
 };
 

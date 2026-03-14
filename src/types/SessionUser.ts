@@ -20,4 +20,5 @@ export default interface SessionUser {
   banner_preview_hash: string;
   status: UserStatus;
   changelog_viewed: boolean;
+  public_session_uuid: string;
 }

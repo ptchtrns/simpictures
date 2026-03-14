@@ -62,7 +62,11 @@ const NewsletterForm = () => {
     return <LoadingAnimationCircle size="sm" className="my-4" />;
 
   return (
-    <>
+    <div>
+      <p>
+        Get notified about new SimPictures improvements, news and more stuff
+        related to virtual aviation!
+      </p>
       {newsletter ? (
         <Button
           icon={faEnvelope}
@@ -90,7 +94,7 @@ const NewsletterForm = () => {
         </>
       )}
       {error && <FormMessage className="mt-2">{error}</FormMessage>}
-    </>
+    </div>
   );
 };
 

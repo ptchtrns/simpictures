@@ -18,6 +18,7 @@ function filterAuthCheck<T extends SessionUser>(obj: T): SessionUser {
     banner_preview_hash: obj.banner_preview_hash,
     status: obj.status,
     changelog_viewed: obj.changelog_viewed,
+    public_session_uuid: obj.public_session_uuid,
   };
 }
 
@@ -49,7 +50,8 @@ export async function getSessionUser(): Promise<SessionUser | null> {
             users.banner,
             users.banner_preview_hash,
             users.status,
-            users.changelog_viewed
+            users.changelog_viewed,
+            sessions.public_uuid AS public_session_uuid
           FROM sessions
           JOIN users ON users.id = sessions.user_id
           WHERE sessions.uuid = $1

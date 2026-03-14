@@ -20,8 +20,8 @@ export default async function Page() {
   if (!userData) redirect("/auth/");
 
   return (
-    <BlockElement className="px-6 py-4 w-full">
-      <h2 className="text-xl font-bold mt-4 mb-2">E-mail</h2>
+    <BlockElement className="p-6 w-full flex flex-col gap-4">
+      <h2 className="text-xl font-bold">E-mail</h2>
       <Input
         label="Your e-mail"
         icon={faEnvelope}
@@ -32,11 +32,11 @@ export default async function Page() {
         value={userData.email as string}
         disabled
       />
-      <h2 className="text-xl font-bold mt-4 mb-2">Password</h2>
+      <h2 className="text-xl font-bold">Password</h2>
       <ChangePassword />
-      <h2 className="text-xl font-bold mt-4 mb-2">Sessions</h2>
+      <h2 className="text-xl font-bold">Sessions</h2>
       <Sessions />
-      <h2 className="text-xl font-bold mt-4 mb-2">Actions</h2>
+      <h2 className="text-xl font-bold">Actions</h2>
       <Actions />
     </BlockElement>
   );
