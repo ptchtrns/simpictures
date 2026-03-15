@@ -1,5 +1,5 @@
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import sendNotification from "@/lib/services/notificationsService";
+import sendNotification from "@/lib/services/notificationService";
 import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
@@ -57,7 +57,8 @@ export async function POST(
 
     const comment = (
       await client.query(
-        `SELECT user_id, picture_id FROM comments WHERE id = $1`,
+        `SELECT c.user_id, c.picture_id, c.content, u.username, u.pfp
+         FROM comments c JOIN users u ON c.user_id = u.id WHERE c.id = $1`,
         [commentId],
       )
     ).rows[0];
@@ -109,29 +110,27 @@ export async function POST(
         )
       ).rows[0]["count"];
 
-      if (
-        currentCount == 1 &&
-        !(
-          await client.query(
-            `
-        SELECT EXISTS (
-            SELECT 1
-            FROM notifications
-            WHERE instance = $1 AND codename = $2
-        ) AS exists;
-      `,
-            [commentId, "comment_like"],
-          )
-        ).rows[0]["exists"]
-      ) {
-        await sendNotification(
-          comment.user_id,
-          `/picture/${comment.picture_id}`,
-          commentId,
-          "Someone liked your comment!",
-          "comment_like",
-          `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
-        );
+      if (currentCount == 1) {
+        // Notification will only be sent once
+        await sendNotification({
+          userId: comment.user_id,
+          codename: "comment_like",
+          instance: commentId,
+          data: {
+            panel: {
+              text: "Someone liked your comment!",
+              link: `/picture/${comment.picture_id}`,
+              imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+            },
+            email: {
+              imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+              pictureUrl: `https://simpictures.com/picture/${comment.picture_id}`,
+              commentAuthorUsername: comment.username,
+              commentAuthorPfpUrl: comment.pfp,
+              commentContent: comment.content,
+            },
+          },
+        });
       }
 
       action = "added";

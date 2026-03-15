@@ -5,7 +5,7 @@ import getDistanceBetweenAirports from "@/lib/services/distance";
 import pgConnect from "@/lib/db/pgConnect";
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import handleValidationError from "@/lib/utils/handleValidationError";
-import sendNotification from "@/lib/services/notificationsService";
+import sendNotification from "@/lib/services/notificationService";
 import discordLogger from "@/lib/services/discordLogger";
 import axios from "axios";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
@@ -83,7 +83,7 @@ export default async function submission(payload: SubmissionPayload) {
 
   const pictureObject = (
     await client.query(
-      `SELECT id, image, user_id FROM pictures WHERE id = $1`,
+      `SELECT id, image, user_id, preview_uuid FROM pictures WHERE id = $1`,
       [picture],
     )
   ).rows[0];
@@ -508,14 +508,23 @@ export default async function submission(payload: SubmissionPayload) {
       "Picture accepted",
       `${user.username} accepted submission #${picture} by ${authorObject.username}`,
     );
-    await sendNotification(
-      pictureObject.user_id,
-      `/picture/${picture}`,
-      picture,
-      "Congrats, your picture has been accepted!",
-      "picture_accepted",
-      `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
-    );
+    await sendNotification({
+      userId: pictureObject.user_id,
+      codename: "picture_accepted",
+      instance: picture,
+      data: {
+        panel: {
+          text: "Your picture is live on SimPictures!",
+          link: `/picture/${picture}`,
+          imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
+        },
+        email: {
+          imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
+          pictureUrl: `https://simpictures.com/picture/${picture}`,
+          discordInviteUrl: process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? "",
+        }
+      }
+    });
     return res;
   } else if (action === "reject") {
     const res = await reject();
@@ -524,14 +533,24 @@ export default async function submission(payload: SubmissionPayload) {
       `${user.username} rejected submission #${picture} by ${authorObject.username}`,
     );
     // send user notification
-    await sendNotification(
-      pictureObject.user_id,
-      `/member/${authorObject.username}`,
-      picture,
-      "Your picture has been rejected by screeners",
-      "picture_rejected",
-      `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
-    );
+    await sendNotification({
+      userId: pictureObject.user_id,
+      codename: "picture_rejected",
+      instance: picture,
+      data: {
+        panel: {
+          text: "Your picture wasn't approved — here's why",
+          link: `/picture/preview/${pictureObject.preview_uuid}`,
+          imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
+        },
+        email: {
+          rejectionReason: rejectionReason,
+          imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
+          pictureUrl: `https://simpictures.com/picture/preview/${pictureObject.preview_uuid}`,
+          discordInviteUrl: process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? "",
+        }
+      }
+    });
     return res;
   } else if (action === "edit") {
     return await edit();

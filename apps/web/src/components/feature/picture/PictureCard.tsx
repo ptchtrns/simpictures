@@ -457,7 +457,7 @@ export default function PictureCard({
                       </Link>{" "}
                       or by creating a ticket on our{" "}
                       <Link
-                        href="https://discord.gg/s2AkCsBPj3"
+                        href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ""}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-bold"

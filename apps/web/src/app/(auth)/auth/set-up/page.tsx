@@ -56,7 +56,7 @@ export default async function SetUp() {
       <p className="mb-8">
         Hang out with the community in our{" "}
         <b>
-          <ThemedLink href="https://discord.gg/s2AkCsBPj3" isExternal withIcon>
+          <ThemedLink href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ""} isExternal withIcon>
             Discord server
           </ThemedLink>
         </b>

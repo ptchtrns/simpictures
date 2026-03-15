@@ -1,5 +1,5 @@
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import sendNotification from "@/lib/services/notificationsService";
+import sendNotification from "@/lib/services/notificationService";
 import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
@@ -141,54 +141,42 @@ export async function POST(
       )
     ).rows[0]["count"];
 
-    if (
-      currentCount == 5
-    ) {
-      const notificationExists = (
-        await client.query(
-          `
-          SELECT EXISTS (
-              SELECT 1
-              FROM notifications
-              WHERE instance = $1 AND codename = $2
-          ) AS exists;
-          `,
-          [pictureId, "picture_like_5"],
-        )
-      ).rows[0]["exists"];
-      if(!notificationExists){
-        await sendNotification(
-          picture.user_id,
-          `/picture/${pictureId}`,
-          pictureId,
-          "Your picture got 5 likes!",
-          "picture_like_5",
-          `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
-        );
-      }
+    if (currentCount == 5) {
+      await sendNotification({
+        userId: picture.user_id,
+        codename: "picture_like_5",
+        instance: pictureId,
+        data: {
+          panel: {
+            text: "Your picture got 5 likes!",
+            link: `/picture/${pictureId}`,
+            imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+          },
+          email: {
+            imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+            pictureUrl: `https://simpictures.com/picture/${pictureId}`,
+            likesNumber: 5,
+          },
+        },
+      });
     } else if (currentCount == 15) {
-      const notificationExists = (
-        await client.query(
-          `
-          SELECT EXISTS (
-              SELECT 1
-              FROM notifications
-              WHERE instance = $1 AND codename = $2
-          ) AS exists;
-          `,
-          [pictureId, "picture_like_5"],
-        )
-      ).rows[0]["exists"];
-      if(!notificationExists){
-        await sendNotification(
-          picture.user_id,
-          `/picture/${pictureId}`,
-          pictureId,
-          "Your picture got 15 likes!",
-          "picture_like_15",
-          `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
-        );
-      }
+      await sendNotification({
+        userId: picture.user_id,
+        codename: "picture_like_15",
+        instance: pictureId,
+        data: {
+          panel: {
+            text: "Your picture got 15 likes!",
+            link: `/picture/${pictureId}`,
+            imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+          },
+          email: {
+            imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+            pictureUrl: `https://simpictures.com/picture/${pictureId}`,
+            likesNumber: 15,
+          },
+        },
+      });
     }
     return NextResponse.json(createResponse());
   } catch (error: unknown) {

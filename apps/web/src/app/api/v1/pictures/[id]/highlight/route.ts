@@ -1,6 +1,6 @@
 import discordLogger from "@/lib/services/discordLogger";
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import sendNotification from "@/lib/services/notificationsService";
+import sendNotification from "@/lib/services/notificationService";
 import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 import { sessionUserIsModerator } from "@/lib/services/auth/authPredicates";
@@ -56,14 +56,22 @@ export async function POST(
       )
     ).rows[0];
 
-    await sendNotification(
-      info.user_id,
-      `/picture/${id}`,
-      id,
-      "Congrats, your picture has been highlighted!",
-      "picture_highlighted",
-      `https://d1ikoftgz8tdc3.cloudfront.net/${info.image}.jpg`,
-    );
+    await sendNotification({
+      userId: info.user_id,
+      codename: "picture_highlighted",
+      instance: id,
+      data: {
+        panel: {
+          text: "Congrats, your picture has been highlighted!",
+          link: `/picture/${id}`,
+          imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${info.image}.jpg`,
+        },
+        email: {
+          imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${info.image}.jpg`,
+          pictureUrl: `https://simpictures.com/picture/${id}`,
+        },
+      },
+    });
 
     await discordLogger(
       "Submission highlighted",

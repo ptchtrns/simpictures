@@ -26,7 +26,7 @@ export default function FAQ() {
             How can I contact support?
           </AccordionTrigger>
           <AccordionContent value="item-3">
-            You can reach out to <ThemedLink isExternal href="mailto:support@simpictures.com">support@simpictures.com</ThemedLink> or create a ticket on <ThemedLink isExternal href="https://discord.gg/s2AkCsBPj3">Discord server</ThemedLink>.
+            You can reach out to <ThemedLink isExternal href="mailto:support@simpictures.com">support@simpictures.com</ThemedLink> or create a ticket on <ThemedLink isExternal href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ""}>Discord server</ThemedLink>.
           </AccordionContent>
         </AccordionItem>
       </Accordion>

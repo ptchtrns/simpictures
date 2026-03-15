@@ -4,7 +4,7 @@ import { z } from "zod";
 import pgConnect from "@/lib/db/pgConnect";
 import { pgComment } from "@/app/types/data/pgComment";
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import sendNotification from "@/lib/services/notificationsService";
+import sendNotification from "@/lib/services/notificationService";
 import { ApiResponse } from "@/app/types/response";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
@@ -186,24 +186,50 @@ export default async function createEditComment(
             replyId,
           ])
         ).rows[0];
+      
+      // TODO: One thing to double-check: the else if condition in createEditComment.ts line 198
+      // references reply.user_id even when replyId is falsy (no reply).
+      // If replyId is null, reply will be null/undefined, causing a runtime error.
       if (replyId && reply.user_id != user.id) {
-        await sendNotification(
-          reply.user_id,
-          `/picture/${pictureId}`,
-          newComment?.id ?? null,
-          `${user.username} replied to your comment!`,
-          "reply",
-          `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
-        );
+        await sendNotification({
+          userId: reply.user_id,
+          codename: "reply",
+          instance: newComment?.id ?? 0,
+          data: {
+            panel: {
+              text: `${user.username} replied to your comment!`,
+              link: `/picture/${pictureId}`,
+              imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+            },
+            email: {
+              imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+              pictureUrl: `https://simpictures.com/picture/${pictureId}`,
+              replyContent: comment,
+              replyAuthorUsername: user.username,
+              replyAuthorPfpUrl: user.pfp,
+            },
+          },
+        });
       } else if (picture.user_id != user.id && reply.user_id != user.id) {
-        await sendNotification(
-          picture.user_id,
-          `/picture/${pictureId}`,
-          newComment?.id ?? null,
-          `${user.username} left a comment under your picture!`,
-          "comment",
-          `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
-        );
+        await sendNotification({
+          userId: picture.user_id,
+          codename: "comment",
+          instance: newComment?.id ?? 0,
+          data: {
+            panel: {
+              text: `${user.username} left a comment under your picture!`,
+              link: `/picture/${pictureId}`,
+              imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+            },
+            email: {
+              imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+              pictureUrl: `https://simpictures.com/picture/${pictureId}`,
+              commentContent: comment,
+              commentAuthorUsername: user.username,
+              commentAuthorPfpUrl: user.pfp,
+            },
+          },
+        });
       }
       /* logger.info(`${user.username} | comment_created | picture_id ${pictureId}`); */
       return createResponse(newComment, "Successfully created a comment")

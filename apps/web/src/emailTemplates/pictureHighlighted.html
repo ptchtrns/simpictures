@@ -3,59 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,200..1000;1,200..1000&display=swap"
-      rel="stylesheet"
-    />
     <title>Your picture has been highlighted!</title>
     <style>
-      body {
-        background-color: #f9f9f9;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        justify-content: center;
-        padding: 48px 16px;
-      }
-      main {
-        max-width: 800px;
-        background: #ffffff;
-        border-radius: 8px;
-        padding: 24px;
-        border: solid 1px #ececec;
-      }
-      .image {
-        border-radius: 8px;
-        width: 100%;
-      }
-      .mulish-font {
-        font-family: "Mulish", sans-serif;
-        font-optical-sizing: auto;
-        font-weight: 500;
-        font-style: normal;
-      }
+      @import url('https://fonts.googleapis.com/css2?family=Mulish:wght@400;700;900&display=swap');
     </style>
   </head>
-  <body class="mulish-font">
-    <main>
-      <h1>Your picture has been highlighted!</h1>
-      <p>Dear <%=username%>,</p>
-      <p>
-        Congratulations! Your picture has been highlighted by screeners. It
-        means that you picture is now displayed at the top of the home page,
-        under Highlighted section.
-      </p>
-      <img src="<%=imageSrc%>" alt="Your highlighted picture" class="image" />
-      <p>
-        If don't want to receive such notifications, please visit your
-        <a href="https://simpictures.com/settings/notifications"
-          >notifications settings</a
-        >.
-      </p>
-      <p>Best regards,</p>
-      <p>SimPictures</p>
-    </main>
+  <body style="background-color: #f9f9f9; margin: 0; padding: 0;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f9f9f9; padding: 48px 16px;">
+      <tr>
+        <td align="center">
+          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 600px; table-layout: fixed; background: #ffffff; border-radius: 8px; padding: 24px; border: 1px solid #ececec; font-family: 'Mulish', Arial, sans-serif; font-size: 16px; color: #222222;">
+            <tr>
+              <td style="padding: 24px; word-wrap: break-word; overflow-wrap: break-word;">
+                <h1 style="font-weight: 900; margin-top: 0;">Hey <%=recipientUsername%>,</h1>
+                <p>
+                  Congratulations! Your picture has been highlighted by our screeners.
+                  It is now featured at the top of the home page under the Highlighted section.
+                  You can view it <a href="<%=pictureUrl%>" style="color: #0b99d6; font-weight: 700; text-decoration: none;">here</a>.
+                </p>
+                <img src="<%=imageUrl%>" alt="Your highlighted picture" style="border-radius: 8px; width: 100%; display: block;" />
+                <p>
+                  Thank you for contributing to SimPictures and sharing your screenshots with the community.
+                </p>
+                <p>
+                  If you prefer not to receive these notifications,
+                  you can update your preferences in your
+                  <a href="https://simpictures.com/settings/notifications" style="color: #0b99d6; font-weight: 700; text-decoration: none;">notifications settings</a>.
+                </p>
+                <p>Best regards,<br />SimPictures</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

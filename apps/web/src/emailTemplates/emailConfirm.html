@@ -3,68 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,200..1000;1,200..1000&display=swap"
-      rel="stylesheet"
-    />
     <title>Confirm your e-mail</title>
     <style>
-      body {
-        background-color: #f9f9f9;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        justify-content: center;
-        padding: 48px 16px;
-      }
-      main {
-        max-width: 800px;
-        background: #ffffff;
-        border-radius: 8px;
-        padding: 24px;
-        border: solid 1px #ececec;
-      }
-      .image {
-        border-radius: 8px;
-        width: 100%;
-      }
-      .mulish-font {
-        font-family: "Mulish", sans-serif;
-        font-optical-sizing: auto;
-        font-weight: 500;
-        font-style: normal;
-      }
-      .comment {
-        border-radius: 8px;
-        padding: 24px;
-        border: solid 1px #ececec;
-        margin-bottom: 24px;
-        display: flex;
-        gap: 24px;
-        align-items: start;
-      }
+      @import url('https://fonts.googleapis.com/css2?family=Mulish:wght@400;700;900&display=swap');
     </style>
   </head>
-  <body class="mulish-font">
-    <main>
-      <h1>Confirm your e-mail</h1>
-      <p>Dear <%=username%>,</p>
-      <p>Welcome onboard!</p>
-      <p>
-        If you haven't tried to sign up on SimPictures, please ignore this
-        e-mail.
-      </p>
-      <p>Otherwise, please confirm your e-mail using this link:</p>
-      <p>
-        <a
-          href="https://simpictures.com/auth/email-confirm?email=<%=email%>&emailKey=<%=emailKey%>"
-          >https://simpictures.com/auth/email-confirm?email=<%=email%>&emailKey=<%=emailKey%></a
-        >
-      </p>
-      <p>Best regards,</p>
-      <p>SimPictures</p>
-    </main>
+  <body style="background-color: #f9f9f9; margin: 0; padding: 0;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f9f9f9; padding: 48px 16px;">
+      <tr>
+        <td align="center">
+          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 600px; table-layout: fixed; background: #ffffff; border-radius: 8px; padding: 24px; border: 1px solid #ececec; font-family: 'Mulish', Arial, sans-serif; font-size: 16px; color: #222222;">
+            <tr>
+              <td style="padding: 24px; word-wrap: break-word; overflow-wrap: break-word;">
+                <h1 style="font-weight: 900; margin-top: 0;">Hey <%=recipientUsername%>,</h1>
+                <p>
+                  Welcome to SimPictures! Please confirm your e-mail address to activate your account:
+                </p>
+                <p>
+                  <a href="https://simpictures.com/auth/email-confirm?email=<%=recipientEmail%>&emailKey=<%=emailKey%>" style="color: #0b99d6; font-weight: 700; text-decoration: none;">Confirm your e-mail</a>
+                </p>
+                <p>
+                  If you didn't sign up on SimPictures, you can safely ignore this email.
+                </p>
+                <p>Best regards,<br />SimPictures</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

@@ -9,7 +9,7 @@
       href="https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,200..1000;1,200..1000&display=swap"
       rel="stylesheet"
     />
-    <title><%=commentAuthor%> left a comment under your picture</title>
+    <title><%=commentAuthorUsername%> left a comment under your picture</title>
     <style>
       body {
         background-color: #f9f9f9;
@@ -51,25 +51,25 @@
     <main>
       <h1>You received a comment!</h1>
       <p>
-        <%=commentAuthor%> left a comment under your
+        <%=commentAuthorUsername%> left a comment under your
         <a href="<%=pictureUrl%>">picture</a>:
       </p>
       <div class="comment">
         <image
-          src="<%=pfpSrc%>"
+          src="<%=commentAuthorPfpUrl%>"
           alt="Comment author's profile picture"
           width="40px"
           style="border-radius: 20px"
         />
         <span>
-          <a href="https://simpictures.com/member/<%=commentAuthor%>"
-            ><%=commentAuthor%></a
+          <a href="https://simpictures.com/member/<%=commentAuthorUsername%>"
+            ><%=commentAuthorUsername%></a
           >
           <p><%=commentContent%></p>
         </span>
       </div>
       <a href="<%=pictureUrl%>">
-        <img src="<%=imageSrc%>" alt="Your picture" class="image" />
+        <img src="<%=imageUrl%>" alt="Your picture" class="image" />
       </a>
       <p>
         If don't want to receive such notifications, please visit your

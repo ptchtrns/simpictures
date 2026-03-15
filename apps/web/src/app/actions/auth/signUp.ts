@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createNewSession } from "../../../lib/services/auth/createNewSession";
 import { headers } from "next/headers";
-import { sendConfirmEmailLink } from "@/lib/services/emailControl";
+import { sendConfirmEmailLink } from "@/lib/services/emailService";
 import pgConnect from "@/lib/db/pgConnect";
 import setPassword from "@/lib/services/setPassword";
 import { get } from "@vercel/edge-config";

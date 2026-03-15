@@ -1,11 +1,11 @@
 import "server-only";
 
-import pgConnect from "../db/pgConnect";
+import pgConnect from "@/lib/db/pgConnect";
 import {
   NotificationCodename,
   NotificationOptions,
   NotificationPayload,
-} from "../../types/Notification";
+} from "@/types/Notification";
 import {
   sendCommentEmail,
   sendCommentLikeEmail,
@@ -14,7 +14,7 @@ import {
   sendReplyEmail,
   sendSubmissionAcceptEmail,
   sendSubmissionRejectionEmail,
-} from "./emailControl";
+} from "./emailService";
 
 const codenameToOption: Record<NotificationCodename, keyof NotificationOptions> =
   {
@@ -31,6 +31,21 @@ const codenameToOption: Record<NotificationCodename, keyof NotificationOptions> 
 const sendNotification = async (payload: NotificationPayload) => {
   const client = await pgConnect();
 
+  const notificationExists = (
+    await client.query(
+      `
+      SELECT EXISTS (
+          SELECT 1
+          FROM notifications
+          WHERE instance = $1 AND codename = $2
+      ) AS exists;
+      `,
+      [payload.instance, payload.codename],
+    )
+  ).rows[0]["exists"];
+
+  if(notificationExists) return;
+
   const userRow = (
     await client.query(
       `SELECT notification_options, email, username FROM users WHERE id = $1`,
@@ -46,7 +61,7 @@ const sendNotification = async (payload: NotificationPayload) => {
   if (doPanel) {
     await client.query(
       `INSERT INTO notifications (user_id, link, content, codename, image, instance) VALUES ($1, $2, $3, $4, $5, $6)`,
-      [payload.userId, payload.link, payload.content.panel.text, payload.codename, payload.image, payload.instance],
+      [payload.userId, payload.data.panel.link, payload.data.panel.text, payload.codename, payload.data.panel.imageUrl, payload.instance],
     );
   }
 
@@ -54,28 +69,35 @@ const sendNotification = async (payload: NotificationPayload) => {
     const recipient = { recipientEmail: userRow.email, recipientUsername: userRow.username };
 
     switch (payload.codename) {
-      case "picture_accepted":
-        sendSubmissionAcceptEmail({ ...recipient, ...payload.content.email });
+      case "picture_accepted": {
+        sendSubmissionAcceptEmail({ ...recipient, ...payload.data.email });
         break;
-      case "picture_rejected":
-        sendSubmissionRejectionEmail({ ...recipient, ...payload.content.email });
+      }
+      case "picture_rejected": {
+        sendSubmissionRejectionEmail({ ...recipient, ...payload.data.email });
         break;
-      case "picture_highlighted":
-        sendPictureHighlightedEmail({ ...recipient, ...payload.content.email });
+      }
+      case "picture_highlighted": {
+        sendPictureHighlightedEmail({ ...recipient, ...payload.data.email });
         break;
+      }
       case "picture_like_5":
-      case "picture_like_15":
-        sendPictureLikeEmail({ ...recipient, ...payload.content.email });
+      case "picture_like_15": {
+        sendPictureLikeEmail({ ...recipient, ...payload.data.email });
         break;
-      case "comment":
-        sendCommentEmail({ ...recipient, ...payload.content.email });
+      }
+      case "comment": {
+        sendCommentEmail({ ...recipient, ...payload.data.email });
         break;
-      case "comment_like":
-        sendCommentLikeEmail({ ...recipient, ...payload.content.email });
+      }
+      case "comment_like": {
+        sendCommentLikeEmail({ ...recipient, ...payload.data.email });
         break;
-      case "reply":
-        sendReplyEmail({ ...recipient, ...payload.content.email });
+      }
+      case "reply": {
+        sendReplyEmail({ ...recipient, ...payload.data.email });
         break;
+      }
     }
   }
 };

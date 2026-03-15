@@ -9,7 +9,7 @@
       href="https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,200..1000;1,200..1000&display=swap"
       rel="stylesheet"
     />
-    <title><%=commentAuthor%> replied to your comment</title>
+    <title><%=replyAuthorUsername%> replied to your comment</title>
     <style>
       body {
         background-color: #f9f9f9;
@@ -49,28 +49,28 @@
   </head>
   <body class="mulish-font">
     <main>
-      <h1>You've got a new reply from <%=commentAuthor%></h1>
+      <h1>You've got a new reply from <%=replyAuthorUsername%></h1>
       <p>
-        <%=commentAuthor%> left a reply to yout comment under
+        <%=replyAuthorUsername%> left a reply to yout comment under
         <a href="<%=pictureUrl%>">this picture</a>.
       </p>
       <div class="comment">
         <image
-          src="<%=pfpSrc%>"
+          src="<%=replyAuthorPfpUrl%>"
           alt="Replies author's profile picture"
           width="40px"
           style="border-radius: 20px"
         />
         <span>
-          <a href="https://simpictures.com/member/<%=commentAuthor%>"
-            ><%=commentAuthor%></a
+          <a href="https://simpictures.com/member/<%=replyAuthorUsername%>"
+            ><%=replyAuthorUsername%></a
           >
-          <p><%=commentContent%></p>
+          <p><%=replyContent%></p>
         </span>
       </div>
       <a href="<%=pictureUrl%>">
         <img
-          src="<%=imageSrc%>"
+          src="<%=imageUrl%>"
           alt="Picture, under which you got a reply"
           class="image"
         />

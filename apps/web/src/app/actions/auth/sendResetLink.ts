@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
-import { sendResetLinkEmail } from "@/lib/services/emailControl";
+import { sendResetLinkEmail } from "@/lib/services/emailService";
 import pgConnect from "@/lib/db/pgConnect";
 import handleValidationError from "@/lib/utils/handleValidationError";
 import { createErrorResponse } from "@/lib/utils/createResponse";
