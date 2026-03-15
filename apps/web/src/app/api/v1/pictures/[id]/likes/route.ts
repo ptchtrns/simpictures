@@ -1,5 +1,5 @@
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import sendNotification from "@/lib/services/notificationsControl";
+import sendNotification from "@/lib/services/notificationsService";
 import pgConnect from "@/lib/db/pgConnect";
 import { NextRequest, NextResponse } from "next/server";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";

@@ -5,7 +5,7 @@ import getDistanceBetweenAirports from "@/lib/services/distance";
 import pgConnect from "@/lib/db/pgConnect";
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import handleValidationError from "@/lib/utils/handleValidationError";
-import sendNotification from "@/lib/services/notificationsControl";
+import sendNotification from "@/lib/services/notificationsService";
 import discordLogger from "@/lib/services/discordLogger";
 import axios from "axios";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";

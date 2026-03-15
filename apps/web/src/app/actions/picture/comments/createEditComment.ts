@@ -4,7 +4,7 @@ import { z } from "zod";
 import pgConnect from "@/lib/db/pgConnect";
 import { pgComment } from "@/app/types/data/pgComment";
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import sendNotification from "@/lib/services/notificationsControl";
+import sendNotification from "@/lib/services/notificationsService";
 import { ApiResponse } from "@/app/types/response";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
