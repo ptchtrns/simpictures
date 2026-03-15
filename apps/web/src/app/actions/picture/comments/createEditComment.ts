@@ -187,49 +187,52 @@ export default async function createEditComment(
           ])
         ).rows[0];
       
-      // TODO: One thing to double-check: the else if condition in createEditComment.ts line 198
-      // references reply.user_id even when replyId is falsy (no reply).
-      // If replyId is null, reply will be null/undefined, causing a runtime error.
-      if (replyId && reply.user_id != user.id) {
-        await sendNotification({
-          userId: reply.user_id,
-          codename: "reply",
-          instance: newComment?.id ?? 0,
-          data: {
-            panel: {
-              text: `${user.username} replied to your comment!`,
-              link: `/picture/${pictureId}`,
-              imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+      if (replyId && reply) {
+        // This is a reply — notify the comment author (skip self-notifications)
+        if (reply.user_id !== user.id) {
+          await sendNotification({
+            userId: reply.user_id,
+            codename: "reply",
+            instance: newComment?.id ?? 0,
+            data: {
+              panel: {
+                text: `${user.username} replied to your comment!`,
+                link: `/picture/${pictureId}`,
+                imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+              },
+              email: {
+                imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+                pictureUrl: `https://simpictures.com/picture/${pictureId}`,
+                replyContent: comment,
+                replyAuthorUsername: user.username,
+                replyAuthorPfpUrl: user.pfp,
+              },
             },
-            email: {
-              imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
-              pictureUrl: `https://simpictures.com/picture/${pictureId}`,
-              replyContent: comment,
-              replyAuthorUsername: user.username,
-              replyAuthorPfpUrl: user.pfp,
+          });
+        }
+      } else {
+        // This is a top-level comment — notify the picture owner (skip self-notifications)
+        if (picture.user_id !== user.id) {
+          await sendNotification({
+            userId: picture.user_id,
+            codename: "comment",
+            instance: newComment?.id ?? 0,
+            data: {
+              panel: {
+                text: `${user.username} left a comment under your picture!`,
+                link: `/picture/${pictureId}`,
+                imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+              },
+              email: {
+                imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+                pictureUrl: `https://simpictures.com/picture/${pictureId}`,
+                commentContent: comment,
+                commentAuthorUsername: user.username,
+                commentAuthorPfpUrl: user.pfp,
+              },
             },
-          },
-        });
-      } else if (picture.user_id != user.id && reply.user_id != user.id) {
-        await sendNotification({
-          userId: picture.user_id,
-          codename: "comment",
-          instance: newComment?.id ?? 0,
-          data: {
-            panel: {
-              text: `${user.username} left a comment under your picture!`,
-              link: `/picture/${pictureId}`,
-              imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
-            },
-            email: {
-              imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
-              pictureUrl: `https://simpictures.com/picture/${pictureId}`,
-              commentContent: comment,
-              commentAuthorUsername: user.username,
-              commentAuthorPfpUrl: user.pfp,
-            },
-          },
-        });
+          });
+        }
       }
       /* logger.info(`${user.username} | comment_created | picture_id ${pictureId}`); */
       return createResponse(newComment, "Successfully created a comment")
