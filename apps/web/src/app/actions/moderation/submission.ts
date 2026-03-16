@@ -506,7 +506,7 @@ export default async function submission(payload: SubmissionPayload) {
     if(!res.success) return res
     await discordLogger(
       "Picture accepted",
-      `${user.username} accepted submission #${picture} by ${authorObject.username}`,
+      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) accepted [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${picture}) by [${authorObject.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject.username})`,
     );
     await sendNotification({
       userId: pictureObject.user_id,
@@ -530,7 +530,7 @@ export default async function submission(payload: SubmissionPayload) {
     const res = await reject();
     await discordLogger(
       "Picture rejected",
-      `${user.username} rejected submission #${picture} by ${authorObject.username}`,
+      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) rejected [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.preview_uuid}) by [${authorObject.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject.username})`,
     );
     // send user notification
     await sendNotification({

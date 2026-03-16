@@ -209,7 +209,7 @@ export async function signUp(payload: SignUpPayload) {
 
     const emailKey = uuidv4();
 
-    await sendConfirmEmailLink(lowerCaseEmail, username, emailKey);
+    await sendConfirmEmailLink({ emailKey, recipientEmail: lowerCaseEmail, recipientUsername: username });
 
     const newUser = (
       await client.query(
@@ -258,8 +258,8 @@ export async function signUp(payload: SignUpPayload) {
     });
 
     await discordLogger(
-      "New user signed up",
-      `[${username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${username})`,
+      "User signed up",
+      `[${username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${username}) signed up on the platform`,
     );
   } catch (e) {
     console.log(e);

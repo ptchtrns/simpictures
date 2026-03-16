@@ -4,6 +4,7 @@ import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import pgConnect from "@/lib/db/pgConnect";
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import axios from "axios";
+import discordLogger from "@/lib/services/discordLogger";
 
 export default async function cancelPicture(id: string) {
   const user = await getSessionUser();
@@ -15,9 +16,13 @@ export default async function cancelPicture(id: string) {
 
   try {
     const picture = (
-      await client.query(`SELECT image, user_id FROM pictures WHERE id = $1`, [
-        id,
-      ])
+      await client.query(
+        `SELECT p.image, p.user_id, u.username AS author_username
+         FROM pictures p
+         JOIN users u ON u.id = p.user_id
+         WHERE p.id = $1`,
+        [id],
+      )
     ).rows[0];
 
     if (!picture) {
@@ -71,7 +76,10 @@ export default async function cancelPicture(id: string) {
     const command = new DeleteObjectCommand(params);
     await s3client.send(command);
 
-    /* logger.info(`${user.username} | picture_cancel`); */
+    await discordLogger(
+      "Submission cancel",
+      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) removed a submission by [${picture.author_username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${picture.author_username})`,
+    );
 
     return true;
   } catch (err: unknown) {

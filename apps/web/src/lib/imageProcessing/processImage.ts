@@ -9,11 +9,20 @@ export type Size = {
     height: number;
 }
 
+type ModerationContext = {
+  userId: number;
+  username: string;
+  ip: string;
+  location: string;
+  platform?: string;
+};
+
 export default async function processImage(
   file: Buffer,
   crop: Area,
   size: Size,
   hashSize: Size,
+  context: ModerationContext,
 ) {
     const fileBuffer = await sharp(file)
         .rotate()
@@ -43,7 +52,7 @@ export default async function processImage(
 
     const blurHash = encode(new Uint8ClampedArray(fileBufferForHash), hashSize.width, hashSize.height, 4, 4);
 
-    const inappropriateDetected = await analyzeImageForModeration(fileBuffer);
+    const inappropriateDetected = await analyzeImageForModeration(fileBuffer, context);
 
     return { fileBuffer, blurHash, inappropriateDetected };
 }

@@ -8,6 +8,8 @@ import pgConnect from "@/lib/db/pgConnect";
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import handleValidationError from "@/lib/utils/handleValidationError";
 import { analyzeImageForModeration } from "@/lib/imageProcessing/rekognitionControl";
+import { headers } from "next/headers";
+import { requestInfo } from "@/lib/services/requestInfo";
 import getAccentColor from "@/lib/imageProcessing/getAccentColor";
 import discordLogger from "@/lib/services/discordLogger";
 import axios from "axios";
@@ -80,6 +82,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     ratio,
   } = payload;
   const user = await getSessionUser();
+  const { ip, location } = requestInfo(await headers());
 
   const client = await pgConnect();
 
@@ -370,6 +373,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
 
     const inappropriateDetected = await analyzeImageForModeration(
       fileBufferFullPicture,
+      { userId: user.id, username: user.username, ip, location },
     );
 
     const rekognitionIgnore = (
@@ -379,7 +383,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     ).rows[0].rekognition_ignore;
 
     if (!rekognitionIgnore && inappropriateDetected) {
-      /* logger.info(`${user.username} | nsfw_error`); */ // TODO: change to discord logs
       return createErrorResponse("Picture upload error, please contact support.");
     }
 
@@ -471,11 +474,9 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         );
     }
 
-    /* logger.info(`${user.username} | picture_submit`); */
-
     await discordLogger(
       "New submission",
-      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a picture`,
+      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a [picture](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${queryResult.rows[0]["preview_uuid"]})`,
     );
 
     // Add submission to queue channel in discord

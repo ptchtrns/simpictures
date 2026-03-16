@@ -3,7 +3,7 @@ import pgConnect from "../db/pgConnect";
 import { createHash, randomUUID } from "node:crypto";
 
 type SecurityEventInput = {
-    type: "sign_in" | "sign_up" | "password_reset_request" | "set_password";
+    type: "sign_in" | "sign_up" | "password_reset_request" | "set_password" | "nsfw_detected";
     successful: boolean;
     ip: string;
     location: string;

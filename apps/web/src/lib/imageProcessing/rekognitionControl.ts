@@ -1,5 +1,15 @@
 import "server-only";
 import { RekognitionClient, DetectModerationLabelsCommand } from "@aws-sdk/client-rekognition";
+import discordLogger from "../services/discordLogger";
+import { addEvent } from "../services/securityEvents";
+
+type ModerationContext = {
+  userId: number;
+  username: string;
+  ip: string;
+  location: string;
+  platform?: string;
+};
 
 function getRekognitionClient(): RekognitionClient {
   const region = "eu-central-1";
@@ -18,7 +28,7 @@ function getRekognitionClient(): RekognitionClient {
   return rekognitionClient;
 }
 
-export async function analyzeImageForModeration(imageBuffer: Buffer): Promise<boolean> {
+export async function analyzeImageForModeration(imageBuffer: Buffer, context: ModerationContext): Promise<boolean> {
   const client = getRekognitionClient();
 
   const command = new DetectModerationLabelsCommand({
@@ -29,7 +39,20 @@ export async function analyzeImageForModeration(imageBuffer: Buffer): Promise<bo
   const response = await client.send(command);
 
   if (response.ModerationLabels?.length) {
-    /* logger.info(`inappropriate_detected | ${JSON.stringify(response.ModerationLabels)}`); */
+    const supportRef = await addEvent({
+      type: "nsfw_detected",
+      successful: false,
+      ip: context.ip,
+      location: context.location,
+      platform: context.platform,
+      userId: context.userId,
+      identifier: context.username,
+      resultCode: "validation_failed",
+    }, true);
+    await discordLogger(
+      "Possible NSFW detected",
+      `[${context.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${context.username}) — ref: ${supportRef}`,
+    );
     return true;
   }
 

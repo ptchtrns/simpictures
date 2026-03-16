@@ -12,6 +12,15 @@ import { s3Delete, s3Get, s3Upload } from "@/lib/imageProcessing/s3Operations";
 import processImage from "@/lib/imageProcessing/processImage";
 import { Area } from "react-easy-crop";
 import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
+import { headers } from "next/headers";
+import { requestInfo } from "@/lib/services/requestInfo";
+
+type ModerationContext = {
+  userId: number;
+  username: string;
+  ip: string;
+  location: string;
+};
 
 async function uploadBanner(
   file: Buffer,
@@ -19,6 +28,7 @@ async function uploadBanner(
   bannerUuid: string,
   user: SessionUser,
   client: PoolClient,
+  context: ModerationContext,
 ) {
   const { fileBuffer, blurHash, inappropriateDetected } = await processImage(
     file,
@@ -31,6 +41,7 @@ async function uploadBanner(
       width: 750,
       height: 300,
     },
+    context,
   );
 
   const rekognitionIgnore = (
@@ -40,7 +51,6 @@ async function uploadBanner(
   ).rows[0].rekognition_ignore;
 
   if (!rekognitionIgnore && inappropriateDetected) {
-    /* logger.info(`${user.username} | nsfw_error`); */
     throw new Error("Error uploading image. Please contact support.");
   }
 
@@ -63,6 +73,7 @@ async function uploadPfp(
   pfpUuid: string,
   user: SessionUser,
   client: PoolClient,
+  context: ModerationContext,
 ) {
   const { fileBuffer, blurHash, inappropriateDetected } = await processImage(
     file,
@@ -75,6 +86,7 @@ async function uploadPfp(
       width: 100,
       height: 100,
     },
+    context,
   );
 
   const rekognitionIgnore = (
@@ -84,7 +96,6 @@ async function uploadPfp(
   ).rows[0].rekognition_ignore;
 
   if (!rekognitionIgnore && inappropriateDetected) {
-    /* logger.info(`${user.username} | nsfw_error`); */
     throw new Error("Error uploading image. Please contact support.");
   }
 
@@ -138,6 +149,7 @@ export async function updateProfile(
   } = payload;
   const client = await pgConnect();
   const user = await getSessionUser();
+  const { ip, location } = requestInfo(await headers());
 
   if (!sessionUserIsActive(user)) {
     return createErrorResponse("Not enough permissions for this action");
@@ -208,7 +220,8 @@ export async function updateProfile(
         pfpParse.data.pfpCrop,
         pfpUuid,
         user,
-        client
+        client,
+        { userId: user.id, username: user.username, ip, location },
       );
       /* logger.info(`${user.username} | profile_pfp_upload`); */
     }
@@ -286,6 +299,7 @@ export async function updateProfile(
         bannerUuid,
         user,
         client,
+        { userId: user.id, username: user.username, ip, location },
       );
       /* logger.info(`${user.username} | profile_banner_upload`); */
     } else if (bannerMode === "color" && bannerColor !== user.banner) {

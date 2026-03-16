@@ -58,7 +58,7 @@ export default async function sendResetLink(payload: ResetLinkPayload) {
 
     const resetKey = uuidv4();
 
-    await sendResetLinkEmail(email, user.username, resetKey);
+    await sendResetLinkEmail({ recipientEmail: email, recipientUsername: user.username, resetKey });
 
     await client.query(
       `UPDATE users SET password_change_key = $1, password_change_at = NOW() WHERE id = $2`,
