@@ -8,6 +8,7 @@ import sendNotification from "@/lib/services/notificationService";
 import { ApiResponse } from "@/app/types/response";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
+import { pfpUrl } from "@/lib/utils/profileImages";
 
 export type CommentPayload = {
   comment: string;
@@ -205,7 +206,7 @@ export default async function createEditComment(
                 pictureUrl: `https://simpictures.com/picture/${pictureId}`,
                 replyContent: comment,
                 replyAuthorUsername: user.username,
-                replyAuthorPfpUrl: user.pfp,
+                replyAuthorPfpUrl: pfpUrl(user.pfp),
               },
             },
           });
@@ -228,7 +229,7 @@ export default async function createEditComment(
                 pictureUrl: `https://simpictures.com/picture/${pictureId}`,
                 commentContent: comment,
                 commentAuthorUsername: user.username,
-                commentAuthorPfpUrl: user.pfp,
+                commentAuthorPfpUrl: pfpUrl(user.pfp),
               },
             },
           });

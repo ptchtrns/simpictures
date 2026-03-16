@@ -407,7 +407,7 @@ export default function PictureCard({
                 commentsNumber={data.comment_count}
                 isVisible={isVisible}
               />
-              {user && <CommentForm pictureId={data.id} />}
+              {user && <CommentForm pictureId={Number(data.id)} />}
             </CommentsProvider>
           ) : (user?.username == data.user_username ||
             user?.status == "moderator") ?

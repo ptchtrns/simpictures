@@ -15,13 +15,16 @@
           <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 600px; table-layout: fixed; background: #ffffff; border-radius: 8px; padding: 24px; border: 1px solid #ececec; font-family: 'Mulish', Arial, sans-serif; font-size: 16px; color: #222222;">
             <tr>
               <td style="padding: 24px; word-wrap: break-word; overflow-wrap: break-word;">
-                <h1 style="font-weight: 900; margin-top: 0;">Hey <%=recipientUsername%>,</h1>
+                <h1 style="font-weight: 800; margin-top: 0;">Hey <%=recipientUsername%>,</h1>
                 <p>
                   <a href="https://simpictures.com/member/<%=replyAuthorUsername%>" style="color: #0b99d6; font-weight: 700; text-decoration: none;"><%=replyAuthorUsername%></a>
                   replied to your comment on <a href="<%=pictureUrl%>" style="color: #0b99d6; font-weight: 700; text-decoration: none;">this picture</a>:
                 </p>
+                <a href="<%=pictureUrl%>">
+                  <img src="<%=imageUrl%>" alt="Picture you were commented on" style="border-radius: 8px; width: 100%; display: block;" />
+                </a>
                 <!-- Reply card -->
-                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border: 1px solid #ececec; border-radius: 8px; margin-bottom: 24px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border: 1px solid #ececec; border-radius: 8px; margin-top: 16px; margin-bottom: 16px;">
                   <tr>
                     <td style="padding: 16px;">
                       <table cellpadding="0" cellspacing="0" border="0" width="100%">
@@ -38,10 +41,6 @@
                     </td>
                   </tr>
                 </table>
-                <!-- Picture -->
-                <a href="<%=pictureUrl%>">
-                  <img src="<%=imageUrl%>" alt="Picture you were commented on" style="border-radius: 8px; width: 100%; display: block;" />
-                </a>
                 <p>
                   If you prefer not to receive these notifications,
                   you can update your preferences in your
