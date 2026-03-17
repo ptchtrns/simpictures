@@ -1,5 +1,11 @@
-import { pgComment } from "@/app/types/data/pgComment";
-import { createContext, Dispatch, ReactNode, SetStateAction, useState } from "react";
+import { pgComment } from '@/app/types/data/pgComment';
+import {
+  createContext,
+  Dispatch,
+  ReactNode,
+  SetStateAction,
+  useState,
+} from 'react';
 
 export const CommentContext = createContext<{
   addedReply: pgComment | null;
@@ -17,32 +23,32 @@ export const CommentContext = createContext<{
   setReplyTo: () => {},
   editId: null,
   setEditId: () => {},
-  editText: "",
+  editText: '',
   setEditText: () => {},
 });
 
 const CommentsProvider = ({ children }: { children: ReactNode }) => {
-    const [replyTo, setReplyTo] = useState<pgComment | null>(null);
-    const [addedReply, setAddedReply] = useState<pgComment | null>(null);
-    const [editId, setEditId] = useState<number | null>(null);
-    const [editText, setEditText] = useState("");
+  const [replyTo, setReplyTo] = useState<pgComment | null>(null);
+  const [addedReply, setAddedReply] = useState<pgComment | null>(null);
+  const [editId, setEditId] = useState<number | null>(null);
+  const [editText, setEditText] = useState('');
 
-    return (
-        <CommentContext.Provider
-            value={{
-                addedReply: addedReply,
-                setAddedReply: setAddedReply,
-                replyTo: replyTo,
-                setReplyTo: setReplyTo,
-                editId: editId,
-                setEditId: setEditId,
-                editText: editText,
-                setEditText: setEditText,
-            }}
-        >
-            {children}
-        </CommentContext.Provider>
-    );
-}
+  return (
+    <CommentContext.Provider
+      value={{
+        addedReply: addedReply,
+        setAddedReply: setAddedReply,
+        replyTo: replyTo,
+        setReplyTo: setReplyTo,
+        editId: editId,
+        setEditId: setEditId,
+        editText: editText,
+        setEditText: setEditText,
+      }}
+    >
+      {children}
+    </CommentContext.Provider>
+  );
+};
 
 export default CommentsProvider;

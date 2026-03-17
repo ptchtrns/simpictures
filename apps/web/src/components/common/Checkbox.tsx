@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { ReactNode, Ref, useState } from "react";
-import FormMessage from "./FormMessage";
-import { twMerge } from "tailwind-merge";
-import clsx from "clsx";
+import { ReactNode, Ref, useState } from 'react';
+import FormMessage from './FormMessage';
+import { twMerge } from 'tailwind-merge';
+import clsx from 'clsx';
 
 export default function StyledCheckbox({
   children,
@@ -32,7 +32,7 @@ export default function StyledCheckbox({
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setIsChecked(event.target.checked);
-    if(onChange) onChange(event);
+    if (onChange) onChange(event);
   };
 
   return (
@@ -51,21 +51,19 @@ export default function StyledCheckbox({
         <span
           className={twMerge(
             clsx(
-              "relative w-6 h-6 mr-3 shrink-0 rounded-lg border transition-colors flex items-center justify-center",
+              'relative w-6 h-6 mr-3 shrink-0 rounded-lg border transition-colors flex items-center justify-center',
               {
-                "border-sp-blue-500 bg-sp-blue-400": isChecked,
-                "border-sp-red-400 hover:border-sp-red-400": !isChecked && message,
-                "border-sp-gray-200 dark:border-sp-gray-600": !isChecked && !message,
-              }
-            )
+                'border-sp-blue-500 bg-sp-blue-400': isChecked,
+                'border-sp-red-400 hover:border-sp-red-400':
+                  !isChecked && message,
+                'border-sp-gray-200 dark:border-sp-gray-600':
+                  !isChecked && !message,
+              },
+            ),
           )}
         >
           {isChecked && (
-            <svg
-              className="w-4 h-4 text-white"
-              viewBox="0 0 16 16"
-              fill="none"
-            >
+            <svg className="w-4 h-4 text-white" viewBox="0 0 16 16" fill="none">
               <path
                 d="M12.207 4.793a1 1 0 00-1.414-1.414l-4.586 4.586-1.793-1.793a1 1 0 00-1.414 1.414l2.5 2.5a1 1 0 001.414 0l5.293-5.293z"
                 fill="currentColor"
@@ -74,10 +72,11 @@ export default function StyledCheckbox({
           )}
         </span>
         <span>
-          {children}{" "}
+          {children}{' '}
           {required && (
             <>
-              &nbsp;<span className="text-sp-red-400 dark:text-sp-red-400">*</span>
+              &nbsp;
+              <span className="text-sp-red-400 dark:text-sp-red-400">*</span>
             </>
           )}
         </span>

@@ -1,12 +1,12 @@
-import { QueryResultRow } from "pg";
-import { db } from "../db/database";
-import { DiscordPictureDto } from "../models/dto";
-import { convertLocationPrefix } from "../helpers/location.helper";
+import { QueryResultRow } from 'pg';
+import { db } from '../db/database';
+import { DiscordPictureDto } from '../models/dto';
+import { convertLocationPrefix } from '../helpers/location.helper';
 
-const CDN_BASE = "https://d1ikoftgz8tdc3.cloudfront.net";
-const PFP_BASE = "https://d857qi8ux23to.cloudfront.net";
+const CDN_BASE = 'https://d1ikoftgz8tdc3.cloudfront.net';
+const PFP_BASE = 'https://d857qi8ux23to.cloudfront.net';
 const DEFAULT_PFP = `${PFP_BASE}/default.jpg`;
-const SITE_BASE = "https://simpictures.com";
+const SITE_BASE = 'https://simpictures.com';
 
 interface PictureRow extends QueryResultRow {
   id: number;
@@ -26,7 +26,9 @@ interface PictureRow extends QueryResultRow {
   moderation_message: string | null;
 }
 
-export async function getPictureDetails(id: number): Promise<DiscordPictureDto | null> {
+export async function getPictureDetails(
+  id: number,
+): Promise<DiscordPictureDto | null> {
   const row = await db.queryOne<PictureRow>(
     `SELECT
       p.id,
@@ -49,14 +51,14 @@ export async function getPictureDetails(id: number): Promise<DiscordPictureDto |
     LEFT JOIN airports a ON a.id = p.location_airport_id
     LEFT JOIN users m ON m.id = p.moderation_responsible
     WHERE p.id = $1`,
-    [id]
+    [id],
   );
 
   if (!row?.image) return null;
 
-  const locationPart = row.airport_code ?? row.location_string ?? "";
+  const locationPart = row.airport_code ?? row.location_string ?? '';
   const prefix = convertLocationPrefix(row.location_prefix);
-  const title = [prefix, locationPart].filter(Boolean).join(" ");
+  const title = [prefix, locationPart].filter(Boolean).join(' ');
 
   return {
     pictureId: row.id,
@@ -79,10 +81,10 @@ export async function getPictureDetails(id: number): Promise<DiscordPictureDto |
 
 export async function updateDiscordQueueMessageId(
   pictureId: number,
-  messageId: string | null
+  messageId: string | null,
 ): Promise<void> {
   await db.query(
     `UPDATE pictures SET discord_queue_message_id = $1 WHERE id = $2`,
-    [messageId, pictureId]
+    [messageId, pictureId],
   );
 }

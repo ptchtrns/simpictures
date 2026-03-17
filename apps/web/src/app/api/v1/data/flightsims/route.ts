@@ -1,25 +1,25 @@
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import pgConnect from "@/lib/db/pgConnect";
-import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import pgConnect from '@/lib/db/pgConnect';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
 
-    const q = searchParams.get("q") ?? "";
+    const q = searchParams.get('q') ?? '';
 
     const client = await pgConnect();
     const user = await getSessionUser();
 
     if (!user) {
       return NextResponse.json(
-        { error: "Not authenticated." },
+        { error: 'Not authenticated.' },
         { status: 403 },
       );
     }
 
-    if (user.status === "banned" || user.status === "unverified") {
-      return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
+    if (user.status === 'banned' || user.status === 'unverified') {
+      return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
     }
 
     const flightsims = (
@@ -38,9 +38,9 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(flightsims, { status: 200 });
   } catch (error: unknown) {
-    console.error("Error fetching:", error);
+    console.error('Error fetching:', error);
     return NextResponse.json(
-      { error: "Internal Server Error" },
+      { error: 'Internal Server Error' },
       { status: 500 },
     );
   }

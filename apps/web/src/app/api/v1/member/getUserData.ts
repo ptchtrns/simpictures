@@ -1,7 +1,7 @@
-import "server-only";
+import 'server-only';
 
-import pgConnect from "@/lib/db/pgConnect";
-import { pgUser } from "@/app/types/data/pgUser";
+import pgConnect from '@/lib/db/pgConnect';
+import { pgUser } from '@/app/types/data/pgUser';
 
 export async function getUserData({
   id,
@@ -36,15 +36,15 @@ export async function getUserData({
             OR ($2::text IS NOT NULL AND u.username = $2)
         LIMIT 1;
       `,
-        [id ?? null, username ?? null]
+        [id ?? null, username ?? null],
       )
     ).rows[0];
     // check user ban
-    if (user && user.status === "banned") {
-      user.username = "banned";
+    if (user && user.status === 'banned') {
+      user.username = 'banned';
       user.pfp = null;
       user.pfp_preview_hash = null;
-      user.banner = "#000000";
+      user.banner = '#000000';
       user.banner_preview_hash = null;
     }
     return user;

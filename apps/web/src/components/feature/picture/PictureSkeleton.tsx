@@ -1,5 +1,5 @@
-import SkeletonElement from "@/components/common/SkeletonElement";
-import ImageDisplay from "./PictureDisplay";
+import SkeletonElement from '@/components/common/SkeletonElement';
+import ImageDisplay from './PictureDisplay';
 
 export default function PictureSkeleton({
   image,
@@ -15,7 +15,7 @@ export default function PictureSkeleton({
       {image && aspectRatio && previewHash ? (
         <ImageDisplay
           image={image}
-          alt={"loading"}
+          alt={'loading'}
           aspectRatio={aspectRatio}
           previewHash={previewHash}
         />

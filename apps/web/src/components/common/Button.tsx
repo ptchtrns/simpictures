@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { MouseEvent } from "react";
+import { MouseEvent } from 'react';
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Link from "next/link";
-import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { twMerge } from "tailwind-merge";
-import clsx from "clsx";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Link from 'next/link';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { twMerge } from 'tailwind-merge';
+import clsx from 'clsx';
 
-const variantClasses: Record<"neutral" | "blue" | "green" | "red", string> = {
-  neutral: "bg-sp-gray-600 text-sp-gray-200 hover:bg-sp-gray-500 rounded-xl", // base neutral style
+const variantClasses: Record<'neutral' | 'blue' | 'green' | 'red', string> = {
+  neutral: 'bg-sp-gray-600 text-sp-gray-200 hover:bg-sp-gray-500 rounded-xl', // base neutral style
   blue: `
     bg-sp-blue-400 text-white
     hover:bg-sp-blue-500
@@ -33,9 +33,9 @@ const variantClasses: Record<"neutral" | "blue" | "green" | "red", string> = {
   `,
 };
 
-const sizeClasses: Record<"normal" | "small", string> = {
-  normal: "py-1.75 text-base",
-  small: "py-0.5 text-sm",
+const sizeClasses: Record<'normal' | 'small', string> = {
+  normal: 'py-1.75 text-base',
+  small: 'py-0.5 text-sm',
 };
 
 export function Button({
@@ -44,8 +44,8 @@ export function Button({
   href,
   text,
   className,
-  variant = "neutral",
-  size = "normal",
+  variant = 'neutral',
+  size = 'normal',
   disabled,
   submit,
   value,
@@ -57,16 +57,20 @@ export function Button({
   href?: string;
   text: string;
   className?: string;
-  variant?: "neutral" | "blue" | "green" | "red";
-  size?: "normal" | "small";
+  variant?: 'neutral' | 'blue' | 'green' | 'red';
+  size?: 'normal' | 'small';
   disabled?: boolean;
   submit?: boolean;
   value?: string;
   name?: string;
   isExternal?: boolean;
 }) {
-  const classes = twMerge(clsx("inline-flex relative rounded-xl", variantClasses[variant], className));
-  const innerClasses = twMerge(clsx("w-full pl-10 pr-4 py-2 text-left", sizeClasses[size]));
+  const classes = twMerge(
+    clsx('inline-flex relative rounded-xl', variantClasses[variant], className),
+  );
+  const innerClasses = twMerge(
+    clsx('w-full pl-10 pr-4 py-2 text-left', sizeClasses[size]),
+  );
   return (
     <div className={classes}>
       <FontAwesomeIcon
@@ -79,14 +83,14 @@ export function Button({
           href={href}
           className={innerClasses}
           {...(isExternal
-            ? { target: "_blank", rel: "noopener noreferrer" }
+            ? { target: '_blank', rel: 'noopener noreferrer' }
             : {})}
         >
           {text}
         </Link>
       ) : (
         <button
-          type={submit ? "submit" : "button"}
+          type={submit ? 'submit' : 'button'}
           onClick={onClick}
           disabled={disabled}
           name={name}

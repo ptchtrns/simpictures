@@ -1,11 +1,11 @@
-import { getRatioInfo, RatioString } from "@/constants/imageSizes";
-import pgConnect from "@/lib/db/pgConnect";
-import locationTypeConverter from "@/lib/utils/locationTypeConverter";
-import { notFound, redirect } from "next/navigation";
-import { validate as isValidUUID } from "uuid";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import { getFullPictureData } from "@/lib/pictures/getPictureData";
-import PictureCard from "@/components/feature/picture/PictureCard";
+import { getRatioInfo, RatioString } from '@/constants/imageSizes';
+import pgConnect from '@/lib/db/pgConnect';
+import locationTypeConverter from '@/lib/utils/locationTypeConverter';
+import { notFound, redirect } from 'next/navigation';
+import { validate as isValidUUID } from 'uuid';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getFullPictureData } from '@/lib/pictures/getPictureData';
+import PictureCard from '@/components/feature/picture/PictureCard';
 
 export async function generateMetadata({
   params,
@@ -24,41 +24,42 @@ export async function generateMetadata({
       [key],
     )
   ).rows[0];
-  if (picture && picture.is_published) redirect("/picture/" + picture.id);
+  if (picture && picture.is_published) redirect('/picture/' + picture.id);
   const user = await getSessionUser();
-  const isModerator = user?.status === "moderator";
+  const isModerator = user?.status === 'moderator';
   const isOwner = user?.id === picture?.user_id;
-  const isRejected = picture?.moderation_status === "rejected";
+  const isRejected = picture?.moderation_status === 'rejected';
 
   if (!picture || (isRejected && !isModerator && !isOwner)) {
     return {
       title: `Picture not found`,
     };
   }
-  const pictureRes =
-    (await getFullPictureData([picture.id]))[0];
+  const pictureRes = (await getFullPictureData([picture.id]))[0];
   return {
     title: `Picture by ${pictureRes.user_username} (Preview)`,
     description: pictureRes.description,
     openGraph: {
       title: `Picture by ${pictureRes.user_username} (Preview)`,
       description: pictureRes.description,
-      url: "https://app.simpictureRess.com/pictureRes/" + pictureRes.id, // Replace with the actual URL
+      url: 'https://app.simpictureRess.com/pictureRes/' + pictureRes.id, // Replace with the actual URL
       images: [
         {
           url: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureRes.image}.jpg`,
-          type: "image/jpeg",
-          width: getRatioInfo(pictureRes.aspect_ratio as RatioString).sizes.full.width,
-          height: getRatioInfo(pictureRes.aspect_ratio as RatioString).sizes.full.height,
-          alt: `${locationTypeConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + " (" + pictureRes.location_airport_icao + ")" : pictureRes.location_string}`,
+          type: 'image/jpeg',
+          width: getRatioInfo(pictureRes.aspect_ratio as RatioString).sizes.full
+            .width,
+          height: getRatioInfo(pictureRes.aspect_ratio as RatioString).sizes
+            .full.height,
+          alt: `${locationTypeConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + ' (' + pictureRes.location_airport_icao + ')' : pictureRes.location_string}`,
         },
       ],
-      siteName: "SimPictures",
-      locale: "en_US",
+      siteName: 'SimPictures',
+      locale: 'en_US',
       license: pictureRes.usage_outside
-        ? "https://creativecommons.org/licenses/by-nd/4.0/"
-        : "All Rights Reserved",
-      type: "article",
+        ? 'https://creativecommons.org/licenses/by-nd/4.0/'
+        : 'All Rights Reserved',
+      type: 'article',
     },
     article: {
       publishedTime: picture.created_at,
@@ -81,18 +82,16 @@ export default async function Page({
       [key],
     )
   ).rows[0];
-  if (picture && picture.is_published) redirect("/picture/" + picture.id);
+  if (picture && picture.is_published) redirect('/picture/' + picture.id);
   const user = await getSessionUser();
-  const isModerator = user?.status === "moderator";
+  const isModerator = user?.status === 'moderator';
   const isOwner = user?.id === picture?.user_id;
-  const isRejected = picture?.moderation_status === "rejected";
-  
+  const isRejected = picture?.moderation_status === 'rejected';
+
   if (!picture || (isRejected && !isModerator && !isOwner)) {
     return notFound();
   }
 
   const data = (await getFullPictureData([picture.id]))[0];
-  return (
-    <PictureCard data={data} />
-  );
+  return <PictureCard data={data} />;
 }

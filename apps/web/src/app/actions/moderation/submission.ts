@@ -1,16 +1,19 @@
-"use server";
+'use server';
 
-import { z } from "zod";
-import getDistanceBetweenAirports from "@/lib/services/distance";
-import pgConnect from "@/lib/db/pgConnect";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import handleValidationError from "@/lib/utils/handleValidationError";
-import sendNotification from "@/lib/services/notificationService";
-import discordLogger from "@/lib/services/discordLogger";
-import axios from "axios";
-import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
-import locationTypes from "@/constants/locationTypes";
-import { sessionUserIsModerator } from "@/lib/services/auth/authPredicates";
+import { z } from 'zod';
+import getDistanceBetweenAirports from '@/lib/services/distance';
+import pgConnect from '@/lib/db/pgConnect';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import handleValidationError from '@/lib/utils/handleValidationError';
+import sendNotification from '@/lib/services/notificationService';
+import discordLogger from '@/lib/services/discordLogger';
+import axios from 'axios';
+import {
+  createErrorResponse,
+  createResponse,
+} from '@/lib/utils/createResponse';
+import locationTypes from '@/constants/locationTypes';
+import { sessionUserIsModerator } from '@/lib/services/auth/authPredicates';
 
 export type SubmissionPayload = {
   picture: number;
@@ -29,27 +32,27 @@ export type SubmissionPayload = {
   addons: (string | number)[];
   screenerNotes: string;
   rejectionReason: string;
-  action: "edit" | "accept" | "reject";
+  action: 'edit' | 'accept' | 'reject';
 };
 
 const allowedFields = [
-  "picture",
-  "aircraft",
-  "aircraftReg",
-  "airline",
-  "departure",
-  "arrival",
-  "flightNumber",
-  "callsign",
-  "blockTime",
-  "locationType",
-  "locationAirport",
-  "customLocation",
-  "description",
-  "addons",
-  "screenerNotes",
-  "rejectionReason",
-  "action",
+  'picture',
+  'aircraft',
+  'aircraftReg',
+  'airline',
+  'departure',
+  'arrival',
+  'flightNumber',
+  'callsign',
+  'blockTime',
+  'locationType',
+  'locationAirport',
+  'customLocation',
+  'description',
+  'addons',
+  'screenerNotes',
+  'rejectionReason',
+  'action',
 ] as const;
 
 export default async function submission(payload: SubmissionPayload) {
@@ -58,7 +61,7 @@ export default async function submission(payload: SubmissionPayload) {
   const client = await pgConnect();
 
   if (!sessionUserIsModerator(user)) {
-    return createErrorResponse("Unauthorized to perform this action");
+    return createErrorResponse('Unauthorized to perform this action');
   }
 
   const {
@@ -78,7 +81,7 @@ export default async function submission(payload: SubmissionPayload) {
     description,
     screenerNotes,
     rejectionReason,
-    action
+    action,
   } = payload;
 
   const pictureObject = (
@@ -88,10 +91,10 @@ export default async function submission(payload: SubmissionPayload) {
     )
   ).rows[0];
   if (!pictureObject) {
-    return createErrorResponse("Picture not found");
+    return createErrorResponse('Picture not found');
   }
   if (pictureObject.moderation_status) {
-    return createErrorResponse("Decision already taken");
+    return createErrorResponse('Decision already taken');
   }
   const authorObject = (
     await client.query(`SELECT email, username FROM users WHERE id = $1`, [
@@ -100,98 +103,110 @@ export default async function submission(payload: SubmissionPayload) {
   ).rows[0];
 
   async function edit() {
-    const Data = z.object({
-      picture: z.number(),
-      aircraft: z.union([
-        z
-          .string()
-          .min(2, {
-            message: "Aircraft should be at least two characters long",
-          })
-          .max(100, {
-            message: "Aircraft must be 100 or less characters long",
-          }),
-        z.number(),
-      ]),
-      aircraftReg: z.string().max(10, {
-        message:
-          "Aircraft registration number must be 10 or less characters long",
-      }),
-      airline: z.union([
-        z
-          .string()
-          .min(2, { message: "Airline should be at least two characters long" })
-          .max(100, { message: "Airline must be 100 or less characters long" })
-          .optional(),
-        z.number(),
-      ]),
-      departure: z.number().optional(),
-      arrival: z.number().optional(),
-      flightNumber: z.string().max(8, {
-        message: "Flight number must be 8 or less characters long",
-      }),
-      callsign: z
-        .string()
-        .max(10, { message: "Callsign must be 10 or less characters long" }),
-      blockTime: z.string().regex(/^[0-9]{4}$/, {
-        message: "Block time must be exactly 4 digits long (0-9)",
-      }),
-      locationType: z.enum(
-        locationTypes.map(item => item.value),
-        { message: "Location type is incorrect" },
-      ),
-      locationAirport: z.number().nullish(),
-      customLocation: z
-        .string()
-        .max(100, { message: "Location must be 100 or less characters long" })
-        .nullish(),
-      addons: z.array(
-        z.union([
+    const Data = z
+      .object({
+        picture: z.number(),
+        aircraft: z.union([
           z
             .string()
-            .min(2, { message: "Addon name must be 2 or more characters long" })
+            .min(2, {
+              message: 'Aircraft should be at least two characters long',
+            })
             .max(100, {
-              message: "Addon name must be 100 or less characters long",
+              message: 'Aircraft must be 100 or less characters long',
             }),
           z.number(),
         ]),
-      ),
-      description: z.string().max(1000, {
-        message: "Description must be 1000 or less characters long",
-      }),
-    }).superRefine((data, ctx) => {
-      if (data.locationType === "cruise") {
-        if (data.customLocation == null) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Custom location is required",
-            path: ["customLocation"],
-          });
+        aircraftReg: z.string().max(10, {
+          message:
+            'Aircraft registration number must be 10 or less characters long',
+        }),
+        airline: z.union([
+          z
+            .string()
+            .min(2, {
+              message: 'Airline should be at least two characters long',
+            })
+            .max(100, {
+              message: 'Airline must be 100 or less characters long',
+            })
+            .optional(),
+          z.number(),
+        ]),
+        departure: z.number().optional(),
+        arrival: z.number().optional(),
+        flightNumber: z.string().max(8, {
+          message: 'Flight number must be 8 or less characters long',
+        }),
+        callsign: z
+          .string()
+          .max(10, { message: 'Callsign must be 10 or less characters long' }),
+        blockTime: z.string().regex(/^[0-9]{4}$/, {
+          message: 'Block time must be exactly 4 digits long (0-9)',
+        }),
+        locationType: z.enum(
+          locationTypes.map((item) => item.value),
+          { message: 'Location type is incorrect' },
+        ),
+        locationAirport: z.number().nullish(),
+        customLocation: z
+          .string()
+          .max(100, { message: 'Location must be 100 or less characters long' })
+          .nullish(),
+        addons: z.array(
+          z.union([
+            z
+              .string()
+              .min(2, {
+                message: 'Addon name must be 2 or more characters long',
+              })
+              .max(100, {
+                message: 'Addon name must be 100 or less characters long',
+              }),
+            z.number(),
+          ]),
+        ),
+        description: z.string().max(1000, {
+          message: 'Description must be 1000 or less characters long',
+        }),
+      })
+      .superRefine((data, ctx) => {
+        if (data.locationType === 'cruise') {
+          if (data.customLocation == null) {
+            ctx.addIssue({
+              code: 'custom',
+              message: 'Custom location is required',
+              path: ['customLocation'],
+            });
+          }
+        } else {
+          if (data.locationAirport == null) {
+            ctx.addIssue({
+              code: 'custom',
+              message: 'Location airport is required',
+              path: ['locationAirport'],
+            });
+          }
         }
-      } else {
-        if (data.locationAirport == null) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Location airport is required",
-            path: ["locationAirport"],
-          });
-        }
-      }
 
-      if ((data.departure && !data.arrival) || (!data.departure && data.arrival)) {
-        const message = "Both departure and arrival must be provided together or neither should be present.";
-        ctx.addIssue({
-          code: "custom",
-          message,
-          path: ["departure"],
-        });
-        ctx.addIssue({
-          code: "custom",
-          message,
-          path: ["arrival"],
-        });
-      }
-    });
+        if (
+          (data.departure && !data.arrival) ||
+          (!data.departure && data.arrival)
+        ) {
+          const message =
+            'Both departure and arrival must be provided together or neither should be present.';
+          ctx.addIssue({
+            code: 'custom',
+            message,
+            path: ['departure'],
+          });
+          ctx.addIssue({
+            code: 'custom',
+            message,
+            path: ['arrival'],
+          });
+        }
+      });
 
     const validation = Data.safeParse({
       picture: picture,
@@ -210,9 +225,12 @@ export default async function submission(payload: SubmissionPayload) {
       description: description,
       screenerNotes: screenerNotes,
     });
-    
-    if(!validation.success) {
-      const { root, fieldErrors } = handleValidationError(validation.error, allowedFields);
+
+    if (!validation.success) {
+      const { root, fieldErrors } = handleValidationError(
+        validation.error,
+        allowedFields,
+      );
       return createErrorResponse(root, fieldErrors);
     }
 
@@ -272,74 +290,78 @@ export default async function submission(payload: SubmissionPayload) {
   }
 
   async function accept() {
-    const Data = z.object({
-      picture: z.number(),
-      aircraft: z.number(),
-      aircraftReg: z.string().max(10, {
-        message:
-          "Aircraft registration number must be 10 or less characters long",
-      }),
-      airline: z.number().optional(),
-      departure: z.number().optional(),
-      arrival: z.number().optional(),
-      flightNumber: z.string().max(8, {
-        message: "Flight number must be 8 or less characters long",
-      }),
-      callsign: z
-        .string()
-        .max(10, { message: "Callsign must be 10 or less characters long" }),
-      blockTime: z.string().regex(/^[0-9]{4}$/, {
-        message: "Block time must be exactly 4 digits long (0-9)",
-      }),
-      locationType: z.enum(
-        locationTypes.map(item => item.value),
-        { message: "Location type is incorrect" },
-      ),
-      locationAirport: z.number().nullish(),
-      customLocation: z
-        .string()
-        .max(100, { message: "Location must be 100 or less characters long" })
-        .nullish(),
-      addons: z.array(
-        z.number(),
-      ),
-      description: z.string().max(1000, {
-        message: "Description must be 1000 or less characters long",
-      }),
-    }).superRefine((data, ctx) => {
-      if (data.locationType === "cruise") {
-        if (data.customLocation == null) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Custom location is required",
-            path: ["customLocation"],
-          });
+    const Data = z
+      .object({
+        picture: z.number(),
+        aircraft: z.number(),
+        aircraftReg: z.string().max(10, {
+          message:
+            'Aircraft registration number must be 10 or less characters long',
+        }),
+        airline: z.number().optional(),
+        departure: z.number().optional(),
+        arrival: z.number().optional(),
+        flightNumber: z.string().max(8, {
+          message: 'Flight number must be 8 or less characters long',
+        }),
+        callsign: z
+          .string()
+          .max(10, { message: 'Callsign must be 10 or less characters long' }),
+        blockTime: z.string().regex(/^[0-9]{4}$/, {
+          message: 'Block time must be exactly 4 digits long (0-9)',
+        }),
+        locationType: z.enum(
+          locationTypes.map((item) => item.value),
+          { message: 'Location type is incorrect' },
+        ),
+        locationAirport: z.number().nullish(),
+        customLocation: z
+          .string()
+          .max(100, { message: 'Location must be 100 or less characters long' })
+          .nullish(),
+        addons: z.array(z.number()),
+        description: z.string().max(1000, {
+          message: 'Description must be 1000 or less characters long',
+        }),
+      })
+      .superRefine((data, ctx) => {
+        if (data.locationType === 'cruise') {
+          if (data.customLocation == null) {
+            ctx.addIssue({
+              code: 'custom',
+              message: 'Custom location is required',
+              path: ['customLocation'],
+            });
+          }
+        } else {
+          if (data.locationAirport == null) {
+            ctx.addIssue({
+              code: 'custom',
+              message: 'Location airport is required',
+              path: ['locationAirport'],
+            });
+          }
         }
-      } else {
-        if (data.locationAirport == null) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Location airport is required",
-            path: ["locationAirport"],
-          });
-        }
-      }
 
-      if ((data.departure && !data.arrival) || (!data.departure && data.arrival)) {
-        const message = "Both departure and arrival must be provided together or neither should be present.";
-        ctx.addIssue({
-          code: "custom",
-          message,
-          path: ["departure"],
-        });
-        ctx.addIssue({
-          code: "custom",
-          message,
-          path: ["arrival"],
-        });
-      }
-    });
-    
+        if (
+          (data.departure && !data.arrival) ||
+          (!data.departure && data.arrival)
+        ) {
+          const message =
+            'Both departure and arrival must be provided together or neither should be present.';
+          ctx.addIssue({
+            code: 'custom',
+            message,
+            path: ['departure'],
+          });
+          ctx.addIssue({
+            code: 'custom',
+            message,
+            path: ['arrival'],
+          });
+        }
+      });
+
     const distance: number =
       departure && arrival
         ? await getDistanceBetweenAirports(departure, arrival)
@@ -363,8 +385,11 @@ export default async function submission(payload: SubmissionPayload) {
       screenerNotes: screenerNotes,
     });
 
-    if(!validation.success) {
-      const { root, fieldErrors } = handleValidationError(validation.error, allowedFields);
+    if (!validation.success) {
+      const { root, fieldErrors } = handleValidationError(
+        validation.error,
+        allowedFields,
+      );
       return createErrorResponse(root, fieldErrors);
     }
 
@@ -419,15 +444,15 @@ export default async function submission(payload: SubmissionPayload) {
         null,
         {
           headers: {
-            "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+            'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY,
           },
         },
       )
       .then((response) => {
-        console.log("Success:", response.data);
+        console.log('Success:', response.data);
       })
       .catch((error) => {
-        console.error("Error:", error);
+        console.error('Error:', error);
       });
 
     // Add picture to discord feed
@@ -437,15 +462,15 @@ export default async function submission(payload: SubmissionPayload) {
         null,
         {
           headers: {
-            "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+            'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY,
           },
         },
       )
       .then((response) => {
-        console.log("Success:", response.data);
+        console.log('Success:', response.data);
       })
       .catch((error) => {
-        console.error("Error:", error);
+        console.error('Error:', error);
       });
 
     return createResponse();
@@ -455,13 +480,16 @@ export default async function submission(payload: SubmissionPayload) {
     const Data = z.object({
       picture: z.number(),
       screenerNotes: z.string().max(800, {
-        message: "Screener notes must be 800 or less characters long",
+        message: 'Screener notes must be 800 or less characters long',
       }),
-      rejectionReason: z.string().min(2, {
-        message: "Rejection reason must be at least 2 characters long",
-      }).max(800, {
-        message: "Rejection reason must be 800 or less characters long",
-      }),
+      rejectionReason: z
+        .string()
+        .min(2, {
+          message: 'Rejection reason must be at least 2 characters long',
+        })
+        .max(800, {
+          message: 'Rejection reason must be 800 or less characters long',
+        }),
     });
 
     const rejectValidation = Data.safeParse({
@@ -470,8 +498,11 @@ export default async function submission(payload: SubmissionPayload) {
       rejectionReason: rejectionReason,
     });
 
-    if(!rejectValidation.success) {
-      const { root, fieldErrors } = handleValidationError(rejectValidation.error, allowedFields);
+    if (!rejectValidation.success) {
+      const { root, fieldErrors } = handleValidationError(
+        rejectValidation.error,
+        allowedFields,
+      );
       return createErrorResponse(root, fieldErrors);
     }
 
@@ -487,55 +518,55 @@ export default async function submission(payload: SubmissionPayload) {
         null,
         {
           headers: {
-            "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+            'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY,
           },
         },
       )
       .then((response) => {
-        console.log("Success:", response.data);
+        console.log('Success:', response.data);
       })
       .catch((error) => {
-        console.error("Error:", error);
+        console.error('Error:', error);
       });
 
     return createResponse();
   }
 
-  if (action === "accept") {
+  if (action === 'accept') {
     const res = await accept();
-    if(!res.success) return res
+    if (!res.success) return res;
     await discordLogger(
-      "Picture accepted",
+      'Picture accepted',
       `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) accepted [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${picture}) by [${authorObject.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject.username})`,
     );
     await sendNotification({
       userId: pictureObject.user_id,
-      codename: "picture_accepted",
+      codename: 'picture_accepted',
       instance: picture,
       data: {
         panel: {
-          text: "Your picture is live on SimPictures!",
+          text: 'Your picture is live on SimPictures!',
           link: `/picture/${picture}`,
           imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
         },
         email: {
           imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
           pictureUrl: `https://simpictures.com/picture/${picture}`,
-          discordInviteUrl: process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? "",
-        }
-      }
+          discordInviteUrl: process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? '',
+        },
+      },
     });
     return res;
-  } else if (action === "reject") {
+  } else if (action === 'reject') {
     const res = await reject();
     await discordLogger(
-      "Picture rejected",
+      'Picture rejected',
       `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) rejected [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.preview_uuid}) by [${authorObject.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject.username})`,
     );
     // send user notification
     await sendNotification({
       userId: pictureObject.user_id,
-      codename: "picture_rejected",
+      codename: 'picture_rejected',
       instance: picture,
       data: {
         panel: {
@@ -547,14 +578,14 @@ export default async function submission(payload: SubmissionPayload) {
           rejectionReason: rejectionReason,
           imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
           pictureUrl: `https://simpictures.com/picture/preview/${pictureObject.preview_uuid}`,
-          discordInviteUrl: process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? "",
-        }
-      }
+          discordInviteUrl: process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? '',
+        },
+      },
     });
     return res;
-  } else if (action === "edit") {
+  } else if (action === 'edit') {
     return await edit();
   } else {
-    return createErrorResponse("Incorrect action");
+    return createErrorResponse('Incorrect action');
   }
 }

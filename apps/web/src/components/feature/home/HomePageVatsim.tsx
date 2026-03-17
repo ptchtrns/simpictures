@@ -1,21 +1,21 @@
-import { useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faAngleLeft,
   faAngleRight,
   faPlane,
-} from "@fortawesome/free-solid-svg-icons";
-import Image from "next/image";
-import { displayDate } from "@/lib/utils/displayDate";
-import Modal from "../../common/Modal";
-import { VatsimEvent } from "../../../app/types/data/vatsimEvent";
-import Markdown from "react-markdown";
-import { CustomMDComponents } from "../mdx/CustomMDXComponents";
-import { Button } from "../../common/Button";
-import { useSwipeable } from "react-swipeable";
-import BlockElement from "../../common/BlockElement";
-import SkeletonElement from "../../common/SkeletonElement";
-import { LabelDiv } from "../../common/Label";
+} from '@fortawesome/free-solid-svg-icons';
+import Image from 'next/image';
+import { displayDate } from '@/lib/utils/displayDate';
+import Modal from '../../common/Modal';
+import { VatsimEvent } from '../../../app/types/data/vatsimEvent';
+import Markdown from 'react-markdown';
+import { CustomMDComponents } from '../mdx/CustomMDXComponents';
+import { Button } from '../../common/Button';
+import { useSwipeable } from 'react-swipeable';
+import BlockElement from '../../common/BlockElement';
+import SkeletonElement from '../../common/SkeletonElement';
+import { LabelDiv } from '../../common/Label';
 
 // date helpers (all UTC)
 
@@ -26,14 +26,14 @@ const formatUTCFull = (timestamp: number): string => {
   const todayMidnight = utcMidnight(new Date());
   const tomorrowMidnight = todayMidnight + 86_400_000;
 
-  if (timestamp === todayMidnight) return "Today";
-  if (timestamp === tomorrowMidnight) return "Tomorrow";
+  if (timestamp === todayMidnight) return 'Today';
+  if (timestamp === tomorrowMidnight) return 'Tomorrow';
 
-  return new Date(timestamp).toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
+  return new Date(timestamp).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
   });
 };
 
@@ -43,11 +43,13 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
   const todayMidnight = utcMidnight(new Date());
 
   // sorted list of unique UTC midnight timestamps that have events
-  const eventDates = [...new Set(
-    data
-      .filter((e) => new Date(e.start_time).getTime() >= todayMidnight)
-      .map((e) => utcMidnight(new Date(e.start_time)))
-  )].sort((a, b) => a - b);
+  const eventDates = [
+    ...new Set(
+      data
+        .filter((e) => new Date(e.start_time).getTime() >= todayMidnight)
+        .map((e) => utcMidnight(new Date(e.start_time))),
+    ),
+  ].sort((a, b) => a - b);
 
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [eventInfoModal, setEventInfoModal] = useState(false);
@@ -58,7 +60,7 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
   const hasNext = selectedIndex < eventDates.length - 1;
 
   const eventsForDay = data.filter(
-    (e) => utcMidnight(new Date(e.start_time)) === selectedDate
+    (e) => utcMidnight(new Date(e.start_time)) === selectedDate,
   );
 
   const swipeHandlers = useSwipeable({
@@ -105,7 +107,7 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
           ) : (
             eventsForDay.map((networkEvent: VatsimEvent, index: number) => (
               <button
-                key={"vatsim-event-" + networkEvent.id + index}
+                key={'vatsim-event-' + networkEvent.id + index}
                 onClick={() => {
                   setEventInfoModal(true);
                   setChosenEvent(networkEvent);
@@ -123,18 +125,18 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
                   {`${new Date(networkEvent.start_time)
                     .getUTCHours()
                     .toString()
-                    .padStart(2, "0")}${new Date(networkEvent.start_time)
+                    .padStart(2, '0')}${new Date(networkEvent.start_time)
                     .getUTCMinutes()
                     .toString()
-                    .padStart(2, "0")}Z`}{" "}
-                  –{" "}
+                    .padStart(2, '0')}Z`}{' '}
+                  –{' '}
                   {`${new Date(networkEvent.end_time)
                     .getUTCHours()
                     .toString()
-                    .padStart(2, "0")}${new Date(networkEvent.end_time)
+                    .padStart(2, '0')}${new Date(networkEvent.end_time)
                     .getUTCMinutes()
                     .toString()
-                    .padStart(2, "0")}Z`}
+                    .padStart(2, '0')}Z`}
                 </p>
               </button>
             ))
@@ -142,12 +144,16 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
         </div>
 
         {/* event detail modal */}
-        <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal} withCloseButton>
+        <Modal
+          isOpen={eventInfoModal}
+          setIsOpen={setEventInfoModal}
+          withCloseButton
+        >
           {chosenEvent && (
             <div className="pt-10">
               <div
                 className="rounded-xl w-full mb-2 relative overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500"
-                style={{ aspectRatio: "16/9" }}
+                style={{ aspectRatio: '16/9' }}
               >
                 <Image
                   src={chosenEvent.banner}
@@ -158,14 +164,14 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
               </div>
               <h4 className="font-bold mt-6 text-xl">{chosenEvent.name}</h4>
               <p className="text-sp-gray-500 dark:text-sp-gray-400 mt-2">
-                {displayDate(new Date(chosenEvent.start_time), true, true)} –{" "}
+                {displayDate(new Date(chosenEvent.start_time), true, true)} –{' '}
                 {`${new Date(chosenEvent.end_time)
                   .getUTCHours()
                   .toString()
-                  .padStart(2, "0")}${new Date(chosenEvent.end_time)
+                  .padStart(2, '0')}${new Date(chosenEvent.end_time)
                   .getUTCMinutes()
                   .toString()
-                  .padStart(2, "0")}Z`}
+                  .padStart(2, '0')}Z`}
               </p>
               <div className="mt-2">
                 {chosenEvent.airports.map((airport) => (
@@ -217,5 +223,5 @@ export const HomePageVatsimSkeleton = () => {
         </div>
       </div>
     </BlockElement>
-  )
+  );
 };

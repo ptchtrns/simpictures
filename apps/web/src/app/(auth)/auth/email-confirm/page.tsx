@@ -1,11 +1,11 @@
-import { z } from "zod";
-import { redirect } from "next/navigation";
-import { Metadata } from "next";
-import pgConnect from "@/lib/db/pgConnect";
-import axios from "axios";
+import { z } from 'zod';
+import { redirect } from 'next/navigation';
+import { Metadata } from 'next';
+import pgConnect from '@/lib/db/pgConnect';
+import axios from 'axios';
 
 export const metadata: Metadata = {
-  title: "E-mail confirm",
+  title: 'E-mail confirm',
 };
 
 interface HomeProps {
@@ -18,19 +18,13 @@ interface HomeProps {
 export default async function Page({ searchParams }: HomeProps) {
   const client = await pgConnect();
 
-  const email: string = (await searchParams).email ?? "";
+  const email: string = (await searchParams).email ?? '';
 
-  const emailKey: string = (await searchParams).emailKey ?? "";
+  const emailKey: string = (await searchParams).emailKey ?? '';
 
   const Data = z.object({
-    email: z
-      .email()
-      .min(2)
-      .max(75),
-    emailKey: z
-      .string()
-      .min(3)
-      .max(100),
+    email: z.email().min(2).max(75),
+    emailKey: z.string().min(3).max(100),
   });
 
   let result;
@@ -40,9 +34,9 @@ export default async function Page({ searchParams }: HomeProps) {
     emailKey: emailKey,
   });
   if (!validate.success) {
-    result = "Data outdated or incorrect."
+    result = 'Data outdated or incorrect.';
   } else {
-    result = "An unexpected error occurred during validation.";
+    result = 'An unexpected error occurred during validation.';
   }
 
   try {
@@ -53,7 +47,7 @@ export default async function Page({ searchParams }: HomeProps) {
       )
     ).rows[0];
     if (!user) {
-      result = "Data outdated or incorrect";
+      result = 'Data outdated or incorrect';
     } else {
       if (user.newsletter) {
         await axios.post(
@@ -64,7 +58,7 @@ export default async function Page({ searchParams }: HomeProps) {
           },
           {
             headers: {
-              "api-key": process.env.SECRET_BREVO_API_KEY ?? "",
+              'api-key': process.env.SECRET_BREVO_API_KEY ?? '',
             },
           },
         );
@@ -76,13 +70,13 @@ export default async function Page({ searchParams }: HomeProps) {
     }
   } catch (error) {
     result =
-      "Error checking and setting user when confirming email on sign up.";
+      'Error checking and setting user when confirming email on sign up.';
     console.log(error);
   }
 
   if (result) {
     return <span>{result}</span>;
   } else {
-    redirect("/auth/email-confirm/success");
+    redirect('/auth/email-confirm/success');
   }
 }

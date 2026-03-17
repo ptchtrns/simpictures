@@ -1,7 +1,7 @@
-import { NotificationsSkeleton } from "@/components/feature/notifications/NotificationsSkeleton";
+import { NotificationsSkeleton } from '@/components/feature/notifications/NotificationsSkeleton';
 
 const Loading = () => {
-    return <NotificationsSkeleton />;
+  return <NotificationsSkeleton />;
 };
 
 export default Loading;

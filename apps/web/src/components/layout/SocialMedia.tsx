@@ -4,15 +4,15 @@ import {
   faFacebookF,
   faInstagram,
   faYoutube,
-} from "@fortawesome/free-brands-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Link from "next/link";
+} from '@fortawesome/free-brands-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Link from 'next/link';
 
 export default function SocialMedia() {
   return (
     <div className="flex space-x-3 text-sp-gray-500 dark:text-sp-gray-400 text-lg">
       <Link
-        href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ""}
+        href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ''}
         className="hover:text-sp-gray-700 dark:hover:text-white"
       >
         <FontAwesomeIcon icon={faDiscord} />

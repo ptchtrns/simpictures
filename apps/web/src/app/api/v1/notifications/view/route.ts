@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import pgConnect from "@/lib/db/pgConnect";
+import { NextResponse } from 'next/server';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import pgConnect from '@/lib/db/pgConnect';
 
 export async function POST(req: Request) {
   try {
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const user = await getSessionUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     await client.query(
@@ -31,9 +31,9 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("Error marking notifications as read:", err);
+    console.error('Error marking notifications as read:', err);
     return NextResponse.json(
-      { error: "Internal Server Error" },
+      { error: 'Internal Server Error' },
       { status: 500 },
     );
   }

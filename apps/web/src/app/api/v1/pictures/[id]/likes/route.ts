@@ -1,9 +1,12 @@
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import sendNotification from "@/lib/services/notificationService";
-import pgConnect from "@/lib/db/pgConnect";
-import { NextRequest, NextResponse } from "next/server";
-import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
-import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import sendNotification from '@/lib/services/notificationService';
+import pgConnect from '@/lib/db/pgConnect';
+import { NextRequest, NextResponse } from 'next/server';
+import {
+  createErrorResponse,
+  createResponse,
+} from '@/lib/utils/createResponse';
+import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
 
 export async function GET(
   req: NextRequest,
@@ -13,25 +16,25 @@ export async function GET(
     const pictureId = Number((await params).id); // Extract the `id` from the body
 
     // Validate the ID
-    if (!pictureId || typeof pictureId !== "number") {
-      return NextResponse.json(
-        createErrorResponse("Invalid ID."),
-        { status: 400 },
-      );
+    if (!pictureId || typeof pictureId !== 'number') {
+      return NextResponse.json(createErrorResponse('Invalid ID.'), {
+        status: 400,
+      });
     }
 
     const client = await pgConnect();
     const user = await getSessionUser();
 
     if (!user) {
-      return NextResponse.json(
-        createErrorResponse("Not authenticated."),
-        { status: 401 },
-      );
+      return NextResponse.json(createErrorResponse('Not authenticated.'), {
+        status: 401,
+      });
     }
 
     if (!sessionUserIsActive(user)) {
-      return NextResponse.json(createErrorResponse("Unauthorized."), { status: 403 });
+      return NextResponse.json(createErrorResponse('Unauthorized.'), {
+        status: 403,
+      });
     }
 
     const picture = (
@@ -41,7 +44,10 @@ export async function GET(
     ).rows[0];
 
     if (!picture) {
-      return NextResponse.json(createErrorResponse("No picture with id found"), { status: 404 });
+      return NextResponse.json(
+        createErrorResponse('No picture with id found'),
+        { status: 404 },
+      );
     }
 
     const likedUsers = (
@@ -61,11 +67,10 @@ export async function GET(
     ).rows;
     return NextResponse.json(createResponse(likedUsers));
   } catch (error: unknown) {
-    console.error("Unexpected error:", error);
-    return NextResponse.json(
-      createErrorResponse("Internal Server Error"),
-      { status: 500 },
-    );
+    console.error('Unexpected error:', error);
+    return NextResponse.json(createErrorResponse('Internal Server Error'), {
+      status: 500,
+    });
   }
 }
 
@@ -77,25 +82,25 @@ export async function POST(
     const pictureId = Number((await params).id); // Extract the `id` from the body
 
     // Validate the ID
-    if (!pictureId || typeof pictureId !== "number") {
-      return NextResponse.json(
-        createErrorResponse("Invalid ID."),
-        { status: 400 },
-      );
+    if (!pictureId || typeof pictureId !== 'number') {
+      return NextResponse.json(createErrorResponse('Invalid ID.'), {
+        status: 400,
+      });
     }
 
     const client = await pgConnect();
     const user = await getSessionUser();
 
     if (!user) {
-      return NextResponse.json(
-        createErrorResponse("Unauthorized."),
-        { status: 401 },
-      );
+      return NextResponse.json(createErrorResponse('Unauthorized.'), {
+        status: 401,
+      });
     }
 
     if (!sessionUserIsActive(user)) {
-      return NextResponse.json(createErrorResponse("Forbidden."), { status: 403 });
+      return NextResponse.json(createErrorResponse('Forbidden.'), {
+        status: 403,
+      });
     }
 
     const picture = (
@@ -105,7 +110,10 @@ export async function POST(
     ).rows[0];
 
     if (!picture) {
-      return NextResponse.json(createErrorResponse("No picture with id found"), { status: 404 });
+      return NextResponse.json(
+        createErrorResponse('No picture with id found'),
+        { status: 404 },
+      );
     }
 
     const res = await client.query(
@@ -126,7 +134,7 @@ export async function POST(
         [pictureId, user.id],
       );
     }
-    
+
     const currentCount = (
       await client.query(
         `
@@ -136,16 +144,16 @@ export async function POST(
       `,
         [pictureId],
       )
-    ).rows[0]["count"];
+    ).rows[0]['count'];
 
     if (currentCount == 5) {
       await sendNotification({
         userId: picture.user_id,
-        codename: "picture_like_5",
+        codename: 'picture_like_5',
         instance: pictureId,
         data: {
           panel: {
-            text: "Your picture got 5 likes!",
+            text: 'Your picture got 5 likes!',
             link: `/picture/${pictureId}`,
             imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
           },
@@ -159,11 +167,11 @@ export async function POST(
     } else if (currentCount == 15) {
       await sendNotification({
         userId: picture.user_id,
-        codename: "picture_like_15",
+        codename: 'picture_like_15',
         instance: pictureId,
         data: {
           panel: {
-            text: "Your picture got 15 likes!",
+            text: 'Your picture got 15 likes!',
             link: `/picture/${pictureId}`,
             imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
           },
@@ -177,11 +185,10 @@ export async function POST(
     }
     return NextResponse.json(createResponse());
   } catch (error: unknown) {
-    console.error("Unexpected error:", error);
-    return NextResponse.json(
-      createErrorResponse("Internal Server Error"),
-      { status: 500 },
-    );
+    console.error('Unexpected error:', error);
+    return NextResponse.json(createErrorResponse('Internal Server Error'), {
+      status: 500,
+    });
   }
 }
 
@@ -193,25 +200,25 @@ export async function DELETE(
     const pictureId = Number((await params).id); // Extract the `id` from the body
 
     // Validate the ID
-    if (!pictureId || typeof pictureId !== "number") {
-      return NextResponse.json(
-        createErrorResponse("Invalid ID."),
-        { status: 400 },
-      );
+    if (!pictureId || typeof pictureId !== 'number') {
+      return NextResponse.json(createErrorResponse('Invalid ID.'), {
+        status: 400,
+      });
     }
 
     const client = await pgConnect();
     const user = await getSessionUser();
 
     if (!user) {
-      return NextResponse.json(
-        createErrorResponse("Not authenticated."),
-        { status: 403 },
-      );
+      return NextResponse.json(createErrorResponse('Not authenticated.'), {
+        status: 403,
+      });
     }
 
-    if (user.status === "banned" || user.status === "unverified") {
-      return NextResponse.json(createErrorResponse("Unauthorized."), { status: 403 });
+    if (user.status === 'banned' || user.status === 'unverified') {
+      return NextResponse.json(createErrorResponse('Unauthorized.'), {
+        status: 403,
+      });
     }
 
     const picture = (
@@ -221,7 +228,10 @@ export async function DELETE(
     ).rows[0];
 
     if (!picture) {
-      return NextResponse.json(createErrorResponse("No picture with id found"), { status: 404 });
+      return NextResponse.json(
+        createErrorResponse('No picture with id found'),
+        { status: 404 },
+      );
     }
 
     const res = await client.query(
@@ -244,10 +254,9 @@ export async function DELETE(
     }
     return NextResponse.json(createResponse());
   } catch (error: unknown) {
-    console.error("Unexpected error:", error);
-    return NextResponse.json(
-      createErrorResponse("Internal Server Error"),
-      { status: 500 },
-    );
+    console.error('Unexpected error:', error);
+    return NextResponse.json(createErrorResponse('Internal Server Error'), {
+      status: 500,
+    });
   }
 }

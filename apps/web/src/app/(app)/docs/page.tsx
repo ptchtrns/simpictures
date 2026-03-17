@@ -1,8 +1,8 @@
-import { ThemedLink } from "@/components/common/ThemedLink";
-import { Metadata } from "next";
+import { ThemedLink } from '@/components/common/ThemedLink';
+import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: "Policies",
+  title: 'Policies',
 };
 
 export default async function Developers() {

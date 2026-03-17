@@ -1,42 +1,48 @@
-import type { Metadata, Viewport } from "next";
-import "../globals.css";
-import { ReactNode, Suspense } from "react";
-import Header from "@/components/layout/Header";
-import { mulish } from "../fonts";
+import type { Metadata, Viewport } from 'next';
+import '../globals.css';
+import { ReactNode, Suspense } from 'react';
+import Header from '@/components/layout/Header';
+import { mulish } from '../fonts';
 
-import "@fortawesome/fontawesome-svg-core/styles.css";
-import { config } from "@fortawesome/fontawesome-svg-core";
+import '@fortawesome/fontawesome-svg-core/styles.css';
+import { config } from '@fortawesome/fontawesome-svg-core';
 config.autoAddCss = false;
 
-import CookieMessage from "@/components/feature/cookie/CookieMessage";
-import ThemeWrapper from "../../components/layout/ThemeWrapper";
-import NotificationWrapper from "../../components/feature/notifications/NotificationWrapper";
-import AuthWrapper from "../../components/feature/auth/AuthWrapper";
-import UnverifiedMessage from "../../components/layout/UnverifiedMessage";
-import Footer from "@/components/layout/Footer";
-import ModalWrapper from "../../components/common/ModalWrapper";
-import HeaderSkeleton from "@/components/layout/HeaderSkeleton";
-import TopLoadingBar from "../../components/layout/TopLoadingBar";
-import MobileNavigation from "@/components/layout/MobileNavigation";
-import ChangelogModal from "@/components/feature/changelog/ChangelogModal";
-import GlobalLoadingWrapper from "../../components/layout/GlobalLoadingWrapper";
-import QueryClientWrapper from "@/components/layout/QueryClientWrapper";
-import { PictureListProvider } from "@/components/feature/picture/PictureListProvider";
+import CookieMessage from '@/components/feature/cookie/CookieMessage';
+import ThemeWrapper from '../../components/layout/ThemeWrapper';
+import NotificationWrapper from '../../components/feature/notifications/NotificationWrapper';
+import AuthWrapper from '../../components/feature/auth/AuthWrapper';
+import UnverifiedMessage from '../../components/layout/UnverifiedMessage';
+import Footer from '@/components/layout/Footer';
+import ModalWrapper from '../../components/common/ModalWrapper';
+import HeaderSkeleton from '@/components/layout/HeaderSkeleton';
+import TopLoadingBar from '../../components/layout/TopLoadingBar';
+import MobileNavigation from '@/components/layout/MobileNavigation';
+import ChangelogModal from '@/components/feature/changelog/ChangelogModal';
+import GlobalLoadingWrapper from '../../components/layout/GlobalLoadingWrapper';
+import QueryClientWrapper from '@/components/layout/QueryClientWrapper';
+import { PictureListProvider } from '@/components/feature/picture/PictureListProvider';
 
 export const metadata: Metadata = {
   title: {
-    template: "%s - SimPictures",
-    default: "SimPictures",
+    template: '%s - SimPictures',
+    default: 'SimPictures',
   },
   description:
-    "The perfect place for your screenshots. Find all the beauties of virtual aviation. Share flight simulator screenshots with your friends.",
+    'The perfect place for your screenshots. Find all the beauties of virtual aviation. Share flight simulator screenshots with your friends.',
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1DA4DE",
+  themeColor: '#1DA4DE',
 };
 
-export default function RootLayout({ children, pictureModal }: { children: ReactNode; pictureModal: ReactNode; }) {
+export default function RootLayout({
+  children,
+  pictureModal,
+}: {
+  children: ReactNode;
+  pictureModal: ReactNode;
+}) {
   return (
     <html lang="en" className={`${mulish.variable}`} suppressHydrationWarning>
       <head>
@@ -76,7 +82,7 @@ export default function RootLayout({ children, pictureModal }: { children: React
                           <ChangelogModal />
                         </Suspense>
                         <div className="pt-4 md:pt-20 mx-3 sm:mx-12 md:mx-28 xl:mx-48 2xl:mx-56 min-h-[calc(100vh-250px)]!">
-                          {" "}
+                          {' '}
                           {/* Padding top is calculated from two tailwind sizes, 20 and 6. So pt-6.5rem = pt-20 + pt-6 */}
                           <div className="max-w-325 mx-auto">
                             <UnverifiedMessage />

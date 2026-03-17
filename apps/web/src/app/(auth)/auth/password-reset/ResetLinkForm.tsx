@@ -1,19 +1,26 @@
-"use client";
+'use client';
 
-import sendResetLink, { ResetLinkPayload } from "@/app/actions/auth/sendResetLink";
-import { faAngleRight, faEnvelope } from "@fortawesome/free-solid-svg-icons";
-import Input from "@/components/common/Input";
-import FormMessage from "@/components/common/FormMessage";
-import AuthBackButton from "../AuthBackButton";
-import { Button } from "@/components/common/Button";
-import { useForm } from "react-hook-form";
+import sendResetLink, {
+  ResetLinkPayload,
+} from '@/app/actions/auth/sendResetLink';
+import { faAngleRight, faEnvelope } from '@fortawesome/free-solid-svg-icons';
+import Input from '@/components/common/Input';
+import FormMessage from '@/components/common/FormMessage';
+import AuthBackButton from '../AuthBackButton';
+import { Button } from '@/components/common/Button';
+import { useForm } from 'react-hook-form';
 
 type ResetLinkFormInputs = {
-  email: string,
-}
+  email: string;
+};
 
 export default function ResetLinkForm() {
-  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<ResetLinkFormInputs>();
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<ResetLinkFormInputs>();
 
   const onSubmit = async (data: ResetLinkFormInputs) => {
     const payload: ResetLinkPayload = {
@@ -26,7 +33,7 @@ export default function ResetLinkForm() {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
         if (field) {
           setError(field as keyof ResetLinkFormInputs, {
-            type: "server",
+            type: 'server',
             message: message as string,
           });
         }
@@ -35,7 +42,7 @@ export default function ResetLinkForm() {
     }
 
     if (!response.success) {
-      setError("root", { type: "server", message: response.message });
+      setError('root', { type: 'server', message: response.message });
       return;
     }
   };
@@ -47,16 +54,17 @@ export default function ResetLinkForm() {
       <span className="text-base font-normal block mb-6">
         You will get a link on your email to reset your password.
       </span>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-      >
+      <form onSubmit={handleSubmit(onSubmit)}>
         <div className="mt-2">
           <Input
             icon={faEnvelope}
             type="text"
             placeholder="E-mail"
             id="email"
-            { ...register("email", { required: "E-mail is required", maxLength: 100 }) }
+            {...register('email', {
+              required: 'E-mail is required',
+              maxLength: 100,
+            })}
             maxLength={100}
             message={errors.email?.message}
             label="E-mail"
@@ -64,13 +72,13 @@ export default function ResetLinkForm() {
         </div>
         <Button
           icon={faAngleRight}
-          text={isSubmitting ? "Loading..." : "Reset"}
+          text={isSubmitting ? 'Loading...' : 'Reset'}
           variant="blue"
           className="w-full"
           submit
           disabled={isSubmitting}
         />
-        { errors.root && <FormMessage>{errors.root.message}</FormMessage> }
+        {errors.root && <FormMessage>{errors.root.message}</FormMessage>}
       </form>
     </>
   );

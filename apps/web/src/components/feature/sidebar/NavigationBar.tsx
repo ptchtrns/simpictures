@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
 export function StyledVerticalMenuButtonLink({
   href,
@@ -23,16 +23,16 @@ export function StyledVerticalMenuButtonLink({
     <>
       <Link
         href={href}
-        {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })}
+        {...(isExternal && { target: '_blank', rel: 'noopener noreferrer' })}
         className={
           `w-full block py-3 relative ${
             pathname === href
-              ? "text-black dark:text-white font-bold"
-              : "text-sp-gray-500 hover:text-sp-gray-700 dark:text-sp-gray-400 dark:hover:text-sp-gray-300"
+              ? 'text-black dark:text-white font-bold'
+              : 'text-sp-gray-500 hover:text-sp-gray-700 dark:text-sp-gray-400 dark:hover:text-sp-gray-300'
           } text-left ` + className
         }
       >
-        <FontAwesomeIcon icon={icon} />{" "}
+        <FontAwesomeIcon icon={icon} />{' '}
         <span className="absolute left-8">{text}</span>
       </Link>
     </>
@@ -54,12 +54,12 @@ export function StyledVerticalMenuButton({
     <>
       <button
         className={
-          "w-full block py-3 relative text-sp-gray-500 hover:text-sp-gray-700 dark:text-sp-gray-400 dark:hover:text-sp-gray-300 text-left " +
+          'w-full block py-3 relative text-sp-gray-500 hover:text-sp-gray-700 dark:text-sp-gray-400 dark:hover:text-sp-gray-300 text-left ' +
           className
         }
         onClick={onClick}
       >
-        <FontAwesomeIcon icon={icon} />{" "}
+        <FontAwesomeIcon icon={icon} />{' '}
         <span className="absolute left-8">{text}</span>
       </button>
     </>

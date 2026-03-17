@@ -1,8 +1,8 @@
-import "./config"; // Validates env vars early — throws on missing required vars
-import app from "./app";
-import { discordBot } from "./bot/discord-bot.service";
-import { config } from "./config";
-import { db } from "./db/database";
+import './config'; // Validates env vars early — throws on missing required vars
+import app from './app';
+import { discordBot } from './bot/discord-bot.service';
+import { config } from './config';
+import { db } from './db/database';
 
 async function main(): Promise<void> {
   await discordBot.start();
@@ -20,11 +20,11 @@ async function main(): Promise<void> {
     });
   };
 
-  process.on("SIGTERM", () => shutdown("SIGTERM"));
-  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 main().catch((err) => {
-  console.error("Failed to start server:", err);
+  console.error('Failed to start server:', err);
   process.exit(1);
 });

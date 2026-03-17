@@ -1,6 +1,6 @@
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import pgConnect from "@/lib/db/pgConnect";
-import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import pgConnect from '@/lib/db/pgConnect';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
   req: NextRequest,
@@ -10,9 +10,9 @@ export async function GET(
     const flightsimId = Number((await params).id); // Extract the `id` from the body
 
     // Validate the ID
-    if (!flightsimId || typeof flightsimId !== "number") {
+    if (!flightsimId || typeof flightsimId !== 'number') {
       return NextResponse.json(
-        { error: "Invalid ID format. ID must be a number." },
+        { error: 'Invalid ID format. ID must be a number.' },
         { status: 400 },
       );
     }
@@ -22,13 +22,13 @@ export async function GET(
 
     if (!user) {
       return NextResponse.json(
-        { error: "Not authenticated." },
+        { error: 'Not authenticated.' },
         { status: 403 },
       );
     }
 
-    if (user.status === "banned" || user.status === "unverified") {
-      return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
+    if (user.status === 'banned' || user.status === 'unverified') {
+      return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
     }
 
     const flightsim = (
@@ -39,9 +39,9 @@ export async function GET(
 
     return NextResponse.json(flightsim, { status: 200 });
   } catch (error: unknown) {
-    console.error("Error fetching:", error);
+    console.error('Error fetching:', error);
     return NextResponse.json(
-      { error: "Internal Server Error" },
+      { error: 'Internal Server Error' },
       { status: 500 },
     );
   }

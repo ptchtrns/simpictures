@@ -1,20 +1,20 @@
-"use client";
+'use client';
 
-import { Button } from "@/components/common/Button";
-import Input from "@/components/common/Input";
+import { Button } from '@/components/common/Button';
+import Input from '@/components/common/Input';
 import {
   faRightToBracket,
   faUser,
   faUserPlus,
-} from "@fortawesome/free-solid-svg-icons";
-import { ChangeEvent, useState } from "react";
-import { z } from "zod";
-import AuthBackButton from "./AuthBackButton";
+} from '@fortawesome/free-solid-svg-icons';
+import { ChangeEvent, useState } from 'react';
+import { z } from 'zod';
+import AuthBackButton from './AuthBackButton';
 
 const emailSchema = z.email();
 
 export default function InitialForm() {
-  const [userInput, setUserInput] = useState("");
+  const [userInput, setUserInput] = useState('');
 
   const isEmail = emailSchema.safeParse(userInput).success;
 

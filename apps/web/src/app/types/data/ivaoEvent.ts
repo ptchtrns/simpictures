@@ -1,4 +1,4 @@
-export type IvaoEventType = "generic" | "hq_event" | "pde" | "rfe";
+export type IvaoEventType = 'generic' | 'hq_event' | 'pde' | 'rfe';
 
 export type IvaoRoute = {
   departureIcao: string[];

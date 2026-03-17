@@ -1,4 +1,4 @@
-import { startTransition, SyntheticEvent } from "react";
+import { startTransition, SyntheticEvent } from 'react';
 
 /**
  * Using this, the form will not reset after submit

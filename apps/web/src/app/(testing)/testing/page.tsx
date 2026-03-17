@@ -1,22 +1,22 @@
-import { cookies } from "next/headers";
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import { cookies } from 'next/headers';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 export default function page() {
   async function insertCookie(formData: FormData) {
-    "use server";
-    const token = formData.get("token") as string;
+    'use server';
+    const token = formData.get('token') as string;
     const cookieStore = await cookies();
     cookieStore.set({
-      name: "testing_token",
+      name: 'testing_token',
       value: token,
       httpOnly: true,
-      path: "/",
+      path: '/',
       secure: true,
-      sameSite: "strict",
+      sameSite: 'strict',
       expires: new Date(Date.now() + 60 * 60 * 24 * 30 * 1000),
     });
-    redirect("/");
+    redirect('/');
   }
   return (
     <>
@@ -26,7 +26,7 @@ export default function page() {
         <button type="submit">Submit</button>
       </form>
       <p>
-        After entering the key, you should be able to access{" "}
+        After entering the key, you should be able to access{' '}
         <Link href="/">the app</Link>.
       </p>
     </>

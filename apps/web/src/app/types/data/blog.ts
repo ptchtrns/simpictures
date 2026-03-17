@@ -18,4 +18,4 @@ export type Post = {
   summary: string;
 };
 
-export type PartialPost = Omit<Post, "content">;
+export type PartialPost = Omit<Post, 'content'>;

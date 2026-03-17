@@ -1,10 +1,10 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEnvelope, faAngleRight } from "@fortawesome/free-solid-svg-icons";
-import { Metadata } from "next";
-import { Button } from "@/components/common/Button";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faEnvelope, faAngleRight } from '@fortawesome/free-solid-svg-icons';
+import { Metadata } from 'next';
+import { Button } from '@/components/common/Button';
 
 export const metadata: Metadata = {
-  title: "Check your e-mail",
+  title: 'Check your e-mail',
 };
 
 export default async function EmailSent() {
@@ -20,7 +20,13 @@ export default async function EmailSent() {
         icon={faEnvelope}
         className="text-8xl block text-center w-full"
       />
-      <Button icon={faAngleRight} href="/member" variant="blue" text="Continue" className="mb-4 mt-12 w-full" />
+      <Button
+        icon={faAngleRight}
+        href="/member"
+        variant="blue"
+        text="Continue"
+        className="mb-4 mt-12 w-full"
+      />
     </>
   );
 }

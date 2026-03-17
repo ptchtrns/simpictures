@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   useState,
@@ -9,8 +9,8 @@ import {
   useRef,
   RefObject,
   Activity,
-} from "react";
-import MetadataPart from "./Metadata";
+} from 'react';
+import MetadataPart from './Metadata';
 import {
   faAngleLeft,
   faAngleRight,
@@ -19,23 +19,35 @@ import {
   faMinus,
   faPlus,
   faXmark,
-} from "@fortawesome/free-solid-svg-icons";
-import { Button } from "@/components/common/Button";
-import { uploadPicture, UploadPicturePayload } from "@/app/actions/picture/manage/uploadPicture";
-import uploadLimit from "@/app/actions/picture/manage/uploadLimit";
-import Select from "@/components/common/Select";
-import Slider from "@/components/common/Slider";
-import { ThemedLink } from "@/components/common/ThemedLink";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
-import BlockElement from "@/components/common/BlockElement";
-import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
-import { Area } from "react-easy-crop";
-import { Control, FieldErrors, useForm, UseFormGetValues, UseFormRegister, UseFormSetValue, UseFormTrigger, UseFormWatch } from "react-hook-form";
-import { getRatioInfo, RatioString } from "@/constants/imageSizes";
-import UploadPart from "./Upload";
+} from '@fortawesome/free-solid-svg-icons';
+import { Button } from '@/components/common/Button';
+import {
+  uploadPicture,
+  UploadPicturePayload,
+} from '@/app/actions/picture/manage/uploadPicture';
+import uploadLimit from '@/app/actions/picture/manage/uploadLimit';
+import Select from '@/components/common/Select';
+import Slider from '@/components/common/Slider';
+import { ThemedLink } from '@/components/common/ThemedLink';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
+import BlockElement from '@/components/common/BlockElement';
+import uploadImageToS3 from '@/lib/imageProcessing/uploadImageToS3';
+import { Area } from 'react-easy-crop';
+import {
+  Control,
+  FieldErrors,
+  useForm,
+  UseFormGetValues,
+  UseFormRegister,
+  UseFormSetValue,
+  UseFormTrigger,
+  UseFormWatch,
+} from 'react-hook-form';
+import { getRatioInfo, RatioString } from '@/constants/imageSizes';
+import UploadPart from './Upload';
 
-const RATIOS: RatioString[] = ["3/2", "16/10", "16/9", "64/27"];
+const RATIOS: RatioString[] = ['3/2', '16/10', '16/9', '64/27'];
 
 type UploadPictureFormInputs = {
   image: string;
@@ -77,12 +89,12 @@ type UploadPictureFormInputs = {
     label: string;
   }[];
   description: string;
-  license: "CC BY-ND 4.0" | "All Rights Reserved" | "";
+  license: 'CC BY-ND 4.0' | 'All Rights Reserved' | '';
 };
 
 export const UploadContext = createContext<{
-  step: "select" | "crop" | "metadata";
-  setStep: Dispatch<SetStateAction<"select" | "crop" | "metadata">>;
+  step: 'select' | 'crop' | 'metadata';
+  setStep: Dispatch<SetStateAction<'select' | 'crop' | 'metadata'>>;
   ratio: number;
   setRatio: Dispatch<SetStateAction<number>>;
   zoom: number;
@@ -95,7 +107,11 @@ export const UploadContext = createContext<{
   setCroppedAreaPixels: Dispatch<SetStateAction<Area>>;
   acceptedFile: File | null;
   setAcceptedFile: Dispatch<SetStateAction<File | null>>;
-  control: Control<UploadPictureFormInputs, any, UploadPictureFormInputs> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+  control: Control<
+    UploadPictureFormInputs,
+    any, // eslint-disable-line @typescript-eslint/no-explicit-any
+    UploadPictureFormInputs
+  > | null;
   watch: UseFormWatch<UploadPictureFormInputs> | null;
   register: UseFormRegister<UploadPictureFormInputs> | null;
   setValue: UseFormSetValue<UploadPictureFormInputs> | null;
@@ -104,7 +120,7 @@ export const UploadContext = createContext<{
   errors: FieldErrors<UploadPictureFormInputs> | null;
   inputRef: RefObject<HTMLInputElement | null> | null;
 }>({
-  step: "select",
+  step: 'select',
   setStep: () => {},
   ratio: 3 / 2,
   setRatio: () => {},
@@ -112,7 +128,7 @@ export const UploadContext = createContext<{
   setZoom: () => {},
   crop: { x: 0, y: 0 },
   setCrop: () => {},
-  previewURL: "",
+  previewURL: '',
   setPreviewURL: () => {},
   croppedAreaPixels: {
     width: 0,
@@ -152,73 +168,95 @@ export default function UploadForm() {
 
   const [acceptedFile, setAcceptedFile] = useState<File | null>(null);
 
-  const [uploadStateDescription, setUploadStateDescription] = useState("");
+  const [uploadStateDescription, setUploadStateDescription] = useState('');
 
-  const { register, trigger, handleSubmit, control, setError, watch, setValue, getValues, formState: { isSubmitting, errors } } = useForm<UploadPictureFormInputs>({
-    mode: "onChange",
+  const {
+    register,
+    trigger,
+    handleSubmit,
+    control,
+    setError,
+    watch,
+    setValue,
+    getValues,
+    formState: { isSubmitting, errors },
+  } = useForm<UploadPictureFormInputs>({
+    mode: 'onChange',
     defaultValues: {
       flightsim: null,
       aircraft: null,
-      callsign: "",
+      callsign: '',
       locationType: null,
-      license: "",
-      blockTime: "",
-      flightNumber: "",
-      description: "",
-      aircraftReg: "",
-      customLocation: "",
-    }
+      license: '',
+      blockTime: '',
+      flightNumber: '',
+      description: '',
+      aircraftReg: '',
+      customLocation: '',
+    },
   });
 
   const onSubmit = async (data: UploadPictureFormInputs) => {
     const payload: UploadPicturePayload = {
-      imageUuid: "",
+      imageUuid: '',
       flightsim: Number(data.flightsim?.value),
-      aircraft: data.aircraft?.value.startsWith("Custom: ") ? data.aircraft.value : Number(data.aircraft?.value),
+      aircraft: data.aircraft?.value.startsWith('Custom: ')
+        ? data.aircraft.value
+        : Number(data.aircraft?.value),
       aircraftReg: data.aircraftReg,
       departure: data.departure ? Number(data.departure.value) : undefined,
       arrival: data.arrival ? Number(data.arrival.value) : undefined,
-      airline: data.airline?.value.startsWith("Custom: ") ? data.airline.value : data.airline ? Number(data.airline?.value) : undefined,
+      airline: data.airline?.value.startsWith('Custom: ')
+        ? data.airline.value
+        : data.airline
+          ? Number(data.airline?.value)
+          : undefined,
       flightNumber: data.flightNumber,
       callsign: data.callsign,
-      blockTime: data.blockTime ? data.blockTime : "0000",
-      locationType: data.locationType?.value ?? "",
-      locationAirport: data.locationAirport ? Number(data.locationAirport.value) : undefined,
+      blockTime: data.blockTime ? data.blockTime : '0000',
+      locationType: data.locationType?.value ?? '',
+      locationAirport: data.locationAirport
+        ? Number(data.locationAirport.value)
+        : undefined,
       customLocation: data.customLocation ?? undefined,
-      addons: data.addons.map(addon => {
+      addons: data.addons.map((addon) => {
         const n = Number(addon.value);
         return Number.isNaN(n) ? addon.value : n;
       }),
       description: data.description,
-      license: data.license as ("CC BY-ND 4.0" | "All Rights Reserved"),
+      license: data.license as 'CC BY-ND 4.0' | 'All Rights Reserved',
       crop: croppedAreaPixels,
       ratio: ratio,
-    }
+    };
     console.log(payload);
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: 'smooth',
     });
-    setUploadStateDescription("Initializing upload");
+    setUploadStateDescription('Initializing upload');
     if (!acceptedFile) {
-      setError("image", { type: "manual", message: "Error initializing picture upload." })
-      setUploadStateDescription("");
+      setError('image', {
+        type: 'manual',
+        message: 'Error initializing picture upload.',
+      });
+      setUploadStateDescription('');
       return;
     }
     try {
       payload.imageUuid = await uploadImageToS3(
-        acceptedFile, 
-        "Error uploading picture"
+        acceptedFile,
+        'Error uploading picture',
       );
     } catch (error) {
-      setError("image", { 
-        type: "server", 
-        message: error instanceof Error ? error.message : "Error uploading picture" 
+      setError('image', {
+        type: 'server',
+        message:
+          error instanceof Error ? error.message : 'Error uploading picture',
       });
       return;
     }
 
-    setUploadStateDescription("Uploading metadata and processing image.");
+    setUploadStateDescription('Uploading metadata and processing image.');
 
     const response = await uploadPicture(payload);
 
@@ -226,46 +264,44 @@ export default function UploadForm() {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
         if (field) {
           setError(field as keyof UploadPictureFormInputs, {
-            type: "server",
+            type: 'server',
             message: message as string,
           });
         }
       });
       return;
     }
-  
-    if(!response.success) {
-      setError("root", { type: "server", message: response.message });
+
+    if (!response.success) {
+      setError('root', { type: 'server', message: response.message });
       return;
     }
 
-    setUploadStateDescription("Ready!");
+    setUploadStateDescription('Ready!');
 
     // Native navigation instead of Next.js-native one, because otherwise it tries to open a modal
     // eslint-disable-next-line react-hooks/immutability
-    window.location.href = "/picture/preview/" + response.data?.previewUuid;
+    window.location.href = '/picture/preview/' + response.data?.previewUuid;
   };
 
-  const [step, setStep] = useState<"select" | "crop" | "metadata">("select");
-  const [previewURL, setPreviewURL] = useState("");
+  const [step, setStep] = useState<'select' | 'crop' | 'metadata'>('select');
+  const [previewURL, setPreviewURL] = useState('');
 
   const [ratio, setRatio] = useState<number>(16 / 9);
 
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area>(
-    {
-      width: 0,
-      height: 0,
-      x: 0,
-      y: 0,
-    },
-  );
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area>({
+    width: 0,
+    height: 0,
+    x: 0,
+    y: 0,
+  });
 
   useEffect(() => {
-    if (step === "metadata") {
-      trigger("flightsim");
-      trigger("aircraft");
-      trigger("locationType");
-      trigger("license");
+    if (step === 'metadata') {
+      trigger('flightsim');
+      trigger('aircraft');
+      trigger('locationType');
+      trigger('license');
     }
   }, [step, trigger]);
 
@@ -298,24 +334,24 @@ export default function UploadForm() {
     >
       <BlockElement className="grow flex flex-col relative">
         <div
-          className={`${isSubmitting ? "block" : "hidden"} rounded-xl absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center`}
+          className={`${isSubmitting ? 'block' : 'hidden'} rounded-xl absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center`}
         >
           <LoadingAnimationCircle />
           <span>{uploadStateDescription}</span>
         </div>
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-        >
+        <form onSubmit={handleSubmit(onSubmit)}>
           <div className="grow">
-            <Activity mode={(step === "select" || step === "crop") ? "visible" : "hidden"}>
+            <Activity
+              mode={step === 'select' || step === 'crop' ? 'visible' : 'hidden'}
+            >
               <UploadPart />
             </Activity>
-            <Activity mode={step === "metadata" ? "visible" : "hidden"}>
+            <Activity mode={step === 'metadata' ? 'visible' : 'hidden'}>
               <MetadataPart />
             </Activity>
           </div>
           <div className="flex justify-end items-center p-4 gap-4">
-            {step === "select" && (
+            {step === 'select' && (
               <div className="w-full flex flex-col">
                 <progress
                   value={limit !== 0 ? current / limit : 0}
@@ -334,24 +370,30 @@ export default function UploadForm() {
                 </span>
               </div>
             )}
-            {step === "crop" && (
+            {step === 'crop' && (
               <div className="flex grow items-center gap-4">
                 <div className="hidden lg:block">
-                  {RATIOS.map(key =>
+                  {RATIOS.map((key) => (
                     <Button
                       key={`button_${key}`}
                       icon={faCrop}
                       text={key}
-                      variant={getRatioInfo(ratio).ratio == key ? "green" : "neutral"}
-                      className={`inline-block mr-2 ${getRatioInfo(ratio).ratio == key && "font-bold"}`}
+                      variant={
+                        getRatioInfo(ratio).ratio == key ? 'green' : 'neutral'
+                      }
+                      className={`inline-block mr-2 ${getRatioInfo(ratio).ratio == key && 'font-bold'}`}
                       onClick={() => setRatio(getRatioInfo(key).ratioValue)}
                     />
-                  )}
+                  ))}
                 </div>
                 <Select
                   value={getRatioInfo(ratio).ratio}
                   className="block lg:hidden w-24"
-                  onChange={(e) => setRatio(getRatioInfo(e.target.value as RatioString).ratioValue)}
+                  onChange={(e) =>
+                    setRatio(
+                      getRatioInfo(e.target.value as RatioString).ratioValue,
+                    )
+                  }
                 >
                   {RATIOS.map((key) => (
                     <option key={`option_${key}`} value={key}>
@@ -361,39 +403,39 @@ export default function UploadForm() {
                 </Select>
               </div>
             )}
-            {step === "crop" && (
+            {step === 'crop' && (
               <Button
                 icon={faXmark}
                 text="Cancel"
                 className="inline-block"
                 onClick={() => {
-                  setStep("select");
-                  if (inputRef.current) inputRef.current.value = "";
+                  setStep('select');
+                  if (inputRef.current) inputRef.current.value = '';
                 }}
               />
             )}
-            {step === "crop" && (
+            {step === 'crop' && (
               <Button
                 icon={faAngleRight}
                 text="Next"
                 variant="blue"
                 className="text-white inline-block"
-                onClick={() => setStep("metadata")}
+                onClick={() => setStep('metadata')}
               />
             )}
-            {step === "metadata" && (
+            {step === 'metadata' && (
               <>
                 {!isSubmitting && (
                   <Button
                     icon={faAngleLeft}
                     text="Back"
                     className="inline-block"
-                    onClick={() => setStep("crop")}
+                    onClick={() => setStep('crop')}
                   />
                 )}
                 <Button
                   icon={faCheck}
-                  text={isSubmitting ? "Submitting..." : "Submit"}
+                  text={isSubmitting ? 'Submitting...' : 'Submit'}
                   variant="blue"
                   className="text-white inline-block"
                   submit
@@ -402,7 +444,7 @@ export default function UploadForm() {
               </>
             )}
           </div>
-          {step === "crop" && (
+          {step === 'crop' && (
             <div className="flex gap-4 p-4">
               <FontAwesomeIcon
                 icon={faMinus}
@@ -416,7 +458,10 @@ export default function UploadForm() {
                   setZoom(value / 100);
                 }}
               />
-              <FontAwesomeIcon icon={faPlus} className="text-sp-gray-500 dark:text-sp-gray-400" />
+              <FontAwesomeIcon
+                icon={faPlus}
+                className="text-sp-gray-500 dark:text-sp-gray-400"
+              />
               <ThemedLink
                 href="/blog/perfect-screenshots#cropping"
                 isExternal

@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useParams, usePathname, useRouter } from "next/navigation";
-import { PictureEntry, usePictureList } from "./PictureListProvider";
-import { useEffect } from "react";
-import axios from "axios";
-import { pgFullPicture } from "@/app/types/data/pgPicture";
-import { useQuery } from "@tanstack/react-query";
+import { useParams, usePathname, useRouter } from 'next/navigation';
+import { PictureEntry, usePictureList } from './PictureListProvider';
+import { useEffect } from 'react';
+import axios from 'axios';
+import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { useQuery } from '@tanstack/react-query';
 
 async function fetchPictureById(id: number): Promise<PictureEntry | null> {
-  const { data } = await axios.get<pgFullPicture[]>("/api/v1/pictures/fetch", {
+  const { data } = await axios.get<pgFullPicture[]>('/api/v1/pictures/fetch', {
     params: { id },
     paramsSerializer: { indexes: null },
   });
@@ -34,24 +34,25 @@ export function usePictureModal() {
   } = usePictureList();
 
   const currentId = params.id ? Number(params.id) : null;
-  const currentPreviewUuid = params.preview_uuid ? String(params.preview_uuid) : null;
+  const currentPreviewUuid = params.preview_uuid
+    ? String(params.preview_uuid)
+    : null;
   const currentKey = currentId ?? currentPreviewUuid;
 
   const isInPictureRoute =
-    !!currentKey && path !== originUrl && path.startsWith("/picture/");
+    !!currentKey && path !== originUrl && path.startsWith('/picture/');
 
-  const contextPicture = !!(pictureById[currentKey as number | string]);
+  const contextPicture = !!pictureById[currentKey as number | string];
 
-  const {
-    data: standalonePicture = null,
-  } = useQuery({
-    queryKey: ["picture", currentId],
+  const { data: standalonePicture = null } = useQuery({
+    queryKey: ['picture', currentId],
     queryFn: () => fetchPictureById(currentId!),
     enabled: !!currentId && !contextPicture,
     staleTime: Infinity,
   });
 
-  const current = pictureById[currentKey as number | string] ?? standalonePicture;
+  const current =
+    pictureById[currentKey as number | string] ?? standalonePicture;
 
   useEffect(() => {
     if (contextPicture && !current.next && hasNextPage && !isFetchingNextPage) {

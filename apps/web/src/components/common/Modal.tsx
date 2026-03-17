@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import {
   Dispatch,
   MouseEvent,
@@ -8,19 +8,19 @@ import {
   SetStateAction,
   useContext,
   useEffect,
-} from "react";
-import { ModalContext } from "./ModalWrapper";
-import { RoundedButton } from "./RoundedButton";
-import ModalBackground from "./ModalBackground";
-import BlockElement from "./BlockElement";
-import clsx from "clsx";
-import { twMerge } from "tailwind-merge";
+} from 'react';
+import { ModalContext } from './ModalWrapper';
+import { RoundedButton } from './RoundedButton';
+import ModalBackground from './ModalBackground';
+import BlockElement from './BlockElement';
+import clsx from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
 interface ModalProps {
   children: ReactNode;
   isOpen: boolean;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
-  mode?: "react" | "css";
+  mode?: 'react' | 'css';
   fullHeight?: boolean;
   closeOnOutsideClick?: boolean;
   isNarrow?: boolean;
@@ -37,7 +37,7 @@ export default function Modal({
   children,
   isOpen,
   setIsOpen,
-  mode = "react",
+  mode = 'react',
   fullHeight = false,
   closeOnOutsideClick = true,
   isNarrow = false,
@@ -70,15 +70,15 @@ export default function Modal({
 
   useEffect(() => {
     const escTrigger = (event: KeyboardEvent) => {
-      if (closeOnOutsideClick && event.key === "Escape") {
+      if (closeOnOutsideClick && event.key === 'Escape') {
         onCloseByUser?.();
         setIsOpen(false);
       }
     };
 
-    window.addEventListener("keydown", escTrigger);
+    window.addEventListener('keydown', escTrigger);
 
-    return () => window.removeEventListener("keydown", escTrigger);
+    return () => window.removeEventListener('keydown', escTrigger);
   }, [closeOnOutsideClick, setIsOpen, onCloseByUser]);
 
   return (
@@ -95,20 +95,19 @@ export default function Modal({
       <BlockElement
         className={twMerge(
           clsx(
-            "relative my-auto overflow-hidden w-full flex flex-col mx-3 sm:mx-14",
+            'relative my-auto overflow-hidden w-full flex flex-col mx-3 sm:mx-14',
             {
-              "backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 p-6": !isPicture,
-              "md:w-140 md:mx-auto": isNarrow,
-              "h-3/4 md:h-1/2": fullHeight,
+              'backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 p-6':
+                !isPicture,
+              'md:w-140 md:mx-auto': isNarrow,
+              'h-3/4 md:h-1/2': fullHeight,
             },
             !isNarrow &&
               clsx(
-                "md:mx-32 xl:mx-52",
-                isPicture
-                  ? "2xl:w-325 2xl:mx-auto"
-                  : "2xl:w-295 2xl:mx-auto"
-              )
-          )
+                'md:mx-32 xl:mx-52',
+                isPicture ? '2xl:w-325 2xl:mx-auto' : '2xl:w-295 2xl:mx-auto',
+              ),
+          ),
         )}
         onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
       >

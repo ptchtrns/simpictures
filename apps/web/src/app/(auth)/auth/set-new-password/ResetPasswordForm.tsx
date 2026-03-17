@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { faAngleRight, faKey } from "@fortawesome/free-solid-svg-icons";
-import resetPassword from "@/app/actions/auth/resetPassword";
-import Input from "@/components/common/Input";
-import AuthBackButton from "../AuthBackButton";
-import { Button } from "@/components/common/Button";
-import { useForm } from "react-hook-form";
-import FormMessage from "@/components/common/FormMessage";
-import { useMemo } from "react";
+import { faAngleRight, faKey } from '@fortawesome/free-solid-svg-icons';
+import resetPassword from '@/app/actions/auth/resetPassword';
+import Input from '@/components/common/Input';
+import AuthBackButton from '../AuthBackButton';
+import { Button } from '@/components/common/Button';
+import { useForm } from 'react-hook-form';
+import FormMessage from '@/components/common/FormMessage';
+import { useMemo } from 'react';
 
 type NewPasswordFormInputs = {
-  newPassword: string,
-  newPasswordConfirm: string,
-}
+  newPassword: string;
+  newPasswordConfirm: string;
+};
 
 export default function NewPasswordForm({
   resetKey,
@@ -21,16 +21,23 @@ export default function NewPasswordForm({
   resetKey: string;
   email: string;
 }) {
-  const { register, handleSubmit, setError, getValues, formState: { errors, isSubmitting } } = useForm<NewPasswordFormInputs>();
+  const {
+    register,
+    handleSubmit,
+    setError,
+    getValues,
+    formState: { errors, isSubmitting },
+  } = useForm<NewPasswordFormInputs>();
 
   const platformValue = useMemo(() => {
     if (navigator.userAgentData) {
       const brands = navigator.userAgentData.brands;
-      const browser = brands?.map(b => b.brand).join(", ") ?? "Unknown browser";
-      const platform = navigator.userAgentData.platform ?? "unknown platform";
+      const browser =
+        brands?.map((b) => b.brand).join(', ') ?? 'Unknown browser';
+      const platform = navigator.userAgentData.platform ?? 'unknown platform';
       return `${browser}, ${platform}`;
     }
-    return navigator.userAgent ?? "Unknown";
+    return navigator.userAgent ?? 'Unknown';
   }, []);
 
   const onSubmit = async (data: NewPasswordFormInputs) => {
@@ -47,7 +54,7 @@ export default function NewPasswordForm({
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
         if (field) {
           setError(field as keyof NewPasswordFormInputs, {
-            type: "server",
+            type: 'server',
             message: message as string,
           });
         }
@@ -56,7 +63,7 @@ export default function NewPasswordForm({
     }
 
     if (!response.success) {
-      setError("root", { type: "server", message: response.message });
+      setError('root', { type: 'server', message: response.message });
       return;
     }
   };
@@ -68,15 +75,13 @@ export default function NewPasswordForm({
       <span className="text-base font-normal block mb-6">
         You can now set a new password to your account.
       </span>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-      >
+      <form onSubmit={handleSubmit(onSubmit)}>
         <Input
           icon={faKey}
           type="password"
           placeholder="New password"
           id="newPassword"
-          {...register("newPassword", { required: "New password is required" })}
+          {...register('newPassword', { required: 'New password is required' })}
           maxLength={100}
           message={errors.newPassword?.message}
           label="New password"
@@ -86,9 +91,9 @@ export default function NewPasswordForm({
           type="password"
           placeholder="Confirm password"
           id="newPasswordConfirm"
-          {...register("newPasswordConfirm", {
+          {...register('newPasswordConfirm', {
             validate: (value) =>
-              value === getValues("newPassword") || "Passwords do not match"
+              value === getValues('newPassword') || 'Passwords do not match',
           })}
           maxLength={100}
           message={errors.newPasswordConfirm?.message}
@@ -96,13 +101,13 @@ export default function NewPasswordForm({
         />
         <Button
           icon={faAngleRight}
-          text={isSubmitting ? "Loading..." : "Reset"}
+          text={isSubmitting ? 'Loading...' : 'Reset'}
           submit
           variant="blue"
           className="mt-6 w-full"
           disabled={isSubmitting}
         />
-        { errors.root && <FormMessage>{errors.root.message}</FormMessage> }
+        {errors.root && <FormMessage>{errors.root.message}</FormMessage>}
       </form>
     </>
   );

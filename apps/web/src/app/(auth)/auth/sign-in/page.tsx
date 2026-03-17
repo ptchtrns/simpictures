@@ -1,17 +1,17 @@
-import SignInForm from "./SignInForm";
-import { redirect } from "next/navigation";
-import { Metadata } from "next";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
+import SignInForm from './SignInForm';
+import { redirect } from 'next/navigation';
+import { Metadata } from 'next';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 
 export const metadata: Metadata = {
-  title: "Log in",
+  title: 'Log in',
 };
 
 export default async function SignInPage() {
   const user = await getSessionUser();
 
   if (user) {
-    redirect("/member");
+    redirect('/member');
   }
 
   return <SignInForm />;

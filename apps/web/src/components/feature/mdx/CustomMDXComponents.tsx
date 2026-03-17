@@ -1,8 +1,8 @@
-import type { MDXComponents } from "mdx/types";
-import { ThemedLink } from "@/components/common/ThemedLink";
-import { ImgHTMLAttributes, ReactNode } from "react";
-import Image, { ImageProps } from "next/image";
-import { Components } from "react-markdown";
+import type { MDXComponents } from 'mdx/types';
+import { ThemedLink } from '@/components/common/ThemedLink';
+import { ImgHTMLAttributes, ReactNode } from 'react';
+import Image, { ImageProps } from 'next/image';
+import { Components } from 'react-markdown';
 
 export const CustomMDXComponents: MDXComponents = {
   h1: ({ id, children }) => (
@@ -41,7 +41,7 @@ export const CustomMDXComponents: MDXComponents = {
   ),
   li: ({ children }) => <li className="mb-1">{children}</li>,
   a: ({ children, href }: { children?: ReactNode; href?: string }) => (
-    <ThemedLink href={href ?? ""} withIcon>
+    <ThemedLink href={href ?? ''} withIcon>
       {children}
     </ThemedLink>
   ),
@@ -52,7 +52,7 @@ export const CustomMDXComponents: MDXComponents = {
         width={1000}
         height={1000}
         className="w-full xl:max-w-[70%] max-h-[90vh] h-auto object-cover rounded-lg my-6"
-        alt={alt || ""}
+        alt={alt || ''}
         {...rest}
         quality={100}
       />
@@ -97,21 +97,21 @@ export const CustomMDComponents: Components = {
   ),
   li: ({ children }) => <li className="mb-1">{children}</li>,
   a: ({ children, href }: { children?: ReactNode; href?: string }) => (
-    <ThemedLink href={href ?? ""} withIcon>
+    <ThemedLink href={href ?? ''} withIcon>
       {children}
     </ThemedLink>
   ),
   img: (props: ImgHTMLAttributes<HTMLImageElement>) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { src, alt, width, height, ...rest } = props;
-    if (!src || typeof src !== "string") return null;
+    if (!src || typeof src !== 'string') return null;
     return (
       <Image
         src={src}
         width={1000}
         height={1000}
         className="w-full xl:max-w-[50%] max-h-[90vh] h-auto object-cover rounded-lg my-4"
-        alt={alt || ""}
+        alt={alt || ''}
         {...rest}
         quality={100}
       />

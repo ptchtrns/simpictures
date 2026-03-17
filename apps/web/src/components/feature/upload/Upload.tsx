@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { faCloudArrowUp } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import Cropper, { Area } from "react-easy-crop";
-import { UploadContext } from "./Form";
+import { faCloudArrowUp } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import Cropper, { Area } from 'react-easy-crop';
+import { UploadContext } from './Form';
 
 export default function UploadPart() {
   const {
@@ -30,7 +30,7 @@ export default function UploadPart() {
   const setHorizontalLine = () => {
     if (!cropGridRef.current) {
       cropGridRef.current = document.querySelector(
-        "div.reactEasyCrop_CropArea.reactEasyCrop_CropAreaGrid"
+        'div.reactEasyCrop_CropArea.reactEasyCrop_CropAreaGrid',
       );
       if (!cropGridRef.current) return;
     }
@@ -44,13 +44,13 @@ export default function UploadPart() {
     (files: File[]) => {
       if (files && files.length > 0) {
         const validFiles = files.filter(
-          (file) => file.type === "image/jpeg" || file.type === "image/png",
+          (file) => file.type === 'image/jpeg' || file.type === 'image/png',
         );
         if (validFiles.length === 0)
-          return alert("Only .png and .jpeg files allowed");
+          return alert('Only .png and .jpeg files allowed');
         setPreviewURL(URL.createObjectURL(files[0]));
         setAcceptedFile(files[0]);
-        setStep("crop");
+        setStep('crop');
       }
     },
     [setPreviewURL, setAcceptedFile, setStep],
@@ -70,10 +70,10 @@ export default function UploadPart() {
       }
     };
 
-    document.addEventListener("paste", handlePaste);
+    document.addEventListener('paste', handlePaste);
 
     return () => {
-      document.removeEventListener("paste", handlePaste);
+      document.removeEventListener('paste', handlePaste);
     };
   }, [onDrop]);
 
@@ -95,14 +95,14 @@ export default function UploadPart() {
 
     const handleDragLeave = () => setIsDragging(false);
 
-    document.addEventListener("dragover", handleDragOver);
-    document.addEventListener("drop", handleDrop);
-    document.addEventListener("dragleave", handleDragLeave);
+    document.addEventListener('dragover', handleDragOver);
+    document.addEventListener('drop', handleDrop);
+    document.addEventListener('dragleave', handleDragLeave);
 
     return () => {
-      document.removeEventListener("dragover", handleDragOver);
-      document.removeEventListener("drop", handleDrop);
-      document.removeEventListener("dragleave", handleDragLeave);
+      document.removeEventListener('dragover', handleDragOver);
+      document.removeEventListener('drop', handleDrop);
+      document.removeEventListener('dragleave', handleDragLeave);
     };
   }, [onDrop]);
 
@@ -114,15 +114,15 @@ export default function UploadPart() {
 
   return (
     <div>
-      <div className={step === "select" ? "block" : "hidden"}>
+      <div className={step === 'select' ? 'block' : 'hidden'}>
         <div
-          className={`h-[calc(85vh-12rem)] rounded-[11px] flex justify-center items-center text-center flex-col ${isDragging ? "bg-gray-300" : "hover:bg-sp-gray-200 dark:hover:bg-sp-gray-500"} cursor-pointer`}
+          className={`h-[calc(85vh-12rem)] rounded-[11px] flex justify-center items-center text-center flex-col ${isDragging ? 'bg-gray-300' : 'hover:bg-sp-gray-200 dark:hover:bg-sp-gray-500'} cursor-pointer`}
           onClick={handleClick}
         >
           <input
             type="file"
             ref={inputRef}
-            style={{ display: "none" }}
+            style={{ display: 'none' }}
             accept="image/jpeg,image/png"
             onChange={(e) => {
               if (e.target.files) onDrop(Array.from(e.target.files));
@@ -137,7 +137,7 @@ export default function UploadPart() {
         </div>
       </div>
 
-      <div className={step !== "select" ? "block" : "hidden"}>
+      <div className={step !== 'select' ? 'block' : 'hidden'}>
         <div className="w-full h-[65vh] relative rounded-xl overflow-hidden">
           <Cropper
             image={previewURL}
@@ -147,8 +147,8 @@ export default function UploadPart() {
             onCropChange={(crop) => {
               // Fix for behvaiour after library update
               // Of x and y values becoming NaN after switching to the crop 2nd time
-              if(isNaN(crop.x) || isNaN(crop.y)) {
-                setCrop({x: 0, y: 0});
+              if (isNaN(crop.x) || isNaN(crop.y)) {
+                setCrop({ x: 0, y: 0 });
                 return;
               }
               setCrop(crop);
@@ -160,27 +160,27 @@ export default function UploadPart() {
           />
           <div
             style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translateX(-50%)",
-              height: "1px",
-              backgroundColor: "rgba(255, 255, 255, 0.5)",
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              height: '1px',
+              backgroundColor: 'rgba(255, 255, 255, 0.5)',
               zIndex: 10,
-              pointerEvents: "none",
+              pointerEvents: 'none',
               width: `${lineWidth}px`,
             }}
           />
           <div
             style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translateY(-50%)",
-              width: "1px",
-              backgroundColor: "rgba(255, 255, 255, 0.5)",
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translateY(-50%)',
+              width: '1px',
+              backgroundColor: 'rgba(255, 255, 255, 0.5)',
               zIndex: 10,
-              pointerEvents: "none",
+              pointerEvents: 'none',
               height: `${lineHeight}px`,
             }}
           />

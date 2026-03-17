@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { pgFullPicture } from "@/app/types/data/pgPicture";
-import axios from "axios";
-import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
+import { pgFullPicture } from '@/app/types/data/pgPicture';
+import axios from 'axios';
+import { useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import {
   createContext,
   Dispatch,
@@ -12,8 +12,8 @@ import {
   useEffect,
   useRef,
   useState,
-} from "react";
-import { PicturesFilter } from "@/lib/pictures/getPictureList";
+} from 'react';
+import { PicturesFilter } from '@/lib/pictures/getPictureList';
 
 // Types
 
@@ -35,7 +35,7 @@ export type PictureListItem = {
   location_airport_icao: string | null;
   location_string: string | null;
   is_highlighted: boolean;
-  moderation_status: "rejected" | null;
+  moderation_status: 'rejected' | null;
 };
 
 export type PictureEntry = {
@@ -46,7 +46,7 @@ export type PictureEntry = {
 
 export type PictureById = Record<number | string, PictureEntry>;
 
-export type ListStyle = "list" | "masonry";
+export type ListStyle = 'list' | 'masonry';
 
 type PictureListContextType = {
   pictureListItems: PictureListItem[];
@@ -71,11 +71,14 @@ type PictureListResponse = {
 
 // Context
 
-export const PictureListContext = createContext<PictureListContextType | null>(null);
+export const PictureListContext = createContext<PictureListContextType | null>(
+  null,
+);
 
 export const usePictureList = () => {
   const ctx = useContext(PictureListContext);
-  if (!ctx) throw new Error("usePictureList must be used inside PictureListProvider");
+  if (!ctx)
+    throw new Error('usePictureList must be used inside PictureListProvider');
   return ctx;
 };
 
@@ -88,10 +91,10 @@ const fetchPictureList = async ({
   cursor?: string;
   filter: PicturesFilter;
 }): Promise<PictureListResponse> => {
-  const { data } = await axios.get<PictureListResponse>("/api/v1/pictures", {
+  const { data } = await axios.get<PictureListResponse>('/api/v1/pictures', {
     params: {
       cursor,
-      sort_by: "created_at",
+      sort_by: 'created_at',
       status: filter.status,
       user_id: filter.user_id,
     },
@@ -100,7 +103,7 @@ const fetchPictureList = async ({
 };
 
 const fetchPictureDetails = async (ids: number[]): Promise<pgFullPicture[]> => {
-  const { data } = await axios.get<pgFullPicture[]>("/api/v1/pictures/fetch", {
+  const { data } = await axios.get<pgFullPicture[]>('/api/v1/pictures/fetch', {
     params: { id: ids },
     paramsSerializer: { indexes: null },
   });
@@ -151,7 +154,7 @@ function usePictureDetails(listItems: PictureListItem[]) {
               prev: index > 0 ? combined[index - 1] : null,
               next: index < combined.length - 1 ? combined[index + 1] : null,
             },
-          ])
+          ]),
         );
 
         orderedPicturesRef.current = combined;
@@ -176,11 +179,11 @@ function usePictureDetails(listItems: PictureListItem[]) {
 export const PictureListProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<PicturesFilter>({});
-  const [originUrl, setOriginUrl] = useState<string>("");
+  const [originUrl, setOriginUrl] = useState<string>('');
   const [listStyle, setListStyle] = useState<ListStyle>(() => {
-    if (typeof window === "undefined") return "masonry";
-    const stored = window.localStorage.getItem("pictureListStyle");
-    return stored === "list" || stored === "masonry" ? stored : "masonry";
+    if (typeof window === 'undefined') return 'masonry';
+    const stored = window.localStorage.getItem('pictureListStyle');
+    return stored === 'list' || stored === 'masonry' ? stored : 'masonry';
   });
 
   // Persist list-style preference in the local storage.
@@ -190,13 +193,13 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
       isFirstRender.current = false;
       return;
     }
-    localStorage.setItem("pictureListStyle", listStyle);
+    localStorage.setItem('pictureListStyle', listStyle);
   }, [listStyle]);
 
   // Paginated preview list.
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
-      queryKey: ["pictures", filter],
+      queryKey: ['pictures', filter],
       queryFn: ({ pageParam }: { pageParam?: string }) =>
         fetchPictureList({ cursor: pageParam, filter }),
       initialPageParam: undefined,
@@ -206,13 +209,16 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
   const pictureListItems = data?.pages.flatMap((page) => page.data) ?? [];
 
   // Full-detail side-fetch + prev/next graph.
-  const { pictureById, orderedPictures, reset: resetDetails } =
-    usePictureDetails(pictureListItems);
+  const {
+    pictureById,
+    orderedPictures,
+    reset: resetDetails,
+  } = usePictureDetails(pictureListItems);
 
   // Reset everything — details cache, ordered list, and the query cache.
   const resetList = () => {
     resetDetails();
-    queryClient.resetQueries({ queryKey: ["pictures"] });
+    queryClient.resetQueries({ queryKey: ['pictures'] });
   };
 
   // When the filter changes, clear stale detail state so we don't mix results.

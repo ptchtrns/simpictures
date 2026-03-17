@@ -1,17 +1,17 @@
-import { NextConfig } from "next";
-import createMDX from "@next/mdx";
+import { NextConfig } from 'next';
+import createMDX from '@next/mdx';
 
 const nextConfig: NextConfig = {
-  pageExtensions: ["md", "mdx", "ts", "tsx"],
+  pageExtensions: ['md', 'mdx', 'ts', 'tsx'],
   webpack: (config) => {
     config.resolve.fallback = {
-      "mongodb-client-encryption": false,
+      'mongodb-client-encryption': false,
       aws4: false,
     };
     config.module.rules.push({
       test: /\.html$/,
       // This is the asset module.
-      type: "asset/source",
+      type: 'asset/source',
     });
 
     return config;
@@ -27,19 +27,19 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        source: "/docs",
-        destination: "/docs/about",
+        source: '/docs',
+        destination: '/docs/about',
         permanent: true,
       },
       {
-        source: "/:path*",
+        source: '/:path*',
         has: [
           {
-            type: "host",
-            value: "app.simpictures.com",
+            type: 'host',
+            value: 'app.simpictures.com',
           },
         ],
-        destination: "https://simpictures.com/:path*",
+        destination: 'https://simpictures.com/:path*',
         permanent: true,
       },
     ];
@@ -49,34 +49,34 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 1080, 1920, 3840],
     remotePatterns: [
       {
-        protocol: "https",
-        hostname: "d857qi8ux23to.cloudfront.net", // pfp
-        port: "",
-        pathname: "/**",
+        protocol: 'https',
+        hostname: 'd857qi8ux23to.cloudfront.net', // pfp
+        port: '',
+        pathname: '/**',
       },
       {
-        protocol: "https",
-        hostname: "d1whumh1lk94b9.cloudfront.net", // banner
-        port: "",
-        pathname: "/**",
+        protocol: 'https',
+        hostname: 'd1whumh1lk94b9.cloudfront.net', // banner
+        port: '',
+        pathname: '/**',
       },
       {
-        protocol: "https",
-        hostname: "d1ikoftgz8tdc3.cloudfront.net", // media
-        port: "",
-        pathname: "/**",
+        protocol: 'https',
+        hostname: 'd1ikoftgz8tdc3.cloudfront.net', // media
+        port: '',
+        pathname: '/**',
       },
       {
-        protocol: "https",
-        hostname: "dsnlhrsdkgpnq.cloudfront.net", // blog
-        port: "",
-        pathname: "/**",
+        protocol: 'https',
+        hostname: 'dsnlhrsdkgpnq.cloudfront.net', // blog
+        port: '',
+        pathname: '/**',
       },
       {
-        protocol: "https",
-        hostname: "vatsim-my.nyc3.digitaloceanspaces.com", // vatsim event images
-        port: "",
-        pathname: "/events/**",
+        protocol: 'https',
+        hostname: 'vatsim-my.nyc3.digitaloceanspaces.com', // vatsim event images
+        port: '',
+        pathname: '/events/**',
       },
     ],
   },
@@ -86,15 +86,15 @@ const nextConfig: NextConfig = {
       stale: 1210, // 20 minutes 10 seconds
       revalidate: 1230, // 20 minutes 30 seconds
       expire: 1860, // 31 minutes
-    }
-  }
+    },
+  },
 };
 
 const withMDX = createMDX({
   // Add markdown plugins here, as desired
   // components: useMDXComponents(),
   options: {
-    rehypePlugins: ["rehype-slug"],
+    rehypePlugins: ['rehype-slug'],
   },
 });
 

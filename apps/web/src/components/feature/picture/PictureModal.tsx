@@ -1,29 +1,54 @@
-"use client";
-import Modal from "@/components/common/Modal";
-import { RoundedButton, RoundedButtonDiv } from "@/components/common/RoundedButton";
-import PictureCard from "@/components/feature/picture/PictureCard";
-import { usePictureModal } from "@/components/feature/picture/usePictureModal";
-import { faArrowLeft, faArrowRight, faClose } from "@fortawesome/free-solid-svg-icons";
-import Link from "next/link";
+'use client';
+import Modal from '@/components/common/Modal';
+import {
+  RoundedButton,
+  RoundedButtonDiv,
+} from '@/components/common/RoundedButton';
+import PictureCard from '@/components/feature/picture/PictureCard';
+import { usePictureModal } from '@/components/feature/picture/usePictureModal';
+import {
+  faArrowLeft,
+  faArrowRight,
+  faClose,
+} from '@fortawesome/free-solid-svg-icons';
+import Link from 'next/link';
 
 export const PictureModal = () => {
-    const { isInPictureRoute, current, goToOrigin } = usePictureModal();
-    if (!isInPictureRoute || !current) return null;
+  const { isInPictureRoute, current, goToOrigin } = usePictureModal();
+  if (!isInPictureRoute || !current) return null;
 
-    return (
-        <Modal isOpen={true} setIsOpen={goToOrigin} isPicture={true}>
-            <RoundedButton onClick={goToOrigin} icon={faClose} className="fixed top-3 right-4 z-20" />
-            {current.prev && (
-                <Link href={current.prev.is_published ? `/picture/${current.prev.id}` : `/picture/preview/${current.prev.preview_uuid}`} className="fixed top-16 bottom-16 left-0 w-18 h-auto hover:bg-sp-gray-600/25 z-20 flex items-center justify-center rounded-r-lg group">
-                    <RoundedButtonDiv icon={faArrowLeft} />
-                </Link>
-            )}
-            {current.next && (
-                <Link href={current.next.is_published ? `/picture/${current.next.id}` : `/picture/preview/${current.next.preview_uuid}`} className="fixed top-16 right-0 bottom-16 w-18 h-auto hover:bg-sp-gray-600/25 z-20 flex items-center justify-center rounded-l-lg group">
-                    <RoundedButtonDiv icon={faArrowRight} />
-                </Link>
-            )}
-            <PictureCard data={current.data} disableBlockElementStyles={true} />
-        </Modal>
-    );
+  return (
+    <Modal isOpen={true} setIsOpen={goToOrigin} isPicture={true}>
+      <RoundedButton
+        onClick={goToOrigin}
+        icon={faClose}
+        className="fixed top-3 right-4 z-20"
+      />
+      {current.prev && (
+        <Link
+          href={
+            current.prev.is_published
+              ? `/picture/${current.prev.id}`
+              : `/picture/preview/${current.prev.preview_uuid}`
+          }
+          className="fixed top-16 bottom-16 left-0 w-18 h-auto hover:bg-sp-gray-600/25 z-20 flex items-center justify-center rounded-r-lg group"
+        >
+          <RoundedButtonDiv icon={faArrowLeft} />
+        </Link>
+      )}
+      {current.next && (
+        <Link
+          href={
+            current.next.is_published
+              ? `/picture/${current.next.id}`
+              : `/picture/preview/${current.next.preview_uuid}`
+          }
+          className="fixed top-16 right-0 bottom-16 w-18 h-auto hover:bg-sp-gray-600/25 z-20 flex items-center justify-center rounded-l-lg group"
+        >
+          <RoundedButtonDiv icon={faArrowRight} />
+        </Link>
+      )}
+      <PictureCard data={current.data} disableBlockElementStyles={true} />
+    </Modal>
+  );
 };

@@ -1,23 +1,21 @@
-"use client";
+'use client';
 
-import {
-  useMemo,
-} from "react";
+import { useMemo } from 'react';
 import {
   faUser,
   faKey,
   faEnvelope,
   faUserPlus,
-} from "@fortawesome/free-solid-svg-icons";
-import Input from "@/components/common/Input";
-import Checkbox from "@/components/common/Checkbox";
-import FormMessage from "@/components/common/FormMessage";
-import { useSearchParams } from "next/navigation";
-import { Button } from "@/components/common/Button";
-import AuthBackButton from "../AuthBackButton";
-import { ThemedLink } from "@/components/common/ThemedLink";
-import { useForm } from "react-hook-form";
-import { signUp, SignUpPayload } from "@/app/actions/auth/signUp";
+} from '@fortawesome/free-solid-svg-icons';
+import Input from '@/components/common/Input';
+import Checkbox from '@/components/common/Checkbox';
+import FormMessage from '@/components/common/FormMessage';
+import { useSearchParams } from 'next/navigation';
+import { Button } from '@/components/common/Button';
+import AuthBackButton from '../AuthBackButton';
+import { ThemedLink } from '@/components/common/ThemedLink';
+import { useForm } from 'react-hook-form';
+import { signUp, SignUpPayload } from '@/app/actions/auth/signUp';
 
 type SignUpFormInputs = {
   username: string;
@@ -26,26 +24,33 @@ type SignUpFormInputs = {
   passwordConfirm: string;
   agree: boolean;
   newsletter: boolean;
-}
+};
 
 export default function SignUpForm() {
   const searchParams = useSearchParams();
-  const username = searchParams.get("username") ?? "";
-  const email = searchParams.get("email") ?? "";
-  const { register, handleSubmit, setError, getValues, formState: { isSubmitting, errors } } = useForm<SignUpFormInputs>({
+  const username = searchParams.get('username') ?? '';
+  const email = searchParams.get('email') ?? '';
+  const {
+    register,
+    handleSubmit,
+    setError,
+    getValues,
+    formState: { isSubmitting, errors },
+  } = useForm<SignUpFormInputs>({
     defaultValues: {
       username: username,
       email: email,
-    }
+    },
   });
   const platformValue = useMemo(() => {
     if (navigator.userAgentData) {
       const brands = navigator.userAgentData.brands;
-      const browser = brands?.map(b => b.brand).join(", ") ?? "Unknown browser";
-      const platform = navigator.userAgentData.platform ?? "unknown platform";
+      const browser =
+        brands?.map((b) => b.brand).join(', ') ?? 'Unknown browser';
+      const platform = navigator.userAgentData.platform ?? 'unknown platform';
       return `${browser}, ${platform}`;
     }
-    return navigator.userAgent ?? "Unknown";
+    return navigator.userAgent ?? 'Unknown';
   }, []);
 
   const onSubmit = async (data: SignUpFormInputs) => {
@@ -64,7 +69,7 @@ export default function SignUpForm() {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
         if (field) {
           setError(field as keyof SignUpFormInputs, {
-            type: "server",
+            type: 'server',
             message: message as string,
           });
         }
@@ -73,7 +78,7 @@ export default function SignUpForm() {
     }
 
     if (!response.success) {
-      setError("root", { type: "server", message: response.message });
+      setError('root', { type: 'server', message: response.message });
       return;
     }
   };
@@ -87,13 +92,11 @@ export default function SignUpForm() {
       <span className="text-base font-normal block mb-6">
         Welcome onboard! Get started by creating a new account.
       </span>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-      >
+      <form onSubmit={handleSubmit(onSubmit)}>
         <Input
           icon={faUser}
           type="text"
-          {...register("username", { required: "Username is required" })}
+          {...register('username', { required: 'Username is required' })}
           placeholder="Username"
           id="usernameRegister"
           message={errors.username?.message}
@@ -102,7 +105,7 @@ export default function SignUpForm() {
         <Input
           icon={faEnvelope}
           type="text"
-          {...register("email", { required: "E-mail is required" })}
+          {...register('email', { required: 'E-mail is required' })}
           placeholder="E-mail"
           id="emailRegister"
           message={errors.email?.message}
@@ -111,7 +114,7 @@ export default function SignUpForm() {
         <Input
           icon={faKey}
           type="password"
-          {...register("password", { required: "Password is required" })}
+          {...register('password', { required: 'Password is required' })}
           placeholder="Password"
           id="passwordRegister"
           message={errors.password?.message}
@@ -120,9 +123,9 @@ export default function SignUpForm() {
         <Input
           icon={faKey}
           type="password"
-          {...register("passwordConfirm", {
+          {...register('passwordConfirm', {
             validate: (value) =>
-              value === getValues("password") || "Passwords do not match"
+              value === getValues('password') || 'Passwords do not match',
           })}
           placeholder="Confirm password"
           id="passwordConfirmRegister"
@@ -131,35 +134,32 @@ export default function SignUpForm() {
         />
         <Checkbox
           id="agree"
-          {...register("agree", { required: "You must agree to continue" })}
+          {...register('agree', { required: 'You must agree to continue' })}
           message={errors.agree?.message}
           required
         >
-          I agree to{" "}
+          I agree to{' '}
           <ThemedLink href="/docs/terms" withIcon isExternal>
             Terms and Conditions
-          </ThemedLink>{" "}
-          and{" "}
+          </ThemedLink>{' '}
+          and{' '}
           <ThemedLink href="/docs/privacy" withIcon isExternal>
             Privacy Policy
           </ThemedLink>
         </Checkbox>
-        <Checkbox
-          id="newsletter"
-          {...register("newsletter")}
-        >
+        <Checkbox id="newsletter" {...register('newsletter')}>
           I would like to receive the newsletter and stay informed about the
           latest news.
         </Checkbox>
         <Button
           icon={faUserPlus}
-          text={isSubmitting ? "Loading..." : "Sign Up"}
+          text={isSubmitting ? 'Loading...' : 'Sign Up'}
           submit
           variant="green"
           className="w-full"
           disabled={isSubmitting}
         />
-        { errors.root && <FormMessage>{errors.root.message}</FormMessage> }
+        {errors.root && <FormMessage>{errors.root.message}</FormMessage>}
       </form>
     </>
   );

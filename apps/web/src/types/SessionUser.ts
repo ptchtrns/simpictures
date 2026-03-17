@@ -1,12 +1,11 @@
 export const USER_STATUS = {
-  UNVERIFIED: "unverified",
-  BANNED: "banned",
-  NORMAL: "normal",
-  MODERATOR: "moderator",
+  UNVERIFIED: 'unverified',
+  BANNED: 'banned',
+  NORMAL: 'normal',
+  MODERATOR: 'moderator',
 } as const;
 
-export type UserStatus =
-  (typeof USER_STATUS)[keyof typeof USER_STATUS];
+export type UserStatus = (typeof USER_STATUS)[keyof typeof USER_STATUS];
 
 export default interface SessionUser {
   id: number;

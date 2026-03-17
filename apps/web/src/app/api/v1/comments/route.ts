@@ -1,36 +1,42 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from 'next/server';
 
-import { pgComment } from "@/app/types/data/pgComment";
-import pgConnect from "@/lib/db/pgConnect";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
+import { pgComment } from '@/app/types/data/pgComment';
+import pgConnect from '@/lib/db/pgConnect';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import {
+  createErrorResponse,
+  createResponse,
+} from '@/lib/utils/createResponse';
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const rawPictureId = searchParams.get("picture_id");
-    const rawCommentId = searchParams.get("comment_id");
+    const rawPictureId = searchParams.get('picture_id');
+    const rawCommentId = searchParams.get('comment_id');
 
     // Convert to integer only if valid, otherwise set to null
-    const pictureId = rawPictureId !== null && !isNaN(Number(rawPictureId))
-      ? Number(rawPictureId)
-      : null;
+    const pictureId =
+      rawPictureId !== null && !isNaN(Number(rawPictureId))
+        ? Number(rawPictureId)
+        : null;
     if (pictureId === null) {
-      return NextResponse.json(
-        createErrorResponse("picture_id is required"), 
-        { status: 400 }
-      );
+      return NextResponse.json(createErrorResponse('picture_id is required'), {
+        status: 400,
+      });
     }
-    const commentId = rawCommentId !== null && !isNaN(Number(rawCommentId))
-      ? Number(rawCommentId)
-      : null;
-    const rawCursor = searchParams.get("cursor");
+    const commentId =
+      rawCommentId !== null && !isNaN(Number(rawCommentId))
+        ? Number(rawCommentId)
+        : null;
+    const rawCursor = searchParams.get('cursor');
     // Parse cursor according to sortBy
     let cursor: number | null = null;
     if (rawCursor) {
       const parsed = parseInt(rawCursor, 10);
       if (isNaN(parsed)) {
-        return NextResponse.json(createErrorResponse("Invalid cursor"), { status: 400 });
+        return NextResponse.json(createErrorResponse('Invalid cursor'), {
+          status: 400,
+        });
       }
       cursor = parsed;
     }
@@ -42,7 +48,7 @@ export async function GET(req: NextRequest) {
       step + 1, // $2
       user?.id, // $3
       cursor, // $4
-      commentId // $5
+      commentId, // $5
     ];
 
     const query = `
@@ -149,46 +155,46 @@ export async function GET(req: NextRequest) {
       LIMIT $2;
     `;
 
-    const comments: pgComment[] = (
-      await client.query(query, values)
-    ).rows;
+    const comments: pgComment[] = (await client.query(query, values)).rows;
 
     const hasMore = comments.length > step;
     if (hasMore) {
       comments.pop(); // remove the extra row
     }
     const lastRow = comments[comments.length - 1];
-    const nextCursor = lastRow ? lastRow.id as number : undefined;
+    const nextCursor = lastRow ? (lastRow.id as number) : undefined;
 
     // check user ban
     const updatedComments = comments.map((comment) => {
       let newComment = comment;
-      if (comment.user_status === "banned") {
+      if (comment.user_status === 'banned') {
         newComment = {
           ...newComment,
-          user_username: "banned",
+          user_username: 'banned',
           user_pfp: null,
           user_pfp_preview_hash: null,
         };
       }
-      if(comment.reply && comment.reply.user_status === "banned") {
-          newComment = {
+      if (comment.reply && comment.reply.user_status === 'banned') {
+        newComment = {
           ...newComment,
           reply: {
             ...comment.reply,
-            user_username: "banned",
+            user_username: 'banned',
             user_pfp: null,
             user_pfp_preview_hash: null,
-          }
+          },
         };
       }
       return newComment;
     });
-    return NextResponse.json(createResponse(updatedComments, undefined, nextCursor, hasMore));
-  } catch (error) {
-    console.error("Unexpected error", error);
-    return NextResponse.json(createErrorResponse("Unexpected error"),
-      { status: 500 },
+    return NextResponse.json(
+      createResponse(updatedComments, undefined, nextCursor, hasMore),
     );
+  } catch (error) {
+    console.error('Unexpected error', error);
+    return NextResponse.json(createErrorResponse('Unexpected error'), {
+      status: 500,
+    });
   }
 }

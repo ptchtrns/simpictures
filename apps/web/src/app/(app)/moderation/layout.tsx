@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   faTicket,
@@ -8,12 +8,12 @@ import {
   faPlane,
   faClockRotateLeft,
   faToolbox,
-} from "@fortawesome/free-solid-svg-icons";
-import { StyledVerticalMenuButtonLink } from "@/components/feature/sidebar/NavigationBar";
-import MenuViewWrapper from "@/components/feature/sidebar/MenuViewWrapper";
-import MenuViewList from "@/components/feature/sidebar/MenuViewList";
-import MenuViewContent from "@/components/feature/sidebar/MenuViewContent";
-import { usePathname } from "next/navigation";
+} from '@fortawesome/free-solid-svg-icons';
+import { StyledVerticalMenuButtonLink } from '@/components/feature/sidebar/NavigationBar';
+import MenuViewWrapper from '@/components/feature/sidebar/MenuViewWrapper';
+import MenuViewList from '@/components/feature/sidebar/MenuViewList';
+import MenuViewContent from '@/components/feature/sidebar/MenuViewContent';
+import { usePathname } from 'next/navigation';
 
 export default function RootLayout({
   children,
@@ -22,10 +22,10 @@ export default function RootLayout({
 }) {
   const pathname = usePathname();
   const pageTitles: Record<string, string> = {
-    "/moderation/submissions": "Submissions",
-    "/moderation/highlights-calendar": "Highlights calendar",
+    '/moderation/submissions': 'Submissions',
+    '/moderation/highlights-calendar': 'Highlights calendar',
   };
-  const currentPage = pageTitles[pathname] ?? "Menu";
+  const currentPage = pageTitles[pathname] ?? 'Menu';
   return (
     <MenuViewWrapper>
       <MenuViewList currentPage={currentPage}>

@@ -1,9 +1,9 @@
-import discordLogger from "@/lib/services/discordLogger";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import sendNotification from "@/lib/services/notificationService";
-import pgConnect from "@/lib/db/pgConnect";
-import { NextRequest, NextResponse } from "next/server";
-import { sessionUserIsModerator } from "@/lib/services/auth/authPredicates";
+import discordLogger from '@/lib/services/discordLogger';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import sendNotification from '@/lib/services/notificationService';
+import pgConnect from '@/lib/db/pgConnect';
+import { NextRequest, NextResponse } from 'next/server';
+import { sessionUserIsModerator } from '@/lib/services/auth/authPredicates';
 
 export async function POST(
   req: NextRequest,
@@ -13,9 +13,9 @@ export async function POST(
     const id = Number((await params).id); // Extract the `id` from the body
 
     // Validate the ID
-    if (!id || typeof id !== "number") {
+    if (!id || typeof id !== 'number') {
       return NextResponse.json(
-        { error: "Invalid ID format. ID must be a number." },
+        { error: 'Invalid ID format. ID must be a number.' },
         { status: 400 },
       );
     }
@@ -25,15 +25,12 @@ export async function POST(
 
     // Check if the user is authorized
     if (!user) {
-      return NextResponse.json(
-        { error: "Unauthorized." },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
     }
 
     if (!sessionUserIsModerator(user)) {
       return NextResponse.json(
-        { error: "Forbidden. Only moderators can highlight pictures." },
+        { error: 'Forbidden. Only moderators can highlight pictures.' },
         { status: 403 },
       );
     }
@@ -58,11 +55,11 @@ export async function POST(
 
     await sendNotification({
       userId: info.user_id,
-      codename: "picture_highlighted",
+      codename: 'picture_highlighted',
       instance: id,
       data: {
         panel: {
-          text: "Congrats, your picture has been highlighted!",
+          text: 'Congrats, your picture has been highlighted!',
           link: `/picture/${id}`,
           imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${info.image}.jpg`,
         },
@@ -74,7 +71,7 @@ export async function POST(
     });
 
     await discordLogger(
-      "Submission highlighted",
+      'Submission highlighted',
       `Submission #${id} highlighted by ${user.username}`,
     );
 
@@ -86,9 +83,9 @@ export async function POST(
       { status: 200 },
     );
   } catch (error: unknown) {
-    console.error("Error highlighting a picture:", error);
+    console.error('Error highlighting a picture:', error);
     return NextResponse.json(
-      { error: "Internal Server Error" },
+      { error: 'Internal Server Error' },
       { status: 500 },
     );
   }

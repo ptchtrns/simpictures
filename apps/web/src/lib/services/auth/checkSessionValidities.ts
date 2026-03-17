@@ -1,6 +1,6 @@
-import "server-only";
+import 'server-only';
 
-import pgConnect from "@/lib/db/pgConnect";
+import pgConnect from '@/lib/db/pgConnect';
 
 /**
  *

@@ -1,5 +1,5 @@
-import { ThemedLink } from "@/components/common/ThemedLink";
-import Image from "next/image";
+import { ThemedLink } from '@/components/common/ThemedLink';
+import Image from 'next/image';
 
 const Changelog = ({ closeModal }: { closeModal: () => void }) => {
   return (
@@ -15,7 +15,7 @@ const Changelog = ({ closeModal }: { closeModal: () => void }) => {
       <p className="mt-4 mb-6">Here&apos;s the brief changelog:</p>
       <ul className="list-disc space-y-4">
         <li>
-          <strong>New Domain:</strong> SimPictures now lives at{" "}
+          <strong>New Domain:</strong> SimPictures now lives at{' '}
           <code>simpictures.com</code>—no more <code>app.</code> prefix.
           Simpler, faster, and easier to remember.
         </li>
@@ -73,7 +73,7 @@ const Changelog = ({ closeModal }: { closeModal: () => void }) => {
       </ul>
       <p className="mt-6 mb-4">
         Thank you for being part of the community, and enjoy the new features!
-        You can read the whole changelog{" "}
+        You can read the whole changelog{' '}
         <ThemedLink
           href="/blog/simpictures-1-2-is-here"
           onClick={() => {

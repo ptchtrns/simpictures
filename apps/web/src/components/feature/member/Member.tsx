@@ -1,52 +1,56 @@
-"use client";
+'use client';
 
 import {
   getBannerUrlByUuid,
   isBannerColor,
   pfpWithPreview,
-} from "@/lib/utils/profileImages";
-import { displayDate } from "@/lib/utils/displayDate";
-import ReadMore from "@/components/common/ReadMore";
-import SanitizeContent from "@/components/common/SanitizeContent";
-import Image from "next/image";
-import { blurHashToDataURL } from "@/lib/utils/pixelsToBase64";
-import { faEllipsis, faPen, faShare } from "@fortawesome/free-solid-svg-icons";
+} from '@/lib/utils/profileImages';
+import { displayDate } from '@/lib/utils/displayDate';
+import ReadMore from '@/components/common/ReadMore';
+import SanitizeContent from '@/components/common/SanitizeContent';
+import Image from 'next/image';
+import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
+import { faEllipsis, faPen, faShare } from '@fortawesome/free-solid-svg-icons';
 import {
   RoundedButton,
   RoundedButtonDiv,
-} from "@/components/common/RoundedButton";
-import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { Button } from "@/components/common/Button";
-import Modal from "@/components/common/Modal";
+} from '@/components/common/RoundedButton';
+import { faCheck } from '@fortawesome/free-solid-svg-icons';
+import { Button } from '@/components/common/Button';
+import Modal from '@/components/common/Modal';
 import {
   createContext,
   Dispatch,
   SetStateAction,
   useRef,
   useState,
-} from "react";
-import { pgUser } from "@/app/types/data/pgUser";
-import ShareLinkComponent from "@/components/common/ShareLinkComponent";
-import MemberTabs from "./MemberTabs";
-import Link from "next/link";
-import { StyledDropdownMenuButtonOption, StyledDropdownMenuLinkOption, StyledDropwdownMenu } from "@/components/common/Dropdown";
-import useClickOutside from "@/hooks/useClickOutside";
-import BlockElement from "@/components/common/BlockElement";
-import PictureList from "../picture/PictureList";
+} from 'react';
+import { pgUser } from '@/app/types/data/pgUser';
+import ShareLinkComponent from '@/components/common/ShareLinkComponent';
+import MemberTabs from './MemberTabs';
+import Link from 'next/link';
+import {
+  StyledDropdownMenuButtonOption,
+  StyledDropdownMenuLinkOption,
+  StyledDropwdownMenu,
+} from '@/components/common/Dropdown';
+import useClickOutside from '@/hooks/useClickOutside';
+import BlockElement from '@/components/common/BlockElement';
+import PictureList from '../picture/PictureList';
 
 export const MemberTabsContext = createContext<{
-  listOption: "newest" | "highlighted" | "unpublished";
+  listOption: 'newest' | 'highlighted' | 'unpublished';
   setListOption: Dispatch<
-    SetStateAction<"newest" | "highlighted" | "unpublished">
+    SetStateAction<'newest' | 'highlighted' | 'unpublished'>
   >;
-  listStyle: "list" | "masonry";
-  setListStyle: Dispatch<SetStateAction<"list" | "masonry">>;
+  listStyle: 'list' | 'masonry';
+  setListStyle: Dispatch<SetStateAction<'list' | 'masonry'>>;
   triggerResetFetch: () => void;
   showUnpublished: boolean;
 }>({
-  listStyle: "masonry",
+  listStyle: 'masonry',
   setListStyle: () => {},
-  listOption: "newest",
+  listOption: 'newest',
   setListOption: () => {},
   triggerResetFetch: () => {},
   showUnpublished: false,
@@ -63,8 +67,11 @@ const Member = ({
   const [displayMoreDropdown, setDisplayMoreDropdown] = useState(false);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
-  useClickOutside(() => setDisplayMoreDropdown(false), [menuButtonRef, menuRef]);
-  
+  useClickOutside(
+    () => setDisplayMoreDropdown(false),
+    [menuButtonRef, menuRef],
+  );
+
   return (
     <>
       <Modal isOpen={shareModal} setIsOpen={setShareModal}>
@@ -96,7 +103,7 @@ const Member = ({
               }
             >
               <div
-                className={`absolute inset-0 bg-linear-to-t z-2 ${isBannerColor(userObject.banner) ? "from-black/20" : "from-black/30"} via-transparent`}
+                className={`absolute inset-0 bg-linear-to-t z-2 ${isBannerColor(userObject.banner) ? 'from-black/20' : 'from-black/30'} via-transparent`}
               ></div>
               {!isBannerColor(userObject.banner) && (
                 <Image
@@ -104,7 +111,7 @@ const Member = ({
                   src={getBannerUrlByUuid(userObject.banner)}
                   alt="User's banner"
                   {...(userObject.banner_preview_hash && {
-                    placeholder: "blur",
+                    placeholder: 'blur',
                     blurDataURL: blurHashToDataURL(
                       userObject.banner_preview_hash,
                     ),
@@ -126,16 +133,17 @@ const Member = ({
                 />
               </div>
               <div className="lg:flex hidden flex-col gap-1">
-                <h1 className="text-3xl font-bold">
-                  {userObject.username}
-                </h1>
+                <h1 className="text-3xl font-bold">{userObject.username}</h1>
                 <span className="block">{userObject.quick_bio}</span>
               </div>
             </div>
           </div>
           <div className="flex z-5 gap-4 px-3 sm:px-6 my-4 relative justify-end">
             {sameUserMode && (
-              <Link href="/settings" className="hidden md:flex items-center cursor-pointer group gap-1">
+              <Link
+                href="/settings"
+                className="hidden md:flex items-center cursor-pointer group gap-1"
+              >
                 <RoundedButtonDiv icon={faPen} />
                 <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                   Edit
@@ -157,7 +165,7 @@ const Member = ({
               <div
                 className="flex items-center cursor-pointer group gap-1"
                 onClick={() => {
-                  setDisplayMoreDropdown(prev => !prev);
+                  setDisplayMoreDropdown((prev) => !prev);
                 }}
                 ref={menuButtonRef}
               >
@@ -166,7 +174,11 @@ const Member = ({
                   More
                 </span>
               </div>
-              <StyledDropwdownMenu showMenu={displayMoreDropdown} setShowMenu={setDisplayMoreDropdown} ref={menuRef}>
+              <StyledDropwdownMenu
+                showMenu={displayMoreDropdown}
+                setShowMenu={setDisplayMoreDropdown}
+                ref={menuRef}
+              >
                 {sameUserMode && (
                   <StyledDropdownMenuLinkOption
                     showMenu={displayMoreDropdown}
@@ -200,8 +212,10 @@ const Member = ({
               {/* Mobile version divs END */}
               {userObject.bio && (
                 <div className="pb-4">
-                  <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">Bio</span>
-                  <div style={{ whiteSpace: "pre-wrap" }} className="mt-1">
+                  <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                    Bio
+                  </span>
+                  <div style={{ whiteSpace: 'pre-wrap' }} className="mt-1">
                     <ReadMore maxLines={4}>
                       <SanitizeContent
                         data={userObject.bio as string}
@@ -215,7 +229,9 @@ const Member = ({
                 <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
                   Member since
                 </span>
-                <span className="block">{displayDate(new Date(userObject.created_at))}</span>
+                <span className="block">
+                  {displayDate(new Date(userObject.created_at))}
+                </span>
               </div>
               {userObject.home_airport_icao && (
                 <div className="pb-2 pr-6 inline-block">
@@ -231,7 +247,7 @@ const Member = ({
       </BlockElement>
       <MemberTabs />
       <PictureList
-        filter={{ status: "all", user_id: userObject.id }}
+        filter={{ status: 'all', user_id: userObject.id }}
         originUrl={`/member/${userObject.username}`}
       />
     </>

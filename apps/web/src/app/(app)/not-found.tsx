@@ -1,4 +1,4 @@
-import { ThemedLink } from "../../components/common/ThemedLink";
+import { ThemedLink } from '../../components/common/ThemedLink';
 
 export default function NotFound() {
   return (

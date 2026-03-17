@@ -1,4 +1,4 @@
-import { Ref, RefObject } from "react";
+import { Ref, RefObject } from 'react';
 
 // T is always nullable inside refs
 export function mergeRefs<T extends HTMLElement>(
@@ -8,7 +8,7 @@ export function mergeRefs<T extends HTMLElement>(
     refs.forEach((ref) => {
       if (!ref) return;
 
-      if (typeof ref === "function") {
+      if (typeof ref === 'function') {
         ref(node);
       } else {
         (ref as RefObject<T | null>).current = node;

@@ -1,8 +1,8 @@
-import HomePage from "../../components/feature/home/HomePage";
+import HomePage from '../../components/feature/home/HomePage';
 
 export async function generateMetadata() {
   return {
-    title: "Home",
+    title: 'Home',
   };
 }
 

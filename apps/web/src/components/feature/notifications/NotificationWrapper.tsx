@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { Notification } from "@/types/Notification";
-import axios from "axios";
-import { createContext, ReactNode, useContext, useMemo } from "react";
-import { AuthContext } from "../auth/AuthWrapper";
-import useSWR, { KeyedMutator } from "swr";
+import { Notification } from '@/types/Notification';
+import axios from 'axios';
+import { createContext, ReactNode, useContext, useMemo } from 'react';
+import { AuthContext } from '../auth/AuthWrapper';
+import useSWR, { KeyedMutator } from 'swr';
 
 export const NotificationContext = createContext<{
   notifications: null | Notification[];
@@ -23,7 +23,7 @@ const NotificationWrapper = ({ children }: { children: ReactNode }) => {
 
   const { data: notifications, mutate: setNotifications } = useSWR<
     Notification[]
-  >(user ? "/api/v1/notifications" : null, fetcher, {
+  >(user ? '/api/v1/notifications' : null, fetcher, {
     refreshInterval: 15000, // Poll every 15 seconds
     dedupingInterval: 15000, // Avoid duplicate requests
   });

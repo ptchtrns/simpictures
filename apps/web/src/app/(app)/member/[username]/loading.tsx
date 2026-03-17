@@ -1,7 +1,7 @@
-import { MemberSkeleton } from "@/components/feature/member/MemberSkeleton"
+import { MemberSkeleton } from '@/components/feature/member/MemberSkeleton';
 
 const Loading = () => {
-    return <MemberSkeleton />
-}
+  return <MemberSkeleton />;
+};
 
 export default Loading;

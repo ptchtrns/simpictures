@@ -1,7 +1,7 @@
-import "server-only";
+import 'server-only';
 
-import { Post } from "@/app/types/data/blog";
-import pgConnect from "@/lib/db/pgConnect";
+import { Post } from '@/app/types/data/blog';
+import pgConnect from '@/lib/db/pgConnect';
 
 export default async function fetchBlogPost(
   slug: string,

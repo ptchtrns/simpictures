@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { ChangeEvent, ReactNode, Ref } from "react";
+import { ChangeEvent, ReactNode, Ref } from 'react';
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { faAngleDown } from "@fortawesome/free-solid-svg-icons"; // for select input
-import FormMessage from "./FormMessage";
-import { twMerge } from "tailwind-merge";
-import clsx from "clsx";
+import { faAngleDown } from '@fortawesome/free-solid-svg-icons'; // for select input
+import FormMessage from './FormMessage';
+import { twMerge } from 'tailwind-merge';
+import clsx from 'clsx';
 
 export default function Select({
   children,
@@ -57,15 +57,15 @@ export default function Select({
           name={name}
           className={twMerge(
             clsx(
-              "appearance-none w-full pl-3 pr-3 py-1.75 rounded-xl outline-hidden",
-              "border border-sp-gray-200 dark:border-sp-gray-600",
-              "focus:border-sp-gray-300 dark:focus:border-sp-gray-400",
-              "bg-sp-gray-100 dark:bg-sp-gray-800",
-              "dark:text-sp-gray-100",
+              'appearance-none w-full pl-3 pr-3 py-1.75 rounded-xl outline-hidden',
+              'border border-sp-gray-200 dark:border-sp-gray-600',
+              'focus:border-sp-gray-300 dark:focus:border-sp-gray-400',
+              'bg-sp-gray-100 dark:bg-sp-gray-800',
+              'dark:text-sp-gray-100',
               message &&
-                "border-sp-red-400! hover:border-sp-red-400! focus:border-sp-red-400!",
-              className
-            )
+                'border-sp-red-400! hover:border-sp-red-400! focus:border-sp-red-400!',
+              className,
+            ),
           )}
           onChange={handleSelectChange}
           value={value}

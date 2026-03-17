@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import sanitizeHtml from "sanitize-html";
+import sanitizeHtml from 'sanitize-html';
 
 const SanitizeContent = ({
   data,
@@ -16,7 +16,7 @@ const SanitizeContent = ({
   const sanitizedContent = sanitizeHtml(data, {
     allowedTags: allowedTags || [],
     allowedAttributes: allowedAttributes || {},
-    disallowedTagsMode: "escape",
+    disallowedTagsMode: 'escape',
   });
 
   return (

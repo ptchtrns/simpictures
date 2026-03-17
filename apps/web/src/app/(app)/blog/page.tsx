@@ -1,9 +1,9 @@
-import { Metadata } from "next";
+import { Metadata } from 'next';
 
-import BlogPage from "../../../components/feature/blog/BlogPage";
+import BlogPage from '../../../components/feature/blog/BlogPage';
 
 export const metadata: Metadata = {
-  title: "Blog",
+  title: 'Blog',
 };
 
 // force-dynamic was disabled here for nextjs 16 update

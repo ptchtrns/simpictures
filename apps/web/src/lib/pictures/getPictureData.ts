@@ -1,8 +1,8 @@
-import "server-only";
+import 'server-only';
 
-import { pgFullPicture } from "@/app/types/data/pgPicture";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import pgConnect from "@/lib/db/pgConnect";
+import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import pgConnect from '@/lib/db/pgConnect';
 
 export async function getFullPictureData(id: number[]) {
   const client = await pgConnect();
@@ -83,7 +83,7 @@ export async function getFullPictureData(id: number[]) {
   `;
 
   // Add conditional fields for screeners
-  if (user?.status === "moderator") {
+  if (user?.status === 'moderator') {
     query += `,
       picture.notes
     `;
@@ -119,8 +119,8 @@ export async function getFullPictureData(id: number[]) {
     ) AS addons ON picture.id = addons.picture_id
     LEFT JOIN users AS moderator ON picture.moderation_responsible = moderator.id
     WHERE picture.id = ANY($2)`;
-  
-  if(user?.status !== "moderator") {
+
+  if (user?.status !== 'moderator') {
     query += `
       AND (picture.user_id = $1 OR picture.moderation_status IS DISTINCT FROM 'rejected')
     `;

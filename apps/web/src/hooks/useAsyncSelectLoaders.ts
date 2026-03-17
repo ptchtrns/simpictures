@@ -1,52 +1,68 @@
-import { useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
+import { useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
 
 type SelectOption = { value: string; label: string };
 type LoadOptionsCallback = (options: SelectOption[]) => void;
 
 // Query key factories
 const queryKeys = {
-  airports: (q: string) => ["airports", q] as const,
-  aircraft: (q: string, flightsimId?: number) => ["aircraft", q, flightsimId] as const,
-  airlines: (q: string) => ["airlines", q] as const,
-  addons: (q: string, flightsimId?: number) => ["addons", q, flightsimId] as const,
+  airports: (q: string) => ['airports', q] as const,
+  aircraft: (q: string, flightsimId?: number) =>
+    ['aircraft', q, flightsimId] as const,
+  airlines: (q: string) => ['airlines', q] as const,
+  addons: (q: string, flightsimId?: number) =>
+    ['addons', q, flightsimId] as const,
 };
 
 // Fetchers
 const fetchAirports = async (q: string): Promise<SelectOption[]> => {
-  const { data } = await axios.get("/api/v1/data/airports", { params: { q } });
-  return data.map((airport: { id: string; gps_code: string; name: string }) => ({
-    value: airport.id,
-    label: `${airport.gps_code} - ${airport.name}`,
-  }));
+  const { data } = await axios.get('/api/v1/data/airports', { params: { q } });
+  return data.map(
+    (airport: { id: string; gps_code: string; name: string }) => ({
+      value: airport.id,
+      label: `${airport.gps_code} - ${airport.name}`,
+    }),
+  );
 };
 
-const fetchAircraft = async (q: string, flightsimId?: number): Promise<SelectOption[]> => {
-  const { data } = await axios.get("/api/v1/data/aircraft", {
+const fetchAircraft = async (
+  q: string,
+  flightsimId?: number,
+): Promise<SelectOption[]> => {
+  const { data } = await axios.get('/api/v1/data/aircraft', {
     params: { q, flightsim_id: flightsimId },
   });
-  return data.map(({ id: value, name: label }: { id: string; name: string }) => ({
-    value,
-    label,
-  }));
+  return data.map(
+    ({ id: value, name: label }: { id: string; name: string }) => ({
+      value,
+      label,
+    }),
+  );
 };
 
 const fetchAirlines = async (q: string): Promise<SelectOption[]> => {
-  const { data } = await axios.get("/api/v1/data/airlines", { params: { q } });
-  return data.map(({ id: value, name: label }: { id: string; name: string }) => ({
-    value,
-    label,
-  }));
+  const { data } = await axios.get('/api/v1/data/airlines', { params: { q } });
+  return data.map(
+    ({ id: value, name: label }: { id: string; name: string }) => ({
+      value,
+      label,
+    }),
+  );
 };
 
-const fetchAddons = async (q: string, flightsimId?: number): Promise<SelectOption[]> => {
-  const { data } = await axios.get("/api/v1/data/addons", {
+const fetchAddons = async (
+  q: string,
+  flightsimId?: number,
+): Promise<SelectOption[]> => {
+  const { data } = await axios.get('/api/v1/data/addons', {
     params: { q, flightsim_id: flightsimId },
   });
-  return data.map(({ id: value, name: label }: { id: string; name: string }) => ({
-    value,
-    label,
-  }));
+  return data.map(
+    ({ id: value, name: label }: { id: string; name: string }) => ({
+      value,
+      label,
+    }),
+  );
 };
 
 // Hook
@@ -54,11 +70,14 @@ export const useAsyncSelectLoaders = (flightsimId?: number) => {
   const queryClient = useQueryClient();
 
   return {
-    loadAirportOptions: async (inputValue: string, callback: LoadOptionsCallback) => {
+    loadAirportOptions: async (
+      inputValue: string,
+      callback: LoadOptionsCallback,
+    ) => {
       try {
-        if(inputValue == ""){
-            callback([]);
-            return;
+        if (inputValue == '') {
+          callback([]);
+          return;
         }
         const options = await queryClient.fetchQuery({
           queryKey: queryKeys.airports(inputValue),
@@ -71,11 +90,14 @@ export const useAsyncSelectLoaders = (flightsimId?: number) => {
       }
     },
 
-    loadAircraftOptions: async (inputValue: string, callback: LoadOptionsCallback) => {
+    loadAircraftOptions: async (
+      inputValue: string,
+      callback: LoadOptionsCallback,
+    ) => {
       try {
-        if(inputValue == ""){
-            callback([]);
-            return;
+        if (inputValue == '') {
+          callback([]);
+          return;
         }
         const options = await queryClient.fetchQuery({
           queryKey: queryKeys.aircraft(inputValue, flightsimId),
@@ -88,11 +110,14 @@ export const useAsyncSelectLoaders = (flightsimId?: number) => {
       }
     },
 
-    loadAirlineOptions: async (inputValue: string, callback: LoadOptionsCallback) => {
+    loadAirlineOptions: async (
+      inputValue: string,
+      callback: LoadOptionsCallback,
+    ) => {
       try {
-        if(inputValue == ""){
-            callback([]);
-            return;
+        if (inputValue == '') {
+          callback([]);
+          return;
         }
         const options = await queryClient.fetchQuery({
           queryKey: queryKeys.airlines(inputValue),
@@ -105,11 +130,14 @@ export const useAsyncSelectLoaders = (flightsimId?: number) => {
       }
     },
 
-    loadAddonsOptions: async (inputValue: string, callback: LoadOptionsCallback) => {
+    loadAddonsOptions: async (
+      inputValue: string,
+      callback: LoadOptionsCallback,
+    ) => {
       try {
-        if(inputValue == ""){
-            callback([]);
-            return;
+        if (inputValue == '') {
+          callback([]);
+          return;
         }
         const options = await queryClient.fetchQuery({
           queryKey: queryKeys.addons(inputValue, flightsimId),

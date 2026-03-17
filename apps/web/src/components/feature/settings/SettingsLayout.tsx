@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import MenuViewContent from "@/components/feature/sidebar/MenuViewContent";
-import MenuViewList from "@/components/feature/sidebar/MenuViewList";
-import MenuViewWrapper from "@/components/feature/sidebar/MenuViewWrapper";
-import Modal from "@/components/common/Modal";
+import MenuViewContent from '@/components/feature/sidebar/MenuViewContent';
+import MenuViewList from '@/components/feature/sidebar/MenuViewList';
+import MenuViewWrapper from '@/components/feature/sidebar/MenuViewWrapper';
+import Modal from '@/components/common/Modal';
 import {
   StyledVerticalMenuButton,
   StyledVerticalMenuButtonLink,
-} from "@/components/feature/sidebar/NavigationBar";
-import { Button } from "@/components/common/Button";
-import { ThemedLink } from "@/components/common/ThemedLink";
+} from '@/components/feature/sidebar/NavigationBar';
+import { Button } from '@/components/common/Button';
+import { ThemedLink } from '@/components/common/ThemedLink';
 import {
   faBell,
   faCheck,
@@ -17,19 +17,19 @@ import {
   faGear,
   faTicket,
   faUser,
-} from "@fortawesome/free-solid-svg-icons";
-import { usePathname } from "next/navigation";
-import { ReactNode, useState } from "react";
+} from '@fortawesome/free-solid-svg-icons';
+import { usePathname } from 'next/navigation';
+import { ReactNode, useState } from 'react';
 
 export default function SettingsLayout({ children }: { children: ReactNode }) {
   const [modal, setModal] = useState(false);
   const pathname = usePathname();
   const pageTitles: Record<string, string> = {
-    "/settings/profile": "Profile",
-    "/settings/notifications": "Notifications & Newsletter",
-    "/settings/account": "Account",
+    '/settings/profile': 'Profile',
+    '/settings/notifications': 'Notifications & Newsletter',
+    '/settings/account': 'Account',
   };
-  const currentPage = pageTitles[pathname] ?? "Menu";
+  const currentPage = pageTitles[pathname] ?? 'Menu';
   return (
     <>
       <MenuViewWrapper>
@@ -64,16 +64,14 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
             isExternal={false}
           />
         </MenuViewList>
-        <MenuViewContent>
-          {children}
-        </MenuViewContent>
+        <MenuViewContent>{children}</MenuViewContent>
       </MenuViewWrapper>
       <Modal isOpen={modal} setIsOpen={setModal}>
         <h2 className="text-2xl font-bold dark:text-white mb-2">Need help?</h2>
         <p className="dark:text-white">
           <ThemedLink isExternal href="mailto:support@simpictures.com">
             Reach out
-          </ThemedLink>{" "}
+          </ThemedLink>{' '}
           at <span className="font-bold">support@simpictures.com</span>
         </p>
         <p>Support will help with your matter as soon as possible.</p>

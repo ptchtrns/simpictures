@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { signOutAll } from "@/app/actions/auth/signOutAll";
-import Modal from "@/components/common/Modal";
-import { Button } from "@/components/common/Button";
-import { ThemedLink } from "@/components/common/ThemedLink";
+import { signOutAll } from '@/app/actions/auth/signOutAll';
+import Modal from '@/components/common/Modal';
+import { Button } from '@/components/common/Button';
+import { ThemedLink } from '@/components/common/ThemedLink';
 import {
   faCheck,
   faRightFromBracket,
   faTrashCan,
-} from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useState } from "react";
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useState } from 'react';
 
 const Actions = () => {
   const [deleteAccountModal, setDeleteAccountModal] = useState(false);
@@ -38,7 +38,7 @@ const Actions = () => {
         <p className="dark:text-white">
           <ThemedLink isExternal href="mailto:support@simpictures.com">
             Reach out
-          </ThemedLink>{" "}
+          </ThemedLink>{' '}
           at <span className="font-bold">support@simpictures.com</span>
         </p>
         <Button

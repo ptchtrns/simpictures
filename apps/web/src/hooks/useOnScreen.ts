@@ -1,4 +1,4 @@
-import { RefObject, useEffect, useMemo, useState } from "react";
+import { RefObject, useEffect, useMemo, useState } from 'react';
 
 // Thanks to https://stackoverflow.com/questions/45514676/how-to-check-if-element-is-visible-in-dom
 

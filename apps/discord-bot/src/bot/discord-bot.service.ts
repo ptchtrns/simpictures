@@ -1,5 +1,10 @@
-import { Client, GatewayIntentBits, EmbedBuilder, TextChannel } from "discord.js";
-import { config } from "../config";
+import {
+  Client,
+  GatewayIntentBits,
+  EmbedBuilder,
+  TextChannel,
+} from 'discord.js';
+import { config } from '../config';
 
 class DiscordBotService {
   private client: Client;
@@ -9,7 +14,7 @@ class DiscordBotService {
       intents: [GatewayIntentBits.Guilds],
     });
 
-    this.client.once("clientReady", () => {
+    this.client.once('clientReady', () => {
       console.log(`Bot is connected as ${this.client.user?.tag}`);
     });
   }
@@ -18,7 +23,7 @@ class DiscordBotService {
     await this.client.login(config.discord.token);
     await new Promise<void>((resolve) => {
       if (this.client.isReady()) return resolve();
-      this.client.once("clientReady", () => resolve());
+      this.client.once('clientReady', () => resolve());
     });
   }
 
@@ -40,7 +45,11 @@ class DiscordBotService {
     return message.id;
   }
 
-  async editEmbed(channelId: string, messageId: string, embed: EmbedBuilder): Promise<boolean> {
+  async editEmbed(
+    channelId: string,
+    messageId: string,
+    embed: EmbedBuilder,
+  ): Promise<boolean> {
     try {
       const channel = await this.getTextChannel(channelId);
       const message = await channel.messages.fetch(messageId);

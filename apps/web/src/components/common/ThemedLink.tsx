@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { faEnvelope, faLink } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Link from "next/link";
-import { ReactNode } from "react";
+import { faEnvelope, faLink } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Link from 'next/link';
+import { ReactNode } from 'react';
 
 export function ThemedLink({
   children,
@@ -30,7 +30,7 @@ export function ThemedLink({
         tabIndex={tabIndex}
         onClick={onClick}
         {...(isExternal
-          ? { target: "_blank", rel: "noopener noreferrer" }
+          ? { target: '_blank', rel: 'noopener noreferrer' }
           : {})}
       >
         {children}
@@ -38,7 +38,7 @@ export function ThemedLink({
           <>
             &nbsp;
             <FontAwesomeIcon
-              icon={href.startsWith("mailto:") ? faEnvelope : faLink}
+              icon={href.startsWith('mailto:') ? faEnvelope : faLink}
               className=""
             />
           </>

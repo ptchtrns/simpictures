@@ -1,7 +1,7 @@
-import "server-only";
+import 'server-only';
 
-import { PartialPost } from "@/app/types/data/blog";
-import pgConnect from "@/lib/db/pgConnect";
+import { PartialPost } from '@/app/types/data/blog';
+import pgConnect from '@/lib/db/pgConnect';
 
 export default async function fetchBlogPosts(
   excludedUuid: string,
@@ -42,7 +42,7 @@ export default async function fetchBlogPosts(
             users ON blog_posts.user_id = users.id
         WHERE
             visibility = 'public'
-            ${excludedUuid ? `AND blog_posts.uuid != $1` : ""}
+            ${excludedUuid ? `AND blog_posts.uuid != $1` : ''}
         ORDER BY
             created_at DESC`,
     excludedUuid ? [excludedUuid] : [],

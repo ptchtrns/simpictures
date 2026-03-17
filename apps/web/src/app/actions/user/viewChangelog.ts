@@ -1,7 +1,7 @@
-"use server";
+'use server';
 
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import pgConnect from "@/lib/db/pgConnect";
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import pgConnect from '@/lib/db/pgConnect';
 
 const viewChangelog = async () => {
   const client = await pgConnect();

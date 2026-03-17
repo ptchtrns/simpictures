@@ -1,10 +1,10 @@
-import { Metadata } from "next";
-import DisplayCookiesMarkdown from "./DisplayCookiesMarkdown";
+import { Metadata } from 'next';
+import DisplayCookiesMarkdown from './DisplayCookiesMarkdown';
 
 export const metadata: Metadata = {
-  title: "Cookies",
+  title: 'Cookies',
   description:
-    "Learn about our cookie policy and how we use cookies on SimPictures.",
+    'Learn about our cookie policy and how we use cookies on SimPictures.',
 };
 
 export default async function Page() {

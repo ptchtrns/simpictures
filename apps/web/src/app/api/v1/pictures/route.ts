@@ -1,21 +1,31 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
-import getPictureList, { allowedSorts, PicturesFilter, PictureStatus, SortBy } from "@/lib/pictures/getPictureList";
+import { NextRequest, NextResponse } from 'next/server';
+import {
+  createErrorResponse,
+  createResponse,
+} from '@/lib/utils/createResponse';
+import getPictureList, {
+  allowedSorts,
+  PicturesFilter,
+  PictureStatus,
+  SortBy,
+} from '@/lib/pictures/getPictureList';
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
 
     // Read query parameters
-    const sortByRaw = searchParams.get("sort_by");
-    const inverted = searchParams.get("inverted") === "true";
-    const rawCursor = searchParams.get("cursor");
+    const sortByRaw = searchParams.get('sort_by');
+    const inverted = searchParams.get('inverted') === 'true';
+    const rawCursor = searchParams.get('cursor');
 
     // Validate sortBy
     if (!sortByRaw || !(sortByRaw in allowedSorts)) {
       return NextResponse.json(
-        { error: `Invalid sort_by. Allowed values: ${Object.keys(allowedSorts).join(", ")}` },
-        { status: 400 }
+        {
+          error: `Invalid sort_by. Allowed values: ${Object.keys(allowedSorts).join(', ')}`,
+        },
+        { status: 400 },
       );
     }
 
@@ -27,27 +37,34 @@ export async function GET(req: NextRequest) {
     if (rawCursor) {
       const parsed = parseInt(rawCursor, 10);
       if (isNaN(parsed)) {
-        return NextResponse.json(createErrorResponse("Invalid cursor"), { status: 400 });
+        return NextResponse.json(createErrorResponse('Invalid cursor'), {
+          status: 400,
+        });
       }
       cursor = parsed;
     }
 
     const filter: PicturesFilter = {
-      user_id: searchParams.has("user_id")
-        ? parseInt(searchParams.get("user_id") as string, 10)
+      user_id: searchParams.has('user_id')
+        ? parseInt(searchParams.get('user_id') as string, 10)
         : undefined,
-      status: (searchParams.get("status") as
-        PictureStatus) || "published",
+      status: (searchParams.get('status') as PictureStatus) || 'published',
     };
 
-    const { rows, nextCursor, hasMore } = await getPictureList(filter, cursor, inverted, sortBy);
-
-    return NextResponse.json(createResponse(rows, undefined, nextCursor, hasMore));
-  } catch (error) {
-    console.error("Error fetching pictures:", error);
-    return NextResponse.json(
-      createErrorResponse("Unexpected error"),
-      { status: 500 }
+    const { rows, nextCursor, hasMore } = await getPictureList(
+      filter,
+      cursor,
+      inverted,
+      sortBy,
     );
+
+    return NextResponse.json(
+      createResponse(rows, undefined, nextCursor, hasMore),
+    );
+  } catch (error) {
+    console.error('Error fetching pictures:', error);
+    return NextResponse.json(createErrorResponse('Unexpected error'), {
+      status: 500,
+    });
   }
 }

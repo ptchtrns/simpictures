@@ -1,21 +1,21 @@
-import { useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faAngleLeft,
   faAngleRight,
   faPlane,
-} from "@fortawesome/free-solid-svg-icons";
-import Image from "next/image";
-import { displayDate } from "@/lib/utils/displayDate";
-import Modal from "@/components/common/Modal";
-import { IvaoEvent } from "../../../app/types/data/ivaoEvent";
-import Markdown from "react-markdown";
-import { CustomMDComponents } from "../mdx/CustomMDXComponents";
-import { Button } from "../../common/Button";
-import { useSwipeable } from "react-swipeable";
-import BlockElement from "../../common/BlockElement";
-import SkeletonElement from "../../common/SkeletonElement";
-import { LabelDiv } from "../../common/Label";
+} from '@fortawesome/free-solid-svg-icons';
+import Image from 'next/image';
+import { displayDate } from '@/lib/utils/displayDate';
+import Modal from '@/components/common/Modal';
+import { IvaoEvent } from '../../../app/types/data/ivaoEvent';
+import Markdown from 'react-markdown';
+import { CustomMDComponents } from '../mdx/CustomMDXComponents';
+import { Button } from '../../common/Button';
+import { useSwipeable } from 'react-swipeable';
+import BlockElement from '../../common/BlockElement';
+import SkeletonElement from '../../common/SkeletonElement';
+import { LabelDiv } from '../../common/Label';
 
 const utcMidnight = (d: Date): number =>
   Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
@@ -24,14 +24,14 @@ const formatUTCFull = (timestamp: number): string => {
   const todayMidnight = utcMidnight(new Date());
   const tomorrowMidnight = todayMidnight + 86_400_000;
 
-  if (timestamp === todayMidnight) return "Today";
-  if (timestamp === tomorrowMidnight) return "Tomorrow";
+  if (timestamp === todayMidnight) return 'Today';
+  if (timestamp === tomorrowMidnight) return 'Tomorrow';
 
-  return new Date(timestamp).toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
+  return new Date(timestamp).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
   });
 };
 
@@ -39,11 +39,13 @@ export const HomePageIvao = ({ data }: { data: IvaoEvent[] }) => {
   const todayMidnight = utcMidnight(new Date());
 
   // sorted list of unique UTC midnight timestamps that have events
-  const eventDates = [...new Set(
-    data
-      .filter((e) => new Date(e.startDate).getTime() >= todayMidnight)
-      .map((e) => utcMidnight(new Date(e.startDate)))
-  )].sort((a, b) => a - b);
+  const eventDates = [
+    ...new Set(
+      data
+        .filter((e) => new Date(e.startDate).getTime() >= todayMidnight)
+        .map((e) => utcMidnight(new Date(e.startDate))),
+    ),
+  ].sort((a, b) => a - b);
 
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [eventInfoModal, setEventInfoModal] = useState(false);
@@ -54,12 +56,14 @@ export const HomePageIvao = ({ data }: { data: IvaoEvent[] }) => {
   const hasNext = selectedIndex < eventDates.length - 1;
 
   const eventsForDay = data.filter(
-    (e) => utcMidnight(new Date(e.startDate)) === selectedDate
+    (e) => utcMidnight(new Date(e.startDate)) === selectedDate,
   );
 
   const swipeHandlers = useSwipeable({
-    onSwipedLeft: () => !eventInfoModal && hasNext && setSelectedIndex(selectedIndex + 1),
-    onSwipedRight: () => !eventInfoModal && hasPrev && setSelectedIndex(selectedIndex - 1),
+    onSwipedLeft: () =>
+      !eventInfoModal && hasNext && setSelectedIndex(selectedIndex + 1),
+    onSwipedRight: () =>
+      !eventInfoModal && hasPrev && setSelectedIndex(selectedIndex - 1),
   });
 
   return (
@@ -101,7 +105,7 @@ export const HomePageIvao = ({ data }: { data: IvaoEvent[] }) => {
           ) : (
             eventsForDay.map((networkEvent: IvaoEvent, index: number) => (
               <button
-                key={"ivao-event-" + networkEvent.id + index}
+                key={'ivao-event-' + networkEvent.id + index}
                 onClick={() => {
                   setEventInfoModal(true);
                   setChosenEvent(networkEvent);
@@ -119,18 +123,18 @@ export const HomePageIvao = ({ data }: { data: IvaoEvent[] }) => {
                   {`${new Date(networkEvent.startDate)
                     .getUTCHours()
                     .toString()
-                    .padStart(2, "0")}${new Date(networkEvent.startDate)
+                    .padStart(2, '0')}${new Date(networkEvent.startDate)
                     .getUTCMinutes()
                     .toString()
-                    .padStart(2, "0")}Z`}{" "}
-                  –{" "}
+                    .padStart(2, '0')}Z`}{' '}
+                  –{' '}
                   {`${new Date(networkEvent.endDate)
                     .getUTCHours()
                     .toString()
-                    .padStart(2, "0")}${new Date(networkEvent.endDate)
+                    .padStart(2, '0')}${new Date(networkEvent.endDate)
                     .getUTCMinutes()
                     .toString()
-                    .padStart(2, "0")}Z`}
+                    .padStart(2, '0')}Z`}
                 </p>
               </button>
             ))
@@ -138,12 +142,16 @@ export const HomePageIvao = ({ data }: { data: IvaoEvent[] }) => {
         </div>
 
         {/* event detail modal */}
-        <Modal isOpen={eventInfoModal} setIsOpen={setEventInfoModal} withCloseButton>
+        <Modal
+          isOpen={eventInfoModal}
+          setIsOpen={setEventInfoModal}
+          withCloseButton
+        >
           {chosenEvent && (
             <div className="pt-10">
               <div
                 className="rounded-xl w-full mb-2 relative overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500"
-                style={{ aspectRatio: "16/9" }}
+                style={{ aspectRatio: '16/9' }}
               >
                 <Image
                   src={chosenEvent.imageUrl}
@@ -154,14 +162,14 @@ export const HomePageIvao = ({ data }: { data: IvaoEvent[] }) => {
               </div>
               <h4 className="font-bold mt-6 text-xl">{chosenEvent.title}</h4>
               <p className="text-sp-gray-500 dark:text-sp-gray-400 mt-2">
-                {displayDate(new Date(chosenEvent.startDate), true, true)} –{" "}
+                {displayDate(new Date(chosenEvent.startDate), true, true)} –{' '}
                 {`${new Date(chosenEvent.endDate)
                   .getUTCHours()
                   .toString()
-                  .padStart(2, "0")}${new Date(chosenEvent.endDate)
+                  .padStart(2, '0')}${new Date(chosenEvent.endDate)
                   .getUTCMinutes()
                   .toString()
-                  .padStart(2, "0")}Z`}
+                  .padStart(2, '0')}Z`}
               </p>
               <div className="mt-2">
                 {chosenEvent.routes &&
@@ -214,5 +222,5 @@ export const HomePageIvaoSkeleton = () => {
         </div>
       </div>
     </BlockElement>
-  )
+  );
 };

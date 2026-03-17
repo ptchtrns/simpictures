@@ -1,9 +1,12 @@
-"use server";
+'use server';
 
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import pgConnect from "@/lib/db/pgConnect";
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import pgConnect from '@/lib/db/pgConnect';
 
-export default async function uploadLimit(): Promise<{ current: number; limit: number; }> {
+export default async function uploadLimit(): Promise<{
+  current: number;
+  limit: number;
+}> {
   const user = await getSessionUser();
 
   const client = await pgConnect();

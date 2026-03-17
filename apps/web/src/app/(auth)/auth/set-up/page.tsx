@@ -1,24 +1,24 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAngleRight, faSliders } from "@fortawesome/free-solid-svg-icons";
-import { Metadata } from "next";
-import NotificationsForm from "@/components/feature/settings/notifications/NotificationsForm";
-import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import { ThemedLink } from "@/components/common/ThemedLink";
-import BlockElement from "@/components/common/BlockElement";
-import { Button } from "@/components/common/Button";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faAngleRight, faSliders } from '@fortawesome/free-solid-svg-icons';
+import { Metadata } from 'next';
+import NotificationsForm from '@/components/feature/settings/notifications/NotificationsForm';
+import { redirect } from 'next/navigation';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { ThemedLink } from '@/components/common/ThemedLink';
+import BlockElement from '@/components/common/BlockElement';
+import { Button } from '@/components/common/Button';
 
 export const metadata: Metadata = {
-  title: "Set up your account",
+  title: 'Set up your account',
 };
 
 export default async function SetUp() {
   const user = await getSessionUser();
 
   if (!user) {
-    redirect("/auth");
+    redirect('/auth');
   }
-  
+
   return (
     <>
       <h1 className="text-3xl font-extrabold block mb-2">
@@ -43,9 +43,9 @@ export default async function SetUp() {
       <p className="mb-4">
         We manually check every screenshot you upload. If you want to have the
         best chance for your submissions getting accepted, as well as to learn
-        the best practices in virtual aviation photography,{" "}
+        the best practices in virtual aviation photography,{' '}
         <b>
-          I highly recommend to read{" "}
+          I highly recommend to read{' '}
           <ThemedLink href="/blog/perfect-screenshots" isExternal withIcon>
             this article
           </ThemedLink>
@@ -54,15 +54,25 @@ export default async function SetUp() {
       </p>
       <h2 className="mb-2">Join our Discord community!</h2>
       <p className="mb-8">
-        Hang out with the community in our{" "}
+        Hang out with the community in our{' '}
         <b>
-          <ThemedLink href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ""} isExternal withIcon>
+          <ThemedLink
+            href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ''}
+            isExternal
+            withIcon
+          >
             Discord server
           </ThemedLink>
         </b>
         !
       </p>
-      <Button icon={faAngleRight} href="/auth/email-sent" variant="blue" text="Continue" className="mb-4 w-full" />
+      <Button
+        icon={faAngleRight}
+        href="/auth/email-sent"
+        variant="blue"
+        text="Continue"
+        className="mb-4 w-full"
+      />
     </>
   );
 }

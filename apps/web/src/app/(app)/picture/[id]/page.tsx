@@ -1,9 +1,9 @@
-import { getRatioInfo, RatioString } from "@/constants/imageSizes";
-import { pgFullPicture } from "@/app/types/data/pgPicture";
-import locationTypeConverter from "@/lib/utils/locationTypeConverter";
-import { getFullPictureData } from "@/lib/pictures/getPictureData";
-import { notFound } from "next/navigation";
-import PictureCard from "@/components/feature/picture/PictureCard";
+import { getRatioInfo, RatioString } from '@/constants/imageSizes';
+import { pgFullPicture } from '@/app/types/data/pgPicture';
+import locationTypeConverter from '@/lib/utils/locationTypeConverter';
+import { getFullPictureData } from '@/lib/pictures/getPictureData';
+import { notFound } from 'next/navigation';
+import PictureCard from '@/components/feature/picture/PictureCard';
 
 export async function generateMetadata({
   params,
@@ -45,24 +45,26 @@ export async function generateMetadata({
     description: picture.description,
     keywords: keywords,
     openGraph: {
-      title: `${locationTypeConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
+      title: `${locationTypeConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + ' (' + picture.location_airport_icao + ')' : picture.location_string}`,
       description: picture.description,
-      url: "https://simpictures.com/picture/" + picture.id, // Replace with the actual URL
+      url: 'https://simpictures.com/picture/' + picture.id, // Replace with the actual URL
       images: [
         {
           url: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
-          type: "image/jpeg",
-          width: getRatioInfo(picture.aspect_ratio as RatioString).sizes.full.width,
-          height: getRatioInfo(picture.aspect_ratio as RatioString).sizes.full.height,
-          alt: `${locationTypeConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + " (" + picture.location_airport_icao + ")" : picture.location_string}`,
+          type: 'image/jpeg',
+          width: getRatioInfo(picture.aspect_ratio as RatioString).sizes.full
+            .width,
+          height: getRatioInfo(picture.aspect_ratio as RatioString).sizes.full
+            .height,
+          alt: `${locationTypeConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + ' (' + picture.location_airport_icao + ')' : picture.location_string}`,
         },
       ],
-      siteName: "SimPictures",
-      locale: "en_US",
+      siteName: 'SimPictures',
+      locale: 'en_US',
       license: picture.usage_outside
-        ? "https://creativecommons.org/licenses/by-nd/4.0/"
-        : "All Rights Reserved",
-      type: "article",
+        ? 'https://creativecommons.org/licenses/by-nd/4.0/'
+        : 'All Rights Reserved',
+      type: 'article',
     },
     article: {
       publishedTime: picture.created_at,
@@ -84,9 +86,7 @@ export default async function Page({
   }
   const data = await getFullPictureData([idNumber]);
   if (data[0] && data[0].is_published) {
-    return (
-      <PictureCard data={data[0]} />
-    );
+    return <PictureCard data={data[0]} />;
   } else {
     notFound();
   }

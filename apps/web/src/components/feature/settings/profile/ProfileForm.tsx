@@ -1,17 +1,12 @@
-"use client";
+'use client';
 
-import {
-  useState,
-  ChangeEvent,
-  useRef,
-  useMemo,
-} from "react";
-import { Controller, useForm } from "react-hook-form";
-import Cropper, { Area } from "react-easy-crop";
-import Image from "next/image";
-import axios from "axios";
-import { HexColorInput, HexColorPicker } from "react-colorful";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useState, ChangeEvent, useRef, useMemo } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import Cropper, { Area } from 'react-easy-crop';
+import Image from 'next/image';
+import axios from 'axios';
+import { HexColorInput, HexColorPicker } from 'react-colorful';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faQuoteLeft,
   faFont,
@@ -24,20 +19,27 @@ import {
   faTrashCan,
   faRotateLeft,
   faPen,
-} from "@fortawesome/free-solid-svg-icons";
-import { updateProfile, UpdateProfilePayload } from "@/app/actions/user/settings/updateProfile";
-import Textarea from "@/components/common/Textarea";
-import Input from "@/components/common/Input";
-import ThemedReactAsyncSelect from "@/components/common/ThemedReactAsyncSelect";
-import { Button } from "@/components/common/Button";
-import { pgUser } from "@/app/types/data/pgUser";
-import Modal from "@/components/common/Modal";
-import BlockElement from "@/components/common/BlockElement";
-import { getBannerUrlByUuid, isBannerColor, pfpUrl } from "@/lib/utils/profileImages";
-import { RoundedButton } from "@/components/common/RoundedButton";
-import useClickOutside from "@/hooks/useClickOutside";
-import FormMessage from "@/components/common/FormMessage";
-import uploadImageToS3 from "@/lib/imageProcessing/uploadImageToS3";
+} from '@fortawesome/free-solid-svg-icons';
+import {
+  updateProfile,
+  UpdateProfilePayload,
+} from '@/app/actions/user/settings/updateProfile';
+import Textarea from '@/components/common/Textarea';
+import Input from '@/components/common/Input';
+import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
+import { Button } from '@/components/common/Button';
+import { pgUser } from '@/app/types/data/pgUser';
+import Modal from '@/components/common/Modal';
+import BlockElement from '@/components/common/BlockElement';
+import {
+  getBannerUrlByUuid,
+  isBannerColor,
+  pfpUrl,
+} from '@/lib/utils/profileImages';
+import { RoundedButton } from '@/components/common/RoundedButton';
+import useClickOutside from '@/hooks/useClickOutside';
+import FormMessage from '@/components/common/FormMessage';
+import uploadImageToS3 from '@/lib/imageProcessing/uploadImageToS3';
 
 type UpdateProfileFormInputs = {
   images: string;
@@ -50,35 +52,50 @@ type UpdateProfileFormInputs = {
 };
 
 // Normalize text for comparison in textarea
-const normalize = (str: string) => 
-  (str || "").replace(/\r\n/g, "\n").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+const normalize = (str: string) =>
+  (str || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .trim();
 
 export default function ProfileForm({ userObject }: { userObject: pgUser }) {
-  const { register, handleSubmit, control, setError, reset, formState: { isSubmitting, errors, isDirty } } = useForm<UpdateProfileFormInputs>({
+  const {
+    register,
+    handleSubmit,
+    control,
+    setError,
+    reset,
+    formState: { isSubmitting, errors, isDirty },
+  } = useForm<UpdateProfileFormInputs>({
     defaultValues: {
       quickBio: userObject.quick_bio,
       bio: normalize(userObject.bio),
-      homeAirport: userObject.home_airport_id ? {
-        value: userObject.home_airport_id.toString(),
-        label: `${userObject.home_airport_icao} - ${userObject.home_airport_name}`,
-      } : undefined,
-    }
+      homeAirport: userObject.home_airport_id
+        ? {
+            value: userObject.home_airport_id.toString(),
+            label: `${userObject.home_airport_icao} - ${userObject.home_airport_name}`,
+          }
+        : undefined,
+    },
   });
 
   const [showColorPicker, setShowColorPicker] = useState(false);
-  
+
   // Banner State
-  const [bannerMode, setBannerMode] = useState<"color" | "image">(
-    !isBannerColor(userObject.banner) ? "image" : "color"
+  const [bannerMode, setBannerMode] = useState<'color' | 'image'>(
+    !isBannerColor(userObject.banner) ? 'image' : 'color',
   );
   const [bannerImage, setBannerImage] = useState<string | null>(
-    !isBannerColor(userObject.banner) ? getBannerUrlByUuid(userObject.banner) : null
+    !isBannerColor(userObject.banner)
+      ? getBannerUrlByUuid(userObject.banner)
+      : null,
   );
   const [color, setColor] = useState(
-    isBannerColor(userObject.banner) ? userObject.banner : "#1da4de"
+    isBannerColor(userObject.banner) ? userObject.banner : '#1da4de',
   );
-  const [bannerCroppedAreaPixels, setBannerCroppedAreaPixels] = useState<Area | null>(null);
-  const [cropBannerSrc, setCropBannerSrc] = useState("");
+  const [bannerCroppedAreaPixels, setBannerCroppedAreaPixels] =
+    useState<Area | null>(null);
+  const [cropBannerSrc, setCropBannerSrc] = useState('');
   const [bannerCropWindow, setBannerCropWindow] = useState(false);
   const [bannerCrop, setBannerCrop] = useState({ x: 0, y: 0 });
   const [bannerZoom, setBannerZoom] = useState(1);
@@ -90,8 +107,10 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
   // Profile Picture State
   const [pfpSrc, setPfpSrc] = useState(pfpUrl(userObject.pfp));
   const [removePfp, setRemovePfp] = useState(false);
-  const [pfpCroppedAreaPixels, setPfpCroppedAreaPixels] = useState<Area | null>(null);
-  const [cropPfpSrc, setCropPfpSrc] = useState("");
+  const [pfpCroppedAreaPixels, setPfpCroppedAreaPixels] = useState<Area | null>(
+    null,
+  );
+  const [cropPfpSrc, setCropPfpSrc] = useState('');
   const [pfpCropWindow, setPfpCropWindow] = useState(false);
   const [pfpCrop, setPfpCrop] = useState({ x: 0, y: 0 });
   const [pfpZoom, setPfpZoom] = useState(1);
@@ -100,7 +119,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
 
   useClickOutside(
     () => setShowColorPicker(false),
-    [showColorPickerButtonRef, colorPickerRef]
+    [showColorPickerButtonRef, colorPickerRef],
   );
 
   // Change tracking
@@ -113,14 +132,14 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
   const bannerChanged = useMemo(() => {
     const isDefaultColor = isBannerColor(imageDefaults.banner);
     const defaultState = {
-      mode: isDefaultColor ? "color" : "image",
+      mode: isDefaultColor ? 'color' : 'image',
       image: isDefaultColor ? null : getBannerUrlByUuid(imageDefaults.banner),
-      color: isDefaultColor ? imageDefaults.banner : "#1da4de",
+      color: isDefaultColor ? imageDefaults.banner : '#1da4de',
     };
 
     if (bannerMode !== defaultState.mode) return true;
 
-    if (bannerMode === "image") {
+    if (bannerMode === 'image') {
       return !!currentBannerFile || bannerImage !== defaultState.image;
     }
 
@@ -136,23 +155,30 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       bannerUuid: undefined,
       bannerMode: bannerMode,
       bannerCrop: bannerCroppedAreaPixels ? bannerCroppedAreaPixels : undefined,
-      bannerColor: bannerMode === "color" ? color : undefined,
+      bannerColor: bannerMode === 'color' ? color : undefined,
       quickBio: data.quickBio,
       bio: data.bio,
       homeAirportId: data.homeAirport ? Number(data.homeAirport.value) : null,
     };
 
     // Upload banner image if exists
-    if (currentBannerFile && currentBannerFile.size > 0 && bannerMode === "image") {
+    if (
+      currentBannerFile &&
+      currentBannerFile.size > 0 &&
+      bannerMode === 'image'
+    ) {
       try {
         payload.bannerUuid = await uploadImageToS3(
-          currentBannerFile, 
-          "Error uploading banner image"
+          currentBannerFile,
+          'Error uploading banner image',
         );
       } catch (error) {
-        setError("images", { 
-          type: "server", 
-          message: error instanceof Error ? error.message : "Error uploading banner image" 
+        setError('images', {
+          type: 'server',
+          message:
+            error instanceof Error
+              ? error.message
+              : 'Error uploading banner image',
         });
         return;
       }
@@ -162,13 +188,16 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     if (currentPfpFile && currentPfpFile.size > 0 && !payload.removePfp) {
       try {
         payload.pfpUuid = await uploadImageToS3(
-          currentPfpFile, 
-          "Error uploading profile picture"
+          currentPfpFile,
+          'Error uploading profile picture',
         );
       } catch (error) {
-        setError("images", { 
-          type: "server", 
-          message: error instanceof Error ? error.message : "Error uploading profile picture" 
+        setError('images', {
+          type: 'server',
+          message:
+            error instanceof Error
+              ? error.message
+              : 'Error uploading profile picture',
         });
         return;
       }
@@ -180,7 +209,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
         if (field) {
           setError(field as keyof UpdateProfileFormInputs, {
-            type: "server",
+            type: 'server',
             message: message as string,
           });
         }
@@ -189,7 +218,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     }
 
     if (!response.success) {
-      setError("root", { type: "server", message: response.message });
+      setError('root', { type: 'server', message: response.message });
       return;
     }
 
@@ -201,30 +230,40 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     setCurrentPfpFile(null);
     setCurrentBannerFile(null);
 
-    if(payload.removePfp) {
+    if (payload.removePfp) {
       setPfpSrc(pfpUrl(null));
       setRemovePfp(false);
-    } else if(payload.pfpUuid) {
+    } else if (payload.pfpUuid) {
       setPfpSrc(pfpUrl(payload.pfpUuid));
     }
 
-    if(payload.bannerUuid) {
+    if (payload.bannerUuid) {
       setBannerImage(getBannerUrlByUuid(payload.bannerUuid));
     }
-    setImageDefaults(prev => ({
+    setImageDefaults((prev) => ({
       ...prev,
-      ...(payload.pfpUuid ? { pfp: payload.pfpUuid } : payload.removePfp && { pfp: null }),
-      ...(payload.bannerUuid ? { banner: payload.bannerUuid } : payload.bannerColor && { banner: payload.bannerColor }),
+      ...(payload.pfpUuid
+        ? { pfp: payload.pfpUuid }
+        : payload.removePfp && { pfp: null }),
+      ...(payload.bannerUuid
+        ? { banner: payload.bannerUuid }
+        : payload.bannerColor && { banner: payload.bannerColor }),
     }));
   };
 
-  const loadAirportOptions = (inputValue: string, callback: (options: { value: string; label: string }[]) => void) => {
-    axios.get("/api/v1/data/airports", { params: { q: inputValue } })
+  const loadAirportOptions = (
+    inputValue: string,
+    callback: (options: { value: string; label: string }[]) => void,
+  ) => {
+    axios
+      .get('/api/v1/data/airports', { params: { q: inputValue } })
       .then((response) => {
-        const options = response.data.map((airport: { id: string; gps_code: string; name: string }) => ({
-          value: airport.id,
-          label: `${airport.gps_code} - ${airport.name}`,
-        }));
+        const options = response.data.map(
+          (airport: { id: string; gps_code: string; name: string }) => ({
+            value: airport.id,
+            label: `${airport.gps_code} - ${airport.name}`,
+          }),
+        );
         callback(options);
       });
   };
@@ -242,12 +281,19 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     if (!file) return;
 
     if (file.size > 16777216) {
-      setError("images", { type: "manual", message: "Profile picture file is too big, 16MB is max" });
+      setError('images', {
+        type: 'manual',
+        message: 'Profile picture file is too big, 16MB is max',
+      });
       handlePfpCancel();
       return;
     }
-    if (!["image/jpg", "image/jpeg", "image/png"].includes(file.type)) {
-      setError("images", { type: "manual", message: "Wrong profile picture file format, only jpeg and png are allowed" });
+    if (!['image/jpg', 'image/jpeg', 'image/png'].includes(file.type)) {
+      setError('images', {
+        type: 'manual',
+        message:
+          'Wrong profile picture file format, only jpeg and png are allowed',
+      });
       handlePfpCancel();
       return;
     }
@@ -265,9 +311,9 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     setPfpSrc(pfpUrl(imageDefaults.pfp));
     setPfpCroppedAreaPixels(null);
     setRemovePfp(false);
-    if (pfpFileInputRef.current) pfpFileInputRef.current.value = "";
+    if (pfpFileInputRef.current) pfpFileInputRef.current.value = '';
     setCurrentPfpFile(null);
-    setCropPfpSrc("");
+    setCropPfpSrc('');
   };
 
   const handleRemovePfp = () => {
@@ -281,8 +327,8 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
 
     const image = new window.Image();
     image.onload = () => {
-      const canvas = document.createElement("canvas");
-      const context = canvas.getContext("2d")!;
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d')!;
 
       canvas.width = pfpCroppedAreaPixels.width;
       canvas.height = pfpCroppedAreaPixels.height;
@@ -293,12 +339,13 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
         pfpCroppedAreaPixels.y,
         pfpCroppedAreaPixels.width,
         pfpCroppedAreaPixels.height,
-        0, 0,
+        0,
+        0,
         canvas.width,
-        canvas.height
+        canvas.height,
       );
 
-      setPfpSrc(canvas.toDataURL("image/jpeg"));
+      setPfpSrc(canvas.toDataURL('image/jpeg'));
     };
     image.src = cropPfpSrc;
     setRemovePfp(false);
@@ -323,12 +370,19 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     }
 
     if (file.size > 16777216) {
-      setError("images", { type: "manual", message: "Banner image file is too big, 16MB is max" });
+      setError('images', {
+        type: 'manual',
+        message: 'Banner image file is too big, 16MB is max',
+      });
       handleBannerCancel();
       return;
     }
-    if (!["image/jpg", "image/jpeg", "image/png"].includes(file.type)) {
-      setError("images", { type: "manual", message: "Wrong banner image file format, only jpeg and png are allowed" });
+    if (!['image/jpg', 'image/jpeg', 'image/png'].includes(file.type)) {
+      setError('images', {
+        type: 'manual',
+        message:
+          'Wrong banner image file format, only jpeg and png are allowed',
+      });
       handleBannerCancel();
       return;
     }
@@ -343,13 +397,19 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
 
   const handleBannerCancel = () => {
     setBannerCropWindow(false);
-    setBannerImage(!isBannerColor(imageDefaults.banner) ? getBannerUrlByUuid(imageDefaults.banner) : null);
+    setBannerImage(
+      !isBannerColor(imageDefaults.banner)
+        ? getBannerUrlByUuid(imageDefaults.banner)
+        : null,
+    );
     setBannerCroppedAreaPixels(null);
-    setColor(isBannerColor(imageDefaults.banner) ? imageDefaults.banner : "#1da4de");
-    if (bannerFileInputRef.current) bannerFileInputRef.current.value = "";
+    setColor(
+      isBannerColor(imageDefaults.banner) ? imageDefaults.banner : '#1da4de',
+    );
+    if (bannerFileInputRef.current) bannerFileInputRef.current.value = '';
     setCurrentBannerFile(null);
-    setCropBannerSrc("");
-    setBannerMode(!isBannerColor(imageDefaults.banner) ? "image" : "color");
+    setCropBannerSrc('');
+    setBannerMode(!isBannerColor(imageDefaults.banner) ? 'image' : 'color');
   };
 
   const bannerCropComplete = () => {
@@ -358,8 +418,8 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
 
     const image = new window.Image();
     image.onload = () => {
-      const canvas = document.createElement("canvas");
-      const context = canvas.getContext("2d")!;
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d')!;
 
       canvas.width = bannerCroppedAreaPixels.width;
       canvas.height = bannerCroppedAreaPixels.height;
@@ -370,21 +430,27 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
         bannerCroppedAreaPixels.y,
         bannerCroppedAreaPixels.width,
         bannerCroppedAreaPixels.height,
-        0, 0,
+        0,
+        0,
         canvas.width,
-        canvas.height
+        canvas.height,
       );
 
-      setBannerImage(canvas.toDataURL("image/jpeg"));
+      setBannerImage(canvas.toDataURL('image/jpeg'));
     };
     image.src = cropBannerSrc;
-    setBannerMode("image");
+    setBannerMode('image');
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       {/* Banner Crop Modal */}
-      <Modal isOpen={bannerCropWindow} setIsOpen={setBannerCropWindow} fullHeight closeOnOutsideClick={false}>
+      <Modal
+        isOpen={bannerCropWindow}
+        setIsOpen={setBannerCropWindow}
+        fullHeight
+        closeOnOutsideClick={false}
+      >
         <span className="text-2xl font-bold mb-6">Crop the image</span>
         <div className="relative w-full grow rounded-2xl overflow-hidden">
           <Cropper
@@ -398,13 +464,28 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
           />
         </div>
         <div className="w-full flex gap-2 mt-6">
-          <Button icon={faCheck} text="Crop" variant="green" onClick={bannerCropComplete} />
-          <Button icon={faXmark} text="Cancel" variant="red" onClick={handleBannerCancel} />
+          <Button
+            icon={faCheck}
+            text="Crop"
+            variant="green"
+            onClick={bannerCropComplete}
+          />
+          <Button
+            icon={faXmark}
+            text="Cancel"
+            variant="red"
+            onClick={handleBannerCancel}
+          />
         </div>
       </Modal>
 
       {/* Pfp Crop Modal */}
-      <Modal isOpen={pfpCropWindow} setIsOpen={setPfpCropWindow} fullHeight closeOnOutsideClick={false}>
+      <Modal
+        isOpen={pfpCropWindow}
+        setIsOpen={setPfpCropWindow}
+        fullHeight
+        closeOnOutsideClick={false}
+      >
         <span className="text-2xl font-bold mb-6">Crop the image</span>
         <div className="relative w-full grow rounded-2xl overflow-hidden">
           <Cropper
@@ -418,8 +499,18 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
           />
         </div>
         <div className="w-full flex gap-2 mt-6">
-          <Button text="Crop" onClick={pfpCropComplete} icon={faCheck} variant="green" />
-          <Button text="Cancel" onClick={handlePfpCancel} icon={faXmark} variant="red" />
+          <Button
+            text="Crop"
+            onClick={pfpCropComplete}
+            icon={faCheck}
+            variant="green"
+          />
+          <Button
+            text="Cancel"
+            onClick={handlePfpCancel}
+            icon={faXmark}
+            variant="red"
+          />
         </div>
       </Modal>
 
@@ -448,22 +539,30 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                 bgVariant="alternative"
                 className="relative rounded-xl overflow-hidden w-full aspect-[2.5/1] flex items-center justify-center"
               >
-                {bannerMode === "image" && bannerImage ? (
+                {bannerMode === 'image' && bannerImage ? (
                   <Image
                     src={bannerImage}
                     width={1000}
                     height={1000}
                     alt="User's banner image"
-                    style={{ objectFit: "cover" }}
+                    style={{ objectFit: 'cover' }}
                     className="h-full w-full rounded-xl"
                   />
                 ) : (
-                  <div className="h-full w-full" style={{ backgroundColor: color }} />
+                  <div
+                    className="h-full w-full"
+                    style={{ backgroundColor: color }}
+                  />
                 )}
               </BlockElement>
               <div className="absolute top-4 right-4 flex flex-row gap-2">
                 <div className="relative">
-                  <RoundedButton size="sm" icon={faPalette} ref={showColorPickerButtonRef} onClick={() => setShowColorPicker(prev => !prev)}  />
+                  <RoundedButton
+                    size="sm"
+                    icon={faPalette}
+                    ref={showColorPickerButtonRef}
+                    onClick={() => setShowColorPicker((prev) => !prev)}
+                  />
                   {showColorPicker && (
                     <BlockElement
                       id="pickColor"
@@ -473,17 +572,19 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                       <HexColorPicker
                         color={color}
                         onChange={(value) => {
-                          setBannerMode("color");
+                          setBannerMode('color');
                           setColor(value);
                         }}
                         className="mb-2"
-                        style={{ width: "auto" }}
+                        style={{ width: 'auto' }}
                       />
                       <div className="block relative">
                         <HexColorInput
                           color={color}
                           onChange={setColor}
-                          className={"pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border bg-sp-gray-100 dark:bg-sp-gray-800 border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400"}
+                          className={
+                            'pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border bg-sp-gray-100 dark:bg-sp-gray-800 border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400'
+                          }
                         />
                         <FontAwesomeIcon
                           icon={faPalette}
@@ -493,9 +594,25 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                     </BlockElement>
                   )}
                 </div>
-                <RoundedButton size="sm" icon={(!isBannerColor(imageDefaults.banner) && bannerMode !== "color") ? faPen : faImage} onClick={() => bannerFileInputRef.current?.click()} />
-                {(!!currentBannerFile || (bannerMode == "image" && getBannerUrlByUuid(imageDefaults.banner) != bannerImage) || (bannerMode == "color" && imageDefaults.banner != color)) && (
-                  <RoundedButton size="sm" icon={faRotateLeft} onClick={handleBannerCancel} />
+                <RoundedButton
+                  size="sm"
+                  icon={
+                    !isBannerColor(imageDefaults.banner) &&
+                    bannerMode !== 'color'
+                      ? faPen
+                      : faImage
+                  }
+                  onClick={() => bannerFileInputRef.current?.click()}
+                />
+                {(!!currentBannerFile ||
+                  (bannerMode == 'image' &&
+                    getBannerUrlByUuid(imageDefaults.banner) != bannerImage) ||
+                  (bannerMode == 'color' && imageDefaults.banner != color)) && (
+                  <RoundedButton
+                    size="sm"
+                    icon={faRotateLeft}
+                    onClick={handleBannerCancel}
+                  />
                 )}
               </div>
               <div className="absolute -bottom-12 left-1/2 -translate-x-1/2">
@@ -507,24 +624,40 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                         width={500}
                         height={500}
                         alt="User's profile image"
-                        style={{ objectFit: "cover" }}
+                        style={{ objectFit: 'cover' }}
                         className="group-hover:cursor-pointer group-hover:opacity-70 w-full h-full rounded-full"
                       />
                     </div>
                   )}
                   <div className="absolute top-1 right-1 flex gap-1">
-                    <RoundedButton size="sm" icon={faPen} onClick={() => pfpFileInputRef.current?.click()} />
-                    {(removePfp || currentPfpFile) ? (
-                      <RoundedButton size="sm" icon={faRotateLeft} onClick={handlePfpCancel} />
+                    <RoundedButton
+                      size="sm"
+                      icon={faPen}
+                      onClick={() => pfpFileInputRef.current?.click()}
+                    />
+                    {removePfp || currentPfpFile ? (
+                      <RoundedButton
+                        size="sm"
+                        icon={faRotateLeft}
+                        onClick={handlePfpCancel}
+                      />
                     ) : (
-                      imageDefaults.pfp && <RoundedButton size="sm" icon={faTrashCan} onClick={handleRemovePfp} />
+                      imageDefaults.pfp && (
+                        <RoundedButton
+                          size="sm"
+                          icon={faTrashCan}
+                          onClick={handleRemovePfp}
+                        />
+                      )
                     )}
                   </div>
                 </div>
               </div>
             </div>
           </div>
-          {errors.images && <FormMessage type="error">{errors.images.message}</FormMessage>}
+          {errors.images && (
+            <FormMessage type="error">{errors.images.message}</FormMessage>
+          )}
         </div>
 
         <Input
@@ -533,7 +666,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
           type="text"
           placeholder="Quick bio"
           id="quickBio"
-          {...register("quickBio", { maxLength: 50 })}
+          {...register('quickBio', { maxLength: 50 })}
           message={errors.quickBio?.message}
           defaultValue={userObject.quick_bio}
           maxLength={50}
@@ -547,12 +680,10 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
           rows={8}
           placeholder="Full bio"
           id="bio"
-          {...register("bio",
-            {
-              maxLength: 500,
-              setValueAs: (value) => normalize(value),
-            }
-          )}
+          {...register('bio', {
+            maxLength: 500,
+            setValueAs: (value) => normalize(value),
+          })}
           message={errors.bio?.message}
           defaultValue={userObject.bio}
           maxLength={500}
@@ -563,7 +694,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
         <Controller
           name="homeAirport"
           control={control}
-          render={({ field }) => 
+          render={({ field }) => (
             <ThemedReactAsyncSelect
               label="Home airport"
               id="homeAirport"
@@ -577,18 +708,20 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
               message={errors.homeAirport?.message}
               isClearable
             />
-          }
+          )}
         />
 
         <Button
           submit
           icon={faFloppyDisk}
-          text={isSubmitting ? "Saving changes..." : "Save changes"}
+          text={isSubmitting ? 'Saving changes...' : 'Save changes'}
           variant="blue"
           disabled={isSubmitting || isUnchanged}
         />
 
-        {errors.root && <FormMessage type="error">{errors.root.message}</FormMessage>}
+        {errors.root && (
+          <FormMessage type="error">{errors.root.message}</FormMessage>
+        )}
       </div>
     </form>
   );

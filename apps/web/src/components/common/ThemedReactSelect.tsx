@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { useRef } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useRef } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import ReactSelect from "react-select";
-import FormMessage from "./FormMessage";
-import { faXmark, IconDefinition } from "@fortawesome/free-solid-svg-icons";
-import createReactSelectClassNames from "./ThemedReactSelectClassNames";
+import ReactSelect from 'react-select';
+import FormMessage from './FormMessage';
+import { faXmark, IconDefinition } from '@fortawesome/free-solid-svg-icons';
+import createReactSelectClassNames from './ThemedReactSelectClassNames';
 
 interface OptionType {
   value: string;
@@ -69,7 +69,11 @@ export default function ThemedReactSelect({
         <ReactSelect
           options={options}
           classNames={createReactSelectClassNames({ message: !!message })}
-          placeholder={<span className="text-sp-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">{placeholder}</span>}
+          placeholder={
+            <span className="text-sp-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">
+              {placeholder}
+            </span>
+          }
           components={{
             DropdownIndicator: () => null,
             IndicatorSeparator: () => null,
@@ -82,7 +86,7 @@ export default function ThemedReactSelect({
           isMulti={isMulti}
           ref={selectInputRef}
         />
-        {isClearable &&
+        {isClearable && (
           <button
             type="button"
             onClick={onClear}
@@ -90,7 +94,7 @@ export default function ThemedReactSelect({
           >
             <FontAwesomeIcon icon={faXmark} />
           </button>
-        }
+        )}
       </div>
       <FormMessage>{message}</FormMessage>
     </div>

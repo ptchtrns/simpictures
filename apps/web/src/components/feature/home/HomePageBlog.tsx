@@ -1,14 +1,10 @@
-import { displayDate } from "@/lib/utils/displayDate";
-import Link from "next/link";
-import { PartialPost } from "../../../app/types/data/blog";
-import BlockElement from "../../common/BlockElement";
-import SkeletonElement from "../../common/SkeletonElement";
+import { displayDate } from '@/lib/utils/displayDate';
+import Link from 'next/link';
+import { PartialPost } from '../../../app/types/data/blog';
+import BlockElement from '../../common/BlockElement';
+import SkeletonElement from '../../common/SkeletonElement';
 
-export const HomePageBlog = ({
-  data,
-}: {
-  data: PartialPost[];
-}) => {
+export const HomePageBlog = ({ data }: { data: PartialPost[] }) => {
   return (
     <BlockElement>
       <div className="m-4">
@@ -16,8 +12,8 @@ export const HomePageBlog = ({
         <div className="flex flex-col gap-4 overflow-scroll h-116">
           {data.map((post, index) => (
             <Link
-              href={"/blog/" + post.slug}
-              key={"vatsim-event-" + index}
+              href={'/blog/' + post.slug}
+              key={'vatsim-event-' + index}
               className="flex flex-col items-start gap-1 text-left not-last:pb-3 not-last:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"
             >
               <h5 className="font-bold">{post.title}</h5>
@@ -50,5 +46,5 @@ export const HomePageBlogSkeleton = () => {
         </div>
       </div>
     </BlockElement>
-  )
+  );
 };

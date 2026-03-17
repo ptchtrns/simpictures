@@ -1,5 +1,5 @@
-import { useState, useRef } from "react";
-import { faEnvelope, faLink } from "@fortawesome/free-solid-svg-icons"; // Update this based on your icon library
+import { useState, useRef } from 'react';
+import { faEnvelope, faLink } from '@fortawesome/free-solid-svg-icons'; // Update this based on your icon library
 import {
   faFacebook,
   faBluesky,
@@ -10,17 +10,14 @@ import {
   faReddit,
   faTelegram,
   faPinterest,
-} from "@fortawesome/free-brands-svg-icons";
-import {
-  RoundedButton,
-  RoundedButtonLink,
-} from "./RoundedButton";
-import Input from "./Input";
+} from '@fortawesome/free-brands-svg-icons';
+import { RoundedButton, RoundedButtonLink } from './RoundedButton';
+import Input from './Input';
 
 const ShareLinkComponent = ({
   id,
   url,
-  shareText = "Check this out!",
+  shareText = 'Check this out!',
 }: {
   id: string;
   url: string;
@@ -82,7 +79,7 @@ const ShareLinkComponent = ({
     <>
       <Input
         ref={urlInputRef}
-        label={"Address"}
+        label={'Address'}
         className="block"
         type="text"
         placeholder="URL"

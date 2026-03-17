@@ -1,52 +1,45 @@
-"use client";
+'use client';
 
-import { faPaperPlane, faXmark } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import createEditComment, { CommentPayload } from "@/app/actions/picture/comments/createEditComment";
-import {
-  useState,
-  useContext,
-  useRef,
-  useEffect,
-} from "react";
-import { useForm } from "react-hook-form";
-import { useQueryClient } from "@tanstack/react-query";
+import { faPaperPlane, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import createEditComment, {
+  CommentPayload,
+} from '@/app/actions/picture/comments/createEditComment';
+import { useState, useContext, useRef, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { useQueryClient } from '@tanstack/react-query';
 
-import TextareaAutosize from "react-textarea-autosize";
-import FormMessage from "@/components/common/FormMessage";
-import { AuthContext } from "../auth/AuthWrapper";
-import Image from "next/image";
-import { pfpWithPreview } from "@/lib/utils/profileImages";
+import TextareaAutosize from 'react-textarea-autosize';
+import FormMessage from '@/components/common/FormMessage';
+import { AuthContext } from '../auth/AuthWrapper';
+import Image from 'next/image';
+import { pfpWithPreview } from '@/lib/utils/profileImages';
 
-import EmojiPicker, { EmojiClickData, Theme } from "emoji-picker-react";
-import { faFaceSmileBeam } from "@fortawesome/free-regular-svg-icons";
-import useClickOutside from "@/hooks/useClickOutside";
-import { ThemeContext } from "@/components/layout/ThemeWrapper";
-import { motion } from "framer-motion";
-import { CommentContext } from "./CommentProvider";
+import EmojiPicker, { EmojiClickData, Theme } from 'emoji-picker-react';
+import { faFaceSmileBeam } from '@fortawesome/free-regular-svg-icons';
+import useClickOutside from '@/hooks/useClickOutside';
+import { ThemeContext } from '@/components/layout/ThemeWrapper';
+import { motion } from 'framer-motion';
+import { CommentContext } from './CommentProvider';
 
 type CommentFormInputs = {
   comment: string;
-}
+};
 
-export default function CommentForm({
-  pictureId,
-}: {
-  pictureId: number;
-}) {
+export default function CommentForm({ pictureId }: { pictureId: number }) {
   const { user } = useContext(AuthContext);
   const commentFormContext = useContext(CommentContext);
   const { themeState } = useContext(ThemeContext);
   const queryClient = useQueryClient();
 
-  const { 
-    register, 
-    handleSubmit, 
-    reset, 
-    setValue, 
-    getValues, 
-    setError, 
-    formState: { isSubmitting, errors } 
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    getValues,
+    setError,
+    formState: { isSubmitting, errors },
   } = useForm<CommentFormInputs>();
 
   const onSubmit = async (data: CommentFormInputs) => {
@@ -54,14 +47,18 @@ export default function CommentForm({
       const payload: CommentPayload = {
         comment: data.comment,
         pictureId,
-        editId: commentFormContext.editId ? Number(commentFormContext.editId) : undefined,
-        replyId: commentFormContext.replyTo?.id ? Number(commentFormContext.replyTo?.id) : undefined,
+        editId: commentFormContext.editId
+          ? Number(commentFormContext.editId)
+          : undefined,
+        replyId: commentFormContext.replyTo?.id
+          ? Number(commentFormContext.replyTo?.id)
+          : undefined,
       };
 
       const response = await createEditComment(payload);
 
       if (!response.success) {
-        setError("root", { type: "server", message: response.message });
+        setError('root', { type: 'server', message: response.message });
         return;
       }
 
@@ -72,18 +69,17 @@ export default function CommentForm({
         commentFormContext.setAddedReply(createdComment);
       } else {
         // For top-level comments (new or edited), invalidate the comments query
-        queryClient.invalidateQueries({ 
-          queryKey: ['comments', pictureId] 
+        queryClient.invalidateQueries({
+          queryKey: ['comments', pictureId],
         });
       }
 
       reset();
-      commentFormContext.setEditText("");
+      commentFormContext.setEditText('');
       commentFormContext.setEditId(null);
       commentFormContext.setReplyTo(null);
-
     } catch (err) {
-      setError("root", { type: "server", message: "Failed to submit" });
+      setError('root', { type: 'server', message: 'Failed to submit' });
       console.log(err);
     }
   };
@@ -96,16 +92,17 @@ export default function CommentForm({
     if (!textarea) return;
 
     const { selectionStart, selectionEnd } = textarea;
-    const comment = getValues("comment") || "";
+    const comment = getValues('comment') || '';
     const newText =
       comment.slice(0, selectionStart) +
       emojiObject.emoji +
       comment.slice(selectionEnd);
 
-    setValue("comment", newText, { shouldValidate: true, shouldDirty: true });
+    setValue('comment', newText, { shouldValidate: true, shouldDirty: true });
 
     setTimeout(() => {
-      textarea.selectionStart = textarea.selectionEnd = selectionStart + emojiObject.emoji.length;
+      textarea.selectionStart = textarea.selectionEnd =
+        selectionStart + emojiObject.emoji.length;
       textarea.focus();
     }, 0);
   };
@@ -118,7 +115,9 @@ export default function CommentForm({
   );
 
   useEffect(() => {
-    reset({ comment: commentFormContext.editId ? commentFormContext.editText : "" });
+    reset({
+      comment: commentFormContext.editId ? commentFormContext.editText : '',
+    });
   }, [commentFormContext.editId, commentFormContext.editText, reset]);
 
   return (
@@ -130,8 +129,8 @@ export default function CommentForm({
             <div className="relative w-5 h-5 rounded-full inline-block align-middle">
               <Image
                 {...pfpWithPreview(
-                  user?.pfp || "",
-                  user?.pfp_preview_hash || "",
+                  user?.pfp || '',
+                  user?.pfp_preview_hash || '',
                 )}
                 fill
                 alt="profile picture"
@@ -149,7 +148,7 @@ export default function CommentForm({
                 onClick={() => commentFormContext.setReplyTo(null)}
                 className="text-sp-blue-400 font-bold"
               >
-                Replying to {commentFormContext.replyTo.user_username}{" "}
+                Replying to {commentFormContext.replyTo.user_username}{' '}
                 <FontAwesomeIcon icon={faXmark} />
               </button>
             </div>
@@ -160,7 +159,7 @@ export default function CommentForm({
                 type="button"
                 onClick={() => {
                   commentFormContext.setEditId(null);
-                  commentFormContext.setEditText("");
+                  commentFormContext.setEditText('');
                 }}
                 className="text-sp-gray-500 dark:text-sp-gray-400"
               >
@@ -171,10 +170,10 @@ export default function CommentForm({
         </div>
         <div className="relative bg-sp-gray-100 dark:bg-sp-gray-800 flex flex-row items-start mt-3 rounded-xl outline-hidden border border-sp-gray-200 dark:border-sp-gray-600">
           <TextareaAutosize
-            {...register("comment", { required: "Comment cannot be empty" })}
+            {...register('comment', { required: 'Comment cannot be empty' })}
             name="comment"
             ref={(el) => {
-              register("comment").ref(el);
+              register('comment').ref(el);
               textareaRef.current = el;
             }}
             className="bg-transparent grow min-w-0 pl-4 pr-8 py-3.5 rounded-xl resize-none outline-hidden min-h-14"
@@ -199,7 +198,7 @@ export default function CommentForm({
             >
               <EmojiPicker
                 onEmojiClick={handleEmojiClick}
-                theme={themeState == "dark" ? Theme.DARK : Theme.LIGHT}
+                theme={themeState == 'dark' ? Theme.DARK : Theme.LIGHT}
                 width={300}
               />
             </motion.div>

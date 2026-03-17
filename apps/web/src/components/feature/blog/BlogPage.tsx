@@ -1,19 +1,19 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import Link from "next/link";
-import { PartialPost } from "@/app/types/data/blog";
-import { useEffect, useState } from "react";
-import SkeletonElement from "@/components/common/SkeletonElement";
-import { LabelDiv } from "@/components/common/Label";
-import axios from "axios";
+import Image from 'next/image';
+import Link from 'next/link';
+import { PartialPost } from '@/app/types/data/blog';
+import { useEffect, useState } from 'react';
+import SkeletonElement from '@/components/common/SkeletonElement';
+import { LabelDiv } from '@/components/common/Label';
+import axios from 'axios';
 
 const BlogPost = () => {
   const [articles, setArticles] = useState<PartialPost[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const fetchArticles = async () => {
-      const response = await axios.get("/api/v1/blog");
+      const response = await axios.get('/api/v1/blog');
       setArticles(response.data);
       setLoading(false);
     };
@@ -47,10 +47,10 @@ const BlogPost = () => {
         </div>
       ) : (
         <div>
-          <Link href={"/blog/" + articles[0].slug}>
+          <Link href={'/blog/' + articles[0].slug}>
             <div
               className="mt-10 relative rounded-xl overflow-hidden max-h-[55vh] mx-auto"
-              style={{ aspectRatio: "1.91/1" }}
+              style={{ aspectRatio: '1.91/1' }}
             >
               <Image
                 src={articles[0].image_url}
@@ -61,16 +61,20 @@ const BlogPost = () => {
             </div>
             <h1 className="mt-6 md:mt-8">{articles[0].title}</h1>
             <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
-              {new Date(articles[0].created_at).toLocaleString("en-gb", {
-                month: "long",
-              })}{" "}
-              {new Date(articles[0].created_at).toLocaleString("de-de", {
-                day: "2-digit",
+              {new Date(articles[0].created_at).toLocaleString('en-gb', {
+                month: 'long',
+              })}{' '}
+              {new Date(articles[0].created_at).toLocaleString('de-de', {
+                day: '2-digit',
               })}
               , {new Date(articles[0].created_at).getFullYear()}
             </span>
             {articles[0].categories.map((category) => (
-              <LabelDiv key={"article-top-" + category.name} text={category.display_name} className="mt-2" />
+              <LabelDiv
+                key={'article-top-' + category.name}
+                text={category.display_name}
+                className="mt-2"
+              />
             ))}
           </Link>
           <div className="mt-10 md:mt-16 mx-0 grid grid-cols-2 xl:grid-cols-3 gap-4 md:gap-10">
@@ -78,12 +82,12 @@ const BlogPost = () => {
               return (
                 <div key={article.uuid}>
                   <Link
-                    href={"/blog/" + article.slug}
+                    href={'/blog/' + article.slug}
                     className="flex flex-col"
                   >
                     <div
                       className="relative rounded-xl overflow-hidden shrink-0"
-                      style={{ aspectRatio: "1.91/1" }}
+                      style={{ aspectRatio: '1.91/1' }}
                     >
                       <Image src={article.image_url} alt={article.title} fill />
                     </div>
@@ -94,21 +98,25 @@ const BlogPost = () => {
                         </h2>
                         <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
                           {new Date(article.created_at).toLocaleString(
-                            "en-gb",
+                            'en-gb',
                             {
-                              month: "long",
+                              month: 'long',
                             },
-                          )}{" "}
+                          )}{' '}
                           {new Date(article.created_at).toLocaleString(
-                            "de-de",
+                            'de-de',
                             {
-                              day: "2-digit",
+                              day: '2-digit',
                             },
                           )}
                           , {new Date(article.created_at).getFullYear()}
                         </span>
                         {article.categories.map((category) => (
-                          <LabelDiv key={`article-${index}-${category.name}`} text={category.display_name} className="mt-2" />
+                          <LabelDiv
+                            key={`article-${index}-${category.name}`}
+                            text={category.display_name}
+                            className="mt-2"
+                          />
                         ))}
                       </div>
                     </div>

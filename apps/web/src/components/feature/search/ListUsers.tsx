@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import axios from "axios";
-import { Fragment, useEffect, useState } from "react";
-import { UserCard } from "./UserCard";
-import SkeletonElement from "@/components/common/SkeletonElement";
+import axios from 'axios';
+import { Fragment, useEffect, useState } from 'react';
+import { UserCard } from './UserCard';
+import SkeletonElement from '@/components/common/SkeletonElement';
 
 const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
   const [userResult, setUserResult] = useState<
@@ -49,7 +49,10 @@ const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
       {q &&
         !userResult &&
         Array.from({ length: limit || 20 }).map((_, index) => (
-          <SkeletonElement key={`user-skelethon-${index}`} className="h-40 xl:h-[320px]" />
+          <SkeletonElement
+            key={`user-skelethon-${index}`}
+            className="h-40 xl:h-[320px]"
+          />
         ))}
     </div>
   );

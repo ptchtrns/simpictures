@@ -1,4 +1,4 @@
-import Jimp from "jimp";
+import Jimp from 'jimp';
 
 const getAccentColor = async (imageBuffer: Buffer): Promise<string | null> => {
   try {
@@ -30,7 +30,7 @@ const getAccentColor = async (imageBuffer: Buffer): Promise<string | null> => {
 
     return hexColor;
   } catch (error) {
-    console.error("Error extracting accent color:", error);
+    console.error('Error extracting accent color:', error);
     return null;
   }
 };

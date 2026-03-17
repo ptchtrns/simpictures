@@ -1,18 +1,18 @@
-import { pfpWithPreview } from "@/lib/utils/profileImages";
-import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
-import Image from "next/image";
-import Link from "next/link";
-import { readingTime } from "reading-time-estimator";
-import { Button } from "@/components/common/Button";
-import SocialMedia from "@/components/layout/SocialMedia";
-import { PartialPost, Post } from "@/app/types/data/blog";
-import fetchBlogPost from "@/lib/blog/fetchBlogPost";
-import { notFound } from "next/navigation";
-import fetchBlogPosts from "@/lib/blog/fetchBlogPosts";
-import { MDXRemote, MDXRemoteOptions } from "next-mdx-remote-client/rsc";
-import { CustomMDXComponents } from "@/components/feature/mdx/CustomMDXComponents";
-import rehypeSlug from "rehype-slug";
-import { LabelDiv } from "@/components/common/Label";
+import { pfpWithPreview } from '@/lib/utils/profileImages';
+import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
+import Image from 'next/image';
+import Link from 'next/link';
+import { readingTime } from 'reading-time-estimator';
+import { Button } from '@/components/common/Button';
+import SocialMedia from '@/components/layout/SocialMedia';
+import { PartialPost, Post } from '@/app/types/data/blog';
+import fetchBlogPost from '@/lib/blog/fetchBlogPost';
+import { notFound } from 'next/navigation';
+import fetchBlogPosts from '@/lib/blog/fetchBlogPosts';
+import { MDXRemote, MDXRemoteOptions } from 'next-mdx-remote-client/rsc';
+import { CustomMDXComponents } from '@/components/feature/mdx/CustomMDXComponents';
+import rehypeSlug from 'rehype-slug';
+import { LabelDiv } from '@/components/common/Label';
 
 export async function generateMetadata({
   params,
@@ -31,13 +31,13 @@ export async function generateMetadata({
       images: [
         {
           url: article.image_url,
-          type: "image/jpeg",
+          type: 'image/jpeg',
           width: 1200,
           height: 630,
         },
       ],
       card: `${article.title} - SimPictures Blog`,
-      siteName: "SimPictures",
+      siteName: 'SimPictures',
     },
   };
 }
@@ -47,7 +47,7 @@ export default async function Page({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-    const article: Post | null = await fetchBlogPost((await params).slug);
+  const article: Post | null = await fetchBlogPost((await params).slug);
   if (!article) return notFound();
   const time = readingTime(article.content, { wordsPerMinute: 200 });
   const options: MDXRemoteOptions = {
@@ -60,7 +60,7 @@ export default async function Page({
       <div className="mt-6">
         <div
           className="relative rounded-lg overflow-hidden max-h-[55vh] mx-auto"
-          style={{ aspectRatio: "1.91/1" }}
+          style={{ aspectRatio: '1.91/1' }}
         >
           <Image
             src={article.image_url}
@@ -72,9 +72,7 @@ export default async function Page({
         <div className="flex flex-col md:flex-row mt-4 align-top">
           <div className="w-48 xl:w-64 shrink-0 block">
             <Link
-              href={
-                "/member/" + article.author_username
-              }
+              href={'/member/' + article.author_username}
               className="inline-block"
             >
               <div className="size-14 md:size-20 mt-6 md:mt-16 relative rounded-full overflow-hidden">
@@ -83,7 +81,7 @@ export default async function Page({
                     article.author_pfp,
                     article.author_pfp_preview_hash,
                   )}
-                  alt={article.author_username + " profile picture"}
+                  alt={article.author_username + ' profile picture'}
                   fill
                 />
               </div>
@@ -92,11 +90,11 @@ export default async function Page({
                   by {article.author_username}
                 </span>
                 <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
-                  {new Date(article.created_at).toLocaleString("en-gb", {
-                    month: "long",
-                  })}{" "}
-                  {new Date(article.created_at).toLocaleString("de-de", {
-                    day: "2-digit",
+                  {new Date(article.created_at).toLocaleString('en-gb', {
+                    month: 'long',
+                  })}{' '}
+                  {new Date(article.created_at).toLocaleString('de-de', {
+                    day: '2-digit',
                   })}
                   , {new Date(article.created_at).getFullYear()}
                 </span>
@@ -105,7 +103,9 @@ export default async function Page({
           </div>
           <div className="grow min-w-0">
             <h1 className="mt-6 md:mt-8">{article.title}</h1>
-            <span className="text-sp-gray-500 dark:text-sp-gray-400 mt-3 block">{time.text}</span>
+            <span className="text-sp-gray-500 dark:text-sp-gray-400 mt-3 block">
+              {time.text}
+            </span>
             <article>
               <MDXRemote
                 source={article.content}
@@ -113,9 +113,15 @@ export default async function Page({
                 options={options}
               />
             </article>
-            <span className="block text-sp-gray-500 dark:text-sp-gray-400">Tags:</span>
+            <span className="block text-sp-gray-500 dark:text-sp-gray-400">
+              Tags:
+            </span>
             {article.categories.map((category) => (
-              <LabelDiv key={`article-${category.name}`} text={category.display_name} className="mt-2" />
+              <LabelDiv
+                key={`article-${category.name}`}
+                text={category.display_name}
+                className="mt-2"
+              />
             ))}
             <h5 className="mt-6 mb-2 text-sp-gray-500 dark:text-sp-gray-400">
               Follow SimPictures on:
@@ -124,7 +130,7 @@ export default async function Page({
           </div>
         </div>
         <Link
-          href={"/"}
+          href={'/'}
           className="bg-linear-to-l dark:bg-linear-to-r from-sp-blue-600 via-sp-blue-300 to-sp-blue-100 p-8 mt-8 block rounded-xl"
         >
           <h2 className="font-extrabold">Discover SimPictures</h2>
@@ -151,10 +157,10 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
         {articles.map((article: PartialPost, index) => {
           return (
             <div key={article.uuid}>
-              <Link href={"/blog/" + article.slug} className="block">
+              <Link href={'/blog/' + article.slug} className="block">
                 <div
                   className="w-full relative rounded-lg overflow-hidden shrink-0"
-                  style={{ aspectRatio: "1.91/1" }}
+                  style={{ aspectRatio: '1.91/1' }}
                 >
                   <Image src={article.image_url} fill alt={article.summary} />
                 </div>
@@ -162,16 +168,20 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
                   <div className="grow">
                     <h2 className="font-extrabold">{article.title}</h2>
                     <span className="block mt-2 text-sm text-sp-gray-500 dark:text-sp-gray-400">
-                      {new Date(article.created_at).toLocaleString("en-gb", {
-                        month: "long",
-                      })}{" "}
-                      {new Date(article.created_at).toLocaleString("de-de", {
-                        day: "2-digit",
+                      {new Date(article.created_at).toLocaleString('en-gb', {
+                        month: 'long',
+                      })}{' '}
+                      {new Date(article.created_at).toLocaleString('de-de', {
+                        day: '2-digit',
                       })}
                       , {new Date(article.created_at).getFullYear()}
                     </span>
                     {article.categories.map((category) => (
-                      <LabelDiv key={`article-${index}-${category.name}`} text={category.display_name} className="mt-2" />
+                      <LabelDiv
+                        key={`article-${index}-${category.name}`}
+                        text={category.display_name}
+                        className="mt-2"
+                      />
                     ))}
                   </div>
                 </div>

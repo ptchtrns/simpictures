@@ -1,42 +1,45 @@
-"use server";
+'use server';
 
-import sharp from "sharp";
-import getDistanceBetweenAirports from "../../../../lib/services/distance";
-import { encode } from "blurhash";
-import { z } from "zod";
-import pgConnect from "@/lib/db/pgConnect";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import handleValidationError from "@/lib/utils/handleValidationError";
-import { analyzeImageForModeration } from "@/lib/imageProcessing/rekognitionControl";
-import { headers } from "next/headers";
-import { requestInfo } from "@/lib/services/requestInfo";
-import getAccentColor from "@/lib/imageProcessing/getAccentColor";
-import discordLogger from "@/lib/services/discordLogger";
-import axios from "axios";
-import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
-import { s3Delete, s3Get, s3Upload } from "@/lib/imageProcessing/s3Operations";
-import locationTypes from "@/constants/locationTypes";
-import { getRatioInfo } from "@/constants/imageSizes";
-import { Area } from "react-easy-crop";
-import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
+import sharp from 'sharp';
+import getDistanceBetweenAirports from '../../../../lib/services/distance';
+import { encode } from 'blurhash';
+import { z } from 'zod';
+import pgConnect from '@/lib/db/pgConnect';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import handleValidationError from '@/lib/utils/handleValidationError';
+import { analyzeImageForModeration } from '@/lib/imageProcessing/rekognitionControl';
+import { headers } from 'next/headers';
+import { requestInfo } from '@/lib/services/requestInfo';
+import getAccentColor from '@/lib/imageProcessing/getAccentColor';
+import discordLogger from '@/lib/services/discordLogger';
+import axios from 'axios';
+import {
+  createErrorResponse,
+  createResponse,
+} from '@/lib/utils/createResponse';
+import { s3Delete, s3Get, s3Upload } from '@/lib/imageProcessing/s3Operations';
+import locationTypes from '@/constants/locationTypes';
+import { getRatioInfo } from '@/constants/imageSizes';
+import { Area } from 'react-easy-crop';
+import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
 
 const allowedFields = [
-  "image",
-  "flightsim",
-  "aircraftReg",
-  "airline",
-  "departure",
-  "arrival",
-  "aircraft",
-  "flightNumber",
-  "callsign",
-  "blockTime",
-  "locationType",
-  "locationAirport",
-  "customLocation",
-  "addons",
-  "description",
-  "license",
+  'image',
+  'flightsim',
+  'aircraftReg',
+  'airline',
+  'departure',
+  'arrival',
+  'aircraft',
+  'flightNumber',
+  'callsign',
+  'blockTime',
+  'locationType',
+  'locationAirport',
+  'customLocation',
+  'addons',
+  'description',
+  'license',
 ] as const; // preserves string literal types
 
 export type UploadPicturePayload = {
@@ -55,10 +58,10 @@ export type UploadPicturePayload = {
   customLocation?: string;
   addons: (string | number)[];
   description: string;
-  license: "CC BY-ND 4.0" | "All Rights Reserved";
+  license: 'CC BY-ND 4.0' | 'All Rights Reserved';
   crop: Area;
   ratio: number;
-}
+};
 
 export async function uploadPicture(payload: UploadPicturePayload) {
   const {
@@ -87,7 +90,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
   const client = await pgConnect();
 
   if (!sessionUserIsActive(user)) {
-    return createErrorResponse("Not enough permissions for this action.");
+    return createErrorResponse('Not enough permissions for this action.');
   }
 
   const { current, limit } = (
@@ -109,107 +112,119 @@ export async function uploadPicture(payload: UploadPicturePayload) {
   ).rows[0];
 
   if (current >= limit) {
-    await s3Delete("simpictures-temp", imageUuid);
-    return createErrorResponse("Submission limit exceeded");
+    await s3Delete('simpictures-temp', imageUuid);
+    return createErrorResponse('Submission limit exceeded');
   }
 
   try {
-    const Data = z.object({
-      imageUuid: z.uuid(),
-      flightsim: z.number(),
-      aircraft: z.union([
-        z
-          .string()
-          .min(2, {
-            message: "Aircraft should be at least two characters long",
-          })
-          .max(100, {
-            message: "Aircraft must be 100 or less characters long",
-          }),
-        z.number(),
-      ]),
-      aircraftReg: z.string().max(10, {
-        message:
-          "Aircraft registration number must be 10 or less characters long",
-      }),
-      airline: z.union([
-        z
-          .string()
-          .min(2, { message: "Airline should be at least two characters long" })
-          .max(100, { message: "Airline must be 100 or less characters long" })
-          .optional(),
-        z.number(),
-      ]),
-      departure: z.number().optional(),
-      arrival: z.number().optional(),
-      flightNumber: z.string().max(8, {
-        message: "Flight number must be 8 or less characters long",
-      }),
-      callsign: z
-        .string()
-        .max(10, { message: "Callsign must be 10 or less characters long" }),
-      blockTime: z.string().regex(/^[0-9]{4}$/, {
-        message: "Block time must be exactly 4 digits long (0-9)",
-      }),
-      locationType: z.enum(
-        locationTypes.map(item => item.value),
-        { message: "Location type is incorrect" },
-      ),
-      locationAirport: z.number().nullish(),
-      customLocation: z
-        .string()
-        .max(100, { message: "Location must be 100 or less characters long" })
-        .nullish(),
-      addons: z.array(
-        z.union([
+    const Data = z
+      .object({
+        imageUuid: z.uuid(),
+        flightsim: z.number(),
+        aircraft: z.union([
           z
             .string()
-            .min(2, { message: "Addon name must be 2 or more characters long" })
+            .min(2, {
+              message: 'Aircraft should be at least two characters long',
+            })
             .max(100, {
-              message: "Addon name must be 100 or less characters long",
+              message: 'Aircraft must be 100 or less characters long',
             }),
           z.number(),
         ]),
-      ),
-      description: z.string().max(1000, {
-        message: "Description must be 1000 or less characters long",
-      }),
-      license: z.enum(["All Rights Reserved", "CC BY-ND 4.0"], {
-        message: "Please choose a license",
-      }),
-    }).superRefine((data, ctx) => {
-      if (data.locationType === "cruise") {
-        if (data.customLocation == null) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Custom location is required",
-            path: ["customLocation"],
-          });
+        aircraftReg: z.string().max(10, {
+          message:
+            'Aircraft registration number must be 10 or less characters long',
+        }),
+        airline: z.union([
+          z
+            .string()
+            .min(2, {
+              message: 'Airline should be at least two characters long',
+            })
+            .max(100, {
+              message: 'Airline must be 100 or less characters long',
+            })
+            .optional(),
+          z.number(),
+        ]),
+        departure: z.number().optional(),
+        arrival: z.number().optional(),
+        flightNumber: z.string().max(8, {
+          message: 'Flight number must be 8 or less characters long',
+        }),
+        callsign: z
+          .string()
+          .max(10, { message: 'Callsign must be 10 or less characters long' }),
+        blockTime: z.string().regex(/^[0-9]{4}$/, {
+          message: 'Block time must be exactly 4 digits long (0-9)',
+        }),
+        locationType: z.enum(
+          locationTypes.map((item) => item.value),
+          { message: 'Location type is incorrect' },
+        ),
+        locationAirport: z.number().nullish(),
+        customLocation: z
+          .string()
+          .max(100, { message: 'Location must be 100 or less characters long' })
+          .nullish(),
+        addons: z.array(
+          z.union([
+            z
+              .string()
+              .min(2, {
+                message: 'Addon name must be 2 or more characters long',
+              })
+              .max(100, {
+                message: 'Addon name must be 100 or less characters long',
+              }),
+            z.number(),
+          ]),
+        ),
+        description: z.string().max(1000, {
+          message: 'Description must be 1000 or less characters long',
+        }),
+        license: z.enum(['All Rights Reserved', 'CC BY-ND 4.0'], {
+          message: 'Please choose a license',
+        }),
+      })
+      .superRefine((data, ctx) => {
+        if (data.locationType === 'cruise') {
+          if (data.customLocation == null) {
+            ctx.addIssue({
+              code: 'custom',
+              message: 'Custom location is required',
+              path: ['customLocation'],
+            });
+          }
+        } else {
+          if (data.locationAirport == null) {
+            ctx.addIssue({
+              code: 'custom',
+              message: 'Location airport is required',
+              path: ['locationAirport'],
+            });
+          }
         }
-      } else {
-        if (data.locationAirport == null) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Location airport is required",
-            path: ["locationAirport"],
-          });
-        }
-      }
 
-      if ((data.departure && !data.arrival) || (!data.departure && data.arrival)) {
-        const message = "Both departure and arrival must be provided together or neither should be present.";
-        ctx.addIssue({
-          code: "custom",
-          message,
-          path: ["departure"],
-        });
-        ctx.addIssue({
-          code: "custom",
-          message,
-          path: ["arrival"],
-        });
-      }
-    });
+        if (
+          (data.departure && !data.arrival) ||
+          (!data.departure && data.arrival)
+        ) {
+          const message =
+            'Both departure and arrival must be provided together or neither should be present.';
+          ctx.addIssue({
+            code: 'custom',
+            message,
+            path: ['departure'],
+          });
+          ctx.addIssue({
+            code: 'custom',
+            message,
+            path: ['arrival'],
+          });
+        }
+      });
 
     const validation = Data.safeParse({
       imageUuid: imageUuid,
@@ -230,9 +245,12 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       license: license,
     });
 
-    if(!validation.success) {
-      await s3Delete("simpictures-temp", imageUuid);
-      const { root, fieldErrors } = handleValidationError(validation.error, allowedFields);
+    if (!validation.success) {
+      await s3Delete('simpictures-temp', imageUuid);
+      const { root, fieldErrors } = handleValidationError(
+        validation.error,
+        allowedFields,
+      );
       return createErrorResponse(root, fieldErrors);
     }
 
@@ -241,7 +259,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         ? await getDistanceBetweenAirports(departure, arrival)
         : 0;
 
-    const { buffer, s3Object } = await s3Get("simpictures-temp", imageUuid);
+    const { buffer, s3Object } = await s3Get('simpictures-temp', imageUuid);
 
     const file = new File([new Uint8Array(buffer)], imageUuid, {
       type: s3Object.ContentType,
@@ -256,12 +274,20 @@ export async function uploadPicture(payload: UploadPicturePayload) {
           y: z.number().nonnegative(),
         })
         .refine(
-          crop => [64 / 27, 16 / 9, 16 / 10, 3 / 2].some(r => Math.abs(crop.width / crop.height - r) < 0.01),
-          { message: "Crop ratio is not allowed." }
+          (crop) =>
+            [64 / 27, 16 / 9, 16 / 10, 3 / 2].some(
+              (r) => Math.abs(crop.width / crop.height - r) < 0.01,
+            ),
+          { message: 'Crop ratio is not allowed.' },
         ),
-      ratio: z.number().refine(
-          value => [64 / 27, 16 / 9, 16 / 10, 3 / 2].some(r => Math.abs(r - value) < 0.01),
-          { message: "Ratio must be one of the allowed formats." }
+      ratio: z
+        .number()
+        .refine(
+          (value) =>
+            [64 / 27, 16 / 9, 16 / 10, 3 / 2].some(
+              (r) => Math.abs(r - value) < 0.01,
+            ),
+          { message: 'Ratio must be one of the allowed formats.' },
         ),
       image: z
         .any()
@@ -271,8 +297,8 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         )
         .refine(
           (file: File) =>
-            ["image/jpeg", "image/jpg", "image/png"].includes(file?.type),
-          "Only .jpg, .jpeg and .png formats are supported.",
+            ['image/jpeg', 'image/jpg', 'image/png'].includes(file?.type),
+          'Only .jpg, .jpeg and .png formats are supported.',
         )
         .refine(async (file: File) => {
           const arrayBuffer = await file.arrayBuffer();
@@ -291,7 +317,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
           );
 
           return isJpeg || isPng;
-        }, "The file does not match the expected image format."),
+        }, 'The file does not match the expected image format.'),
     });
 
     const validateFile = await ImageData.safeParseAsync({
@@ -300,10 +326,10 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       image: file,
     });
 
-    if(!validateFile.success) {
-      await s3Delete("simpictures-temp", imageUuid);
+    if (!validateFile.success) {
+      await s3Delete('simpictures-temp', imageUuid);
       const message =
-        validateFile.error.issues[0]?.message ?? "Error uploading picture.";
+        validateFile.error.issues[0]?.message ?? 'Error uploading picture.';
       return createErrorResponse(message);
     }
 
@@ -326,7 +352,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     const watermarkProportion = 0.1; // 10% of the image width
 
     if (!watermark.width || !watermark.height) {
-      throw new Error("Watermark image dimensions could not be determined.");
+      throw new Error('Watermark image dimensions could not be determined.');
     }
 
     // Calculate the new size for the watermark
@@ -351,8 +377,12 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         width: crop.width,
         height: crop.height,
       })
-      .resize({ width: ratioInfo.sizes.full.width, height: ratioInfo.sizes.full.height, fit: "cover" })
-      .composite([{ input: resizedWatermark, gravity: "southeast" }])
+      .resize({
+        width: ratioInfo.sizes.full.width,
+        height: ratioInfo.sizes.full.height,
+        fit: 'cover',
+      })
+      .composite([{ input: resizedWatermark, gravity: 'southeast' }])
       .jpeg({ quality: 100 }); // convert to jpg
 
     // Create fileBufferForHash and fileBufferFullPicture in parallel
@@ -362,13 +392,13 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         .resize({
           width: ratioInfo.sizes.full.width / 4,
           height: ratioInfo.sizes.full.height / 4,
-          fit: "cover",
+          fit: 'cover',
         })
         .raw()
         .ensureAlpha()
         .toBuffer(),
       processedImage.toBuffer(),
-      s3Delete("simpictures-temp", imageUuid),
+      s3Delete('simpictures-temp', imageUuid),
     ]);
 
     const inappropriateDetected = await analyzeImageForModeration(
@@ -383,7 +413,9 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     ).rows[0].rekognition_ignore;
 
     if (!rekognitionIgnore && inappropriateDetected) {
-      return createErrorResponse("Picture upload error, please contact support.");
+      return createErrorResponse(
+        'Picture upload error, please contact support.',
+      );
     }
 
     const accentColor = await getAccentColor(fileBufferFullPicture);
@@ -400,7 +432,12 @@ export async function uploadPicture(payload: UploadPicturePayload) {
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [s3Result, queryResult] = await Promise.all([
-      s3Upload("simpictures-media", `${imageUuid}.jpg`, fileBufferFullPicture, "image/jpeg"), // add to simpictures-media
+      s3Upload(
+        'simpictures-media',
+        `${imageUuid}.jpg`,
+        fileBufferFullPicture,
+        'image/jpeg',
+      ), // add to simpictures-media
       client.query(
         `
         INSERT INTO pictures (
@@ -436,16 +473,16 @@ export async function uploadPicture(payload: UploadPicturePayload) {
           user.id,
           ratioInfo.ratio,
           blurHash,
-          license === "CC BY-ND 4.0",
+          license === 'CC BY-ND 4.0',
           flightsim,
           callsign,
           customLocation,
           locationAirport,
           locationType,
-          typeof airline === "number" ? airline : null,
-          typeof airline === "string" ? airline : null,
-          typeof aircraft === "number" ? aircraft : null,
-          typeof aircraft === "string" ? aircraft : null,
+          typeof airline === 'number' ? airline : null,
+          typeof airline === 'string' ? airline : null,
+          typeof aircraft === 'number' ? aircraft : null,
+          typeof aircraft === 'string' ? aircraft : null,
           aircraftReg,
           blockTime,
           distance,
@@ -462,45 +499,45 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     ]);
 
     for (const addon of addons) {
-      if (typeof addon === "string")
+      if (typeof addon === 'string')
         await client.query(
           `INSERT INTO addons_pictures_relations (picture_id, addon_string) VALUES ($1, $2)`,
-          [queryResult.rows[0]["id"], addon],
+          [queryResult.rows[0]['id'], addon],
         );
-      if (typeof addon === "number")
+      if (typeof addon === 'number')
         await client.query(
           `INSERT INTO addons_pictures_relations (picture_id, addon_id) VALUES ($1, $2)`,
-          [queryResult.rows[0]["id"], addon],
+          [queryResult.rows[0]['id'], addon],
         );
     }
 
     await discordLogger(
-      "New submission",
-      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a [picture](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${queryResult.rows[0]["preview_uuid"]})`,
+      'New submission',
+      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a [picture](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${queryResult.rows[0]['preview_uuid']})`,
     );
 
     // Add submission to queue channel in discord
     await axios
       .post(
-        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${queryResult.rows[0]["id"]}`,
+        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${queryResult.rows[0]['id']}`,
         null,
         {
           headers: {
-            "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+            'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY,
           },
         },
       )
       .then((response) => {
-        console.log("Success:", response.data);
+        console.log('Success:', response.data);
       })
       .catch((error) => {
-        console.error("Error:", error);
+        console.error('Error:', error);
       });
 
-    return createResponse({ previewUuid: queryResult.rows[0]["preview_uuid"] });
+    return createResponse({ previewUuid: queryResult.rows[0]['preview_uuid'] });
   } catch (err: unknown) {
-    await s3Delete("simpictures-temp", imageUuid);
+    await s3Delete('simpictures-temp', imageUuid);
     console.log(err);
-    return createErrorResponse("Unexpected error occured.")
+    return createErrorResponse('Unexpected error occured.');
   }
 }

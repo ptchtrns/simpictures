@@ -1,5 +1,5 @@
-import axios from "axios";
-import "server-only";
+import axios from 'axios';
+import 'server-only';
 
 const discordLogger = async (title: string, message: string) => {
   await axios
@@ -8,20 +8,20 @@ const discordLogger = async (title: string, message: string) => {
       {
         title,
         message,
-        environment: process.env.NODE_ENV ?? "unknown",
+        environment: process.env.NODE_ENV ?? 'unknown',
       },
       {
         headers: {
-          "Content-Type": "application/json",
-          "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+          'Content-Type': 'application/json',
+          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY,
         },
       },
     )
     .then((response) => {
-      console.log("Success:", response.data);
+      console.log('Success:', response.data);
     })
     .catch((error) => {
-      console.error("Error:", error);
+      console.error('Error:', error);
     });
 };
 

@@ -1,4 +1,4 @@
-import SkeletonElement from "@/components/common/SkeletonElement"
+import SkeletonElement from '@/components/common/SkeletonElement';
 
 export default function CommentSkeleton() {
   return (

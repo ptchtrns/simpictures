@@ -1,9 +1,9 @@
-"use client"
+'use client';
 
-import { PictureModal } from "@/components/feature/picture/PictureModal";
+import { PictureModal } from '@/components/feature/picture/PictureModal';
 
 const Page = () => {
-    return <PictureModal />;
-}
+  return <PictureModal />;
+};
 
 export default Page;

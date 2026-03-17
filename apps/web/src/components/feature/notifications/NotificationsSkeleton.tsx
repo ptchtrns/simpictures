@@ -1,5 +1,5 @@
-import BlockElement from "@/components/common/BlockElement"
-import SkeletonElement from "@/components/common/SkeletonElement"
+import BlockElement from '@/components/common/BlockElement';
+import SkeletonElement from '@/components/common/SkeletonElement';
 
 export const NotificationsSkeleton = () => {
   return (
@@ -11,7 +11,7 @@ export const NotificationsSkeleton = () => {
       <div className="flex flex-col gap-4">
         {Array.from({ length: 10 }).map((_, count) => (
           <BlockElement
-            key={"notification-page-skelethon-" + count}
+            key={'notification-page-skelethon-' + count}
             className="flex gap-4 items-center"
           >
             <SkeletonElement className="w-35 h-21.25" />
@@ -23,5 +23,5 @@ export const NotificationsSkeleton = () => {
         ))}
       </div>
     </div>
-  )
-}
+  );
+};

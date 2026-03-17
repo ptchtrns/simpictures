@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
-import fetchBlogPost from "../../../../../lib/blog/fetchBlogPost";
+import { NextRequest, NextResponse } from 'next/server';
+import fetchBlogPost from '../../../../../lib/blog/fetchBlogPost';
 
 export async function GET(
   req: NextRequest,

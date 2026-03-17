@@ -1,11 +1,11 @@
-import SimPicturesLogo from "@/components/layout/Logo";
-import SocialMedia from "@/components/layout/SocialMedia";
-import Link from "next/link";
-import { Suspense } from "react";
+import SimPicturesLogo from '@/components/layout/Logo';
+import SocialMedia from '@/components/layout/SocialMedia';
+import Link from 'next/link';
+import { Suspense } from 'react';
 
 async function getCurrentYear() {
-  'use cache'
-  return new Date().getFullYear()
+  'use cache';
+  return new Date().getFullYear();
 }
 
 export default function Footer() {
@@ -55,9 +55,9 @@ export default function Footer() {
             </p>
           </Suspense>
           <p className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
-            by{" "}
+            by{' '}
             <Link
-              href={"https://www.ptchtrns.com/"}
+              href={'https://www.ptchtrns.com/'}
               target="_blank"
               rel="noopener noreferrer"
             >

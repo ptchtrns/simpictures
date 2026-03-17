@@ -1,14 +1,10 @@
-import type { Metadata } from "next";
-import SettingsLayout from "@/components/feature/settings/SettingsLayout";
+import type { Metadata } from 'next';
+import SettingsLayout from '@/components/feature/settings/SettingsLayout';
 
 export const metadata: Metadata = {
-  title: "Settings",
+  title: 'Settings',
 };
 
-export default function Layout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return <SettingsLayout>{children}</SettingsLayout>;
 }

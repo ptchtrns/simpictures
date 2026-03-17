@@ -1,6 +1,6 @@
-import "server-only";
+import 'server-only';
 
-import { Pool, PoolClient } from "pg";
+import { Pool, PoolClient } from 'pg';
 
 // Use a global variable to maintain the cached connection
 declare global {
@@ -12,7 +12,7 @@ const POSTGRESQL_URI = process.env.SUPABASE!;
 
 if (!POSTGRESQL_URI) {
   throw new Error(
-    "Please define the SUPABASE environment variable inside .env.local",
+    'Please define the SUPABASE environment variable inside .env.local',
   );
 }
 

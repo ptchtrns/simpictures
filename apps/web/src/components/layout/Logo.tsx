@@ -1,4 +1,4 @@
-import { SVGProps } from "react"
+import { SVGProps } from 'react';
 
 const SimPicturesLogo = (props: SVGProps<SVGSVGElement>) => (
   <svg
@@ -25,5 +25,5 @@ const SimPicturesLogo = (props: SVGProps<SVGSVGElement>) => (
       </clipPath>
     </defs>
   </svg>
-)
+);
 export default SimPicturesLogo;

@@ -1,75 +1,67 @@
-"use client";
+'use client';
 
-import {
-  ChangeEvent,
-  FocusEventHandler,
-  ForwardedRef,
-  useState,
-} from "react";
+import { ChangeEvent, FocusEventHandler, ForwardedRef, useState } from 'react';
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import FormMessage from "./FormMessage";
-import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { twMerge } from "tailwind-merge";
-import clsx from "clsx";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import FormMessage from './FormMessage';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { twMerge } from 'tailwind-merge';
+import clsx from 'clsx';
 
-const Input = 
-(
-  {
-    icon,
-    className,
-    type,
-    placeholder,
-    id,
-    name,
-    maxLength,
-    defaultValue,
-    value,
-    onChange,
-    autoComplete,
-    required,
-    disabled,
-    message,
-    onFocus,
-    onBlur,
-    label,
-    withCount = false,
-    onKeyDown,
-    inputMode,
-    ref,
-  }: {
-    icon: IconDefinition;
-    className?: string;
-    type: string;
-    placeholder: string;
-    id: string;
-    name?: string;
-    maxLength?: number;
-    defaultValue?: string;
-    value?: string;
-    onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
-    autoComplete?: string;
-    required?: boolean;
-    disabled?: boolean;
-    message?: string;
-    onFocus?: FocusEventHandler<HTMLInputElement>;
-    onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
-    label?: string;
-    withCount?: boolean;
-    onKeyDown?: React.KeyboardEventHandler;
-    inputMode?:
-      | "search"
-      | "email"
-      | "tel"
-      | "text"
-      | "url"
-      | "none"
-      | "numeric"
-      | "decimal"
-      | undefined;
-    ref?: ForwardedRef<HTMLInputElement>
-  }
-) => {
+const Input = ({
+  icon,
+  className,
+  type,
+  placeholder,
+  id,
+  name,
+  maxLength,
+  defaultValue,
+  value,
+  onChange,
+  autoComplete,
+  required,
+  disabled,
+  message,
+  onFocus,
+  onBlur,
+  label,
+  withCount = false,
+  onKeyDown,
+  inputMode,
+  ref,
+}: {
+  icon: IconDefinition;
+  className?: string;
+  type: string;
+  placeholder: string;
+  id: string;
+  name?: string;
+  maxLength?: number;
+  defaultValue?: string;
+  value?: string;
+  onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
+  autoComplete?: string;
+  required?: boolean;
+  disabled?: boolean;
+  message?: string;
+  onFocus?: FocusEventHandler<HTMLInputElement>;
+  onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
+  label?: string;
+  withCount?: boolean;
+  onKeyDown?: React.KeyboardEventHandler;
+  inputMode?:
+    | 'search'
+    | 'email'
+    | 'tel'
+    | 'text'
+    | 'url'
+    | 'none'
+    | 'numeric'
+    | 'decimal'
+    | undefined;
+  ref?: ForwardedRef<HTMLInputElement>;
+}) => {
   const [inputValue, setInputValue] = useState(defaultValue);
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -101,13 +93,13 @@ const Input =
             ref={ref}
             className={twMerge(
               clsx(
-                "pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border",
-                "bg-sp-gray-100 dark:bg-sp-gray-800",
-                "border-sp-gray-200 dark:border-sp-gray-600",
-                "focus:border-sp-gray-300 dark:focus:border-sp-gray-400",
-                message && "border-sp-red-600! focus:border-sp-red-400!",
-                className
-              )
+                'pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border',
+                'bg-sp-gray-100 dark:bg-sp-gray-800',
+                'border-sp-gray-200 dark:border-sp-gray-600',
+                'focus:border-sp-gray-300 dark:focus:border-sp-gray-400',
+                message && 'border-sp-red-600! focus:border-sp-red-400!',
+                className,
+              ),
             )}
             type={type}
             placeholder={placeholder}
@@ -138,6 +130,6 @@ const Input =
   );
 };
 
-Input.displayName = "Input";
+Input.displayName = 'Input';
 
 export default Input;

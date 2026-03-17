@@ -2,8 +2,8 @@ name: db-backup
 
 on:
   schedule:
-    - cron: "0 8,20 * * *" # every 8 AM and 8 PM UTC
-  workflow_dispatch:       # manual trigger
+    - cron: '0 8,20 * * *' # every 8 AM and 8 PM UTC
+  workflow_dispatch: # manual trigger
 
 jobs:
   pg-dump-upload:

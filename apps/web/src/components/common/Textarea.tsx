@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { ChangeEvent, Ref } from "react";
+import { ChangeEvent, Ref } from 'react';
 
-import { useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import FormMessage from "./FormMessage";
-import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { twMerge } from "tailwind-merge";
-import clsx from "clsx";
+import { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import FormMessage from './FormMessage';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { twMerge } from 'tailwind-merge';
+import clsx from 'clsx';
 
 export default function Textarea({
   icon,
@@ -73,15 +73,15 @@ export default function Textarea({
         <textarea
           className={twMerge(
             clsx(
-              "pl-10 pr-3 py-1.75 w-full min-h-18 overflow-auto rounded-xl outline-hidden",
-              "border border-sp-gray-200 dark:border-sp-gray-600",
-              "focus:border-sp-gray-300 dark:focus:border-sp-gray-400",
-              "bg-sp-gray-100 dark:bg-sp-gray-800",
-              "dark:text-sp-gray-100",
+              'pl-10 pr-3 py-1.75 w-full min-h-18 overflow-auto rounded-xl outline-hidden',
+              'border border-sp-gray-200 dark:border-sp-gray-600',
+              'focus:border-sp-gray-300 dark:focus:border-sp-gray-400',
+              'bg-sp-gray-100 dark:bg-sp-gray-800',
+              'dark:text-sp-gray-100',
               message &&
-                "border-sp-red-400! hover:border-sp-red-400! focus:border-sp-red-400!",
-              className
-            )
+                'border-sp-red-400! hover:border-sp-red-400! focus:border-sp-red-400!',
+              className,
+            ),
           )}
           placeholder={placeholder}
           rows={rows}

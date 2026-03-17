@@ -1,12 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from 'next/server';
 
-import pgConnect from "@/lib/db/pgConnect";
+import pgConnect from '@/lib/db/pgConnect';
 
 export async function GET(req: NextRequest) {
   try {
     const searchParams = req.nextUrl.searchParams;
-    const q = searchParams.get("q");
-    const limit = Number(searchParams.get("limit")) || 10;
+    const q = searchParams.get('q');
+    const limit = Number(searchParams.get('limit')) || 10;
     if (!q) return NextResponse.json([]);
     const client = await pgConnect();
     const res = await client.query(
@@ -21,9 +21,9 @@ export async function GET(req: NextRequest) {
     );
     return NextResponse.json(res.rows);
   } catch (error) {
-    console.error("Error fetching comments:", error);
+    console.error('Error fetching comments:', error);
     return NextResponse.json(
-      { error: "Error fetching comments" },
+      { error: 'Error fetching comments' },
       { status: 500 },
     );
   }

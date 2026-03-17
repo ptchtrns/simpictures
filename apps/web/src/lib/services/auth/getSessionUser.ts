@@ -1,8 +1,8 @@
-"server-only";
+'server-only';
 
-import { cookies } from "next/headers";
-import pgConnect from "@/lib/db/pgConnect";
-import SessionUser from "@/types/SessionUser";
+import { cookies } from 'next/headers';
+import pgConnect from '@/lib/db/pgConnect';
+import SessionUser from '@/types/SessionUser';
 
 // Function to filter object properties
 function filterAuthCheck<T extends SessionUser>(obj: T): SessionUser {
@@ -28,7 +28,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   try {
     const client = await pgConnect();
     const cookieStore = await cookies();
-    const userSessionCookie = cookieStore.get("session")?.value;
+    const userSessionCookie = cookieStore.get('session')?.value;
 
     // if there is no session cookie and the page requires authorizaion, redirect to denied
     if (!userSessionCookie) return null;
@@ -56,22 +56,22 @@ export async function getSessionUser(): Promise<SessionUser | null> {
           JOIN users ON users.id = sessions.user_id
           WHERE sessions.uuid = $1
           `,
-          [userSessionCookie]
+          [userSessionCookie],
         )
       ).rows[0];
       if (!activeSession) {
-        cookieStore.delete("session");
+        cookieStore.delete('session');
         return null;
       }
     } catch (error) {
-      console.log("Check auth " + error);
-      cookieStore.delete("session");
+      console.log('Check auth ' + error);
+      cookieStore.delete('session');
       return null;
     }
 
     return filterAuthCheck(activeSession);
   } catch (e) {
-    console.log("Failed to check auth: " + e);
+    console.log('Failed to check auth: ' + e);
     return null;
   }
 }

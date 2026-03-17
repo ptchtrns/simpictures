@@ -1,5 +1,5 @@
-import { PlaceholderValue } from "next/dist/shared/lib/get-img-props";
-import { blurHashToDataURL } from "./pixelsToBase64";
+import { PlaceholderValue } from 'next/dist/shared/lib/get-img-props';
+import { blurHashToDataURL } from './pixelsToBase64';
 
 export function isBannerColor(input: string) {
   const hexColorPattern = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$/;
@@ -32,8 +32,8 @@ export function banner(banner: string) {
  */
 export function pfpUrl(pfp: string | null) {
   return pfp
-    ? "https://d857qi8ux23to.cloudfront.net/" + pfp + ".jpg"
-    : "https://d857qi8ux23to.cloudfront.net/default.jpg";
+    ? 'https://d857qi8ux23to.cloudfront.net/' + pfp + '.jpg'
+    : 'https://d857qi8ux23to.cloudfront.net/default.jpg';
 }
 
 export function pfpWithPreview(
@@ -42,7 +42,9 @@ export function pfpWithPreview(
 ): { src: string; placeholder?: PlaceholderValue; blurDataURL?: string } {
   return {
     src: pfpUrl(pfp),
-    placeholder: "blur",
-    blurDataURL: blurHashToDataURL(previewHash ?? "U6Op*|t700%MxuRjayxu00ay~qayayxuofIU"),
+    placeholder: 'blur',
+    blurDataURL: blurHashToDataURL(
+      previewHash ?? 'U6Op*|t700%MxuRjayxu00ay~qayayxuofIU',
+    ),
   };
 }

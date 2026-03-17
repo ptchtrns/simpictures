@@ -2,18 +2,18 @@
  * This is the page for general settings
  */
 
-import { redirect } from "next/navigation";
+import { redirect } from 'next/navigation';
 
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import { getUserData } from "@/app/api/v1/member/getUserData";
-import BlockElement from "@/components/common/BlockElement";
-import ProfileForm from "@/components/feature/settings/profile/ProfileForm";
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getUserData } from '@/app/api/v1/member/getUserData';
+import BlockElement from '@/components/common/BlockElement';
+import ProfileForm from '@/components/feature/settings/profile/ProfileForm';
 
 export default async function Page() {
   const user = await getSessionUser();
-  if (!user) redirect("/auth/");
+  if (!user) redirect('/auth/');
   const userObject = await getUserData({ id: user.id });
-  if (!userObject) redirect("/auth/");
+  if (!userObject) redirect('/auth/');
 
   return (
     <BlockElement className="px-6 py-4 w-full">

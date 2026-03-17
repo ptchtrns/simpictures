@@ -1,11 +1,13 @@
-import { requestPresignedUrl } from "@/app/actions/user/requestPresignedUrl";
+import { requestPresignedUrl } from '@/app/actions/user/requestPresignedUrl';
 
 // Only for frontend.
 // Uploads an image file to S3 using a presigned URL.
 // Returns the UUID of the uploaded image or throws an error.
 const uploadImageToS3 = async (file: File, errorMessage: string) => {
-  const presignedUrlResponse = await requestPresignedUrl({ imageMimeType: file.type });
-  
+  const presignedUrlResponse = await requestPresignedUrl({
+    imageMimeType: file.type,
+  });
+
   if (!presignedUrlResponse.success || !presignedUrlResponse.data) {
     throw new Error(errorMessage);
   }
@@ -14,15 +16,15 @@ const uploadImageToS3 = async (file: File, errorMessage: string) => {
   Object.entries(presignedUrlResponse.data.fields).forEach(([key, value]) => {
     formData.append(key, value);
   });
-  formData.append("file", file);
+  formData.append('file', file);
 
   const upload = await fetch(presignedUrlResponse.data.presignedUrl, {
-    method: "POST",
+    method: 'POST',
     body: formData,
   });
-  
+
   if (!upload.ok) throw new Error(errorMessage);
-  
+
   return presignedUrlResponse.data.uuid;
 };
 

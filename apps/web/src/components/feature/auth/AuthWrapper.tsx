@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import SessionUser from "@/types/SessionUser";
-import axios from "axios";
+import SessionUser from '@/types/SessionUser';
+import axios from 'axios';
 import {
   createContext,
   Dispatch,
@@ -9,7 +9,7 @@ import {
   SetStateAction,
   useEffect,
   useState,
-} from "react";
+} from 'react';
 
 export const AuthContext = createContext<{
   user: SessionUser | null | undefined;
@@ -24,10 +24,10 @@ const AuthWrapper = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const user = await axios.get("/api/v1/me");
+        const user = await axios.get('/api/v1/me');
         setUser(user.data);
       } catch (error) {
-        console.error("Error fetching user", error);
+        console.error('Error fetching user', error);
       }
     };
 

@@ -1,15 +1,18 @@
-"use server";
+'use server';
 
-import { z } from "zod";
-import pgConnect from "@/lib/db/pgConnect";
-import { pgComment } from "@/app/types/data/pgComment";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import sendNotification from "@/lib/services/notificationService";
-import { ApiResponse } from "@/app/types/response";
-import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
-import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
-import { pfpUrl } from "@/lib/utils/profileImages";
-import discordLogger from "@/lib/services/discordLogger";
+import { z } from 'zod';
+import pgConnect from '@/lib/db/pgConnect';
+import { pgComment } from '@/app/types/data/pgComment';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import sendNotification from '@/lib/services/notificationService';
+import { ApiResponse } from '@/app/types/response';
+import {
+  createErrorResponse,
+  createResponse,
+} from '@/lib/utils/createResponse';
+import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
+import { pfpUrl } from '@/lib/utils/profileImages';
+import discordLogger from '@/lib/services/discordLogger';
 
 export type CommentPayload = {
   comment: string;
@@ -19,7 +22,7 @@ export type CommentPayload = {
 };
 
 export default async function createEditComment(
-  payload: CommentPayload
+  payload: CommentPayload,
 ): Promise<ApiResponse<pgComment | null>> {
   const { comment, pictureId, replyId, editId } = payload;
 
@@ -27,14 +30,14 @@ export default async function createEditComment(
   const user = await getSessionUser();
 
   if (!sessionUserIsActive(user)) {
-    return createErrorResponse("Not enough permissions for this action.");
+    return createErrorResponse('Not enough permissions for this action.');
   }
 
   const Data = z.object({
     comment: z
       .string()
-      .min(2, { message: "Comment should be at least two characters long" })
-      .max(500, { message: "Comment must be 500 or less characters long" }),
+      .min(2, { message: 'Comment should be at least two characters long' })
+      .max(500, { message: 'Comment must be 500 or less characters long' }),
     pictureId: z.number(),
     replyId: z.number().optional(), // not always required
     editId: z.number().optional(), // not always required
@@ -46,9 +49,15 @@ export default async function createEditComment(
     replyId: replyId, // not always required
     editId: editId, // not always required
   });
-  
+
   if (!result.success) {
-    return createErrorResponse(result.error.issues.map(issue => {return issue.path + " " + issue.message}).join(", "))
+    return createErrorResponse(
+      result.error.issues
+        .map((issue) => {
+          return issue.path + ' ' + issue.message;
+        })
+        .join(', '),
+    );
   }
 
   try {
@@ -65,9 +74,9 @@ export default async function createEditComment(
        `,
           [user.id, editId],
         )
-      ).rows[0]["exists"];
+      ).rows[0]['exists'];
       if (!checkUserRights) {
-        return createErrorResponse("Unauthorized to edit this comment");
+        return createErrorResponse('Unauthorized to edit this comment');
       }
       newComment = (
         await client.query(
@@ -94,10 +103,10 @@ export default async function createEditComment(
         )
       ).rows[0];
       await discordLogger(
-        "Comment edited",
-        `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) edited a [comment](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId})`
+        'Comment edited',
+        `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) edited a [comment](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId})`,
       );
-      return createResponse(newComment, "Successfully edited the comment")
+      return createResponse(newComment, 'Successfully edited the comment');
     } else {
       const startOfDay = new Date();
       startOfDay.setHours(0, 0, 0, 0);
@@ -112,10 +121,10 @@ export default async function createEditComment(
         `,
           [user.id, startOfDay],
         )
-      ).rows[0]["count"];
+      ).rows[0]['count'];
 
       if (count >= 10) {
-        return createErrorResponse("Please try again later");
+        return createErrorResponse('Please try again later');
       }
 
       const replyToCheck = replyId
@@ -128,11 +137,13 @@ export default async function createEditComment(
         `,
               [replyId],
             )
-          ).rows[0]["count"] != 0
+          ).rows[0]['count'] != 0
         : true;
 
       if (!replyToCheck) {
-        return createErrorResponse("Comment you are trying to reply to doesn't exist");
+        return createErrorResponse(
+          "Comment you are trying to reply to doesn't exist",
+        );
       }
 
       const picture = (
@@ -191,13 +202,13 @@ export default async function createEditComment(
             replyId,
           ])
         ).rows[0];
-      
+
       if (replyId && reply) {
         // This is a reply — notify the comment author (skip self-notifications)
         if (reply.user_id !== user.id) {
           await sendNotification({
             userId: reply.user_id,
-            codename: "reply",
+            codename: 'reply',
             instance: newComment?.id ?? 0,
             data: {
               panel: {
@@ -220,7 +231,7 @@ export default async function createEditComment(
         if (picture.user_id !== user.id) {
           await sendNotification({
             userId: picture.user_id,
-            codename: "comment",
+            codename: 'comment',
             instance: newComment?.id ?? 0,
             data: {
               panel: {
@@ -240,13 +251,13 @@ export default async function createEditComment(
         }
       }
       await discordLogger(
-        "Comment created",
-        `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) wrote a [comment](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId})`
+        'Comment created',
+        `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) wrote a [comment](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId})`,
       );
-      return createResponse(newComment, "Successfully created a comment")
+      return createResponse(newComment, 'Successfully created a comment');
     }
   } catch (e) {
     console.log(e);
-    return createErrorResponse("Error creating a new comment");
+    return createErrorResponse('Error creating a new comment');
   }
 }

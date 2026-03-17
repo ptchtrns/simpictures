@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { faBars } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { ReactNode, useEffect, useState } from "react";
+import { faBars } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { ReactNode, useEffect, useState } from 'react';
 
 const MenuViewList = ({
   children,
@@ -26,10 +26,10 @@ const MenuViewList = ({
 
     // Run on mount and when window is resized
     updateScrollWidth();
-    window.addEventListener("resize", updateScrollWidth);
+    window.addEventListener('resize', updateScrollWidth);
 
     // Cleanup the event listener on unmount
-    return () => window.removeEventListener("resize", updateScrollWidth);
+    return () => window.removeEventListener('resize', updateScrollWidth);
   }, [currentPage]);
 
   return (
@@ -42,7 +42,7 @@ const MenuViewList = ({
         &nbsp;&nbsp;&nbsp;{currentPage}
       </button>
       <div
-        className={`${menuOpen ? "block" : "hidden lg:block"} lg:fixed w-64 shrink-0 lg:pl-0 lg:pr-6 pb-6 lg:mt-12`}
+        className={`${menuOpen ? 'block' : 'hidden lg:block'} lg:fixed w-64 shrink-0 lg:pl-0 lg:pr-6 pb-6 lg:mt-12`}
       >
         {children}
       </div>

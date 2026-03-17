@@ -1,9 +1,9 @@
-import "server-only";
+import 'server-only';
 
-import { v4 as uuidv4 } from "uuid";
-import { cookies, headers } from "next/headers";
-import pgConnect from "@/lib/db/pgConnect";
-import { requestInfo } from "../requestInfo";
+import { v4 as uuidv4 } from 'uuid';
+import { cookies, headers } from 'next/headers';
+import pgConnect from '@/lib/db/pgConnect';
+import { requestInfo } from '../requestInfo';
 
 export async function createNewSession(userId: number, platform: string) {
   const client = await pgConnect();
@@ -25,12 +25,12 @@ export async function createNewSession(userId: number, platform: string) {
     const cookieStore = await cookies();
 
     cookieStore.set({
-      name: "session",
+      name: 'session',
       value: newUuid,
       httpOnly: true,
-      path: "/",
+      path: '/',
       secure: true,
-      sameSite: "strict",
+      sameSite: 'strict',
       expires: new Date(Date.now() + 60 * 60 * 24 * 30 * 1000),
     });
   } catch (error) {

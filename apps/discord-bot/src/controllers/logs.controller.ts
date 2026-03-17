@@ -1,14 +1,14 @@
-import { Request, Response } from "express";
-import { EmbedBuilder } from "discord.js";
-import { discordBot } from "../bot/discord-bot.service";
-import { DiscordLogDto } from "../models/dto";
-import { config } from "../config";
+import { Request, Response } from 'express';
+import { EmbedBuilder } from 'discord.js';
+import { discordBot } from '../bot/discord-bot.service';
+import { DiscordLogDto } from '../models/dto';
+import { config } from '../config';
 
 export async function postLog(req: Request, res: Response): Promise<void> {
   const body = req.body as DiscordLogDto;
 
   if (!body?.title || !body?.message) {
-    res.status(400).json({ error: "Missing title or message" });
+    res.status(400).json({ error: 'Missing title or message' });
     return;
   }
 

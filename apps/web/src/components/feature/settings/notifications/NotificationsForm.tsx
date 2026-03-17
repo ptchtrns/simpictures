@@ -1,28 +1,28 @@
-"use client";
+'use client';
 
-import FormMessage from "@/components/common/FormMessage";
-import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
-import Select from "@/components/common/Select";
+import FormMessage from '@/components/common/FormMessage';
+import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
+import Select from '@/components/common/Select';
 import {
   NotificationOptions,
   NotificationOptionSetting,
-} from "@/types/Notification";
-import axios from "axios";
-import { ChangeEvent, useEffect, useState } from "react";
+} from '@/types/Notification';
+import axios from 'axios';
+import { ChangeEvent, useEffect, useState } from 'react';
 
 const NotificationsForm = () => {
   const [notificationOptions, setNotificationOptions] =
     useState<NotificationOptions | null>(null);
-  const [formMessage, setFormMessage] = useState("");
+  const [formMessage, setFormMessage] = useState('');
 
   useEffect(() => {
     const fetch = async () => {
       try {
-        const res = await axios.get("/api/v1/settings/notifications");
+        const res = await axios.get('/api/v1/settings/notifications');
         setNotificationOptions(res.data as NotificationOptions);
       } catch (err) {
         setFormMessage(
-          "Failed to load notification settings. Please try again later.",
+          'Failed to load notification settings. Please try again later.',
         );
         console.log(err);
       }
@@ -37,7 +37,7 @@ const NotificationsForm = () => {
     if (!newNotificationOptions) return;
 
     try {
-      await axios.post("/api/v1/settings/notifications", {
+      await axios.post('/api/v1/settings/notifications', {
         submission_accepted: newNotificationOptions.submission_accepted,
         submission_rejected: newNotificationOptions.submission_rejected,
         picture_highlighted: newNotificationOptions.picture_highlighted,
@@ -48,9 +48,9 @@ const NotificationsForm = () => {
       });
 
       // Optional: clear message or show success
-      setFormMessage("");
+      setFormMessage('');
     } catch (err) {
-      setFormMessage("Failed to update settings. Please try again.");
+      setFormMessage('Failed to update settings. Please try again.');
       console.log(err);
     }
   };
@@ -75,13 +75,13 @@ const NotificationsForm = () => {
   return (
     <div className="flex flex-col gap-4 mt-4 mb-2">
       {[
-        ["submission_accepted", "Submission accepted"],
-        ["submission_rejected", "Submission rejected"],
-        ["picture_highlighted", "Picture highlighted"],
-        ["comments", "Comments on your pictures"],
-        ["picture_likes", "Likes on your pictures"],
-        ["comment_likes", "Likes on your comments"],
-        ["replies", "Replies to your comments"],
+        ['submission_accepted', 'Submission accepted'],
+        ['submission_rejected', 'Submission rejected'],
+        ['picture_highlighted', 'Picture highlighted'],
+        ['comments', 'Comments on your pictures'],
+        ['picture_likes', 'Likes on your pictures'],
+        ['comment_likes', 'Likes on your comments'],
+        ['replies', 'Replies to your comments'],
       ].map(([field, label]) => (
         <div key={field}>
           <label className="flex flex-row items-center gap-3">
@@ -89,9 +89,7 @@ const NotificationsForm = () => {
               name={field}
               id={field}
               className="inline-block w-32 shrink-0"
-              onChange={createSelectHandler(
-                field as keyof NotificationOptions,
-              )}
+              onChange={createSelectHandler(field as keyof NotificationOptions)}
               defaultValue={
                 notificationOptions?.[field as keyof NotificationOptions]
               }

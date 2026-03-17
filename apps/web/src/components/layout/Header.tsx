@@ -1,17 +1,11 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import Image from "next/image";
-import {
-  Suspense,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { signOut } from "@/app/actions/auth/signOut";
+import Link from 'next/link';
+import Image from 'next/image';
+import { Suspense, useContext, useEffect, useRef, useState } from 'react';
+import { signOut } from '@/app/actions/auth/signOut';
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faRightFromBracket,
   faGear,
@@ -24,35 +18,33 @@ import {
   faCircleHalfStroke,
   faLightbulb,
   faEye,
-} from "@fortawesome/free-solid-svg-icons";
-import { faBell as faRegularBell } from "@fortawesome/free-regular-svg-icons";
+} from '@fortawesome/free-solid-svg-icons';
+import { faBell as faRegularBell } from '@fortawesome/free-regular-svg-icons';
 import {
   RoundedButton,
   RoundedButtonLink,
-} from "@/components/common/RoundedButton";
+} from '@/components/common/RoundedButton';
 import {
   StyledDropwdownMenu,
   StyledDropdownMenuLinkOption,
   StyledDropdownMenuButtonOption,
-} from "@/components/common/Dropdown";
+} from '@/components/common/Dropdown';
 
-import SearchBar from "./SearchBar";
-import { pfpWithPreview } from "@/lib/utils/profileImages";
-import {
-  Button,
-} from "@/components/common/Button";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import useClickOutside from "@/hooks/useClickOutside";
-import { ThemeContext } from "@/components/layout/ThemeWrapper";
-import { displayDate } from "@/lib/utils/displayDate";
-import { NotificationContext } from "../feature/notifications/NotificationWrapper";
-import { AuthContext } from "../feature/auth/AuthWrapper";
-import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
-import { NotificationImage } from "@/components/feature/notifications/NotificationsPage";
-import axios from "axios";
-import { Notification } from "@/types/Notification";
-import { GlobalLoadingContext } from "./GlobalLoadingWrapper";
-import SimPicturesLogo from "@/components/layout/Logo";
+import SearchBar from './SearchBar';
+import { pfpWithPreview } from '@/lib/utils/profileImages';
+import { Button } from '@/components/common/Button';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import useClickOutside from '@/hooks/useClickOutside';
+import { ThemeContext } from '@/components/layout/ThemeWrapper';
+import { displayDate } from '@/lib/utils/displayDate';
+import { NotificationContext } from '../feature/notifications/NotificationWrapper';
+import { AuthContext } from '../feature/auth/AuthWrapper';
+import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
+import { NotificationImage } from '@/components/feature/notifications/NotificationsPage';
+import axios from 'axios';
+import { Notification } from '@/types/Notification';
+import { GlobalLoadingContext } from './GlobalLoadingWrapper';
+import SimPicturesLogo from '@/components/layout/Logo';
 
 /* 
 This component contains header displayed on desktop
@@ -72,17 +64,18 @@ export default function Header() {
     [notificationMenuButtonRef, notificationMenuRef],
   );
   const [inputValue, setInputValue] = useState<string>(
-    (searchParams.get("q") as string) || "",
+    (searchParams.get('q') as string) || '',
   );
   const [menu, setMenu] = useState<boolean>(false);
   const pathname = usePathname();
   const [themeMenu, setThemeMenu] = useState(false);
   const { notifications, setNotifications, notificationCount } =
-  useContext(NotificationContext);
-  const { themeState, setThemeState, expandHeaderHeight } = useContext(ThemeContext);
+    useContext(NotificationContext);
+  const { themeState, setThemeState, expandHeaderHeight } =
+    useContext(ThemeContext);
   const { user } = useContext(AuthContext);
   const [notificationsReadPending, setNotificationsReadPending] =
-  useState(false);
+    useState(false);
   useClickOutside(() => {
     setShowUserMenu(false);
     setThemeMenu(false);
@@ -131,10 +124,10 @@ export default function Header() {
 
     handleResize();
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener('resize', handleResize);
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener('resize', handleResize);
     };
   }, []);
 
@@ -149,7 +142,7 @@ export default function Header() {
   return (
     <>
       <header
-        className={`w-full hidden md:block py-2.25 fixed top-0 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 x-10 z-15 px-1.5 sm:px-12 xl:px-48 2xl:px-56 ${expandHeaderHeight ? "h-27.5" : ""}`}
+        className={`w-full hidden md:block py-2.25 fixed top-0 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 x-10 z-15 px-1.5 sm:px-12 xl:px-48 2xl:px-56 ${expandHeaderHeight ? 'h-27.5' : ''}`}
       >
         {expandHeaderHeight && (
           <div className="fixed left-0 right-0 top-14.5 border-b border-sp-gray-200 dark:border-sp-gray-600" />
@@ -163,7 +156,7 @@ export default function Header() {
               <SimPicturesLogo />
             </Link>
             <span className="text-sp-gray-500 dark:text-sp-gray-400 text-[8px] ml-1 whitespace-nowrap">
-              {process.env.NEXT_PUBLIC_APP_VERSION ?? ""}
+              {process.env.NEXT_PUBLIC_APP_VERSION ?? ''}
             </span>
           </div>
           <div className={`hidden md:block absolute sm:relative ml-6`}>
@@ -201,8 +194,8 @@ export default function Header() {
                   className="ml-3"
                   onClick={(e) => {
                     e.preventDefault();
-                    if (pathname.startsWith("/upload")) location.reload();
-                    else router.push("/upload");
+                    if (pathname.startsWith('/upload')) location.reload();
+                    else router.push('/upload');
                   }}
                 />
                 <div
@@ -270,12 +263,12 @@ export default function Header() {
         )}
       </header>
       <div
-        className={`fixed right-12 xl:right-48 2xl:right-standard z-20 ${user && notificationsMenu ? "hidden md:block animate-fade-in-down" : "hidden"}`}
-        style={{ top: "8px" }}
+        className={`fixed right-12 xl:right-48 2xl:right-standard z-20 ${user && notificationsMenu ? 'hidden md:block animate-fade-in-down' : 'hidden'}`}
+        style={{ top: '8px' }}
         ref={notificationMenuRef}
       >
         <div
-          className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl overflow-hidden top-16 right-0 h-96 overflow-y-scroll [&::-webkit-scrollbar]:bg-transparent [&::-webkit-scrollbar]:rounded-xl [&::-webkit-scrollbar]:w-1.5 [&::-webkit-thumb]:bg-sp-gray-300 dark:[&::-webkit-thumb]:bg-sp-gray-500 [&::-webkit-thumb]:rounded-xl ${notifications && notifications.length != 0 && "bg-linear-to-t from-black/5 to-20% to-transparent"}`}
+          className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl overflow-hidden top-16 right-0 h-96 overflow-y-scroll [&::-webkit-scrollbar]:bg-transparent [&::-webkit-scrollbar]:rounded-xl [&::-webkit-scrollbar]:w-1.5 [&::-webkit-thumb]:bg-sp-gray-300 dark:[&::-webkit-thumb]:bg-sp-gray-500 [&::-webkit-thumb]:rounded-xl ${notifications && notifications.length != 0 && 'bg-linear-to-t from-black/5 to-20% to-transparent'}`}
         >
           <div className="mx-4 my-3 flex items-center gap-2">
             <div className="grow">
@@ -306,9 +299,11 @@ export default function Header() {
             />
           </div>
           <div
-            className={`flex flex-col gap-4 my-4 ${!notifications || (notifications.length === 0 && "items-center mt-28")}`}
+            className={`flex flex-col gap-4 my-4 ${!notifications || (notifications.length === 0 && 'items-center mt-28')}`}
           >
-            {!notifications && <LoadingAnimationCircle size="sm" className="mt-28" />}
+            {!notifications && (
+              <LoadingAnimationCircle size="sm" className="mt-28" />
+            )}
             {notifications && notifications.length === 0 && (
               <>
                 <FontAwesomeIcon
@@ -325,7 +320,7 @@ export default function Header() {
                 <Link
                   href={notification.link}
                   className="mx-4 flex gap-4 items-center"
-                  key={notification.id + "-" + index}
+                  key={notification.id + '-' + index}
                   onClick={async (e) => {
                     e.preventDefault();
                     setNotificationsMenu(false);
@@ -342,7 +337,7 @@ export default function Header() {
                   )}
                   <div className="text-sm grow">
                     <span
-                      className={`block ${!notification.seen && "font-bold"}`}
+                      className={`block ${!notification.seen && 'font-bold'}`}
                     >
                       {notification.content}
                     </span>
@@ -350,7 +345,9 @@ export default function Header() {
                       {displayDate(new Date(notification.created_at))}
                     </span>
                   </div>
-                  {!notification.seen && <div className="inline-block bg-sp-blue-400 w-2 h-2 rounded-full mr-2 border-box shrink-0"></div>} 
+                  {!notification.seen && (
+                    <div className="inline-block bg-sp-blue-400 w-2 h-2 rounded-full mr-2 border-box shrink-0"></div>
+                  )}
                 </Link>
               ))}
           </div>
@@ -359,7 +356,7 @@ export default function Header() {
       {user && (
         <div
           className="hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-20"
-          style={{ top: "8px" }}
+          style={{ top: '8px' }}
         >
           <div className="relative mt-14 z-20">
             <StyledDropwdownMenu
@@ -370,7 +367,7 @@ export default function Header() {
               {!themeMenu && (
                 <>
                   <Link
-                    href={"/member/" + user.username}
+                    href={'/member/' + user.username}
                     onClick={() => setShowUserMenu(false)}
                     className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-left"
                   >
@@ -394,21 +391,21 @@ export default function Header() {
                     setShowMenu={setShowUserMenu}
                     href="/settings/profile"
                     icon={faGear}
-                    text={"Settings"}
+                    text={'Settings'}
                   />
                   <StyledDropdownMenuButtonOption
                     showMenu={showUserMenu}
                     onClick={() => setThemeMenu(true)}
                     icon={faMoon}
-                    text={"Theme"}
+                    text={'Theme'}
                   />
-                  {user.status === "moderator" && (
+                  {user.status === 'moderator' && (
                     <StyledDropdownMenuLinkOption
                       showMenu={showUserMenu}
                       setShowMenu={setShowUserMenu}
                       href="/moderation"
                       icon={faHammer}
-                      text={"Moderation"}
+                      text={'Moderation'}
                     />
                   )}
                   <StyledDropdownMenuButtonOption
@@ -416,7 +413,7 @@ export default function Header() {
                     setShowMenu={setShowUserMenu}
                     onClick={signOutWrapper}
                     icon={faRightFromBracket}
-                    text={"Sign out"}
+                    text={'Sign out'}
                   />
                 </>
               )}
@@ -426,28 +423,28 @@ export default function Header() {
                     showMenu={showUserMenu}
                     onClick={() => setThemeMenu(false)}
                     icon={faChevronLeft}
-                    text={"Back"}
+                    text={'Back'}
                   />
                   <StyledDropdownMenuButtonOption
                     showMenu={showUserMenu}
                     onClick={() => setThemeState(null)}
                     icon={faCircleHalfStroke}
-                    text={"System preference"}
-                    className={`${themeState === null && "text-sp-blue-600!"}`}
+                    text={'System preference'}
+                    className={`${themeState === null && 'text-sp-blue-600!'}`}
                   />
                   <StyledDropdownMenuButtonOption
                     showMenu={showUserMenu}
-                    onClick={() => setThemeState("light")}
+                    onClick={() => setThemeState('light')}
                     icon={faLightbulb}
-                    text={"Light"}
-                    className={`${themeState === "light" && "text-sp-blue-600!"}`}
+                    text={'Light'}
+                    className={`${themeState === 'light' && 'text-sp-blue-600!'}`}
                   />
                   <StyledDropdownMenuButtonOption
                     showMenu={showUserMenu}
-                    onClick={() => setThemeState("dark")}
+                    onClick={() => setThemeState('dark')}
                     icon={faMoon}
-                    text={"Dark"}
-                    className={`${themeState === "dark" && "text-sp-blue-600!"}`}
+                    text={'Dark'}
+                    className={`${themeState === 'dark' && 'text-sp-blue-600!'}`}
                   />
                 </>
               )}

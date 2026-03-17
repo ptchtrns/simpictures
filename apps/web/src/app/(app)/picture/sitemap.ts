@@ -1,5 +1,5 @@
-import pgConnect from "@/lib/db/pgConnect";
-import { MetadataRoute } from "next";
+import pgConnect from '@/lib/db/pgConnect';
+import { MetadataRoute } from 'next';
 
 // Define the batch size limit for sitemaps (e.g., 50,000 entries)
 const BATCH_SIZE = 50000;

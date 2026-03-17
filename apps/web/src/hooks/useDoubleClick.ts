@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef } from 'react';
 
 interface UseDoubleClickOptions<T extends HTMLElement> {
   onSingleClick?: (e: MouseEvent | TouchEvent) => void;
@@ -93,16 +93,16 @@ export function useDoubleClick<T extends HTMLElement>({
       }
     };
 
-    element.addEventListener("click", handleClick);
-    element.addEventListener("touchstart", handleTouchStart);
-    element.addEventListener("touchmove", handleTouchMove);
-    element.addEventListener("touchend", handleTouchEnd);
+    element.addEventListener('click', handleClick);
+    element.addEventListener('touchstart', handleTouchStart);
+    element.addEventListener('touchmove', handleTouchMove);
+    element.addEventListener('touchend', handleTouchEnd);
 
     return () => {
-      element.removeEventListener("click", handleClick);
-      element.removeEventListener("touchstart", handleTouchStart);
-      element.removeEventListener("touchmove", handleTouchMove);
-      element.removeEventListener("touchend", handleTouchEnd);
+      element.removeEventListener('click', handleClick);
+      element.removeEventListener('touchstart', handleTouchStart);
+      element.removeEventListener('touchmove', handleTouchMove);
+      element.removeEventListener('touchend', handleTouchEnd);
       if (clickTimeout.current) clearTimeout(clickTimeout.current);
     };
   }, [ref, latency, moveThreshold, onSingleClick, onDoubleClick]);

@@ -12,18 +12,18 @@ export interface Notification {
 }
 
 export type NotificationCodename =
-  | "picture_accepted"
-  | "picture_rejected"
-  | "comment"
-  | "picture_highlighted"
-  | "picture_like_5"
-  | "picture_like_15"
-  | "comment_like"
-  | "reply";
+  | 'picture_accepted'
+  | 'picture_rejected'
+  | 'comment'
+  | 'picture_highlighted'
+  | 'picture_like_5'
+  | 'picture_like_15'
+  | 'comment_like'
+  | 'reply';
 
 // Notification settings
 
-export type NotificationOptionSetting = "none" | "panel" | "email" | "all";
+export type NotificationOptionSetting = 'none' | 'panel' | 'email' | 'all';
 
 export type NotificationOptions = {
   replies: NotificationOptionSetting;
@@ -53,11 +53,11 @@ export type WithRecipient<T> = BaseEmailPayload & T;
 
 export type ConfirmLinkEmailPayload = BaseEmailPayload & {
   emailKey: string;
-}
+};
 
 export type ResetLinkEmailPayload = BaseEmailPayload & {
   resetKey: string;
-}
+};
 
 // Notification email payloads — no recipient info, that is fetched inside sendNotification
 type PictureEmailPayload = {
@@ -98,18 +98,18 @@ type BaseParams = {
 type MakeParams<TCodename extends NotificationCodename, TEmail> = BaseParams & {
   codename: TCodename;
   instance: number;
-  data: BaseParams["data"] & { email: TEmail };
+  data: BaseParams['data'] & { email: TEmail };
 };
 
 export type NotificationPayload =
-  | MakeParams<"picture_accepted", PictureAcceptedPayload>
-  | MakeParams<"picture_rejected", PictureRejectedPayload>
-  | MakeParams<"picture_highlighted", PictureEmailPayload>
-  | MakeParams<"picture_like_5" | "picture_like_15", PictureLikeEmailPayload>
-  | MakeParams<"comment", CommentEmailPayload>
-  | MakeParams<"comment_like", CommentEmailPayload>
-  | MakeParams<"reply", ReplyEmailPayload>;
+  | MakeParams<'picture_accepted', PictureAcceptedPayload>
+  | MakeParams<'picture_rejected', PictureRejectedPayload>
+  | MakeParams<'picture_highlighted', PictureEmailPayload>
+  | MakeParams<'picture_like_5' | 'picture_like_15', PictureLikeEmailPayload>
+  | MakeParams<'comment', CommentEmailPayload>
+  | MakeParams<'comment_like', CommentEmailPayload>
+  | MakeParams<'reply', ReplyEmailPayload>;
 
 // Email payload types derived from NotificationPayload
 export type ExtractEmailPayload<TCodename extends NotificationCodename> =
-  Extract<NotificationPayload, { codename: TCodename }>["data"]["email"];
+  Extract<NotificationPayload, { codename: TCodename }>['data']['email'];

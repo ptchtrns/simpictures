@@ -1,7 +1,7 @@
-import { AnimatePresence, motion } from "framer-motion";
-import React, { ReactNode, useContext, useEffect, useRef } from "react";
-import { ModalContext } from "./ModalWrapper";
-import { tabbable } from "tabbable";
+import { AnimatePresence, motion } from 'framer-motion';
+import React, { ReactNode, useContext, useEffect, useRef } from 'react';
+import { ModalContext } from './ModalWrapper';
+import { tabbable } from 'tabbable';
 
 interface ModalBackgroundProps {
   isOpen: boolean;
@@ -9,7 +9,7 @@ interface ModalBackgroundProps {
   closeOnOutsideClick?: boolean;
   fullHeight?: boolean;
   backgroundVisible?: boolean;
-  mode?: "css" | "react";
+  mode?: 'css' | 'react';
   children?: ReactNode;
   swipeHandlers?: any /* eslint-disable-line @typescript-eslint/no-explicit-any */;
   onCloseByUser?: () => void;
@@ -21,7 +21,7 @@ const ModalBackground = ({
   closeOnOutsideClick = true,
   fullHeight = false,
   backgroundVisible = true,
-  mode = "react",
+  mode = 'react',
   children,
   swipeHandlers,
   onCloseByUser,
@@ -45,7 +45,7 @@ const ModalBackground = ({
     if (focusableElements.length) focusableElements[0].focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Tab") {
+      if (e.key === 'Tab') {
         const focusable = tabbable(modalNode);
         if (focusable.length === 0) return;
 
@@ -61,16 +61,16 @@ const ModalBackground = ({
         }
       }
 
-      if (e.key === "Escape") {
+      if (e.key === 'Escape') {
         onCloseByUser?.();
         setIsOpen(false);
       }
     };
 
-    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener('keydown', handleKeyDown);
       // Restore previous focus
       previouslyFocused?.focus();
     };
@@ -82,12 +82,12 @@ const ModalBackground = ({
 
     if (
       modalsCount > 1 &&
-      scrollRef.current.querySelector(".simpictures-modal")
+      scrollRef.current.querySelector('.simpictures-modal')
     ) {
-      scrollRef.current.style.overflowY = "hidden";
+      scrollRef.current.style.overflowY = 'hidden';
       scrollRef.current.scrollTop = 0;
     } else {
-      scrollRef.current.style.overflowY = "auto";
+      scrollRef.current.style.overflowY = 'auto';
     }
   }, [isOpen, modalsCount]);
 
@@ -98,10 +98,10 @@ const ModalBackground = ({
           <motion.div
             key="modal-background"
             className={`simpictures-modal fixed flex justify-center items-center ${
-              !fullHeight && "pt-8 pb-20"
+              !fullHeight && 'pt-8 pb-20'
             } overflow-y-scroll w-full ${
-              backgroundVisible && "bg-black/70 backdrop-blur-lg"
-            } h-screen top-0 left-0 z-20 ${mode === "css" && !isOpen && "hidden"}`}
+              backgroundVisible && 'bg-black/70 backdrop-blur-lg'
+            } h-screen top-0 left-0 z-20 ${mode === 'css' && !isOpen && 'hidden'}`}
             ref={scrollRef}
             onClick={(e) => {
               if (closeOnOutsideClick && e.target === scrollRef.current) {

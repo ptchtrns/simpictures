@@ -1,26 +1,24 @@
-"use server";
+'use server';
 
-import { z } from "zod";
-import bcrypt from "bcryptjs";
-import pgConnect from "@/lib/db/pgConnect";
-import setPassword from "@/lib/services/setPassword";
-import handleValidationError from "@/lib/utils/handleValidationError";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
+import { z } from 'zod';
+import bcrypt from 'bcryptjs';
+import pgConnect from '@/lib/db/pgConnect';
+import setPassword from '@/lib/services/setPassword';
+import handleValidationError from '@/lib/utils/handleValidationError';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import {
+  createErrorResponse,
+  createResponse,
+} from '@/lib/utils/createResponse';
 
 export type ChangePasswordPayload = {
   oldPassword: string;
   newPassword: string;
 };
 
-const allowedFields = [
-  "oldPassword",
-  "newPassword",
-] as const;
+const allowedFields = ['oldPassword', 'newPassword'] as const;
 
-export default async function changePassword(
-  payload: ChangePasswordPayload,
-) {
+export default async function changePassword(payload: ChangePasswordPayload) {
   const { oldPassword, newPassword } = payload;
 
   const user = await getSessionUser();
@@ -28,33 +26,34 @@ export default async function changePassword(
   const client = await pgConnect();
 
   if (!user) {
-    return createErrorResponse("Unauthorized.");
+    return createErrorResponse('Unauthorized.');
   }
 
-  const Data = z
-    .object({
-      oldPassword: z
-        .string()
-        .max(100, { message: "Password must be 100 or less characters long" }),
-      newPassword: z
-        .string()
-        .min(8, { message: "Password should be at least 8 characters long" })
-        .max(100, { message: "Password must be 100 or less characters long" }),
-    });
+  const Data = z.object({
+    oldPassword: z
+      .string()
+      .max(100, { message: 'Password must be 100 or less characters long' }),
+    newPassword: z
+      .string()
+      .min(8, { message: 'Password should be at least 8 characters long' })
+      .max(100, { message: 'Password must be 100 or less characters long' }),
+  });
 
   try {
     const userPassword = (
       await client.query(`SELECT password FROM users WHERE id = $1`, [user.id])
-    ).rows[0]["password"];
+    ).rows[0]['password'];
 
     const passwordMatches = await bcrypt.compare(oldPassword, userPassword);
 
     if (!passwordMatches) {
-      return createErrorResponse(undefined, { oldPassword: "Incorrect password" });
+      return createErrorResponse(undefined, {
+        oldPassword: 'Incorrect password',
+      });
     }
   } catch (error) {
     console.log(error);
-    return createErrorResponse("Error comparing passwords");
+    return createErrorResponse('Error comparing passwords');
   }
 
   const result = Data.safeParse({
@@ -63,7 +62,10 @@ export default async function changePassword(
   });
 
   if (!result.success) {
-    const { root, fieldErrors } = handleValidationError(result.error, allowedFields);
+    const { root, fieldErrors } = handleValidationError(
+      result.error,
+      allowedFields,
+    );
     return createErrorResponse(root, fieldErrors);
   }
 
@@ -71,8 +73,10 @@ export default async function changePassword(
     await setPassword(user.id, newPassword);
   } catch (error) {
     console.log(error);
-    return createErrorResponse("An unexpected error occurred during setting your new password");
+    return createErrorResponse(
+      'An unexpected error occurred during setting your new password',
+    );
   }
 
-  return createResponse(undefined, "Password has been successfully changed");
+  return createResponse(undefined, 'Password has been successfully changed');
 }

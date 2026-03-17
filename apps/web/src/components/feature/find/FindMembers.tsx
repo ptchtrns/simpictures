@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import ListUsers from "@/components/feature/search/ListUsers";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { useCallback, useEffect } from "react";
+import ListUsers from '@/components/feature/search/ListUsers';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect } from 'react';
 
 const FindMembers = () => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const q = searchParams.get("q") || "";
+  const q = searchParams.get('q') || '';
 
   const createQueryString = useCallback(
     (name: string, value: string) => {

@@ -18,8 +18,8 @@ const PaginationDots = ({
           <span
             className={`w-2 h-2 rounded-full ${
               index === activeIndex
-                ? "bg-sp-blue-400"
-                : "bg-sp-gray-300 group-hover:bg-sp-gray-400 dark:bg-sp-gray-500 dark:group-hover:bw-3"
+                ? 'bg-sp-blue-400'
+                : 'bg-sp-gray-300 group-hover:bg-sp-gray-400 dark:bg-sp-gray-500 dark:group-hover:bw-3'
             }`}
           />
         </button>

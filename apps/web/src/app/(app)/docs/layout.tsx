@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import MenuViewContent from "@/components/feature/sidebar/MenuViewContent";
-import MenuViewList from "@/components/feature/sidebar/MenuViewList";
-import MenuViewWrapper from "@/components/feature/sidebar/MenuViewWrapper";
-import { StyledVerticalMenuButtonLink } from "@/components/feature/sidebar/NavigationBar";
+import MenuViewContent from '@/components/feature/sidebar/MenuViewContent';
+import MenuViewList from '@/components/feature/sidebar/MenuViewList';
+import MenuViewWrapper from '@/components/feature/sidebar/MenuViewWrapper';
+import { StyledVerticalMenuButtonLink } from '@/components/feature/sidebar/NavigationBar';
 import {
   faBook,
   faCloud,
@@ -11,8 +11,8 @@ import {
   faFileLines,
   faQuestion,
   faShieldHalved,
-} from "@fortawesome/free-solid-svg-icons";
-import { usePathname } from "next/navigation";
+} from '@fortawesome/free-solid-svg-icons';
+import { usePathname } from 'next/navigation';
 
 export default function RootLayout({
   children,
@@ -21,14 +21,14 @@ export default function RootLayout({
 }) {
   const pathname = usePathname();
   const pageTitles: Record<string, string> = {
-    "/docs/about": "About",
-    "/docs/faq": "FAQ",
-    "/docs/guidelines": "Guidelines",
-    "/docs/privacy": "Privacy Policy",
-    "/docs/terms": "Terms of Service",
-    "/docs/cookies": "Cookies",
+    '/docs/about': 'About',
+    '/docs/faq': 'FAQ',
+    '/docs/guidelines': 'Guidelines',
+    '/docs/privacy': 'Privacy Policy',
+    '/docs/terms': 'Terms of Service',
+    '/docs/cookies': 'Cookies',
   };
-  const currentPage = pageTitles[pathname] ?? "Menu";
+  const currentPage = pageTitles[pathname] ?? 'Menu';
   return (
     <div className="items-center">
       <MenuViewWrapper>

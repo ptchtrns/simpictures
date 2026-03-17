@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { createContext, ReactNode, useState } from "react";
+import { createContext, ReactNode, useState } from 'react';
 
 export const ModalContext = createContext({
   modalsCount: 0,
@@ -15,15 +15,15 @@ const ModalWrapper = ({ children }: { children: ReactNode }) => {
   const [modalsCount, setModalsCount] = useState(0);
 
   const incrementModals = () => {
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow = 'hidden';
     setModalsCount((prev) => prev + 1);
   };
   const decrementModals = () => {
-    if (modalsCount === 1) document.body.style.overflow = "";
+    if (modalsCount === 1) document.body.style.overflow = '';
     setModalsCount((prev) => Math.max(prev - 1, 0));
   };
   const resetModals = () => {
-    document.body.style.overflow = "";
+    document.body.style.overflow = '';
     setModalsCount(0);
   };
 

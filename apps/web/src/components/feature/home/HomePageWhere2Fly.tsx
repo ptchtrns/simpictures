@@ -1,24 +1,24 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import BlockElement from "../../common/BlockElement";
-import getCountryName from "@/lib/utils/getCountryName";
-import countryCodeToEmoji from "@/lib/utils/countryCodeToEmoji";
-import Tooltip from "@/components/common/Tooltip";
-import { ThemedLink } from "@/components/common/ThemedLink";
-import { scoreIcons, scoreLabels, WhereToFlyAirport } from "@/app/types/data/whereToFly";
-import SkeletonElement from "@/components/common/SkeletonElement";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import BlockElement from '../../common/BlockElement';
+import getCountryName from '@/lib/utils/getCountryName';
+import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
+import Tooltip from '@/components/common/Tooltip';
+import { ThemedLink } from '@/components/common/ThemedLink';
+import {
+  scoreIcons,
+  scoreLabels,
+  WhereToFlyAirport,
+} from '@/app/types/data/whereToFly';
+import SkeletonElement from '@/components/common/SkeletonElement';
 
-export const HomePageWhere2Fly = ({
-  data,
-}: {
-  data: WhereToFlyAirport[];
-}) => {
+export const HomePageWhere2Fly = ({ data }: { data: WhereToFlyAirport[] }) => {
   return (
     <BlockElement>
       <div className="m-4">
         <div className="w-full flex flex-row justify-between items-center my-4">
           <h4 className="font-bold">Challenging weather</h4>
           <span className="block text-right">
-            Powered by{" "}
+            Powered by{' '}
             <ThemedLink
               isExternal
               href="https://where2fly.today/"
@@ -56,7 +56,7 @@ export const HomePageWhere2Fly = ({
                     {airport.scores.map((score) => {
                       return (
                         <Tooltip
-                          key={airport + "-" + score}
+                          key={airport + '-' + score}
                           content={scoreLabels[score]}
                           position="bottom"
                         >
@@ -97,5 +97,5 @@ export const HomePageWhere2FlySkeleton = () => {
         </div>
       </div>
     </BlockElement>
-  )
+  );
 };

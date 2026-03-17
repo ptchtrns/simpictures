@@ -1,43 +1,43 @@
 const locationTypes = [
   {
-    value: "ramp",
-    label: "On ramp in",
+    value: 'ramp',
+    label: 'On ramp in',
   },
   {
-    value: "pushback",
-    label: "Pushing back in",
+    value: 'pushback',
+    label: 'Pushing back in',
   },
   {
-    value: "taxi",
-    label: "Taxiing in",
+    value: 'taxi',
+    label: 'Taxiing in',
   },
   {
-    value: "takeOff",
-    label: "Taking off from",
+    value: 'takeOff',
+    label: 'Taking off from',
   },
   {
-    value: "landing",
-    label: "Landing into",
+    value: 'landing',
+    label: 'Landing into',
   },
   {
-    value: "goAround",
-    label: "Going around in",
+    value: 'goAround',
+    label: 'Going around in',
   },
   {
-    value: "approach",
-    label: "Approaching into",
+    value: 'approach',
+    label: 'Approaching into',
   },
   {
-    value: "climb",
-    label: "Climbing from",
+    value: 'climb',
+    label: 'Climbing from',
   },
   {
-    value: "descend",
-    label: "Descending into",
+    value: 'descend',
+    label: 'Descending into',
   },
   {
-    value: "cruise",
-    label: "Cruising above",
+    value: 'cruise',
+    label: 'Cruising above',
   },
 ];
 

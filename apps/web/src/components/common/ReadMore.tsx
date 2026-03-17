@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useState, useRef, useEffect, ReactNode } from "react";
+import { useState, useRef, useEffect, ReactNode } from 'react';
 
 interface ReadMoreProps {
   children: ReactNode;
@@ -23,7 +23,7 @@ const ReadMore = ({ children, maxLines, onToggle }: ReadMoreProps) => {
     const updateShowToggle = () => {
       if (contentRef.current) {
         const lineHeight = parseFloat(
-          window.getComputedStyle(contentRef.current).lineHeight || "0",
+          window.getComputedStyle(contentRef.current).lineHeight || '0',
         );
         const maxHeight = lineHeight * maxLines;
         setShowToggle(contentRef.current.scrollHeight > maxHeight);
@@ -57,8 +57,8 @@ const ReadMore = ({ children, maxLines, onToggle }: ReadMoreProps) => {
       <div
         ref={contentRef}
         style={{
-          maxHeight: !isExpanded ? `${maxLines * 1.5}em` : "none",
-          overflow: "hidden",
+          maxHeight: !isExpanded ? `${maxLines * 1.5}em` : 'none',
+          overflow: 'hidden',
         }}
         className="relative"
       >
@@ -66,12 +66,12 @@ const ReadMore = ({ children, maxLines, onToggle }: ReadMoreProps) => {
       </div>
       {showToggle && (
         <span
-          className={`cursor-pointer ${isExpanded ? "text-sp-gray-500 dark:text-sp-gray-400" : "text-sp-blue-400"}`}
+          className={`cursor-pointer ${isExpanded ? 'text-sp-gray-500 dark:text-sp-gray-400' : 'text-sp-blue-400'}`}
           onClick={toggleContent}
-          onKeyDown={(e) => e.key === "Enter" && toggleContent()}
+          onKeyDown={(e) => e.key === 'Enter' && toggleContent()}
           tabIndex={0}
         >
-          {isExpanded ? "Read less" : "Read more..."}
+          {isExpanded ? 'Read less' : 'Read more...'}
         </span>
       )}
     </div>

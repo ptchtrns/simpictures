@@ -1,4 +1,4 @@
-import "dotenv/config";
+import 'dotenv/config';
 
 function requireEnv(key: string): string {
   const value = process.env[key];
@@ -8,16 +8,16 @@ function requireEnv(key: string): string {
 
 export const config = {
   port: Number(process.env.PORT ?? 5026),
-  apiKey: requireEnv("API_KEY"),
+  apiKey: requireEnv('API_KEY'),
   database: {
-    connectionString: requireEnv("DATABASE_URL"),
+    connectionString: requireEnv('DATABASE_URL'),
   },
   discord: {
-    token: requireEnv("DISCORD_TOKEN"),
+    token: requireEnv('DISCORD_TOKEN'),
     channels: {
-      queue: requireEnv("DISCORD_QUEUE_CHANNEL_ID"),
-      logs: requireEnv("DISCORD_LOGS_CHANNEL_ID"),
-      feed: requireEnv("DISCORD_FEED_CHANNEL_ID"),
+      queue: requireEnv('DISCORD_QUEUE_CHANNEL_ID'),
+      logs: requireEnv('DISCORD_LOGS_CHANNEL_ID'),
+      feed: requireEnv('DISCORD_FEED_CHANNEL_ID'),
     },
   },
 } as const;

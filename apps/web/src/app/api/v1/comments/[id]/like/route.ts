@@ -1,8 +1,8 @@
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import sendNotification from "@/lib/services/notificationService";
-import pgConnect from "@/lib/db/pgConnect";
-import { NextRequest, NextResponse } from "next/server";
-import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import sendNotification from '@/lib/services/notificationService';
+import pgConnect from '@/lib/db/pgConnect';
+import { NextRequest, NextResponse } from 'next/server';
+import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
 
 export async function POST(
   req: NextRequest,
@@ -12,9 +12,9 @@ export async function POST(
     const commentId = Number((await params).id); // Extract the `id` from the body
 
     // Validate the ID
-    if (!commentId || typeof commentId !== "number") {
+    if (!commentId || typeof commentId !== 'number') {
       return NextResponse.json(
-        { error: "Invalid ID format. ID must be a number." },
+        { error: 'Invalid ID format. ID must be a number.' },
         { status: 400 },
       );
     }
@@ -23,20 +23,14 @@ export async function POST(
     const user = await getSessionUser();
 
     if (!user) {
-      return NextResponse.json(
-        { error: "Unauthorized." },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
     }
 
     if (!sessionUserIsActive(user)) {
-      return NextResponse.json(
-        { error: "Forbidden." },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
     }
 
-    let action: "removed" | "added" | null = null;
+    let action: 'removed' | 'added' | null = null;
 
     const commentExists = (
       await client.query(
@@ -52,7 +46,7 @@ export async function POST(
     ).rows[0].exists;
 
     if (!commentExists) {
-      return NextResponse.json({ error: "No such comment." }, { status: 404 });
+      return NextResponse.json({ error: 'No such comment.' }, { status: 404 });
     }
 
     const comment = (
@@ -86,7 +80,7 @@ export async function POST(
         `DELETE FROM comment_likes WHERE comment_id = $1 AND user_id = $2`,
         [commentId, user.id],
       );
-      action = "removed";
+      action = 'removed';
     } else {
       await client.query(
         `INSERT INTO comment_likes (comment_id, user_id) VALUES ($1, $2)`,
@@ -102,17 +96,17 @@ export async function POST(
       `,
           [commentId],
         )
-      ).rows[0]["count"];
+      ).rows[0]['count'];
 
       if (currentCount == 1) {
         // Notification will only be sent once
         await sendNotification({
           userId: comment.user_id,
-          codename: "comment_like",
+          codename: 'comment_like',
           instance: commentId,
           data: {
             panel: {
-              text: "Someone liked your comment!",
+              text: 'Someone liked your comment!',
               link: `/picture/${comment.picture_id}`,
               imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
             },
@@ -127,13 +121,13 @@ export async function POST(
         });
       }
 
-      action = "added";
+      action = 'added';
     }
     return NextResponse.json({ success: true, action }, { status: 200 });
   } catch (error: unknown) {
-    console.error("Error highlighting a picture:", error);
+    console.error('Error highlighting a picture:', error);
     return NextResponse.json(
-      { error: "Internal Server Error" },
+      { error: 'Internal Server Error' },
       { status: 500 },
     );
   }

@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { CSSProperties, MouseEvent, ReactNode, Ref } from "react";
+import Link from 'next/link';
+import { CSSProperties, MouseEvent, ReactNode, Ref } from 'react';
 
 export const Tabs = ({
   className,
@@ -19,7 +19,7 @@ export const Tabs = ({
   return (
     <div
       className={`w-full px-2 flex gap-${gap} overflow-x-auto whitespace-nowrap ${className}`}
-      style={{ ...style, WebkitOverflowScrolling: "touch" }}
+      style={{ ...style, WebkitOverflowScrolling: 'touch' }}
       ref={ref}
     >
       {children}
@@ -33,14 +33,14 @@ export const Tab = ({
   onClick,
   children,
   className,
-  activeStyle = "underline",
+  activeStyle = 'underline',
 }: {
   active?: boolean;
   href?: string;
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   children: ReactNode;
   className?: string;
-  activeStyle?: "underline" | "color";
+  activeStyle?: 'underline' | 'color';
 }) => {
   return (
     <>
@@ -48,10 +48,10 @@ export const Tab = ({
         <>
           <Link
             href={href}
-            className={`relative flex justify-start text-sm md:text-base ${active ? (activeStyle === "color" ? "text-sp-blue-400" : "font-bold") : "text-sp-gray-500 dark:text-sp-gray-400"} ${className}`}
+            className={`relative flex justify-start text-sm md:text-base ${active ? (activeStyle === 'color' ? 'text-sp-blue-400' : 'font-bold') : 'text-sp-gray-500 dark:text-sp-gray-400'} ${className}`}
           >
             {children}
-            {active && activeStyle === "underline" && (
+            {active && activeStyle === 'underline' && (
               <div className="absolute bottom-0.5 left-0.5 right-0 h-1 bg-sp-blue-400 rounded-full"></div>
             )}
           </Link>
@@ -62,10 +62,10 @@ export const Tab = ({
             e.preventDefault();
             if (onClick) onClick(e);
           }}
-          className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === "color" ? "text-sp-blue-400" : "font-bold") : "text-sp-gray-500 dark:text-sp-gray-400"} ${className}`}
+          className={`relative flex justify-start py-3 text-sm md:text-base ${active ? (activeStyle === 'color' ? 'text-sp-blue-400' : 'font-bold') : 'text-sp-gray-500 dark:text-sp-gray-400'} ${className}`}
         >
           {children}
-          {active && activeStyle === "underline" && (
+          {active && activeStyle === 'underline' && (
             <div className="absolute bottom-0.5 left-0.5 right-0.5 h-1 bg-sp-blue-400 rounded-full"></div>
           )}
         </button>

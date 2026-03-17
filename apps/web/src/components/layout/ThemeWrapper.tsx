@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   createContext,
@@ -8,11 +8,11 @@ import {
   useEffect,
   useRef,
   useState,
-} from "react";
+} from 'react';
 
 export const ThemeContext = createContext<{
-  themeState: null | "light" | "dark";
-  setThemeState: Dispatch<SetStateAction<null | "light" | "dark">>;
+  themeState: null | 'light' | 'dark';
+  setThemeState: Dispatch<SetStateAction<null | 'light' | 'dark'>>;
   expandHeaderHeight: boolean;
   setExpandHeaderHeight: Dispatch<SetStateAction<boolean>>;
 }>({
@@ -23,10 +23,10 @@ export const ThemeContext = createContext<{
 });
 
 const ThemeWrapper = ({ children }: { children: ReactNode }) => {
-  const [themeState, setThemeState] = useState<"light" | "dark" | null>(() => {
+  const [themeState, setThemeState] = useState<'light' | 'dark' | null>(() => {
     try {
-      const theme = localStorage.getItem("theme");
-      if (theme === "light" || theme === "dark") return theme;
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') return theme;
     } catch (_) {} /* eslint-disable-line @typescript-eslint/no-unused-vars */
     return null;
   });
@@ -38,17 +38,17 @@ const ThemeWrapper = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const handleStorageChange = () => {
       try {
-        const theme = localStorage.getItem("theme");
-        if (theme === "light" || theme === "dark") {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') {
           setThemeState(theme);
         } else {
           setThemeState(null);
         }
       } catch (_) {} /* eslint-disable-line @typescript-eslint/no-unused-vars */
     };
-    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener('storage', handleStorageChange);
     return () => {
-      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener('storage', handleStorageChange);
     };
   }, []);
 
@@ -61,29 +61,36 @@ const ThemeWrapper = ({ children }: { children: ReactNode }) => {
     }
 
     // Determine which theme to apply
-    const appliedTheme: "light" | "dark" =
-      themeState === "light" || themeState === "dark"
+    const appliedTheme: 'light' | 'dark' =
+      themeState === 'light' || themeState === 'dark'
         ? themeState
-        : window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
+        : window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
 
     // Only change classes if necessary
     if (!root.classList.contains(appliedTheme)) {
-      root.classList.toggle("dark", appliedTheme === "dark");
-      root.classList.toggle("light", appliedTheme === "light");
+      root.classList.toggle('dark', appliedTheme === 'dark');
+      root.classList.toggle('light', appliedTheme === 'light');
     }
 
     // Save user choice if explicitly set
-    if (themeState === "light" || themeState === "dark") {
-      localStorage.setItem("theme", themeState);
+    if (themeState === 'light' || themeState === 'dark') {
+      localStorage.setItem('theme', themeState);
     } else {
-      localStorage.removeItem("theme");
+      localStorage.removeItem('theme');
     }
   }, [themeState]);
 
   return (
-    <ThemeContext.Provider value={{ themeState, setThemeState, expandHeaderHeight, setExpandHeaderHeight }}>
+    <ThemeContext.Provider
+      value={{
+        themeState,
+        setThemeState,
+        expandHeaderHeight,
+        setExpandHeaderHeight,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

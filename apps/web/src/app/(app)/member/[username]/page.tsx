@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata } from 'next';
 
-import { getUserData } from "@/app/api/v1/member/getUserData";
-import { notFound, redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import Member from "@/components/feature/member/Member";
+import { getUserData } from '@/app/api/v1/member/getUserData';
+import { notFound, redirect } from 'next/navigation';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import Member from '@/components/feature/member/Member';
 
 export async function generateMetadata({
   params,
@@ -18,17 +18,17 @@ export async function generateMetadata({
   if (!user && !username) {
     // if no user and no username in url
     return {
-      title: "User not found",
+      title: 'User not found',
     };
   }
   if (username) {
     // if there is a username however, get a user
     userObject = await getUserData({ username });
   }
-  if (!userObject || userObject.status === "banned") {
+  if (!userObject || userObject.status === 'banned') {
     // if there is not such user or user is banned, show no user
     return {
-      title: "User not found",
+      title: 'User not found',
     };
   }
 
@@ -37,18 +37,18 @@ export async function generateMetadata({
     description: userObject.quick_bio,
     keywords: [
       userObject.username,
-      "profile",
+      'profile',
       userObject.quick_bio,
-      userObject.home_airport_icao ?? "",
+      userObject.home_airport_icao ?? '',
     ],
     openGraph: {
-      type: "profile",
+      type: 'profile',
       images: [
         ...(userObject.pfp
           ? [
               {
                 url: `https://d857qi8ux23to.cloudfront.net/${userObject.pfp}.jpg`,
-                type: "image/jpeg",
+                type: 'image/jpeg',
                 width: 300,
                 height: 300,
                 alt: `${userObject.username} profile picture`,
@@ -59,9 +59,9 @@ export async function generateMetadata({
       username: userObject.username,
       title: userObject.username,
       description: userObject.quick_bio,
-      url: "https://simpictures.com/member/" + userObject.username, // Replace with the actual URL
-      siteName: "SimPictures",
-      locale: "en_US",
+      url: 'https://simpictures.com/member/' + userObject.username, // Replace with the actual URL
+      siteName: 'SimPictures',
+      locale: 'en_US',
     },
   };
 }
@@ -82,11 +82,11 @@ export default async function Page({
   }
   if (user && !username) {
     // if there is user and no username in url, redirect the user
-    redirect("/member/" + user.username);
+    redirect('/member/' + user.username);
   }
   const userObject = await getUserData({ username });
 
-  if (!userObject || userObject.status === "banned") {
+  if (!userObject || userObject.status === 'banned') {
     // if there is not such user or user is banned, show no user
     notFound();
   }
@@ -97,7 +97,5 @@ export default async function Page({
     sameUserMode = false;
   }
 
-  return (
-    <Member userObject={userObject} sameUserMode={sameUserMode} />
-  );
+  return <Member userObject={userObject} sameUserMode={sameUserMode} />;
 }

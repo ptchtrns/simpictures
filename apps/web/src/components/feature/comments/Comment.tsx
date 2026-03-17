@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   faHeart,
@@ -7,29 +7,29 @@ import {
   faPen,
   faTrashCan,
   faCopy,
-} from "@fortawesome/free-solid-svg-icons";
-import { faHeart as regularFaHeart } from "@fortawesome/free-regular-svg-icons";
-import Image from "next/image";
-import Link from "next/link";
+} from '@fortawesome/free-solid-svg-icons';
+import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
+import Image from 'next/image';
+import Link from 'next/link';
 import {
   RoundedButton,
   RoundedButtonLink,
-} from "@/components/common/RoundedButton";
+} from '@/components/common/RoundedButton';
 import {
   StyledDropwdownMenu,
   StyledDropdownMenuButtonOption,
-} from "@/components/common/Dropdown";
-import { useContext, useEffect, useRef, useState } from "react";
-import deleteComment from "@/app/actions/picture/comments/deleteComment";
-import { pgComment } from "@/app/types/data/pgComment";
-import { pfpWithPreview } from "@/lib/utils/profileImages";
-import { displayDate } from "@/lib/utils/displayDate";
-import ReadMore from "@/components/common/ReadMore";
-import useClickOutside from "@/hooks/useClickOutside";
-import SanitizeContent from "@/components/common/SanitizeContent";
-import { AuthContext } from "../auth/AuthWrapper";
-import { CommentContext } from "./CommentProvider";
-import { useCommentLikes } from "./useCommentLikes";
+} from '@/components/common/Dropdown';
+import { useContext, useEffect, useRef, useState } from 'react';
+import deleteComment from '@/app/actions/picture/comments/deleteComment';
+import { pgComment } from '@/app/types/data/pgComment';
+import { pfpWithPreview } from '@/lib/utils/profileImages';
+import { displayDate } from '@/lib/utils/displayDate';
+import ReadMore from '@/components/common/ReadMore';
+import useClickOutside from '@/hooks/useClickOutside';
+import SanitizeContent from '@/components/common/SanitizeContent';
+import { AuthContext } from '../auth/AuthWrapper';
+import { CommentContext } from './CommentProvider';
+import { useCommentLikes } from './useCommentLikes';
 
 export default function CommentDisplay({ comment }: { comment: pgComment }) {
   const { user } = useContext(AuthContext);
@@ -74,13 +74,13 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
             </div>
             <div className="flex flex-col">
               <span
-                className={`font-bold block text-sm ${commentObject.user_status === "banned" && "text-sp-gray-500 dark:text-sp-gray-400"}`}
+                className={`font-bold block text-sm ${commentObject.user_status === 'banned' && 'text-sp-gray-500 dark:text-sp-gray-400'}`}
               >
                 {commentObject.user_username}
               </span>
               <span className="text-sp-gray-500 dark:text-sp-gray-400 text-xs block">
-                {displayDate(new Date(commentObject.created_at))}{" "}
-                {commentObject.updated_at && "(edited)"}
+                {displayDate(new Date(commentObject.created_at))}{' '}
+                {commentObject.updated_at && '(edited)'}
               </span>
             </div>
           </Link>
@@ -95,7 +95,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                     size="sm"
                     onClick={handleLikeClick}
                     className={
-                      isLiked ? "text-sp-red-400!" : "hover:text-sp-red-400!"
+                      isLiked ? 'text-sp-red-400!' : 'hover:text-sp-red-400!'
                     }
                   />
                 ) : (
@@ -141,9 +141,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                         setShowMenu={setDropDownMenu}
                         icon={faPen}
                         onClick={() => {
-                          commentFormContext.setEditId(
-                            commentObject.id,
-                          );
+                          commentFormContext.setEditId(commentObject.id);
                           commentFormContext.setEditText(commentObject.content);
                         }}
                         text="Edit"
@@ -154,12 +152,12 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                         icon={faTrashCan}
                         onClick={async () => {
                           deleteComment(commentObject.id);
-                          setCommentObject(prev => ({
+                          setCommentObject((prev) => ({
                             ...prev,
                             updated_at: null,
                             is_deleted: true,
-                            content: "",
-                          }))
+                            content: '',
+                          }));
                         }}
                         text="Delete"
                       />
@@ -182,7 +180,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
           )}
         </div>
       </div>
-      <div style={{ whiteSpace: "pre-wrap" }} className="mt-1">
+      <div style={{ whiteSpace: 'pre-wrap' }} className="mt-1">
         {!commentObject.is_deleted ? (
           <ReadMore maxLines={2}>
             <SanitizeContent data={commentObject.content} className="text-md" />

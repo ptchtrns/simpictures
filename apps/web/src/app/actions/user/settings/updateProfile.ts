@@ -1,20 +1,23 @@
-"use server";
+'use server';
 
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import { z } from "zod";
-import pgConnect from "@/lib/db/pgConnect";
-import { File } from "buffer";
-import handleValidationError from "@/lib/utils/handleValidationError";
-import { PoolClient } from "pg";
-import SessionUser from "@/types/SessionUser";
-import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
-import { s3Delete, s3Get, s3Upload } from "@/lib/imageProcessing/s3Operations";
-import processImage from "@/lib/imageProcessing/processImage";
-import { Area } from "react-easy-crop";
-import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
-import { headers } from "next/headers";
-import { requestInfo } from "@/lib/services/requestInfo";
-import discordLogger from "@/lib/services/discordLogger";
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { z } from 'zod';
+import pgConnect from '@/lib/db/pgConnect';
+import { File } from 'buffer';
+import handleValidationError from '@/lib/utils/handleValidationError';
+import { PoolClient } from 'pg';
+import SessionUser from '@/types/SessionUser';
+import {
+  createErrorResponse,
+  createResponse,
+} from '@/lib/utils/createResponse';
+import { s3Delete, s3Get, s3Upload } from '@/lib/imageProcessing/s3Operations';
+import processImage from '@/lib/imageProcessing/processImage';
+import { Area } from 'react-easy-crop';
+import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
+import { headers } from 'next/headers';
+import { requestInfo } from '@/lib/services/requestInfo';
+import discordLogger from '@/lib/services/discordLogger';
 
 type ModerationContext = {
   userId: number;
@@ -52,14 +55,19 @@ async function uploadBanner(
   ).rows[0].rekognition_ignore;
 
   if (!rekognitionIgnore && inappropriateDetected) {
-    throw new Error("Error uploading image. Please contact support.");
+    throw new Error('Error uploading image. Please contact support.');
   }
 
-  await s3Upload("simpictures-banner", `${bannerUuid}.jpg`, fileBuffer, "image/jpeg");
+  await s3Upload(
+    'simpictures-banner',
+    `${bannerUuid}.jpg`,
+    fileBuffer,
+    'image/jpeg',
+  );
 
-  await s3Delete("simpictures-temp", bannerUuid);
+  await s3Delete('simpictures-temp', bannerUuid);
 
-  await s3Delete("simpictures-banner", `${user.banner}.jpg`);
+  await s3Delete('simpictures-banner', `${user.banner}.jpg`);
 
   // set banner in database
   await client.query(
@@ -97,12 +105,12 @@ async function uploadPfp(
   ).rows[0].rekognition_ignore;
 
   if (!rekognitionIgnore && inappropriateDetected) {
-    throw new Error("Error uploading image. Please contact support.");
+    throw new Error('Error uploading image. Please contact support.');
   }
 
-  await s3Upload("simpictures-pfp", `${pfpUuid}.jpg`, fileBuffer, "image/jpeg");
+  await s3Upload('simpictures-pfp', `${pfpUuid}.jpg`, fileBuffer, 'image/jpeg');
 
-  await s3Delete("simpictures-pfp", `${user.pfp}.jpg`);
+  await s3Delete('simpictures-pfp', `${user.pfp}.jpg`);
 
   // set pfp to newUuid in database
   await client.query(
@@ -110,7 +118,7 @@ async function uploadPfp(
     [pfpUuid, blurHash, user.id],
   );
 
-  await s3Delete("simpictures-temp", pfpUuid);
+  await s3Delete('simpictures-temp', pfpUuid);
 }
 
 export type UpdateProfilePayload = {
@@ -118,7 +126,7 @@ export type UpdateProfilePayload = {
   pfpCrop?: Area;
   removePfp?: boolean;
   bannerUuid?: string;
-  bannerMode?: "image" | "color";
+  bannerMode?: 'image' | 'color';
   bannerCrop?: Area;
   bannerColor?: string;
   quickBio: string;
@@ -126,16 +134,9 @@ export type UpdateProfilePayload = {
   homeAirportId: number | null;
 };
 
-const allowedFields = [
-  "images",
-  "quickBio",
-  "bio",
-  "homeAirport",
-] as const; // preserves string literal types
+const allowedFields = ['images', 'quickBio', 'bio', 'homeAirport'] as const; // preserves string literal types
 
-export async function updateProfile(
-  payload: UpdateProfilePayload,
-) {
+export async function updateProfile(payload: UpdateProfilePayload) {
   const {
     pfpUuid,
     pfpCrop,
@@ -153,12 +154,15 @@ export async function updateProfile(
   const { ip, location } = requestInfo(await headers());
 
   if (!sessionUserIsActive(user)) {
-    return createErrorResponse("Not enough permissions for this action");
+    return createErrorResponse('Not enough permissions for this action');
   }
 
   try {
     if (pfpUuid) {
-      const { buffer: fileBuffer, s3Object } = await s3Get("simpictures-temp", pfpUuid);
+      const { buffer: fileBuffer, s3Object } = await s3Get(
+        'simpictures-temp',
+        pfpUuid,
+      );
 
       const pfpImage = new File([new Uint8Array(fileBuffer)], pfpUuid, {
         type: s3Object.ContentType,
@@ -172,9 +176,7 @@ export async function updateProfile(
             x: z.number().nonnegative(),
             y: z.number().nonnegative(),
           })
-          .refine(
-            crop => Math.abs(crop.width / crop.height - 1 / 1) < 0.1
-          ),
+          .refine((crop) => Math.abs(crop.width / crop.height - 1 / 1) < 0.1),
         pfp: z
           .any()
           .refine(
@@ -183,8 +185,8 @@ export async function updateProfile(
           )
           .refine(
             (file: File) =>
-              ["image/jpeg", "image/jpg", "image/png"].includes(file?.type),
-            "Only .jpg, .jpeg and .png formats are supported.",
+              ['image/jpeg', 'image/jpg', 'image/png'].includes(file?.type),
+            'Only .jpg, .jpeg and .png formats are supported.',
           )
           .refine(async (file: File) => {
             const arrayBuffer = await file.arrayBuffer();
@@ -203,17 +205,18 @@ export async function updateProfile(
             );
 
             return isJpeg || isPng;
-          }, "The file does not match the expected image format."),
+          }, 'The file does not match the expected image format.'),
       });
 
       const pfpParse = await pfpData.safeParseAsync({
         pfpCrop: pfpCrop,
         pfp: pfpImage,
       });
-      await s3Delete("simpictures-temp", pfpUuid);
+      await s3Delete('simpictures-temp', pfpUuid);
       if (!pfpParse.success) {
         const message =
-          pfpParse.error.issues[0]?.message ?? "Error uploading profile picture.";
+          pfpParse.error.issues[0]?.message ??
+          'Error uploading profile picture.';
         return createErrorResponse(message);
       }
       await uploadPfp(
@@ -225,14 +228,14 @@ export async function updateProfile(
         { userId: user.id, username: user.username, ip, location },
       );
       await discordLogger(
-        "Profile picture updated",
+        'Profile picture updated',
         `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile picture`,
       );
     }
 
     if (removePfp) {
       // Remove image from database
-      await s3Delete("simpictures-pfp", `${user.pfp}.jpg`);
+      await s3Delete('simpictures-pfp', `${user.pfp}.jpg`);
 
       // set pfp to null in the database
       await client.query(
@@ -241,8 +244,11 @@ export async function updateProfile(
       );
     }
 
-    if (bannerMode === "image" && bannerUuid) {
-      const { buffer: fileBuffer, s3Object } = await s3Get("simpictures-temp", bannerUuid);
+    if (bannerMode === 'image' && bannerUuid) {
+      const { buffer: fileBuffer, s3Object } = await s3Get(
+        'simpictures-temp',
+        bannerUuid,
+      );
       const bannerImage = new File([new Uint8Array(fileBuffer)], bannerUuid, {
         type: s3Object.ContentType,
       });
@@ -254,9 +260,7 @@ export async function updateProfile(
             x: z.number().nonnegative(),
             y: z.number().nonnegative(),
           })
-          .refine(
-            crop => Math.abs(crop.width / crop.height - 5 / 2) < 0.1
-          ),
+          .refine((crop) => Math.abs(crop.width / crop.height - 5 / 2) < 0.1),
         banner: z
           .any()
           .refine(
@@ -265,8 +269,8 @@ export async function updateProfile(
           )
           .refine(
             (file: File) =>
-              ["image/jpeg", "image/jpg", "image/png"].includes(file?.type),
-            "Only .jpg, .jpeg and .png formats are supported.",
+              ['image/jpeg', 'image/jpg', 'image/png'].includes(file?.type),
+            'Only .jpg, .jpeg and .png formats are supported.',
           )
           .refine(async (file: File) => {
             const arrayBuffer = await file.arrayBuffer();
@@ -285,16 +289,17 @@ export async function updateProfile(
             );
 
             return isJpeg || isPng;
-          }, "The file does not match the expected image format."),
+          }, 'The file does not match the expected image format.'),
       });
       const bannerParse = await bannerData.safeParseAsync({
         bannerCrop: bannerCrop,
         banner: bannerImage,
       });
-      await s3Delete("simpictures-temp", bannerUuid);
+      await s3Delete('simpictures-temp', bannerUuid);
       if (!bannerParse.success) {
         const message =
-          bannerParse.error.issues[0]?.message ?? "Error uploading banner image.";
+          bannerParse.error.issues[0]?.message ??
+          'Error uploading banner image.';
         return createErrorResponse(message);
       }
       await uploadBanner(
@@ -306,11 +311,11 @@ export async function updateProfile(
         { userId: user.id, username: user.username, ip, location },
       );
       await discordLogger(
-        "Profile banner updated",
+        'Profile banner updated',
         `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile banner`,
       );
-    } else if (bannerMode === "color" && bannerColor !== user.banner) {
-      await s3Delete("simpictures-banner", `${user.banner}.jpg`);
+    } else if (bannerMode === 'color' && bannerColor !== user.banner) {
+      await s3Delete('simpictures-banner', `${user.banner}.jpg`);
       await client.query(
         `UPDATE users SET banner = $1, banner_preview_hash = null WHERE id = $2`,
         [bannerColor, user.id],
@@ -320,10 +325,10 @@ export async function updateProfile(
     const Data = z.object({
       quickBio: z
         .string()
-        .max(50, { message: "Quick bio must be 50 or less characters long" }),
+        .max(50, { message: 'Quick bio must be 50 or less characters long' }),
       bio: z
         .string()
-        .max(500, { message: "Bio must 500 or less characters long" }),
+        .max(500, { message: 'Bio must 500 or less characters long' }),
       homeAirport: z.number().nullable(),
     });
 
@@ -333,8 +338,11 @@ export async function updateProfile(
       homeAirport: homeAirportId,
     });
 
-    if(!parseResult.success) {
-      const { root, fieldErrors } = handleValidationError(parseResult.error, allowedFields);
+    if (!parseResult.success) {
+      const { root, fieldErrors } = handleValidationError(
+        parseResult.error,
+        allowedFields,
+      );
       return createErrorResponse(root, fieldErrors);
     }
 
@@ -345,12 +353,12 @@ export async function updateProfile(
     );
 
     await discordLogger(
-      "Profile updated",
+      'Profile updated',
       `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile`,
     );
-    return createResponse(undefined, "Successfully updated profile");
+    return createResponse(undefined, 'Successfully updated profile');
   } catch (err: unknown) {
     console.log(err);
-    return createErrorResponse("Unexpected error");
+    return createErrorResponse('Unexpected error');
   }
 }

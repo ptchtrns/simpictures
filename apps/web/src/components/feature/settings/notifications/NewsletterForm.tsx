@@ -1,22 +1,22 @@
-"use client";
+'use client';
 
-import FormMessage from "@/components/common/FormMessage";
-import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
-import { Button } from "@/components/common/Button";
-import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
-import axios from "axios";
-import { useEffect, useState } from "react";
+import FormMessage from '@/components/common/FormMessage';
+import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
+import { Button } from '@/components/common/Button';
+import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
+import axios from 'axios';
+import { useEffect, useState } from 'react';
 
 const NewsletterForm = () => {
   const [newsletter, setNewsletter] = useState<boolean | null>(null);
   const [blacklisted, setBlacklisted] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string>("");
+  const [error, setError] = useState<string>('');
 
   useEffect(() => {
     const fetch = async () => {
       const res = await axios
-        .get("/api/v1/settings/newsletter")
+        .get('/api/v1/settings/newsletter')
         .catch(() => null);
 
       if (res && !res.data.blacklisted) setNewsletter(true);
@@ -30,13 +30,13 @@ const NewsletterForm = () => {
 
   const handleSubscribe = async () => {
     setLoading(true);
-    setError("");
+    setError('');
 
     try {
-      await axios.post("/api/v1/settings/newsletter");
+      await axios.post('/api/v1/settings/newsletter');
       setNewsletter(true);
     } catch (e: unknown) {
-      setError("Subscription failed. Please try again later.");
+      setError('Subscription failed. Please try again later.');
       console.log(e);
     } finally {
       setLoading(false);
@@ -45,13 +45,13 @@ const NewsletterForm = () => {
 
   const handleUnsubscribe = async () => {
     setLoading(true);
-    setError("");
+    setError('');
 
     try {
-      await axios.delete("/api/v1/settings/newsletter");
+      await axios.delete('/api/v1/settings/newsletter');
       setNewsletter(false);
     } catch (e: unknown) {
-      setError("Unsubscription failed. Please try again later.");
+      setError('Unsubscription failed. Please try again later.');
       console.log(e);
     } finally {
       setLoading(false);
@@ -70,7 +70,7 @@ const NewsletterForm = () => {
       {newsletter ? (
         <Button
           icon={faEnvelope}
-          text={loading ? "Unsubscribing..." : "Unsubscribe"}
+          text={loading ? 'Unsubscribing...' : 'Unsubscribe'}
           variant="red"
           className="mt-4"
           onClick={handleUnsubscribe}
@@ -80,7 +80,7 @@ const NewsletterForm = () => {
         <>
           <Button
             icon={faEnvelope}
-            text={loading ? "Subscribing..." : "Subscribe"}
+            text={loading ? 'Subscribing...' : 'Subscribe'}
             variant="blue"
             className="mt-4"
             onClick={handleSubscribe}

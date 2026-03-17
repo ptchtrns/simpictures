@@ -1,10 +1,10 @@
-"use server";
+'use server';
 
-import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
-import pgConnect from "@/lib/db/pgConnect";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import axios from "axios";
-import discordLogger from "@/lib/services/discordLogger";
+import { S3Client, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import pgConnect from '@/lib/db/pgConnect';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import axios from 'axios';
+import discordLogger from '@/lib/services/discordLogger';
 
 export default async function cancelPicture(id: string) {
   const user = await getSessionUser();
@@ -30,7 +30,7 @@ export default async function cancelPicture(id: string) {
       return false;
     }
 
-    if (picture.user_id !== user.id && user.status !== "moderator") {
+    if (picture.user_id !== user.id && user.status !== 'moderator') {
       // if user is not the same or not moderator
       return false;
     }
@@ -40,14 +40,14 @@ export default async function cancelPicture(id: string) {
     await axios
       .delete(`${process.env.BACKEND_BASE_URL}/discord/queue?id=${id}`, {
         headers: {
-          "X-API-KEY": process.env.BACKEND_INTERNAL_API_KEY,
+          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY,
         },
       })
       .then((response) => {
-        console.log("Success:", response.data);
+        console.log('Success:', response.data);
       })
       .catch((error) => {
-        console.error("Error:", error);
+        console.error('Error:', error);
       });
 
     await client.query(`DELETE FROM pictures WHERE id = $1`, [id]);
@@ -69,7 +69,7 @@ export default async function cancelPicture(id: string) {
     });
 
     const params = {
-      Bucket: "simpictures-media",
+      Bucket: 'simpictures-media',
       Key: `${picture.image}.jpg`,
     };
 
@@ -77,13 +77,13 @@ export default async function cancelPicture(id: string) {
     await s3client.send(command);
 
     await discordLogger(
-      "Submission cancel",
+      'Submission cancel',
       `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) removed a submission by [${picture.author_username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${picture.author_username})`,
     );
 
     return true;
   } catch (err: unknown) {
     console.log(err);
-    return console.log("picture cancel error: " + err);
+    return console.log('picture cancel error: ' + err);
   }
 }

@@ -1,5 +1,11 @@
-import { fetchBlogPostsHomePage, fetchHighligtedPictures, fetchIvaoEvents, fetchVatsimEvents, fetchWhere2flyConditions } from "@/lib/services/homePageData";
-import { NextResponse } from "next/server";
+import {
+  fetchBlogPostsHomePage,
+  fetchHighligtedPictures,
+  fetchIvaoEvents,
+  fetchVatsimEvents,
+  fetchWhere2flyConditions,
+} from '@/lib/services/homePageData';
+import { NextResponse } from 'next/server';
 
 export async function GET() {
   try {
@@ -10,7 +16,7 @@ export async function GET() {
       fetchBlogPostsHomePage(),
       fetchHighligtedPictures(),
     ]);
-    
+
     const data = {
       vatsim,
       ivao,
@@ -21,9 +27,9 @@ export async function GET() {
 
     return NextResponse.json(data);
   } catch (error) {
-    console.error("Error fetching home page data:", error);
+    console.error('Error fetching home page data:', error);
     return NextResponse.json(
-      { error: "Error fetching home page data" },
+      { error: 'Error fetching home page data' },
       { status: 500 },
     );
   }

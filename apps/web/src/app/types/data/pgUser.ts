@@ -2,7 +2,7 @@ export interface pgFullUser {
   id: number;
   created_at: Date;
   username: string;
-  status: "unverified" | "banned" | "normal" | "moderator";
+  status: 'unverified' | 'banned' | 'normal' | 'moderator';
   password: string;
   email: string;
   banner: string;
@@ -23,7 +23,7 @@ export interface pgUser {
   id: number;
   created_at: Date;
   username: string;
-  status: "unverified" | "banned" | "normal" | "moderator";
+  status: 'unverified' | 'banned' | 'normal' | 'moderator';
   banner: string;
   banner_preview_hash: string;
   quick_bio: string;

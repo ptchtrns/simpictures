@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import AsyncCreatableSelect from "react-select/async-creatable";
-import FormMessage from "./FormMessage";
-import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import createReactSelectClassNames from "./ThemedReactSelectClassNames";
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
-import { useRef } from "react";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import AsyncCreatableSelect from 'react-select/async-creatable';
+import FormMessage from './FormMessage';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import createReactSelectClassNames from './ThemedReactSelectClassNames';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
+import { useRef } from 'react';
 
 interface OptionType {
   value: string;
@@ -78,7 +78,11 @@ export default function ThemedReactAsyncCreatableSelect({
           loadOptions={loadOptions}
           defaultOptions={defaultOptions}
           classNames={createReactSelectClassNames({ message: !!message })}
-          placeholder={<span className="text-sp-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">{placeholder}</span>}
+          placeholder={
+            <span className="text-sp-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">
+              {placeholder}
+            </span>
+          }
           components={{
             DropdownIndicator: () => null,
             IndicatorSeparator: () => null,
@@ -92,7 +96,7 @@ export default function ThemedReactAsyncCreatableSelect({
           onCreateOption={onCreateOption}
           ref={selectInputRef}
         />
-        {isClearable &&
+        {isClearable && (
           <button
             type="button"
             onClick={onClear}
@@ -100,7 +104,7 @@ export default function ThemedReactAsyncCreatableSelect({
           >
             <FontAwesomeIcon icon={faXmark} />
           </button>
-        }
+        )}
       </div>
       <FormMessage>{message}</FormMessage>
     </div>

@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useDoubleClick } from "@/hooks/useDoubleClick";
-import { faHeart } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Image from "next/image";
-import { useRef } from "react";
+import { useDoubleClick } from '@/hooks/useDoubleClick';
+import { faHeart } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Image from 'next/image';
+import { useRef } from 'react';
 
 export default function PictureDisplay({
   image,
@@ -50,7 +50,7 @@ export default function PictureDisplay({
 
   return (
     <div
-      className={`w-full relative ${onClick && "cursor-pointer"} ${className}`}
+      className={`w-full relative ${onClick && 'cursor-pointer'} ${className}`}
       style={{ aspectRatio: aspectRatio }}
       ref={pictureDisplayRef}
     >
@@ -58,14 +58,14 @@ export default function PictureDisplay({
         <FontAwesomeIcon
           icon={faHeart}
           className="absolute top-1/2 left-1/2 text-7xl md:text-9xl z-10 text-sp-red-400 animate-heart"
-          style={{ filter: "drop-shadow(0 0 16px rgba(255, 255, 255, 0.1))" }}
+          style={{ filter: 'drop-shadow(0 0 16px rgba(255, 255, 255, 0.1))' }}
         />
       )}
       <Image
         src={src}
         alt={alt}
         fill={true}
-        className={`object-cover ${!noRounded && "rounded-[11px]"}`}
+        className={`object-cover ${!noRounded && 'rounded-[11px]'}`}
         placeholder="blur"
         blurDataURL={previewHash}
         quality={quality}

@@ -1,10 +1,10 @@
-import BlockElement from "@/components/common/BlockElement";
-import { displayDate } from "@/lib/utils/displayDate";
-import { pfpWithPreview } from "@/lib/utils/profileImages";
-import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Image from "next/image";
-import Link from "next/link";
+import BlockElement from '@/components/common/BlockElement';
+import { displayDate } from '@/lib/utils/displayDate';
+import { pfpWithPreview } from '@/lib/utils/profileImages';
+import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Image from 'next/image';
+import Link from 'next/link';
 
 export const UserCard = ({
   username,
@@ -22,10 +22,7 @@ export const UserCard = ({
   className?: string;
 }) => {
   return (
-    <Link
-      href={`/member/${username}`}
-      className={`${className}`}
-    >
+    <Link href={`/member/${username}`} className={`${className}`}>
       <BlockElement className="p-6 flex xl:flex-col flex-row gap-4 md:gap-6 items-center xl:items-baseline h-[160px] xl:h-full">
         <div className="w-[110px] h-[110px] xl:w-[140px] xl:h-[140px] relative inline-block align-top shrink-0">
           <Image
@@ -75,9 +72,7 @@ export const VerticalUserCard = ({
   className?: string;
 }) => {
   return (
-    <Link
-      href={`/member/${username}`}
-    >
+    <Link href={`/member/${username}`}>
       <div className="shrink-0 grow">
         <div className="w-[140px] h-[140px] relative inline-block">
           <Image

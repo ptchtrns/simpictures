@@ -1,16 +1,16 @@
-import clsx from "clsx";
-import { twMerge } from "tailwind-merge";
+import clsx from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
 export default function FormMessage({
   children,
   className,
-  type = "error",
+  type = 'error',
 }: {
   children?: React.ReactNode;
   className?: string;
-  type?: "error" | "success";
+  type?: 'error' | 'success';
 }) {
-  const color = type == "error" ? "text-sp-red-400" : "text-sp-green-400";
+  const color = type == 'error' ? 'text-sp-red-400' : 'text-sp-green-400';
   return (
     <p aria-live="polite" className={twMerge(clsx(color, className))}>
       {children}

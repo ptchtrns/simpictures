@@ -1,16 +1,13 @@
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import pgConnect from "@/lib/db/pgConnect";
-import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import pgConnect from '@/lib/db/pgConnect';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET() {
   try {
     const client = await pgConnect();
     const user = await getSessionUser();
     if (!user)
-      return NextResponse.json(
-        { error: "Unauthorized." },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
     const result = (
       await client.query(
         `SELECT notification_options FROM users WHERE id = $1`,
@@ -19,9 +16,9 @@ export async function GET() {
     ).rows[0].notification_options;
     return NextResponse.json(result);
   } catch (error) {
-    console.error("Error fetching notifications:", error);
+    console.error('Error fetching notifications:', error);
     return NextResponse.json(
-      { error: "Error fetching notifications" },
+      { error: 'Error fetching notifications' },
       { status: 500 },
     );
   }
@@ -32,10 +29,7 @@ export async function POST(request: NextRequest) {
     const client = await pgConnect();
     const user = await getSessionUser();
     if (!user)
-      return NextResponse.json(
-        { error: "Unauthorized." },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
     const body = await request.json();
     const submissionAccepted = body.submission_accepted;
     const submissionRejected = body.submission_rejected;
@@ -61,9 +55,9 @@ export async function POST(request: NextRequest) {
       status: 204,
     });
   } catch (error) {
-    console.error("Error updating notifications:", error);
+    console.error('Error updating notifications:', error);
     return NextResponse.json(
-      { error: "Error updating notifications" },
+      { error: 'Error updating notifications' },
       { status: 500 },
     );
   }

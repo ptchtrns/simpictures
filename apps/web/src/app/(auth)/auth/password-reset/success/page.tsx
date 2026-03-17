@@ -1,10 +1,10 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
-import { Metadata } from "next";
-import AuthBackButton from "../../AuthBackButton";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
+import { Metadata } from 'next';
+import AuthBackButton from '../../AuthBackButton';
 
 export const metadata: Metadata = {
-  title: "E-mail sent",
+  title: 'E-mail sent',
 };
 
 export default async function EmailSent() {

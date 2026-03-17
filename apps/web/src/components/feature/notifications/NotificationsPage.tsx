@@ -1,21 +1,21 @@
-"use client";
+'use client';
 
-import { useContext, useState } from "react";
-import { NotificationContext } from "./NotificationWrapper";
-import Link from "next/link";
-import { faEye, faGear } from "@fortawesome/free-solid-svg-icons";
-import { displayDate } from "@/lib/utils/displayDate";
-import Image from "next/image";
+import { useContext, useState } from 'react';
+import { NotificationContext } from './NotificationWrapper';
+import Link from 'next/link';
+import { faEye, faGear } from '@fortawesome/free-solid-svg-icons';
+import { displayDate } from '@/lib/utils/displayDate';
+import Image from 'next/image';
 import {
   RoundedButton,
   RoundedButtonDiv,
-} from "@/components/common/RoundedButton";
-import { useRouter } from "next/navigation";
-import axios from "axios";
-import { LoadingAnimationCircle } from "@/components/common/LoadingAnimation";
-import { Notification } from "@/types/Notification";
-import BlockElement from "@/components/common/BlockElement";
-import SkeletonElement from "@/components/common/SkeletonElement";
+} from '@/components/common/RoundedButton';
+import { useRouter } from 'next/navigation';
+import axios from 'axios';
+import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
+import { Notification } from '@/types/Notification';
+import BlockElement from '@/components/common/BlockElement';
+import SkeletonElement from '@/components/common/SkeletonElement';
 
 export function NotificationImage({ image }: { image: string }) {
   const createFallbackImage = (
@@ -23,10 +23,10 @@ export function NotificationImage({ image }: { image: string }) {
     width: number,
     height: number,
   ): string => {
-    const canvas = document.createElement("canvas");
+    const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
-    const context = canvas.getContext("2d");
+    const context = canvas.getContext('2d');
     if (context) {
       context.fillStyle = color;
       context.fillRect(0, 0, width, height);
@@ -34,7 +34,9 @@ export function NotificationImage({ image }: { image: string }) {
     return canvas.toDataURL(); // Converts the canvas to a data URL
   };
 
-  const [imageSrc, setImageSrc] = useState(image ?? createFallbackImage("#9D9D9D", 140, 90));
+  const [imageSrc, setImageSrc] = useState(
+    image ?? createFallbackImage('#9D9D9D', 140, 90),
+  );
 
   return (
     <Image
@@ -42,7 +44,7 @@ export function NotificationImage({ image }: { image: string }) {
       alt="Notification"
       width={140}
       height={90}
-      onError={() => setImageSrc(createFallbackImage("#9D9D9D", 140, 90))}
+      onError={() => setImageSrc(createFallbackImage('#9D9D9D', 140, 90))}
       className="rounded-xl shrink-0"
     />
   );
@@ -86,9 +88,7 @@ const NotificationsPage = () => {
   return (
     <div className="flex flex-col gap-6">
       <div className="mt-4">
-        <h1 className="mb-4">
-          Notifications
-        </h1>
+        <h1 className="mb-4">Notifications</h1>
         {notificationCount ? (
           <p>You currently have {notificationCount} unread notifications</p>
         ) : (
@@ -109,7 +109,10 @@ const NotificationsPage = () => {
             Read all
           </span>
         </div>
-        <Link href="/settings/notifications/" className="flex items-center cursor-pointer group gap-1">
+        <Link
+          href="/settings/notifications/"
+          className="flex items-center cursor-pointer group gap-1"
+        >
           <RoundedButtonDiv icon={faGear} contrast />
           <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
             Notification Settings
@@ -121,7 +124,7 @@ const NotificationsPage = () => {
           notifications.map((notification, index) => (
             <Link
               href={notification.link}
-              key={notification.id + "-" + index}
+              key={notification.id + '-' + index}
               onClick={async (e) => {
                 e.preventDefault();
                 readNotificationHandler(notification);
@@ -138,7 +141,7 @@ const NotificationsPage = () => {
                 )}
                 <div className="grow">
                   <span
-                    className={`block ${!notification.seen && "font-bold"}`}
+                    className={`block ${!notification.seen && 'font-bold'}`}
                   >
                     {notification.content}
                   </span>
@@ -146,14 +149,16 @@ const NotificationsPage = () => {
                     {displayDate(new Date(notification.created_at))}
                   </span>
                 </div>
-                {!notification.seen && <div className="inline-block bg-sp-blue-400 w-2 h-2 rounded-full mr-2 md:mr-6 border-box shrink-0"></div>}
-              </BlockElement> 
+                {!notification.seen && (
+                  <div className="inline-block bg-sp-blue-400 w-2 h-2 rounded-full mr-2 md:mr-6 border-box shrink-0"></div>
+                )}
+              </BlockElement>
             </Link>
           ))}
         {!notifications &&
           Array.from({ length: 10 }).map((_, count) => (
             <BlockElement
-              key={"notification-page-skelethon-" + count}
+              key={'notification-page-skelethon-' + count}
               className="flex gap-4 items-center"
             >
               <SkeletonElement className="w-[140px] h-[85px]" />

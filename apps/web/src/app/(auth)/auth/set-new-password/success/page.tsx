@@ -1,11 +1,11 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faKey, faAngleRight } from "@fortawesome/free-solid-svg-icons";
-import { Metadata } from "next";
-import AuthBackButton from "../../AuthBackButton";
-import { Button } from "@/components/common/Button";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faKey, faAngleRight } from '@fortawesome/free-solid-svg-icons';
+import { Metadata } from 'next';
+import AuthBackButton from '../../AuthBackButton';
+import { Button } from '@/components/common/Button';
 
 export const metadata: Metadata = {
-  title: "Password changed",
+  title: 'Password changed',
 };
 
 export default async function PasswordIsSet() {
@@ -22,7 +22,13 @@ export default async function PasswordIsSet() {
         icon={faKey}
         className="text-8xl block text-center w-full"
       />
-      <Button icon={faAngleRight} href="/auth/sign-in" variant="blue" text="Continue" className="mb-4 mt-12 w-full" />
+      <Button
+        icon={faAngleRight}
+        href="/auth/sign-in"
+        variant="blue"
+        text="Continue"
+        className="mb-4 mt-12 w-full"
+      />
     </>
   );
 }

@@ -1,20 +1,20 @@
-"use server";
+'use server';
 
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-import pgConnect from "@/lib/db/pgConnect";
-import discordLogger from "@/lib/services/discordLogger";
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import pgConnect from '@/lib/db/pgConnect';
+import discordLogger from '@/lib/services/discordLogger';
 
 export default async function deleteComment(commentId: number) {
   const user = await getSessionUser();
   const client = await pgConnect();
 
   const result = {
-    result: "",
+    result: '',
   };
 
   try {
-    if (!user || user.status === "unverified" || user.status === "banned") {
-      result.result = "Unauthorized to delete this comment";
+    if (!user || user.status === 'unverified' || user.status === 'banned') {
+      result.result = 'Unauthorized to delete this comment';
       return result;
     }
     const commentRow = (
@@ -25,7 +25,7 @@ export default async function deleteComment(commentId: number) {
     ).rows[0];
     const rightToDelete = commentRow?.can_delete;
     if (!rightToDelete) {
-      result.result = "Unauthorized to delete this comment";
+      result.result = 'Unauthorized to delete this comment';
       return result;
     }
     await client.query(
@@ -35,13 +35,13 @@ export default async function deleteComment(commentId: number) {
       [commentId],
     );
     await discordLogger(
-      "Comment deleted",
+      'Comment deleted',
       `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) deleted a comment on [picture](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${commentRow.picture_id})`,
     );
-    result.result = "success";
+    result.result = 'success';
     return result;
   } catch (e) {
-    result.result = "Error deleting a comment: " + e;
+    result.result = 'Error deleting a comment: ' + e;
     console.log(result);
     return result;
   }

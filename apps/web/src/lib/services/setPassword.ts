@@ -1,10 +1,10 @@
-import "server-only";
+import 'server-only';
 
-import pgConnect from "../db/pgConnect";
-import bcrypt from "bcryptjs";
-import { addEvent } from "./securityEvents";
-import { headers } from "next/headers";
-import { requestInfo } from "./requestInfo";
+import pgConnect from '../db/pgConnect';
+import bcrypt from 'bcryptjs';
+import { addEvent } from './securityEvents';
+import { headers } from 'next/headers';
+import { requestInfo } from './requestInfo';
 
 export default async function setPassword(userId: number, password: string) {
   const headersList = await headers();
@@ -22,11 +22,11 @@ export default async function setPassword(userId: number, password: string) {
   );
 
   await addEvent({
-    type: "set_password",
+    type: 'set_password',
     successful: true,
     userId: userId,
     ip: ip,
     location: location,
-    resultCode: "signed_up",
+    resultCode: 'signed_up',
   });
 }

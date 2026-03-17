@@ -1,5 +1,5 @@
-import BlockElement from "@/components/common/BlockElement"
-import SkeletonElement from "@/components/common/SkeletonElement"
+import BlockElement from '@/components/common/BlockElement';
+import SkeletonElement from '@/components/common/SkeletonElement';
 
 export const MemberSkeleton = () => {
   return (
@@ -40,5 +40,5 @@ export const MemberSkeleton = () => {
         </div>
       </div>
     </BlockElement>
-  )
-}
+  );
+};

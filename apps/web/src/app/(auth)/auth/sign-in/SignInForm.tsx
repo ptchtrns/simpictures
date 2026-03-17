@@ -1,46 +1,50 @@
-"use client";
+'use client';
 
-import {
-  useMemo,
-} from "react";
-import { signIn, SignInPayload } from "@/app/actions/auth/signIn";
+import { useMemo } from 'react';
+import { signIn, SignInPayload } from '@/app/actions/auth/signIn';
 
 import {
   faUser,
   faKey,
   faRightToBracket,
-} from "@fortawesome/free-solid-svg-icons";
-import Input from "@/components/common/Input";
-import { ThemedLink } from "@/components/common/ThemedLink";
-import FormMessage from "@/components/common/FormMessage";
-import { useSearchParams } from "next/navigation";
-import AuthBackButton from "../AuthBackButton";
-import { Button } from "@/components/common/Button";
-import { useForm } from "react-hook-form";
+} from '@fortawesome/free-solid-svg-icons';
+import Input from '@/components/common/Input';
+import { ThemedLink } from '@/components/common/ThemedLink';
+import FormMessage from '@/components/common/FormMessage';
+import { useSearchParams } from 'next/navigation';
+import AuthBackButton from '../AuthBackButton';
+import { Button } from '@/components/common/Button';
+import { useForm } from 'react-hook-form';
 
 type SignInFormInputs = {
   username: string;
   password: string;
-}
+};
 
 export default function SignInForm() {
   const searchParams = useSearchParams();
-  const username = searchParams.get("username") ?? "";
+  const username = searchParams.get('username') ?? '';
 
-  const { register, handleSubmit, setError, formState: { isSubmitting, errors } } = useForm<SignInFormInputs>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { isSubmitting, errors },
+  } = useForm<SignInFormInputs>({
     defaultValues: {
       username: username,
-    }
+    },
   });
 
   const platformValue = useMemo(() => {
     if (navigator.userAgentData) {
       const brands = navigator.userAgentData.brands;
-      const browser = brands?.map(b => b.brand).join(", ") ?? "Unknown browser";
-      const platform = navigator.userAgentData.platform ?? "unknown platform";
+      const browser =
+        brands?.map((b) => b.brand).join(', ') ?? 'Unknown browser';
+      const platform = navigator.userAgentData.platform ?? 'unknown platform';
       return `${browser}, ${platform}`;
     }
-    return navigator.userAgent ?? "Unknown";
+    return navigator.userAgent ?? 'Unknown';
   }, []);
 
   const onSubmit = async (data: SignInFormInputs) => {
@@ -56,7 +60,7 @@ export default function SignInForm() {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
         if (field) {
           setError(field as keyof SignInFormInputs, {
-            type: "server",
+            type: 'server',
             message: message as string,
           });
         }
@@ -65,7 +69,7 @@ export default function SignInForm() {
     }
 
     if (!response.success) {
-      setError("root", { type: "server", message: response.message });
+      setError('root', { type: 'server', message: response.message });
       return;
     }
   };
@@ -78,15 +82,13 @@ export default function SignInForm() {
         Sign in to access all of the features. We&apos;re thrilled to have you
         back!
       </span>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-      >
+      <form onSubmit={handleSubmit(onSubmit)}>
         <Input
           icon={faUser}
           type="text"
           placeholder="Username"
           id="usernameLogin"
-          {...register("username", { required: "Username is required" })}
+          {...register('username', { required: 'Username is required' })}
           maxLength={100}
           message={errors.username?.message}
           label="Username or e-mail"
@@ -96,7 +98,7 @@ export default function SignInForm() {
           type="password"
           placeholder="Password"
           id="passwordLogin"
-          {...register("password", { required: "Password is required" })}
+          {...register('password', { required: 'Password is required' })}
           maxLength={100}
           message={errors.password?.message}
           label="Password"
@@ -106,13 +108,13 @@ export default function SignInForm() {
         </ThemedLink>
         <Button
           icon={faRightToBracket}
-          text={isSubmitting ? "Loading..." : "Log in"}
+          text={isSubmitting ? 'Loading...' : 'Log in'}
           submit
           variant="blue"
           className="mt-6 w-full"
           disabled={isSubmitting}
         />
-        { errors.root && <FormMessage>{errors.root.message}</FormMessage> }
+        {errors.root && <FormMessage>{errors.root.message}</FormMessage>}
       </form>
     </>
   );

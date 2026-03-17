@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
 
-import pgConnect from "@/lib/db/pgConnect";
-import { getSessionUser } from "@/lib/services/auth/getSessionUser";
+import pgConnect from '@/lib/db/pgConnect';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 
 export async function GET() {
   try {
@@ -9,7 +9,7 @@ export async function GET() {
     const user = await getSessionUser();
     if (!user)
       return NextResponse.json(
-        { error: "Error fetching notifications" },
+        { error: 'Error fetching notifications' },
         { status: 401 },
       );
     const res = (
@@ -20,9 +20,9 @@ export async function GET() {
     ).rows;
     return NextResponse.json(res);
   } catch (error) {
-    console.error("Error fetching notifications:", error);
+    console.error('Error fetching notifications:', error);
     return NextResponse.json(
-      { error: "Error fetching notifications" },
+      { error: 'Error fetching notifications' },
       { status: 500 },
     );
   }

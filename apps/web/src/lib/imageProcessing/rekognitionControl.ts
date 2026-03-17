@@ -1,7 +1,10 @@
-import "server-only";
-import { RekognitionClient, DetectModerationLabelsCommand } from "@aws-sdk/client-rekognition";
-import discordLogger from "../services/discordLogger";
-import { addEvent } from "../services/securityEvents";
+import 'server-only';
+import {
+  RekognitionClient,
+  DetectModerationLabelsCommand,
+} from '@aws-sdk/client-rekognition';
+import discordLogger from '../services/discordLogger';
+import { addEvent } from '../services/securityEvents';
 
 type ModerationContext = {
   userId: number;
@@ -12,12 +15,12 @@ type ModerationContext = {
 };
 
 function getRekognitionClient(): RekognitionClient {
-  const region = "eu-central-1";
+  const region = 'eu-central-1';
   const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
   const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;
 
   if (!accessKeyId || !secretAccessKey) {
-    throw new Error("AWS environment variables not properly configured");
+    throw new Error('AWS environment variables not properly configured');
   }
 
   const rekognitionClient = new RekognitionClient({
@@ -28,7 +31,10 @@ function getRekognitionClient(): RekognitionClient {
   return rekognitionClient;
 }
 
-export async function analyzeImageForModeration(imageBuffer: Buffer, context: ModerationContext): Promise<boolean> {
+export async function analyzeImageForModeration(
+  imageBuffer: Buffer,
+  context: ModerationContext,
+): Promise<boolean> {
   const client = getRekognitionClient();
 
   const command = new DetectModerationLabelsCommand({
@@ -39,18 +45,21 @@ export async function analyzeImageForModeration(imageBuffer: Buffer, context: Mo
   const response = await client.send(command);
 
   if (response.ModerationLabels?.length) {
-    const supportRef = await addEvent({
-      type: "nsfw_detected",
-      successful: false,
-      ip: context.ip,
-      location: context.location,
-      platform: context.platform,
-      userId: context.userId,
-      identifier: context.username,
-      resultCode: "validation_failed",
-    }, true);
+    const supportRef = await addEvent(
+      {
+        type: 'nsfw_detected',
+        successful: false,
+        ip: context.ip,
+        location: context.location,
+        platform: context.platform,
+        userId: context.userId,
+        identifier: context.username,
+        resultCode: 'validation_failed',
+      },
+      true,
+    );
     await discordLogger(
-      "Possible NSFW detected",
+      'Possible NSFW detected',
       `[${context.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${context.username}) — ref: ${supportRef}`,
     );
     return true;
