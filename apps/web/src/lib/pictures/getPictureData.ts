@@ -117,11 +117,6 @@ export async function getFullPictureData(id: number[]) {
         FROM addons_pictures_relations
         LEFT JOIN addons ON addons_pictures_relations.addon_id = addons.id
     ) AS addons ON picture.id = addons.picture_id
-    LEFT JOIN (
-      SELECT picture_likes.picture_id, users.id, users.username, users.pfp, users.pfp_preview_hash
-      FROM picture_likes
-      INNER JOIN users ON picture_likes.user_id = users.id
-    ) AS liked_users ON picture.id = liked_users.picture_id
     LEFT JOIN users AS moderator ON picture.moderation_responsible = moderator.id
     WHERE picture.id = ANY($2)`;
   
