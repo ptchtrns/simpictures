@@ -88,13 +88,14 @@ export const hasTooManyAttempts = async ({
     params.push(getIdentifierHash(identifier));
   }
 
-  // Add time condition
-  conditions.push(`created_at >= NOW() - INTERVAL '${hours} hours'`);
+  const timeParam = paramIndex++;
+  params.push(hours);
 
   const query = `
     SELECT COUNT(*) AS attempts
     FROM security_events
     WHERE (${conditions.join(" OR ")})
+      AND created_at >= NOW() - ($${timeParam} * INTERVAL '1 hour')
   `;
 
   const result = await client.query(query, params);
