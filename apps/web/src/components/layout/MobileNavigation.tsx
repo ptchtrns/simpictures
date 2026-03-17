@@ -164,16 +164,18 @@ export default function MobileNavigation() {
                 <FontAwesomeIcon icon={faChevronLeft} className="mx-3 w-6" />
                 <span>Back</span>
               </button>
-              <button
-                onClick={() => {
-                  setThemeMenuMobile(true);
-                  setMoreMenu(false);
-                }}
-                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
-              >
-                <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
-                <span>Theme</span>
-              </button>
+              {user &&
+                <button
+                  onClick={() => {
+                    setThemeMenuMobile(true);
+                    setMoreMenu(false);
+                  }}
+                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
+                >
+                  <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
+                  <span>Theme</span>
+                </button>
+              }
               {user?.status === "moderator" && (
                 <Link
                   href="/moderation/"
