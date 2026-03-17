@@ -1,0 +1,7 @@
+**/*.md
+**/*.html
+node_modules
+.next
+out
+build
+pnpm-lock.yaml
