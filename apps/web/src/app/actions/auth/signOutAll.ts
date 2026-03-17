@@ -5,6 +5,9 @@ import pgConnect from "@/lib/db/pgConnect";
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
 import { createErrorResponse } from "@/lib/utils/createResponse";
 import { signOut } from "./signOut";
+import { addEvent } from "@/lib/services/securityEvents";
+import { headers } from "next/headers";
+import { requestInfo } from "@/lib/services/requestInfo";
 
 export async function signOutAll() {
   const client = await pgConnect();
@@ -21,7 +24,17 @@ export async function signOutAll() {
 
     await signOut();
 
-    /* logger.info(`${user?.username && "unknown"} | sign_out_all`); */
+    const { ip, location } = requestInfo(await headers());
+
+    await addEvent({
+      type: "sign_out_all",
+      successful: true,
+      ip,
+      location,
+      userId: user.id,
+      identifier: user.username,
+      resultCode: "signed_out",
+    });
   } catch (e) {
     return { message: "Failed to log out: " + e };
   }

@@ -14,6 +14,7 @@ import { Area } from "react-easy-crop";
 import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
 import { headers } from "next/headers";
 import { requestInfo } from "@/lib/services/requestInfo";
+import discordLogger from "@/lib/services/discordLogger";
 
 type ModerationContext = {
   userId: number;
@@ -223,7 +224,10 @@ export async function updateProfile(
         client,
         { userId: user.id, username: user.username, ip, location },
       );
-      /* logger.info(`${user.username} | profile_pfp_upload`); */
+      await discordLogger(
+        "Profile picture updated",
+        `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile picture`,
+      );
     }
 
     if (removePfp) {
@@ -301,7 +305,10 @@ export async function updateProfile(
         client,
         { userId: user.id, username: user.username, ip, location },
       );
-      /* logger.info(`${user.username} | profile_banner_upload`); */
+      await discordLogger(
+        "Profile banner updated",
+        `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile banner`,
+      );
     } else if (bannerMode === "color" && bannerColor !== user.banner) {
       await s3Delete("simpictures-banner", `${user.banner}.jpg`);
       await client.query(
@@ -337,7 +344,10 @@ export async function updateProfile(
       [quickBio, bio, homeAirportId, user.id],
     );
 
-    /* logger.info(`${user.username} | profile_update`); */
+    await discordLogger(
+      "Profile updated",
+      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile`,
+    );
     return createResponse(undefined, "Successfully updated profile");
   } catch (err: unknown) {
     console.log(err);

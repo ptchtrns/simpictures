@@ -7,6 +7,9 @@ import { sendResetLinkEmail } from "@/lib/services/emailService";
 import pgConnect from "@/lib/db/pgConnect";
 import handleValidationError from "@/lib/utils/handleValidationError";
 import { createErrorResponse } from "@/lib/utils/createResponse";
+import { addEvent } from "@/lib/services/securityEvents";
+import { headers } from "next/headers";
+import { requestInfo } from "@/lib/services/requestInfo";
 
 export type ResetLinkPayload = {
   email: string;
@@ -65,7 +68,17 @@ export default async function sendResetLink(payload: ResetLinkPayload) {
       [resetKey, user.id],
     );
 
-    /* logger.info(`${user.username} | reset_link_sent`); */
+    const { ip, location } = requestInfo(await headers());
+
+    await addEvent({
+      type: "password_reset_request",
+      successful: true,
+      ip,
+      location,
+      userId: user.id,
+      identifier: user.username,
+      resultCode: "sent",
+    });
   } catch (error) {
     console.log("Error setting a new password reset key: ", error);
     return createErrorResponse("Error setting a new password reset key");

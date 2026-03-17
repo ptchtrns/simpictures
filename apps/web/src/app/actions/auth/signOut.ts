@@ -1,9 +1,11 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import pgConnect from "@/lib/db/pgConnect";
 import { createErrorResponse } from "@/lib/utils/createResponse";
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
+import { addEvent } from "@/lib/services/securityEvents";
+import { requestInfo } from "@/lib/services/requestInfo";
 
 export async function signOut() {
   const client = await pgConnect();
@@ -29,7 +31,17 @@ export async function signOut() {
 
     cookieStore.delete("session");
 
-    /* logger.info(`${user?.username && "unknown"} | sign_out`); */
+    const { ip, location } = requestInfo(await headers());
+
+    await addEvent({
+      type: "sign_out",
+      successful: true,
+      ip,
+      location,
+      userId: user.id,
+      identifier: user.username,
+      resultCode: "signed_out",
+    });
   } catch (e) {
     return { message: "Failed to log out: " + e };
   }

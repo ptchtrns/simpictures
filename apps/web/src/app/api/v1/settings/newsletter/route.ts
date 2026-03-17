@@ -1,6 +1,8 @@
 import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
 import { getSessionUser } from "@/lib/services/auth/getSessionUser";
-
+import { addEvent } from "@/lib/services/securityEvents";
+import { headers } from "next/headers";
+import { requestInfo } from "@/lib/services/requestInfo";
 import axios from "axios";
 import { NextResponse } from "next/server";
 
@@ -65,6 +67,16 @@ export async function DELETE() {
         "api-key": process.env.SECRET_BREVO_API_KEY ?? "",
       },
     });
+    const { ip, location } = requestInfo(await headers());
+    await addEvent({
+      type: "newsletter_preference_update",
+      successful: true,
+      ip,
+      location,
+      userId: user.id,
+      identifier: user.username,
+      resultCode: "unsubscribed",
+    });
     return new NextResponse(null, {
       status: 204,
     });
@@ -102,6 +114,16 @@ export async function POST() {
         },
       },
     );
+    const { ip, location } = requestInfo(await headers());
+    await addEvent({
+      type: "newsletter_preference_update",
+      successful: true,
+      ip,
+      location,
+      userId: user.id,
+      identifier: user.username,
+      resultCode: "subscribed",
+    });
     return new NextResponse(null, {
       status: 204,
     });

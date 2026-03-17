@@ -125,9 +125,6 @@ export async function POST(
         `INSERT INTO picture_likes (picture_id, user_id) VALUES ($1, $2)`,
         [pictureId, user.id],
       );
-      /* logger.info(
-        `${user.username} | picture_like_added | picture_id ${pictureId}`,
-      ); */
     }
     
     const currentCount = (
@@ -244,9 +241,6 @@ export async function DELETE(
         `DELETE FROM picture_likes WHERE picture_id = $1 AND user_id = $2`,
         [pictureId, user.id],
       );
-      /* logger.info(
-        `${user.username} | picture_like_removed | picture_id ${pictureId}`,
-      ); */
     }
     return NextResponse.json(createResponse());
   } catch (error: unknown) {

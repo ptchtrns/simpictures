@@ -9,6 +9,7 @@ import { ApiResponse } from "@/app/types/response";
 import { createErrorResponse, createResponse } from "@/lib/utils/createResponse";
 import { sessionUserIsActive } from "@/lib/services/auth/authPredicates";
 import { pfpUrl } from "@/lib/utils/profileImages";
+import discordLogger from "@/lib/services/discordLogger";
 
 export type CommentPayload = {
   comment: string;
@@ -92,7 +93,10 @@ export default async function createEditComment(
           [new Date(), comment, editId],
         )
       ).rows[0];
-      /* logger.info(`${user.username} | comment_created | picture_id ${pictureId}`); */
+      await discordLogger(
+        "Comment edited",
+        `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) edited a [comment](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId})`
+      );
       return createResponse(newComment, "Successfully edited the comment")
     } else {
       const startOfDay = new Date();
@@ -235,7 +239,10 @@ export default async function createEditComment(
           });
         }
       }
-      /* logger.info(`${user.username} | comment_created | picture_id ${pictureId}`); */
+      await discordLogger(
+        "Comment created",
+        `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) wrote a [comment](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId})`
+      );
       return createResponse(newComment, "Successfully created a comment")
     }
   } catch (e) {

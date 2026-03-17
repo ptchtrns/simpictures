@@ -80,7 +80,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  serverExternalPackages: ["pino", "pino-mongodb"],
   cacheComponents: true,
   cacheLife: {
     integration: {

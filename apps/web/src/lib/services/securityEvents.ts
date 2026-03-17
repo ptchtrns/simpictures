@@ -3,14 +3,14 @@ import pgConnect from "../db/pgConnect";
 import { createHash, randomUUID } from "node:crypto";
 
 type SecurityEventInput = {
-    type: "sign_in" | "sign_up" | "password_reset_request" | "set_password" | "nsfw_detected";
+    type: "sign_in" | "sign_up" | "password_reset_request" | "set_password" | "nsfw_detected" | "sign_out" | "send_reset_link" | "sign_out_all" | "newsletter_preference_update";
     successful: boolean;
     ip: string;
     location: string;
     platform?: string;
     userId?: number;
     identifier?: string;
-    resultCode: "user_not_found" | "invalid_password" | "validation_failed" | "signed_in" | "sent" | "banned" | "rate_limited" | "invalid_username" | "invalid_email" | "signed_up" | "password_set";
+    resultCode: "user_not_found" | "invalid_password" | "validation_failed" | "signed_in" | "sent" | "banned" | "rate_limited" | "invalid_username" | "invalid_email" | "signed_up" | "signed_out" | "password_set" | "subscribed" | "unsubscribed";
 };
 
 const getIdentifierHash = (identifier: string) => {
