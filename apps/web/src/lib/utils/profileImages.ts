@@ -42,9 +42,7 @@ export function pfpWithPreview(
 ): { src: string; placeholder?: PlaceholderValue; blurDataURL?: string } {
   return {
     src: pfpUrl(pfp),
-    ...(previewHash && {
-      placeholder: "blur",
-      blurDataURL: blurHashToDataURL(previewHash),
-    }),
+    placeholder: "blur",
+    blurDataURL: blurHashToDataURL(previewHash ?? "U6Op*|t700%MxuRjayxu00ay~qayayxuofIU"),
   };
 }
