@@ -17,7 +17,7 @@ const ratioTable: SizeInfo[] = [
       low: { width: 640, height: 270 },
     },
     description:
-      'Ultra-wide cinematic format for wide panoramic images. Another way to call it is 21/9.',
+      'Deprecated. Ultra-wide cinematic format for wide panoramic images. Another way to call it is 21/9.',
   },
   {
     ratio: '16/9',

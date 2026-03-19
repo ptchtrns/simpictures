@@ -47,7 +47,7 @@ import {
 import { getRatioInfo, RatioString } from '@/constants/imageSizes';
 import UploadPart from './Upload';
 
-const RATIOS: RatioString[] = ['3/2', '16/10', '16/9', '64/27'];
+const RATIOS: RatioString[] = ['3/2', '16/10', '16/9'];
 
 type UploadPictureFormInputs = {
   image: string;
@@ -228,7 +228,6 @@ export default function UploadForm() {
       crop: croppedAreaPixels,
       ratio: ratio,
     };
-    console.log(payload);
     window.scrollTo({
       top: 0,
       behavior: 'smooth',

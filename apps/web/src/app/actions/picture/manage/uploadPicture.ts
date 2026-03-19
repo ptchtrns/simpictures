@@ -1,25 +1,19 @@
 'use server';
 
-import sharp from 'sharp';
 import getDistanceBetweenAirports from '../../../../lib/services/distance';
-import { encode } from 'blurhash';
 import { z } from 'zod';
 import pgConnect from '@/lib/db/pgConnect';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import { analyzeImageForModeration } from '@/lib/imageProcessing/rekognitionControl';
 import { headers } from 'next/headers';
 import { requestInfo } from '@/lib/services/requestInfo';
-import getAccentColor from '@/lib/imageProcessing/getAccentColor';
 import discordLogger from '@/lib/services/discordLogger';
 import axios from 'axios';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import { s3Delete, s3Get, s3Upload } from '@/lib/imageProcessing/s3Operations';
 import locationTypes from '@/constants/locationTypes';
-import { getRatioInfo } from '@/constants/imageSizes';
 import { Area } from 'react-easy-crop';
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
 
@@ -81,8 +75,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     addons,
     description,
     license,
-    crop,
-    ratio,
   } = payload;
   const user = await getSessionUser();
   const { ip, location } = requestInfo(await headers());
@@ -112,7 +104,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
   ).rows[0];
 
   if (current >= limit) {
-    await s3Delete('simpictures-temp', imageUuid);
     return createErrorResponse('Submission limit exceeded');
   }
 
@@ -246,7 +237,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     });
 
     if (!validation.success) {
-      await s3Delete('simpictures-temp', imageUuid);
       const { root, fieldErrors } = handleValidationError(
         validation.error,
         allowedFields,
@@ -259,191 +249,10 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         ? await getDistanceBetweenAirports(departure, arrival)
         : 0;
 
-    const { buffer, s3Object } = await s3Get('simpictures-temp', imageUuid);
-
-    const file = new File([new Uint8Array(buffer)], imageUuid, {
-      type: s3Object.ContentType,
-    });
-
-    const ImageData = z.object({
-      crop: z
-        .object({
-          width: z.number().positive(),
-          height: z.number().positive(),
-          x: z.number().nonnegative(),
-          y: z.number().nonnegative(),
-        })
-        .refine(
-          (crop) =>
-            [64 / 27, 16 / 9, 16 / 10, 3 / 2].some(
-              (r) => Math.abs(crop.width / crop.height - r) < 0.01,
-            ),
-          { message: 'Crop ratio is not allowed.' },
-        ),
-      ratio: z
-        .number()
-        .refine(
-          (value) =>
-            [64 / 27, 16 / 9, 16 / 10, 3 / 2].some(
-              (r) => Math.abs(r - value) < 0.01,
-            ),
-          { message: 'Ratio must be one of the allowed formats.' },
-        ),
-      image: z
-        .any()
-        .refine(
-          (file: File) => file?.size <= 16777216,
-          `Max image size is 16MB.`,
-        )
-        .refine(
-          (file: File) =>
-            ['image/jpeg', 'image/jpg', 'image/png'].includes(file?.type),
-          'Only .jpg, .jpeg and .png formats are supported.',
-        )
-        .refine(async (file: File) => {
-          const arrayBuffer = await file.arrayBuffer();
-          const uint8Array = new Uint8Array(arrayBuffer);
-
-          // JPEG (SOI marker): FF D8
-          // PNG (IHDR marker): 89 50 4E 47
-          const jpegHeader = [0xff, 0xd8];
-          const pngHeader = [0x89, 0x50, 0x4e, 0x47];
-
-          const isJpeg = jpegHeader.every(
-            (byte, index) => uint8Array[index] === byte,
-          );
-          const isPng = pngHeader.every(
-            (byte, index) => uint8Array[index] === byte,
-          );
-
-          return isJpeg || isPng;
-        }, 'The file does not match the expected image format.'),
-    });
-
-    const validateFile = await ImageData.safeParseAsync({
-      crop: crop,
-      ratio: ratio,
-      image: file,
-    });
-
-    if (!validateFile.success) {
-      await s3Delete('simpictures-temp', imageUuid);
-      const message =
-        validateFile.error.issues[0]?.message ?? 'Error uploading picture.';
-      return createErrorResponse(message);
-    }
-
-    const ratioInfo = getRatioInfo(ratio);
-
-    const watermarkFileResponse = await fetch(
-      `https://d1ikoftgz8tdc3.cloudfront.net/__watermark.png`,
-    );
-
-    if (!watermarkFileResponse.ok) {
-      throw new Error(`Failed to fetch watermark`);
-    }
-
-    const watermarkFileBuffer = await watermarkFileResponse.arrayBuffer();
-
-    // Load the watermark image
-    const watermark = await sharp(watermarkFileBuffer).metadata();
-
-    // Define the desired proportion of the image that the watermark should occupy
-    const watermarkProportion = 0.1; // 10% of the image width
-
-    if (!watermark.width || !watermark.height) {
-      throw new Error('Watermark image dimensions could not be determined.');
-    }
-
-    // Calculate the new size for the watermark
-    const watermarkWidth = ratioInfo.sizes.full.width * watermarkProportion;
-    const watermarkHeight =
-      watermarkWidth * (watermark.height / watermark.width);
-
-    // Resize and cache the watermark
-    const resizedWatermark = await sharp(watermarkFileBuffer)
-      .resize({
-        width: Math.round(watermarkWidth),
-        height: Math.round(watermarkHeight),
-      })
-      .toBuffer();
-
-    // Define common image processing steps
-    const processedImage = sharp(buffer)
-      .rotate() // remove metadata
-      .extract({
-        left: crop.x,
-        top: crop.y,
-        width: crop.width,
-        height: crop.height,
-      })
-      .resize({
-        width: ratioInfo.sizes.full.width,
-        height: ratioInfo.sizes.full.height,
-        fit: 'cover',
-      })
-      .composite([{ input: resizedWatermark, gravity: 'southeast' }])
-      .jpeg({ quality: 100 }); // convert to jpg
-
-    // Create fileBufferForHash and fileBufferFullPicture in parallel
-    const [fileBufferForHash, fileBufferFullPicture] = await Promise.all([
-      processedImage
-        .clone()
-        .resize({
-          width: ratioInfo.sizes.full.width / 4,
-          height: ratioInfo.sizes.full.height / 4,
-          fit: 'cover',
-        })
-        .raw()
-        .ensureAlpha()
-        .toBuffer(),
-      processedImage.toBuffer(),
-      s3Delete('simpictures-temp', imageUuid),
-    ]);
-
-    const inappropriateDetected = await analyzeImageForModeration(
-      fileBufferFullPicture,
-      { userId: user.id, username: user.username, ip, location },
-    );
-
-    const rekognitionIgnore = (
-      await client.query(`SELECT rekognition_ignore FROM users WHERE id = $1`, [
-        user.id,
-      ])
-    ).rows[0].rekognition_ignore;
-
-    if (!rekognitionIgnore && inappropriateDetected) {
-      return createErrorResponse(
-        'Picture upload error, please contact support.',
-      );
-    }
-
-    const accentColor = await getAccentColor(fileBufferFullPicture);
-
-    // Create uint8ClampedArray and blurHash
-    const uint8ClampedArray = new Uint8ClampedArray(fileBufferForHash);
-    const blurHash = encode(
-      uint8ClampedArray,
-      ratioInfo.sizes.full.width / 4,
-      ratioInfo.sizes.full.height / 4,
-      4,
-      4,
-    );
-
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [s3Result, queryResult] = await Promise.all([
-      s3Upload(
-        'simpictures-media',
-        `${imageUuid}.jpg`,
-        fileBufferFullPicture,
-        'image/jpeg',
-      ), // add to simpictures-media
-      client.query(
+    const queryResult = await client.query(
         `
         INSERT INTO pictures (
             user_id,
-            aspect_ratio,
-            preview_hash,
             usage_outside,
             flightsim_id,
             callsign,
@@ -462,17 +271,14 @@ export async function uploadPicture(payload: UploadPicturePayload) {
             arrival_airport_id,
             image,
             description,
-            is_published,
-            inappropriate_detected,
-            accent_color
+            storage_version,
+            moderation_status
           )
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
           RETURNING id, preview_uuid
         `,
         [
           user.id,
-          ratioInfo.ratio,
-          blurHash,
           license === 'CC BY-ND 4.0',
           flightsim,
           callsign,
@@ -491,12 +297,10 @@ export async function uploadPicture(payload: UploadPicturePayload) {
           arrival,
           imageUuid,
           description,
-          false, // is_published
-          inappropriateDetected,
-          accentColor,
+          2,
+          'processing',
         ],
-      ),
-    ]);
+      );
 
     for (const addon of addons) {
       if (typeof addon === 'string')
@@ -536,7 +340,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
 
     return createResponse({ previewUuid: queryResult.rows[0]['preview_uuid'] });
   } catch (err: unknown) {
-    await s3Delete('simpictures-temp', imageUuid);
     console.log(err);
     return createErrorResponse('Unexpected error occured.');
   }
