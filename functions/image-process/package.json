@@ -1,0 +1,21 @@
+{
+  "name": "@simpictures/image-process",
+  "version": "1.0.0",
+  "description": "AWS Lambda function for image cropping and optimization",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "invoke": "tsx scripts/invoke.ts"
+  },
+  "dependencies": {
+    "@simpictures/shared": "workspace:*",
+    "@aws-sdk/client-s3": "^3.501.0",
+    "sharp": "^0.33.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.145",
+    "@types/node": "^20.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.0.0"
+  }
+}

@@ -2,6 +2,7 @@ import { NextConfig } from 'next';
 import createMDX from '@next/mdx';
 
 const nextConfig: NextConfig = {
+  transpilePackages: ['@simpictures/shared'],
   pageExtensions: ['md', 'mdx', 'ts', 'tsx'],
   webpack: (config) => {
     config.resolve.fallback = {

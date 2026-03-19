@@ -1,12 +1,10 @@
 'use server';
 
-import getDistanceBetweenAirports from '../../../../lib/services/distance';
+import getDistanceBetweenAirports from '@/lib/services/distance';
 import { z } from 'zod';
 import pgConnect from '@/lib/db/pgConnect';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import { headers } from 'next/headers';
-import { requestInfo } from '@/lib/services/requestInfo';
 import discordLogger from '@/lib/services/discordLogger';
 import axios from 'axios';
 import {
@@ -76,24 +74,27 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     description,
     license,
   } = payload;
+  
+  console.log('A picture is being uploaded. To invoke image optimization lambda function, you can use the following command:');
+  console.log(`pnpm --filter image-process invoke --key ${imageUuid}`);
+  
   const user = await getSessionUser();
-  const { ip, location } = requestInfo(await headers());
-
+  
   const client = await pgConnect();
-
+  
   if (!sessionUserIsActive(user)) {
     return createErrorResponse('Not enough permissions for this action.');
   }
-
+  
   const { current, limit } = (
     await client.query(
       `
       SELECT
-        COUNT(p.id) AS current,
-        u.submissions_limit AS limit
+      COUNT(p.id) AS current,
+      u.submissions_limit AS limit
       FROM users u
       LEFT JOIN pictures p
-        ON p.user_id = u.id
+      ON p.user_id = u.id
       AND p.is_published = FALSE
       AND p.moderation_status IS NULL
       WHERE u.id = $1
