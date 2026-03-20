@@ -1,10 +1,8 @@
-import { S3Client, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import type { S3Event, S3Handler } from 'aws-lambda';
 import sharp from 'sharp';
 import { getRatioInfo } from '@simpictures/shared';
 import type { CropData, S3ObjectMetadata } from './types';
-
-const s3 = new S3Client({ region: process.env.AWS_REGION ?? 'us-east-1' });
+import { s3Get, s3Upload } from './s3Operations';
 
 const DESTINATION_BUCKET =
   process.env.DESTINATION_BUCKET ?? 'simpictures-images';
@@ -20,32 +18,29 @@ async function processRecord(record: S3Event['Records'][number]): Promise<void> 
   console.log(`Processing s3://${sourceBucket}/${sourceKey}`);
 
   // --- 1. Fetch object and metadata ---
-  const getResult = await s3.send(
-    new GetObjectCommand({ Bucket: sourceBucket, Key: sourceKey }),
-  );
+  const { buffer: inputBuffer, s3Object } = await s3Get(sourceBucket, sourceKey);
 
-  const metadata = (getResult.Metadata ?? {}) as S3ObjectMetadata;
+  const metadata = (s3Object.Metadata ?? {}) as S3ObjectMetadata;
 
-  if (metadata['x-amz-meta-process'] !== 'true') {
+  console.log(metadata)
+
+  if (metadata['process'] !== 'true') {
     console.log(`Skipping ${sourceKey}: missing process flag in metadata`);
     return;
   }
 
-  const rawCrop = metadata['x-amz-meta-crop'];
+  const rawCrop = metadata['crop'];
   if (!rawCrop) {
     throw new Error(`Missing x-amz-meta-crop metadata on ${sourceKey}`);
   }
 
   const cropData: CropData = JSON.parse(rawCrop);
-  const { area, ratio } = cropData;
 
-  // --- 2. Read image bytes ---
-  if (!getResult.Body) {
-    throw new Error(`Empty body for ${sourceKey}`);
-  }
-  const inputBuffer = Buffer.from(await getResult.Body.transformToByteArray());
+  console.log(cropData);
 
-  // --- 3. Crop ---
+  return;
+
+  // --- 2. Crop ---
   const cropped = sharp(inputBuffer).extract({
     left: area.x,
     top: area.y,
@@ -53,11 +48,11 @@ async function processRecord(record: S3Event['Records'][number]): Promise<void> 
     height: area.height,
   });
 
-  // --- 4. Resolve target sizes from ratio ---
+  // --- 3. Resolve target sizes from ratio ---
   const sizeInfo = getRatioInfo(ratio);
   const { full, low } = sizeInfo.sizes;
 
-  // --- 5. Produce outputs in parallel ---
+  // --- 4. Produce outputs in parallel ---
   const destKeyBase = sourceKey.replace(/\.[^.]+$/, ''); // strip extension
 
   const [fullJpeg, lowWebp] = await Promise.all([
@@ -76,24 +71,10 @@ async function processRecord(record: S3Event['Records'][number]): Promise<void> 
       .toBuffer(),
   ]);
 
-  // --- 6. Upload both versions ---
+  // --- 5. Upload both versions ---
   await Promise.all([
-    s3.send(
-      new PutObjectCommand({
-        Bucket: DESTINATION_BUCKET,
-        Key: `${destKeyBase}_full.jpg`,
-        Body: fullJpeg,
-        ContentType: 'image/jpeg',
-      }),
-    ),
-    s3.send(
-      new PutObjectCommand({
-        Bucket: DESTINATION_BUCKET,
-        Key: `${destKeyBase}_low.webp`,
-        Body: lowWebp,
-        ContentType: 'image/webp',
-      }),
-    ),
+    s3Upload(DESTINATION_BUCKET, `${destKeyBase}_full.jpg`, fullJpeg, 'image/jpeg'),
+    s3Upload(DESTINATION_BUCKET, `${destKeyBase}_low.webp`, lowWebp, 'image/webp'),
   ]);
 
   console.log(

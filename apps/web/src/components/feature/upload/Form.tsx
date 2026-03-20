@@ -244,6 +244,8 @@ export default function UploadForm() {
     try {
       payload.imageUuid = await uploadImageToS3(
         acceptedFile,
+        croppedAreaPixels,
+        "picture",
         'Error uploading picture',
       );
     } catch (error) {

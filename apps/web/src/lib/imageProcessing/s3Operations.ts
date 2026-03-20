@@ -8,7 +8,7 @@ import {
 import 'server-only';
 import { Readable } from 'stream';
 
-function getS3Client(): S3Client {
+export function getS3Client(): S3Client {
   const region = process.env.AWS_REGION;
   const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
   const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;

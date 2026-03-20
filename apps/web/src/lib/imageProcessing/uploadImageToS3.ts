@@ -1,11 +1,14 @@
 import { requestPresignedUrl } from '@/app/actions/user/requestPresignedUrl';
+import { Area } from 'react-easy-crop';
 
 // Only for frontend.
 // Uploads an image file to S3 using a presigned URL.
 // Returns the UUID of the uploaded image or throws an error.
-const uploadImageToS3 = async (file: File, errorMessage: string) => {
+const uploadImageToS3 = async (file: File, crop: Area, imageType: "picture" | "avatar" | "banner", errorMessage: string) => {
   const presignedUrlResponse = await requestPresignedUrl({
     imageMimeType: file.type,
+    crop,
+    imageType
   });
 
   if (!presignedUrlResponse.success || !presignedUrlResponse.data) {

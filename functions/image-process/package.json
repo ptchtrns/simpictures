@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
-    "invoke": "tsx scripts/invoke.ts"
+    "invoke": "tsx --env-file .env scripts/invoke.ts"
   },
   "dependencies": {
     "@simpictures/shared": "workspace:*",
