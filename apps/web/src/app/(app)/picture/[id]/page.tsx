@@ -1,6 +1,6 @@
-import { getRatioInfo, RatioString } from '@/constants/imageSizes';
+import { getRatioInfo, RatioString } from '@simpictures/shared';
 import { pgFullPicture } from '@/app/types/data/pgPicture';
-import locationTypeConverter from '@/lib/utils/locationTypeConverter';
+import { convertLocationPrefix } from '@simpictures/shared';
 import { getFullPictureData } from '@/lib/pictures/getPictureData';
 import { notFound } from 'next/navigation';
 import PictureCard from '@/components/feature/picture/PictureCard';
@@ -40,12 +40,12 @@ export async function generateMetadata({
     keywords.push(picture.aircraft_registration);
   picture.addons.forEach((addon) => keywords.push(addon.name));
   return {
-    title: `${picture.aircraft_registration || picture.aircraft_code} ${locationTypeConverter(picture.location_prefix)} ${picture.location_airport_icao ?? picture.location_string}`,
+    title: `${picture.aircraft_registration || picture.aircraft_code} ${convertLocationPrefix(picture.location_prefix)} ${picture.location_airport_icao ?? picture.location_string}`,
     author: picture.user_username,
     description: picture.description,
     keywords: keywords,
     openGraph: {
-      title: `${locationTypeConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + ' (' + picture.location_airport_icao + ')' : picture.location_string}`,
+      title: `${convertLocationPrefix(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + ' (' + picture.location_airport_icao + ')' : picture.location_string}`,
       description: picture.description,
       url: 'https://simpictures.com/picture/' + picture.id, // Replace with the actual URL
       images: [
@@ -56,7 +56,7 @@ export async function generateMetadata({
             .width,
           height: getRatioInfo(picture.aspect_ratio as RatioString).sizes.full
             .height,
-          alt: `${locationTypeConverter(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + ' (' + picture.location_airport_icao + ')' : picture.location_string}`,
+          alt: `${convertLocationPrefix(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + ' (' + picture.location_airport_icao + ')' : picture.location_string}`,
         },
       ],
       siteName: 'SimPictures',

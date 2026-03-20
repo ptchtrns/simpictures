@@ -4,7 +4,7 @@ import 'server-only';
 const discordLogger = async (title: string, message: string) => {
   await axios
     .post(
-      `${process.env.BACKEND_BASE_URL}/discord/log`,
+      `${process.env.DISCORD_SERVICE_BASE_URL}/discord/log`,
       {
         title,
         message,
@@ -13,7 +13,7 @@ const discordLogger = async (title: string, message: string) => {
       {
         headers: {
           'Content-Type': 'application/json',
-          'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY,
+          'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
         },
       },
     )

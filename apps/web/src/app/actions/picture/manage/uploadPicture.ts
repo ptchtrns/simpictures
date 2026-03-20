@@ -11,7 +11,7 @@ import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import locationTypes from '@/constants/locationTypes';
+import { locationTypes } from '@simpictures/shared';
 import { Area } from 'react-easy-crop';
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
 
@@ -76,7 +76,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
   } = payload;
   
   console.log('A picture is being uploaded. To invoke image optimization lambda function, you can use the following command:');
-  console.log(`pnpm --filter image-process invoke --key ${imageUuid}`);
+  console.log(`pnpm -- --filter image-process invoke --key pictures/v2/${imageUuid}.jpg`);
   
   const user = await getSessionUser();
   
@@ -324,11 +324,11 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     // Add submission to queue channel in discord
     await axios
       .post(
-        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${queryResult.rows[0]['id']}`,
+        `${process.env.DISCORD_SERVICE_BASE_URL}/discord/queue?id=${queryResult.rows[0]['id']}`,
         null,
         {
           headers: {
-            'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY,
+            'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
           },
         },
       )

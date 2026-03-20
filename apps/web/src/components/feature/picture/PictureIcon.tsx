@@ -3,7 +3,7 @@
 import ImageDisplay from './PictureDisplay';
 import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
 import Link from 'next/link';
-import locationTypeConverter from '@/lib/utils/locationTypeConverter';
+import { convertLocationPrefix } from '@simpictures/shared';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMedal } from '@fortawesome/free-solid-svg-icons';
 import { PictureListItem } from './PictureListProvider';
@@ -25,7 +25,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
       <div className="overflow-hidden rounded-[11px]">
         <ImageDisplay
           image={data.image}
-          alt={`${data.aircraft_registration || data.aircraft_code} ${locationTypeConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.username}`}
+          alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.username}`}
           aspectRatio={data.aspect_ratio}
           previewHash={dataURL}
           quality={5}

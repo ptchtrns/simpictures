@@ -8,11 +8,11 @@ declare global {
 }
 
 // PostgreSQL connection string
-const POSTGRESQL_URI = process.env.SUPABASE!;
+const DATABASE_URL = process.env.DATABASE_URL!;
 
-if (!POSTGRESQL_URI) {
+if (!DATABASE_URL) {
   throw new Error(
-    'Please define the SUPABASE environment variable inside .env.local',
+    'Please define the DATABASE_URL environment variable inside .env.local',
   );
 }
 
@@ -32,7 +32,7 @@ async function pgConnect() {
   // If there is no promise, create a new one to connect to the database
   if (!cached.promise) {
     cached.promise = new Pool({
-      connectionString: POSTGRESQL_URI,
+      connectionString: DATABASE_URL,
       idleTimeoutMillis: 0,
     })
       .connect()

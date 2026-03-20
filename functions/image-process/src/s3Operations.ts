@@ -13,6 +13,7 @@ export async function s3Upload(
   key: string,
   body: Buffer,
   contentType: string,
+  metadata?: Record<string, string>,
 ): Promise<void> {
   await s3.send(
     new PutObjectCommand({
@@ -20,6 +21,7 @@ export async function s3Upload(
       Key: key,
       Body: body,
       ContentType: contentType,
+      Metadata: metadata,
     }),
   );
 }

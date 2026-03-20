@@ -23,9 +23,9 @@ import {
   faCopy,
 } from '@fortawesome/free-solid-svg-icons';
 
-import locationTypeConverter from '@/lib/utils/locationTypeConverter';
+import { convertLocationPrefix } from '@simpictures/shared';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
-import locationTypes from '@/constants/locationTypes';
+import { locationTypes } from '@simpictures/shared';
 import Input from '@/components/common/Input';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import Textarea from '@/components/common/Textarea';
@@ -199,7 +199,7 @@ export default function SubmissionPictureCard({
       aircraftReg: data.aircraft_registration,
       locationType: {
         value: data.location_prefix,
-        label: locationTypeConverter(data.location_prefix),
+        label: convertLocationPrefix(data.location_prefix),
       },
       locationAirport: data.location_airport_id
         ? {
@@ -306,7 +306,7 @@ export default function SubmissionPictureCard({
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
         image={data.image}
-        alt={`${locationTypeConverter(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + ' (' + data.location_airport_icao + ')' : data.location_string}`}
+        alt={`${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + ' (' + data.location_airport_icao + ')' : data.location_string}`}
         aspectRatio={data.aspect_ratio}
         previewHash={data.preview_hash}
         noRounded
@@ -315,7 +315,7 @@ export default function SubmissionPictureCard({
         <form onSubmit={handleSubmit(onSubmit)}>
           <ImageDisplay
             image={data.image}
-            alt={`${data.aircraft_registration || data.aircraft_code} ${locationTypeConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+            alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
             aspectRatio={data.aspect_ratio}
             previewHash={data.preview_hash}
             onClick={() => setFullscreen(true)}

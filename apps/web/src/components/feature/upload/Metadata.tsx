@@ -21,7 +21,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { UploadContext } from './Form';
 import Image from 'next/image';
-import locationTypes from '@/constants/locationTypes';
+import { locationTypes } from '@simpictures/shared';
 import FormMessage from '@/components/common/FormMessage';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import Select from '@/components/common/Select';

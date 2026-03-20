@@ -44,7 +44,7 @@ import {
   UseFormTrigger,
   UseFormWatch,
 } from 'react-hook-form';
-import { getRatioInfo, RatioString } from '@/constants/imageSizes';
+import { getRatioInfo, RatioString } from '@simpictures/shared';
 import UploadPart from './Upload';
 
 const RATIOS: RatioString[] = ['3/2', '16/10', '16/9'];

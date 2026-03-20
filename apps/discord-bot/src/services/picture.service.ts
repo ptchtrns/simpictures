@@ -1,7 +1,7 @@
 import { QueryResultRow } from 'pg';
 import { db } from '../db/database';
 import { DiscordPictureDto } from '../models/dto';
-import { convertLocationPrefix } from '../helpers/location.helper';
+import { convertLocationPrefix } from '@simpictures/shared';
 
 const CDN_BASE = 'https://d1ikoftgz8tdc3.cloudfront.net';
 const PFP_BASE = 'https://d857qi8ux23to.cloudfront.net';

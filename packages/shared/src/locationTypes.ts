@@ -1,4 +1,4 @@
-const locationTypes = [
+export const locationTypes = [
   {
     value: 'ramp',
     label: 'On ramp in',
@@ -41,7 +41,11 @@ const locationTypes = [
   },
 ];
 
-// TODO: rename prefix > type
-// TODO: use as a type e.g. in uploadPicture
+export type LocationType = (typeof locationTypes)[number];
 
-export default locationTypes;
+export function convertLocationPrefix(
+  prefix: string | null | undefined,
+): string {
+  if (!prefix) return '';
+  return locationTypes.find((t) => t.value === prefix)?.label ?? '';
+}

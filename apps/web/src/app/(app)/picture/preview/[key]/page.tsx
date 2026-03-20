@@ -1,6 +1,6 @@
-import { getRatioInfo, RatioString } from '@/constants/imageSizes';
+import { getRatioInfo, RatioString } from '@simpictures/shared';
 import pgConnect from '@/lib/db/pgConnect';
-import locationTypeConverter from '@/lib/utils/locationTypeConverter';
+import { convertLocationPrefix } from '@simpictures/shared';
 import { notFound, redirect } from 'next/navigation';
 import { validate as isValidUUID } from 'uuid';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
@@ -51,7 +51,7 @@ export async function generateMetadata({
             .width,
           height: getRatioInfo(pictureRes.aspect_ratio as RatioString).sizes
             .full.height,
-          alt: `${locationTypeConverter(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + ' (' + pictureRes.location_airport_icao + ')' : pictureRes.location_string}`,
+          alt: `${convertLocationPrefix(pictureRes.location_prefix)} ${pictureRes.location_airport_icao ? pictureRes.location_airport_name + ' (' + pictureRes.location_airport_icao + ')' : pictureRes.location_string}`,
         },
       ],
       siteName: 'SimPictures',

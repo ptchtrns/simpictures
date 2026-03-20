@@ -27,7 +27,7 @@ import {
   StyledDropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
 
-import locationTypeConverter from '@/lib/utils/locationTypeConverter';
+import { convertLocationPrefix } from '@simpictures/shared';
 import convertZuluToFullTime from '@/lib/utils/convertMinutesToReadableTime';
 import { pgFullPicture } from '@/app/types/data/pgPicture';
 import { displayDate } from '@/lib/utils/displayDate';
@@ -128,7 +128,7 @@ export default function PictureCard({
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
         image={data.image}
-        alt={`${data.aircraft_registration || data.aircraft_code} ${locationTypeConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+        alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
         aspectRatio={data.aspect_ratio}
         previewHash={data.preview_hash}
       />
@@ -143,7 +143,7 @@ export default function PictureCard({
         ) : (
           <PictureDisplay
             image={data.image}
-            alt={`${data.aircraft_registration || data.aircraft_code} ${locationTypeConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+            alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
             aspectRatio={data.aspect_ratio}
             previewHash={data.preview_hash}
             onClick={() => setFullscreen(true)}
@@ -308,7 +308,7 @@ export default function PictureCard({
                     style={{ display: 'inline-flex', width: '100%' }}
                   >
                     <span className="">
-                      {locationTypeConverter(data.location_prefix)}
+                      {convertLocationPrefix(data.location_prefix)}
                       {data.location_airport_icao ? (
                         <>
                           &nbsp;

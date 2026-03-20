@@ -54,6 +54,7 @@ export async function getFullPictureData(id: number[]) {
       picture.accent_color,
       picture.preview_uuid,
       picture.allow_appeals,
+      picture.storage_version,
       COALESCE(comment_counts.comment_count, 0) AS comment_count, 
       COALESCE(like_counts.like_count, 0) AS like_count, 
       COALESCE(

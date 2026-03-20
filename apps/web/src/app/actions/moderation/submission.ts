@@ -12,7 +12,7 @@ import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import locationTypes from '@/constants/locationTypes';
+import { locationTypes } from '@simpictures/shared';
 import { sessionUserIsModerator } from '@/lib/services/auth/authPredicates';
 
 export type SubmissionPayload = {
@@ -440,11 +440,11 @@ export default async function submission(payload: SubmissionPayload) {
     // Accept submission in discord queue channel
     await axios
       .patch(
-        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${picture}&status=accepted`,
+        `${process.env.DISCORD_SERVICE_BASE_URL}/discord/queue?id=${picture}&status=accepted`,
         null,
         {
           headers: {
-            'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY,
+            'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
           },
         },
       )
@@ -458,11 +458,11 @@ export default async function submission(payload: SubmissionPayload) {
     // Add picture to discord feed
     await axios
       .post(
-        `${process.env.BACKEND_BASE_URL}/discord/feed?id=${picture}`,
+        `${process.env.DISCORD_SERVICE_BASE_URL}/discord/feed?id=${picture}`,
         null,
         {
           headers: {
-            'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY,
+            'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
           },
         },
       )
@@ -514,11 +514,11 @@ export default async function submission(payload: SubmissionPayload) {
     // Reject submission in discord queue channel
     await axios
       .patch(
-        `${process.env.BACKEND_BASE_URL}/discord/queue?id=${picture}&status=rejected`,
+        `${process.env.DISCORD_SERVICE_BASE_URL}/discord/queue?id=${picture}&status=rejected`,
         null,
         {
           headers: {
-            'X-API-KEY': process.env.BACKEND_INTERNAL_API_KEY,
+            'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
           },
         },
       )

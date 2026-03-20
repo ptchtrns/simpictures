@@ -7,7 +7,7 @@ import {
 import Link from 'next/link';
 import PictureDisplay from '../picture/PictureDisplay';
 import { pgFullPicture } from '@/app/types/data/pgPicture';
-import locationTypeConverter from '@/lib/utils/locationTypeConverter';
+import { convertLocationPrefix } from '@simpictures/shared';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import Image from 'next/image';
 import { pfpWithPreview } from '@/lib/utils/profileImages';
@@ -204,7 +204,7 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                         image={highlightedPicture.image}
                         alt={
                           fullHighlightedPicture
-                            ? `${locationTypeConverter(fullHighlightedPicture.location_prefix)} ${fullHighlightedPicture.location_airport_icao ? fullHighlightedPicture.location_airport_name + ' (' + fullHighlightedPicture.location_airport_icao + ')' : fullHighlightedPicture.location_string}`
+                            ? `${convertLocationPrefix(fullHighlightedPicture.location_prefix)} ${fullHighlightedPicture.location_airport_icao ? fullHighlightedPicture.location_airport_name + ' (' + fullHighlightedPicture.location_airport_icao + ')' : fullHighlightedPicture.location_string}`
                             : 'Loading'
                         }
                         aspectRatio={'16/9'}
@@ -220,7 +220,7 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                           />
                         ) : (
                           <span className="text-md block line-clamp-1">
-                            {locationTypeConverter(
+                            {convertLocationPrefix(
                               fullHighlightedPicture.location_prefix,
                             )}
                             {fullHighlightedPicture.location_airport_icao ? (

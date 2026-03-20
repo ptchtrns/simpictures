@@ -14,29 +14,24 @@ import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
 import { getS3Client } from '@/lib/imageProcessing/s3Operations';
 import z from 'zod';
 import { Area } from 'react-easy-crop';
+import { IMAGE_TYPES, isAllowedRatio } from '@simpictures/shared';
+import type { ImageType } from '@simpictures/shared';
 
-/**
- * Generate and return image uuid name and with presignedurl
- * @returns
- */
-
-type Fields = Record<string, string>;
-
-type ReturnType = {
+type PresignedUrlResult = {
   uuid: string;
   presignedUrl: string;
-  fields: Fields;
+  fields: Record<string, string>;
 };
 
 type RequestPresignedUrlPayload = {
   imageMimeType: string;
   crop: Area;
-  imageType: "picture" | "avatar" | "banner";
+  imageType: ImageType;
 };
 
 export async function requestPresignedUrl(
   payload: RequestPresignedUrlPayload,
-): Promise<ApiResponse<ReturnType | null>> {
+): Promise<ApiResponse<PresignedUrlResult | null>> {
   const { imageMimeType } = payload;
   const user = await getSessionUser();
 
@@ -78,22 +73,18 @@ export async function requestPresignedUrl(
   }
 
   const UploadPayloadSchema = z.object({
-    imageType: z.enum(['picture', 'avatar', 'banner']),
+    imageType: z.enum(IMAGE_TYPES),
     crop: z
       .object({
         width: z.number().positive(),
         height: z.number().positive(),
         x: z.number().nonnegative(),
         y: z.number().nonnegative(),
-      })
-      .refine(
-        (crop) =>
-          [16 / 9, 16 / 10, 3 / 2].some(
-            (r) => Math.abs(crop.width / crop.height - r) < 0.01,
-          ),
-        { message: 'Crop ratio is not allowed.' },
-      ),
-  });
+      }),
+  }).refine(
+    ({ imageType, crop }) => isAllowedRatio(imageType, crop.width / crop.height),
+    { message: 'Crop ratio is not allowed.' },
+  );
 
   const validateCrop = await UploadPayloadSchema.safeParseAsync({
     imageType: payload.imageType,
@@ -109,14 +100,14 @@ export async function requestPresignedUrl(
   const s3client: S3Client = getS3Client();
 
   const uuid = uuidv4();
-  
-  const generateObjectKey = (uuid: string, imageType: 'picture' | 'avatar' | 'banner'): string => {
-    if (imageType === 'picture') return `pictures/v2/${uuid}.jpg`;
-    if (imageType === 'avatar') return `users/avatar/v2/${uuid}.jpg`;
-    return `users/banner/v2/${uuid}.jpg`;
+
+  const uploadPaths: Record<ImageType, string> = {
+    picture: `pictures/v2/${uuid}.jpg`,
+    avatar:  `users/avatars/v2/${uuid}.jpg`,
+    banner:  `users/banners/v2/${uuid}.jpg`,
   };
 
-  const objectKey = generateObjectKey(uuid, payload.imageType);
+  const objectKey = uploadPaths[payload.imageType];
 
   const { url, fields } = await createPresignedPost(s3client, {
     Bucket: 'simpictures-uploads',
@@ -130,7 +121,7 @@ export async function requestPresignedUrl(
     Fields: {
       'Content-Type': imageMimeType,
       'x-amz-meta-process': 'true',
-      'x-amz-meta-crop': JSON.stringify(payload.crop), // e.g. '{"x":0,"y":0,"w":100,"h":100}'
+      'x-amz-meta-crop': JSON.stringify(payload.crop),
       'x-amz-meta-image-type': payload.imageType,
       'x-amz-meta-image-key': uuid,
     },

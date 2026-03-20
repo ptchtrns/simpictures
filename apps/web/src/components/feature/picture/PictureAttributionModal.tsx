@@ -1,7 +1,7 @@
 import { pgFullPicture } from '@/app/types/data/pgPicture';
 import { Button } from '@/components/common/Button';
 import Modal from '@/components/common/Modal';
-import locationTypeConverter from '@/lib/utils/locationTypeConverter';
+import { convertLocationPrefix } from '@simpictures/shared';
 import { Dispatch, SetStateAction, useContext } from 'react';
 import PictureDisplay from './PictureDisplay';
 import ShareLinkComponent from '@/components/common/ShareLinkComponent';
@@ -31,7 +31,7 @@ const PictureAttributionModal = ({
       <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
         <PictureDisplay
           image={data.image}
-          alt={`${data.aircraft_registration || data.aircraft_code} ${locationTypeConverter(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+          alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
           aspectRatio={data.aspect_ratio}
           previewHash={data.preview_hash}
         />

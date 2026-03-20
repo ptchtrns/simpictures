@@ -1,11 +1,10 @@
 import type { S3Event, S3Handler } from 'aws-lambda';
 import sharp from 'sharp';
-import { getRatioInfo } from '@simpictures/shared';
-import type { CropData, S3ObjectMetadata } from './types';
+import { getRatioInfo, isImageType } from '@simpictures/shared';
+import type { ImageType } from '@simpictures/shared';
+import type { CropArea, S3ObjectMetadata } from './types';
 import { s3Get, s3Upload } from './s3Operations';
-
-const DESTINATION_BUCKET =
-  process.env.DESTINATION_BUCKET ?? 'simpictures-images';
+import { analyzeImageForModeration } from './rekognition';
 
 export const handler: S3Handler = async (event: S3Event) => {
   await Promise.all(event.Records.map(processRecord));
@@ -22,9 +21,7 @@ async function processRecord(record: S3Event['Records'][number]): Promise<void> 
 
   const metadata = (s3Object.Metadata ?? {}) as S3ObjectMetadata;
 
-  console.log(metadata)
-
-  if (metadata['process'] !== 'true') {
+  if (metadata.process !== 'true') {
     console.log(`Skipping ${sourceKey}: missing process flag in metadata`);
     return;
   }
@@ -34,51 +31,88 @@ async function processRecord(record: S3Event['Records'][number]): Promise<void> 
     throw new Error(`Missing x-amz-meta-crop metadata on ${sourceKey}`);
   }
 
-  const cropData: CropData = JSON.parse(rawCrop);
+  const cropData: CropArea = JSON.parse(rawCrop);
 
   console.log(cropData);
 
-  return;
-
   // --- 2. Crop ---
   const cropped = sharp(inputBuffer).extract({
-    left: area.x,
-    top: area.y,
-    width: area.width,
-    height: area.height,
+    left: cropData.x,
+    top: cropData.y,
+    width: cropData.width,
+    height: cropData.height,
   });
 
   // --- 3. Resolve target sizes from ratio ---
-  const sizeInfo = getRatioInfo(ratio);
+  const sizeInfo = getRatioInfo(cropData.width / cropData.height);
   const { full, low } = sizeInfo.sizes;
 
   // --- 4. Produce outputs in parallel ---
-  const destKeyBase = sourceKey.replace(/\.[^.]+$/, ''); // strip extension
+  const imageKey = metadata['image-key'];
+
+  const rawImageType = metadata['image-type'];
+  if (!isImageType(rawImageType)) {
+    throw new Error(`Invalid image-type metadata: ${rawImageType}`);
+  }
+  const imageType: ImageType = rawImageType;
 
   const [fullJpeg, lowWebp] = await Promise.all([
     // Full-size JPEG
     cropped
       .clone()
-      .resize(full.width, full.height, { fit: 'fill' })
-      .jpeg({ quality: 90, progressive: true })
+      .resize(full.width, full.height, { fit: 'cover', kernel: 'lanczos3', fastShrinkOnLoad: false })
+      .jpeg({ quality: 100, chromaSubsampling: '4:4:4' })
       .toBuffer(),
 
     // Low-size WebP
     cropped
       .clone()
-      .resize(low.width, low.height, { fit: 'fill' })
-      .webp({ quality: 75 })
+      .resize(low.width, low.height, { fit: 'cover', kernel: 'lanczos3', fastShrinkOnLoad: false })
+      .webp({ quality: 100 })
       .toBuffer(),
   ]);
 
+  const inappropriateDetected = await analyzeImageForModeration(fullJpeg, {
+    imageKey: imageKey,
+    imageType,
+  });
+
+  console.log(inappropriateDetected);
+
+  const cdnPaths: Record<ImageType, Record<'low' | 'full', string>> = {
+    picture: {
+      full: `pictures/v2/${imageKey}/full.jpg`,
+      low:  `pictures/v2/${imageKey}/small.webp`,
+    },
+    avatar: {
+      full: `users/avatars/v2/${imageKey}/full.jpg`,
+      low:  `users/avatars/v2/${imageKey}/small.webp`,
+    },
+    banner: {
+      full: `users/banners/v2/${imageKey}/full.jpg`,
+      low:  `users/banners/v2/${imageKey}/small.webp`,
+    },
+  };
+
+  const uploadPaths: Record<ImageType, string> = {
+    picture: `pictures/v2/${imageKey}.jpg`,
+    avatar:  `users/avatars/v2/${imageKey}.jpg`,
+    banner:  `users/banners/v2/${imageKey}.jpg`,
+  };
+
   // --- 5. Upload both versions ---
   await Promise.all([
-    s3Upload(DESTINATION_BUCKET, `${destKeyBase}_full.jpg`, fullJpeg, 'image/jpeg'),
-    s3Upload(DESTINATION_BUCKET, `${destKeyBase}_low.webp`, lowWebp, 'image/webp'),
+    s3Upload('simpictures-uploads', uploadPaths[imageType], fullJpeg, 'image/jpeg', {
+      'process': 'false', // IMPORTANT: keep it false!! Otherwise it will trigger an infinite loop of lambda functions
+      'image-key': imageKey,
+      'image-type': imageType,
+    }),
+    s3Upload('simpictures-cdn', cdnPaths[imageType].full, fullJpeg, 'image/jpeg'),
+    s3Upload('simpictures-cdn', cdnPaths[imageType].low, lowWebp, 'image/webp'),
   ]);
 
   console.log(
-    `Done: uploaded ${destKeyBase}_full.jpg (${full.width}x${full.height}) ` +
-      `and ${destKeyBase}_low.webp (${low.width}x${low.height})`,
+    `Done: uploaded ${imageKey}_full.jpg (${full.width}x${full.height}) ` +
+      `and ${imageKey}_low.webp (${low.width}x${low.height})`,
   );
 }

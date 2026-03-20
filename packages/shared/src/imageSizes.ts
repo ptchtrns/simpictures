@@ -1,13 +1,30 @@
+export const IMAGE_TYPES = ['picture', 'avatar', 'banner'] as const;
+export type ImageType = (typeof IMAGE_TYPES)[number];
+
+export function isImageType(value: string): value is ImageType {
+  return (IMAGE_TYPES as readonly string[]).includes(value);
+}
+
 export type RatioString = `${number}/${number}`;
 
-type Size = { width: number; height: number };
-type SizeSet = { full: Size; low: Size };
+export type Size = { width: number; height: number };
+export type SizeSet = { full: Size; low: Size };
 export type SizeInfo = {
   ratio: RatioString;
   ratioValue: number;
   sizes: SizeSet;
   description: string;
 };
+
+function parseRatio(ratio: RatioString): number {
+  const [w, h] = ratio.split('/').map(Number);
+
+  if (!Number.isFinite(w) || !Number.isFinite(h) || h === 0) {
+    throw new Error(`Invalid ratio: ${ratio}`);
+  }
+
+  return w / h;
+}
 
 const ratioTable: SizeInfo[] = [
   {
@@ -77,14 +94,16 @@ const ratioTable: SizeInfo[] = [
   },
 ];
 
-function parseRatio(ratio: RatioString): number {
-  const [w, h] = ratio.split('/').map(Number);
+export const allowedRatios: Record<ImageType, RatioString[]> = {
+  picture: ['16/9', '16/10', '3/2'],
+  avatar: ['1/1'],
+  banner: ['5/2'],
+};
 
-  if (!Number.isFinite(w) || !Number.isFinite(h) || h === 0) {
-    throw new Error(`Invalid ratio: ${ratio}`);
-  }
-
-  return w / h;
+export function isAllowedRatio(imageType: ImageType, ratio: number): boolean {
+  return allowedRatios[imageType].some(
+    (r) => Math.abs(parseRatio(r) - ratio) < 0.01,
+  );
 }
 
 export function getRatioInfo(target: number | RatioString): SizeInfo {
@@ -108,3 +127,4 @@ export function getRatioInfo(target: number | RatioString): SizeInfo {
 
   return closest;
 }
+
