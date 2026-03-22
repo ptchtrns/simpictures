@@ -30,9 +30,7 @@ import Input from '@/components/common/Input';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import Textarea from '@/components/common/Textarea';
 import { Button } from '@/components/common/Button';
-import submission, {
-  SubmissionPayload,
-} from '@/app/actions/moderation/submission';
+import type { SubmissionPayload } from '@/lib/moderation/submission';
 import { pfpWithPreview } from '@/lib/utils/profileImages';
 import { displayDate } from '@/lib/utils/displayDate';
 import { RoundedButton } from '@/components/common/RoundedButton';
@@ -154,7 +152,7 @@ export default function SubmissionPictureCard({
       action: data.action as 'edit' | 'accept' | 'reject',
     };
 
-    const response = await submission(payload);
+    const { data: response } = await axios.post('/api/v1/moderation/submission', payload);
 
     if (response.fieldErrors) {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {

@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import pgConnect from '@/lib/db/pgConnect';

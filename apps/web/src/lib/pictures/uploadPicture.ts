@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 
 import getDistanceBetweenAirports from '@/lib/services/distance';
 import { z } from 'zod';

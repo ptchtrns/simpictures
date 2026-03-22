@@ -9,6 +9,20 @@ import getPictureList, {
   PictureStatus,
   SortBy,
 } from '@/lib/pictures/getPictureList';
+import { uploadPicture, UploadPicturePayload } from '@/lib/pictures/uploadPicture';
+
+export async function POST(req: NextRequest) {
+  try {
+    const body: UploadPicturePayload = await req.json();
+    const result = await uploadPicture(body);
+    return NextResponse.json(result, { status: result.success ? 200 : 400 });
+  } catch (error) {
+    console.error('Error uploading picture:', error);
+    return NextResponse.json(createErrorResponse('Unexpected error'), {
+      status: 500,
+    });
+  }
+}
 
 export async function GET(req: NextRequest) {
   try {

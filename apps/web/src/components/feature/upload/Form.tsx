@@ -21,11 +21,8 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
-import {
-  uploadPicture,
-  UploadPicturePayload,
-} from '@/app/actions/picture/manage/uploadPicture';
-import uploadLimit from '@/app/actions/picture/manage/uploadLimit';
+import type { UploadPicturePayload } from '@/lib/pictures/uploadPicture';
+import axios from 'axios';
 import Select from '@/components/common/Select';
 import Slider from '@/components/common/Slider';
 import { ThemedLink } from '@/components/common/ThemedLink';
@@ -158,7 +155,7 @@ export default function UploadForm() {
 
   useEffect(() => {
     const fetch = async () => {
-      const result = await uploadLimit();
+      const { data: result } = await axios.get('/api/v1/pictures/upload-limit');
       setCurrent(result.current);
       setLimit(result.limit);
     };
@@ -259,7 +256,7 @@ export default function UploadForm() {
 
     setUploadStateDescription('Uploading metadata and processing image.');
 
-    const response = await uploadPicture(payload);
+    const { data: response } = await axios.post('/api/v1/pictures', payload);
 
     if (response.fieldErrors) {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
