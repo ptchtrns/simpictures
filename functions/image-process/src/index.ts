@@ -72,10 +72,7 @@ async function processRecord(record: S3Event['Records'][number]): Promise<void> 
       .toBuffer(),
   ]);
 
-  const inappropriateDetected = await analyzeImageForModeration(fullJpeg, {
-    imageKey: imageKey,
-    imageType,
-  });
+  const inappropriateDetected = await analyzeImageForModeration(fullJpeg);
 
   console.log(inappropriateDetected);
 
