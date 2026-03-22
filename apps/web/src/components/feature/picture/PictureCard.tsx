@@ -4,6 +4,7 @@ import PictureDisplay from './PictureDisplay';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useContext, useRef, useState } from 'react';
+import axios from 'axios';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -44,7 +45,6 @@ import { useInView } from '@/hooks/useInView';
 import CommentsProvider from '../comments/CommentProvider';
 import CommentForm from '../comments/CommentForm';
 import SkeletonElement from '@/components/common/SkeletonElement';
-import cancelPicture from '@/app/actions/picture/manage/cancelPicture';
 import WarningBlock from '@/components/common/WarningBlock';
 import PictureAttributionModal from './PictureAttributionModal';
 import PictureLikesModal from './PictureLikesModal';
@@ -229,7 +229,7 @@ export default function PictureCard({
                     <div
                       className="flex items-center cursor-pointer group gap-1 shrink-0"
                       onClick={() =>
-                        cancelPicture(data.id.toString()).then(() => {
+                        axios.delete(`/api/v1/pictures/${data.id}/cancel`).then(() => {
                           setCancelled(true);
                         })
                       }
