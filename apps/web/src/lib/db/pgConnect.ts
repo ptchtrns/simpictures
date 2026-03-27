@@ -1,6 +1,8 @@
 import 'server-only';
 
-import { Pool, PoolClient } from 'pg';
+import { Pool, PoolClient, types } from 'pg';
+
+types.setTypeParser(20, (val) => parseInt(val, 10));
 
 // Use a global variable to maintain the cached connection
 declare global {

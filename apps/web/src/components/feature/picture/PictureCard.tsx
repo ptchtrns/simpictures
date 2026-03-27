@@ -32,7 +32,7 @@ import { convertLocationPrefix } from '@simpictures/shared';
 import convertZuluToFullTime from '@/lib/utils/convertMinutesToReadableTime';
 import { pgFullPicture } from '@/app/types/data/pgPicture';
 import { displayDate } from '@/lib/utils/displayDate';
-import { pfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/profileImages';
 import ReadMore from '@/components/common/ReadMore';
 import useClickOutside from '@/hooks/useClickOutside';
 import SanitizeContent from '@/components/common/SanitizeContent';
@@ -131,7 +131,7 @@ export default function PictureCard({
         alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
         aspectRatio={data.aspect_ratio}
         previewHash={data.preview_hash}
-        storageVersion={Number(data.storage_version) as 1 | 2}
+        storageVersion={data.storage_version}
       />
       <BlockElement
         id={`picture-${data.id.toString()}`}
@@ -147,7 +147,7 @@ export default function PictureCard({
             alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
             aspectRatio={data.aspect_ratio}
             isProcessing={data.moderation_status === 'processing'}
-            storageVersion={Number(data.storage_version) as 1 | 2}
+            storageVersion={data.storage_version}
             size="full"
             previewHash={data.preview_hash}
             onClick={() => setFullscreen(true)}
@@ -166,9 +166,11 @@ export default function PictureCard({
                   <div className="mr-3">
                     <div className="relative w-10 h-10 rounded-full">
                       <Image
-                        {...pfpWithPreview(
+                        {...generatePfpWithPreview(
                           data.user_pfp,
                           data.user_pfp_preview_hash,
+                          data.user_pfp_storage_version,
+                          'small',
                         )}
                         fill
                         alt="profile picture"
@@ -461,9 +463,11 @@ export default function PictureCard({
                       >
                         <div className="size-6 inline-block relative">
                           <Image
-                            {...pfpWithPreview(
+                            {...generatePfpWithPreview(
                               data.moderator_pfp ?? '',
                               data.moderator_pfp_preview_hash,
+                              data.moderator_pfp_storage_version,
+                              'small',
                             )}
                             fill
                             alt="profile picture"

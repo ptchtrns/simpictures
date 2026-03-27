@@ -15,8 +15,9 @@ export async function getFullPictureData(id: number[]) {
       picture.image, 
       usr.id AS user_id,
       usr.username AS user_username,
-      usr.pfp AS user_pfp, 
-      usr.pfp_preview_hash AS user_pfp_preview_hash, 
+      usr.pfp AS user_pfp,
+      usr.pfp_preview_hash AS user_pfp_preview_hash,
+      usr.pfp_storage_version AS user_pfp_storage_version,
       picture.aspect_ratio,
       flightsim.id AS flightsim_id,
       flightsim.name AS flightsim_name, 
@@ -71,6 +72,7 @@ export async function getFullPictureData(id: number[]) {
       moderator.username AS moderator_username,
       moderator.pfp AS moderator_pfp,
       moderator.pfp_preview_hash AS moderator_pfp_preview_hash,
+      moderator.pfp_storage_version AS moderator_pfp_storage_version,
       EXISTS (
         SELECT 1
         FROM picture_likes

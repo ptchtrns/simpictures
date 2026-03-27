@@ -13,6 +13,7 @@ export type Post = {
   author_username: string;
   author_pfp: string;
   author_pfp_preview_hash: string;
+  author_pfp_storage_version: 1 | 2;
   categories: BlogCategory[];
   image_url: string;
   summary: string;

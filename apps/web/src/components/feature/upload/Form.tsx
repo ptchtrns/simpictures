@@ -197,7 +197,6 @@ export default function UploadForm() {
     // Aircraft and airline can be custom strings (user-typed); all others are numeric IDs.
     const payload: UploadPicturePayload = {
       imageMimeType: acceptedFile?.type ?? '',
-      imageType: 'picture',
       flightsim: Number(data.flightsim?.value),
       // Custom aircraft values are kept as strings; known aircraft use their numeric ID
       aircraft: data.aircraft?.value.startsWith('Custom: ')

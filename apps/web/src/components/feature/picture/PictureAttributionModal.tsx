@@ -10,9 +10,9 @@ import downloadFile from '@/lib/utils/downloadFile';
 import { faCheck, faDownload } from '@fortawesome/free-solid-svg-icons';
 import { AuthContext } from '../auth/AuthWrapper';
 import Image from 'next/image';
-import { pfpWithPreview } from '@/lib/utils/profileImages';
 import Link from 'next/link';
 import { ModalContext } from '@/components/common/ModalWrapper';
+import { generatePfpWithPreview } from '@/lib/utils/profileImages';
 
 const PictureAttributionModal = ({
   isOpen,
@@ -32,6 +32,8 @@ const PictureAttributionModal = ({
         <PictureDisplay
           image={data.image}
           alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
+          storageVersion={data.storage_version}
+          size="full"
           aspectRatio={data.aspect_ratio}
           previewHash={data.preview_hash}
         />
@@ -133,9 +135,11 @@ const PictureAttributionModal = ({
               >
                 <div className="size-6 inline-block relative">
                   <Image
-                    {...pfpWithPreview(
-                      data.moderator_pfp ?? '',
+                    {...generatePfpWithPreview(
+                      data.moderator_pfp,
                       data.moderator_pfp_preview_hash,
+                      data.moderator_pfp_storage_version,
+                      'small'
                     )}
                     fill
                     alt="profile picture"

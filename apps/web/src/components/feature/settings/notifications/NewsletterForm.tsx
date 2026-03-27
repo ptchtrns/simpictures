@@ -6,6 +6,7 @@ import { Button } from '@/components/common/Button';
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
+import FormGroup from '@/components/common/FormGroup';
 
 const NewsletterForm = () => {
   const [newsletter, setNewsletter] = useState<boolean | null>(null);
@@ -62,7 +63,7 @@ const NewsletterForm = () => {
     return <LoadingAnimationCircle size="sm" className="my-4" />;
 
   return (
-    <div>
+    <FormGroup title='Newsletter' className='p-4'>
       <p>
         Get notified about new SimPictures improvements, news and more stuff
         related to virtual aviation!
@@ -94,7 +95,7 @@ const NewsletterForm = () => {
         </>
       )}
       {error && <FormMessage className="mt-2">{error}</FormMessage>}
-    </div>
+    </FormGroup>
   );
 };
 

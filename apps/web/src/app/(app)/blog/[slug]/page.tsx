@@ -1,4 +1,4 @@
-import { pfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/profileImages';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -77,9 +77,11 @@ export default async function Page({
             >
               <div className="size-14 md:size-20 mt-6 md:mt-16 relative rounded-full overflow-hidden">
                 <Image
-                  {...pfpWithPreview(
+                  {...generatePfpWithPreview(
                     article.author_pfp,
                     article.author_pfp_preview_hash,
+                    article.author_pfp_storage_version,
+                    'small',
                   )}
                   alt={article.author_username + ' profile picture'}
                   fill

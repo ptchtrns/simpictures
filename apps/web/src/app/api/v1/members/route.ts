@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
     const client = await pgConnect();
     const res = await client.query(
       `
-      SELECT username, pfp, pfp_preview_hash, quick_bio, created_at
+      SELECT username, pfp, pfp_preview_hash, pfp_storage_version, quick_bio, created_at
       FROM users
       WHERE username ILIKE '%' || $1 || '%' AND status <> 'banned'
       ORDER BY username

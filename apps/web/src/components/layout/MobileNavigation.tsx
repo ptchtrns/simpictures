@@ -24,7 +24,7 @@ import {
   faCircleQuestion,
   faUser,
 } from '@fortawesome/free-solid-svg-icons';
-import { pfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/profileImages';
 import { usePathname, useRouter } from 'next/navigation';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
@@ -106,7 +106,7 @@ export default function MobileNavigation() {
               >
                 <div className="w-12 h-12 relative block align-top rounded-full shrink-0">
                   <Image
-                    {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
+                    {...generatePfpWithPreview(user.pfp, user.pfp_preview_hash, user.pfp_storage_version, 'small')}
                     fill
                     alt="profile picture"
                     className="rounded-full"
@@ -339,7 +339,7 @@ export default function MobileNavigation() {
               className={`w-7 h-7 relative inline-block align-top rounded-full ${mobileTab === 'menu' && 'mt-1'}`}
             >
               <Image
-                {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
+                {...generatePfpWithPreview(user.pfp, user.pfp_preview_hash, user.pfp_storage_version, 'small')}
                 fill
                 alt="profile picture"
                 className="rounded-full"

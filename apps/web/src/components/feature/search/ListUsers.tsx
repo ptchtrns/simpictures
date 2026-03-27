@@ -11,6 +11,7 @@ const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
         username: string;
         pfp: string;
         pfp_preview_hash: string;
+        pfp_storage_version: 1 | 2;
         quick_bio: string;
         created_at: Date;
       }[]
@@ -41,6 +42,7 @@ const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
               username={user.username}
               pfp={user.pfp}
               previewHash={user.pfp_preview_hash}
+              storageVersion={user.pfp_storage_version}
               shortBio={user.quick_bio}
               joined={user.created_at}
             />

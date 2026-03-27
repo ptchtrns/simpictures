@@ -1,6 +1,6 @@
 import BlockElement from '@/components/common/BlockElement';
 import { displayDate } from '@/lib/utils/displayDate';
-import { pfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/profileImages';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Image from 'next/image';
@@ -10,6 +10,7 @@ export const UserCard = ({
   username,
   pfp,
   previewHash,
+  storageVersion,
   shortBio,
   joined,
   className,
@@ -17,6 +18,7 @@ export const UserCard = ({
   username: string;
   pfp: string;
   previewHash: string;
+  storageVersion: 1 | 2;
   shortBio: string;
   joined: Date;
   className?: string;
@@ -26,7 +28,7 @@ export const UserCard = ({
       <BlockElement className="p-6 flex xl:flex-col flex-row gap-4 md:gap-6 items-center xl:items-baseline h-[160px] xl:h-full">
         <div className="w-[110px] h-[110px] xl:w-[140px] xl:h-[140px] relative inline-block align-top shrink-0">
           <Image
-            {...pfpWithPreview(pfp, previewHash)}
+            {...generatePfpWithPreview(pfp, previewHash, storageVersion, 'small')}
             fill
             alt="profile picture"
             quality={100}
@@ -60,6 +62,7 @@ export const VerticalUserCard = ({
   username,
   pfp,
   previewHash,
+  storageVersion,
   shortBio,
   joined,
   className, // eslint-disable-line @typescript-eslint/no-unused-vars
@@ -67,6 +70,7 @@ export const VerticalUserCard = ({
   username: string;
   pfp: string;
   previewHash: string;
+  storageVersion: 1 | 2;
   shortBio: string;
   joined: Date;
   className?: string;
@@ -76,7 +80,7 @@ export const VerticalUserCard = ({
       <div className="shrink-0 grow">
         <div className="w-[140px] h-[140px] relative inline-block">
           <Image
-            {...pfpWithPreview(pfp, previewHash)}
+            {...generatePfpWithPreview(pfp, previewHash, storageVersion, 'small')}
             fill
             alt="profile picture"
             quality={100}

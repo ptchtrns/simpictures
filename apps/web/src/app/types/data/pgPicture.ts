@@ -6,6 +6,7 @@ export interface pgFullPicture {
   user_username: string;
   user_pfp: string;
   user_pfp_preview_hash: string;
+  user_pfp_storage_version: 1 | 2;
   aspect_ratio: string;
   preview_hash: string;
   usage_outside: boolean;
@@ -55,6 +56,7 @@ export interface pgFullPicture {
   moderator_username: string | null;
   moderator_pfp: string | null;
   moderator_pfp_preview_hash: string | null;
+  moderator_pfp_storage_version: 1 | 2;
   notes: string | undefined;
   user_sharing: string | undefined;
   accent_color: string;

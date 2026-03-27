@@ -8,6 +8,7 @@ import { Button } from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import FormMessage from '@/components/common/FormMessage';
 import { useForm } from 'react-hook-form';
+import FormGroup from '@/components/common/FormGroup';
 
 type ChangePasswordFormInputs = {
   oldPassword: string;
@@ -66,7 +67,7 @@ const ChangePassword = () => {
   };
 
   return (
-    <div>
+    <FormGroup title='Change password' className='p-4'>
       <form onSubmit={handleSubmit(onSubmit)}>
         <Input
           label="Old password"
@@ -114,7 +115,7 @@ const ChangePassword = () => {
           variant="blue"
         />
       </form>
-    </div>
+    </FormGroup>
   );
 };
 

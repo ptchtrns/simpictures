@@ -9,3 +9,16 @@ export type ApiResponse<T = unknown> = {
   more?: boolean;
   timestamp: string;
 };
+
+export type ProfileSettingsResponse = {
+  pfpPresignData?: {
+    uuid: string;
+    presignedUrl: string;
+    fields: Record<string, string>;
+  };
+  bannerPresignData?: {
+    uuid: string;
+    presignedUrl: string;
+    fields: Record<string, string>;
+  };
+};

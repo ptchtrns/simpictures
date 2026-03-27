@@ -10,7 +10,7 @@ import { pgFullPicture } from '@/app/types/data/pgPicture';
 import { convertLocationPrefix } from '@simpictures/shared';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import Image from 'next/image';
-import { pfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/profileImages';
 import PaginationDots from './PaginationDots';
 import { useSwipeable } from 'react-swipeable';
 import BlockElement from '@/components/common/BlockElement';
@@ -208,6 +208,8 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                             : 'Loading'
                         }
                         aspectRatio={'16/9'}
+                        storageVersion={fullHighlightedPicture.storage_version}
+                        size="full"
                         previewHash={highlightedPicture.preview_hash}
                       />
                     </Link>
@@ -245,9 +247,11 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                         >
                           <div className="relative size-6 rounded-full">
                             <Image
-                              {...pfpWithPreview(
+                              {...generatePfpWithPreview(
                                 fullHighlightedPicture.user_pfp,
                                 fullHighlightedPicture.user_pfp_preview_hash,
+                                fullHighlightedPicture.user_pfp_storage_version,
+                                'small',
                               )}
                               fill
                               alt={

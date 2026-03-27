@@ -15,8 +15,10 @@ export default interface SessionUser {
   created_at: Date;
   pfp: string;
   pfp_preview_hash: string;
+  pfp_storage_version: 1 | 2;
   banner: string;
   banner_preview_hash: string;
+  banner_storage_version: 1 | 2;
   status: UserStatus;
   changelog_viewed: boolean;
   public_session_uuid: string;

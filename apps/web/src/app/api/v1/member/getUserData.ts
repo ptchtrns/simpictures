@@ -22,13 +22,15 @@ export async function getUserData({
             u.status,
             u.banner,
             u.banner_preview_hash,
+            u.banner_storage_version,
             u.quick_bio,
             u.bio,
             u.home_airport_id,
             a.gps_code AS home_airport_icao,
             a.name AS home_airport_name,
             u.pfp,
-            u.pfp_preview_hash
+            u.pfp_preview_hash,
+            u.pfp_storage_version
         FROM users u
         LEFT JOIN airports a ON u.home_airport_id = a.id
         WHERE

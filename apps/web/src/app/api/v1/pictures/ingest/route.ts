@@ -13,8 +13,6 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  console.log('hello hello!');
-
   // This endpoint should do the following things:
   // Receive imageKey (uuid)
   // Receice blurhash data

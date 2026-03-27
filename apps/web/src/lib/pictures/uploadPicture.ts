@@ -15,7 +15,7 @@ import { locationTypes } from '@simpictures/shared';
 import type { ImageType } from '@simpictures/shared';
 import { Area } from 'react-easy-crop';
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
-import { requestPresignedUrl } from '@/app/actions/user/requestPresignedUrl';
+import { requestPresignedUrl } from '@/lib/imageProcessing/requestPresignedUrl';
 
 const allowedFields = [
   'image',
@@ -38,7 +38,6 @@ const allowedFields = [
 
 export type UploadPicturePayload = {
   imageMimeType: string;
-  imageType: ImageType;
   flightsim: number;
   aircraft: number | string;
   aircraftReg?: string;
@@ -62,7 +61,6 @@ export type UploadPicturePayload = {
 export async function uploadPicture(payload: UploadPicturePayload) {
   const {
     imageMimeType,
-    imageType,
     flightsim,
     aircraft,
     aircraftReg,
@@ -196,6 +194,9 @@ export async function uploadPicture(payload: UploadPicturePayload) {
               ),
             { message: 'Crop ratio is not allowed.' },
           ),
+        imageMimeType: z.enum(['image/jpeg', 'image/png'], {
+          message: 'Only JPG and PNG files are allowed',
+        }),
       })
       .superRefine((data, ctx) => {
         if (data.locationType === 'cruise') {
@@ -252,27 +253,8 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       description: description,
       license: license,
       crop: crop,
+      imageMimeType: imageMimeType,
     });
-
-    // Generate presigned URL for S3 upload (also validates crop ratio and checks upload log limit)
-    const presignedUrlResponse = await requestPresignedUrl({
-      imageMimeType,
-      crop,
-      imageType,
-    });
-    if (!presignedUrlResponse.success || !presignedUrlResponse.data) {
-      return createErrorResponse(
-        presignedUrlResponse.message ?? 'Error uploading picture',
-      );
-    }
-    const { uuid: imageUuid, presignedUrl, fields } = presignedUrlResponse.data;
-
-    console.log(
-      'A picture is being uploaded. To invoke image optimization lambda function, you can use the following command:',
-    );
-    console.log(
-      `pnpm -- --filter image-process invoke --key pictures/v2/${imageUuid}.jpg`,
-    );
 
     if (!validation.success) {
       const { root, fieldErrors } = handleValidationError(
@@ -281,6 +263,24 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       );
       return createErrorResponse(root, fieldErrors);
     }
+    
+    // Generate presigned URL for S3 upload (also validates crop ratio and checks upload log limit)
+    let presignedUrlResult;
+    try {
+      presignedUrlResult = await requestPresignedUrl({
+        imageMimeType,
+        crop,
+        imageType: 'picture',
+      });
+    } catch (err) {
+      return createErrorResponse(err instanceof Error ? err.message : 'Error uploading picture');
+    }
+    const { uuid: imageUuid, presignedUrl, fields } = presignedUrlResult;
+
+    console.log(
+      'A picture is being uploaded. To invoke image optimization lambda function, you can use the following command:',
+      `pnpm -- --filter image-process invoke --key pictures/v2/${imageUuid}.jpg`,
+    );
 
     const distance: number =
       departure && arrival

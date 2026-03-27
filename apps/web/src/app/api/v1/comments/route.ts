@@ -61,6 +61,7 @@ export async function GET(req: NextRequest) {
         usr.id AS user_id,
         usr.pfp AS user_pfp,
         usr.pfp_preview_hash AS user_pfp_preview_hash,
+        usr.pfp_storage_version AS user_pfp_storage_version,
         usr.status AS user_status,
 
         comment.is_reply AS is_reply,

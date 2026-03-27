@@ -21,6 +21,7 @@ export default async function fetchBlogPost(
             users.username AS author_username,
             users.pfp AS author_pfp,
             users.pfp_preview_hash AS author_pfp_preview_hash,
+            users.pfp_storage_version AS author_pfp_storage_version,
             COALESCE(
                 (
                     SELECT 

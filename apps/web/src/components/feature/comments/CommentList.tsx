@@ -56,12 +56,6 @@ export default function CommentList({
 
   return (
     <div className={twMerge(clsx('flex flex-col gap-4', className))}>
-      {commentsNumber === 0 && (
-        <p className="text-sp-gray-500 dark:text-sp-gray-400 ml-4 mb-10 mt-6">
-          No comments yet!
-        </p>
-      )}
-
       {allComments.map((dataPiece: pgComment, index) => (
         <div key={dataPiece.id + '-' + index}>
           <CommentDisplay comment={dataPiece} />

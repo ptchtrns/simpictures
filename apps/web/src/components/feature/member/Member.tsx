@@ -1,9 +1,9 @@
 'use client';
 
 import {
-  getBannerUrlByUuid,
+  generateBannerUrl,
   isBannerColor,
-  pfpWithPreview,
+  generatePfpWithPreview,
 } from '@/lib/utils/profileImages';
 import { displayDate } from '@/lib/utils/displayDate';
 import ReadMore from '@/components/common/ReadMore';
@@ -108,7 +108,7 @@ const Member = ({
               {!isBannerColor(userObject.banner) && (
                 <Image
                   fill
-                  src={getBannerUrlByUuid(userObject.banner)}
+                  src={generateBannerUrl(userObject.banner, userObject.banner_storage_version, 'full')}
                   alt="User's banner"
                   {...(userObject.banner_preview_hash && {
                     placeholder: 'blur',
@@ -122,9 +122,11 @@ const Member = ({
             <div className="absolute -bottom-12.5 flex items-center text-white w-full px-8 z-5">
               <div className="w-31.25 h-31.25 lg:w-50 lg:h-50 relative inline-block align-top mx-auto lg:ml-0 lg:mr-6">
                 <Image
-                  {...pfpWithPreview(
+                  {...generatePfpWithPreview(
                     userObject.pfp,
                     userObject.pfp_preview_hash,
+                    userObject.pfp_storage_version,
+                    'full'
                   )}
                   fill
                   alt="profile picture"

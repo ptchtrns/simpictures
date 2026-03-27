@@ -12,9 +12,8 @@ const page = async () => {
   }
   return (
     <BlockElement className="p-6 w-full flex flex-col gap-4">
-      <h2 className="text-xl font-bold">Notification management</h2>
+      <h2 className="text-xl font-bold">Notifications & Newsletter</h2>
       <NotificationsForm />
-      <h2 className="text-xl font-bold">Newsletter subscription</h2>
       <NewsletterForm />
     </BlockElement>
   );

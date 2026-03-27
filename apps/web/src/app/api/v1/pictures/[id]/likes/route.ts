@@ -57,7 +57,8 @@ export async function GET(
       SELECT users.id,
         users.username,
         users.pfp,
-        users.pfp_preview_hash
+        users.pfp_preview_hash,
+        users.pfp_storage_version
       FROM picture_likes
       JOIN users ON users.id = picture_likes.user_id
       WHERE picture_likes.picture_id = $1

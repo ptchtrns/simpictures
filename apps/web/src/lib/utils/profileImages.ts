@@ -6,42 +6,46 @@ export function isBannerColor(input: string) {
   return hexColorPattern.test(input);
 }
 
-export function getBannerUrlByUuid(uuid: string) {
-  return `https://d1whumh1lk94b9.cloudfront.net/${uuid}.jpg`;
-}
+export const generateBannerUrl = (uuid: string, storageVersion: 1 | 2, size: 'small' | 'full') => {
+  if (storageVersion === 1) {
+    return `https://d1whumh1lk94b9.cloudfront.net/${uuid}.jpg`;
+  } else if (storageVersion === 2) {
+    if (size === 'full') {
+      return `https://cdn.simpictures.com/banners/v2/${uuid}/full.jpg`;
+    } else if (size === 'small') {
+      return `https://cdn.simpictures.com/banners/v2/${uuid}/small.webp`;
+    }
+  }
+  return '';
+};
 
-/**
- *
- * @param banner from database
- * @returns css for banner
- */
-export function banner(banner: string) {
-  return !isBannerColor(banner)
-    ? {
-        backgroundImage: `linear-gradient(to top, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0)), url(${getBannerUrlByUuid(banner)})`,
-      }
-    : {
-        background: `linear-gradient(to top, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0)), ${banner}`,
-      };
-}
+export const generatePfpUrl = (pfp: string | null, storageVersion: 1 | 2, size: 'small' | 'full') => {
+  if (storageVersion === 1) {
+    return pfp
+      ? `https://d857qi8ux23to.cloudfront.net/${pfp}.jpg`
+      : 'https://d857qi8ux23to.cloudfront.net/default.jpg';
+  } else if (storageVersion === 2) {
+    if (size === 'full') {
+      return pfp
+        ? `https://cdn.simpictures.com/avatars/v2/${pfp}/full.jpg`
+        : 'https://cdn.simpictures.com/avatars/v2/default/full.jpg';
+    } else if (size === 'small') {
+      return pfp
+        ? `https://cdn.simpictures.com/avatars/v2/${pfp}/small.webp`
+        : 'https://cdn.simpictures.com/avatars/v2/default/small.webp';
+    }
+  }
+  return '';
+};
 
-/**
- *
- * @param pfp from database, uuid or null
- * @returns pfp url string
- */
-export function pfpUrl(pfp: string | null) {
-  return pfp
-    ? 'https://d857qi8ux23to.cloudfront.net/' + pfp + '.jpg'
-    : 'https://d857qi8ux23to.cloudfront.net/default.jpg';
-}
-
-export function pfpWithPreview(
+export function generatePfpWithPreview(
   pfp: string | null,
   previewHash: string | null,
+  storageVersion: 1 | 2,
+  size: "small" | "full"
 ): { src: string; placeholder?: PlaceholderValue; blurDataURL?: string } {
   return {
-    src: pfpUrl(pfp),
+    src: generatePfpUrl(pfp, storageVersion, size),
     placeholder: 'blur',
     blurDataURL: blurHashToDataURL(
       previewHash ?? 'U6Op*|t700%MxuRjayxu00ay~qayayxuofIU',

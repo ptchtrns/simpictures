@@ -13,7 +13,6 @@ import TextareaAutosize from 'react-textarea-autosize';
 import FormMessage from '@/components/common/FormMessage';
 import { AuthContext } from '../auth/AuthWrapper';
 import Image from 'next/image';
-import { pfpWithPreview } from '@/lib/utils/profileImages';
 
 import EmojiPicker, { EmojiClickData, Theme } from 'emoji-picker-react';
 import { faFaceSmileBeam } from '@fortawesome/free-regular-svg-icons';
@@ -21,6 +20,7 @@ import useClickOutside from '@/hooks/useClickOutside';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { motion } from 'framer-motion';
 import { CommentContext } from './CommentProvider';
+import { generatePfpWithPreview } from '@/lib/utils/profileImages';
 
 type CommentFormInputs = {
   comment: string;
@@ -124,23 +124,27 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="mt-2">
         <div className="flex flex-col sm:flex-row gap-1 md:gap-4">
-          <div>
-            Comment as&nbsp;&nbsp;
-            <div className="relative w-5 h-5 rounded-full inline-block align-middle">
-              <Image
-                {...pfpWithPreview(
-                  user?.pfp || '',
-                  user?.pfp_preview_hash || '',
-                )}
-                fill
-                alt="profile picture"
-                quality={20}
-                className="rounded-full"
-              />
+          {user &&
+            <div>
+              Comment as&nbsp;&nbsp;
+              <div className="relative w-5 h-5 rounded-full inline-block align-middle">
+                <Image
+                  {...generatePfpWithPreview(
+                    user.pfp,
+                    user.pfp_preview_hash,
+                    user.pfp_storage_version,
+                    'small'
+                  )}
+                  fill
+                  alt="profile picture"
+                  quality={20}
+                  className="rounded-full"
+                />
+              </div>
+              &nbsp;&nbsp;
+              <span>{user?.username}</span>
             </div>
-            &nbsp;&nbsp;
-            <span>{user?.username}</span>
-          </div>
+          }
           {commentFormContext.replyTo && (
             <div>
               <button

@@ -1,15 +1,10 @@
-'use server';
+import 'server-only';
 
 import pgConnect from '@/lib/db/pgConnect';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { S3Client } from '@aws-sdk/client-s3';
 import { v4 as uuidv4 } from 'uuid';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import { ApiResponse } from '@/app/types/response';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
 import { getS3Client } from '@/lib/imageProcessing/s3Operations';
 import z from 'zod';
@@ -31,12 +26,12 @@ type RequestPresignedUrlPayload = {
 
 export async function requestPresignedUrl(
   payload: RequestPresignedUrlPayload,
-): Promise<ApiResponse<PresignedUrlResult | null>> {
+): Promise<PresignedUrlResult> {
   const { imageMimeType } = payload;
   const user = await getSessionUser();
 
   if (!sessionUserIsActive(user))
-    return createErrorResponse('Not enough permissions for this action.');
+    throw new Error('Not enough permissions for this action.');
 
   const client = await pgConnect();
 
@@ -58,9 +53,7 @@ export async function requestPresignedUrl(
 
   // TODO: Notify in logs whenever this occurs
   if (current > 20)
-    return createErrorResponse(
-      'Upload limit reached, please try again later or contact support',
-    );
+    throw new Error('Upload limit reached, please try again later or contact support');
 
   await client.query(`INSERT INTO upload_log (user_id) VALUES ($1)`, [user.id]);
 
@@ -69,7 +62,7 @@ export async function requestPresignedUrl(
     !process.env.AWS_ACCESS_KEY_ID ||
     !process.env.AWS_SECRET_ACCESS_KEY
   ) {
-    return createErrorResponse('Server error');
+    throw new Error('Server error');
   }
 
   const UploadPayloadSchema = z
@@ -96,7 +89,7 @@ export async function requestPresignedUrl(
   if (!validateCrop.success) {
     const message =
       validateCrop.error.issues[0]?.message ?? 'Error uploading picture.';
-    return createErrorResponse(message);
+    throw new Error(message);
   }
 
   const s3client: S3Client = getS3Client();
@@ -105,8 +98,8 @@ export async function requestPresignedUrl(
 
   const uploadPaths: Record<ImageType, string> = {
     picture: `pictures/v2/${uuid}.jpg`,
-    avatar: `users/avatars/v2/${uuid}.jpg`,
-    banner: `users/banners/v2/${uuid}.jpg`,
+    avatar: `avatars/v2/${uuid}.jpg`,
+    banner: `banners/v2/${uuid}.jpg`,
   };
 
   const objectKey = uploadPaths[payload.imageType];
@@ -126,13 +119,14 @@ export async function requestPresignedUrl(
       'x-amz-meta-crop': JSON.stringify(payload.crop),
       'x-amz-meta-image-type': payload.imageType,
       'x-amz-meta-image-key': uuid,
+      'x-amz-meta-user-id': user.id.toString(),
     },
     Expires: 120, // Two minutes
   });
 
-  return createResponse({
+  return {
     uuid: uuid,
     presignedUrl: url,
     fields,
-  });
+  };
 }

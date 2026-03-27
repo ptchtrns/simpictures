@@ -16,4 +16,5 @@ export type S3ObjectMetadata = Record<string, string> & {
   crop: string;
   'image-key': string;
   'image-type': string;
+  'user-id': string;
 };

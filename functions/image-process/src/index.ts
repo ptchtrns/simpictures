@@ -69,6 +69,7 @@ async function processRecord(
 
   // Produce outputs in parallel
   const imageKey = metadata['image-key'];
+  const userId = metadata['user-id'];
 
   const rawImageType = metadata['image-type'];
   if (!isImageType(rawImageType)) {
@@ -176,28 +177,47 @@ async function processRecord(
     4,
     4,
   );
-  const accentColor = getAccentColor(rawPixels);
-  console.log();
-
-  await axios
-    .post(
-      `${process.env.SIMPICTURES_BASE_API_ROUTE}/pictures/ingest`,
-      {
-        image_key: imageKey,
-        blurhash: blurHash,
-        inappropriate_detected: inappropriateDetected,
-        accent_color: accentColor,
-      },
-      { headers: { 'X-API-KEY': process.env.INTERNAL_API_KEY } },
-    )
-    .catch((e) => {
-      throw new Error(
-        `Ingest POST failed: ${e.response?.status} ${JSON.stringify(e.response?.data)}`,
-      );
-    });
+  
+  if(imageType === 'picture') {
+    const accentColor = getAccentColor(rawPixels);
+    await axios
+      .post(
+        `${process.env.SIMPICTURES_BASE_API_ROUTE}/pictures/ingest`,
+        {
+          image_key: imageKey,
+          blurhash: blurHash,
+          inappropriate_detected: inappropriateDetected,
+          accent_color: accentColor,
+        },
+        { headers: { 'X-API-KEY': process.env.INTERNAL_API_KEY } },
+      )
+      .catch((e) => {
+        throw new Error(
+          `Ingest POST failed: ${e.response?.status} ${JSON.stringify(e.response?.data)}`,
+        );
+      });
+  } else if(imageType === 'avatar' || imageType === 'banner') {
+    await axios
+      .post(
+        `${process.env.SIMPICTURES_BASE_API_ROUTE}/settings/profile/ingest`,
+        {
+          image_key: imageKey,
+          blurhash: blurHash,
+          inappropriate_detected: inappropriateDetected,
+          image_type: imageType,
+          user_id: userId,
+        },
+        { headers: { 'X-API-KEY': process.env.INTERNAL_API_KEY } },
+      )
+      .catch((e) => {
+        throw new Error(
+          `Ingest POST failed: ${e.response?.status} ${JSON.stringify(e.response?.data)}`,
+        );
+      });
+  }
 
   console.log(
-    `Done: uploaded ${imageKey}_full.jpg (${full.width}x${full.height}) ` +
-      `and ${imageKey}_low.webp (${low.width}x${low.height})`,
+    `Done: uploaded ${imageKey}/full.jpg (${full.width}x${full.height}) ` +
+      `and ${imageKey}/low.webp (${low.width}x${low.height})`,
   );
 }

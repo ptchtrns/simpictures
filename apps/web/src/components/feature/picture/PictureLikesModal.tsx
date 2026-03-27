@@ -1,5 +1,5 @@
 import Modal from '@/components/common/Modal';
-import { pfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/profileImages';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Dispatch, SetStateAction } from 'react';
@@ -33,7 +33,7 @@ const PictureLikesModal = ({
               >
                 <div className="relative size-10 rounded-full">
                   <Image
-                    {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
+                    {...generatePfpWithPreview(user.pfp, user.pfp_preview_hash, user.pfp_storage_version, 'small')}
                     fill
                     alt={user.username + ' profile picture'}
                     quality={100}

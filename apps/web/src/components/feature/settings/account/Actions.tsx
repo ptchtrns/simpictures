@@ -11,6 +11,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState } from 'react';
+import FormGroup from '@/components/common/FormGroup';
 
 const Actions = () => {
   const [deleteAccountModal, setDeleteAccountModal] = useState(false);
@@ -18,13 +19,13 @@ const Actions = () => {
     signOutAll();
   }
   return (
-    <div>
+    <FormGroup title='Actions' className='p-4'>
       <button
         className="text-sp-red-400 font-bold block mt-1 text-left"
         onClick={signOutAllWrapper}
       >
         <FontAwesomeIcon icon={faRightFromBracket} />
-        &nbsp; Log out from all devices, including the current one
+        &nbsp; Log out from all sessions, including the current one
       </button>
       <button
         className="text-sp-red-400 font-bold block mt-1 text-left"
@@ -49,7 +50,7 @@ const Actions = () => {
           className="mt-4"
         />
       </Modal>
-    </div>
+    </FormGroup>
   );
 };
 

@@ -11,9 +11,9 @@ import {
   createResponse,
 } from '@/lib/utils/createResponse';
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
-import { pfpUrl } from '@/lib/utils/profileImages';
 import discordLogger from '@/lib/services/discordLogger';
 import { generatePictureUrl } from '@/lib/pictures/generatePictureUrl';
+import { generatePfpUrl } from '@/lib/utils/profileImages';
 
 export type CommentPayload = {
   comment: string;
@@ -230,7 +230,7 @@ export default async function createEditComment(
                 pictureUrl: `https://simpictures.com/picture/${pictureId}`,
                 replyContent: comment,
                 replyAuthorUsername: user.username,
-                replyAuthorPfpUrl: pfpUrl(user.pfp),
+                replyAuthorPfpUrl: generatePfpUrl(user.pfp, user.pfp_storage_version, 'small'),
               },
             },
           });
@@ -261,7 +261,7 @@ export default async function createEditComment(
                 pictureUrl: `https://simpictures.com/picture/${pictureId}`,
                 commentContent: comment,
                 commentAuthorUsername: user.username,
-                commentAuthorPfpUrl: pfpUrl(user.pfp),
+                commentAuthorPfpUrl: generatePfpUrl(user.pfp, user.pfp_storage_version, 'small'),
               },
             },
           });

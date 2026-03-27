@@ -31,7 +31,7 @@ import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import Textarea from '@/components/common/Textarea';
 import { Button } from '@/components/common/Button';
 import type { SubmissionPayload } from '@/lib/moderation/submission';
-import { pfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/profileImages';
 import { displayDate } from '@/lib/utils/displayDate';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import WarningBlock from '@/components/common/WarningBlock';
@@ -311,7 +311,7 @@ export default function SubmissionPictureCard({
         aspectRatio={data.aspect_ratio}
         previewHash={data.preview_hash}
         noRounded
-        storageVersion={Number(data.storage_version) as 1 | 2}
+        storageVersion={data.storage_version}
       />
       <BlockElement id={id.toString()}>
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -320,7 +320,7 @@ export default function SubmissionPictureCard({
             alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
             aspectRatio={data.aspect_ratio}
             isProcessing={false}
-            storageVersion={Number(data.storage_version) as 1 | 2}
+            storageVersion={data.storage_version}
             size="full"
             previewHash={data.preview_hash}
             onClick={() => setFullscreen(true)}
@@ -336,9 +336,11 @@ export default function SubmissionPictureCard({
                 <div className="mr-4">
                   <div className="relative w-12.5 h-12.5 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full">
                     <Image
-                      {...pfpWithPreview(
+                      {...generatePfpWithPreview(
                         data.user_pfp,
                         data.user_pfp_preview_hash,
+                        data.user_pfp_storage_version,
+                        'small',
                       )}
                       fill
                       alt="profile picture"

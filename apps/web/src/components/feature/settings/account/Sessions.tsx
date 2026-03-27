@@ -1,6 +1,7 @@
 'use client';
 
 import { Session } from '@/app/types/data/session';
+import FormGroup from '@/components/common/FormGroup';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -28,7 +29,7 @@ const Sessions = () => {
   if (isLoading) return <LoadingAnimationCircle size="sm" />;
 
   return (
-    <div className="flex flex-col gap-2">
+    <FormGroup title='Sessions' className="p-4 flex flex-col gap-2">
       {sessions.map((session) => (
         <div
           key={session.public_uuid}
@@ -56,7 +57,7 @@ const Sessions = () => {
           </div>
         </div>
       ))}
-    </div>
+    </FormGroup>
   );
 };
 

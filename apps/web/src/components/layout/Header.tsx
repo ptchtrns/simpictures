@@ -31,7 +31,7 @@ import {
 } from '@/components/common/Dropdown';
 
 import SearchBar from './SearchBar';
-import { pfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/profileImages';
 import { Button } from '@/components/common/Button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import useClickOutside from '@/hooks/useClickOutside';
@@ -221,7 +221,7 @@ export default function Header() {
                 >
                   <div className="size-9.75 relative inline-block align-top rounded-full cursor-pointer">
                     <Image
-                      {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
+                      {...generatePfpWithPreview(user.pfp, user.pfp_preview_hash, user.pfp_storage_version, 'small')}
                       fill
                       alt="profile picture"
                       className="rounded-full"
@@ -373,7 +373,7 @@ export default function Header() {
                   >
                     <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
                       <Image
-                        {...pfpWithPreview(user.pfp, user.pfp_preview_hash)}
+                        {...generatePfpWithPreview(user.pfp, user.pfp_preview_hash, user.pfp_storage_version, 'small')}
                         fill
                         alt="profile picture"
                         className="rounded-full"

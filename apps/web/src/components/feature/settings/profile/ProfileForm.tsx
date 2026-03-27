@@ -20,10 +20,7 @@ import {
   faRotateLeft,
   faPen,
 } from '@fortawesome/free-solid-svg-icons';
-import {
-  updateProfile,
-  UpdateProfilePayload,
-} from '@/app/actions/user/settings/updateProfile';
+import { UpdateProfilePayload } from '@/app/types/request';
 import Textarea from '@/components/common/Textarea';
 import Input from '@/components/common/Input';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
@@ -32,14 +29,14 @@ import { pgUser } from '@/app/types/data/pgUser';
 import Modal from '@/components/common/Modal';
 import BlockElement from '@/components/common/BlockElement';
 import {
-  getBannerUrlByUuid,
+  generateBannerUrl,
+  generatePfpUrl,
   isBannerColor,
-  pfpUrl,
 } from '@/lib/utils/profileImages';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import useClickOutside from '@/hooks/useClickOutside';
 import FormMessage from '@/components/common/FormMessage';
-import uploadImageToS3 from '@/lib/imageProcessing/uploadImageToS3';
+import { ApiResponse, ProfileSettingsResponse } from '@/app/types/response';
 
 type UpdateProfileFormInputs = {
   images: string;
@@ -87,7 +84,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
   );
   const [bannerImage, setBannerImage] = useState<string | null>(
     !isBannerColor(userObject.banner)
-      ? getBannerUrlByUuid(userObject.banner)
+      ? generateBannerUrl(userObject.banner, userObject.banner_storage_version, 'full')
       : null,
   );
   const [color, setColor] = useState(
@@ -105,7 +102,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
   const colorPickerRef = useRef(null);
 
   // Profile Picture State
-  const [pfpSrc, setPfpSrc] = useState(pfpUrl(userObject.pfp));
+  const [pfpSrc, setPfpSrc] = useState(generatePfpUrl(userObject.pfp, userObject.pfp_storage_version, 'full'));
   const [removePfp, setRemovePfp] = useState(false);
   const [pfpCroppedAreaPixels, setPfpCroppedAreaPixels] = useState<Area | null>(
     null,
@@ -125,7 +122,9 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
   // Change tracking
   const [imageDefaults, setImageDefaults] = useState({
     pfp: userObject.pfp || null,
+    pfpStorageVersion: userObject.pfp_storage_version,
     banner: userObject.banner,
+    bannerStorageVersion: userObject.banner_storage_version,
   });
 
   const pfpChanged = removePfp || !!currentPfpFile;
@@ -133,7 +132,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     const isDefaultColor = isBannerColor(imageDefaults.banner);
     const defaultState = {
       mode: isDefaultColor ? 'color' : 'image',
-      image: isDefaultColor ? null : getBannerUrlByUuid(imageDefaults.banner),
+      image: isDefaultColor ? null : generateBannerUrl(imageDefaults.banner, imageDefaults.bannerStorageVersion, 'full'),
       color: isDefaultColor ? imageDefaults.banner : '#1da4de',
     };
 
@@ -149,79 +148,89 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
 
   const onSubmit = async (data: UpdateProfileFormInputs) => {
     const payload: UpdateProfilePayload = {
-      pfpUuid: undefined,
       pfpCrop: pfpCroppedAreaPixels ? pfpCroppedAreaPixels : undefined,
       removePfp: removePfp,
-      bannerUuid: undefined,
+      pfpMimeType: currentPfpFile?.type ?? undefined,
       bannerMode: bannerMode,
       bannerCrop: bannerCroppedAreaPixels ? bannerCroppedAreaPixels : undefined,
       bannerColor: bannerMode === 'color' ? color : undefined,
+      bannerMimeType: currentBannerFile?.type ?? undefined,
       quickBio: data.quickBio,
       bio: data.bio,
       homeAirportId: data.homeAirport ? Number(data.homeAirport.value) : null,
     };
 
-    // Upload banner image if exists
-    if (
-      currentBannerFile &&
-      currentBannerFile.size > 0 &&
-      bannerMode === 'image'
-    ) {
-      try {
-        payload.bannerUuid = await uploadImageToS3({
-          file: currentBannerFile,
-          crop: bannerCroppedAreaPixels as Area,
-          imageType: 'banner',
-        });
-      } catch (error) {
-        setError('images', {
-          type: 'server',
-          message:
-            error instanceof Error
-              ? error.message
-              : 'Error uploading banner image',
-        });
-        return;
-      }
-    }
-
-    // Upload profile picture if exists
-    if (currentPfpFile && currentPfpFile.size > 0 && !payload.removePfp) {
-      try {
-        payload.pfpUuid = await uploadImageToS3({
-          file: currentPfpFile,
-          crop: pfpCroppedAreaPixels as Area,
-          imageType: 'avatar',
-        });
-      } catch (error) {
-        setError('images', {
-          type: 'server',
-          message:
-            error instanceof Error
-              ? error.message
-              : 'Error uploading profile picture',
-        });
-        return;
-      }
-    }
-
-    const response = await updateProfile(payload);
-
-    if (response.fieldErrors) {
-      Object.entries(response.fieldErrors).forEach(([field, message]) => {
-        if (field) {
-          setError(field as keyof UpdateProfileFormInputs, {
+    let responseData;
+    try {
+      const response = await axios.post<ApiResponse<ProfileSettingsResponse>>('/api/v1/settings/profile', payload);
+      responseData = response.data;
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.data) {
+        const errData = err.response.data;
+        if (errData.fieldErrors) {
+          Object.entries(errData.fieldErrors).forEach(([field, message]) => {
+            setError(field as keyof UpdateProfileFormInputs, {
+              type: 'server',
+              message: message as string,
+            });
+          });
+        } else {
+          setError('root', {
             type: 'server',
-            message: message as string,
+            message: errData.message ?? 'Unexpected error',
           });
         }
-      });
+      } else {
+        setError('root', { type: 'server', message: 'Unexpected error' });
+      }
       return;
     }
 
-    if (!response.success) {
-      setError('root', { type: 'server', message: response.message });
+    if (!responseData.success) {
+      setError('root', { type: 'server', message: responseData.message });
       return;
+    }
+
+    if(currentBannerFile && responseData.data?.bannerPresignData){
+      try {
+        const { presignedUrl, fields } = responseData.data?.bannerPresignData;
+        const formData = new FormData();
+        Object.entries(fields as Record<string, string>).forEach(
+          ([key, value]) => {
+            formData.append(key, value);
+          },
+        );
+        formData.append('file', currentBannerFile);
+        await axios.post(presignedUrl, formData);
+      } catch (error) {
+        setError('images', {
+          type: 'server',
+          message:
+            error instanceof Error ? error.message : 'Error uploading banner',
+        });
+        return;
+      }
+    }
+
+    if(currentPfpFile && responseData.data?.pfpPresignData){
+      try {
+        const { presignedUrl, fields } = responseData.data?.pfpPresignData;
+        const formData = new FormData();
+        Object.entries(fields as Record<string, string>).forEach(
+          ([key, value]) => {
+            formData.append(key, value);
+          },
+        );
+        formData.append('file', currentPfpFile);
+        await axios.post(presignedUrl, formData);
+      } catch (error) {
+        setError('images', {
+          type: 'server',
+          message:
+            error instanceof Error ? error.message : 'Error uploading avatar',
+        });
+        return;
+      }
     }
 
     reset({
@@ -233,22 +242,22 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     setCurrentBannerFile(null);
 
     if (payload.removePfp) {
-      setPfpSrc(pfpUrl(null));
+      setPfpSrc(generatePfpUrl(null, 2, 'full'));
       setRemovePfp(false);
     } else if (payload.pfpUuid) {
-      setPfpSrc(pfpUrl(payload.pfpUuid));
+      setPfpSrc(generatePfpUrl(payload.pfpUuid, 2, 'full'));
     }
 
     if (payload.bannerUuid) {
-      setBannerImage(getBannerUrlByUuid(payload.bannerUuid));
+      setBannerImage(generateBannerUrl(payload.bannerUuid, 2, 'full'));
     }
     setImageDefaults((prev) => ({
       ...prev,
       ...(payload.pfpUuid
-        ? { pfp: payload.pfpUuid }
+        ? { pfp: payload.pfpUuid, pfpStorageVersion: 2 as const }
         : payload.removePfp && { pfp: null }),
       ...(payload.bannerUuid
-        ? { banner: payload.bannerUuid }
+        ? { banner: payload.bannerUuid, bannerStorageVersion: 2 as const }
         : payload.bannerColor && { banner: payload.bannerColor }),
     }));
   };
@@ -290,7 +299,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       handlePfpCancel();
       return;
     }
-    if (!['image/jpg', 'image/jpeg', 'image/png'].includes(file.type)) {
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
       setError('images', {
         type: 'manual',
         message:
@@ -310,7 +319,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
 
   const handlePfpCancel = () => {
     setPfpCropWindow(false);
-    setPfpSrc(pfpUrl(imageDefaults.pfp));
+    setPfpSrc(generatePfpUrl(imageDefaults.pfp, imageDefaults.pfpStorageVersion, 'full'));
     setPfpCroppedAreaPixels(null);
     setRemovePfp(false);
     if (pfpFileInputRef.current) pfpFileInputRef.current.value = '';
@@ -320,7 +329,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
 
   const handleRemovePfp = () => {
     setRemovePfp(true);
-    setPfpSrc(pfpUrl(null));
+    setPfpSrc(generatePfpUrl(null, 2, 'full'));
   };
 
   const pfpCropComplete = () => {
@@ -379,7 +388,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       handleBannerCancel();
       return;
     }
-    if (!['image/jpg', 'image/jpeg', 'image/png'].includes(file.type)) {
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
       setError('images', {
         type: 'manual',
         message:
@@ -401,7 +410,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     setBannerCropWindow(false);
     setBannerImage(
       !isBannerColor(imageDefaults.banner)
-        ? getBannerUrlByUuid(imageDefaults.banner)
+        ? generateBannerUrl(imageDefaults.banner, imageDefaults.bannerStorageVersion, 'full')
         : null,
     );
     setBannerCroppedAreaPixels(null);
@@ -608,7 +617,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                 />
                 {(!!currentBannerFile ||
                   (bannerMode == 'image' &&
-                    getBannerUrlByUuid(imageDefaults.banner) != bannerImage) ||
+                    generateBannerUrl(imageDefaults.banner, imageDefaults.bannerStorageVersion, 'full') != bannerImage) ||
                   (bannerMode == 'color' && imageDefaults.banner != color)) && (
                   <RoundedButton
                     size="sm"

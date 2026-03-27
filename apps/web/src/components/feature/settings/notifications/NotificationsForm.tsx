@@ -1,5 +1,6 @@
 'use client';
 
+import FormGroup from '@/components/common/FormGroup';
 import FormMessage from '@/components/common/FormMessage';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import Select from '@/components/common/Select';
@@ -73,7 +74,7 @@ const NotificationsForm = () => {
   };
 
   return (
-    <div className="flex flex-col gap-4 mt-4 mb-2">
+    <FormGroup title="Notifications" className="p-4 flex flex-col gap-4 mt-4 mb-2">
       {[
         ['submission_accepted', 'Submission accepted'],
         ['submission_rejected', 'Submission rejected'],
@@ -104,7 +105,7 @@ const NotificationsForm = () => {
         </div>
       ))}
       {formMessage && <FormMessage>{formMessage}</FormMessage>}
-    </div>
+    </FormGroup>
   );
 };
 

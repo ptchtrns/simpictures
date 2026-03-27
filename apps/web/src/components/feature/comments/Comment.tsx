@@ -22,7 +22,6 @@ import {
 import { useContext, useEffect, useRef, useState } from 'react';
 import deleteComment from '@/app/actions/picture/comments/deleteComment';
 import { pgComment } from '@/app/types/data/pgComment';
-import { pfpWithPreview } from '@/lib/utils/profileImages';
 import { displayDate } from '@/lib/utils/displayDate';
 import ReadMore from '@/components/common/ReadMore';
 import useClickOutside from '@/hooks/useClickOutside';
@@ -30,6 +29,7 @@ import SanitizeContent from '@/components/common/SanitizeContent';
 import { AuthContext } from '../auth/AuthWrapper';
 import { CommentContext } from './CommentProvider';
 import { useCommentLikes } from './useCommentLikes';
+import { generatePfpWithPreview } from '@/lib/utils/profileImages';
 
 export default function CommentDisplay({ comment }: { comment: pgComment }) {
   const { user } = useContext(AuthContext);
@@ -62,9 +62,11 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
           >
             <div className="relative w-8 h-8 mt-0.5 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-2">
               <Image
-                {...pfpWithPreview(
+                {...generatePfpWithPreview(
                   commentObject.user_pfp,
                   commentObject.user_pfp_preview_hash,
+                  commentObject.user_pfp_storage_version,
+                  'small'
                 )}
                 fill
                 alt="profile picture"

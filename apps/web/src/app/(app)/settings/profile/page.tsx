@@ -16,8 +16,8 @@ export default async function Page() {
   if (!userObject) redirect('/auth/');
 
   return (
-    <BlockElement className="px-6 py-4 w-full">
-      <h1 className="text-xl font-bold mt-4 mb-2">Profile</h1>
+    <BlockElement className="p-6 w-full flex flex-col gap-4">
+      <h2 className="text-xl font-bold">Profile</h2>
       <ProfileForm userObject={userObject} />
     </BlockElement>
   );
