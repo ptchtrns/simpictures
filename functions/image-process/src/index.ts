@@ -3,11 +3,12 @@ import sharp from 'sharp';
 import { getRatioInfo, isImageType } from '@simpictures/shared';
 import type { ImageType } from '@simpictures/shared';
 import type { CropArea, S3ObjectMetadata } from './types';
-import { s3Get, s3Upload } from './s3Operations';
+import { s3Delete, s3Get, s3Upload } from './s3Operations';
 import { analyzeImageForModeration } from './rekognition';
 import axios from 'axios';
 import { encode } from 'blurhash';
 import getAccentColor from './getAccentColor';
+import { validateMagicBytes } from './validateMagicBytes';
 
 export const handler: S3Handler = async (event: S3Event) => {
   await Promise.all(event.Records.map(processRecord));
@@ -33,6 +34,15 @@ async function processRecord(
 
   if (metadata.process !== 'true') {
     console.log(`Skipping ${sourceKey}: missing process flag in metadata`);
+    return;
+  }
+
+  try {
+    validateMagicBytes(inputBuffer);
+  } catch (e) {
+    // TODO: Call to ingest api route
+    s3Delete(sourceBucket, sourceKey);
+    console.warn(`Skipping ${sourceKey}: ${(e as Error).message}`);
     return;
   }
 

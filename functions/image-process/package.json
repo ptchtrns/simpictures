@@ -1,6 +1,5 @@
 {
   "name": "@simpictures/image-process",
-  "version": "1.0.0",
   "description": "AWS Lambda function for image cropping and optimization",
   "main": "dist/index.js",
   "scripts": {

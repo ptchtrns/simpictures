@@ -79,6 +79,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     description,
     license,
     aspectRatio,
+    crop,
   } = payload;
 
   const user = await getSessionUser();
@@ -181,6 +182,20 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         license: z.enum(['All Rights Reserved', 'CC BY-ND 4.0'], {
           message: 'Please choose a license',
         }),
+        crop: z
+          .object({
+            width: z.number().positive(),
+            height: z.number().positive(),
+            x: z.number().nonnegative(),
+            y: z.number().nonnegative(),
+          })
+          .refine(
+            (crop) =>
+              [16 / 9, 16 / 10, 3 / 2].some(
+                (r) => Math.abs(crop.width / crop.height - r) < 0.01,
+              ),
+            { message: 'Crop ratio is not allowed.' },
+          ),
       })
       .superRefine((data, ctx) => {
         if (data.locationType === 'cruise') {
@@ -236,12 +251,13 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       addons: addons,
       description: description,
       license: license,
+      crop: crop,
     });
 
     // Generate presigned URL for S3 upload (also validates crop ratio and checks upload log limit)
     const presignedUrlResponse = await requestPresignedUrl({
       imageMimeType,
-      crop: payload.crop,
+      crop,
       imageType,
     });
     if (!presignedUrlResponse.success || !presignedUrlResponse.data) {

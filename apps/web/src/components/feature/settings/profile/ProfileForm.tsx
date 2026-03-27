@@ -168,10 +168,11 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       bannerMode === 'image'
     ) {
       try {
-        payload.bannerUuid = await uploadImageToS3(
-          currentBannerFile,
-          'Error uploading banner image',
-        );
+        payload.bannerUuid = await uploadImageToS3({
+          file: currentBannerFile,
+          crop: bannerCroppedAreaPixels as Area,
+          imageType: 'banner',
+        });
       } catch (error) {
         setError('images', {
           type: 'server',
@@ -187,10 +188,11 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     // Upload profile picture if exists
     if (currentPfpFile && currentPfpFile.size > 0 && !payload.removePfp) {
       try {
-        payload.pfpUuid = await uploadImageToS3(
-          currentPfpFile,
-          'Error uploading profile picture',
-        );
+        payload.pfpUuid = await uploadImageToS3({
+          file: currentPfpFile,
+          crop: pfpCroppedAreaPixels as Area,
+          imageType: 'avatar',
+        });
       } catch (error) {
         setError('images', {
           type: 'server',
