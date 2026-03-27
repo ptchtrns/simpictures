@@ -239,14 +239,24 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     });
 
     // Generate presigned URL for S3 upload (also validates crop ratio and checks upload log limit)
-    const presignedUrlResponse = await requestPresignedUrl({ imageMimeType, crop: payload.crop, imageType });
+    const presignedUrlResponse = await requestPresignedUrl({
+      imageMimeType,
+      crop: payload.crop,
+      imageType,
+    });
     if (!presignedUrlResponse.success || !presignedUrlResponse.data) {
-      return createErrorResponse(presignedUrlResponse.message ?? 'Error uploading picture');
+      return createErrorResponse(
+        presignedUrlResponse.message ?? 'Error uploading picture',
+      );
     }
     const { uuid: imageUuid, presignedUrl, fields } = presignedUrlResponse.data;
 
-    console.log('A picture is being uploaded. To invoke image optimization lambda function, you can use the following command:');
-    console.log(`pnpm -- --filter image-process invoke --key pictures/v2/${imageUuid}.jpg`);
+    console.log(
+      'A picture is being uploaded. To invoke image optimization lambda function, you can use the following command:',
+    );
+    console.log(
+      `pnpm -- --filter image-process invoke --key pictures/v2/${imageUuid}.jpg`,
+    );
 
     if (!validation.success) {
       const { root, fieldErrors } = handleValidationError(
@@ -262,7 +272,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         : 0;
 
     const queryResult = await client.query(
-        `
+      `
         INSERT INTO pictures (
             user_id,
             usage_outside,
@@ -290,31 +300,31 @@ export async function uploadPicture(payload: UploadPicturePayload) {
           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
           RETURNING id, preview_uuid
         `,
-        [
-          user.id,
-          license === 'CC BY-ND 4.0',
-          flightsim,
-          callsign,
-          customLocation,
-          locationAirport,
-          locationType,
-          typeof airline === 'number' ? airline : null,
-          typeof airline === 'string' ? airline : null,
-          typeof aircraft === 'number' ? aircraft : null,
-          typeof aircraft === 'string' ? aircraft : null,
-          aircraftReg,
-          blockTime,
-          distance,
-          flightNumber,
-          departure,
-          arrival,
-          imageUuid,
-          description,
-          2,
-          'processing',
-          aspectRatio,
-        ],
-      );
+      [
+        user.id,
+        license === 'CC BY-ND 4.0',
+        flightsim,
+        callsign,
+        customLocation,
+        locationAirport,
+        locationType,
+        typeof airline === 'number' ? airline : null,
+        typeof airline === 'string' ? airline : null,
+        typeof aircraft === 'number' ? aircraft : null,
+        typeof aircraft === 'string' ? aircraft : null,
+        aircraftReg,
+        blockTime,
+        distance,
+        flightNumber,
+        departure,
+        arrival,
+        imageUuid,
+        description,
+        2,
+        'processing',
+        aspectRatio,
+      ],
+    );
 
     for (const addon of addons) {
       if (typeof addon === 'string')

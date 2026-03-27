@@ -105,9 +105,10 @@ export async function POST(
     }
 
     const picture = (
-      await client.query(`SELECT image, user_id, storage_version FROM pictures WHERE id = $1`, [
-        pictureId,
-      ])
+      await client.query(
+        `SELECT image, user_id, storage_version FROM pictures WHERE id = $1`,
+        [pictureId],
+      )
     ).rows[0];
 
     if (!picture) {
@@ -156,10 +157,18 @@ export async function POST(
           panel: {
             text: 'Your picture got 5 likes!',
             link: `/picture/${pictureId}`,
-            imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'full'),
+            imageUrl: generatePictureUrl(
+              picture.storage_version,
+              picture.image,
+              'full',
+            ),
           },
           email: {
-            imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'small'),
+            imageUrl: generatePictureUrl(
+              picture.storage_version,
+              picture.image,
+              'small',
+            ),
             pictureUrl: `https://simpictures.com/picture/${pictureId}`,
             likesNumber: 5,
           },
@@ -174,10 +183,18 @@ export async function POST(
           panel: {
             text: 'Your picture got 15 likes!',
             link: `/picture/${pictureId}`,
-            imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'full'),
+            imageUrl: generatePictureUrl(
+              picture.storage_version,
+              picture.image,
+              'full',
+            ),
           },
           email: {
-            imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'small'),
+            imageUrl: generatePictureUrl(
+              picture.storage_version,
+              picture.image,
+              'small',
+            ),
             pictureUrl: `https://simpictures.com/picture/${pictureId}`,
             likesNumber: 15,
           },

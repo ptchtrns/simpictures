@@ -9,7 +9,10 @@ import getPictureList, {
   PictureStatus,
   SortBy,
 } from '@/lib/pictures/getPictureList';
-import { uploadPicture, UploadPicturePayload } from '@/lib/pictures/uploadPicture';
+import {
+  uploadPicture,
+  UploadPicturePayload,
+} from '@/lib/pictures/uploadPicture';
 
 export async function POST(req: NextRequest) {
   try {

@@ -62,10 +62,18 @@ export async function POST(
         panel: {
           text: 'Congrats, your picture has been highlighted!',
           link: `/picture/${id}`,
-          imageUrl: generatePictureUrl(info.storage_version, info.image, 'full'),
+          imageUrl: generatePictureUrl(
+            info.storage_version,
+            info.image,
+            'full',
+          ),
         },
         email: {
-          imageUrl: generatePictureUrl(info.storage_version, info.image, 'small'),
+          imageUrl: generatePictureUrl(
+            info.storage_version,
+            info.image,
+            'small',
+          ),
           pictureUrl: `https://simpictures.com/picture/${id}`,
         },
       },

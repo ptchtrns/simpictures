@@ -58,9 +58,10 @@ export async function POST(
       )
     ).rows[0];
     const picture = (
-      await client.query(`SELECT image, storage_version FROM pictures WHERE id = $1`, [
-        comment.picture_id,
-      ])
+      await client.query(
+        `SELECT image, storage_version FROM pictures WHERE id = $1`,
+        [comment.picture_id],
+      )
     ).rows[0];
 
     const likeExists = (
@@ -109,10 +110,18 @@ export async function POST(
             panel: {
               text: 'Someone liked your comment!',
               link: `/picture/${comment.picture_id}`,
-              imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'full'),
+              imageUrl: generatePictureUrl(
+                picture.storage_version,
+                picture.image,
+                'full',
+              ),
             },
             email: {
-              imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'small'),
+              imageUrl: generatePictureUrl(
+                picture.storage_version,
+                picture.image,
+                'small',
+              ),
               pictureUrl: `https://simpictures.com/picture/${comment.picture_id}`,
               commentAuthorUsername: comment.username,
               commentAuthorPfpUrl: comment.pfp,

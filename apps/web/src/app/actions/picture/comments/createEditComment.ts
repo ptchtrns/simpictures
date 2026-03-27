@@ -215,10 +215,18 @@ export default async function createEditComment(
               panel: {
                 text: `${user.username} replied to your comment!`,
                 link: `/picture/${pictureId}`,
-                imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'small'),
+                imageUrl: generatePictureUrl(
+                  picture.storage_version,
+                  picture.image,
+                  'small',
+                ),
               },
               email: {
-                imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'full'),
+                imageUrl: generatePictureUrl(
+                  picture.storage_version,
+                  picture.image,
+                  'full',
+                ),
                 pictureUrl: `https://simpictures.com/picture/${pictureId}`,
                 replyContent: comment,
                 replyAuthorUsername: user.username,
@@ -238,10 +246,18 @@ export default async function createEditComment(
               panel: {
                 text: `${user.username} left a comment under your picture!`,
                 link: `/picture/${pictureId}`,
-                imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'full'),
+                imageUrl: generatePictureUrl(
+                  picture.storage_version,
+                  picture.image,
+                  'full',
+                ),
               },
               email: {
-                imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'small'),
+                imageUrl: generatePictureUrl(
+                  picture.storage_version,
+                  picture.image,
+                  'small',
+                ),
                 pictureUrl: `https://simpictures.com/picture/${pictureId}`,
                 commentContent: comment,
                 commentAuthorUsername: user.username,

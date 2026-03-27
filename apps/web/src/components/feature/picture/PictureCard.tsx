@@ -131,7 +131,7 @@ export default function PictureCard({
         alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
         aspectRatio={data.aspect_ratio}
         previewHash={data.preview_hash}
-        storageVersion={Number(data.storage_version) as (1 | 2)}
+        storageVersion={Number(data.storage_version) as 1 | 2}
       />
       <BlockElement
         id={`picture-${data.id.toString()}`}
@@ -147,7 +147,7 @@ export default function PictureCard({
             alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
             aspectRatio={data.aspect_ratio}
             isProcessing={data.moderation_status === 'processing'}
-            storageVersion={Number(data.storage_version) as (1 | 2)}
+            storageVersion={Number(data.storage_version) as 1 | 2}
             size="full"
             previewHash={data.preview_hash}
             onClick={() => setFullscreen(true)}
@@ -233,9 +233,11 @@ export default function PictureCard({
                     <div
                       className="flex items-center cursor-pointer group gap-1 shrink-0"
                       onClick={() =>
-                        axios.delete(`/api/v1/pictures/${data.id}/cancel`).then(() => {
-                          setCancelled(true);
-                        })
+                        axios
+                          .delete(`/api/v1/pictures/${data.id}/cancel`)
+                          .then(() => {
+                            setCancelled(true);
+                          })
                       }
                     >
                       <RoundedButton icon={faXmark} />
@@ -510,15 +512,22 @@ export default function PictureCard({
               ) : data.moderation_status === 'processed' ? (
                 <WarningBlock className="mt-2" variation="warning">
                   <p>
-                    The image is currently being processed, and this process usually takes no longer than a few minutes.
-                    If it is stuck in processing, please reach out to support.
+                    The image is currently being processed, and this process
+                    usually takes no longer than a few minutes. If it is stuck
+                    in processing, please reach out to support.
                   </p>
                 </WarningBlock>
-              ) : data.moderation_status === 'queued' && (
-                <WarningBlock className="mt-2" variation="warning">
-                  <p>Your submission is in the queue and will be reviewed by screeners soon.</p>
-                </WarningBlock>
-              )) : (
+              ) : (
+                data.moderation_status === 'queued' && (
+                  <WarningBlock className="mt-2" variation="warning">
+                    <p>
+                      Your submission is in the queue and will be reviewed by
+                      screeners soon.
+                    </p>
+                  </WarningBlock>
+                )
+              )
+            ) : (
               <WarningBlock className="mt-2" variation="warning">
                 <p>
                   Please note that this content has not yet been reviewed by

@@ -279,15 +279,18 @@ export default function UploadForm() {
     try {
       const { presignedUrl, fields } = response.data;
       const formData = new FormData();
-      Object.entries(fields as Record<string, string>).forEach(([key, value]) => {
-        formData.append(key, value);
-      });
+      Object.entries(fields as Record<string, string>).forEach(
+        ([key, value]) => {
+          formData.append(key, value);
+        },
+      );
       formData.append('file', acceptedFile);
       await axios.post(presignedUrl, formData);
     } catch (error) {
       setError('image', {
         type: 'server',
-        message: error instanceof Error ? error.message : 'Error uploading picture',
+        message:
+          error instanceof Error ? error.message : 'Error uploading picture',
       });
       return;
     }

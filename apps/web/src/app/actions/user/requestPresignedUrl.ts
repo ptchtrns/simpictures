@@ -72,19 +72,21 @@ export async function requestPresignedUrl(
     return createErrorResponse('Server error');
   }
 
-  const UploadPayloadSchema = z.object({
-    imageType: z.enum(IMAGE_TYPES),
-    crop: z
-      .object({
+  const UploadPayloadSchema = z
+    .object({
+      imageType: z.enum(IMAGE_TYPES),
+      crop: z.object({
         width: z.number().positive(),
         height: z.number().positive(),
         x: z.number().nonnegative(),
         y: z.number().nonnegative(),
       }),
-  }).refine(
-    ({ imageType, crop }) => isAllowedRatio(imageType, crop.width / crop.height),
-    { message: 'Crop ratio is not allowed.' },
-  );
+    })
+    .refine(
+      ({ imageType, crop }) =>
+        isAllowedRatio(imageType, crop.width / crop.height),
+      { message: 'Crop ratio is not allowed.' },
+    );
 
   const validateCrop = await UploadPayloadSchema.safeParseAsync({
     imageType: payload.imageType,
@@ -103,8 +105,8 @@ export async function requestPresignedUrl(
 
   const uploadPaths: Record<ImageType, string> = {
     picture: `pictures/v2/${uuid}.jpg`,
-    avatar:  `users/avatars/v2/${uuid}.jpg`,
-    banner:  `users/banners/v2/${uuid}.jpg`,
+    avatar: `users/avatars/v2/${uuid}.jpg`,
+    banner: `users/banners/v2/${uuid}.jpg`,
   };
 
   const objectKey = uploadPaths[payload.imageType];

@@ -28,7 +28,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
           alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.username}`}
           aspectRatio={data.aspect_ratio}
           isProcessing={data.moderation_status === 'processing'}
-          storageVersion={Number(data.storage_version) as (1 | 2)}
+          storageVersion={Number(data.storage_version) as 1 | 2}
           previewHash={dataURL}
           size="small"
           className="group-hover:scale-[101%] transition-all duration-400 ease-out"

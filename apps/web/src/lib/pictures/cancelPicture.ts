@@ -39,11 +39,14 @@ export default async function cancelPicture(id: string) {
     // Remove submission from discord queue channel
     // Important: done BEFORE deleting from the database
     await axios
-      .delete(`${process.env.DISCORD_SERVICE_BASE_URL}/discord/queue?id=${id}`, {
-        headers: {
-          'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
+      .delete(
+        `${process.env.DISCORD_SERVICE_BASE_URL}/discord/queue?id=${id}`,
+        {
+          headers: {
+            'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
+          },
         },
-      })
+      )
       .then((response) => {
         console.log('Success:', response.data);
       })
@@ -72,7 +75,10 @@ export default async function cancelPicture(id: string) {
     await s3Delete('simpictures-media', `${picture.image}.jpg`);
     await s3Delete('simpictures-uploads', `pictures/v2/${picture.image}.jpg`);
     await s3Delete('simpictures-cdn', `pictures/v2/${picture.image}/full.jpg`);
-    await s3Delete('simpictures-cdn', `pictures/v2/${picture.image}/small.webp`);
+    await s3Delete(
+      'simpictures-cdn',
+      `pictures/v2/${picture.image}/small.webp`,
+    );
 
     await discordLogger(
       'Submission cancel',

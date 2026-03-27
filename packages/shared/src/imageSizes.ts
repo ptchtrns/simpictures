@@ -127,4 +127,3 @@ export function getRatioInfo(target: number | RatioString): SizeInfo {
 
   return closest;
 }
-

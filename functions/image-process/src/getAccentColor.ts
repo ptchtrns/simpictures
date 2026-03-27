@@ -31,5 +31,4 @@ const getAccentColor = (rawPixels: Buffer): string | null => {
   }
 };
 
-
 export default getAccentColor;

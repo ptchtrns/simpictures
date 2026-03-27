@@ -6,21 +6,28 @@ import type { CropArea, S3ObjectMetadata } from './types';
 import { s3Get, s3Upload } from './s3Operations';
 import { analyzeImageForModeration } from './rekognition';
 import axios from 'axios';
-import { encode } from "blurhash";
+import { encode } from 'blurhash';
 import getAccentColor from './getAccentColor';
 
 export const handler: S3Handler = async (event: S3Event) => {
   await Promise.all(event.Records.map(processRecord));
 };
 
-async function processRecord(record: S3Event['Records'][number]): Promise<void> {
+async function processRecord(
+  record: S3Event['Records'][number],
+): Promise<void> {
   const sourceBucket = record.s3.bucket.name;
-  const sourceKey = decodeURIComponent(record.s3.object.key.replace(/\+/g, ' '));
+  const sourceKey = decodeURIComponent(
+    record.s3.object.key.replace(/\+/g, ' '),
+  );
 
   console.log(`Processing s3://${sourceBucket}/${sourceKey}`);
 
   // Fetch object and metadata
-  const { buffer: inputBuffer, s3Object } = await s3Get(sourceBucket, sourceKey);
+  const { buffer: inputBuffer, s3Object } = await s3Get(
+    sourceBucket,
+    sourceKey,
+  );
 
   const metadata = (s3Object.Metadata ?? {}) as S3ObjectMetadata;
 
@@ -59,29 +66,42 @@ async function processRecord(record: S3Event['Records'][number]): Promise<void> 
   }
   const imageType: ImageType = rawImageType;
 
-  const [fullJpeg, lowWebp, { data: rawPixels, info: rawInfo }] = await Promise.all([
-    // Full-size JPEG
-    cropped
-      .clone()
-      .resize(full.width, full.height, { fit: 'cover', kernel: 'lanczos3', fastShrinkOnLoad: false })
-      .jpeg({ quality: 100, chromaSubsampling: '4:4:4' })
-      .toBuffer(),
+  const [fullJpeg, lowWebp, { data: rawPixels, info: rawInfo }] =
+    await Promise.all([
+      // Full-size JPEG
+      cropped
+        .clone()
+        .resize(full.width, full.height, {
+          fit: 'cover',
+          kernel: 'lanczos3',
+          fastShrinkOnLoad: false,
+        })
+        .jpeg({ quality: 100, chromaSubsampling: '4:4:4' })
+        .toBuffer(),
 
-    // Low-size WebP
-    cropped
-      .clone()
-      .resize(low.width, low.height, { fit: 'cover', kernel: 'lanczos3', fastShrinkOnLoad: false })
-      .webp({ quality: 100 })
-      .toBuffer(),
+      // Low-size WebP
+      cropped
+        .clone()
+        .resize(low.width, low.height, {
+          fit: 'cover',
+          kernel: 'lanczos3',
+          fastShrinkOnLoad: false,
+        })
+        .webp({ quality: 100 })
+        .toBuffer(),
 
-    // Raw RGBA pixels for blurhash
-    cropped
-      .clone()
-      .resize(low.width, low.height, { fit: 'cover', kernel: 'lanczos3', fastShrinkOnLoad: false })
-      .ensureAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true }),
-  ]);
+      // Raw RGBA pixels for blurhash
+      cropped
+        .clone()
+        .resize(low.width, low.height, {
+          fit: 'cover',
+          kernel: 'lanczos3',
+          fastShrinkOnLoad: false,
+        })
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true }),
+    ]);
 
   const inappropriateDetected = await analyzeImageForModeration(fullJpeg);
 
@@ -90,52 +110,81 @@ async function processRecord(record: S3Event['Records'][number]): Promise<void> 
   const cdnPaths: Record<ImageType, Record<'small' | 'full', string>> = {
     picture: {
       full: `pictures/v2/${imageKey}/full.jpg`,
-      small:  `pictures/v2/${imageKey}/small.webp`,
+      small: `pictures/v2/${imageKey}/small.webp`,
     },
     avatar: {
       full: `avatars/v2/${imageKey}/full.jpg`,
-      small:  `avatars/v2/${imageKey}/small.webp`,
+      small: `avatars/v2/${imageKey}/small.webp`,
     },
     banner: {
       full: `banners/v2/${imageKey}/full.jpg`,
-      small:  `banners/v2/${imageKey}/small.webp`,
+      small: `banners/v2/${imageKey}/small.webp`,
     },
   };
 
   const uploadPaths: Record<ImageType, string> = {
     picture: `pictures/v2/${imageKey}.jpg`,
-    avatar:  `avatars/v2/${imageKey}.jpg`,
-    banner:  `banners/v2/${imageKey}.jpg`,
+    avatar: `avatars/v2/${imageKey}.jpg`,
+    banner: `banners/v2/${imageKey}.jpg`,
   };
 
   // Upload both versions
   await Promise.all([
-    s3Upload('simpictures-uploads', uploadPaths[imageType], fullJpeg, 'image/jpeg', {
-      'process': 'false', // IMPORTANT: keep it false!! Otherwise it will trigger an infinite loop of lambda functions
-      'image-key': imageKey,
-      'image-type': imageType,
-    }),
-    s3Upload('simpictures-cdn', cdnPaths[imageType].full, fullJpeg, 'image/jpeg'),
-    s3Upload('simpictures-cdn', cdnPaths[imageType].small, lowWebp, 'image/webp'),
+    s3Upload(
+      'simpictures-uploads',
+      uploadPaths[imageType],
+      fullJpeg,
+      'image/jpeg',
+      {
+        process: 'false', // IMPORTANT: keep it false!! Otherwise it will trigger an infinite loop of lambda functions
+        'image-key': imageKey,
+        'image-type': imageType,
+      },
+    ),
+    s3Upload(
+      'simpictures-cdn',
+      cdnPaths[imageType].full,
+      fullJpeg,
+      'image/jpeg',
+    ),
+    s3Upload(
+      'simpictures-cdn',
+      cdnPaths[imageType].small,
+      lowWebp,
+      'image/webp',
+    ),
   ]);
 
   const blurHash = encode(
-    new Uint8ClampedArray(rawPixels.buffer, rawPixels.byteOffset, rawPixels.byteLength),
+    new Uint8ClampedArray(
+      rawPixels.buffer,
+      rawPixels.byteOffset,
+      rawPixels.byteLength,
+    ),
     rawInfo.width,
     rawInfo.height,
     4,
     4,
   );
   const accentColor = getAccentColor(rawPixels);
-  console.log()
+  console.log();
 
-  await axios.post(
-    `${process.env.SIMPICTURES_BASE_API_ROUTE}/pictures/ingest`,
-    { image_key: imageKey, blurhash: blurHash, inappropriate_detected: inappropriateDetected, accent_color: accentColor },
-    { headers: { 'X-API-KEY': process.env.INTERNAL_API_KEY } },
-  ).catch((e) => {
-    throw new Error(`Ingest POST failed: ${e.response?.status} ${JSON.stringify(e.response?.data)}`);
-  });
+  await axios
+    .post(
+      `${process.env.SIMPICTURES_BASE_API_ROUTE}/pictures/ingest`,
+      {
+        image_key: imageKey,
+        blurhash: blurHash,
+        inappropriate_detected: inappropriateDetected,
+        accent_color: accentColor,
+      },
+      { headers: { 'X-API-KEY': process.env.INTERNAL_API_KEY } },
+    )
+    .catch((e) => {
+      throw new Error(
+        `Ingest POST failed: ${e.response?.status} ${JSON.stringify(e.response?.data)}`,
+      );
+    });
 
   console.log(
     `Done: uploaded ${imageKey}_full.jpg (${full.width}x${full.height}) ` +
