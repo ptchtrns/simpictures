@@ -7,7 +7,7 @@ export const allowedSorts = {
 } as const;
 export type SortBy = keyof typeof allowedSorts; // "created_at" | "id"
 
-export type PictureStatus = 'published' | 'highlighted' | 'all' | 'unscreened';
+export type PictureStatus = 'published' | 'highlighted' | 'all' | 'queued';
 
 export type PicturesFilter = {
   user_id?: number;
@@ -39,10 +39,10 @@ const getPictureList = async (
   }
 
   switch (filter.status) {
-    case 'unscreened':
+    case 'queued':
       if (user && (filter.user_id == user.id || user.status == 'moderator')) {
         conditions.push('picture.is_published = false');
-        conditions.push('picture.moderation_status IS NULL');
+        conditions.push("picture.moderation_status = 'queued'");
         break;
       }
     case 'all':
@@ -81,6 +81,7 @@ const getPictureList = async (
           FROM highlighted_pictures
           WHERE highlighted_pictures.picture_id = picture.id
         ) AS is_highlighted,
+        picture.storage_version,
         picture.moderation_status
       ${
         filter.status === 'highlighted'

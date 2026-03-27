@@ -4,7 +4,7 @@ import { Area } from 'react-easy-crop';
 // Only for frontend.
 // Uploads an image file to S3 using a presigned URL.
 // Returns the UUID of the uploaded image or throws an error.
-const uploadImageToS3 = async (file: File, crop: Area, imageType: "picture" | "avatar" | "banner", errorMessage: string) => {
+const uploadImageToS3 = async ({ file, crop, imageType }: { file: File; crop: Area; imageType: "picture" | "avatar" | "banner" }) => {
   const presignedUrlResponse = await requestPresignedUrl({
     imageMimeType: file.type,
     crop,
@@ -12,7 +12,7 @@ const uploadImageToS3 = async (file: File, crop: Area, imageType: "picture" | "a
   });
 
   if (!presignedUrlResponse.success || !presignedUrlResponse.data) {
-    throw new Error(errorMessage);
+    throw new Error('Error uploading picture');
   }
 
   const formData = new FormData();
@@ -26,7 +26,7 @@ const uploadImageToS3 = async (file: File, crop: Area, imageType: "picture" | "a
     body: formData,
   });
 
-  if (!upload.ok) throw new Error(errorMessage);
+  if (!upload.ok) throw new Error('Error uploading picture');
 
   return presignedUrlResponse.data.uuid;
 };

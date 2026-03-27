@@ -5,6 +5,7 @@ import pgConnect from '@/lib/db/pgConnect';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import axios from 'axios';
 import discordLogger from '@/lib/services/discordLogger';
+import { s3Delete } from '../imageProcessing/s3Operations';
 
 export default async function cancelPicture(id: string) {
   const user = await getSessionUser();
@@ -68,13 +69,10 @@ export default async function cancelPicture(id: string) {
       },
     });
 
-    const params = {
-      Bucket: 'simpictures-media',
-      Key: `${picture.image}.jpg`,
-    };
-
-    const command = new DeleteObjectCommand(params);
-    await s3client.send(command);
+    await s3Delete('simpictures-media', `${picture.image}.jpg`);
+    await s3Delete('simpictures-uploads', `pictures/v2/${picture.image}.jpg`);
+    await s3Delete('simpictures-cdn', `pictures/v2/${picture.image}/full.jpg`);
+    await s3Delete('simpictures-cdn', `pictures/v2/${picture.image}/small.webp`);
 
     await discordLogger(
       'Submission cancel',

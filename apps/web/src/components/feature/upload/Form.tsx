@@ -29,7 +29,6 @@ import { ThemedLink } from '@/components/common/ThemedLink';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import BlockElement from '@/components/common/BlockElement';
-import uploadImageToS3 from '@/lib/imageProcessing/uploadImageToS3';
 import { Area } from 'react-easy-crop';
 import {
   Control,
@@ -194,15 +193,20 @@ export default function UploadForm() {
   });
 
   const onSubmit = async (data: UploadPictureFormInputs) => {
+    // Build the upload payload, normalizing select field values to their IDs.
+    // Aircraft and airline can be custom strings (user-typed); all others are numeric IDs.
     const payload: UploadPicturePayload = {
-      imageUuid: '',
+      imageMimeType: acceptedFile?.type ?? '',
+      imageType: 'picture',
       flightsim: Number(data.flightsim?.value),
+      // Custom aircraft values are kept as strings; known aircraft use their numeric ID
       aircraft: data.aircraft?.value.startsWith('Custom: ')
         ? data.aircraft.value
         : Number(data.aircraft?.value),
       aircraftReg: data.aircraftReg,
       departure: data.departure ? Number(data.departure.value) : undefined,
       arrival: data.arrival ? Number(data.arrival.value) : undefined,
+      // Custom airline values are kept as strings; known airlines use their numeric ID
       airline: data.airline?.value.startsWith('Custom: ')
         ? data.airline.value
         : data.airline
@@ -210,12 +214,14 @@ export default function UploadForm() {
           : undefined,
       flightNumber: data.flightNumber,
       callsign: data.callsign,
+      // Default block time to '0000' if not provided
       blockTime: data.blockTime ? data.blockTime : '0000',
       locationType: data.locationType?.value ?? '',
       locationAirport: data.locationAirport
         ? Number(data.locationAirport.value)
         : undefined,
       customLocation: data.customLocation ?? undefined,
+      // Addons may be numeric IDs or custom string values
       addons: data.addons.map((addon) => {
         const n = Number(addon.value);
         return Number.isNaN(n) ? addon.value : n;
@@ -224,12 +230,17 @@ export default function UploadForm() {
       license: data.license as 'CC BY-ND 4.0' | 'All Rights Reserved',
       crop: croppedAreaPixels,
       ratio: ratio,
+      aspectRatio: getRatioInfo(ratio).ratio,
     };
+
+    // Scroll to top so the user can see upload progress feedback
     window.scrollTo({
       top: 0,
       behavior: 'smooth',
     });
     setUploadStateDescription('Initializing upload');
+
+    // Validate that a file was actually dropped/selected before proceeding
     if (!acceptedFile) {
       setError('image', {
         type: 'manual',
@@ -238,26 +249,15 @@ export default function UploadForm() {
       setUploadStateDescription('');
       return;
     }
-    try {
-      payload.imageUuid = await uploadImageToS3(
-        acceptedFile,
-        croppedAreaPixels,
-        "picture",
-        'Error uploading picture',
-      );
-    } catch (error) {
-      setError('image', {
-        type: 'server',
-        message:
-          error instanceof Error ? error.message : 'Error uploading picture',
-      });
-      return;
-    }
 
     setUploadStateDescription('Uploading metadata and processing image.');
 
-    const { data: response } = await axios.post('/api/v1/pictures', payload);
+    // Step 1: Submit metadata; server validates, creates the record, and returns a presigned S3 URL
+    const { data: response } = await axios.post('/api/v1/pictures', payload, {
+      validateStatus: () => true,
+    });
 
+    // Map any field-level validation errors returned by the server back onto the form
     if (response.fieldErrors) {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
         if (field) {
@@ -272,6 +272,23 @@ export default function UploadForm() {
 
     if (!response.success) {
       setError('root', { type: 'server', message: response.message });
+      return;
+    }
+
+    // Step 2: Upload the image directly to S3 using the presigned URL returned by the server
+    try {
+      const { presignedUrl, fields } = response.data;
+      const formData = new FormData();
+      Object.entries(fields as Record<string, string>).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+      formData.append('file', acceptedFile);
+      await axios.post(presignedUrl, formData);
+    } catch (error) {
+      setError('image', {
+        type: 'server',
+        message: error instanceof Error ? error.message : 'Error uploading picture',
+      });
       return;
     }
 

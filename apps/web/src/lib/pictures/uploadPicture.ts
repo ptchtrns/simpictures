@@ -12,8 +12,10 @@ import {
   createResponse,
 } from '@/lib/utils/createResponse';
 import { locationTypes } from '@simpictures/shared';
+import type { ImageType } from '@simpictures/shared';
 import { Area } from 'react-easy-crop';
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
+import { requestPresignedUrl } from '@/app/actions/user/requestPresignedUrl';
 
 const allowedFields = [
   'image',
@@ -35,7 +37,8 @@ const allowedFields = [
 ] as const; // preserves string literal types
 
 export type UploadPicturePayload = {
-  imageUuid: string;
+  imageMimeType: string;
+  imageType: ImageType;
   flightsim: number;
   aircraft: number | string;
   aircraftReg?: string;
@@ -53,11 +56,13 @@ export type UploadPicturePayload = {
   license: 'CC BY-ND 4.0' | 'All Rights Reserved';
   crop: Area;
   ratio: number;
+  aspectRatio: string;
 };
 
 export async function uploadPicture(payload: UploadPicturePayload) {
   const {
-    imageUuid,
+    imageMimeType,
+    imageType,
     flightsim,
     aircraft,
     aircraftReg,
@@ -73,19 +78,17 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     addons,
     description,
     license,
+    aspectRatio,
   } = payload;
-  
-  console.log('A picture is being uploaded. To invoke image optimization lambda function, you can use the following command:');
-  console.log(`pnpm -- --filter image-process invoke --key pictures/v2/${imageUuid}.jpg`);
-  
+
   const user = await getSessionUser();
-  
-  const client = await pgConnect();
-  
+
   if (!sessionUserIsActive(user)) {
     return createErrorResponse('Not enough permissions for this action.');
   }
-  
+
+  const client = await pgConnect();
+
   const { current, limit } = (
     await client.query(
       `
@@ -111,7 +114,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
   try {
     const Data = z
       .object({
-        imageUuid: z.uuid(),
         flightsim: z.number(),
         aircraft: z.union([
           z
@@ -219,7 +221,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       });
 
     const validation = Data.safeParse({
-      imageUuid: imageUuid,
       flightsim: flightsim,
       aircraft: aircraft,
       aircraftReg: aircraftReg,
@@ -236,6 +237,16 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       description: description,
       license: license,
     });
+
+    // Generate presigned URL for S3 upload (also validates crop ratio and checks upload log limit)
+    const presignedUrlResponse = await requestPresignedUrl({ imageMimeType, crop: payload.crop, imageType });
+    if (!presignedUrlResponse.success || !presignedUrlResponse.data) {
+      return createErrorResponse(presignedUrlResponse.message ?? 'Error uploading picture');
+    }
+    const { uuid: imageUuid, presignedUrl, fields } = presignedUrlResponse.data;
+
+    console.log('A picture is being uploaded. To invoke image optimization lambda function, you can use the following command:');
+    console.log(`pnpm -- --filter image-process invoke --key pictures/v2/${imageUuid}.jpg`);
 
     if (!validation.success) {
       const { root, fieldErrors } = handleValidationError(
@@ -273,9 +284,10 @@ export async function uploadPicture(payload: UploadPicturePayload) {
             image,
             description,
             storage_version,
-            moderation_status
+            moderation_status,
+            aspect_ratio
           )
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
           RETURNING id, preview_uuid
         `,
         [
@@ -300,6 +312,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
           description,
           2,
           'processing',
+          aspectRatio,
         ],
       );
 
@@ -339,7 +352,11 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         console.error('Error:', error);
       });
 
-    return createResponse({ previewUuid: queryResult.rows[0]['preview_uuid'] });
+    return createResponse({
+      previewUuid: queryResult.rows[0]['preview_uuid'] as string,
+      presignedUrl,
+      fields,
+    });
   } catch (err: unknown) {
     console.log(err);
     return createErrorResponse('Unexpected error occured.');

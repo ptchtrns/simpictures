@@ -58,7 +58,7 @@ const PictureList = ({
         listStyle == 'list' && (
           <div className="flex flex-col gap-4">
             {orderedPictures.map((picture, index) =>
-              filter.status === 'unscreened' ? (
+              filter.status === 'queued' ? (
                 <SubmissionPictureCard
                   id={picture.id}
                   data={picture}

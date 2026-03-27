@@ -60,5 +60,5 @@ export interface pgFullPicture {
   accent_color: string;
   is_highlighted: boolean;
   preview_uuid: string;
-  storage_version: number;
+  storage_version: 1 | 2;
 }

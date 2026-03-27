@@ -1,6 +1,8 @@
 'use client';
 
 import { useDoubleClick } from '@/hooks/useDoubleClick';
+import { colorPlaceholder } from '@/lib/pictures/colorPlaceholder';
+import { generatePictureUrl } from '@/lib/pictures/generatePictureUrl';
 import { faHeart } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Image from 'next/image';
@@ -12,7 +14,9 @@ export default function PictureDisplay({
   aspectRatio,
   previewHash,
   noRounded,
-  quality = 100,
+  isProcessing,
+  storageVersion,
+  size,
   priority = false,
   draggable = true,
   onClick,
@@ -25,7 +29,9 @@ export default function PictureDisplay({
   aspectRatio: string;
   previewHash: string;
   noRounded?: boolean;
-  quality?: number;
+  isProcessing?: boolean;
+  storageVersion: 1 | 2;
+  size: 'full' | 'small';
   priority?: boolean;
   draggable?: boolean;
   onClick?: (e: MouseEvent | TouchEvent) => void;
@@ -33,7 +39,7 @@ export default function PictureDisplay({
   showHeart?: boolean;
   className?: string;
 }) {
-  const src = `https://d1ikoftgz8tdc3.cloudfront.net/${image}.jpg`;
+  const src = generatePictureUrl(storageVersion, image, size);
 
   const pictureDisplayRef = useRef<HTMLDivElement | null>(null);
 
@@ -62,13 +68,12 @@ export default function PictureDisplay({
         />
       )}
       <Image
-        src={src}
+        src={isProcessing ? colorPlaceholder(aspectRatio) : src}
         alt={alt}
         fill={true}
         className={`object-cover ${!noRounded && 'rounded-[11px]'}`}
-        placeholder="blur"
-        blurDataURL={previewHash}
-        quality={quality}
+        placeholder={isProcessing ? colorPlaceholder(aspectRatio) : 'blur'}
+        blurDataURL={isProcessing ? undefined : previewHash}
         priority={priority}
         draggable={draggable}
       />

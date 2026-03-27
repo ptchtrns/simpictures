@@ -3,6 +3,7 @@ import sendNotification from '@/lib/services/notificationService';
 import pgConnect from '@/lib/db/pgConnect';
 import { NextRequest, NextResponse } from 'next/server';
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
+import { generatePictureUrl } from '@/lib/pictures/generatePictureUrl';
 
 export async function POST(
   req: NextRequest,
@@ -57,7 +58,7 @@ export async function POST(
       )
     ).rows[0];
     const picture = (
-      await client.query(`SELECT image FROM pictures WHERE id = $1`, [
+      await client.query(`SELECT image, storage_version FROM pictures WHERE id = $1`, [
         comment.picture_id,
       ])
     ).rows[0];
@@ -108,10 +109,10 @@ export async function POST(
             panel: {
               text: 'Someone liked your comment!',
               link: `/picture/${comment.picture_id}`,
-              imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+              imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'full'),
             },
             email: {
-              imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+              imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'small'),
               pictureUrl: `https://simpictures.com/picture/${comment.picture_id}`,
               commentAuthorUsername: comment.username,
               commentAuthorPfpUrl: comment.pfp,

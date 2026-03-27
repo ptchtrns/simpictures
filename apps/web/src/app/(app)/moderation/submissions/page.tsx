@@ -17,7 +17,7 @@ export default async function Page() {
 
   return (
     <PictureList
-      filter={{ status: 'unscreened' }}
+      filter={{ status: 'queued' }}
       originUrl="/moderation/submissions"
       overrrideListStyle="list"
     />

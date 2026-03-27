@@ -308,6 +308,7 @@ export default function SubmissionPictureCard({
         aspectRatio={data.aspect_ratio}
         previewHash={data.preview_hash}
         noRounded
+        storageVersion={Number(data.storage_version) as (1 | 2)}
       />
       <BlockElement id={id.toString()}>
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -315,6 +316,9 @@ export default function SubmissionPictureCard({
             image={data.image}
             alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
             aspectRatio={data.aspect_ratio}
+            isProcessing={false}
+            storageVersion={Number(data.storage_version) as (1 | 2)}
+            size="full"
             previewHash={data.preview_hash}
             onClick={() => setFullscreen(true)}
             noRounded

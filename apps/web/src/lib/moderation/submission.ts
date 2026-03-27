@@ -14,6 +14,7 @@ import {
 } from '@/lib/utils/createResponse';
 import { locationTypes } from '@simpictures/shared';
 import { sessionUserIsModerator } from '@/lib/services/auth/authPredicates';
+import { generatePictureUrl } from '../pictures/generatePictureUrl';
 
 export type SubmissionPayload = {
   picture: number;
@@ -547,10 +548,10 @@ export default async function submission(payload: SubmissionPayload) {
         panel: {
           text: 'Your picture is live on SimPictures!',
           link: `/picture/${picture}`,
-          imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
+          imageUrl: generatePictureUrl(2, pictureObject.image, 'full'),
         },
         email: {
-          imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
+          imageUrl: generatePictureUrl(2, pictureObject.image, 'small'),
           pictureUrl: `https://simpictures.com/picture/${picture}`,
           discordInviteUrl: process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? '',
         },
@@ -572,11 +573,11 @@ export default async function submission(payload: SubmissionPayload) {
         panel: {
           text: "Your picture wasn't approved — here's why",
           link: `/picture/preview/${pictureObject.preview_uuid}`,
-          imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
+          imageUrl: generatePictureUrl(2, pictureObject.image, 'small'),
         },
         email: {
           rejectionReason: rejectionReason,
-          imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureObject.image}.jpg`,
+          imageUrl: generatePictureUrl(2, pictureObject.image, 'full'),
           pictureUrl: `https://simpictures.com/picture/preview/${pictureObject.preview_uuid}`,
           discordInviteUrl: process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? '',
         },

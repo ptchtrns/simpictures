@@ -4,6 +4,7 @@ import sendNotification from '@/lib/services/notificationService';
 import pgConnect from '@/lib/db/pgConnect';
 import { NextRequest, NextResponse } from 'next/server';
 import { sessionUserIsModerator } from '@/lib/services/auth/authPredicates';
+import { generatePictureUrl } from '@/lib/pictures/generatePictureUrl';
 
 export async function POST(
   req: NextRequest,
@@ -47,7 +48,7 @@ export async function POST(
     const info = (
       await client.query(
         `
-        SELECT user_id, image FROM pictures WHERE id = $1
+        SELECT user_id, image, storage_version FROM pictures WHERE id = $1
         `,
         [id],
       )
@@ -61,10 +62,10 @@ export async function POST(
         panel: {
           text: 'Congrats, your picture has been highlighted!',
           link: `/picture/${id}`,
-          imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${info.image}.jpg`,
+          imageUrl: generatePictureUrl(info.storage_version, info.image, 'full'),
         },
         email: {
-          imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${info.image}.jpg`,
+          imageUrl: generatePictureUrl(info.storage_version, info.image, 'small'),
           pictureUrl: `https://simpictures.com/picture/${id}`,
         },
       },

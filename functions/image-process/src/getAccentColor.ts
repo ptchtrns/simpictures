@@ -1,12 +1,8 @@
-import { Jimp } from 'jimp';
-
-const getAccentColor = async (imageBuffer: Buffer): Promise<string | null> => {
+// rawPixels: raw RGBA buffer from sharp's .raw() output
+const getAccentColor = (rawPixels: Buffer): string | null => {
   try {
-    // Load the image using Jimp
-    const image = await Jimp.read(imageBuffer);
-
     // Calculate the average color
-    const { r, g, b, count } = image.bitmap.data.reduce(
+    const { r, g, b, count } = rawPixels.reduce(
       (acc, _, i, arr) => {
         if (i % 4 === 0) {
           acc.r += arr[i];
@@ -34,5 +30,6 @@ const getAccentColor = async (imageBuffer: Buffer): Promise<string | null> => {
     return null;
   }
 };
+
 
 export default getAccentColor;

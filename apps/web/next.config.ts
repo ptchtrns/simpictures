@@ -51,25 +51,31 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'd857qi8ux23to.cloudfront.net', // pfp
+        hostname: 'd857qi8ux23to.cloudfront.net', // pfp (to be deprecated)
         port: '',
         pathname: '/**',
       },
       {
         protocol: 'https',
-        hostname: 'd1whumh1lk94b9.cloudfront.net', // banner
+        hostname: 'd1whumh1lk94b9.cloudfront.net', // banner (to be deprecated)
         port: '',
         pathname: '/**',
       },
       {
         protocol: 'https',
-        hostname: 'd1ikoftgz8tdc3.cloudfront.net', // media
+        hostname: 'd1ikoftgz8tdc3.cloudfront.net', // media (to be deprecated)
         port: '',
         pathname: '/**',
       },
       {
         protocol: 'https',
-        hostname: 'dsnlhrsdkgpnq.cloudfront.net', // blog
+        hostname: 'dsnlhrsdkgpnq.cloudfront.net', // blog (to be deprecated)
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn.simpictures.net', // cdn
         port: '',
         pathname: '/**',
       },

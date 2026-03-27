@@ -53,6 +53,7 @@ const PictureFullscreen = ({
   alt,
   aspectRatio,
   previewHash,
+  storageVersion,
   noRounded,
 }: {
   fullscreen: boolean;
@@ -61,6 +62,7 @@ const PictureFullscreen = ({
   alt: string;
   aspectRatio: string;
   previewHash: string;
+  storageVersion: 1 | 2;
   noRounded?: boolean;
 }) => {
   const { incrementModals, decrementModals, modalsCount } =
@@ -211,6 +213,8 @@ const PictureFullscreen = ({
                   alt={alt}
                   aspectRatio={aspectRatio}
                   previewHash={previewHash}
+                  size="full"
+                  storageVersion={storageVersion}
                   draggable={false}
                   noRounded={noRounded}
                   className={`max-w-full object-contain`}

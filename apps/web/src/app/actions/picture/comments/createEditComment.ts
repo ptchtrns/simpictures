@@ -13,6 +13,7 @@ import {
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
 import { pfpUrl } from '@/lib/utils/profileImages';
 import discordLogger from '@/lib/services/discordLogger';
+import { generatePictureUrl } from '@/lib/pictures/generatePictureUrl';
 
 export type CommentPayload = {
   comment: string;
@@ -148,7 +149,7 @@ export default async function createEditComment(
 
       const picture = (
         await client.query(
-          `SELECT user_id, image FROM pictures WHERE id = $1`,
+          `SELECT user_id, image, storage_version FROM pictures WHERE id = $1`,
           [pictureId],
         )
       ).rows[0];
@@ -214,10 +215,10 @@ export default async function createEditComment(
               panel: {
                 text: `${user.username} replied to your comment!`,
                 link: `/picture/${pictureId}`,
-                imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+                imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'small'),
               },
               email: {
-                imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+                imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'full'),
                 pictureUrl: `https://simpictures.com/picture/${pictureId}`,
                 replyContent: comment,
                 replyAuthorUsername: user.username,
@@ -237,10 +238,10 @@ export default async function createEditComment(
               panel: {
                 text: `${user.username} left a comment under your picture!`,
                 link: `/picture/${pictureId}`,
-                imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+                imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'full'),
               },
               email: {
-                imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+                imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'small'),
                 pictureUrl: `https://simpictures.com/picture/${pictureId}`,
                 commentContent: comment,
                 commentAuthorUsername: user.username,

@@ -35,7 +35,8 @@ export type PictureListItem = {
   location_airport_icao: string | null;
   location_string: string | null;
   is_highlighted: boolean;
-  moderation_status: 'rejected' | null;
+  moderation_status: 'rejected' | 'processing' | null;
+  storage_version: 1 | 2;
 };
 
 export type PictureEntry = {

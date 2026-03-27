@@ -7,6 +7,7 @@ import {
   createResponse,
 } from '@/lib/utils/createResponse';
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
+import { generatePictureUrl } from '@/lib/pictures/generatePictureUrl';
 
 export async function GET(
   req: NextRequest,
@@ -104,7 +105,7 @@ export async function POST(
     }
 
     const picture = (
-      await client.query(`SELECT image, user_id FROM pictures WHERE id = $1`, [
+      await client.query(`SELECT image, user_id, storage_version FROM pictures WHERE id = $1`, [
         pictureId,
       ])
     ).rows[0];
@@ -155,10 +156,10 @@ export async function POST(
           panel: {
             text: 'Your picture got 5 likes!',
             link: `/picture/${pictureId}`,
-            imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+            imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'full'),
           },
           email: {
-            imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+            imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'small'),
             pictureUrl: `https://simpictures.com/picture/${pictureId}`,
             likesNumber: 5,
           },
@@ -173,10 +174,10 @@ export async function POST(
           panel: {
             text: 'Your picture got 15 likes!',
             link: `/picture/${pictureId}`,
-            imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+            imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'full'),
           },
           email: {
-            imageUrl: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
+            imageUrl: generatePictureUrl(picture.storage_version, picture.image, 'small'),
             pictureUrl: `https://simpictures.com/picture/${pictureId}`,
             likesNumber: 15,
           },

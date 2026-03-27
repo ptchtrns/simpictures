@@ -32,7 +32,7 @@ const ratioTable: SizeInfo[] = [
     ratioValue: parseRatio('64/27'),
     sizes: {
       full: { width: 2560, height: 1080 },
-      low: { width: 640, height: 270 },
+      low: { width: 768, height: 324 },
     },
     description:
       'Deprecated. Ultra-wide cinematic format for wide panoramic images. Another way to call it is 21/9.',
@@ -42,7 +42,7 @@ const ratioTable: SizeInfo[] = [
     ratioValue: parseRatio('16/9'),
     sizes: {
       full: { width: 1920, height: 1080 },
-      low: { width: 480, height: 270 },
+      low: { width: 640, height: 360 },
     },
     description: 'Standard widescreen format.',
   },
@@ -51,7 +51,7 @@ const ratioTable: SizeInfo[] = [
     ratioValue: parseRatio('16/10'),
     sizes: {
       full: { width: 1920, height: 1200 },
-      low: { width: 480, height: 300 },
+      low: { width: 600, height: 375 },
     },
     description: 'Widescreen format, slightly taller than 16:9.',
   },
@@ -60,7 +60,7 @@ const ratioTable: SizeInfo[] = [
     ratioValue: parseRatio('3/2'),
     sizes: {
       full: { width: 3000, height: 2000 },
-      low: { width: 750, height: 500 },
+      low: { width: 900, height: 600 },
     },
     description: 'Classic photography format.',
   },
@@ -78,7 +78,7 @@ const ratioTable: SizeInfo[] = [
     ratioValue: parseRatio('1/1'),
     sizes: {
       full: { width: 500, height: 500 },
-      low: { width: 250, height: 250 },
+      low: { width: 150, height: 150 },
     },
     description: 'Square format for profile pictures.',
   },
