@@ -33,7 +33,9 @@ type SecurityEventInput = {
     | 'signed_out'
     | 'password_set'
     | 'subscribed'
-    | 'unsubscribed';
+    | 'unsubscribed'
+    | 'nsfw_detected'
+    | 'image_processing_failed';
 };
 
 const getIdentifierHash = (identifier: string) => {

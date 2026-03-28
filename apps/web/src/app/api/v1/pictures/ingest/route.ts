@@ -6,6 +6,7 @@ import {
 import pool from '@/lib/db/pool';
 import axios from 'axios';
 import discordLogger from '@/lib/services/discordLogger';
+import { addEvent } from '@/lib/services/securityEvents';
 
 export async function POST(req: NextRequest) {
   const apiKey = req.headers.get('x-api-key');
@@ -15,27 +16,64 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // This endpoint should do the following things:
-  // Receive image validation results
-  // Reject picture and create a security event if rekognition check noticed possible nsfw
-  // and if user rekognition results are not ignored. With the rejection, and notifications should be sent as well.
-  // Send a log to discord
-  // Send a picture to discord queue
-  // Update picture data in the database
+  const {
+    image_key,
+    blurhash,
+    inappropriate_detected,
+    accent_color,
+    processing_failed,
+    failure_reason,
+  } = await req.json();
 
-  const { image_key, blurhash, inappropriate_detected, accent_color } =
-    await req.json();
-  
-  const queryResult = (await pool.query(
-      `SELECT
-      id,
-      preview_uuid
-      FROM pictures
-      WHERE image = $1`,
+  const queryResult = (
+    await pool.query(
+      `SELECT id, preview_uuid, user_id FROM pictures WHERE image = $1`,
       [image_key],
-    )).rows[0];
+    )
+  ).rows[0];
 
-  if(inappropriate_detected) {
+  if (!queryResult) {
+    return NextResponse.json(createErrorResponse('Picture not found'), {
+      status: 404,
+    });
+  }
+
+  // Handle upstream processing failures (invalid format, processing error)
+  if (processing_failed) {
+    const message =
+      failure_reason === 'invalid_format'
+        ? 'Image format not supported. Please upload a JPEG or PNG.'
+        : 'Image processing failed. Please try resubmitting.';
+
+    try {
+      await pool.query(
+        `UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1 WHERE image = $2`,
+        [message, image_key],
+      );
+      await discordLogger(
+        'Image processing failed',
+        `Image processing failed for submission with key \`${image_key}\` (reason: ${failure_reason ?? 'unknown'})`,
+      );
+    } catch (error) {
+      console.error('Error handling processing failure:', error);
+      return NextResponse.json(createErrorResponse('Unexpected error'), {
+        status: 500,
+      });
+    }
+
+    return NextResponse.json(createResponse());
+  }
+
+  // Log security event and Discord alert if NSFW detected
+  if (inappropriate_detected) {
+    await addEvent({
+      type: 'nsfw_detected',
+      successful: true,
+      ip: 'system',
+      location: 'system',
+      userId: queryResult.user_id,
+      resultCode: 'nsfw_detected',
+    });
     await discordLogger(
       'NSFW detected',
       `NSFW has been detected on [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${queryResult.preview_uuid}), moderator action required`,

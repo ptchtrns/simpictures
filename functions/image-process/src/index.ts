@@ -14,6 +14,50 @@ export const handler: S3Handler = async (event: S3Event) => {
   await Promise.all(event.Records.map(processRecord));
 };
 
+type IngestPayload =
+  | {
+      image_key: string;
+      image_type: ImageType;
+      user_id?: string;
+      processing_failed: true;
+      failure_reason: 'invalid_format' | 'processing_error';
+    }
+  | {
+      image_key: string;
+      image_type: 'picture';
+      blurhash: string;
+      inappropriate_detected: boolean;
+      accent_color: string | null;
+      processing_failed?: false;
+    }
+  | {
+      image_key: string;
+      image_type: 'avatar' | 'banner';
+      user_id: string;
+      blurhash: string;
+      inappropriate_detected: boolean;
+      processing_failed?: false;
+    };
+
+async function notifyIngest(payload: IngestPayload): Promise<void> {
+  const route =
+    payload.image_type === 'picture'
+      ? 'pictures/ingest'
+      : 'settings/profile/ingest';
+
+  await axios
+    .post(
+      `${process.env.SIMPICTURES_BASE_API_ROUTE}/${route}`,
+      payload,
+      { headers: { 'X-API-KEY': process.env.INTERNAL_API_KEY } },
+    )
+    .catch((e) => {
+      throw new Error(
+        `Ingest POST failed: ${e.response?.status} ${JSON.stringify(e.response?.data)}`,
+      );
+    });
+}
+
 async function processRecord(
   record: S3Event['Records'][number],
 ): Promise<void> {
@@ -24,7 +68,6 @@ async function processRecord(
 
   console.log(`Processing s3://${sourceBucket}/${sourceKey}`);
 
-  // Fetch object and metadata
   const { buffer: inputBuffer, s3Object } = await s3Get(
     sourceBucket,
     sourceKey,
@@ -37,12 +80,29 @@ async function processRecord(
     return;
   }
 
+  // Extract key metadata early so it's available in error paths
+  const imageKey = metadata['image-key'];
+  const userId = metadata['user-id'];
+
+  const rawImageType = metadata['image-type'];
+  if (!isImageType(rawImageType)) {
+    throw new Error(`Invalid image-type metadata: ${rawImageType}`);
+  }
+  const imageType: ImageType = rawImageType;
+
+  // Validate image format before any processing
   try {
     validateMagicBytes(inputBuffer);
   } catch (e) {
-    // TODO: Call to ingest api route
-    s3Delete(sourceBucket, sourceKey);
+    await s3Delete(sourceBucket, sourceKey);
     console.warn(`Skipping ${sourceKey}: ${(e as Error).message}`);
+    await notifyIngest({
+      image_key: imageKey,
+      image_type: imageType,
+      user_id: userId,
+      processing_failed: true,
+      failure_reason: 'invalid_format',
+    });
     return;
   }
 
@@ -55,7 +115,7 @@ async function processRecord(
 
   console.log(cropData);
 
-  // 2. Crop
+  // Crop
   const cropped = sharp(inputBuffer).extract({
     left: cropData.x,
     top: cropData.y,
@@ -66,16 +126,6 @@ async function processRecord(
   // Resolve target sizes from ratio
   const sizeInfo = getRatioInfo(cropData.width / cropData.height);
   const { full, low } = sizeInfo.sizes;
-
-  // Produce outputs in parallel
-  const imageKey = metadata['image-key'];
-  const userId = metadata['user-id'];
-
-  const rawImageType = metadata['image-type'];
-  if (!isImageType(rawImageType)) {
-    throw new Error(`Invalid image-type metadata: ${rawImageType}`);
-  }
-  const imageType: ImageType = rawImageType;
 
   const [fullJpeg, lowWebp, { data: rawPixels, info: rawInfo }] =
     await Promise.all([
@@ -177,43 +227,24 @@ async function processRecord(
     4,
     4,
   );
-  
-  if(imageType === 'picture') {
+
+  if (imageType === 'picture') {
     const accentColor = getAccentColor(rawPixels);
-    await axios
-      .post(
-        `${process.env.SIMPICTURES_BASE_API_ROUTE}/pictures/ingest`,
-        {
-          image_key: imageKey,
-          blurhash: blurHash,
-          inappropriate_detected: inappropriateDetected,
-          accent_color: accentColor,
-        },
-        { headers: { 'X-API-KEY': process.env.INTERNAL_API_KEY } },
-      )
-      .catch((e) => {
-        throw new Error(
-          `Ingest POST failed: ${e.response?.status} ${JSON.stringify(e.response?.data)}`,
-        );
-      });
-  } else if(imageType === 'avatar' || imageType === 'banner') {
-    await axios
-      .post(
-        `${process.env.SIMPICTURES_BASE_API_ROUTE}/settings/profile/ingest`,
-        {
-          image_key: imageKey,
-          blurhash: blurHash,
-          inappropriate_detected: inappropriateDetected,
-          image_type: imageType,
-          user_id: userId,
-        },
-        { headers: { 'X-API-KEY': process.env.INTERNAL_API_KEY } },
-      )
-      .catch((e) => {
-        throw new Error(
-          `Ingest POST failed: ${e.response?.status} ${JSON.stringify(e.response?.data)}`,
-        );
-      });
+    await notifyIngest({
+      image_key: imageKey,
+      image_type: 'picture',
+      blurhash: blurHash,
+      inappropriate_detected: inappropriateDetected,
+      accent_color: accentColor,
+    });
+  } else {
+    await notifyIngest({
+      image_key: imageKey,
+      image_type: imageType,
+      user_id: userId,
+      blurhash: blurHash,
+      inappropriate_detected: inappropriateDetected,
+    });
   }
 
   console.log(

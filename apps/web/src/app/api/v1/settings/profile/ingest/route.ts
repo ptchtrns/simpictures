@@ -4,6 +4,8 @@ import {
   createResponse,
 } from '@/lib/utils/createResponse';
 import pool from '@/lib/db/pool';
+import discordLogger from '@/lib/services/discordLogger';
+import { addEvent } from '@/lib/services/securityEvents';
 
 export async function POST(req: NextRequest) {
   const apiKey = req.headers.get('x-api-key');
@@ -13,43 +15,69 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // This endpoint should do the following things:
-  // Receive imageKey (uuid)
-  // Receice blurhash data
-  // Receive image validation results
-  // Receive rekognition check results
-  // Reject picture and create a security event if rekognition check noticed possible nsfw
-  // and if user rekognition results are not ignored. With the rejection, and notifications should be sent as well.
-  // Send a log to discord
-  // Send a picture to discord queue
-  // Update picture data in the database
+  const {
+    image_key,
+    blurhash,
+    inappropriate_detected,
+    image_type,
+    user_id,
+    processing_failed,
+    failure_reason,
+  } = await req.json();
 
-  const { image_key, blurhash, inappropriate_detected, image_type, user_id } =
-    await req.json();
+  // Handle upstream processing failures (invalid format, processing error)
+  if (processing_failed) {
+    await discordLogger(
+      'Profile image processing failed',
+      `Profile image processing failed for user \`${user_id}\`, key \`${image_key}\` (reason: ${failure_reason ?? 'unknown'})`,
+    );
+    return NextResponse.json(createResponse());
+  }
+
+  // Handle NSFW detection — reject the image, do not update the user's profile
+  if (inappropriate_detected) {
+    await addEvent({
+      type: 'nsfw_detected',
+      successful: false,
+      ip: 'system',
+      location: 'system',
+      userId: parseInt(user_id, 10),
+      resultCode: 'nsfw_detected',
+    });
+    await discordLogger(
+      'NSFW detected on profile image',
+      `NSFW content detected on ${image_type} upload for user \`${user_id}\`, key \`${image_key}\`. Image rejected.`,
+    );
+    return NextResponse.json(createResponse());
+  }
 
   try {
-    if(image_type === 'avatar') {
-        await pool.query(
-          `UPDATE users SET
-          pfp = $1,
-          pfp_preview_hash = $2,
-          pfp_storage_version = $3
-          WHERE id = $4`,
-          [image_key,blurhash,2,user_id],
-        );
-    } else if(image_type === 'banner') {
-        await pool.query(
-          `UPDATE users SET
-          banner = $1,
-          banner_preview_hash = $2,
-          banner_storage_version = $3
-          WHERE id = $4`,
-          [image_key,blurhash,2,user_id],
-        );
+    if (image_type === 'avatar') {
+      await pool.query(
+        `UPDATE users SET
+        pfp = $1,
+        pfp_preview_hash = $2,
+        pfp_storage_version = $3
+        WHERE id = $4`,
+        [image_key, blurhash, 2, user_id],
+      );
+    } else if (image_type === 'banner') {
+      await pool.query(
+        `UPDATE users SET
+        banner = $1,
+        banner_preview_hash = $2,
+        banner_storage_version = $3
+        WHERE id = $4`,
+        [image_key, blurhash, 2, user_id],
+      );
     }
+    await discordLogger(
+      'Profile image updated',
+      `User \`${user_id}\` updated their ${image_type} (key: \`${image_key}\`)`,
+    );
     return NextResponse.json(createResponse());
   } catch (error) {
-    console.error('Error ingesting picture:', error);
+    console.error('Error ingesting profile image:', error);
     return NextResponse.json(createErrorResponse('Unexpected error'), {
       status: 500,
     });
