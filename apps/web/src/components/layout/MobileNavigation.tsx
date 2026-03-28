@@ -24,7 +24,7 @@ import {
   faCircleQuestion,
   faUser,
 } from '@fortawesome/free-solid-svg-icons';
-import { generatePfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { usePathname, useRouter } from 'next/navigation';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';

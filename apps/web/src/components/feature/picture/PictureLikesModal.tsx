@@ -1,5 +1,5 @@
 import Modal from '@/components/common/Modal';
-import { generatePfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Dispatch, SetStateAction } from 'react';

@@ -1,10 +1,5 @@
 'use client';
 
-import {
-  generateBannerUrl,
-  isBannerColor,
-  generatePfpWithPreview,
-} from '@/lib/utils/profileImages';
 import { displayDate } from '@/lib/utils/displayDate';
 import ReadMore from '@/components/common/ReadMore';
 import SanitizeContent from '@/components/common/SanitizeContent';
@@ -37,6 +32,9 @@ import {
 import useClickOutside from '@/hooks/useClickOutside';
 import BlockElement from '@/components/common/BlockElement';
 import PictureList from '../picture/PictureList';
+import { isHexColor } from '@/lib/utils/isHexColor';
+import { generateBannerUrl } from '@simpictures/shared';
+import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 
 export const MemberTabsContext = createContext<{
   listOption: 'newest' | 'highlighted' | 'unpublished';
@@ -97,15 +95,15 @@ const Member = ({
             <div
               className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[11px] overflow-hidden`}
               style={
-                isBannerColor(userObject.banner)
+                isHexColor(userObject.banner)
                   ? { backgroundColor: userObject.banner }
                   : undefined
               }
             >
               <div
-                className={`absolute inset-0 bg-linear-to-t z-2 ${isBannerColor(userObject.banner) ? 'from-black/20' : 'from-black/30'} via-transparent`}
+                className={`absolute inset-0 bg-linear-to-t z-2 ${isHexColor(userObject.banner) ? 'from-black/20' : 'from-black/30'} via-transparent`}
               ></div>
-              {!isBannerColor(userObject.banner) && (
+              {!isHexColor(userObject.banner) && (
                 <Image
                   fill
                   src={generateBannerUrl(userObject.banner, userObject.banner_storage_version, 'full')}

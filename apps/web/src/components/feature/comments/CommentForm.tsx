@@ -20,7 +20,7 @@ import useClickOutside from '@/hooks/useClickOutside';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { motion } from 'framer-motion';
 import { CommentContext } from './CommentProvider';
-import { generatePfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 
 type CommentFormInputs = {
   comment: string;

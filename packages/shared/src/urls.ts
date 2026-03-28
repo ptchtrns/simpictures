@@ -1,10 +1,19 @@
-import { PlaceholderValue } from 'next/dist/shared/lib/get-img-props';
-import { blurHashToDataURL } from './pixelsToBase64';
-
-export function isBannerColor(input: string) {
-  const hexColorPattern = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$/;
-  return hexColorPattern.test(input);
-}
+export const generatePictureUrl = (
+  storageVersion: 1 | 2,
+  image: string,
+  size: 'full' | 'small',
+) => {
+  if (storageVersion === 1) {
+    return `https://d1ikoftgz8tdc3.cloudfront.net/${image}.jpg`;
+  } else if (storageVersion === 2) {
+    if (size === 'full') {
+      return `https://cdn.simpictures.com/pictures/v2/${image}/full.jpg`;
+    } else if (size === 'small') {
+      return `https://cdn.simpictures.com/pictures/v2/${image}/small.webp`;
+    }
+  }
+  return '';
+};
 
 export const generateBannerUrl = (uuid: string, storageVersion: 1 | 2, size: 'small' | 'full') => {
   if (storageVersion === 1) {
@@ -37,18 +46,3 @@ export const generatePfpUrl = (pfp: string | null, storageVersion: 1 | 2, size: 
   }
   return '';
 };
-
-export function generatePfpWithPreview(
-  pfp: string | null,
-  previewHash: string | null,
-  storageVersion: 1 | 2,
-  size: "small" | "full"
-): { src: string; placeholder?: PlaceholderValue; blurDataURL?: string } {
-  return {
-    src: generatePfpUrl(pfp, storageVersion, size),
-    placeholder: 'blur',
-    blurDataURL: blurHashToDataURL(
-      previewHash ?? 'U6Op*|t700%MxuRjayxu00ay~qayayxuofIU',
-    ),
-  };
-}

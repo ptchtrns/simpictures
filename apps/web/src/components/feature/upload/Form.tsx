@@ -199,9 +199,9 @@ export default function UploadForm() {
       imageMimeType: acceptedFile?.type ?? '',
       flightsim: Number(data.flightsim?.value),
       // Custom aircraft values are kept as strings; known aircraft use their numeric ID
-      aircraft: data.aircraft?.value.startsWith('Custom: ')
-        ? data.aircraft.value
-        : Number(data.aircraft?.value),
+      aircraft: String(data.aircraft?.value).startsWith('Custom: ')
+        ? data.aircraft!.value
+        : Number(data.aircraft?.value ?? 0),
       aircraftReg: data.aircraftReg,
       departure: data.departure ? Number(data.departure.value) : undefined,
       arrival: data.arrival ? Number(data.arrival.value) : undefined,

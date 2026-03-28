@@ -31,7 +31,7 @@ import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import Textarea from '@/components/common/Textarea';
 import { Button } from '@/components/common/Button';
 import type { SubmissionPayload } from '@/lib/moderation/submission';
-import { generatePfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { displayDate } from '@/lib/utils/displayDate';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import WarningBlock from '@/components/common/WarningBlock';

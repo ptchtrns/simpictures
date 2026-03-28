@@ -1,6 +1,6 @@
 import BlockElement from '@/components/common/BlockElement';
 import { displayDate } from '@/lib/utils/displayDate';
-import { generatePfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Image from 'next/image';

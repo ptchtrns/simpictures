@@ -14,7 +14,7 @@ import {
 } from '@/lib/utils/createResponse';
 import { locationTypes } from '@simpictures/shared';
 import { sessionUserIsModerator } from '@/lib/services/auth/authPredicates';
-import { generatePictureUrl } from '../pictures/generatePictureUrl';
+import { generatePictureUrl } from '@simpictures/shared';
 
 export type SubmissionPayload = {
   picture: number;

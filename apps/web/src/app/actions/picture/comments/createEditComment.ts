@@ -12,8 +12,7 @@ import {
 } from '@/lib/utils/createResponse';
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
 import discordLogger from '@/lib/services/discordLogger';
-import { generatePictureUrl } from '@/lib/pictures/generatePictureUrl';
-import { generatePfpUrl } from '@/lib/utils/profileImages';
+import { generatePfpUrl, generatePictureUrl } from '@simpictures/shared';
 
 export type CommentPayload = {
   comment: string;

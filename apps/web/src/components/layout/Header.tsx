@@ -31,7 +31,7 @@ import {
 } from '@/components/common/Dropdown';
 
 import SearchBar from './SearchBar';
-import { generatePfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { Button } from '@/components/common/Button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import useClickOutside from '@/hooks/useClickOutside';

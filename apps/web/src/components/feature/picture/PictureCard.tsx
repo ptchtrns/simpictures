@@ -32,7 +32,7 @@ import { convertLocationPrefix } from '@simpictures/shared';
 import convertZuluToFullTime from '@/lib/utils/convertMinutesToReadableTime';
 import { pgFullPicture } from '@/app/types/data/pgPicture';
 import { displayDate } from '@/lib/utils/displayDate';
-import { generatePfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import ReadMore from '@/components/common/ReadMore';
 import useClickOutside from '@/hooks/useClickOutside';
 import SanitizeContent from '@/components/common/SanitizeContent';
@@ -132,6 +132,7 @@ export default function PictureCard({
         aspectRatio={data.aspect_ratio}
         previewHash={data.preview_hash}
         storageVersion={data.storage_version}
+        isProcessing={data.moderation_status === 'processing'}
       />
       <BlockElement
         id={`picture-${data.id.toString()}`}
@@ -450,8 +451,8 @@ export default function PictureCard({
                 />
                 {user && <CommentForm pictureId={Number(data.id)} />}
               </CommentsProvider>
-            ) : user?.username == data.user_username ||
-              user?.status == 'moderator' ? (
+            ) : (user?.username == data.user_username ||
+              user?.status == 'moderator') ? (
               data.moderation_status === 'rejected' ? (
                 <>
                   {data.moderator_username && (
@@ -513,7 +514,7 @@ export default function PictureCard({
                     )}
                   </WarningBlock>
                 </>
-              ) : data.moderation_status === 'processed' ? (
+              ) : data.moderation_status === 'processing' ? (
                 <WarningBlock className="mt-2" variation="warning">
                   <p>
                     The image is currently being processed, and this process

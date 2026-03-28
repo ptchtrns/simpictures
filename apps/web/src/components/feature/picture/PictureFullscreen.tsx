@@ -55,6 +55,7 @@ const PictureFullscreen = ({
   previewHash,
   storageVersion,
   noRounded,
+  isProcessing,
 }: {
   fullscreen: boolean;
   setFullscreen: Dispatch<SetStateAction<boolean>>;
@@ -64,6 +65,7 @@ const PictureFullscreen = ({
   previewHash: string;
   storageVersion: 1 | 2;
   noRounded?: boolean;
+  isProcessing?: boolean;
 }) => {
   const { incrementModals, decrementModals, modalsCount } =
     useContext(ModalContext);
@@ -213,6 +215,7 @@ const PictureFullscreen = ({
                   alt={alt}
                   aspectRatio={aspectRatio}
                   previewHash={previewHash}
+                  isProcessing={isProcessing}
                   size="full"
                   storageVersion={storageVersion}
                   draggable={false}

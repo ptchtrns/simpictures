@@ -1,4 +1,3 @@
-import { generatePfpWithPreview } from '@/lib/utils/profileImages';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -13,6 +12,7 @@ import { MDXRemote, MDXRemoteOptions } from 'next-mdx-remote-client/rsc';
 import { CustomMDXComponents } from '@/components/feature/mdx/CustomMDXComponents';
 import rehypeSlug from 'rehype-slug';
 import { LabelDiv } from '@/components/common/Label';
+import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 
 export async function generateMetadata({
   params,

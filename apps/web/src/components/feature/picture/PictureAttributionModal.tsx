@@ -12,7 +12,7 @@ import { AuthContext } from '../auth/AuthWrapper';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ModalContext } from '@/components/common/ModalWrapper';
-import { generatePfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 
 const PictureAttributionModal = ({
   isOpen,

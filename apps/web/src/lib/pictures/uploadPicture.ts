@@ -358,24 +358,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a [picture](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${queryResult.rows[0]['preview_uuid']})`,
     );
 
-    // Add submission to queue channel in discord
-    await axios
-      .post(
-        `${process.env.DISCORD_SERVICE_BASE_URL}/discord/queue?id=${queryResult.rows[0]['id']}`,
-        null,
-        {
-          headers: {
-            'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
-          },
-        },
-      )
-      .then((response) => {
-        console.log('Success:', response.data);
-      })
-      .catch((error) => {
-        console.error('Error:', error);
-      });
-
     return createResponse({
       previewUuid: queryResult.rows[0]['preview_uuid'] as string,
       presignedUrl,

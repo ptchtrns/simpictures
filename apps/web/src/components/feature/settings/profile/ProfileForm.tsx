@@ -28,15 +28,12 @@ import { Button } from '@/components/common/Button';
 import { pgUser } from '@/app/types/data/pgUser';
 import Modal from '@/components/common/Modal';
 import BlockElement from '@/components/common/BlockElement';
-import {
-  generateBannerUrl,
-  generatePfpUrl,
-  isBannerColor,
-} from '@/lib/utils/profileImages';
+import { generateBannerUrl, generatePfpUrl } from '@simpictures/shared';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import useClickOutside from '@/hooks/useClickOutside';
 import FormMessage from '@/components/common/FormMessage';
 import { ApiResponse, ProfileSettingsResponse } from '@/app/types/response';
+import { isHexColor } from '@/lib/utils/isHexColor';
 
 type UpdateProfileFormInputs = {
   images: string;
@@ -80,15 +77,15 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
 
   // Banner State
   const [bannerMode, setBannerMode] = useState<'color' | 'image'>(
-    !isBannerColor(userObject.banner) ? 'image' : 'color',
+    !isHexColor(userObject.banner) ? 'image' : 'color',
   );
   const [bannerImage, setBannerImage] = useState<string | null>(
-    !isBannerColor(userObject.banner)
+    !isHexColor(userObject.banner)
       ? generateBannerUrl(userObject.banner, userObject.banner_storage_version, 'full')
       : null,
   );
   const [color, setColor] = useState(
-    isBannerColor(userObject.banner) ? userObject.banner : '#1da4de',
+    isHexColor(userObject.banner) ? userObject.banner : '#1da4de',
   );
   const [bannerCroppedAreaPixels, setBannerCroppedAreaPixels] =
     useState<Area | null>(null);
@@ -129,7 +126,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
 
   const pfpChanged = removePfp || !!currentPfpFile;
   const bannerChanged = useMemo(() => {
-    const isDefaultColor = isBannerColor(imageDefaults.banner);
+    const isDefaultColor = isHexColor(imageDefaults.banner);
     const defaultState = {
       mode: isDefaultColor ? 'color' : 'image',
       image: isDefaultColor ? null : generateBannerUrl(imageDefaults.banner, imageDefaults.bannerStorageVersion, 'full'),
@@ -409,18 +406,18 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
   const handleBannerCancel = () => {
     setBannerCropWindow(false);
     setBannerImage(
-      !isBannerColor(imageDefaults.banner)
+      !isHexColor(imageDefaults.banner)
         ? generateBannerUrl(imageDefaults.banner, imageDefaults.bannerStorageVersion, 'full')
         : null,
     );
     setBannerCroppedAreaPixels(null);
     setColor(
-      isBannerColor(imageDefaults.banner) ? imageDefaults.banner : '#1da4de',
+      isHexColor(imageDefaults.banner) ? imageDefaults.banner : '#1da4de',
     );
     if (bannerFileInputRef.current) bannerFileInputRef.current.value = '';
     setCurrentBannerFile(null);
     setCropBannerSrc('');
-    setBannerMode(!isBannerColor(imageDefaults.banner) ? 'image' : 'color');
+    setBannerMode(!isHexColor(imageDefaults.banner) ? 'image' : 'color');
   };
 
   const bannerCropComplete = () => {
@@ -608,7 +605,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                 <RoundedButton
                   size="sm"
                   icon={
-                    !isBannerColor(imageDefaults.banner) &&
+                    !isHexColor(imageDefaults.banner) &&
                     bannerMode !== 'color'
                       ? faPen
                       : faImage

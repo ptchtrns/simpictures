@@ -1,7 +1,7 @@
 import { QueryResultRow } from 'pg';
 import { db } from '../db/database';
 import { DiscordPictureDto } from '../models/dto';
-import { convertLocationPrefix } from '@simpictures/shared';
+import { convertLocationPrefix, generatePictureUrl } from '@simpictures/shared';
 
 const CDN_BASE = 'https://d1ikoftgz8tdc3.cloudfront.net';
 const PFP_BASE = 'https://d857qi8ux23to.cloudfront.net';
@@ -45,7 +45,8 @@ export async function getPictureDetails(
       u.username,
       u.pfp,
       m.username AS moderator_username,
-      p.moderation_message
+      p.moderation_message,
+      p.storage_version
     FROM pictures p
     JOIN users u ON u.id = p.user_id
     LEFT JOIN airports a ON a.id = p.location_airport_id
@@ -68,7 +69,7 @@ export async function getPictureDetails(
     authorPfp: row.pfp ? `${PFP_BASE}/${row.pfp}.jpg` : DEFAULT_PFP,
     title,
     description: row.description,
-    image: `${CDN_BASE}/${row.image}.jpg`,
+    image: generatePictureUrl(row.image_version, row.image, 'full'),
     accentColor: row.accent_color,
     submittedAt: row.created_at,
     previewUrl: `${SITE_BASE}/picture/preview/${row.preview_uuid}`,

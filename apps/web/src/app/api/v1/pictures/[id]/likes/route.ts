@@ -7,7 +7,7 @@ import {
   createResponse,
 } from '@/lib/utils/createResponse';
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
-import { generatePictureUrl } from '@/lib/pictures/generatePictureUrl';
+import { generatePictureUrl } from '@simpictures/shared';
 
 export async function GET(
   req: NextRequest,

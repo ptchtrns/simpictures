@@ -2,7 +2,7 @@
 
 import { useDoubleClick } from '@/hooks/useDoubleClick';
 import { colorPlaceholder } from '@/lib/pictures/colorPlaceholder';
-import { generatePictureUrl } from '@/lib/pictures/generatePictureUrl';
+import { generatePictureUrl } from '@simpictures/shared';
 import { faHeart } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Image from 'next/image';

@@ -29,7 +29,7 @@ import SanitizeContent from '@/components/common/SanitizeContent';
 import { AuthContext } from '../auth/AuthWrapper';
 import { CommentContext } from './CommentProvider';
 import { useCommentLikes } from './useCommentLikes';
-import { generatePfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 
 export default function CommentDisplay({ comment }: { comment: pgComment }) {
   const { user } = useContext(AuthContext);

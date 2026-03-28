@@ -4,7 +4,7 @@ import sendNotification from '@/lib/services/notificationService';
 import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 import { sessionUserIsModerator } from '@/lib/services/auth/authPredicates';
-import { generatePictureUrl } from '@/lib/pictures/generatePictureUrl';
+import { generatePictureUrl } from '@simpictures/shared';
 
 export async function POST(
   req: NextRequest,

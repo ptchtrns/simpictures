@@ -10,7 +10,7 @@ import { pgFullPicture } from '@/app/types/data/pgPicture';
 import { convertLocationPrefix } from '@simpictures/shared';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import Image from 'next/image';
-import { generatePfpWithPreview } from '@/lib/utils/profileImages';
+import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import PaginationDots from './PaginationDots';
 import { useSwipeable } from 'react-swipeable';
 import BlockElement from '@/components/common/BlockElement';
