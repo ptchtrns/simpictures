@@ -9,6 +9,41 @@ import axios from 'axios';
 import { encode } from 'blurhash';
 import getAccentColor from './getAccentColor';
 import { validateMagicBytes } from './validateMagicBytes';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+async function applyWatermark(imageBuffer: Buffer, imageWidth: number, imageHeight: number): Promise<Buffer> {
+  const watermarkSvg = await readFile(join(__dirname, 'watermark_white.svg'));
+
+  const resized = await sharp(watermarkSvg)
+    .resize(Math.round(imageWidth * 0.1))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  // Multiply alpha channel by 0.2 for 20% opacity
+  for (let i = 3; i < resized.data.length; i += 4) {
+    resized.data[i] = Math.round(resized.data[i] * 0.2);
+  }
+
+  const watermark = await sharp(resized.data, {
+    raw: {
+      width: resized.info.width,
+      height: resized.info.height,
+      channels: 4,
+    },
+  })
+    .png()
+    .toBuffer();
+
+  const left = imageWidth - resized.info.width - Math.round(imageWidth * 0.01);
+  const top = imageHeight - resized.info.height - Math.round(imageHeight * 0.01);
+
+  return sharp(imageBuffer)
+    .composite([{ input: watermark, left, top }])
+    .jpeg({ quality: 100, chromaSubsampling: '4:4:4' })
+    .toBuffer();
+}
 
 export const handler: S3Handler = async (event: S3Event) => {
   await Promise.all(event.Records.map(processRecord));
@@ -168,6 +203,10 @@ async function processRecord(
 
   console.log(inappropriateDetected);
 
+  // Watermark is applied after rekognition so the overlay doesn't affect moderation analysis
+  const uploadFullJpeg =
+    imageType === 'picture' ? await applyWatermark(fullJpeg, full.width, full.height) : fullJpeg;
+
   const cdnPaths: Record<ImageType, Record<'small' | 'full', string>> = {
     picture: {
       full: `pictures/v2/${imageKey}/full.jpg`,
@@ -189,7 +228,13 @@ async function processRecord(
     banner: `banners/v2/${imageKey}.jpg`,
   };
 
-  // Upload both versions
+  const legacyBuckets: Record<ImageType, string> = {
+    picture: 'simpictures-media',
+    avatar: 'simpictures-pfp',
+    banner: 'simpictures-banner',
+  };
+
+  // Upload both versions + legacy bucket for backwards compatibility
   await Promise.all([
     s3Upload(
       'simpictures-uploads',
@@ -213,6 +258,12 @@ async function processRecord(
       cdnPaths[imageType].small,
       lowWebp,
       'image/webp',
+    ),
+    s3Upload(
+      legacyBuckets[imageType],
+      `${imageKey}.jpg`,
+      uploadFullJpeg,
+      'image/jpeg',
     ),
   ]);
 

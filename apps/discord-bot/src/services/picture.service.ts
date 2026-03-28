@@ -1,9 +1,8 @@
 import { QueryResultRow } from 'pg';
 import { db } from '../db/database';
 import { DiscordPictureDto } from '../models/dto';
-import { convertLocationPrefix, generatePictureUrl } from '@simpictures/shared';
+import { convertLocationPrefix, generatePfpUrl, generatePictureUrl } from '@simpictures/shared';
 
-const CDN_BASE = 'https://d1ikoftgz8tdc3.cloudfront.net';
 const PFP_BASE = 'https://d857qi8ux23to.cloudfront.net';
 const DEFAULT_PFP = `${PFP_BASE}/default.jpg`;
 const SITE_BASE = 'https://simpictures.com';
@@ -17,6 +16,7 @@ interface PictureRow extends QueryResultRow {
   preview_uuid: string;
   is_published: boolean;
   discord_queue_message_id: string | null;
+  storage_version: 1 | 2;
   location_prefix: string;
   location_string: string | null;
   airport_code: string | null;
@@ -44,6 +44,7 @@ export async function getPictureDetails(
       a.gps_code AS airport_code,
       u.username,
       u.pfp,
+      u.pfp_storage_version,
       m.username AS moderator_username,
       p.moderation_message,
       p.storage_version
@@ -66,10 +67,10 @@ export async function getPictureDetails(
     pictureUrl: `${SITE_BASE}/picture/${row.id}`,
     authorUrl: `${SITE_BASE}/member/${row.username}`,
     authorUsername: row.username,
-    authorPfp: row.pfp ? `${PFP_BASE}/${row.pfp}.jpg` : DEFAULT_PFP,
+    authorPfp: generatePfpUrl(row.pfp, Number(row.pfp_storage_version) as 1 | 2, 'small'),
     title,
     description: row.description,
-    image: generatePictureUrl(row.image_version, row.image, 'full'),
+    image: generatePictureUrl(Number(row.storage_version) as 1 | 2, row.image, 'full'),
     accentColor: row.accent_color,
     submittedAt: row.created_at,
     previewUrl: `${SITE_BASE}/picture/preview/${row.preview_uuid}`,
