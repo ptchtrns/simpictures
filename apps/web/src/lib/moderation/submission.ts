@@ -400,7 +400,7 @@ export default async function submission(payload: SubmissionPayload) {
       SET
         is_published = TRUE,
         moderation_status = null,
-        moderation_message = null,
+        moderation_message = 'accepted',
         moderation_responsible = $1,
         description = $2,
         callsign = $3,
