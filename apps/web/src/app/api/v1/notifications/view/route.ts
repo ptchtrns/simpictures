@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 
 export async function POST(req: Request) {
   try {
@@ -15,14 +15,13 @@ export async function POST(req: Request) {
       id = null;
     }
 
-    const client = await pgConnect();
     const user = await getSessionUser();
 
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    await client.query(
+    await pool.query(
       `UPDATE notifications 
        SET seen = NOW() 
        WHERE (id = $1 OR $1 IS NULL) AND user_id = $2`,

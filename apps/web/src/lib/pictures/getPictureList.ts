@@ -1,4 +1,4 @@
-import pgConnect from '../db/pgConnect';
+import pool from '@/lib/db/pool';
 import { getSessionUser } from '../services/auth/getSessionUser';
 
 // Allowed sort parameters and their corresponding DB columns
@@ -20,7 +20,6 @@ const getPictureList = async (
   inverted: boolean,
   sortBy: SortBy,
 ) => {
-  const client = await pgConnect();
   const user = await getSessionUser();
 
   const sortColumn = allowedSorts[sortBy]; // "picture.created_at" or "picture.id"
@@ -102,7 +101,7 @@ const getPictureList = async (
 
   query += ` ORDER BY ${sortColumn} ${inverted ? 'ASC' : 'DESC'}, picture.id ${inverted ? 'ASC' : 'DESC'} LIMIT 19`;
 
-  const { rows } = await client.query(query, values);
+  const { rows } = await pool.query(query, values);
   const hasMore = rows.length > 18;
   if (hasMore) {
     rows.pop(); // remove the extra row

@@ -3,7 +3,7 @@
 import { createNewSession } from '@/lib/services/auth/createNewSession';
 import { z } from 'zod';
 import { headers } from 'next/headers';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import bcrypt from 'bcryptjs';
 import { get } from '@vercel/edge-config';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
@@ -35,8 +35,6 @@ export async function signIn(payload: SignInPayload) {
     if (await getSessionUser()) {
       return createErrorResponse('Already signed in.');
     }
-
-    const client = await pgConnect();
 
     const { username, password, platform } = payload;
 
@@ -104,7 +102,7 @@ export async function signIn(payload: SignInPayload) {
 
     // Check if user exists
     const user = (
-      await client.query(
+      await pool.query(
         `SELECT id, username, email, password, status FROM users WHERE username = $1 OR email = $1`,
         [username],
       )

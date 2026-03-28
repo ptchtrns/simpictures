@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import axios from 'axios';
 
 export const metadata: Metadata = {
@@ -16,8 +16,6 @@ interface HomeProps {
 }
 
 export default async function Page({ searchParams }: HomeProps) {
-  const client = await pgConnect();
-
   const email: string = (await searchParams).email ?? '';
 
   const emailKey: string = (await searchParams).emailKey ?? '';
@@ -41,7 +39,7 @@ export default async function Page({ searchParams }: HomeProps) {
 
   try {
     const user = (
-      await client.query(
+      await pool.query(
         `SELECT id, newsletter FROM users WHERE email = $1 AND email_verify_key = $2`,
         [email, emailKey],
       )
@@ -63,7 +61,7 @@ export default async function Page({ searchParams }: HomeProps) {
           },
         );
       }
-      await client.query(
+      await pool.query(
         `UPDATE users SET email_verify_key = null, status = 'normal', newsletter = null WHERE id = $1`,
         [user.id],
       );

@@ -1,5 +1,5 @@
 import 'server-only';
-import pgConnect from '../db/pgConnect';
+import pool from '@/lib/db/pool';
 import { createHash, randomUUID } from 'node:crypto';
 
 type SecurityEventInput = {
@@ -48,14 +48,13 @@ export const addEvent = async (
   event: SecurityEventInput,
   createSupportRef: boolean = false,
 ): Promise<string | null> => {
-  const client = await pgConnect();
   let supportUuid: string | null = null;
 
   if (createSupportRef) {
     supportUuid = randomUUID();
   }
 
-  await client.query(
+  await pool.query(
     `
         INSERT INTO security_events
         (type, successful, ip, location, platform, user_id, identifier_hash, result_code, support_uuid)
@@ -97,7 +96,6 @@ export const hasTooManyAttempts = async ({
     );
   }
 
-  const client = await pgConnect();
   const conditions: string[] = [];
   const params = [];
   let paramIndex = 1;
@@ -125,7 +123,7 @@ export const hasTooManyAttempts = async ({
       AND created_at >= NOW() - ($${timeParam} * INTERVAL '1 hour')
   `;
 
-  const result = await client.query(query, params);
+  const result = await pool.query(query, params);
   const count = parseInt(result.rows[0]?.attempts ?? '0', 10);
 
   return count >= limit;

@@ -1,7 +1,7 @@
 'use server';
 
 import { z } from 'zod';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { pgComment } from '@/app/types/data/pgComment';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import sendNotification from '@/lib/services/notificationService';
@@ -27,7 +27,6 @@ export default async function createEditComment(
 ): Promise<ApiResponse<pgComment | null>> {
   const { comment, pictureId, replyId, editId } = payload;
 
-  const client = await pgConnect();
   const user = await getSessionUser();
 
   if (!sessionUserIsActive(user)) {
@@ -65,7 +64,7 @@ export default async function createEditComment(
     let newComment: pgComment | null; // null because comment can be absent from the database when edited
     if (editId) {
       const checkUserRights = (
-        await client.query(
+        await pool.query(
           `
         SELECT EXISTS (
             SELECT 1
@@ -80,7 +79,7 @@ export default async function createEditComment(
         return createErrorResponse('Unauthorized to edit this comment');
       }
       newComment = (
-        await client.query(
+        await pool.query(
           `
         WITH updated_comment AS (
           UPDATE comments SET updated_at = $1, content = $2 WHERE id = $3
@@ -112,7 +111,7 @@ export default async function createEditComment(
       const startOfDay = new Date();
       startOfDay.setHours(0, 0, 0, 0);
       const count = (
-        await client.query(
+        await pool.query(
           `
         SELECT COUNT(*)
         FROM comments
@@ -130,7 +129,7 @@ export default async function createEditComment(
 
       const replyToCheck = replyId
         ? (
-            await client.query(
+            await pool.query(
               `
         SELECT COUNT(*)
         FROM comments
@@ -148,14 +147,14 @@ export default async function createEditComment(
       }
 
       const picture = (
-        await client.query(
+        await pool.query(
           `SELECT user_id, image, storage_version FROM pictures WHERE id = $1`,
           [pictureId],
         )
       ).rows[0];
 
       newComment = (
-        await client.query(
+        await pool.query(
           `
         WITH RECURSIVE find_original AS (
           SELECT id, reply_to
@@ -199,7 +198,7 @@ export default async function createEditComment(
       const reply =
         replyId &&
         (
-          await client.query(`SELECT user_id FROM comments WHERE id = $1`, [
+          await pool.query(`SELECT user_id FROM comments WHERE id = $1`, [
             replyId,
           ])
         ).rows[0];

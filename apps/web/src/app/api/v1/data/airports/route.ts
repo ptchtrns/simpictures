@@ -1,5 +1,5 @@
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
@@ -10,7 +10,6 @@ export async function GET(request: NextRequest) {
 
     if (!q) return NextResponse.json([], { status: 200 });
 
-    const client = await pgConnect();
     const user = await getSessionUser();
 
     if (!user) {
@@ -25,7 +24,7 @@ export async function GET(request: NextRequest) {
     }
 
     const airports = (
-      await client.query(
+      await pool.query(
         `
       SELECT id, name, gps_code
       FROM airports

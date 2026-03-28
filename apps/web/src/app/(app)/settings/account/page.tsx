@@ -4,17 +4,16 @@ import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import Input from '@/components/common/Input';
 import Actions from '@/components/feature/settings/account/Actions';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import BlockElement from '@/components/common/BlockElement';
 import Sessions from '@/components/feature/settings/account/Sessions';
 import FormGroup from '@/components/common/FormGroup';
 
 export default async function Page() {
-  const client = await pgConnect();
   const user = await getSessionUser();
   if (!user) redirect('/auth/');
   const userData = (
-    await client.query(`SELECT sharing, email FROM users WHERE id = $1`, [
+    await pool.query(`SELECT sharing, email FROM users WHERE id = $1`, [
       user.id,
     ])
   ).rows[0];

@@ -2,7 +2,7 @@ import 'server-only';
 
 import getDistanceBetweenAirports from '@/lib/services/distance';
 import { z } from 'zod';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import discordLogger from '@/lib/services/discordLogger';
@@ -86,10 +86,8 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     return createErrorResponse('Not enough permissions for this action.');
   }
 
-  const client = await pgConnect();
-
   const { current, limit } = (
-    await client.query(
+    await pool.query(
       `
       SELECT
       COUNT(p.id) AS current,
@@ -287,7 +285,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         ? await getDistanceBetweenAirports(departure, arrival)
         : 0;
 
-    const queryResult = await client.query(
+    const queryResult = await pool.query(
       `
         INSERT INTO pictures (
             user_id,
@@ -344,12 +342,12 @@ export async function uploadPicture(payload: UploadPicturePayload) {
 
     for (const addon of addons) {
       if (typeof addon === 'string')
-        await client.query(
+        await pool.query(
           `INSERT INTO addons_pictures_relations (picture_id, addon_string) VALUES ($1, $2)`,
           [queryResult.rows[0]['id'], addon],
         );
       if (typeof addon === 'number')
-        await client.query(
+        await pool.query(
           `INSERT INTO addons_pictures_relations (picture_id, addon_id) VALUES ($1, $2)`,
           [queryResult.rows[0]['id'], addon],
         );

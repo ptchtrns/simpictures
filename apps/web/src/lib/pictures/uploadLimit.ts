@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 
 export default async function uploadLimit(): Promise<{
   current: number;
@@ -9,12 +9,10 @@ export default async function uploadLimit(): Promise<{
 }> {
   const user = await getSessionUser();
 
-  const client = await pgConnect();
-
   if (!user) return { current: 0, limit: 0 };
 
   const { current, limit } = (
-    await client.query(
+    await pool.query(
       `
       SELECT
         COUNT(p.id) AS current,

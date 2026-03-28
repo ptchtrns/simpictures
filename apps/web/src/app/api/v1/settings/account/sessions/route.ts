@@ -1,16 +1,15 @@
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET() {
   try {
-    const client = await pgConnect();
     const user = await getSessionUser();
     if (!user)
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
 
     const result = (
-      await client.query(
+      await pool.query(
         `SELECT
         public_uuid,
         ip,
@@ -33,7 +32,6 @@ export async function GET() {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const client = await pgConnect();
     const user = await getSessionUser();
     if (!user)
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
@@ -45,7 +43,7 @@ export async function DELETE(request: NextRequest) {
         { status: 403 },
       );
 
-    await client.query(
+    await pool.query(
       'DELETE FROM sessions WHERE public_uuid = $1 AND user_id = $2',
       [public_uuid, user.id],
     );

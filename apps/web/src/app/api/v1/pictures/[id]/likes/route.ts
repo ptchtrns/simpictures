@@ -1,6 +1,6 @@
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import sendNotification from '@/lib/services/notificationService';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   createErrorResponse,
@@ -23,7 +23,6 @@ export async function GET(
       });
     }
 
-    const client = await pgConnect();
     const user = await getSessionUser();
 
     if (!user) {
@@ -39,7 +38,7 @@ export async function GET(
     }
 
     const picture = (
-      await client.query(`SELECT image, user_id FROM pictures WHERE id = $1`, [
+      await pool.query(`SELECT image, user_id FROM pictures WHERE id = $1`, [
         pictureId,
       ])
     ).rows[0];
@@ -52,7 +51,7 @@ export async function GET(
     }
 
     const likedUsers = (
-      await client.query(
+      await pool.query(
         `
       SELECT users.id,
         users.username,
@@ -90,7 +89,6 @@ export async function POST(
       });
     }
 
-    const client = await pgConnect();
     const user = await getSessionUser();
 
     if (!user) {
@@ -106,7 +104,7 @@ export async function POST(
     }
 
     const picture = (
-      await client.query(
+      await pool.query(
         `SELECT image, user_id, storage_version FROM pictures WHERE id = $1`,
         [pictureId],
       )
@@ -119,7 +117,7 @@ export async function POST(
       );
     }
 
-    const res = await client.query(
+    const res = await pool.query(
       `
         SELECT EXISTS (
             SELECT 1
@@ -132,14 +130,14 @@ export async function POST(
     const exists = res.rows[0].exists;
 
     if (!exists) {
-      await client.query(
+      await pool.query(
         `INSERT INTO picture_likes (picture_id, user_id) VALUES ($1, $2)`,
         [pictureId, user.id],
       );
     }
 
     const currentCount = (
-      await client.query(
+      await pool.query(
         `
       SELECT COUNT(*)
       FROM picture_likes
@@ -225,7 +223,6 @@ export async function DELETE(
       });
     }
 
-    const client = await pgConnect();
     const user = await getSessionUser();
 
     if (!user) {
@@ -241,7 +238,7 @@ export async function DELETE(
     }
 
     const picture = (
-      await client.query(`SELECT image, user_id FROM pictures WHERE id = $1`, [
+      await pool.query(`SELECT image, user_id FROM pictures WHERE id = $1`, [
         pictureId,
       ])
     ).rows[0];
@@ -253,7 +250,7 @@ export async function DELETE(
       );
     }
 
-    const res = await client.query(
+    const res = await pool.query(
       `
         SELECT EXISTS (
             SELECT 1
@@ -266,7 +263,7 @@ export async function DELETE(
     const exists = res.rows[0].exists;
 
     if (exists) {
-      await client.query(
+      await pool.query(
         `DELETE FROM picture_likes WHERE picture_id = $1 AND user_id = $2`,
         [pictureId, user.id],
       );

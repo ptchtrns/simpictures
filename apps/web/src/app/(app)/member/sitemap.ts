@@ -1,4 +1,4 @@
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { MetadataRoute } from 'next';
 
 // Define the batch size limit for sitemaps (e.g., 50,000 entries)
@@ -6,10 +6,8 @@ const BATCH_SIZE = 50000;
 
 // This function generates the necessary number of sitemaps based on the total users count
 export async function generateSitemaps() {
-  const client = await pgConnect();
-
   // Get the total number of users
-  const totalUsersQuery = await client.query(`SELECT COUNT(*) FROM users`);
+  const totalUsersQuery = await pool.query(`SELECT COUNT(*) FROM users`);
   const totalUsers = parseInt(totalUsersQuery.rows[0].count);
 
   // Calculate how many sitemaps are needed based on BATCH_SIZE
@@ -25,14 +23,12 @@ export default async function sitemap({
 }: {
   id: number;
 }): Promise<MetadataRoute.Sitemap> {
-  const client = await pgConnect();
-
   // Determine the range of users for this sitemap
   const start = id * BATCH_SIZE;
   const end = start + BATCH_SIZE;
 
   // Fetch the users within this range
-  const usersQuery = await client.query(
+  const usersQuery = await pool.query(
     `SELECT username, last_modified FROM users WHERE id BETWEEN $1 AND $2`,
     [start, end],
   );

@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { createNewSession } from '../../../lib/services/auth/createNewSession';
 import { headers } from 'next/headers';
 import { sendConfirmEmailLink } from '@/lib/services/emailService';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import setPassword from '@/lib/services/setPassword';
 import { get } from '@vercel/edge-config';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
@@ -42,8 +42,6 @@ export async function signUp(payload: SignUpPayload) {
   }
 
   try {
-    const client = await pgConnect();
-
     if (await getSessionUser()) {
       return createErrorResponse('You are already signed in');
     }
@@ -130,7 +128,7 @@ export async function signUp(payload: SignUpPayload) {
     }
 
     const usernameBan = (
-      await client.query(
+      await pool.query(
         `SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'username' AND LOWER(value) = LOWER($1)) AS exists`,
         [username],
       )
@@ -152,7 +150,7 @@ export async function signUp(payload: SignUpPayload) {
     }
 
     const emailBan = (
-      await client.query(
+      await pool.query(
         `SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'email' AND LOWER(value) = LOWER($1)) AS exists`,
         [lowerCaseEmail],
       )
@@ -174,7 +172,7 @@ export async function signUp(payload: SignUpPayload) {
     }
 
     const userUsername = (
-      await client.query(
+      await pool.query(
         `SELECT EXISTS (SELECT 1 FROM users WHERE username = $1) AS exists, id FROM users WHERE username = $1`,
         [username],
       )
@@ -197,7 +195,7 @@ export async function signUp(payload: SignUpPayload) {
     }
 
     const userEmail = (
-      await client.query(
+      await pool.query(
         `SELECT EXISTS (SELECT 1 FROM users WHERE email = $1) AS exists, id FROM users WHERE email = $1`,
         [lowerCaseEmail],
       )
@@ -228,7 +226,7 @@ export async function signUp(payload: SignUpPayload) {
     });
 
     const newUser = (
-      await client.query(
+      await pool.query(
         `
         INSERT INTO users (
           username, email, password, email_verify_key, password_change_key,

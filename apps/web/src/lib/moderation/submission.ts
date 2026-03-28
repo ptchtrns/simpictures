@@ -2,7 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 import getDistanceBetweenAirports from '@/lib/services/distance';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import sendNotification from '@/lib/services/notificationService';
@@ -59,8 +59,6 @@ const allowedFields = [
 export default async function submission(payload: SubmissionPayload) {
   const user = await getSessionUser();
 
-  const client = await pgConnect();
-
   if (!sessionUserIsModerator(user)) {
     return createErrorResponse('Unauthorized to perform this action');
   }
@@ -86,7 +84,7 @@ export default async function submission(payload: SubmissionPayload) {
   } = payload;
 
   const pictureObject = (
-    await client.query(
+    await pool.query(
       `SELECT id, image, user_id, preview_uuid FROM pictures WHERE id = $1`,
       [picture],
     )
@@ -98,7 +96,7 @@ export default async function submission(payload: SubmissionPayload) {
     return createErrorResponse('Decision already taken');
   }
   const authorObject = (
-    await client.query(`SELECT email, username FROM users WHERE id = $1`, [
+    await pool.query(`SELECT email, username FROM users WHERE id = $1`, [
       pictureObject.user_id,
     ])
   ).rows[0];
@@ -235,7 +233,7 @@ export default async function submission(payload: SubmissionPayload) {
       return createErrorResponse(root, fieldErrors);
     }
 
-    await client.query(
+    await pool.query(
       `
       UPDATE pictures
       SET
@@ -272,14 +270,14 @@ export default async function submission(payload: SubmissionPayload) {
       ],
     );
 
-    await client.query(
+    await pool.query(
       `
       DELETE FROM addons_pictures_relations WHERE picture_id = $1
       `,
       [picture],
     );
     for (const addon of addons) {
-      await client.query(
+      await pool.query(
         `
         INSERT INTO addons_pictures_relations (picture_id, addon_id) VALUES ($1,$2)
         `,
@@ -394,7 +392,7 @@ export default async function submission(payload: SubmissionPayload) {
       return createErrorResponse(root, fieldErrors);
     }
 
-    await client.query(
+    await pool.query(
       `
       UPDATE pictures
       SET
@@ -507,7 +505,7 @@ export default async function submission(payload: SubmissionPayload) {
       return createErrorResponse(root, fieldErrors);
     }
 
-    await client.query(
+    await pool.query(
       `UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1, allow_appeals = true, moderation_responsible = $3 WHERE id = $2`,
       [rejectionReason, picture, user?.id],
     );

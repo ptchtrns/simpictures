@@ -1,6 +1,6 @@
 import 'server-only';
 
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import {
   NotificationCodename,
   NotificationOptions,
@@ -31,10 +31,8 @@ const codenameToOption: Record<
 };
 
 const sendNotification = async (payload: NotificationPayload) => {
-  const client = await pgConnect();
-
   const notificationExists = (
-    await client.query(
+    await pool.query(
       `
       SELECT EXISTS (
           SELECT 1
@@ -49,7 +47,7 @@ const sendNotification = async (payload: NotificationPayload) => {
   if (notificationExists) return;
 
   const userRow = (
-    await client.query(
+    await pool.query(
       `SELECT notification_options, email, username FROM users WHERE id = $1`,
       [payload.userId],
     )
@@ -61,7 +59,7 @@ const sendNotification = async (payload: NotificationPayload) => {
   const doEmail = setting === 'email' || setting === 'all';
 
   if (doPanel) {
-    await client.query(
+    await pool.query(
       `INSERT INTO notifications (user_id, link, content, codename, image, instance) VALUES ($1, $2, $3, $4, $5, $6)`,
       [
         payload.userId,

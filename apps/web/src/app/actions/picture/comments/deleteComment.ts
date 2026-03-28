@@ -1,12 +1,11 @@
 'use server';
 
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import discordLogger from '@/lib/services/discordLogger';
 
 export default async function deleteComment(commentId: number) {
   const user = await getSessionUser();
-  const client = await pgConnect();
 
   const result = {
     result: '',
@@ -18,7 +17,7 @@ export default async function deleteComment(commentId: number) {
       return result;
     }
     const commentRow = (
-      await client.query(
+      await pool.query(
         `SELECT picture_id, (user_id = $1) AS can_delete FROM comments WHERE id = $2`,
         [user?.id, commentId],
       )
@@ -28,7 +27,7 @@ export default async function deleteComment(commentId: number) {
       result.result = 'Unauthorized to delete this comment';
       return result;
     }
-    await client.query(
+    await pool.query(
       `
       UPDATE comments SET is_deleted = true, updated_at = null, content = '' WHERE id = $1
       `,

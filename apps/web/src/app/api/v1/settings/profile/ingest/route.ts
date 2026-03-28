@@ -3,7 +3,7 @@ import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 
 export async function POST(req: NextRequest) {
   const apiKey = req.headers.get('x-api-key');
@@ -28,9 +28,8 @@ export async function POST(req: NextRequest) {
     await req.json();
 
   try {
-    const client = await pgConnect();
     if(image_type === 'avatar') {
-        await client.query(
+        await pool.query(
           `UPDATE users SET
           pfp = $1,
           pfp_preview_hash = $2,
@@ -39,7 +38,7 @@ export async function POST(req: NextRequest) {
           [image_key,blurhash,2,user_id],
         );
     } else if(image_type === 'banner') {
-        await client.query(
+        await pool.query(
           `UPDATE users SET
           banner = $1,
           banner_preview_hash = $2,

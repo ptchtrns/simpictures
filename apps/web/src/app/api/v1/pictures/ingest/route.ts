@@ -3,7 +3,7 @@ import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 
 export async function POST(req: NextRequest) {
   const apiKey = req.headers.get('x-api-key');
@@ -28,8 +28,7 @@ export async function POST(req: NextRequest) {
     await req.json();
 
   try {
-    const client = await pgConnect();
-    await client.query(
+    await pool.query(
       `UPDATE pictures SET
       moderation_status = 'queued',
       inappropriate_detected = $1,

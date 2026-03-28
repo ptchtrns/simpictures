@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { pgComment } from '@/app/types/data/pgComment';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import {
   createErrorResponse,
@@ -41,7 +41,6 @@ export async function GET(req: NextRequest) {
       cursor = parsed;
     }
     const step = commentId ? 3 : 2;
-    const client = await pgConnect();
     const user = await getSessionUser();
     const values = [
       pictureId, // $1
@@ -156,7 +155,7 @@ export async function GET(req: NextRequest) {
       LIMIT $2;
     `;
 
-    const comments: pgComment[] = (await client.query(query, values)).rows;
+    const comments: pgComment[] = (await pool.query(query, values)).rows;
 
     const hasMore = comments.length > step;
     if (hasMore) {

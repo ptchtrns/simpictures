@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { redirect } from 'next/navigation';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import setPassword from '@/lib/services/setPassword';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { createErrorResponse } from '@/lib/utils/createResponse';
@@ -23,8 +23,6 @@ const allowedFields = ['newPassword'] as const;
 export default async function resetPassword(payload: ResetPasswordPayload) {
   try {
     const { resetKey, platform, email, newPassword } = payload;
-
-    const client = await pgConnect();
 
     const headersList = await headers();
 
@@ -54,7 +52,7 @@ export default async function resetPassword(payload: ResetPasswordPayload) {
     }
 
     const user = (
-      await client.query(
+      await pool.query(
         `SELECT id, password_change_at, password, username FROM users WHERE email = $1 AND password_change_key = $2`,
         [email, resetKey],
       )

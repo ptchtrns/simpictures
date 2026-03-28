@@ -1,13 +1,12 @@
 import 'server-only';
 
 import { PartialPost } from '@/app/types/data/blog';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 
 export default async function fetchBlogPosts(
   excludedUuid: string,
 ): Promise<PartialPost[]> {
-  const client = await pgConnect();
-  const { rows } = await client.query(
+  const { rows } = await pool.query(
     `
         SELECT
             blog_posts.uuid,

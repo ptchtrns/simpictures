@@ -1,6 +1,6 @@
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import sendNotification from '@/lib/services/notificationService';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
 import { generatePictureUrl } from '@/lib/pictures/generatePictureUrl';
@@ -20,7 +20,6 @@ export async function POST(
       );
     }
 
-    const client = await pgConnect();
     const user = await getSessionUser();
 
     if (!user) {
@@ -34,7 +33,7 @@ export async function POST(
     let action: 'removed' | 'added' | null = null;
 
     const commentExists = (
-      await client.query(
+      await pool.query(
         `
         SELECT EXISTS (
             SELECT 1
@@ -51,21 +50,21 @@ export async function POST(
     }
 
     const comment = (
-      await client.query(
+      await pool.query(
         `SELECT c.user_id, c.picture_id, c.content, u.username, u.pfp
          FROM comments c JOIN users u ON c.user_id = u.id WHERE c.id = $1`,
         [commentId],
       )
     ).rows[0];
     const picture = (
-      await client.query(
+      await pool.query(
         `SELECT image, storage_version FROM pictures WHERE id = $1`,
         [comment.picture_id],
       )
     ).rows[0];
 
     const likeExists = (
-      await client.query(
+      await pool.query(
         `
       SELECT EXISTS (
             SELECT 1
@@ -78,19 +77,19 @@ export async function POST(
     ).rows[0].exists;
 
     if (likeExists) {
-      await client.query(
+      await pool.query(
         `DELETE FROM comment_likes WHERE comment_id = $1 AND user_id = $2`,
         [commentId, user.id],
       );
       action = 'removed';
     } else {
-      await client.query(
+      await pool.query(
         `INSERT INTO comment_likes (comment_id, user_id) VALUES ($1, $2)`,
         [commentId, user.id],
       );
 
       const currentCount = (
-        await client.query(
+        await pool.query(
           `
         SELECT COUNT(*)
         FROM comment_likes

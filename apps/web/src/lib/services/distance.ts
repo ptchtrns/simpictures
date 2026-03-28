@@ -1,7 +1,7 @@
 import 'server-only';
 
 import haversine from '@/lib/utils/haversine';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 
 /**
  *
@@ -16,17 +16,16 @@ export default async function getDistanceBetweenAirports(
   id1: number,
   id2: number,
 ) {
-  const client = await pgConnect();
   try {
     const airport1 = (
-      await client.query(
+      await pool.query(
         `SELECT latitude_deg, longitude_deg FROM airports WHERE id = $1`,
         [id1],
       )
     ).rows[0];
     if (!airport1) throw new Error('Unable to find airport 1 in the database');
     const airport2 = (
-      await client.query(
+      await pool.query(
         `SELECT latitude_deg, longitude_deg FROM airports WHERE id = $1`,
         [id2],
       )

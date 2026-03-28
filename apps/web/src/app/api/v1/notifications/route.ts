@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
 
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 
 export async function GET() {
   try {
-    const client = await pgConnect();
     const user = await getSessionUser();
     if (!user)
       return NextResponse.json(
@@ -13,7 +12,7 @@ export async function GET() {
         { status: 401 },
       );
     const res = (
-      await client.query(
+      await pool.query(
         `SELECT * FROM notifications WHERE user_id = $1 ORDER BY created_at DESC`,
         [user.id],
       )

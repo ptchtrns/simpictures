@@ -1,6 +1,6 @@
 import 'server-only';
 
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 
 /**
  *
@@ -10,9 +10,8 @@ import pgConnect from '@/lib/db/pgConnect';
  */
 
 export async function checkSessionValidities(userId: number) {
-  const client = await pgConnect();
   try {
-    await client.query(
+    await pool.query(
       `DELETE FROM sessions WHERE user_id = $1 AND until < NOW()`,
       [userId],
     );

@@ -1,7 +1,7 @@
 'server-only';
 
 import { cookies } from 'next/headers';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import SessionUser from '@/types/SessionUser';
 
 // Function to filter object properties
@@ -28,7 +28,6 @@ function filterAuthCheck<T extends SessionUser>(obj: T): SessionUser {
 export async function getSessionUser(): Promise<SessionUser | null> {
   // server actions cant return string, return should be chaged
   try {
-    const client = await pgConnect();
     const cookieStore = await cookies();
     const userSessionCookie = cookieStore.get('session')?.value;
 
@@ -39,7 +38,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
     try {
       activeSession = (
-        await client.query(
+        await pool.query(
           `
           SELECT 
             users.id,

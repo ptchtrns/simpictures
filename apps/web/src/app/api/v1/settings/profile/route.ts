@@ -1,6 +1,6 @@
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import { z } from 'zod';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import {
   createErrorResponse,
@@ -16,7 +16,6 @@ import { UpdateProfilePayload } from '@/app/types/request';
 const allowedFields = ['images', 'quickBio', 'bio', 'homeAirport'] as const;
 
 export async function POST(request: NextRequest) {
-  const client = await pgConnect();
   const user = await getSessionUser();
 
   if (!sessionUserIsActive(user)) {
@@ -141,7 +140,7 @@ export async function POST(request: NextRequest) {
       await s3Delete('simpictures-uploads', `avatars/v2/${user.banner}.jpg`);
       await s3Delete('simpictures-cdn', `avatars/v2/${user.banner}/full.jpg`);
       await s3Delete('simpictures-cdn', `avatars/v2/${user.banner}/small.webp`);
-      await client.query(
+      await pool.query(
         `UPDATE users SET pfp = null, pfp_preview_hash = null WHERE id = $1`,
         [user.id],
       );
@@ -157,7 +156,7 @@ export async function POST(request: NextRequest) {
       await s3Delete('simpictures-uploads', `avatars/v2/${user.banner}.jpg`);
       await s3Delete('simpictures-cdn', `avatars/v2/${user.banner}/full.jpg`);
       await s3Delete('simpictures-cdn', `avatars/v2/${user.banner}/small.webp`);
-      await client.query(
+      await pool.query(
         `UPDATE users SET pfp = null, pfp_preview_hash = null WHERE id = $1`,
         [user.id],
       );
@@ -186,7 +185,7 @@ export async function POST(request: NextRequest) {
       await s3Delete('simpictures-uploads', `banners/v2/${user.banner}.jpg`);
       await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/full.jpg`);
       await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);
-      await client.query(
+      await pool.query(
         `UPDATE users SET banner = $1, banner_preview_hash = null WHERE id = $2`,
         [bannerColor, user.id],
       );
@@ -200,13 +199,13 @@ export async function POST(request: NextRequest) {
       await s3Delete('simpictures-uploads', `banners/v2/${user.banner}.jpg`);
       await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/full.jpg`);
       await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);
-      await client.query(
+      await pool.query(
         `UPDATE users SET banner = $1, banner_preview_hash = null WHERE id = $2`,
         [bannerColor, user.id],
       );
     }
 
-    await client.query(
+    await pool.query(
       `UPDATE users SET quick_bio = $1, bio = $2, home_airport_id = $3, last_modified = now() WHERE id = $4`,
       [quickBio, bio, homeAirportId, user.id],
     );

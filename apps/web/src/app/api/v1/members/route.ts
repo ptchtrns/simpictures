@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 
 export async function GET(req: NextRequest) {
   try {
@@ -8,8 +8,7 @@ export async function GET(req: NextRequest) {
     const q = searchParams.get('q');
     const limit = Number(searchParams.get('limit')) || 10;
     if (!q) return NextResponse.json([]);
-    const client = await pgConnect();
-    const res = await client.query(
+    const res = await pool.query(
       `
       SELECT username, pfp, pfp_preview_hash, pfp_storage_version, quick_bio, created_at
       FROM users

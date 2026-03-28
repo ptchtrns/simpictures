@@ -1,7 +1,7 @@
 import discordLogger from '@/lib/services/discordLogger';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import sendNotification from '@/lib/services/notificationService';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 import { sessionUserIsModerator } from '@/lib/services/auth/authPredicates';
 import { generatePictureUrl } from '@/lib/pictures/generatePictureUrl';
@@ -21,7 +21,6 @@ export async function POST(
       );
     }
 
-    const client = await pgConnect();
     const user = await getSessionUser();
 
     // Check if the user is authorized
@@ -36,7 +35,7 @@ export async function POST(
       );
     }
 
-    await client.query(
+    await pool.query(
       `
         INSERT INTO highlighted_pictures (picture_id, highlighted_by)
         VALUES ($1,$2)
@@ -46,7 +45,7 @@ export async function POST(
     );
 
     const info = (
-      await client.query(
+      await pool.query(
         `
         SELECT user_id, image, storage_version FROM pictures WHERE id = $1
         `,

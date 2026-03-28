@@ -1,13 +1,12 @@
 import 'server-only';
 
 import { Post } from '@/app/types/data/blog';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 
 export default async function fetchBlogPost(
   slug: string,
 ): Promise<Post | null> {
-  const client = await pgConnect();
-  const { rows } = await client.query(
+  const { rows } = await pool.query(
     `
         SELECT
             blog_posts.uuid,

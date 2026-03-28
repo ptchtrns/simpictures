@@ -1,5 +1,5 @@
 import { getRatioInfo, RatioString } from '@simpictures/shared';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { convertLocationPrefix } from '@simpictures/shared';
 import { notFound, redirect } from 'next/navigation';
 import { validate as isValidUUID } from 'uuid';
@@ -17,9 +17,8 @@ export async function generateMetadata({
     return {
       title: `Picture not found`,
     };
-  const client = await pgConnect();
   const picture = (
-    await client.query(
+    await pool.query(
       `SELECT id, moderation_status, is_published, user_id FROM pictures WHERE preview_uuid = $1`,
       [key],
     )
@@ -75,9 +74,8 @@ export default async function Page({
 }) {
   const key = (await params).key;
   if (!isValidUUID(key)) return notFound();
-  const client = await pgConnect();
   const picture = (
-    await client.query(
+    await pool.query(
       `SELECT id, moderation_status, is_published, user_id FROM pictures WHERE preview_uuid = $1`,
       [key],
     )

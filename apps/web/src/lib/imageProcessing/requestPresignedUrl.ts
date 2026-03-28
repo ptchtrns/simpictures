@@ -1,6 +1,6 @@
 import 'server-only';
 
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { S3Client } from '@aws-sdk/client-s3';
 import { v4 as uuidv4 } from 'uuid';
@@ -33,13 +33,11 @@ export async function requestPresignedUrl(
   if (!sessionUserIsActive(user))
     throw new Error('Not enough permissions for this action.');
 
-  const client = await pgConnect();
-
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0); // Set to the start of today's day (midnight)
 
   const current = (
-    await client.query(
+    await pool.query(
       `
     SELECT COUNT(*)
     FROM upload_log
@@ -55,7 +53,7 @@ export async function requestPresignedUrl(
   if (current > 20)
     throw new Error('Upload limit reached, please try again later or contact support');
 
-  await client.query(`INSERT INTO upload_log (user_id) VALUES ($1)`, [user.id]);
+  await pool.query(`INSERT INTO upload_log (user_id) VALUES ($1)`, [user.id]);
 
   if (
     !process.env.AWS_REGION ||

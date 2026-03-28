@@ -1,15 +1,14 @@
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET() {
   try {
-    const client = await pgConnect();
     const user = await getSessionUser();
     if (!user)
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
     const result = (
-      await client.query(
+      await pool.query(
         `SELECT notification_options FROM users WHERE id = $1`,
         [user.id],
       )
@@ -26,7 +25,6 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const client = await pgConnect();
     const user = await getSessionUser();
     if (!user)
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
@@ -47,7 +45,7 @@ export async function POST(request: NextRequest) {
       comment_likes: commentLikes,
       replies: replies,
     };
-    await client.query(
+    await pool.query(
       `UPDATE users SET notification_options = $1 WHERE id = $2`,
       [JSON.stringify(optionsObject), user.id],
     );

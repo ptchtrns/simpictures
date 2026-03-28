@@ -1,6 +1,6 @@
 import 'server-only';
 
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { pgUser } from '@/app/types/data/pgUser';
 
 export async function getUserData({
@@ -10,10 +10,9 @@ export async function getUserData({
   id?: number;
   username?: string;
 }): Promise<pgUser | null> {
-  const client = await pgConnect();
   try {
     const user = (
-      await client.query(
+      await pool.query(
         `
         SELECT
             u.id,

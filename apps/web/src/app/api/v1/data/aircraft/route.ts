@@ -1,5 +1,5 @@
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
@@ -9,7 +9,6 @@ export async function GET(request: NextRequest) {
     const q = searchParams.get('q') ?? '';
     const flightsimId = Number(searchParams.get('flightsim_id'));
 
-    const client = await pgConnect();
     const user = await getSessionUser();
 
     if (!user) {
@@ -24,7 +23,7 @@ export async function GET(request: NextRequest) {
     }
 
     const aircraft = (
-      await client.query(
+      await pool.query(
         `
         SELECT a.id, a.name
         FROM aircraft a

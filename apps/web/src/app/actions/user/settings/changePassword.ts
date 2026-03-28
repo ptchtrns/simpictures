@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import setPassword from '@/lib/services/setPassword';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
@@ -23,8 +23,6 @@ export default async function changePassword(payload: ChangePasswordPayload) {
 
   const user = await getSessionUser();
 
-  const client = await pgConnect();
-
   if (!user) {
     return createErrorResponse('Unauthorized.');
   }
@@ -41,7 +39,7 @@ export default async function changePassword(payload: ChangePasswordPayload) {
 
   try {
     const userPassword = (
-      await client.query(`SELECT password FROM users WHERE id = $1`, [user.id])
+      await pool.query(`SELECT password FROM users WHERE id = $1`, [user.id])
     ).rows[0]['password'];
 
     const passwordMatches = await bcrypt.compare(oldPassword, userPassword);

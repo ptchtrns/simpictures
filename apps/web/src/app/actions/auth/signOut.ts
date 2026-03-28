@@ -1,14 +1,13 @@
 'use server';
 
 import { cookies, headers } from 'next/headers';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { createErrorResponse } from '@/lib/utils/createResponse';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import { addEvent } from '@/lib/services/securityEvents';
 import { requestInfo } from '@/lib/services/requestInfo';
 
 export async function signOut() {
-  const client = await pgConnect();
   try {
     const user = await getSessionUser();
 
@@ -25,7 +24,7 @@ export async function signOut() {
       return { message: 'Failed to log out' };
     }
 
-    await client.query('DELETE FROM sessions WHERE uuid = $1', [
+    await pool.query('DELETE FROM sessions WHERE uuid = $1', [
       userSessionCookie,
     ]);
 

@@ -2,11 +2,10 @@ import 'server-only';
 
 import { v4 as uuidv4 } from 'uuid';
 import { cookies, headers } from 'next/headers';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { requestInfo } from '../requestInfo';
 
 export async function createNewSession(userId: number, platform: string) {
-  const client = await pgConnect();
   try {
     const headersList = await headers();
 
@@ -17,7 +16,7 @@ export async function createNewSession(userId: number, platform: string) {
     const sixtyDaysFromNow: Date = new Date();
     sixtyDaysFromNow.setDate(sixtyDaysFromNow.getDate() + 60);
 
-    await client.query(
+    await pool.query(
       `INSERT INTO sessions (user_id, uuid, ip, location, platform, until) VALUES ($1, $2, $3, $4, $5, $6) `,
       [userId, newUuid, ip, location, platform, sixtyDaysFromNow],
     );

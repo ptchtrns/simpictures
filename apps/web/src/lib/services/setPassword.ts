@@ -1,6 +1,6 @@
 import 'server-only';
 
-import pgConnect from '../db/pgConnect';
+import pool from '@/lib/db/pool';
 import bcrypt from 'bcryptjs';
 import { addEvent } from './securityEvents';
 import { headers } from 'next/headers';
@@ -10,11 +10,9 @@ export default async function setPassword(userId: number, password: string) {
   const headersList = await headers();
   const { ip, location } = requestInfo(headersList);
 
-  const client = await pgConnect();
-
   const hashedPassword = await bcrypt.hash(password, 13);
 
-  await client.query(
+  await pool.query(
     `
     UPDATE users SET password = $1, password_change_key = null WHERE id = $2
   `,

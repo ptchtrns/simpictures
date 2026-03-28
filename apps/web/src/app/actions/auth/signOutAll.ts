@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import { createErrorResponse } from '@/lib/utils/createResponse';
 import { signOut } from './signOut';
@@ -10,7 +10,6 @@ import { headers } from 'next/headers';
 import { requestInfo } from '@/lib/services/requestInfo';
 
 export async function signOutAll() {
-  const client = await pgConnect();
   try {
     const user = await getSessionUser();
 
@@ -18,7 +17,7 @@ export async function signOutAll() {
       return createErrorResponse('Unauthorized.');
     }
 
-    await client.query('DELETE FROM sessions WHERE user_id = $1', [user.id]);
+    await pool.query('DELETE FROM sessions WHERE user_id = $1', [user.id]);
 
     await signOut();
 

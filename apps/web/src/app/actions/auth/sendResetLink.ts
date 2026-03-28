@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { v4 as uuidv4 } from 'uuid';
 import { sendResetLinkEmail } from '@/lib/services/emailService';
-import pgConnect from '@/lib/db/pgConnect';
+import pool from '@/lib/db/pool';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { createErrorResponse } from '@/lib/utils/createResponse';
 import { addEvent } from '@/lib/services/securityEvents';
@@ -19,7 +19,6 @@ const allowedFields = ['email'] as const;
 
 export default async function sendResetLink(payload: ResetLinkPayload) {
   try {
-    const client = await pgConnect();
     const { email } = payload;
 
     const Data = z.object({
@@ -41,7 +40,7 @@ export default async function sendResetLink(payload: ResetLinkPayload) {
     }
 
     const user = (
-      await client.query(
+      await pool.query(
         `SELECT id, username, password_change_at, status FROM users WHERE email = $1`,
         [email],
       )
@@ -72,7 +71,7 @@ export default async function sendResetLink(payload: ResetLinkPayload) {
       resetKey,
     });
 
-    await client.query(
+    await pool.query(
       `UPDATE users SET password_change_key = $1, password_change_at = NOW() WHERE id = $2`,
       [resetKey, user.id],
     );
