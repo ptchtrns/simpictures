@@ -12,7 +12,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     permissions:
       id-token: write
       contents: read
@@ -34,11 +34,6 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::975050029876:role/simpictures-deploy
           aws-region: eu-north-1
-
-      - name: Set up QEMU for ARM cross-compilation
-        uses: docker/setup-qemu-action@v3
-        with:
-          platforms: arm64
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
