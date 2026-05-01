@@ -8,6 +8,7 @@ on:
       - functions/image-process/**
       - packages/shared/**
       - pnpm-lock.yaml
+      - .github/workflows/deploy-image-process.yml
 
 jobs:
   deploy:
@@ -20,8 +21,6 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 24
 
       - uses: actions/setup-node@v4
         with:

@@ -3,7 +3,6 @@ import type { WatermarkPayload } from './types';
 import { optimize } from './optimize';
 import { applyWatermarkToImage } from './applyWatermark';
 
-// Something
 export const handler = async (
   event: S3Event | WatermarkPayload,
 ): Promise<void> => {

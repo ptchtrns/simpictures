@@ -9,6 +9,7 @@ on:
       - apps/discord-bot/**
       - packages/shared/**
       - pnpm-lock.yaml
+      - .github/workflows/deploy-discord-bot.yml
 
 jobs:
   deploy:
