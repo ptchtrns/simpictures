@@ -1,0 +1,62 @@
+name: deploy-image-process
+
+on:
+  workflow_dispatch: # manual trigger
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared
+        run: pnpm --filter @simpictures/shared build
+
+      - name: Build image-process
+        run: pnpm --filter @simpictures/image-process build
+
+      - name: Copy watermark SVGs into dist
+        run: |
+          cp functions/image-process/src/watermark_dark.svg functions/image-process/dist/
+          cp functions/image-process/src/watermark_white.svg functions/image-process/dist/
+
+      # Creates a self-contained ./lambda-bundle with dist/ and resolved node_modules.
+      # Workspace deps (e.g. @simpictures/shared) are inlined as real copies.
+      - name: Create deployment bundle
+        run: pnpm deploy --filter @simpictures/image-process --prod ./lambda-bundle
+
+      - name: Package Lambda zip
+        run: cd lambda-bundle && zip -r ../function.zip dist/ node_modules/
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::975050029876:role/simpictures-deploy
+          aws-region: eu-north-1
+
+      - name: Deploy to Lambda
+        run: |
+          aws lambda update-function-code \
+            --function-name simpictures-image-process \
+            --zip-file fileb://function.zip
+
+      - name: Wait for update to complete
+        run: |
+          aws lambda wait function-updated \
+            --function-name simpictures-image-process

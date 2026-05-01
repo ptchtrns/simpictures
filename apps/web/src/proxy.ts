@@ -1,10 +1,6 @@
-import { get } from '@vercel/edge-config';
-import { cookies } from 'next/headers';
 import { NextResponse, NextRequest } from 'next/server';
 
 export default async function proxy(request: NextRequest) {
-  const isTesting = process.env.TESTING === 'TRUE';
-
   const path = request.nextUrl.pathname;
 
   const maintenance = process.env.MAINTENANCE === 'TRUE';
@@ -22,21 +18,9 @@ export default async function proxy(request: NextRequest) {
   if (!maintenance && path == '/maintenance')
     return NextResponse.redirect(new URL('/', request.url));
 
-  if (!isTesting || path === '/testing') return NextResponse.next();
-
   const authHeader = request.headers.get('authorization');
   if (authHeader === `Bearer ${process.env.CRON_SECRET}`)
     return NextResponse.next();
-
-  const cookieStore = await cookies();
-  const token = cookieStore.get('testing_token')?.value;
-
-  if (!token) return NextResponse.redirect(new URL('/testing', request.url));
-
-  const tokens = (await get('tokens')) as [string];
-
-  if (!tokens.includes(token))
-    return NextResponse.redirect(new URL('/testing', request.url));
 
   return NextResponse.next();
 }

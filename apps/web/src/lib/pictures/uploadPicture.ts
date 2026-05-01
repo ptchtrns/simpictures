@@ -276,7 +276,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
     const { uuid: imageUuid, presignedUrl, fields } = presignedUrlResult;
 
     console.log(
-      'A picture is being uploaded. To invoke image optimization lambda function, you can use the following command:',
+      'A picture is being uploaded. To invoke image processing lambda function, you can use the following command:',
       `pnpm -- --filter image-process invoke --key pictures/v2/${imageUuid}.jpg`,
     );
 

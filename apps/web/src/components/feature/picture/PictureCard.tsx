@@ -15,6 +15,7 @@ import {
   faArrowRight,
   faMedal,
   faXmark,
+  faStamp,
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 
@@ -49,6 +50,8 @@ import WarningBlock from '@/components/common/WarningBlock';
 import PictureAttributionModal from './PictureAttributionModal';
 import PictureLikesModal from './PictureLikesModal';
 import PictureHighlightModal from './PictureHighlightModal';
+import PictureWatermarkModal from './PictureWatermarkModal';
+import { Button } from '@/components/common/Button';
 
 export default function PictureCard({
   data,
@@ -97,6 +100,7 @@ export default function PictureCard({
 
   const [isHighlighted, setIsHighlighted] = useState(data.is_highlighted);
   const [highlightModal, setHighlightModal] = useState<boolean>(false);
+  const [watermarkModal, setWatermarkModal] = useState<boolean>(false);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -116,6 +120,12 @@ export default function PictureCard({
         setIsOpen={setHighlightModal}
         setIsHighlighted={setIsHighlighted}
         data={data}
+      />
+      <PictureWatermarkModal
+        isOpen={watermarkModal}
+        setIsOpen={setWatermarkModal}
+        data={data}
+
       />
       <PictureLikesModal
         isOpen={likesModal}
@@ -525,10 +535,19 @@ export default function PictureCard({
               ) : (
                 data.moderation_status === 'queued' && (
                   <WarningBlock className="mt-2" variation="warning">
-                    <p>
-                      Your submission is in the queue and will be reviewed by
-                      screeners soon.
-                    </p>
+                    <div className="flex flex-col gap-2 w-full">
+                      <p>
+                        Your submission is in the queue and will be reviewed by
+                        screeners soon.
+                      </p>
+                      <Button
+                        className="self-start"
+                        icon={faStamp}
+                        text="Add watermark"
+                        variant="blue"
+                        onClick={() => setWatermarkModal(true)}
+                      />
+                    </div>
                   </WarningBlock>
                 )
               )

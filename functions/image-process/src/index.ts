@@ -1,7 +1,7 @@
-import type { S3Event, S3Handler } from 'aws-lambda';
+import type { S3Event } from 'aws-lambda';
 import sharp from 'sharp';
 import { getRatioInfo, isImageType } from '@simpictures/shared';
-import type { ImageType } from '@simpictures/shared';
+import type { ImageType, WatermarkVariant } from '@simpictures/shared';
 import type { CropArea, S3ObjectMetadata } from './types';
 import { s3Delete, s3Get, s3Upload } from './s3Operations';
 import { analyzeImageForModeration } from './rekognition';
@@ -11,19 +11,38 @@ import getAccentColor from './getAccentColor';
 import { validateMagicBytes } from './validateMagicBytes';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { CloudFrontClient, CreateInvalidationCommand } from '@aws-sdk/client-cloudfront';
 
-async function applyWatermark(imageBuffer: Buffer, imageWidth: number, imageHeight: number): Promise<Buffer> {
-  const watermarkSvg = await readFile(join(__dirname, 'watermark_white.svg'));
+async function applyWatermarkWithConfig(
+  imageBuffer: Buffer,
+  imageWidth: number,
+  imageHeight: number,
+  config: {
+    x: number;
+    y: number;
+    scale: number;
+    opacity: number;
+    variant: WatermarkVariant;
+  },
+): Promise<Buffer> {
+  const svgFile =
+    config.variant === 'dark' ? 'watermark_dark.svg' : 'watermark_white.svg';
+  const watermarkSvg = await readFile(join(__dirname, svgFile));
+
+  const targetWidth = Math.max(
+    1,
+    Math.round(imageWidth * (config.scale / 100)),
+  );
 
   const resized = await sharp(watermarkSvg)
-    .resize(Math.round(imageWidth * 0.1))
+    .resize(targetWidth)
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  // Multiply alpha channel by 0.2 for 20% opacity
+  const alphaFactor = config.opacity / 100;
   for (let i = 3; i < resized.data.length; i += 4) {
-    resized.data[i] = Math.round(resized.data[i] * 0.2);
+    resized.data[i] = Math.round(resized.data[i] * alphaFactor);
   }
 
   const watermark = await sharp(resized.data, {
@@ -36,8 +55,21 @@ async function applyWatermark(imageBuffer: Buffer, imageWidth: number, imageHeig
     .png()
     .toBuffer();
 
-  const left = imageWidth - resized.info.width - Math.round(imageWidth * 0.01);
-  const top = imageHeight - resized.info.height - Math.round(imageHeight * 0.01);
+  // config.x/y are percentages representing the center of the watermark
+  const left = Math.max(
+    0,
+    Math.min(
+      imageWidth - resized.info.width,
+      Math.round((config.x / 100) * imageWidth - resized.info.width / 2),
+    ),
+  );
+  const top = Math.max(
+    0,
+    Math.min(
+      imageHeight - resized.info.height,
+      Math.round((config.y / 100) * imageHeight - resized.info.height / 2),
+    ),
+  );
 
   return sharp(imageBuffer)
     .composite([{ input: watermark, left, top }])
@@ -45,8 +77,23 @@ async function applyWatermark(imageBuffer: Buffer, imageWidth: number, imageHeig
     .toBuffer();
 }
 
-export const handler: S3Handler = async (event: S3Event) => {
-  await Promise.all(event.Records.map(processRecord));
+type WatermarkPayload = {
+  image: string;
+  x: number;
+  y: number;
+  scale: number;
+  opacity: number;
+  variant: WatermarkVariant;
+};
+
+export const handler = async (
+  event: S3Event | WatermarkPayload,
+): Promise<void> => {
+  if ('Records' in event) {
+    await Promise.all(event.Records.map(optimize));
+  } else {
+    await addWatermark(event);
+  }
 };
 
 type IngestPayload =
@@ -81,11 +128,9 @@ async function notifyIngest(payload: IngestPayload): Promise<void> {
       : 'settings/profile/ingest';
 
   await axios
-    .post(
-      `${process.env.SIMPICTURES_BASE_API_ROUTE}/${route}`,
-      payload,
-      { headers: { 'X-API-KEY': process.env.INTERNAL_API_KEY } },
-    )
+    .post(`${process.env.SIMPICTURES_BASE_API_ROUTE}/${route}`, payload, {
+      headers: { 'X-API-KEY': process.env.INTERNAL_API_KEY },
+    })
     .catch((e) => {
       throw new Error(
         `Ingest POST failed: ${e.response?.status} ${JSON.stringify(e.response?.data)}`,
@@ -93,9 +138,47 @@ async function notifyIngest(payload: IngestPayload): Promise<void> {
     });
 }
 
-async function processRecord(
-  record: S3Event['Records'][number],
-): Promise<void> {
+async function addWatermark(payload: WatermarkPayload): Promise<void> {
+  const { image, x, y, scale, opacity, variant } = payload;
+
+  console.log(`Applying watermark to picture ${image}`);
+
+  const cdnKey = `pictures/v2/${image}/full.jpg`;
+  const { buffer: fullJpeg } = await s3Get('simpictures-cdn', cdnKey);
+
+  const { width, height } = await sharp(fullJpeg).metadata();
+  if (!width || !height) {
+    throw new Error(`Could not read dimensions for ${cdnKey}`);
+  }
+
+  const watermarked = await applyWatermarkWithConfig(fullJpeg, width, height, {
+    x,
+    y,
+    scale,
+    opacity,
+    variant,
+  });
+
+  await Promise.all([
+    s3Upload('simpictures-cdn', cdnKey, watermarked, 'image/jpeg'),
+    s3Upload('simpictures-media', `${image}.jpg`, watermarked, 'image/jpeg'),
+  ]);
+
+  if (process.env.CLOUDFRONT_CDN_DISTRIBUTION_ID) {
+    const cf = new CloudFrontClient({ region: process.env.AWS_REGION });
+    await cf.send(new CreateInvalidationCommand({
+      DistributionId: process.env.CLOUDFRONT_CDN_DISTRIBUTION_ID,
+      InvalidationBatch: {
+        CallerReference: `watermark-${image}-${Date.now()}`,
+        Paths: { Quantity: 1, Items: [`/pictures/v2/${image}/full.jpg`] },
+      },
+    }));
+  }
+
+  console.log(`Done: watermark applied to ${image}`);
+}
+
+async function optimize(record: S3Event['Records'][number]): Promise<void> {
   const sourceBucket = record.s3.bucket.name;
   const sourceKey = decodeURIComponent(
     record.s3.object.key.replace(/\+/g, ' '),
@@ -147,8 +230,6 @@ async function processRecord(
   }
 
   const cropData: CropArea = JSON.parse(rawCrop);
-
-  console.log(cropData);
 
   // Crop
   const cropped = sharp(inputBuffer).extract({
@@ -202,10 +283,6 @@ async function processRecord(
   const inappropriateDetected = await analyzeImageForModeration(fullJpeg);
 
   console.log(inappropriateDetected);
-
-  // Watermark is applied after rekognition so the overlay doesn't affect moderation analysis
-  const uploadFullJpeg =
-    imageType === 'picture' ? await applyWatermark(fullJpeg, full.width, full.height) : fullJpeg;
 
   const cdnPaths: Record<ImageType, Record<'small' | 'full', string>> = {
     picture: {
@@ -262,7 +339,7 @@ async function processRecord(
     s3Upload(
       legacyBuckets[imageType],
       `${imageKey}.jpg`,
-      uploadFullJpeg,
+      fullJpeg,
       'image/jpeg',
     ),
   ]);
