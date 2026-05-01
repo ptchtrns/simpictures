@@ -44,7 +44,7 @@ jobs:
       - name: Download current task definition
         run: |
           aws ecs describe-task-definition \
-            --task-definition simpictures-discord-bot \
+            --task-definition simpictures-discord-bot-staging \
             --query taskDefinition \
             > task-definition.json
 
@@ -53,7 +53,7 @@ jobs:
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
           task-definition: task-definition.json
-          container-name: discord-bot # replace with your container name in the task definition
+          container-name: simpictures-discord-bot-staging # replace with your container name in the task definition
           image: ${{ steps.build-image.outputs.image }}
 
       - name: Deploy to ECS
@@ -61,5 +61,5 @@ jobs:
         with:
           task-definition: ${{ steps.task-def.outputs.task-definition }}
           cluster: simpictures # replace with your ECS cluster name
-          service: discord-bot # replace with your ECS service name
+          service: discord-bot-staging # replace with your ECS service name
           wait-for-service-stability: true
