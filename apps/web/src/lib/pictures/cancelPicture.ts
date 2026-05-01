@@ -72,7 +72,7 @@ export default async function cancelPicture(id: string) {
     });
 
     await s3Delete('simpictures-media', `${picture.image}.jpg`);
-    await s3Delete('simpictures-uploads', `pictures/v2/${picture.image}.jpg`);
+    await s3Delete('simpictures-processed', `pictures/v2/${picture.image}.jpg`);
     await s3Delete('simpictures-cdn', `pictures/v2/${picture.image}/full.jpg`);
     await s3Delete(
       'simpictures-cdn',

@@ -125,7 +125,6 @@ export default function PictureCard({
         isOpen={watermarkModal}
         setIsOpen={setWatermarkModal}
         data={data}
-
       />
       <PictureLikesModal
         isOpen={likesModal}
@@ -461,8 +460,8 @@ export default function PictureCard({
                 />
                 {user && <CommentForm pictureId={Number(data.id)} />}
               </CommentsProvider>
-            ) : (user?.username == data.user_username ||
-              user?.status == 'moderator') ? (
+            ) : user?.username == data.user_username ||
+              user?.status == 'moderator' ? (
               data.moderation_status === 'rejected' ? (
                 <>
                   {data.moderator_username && (
@@ -540,13 +539,15 @@ export default function PictureCard({
                         Your submission is in the queue and will be reviewed by
                         screeners soon.
                       </p>
-                      <Button
-                        className="self-start"
-                        icon={faStamp}
-                        text="Add watermark"
-                        variant="blue"
-                        onClick={() => setWatermarkModal(true)}
-                      />
+                      {!data.watermark && (
+                        <Button
+                          className="self-start"
+                          icon={faStamp}
+                          text="Add watermark"
+                          variant="blue"
+                          onClick={() => setWatermarkModal(true)}
+                        />
+                      )}
                     </div>
                   </WarningBlock>
                 )

@@ -4,7 +4,12 @@ import { encode } from 'blurhash';
 import axios from 'axios';
 import { getRatioInfo, isImageType } from '@simpictures/shared';
 import type { ImageType } from '@simpictures/shared';
-import type { CropArea, IngestPayload, S3ObjectMetadata, TranscodeResult } from './types';
+import type {
+  CropArea,
+  IngestPayload,
+  S3ObjectMetadata,
+  TranscodeResult,
+} from './types';
 import { s3Delete, s3Get, s3Upload } from './s3Operations';
 import { analyzeImageForModeration } from './rekognition';
 import getAccentColor from './getAccentColor';
@@ -75,6 +80,8 @@ async function uploadProcessedImages(
   imageKey: string,
   fullJpeg: Buffer,
   lowWebp: Buffer,
+  sourceBucket: string,
+  sourceKey: string,
 ): Promise<void> {
   const cdnPaths: Record<ImageType, { full: string; small: string }> = {
     picture: {
@@ -93,19 +100,19 @@ async function uploadProcessedImages(
 
   const uploadPaths: Record<ImageType, string> = {
     picture: `pictures/v2/${imageKey}.jpg`,
-    avatar:  `avatars/v2/${imageKey}.jpg`,
-    banner:  `banners/v2/${imageKey}.jpg`,
+    avatar: `avatars/v2/${imageKey}.jpg`,
+    banner: `banners/v2/${imageKey}.jpg`,
   };
 
   const legacyBuckets: Record<ImageType, string> = {
     picture: 'simpictures-media',
-    avatar:  'simpictures-pfp',
-    banner:  'simpictures-banner',
+    avatar: 'simpictures-pfp',
+    banner: 'simpictures-banner',
   };
 
   await Promise.all([
     s3Upload(
-      'simpictures-uploads',
+      'simpictures-processed',
       uploadPaths[imageType],
       fullJpeg,
       'image/jpeg',
@@ -115,9 +122,25 @@ async function uploadProcessedImages(
         'image-type': imageType,
       },
     ),
-    s3Upload('simpictures-cdn', cdnPaths[imageType].full,  fullJpeg, 'image/jpeg'),
-    s3Upload('simpictures-cdn', cdnPaths[imageType].small, lowWebp,  'image/webp'),
-    s3Upload(legacyBuckets[imageType], `${imageKey}.jpg`,  fullJpeg, 'image/jpeg'),
+    s3Upload(
+      'simpictures-cdn',
+      cdnPaths[imageType].full,
+      fullJpeg,
+      'image/jpeg',
+    ),
+    s3Upload(
+      'simpictures-cdn',
+      cdnPaths[imageType].small,
+      lowWebp,
+      'image/webp',
+    ),
+    s3Upload(
+      legacyBuckets[imageType],
+      `${imageKey}.jpg`,
+      fullJpeg,
+      'image/jpeg',
+    ),
+    s3Delete(sourceBucket, sourceKey),
   ]);
 }
 
@@ -131,7 +154,10 @@ export async function optimize(
 
   console.log(`Processing s3://${sourceBucket}/${sourceKey}`);
 
-  const { buffer: inputBuffer, s3Object } = await s3Get(sourceBucket, sourceKey);
+  const { buffer: inputBuffer, s3Object } = await s3Get(
+    sourceBucket,
+    sourceKey,
+  );
   const metadata = (s3Object.Metadata ?? {}) as S3ObjectMetadata;
 
   if (metadata.process !== 'true') {
@@ -175,10 +201,21 @@ export async function optimize(
 
   const inappropriateDetected = await analyzeImageForModeration(fullJpeg);
 
-  await uploadProcessedImages(imageType, imageKey, fullJpeg, lowWebp);
+  await uploadProcessedImages(
+    imageType,
+    imageKey,
+    fullJpeg,
+    lowWebp,
+    sourceBucket,
+    sourceKey,
+  );
 
   const blurhash = encode(
-    new Uint8ClampedArray(rawPixels.buffer, rawPixels.byteOffset, rawPixels.byteLength),
+    new Uint8ClampedArray(
+      rawPixels.buffer,
+      rawPixels.byteOffset,
+      rawPixels.byteLength,
+    ),
     rawInfo.width,
     rawInfo.height,
     4,

@@ -8,10 +8,10 @@ export async function getFullPictureData(id: number[]) {
   const user = await getSessionUser();
 
   let query = `
-    SELECT 
+    SELECT
       picture.id,
       picture.created_at,
-      picture.image, 
+      picture.image,
       usr.id AS user_id,
       usr.username AS user_username,
       usr.pfp AS user_pfp,
@@ -19,17 +19,17 @@ export async function getFullPictureData(id: number[]) {
       usr.pfp_storage_version AS user_pfp_storage_version,
       picture.aspect_ratio,
       flightsim.id AS flightsim_id,
-      flightsim.name AS flightsim_name, 
-      flightsim.short_name AS flightsim_short_name, 
+      flightsim.name AS flightsim_name,
+      flightsim.short_name AS flightsim_short_name,
       picture.preview_hash,
       picture.usage_outside,
       picture.is_published,
       picture.callsign,
-      picture.location_prefix, 
+      picture.location_prefix,
       picture.location_string,
       location.id AS location_airport_id,
       location.gps_code AS location_airport_icao,
-      location.name AS location_airport_name, 
+      location.name AS location_airport_name,
       airline.id AS airline_id,
       COALESCE(airline.name, picture.airline_string) AS airline_name,
       airline.callsign AS airline_callsign,
@@ -40,14 +40,14 @@ export async function getFullPictureData(id: number[]) {
       aircraft.code AS aircraft_code,
       picture.aircraft_registration,
       picture.flight_time,
-      picture.flight_distance, 
+      picture.flight_distance,
       picture.flight_number,
       departure.id AS departure_airport_id,
-      departure.gps_code AS departure_airport_icao, 
+      departure.gps_code AS departure_airport_icao,
       departure.name AS departure_airport_name,
       departure.municipality AS departure_airport_municipality,
       arrival.id AS arrival_airport_id,
-      arrival.gps_code AS arrival_airport_icao, 
+      arrival.gps_code AS arrival_airport_icao,
       arrival.name AS arrival_airport_name,
       arrival.municipality AS arrival_airport_municipality,
       picture.description,
@@ -55,8 +55,8 @@ export async function getFullPictureData(id: number[]) {
       picture.preview_uuid,
       picture.allow_appeals,
       picture.storage_version,
-      COALESCE(comment_counts.comment_count, 0) AS comment_count, 
-      COALESCE(like_counts.like_count, 0) AS like_count, 
+      COALESCE(comment_counts.comment_count, 0) AS comment_count,
+      COALESCE(like_counts.like_count, 0) AS like_count,
       COALESCE(
           jsonb_agg(
               jsonb_build_object(
@@ -68,6 +68,7 @@ export async function getFullPictureData(id: number[]) {
       ) AS addons,
       picture.moderation_status,
       picture.moderation_message,
+      picture.watermark,
       moderator.username AS moderator_username,
       moderator.pfp AS moderator_pfp,
       moderator.pfp_preview_hash AS moderator_pfp_preview_hash,
@@ -111,8 +112,8 @@ export async function getFullPictureData(id: number[]) {
       GROUP BY picture_id
     ) AS like_counts ON picture.id = like_counts.picture_id
     LEFT JOIN (
-        SELECT 
-            addons_pictures_relations.picture_id, 
+        SELECT
+            addons_pictures_relations.picture_id,
             addons.id,
             addons.name,
             addons_pictures_relations.addon_string
@@ -129,9 +130,9 @@ export async function getFullPictureData(id: number[]) {
   }
 
   query += `
-    GROUP BY picture.id, usr.id, flightsim.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name, 
-        airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code, 
-        departure.name, arrival.id, arrival.gps_code, arrival.name, comment_counts.comment_count, 
+    GROUP BY picture.id, usr.id, flightsim.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name,
+        airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code,
+        departure.name, arrival.id, arrival.gps_code, arrival.name, comment_counts.comment_count,
         like_counts.like_count, moderator.id
     ORDER BY array_position($2, picture.id)
   `;

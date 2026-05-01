@@ -41,60 +41,64 @@ export async function POST(request: NextRequest) {
   let pfpPresignData, bannerPresignData;
 
   try {
-    const Data = z.object({
-      quickBio: z
-        .string()
-        .max(50, { message: 'Quick bio must be 50 or less characters long' }),
-      bio: z
-        .string()
-        .max(500, { message: 'Bio must 500 or less characters long' }),
-      homeAirport: z.number().nullable(),
-      pfpCrop: z
-        .object({
-          width: z.number().positive(),
-          height: z.number().positive(),
-          x: z.number().nonnegative(),
-          y: z.number().nonnegative(),
-        })
-        .refine(
-          (crop) => Math.abs(crop.width / crop.height - (1 / 1)) < 0.01,
-          { message: 'Crop ratio is not allowed.' },
-        )
-        .nullish(),
-      pfpMimeType: z.enum(['image/jpeg', 'image/png'], {
-        message: 'Only JPG and PNG files are allowed',
-      }).nullish(),
-      bannerCrop: z
-        .object({
-          width: z.number().positive(),
-          height: z.number().positive(),
-          x: z.number().nonnegative(),
-          y: z.number().nonnegative(),
-        })
-        .refine(
-          (crop) => Math.abs(crop.width / crop.height - (5 / 2)) < 0.01,
-          { message: 'Crop ratio is not allowed.' },
-        )
-        .nullish(),
-      bannerMimeType: z.enum(['image/jpeg', 'image/png'], {
-        message: 'Only JPG and PNG files are allowed',
-      }).nullish(),
-    }).superRefine((data, ctx) => {
-      if (!!data.bannerCrop !== !!data.bannerMimeType) {
-        ctx.addIssue({
-          code: 'custom',
-          message: 'bannerCrop and bannerMimeType must be provided together',
-          path: [data.bannerCrop ? 'bannerMimeType' : 'bannerCrop'],
-        });
-      }
-      if (!!data.pfpCrop !== !!data.pfpMimeType) {
-        ctx.addIssue({
-          code: 'custom',
-          message: 'pfpCrop and pfpMimeType must be provided together',
-          path: [data.pfpCrop ? 'pfpMimeType' : 'pfpCrop'],
-        });
-      }
-    });
+    const Data = z
+      .object({
+        quickBio: z
+          .string()
+          .max(50, { message: 'Quick bio must be 50 or less characters long' }),
+        bio: z
+          .string()
+          .max(500, { message: 'Bio must 500 or less characters long' }),
+        homeAirport: z.number().nullable(),
+        pfpCrop: z
+          .object({
+            width: z.number().positive(),
+            height: z.number().positive(),
+            x: z.number().nonnegative(),
+            y: z.number().nonnegative(),
+          })
+          .refine((crop) => Math.abs(crop.width / crop.height - 1 / 1) < 0.01, {
+            message: 'Crop ratio is not allowed.',
+          })
+          .nullish(),
+        pfpMimeType: z
+          .enum(['image/jpeg', 'image/png'], {
+            message: 'Only JPG and PNG files are allowed',
+          })
+          .nullish(),
+        bannerCrop: z
+          .object({
+            width: z.number().positive(),
+            height: z.number().positive(),
+            x: z.number().nonnegative(),
+            y: z.number().nonnegative(),
+          })
+          .refine((crop) => Math.abs(crop.width / crop.height - 5 / 2) < 0.01, {
+            message: 'Crop ratio is not allowed.',
+          })
+          .nullish(),
+        bannerMimeType: z
+          .enum(['image/jpeg', 'image/png'], {
+            message: 'Only JPG and PNG files are allowed',
+          })
+          .nullish(),
+      })
+      .superRefine((data, ctx) => {
+        if (!!data.bannerCrop !== !!data.bannerMimeType) {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'bannerCrop and bannerMimeType must be provided together',
+            path: [data.bannerCrop ? 'bannerMimeType' : 'bannerCrop'],
+          });
+        }
+        if (!!data.pfpCrop !== !!data.pfpMimeType) {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'pfpCrop and pfpMimeType must be provided together',
+            path: [data.pfpCrop ? 'pfpMimeType' : 'pfpCrop'],
+          });
+        }
+      });
 
     const parseResult = Data.safeParse({
       quickBio,
@@ -111,7 +115,7 @@ export async function POST(request: NextRequest) {
         parseResult.error,
         allowedFields,
       );
-      console.log(parseResult.error)
+      console.log(parseResult.error);
       return NextResponse.json(createErrorResponse(root, fieldErrors), {
         status: 400,
       });
@@ -126,7 +130,9 @@ export async function POST(request: NextRequest) {
         });
       } catch (err) {
         return NextResponse.json(
-          createErrorResponse(err instanceof Error ? err.message : 'Error uploading picture'),
+          createErrorResponse(
+            err instanceof Error ? err.message : 'Error uploading picture',
+          ),
           { status: 400 },
         );
       }
@@ -137,7 +143,7 @@ export async function POST(request: NextRequest) {
       );
 
       await s3Delete('simpictures-pfp', `${user.banner}.jpg`);
-      await s3Delete('simpictures-uploads', `avatars/v2/${user.banner}.jpg`);
+      await s3Delete('simpictures-processed', `avatars/v2/${user.banner}.jpg`);
       await s3Delete('simpictures-cdn', `avatars/v2/${user.banner}/full.jpg`);
       await s3Delete('simpictures-cdn', `avatars/v2/${user.banner}/small.webp`);
       await pool.query(
@@ -153,7 +159,7 @@ export async function POST(request: NextRequest) {
 
     if (removePfp) {
       await s3Delete('simpictures-pfp', `${user.banner}.jpg`);
-      await s3Delete('simpictures-uploads', `avatars/v2/${user.banner}.jpg`);
+      await s3Delete('simpictures-processed', `avatars/v2/${user.banner}.jpg`);
       await s3Delete('simpictures-cdn', `avatars/v2/${user.banner}/full.jpg`);
       await s3Delete('simpictures-cdn', `avatars/v2/${user.banner}/small.webp`);
       await pool.query(
@@ -171,7 +177,9 @@ export async function POST(request: NextRequest) {
         });
       } catch (err) {
         return NextResponse.json(
-          createErrorResponse(err instanceof Error ? err.message : 'Error uploading picture'),
+          createErrorResponse(
+            err instanceof Error ? err.message : 'Error uploading picture',
+          ),
           { status: 400 },
         );
       }
@@ -182,7 +190,7 @@ export async function POST(request: NextRequest) {
       );
 
       await s3Delete('simpictures-banner', `${user.banner}.jpg`);
-      await s3Delete('simpictures-uploads', `banners/v2/${user.banner}.jpg`);
+      await s3Delete('simpictures-processed', `banners/v2/${user.banner}.jpg`);
       await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/full.jpg`);
       await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);
       await pool.query(
@@ -196,7 +204,7 @@ export async function POST(request: NextRequest) {
       );
     } else if (bannerMode === 'color' && bannerColor !== user.banner) {
       await s3Delete('simpictures-banner', `${user.banner}.jpg`);
-      await s3Delete('simpictures-uploads', `banners/v2/${user.banner}.jpg`);
+      await s3Delete('simpictures-processed', `banners/v2/${user.banner}.jpg`);
       await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/full.jpg`);
       await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);
       await pool.query(
@@ -216,7 +224,10 @@ export async function POST(request: NextRequest) {
     );
 
     return NextResponse.json(
-      createResponse({ pfpPresignData, bannerPresignData }, 'Successfully updated profile'),
+      createResponse(
+        { pfpPresignData, bannerPresignData },
+        'Successfully updated profile',
+      ),
     );
   } catch (err: unknown) {
     console.log(err);
