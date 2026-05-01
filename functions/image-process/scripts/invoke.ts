@@ -2,7 +2,7 @@ import { handler } from '../src/index';
 import type { S3Event } from 'aws-lambda';
 import type { WatermarkVariant } from '@simpictures/shared';
 
-// Helper invoke function for local use.
+// Helper invoke function for local use
 // S3 ingest:
 //   pnpm --filter @simpictures/image-process invoke -- --key pictures/v2/<uuid>.jpg
 //
