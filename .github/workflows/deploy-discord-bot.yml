@@ -82,4 +82,4 @@ jobs:
           task-definition: ${{ steps.task-def.outputs.task-definition }}
           cluster: simpictures
           service: discord-bot-${{ steps.env.outputs.name }}
-          wait-for-service-stability: true
+          wait-for-service-stability: false
