@@ -8,7 +8,7 @@ function requireEnv(key: string): string {
 
 export const config = {
   port: Number(process.env.PORT ?? 3001),
-  apiKey: requireEnv('DISCORD_KEY'),
+  apiKey: requireEnv('DISCORD_SERVICE_KEY'),
   database: {
     connectionString: requireEnv('DATABASE_URL'),
   },
