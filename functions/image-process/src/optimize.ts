@@ -22,7 +22,7 @@ async function notifyIngest(payload: IngestPayload): Promise<void> {
       : 'settings/profile/ingest';
   await axios
     .post(`${process.env.SIMPICTURES_BASE_API_ROUTE}/${route}`, payload, {
-      headers: { 'X-API-KEY': process.env.INTERNAL_API_KEY },
+      headers: { 'X-API-KEY': process.env.INGEST_KEY },
     })
     .catch((e) => {
       throw new Error(

@@ -9,7 +9,7 @@ import { addEvent } from '@/lib/services/securityEvents';
 
 export async function POST(req: NextRequest) {
   const apiKey = req.headers.get('x-api-key');
-  if (!apiKey || apiKey !== process.env.INTERNAL_API_KEY) {
+  if (!apiKey || apiKey !== process.env.INGEST_KEY) {
     return NextResponse.json(createErrorResponse('Unauthorized'), {
       status: 401,
     });
