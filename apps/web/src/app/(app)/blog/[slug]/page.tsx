@@ -69,13 +69,13 @@ export default async function Page({
             quality={100}
           />
         </div>
-        <div className="flex flex-col md:flex-row mt-4 align-top">
-          <div className="w-48 xl:w-64 shrink-0 block">
+        <div className="flex flex-col md:flex-row mt-2 align-top">
+          <div className="w-48 xl:w-64 shrink-0 hidden md:block">
             <Link
               href={'/member/' + article.author_username}
               className="inline-block"
             >
-              <div className="size-14 md:size-20 mt-6 md:mt-16 relative rounded-full overflow-hidden">
+              <div className="size-20 mt-16 relative rounded-full overflow-hidden">
                 <Image
                   {...generatePfpWithPreview(
                     article.author_pfp,
@@ -104,10 +104,42 @@ export default async function Page({
             </Link>
           </div>
           <div className="grow min-w-0">
-            <h1 className="mt-6 md:mt-8">{article.title}</h1>
-            <span className="text-sp-gray-500 dark:text-sp-gray-400 mt-3 block">
+            <h1 className="mt-6 md:mt-8 mb-2">{article.title}</h1>
+            <span className="py-2 flex flex-wrap md:hidden items-center gap-2">
+              Published by{' '}
+              <Link
+                href={'/member/' + article.author_username}
+                className="inline-flex items-center gap-2 font-bold"
+              >
+                <div className="size-6 inline-block relative">
+                  <Image
+                    {...generatePfpWithPreview(
+                      article.author_pfp,
+                      article.author_pfp_preview_hash,
+                      article.author_pfp_storage_version,
+                      'small',
+                    )}
+                    fill
+                    alt="profile picture"
+                    quality={100}
+                    className="rounded-full"
+                  />
+                </div>
+                {article.author_username}
+              </Link>
+              on{' '}
+              {new Date(article.created_at).toLocaleString('en-gb', {
+                month: 'long',
+              })}{' '}
+              {new Date(article.created_at).toLocaleString('de-de', {
+                day: '2-digit',
+              })}
+              , {new Date(article.created_at).getFullYear()}
+            </span>
+            <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
               {time.text}
             </span>
+            <span className="text-sp-gray-500 dark:text-sp-gray-400 block"></span>
             <article>
               <MDXRemote
                 source={article.content}

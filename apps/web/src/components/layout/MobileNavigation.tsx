@@ -289,7 +289,7 @@ export default function MobileNavigation() {
           }}
           className={`${mobileTab === 'home' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
         >
-          <SimPicturesLogo height="28" width="28" />
+          <SimPicturesLogo height="24" width="24" />
         </Link>
         <Link
           href="/find"
