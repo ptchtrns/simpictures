@@ -69,10 +69,6 @@ export async function getFullPictureData(id: number[]) {
       picture.moderation_status,
       picture.moderation_message,
       picture.watermark,
-      moderator.username AS moderator_username,
-      moderator.pfp AS moderator_pfp,
-      moderator.pfp_preview_hash AS moderator_pfp_preview_hash,
-      moderator.pfp_storage_version AS moderator_pfp_storage_version,
       EXISTS (
         SELECT 1
         FROM picture_likes
@@ -88,6 +84,10 @@ export async function getFullPictureData(id: number[]) {
   // Add conditional fields for screeners
   if (user?.status === 'moderator') {
     query += `,
+      moderator.username AS moderator_username,
+      moderator.pfp AS moderator_pfp,
+      moderator.pfp_preview_hash AS moderator_pfp_preview_hash,
+      moderator.pfp_storage_version AS moderator_pfp_storage_version,
       picture.notes
     `;
   }
