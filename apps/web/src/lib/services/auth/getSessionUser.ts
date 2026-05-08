@@ -40,7 +40,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
       activeSession = (
         await pool.query(
           `
-          SELECT 
+          SELECT
             users.id,
             users.username,
             users.quick_bio,
@@ -54,7 +54,8 @@ export async function getSessionUser(): Promise<SessionUser | null> {
             users.banner_storage_version,
             users.status,
             users.changelog_viewed,
-            sessions.public_uuid AS public_session_uuid
+            sessions.public_uuid AS public_session_uuid,
+            sessions.last_active
           FROM sessions
           JOIN users ON users.id = sessions.user_id
           WHERE sessions.uuid = $1
@@ -66,6 +67,19 @@ export async function getSessionUser(): Promise<SessionUser | null> {
         cookieStore.delete('session');
         return null;
       }
+
+      const threeHoursAgo = new Date(Date.now() - 3 * 60 * 60 * 1000);
+      if (
+        !activeSession.last_active ||
+        new Date(activeSession.last_active) < threeHoursAgo
+      ) {
+        await pool.query(
+          `UPDATE sessions SET last_active = NOW() WHERE uuid = $1`,
+          [userSessionCookie],
+        );
+      }
+
+      // If the session is more than 4 weeks old from last_active, it will be deleted by database's pg_cron
     } catch (error) {
       console.log('Check auth ' + error);
       cookieStore.delete('session');
