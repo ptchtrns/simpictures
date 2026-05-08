@@ -30,8 +30,9 @@ import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
 import { AuthContext } from '../feature/auth/AuthWrapper';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
+import SimPicturesLogo from './Logo';
 
-/* 
+/*
 This component contains bottom navigation menu displayed on mobile
  */
 
@@ -106,7 +107,12 @@ export default function MobileNavigation() {
               >
                 <div className="w-12 h-12 relative block align-top rounded-full shrink-0">
                   <Image
-                    {...generatePfpWithPreview(user.pfp, user.pfp_preview_hash, user.pfp_storage_version, 'small')}
+                    {...generatePfpWithPreview(
+                      user.pfp,
+                      user.pfp_preview_hash,
+                      user.pfp_storage_version,
+                      'small',
+                    )}
                     fill
                     alt="profile picture"
                     className="rounded-full"
@@ -283,13 +289,7 @@ export default function MobileNavigation() {
           }}
           className={`${mobileTab === 'home' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
         >
-          <FontAwesomeIcon
-            icon={faHome}
-            className={`block text-lg ${mobileTab === 'home' && 'mt-1'}`}
-          />
-          {mobileTab === 'home' && (
-            <span className="mt-1.5 border-b-4 border-b-sp-blue-600 rounded-sm w-3"></span>
-          )}
+          <SimPicturesLogo height="28" width="28" />
         </Link>
         <Link
           href="/find"
@@ -339,7 +339,12 @@ export default function MobileNavigation() {
               className={`w-7 h-7 relative inline-block align-top rounded-full ${mobileTab === 'menu' && 'mt-1'}`}
             >
               <Image
-                {...generatePfpWithPreview(user.pfp, user.pfp_preview_hash, user.pfp_storage_version, 'small')}
+                {...generatePfpWithPreview(
+                  user.pfp,
+                  user.pfp_preview_hash,
+                  user.pfp_storage_version,
+                  'small',
+                )}
                 fill
                 alt="profile picture"
                 className="rounded-full"
