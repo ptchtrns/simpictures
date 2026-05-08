@@ -2,20 +2,10 @@ import {
   RekognitionClient,
   DetectModerationLabelsCommand,
 } from '@aws-sdk/client-rekognition';
-import type { ImageType } from '@simpictures/shared';
 
 const client = new RekognitionClient({
   region: 'eu-central-1',
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  },
 });
-
-type ModerationContext = {
-  imageKey: string;
-  imageType: ImageType;
-};
 
 /**
  * Returns true if Rekognition detects moderation labels above the confidence threshold.
