@@ -19,10 +19,6 @@ const COLOR_REJECTED = 0xde1d1d;
 
 const client = new SQSClient({
   region: process.env.AWS_REGION,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  },
 });
 
 async function processMessage(body: DiscordSqsMessage): Promise<void> {
