@@ -6,13 +6,11 @@ import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import discordLogger from '@/lib/services/discordLogger';
-import axios from 'axios';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
 import { locationTypes } from '@simpictures/shared';
-import type { ImageType } from '@simpictures/shared';
 import { Area } from 'react-easy-crop';
 import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
 import { requestPresignedUrl } from '@/lib/imageProcessing/requestPresignedUrl';
@@ -261,7 +259,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       );
       return createErrorResponse(root, fieldErrors);
     }
-    
+
     // Generate presigned URL for S3 upload (also validates crop ratio and checks upload log limit)
     let presignedUrlResult;
     try {
@@ -271,7 +269,9 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         imageType: 'picture',
       });
     } catch (err) {
-      return createErrorResponse(err instanceof Error ? err.message : 'Error uploading picture');
+      return createErrorResponse(
+        err instanceof Error ? err.message : 'Error uploading picture',
+      );
     }
     const { uuid: imageUuid, presignedUrl, fields } = presignedUrlResult;
 

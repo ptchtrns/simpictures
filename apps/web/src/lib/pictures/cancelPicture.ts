@@ -3,8 +3,8 @@ import 'server-only';
 import { S3Client, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import axios from 'axios';
 import discordLogger from '@/lib/services/discordLogger';
+import { sendDiscordMessage } from '@/lib/services/discordSqs';
 import { s3Delete } from '../imageProcessing/s3Operations';
 
 export default async function cancelPicture(id: string) {
@@ -17,7 +17,7 @@ export default async function cancelPicture(id: string) {
   try {
     const picture = (
       await pool.query(
-        `SELECT p.image, p.user_id, u.username AS author_username
+        `SELECT p.image, p.user_id, u.username AS author_username, discord_queue_message_id
          FROM pictures p
          JOIN users u ON u.id = p.user_id
          WHERE p.id = $1`,
@@ -35,23 +35,12 @@ export default async function cancelPicture(id: string) {
       return false;
     }
 
-    // Remove submission from discord queue channel
     // Important: done BEFORE deleting from the database
-    await axios
-      .delete(
-        `${process.env.DISCORD_SERVICE_BASE_URL}/discord/queue?id=${id}`,
-        {
-          headers: {
-            'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
-          },
-        },
-      )
-      .then((response) => {
-        console.log('Success:', response.data);
-      })
-      .catch((error) => {
-        console.error('Error:', error);
-      });
+    await sendDiscordMessage({
+      type: 'queue_delete',
+      discordQueueMessageId: picture.discord_queue_message_id,
+      pictureId: Number(id),
+    });
 
     await pool.query(`DELETE FROM pictures WHERE id = $1`, [id]);
 

@@ -7,8 +7,10 @@ function requireEnv(key: string): string {
 }
 
 export const config = {
-  port: Number(process.env.PORT ?? 3001),
-  apiKey: requireEnv('DISCORD_SERVICE_KEY'),
+  sqs: {
+    queueUrl: requireEnv('DISCORD_SERVICE_QUEUE_URL'),
+    region: requireEnv('AWS_REGION'),
+  },
   database: {
     connectionString: requireEnv('DATABASE_URL'),
   },

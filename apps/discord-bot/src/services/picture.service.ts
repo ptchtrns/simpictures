@@ -1,13 +1,13 @@
-import { QueryResultRow } from 'pg';
 import { db } from '../db/database';
-import { DiscordPictureDto } from '../models/dto';
-import { convertLocationPrefix, generatePfpUrl, generatePictureUrl } from '@simpictures/shared';
+import {
+  convertLocationPrefix,
+  generatePfpUrl,
+  generatePictureUrl,
+} from '@simpictures/shared';
 
-const PFP_BASE = 'https://d857qi8ux23to.cloudfront.net';
-const DEFAULT_PFP = `${PFP_BASE}/default.jpg`;
 const SITE_BASE = 'https://simpictures.com';
 
-interface PictureRow extends QueryResultRow {
+interface PictureRow {
   id: number;
   image: string;
   description: string;
@@ -16,6 +16,7 @@ interface PictureRow extends QueryResultRow {
   preview_uuid: string;
   is_published: boolean;
   discord_queue_message_id: string | null;
+  pfp_storage_version: 1 | 2;
   storage_version: 1 | 2;
   location_prefix: string;
   location_string: string | null;
@@ -26,9 +27,27 @@ interface PictureRow extends QueryResultRow {
   moderation_message: string | null;
 }
 
+export interface PictureDetails {
+  pictureId: number;
+  title: string;
+  description: string;
+  image: string;
+  accentColor: string;
+  submittedAt: Date;
+  previewUrl: string;
+  pictureUrl: string;
+  authorUsername: string;
+  authorUrl: string;
+  authorPfp: string;
+  moderatorUsername: string | null;
+  moderationMessage: string | null;
+  isPublished: boolean;
+  discordMessageId: string | null;
+}
+
 export async function getPictureDetails(
   id: number,
-): Promise<DiscordPictureDto | null> {
+): Promise<PictureDetails | null> {
   const row = await db.queryOne<PictureRow>(
     `SELECT
       p.id,
@@ -60,20 +79,27 @@ export async function getPictureDetails(
 
   const locationPart = row.airport_code ?? row.location_string ?? '';
   const prefix = convertLocationPrefix(row.location_prefix);
-  const title = [prefix, locationPart].filter(Boolean).join(' ');
 
   return {
     pictureId: row.id,
-    pictureUrl: `${SITE_BASE}/picture/${row.id}`,
-    authorUrl: `${SITE_BASE}/member/${row.username}`,
-    authorUsername: row.username,
-    authorPfp: generatePfpUrl(row.pfp, Number(row.pfp_storage_version) as 1 | 2, 'small'),
-    title,
+    title: [prefix, locationPart].filter(Boolean).join(' '),
     description: row.description,
-    image: generatePictureUrl(Number(row.storage_version) as 1 | 2, row.image, 'full'),
+    image: generatePictureUrl(
+      Number(row.storage_version) as 1 | 2,
+      row.image,
+      'full',
+    ),
     accentColor: row.accent_color,
     submittedAt: row.created_at,
     previewUrl: `${SITE_BASE}/picture/preview/${row.preview_uuid}`,
+    pictureUrl: `${SITE_BASE}/picture/${row.id}`,
+    authorUsername: row.username,
+    authorUrl: `${SITE_BASE}/member/${row.username}`,
+    authorPfp: generatePfpUrl(
+      row.pfp,
+      Number(row.pfp_storage_version) as 1 | 2,
+      'small',
+    ),
     moderatorUsername: row.moderator_username,
     moderationMessage: row.moderation_message,
     isPublished: row.is_published,

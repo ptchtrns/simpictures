@@ -4,8 +4,8 @@ import {
   createResponse,
 } from '@/lib/utils/createResponse';
 import pool from '@/lib/db/pool';
-import axios from 'axios';
 import discordLogger from '@/lib/services/discordLogger';
+import { sendDiscordMessage } from '@/lib/services/discordSqs';
 import { addEvent } from '@/lib/services/securityEvents';
 
 export async function POST(req: NextRequest) {
@@ -90,23 +90,7 @@ export async function POST(req: NextRequest) {
       WHERE image = $4`,
       [inappropriate_detected, accent_color, blurhash, image_key],
     );
-    // Add submission to queue channel in discord
-    await axios
-      .post(
-        `${process.env.DISCORD_SERVICE_BASE_URL}/discord/queue?id=${queryResult.id}`,
-        null,
-        {
-          headers: {
-            'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
-          },
-        },
-      )
-      .then((response) => {
-        console.log('Success:', response.data);
-      })
-      .catch((error) => {
-        console.error('Error:', error);
-      });
+    await sendDiscordMessage({ type: 'queue_create', pictureId: queryResult.id });
     await discordLogger(
       'Submission processed',
       `[Submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${queryResult.preview_uuid}) has been processed and has entered the queue`,

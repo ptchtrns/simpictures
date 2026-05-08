@@ -7,7 +7,7 @@ import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import sendNotification from '@/lib/services/notificationService';
 import discordLogger from '@/lib/services/discordLogger';
-import axios from 'axios';
+import { sendDiscordMessage } from '@/lib/services/discordSqs';
 import {
   createErrorResponse,
   createResponse,
@@ -436,41 +436,8 @@ export default async function submission(payload: SubmissionPayload) {
       ],
     );
 
-    // Accept submission in discord queue channel
-    await axios
-      .patch(
-        `${process.env.DISCORD_SERVICE_BASE_URL}/discord/queue?id=${picture}&status=accepted`,
-        null,
-        {
-          headers: {
-            'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
-          },
-        },
-      )
-      .then((response) => {
-        console.log('Success:', response.data);
-      })
-      .catch((error) => {
-        console.error('Error:', error);
-      });
-
-    // Add picture to discord feed
-    await axios
-      .post(
-        `${process.env.DISCORD_SERVICE_BASE_URL}/discord/feed?id=${picture}`,
-        null,
-        {
-          headers: {
-            'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
-          },
-        },
-      )
-      .then((response) => {
-        console.log('Success:', response.data);
-      })
-      .catch((error) => {
-        console.error('Error:', error);
-      });
+    await sendDiscordMessage({ type: 'queue_update', pictureId: picture, status: 'accepted' });
+    await sendDiscordMessage({ type: 'feed', pictureId: picture });
 
     return createResponse();
   }
@@ -510,23 +477,7 @@ export default async function submission(payload: SubmissionPayload) {
       [rejectionReason, picture, user?.id],
     );
 
-    // Reject submission in discord queue channel
-    await axios
-      .patch(
-        `${process.env.DISCORD_SERVICE_BASE_URL}/discord/queue?id=${picture}&status=rejected`,
-        null,
-        {
-          headers: {
-            'X-API-KEY': process.env.DISCORD_SERVICE_KEY,
-          },
-        },
-      )
-      .then((response) => {
-        console.log('Success:', response.data);
-      })
-      .catch((error) => {
-        console.error('Error:', error);
-      });
+    await sendDiscordMessage({ type: 'queue_update', pictureId: picture, status: 'rejected' });
 
     return createResponse();
   }
