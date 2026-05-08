@@ -35,7 +35,7 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
 
     case 'feed': {
       const picture = await getPictureDetails(body.pictureId);
-      if (!picture) throw new Error(`Picture not found: ${body.pictureId}`);
+      if (!picture) return;
       const embed = new EmbedBuilder()
         .setTitle(picture.title)
         .setDescription(picture.description || null)
@@ -58,7 +58,7 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
 
     case 'queue_create': {
       const picture = await getPictureDetails(body.pictureId);
-      if (!picture) throw new Error(`Picture not found: ${body.pictureId}`);
+      if (!picture) return;
       const embed = new EmbedBuilder()
         .setTitle(picture.title)
         .setDescription(picture.description || null)
@@ -82,10 +82,7 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
 
     case 'queue_update': {
       const picture = await getPictureDetails(body.pictureId);
-      if (!picture?.discordMessageId)
-        throw new Error(
-          `Picture or Discord message not found: ${body.pictureId}`,
-        );
+      if (!picture || !picture.discordMessageId) return;
       const moderatorName = picture.moderatorUsername ?? 'Unknown';
       let color: number;
       let footerText: string;
