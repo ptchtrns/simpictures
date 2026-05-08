@@ -142,10 +142,10 @@ export async function POST(request: NextRequest) {
         `pnpm -- --filter image-process invoke --key avatars/v2/${pfpPresignData.uuid}.jpg`,
       );
 
-      await s3Delete('simpictures-pfp', `${user.banner}.jpg`);
-      await s3Delete('simpictures-processed', `avatars/v2/${user.banner}.jpg`);
-      await s3Delete('simpictures-cdn', `avatars/v2/${user.banner}/full.jpg`);
-      await s3Delete('simpictures-cdn', `avatars/v2/${user.banner}/small.webp`);
+      await s3Delete('simpictures-pfp', `${user.pfp}.jpg`);
+      await s3Delete('simpictures-processed', `avatars/v2/${user.pfp}.jpg`);
+      await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/full.jpg`);
+      await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/small.webp`);
       await pool.query(
         `UPDATE users SET pfp = null, pfp_preview_hash = null WHERE id = $1`,
         [user.id],
@@ -158,10 +158,10 @@ export async function POST(request: NextRequest) {
     }
 
     if (removePfp) {
-      await s3Delete('simpictures-pfp', `${user.banner}.jpg`);
-      await s3Delete('simpictures-processed', `avatars/v2/${user.banner}.jpg`);
-      await s3Delete('simpictures-cdn', `avatars/v2/${user.banner}/full.jpg`);
-      await s3Delete('simpictures-cdn', `avatars/v2/${user.banner}/small.webp`);
+      await s3Delete('simpictures-pfp', `${user.pfp}.jpg`);
+      await s3Delete('simpictures-processed', `avatars/v2/${user.pfp}.jpg`);
+      await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/full.jpg`);
+      await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/small.webp`);
       await pool.query(
         `UPDATE users SET pfp = null, pfp_preview_hash = null WHERE id = $1`,
         [user.id],
