@@ -17,6 +17,7 @@ export const config = {
   discord: {
     token: requireEnv('DISCORD_TOKEN'),
     guildId: requireEnv('DISCORD_GUILD_ID'),
+    memberRoleId: requireEnv('DISCORD_MEMBER_ROLE_ID'),
     emojis: {
       simpictures: requireEnv('DISCORD_EMOJI_SIMPICTURES'),
     },

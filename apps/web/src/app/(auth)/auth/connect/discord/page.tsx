@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
+import { sendDiscordMessage } from '@/lib/services/discordSqs';
 
 interface PageProps {
   searchParams: Promise<{ code?: string; error?: string }>;
@@ -56,6 +57,8 @@ export default async function DiscordConnectPage({ searchParams }: PageProps) {
        DO UPDATE SET provider_user_id = EXCLUDED.provider_user_id, username = EXCLUDED.username`,
       [user.id, id, username],
     );
+
+    await sendDiscordMessage({ type: 'discord_connect', discordUserId: id });
   } catch (err) {
     errorMessage =
       err instanceof Error

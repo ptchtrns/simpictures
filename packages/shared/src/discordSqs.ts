@@ -27,9 +27,21 @@ export type DiscordSqsQueueDeleteMessage = {
   pictureId: number;
 };
 
+export type DiscordSqsDiscordConnectMessage = {
+  type: 'discord_connect';
+  discordUserId: string;
+};
+
+export type DiscordSqsDiscordDisconnectMessage = {
+  type: 'discord_disconnect';
+  discordUserId: string;
+};
+
 export type DiscordSqsMessage =
   | DiscordSqsLogMessage
   | DiscordSqsFeedMessage
   | DiscordSqsQueueCreateMessage
   | DiscordSqsQueueUpdateMessage
-  | DiscordSqsQueueDeleteMessage;
+  | DiscordSqsQueueDeleteMessage
+  | DiscordSqsDiscordConnectMessage
+  | DiscordSqsDiscordDisconnectMessage;

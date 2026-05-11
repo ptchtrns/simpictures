@@ -1,15 +1,15 @@
 export const locationTypes = [
   {
     value: 'ramp',
-    label: 'On ramp in',
+    label: 'On the ramp at',
   },
   {
     value: 'pushback',
-    label: 'Pushing back in',
+    label: 'Pushing back at',
   },
   {
     value: 'taxi',
-    label: 'Taxiing in',
+    label: 'Taxiing at',
   },
   {
     value: 'takeOff',
@@ -17,15 +17,15 @@ export const locationTypes = [
   },
   {
     value: 'landing',
-    label: 'Landing into',
+    label: 'Landing at',
   },
   {
     value: 'goAround',
-    label: 'Going around in',
+    label: 'Going around at',
   },
   {
     value: 'approach',
-    label: 'Approaching into',
+    label: 'On approach to',
   },
   {
     value: 'climb',

@@ -1,6 +1,7 @@
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
+import { sendDiscordMessage } from '@/lib/services/discordSqs';
 
 export async function DELETE(
   _req: NextRequest,
@@ -13,10 +14,17 @@ export async function DELETE(
 
     const { provider } = await params;
 
-    await pool.query(
-      'DELETE FROM user_connections WHERE user_id = $1 AND provider = $2',
+    const existing = await pool.query<{ provider_user_id: string }>(
+      'DELETE FROM user_connections WHERE user_id = $1 AND provider = $2 RETURNING provider_user_id::text',
       [user.id, provider],
     );
+
+    if (provider === 'discord' && existing.rows[0]?.provider_user_id) {
+      await sendDiscordMessage({
+        type: 'discord_disconnect',
+        discordUserId: existing.rows[0].provider_user_id,
+      });
+    }
 
     return new NextResponse(null, { status: 204 });
   } catch (error) {

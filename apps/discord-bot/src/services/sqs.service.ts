@@ -135,6 +135,16 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
       );
       break;
     }
+
+    case 'discord_connect': {
+      await discordBot.addMemberRole(body.discordUserId);
+      break;
+    }
+
+    case 'discord_disconnect': {
+      await discordBot.removeMemberRole(body.discordUserId);
+      break;
+    }
   }
 }
 

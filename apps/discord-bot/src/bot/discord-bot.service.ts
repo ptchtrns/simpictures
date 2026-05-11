@@ -5,25 +5,39 @@ import {
   TextChannel,
   REST,
   Routes,
+  DiscordAPIError,
   SlashCommandBuilder,
   ChatInputCommandInteraction,
   ButtonBuilder,
   ButtonStyle,
   ActionRowBuilder,
   MessageFlags,
+  parseEmoji,
 } from 'discord.js';
 import { config } from '../config';
+import { getConnectedUsername } from '../services/member.service';
 
 class DiscordBotService {
   private client: Client;
 
   constructor() {
     this.client = new Client({
-      intents: [GatewayIntentBits.Guilds],
+      intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
     });
 
     this.client.once('clientReady', () => {
       console.log(`Bot is connected as ${this.client.user?.tag}`);
+    });
+
+    this.client.on('guildMemberAdd', async (member) => {
+      if (member.guild.id !== config.discord.guildId) return;
+      const username = await getConnectedUsername(member.user.id);
+      if (username) {
+        await member.roles
+          .add(config.discord.memberRoleId)
+          .catch(console.error);
+        await member.setNickname(username).catch(console.error);
+      }
     });
 
     this.client.on('interactionCreate', async (interaction) => {
@@ -54,9 +68,7 @@ class DiscordBotService {
     }
 
     const embed = new EmbedBuilder()
-      .setTitle(
-        `${config.discord.emojis.simpictures} Welcome! One last step before you can chat.`,
-      )
+      .setTitle('Welcome! One last step before you can chat.')
       .setDescription(
         'Connect your account to verify your membership and gain access to all channels.',
       );
@@ -70,6 +82,7 @@ class DiscordBotService {
 
     const button = new ButtonBuilder()
       .setLabel('Verify')
+      .setEmoji(parseEmoji(config.discord.emojis.simpictures)!)
       .setURL(`https://discord.com/oauth2/authorize?${params}`)
       .setStyle(ButtonStyle.Link);
 
@@ -115,6 +128,51 @@ class DiscordBotService {
       { body: commands },
     );
     console.log('Slash commands registered');
+  }
+
+  async addMemberRole(discordUserId: string): Promise<void> {
+    try {
+      await this.client.rest.put(
+        Routes.guildMemberRole(
+          config.discord.guildId,
+          discordUserId,
+          config.discord.memberRoleId,
+        ),
+      );
+      const username = await getConnectedUsername(discordUserId);
+      if (username) {
+        await this.client.rest.patch(
+          Routes.guildMember(config.discord.guildId, discordUserId),
+          {
+            body: { nick: username },
+          },
+        );
+      }
+    } catch (err) {
+      console.error(`Failed to add member role to ${discordUserId}:`, err);
+    }
+  }
+
+  async removeMemberRole(discordUserId: string): Promise<void> {
+    try {
+      await this.client.rest.delete(
+        Routes.guildMemberRole(
+          config.discord.guildId,
+          discordUserId,
+          config.discord.memberRoleId,
+        ),
+      );
+      await this.client.rest.patch(
+        Routes.guildMember(config.discord.guildId, discordUserId),
+        {
+          body: { nick: null },
+        },
+      );
+    } catch (err) {
+      // 10007 = Unknown Member: user is not in the server, nothing to do
+      if (err instanceof DiscordAPIError && err.code === 10007) return;
+      console.error(`Failed to remove member role from ${discordUserId}:`, err);
+    }
   }
 
   async stop(): Promise<void> {
