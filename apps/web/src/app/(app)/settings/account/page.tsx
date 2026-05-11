@@ -9,16 +9,21 @@ import BlockElement from '@/components/common/BlockElement';
 import Sessions from '@/components/feature/settings/account/Sessions';
 import FormGroup from '@/components/common/FormGroup';
 import Connections from '@/components/feature/settings/account/Connections';
+import { UserConnection } from '@/app/types/data/userConnection';
 
 export default async function Page() {
   const user = await getSessionUser();
   if (!user) redirect('/auth/');
-  const userData = (
-    await pool.query(`SELECT sharing, email FROM users WHERE id = $1`, [
-      user.id,
-    ])
-  ).rows[0];
-  if (!userData) redirect('/auth/');
+
+  const [userData, connectionsResult] = await Promise.all([
+    pool.query(`SELECT sharing, email FROM users WHERE id = $1`, [user.id]),
+    pool.query(
+      `SELECT provider, provider_user_id, username, created_at FROM user_connections WHERE user_id = $1`,
+      [user.id],
+    ),
+  ]);
+
+  if (!userData.rows[0]) redirect('/auth/');
 
   return (
     <BlockElement className="p-6 w-full flex flex-col gap-4">
@@ -31,12 +36,12 @@ export default async function Page() {
           placeholder="E-mail"
           id="email"
           name="email"
-          value={userData.email as string}
+          value={userData.rows[0].email as string}
           disabled
         />
       </FormGroup>
       <ChangePassword />
-      <Connections />
+      <Connections connections={connectionsResult.rows as UserConnection[]} />
       <Sessions />
       <Actions />
     </BlockElement>

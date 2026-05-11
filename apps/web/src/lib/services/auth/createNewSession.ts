@@ -29,7 +29,7 @@ export async function createNewSession(userId: number, platform: string) {
       httpOnly: true,
       path: '/',
       secure: true,
-      sameSite: 'strict',
+      sameSite: 'lax',
       expires: new Date(Date.now() + 60 * 60 * 24 * 30 * 1000),
     });
   } catch (error) {
