@@ -3,6 +3,14 @@ import {
   GatewayIntentBits,
   EmbedBuilder,
   TextChannel,
+  REST,
+  Routes,
+  SlashCommandBuilder,
+  ChatInputCommandInteraction,
+  ButtonBuilder,
+  ButtonStyle,
+  ActionRowBuilder,
+  MessageFlags,
 } from 'discord.js';
 import { config } from '../config';
 
@@ -17,6 +25,62 @@ class DiscordBotService {
     this.client.once('clientReady', () => {
       console.log(`Bot is connected as ${this.client.user?.tag}`);
     });
+
+    this.client.on('interactionCreate', async (interaction) => {
+      if (!interaction.isChatInputCommand()) return;
+      if (interaction.commandName === 'init') {
+        await this.handleInitCommand(interaction);
+      }
+    });
+  }
+
+  private async handleInitCommand(
+    interaction: ChatInputCommandInteraction,
+  ): Promise<void> {
+    if (!interaction.guild) {
+      await interaction.reply({
+        content: 'This command can only be used in a server.',
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
+    if (interaction.user.id !== interaction.guild.ownerId) {
+      await interaction.reply({
+        content: 'Only the server owner can use this command.',
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
+    const embed = new EmbedBuilder()
+      .setTitle(
+        `${config.discord.emojis.simpictures} Welcome! One last step before you can chat.`,
+      )
+      .setDescription(
+        'Connect your account to verify your membership and gain access to all channels.',
+      );
+
+    const params = new URLSearchParams({
+      client_id: this.client.user!.id,
+      redirect_uri: `${config.websiteBaseUrl}/auth/connect/discord`,
+      response_type: 'code',
+      scope: 'identify',
+    });
+
+    const button = new ButtonBuilder()
+      .setLabel('Verify')
+      .setURL(`https://discord.com/oauth2/authorize?${params}`)
+      .setStyle(ButtonStyle.Link);
+
+    const row = new ActionRowBuilder<ButtonBuilder>().addComponents(button);
+
+    const channel = await this.getTextChannel(config.discord.channels.init);
+    await channel.send({ embeds: [embed], components: [row] });
+    await interaction.reply({
+      content: 'Done.',
+      flags: MessageFlags.Ephemeral,
+    });
   }
 
   async start(): Promise<void> {
@@ -25,6 +89,32 @@ class DiscordBotService {
       if (this.client.isReady()) return resolve();
       this.client.once('clientReady', () => resolve());
     });
+
+    await this.registerCommands();
+  }
+
+  private async registerCommands(): Promise<void> {
+    const commands = [
+      new SlashCommandBuilder()
+        .setName('init')
+        .setDescription(
+          'Send the account connection message (server owner only)',
+        )
+        .toJSON(),
+    ];
+
+    const rest = new REST().setToken(config.discord.token);
+    await rest.put(Routes.applicationCommands(this.client.user!.id), {
+      body: [],
+    });
+    await rest.put(
+      Routes.applicationGuildCommands(
+        this.client.user!.id,
+        config.discord.guildId,
+      ),
+      { body: commands },
+    );
+    console.log('Slash commands registered');
   }
 
   async stop(): Promise<void> {

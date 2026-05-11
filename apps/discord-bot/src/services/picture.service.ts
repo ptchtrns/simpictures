@@ -4,8 +4,7 @@ import {
   generatePfpUrl,
   generatePictureUrl,
 } from '@simpictures/shared';
-
-const SITE_BASE = 'https://simpictures.com';
+import { config } from '../config';
 
 interface PictureRow {
   id: number;
@@ -91,10 +90,10 @@ export async function getPictureDetails(
     ),
     accentColor: row.accent_color,
     submittedAt: row.created_at,
-    previewUrl: `${SITE_BASE}/picture/preview/${row.preview_uuid}`,
-    pictureUrl: `${SITE_BASE}/picture/${row.id}`,
+    previewUrl: `${config.websiteBaseUrl}/picture/preview/${row.preview_uuid}`,
+    pictureUrl: `${config.websiteBaseUrl}/picture/${row.id}`,
     authorUsername: row.username,
-    authorUrl: `${SITE_BASE}/member/${row.username}`,
+    authorUrl: `${config.websiteBaseUrl}/member/${row.username}`,
     authorPfp: generatePfpUrl(
       row.pfp,
       Number(row.pfp_storage_version) as 1 | 2,

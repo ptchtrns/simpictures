@@ -16,10 +16,16 @@ export const config = {
   },
   discord: {
     token: requireEnv('DISCORD_TOKEN'),
+    guildId: requireEnv('DISCORD_GUILD_ID'),
+    emojis: {
+      simpictures: requireEnv('DISCORD_EMOJI_SIMPICTURES'),
+    },
     channels: {
       queue: requireEnv('DISCORD_QUEUE_CHANNEL_ID'),
       logs: requireEnv('DISCORD_LOGS_CHANNEL_ID'),
       feed: requireEnv('DISCORD_FEED_CHANNEL_ID'),
+      init: requireEnv('DISCORD_VERIFY_CHANNEL_ID'),
     },
   },
+  websiteBaseUrl: requireEnv('WEBSITE_BASE_URL'),
 } as const;
