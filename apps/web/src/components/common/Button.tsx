@@ -8,7 +8,7 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { twMerge } from 'tailwind-merge';
 import clsx from 'clsx';
 
-const variantClasses: Record<'neutral' | 'blue' | 'green' | 'red', string> = {
+const variantClasses: Record<'neutral' | 'blue' | 'green' | 'red' | 'discord', string> = {
   neutral: 'bg-sp-gray-600 text-sp-gray-200 hover:bg-sp-gray-500 rounded-xl', // base neutral style
   blue: `
     bg-sp-blue-400 text-white
@@ -29,6 +29,13 @@ const variantClasses: Record<'neutral' | 'blue' | 'green' | 'red', string> = {
     hover:bg-sp-red-400
     active:bg-sp-red-400
     has-[:disabled]:bg-sp-red-400
+    rounded-xl
+  `,
+  discord: `
+    bg-sp-discord-400 text-white
+    hover:bg-sp-discord-500
+    active:bg-sp-discord-500
+    has-[:disabled]:bg-sp-discord-300
     rounded-xl
   `,
 };
@@ -57,7 +64,7 @@ export function Button({
   href?: string;
   text: string;
   className?: string;
-  variant?: 'neutral' | 'blue' | 'green' | 'red';
+  variant?: 'neutral' | 'blue' | 'green' | 'red' | 'discord';
   size?: 'normal' | 'small';
   disabled?: boolean;
   submit?: boolean;

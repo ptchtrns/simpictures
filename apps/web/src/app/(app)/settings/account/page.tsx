@@ -8,6 +8,7 @@ import pool from '@/lib/db/pool';
 import BlockElement from '@/components/common/BlockElement';
 import Sessions from '@/components/feature/settings/account/Sessions';
 import FormGroup from '@/components/common/FormGroup';
+import Connections from '@/components/feature/settings/account/Connections';
 
 export default async function Page() {
   const user = await getSessionUser();
@@ -22,7 +23,7 @@ export default async function Page() {
   return (
     <BlockElement className="p-6 w-full flex flex-col gap-4">
       <h2 className="text-xl font-bold">Account</h2>
-      <FormGroup title="E-mail" className='p-4'>
+      <FormGroup title="E-mail" className="p-4">
         <Input
           label="Your e-mail"
           icon={faEnvelope}
@@ -35,6 +36,7 @@ export default async function Page() {
         />
       </FormGroup>
       <ChangePassword />
+      <Connections />
       <Sessions />
       <Actions />
     </BlockElement>
