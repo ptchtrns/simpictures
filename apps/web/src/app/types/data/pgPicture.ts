@@ -58,6 +58,7 @@ export interface pgFullPicture {
   moderator_pfp: string | null;
   moderator_pfp_preview_hash: string | null;
   moderator_pfp_storage_version: 1 | 2;
+  discord_queue_thread_url: string | null;
   notes: string | undefined;
   user_sharing: string | undefined;
   accent_color: string;

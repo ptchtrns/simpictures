@@ -299,6 +299,11 @@ export default function SubmissionPictureCard({
     loadAddonsOptions,
   } = useAsyncSelectLoaders(data?.flightsim_id);
 
+  function openDiscordThread(url: string) {
+    const deepLink = url.replace('https://', 'discord://');
+    window.location.href = deepLink;
+  }
+
   return (
     <>
       <PictureAttributionModal
@@ -366,17 +371,19 @@ export default function SubmissionPictureCard({
           <div className="p-6">
             <div className="flex flex-col flex-1 gap-4">
               <div className="flex flex-row w-full justify-end gap-4">
-                <Link
-                  className="flex items-center cursor-pointer group gap-1"
-                  href="https://google.com"
-                  target="_blank"
-                  rel="noreferrer noopener"
-                >
-                  <RoundedButton icon={faMessage} />
-                  <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                    Discussion
-                  </span>
-                </Link>
+                {data.discord_queue_thread_url && (
+                  <div
+                    className="flex items-center cursor-pointer group gap-1"
+                    onClick={() =>
+                      openDiscordThread(data.discord_queue_thread_url as string)
+                    }
+                  >
+                    <RoundedButton icon={faMessage} />
+                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                      Discussion
+                    </span>
+                  </div>
+                )}
                 <div
                   className="flex items-center cursor-pointer group gap-1"
                   onClick={() => {

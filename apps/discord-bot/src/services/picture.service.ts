@@ -115,3 +115,13 @@ export async function updateDiscordQueueMessageId(
     [messageId, pictureId],
   );
 }
+
+export async function updateDiscordQueueThreadUrl(
+  pictureId: number,
+  threadUrl: string | null,
+): Promise<void> {
+  await db.query(
+    `UPDATE pictures SET discord_queue_thread_url = $1 WHERE id = $2`,
+    [threadUrl, pictureId],
+  );
+}

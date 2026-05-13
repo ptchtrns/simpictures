@@ -88,6 +88,7 @@ export async function getFullPictureData(id: number[]) {
       moderator.pfp AS moderator_pfp,
       moderator.pfp_preview_hash AS moderator_pfp_preview_hash,
       moderator.pfp_storage_version AS moderator_pfp_storage_version,
+      picture.discord_queue_thread_url,
       picture.notes
     `;
   }

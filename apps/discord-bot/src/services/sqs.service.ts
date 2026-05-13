@@ -10,6 +10,7 @@ import { discordBot } from '../bot/discord-bot.service';
 import {
   getPictureDetails,
   updateDiscordQueueMessageId,
+  updateDiscordQueueThreadUrl,
 } from './picture.service';
 import { hexToColor } from '../helpers/color.helper';
 
@@ -87,6 +88,8 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
           threadId,
           'Please keep discussions about the submission in this thread.',
         );
+        const threadUrl = `https://discord.com/channels/${config.discord.guildId}/${threadId}`;
+        await updateDiscordQueueThreadUrl(body.pictureId, threadUrl);
       }
       break;
     }
