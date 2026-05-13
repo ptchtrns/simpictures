@@ -77,6 +77,11 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
         embed,
       );
       await updateDiscordQueueMessageId(body.pictureId, messageId);
+      await discordBot.createThread(
+        config.discord.channels.queue,
+        messageId,
+        picture.title,
+      );
       break;
     }
 

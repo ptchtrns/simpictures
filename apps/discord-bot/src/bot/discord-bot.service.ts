@@ -220,6 +220,20 @@ class DiscordBotService {
       return false;
     }
   }
+
+  async createThread(
+    channelId: string,
+    messageId: string,
+    name: string,
+  ): Promise<void> {
+    try {
+      const channel = await this.getTextChannel(channelId);
+      const message = await channel.messages.fetch(messageId);
+      await message.startThread({ name });
+    } catch (err) {
+      console.error(`Failed to create thread on message ${messageId}:`, err);
+    }
+  }
 }
 
 export const discordBot = new DiscordBotService();
