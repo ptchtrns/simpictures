@@ -42,6 +42,7 @@ import {
 } from 'react-hook-form';
 import { getRatioInfo, RatioString } from '@simpictures/shared';
 import UploadPart from './Upload';
+import WelcomeModal from './WelcomeModal';
 
 const RATIOS: RatioString[] = ['3/2', '16/10', '16/9'];
 
@@ -149,6 +150,9 @@ export default function UploadForm() {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [current, setCurrent] = useState<number>(0);
   const [limit, setLimit] = useState<number>(0);
+  const [hasAcceptedPicture, setHasAcceptedPicture] = useState<boolean | null>(
+    null,
+  );
   const [zoom, setZoom] = useState<number>(1);
   const [crop, setCrop] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
@@ -157,6 +161,7 @@ export default function UploadForm() {
       const { data: result } = await axios.get('/api/v1/pictures/upload-limit');
       setCurrent(result.current);
       setLimit(result.limit);
+      setHasAcceptedPicture(result.hasAcceptedPicture);
     };
 
     fetch();
@@ -206,8 +211,8 @@ export default function UploadForm() {
       departure: data.departure ? Number(data.departure.value) : undefined,
       arrival: data.arrival ? Number(data.arrival.value) : undefined,
       // Custom airline values are kept as strings; known airlines use their numeric ID
-      airline: data.airline?.value.startsWith('Custom: ')
-        ? data.airline.value
+      airline: String(data.airline?.value).startsWith('Custom: ')
+        ? data.airline!.value
         : data.airline
           ? Number(data.airline?.value)
           : undefined,
@@ -490,6 +495,7 @@ export default function UploadForm() {
           )}
         </form>
       </BlockElement>
+      {hasAcceptedPicture === false && <WelcomeModal />}
     </UploadContext.Provider>
   );
 }

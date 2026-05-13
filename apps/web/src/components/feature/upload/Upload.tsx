@@ -186,6 +186,7 @@ export default function UploadPart() {
           />
         </div>
       </div>
+
     </div>
   );
 }
