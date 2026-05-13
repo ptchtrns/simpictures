@@ -48,6 +48,8 @@ import { pgFullPicture } from '@/app/types/data/pgPicture';
 import PictureAttributionModal from './PictureAttributionModal';
 import { useAsyncSelectLoaders } from '@/hooks/useAsyncSelectLoaders';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import StyledCheckbox from '@/components/common/Checkbox';
+import { faMessage } from '@fortawesome/free-regular-svg-icons';
 
 type SubmissionFormInputs = {
   picture: number;
@@ -177,6 +179,7 @@ export default function SubmissionPictureCard({
 
   const [fullscreen, setFullscreen] = useState(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
+  const [showGrid, setShowGrid] = useState(false);
 
   const locationType = useWatch({
     control,
@@ -324,9 +327,9 @@ export default function SubmissionPictureCard({
             size="full"
             previewHash={data.preview_hash}
             onClick={() => setFullscreen(true)}
+            showGrid={showGrid}
             noRounded
           />
-          <input type="hidden" name="pictureId" value={data.id} />
           <div className="px-6 pt-6">
             <div className="flex flex-col sm:flex-row">
               <Link
@@ -363,6 +366,17 @@ export default function SubmissionPictureCard({
           <div className="p-6">
             <div className="flex flex-col flex-1 gap-4">
               <div className="flex flex-row w-full justify-end gap-4">
+                <Link
+                  className="flex items-center cursor-pointer group gap-1"
+                  href="https://google.com"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  <RoundedButton icon={faMessage} />
+                  <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                    Discussion
+                  </span>
+                </Link>
                 <div
                   className="flex items-center cursor-pointer group gap-1"
                   onClick={() => {
@@ -385,6 +399,15 @@ export default function SubmissionPictureCard({
                     Share
                   </span>
                 </div>
+              </div>
+              <div>
+                <StyledCheckbox
+                  id="grid"
+                  checked={showGrid}
+                  onChange={(e) => setShowGrid(e.target.checked)}
+                >
+                  Show grid
+                </StyledCheckbox>
               </div>
               <span className="font-bold">{data.flightsim_name}</span>
               <Textarea

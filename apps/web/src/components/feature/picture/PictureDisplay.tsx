@@ -22,6 +22,7 @@ export default function PictureDisplay({
   onClick,
   onDoubleClick,
   showHeart = false,
+  showGrid = false,
   className,
 }: {
   image: string;
@@ -37,6 +38,7 @@ export default function PictureDisplay({
   onClick?: (e: MouseEvent | TouchEvent) => void;
   onDoubleClick?: (e: MouseEvent | TouchEvent) => void;
   showHeart?: boolean;
+  showGrid?: boolean;
   className?: string;
 }) {
   const src = generatePictureUrl(storageVersion, image, size);
@@ -66,6 +68,52 @@ export default function PictureDisplay({
           className="absolute top-1/2 left-1/2 text-7xl md:text-9xl z-10 text-sp-red-400 animate-heart"
           style={{ filter: 'drop-shadow(0 0 16px rgba(255, 255, 255, 0.1))' }}
         />
+      )}
+      {showGrid && (
+        <div className="absolute inset-0 z-10 pointer-events-none">
+          <div
+            className="absolute top-0 bottom-0 w-px bg-white/40"
+            style={{ left: '33.333%' }}
+          />
+          <div
+            className="absolute top-0 bottom-0 w-px bg-white/40"
+            style={{ left: '66.666%' }}
+          />
+          <div
+            className="absolute left-0 right-0 h-px bg-white/40"
+            style={{ top: '33.333%' }}
+          />
+          <div
+            className="absolute left-0 right-0 h-px bg-white/40"
+            style={{ top: '66.666%' }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              height: '1px',
+              backgroundColor: 'rgba(255, 255, 255, 0.5)',
+              zIndex: 10,
+              pointerEvents: 'none',
+              width: `33.3%`,
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translateY(-50%)',
+              width: '1px',
+              backgroundColor: 'rgba(255, 255, 255, 0.5)',
+              zIndex: 10,
+              pointerEvents: 'none',
+              height: `33.3%`,
+            }}
+          />
+        </div>
       )}
       <Image
         src={isProcessing ? colorPlaceholder(aspectRatio) : src}

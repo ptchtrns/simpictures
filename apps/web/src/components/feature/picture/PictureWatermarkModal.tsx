@@ -19,11 +19,13 @@ import {
   CSSProperties,
   Dispatch,
   SetStateAction,
+  SyntheticEvent,
+  useCallback,
   useEffect,
   useRef,
   useState,
 } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Rnd } from 'react-rnd';
 import axios from 'axios';
 import Watermark from './Watermark';
@@ -61,27 +63,27 @@ const PictureWatermarkModal = ({
     control,
     handleSubmit,
     setValue,
-    watch,
     reset,
     formState: { isSubmitting },
   } = useForm<FormValues>({
     defaultValues: { variant: 'white', opacity: 80 },
   });
 
-  const variant = watch('variant');
-  const opacity = watch('opacity');
+  const variant = useWatch({ control, name: 'variant' });
+  const opacity = useWatch({ control, name: 'opacity' });
 
   const [box, setBox] = useState<Box | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const handleClose = () => {
+    setBox(null);
+    setSubmitError(null);
+    reset();
+  };
+
   useEffect(() => {
-    if (!isOpen) {
-      setBox(null);
-      setSubmitError(null);
-      reset();
-      return;
-    }
+    if (!isOpen) return;
 
     const init = () => {
       const el = containerRef.current;
@@ -102,50 +104,38 @@ const PictureWatermarkModal = ({
     };
 
     requestAnimationFrame(init);
-  }, [isOpen, reset]);
+  }, [isOpen]);
 
-  const applyScaleToBox = (newScale: number) => {
-    const el = containerRef.current;
-    if (!el || !box) return;
-    const { width, height } = el.getBoundingClientRect();
-    const cx = box.x + box.width / 2;
-    const cy = box.y + box.height / 2;
-    const w = (newScale / 100) * width;
-    const h = w / WATERMARK_ASPECT;
-    setBox({
-      x: Math.max(0, Math.min(width - w, cx - w / 2)),
-      y: Math.max(0, Math.min(height - h, cy - h / 2)),
-      width: w,
-      height: h,
-    });
-  };
+  const handleFormSubmit = useCallback(
+    (e: SyntheticEvent) =>
+      handleSubmit(async (formData: FormValues) => {
+        const el = containerRef.current;
+        if (!el || !box) return;
+        setSubmitError(null);
 
-  const onSubmit = async (formData: FormValues) => {
-    const el = containerRef.current;
-    if (!el || !box) return;
-    setSubmitError(null);
+        const { width, height } = el.getBoundingClientRect();
+        const config: WatermarkConfig = {
+          x: ((box.x + box.width / 2) / width) * 100,
+          y: ((box.y + box.height / 2) / height) * 100,
+          scale: (box.width / width) * 100,
+          opacity: formData.opacity,
+          variant: formData.variant,
+        };
 
-    const { width, height } = el.getBoundingClientRect();
-    const config: WatermarkConfig = {
-      x: ((box.x + box.width / 2) / width) * 100,
-      y: ((box.y + box.height / 2) / height) * 100,
-      scale: (box.width / width) * 100,
-      opacity: formData.opacity,
-      variant: formData.variant,
-    };
-
-    try {
-      await axios.post(`/api/v1/pictures/${data.id}/watermark`, config);
-      onApply?.(config);
-      setIsOpen(false);
-    } catch (error) {
-      setSubmitError(
-        axios.isAxiosError(error)
-          ? (error.response?.data?.message ?? 'Failed to apply watermark.')
-          : 'Unexpected error.',
-      );
-    }
-  };
+        try {
+          await axios.post(`/api/v1/pictures/${data.id}/watermark`, config);
+          onApply?.(config);
+          setIsOpen(false);
+        } catch (error) {
+          setSubmitError(
+            axios.isAxiosError(error)
+              ? (error.response?.data?.message ?? 'Failed to apply watermark.')
+              : 'Unexpected error.',
+          );
+        }
+      })(e),
+    [box, data.id, handleSubmit, onApply, setIsOpen],
+  );
 
   const imageUrl = generatePictureUrl(data.storage_version, data.image, 'full');
 
@@ -155,10 +145,11 @@ const PictureWatermarkModal = ({
       setIsOpen={setIsOpen}
       closeOnOutsideClick={false}
       withCloseButton
+      onClose={handleClose}
     >
       <h2 className="text-lg font-bold mb-4">Place Watermark</h2>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleFormSubmit}>
         {/* Canvas */}
         <div
           className="relative w-full"

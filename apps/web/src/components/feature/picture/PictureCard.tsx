@@ -16,6 +16,7 @@ import {
   faMedal,
   faXmark,
   faStamp,
+  faStar,
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 
@@ -50,6 +51,7 @@ import WarningBlock from '@/components/common/WarningBlock';
 import PictureAttributionModal from './PictureAttributionModal';
 import PictureLikesModal from './PictureLikesModal';
 import PictureHighlightModal from './PictureHighlightModal';
+import PictureSubmitHighlightModal from './PictureSubmitHighlightModal';
 import PictureWatermarkModal from './PictureWatermarkModal';
 import { Button } from '@/components/common/Button';
 
@@ -100,6 +102,8 @@ export default function PictureCard({
 
   const [isHighlighted, setIsHighlighted] = useState(data.is_highlighted);
   const [highlightModal, setHighlightModal] = useState<boolean>(false);
+  const [submitHighlightModal, setSubmitHighlightModal] =
+    useState<boolean>(false);
   const [watermarkModal, setWatermarkModal] = useState<boolean>(false);
 
   const menuButtonRef = useRef(null);
@@ -119,6 +123,11 @@ export default function PictureCard({
         isOpen={highlightModal}
         setIsOpen={setHighlightModal}
         setIsHighlighted={setIsHighlighted}
+        data={data}
+      />
+      <PictureSubmitHighlightModal
+        isOpen={submitHighlightModal}
+        setIsOpen={setSubmitHighlightModal}
         data={data}
       />
       <PictureWatermarkModal
@@ -281,13 +290,22 @@ export default function PictureCard({
                       {data.is_published &&
                         user?.status === 'moderator' &&
                         !isHighlighted && (
-                          <StyledDropdownMenuButtonOption
-                            showMenu={dropDownMenu}
-                            setShowMenu={setDropDownMenu}
-                            icon={faMedal}
-                            text="Highlight"
-                            onClick={() => setHighlightModal(true)} // Open the confirmation modal
-                          />
+                          <>
+                            <StyledDropdownMenuButtonOption
+                              showMenu={dropDownMenu}
+                              setShowMenu={setDropDownMenu}
+                              icon={faStar}
+                              text="Submit highlight"
+                              onClick={() => setSubmitHighlightModal(true)}
+                            />
+                            <StyledDropdownMenuButtonOption
+                              showMenu={dropDownMenu}
+                              setShowMenu={setDropDownMenu}
+                              icon={faMedal}
+                              text="Highlight"
+                              onClick={() => setHighlightModal(true)} // Open the confirmation modal
+                            />
+                          </>
                         )}
                       <StyledDropdownMenuButtonOption
                         showMenu={dropDownMenu}

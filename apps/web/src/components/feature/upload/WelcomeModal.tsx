@@ -1,14 +1,18 @@
 'use client';
 
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
-import { useState } from 'react';
 import Modal from '@/components/common/Modal';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { Button } from '@/components/common/Button';
+import { Dispatch, SetStateAction } from 'react';
 
-export default function WelcomeModal() {
-  const [isOpen, setIsOpen] = useState(true);
-
+export default function WelcomeModal({
+  isOpen,
+  setIsOpen,
+}: {
+  isOpen: boolean;
+  setIsOpen: Dispatch<SetStateAction<boolean>>;
+}) {
   return (
     <Modal isOpen={isOpen} setIsOpen={setIsOpen} isNarrow>
       <div className="flex flex-col gap-4">

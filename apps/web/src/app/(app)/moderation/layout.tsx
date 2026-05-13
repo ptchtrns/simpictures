@@ -1,11 +1,8 @@
 'use client';
 
 import {
-  faTicket,
   faListCheck,
   faBook,
-  faDatabase,
-  faPlane,
   faClockRotateLeft,
   faToolbox,
 } from '@fortawesome/free-solid-svg-icons';
@@ -44,30 +41,12 @@ export default function RootLayout({
           isExternal={true}
         />
         <StyledVerticalMenuButtonLink
-          href="https://simpictures.atlassian.net/jira/servicedesk/projects/SPS/queues/custom/1"
-          text="JSM"
-          icon={faTicket}
-          isExternal={true}
-        />
-        <StyledVerticalMenuButtonLink
           href="https://www.notion.so/cf5aa01ccd91468e85533b37fd46f8a4"
           text="Notion"
           icon={faBook}
           isExternal={true}
         />
-        <StyledVerticalMenuButtonLink
-          href="https://supabase.com/dashboard/project/awsmwpnazybodagmclgp/editor"
-          text="Supabase"
-          icon={faDatabase}
-          isExternal={true}
-        />
         <div className="mt-4 mb-2 font-bold">External resources</div>
-        <StyledVerticalMenuButtonLink
-          href="https://www2023.icao.int/publications/doc8643/pages/search.aspx"
-          text="ICAO Database"
-          icon={faPlane}
-          isExternal={true}
-        />
         <StyledVerticalMenuButtonLink
           href="https://www.airfleets.net/flightlog/search.htm"
           text="Airfleets Flightlog"

@@ -12,7 +12,6 @@ import {
   faGear,
   faPlus,
   faHammer,
-  faHome,
   faRightToBracket,
   faBell,
   faMoon,

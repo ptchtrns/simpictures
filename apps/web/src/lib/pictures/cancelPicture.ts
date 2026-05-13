@@ -1,6 +1,5 @@
 import 'server-only';
 
-import { S3Client, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import discordLogger from '@/lib/services/discordLogger';
@@ -51,14 +50,6 @@ export default async function cancelPicture(id: string) {
     ) {
       return false;
     }
-
-    const s3client: S3Client = new S3Client({
-      region: process.env.AWS_REGION,
-      credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-      },
-    });
 
     await s3Delete('simpictures-media', `${picture.image}.jpg`);
     await s3Delete('simpictures-processed', `pictures/v2/${picture.image}.jpg`);

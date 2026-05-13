@@ -10,6 +10,7 @@ import {
   RefObject,
   Activity,
 } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import MetadataPart from './Metadata';
 import {
   faAngleLeft,
@@ -148,24 +149,30 @@ export const UploadContext = createContext<{
 
 export default function UploadForm() {
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [current, setCurrent] = useState<number>(0);
-  const [limit, setLimit] = useState<number>(0);
-  const [hasAcceptedPicture, setHasAcceptedPicture] = useState<boolean | null>(
-    null,
-  );
+  const [welcomeIsOpen, setWelcomeIsOpen] = useState<boolean>(false);
   const [zoom, setZoom] = useState<number>(1);
   const [crop, setCrop] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  useEffect(() => {
-    const fetch = async () => {
-      const { data: result } = await axios.get('/api/v1/pictures/upload-limit');
-      setCurrent(result.current);
-      setLimit(result.limit);
-      setHasAcceptedPicture(result.hasAcceptedPicture);
-    };
+  const { data: uploadLimit } = useQuery({
+    queryKey: ['upload-limit'],
+    queryFn: async () => {
+      const { data } = await axios.get('/api/v1/pictures/upload-limit');
+      return data as {
+        current: number;
+        limit: number;
+        hasAcceptedPicture: boolean;
+      };
+    },
+  });
 
-    fetch();
-  }, []);
+  const current = uploadLimit?.current ?? 0;
+  const limit = uploadLimit?.limit ?? 0;
+
+  useEffect(() => {
+    if (uploadLimit !== undefined) {
+      setWelcomeIsOpen(!uploadLimit.hasAcceptedPicture);
+    }
+  }, [uploadLimit]);
 
   const [acceptedFile, setAcceptedFile] = useState<File | null>(null);
 
@@ -495,7 +502,7 @@ export default function UploadForm() {
           )}
         </form>
       </BlockElement>
-      {hasAcceptedPicture === false && <WelcomeModal />}
+      <WelcomeModal isOpen={welcomeIsOpen} setIsOpen={setWelcomeIsOpen} />
     </UploadContext.Provider>
   );
 }

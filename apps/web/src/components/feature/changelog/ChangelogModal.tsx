@@ -28,11 +28,6 @@ const ChangelogModal = () => {
     setManuallyDismissed(true);
   }, []);
 
-  // Don't render if user hasn't loaded yet
-  if (!user) {
-    return null;
-  }
-
   return (
     <Modal isOpen={isOpen} setIsOpen={handleClose}>
       <Changelog closeModal={handleClose} />
