@@ -68,7 +68,7 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
           iconURL: picture.authorPfp,
           url: picture.authorUrl,
         })
-        .setImage(picture.previewUrl)
+        .setImage(picture.image)
         .setURL(picture.previewUrl)
         .setTimestamp(picture.submittedAt)
         .setFooter({ text: '⏳ Pending' });
