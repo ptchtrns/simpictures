@@ -66,7 +66,7 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
         </MenuViewList>
         <MenuViewContent>{children}</MenuViewContent>
       </MenuViewWrapper>
-      <Modal isOpen={modal} setIsOpen={setModal}>
+      <Modal isOpen={modal} setIsOpen={setModal} isNarrow>
         <h2 className="text-2xl font-bold dark:text-white mb-2">Need help?</h2>
         <p className="dark:text-white">
           <ThemedLink isExternal href="mailto:support@simpictures.com">

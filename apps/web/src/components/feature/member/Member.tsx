@@ -106,7 +106,11 @@ const Member = ({
               {!isHexColor(userObject.banner) && (
                 <Image
                   fill
-                  src={generateBannerUrl(userObject.banner, userObject.banner_storage_version, 'full')}
+                  src={generateBannerUrl(
+                    userObject.banner,
+                    userObject.banner_storage_version,
+                    'full',
+                  )}
                   alt="User's banner"
                   {...(userObject.banner_preview_hash && {
                     placeholder: 'blur',
@@ -124,7 +128,7 @@ const Member = ({
                     userObject.pfp,
                     userObject.pfp_preview_hash,
                     userObject.pfp_storage_version,
-                    'full'
+                    'full',
                   )}
                   fill
                   alt="profile picture"
@@ -247,7 +251,7 @@ const Member = ({
       </BlockElement>
       <MemberTabs />
       <PictureList
-        filter={{ status: 'all', user_id: userObject.id }}
+        filter={{ status: 'published', user_id: userObject.id }}
         originUrl={`/member/${userObject.username}`}
       />
     </>

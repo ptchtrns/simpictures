@@ -31,10 +31,10 @@ const MemberTabs = () => {
       >
         <Tabs className={`mb-2`} gap={6}>
           <Tab
-            active={filter.status === 'all'}
+            active={filter.status === 'published'}
             onClick={() => {
-              if (filter.status === 'all') return;
-              setFilter((prev) => ({ ...prev, status: 'all' }));
+              if (filter.status === 'published') return;
+              setFilter((prev) => ({ ...prev, status: 'published' }));
             }}
           >
             Newest
@@ -47,6 +47,24 @@ const MemberTabs = () => {
             }}
           >
             Highlighted
+          </Tab>
+          <Tab
+            active={filter.status === 'queued'}
+            onClick={() => {
+              if (filter.status === 'queued') return;
+              setFilter((prev) => ({ ...prev, status: 'queued' }));
+            }}
+          >
+            Queued
+          </Tab>
+          <Tab
+            active={filter.status === 'rejected'}
+            onClick={() => {
+              if (filter.status === 'rejected') return;
+              setFilter((prev) => ({ ...prev, status: 'rejected' }));
+            }}
+          >
+            Rejected
           </Tab>
           <div className="grow"></div>
           <Tab

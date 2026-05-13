@@ -19,7 +19,7 @@ const Actions = () => {
     signOutAll();
   }
   return (
-    <FormGroup title='Actions' className='p-4'>
+    <FormGroup title="Actions" className="p-4">
       <button
         className="text-sp-red-400 font-bold block mt-1 text-left"
         onClick={signOutAllWrapper}
@@ -34,7 +34,11 @@ const Actions = () => {
         <FontAwesomeIcon icon={faTrashCan} />
         &nbsp; Delete my account
       </button>
-      <Modal isOpen={deleteAccountModal} setIsOpen={setDeleteAccountModal}>
+      <Modal
+        isOpen={deleteAccountModal}
+        setIsOpen={setDeleteAccountModal}
+        isNarrow
+      >
         <p>To delete account with all of your data, please contact support</p>
         <p className="dark:text-white">
           <ThemedLink isExternal href="mailto:support@simpictures.com">

@@ -7,7 +7,12 @@ export const allowedSorts = {
 } as const;
 export type SortBy = keyof typeof allowedSorts; // "created_at" | "id"
 
-export type PictureStatus = 'published' | 'highlighted' | 'all' | 'queued';
+export type PictureStatus =
+  | 'published'
+  | 'highlighted'
+  | 'all'
+  | 'queued'
+  | 'rejected';
 
 export type PicturesFilter = {
   user_id?: number;
@@ -44,6 +49,12 @@ const getPictureList = async (
         conditions.push("picture.moderation_status = 'queued'");
         break;
       }
+    case 'rejected':
+      if (user && (filter.user_id == user.id || user.status == 'moderator')) {
+        conditions.push('picture.is_published = false');
+        conditions.push("picture.moderation_status = 'rejected'");
+        break;
+      }
     case 'all':
       if (user && (filter.user_id == user.id || user.status == 'moderator')) {
         // No additional conditions needed for 'all' with user privileges
@@ -70,9 +81,9 @@ const getPictureList = async (
         u.pfp,
         picture.created_at,
         picture.aircraft_registration,
-        aircraft.code AS aircraft_code, 
+        aircraft.code AS aircraft_code,
         picture.location_prefix,
-        location.gps_code AS location_airport_icao, 
+        location.gps_code AS location_airport_icao,
         picture.location_string,
         picture.preview_uuid,
         EXISTS (
