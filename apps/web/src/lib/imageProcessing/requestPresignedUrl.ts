@@ -58,7 +58,8 @@ export async function requestPresignedUrl(
   if (
     !process.env.AWS_REGION ||
     !process.env.AWS_ACCESS_KEY_ID ||
-    !process.env.AWS_SECRET_ACCESS_KEY
+    !process.env.AWS_SECRET_ACCESS_KEY ||
+    !process.env.APPLICATION_ENVIRONMENT
   ) {
     throw new Error('Server error');
   }
@@ -118,6 +119,7 @@ export async function requestPresignedUrl(
       'x-amz-meta-image-type': payload.imageType,
       'x-amz-meta-image-key': uuid,
       'x-amz-meta-user-id': user.id.toString(),
+      'x-amz-meta-environment': process.env.APPLICATION_ENVIRONMENT,
     },
     Expires: 120, // Two minutes
   });

@@ -165,6 +165,13 @@ export async function optimize(
     return;
   }
 
+  if (metadata['environment'] !== process.env.APPLICATION_ENVIRONMENT) {
+    console.log(
+      `Skipping ${sourceKey}: environment mismatch (got "${metadata['environment']}", expected "${process.env.APPLICATION_ENVIRONMENT}")`,
+    );
+    return;
+  }
+
   const imageKey = metadata['image-key'];
   const userId = metadata['user-id'];
   const rawImageType = metadata['image-type'];

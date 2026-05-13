@@ -80,9 +80,9 @@ export async function POST(
 
     // TODO: apply watermark to the image using x, y, scale, opacity, variant
     // e.g. enqueue a job or call a processing service here
-    if (process.env.DEVELOPMENT === 'TRUE') {
+    if (process.env.APPLICATION_ENVIRONMENT !== 'prod') {
       console.log(
-        'A watermark is being applied. To invoke image processing lambda function, you can use the following command:',
+        'A watermark is being applied. To manually invoke image processing function, you can use the following command:',
         `pnpm --filter @simpictures/image-process invoke -- --watermark --image ${picture.rows[0].image} --x ${x} --y ${y} --scale ${scale} --opacity ${opacity} --variant ${variant}`,
       );
     } else {

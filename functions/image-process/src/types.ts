@@ -13,6 +13,7 @@ export type S3ObjectMetadata = Record<string, string> & {
   'image-key': string;
   'image-type': string;
   'user-id': string;
+  environment: string;
 };
 
 export type WatermarkPayload = {
