@@ -225,13 +225,26 @@ class DiscordBotService {
     channelId: string,
     messageId: string,
     name: string,
-  ): Promise<void> {
+  ): Promise<string | null> {
     try {
       const channel = await this.getTextChannel(channelId);
       const message = await channel.messages.fetch(messageId);
-      await message.startThread({ name });
+      const thread = await message.startThread({ name });
+      return thread.id;
     } catch (err) {
       console.error(`Failed to create thread on message ${messageId}:`, err);
+      return null;
+    }
+  }
+
+  async sendThreadMessage(threadId: string, content: string): Promise<void> {
+    try {
+      const thread = await this.client.channels.fetch(threadId);
+      if (!thread?.isThread())
+        throw new Error(`Channel ${threadId} is not a thread`);
+      await thread.send(content);
+    } catch (err) {
+      console.error(`Failed to send message to thread ${threadId}:`, err);
     }
   }
 }

@@ -77,11 +77,17 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
         embed,
       );
       await updateDiscordQueueMessageId(body.pictureId, messageId);
-      await discordBot.createThread(
+      const threadId = await discordBot.createThread(
         config.discord.channels.queue,
         messageId,
         picture.title,
       );
+      if (threadId) {
+        await discordBot.sendThreadMessage(
+          threadId,
+          'Please keep discussions about the submission in this thread.',
+        );
+      }
       break;
     }
 
