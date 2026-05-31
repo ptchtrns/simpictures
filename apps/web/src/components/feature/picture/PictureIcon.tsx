@@ -26,12 +26,12 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
         <ImageDisplay
           image={data.image}
           alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.username}`}
-          aspectRatio={data.aspect_ratio}
+          aspectRatio={'16/9'}
           isProcessing={data.moderation_status === 'processing'}
           storageVersion={data.storage_version}
           previewHash={dataURL}
           size="small"
-          className="group-hover:scale-[101%] transition-all duration-400 ease-out"
+          className="group-hover:scale-[101%] transition-all duration-400 ease-out aspect-video"
         />
       </div>
       <div className="flex items-center gap-2 px-3 p-1">
