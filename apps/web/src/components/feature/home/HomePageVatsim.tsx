@@ -146,7 +146,7 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
         {/* event detail modal */}
         <Modal
           isOpen={eventInfoModal}
-          setIsOpen={setEventInfoModal}
+          onClose={() => setEventInfoModal(false)}
           withCloseButton
         >
           {chosenEvent && (

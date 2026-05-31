@@ -29,7 +29,7 @@ const ChangelogModal = () => {
   }, []);
 
   return (
-    <Modal isOpen={isOpen} setIsOpen={handleClose}>
+    <Modal isOpen={isOpen} onClose={handleClose}>
       <Changelog closeModal={handleClose} />
       <Button
         text="Awesome!"

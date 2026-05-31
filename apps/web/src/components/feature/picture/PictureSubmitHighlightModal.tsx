@@ -43,9 +43,9 @@ const PictureSubmitHighlightModal = ({
   return (
     <Modal
       isOpen={isOpen}
-      setIsOpen={setIsOpen}
+      onClose={() => setIsOpen(false)}
       isNarrow
-      closeOnOutsideClick={false}
+      closeOnBackgroundClick={false}
     >
       {inProgress && (
         <div className="absolute top-0 right-0 bottom-0 left-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center">

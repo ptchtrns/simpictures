@@ -144,7 +144,7 @@ export const HomePageIvao = ({ data }: { data: IvaoEvent[] }) => {
         {/* event detail modal */}
         <Modal
           isOpen={eventInfoModal}
-          setIsOpen={setEventInfoModal}
+          onClose={() => setEventInfoModal(false)}
           withCloseButton
         >
           {chosenEvent && (

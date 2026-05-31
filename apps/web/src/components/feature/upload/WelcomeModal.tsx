@@ -14,7 +14,7 @@ export default function WelcomeModal({
   setIsOpen: Dispatch<SetStateAction<boolean>>;
 }) {
   return (
-    <Modal isOpen={isOpen} setIsOpen={setIsOpen} isNarrow>
+    <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} isNarrow>
       <div className="flex flex-col gap-4">
         <div>
           <h2 className="mb-4 block">Welcome to SimPictures!</h2>

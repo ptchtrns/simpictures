@@ -14,7 +14,7 @@ import NotificationWrapper from '../../components/feature/notifications/Notifica
 import AuthWrapper from '../../components/feature/auth/AuthWrapper';
 import UnverifiedMessage from '../../components/layout/UnverifiedMessage';
 import Footer from '@/components/layout/Footer';
-import ModalWrapper from '../../components/common/ModalWrapper';
+import ModalWrapper from '../../components/layout/ModalWrapper';
 import HeaderSkeleton from '@/components/layout/HeaderSkeleton';
 import TopLoadingBar from '../../components/layout/TopLoadingBar';
 import MobileNavigation from '@/components/layout/MobileNavigation';

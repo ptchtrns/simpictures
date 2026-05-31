@@ -1,9 +1,16 @@
 'use client';
 
-import { PictureModal } from '@/components/feature/picture/PictureModal';
+import PictureCard from '@/components/feature/picture/PictureCard';
+import { usePictureModal } from '@/components/feature/picture/usePictureModal';
 
-const Page = () => {
-  return <PictureModal />;
-};
-
-export default Page;
+export default function Page() {
+  const { current } = usePictureModal();
+  if (!current) return null;
+  return (
+    <PictureCard
+      key={current.data.id}
+      data={current.data}
+      disableBlockElementStyles={true}
+    />
+  );
+}

@@ -142,10 +142,9 @@ const PictureWatermarkModal = ({
   return (
     <Modal
       isOpen={isOpen}
-      setIsOpen={setIsOpen}
-      closeOnOutsideClick={false}
+      onClose={() => { handleClose(); setIsOpen(false); }}
+      closeOnBackgroundClick={false}
       withCloseButton
-      onClose={handleClose}
     >
       <h2 className="text-lg font-bold mb-4">Place Watermark</h2>
 

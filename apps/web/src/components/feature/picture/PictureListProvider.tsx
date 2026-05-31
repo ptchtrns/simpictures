@@ -129,6 +129,7 @@ function usePictureDetails(listItems: PictureListItem[]) {
   // read the latest value without closing over a stale snapshot.
   const fetchedIds = useRef<Set<number>>(new Set());
   const orderedPicturesRef = useRef<pgFullPicture[]>([]);
+  const generationRef = useRef(0);
 
   useEffect(() => {
     const idsToFetch = listItems
@@ -140,8 +141,12 @@ function usePictureDetails(listItems: PictureListItem[]) {
     // Mark as in-flight immediately to prevent duplicate fetches.
     idsToFetch.forEach((id) => fetchedIds.current.add(id));
 
+    const generation = generationRef.current;
+
     fetchPictureDetails(idsToFetch)
       .then((newPics) => {
+        if (generationRef.current !== generation) return;
+
         // Read the current ordered list synchronously from the ref — no stale
         // closure, no nested setState calls.
         const combined = [...orderedPicturesRef.current, ...newPics];
@@ -166,6 +171,7 @@ function usePictureDetails(listItems: PictureListItem[]) {
   }, [listItems]);
 
   const reset = () => {
+    generationRef.current += 1;
     orderedPicturesRef.current = [];
     setPictureById({});
     setOrderedPictures([]);

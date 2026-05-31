@@ -455,9 +455,9 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       {/* Banner Crop Modal */}
       <Modal
         isOpen={bannerCropWindow}
-        setIsOpen={setBannerCropWindow}
+        onClose={() => setBannerCropWindow(false)}
         fullHeight
-        closeOnOutsideClick={false}
+        closeOnBackgroundClick={false}
       >
         <span className="text-2xl font-bold mb-6">Crop the image</span>
         <div className="relative w-full grow rounded-2xl overflow-hidden">
@@ -490,9 +490,9 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       {/* Pfp Crop Modal */}
       <Modal
         isOpen={pfpCropWindow}
-        setIsOpen={setPfpCropWindow}
+        onClose={() => setPfpCropWindow(false)}
         fullHeight
-        closeOnOutsideClick={false}
+        closeOnBackgroundClick={false}
       >
         <span className="text-2xl font-bold mb-6">Crop the image</span>
         <div className="relative w-full grow rounded-2xl overflow-hidden">

@@ -36,7 +36,7 @@ const Actions = () => {
       </button>
       <Modal
         isOpen={deleteAccountModal}
-        setIsOpen={setDeleteAccountModal}
+        onClose={() => setDeleteAccountModal(false)}
         isNarrow
       >
         <p>To delete account with all of your data, please contact support</p>

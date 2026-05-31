@@ -72,7 +72,7 @@ const Member = ({
 
   return (
     <>
-      <Modal isOpen={shareModal} setIsOpen={setShareModal}>
+      <Modal isOpen={shareModal} onClose={() => setShareModal(false)}>
         <h2>Share</h2>
         <div className="my-4">
           <ShareLinkComponent

@@ -59,14 +59,14 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
           />
           <StyledVerticalMenuButtonLink
             icon={faCircleInfo}
-            href="https://www.simpictures.com/docs/"
+            href="/docs"
             text="Info"
             isExternal={false}
           />
         </MenuViewList>
         <MenuViewContent>{children}</MenuViewContent>
       </MenuViewWrapper>
-      <Modal isOpen={modal} setIsOpen={setModal} isNarrow>
+      <Modal isOpen={modal} onClose={() => setModal(false)} isNarrow>
         <h2 className="text-2xl font-bold dark:text-white mb-2">Need help?</h2>
         <p className="dark:text-white">
           <ThemedLink isExternal href="mailto:support@simpictures.com">

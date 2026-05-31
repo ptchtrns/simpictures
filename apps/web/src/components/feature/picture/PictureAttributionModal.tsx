@@ -11,7 +11,7 @@ import { faCheck, faDownload } from '@fortawesome/free-solid-svg-icons';
 import { AuthContext } from '../auth/AuthWrapper';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ModalContext } from '@/components/common/ModalWrapper';
+import { ModalContext } from '@/components/layout/ModalWrapper';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 
 const PictureAttributionModal = ({
@@ -26,7 +26,7 @@ const PictureAttributionModal = ({
   const { user } = useContext(AuthContext);
   const { resetModals } = useContext(ModalContext);
   return (
-    <Modal isOpen={isOpen} setIsOpen={setIsOpen}>
+    <Modal isOpen={isOpen} onClose={() => setIsOpen(false)}>
       <h2>Share</h2>
       <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
         <PictureDisplay
@@ -139,7 +139,7 @@ const PictureAttributionModal = ({
                       data.moderator_pfp,
                       data.moderator_pfp_preview_hash,
                       data.moderator_pfp_storage_version,
-                      'small'
+                      'small',
                     )}
                     fill
                     alt="profile picture"

@@ -1,17 +1,9 @@
 'use client';
 
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
-import {
-  Dispatch,
-  MouseEvent,
-  ReactNode,
-  SetStateAction,
-  useContext,
-  useEffect,
-} from 'react';
-import { ModalContext } from './ModalWrapper';
+import { MouseEvent, ReactNode, useContext, useEffect, useRef } from 'react';
+import { ModalContext } from '../layout/ModalWrapper';
 import { RoundedButton } from './RoundedButton';
-import ModalBackground from './ModalBackground';
 import BlockElement from './BlockElement';
 import clsx from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -19,78 +11,69 @@ import { twMerge } from 'tailwind-merge';
 interface ModalProps {
   children: ReactNode;
   isOpen: boolean;
-  setIsOpen: Dispatch<SetStateAction<boolean>>;
-  mode?: 'react' | 'css';
   fullHeight?: boolean;
-  closeOnOutsideClick?: boolean;
+  closeOnBackgroundClick?: boolean;
   isNarrow?: boolean;
   withCloseButton?: boolean;
   isPicture?: boolean;
-  onOpen?: () => void;
   onClose?: () => void;
-  backgroundVisible?: boolean;
-  onCloseByUser?: () => void;
-  swipeHandlers?: any /* eslint-disable-line @typescript-eslint/no-explicit-any */;
 }
 
 export default function Modal({
   children,
-  isOpen,
-  setIsOpen,
-  mode = 'react',
+  isOpen = false,
   fullHeight = false,
-  closeOnOutsideClick = true,
   isNarrow = false,
   withCloseButton = false,
   isPicture = false,
-  onOpen = () => {},
+  closeOnBackgroundClick = true,
   onClose = () => {},
-  backgroundVisible = true,
-  onCloseByUser,
-  swipeHandlers,
 }: ModalProps) {
-  const { incrementModals, decrementModals } = useContext(ModalContext);
+  const { incrementModals, decrementModals, subscribe } =
+    useContext(ModalContext);
+  const modalRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    let wasOpen = false;
+    const modal = modalRef.current;
 
     if (isOpen) {
-      wasOpen = true;
-      onOpen();
       incrementModals();
+      modal?.showModal();
+    } else {
+      modal?.close();
     }
-
     return () => {
-      if (wasOpen) {
-        onClose();
-        decrementModals();
-      }
+      if (isOpen) decrementModals();
+      if (modal?.open) modal.close();
     };
-  }, [isOpen, incrementModals, decrementModals, onClose, onOpen]);
+  }, [isOpen, incrementModals, decrementModals]);
 
   useEffect(() => {
-    const escTrigger = (event: KeyboardEvent) => {
-      if (closeOnOutsideClick && event.key === 'Escape') {
-        onCloseByUser?.();
-        setIsOpen(false);
-      }
+    const el = modalRef.current;
+    const handler = (e: Event) => {
+      e.preventDefault();
+      onClose();
     };
+    el?.addEventListener('cancel', handler);
+    return () => el?.removeEventListener('cancel', handler);
+  }, [onClose]);
 
-    window.addEventListener('keydown', escTrigger);
-
-    return () => window.removeEventListener('keydown', escTrigger);
-  }, [closeOnOutsideClick, setIsOpen, onCloseByUser]);
+  useEffect(() => {
+    return subscribe(onClose);
+  }, [subscribe, onClose]);
 
   return (
-    <ModalBackground
-      isOpen={isOpen}
-      setIsOpen={setIsOpen}
-      closeOnOutsideClick
-      fullHeight={fullHeight}
-      backgroundVisible={backgroundVisible}
-      mode={mode}
-      onCloseByUser={onCloseByUser}
-      swipeHandlers={swipeHandlers}
+    <dialog
+      ref={modalRef}
+      className={twMerge(
+        clsx(
+          'w-screen h-screen max-w-none max-h-none m-0 p-0 border-0 bg-transparent overflow-y-scroll open:flex justify-center items-center backdrop:bg-black/70 backdrop:backdrop-blur-lg',
+          !fullHeight && 'pt-8 pb-20',
+        ),
+      )}
+      onClick={(e) => {
+        if (closeOnBackgroundClick && e.target === e.currentTarget) onClose();
+      }}
     >
       <BlockElement
         className={twMerge(
@@ -113,17 +96,11 @@ export default function Modal({
       >
         {withCloseButton && (
           <div className="block absolute top-3 right-3 z-20">
-            <RoundedButton
-              icon={faXmark}
-              onClick={() => {
-                onCloseByUser?.();
-                setIsOpen(false);
-              }}
-            />
+            <RoundedButton icon={faXmark} onClick={() => onClose()} />
           </div>
         )}
         {children}
       </BlockElement>
-    </ModalBackground>
+    </dialog>
   );
 }

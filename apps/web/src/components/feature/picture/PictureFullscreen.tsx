@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 import ImageDisplay from './PictureDisplay';
-import { ModalContext } from '@/components/common/ModalWrapper';
+import { ModalContext } from '@/components/layout/ModalWrapper';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import {
   faClose,
