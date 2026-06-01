@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode, useState, useRef, useLayoutEffect } from 'react';
+import { ReactNode, useState, useRef, useLayoutEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 
 interface TooltipProps {
@@ -11,6 +11,7 @@ interface TooltipProps {
 
 const Tooltip = ({ content, children, position = 'top' }: TooltipProps) => {
   const [visible, setVisible] = useState(false);
+  const tooltipId = useId();
   const coordsRef = useRef({ top: 0, left: 0 });
   const wrapperRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -69,24 +70,29 @@ const Tooltip = ({ content, children, position = 'top' }: TooltipProps) => {
         className={`inline-block`}
         onMouseEnter={() => setVisible(true)}
         onMouseLeave={() => setVisible(false)}
+        onFocus={() => setVisible(true)}
+        onBlur={() => setVisible(false)}
+        aria-describedby={tooltipId}
       >
         {children}
       </div>
 
-      {visible &&
-        createPortal(
+      {createPortal(
+        <div
+          id={tooltipId}
+          role="tooltip"
+          ref={tooltipRef}
+          aria-hidden={!visible}
+          className={`font-sans fixed z-50 px-4 py-1.5 rounded bg-sp-blue-400 text-white font-bold text-sm whitespace-nowrap pointer-events-none transition-opacity duration-300
+          ${visible ? 'opacity-100' : 'opacity-0'}`}
+        >
+          {content}
           <div
-            ref={tooltipRef}
-            className={`font-sans fixed z-50 px-4 py-1.5 rounded bg-sp-blue-400 text-white font-bold text-sm whitespace-nowrap pointer-events-none transition-opacity duration-300
-            ${visible ? 'opacity-100' : 'opacity-0'}`}
-          >
-            {content}
-            <div
-              className={`absolute w-0 h-0 border-transparent rotate-180 ${arrowClasses[position]}`}
-            />
-          </div>,
-          document.body,
-        )}
+            className={`absolute w-0 h-0 border-transparent rotate-180 ${arrowClasses[position]}`}
+          />
+        </div>,
+        document.body,
+      )}
     </>
   );
 };

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useRef } from 'react';
 
@@ -67,6 +67,7 @@ export default function ThemedReactAsyncSelect({
       )}
       <div className={`block relative ${className}`}>
         <FontAwesomeIcon
+          aria-hidden="true"
           icon={icon}
           className="absolute left-4 top-3.25 pointer-events-none z-2 text-xs text-sp-gray-400"
           color="#5E5E5E"
@@ -88,10 +89,12 @@ export default function ThemedReactAsyncSelect({
           }}
           unstyled={true}
           name={name}
-          id={id}
+          inputId={id}
           onChange={onChange}
           isMulti={isMulti}
           ref={selectInputRef}
+          aria-invalid={!!message}
+          aria-describedby={message && id ? `${id}-error` : undefined}
         />
         {isClearable && (
           <button
@@ -99,11 +102,11 @@ export default function ThemedReactAsyncSelect({
             onClick={onClear}
             className="absolute right-4 top-1/2 -translate-y-1/2 text-sp-gray-500 dark:text-sp-gray-400"
           >
-            <FontAwesomeIcon icon={faXmark} />
+            <FontAwesomeIcon aria-hidden="true" icon={faXmark} />
           </button>
         )}
       </div>
-      <FormMessage>{message}</FormMessage>
+      <FormMessage id={id ? `${id}-error` : undefined}>{message}</FormMessage>
     </div>
   );
 }

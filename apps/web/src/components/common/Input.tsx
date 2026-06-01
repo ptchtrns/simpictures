@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { ChangeEvent, FocusEventHandler, ForwardedRef, useState } from 'react';
 
@@ -86,6 +86,7 @@ const Input = ({
       <div>
         <div className="block relative">
           <FontAwesomeIcon
+            aria-hidden="true"
             icon={icon}
             className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs text-sp-gray-400"
           />
@@ -116,6 +117,8 @@ const Input = ({
             onBlur={onBlur}
             onKeyDown={onKeyDown}
             inputMode={inputMode}
+            aria-invalid={!!message}
+            aria-describedby={message ? `${id}-error` : undefined}
           />
           {withCount && (
             <div className="absolute right-2 bottom-2 text-xs text-sp-gray-500 dark:text-sp-gray-400">
@@ -124,7 +127,7 @@ const Input = ({
             </div>
           )}
         </div>
-        <FormMessage>{message}</FormMessage>
+        <FormMessage id={`${id}-error`}>{message}</FormMessage>
       </div>
     </div>
   );

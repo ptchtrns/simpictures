@@ -7,10 +7,13 @@ import { RoundedButton } from './RoundedButton';
 import BlockElement from './BlockElement';
 import clsx from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { createPortal } from 'react-dom';
+import dynamic from 'next/dynamic';
 
 interface ModalProps {
   children: ReactNode;
   isOpen: boolean;
+  label: string;
   fullHeight?: boolean;
   closeOnBackgroundClick?: boolean;
   isNarrow?: boolean;
@@ -19,16 +22,17 @@ interface ModalProps {
   onClose?: () => void;
 }
 
-export default function Modal({
+const ModalInner = ({
   children,
   isOpen = false,
+  label,
   fullHeight = false,
   isNarrow = false,
   withCloseButton = false,
   isPicture = false,
   closeOnBackgroundClick = true,
   onClose = () => {},
-}: ModalProps) {
+}: ModalProps) => {
   const { incrementModals, decrementModals, subscribe } =
     useContext(ModalContext);
   const modalRef = useRef<HTMLDialogElement>(null);
@@ -62,7 +66,7 @@ export default function Modal({
     return subscribe(onClose);
   }, [subscribe, onClose]);
 
-  return (
+  return createPortal(
     <dialog
       ref={modalRef}
       className={twMerge(
@@ -74,6 +78,8 @@ export default function Modal({
       onClick={(e) => {
         if (closeOnBackgroundClick && e.target === e.currentTarget) onClose();
       }}
+      aria-modal="true"
+      aria-label={label}
     >
       <BlockElement
         className={twMerge(
@@ -96,11 +102,20 @@ export default function Modal({
       >
         {withCloseButton && (
           <div className="block absolute top-3 right-3 z-20">
-            <RoundedButton icon={faXmark} onClick={() => onClose()} />
+            <RoundedButton
+              icon={faXmark}
+              onClick={() => onClose()}
+              aria-label="Close"
+            />
           </div>
         )}
         {children}
       </BlockElement>
-    </dialog>
+    </dialog>,
+    document.body,
   );
-}
+};
+
+const Modal = dynamic(() => Promise.resolve(ModalInner), { ssr: false });
+
+export default Modal;

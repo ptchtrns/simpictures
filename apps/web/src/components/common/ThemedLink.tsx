@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { faEnvelope, faLink } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -38,6 +38,7 @@ export function ThemedLink({
           <>
             &nbsp;
             <FontAwesomeIcon
+              aria-hidden="true"
               icon={href.startsWith('mailto:') ? faEnvelope : faLink}
               className=""
             />

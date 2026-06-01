@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import Image from 'next/image';
@@ -151,9 +151,10 @@ export default function Header() {
           <div className="flex flex-row items-end">
             <Link
               href="/"
+              aria-label="SimPictures home"
               className="flex items-center size-10 relative drop-shadow-xl object-cover"
             >
-              <SimPicturesLogo />
+              <SimPicturesLogo aria-hidden />
             </Link>
             <span className="text-sp-gray-500 dark:text-sp-gray-400 text-[8px] ml-1 whitespace-nowrap">
               {process.env.NEXT_PUBLIC_APP_VERSION ?? ''}
@@ -170,20 +171,22 @@ export default function Header() {
               </Suspense>
             </div>
           </div>
-          <div className="relative hidden md:flex text-sp-gray-500 dark:text-sp-gray-400 mr-auto">
+          <nav aria-label="Main navigation" className="relative hidden md:flex text-sp-gray-500 dark:text-sp-gray-400 mr-auto">
             <Link
               href="/blog/"
+              aria-current={pathname === '/blog/' ? 'page' : undefined}
               className="text-md ml-6 hover:text-sp-gray-700 dark:hover:text-white"
             >
               Blog
             </Link>
             <Link
               href="/docs/"
+              aria-current={pathname === '/docs/' ? 'page' : undefined}
               className="text-md ml-6 mr-6 hover:text-sp-gray-700 dark:hover:text-white"
             >
               About
             </Link>
-          </div>
+          </nav>
           <div className="ml-auto md:ml-0 flex items-center relative">
             {user ? (
               <>
@@ -191,6 +194,7 @@ export default function Header() {
                   href="/upload"
                   icon={faPlus}
                   contrast
+                  aria-label="Upload picture"
                   className="ml-3"
                   onClick={(e) => {
                     e.preventDefault();
@@ -205,6 +209,7 @@ export default function Header() {
                   <RoundedButton
                     icon={faRegularBell}
                     contrast
+                    aria-label="Notifications"
                     ref={notificationMenuButtonRef}
                   />
                   {notificationCount > 0 && (
@@ -216,6 +221,10 @@ export default function Header() {
                 <button
                   onClick={() => setShowUserMenu((prev) => !prev)}
                   id="userMenuButton"
+                  aria-label="Open user menu"
+                  aria-haspopup="menu"
+                  aria-expanded={showUserMenu}
+                  aria-controls="user-menu"
                   className="ml-3 rounded-full"
                   ref={menuButtonRef}
                 >
@@ -223,7 +232,7 @@ export default function Header() {
                     <Image
                       {...generatePfpWithPreview(user.pfp, user.pfp_preview_hash, user.pfp_storage_version, 'small')}
                       fill
-                      alt="profile picture"
+                      alt={`${user.username}'s profile picture`}
                       className="rounded-full"
                     />
                   </div>
@@ -242,24 +251,27 @@ export default function Header() {
           </div>
         </div>
         {menu && (
-          <div
+          <nav
+            aria-label="Main navigation"
             className="block lg:hidden w-full pt-2 text-sp-gray-500 dark:text-sp-gray-400"
             onClick={() => setMenu(false)}
             ref={menuButtonRef}
           >
             <Link
               href="/blog/"
+              aria-current={pathname === '/blog/' ? 'page' : undefined}
               className="text-md py-2 block hover:text-sp-gray-700 dark:hover:text-white"
             >
               Blog
             </Link>
             <Link
               href="/docs/"
+              aria-current={pathname === '/docs/' ? 'page' : undefined}
               className="text-md py-2 block hover:text-sp-gray-700 dark:hover:text-white"
             >
               About
             </Link>
-          </div>
+          </nav>
         )}
       </header>
       <div
@@ -284,6 +296,7 @@ export default function Header() {
               <RoundedButton
                 icon={faEye}
                 size="sm"
+                aria-label="Mark all as read"
                 onClick={readNotificationsHandler}
                 className="bg-transparent!"
               />
@@ -294,6 +307,7 @@ export default function Header() {
               icon={faGear}
               size="sm"
               href="/settings/notifications/"
+              aria-label="Notification settings"
               className="bg-transparent!"
               onClick={() => setNotificationsMenu(false)}
             />
@@ -307,6 +321,7 @@ export default function Header() {
             {notifications && notifications.length === 0 && (
               <>
                 <FontAwesomeIcon
+                  aria-hidden="true"
                   icon={faBell}
                   className="size-12 text-sp-gray-500 dark:text-sp-gray-400"
                 />
@@ -363,10 +378,14 @@ export default function Header() {
               showMenu={showUserMenu}
               setShowMenu={setShowUserMenu}
               ref={menuRef}
+              id="user-menu"
+              triggerRef={menuButtonRef}
             >
               {!themeMenu && (
                 <>
                   <Link
+                    role="menuitem"
+                    tabIndex={-1}
                     href={'/member/' + user.username}
                     onClick={() => setShowUserMenu(false)}
                     className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-left"
@@ -375,7 +394,7 @@ export default function Header() {
                       <Image
                         {...generatePfpWithPreview(user.pfp, user.pfp_preview_hash, user.pfp_storage_version, 'small')}
                         fill
-                        alt="profile picture"
+                        alt={`${user.username}'s profile picture`}
                         className="rounded-full"
                       />
                     </div>

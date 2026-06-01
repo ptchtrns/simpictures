@@ -1,4 +1,4 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+﻿import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleRight, faSliders } from '@fortawesome/free-solid-svg-icons';
 import { Metadata } from 'next';
 import NotificationsForm from '@/components/feature/settings/notifications/NotificationsForm';
@@ -28,6 +28,7 @@ export default async function SetUp() {
         Let&apos;s set up a few things so you are ready to go.
       </span>
       <FontAwesomeIcon
+        aria-hidden="true"
         icon={faSliders}
         className="text-8xl block text-center w-full my-12"
       />

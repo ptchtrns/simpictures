@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { faPaperPlane, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -124,7 +124,7 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="mt-2">
         <div className="flex flex-col sm:flex-row gap-1 md:gap-4">
-          {user &&
+          {user && (
             <div>
               Comment as&nbsp;&nbsp;
               <div className="relative w-5 h-5 rounded-full inline-block align-middle">
@@ -133,10 +133,10 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
                     user.pfp,
                     user.pfp_preview_hash,
                     user.pfp_storage_version,
-                    'small'
+                    'small',
                   )}
                   fill
-                  alt="profile picture"
+                  alt={`${user?.username}'s profile picture`}
                   quality={20}
                   className="rounded-full"
                 />
@@ -144,7 +144,7 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
               &nbsp;&nbsp;
               <span>{user?.username}</span>
             </div>
-          }
+          )}
           {commentFormContext.replyTo && (
             <div>
               <button
@@ -153,7 +153,7 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
                 className="text-sp-blue-400 font-bold"
               >
                 Replying to {commentFormContext.replyTo.user_username}{' '}
-                <FontAwesomeIcon icon={faXmark} />
+                <FontAwesomeIcon aria-hidden="true" icon={faXmark} />
               </button>
             </div>
           )}
@@ -167,7 +167,7 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
                 }}
                 className="text-sp-gray-500 dark:text-sp-gray-400"
               >
-                Editing a comment <FontAwesomeIcon icon={faXmark} />
+                Editing a comment <FontAwesomeIcon aria-hidden="true" icon={faXmark} />
               </button>
             </div>
           )}
@@ -175,6 +175,7 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
         <div className="relative bg-sp-gray-100 dark:bg-sp-gray-800 flex flex-row items-start mt-3 rounded-xl outline-hidden border border-sp-gray-200 dark:border-sp-gray-600">
           <TextareaAutosize
             {...register('comment', { required: 'Comment cannot be empty' })}
+            id="comment"
             name="comment"
             ref={(el) => {
               register('comment').ref(el);
@@ -182,14 +183,23 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
             }}
             className="bg-transparent grow min-w-0 pl-4 pr-8 py-3.5 rounded-xl resize-none outline-hidden min-h-14"
             placeholder="Leave a comment..."
+            aria-invalid={!!errors.comment || !!errors.root}
+            aria-describedby={
+              errors.comment
+                ? 'comment-error'
+                : errors.root
+                  ? 'comment-root-error'
+                  : undefined
+            }
           />
           <button
             type="button"
             className="p-4 text-sp-gray-500 dark:text-sp-gray-400"
+            aria-label="Insert emoji"
             onClick={() => setEmojiPickerVisible((prev) => !prev)}
             ref={emojiButtonRef}
           >
-            <FontAwesomeIcon icon={faFaceSmileBeam} />
+            <FontAwesomeIcon aria-hidden="true" icon={faFaceSmileBeam} />
           </button>
           {emojiPickerVisible && (
             <motion.div
@@ -211,12 +221,18 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
             className="text-sp-blue-400 disabled:text-sp-gray-400 p-4"
             disabled={isSubmitting}
             type="submit"
+            aria-label="Submit comment"
           >
-            <FontAwesomeIcon icon={faPaperPlane} />
+            <FontAwesomeIcon aria-hidden="true" icon={faPaperPlane} />
           </button>
         </div>
+        {errors.comment && (
+          <FormMessage id="comment-error" type="error" className="mt-2">
+            {errors.comment.message}
+          </FormMessage>
+        )}
         {errors.root && (
-          <FormMessage type="error" className="mt-2">
+          <FormMessage id="comment-root-error" type="error" className="mt-2">
             {errors.root.message}
           </FormMessage>
         )}

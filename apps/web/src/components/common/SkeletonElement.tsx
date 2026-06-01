@@ -19,6 +19,7 @@ const SkeletonElement = ({
   return (
     <div
       className={twMerge(clsx('rounded-xl animate-pulse', bg, className))}
+      aria-busy="true"
       {...rest}
     ></div>
   );

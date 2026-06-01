@@ -25,7 +25,7 @@ export default function RootLayout({
   const currentPage = pageTitles[pathname] ?? 'Menu';
   return (
     <MenuViewWrapper>
-      <MenuViewList currentPage={currentPage}>
+      <MenuViewList currentPage={currentPage} ariaLabel="Moderation navigation">
         <div className="mb-2 font-bold">Tools</div>
         <StyledVerticalMenuButtonLink
           icon={faListCheck}

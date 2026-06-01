@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { faBars } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -7,9 +7,11 @@ import { ReactNode, useEffect, useState } from 'react';
 const MenuViewList = ({
   children,
   currentPage,
+  ariaLabel,
 }: {
   children: ReactNode;
   currentPage: string;
+  ariaLabel: string;
 }) => {
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
 
@@ -38,14 +40,15 @@ const MenuViewList = ({
         className="block lg:hidden w-full text-sp-gray-500 dark:text-sp-gray-400 text-left pt-3 pb-6"
         onClick={() => setMenuOpen((prev) => !prev)}
       >
-        <FontAwesomeIcon icon={faBars} className="text-sm" />
+        <FontAwesomeIcon aria-hidden="true" icon={faBars} className="text-sm" />
         &nbsp;&nbsp;&nbsp;{currentPage}
       </button>
-      <div
+      <aside
+        aria-label={ariaLabel}
         className={`${menuOpen ? 'block' : 'hidden lg:block'} lg:fixed w-64 shrink-0 lg:pl-0 lg:pr-6 pb-6 lg:mt-12`}
       >
         {children}
-      </div>
+      </aside>
     </>
   );
 };

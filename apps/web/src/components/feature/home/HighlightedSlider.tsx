@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+﻿import { useEffect, useRef, useState, useCallback } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faChevronLeft,
@@ -142,6 +142,7 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
         <div className="relative" ref={sliderRef}>
           <button
             className="absolute left-0 top-0 pl-4 md:pl-8 pr-16 md:pr-36 z-5 opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-linear-to-r from-black/25 to-transparent rounded-xl"
+            aria-label="Previous slide"
             onClick={() => {
               const newIndex =
                 highlightedIndex === 0
@@ -152,6 +153,7 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
             style={{ height: highlightedPictureHeight }}
           >
             <FontAwesomeIcon
+              aria-hidden="true"
               icon={faChevronLeft}
               className="text-2xl text-white"
               style={{ filter: 'drop-shadow(4px 4px 8px rgba(0, 0, 0, 0.8))' }}
@@ -159,6 +161,7 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
           </button>
           <button
             className="absolute right-0 top-0 pr-4 md:pr-8 pl-16 md:pl-36 z-5 opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-all duration-300 bg-linear-to-l from-black/25 to-transparent rounded-xl"
+            aria-label="Next slide"
             onClick={() => {
               const newIndex =
                 highlightedIndex === data.length - 1 ? 0 : highlightedIndex + 1;
@@ -167,6 +170,7 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
             style={{ height: highlightedPictureHeight }}
           >
             <FontAwesomeIcon
+              aria-hidden="true"
               icon={faChevronRight}
               className="text-2xl text-white"
               style={{ filter: 'drop-shadow(4px 4px 8px rgba(0, 0, 0, 0.8))' }}

@@ -1,4 +1,4 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+﻿import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEnvelope, faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { Metadata } from 'next';
 import { Button } from '@/components/common/Button';
@@ -17,6 +17,7 @@ export default async function EmailSent() {
         Please check your inbox and follow the link provided for verification.
       </span>
       <FontAwesomeIcon
+        aria-hidden="true"
         icon={faEnvelope}
         className="text-8xl block text-center w-full"
       />

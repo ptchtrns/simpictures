@@ -120,7 +120,7 @@ export default async function Page({
                       'small',
                     )}
                     fill
-                    alt="profile picture"
+                    alt={`${article.author_username}'s profile picture`}
                     quality={100}
                     className="rounded-full"
                   />
@@ -157,9 +157,9 @@ export default async function Page({
                 className="mt-2"
               />
             ))}
-            <h5 className="mt-6 mb-2 text-sp-gray-500 dark:text-sp-gray-400">
+            <p className="mt-6 mb-2 text-sp-gray-500 dark:text-sp-gray-400">
               Follow SimPictures on:
-            </h5>
+            </p>
             <SocialMedia />
           </div>
         </div>

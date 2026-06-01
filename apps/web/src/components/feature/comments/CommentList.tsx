@@ -55,9 +55,9 @@ export default function CommentList({
   const allComments = data?.pages.flatMap((page) => page.data) || [];
 
   return (
-    <div className={twMerge(clsx('flex flex-col gap-4', className))}>
+    <ul className={twMerge(clsx('flex flex-col gap-4 list-none', className))}>
       {allComments.map((dataPiece: pgComment, index) => (
-        <div key={dataPiece.id + '-' + index}>
+        <li key={dataPiece.id + '-' + index} className="list-none">
           <CommentDisplay comment={dataPiece} />
           {!dataPiece.is_reply && (
             <div className="flex gap-2">
@@ -71,7 +71,7 @@ export default function CommentList({
               />
             </div>
           )}
-        </div>
+        </li>
       ))}
 
       {isLoading && commentsNumber != 0 && (
@@ -92,6 +92,6 @@ export default function CommentList({
           disabled={isFetchingNextPage}
         />
       )}
-    </div>
+    </ul>
   );
 }

@@ -1,4 +1,4 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+﻿import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import { Metadata } from 'next';
 import AuthBackButton from '../../AuthBackButton';
@@ -16,6 +16,7 @@ export default async function EmailSent() {
         Please check your inbox and follow the link provided for password reset.
       </span>
       <FontAwesomeIcon
+        aria-hidden="true"
         icon={faEnvelope}
         className="text-8xl block text-center w-full mb-12"
       />

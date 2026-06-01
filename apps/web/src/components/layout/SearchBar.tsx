@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -56,6 +56,7 @@ const SearchBar = forwardRef(
             <input
               className={`px-3 py-1.75 dark:text-sp-gray-100 w-full rounded-xl bg-white dark:bg-sp-gray-700 outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400`}
               type="text"
+              aria-label="Search"
               placeholder="Start search here..."
               maxLength={100}
               value={inputValue}
@@ -71,7 +72,7 @@ const SearchBar = forwardRef(
                 find(inputValue);
               }}
             >
-              <FontAwesomeIcon icon={faMagnifyingGlass} color="#5E5E5E" />
+              <FontAwesomeIcon aria-hidden="true" icon={faMagnifyingGlass} color="#5E5E5E" />
             </button>
           </div>
         </div>

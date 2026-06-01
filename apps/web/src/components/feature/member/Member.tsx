@@ -72,7 +72,7 @@ const Member = ({
 
   return (
     <>
-      <Modal isOpen={shareModal} onClose={() => setShareModal(false)}>
+      <Modal isOpen={shareModal} onClose={() => setShareModal(false)} label="Share profile">
         <h2>Share</h2>
         <div className="my-4">
           <ShareLinkComponent
@@ -131,7 +131,7 @@ const Member = ({
                     'full',
                   )}
                   fill
-                  alt="profile picture"
+                  alt={`${userObject.username}'s profile picture`}
                   quality={100}
                   className="border-8 border-white dark:border-sp-gray-700 rounded-full"
                 />
@@ -160,7 +160,7 @@ const Member = ({
                 setShareModal(true);
               }}
             >
-              <RoundedButton icon={faShare} />
+              <RoundedButton icon={faShare} aria-label="Share profile" />
               <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                 Share
               </span>
@@ -173,7 +173,12 @@ const Member = ({
                 }}
                 ref={menuButtonRef}
               >
-                <RoundedButton icon={faEllipsis} />
+                <RoundedButton
+                  icon={faEllipsis}
+                  aria-label="More options"
+                  aria-haspopup="menu"
+                  aria-expanded={displayMoreDropdown}
+                />
                 <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                   More
                 </span>

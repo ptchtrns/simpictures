@@ -11,24 +11,22 @@ import {
   faArrowRight,
   faClose,
 } from '@fortawesome/free-solid-svg-icons';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ReactNode, Suspense, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { ReactNode, useEffect } from 'react';
 
-const PictureModalLayoutInner = ({ children }: { children: ReactNode }) => {
+const PictureModalLayout = ({ children }: { children: ReactNode }) => {
   const { isInPictureRoute, current, goToOrigin } = usePictureModal();
   const router = useRouter();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft' && current?.prev) {
+      if (e.key === 'ArrowLeft' && current?.prev && isInPictureRoute) {
         const href = current.prev.is_published
           ? `/picture/${current.prev.id}`
           : `/picture/preview/${current.prev.preview_uuid}`;
         router.push(href);
-      } else if (e.key === 'ArrowRight' && current?.next) {
+      } else if (e.key === 'ArrowRight' && current?.next && isInPictureRoute) {
         const href = current.next.is_published
           ? `/picture/${current.next.id}`
           : `/picture/preview/${current.next.preview_uuid}`;
@@ -38,54 +36,54 @@ const PictureModalLayoutInner = ({ children }: { children: ReactNode }) => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [current, router]);
+  }, [current, router, isInPictureRoute]);
 
-  return createPortal(
-    <Suspense fallback={null}>
-      <Modal isOpen={isInPictureRoute} onClose={goToOrigin} isPicture>
-        {current && (
-          <>
-            <RoundedButton
-              onClick={goToOrigin}
-              icon={faClose}
-              className="fixed top-3 right-4 z-20"
-            />
-            {current.prev && (
-              <Link
-                href={
-                  current.prev.is_published
-                    ? `/picture/${current.prev.id}`
-                    : `/picture/preview/${current.prev.preview_uuid}`
-                }
-                className="hidden md:flex fixed top-64 bottom-96 left-14 xl:left-34 2xl:left-[calc((100vw-90.25rem)/2)] w-18 h-auto hover:bg-sp-gray-600/25 z-20 items-center justify-center rounded-l-lg group"
-              >
-                <RoundedButtonDiv icon={faArrowLeft} />
-              </Link>
-            )}
-            {current.next && (
-              <Link
-                href={
-                  current.next.is_published
-                    ? `/picture/${current.next.id}`
-                    : `/picture/preview/${current.next.preview_uuid}`
-                }
-                className="hidden md:flex fixed top-64 bottom-96 right-14 xl:right-34 2xl:right-[calc((100vw-90.25rem)/2)] w-18 h-auto hover:bg-sp-gray-600/25 z-20 items-center justify-center rounded-r-lg group"
-              >
-                <RoundedButtonDiv icon={faArrowRight} />
-              </Link>
-            )}
-            {children}
-          </>
-        )}
-      </Modal>
-    </Suspense>,
-    document.body,
+  return (
+    <Modal
+      isOpen={isInPictureRoute}
+      onClose={goToOrigin}
+      isPicture
+      label="Picture viewer"
+    >
+      {current && (
+        <>
+          <RoundedButton
+            onClick={goToOrigin}
+            icon={faClose}
+            aria-label="Close"
+            className="fixed top-3 right-4 z-20"
+          />
+          {current.prev && (
+            <Link
+              href={
+                current.prev.is_published
+                  ? `/picture/${current.prev.id}`
+                  : `/picture/preview/${current.prev.preview_uuid}`
+              }
+              aria-label="Previous picture"
+              className="hidden md:flex fixed top-64 bottom-96 left-14 xl:left-34 2xl:left-[calc((100vw-90.25rem)/2)] w-18 h-auto hover:bg-sp-gray-600/25 z-20 items-center justify-center rounded-l-lg group"
+            >
+              <RoundedButtonDiv icon={faArrowLeft} />
+            </Link>
+          )}
+          {current.next && (
+            <Link
+              href={
+                current.next.is_published
+                  ? `/picture/${current.next.id}`
+                  : `/picture/preview/${current.next.preview_uuid}`
+              }
+              aria-label="Next picture"
+              className="hidden md:flex fixed top-64 bottom-96 right-14 xl:right-34 2xl:right-[calc((100vw-90.25rem)/2)] w-18 h-auto hover:bg-sp-gray-600/25 z-20 items-center justify-center rounded-r-lg group"
+            >
+              <RoundedButtonDiv icon={faArrowRight} />
+            </Link>
+          )}
+          {children}
+        </>
+      )}
+    </Modal>
   );
 };
-
-const PictureModalLayout = dynamic(
-  () => Promise.resolve(PictureModalLayoutInner),
-  { ssr: false },
-);
 
 export default PictureModalLayout;

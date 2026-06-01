@@ -25,7 +25,7 @@ export default async function Page() {
 
   return (
     <BlockElement className="p-6 w-full flex flex-col gap-4">
-      <h2 className="text-xl font-bold">Account</h2>
+      <h1 className="text-xl font-bold">Account</h1>
       <EmailDisplay email={userData.rows[0].email as string} />
       <ChangePassword />
       <Connections connections={connectionsResult.rows as UserConnection[]} />

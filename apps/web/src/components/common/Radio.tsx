@@ -1,31 +1,40 @@
+import FormMessage from './FormMessage';
+
 export default function Radio({
+  id,
   name,
   text,
   value,
   checked,
   onChange,
   red,
+  message,
 }: {
+  id?: string;
   name: string;
   text: string;
   value: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
   red?: boolean;
+  message?: string;
 }) {
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     onChange(event.target.checked);
   };
 
   return (
+    <div>
     <label className="flex items-center cursor-pointer">
       <input
         type="radio"
+        id={id}
         name={name}
         value={value}
         checked={checked}
         onChange={handleChange}
         className="sr-only"
+        aria-describedby={message && id ? `${id}-error` : undefined}
       />
       <span
         className={`
@@ -44,5 +53,7 @@ export default function Radio({
       </span>
       <span>{text}</span>
     </label>
+    <FormMessage id={message && id ? `${id}-error` : undefined}>{message}</FormMessage>
+    </div>
   );
 }

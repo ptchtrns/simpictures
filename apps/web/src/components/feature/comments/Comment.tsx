@@ -53,7 +53,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
     comment.is_liked,
   );
   return (
-    <div className="sm:px-2 py-2">
+    <article className="sm:px-2 py-2">
       <div className="flex flex-row">
         <div className="flex flex-row grow">
           <Link
@@ -69,7 +69,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                   'small'
                 )}
                 fill
-                alt="profile picture"
+                alt={`${commentObject.user_username}'s profile picture`}
                 quality={100}
                 className="rounded-full"
               />
@@ -96,6 +96,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                     icon={!isLiked ? regularFaHeart : faHeart}
                     size="sm"
                     onClick={handleLikeClick}
+                    aria-label={isLiked ? 'Unlike comment' : 'Like comment'}
                     className={
                       isLiked ? 'text-sp-red-400!' : 'hover:text-sp-red-400!'
                     }
@@ -105,6 +106,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                     size="sm"
                     icon={regularFaHeart}
                     href="/auth/"
+                    aria-label="Like comment"
                     className=""
                   />
                 )}
@@ -117,6 +119,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                   <RoundedButton
                     icon={faReply}
                     size="sm"
+                    aria-label="Reply"
                     onClick={() => {
                       commentFormContext.setReplyTo(commentObject);
                     }}
@@ -128,6 +131,10 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                 <RoundedButton
                   icon={faEllipsis}
                   size="sm"
+                  aria-label="More options"
+                  aria-haspopup="menu"
+                  aria-expanded={dropDownMenu}
+                  aria-controls="comment-menu"
                   onClick={() => setDropDownMenu(!dropDownMenu)}
                   ref={menuButtonRef}
                 />
@@ -135,6 +142,8 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                   showMenu={dropDownMenu}
                   setShowMenu={setDropDownMenu}
                   ref={menuRef}
+                  id="comment-menu"
+                  triggerRef={menuButtonRef}
                 >
                   {user && user.username === commentObject.user_username && (
                     <>
@@ -193,6 +202,6 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
           </span>
         )}
       </div>
-    </div>
+    </article>
   );
 }

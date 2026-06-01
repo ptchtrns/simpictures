@@ -47,6 +47,7 @@ export default function StyledCheckbox({
           className="sr-only"
           disabled={disabled}
           ref={ref}
+          aria-describedby={message ? `${id}-error` : undefined}
         />
         <span
           className={twMerge(
@@ -81,7 +82,7 @@ export default function StyledCheckbox({
           )}
         </span>
       </label>
-      <FormMessage>{message}</FormMessage>
+      <FormMessage id={message ? `${id}-error` : undefined}>{message}</FormMessage>
     </div>
   );
 }

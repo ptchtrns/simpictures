@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
@@ -24,6 +24,7 @@ export function StyledVerticalMenuButtonLink({
       <Link
         href={href}
         {...(isExternal && { target: '_blank', rel: 'noopener noreferrer' })}
+        aria-current={pathname === href ? 'page' : undefined}
         className={
           `w-full block py-3 relative ${
             pathname === href
@@ -32,7 +33,7 @@ export function StyledVerticalMenuButtonLink({
           } text-left ` + className
         }
       >
-        <FontAwesomeIcon icon={icon} />{' '}
+        <FontAwesomeIcon aria-hidden="true" icon={icon} />{' '}
         <span className="absolute left-8">{text}</span>
       </Link>
     </>
@@ -59,7 +60,7 @@ export function StyledVerticalMenuButton({
         }
         onClick={onClick}
       >
-        <FontAwesomeIcon icon={icon} />{' '}
+        <FontAwesomeIcon aria-hidden="true" icon={icon} />{' '}
         <span className="absolute left-8">{text}</span>
       </button>
     </>

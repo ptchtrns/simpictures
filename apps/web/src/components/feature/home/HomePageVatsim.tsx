@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faAngleLeft,
@@ -79,9 +79,10 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
             <button
               onClick={() => hasPrev && setSelectedIndex(selectedIndex - 1)}
               disabled={!hasPrev}
+              aria-label="Previous day"
               className="p-1 text-sp-gray-500 dark:text-sp-gray-400 disabled:opacity-30"
             >
-              <FontAwesomeIcon icon={faAngleLeft} className="w-4 h-4" />
+              <FontAwesomeIcon aria-hidden="true" icon={faAngleLeft} className="w-4 h-4" />
             </button>
 
             <span className="text-sm font-medium text-sp-gray-700 dark:text-sp-gray-200">
@@ -91,9 +92,10 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
             <button
               onClick={() => hasNext && setSelectedIndex(selectedIndex + 1)}
               disabled={!hasNext}
+              aria-label="Next day"
               className="p-1 text-sp-gray-500 dark:text-sp-gray-400 disabled:opacity-30"
             >
-              <FontAwesomeIcon icon={faAngleRight} className="w-4 h-4" />
+              <FontAwesomeIcon aria-hidden="true" icon={faAngleRight} className="w-4 h-4" />
             </button>
           </div>
         </div>

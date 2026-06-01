@@ -351,7 +351,7 @@ export default function SubmissionPictureCard({
                         'small',
                       )}
                       fill
-                      alt="profile picture"
+                      alt={`${data.user_username}'s profile picture`}
                       quality={100}
                       className="rounded-full"
                     />
@@ -378,7 +378,7 @@ export default function SubmissionPictureCard({
                       openDiscordThread(data.discord_queue_thread_url as string)
                     }
                   >
-                    <RoundedButton icon={faMessage} />
+                    <RoundedButton icon={faMessage} aria-label="Open discussion" />
                     <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                       Discussion
                     </span>
@@ -390,7 +390,7 @@ export default function SubmissionPictureCard({
                     navigator.clipboard.writeText(data.id.toString());
                   }}
                 >
-                  <RoundedButton icon={faCopy} />
+                  <RoundedButton icon={faCopy} aria-label="Copy ID" />
                   <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                     Copy ID
                   </span>
@@ -401,7 +401,7 @@ export default function SubmissionPictureCard({
                     setAttributionModal(true);
                   }}
                 >
-                  <RoundedButton icon={faShare} />
+                  <RoundedButton icon={faShare} aria-label="Share" />
                   <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                     Share
                   </span>
@@ -628,6 +628,7 @@ export default function SubmissionPictureCard({
                     <RoundedButton
                       icon={faXmark}
                       onClick={() => remove(index)}
+                      aria-label="Remove addon"
                       className="mt-8"
                     />
                   </div>

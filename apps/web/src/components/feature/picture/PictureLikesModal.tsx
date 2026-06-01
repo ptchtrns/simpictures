@@ -20,7 +20,7 @@ const PictureLikesModal = ({
   likedUsers: LikedUser[] | null;
 }) => {
   return (
-    <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} isNarrow withCloseButton>
+    <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} isNarrow withCloseButton label="Likes">
       <h3>Likes</h3>
       <div className="flex flex-col gap-4 mt-6">
         {!isLoading && !error && likedUsers ? (

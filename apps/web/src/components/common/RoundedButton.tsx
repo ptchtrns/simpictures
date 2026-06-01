@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { MouseEvent, Ref } from 'react';
 
@@ -42,6 +42,7 @@ export function RoundedButtonLink({
   contrast,
   isExternal,
   onClick,
+  'aria-label': ariaLabel,
 }: {
   href: string;
   icon: IconDefinition;
@@ -50,10 +51,12 @@ export function RoundedButtonLink({
   contrast?: boolean;
   isExternal?: boolean;
   onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
+  'aria-label'?: string;
 }) {
   return (
     <Link
       href={href}
+      aria-label={ariaLabel}
       className={twMerge(
         clsx(
           baseClasses,
@@ -66,6 +69,7 @@ export function RoundedButtonLink({
       {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
     >
       <FontAwesomeIcon
+        aria-hidden="true"
         icon={icon}
         className={clsx(
           iconSizeClasses[size],
@@ -99,6 +103,7 @@ export function RoundedButtonDiv({
       )}
     >
       <FontAwesomeIcon
+        aria-hidden="true"
         icon={icon}
         className={clsx(
           iconSizeClasses[size],
@@ -117,6 +122,10 @@ export const RoundedButton = ({
   submit,
   contrast,
   ref,
+  'aria-label': ariaLabel,
+  'aria-haspopup': ariaHaspopup,
+  'aria-expanded': ariaExpanded,
+  'aria-controls': ariaControls,
 }: {
   icon: IconDefinition;
   size?: RoundedButtonSize;
@@ -125,11 +134,19 @@ export const RoundedButton = ({
   submit?: boolean;
   contrast?: boolean;
   ref?: Ref<HTMLButtonElement>;
+  'aria-label'?: string;
+  'aria-haspopup'?: boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog' | 'false' | 'true';
+  'aria-expanded'?: boolean;
+  'aria-controls'?: string;
 }) => {
   return (
     <button
       ref={ref}
       onClick={onClick}
+      aria-label={ariaLabel}
+      aria-haspopup={ariaHaspopup}
+      aria-expanded={ariaExpanded}
+      aria-controls={ariaControls}
       type={submit ? 'submit' : 'button'}
       className={twMerge(
         clsx(
@@ -141,6 +158,7 @@ export const RoundedButton = ({
       )}
     >
       <FontAwesomeIcon
+        aria-hidden="true"
         icon={icon}
         className={clsx(
           iconSizeClasses[size],

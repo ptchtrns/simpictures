@@ -1,4 +1,4 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+﻿import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { Metadata } from 'next';
@@ -16,6 +16,7 @@ export default function DiscordAlreadyConnectedPage() {
         Your account already has a Discord connection. Disconnect it first before linking a new one.
       </p>
       <FontAwesomeIcon
+        aria-hidden="true"
         icon={faDiscord}
         className="text-8xl block text-center w-full mb-12"
       />

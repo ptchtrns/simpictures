@@ -72,6 +72,7 @@ const HomePage = () => {
 
   return (
     <div>
+      <h1 className="sr-only">SimPictures</h1>
       <div className="w-full flex flex-col lg:flex-row lg:items-stretch lg:gap-2">
         <div className="lg:w-2/3">
           <Tabs gap={6} className="mb-2">

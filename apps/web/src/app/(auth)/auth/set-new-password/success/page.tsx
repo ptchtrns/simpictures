@@ -1,4 +1,4 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+﻿import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faKey, faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { Metadata } from 'next';
 import AuthBackButton from '../../AuthBackButton';
@@ -19,6 +19,7 @@ export default async function PasswordIsSet() {
         You can now use your account
       </span>
       <FontAwesomeIcon
+        aria-hidden="true"
         icon={faKey}
         className="text-8xl block text-center w-full"
       />

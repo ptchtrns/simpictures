@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {
   useState,
@@ -476,6 +476,7 @@ export default function UploadForm() {
           {step === 'crop' && (
             <div className="flex gap-4 p-4">
               <FontAwesomeIcon
+                aria-hidden="true"
                 icon={faMinus}
                 className="text-sp-gray-500 dark:text-sp-gray-400"
               />
@@ -488,6 +489,7 @@ export default function UploadForm() {
                 }}
               />
               <FontAwesomeIcon
+                aria-hidden="true"
                 icon={faPlus}
                 className="text-sp-gray-500 dark:text-sp-gray-400"
               />

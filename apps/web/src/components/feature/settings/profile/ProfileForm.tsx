@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, ChangeEvent, useRef, useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -568,6 +568,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                   <RoundedButton
                     size="sm"
                     icon={faPalette}
+                    aria-label="Set banner color"
                     ref={showColorPickerButtonRef}
                     onClick={() => setShowColorPicker((prev) => !prev)}
                   />
@@ -595,6 +596,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                           }
                         />
                         <FontAwesomeIcon
+                          aria-hidden="true"
                           icon={faPalette}
                           className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs text-sp-gray-400"
                         />
@@ -610,6 +612,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                       ? faPen
                       : faImage
                   }
+                  aria-label="Edit banner image"
                   onClick={() => bannerFileInputRef.current?.click()}
                 />
                 {(!!currentBannerFile ||
@@ -619,6 +622,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                   <RoundedButton
                     size="sm"
                     icon={faRotateLeft}
+                    aria-label="Reset banner"
                     onClick={handleBannerCancel}
                   />
                 )}
@@ -641,12 +645,14 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                     <RoundedButton
                       size="sm"
                       icon={faPen}
+                      aria-label="Edit profile picture"
                       onClick={() => pfpFileInputRef.current?.click()}
                     />
                     {removePfp || currentPfpFile ? (
                       <RoundedButton
                         size="sm"
                         icon={faRotateLeft}
+                        aria-label="Reset profile picture"
                         onClick={handlePfpCancel}
                       />
                     ) : (
@@ -654,6 +660,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                         <RoundedButton
                           size="sm"
                           icon={faTrashCan}
+                          aria-label="Remove profile picture"
                           onClick={handleRemovePfp}
                         />
                       )

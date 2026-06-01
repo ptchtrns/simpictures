@@ -59,7 +59,7 @@ const BlogPost = () => {
                 quality={100}
               />
             </div>
-            <h1 className="mt-6 md:mt-8">{articles[0].title}</h1>
+            <h2 className="mt-6 md:mt-8">{articles[0].title}</h2>
             <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
               {new Date(articles[0].created_at).toLocaleString('en-gb', {
                 month: 'long',

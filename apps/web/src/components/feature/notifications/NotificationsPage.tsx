@@ -101,7 +101,7 @@ const NotificationsPage = () => {
           onClick={readNotificationsHandler}
         >
           {!notificationsReadPending ? (
-            <RoundedButton icon={faEye} contrast />
+            <RoundedButton icon={faEye} contrast aria-label="Mark all as read" />
           ) : (
             <LoadingAnimationCircle size="sm" />
           )}

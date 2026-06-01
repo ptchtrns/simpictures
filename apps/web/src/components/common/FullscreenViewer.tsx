@@ -33,10 +33,11 @@ const FullscreenViewerButtons = ({
   const { zoomIn, zoomOut, resetTransform } = useControls();
   return (
     <>
-      <RoundedButton icon={faMagnifyingGlassMinus} onClick={() => zoomOut()} />
-      <RoundedButton icon={faMagnifyingGlassPlus} onClick={() => zoomIn()} />
+      <RoundedButton icon={faMagnifyingGlassMinus} onClick={() => zoomOut()} aria-label="Zoom out" />
+      <RoundedButton icon={faMagnifyingGlassPlus} onClick={() => zoomIn()} aria-label="Zoom in" />
       <RoundedButton
         icon={faClose}
+        aria-label="Close"
         onClick={() => {
           setFullscreen(false);
           resetTransform();

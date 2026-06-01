@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useDoubleClick } from '@/hooks/useDoubleClick';
 import { colorPlaceholder } from '@/lib/pictures/colorPlaceholder';
@@ -65,6 +65,7 @@ export default function PictureDisplay({
     >
       {showHeart && (
         <FontAwesomeIcon
+          aria-hidden="true"
           icon={faHeart}
           className="absolute top-1/2 left-1/2 text-7xl md:text-9xl z-10 text-sp-red-400 animate-heart"
           style={{ filter: 'drop-shadow(0 0 16px rgba(255, 255, 255, 0.1))' }}

@@ -1,4 +1,5 @@
 'use client';
+
 import Modal from '@/components/common/Modal';
 import {
   RoundedButton,
@@ -17,12 +18,13 @@ export const PictureModal = () => {
   const { isInPictureRoute, current, goToOrigin } = usePictureModal();
 
   return (
-    <Modal isOpen={isInPictureRoute} onClose={goToOrigin} isPicture>
+    <Modal isOpen={isInPictureRoute} onClose={goToOrigin} isPicture label="Picture viewer">
       {current && (
         <>
           <RoundedButton
             onClick={goToOrigin}
             icon={faClose}
+            aria-label="Close"
             className="fixed top-3 right-4 z-20"
           />
           {current.prev && (
@@ -32,6 +34,7 @@ export const PictureModal = () => {
                   ? `/picture/${current.prev.id}`
                   : `/picture/preview/${current.prev.preview_uuid}`
               }
+              aria-label="Previous picture"
               className="fixed top-16 bottom-16 left-0 w-18 h-auto hover:bg-sp-gray-600/25 z-20 flex items-center justify-center rounded-r-lg group"
             >
               <RoundedButtonDiv icon={faArrowLeft} />
@@ -44,12 +47,17 @@ export const PictureModal = () => {
                   ? `/picture/${current.next.id}`
                   : `/picture/preview/${current.next.preview_uuid}`
               }
+              aria-label="Next picture"
               className="fixed top-16 right-0 bottom-16 w-18 h-auto hover:bg-sp-gray-600/25 z-20 flex items-center justify-center rounded-l-lg group"
             >
               <RoundedButtonDiv icon={faArrowRight} />
             </Link>
           )}
-          <PictureCard key={current.data.id} data={current.data} disableBlockElementStyles={true} />
+          <PictureCard
+            key={current.data.id}
+            data={current.data}
+            disableBlockElementStyles={true}
+          />
         </>
       )}
     </Modal>

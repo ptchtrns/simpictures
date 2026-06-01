@@ -17,7 +17,7 @@ export default async function Page() {
 
   return (
     <BlockElement className="p-6 w-full flex flex-col gap-4">
-      <h2 className="text-xl font-bold">Profile</h2>
+      <h1 className="text-xl font-bold">Profile</h1>
       <ProfileForm userObject={userObject} />
     </BlockElement>
   );

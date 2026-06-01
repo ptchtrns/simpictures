@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -63,6 +63,7 @@ export default function ThemedReactSelect({
       )}
       <div className={`block relative ${className}`}>
         <FontAwesomeIcon
+          aria-hidden="true"
           icon={icon}
           className="absolute left-4 top-3.25 pointer-events-none z-2 text-xs text-sp-gray-400"
         />
@@ -82,9 +83,11 @@ export default function ThemedReactSelect({
           unstyled={true}
           name={name}
           onChange={onChange}
-          id={id}
+          inputId={id}
           isMulti={isMulti}
           ref={selectInputRef}
+          aria-invalid={!!message}
+          aria-describedby={message ? `${id}-error` : undefined}
         />
         {isClearable && (
           <button
@@ -92,11 +95,11 @@ export default function ThemedReactSelect({
             onClick={onClear}
             className="absolute right-4 top-1/2 -translate-y-1/2 text-sp-gray-500 dark:text-sp-gray-400"
           >
-            <FontAwesomeIcon icon={faXmark} />
+            <FontAwesomeIcon aria-hidden="true" icon={faXmark} />
           </button>
         )}
       </div>
-      <FormMessage>{message}</FormMessage>
+      <FormMessage id={`${id}-error`}>{message}</FormMessage>
     </div>
   );
 }

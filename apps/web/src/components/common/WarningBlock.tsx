@@ -1,4 +1,4 @@
-import {
+﻿import {
   faExclamation,
   faInfo,
   faXmark,
@@ -17,10 +17,12 @@ const WarningBlock = ({
 }) => {
   return (
     <div
+      role={variation === 'info' ? 'status' : 'alert'}
       className={`${variation === 'error' ? 'bg-sp-red-400/20 border border-sp-red-400/60' : variation === 'warning' ? 'bg-sp-gold-600/20 border border-sp-gold-600/60' : 'border-sp-gray-200 dark:border-sp-gray-500'} border px-4 py-2.5 rounded-xl flex gap-4 items-center ${className}`}
     >
       <div>
         <FontAwesomeIcon
+          aria-hidden="true"
           icon={
             variation === 'error'
               ? faXmark

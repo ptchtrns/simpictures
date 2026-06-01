@@ -28,7 +28,7 @@ export function LoadingAnimationCircle({
   const { size: sizeClasses, thickness } = SIZE_MAP[size];
 
   return (
-    <div className="flex items-center justify-center">
+    <div role="status" aria-label="Loading..." className="flex items-center justify-center">
       <div
         className={twMerge(
           clsx(
@@ -42,6 +42,7 @@ export function LoadingAnimationCircle({
           mask: `radial-gradient(farthest-side, #0000 ${thickness}, #000 0)`,
         }}
       />
+      <span className="sr-only">Loading...</span>
     </div>
   );
 }

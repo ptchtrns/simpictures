@@ -26,7 +26,7 @@ const PictureAttributionModal = ({
   const { user } = useContext(AuthContext);
   const { resetModals } = useContext(ModalContext);
   return (
-    <Modal isOpen={isOpen} onClose={() => setIsOpen(false)}>
+    <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} label="Share and license">
       <h2>Share</h2>
       <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
         <PictureDisplay
@@ -142,7 +142,7 @@ const PictureAttributionModal = ({
                       'small',
                     )}
                     fill
-                    alt="profile picture"
+                    alt={`${data.moderator_username}'s profile picture`}
                     quality={100}
                     className="rounded-full"
                   />

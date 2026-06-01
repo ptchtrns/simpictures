@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { ChangeEvent, ReactNode, Ref } from 'react';
 
@@ -54,6 +54,7 @@ export default function Select({
       <div className={`relative ${className}`}>
         <select
           ref={ref}
+          id={id}
           name={name}
           className={twMerge(
             clsx(
@@ -70,16 +71,19 @@ export default function Select({
           onChange={handleSelectChange}
           value={value}
           defaultValue={defaultValue}
+          aria-invalid={!!message}
+          aria-describedby={message && id ? `${id}-error` : undefined}
         >
           {children}
         </select>
         <FontAwesomeIcon
+          aria-hidden="true"
           icon={faAngleDown}
           className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
           color="#5E5E5E"
         />
       </div>
-      {message && <FormMessage>{message}</FormMessage>}
+      {message && <FormMessage id={id ? `${id}-error` : undefined}>{message}</FormMessage>}
     </div>
   );
 }

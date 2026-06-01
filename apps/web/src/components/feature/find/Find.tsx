@@ -39,6 +39,7 @@ const Find = () => {
           />
         </Suspense>
       </div>
+      <h1 className="sr-only">Find</h1>
       <Link
         href={`/find/members?q=${q}`}
         className="flex items-center my-3 py-3"

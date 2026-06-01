@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { faCloudArrowUp } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -129,7 +129,7 @@ export default function UploadPart() {
             }}
           />
           <div>
-            <FontAwesomeIcon icon={faCloudArrowUp} className="h-24 mb-2" />
+            <FontAwesomeIcon aria-hidden="true" icon={faCloudArrowUp} className="h-24 mb-2" />
           </div>
           <span className="px-4 text-pretty">
             Drag and drop, click here or paste (ctrl + v) to upload a picture

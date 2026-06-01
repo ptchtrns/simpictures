@@ -6,6 +6,7 @@ interface SliderProps {
   step?: number;
   value: number;
   onChange: (value: number) => void;
+  label?: string;
 }
 
 const Slider = ({
@@ -14,6 +15,7 @@ const Slider = ({
   step = 1,
   value,
   onChange,
+  label,
 }: SliderProps) => {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange(Number(e.target.value));
@@ -36,6 +38,10 @@ const Slider = ({
           step={step}
           value={value}
           onChange={handleChange}
+          aria-label={label ?? 'Slider'}
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-valuenow={value}
           className="absolute top-0 w-full h-2 bg-transparent appearance-none cursor-pointer pointer-events-auto"
         />
       </div>

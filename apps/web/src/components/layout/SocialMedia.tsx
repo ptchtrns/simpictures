@@ -1,4 +1,4 @@
-import {
+﻿import {
   faBluesky,
   faDiscord,
   faFacebookF,
@@ -15,31 +15,31 @@ export default function SocialMedia() {
         href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ''}
         className="hover:text-sp-gray-700 dark:hover:text-white"
       >
-        <FontAwesomeIcon icon={faDiscord} />
+        <FontAwesomeIcon aria-hidden="true" icon={faDiscord} />
       </Link>
       <Link
         href="https://www.instagram.com/simpictures_official/"
         className="hover:text-sp-gray-700 dark:hover:text-white"
       >
-        <FontAwesomeIcon icon={faInstagram} />
+        <FontAwesomeIcon aria-hidden="true" icon={faInstagram} />
       </Link>
       <Link
         href="https://www.facebook.com/profile.php?id=61557986474228"
         className="hover:text-sp-gray-700 dark:hover:text-white"
       >
-        <FontAwesomeIcon icon={faFacebookF} />
+        <FontAwesomeIcon aria-hidden="true" icon={faFacebookF} />
       </Link>
       <Link
         href="https://bsky.app/profile/simpictures.com"
         className="hover:text-sp-gray-700 dark:hover:text-white"
       >
-        <FontAwesomeIcon icon={faBluesky} />
+        <FontAwesomeIcon aria-hidden="true" icon={faBluesky} />
       </Link>
       <Link
         href="https://www.youtube.com/channel/UCaxodXxPg5wg5XFN1C2lrRg"
         className="hover:text-sp-gray-700 dark:hover:text-white"
       >
-        <FontAwesomeIcon icon={faYoutube} />
+        <FontAwesomeIcon aria-hidden="true" icon={faYoutube} />
       </Link>
     </div>
   );

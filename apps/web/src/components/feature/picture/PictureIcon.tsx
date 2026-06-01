@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import ImageDisplay from './PictureDisplay';
 import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
@@ -39,7 +39,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
           by {data.username}
         </span>
         {data.is_highlighted && (
-          <FontAwesomeIcon icon={faMedal} className="text-sp-gold" />
+          <FontAwesomeIcon aria-hidden="true" icon={faMedal} className="text-sp-gold" />
         )}
       </div>
     </Link>

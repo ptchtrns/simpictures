@@ -1,6 +1,10 @@
 import PictureModalLayout from '@/components/feature/picture/PictureModalLayout';
-import { ReactNode } from 'react';
+import { ReactNode, Suspense } from 'react';
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <PictureModalLayout>{children}</PictureModalLayout>;
+  return (
+    <Suspense fallback={null}>
+      <PictureModalLayout>{children}</PictureModalLayout>
+    </Suspense>
+  );
 }

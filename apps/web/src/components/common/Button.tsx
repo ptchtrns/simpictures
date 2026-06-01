@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { MouseEvent } from 'react';
 
@@ -81,6 +81,7 @@ export function Button({
   return (
     <div className={classes}>
       <FontAwesomeIcon
+        aria-hidden="true"
         icon={icon}
         className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs"
       />

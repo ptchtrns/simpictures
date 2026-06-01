@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import Image from 'next/image';
@@ -113,7 +113,7 @@ export default function MobileNavigation() {
                       'small',
                     )}
                     fill
-                    alt="profile picture"
+                    alt={`${user.username}'s profile picture`}
                     className="rounded-full"
                   />
                 </div>
@@ -131,7 +131,7 @@ export default function MobileNavigation() {
                 onClick={() => setMobileMenu(false)}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
-                <FontAwesomeIcon icon={faBell} className="mx-3 w-6" />
+                <FontAwesomeIcon aria-hidden="true" icon={faBell} className="mx-3 w-6" />
                 <span>
                   Notifications
                   {notificationCount > 0 && (
@@ -146,14 +146,14 @@ export default function MobileNavigation() {
                 onClick={() => setMobileMenu(false)}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
-                <FontAwesomeIcon icon={faGear} className="mx-3 w-6" />
+                <FontAwesomeIcon aria-hidden="true" icon={faGear} className="mx-3 w-6" />
                 <span>Settings</span>
               </Link>
               <button
                 onClick={() => setMoreMenu(true)}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
-                <FontAwesomeIcon icon={faChevronRight} className="mx-3 w-6" />
+                <FontAwesomeIcon aria-hidden="true" icon={faChevronRight} className="mx-3 w-6" />
                 <span>More</span>
               </button>
             </>
@@ -164,7 +164,7 @@ export default function MobileNavigation() {
                 onClick={() => setMoreMenu(false)}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
-                <FontAwesomeIcon icon={faChevronLeft} className="mx-3 w-6" />
+                <FontAwesomeIcon aria-hidden="true" icon={faChevronLeft} className="mx-3 w-6" />
                 <span>Back</span>
               </button>
               {user && (
@@ -175,7 +175,7 @@ export default function MobileNavigation() {
                   }}
                   className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
                 >
-                  <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
+                  <FontAwesomeIcon aria-hidden="true" icon={faMoon} className="mx-3 w-6" />
                   <span>Theme</span>
                 </button>
               )}
@@ -185,7 +185,7 @@ export default function MobileNavigation() {
                   onClick={() => setMobileMenu(false)}
                   className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
                 >
-                  <FontAwesomeIcon icon={faHammer} className="mx-3 w-6" />
+                  <FontAwesomeIcon aria-hidden="true" icon={faHammer} className="mx-3 w-6" />
                   <span>Moderation</span>
                 </Link>
               )}
@@ -194,7 +194,7 @@ export default function MobileNavigation() {
                 onClick={() => setMobileMenu(false)}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
-                <FontAwesomeIcon icon={faNewspaper} className="mx-3 w-6" />
+                <FontAwesomeIcon aria-hidden="true" icon={faNewspaper} className="mx-3 w-6" />
                 <span>Blog</span>
               </Link>
               <Link
@@ -202,7 +202,7 @@ export default function MobileNavigation() {
                 onClick={() => setMobileMenu(false)}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
-                <FontAwesomeIcon icon={faCircleQuestion} className="mx-3 w-6" />
+                <FontAwesomeIcon aria-hidden="true" icon={faCircleQuestion} className="mx-3 w-6" />
                 <span>About</span>
               </Link>
               {user && (
@@ -211,6 +211,7 @@ export default function MobileNavigation() {
                   className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
                 >
                   <FontAwesomeIcon
+                    aria-hidden="true"
                     icon={faRightFromBracket}
                     className="mx-3 w-6"
                   />
@@ -228,7 +229,7 @@ export default function MobileNavigation() {
                 }}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
-                <FontAwesomeIcon icon={faChevronLeft} className="mx-3 w-6" />
+                <FontAwesomeIcon aria-hidden="true" icon={faChevronLeft} className="mx-3 w-6" />
                 <span>Back</span>
               </button>
               <button
@@ -236,6 +237,7 @@ export default function MobileNavigation() {
                 className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl ${themeState === null ? 'text-sp-blue-600' : 'text-sp-gray-500 dark:text-sp-gray-400'}`}
               >
                 <FontAwesomeIcon
+                  aria-hidden="true"
                   icon={faCircleHalfStroke}
                   className="mx-3 w-6"
                 />
@@ -245,14 +247,14 @@ export default function MobileNavigation() {
                 onClick={() => setThemeState('light')}
                 className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl ${themeState === 'light' ? 'text-sp-blue-600' : 'text-sp-gray-500 dark:text-sp-gray-400'}`}
               >
-                <FontAwesomeIcon icon={faLightbulb} className="mx-3 w-6" />
+                <FontAwesomeIcon aria-hidden="true" icon={faLightbulb} className="mx-3 w-6" />
                 <span>Light</span>
               </button>
               <button
                 onClick={() => setThemeState('dark')}
                 className={`flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl ${themeState === 'dark' ? 'text-sp-blue-600' : 'text-sp-gray-500 dark:text-sp-gray-400'}`}
               >
-                <FontAwesomeIcon icon={faMoon} className="mx-3 w-6" />
+                <FontAwesomeIcon aria-hidden="true" icon={faMoon} className="mx-3 w-6" />
                 <span>Dark</span>
               </button>
             </>
@@ -264,14 +266,14 @@ export default function MobileNavigation() {
                 onClick={() => setMobileMenu(false)}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
-                <FontAwesomeIcon icon={faRightToBracket} className="mx-3 w-6" />
+                <FontAwesomeIcon aria-hidden="true" icon={faRightToBracket} className="mx-3 w-6" />
                 <span>Log in</span>
               </Link>
               <button
                 onClick={() => setMoreMenu(true)}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
-                <FontAwesomeIcon icon={faChevronRight} className="mx-3 w-6" />
+                <FontAwesomeIcon aria-hidden="true" icon={faChevronRight} className="mx-3 w-6" />
                 <span>More</span>
               </button>
             </>
@@ -279,7 +281,7 @@ export default function MobileNavigation() {
         </div>
       )}
       <div className="fixed bottom-0 left-0 right-0 h-24 md:hidden z-10 bg-linear-to-t from-black/10 to-transparent"></div>
-      <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 flex items-center border border-sp-gray-200 dark:border-sp-gray-600">
+      <nav aria-label="Mobile navigation" className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 flex items-center border border-sp-gray-200 dark:border-sp-gray-600">
         <Link
           href="/"
           onClick={() => {
@@ -299,6 +301,7 @@ export default function MobileNavigation() {
           className={`${mobileTab === 'find' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
         >
           <FontAwesomeIcon
+            aria-hidden="true"
             icon={faMagnifyingGlass}
             className={`block text-lg ${mobileTab === 'find' && 'mt-1'}`}
           />
@@ -318,6 +321,7 @@ export default function MobileNavigation() {
           className={`${mobileTab === 'upload' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
         >
           <FontAwesomeIcon
+            aria-hidden="true"
             icon={faPlus}
             className={`block text-xl ${mobileTab === 'upload' && 'mt-1'}`}
           />
@@ -345,7 +349,7 @@ export default function MobileNavigation() {
                   'small',
                 )}
                 fill
-                alt="profile picture"
+                alt={`${user.username}'s profile picture`}
                 className="rounded-full"
               />
               {notificationCount > 0 && (
@@ -368,6 +372,7 @@ export default function MobileNavigation() {
             className={`${mobileTab === 'menu' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
           >
             <FontAwesomeIcon
+              aria-hidden="true"
               icon={faUser}
               className={`block text-lg ${mobileTab === 'find' && 'mt-1'}`}
             />
@@ -387,7 +392,7 @@ export default function MobileNavigation() {
             <div className="w-7 h-7 rounded-full animate-pulse bg-sp-gray-300 dark:bg-sp-gray-700 border border-sp-gray-200 dark:border-sp-gray-600"></div>
           </div>
         )}
-      </div>
+      </nav>
     </>
   );
 }

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import PictureDisplay from './PictureDisplay';
 import Image from 'next/image';
@@ -192,7 +192,7 @@ export default function PictureCard({
                           'small',
                         )}
                         fill
-                        alt="profile picture"
+                        alt={`${data.user_username}'s profile picture`}
                         quality={100}
                         className="rounded-full"
                       />
@@ -216,6 +216,7 @@ export default function PictureCard({
                         <RoundedButton
                           icon={!isLiked ? regularFaHeart : faHeart}
                           className={`${isLiked ? 'text-sp-red-400!' : 'hover:text-sp-red-400!'}`}
+                          aria-label={isLiked ? 'Unlike' : 'Like'}
                           onClick={handleLikeClick}
                         />
                         <span
@@ -243,7 +244,7 @@ export default function PictureCard({
                         setAttributionModal(true);
                       }}
                     >
-                      <RoundedButton icon={faShare} />
+                      <RoundedButton icon={faShare} aria-label="Share" />
                       <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                         Share
                       </span>
@@ -261,7 +262,7 @@ export default function PictureCard({
                           })
                       }
                     >
-                      <RoundedButton icon={faXmark} />
+                      <RoundedButton icon={faXmark} aria-label="Cancel submission" />
                       <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                         Cancel
                       </span>
@@ -277,7 +278,12 @@ export default function PictureCard({
                       }
                       ref={menuButtonRef}
                     >
-                      <RoundedButton icon={faEllipsis} />
+                      <RoundedButton
+                        icon={faEllipsis}
+                        aria-label="More options"
+                        aria-haspopup="menu"
+                        aria-expanded={dropDownMenu}
+                      />
                       <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm ">
                         More
                       </span>
@@ -333,6 +339,7 @@ export default function PictureCard({
                   {isHighlighted && (
                     <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-1.5">
                       <FontAwesomeIcon
+                        aria-hidden="true"
                         className="mr-1 text-sp-gold"
                         icon={faMedal}
                       />
@@ -393,6 +400,7 @@ export default function PictureCard({
                           </span>
                         </div>
                         <FontAwesomeIcon
+                          aria-hidden="true"
                           icon={faArrowRight}
                           className="text-sp-gray-500 dark:text-sp-gray-400 px-2"
                         />
@@ -498,7 +506,7 @@ export default function PictureCard({
                               'small',
                             )}
                             fill
-                            alt="profile picture"
+                            alt={`${data.moderator_username}'s profile picture`}
                             quality={100}
                             className="rounded-full"
                           />

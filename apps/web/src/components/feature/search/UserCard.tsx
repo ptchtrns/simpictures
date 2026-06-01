@@ -1,4 +1,4 @@
-import BlockElement from '@/components/common/BlockElement';
+﻿import BlockElement from '@/components/common/BlockElement';
 import { displayDate } from '@/lib/utils/displayDate';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
@@ -30,7 +30,7 @@ export const UserCard = ({
           <Image
             {...generatePfpWithPreview(pfp, previewHash, storageVersion, 'small')}
             fill
-            alt="profile picture"
+            alt={`${username}'s profile picture`}
             quality={100}
             className="border-4 border-white dark:border-sp-gray-700 rounded-full whitespace-nowrap"
           />
@@ -49,6 +49,7 @@ export const UserCard = ({
             )}
           </div>
           <FontAwesomeIcon
+            aria-hidden="true"
             icon={faAngleRight}
             className="text-xl text-sp-gray-500 dark:text-sp-gray-400 mb-2"
           />
@@ -82,7 +83,7 @@ export const VerticalUserCard = ({
           <Image
             {...generatePfpWithPreview(pfp, previewHash, storageVersion, 'small')}
             fill
-            alt="profile picture"
+            alt={`${username}'s profile picture`}
             quality={100}
             className="border-4 border-white dark:border-sp-gray-700 rounded-full whitespace-nowrap"
           />

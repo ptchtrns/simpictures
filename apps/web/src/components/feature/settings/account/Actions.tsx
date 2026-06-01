@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { signOutAll } from '@/app/actions/auth/signOutAll';
 import Modal from '@/components/common/Modal';
@@ -24,14 +24,14 @@ const Actions = () => {
         className="text-sp-red-400 font-bold block mt-1 text-left"
         onClick={signOutAllWrapper}
       >
-        <FontAwesomeIcon icon={faRightFromBracket} />
+        <FontAwesomeIcon aria-hidden="true" icon={faRightFromBracket} />
         &nbsp; Log out from all sessions, including the current one
       </button>
       <button
         className="text-sp-red-400 font-bold block mt-1 text-left"
         onClick={() => setDeleteAccountModal(true)}
       >
-        <FontAwesomeIcon icon={faTrashCan} />
+        <FontAwesomeIcon aria-hidden="true" icon={faTrashCan} />
         &nbsp; Delete my account
       </button>
       <Modal

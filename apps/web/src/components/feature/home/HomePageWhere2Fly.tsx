@@ -1,4 +1,4 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+﻿import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import BlockElement from '../../common/BlockElement';
 import getCountryName from '@/lib/utils/getCountryName';
 import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
@@ -60,7 +60,7 @@ export const HomePageWhere2Fly = ({ data }: { data: WhereToFlyAirport[] }) => {
                           content={scoreLabels[score]}
                           position="bottom"
                         >
-                          <FontAwesomeIcon icon={scoreIcons[score]} />
+                          <FontAwesomeIcon aria-hidden="true" icon={scoreIcons[score]} />
                         </Tooltip>
                       );
                     })}

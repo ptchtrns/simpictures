@@ -65,14 +65,14 @@ const ReadMore = ({ children, maxLines, onToggle }: ReadMoreProps) => {
         {children}
       </div>
       {showToggle && (
-        <span
+        <button
+          type="button"
           className={`cursor-pointer ${isExpanded ? 'text-sp-gray-500 dark:text-sp-gray-400' : 'text-sp-blue-400'}`}
           onClick={toggleContent}
-          onKeyDown={(e) => e.key === 'Enter' && toggleContent()}
-          tabIndex={0}
+          aria-expanded={isExpanded}
         >
           {isExpanded ? 'Read less' : 'Read more...'}
-        </span>
+        </button>
       )}
     </div>
   );

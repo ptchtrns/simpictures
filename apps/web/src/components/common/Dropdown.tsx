@@ -1,6 +1,17 @@
-'use client';
+﻿'use client';
 
-import { Dispatch, MouseEvent, ReactNode, Ref, SetStateAction } from 'react';
+import {
+  Dispatch,
+  KeyboardEvent,
+  MouseEvent,
+  MutableRefObject,
+  ReactNode,
+  Ref,
+  RefObject,
+  SetStateAction,
+  useEffect,
+  useRef,
+} from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
@@ -9,18 +20,74 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 export const StyledDropwdownMenu = ({
   children,
   showMenu,
-  setShowMenu, // eslint-disable-line @typescript-eslint/no-unused-vars
+  setShowMenu,
   ref,
+  triggerRef,
+  id,
 }: {
   children: ReactNode;
   showMenu: boolean;
   setShowMenu: Dispatch<SetStateAction<boolean>>;
   ref: Ref<HTMLDivElement>;
+  triggerRef?: RefObject<HTMLElement | null>;
+  id?: string;
 }) => {
+  const innerRef = useRef<HTMLDivElement | null>(null);
+
+  const mergedRef = (node: HTMLDivElement | null) => {
+    innerRef.current = node;
+    if (!ref) return;
+    if (typeof ref === 'function') {
+      ref(node);
+    } else {
+      (ref as MutableRefObject<HTMLDivElement | null>).current = node;
+    }
+  };
+
+  useEffect(() => {
+    if (showMenu) {
+      const first = innerRef.current?.querySelector<HTMLElement>('[role="menuitem"]');
+      first?.focus();
+    }
+  }, [showMenu]);
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(
+      e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    );
+    const idx = items.indexOf(document.activeElement as HTMLElement);
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        items[(idx + 1) % items.length]?.focus();
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        items[(idx - 1 + items.length) % items.length]?.focus();
+        break;
+      case 'Home':
+        e.preventDefault();
+        items[0]?.focus();
+        break;
+      case 'End':
+        e.preventDefault();
+        items[items.length - 1]?.focus();
+        break;
+      case 'Escape':
+        e.preventDefault();
+        setShowMenu(false);
+        triggerRef?.current?.focus();
+        break;
+    }
+  };
+
   return (
     <div
-      {...(ref && { ref })}
-      id="userMenu"
+      ref={mergedRef}
+      {...(id && { id })}
+      role="menu"
+      onKeyDown={handleKeyDown}
       className={`shadow absolute top-[calc(100%+0.5rem)] right-0 w-64 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl overflow-hidden p-1.5 z-20 ${
         showMenu ? 'animate-fade-in-down' : 'hidden'
       }`}
@@ -54,6 +121,8 @@ export function StyledDropdownMenuLinkOption({
   return (
     <>
       <Link
+        role="menuitem"
+        tabIndex={-1}
         onClick={(e) => {
           setShowMenu(!showMenu);
           if (onClick) onClick(e);
@@ -66,7 +135,7 @@ export function StyledDropdownMenuLinkOption({
         }
         download={download}
       >
-        <FontAwesomeIcon icon={icon} className="text-sm" />{' '}
+        <FontAwesomeIcon aria-hidden="true" icon={icon} className="text-sm" />{' '}
         <span className="absolute left-10">{text}</span>
       </Link>
     </>
@@ -91,6 +160,8 @@ export function StyledDropdownMenuButtonOption({
   return (
     <>
       <button
+        role="menuitem"
+        tabIndex={-1}
         onClick={(e) => {
           if (setShowMenu) setShowMenu(!showMenu);
           if (onClick) onClick(e);
@@ -100,7 +171,7 @@ export function StyledDropdownMenuButtonOption({
           className
         }
       >
-        <FontAwesomeIcon icon={icon} className="text-sm" />{' '}
+        <FontAwesomeIcon aria-hidden="true" icon={icon} className="text-sm" />{' '}
         <span className="absolute left-10">{text}</span>
       </button>
     </>

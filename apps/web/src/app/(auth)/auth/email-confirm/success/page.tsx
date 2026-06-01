@@ -1,4 +1,4 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+﻿import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleRight, faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import { Metadata } from 'next';
 import { Button } from '@/components/common/Button';
@@ -15,6 +15,7 @@ export default async function EmailSent() {
         You can now use your account
       </p>
       <FontAwesomeIcon
+        aria-hidden="true"
         icon={faEnvelope}
         className="text-8xl block text-center w-full"
       />

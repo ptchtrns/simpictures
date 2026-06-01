@@ -31,42 +31,52 @@ const ShareLinkComponent = ({
     {
       href: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
       icon: faFacebook,
+      label: 'Share on Facebook',
     },
     {
       href: `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText)} ${url}`,
       icon: faBluesky,
+      label: 'Share on Bluesky',
     },
     {
       href: `https://twitter.com/intent/tweet?url=${url}&text=${encodeURIComponent(shareText)}`,
       icon: faTwitter,
+      label: 'Share on X (Twitter)',
     },
     {
       href: `https://threads.net/intent/post?text=${encodeURIComponent(shareText)} ${url}`,
       icon: faThreads,
+      label: 'Share on Threads',
     },
     {
       href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
       icon: faLinkedin,
+      label: 'Share on LinkedIn',
     },
     {
       href: `https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareText}: ${url}`)}`,
       icon: faWhatsapp,
+      label: 'Share on WhatsApp',
     },
     {
       href: `https://www.reddit.com/submit?url=${url}&title=${encodeURIComponent(shareText)}`,
       icon: faReddit,
+      label: 'Share on Reddit',
     },
     {
       href: `https://t.me/share/url?url=${url}&text=${encodeURIComponent(shareText)}`,
       icon: faTelegram,
+      label: 'Share on Telegram',
     },
     {
       href: `https://pinterest.com/pin/create/button/?url=${url}&media=${url}/image.jpg&description=${encodeURIComponent(shareText)}`,
       icon: faPinterest,
+      label: 'Share on Pinterest',
     },
     {
       href: `mailto:?subject=${encodeURIComponent(shareText)}&body=${url}`,
       icon: faEnvelope,
+      label: 'Share via email',
     },
   ];
 
@@ -102,10 +112,10 @@ const ShareLinkComponent = ({
         <label className="block">Share</label>
       </div>
       <div className="flex gap-2 md:gap-4 flex-wrap">
-        {shareLinks.map(({ href, icon }, index) => (
-          <RoundedButtonLink key={index} href={href} isExternal icon={icon} />
+        {shareLinks.map(({ href, icon, label }, index) => (
+          <RoundedButtonLink key={index} href={href} isExternal icon={icon} aria-label={label} />
         ))}
-        <RoundedButton icon={faLink} onClick={handleCopyLink} />
+        <RoundedButton icon={faLink} onClick={handleCopyLink} aria-label="Copy link" />
       </div>
     </>
   );

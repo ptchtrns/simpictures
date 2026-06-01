@@ -42,29 +42,28 @@ const PictureList = ({
   return (
     <>
       {listStyle == 'masonry' ? (
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 list-none">
           {pictureListItems.map((picture, index) => (
-            <PictureIcon
-              key={picture.id.toString() + '-' + index}
-              data={picture}
-            />
+            <li key={picture.id.toString() + '-' + index} className="list-none">
+              <PictureIcon data={picture} />
+            </li>
           ))}
-        </div>
+        </ul>
       ) : (
         listStyle == 'list' && (
-          <div className="flex flex-col gap-4">
+          <ul className="flex flex-col gap-4 list-none">
             {orderedPictures.map((picture, index) =>
               filter.status === 'queued' ? (
-                <SubmissionPictureCard
-                  id={picture.id}
-                  data={picture}
-                  key={`picture-full-${index}`}
-                />
+                <li key={`picture-full-${index}`} className="list-none">
+                  <SubmissionPictureCard id={picture.id} data={picture} />
+                </li>
               ) : (
-                <PictureCard data={picture} key={`picture-full-${index}`} />
+                <li key={`picture-full-${index}`} className="list-none">
+                  <PictureCard data={picture} />
+                </li>
               ),
             )}
-          </div>
+          </ul>
         )
       )}
       {/* Element located below the list, which triggers fetch on infinite scroll */}

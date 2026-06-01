@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { ChangeEvent, Ref } from 'react';
 
@@ -67,6 +67,7 @@ export default function Textarea({
       )}
       <div className={`block relative ${className}`}>
         <FontAwesomeIcon
+          aria-hidden="true"
           icon={icon}
           className="absolute left-4 top-3.25 pointer-events-none text-xs text-sp-gray-400"
         />
@@ -94,6 +95,8 @@ export default function Textarea({
           required={required}
           onBlur={onBlur}
           ref={ref}
+          aria-invalid={!!message}
+          aria-describedby={message ? `${id}-error` : undefined}
         ></textarea>
         {withCount && (
           <div className="absolute right-2 bottom-3.5 text-xs text-sp-gray-500 dark:text-sp-gray-400">
@@ -102,7 +105,7 @@ export default function Textarea({
           </div>
         )}
       </div>
-      <FormMessage>{message}</FormMessage>
+      <FormMessage id={`${id}-error`}>{message}</FormMessage>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Session } from '@/app/types/data/session';
 import FormGroup from '@/components/common/FormGroup';
@@ -58,9 +58,10 @@ const Sessions = () => {
               ) : (
                 <button
                   className="text-sp-red-400 font-bold"
+                  aria-label="Log out this session"
                   onClick={() => handleLogOut(session.public_uuid)}
                 >
-                  <FontAwesomeIcon icon={faRightFromBracket} />
+                  <FontAwesomeIcon aria-hidden="true" icon={faRightFromBracket} />
                 </button>
               )}
             </div>
@@ -70,8 +71,12 @@ const Sessions = () => {
               {visibleIps.has(session.public_uuid) ? session.ip : '••••••••'}
             </span>
             {session.location ? <span>· {session.location}</span> : null}
-            <button onClick={() => toggleIp(session.public_uuid)}>
+            <button
+              onClick={() => toggleIp(session.public_uuid)}
+              aria-label={visibleIps.has(session.public_uuid) ? 'Hide IP address' : 'Show IP address'}
+            >
               <FontAwesomeIcon
+                aria-hidden="true"
                 icon={visibleIps.has(session.public_uuid) ? faEyeSlash : faEye}
               />
             </button>

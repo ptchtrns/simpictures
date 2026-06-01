@@ -21,6 +21,21 @@ export const CustomMDXComponents: MDXComponents = {
       {children}
     </h3>
   ),
+  h4: ({ id, children }) => (
+    <h4 className="mb-2 mt-3 block" id={id}>
+      {children}
+    </h4>
+  ),
+  h5: ({ id, children }) => (
+    <h5 className="mb-2 mt-2 block" id={id}>
+      {children}
+    </h5>
+  ),
+  h6: ({ id, children }) => (
+    <h6 className="mb-2 mt-2 block" id={id}>
+      {children}
+    </h6>
+  ),
   p: ({ children }) => <p className="mb-4 mt-2 block">{children}</p>,
   code: ({ children }) => (
     <code className="wrap-break-word whitespace-break-spaces">{children}</code>
@@ -65,6 +80,21 @@ export const CustomMDComponents: Components = {
       {children}
     </h3>
   ),
+  h4: ({ id, children }) => (
+    <h4 className="mb-2 mt-3 block" id={id}>
+      {children}
+    </h4>
+  ),
+  h5: ({ id, children }) => (
+    <h5 className="mb-2 mt-2 block" id={id}>
+      {children}
+    </h5>
+  ),
+  h6: ({ id, children }) => (
+    <h6 className="mb-2 mt-2 block" id={id}>
+      {children}
+    </h6>
+  ),
   p: ({ children }) => <p className="mb-4 mt-3 block">{children}</p>,
   code: ({ children }) => (
     <code className="wrap-break-word whitespace-break-spaces">{children}</code>
@@ -90,20 +120,8 @@ export const CustomMDComponents: Components = {
       {children}
     </ThemedLink>
   ),
-  img: (props: ImgHTMLAttributes<HTMLImageElement>) => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { src, alt, width, height, ...rest } = props;
+  img: ({ src, alt }: ImgHTMLAttributes<HTMLImageElement>) => {
     if (!src || typeof src !== 'string') return null;
-    return (
-      <Image
-        src={src}
-        width={1000}
-        height={1000}
-        className="w-full xl:max-w-[50%] max-h-[90vh] h-auto object-cover rounded-lg my-4"
-        alt={alt || ''}
-        {...rest}
-        quality={100}
-      />
-    );
+    return <MDXImage src={src} alt={alt} />;
   },
 };
