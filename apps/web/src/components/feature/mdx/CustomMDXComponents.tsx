@@ -3,6 +3,7 @@ import { ThemedLink } from '@/components/common/ThemedLink';
 import { ImgHTMLAttributes, ReactNode } from 'react';
 import Image, { ImageProps } from 'next/image';
 import { Components } from 'react-markdown';
+import MDXImage from './MDXImage';
 
 export const CustomMDXComponents: MDXComponents = {
   h1: ({ id, children }) => (
@@ -45,19 +46,7 @@ export const CustomMDXComponents: MDXComponents = {
       {children}
     </ThemedLink>
   ),
-  img: (props: ImageProps) => {
-    const { alt, ...rest } = props;
-    return (
-      <Image
-        width={1000}
-        height={1000}
-        className="w-full xl:max-w-[70%] max-h-[90vh] h-auto object-cover rounded-lg my-6"
-        alt={alt || ''}
-        {...rest}
-        quality={100}
-      />
-    );
-  },
+  img: (props: ImageProps) => <MDXImage {...props} />,
 };
 
 export const CustomMDComponents: Components = {
