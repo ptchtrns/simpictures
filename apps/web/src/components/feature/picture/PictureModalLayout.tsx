@@ -12,9 +12,31 @@ import {
   faClose,
 } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 const PictureModalLayout = ({ children }: { children: React.ReactNode }) => {
   const { isInPictureRoute, current, goToOrigin } = usePictureModal();
+  const router = useRouter();
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' && current?.prev) {
+        const href = current.prev.is_published
+          ? `/picture/${current.prev.id}`
+          : `/picture/preview/${current.prev.preview_uuid}`;
+        router.push(href);
+      } else if (e.key === 'ArrowRight' && current?.next) {
+        const href = current.next.is_published
+          ? `/picture/${current.next.id}`
+          : `/picture/preview/${current.next.preview_uuid}`;
+        router.push(href);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [current, router]);
 
   return (
     <Modal isOpen={isInPictureRoute} onClose={goToOrigin} isPicture>
