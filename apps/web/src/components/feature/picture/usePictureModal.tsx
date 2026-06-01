@@ -7,17 +7,16 @@ import axios from 'axios';
 import { pgFullPicture } from '@/app/types/data/pgPicture';
 import { useQuery } from '@tanstack/react-query';
 
-async function fetchPictureById(id: number): Promise<PictureEntry | null> {
+async function fetchPicture(
+  key: number | string,
+): Promise<PictureEntry | null> {
+  const params = typeof key === 'number' ? { id: key } : { preview_uuid: key };
   const { data } = await axios.get<pgFullPicture[]>('/api/v1/pictures/fetch', {
-    params: { id },
+    params,
     paramsSerializer: { indexes: null },
   });
-  const entry = {
-    data: data[0] ?? null,
-    prev: null,
-    next: null,
-  };
-  return entry;
+  // Prev and next are applied later
+  return { data: data[0] ?? null, prev: null, next: null };
 }
 
 export function usePictureModal() {
@@ -45,9 +44,9 @@ export function usePictureModal() {
   const contextPicture = !!pictureById[currentKey as number | string];
 
   const { data: standalonePicture = null } = useQuery({
-    queryKey: ['picture', currentId],
-    queryFn: () => fetchPictureById(currentId!),
-    enabled: !!currentId && !contextPicture,
+    queryKey: ['picture', currentKey],
+    queryFn: () => fetchPicture(currentKey!),
+    enabled: !!currentKey && !contextPicture,
     staleTime: Infinity,
   });
 

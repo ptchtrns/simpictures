@@ -67,40 +67,44 @@ const ChangePassword = () => {
   };
 
   return (
-    <FormGroup title='Change password' className='p-4'>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Input
-          label="Old password"
-          message={errors.oldPassword?.message}
-          type="password"
-          placeholder="Old password"
-          id="oldPassword"
-          {...register('oldPassword', { required: 'Old password is required' })}
-          icon={faKey}
-        />
-        <Input
-          label="New password"
-          message={errors.newPassword?.message}
-          type="password"
-          placeholder="New password"
-          id="newPassword"
-          {...register('newPassword', {
-            required: 'New password is required',
-            minLength: { value: 6, message: 'Minimum 6 characters' },
-          })}
-          icon={faKey}
-        />
-        <Input
-          label="Repeat new password"
-          message={errors.repeatNewPassword?.message}
-          type="password"
-          placeholder="Repeat new password"
-          id="repeatNewPassword"
-          {...register('repeatNewPassword', {
-            required: 'Please repeat new password',
-          })}
-          icon={faKey}
-        />
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <FormGroup title="Change password" className="p-4 flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <Input
+            label="Old password"
+            message={errors.oldPassword?.message}
+            type="password"
+            placeholder="Old password"
+            id="oldPassword"
+            {...register('oldPassword', {
+              required: 'Old password is required',
+            })}
+            icon={faKey}
+          />
+          <Input
+            label="New password"
+            message={errors.newPassword?.message}
+            type="password"
+            placeholder="New password"
+            id="newPassword"
+            {...register('newPassword', {
+              required: 'New password is required',
+              minLength: { value: 6, message: 'Minimum 6 characters' },
+            })}
+            icon={faKey}
+          />
+          <Input
+            label="Repeat new password"
+            message={errors.repeatNewPassword?.message}
+            type="password"
+            placeholder="Repeat new password"
+            id="repeatNewPassword"
+            {...register('repeatNewPassword', {
+              required: 'Please repeat new password',
+            })}
+            icon={faKey}
+          />
+        </div>
         {errors.root && (
           <FormMessage type="error" className="mt-2">
             {errors.root.message}
@@ -111,11 +115,10 @@ const ChangePassword = () => {
           submit={true}
           text={isSubmitting ? 'Changing...' : 'Change password'}
           disabled={isSubmitting}
-          className="mt-6"
           variant="blue"
         />
-      </form>
-    </FormGroup>
+      </FormGroup>
+    </form>
   );
 };
 

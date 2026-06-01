@@ -73,17 +73,12 @@ class DiscordBotService {
         'Connect your account to verify your membership and gain access to all channels.',
       );
 
-    const params = new URLSearchParams({
-      client_id: this.client.user!.id,
-      redirect_uri: `${config.websiteBaseUrl}/auth/connect/discord`,
-      response_type: 'code',
-      scope: 'identify',
-    });
-
     const button = new ButtonBuilder()
       .setLabel('Verify')
       .setEmoji(parseEmoji(config.discord.emojis.simpictures)!)
-      .setURL(`https://discord.com/oauth2/authorize?${params}`)
+      .setURL(
+        `${config.websiteBaseUrl}/auth/connect/discord/initiate?returnTo=success`,
+      )
       .setStyle(ButtonStyle.Link);
 
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(button);

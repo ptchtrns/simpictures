@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getFullPictureData } from '@/lib/pictures/getPictureData';
+import { validate as isValidUUID } from 'uuid';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
 
   try {
-    // Collect all `id` parameters
     const ids = searchParams.getAll('id').map(Number);
+    const uuids = searchParams.getAll('preview_uuid');
 
-    // Validate IDs
     if (ids.some((id) => isNaN(id))) {
       return NextResponse.json(
         { error: 'Invalid ID format. All IDs must be numbers.' },
@@ -16,8 +16,14 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Fetch picture data
-    const fullPictureObject = await getFullPictureData(ids);
+    if (uuids.some((uuid) => !isValidUUID(uuid))) {
+      return NextResponse.json(
+        { error: 'Invalid UUID format.' },
+        { status: 400 },
+      );
+    }
+
+    const fullPictureObject = await getFullPictureData(ids, uuids);
 
     return fullPictureObject
       ? NextResponse.json(fullPictureObject)

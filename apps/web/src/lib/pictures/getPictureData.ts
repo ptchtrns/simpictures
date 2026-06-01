@@ -4,7 +4,10 @@ import { pgFullPicture } from '@/app/types/data/pgPicture';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 
-export async function getFullPictureData(id: number[]) {
+export async function getFullPictureData(
+  id: number[] = [],
+  uuids: string[] = [],
+) {
   const user = await getSessionUser();
 
   let query = `
@@ -122,7 +125,7 @@ export async function getFullPictureData(id: number[]) {
         LEFT JOIN addons ON addons_pictures_relations.addon_id = addons.id
     ) AS addons ON picture.id = addons.picture_id
     LEFT JOIN users AS moderator ON picture.moderation_responsible = moderator.id
-    WHERE picture.id = ANY($2)`;
+    WHERE (picture.id = ANY($2) OR picture.preview_uuid = ANY($3::uuid[]))`;
 
   if (user?.status !== 'moderator') {
     query += `
@@ -135,12 +138,12 @@ export async function getFullPictureData(id: number[]) {
         airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code,
         departure.name, arrival.id, arrival.gps_code, arrival.name, comment_counts.comment_count,
         like_counts.like_count, moderator.id
-    ORDER BY array_position($2, picture.id)
+    ORDER BY COALESCE(array_position($2, picture.id), array_position($3::uuid[], picture.preview_uuid))
   `;
 
   // Execute query
   const fullPictureObject: pgFullPicture[] = (
-    await pool.query(query, [user?.id, id])
+    await pool.query(query, [user?.id, id, uuids])
   ).rows;
 
   return fullPictureObject;

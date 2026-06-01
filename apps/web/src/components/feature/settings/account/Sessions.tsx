@@ -3,13 +3,26 @@
 import { Session } from '@/app/types/data/session';
 import FormGroup from '@/components/common/FormGroup';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
-import { faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
+import {
+  faEye,
+  faEyeSlash,
+  faRightFromBracket,
+} from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
+import { useState } from 'react';
 
 const Sessions = () => {
   const queryClient = useQueryClient();
+  const [visibleIps, setVisibleIps] = useState<Set<string>>(new Set());
+  const toggleIp = (uuid: string) =>
+    setVisibleIps((prev) => {
+      const next = new Set(prev);
+      if (next.has(uuid)) next.delete(uuid);
+      else next.add(uuid);
+      return next;
+    });
 
   const { data: sessions = [], isLoading } = useQuery<Session[]>({
     queryKey: ['sessions'],
@@ -29,7 +42,7 @@ const Sessions = () => {
   if (isLoading) return <LoadingAnimationCircle size="sm" />;
 
   return (
-    <FormGroup title='Sessions' className="p-4 flex flex-col gap-2">
+    <FormGroup title="Sessions" className="p-4 flex flex-col gap-2">
       {sessions.map((session) => (
         <div
           key={session.public_uuid}
@@ -39,7 +52,7 @@ const Sessions = () => {
             <span className="font-bold">{session.platform}</span>
             <div className="flex items-center gap-3">
               {session.is_current ? (
-                <span className="text-xs text-green-500 font-semibold">
+                <span className="text-xs text-green-500 font-semibold text-right">
                   Current session
                 </span>
               ) : (
@@ -52,8 +65,16 @@ const Sessions = () => {
               )}
             </div>
           </div>
-          <div className="block mt-1 text-sp-gray-500 dark:text-sp-gray-400">
-            {session.ip} {session.location ? `· ${session.location}` : ''}
+          <div className="flex items-center gap-2 mt-1 text-sp-gray-500 dark:text-sp-gray-400">
+            <span>
+              {visibleIps.has(session.public_uuid) ? session.ip : '••••••••'}
+            </span>
+            {session.location ? <span>· {session.location}</span> : null}
+            <button onClick={() => toggleIp(session.public_uuid)}>
+              <FontAwesomeIcon
+                icon={visibleIps.has(session.public_uuid) ? faEyeSlash : faEye}
+              />
+            </button>
           </div>
         </div>
       ))}

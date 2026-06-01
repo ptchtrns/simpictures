@@ -1,0 +1,56 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
+import pool from '@/lib/db/pool';
+import { randomBytes } from 'crypto';
+
+// Allowlist prevents open redirects — only these keys are accepted as returnTo values
+const RETURN_TO_ALLOWLIST = new Set(['settings', 'success']);
+
+export async function GET(req: NextRequest) {
+  const user = await getSessionUser();
+  if (!user || !sessionUserIsActive(user))
+    return NextResponse.redirect(new URL('/auth/sign-in', req.url));
+
+  const existing = await pool.query(
+    `SELECT 1 FROM user_connections WHERE user_id = $1 AND provider = 'discord'`,
+    [user.id],
+  );
+  if (existing.rows.length > 0)
+    return NextResponse.redirect(
+      new URL('/auth/connect/discord/already-connected', req.url),
+    );
+
+  const rawReturnTo = req.nextUrl.searchParams.get('returnTo') ?? 'settings';
+  const returnToKey = RETURN_TO_ALLOWLIST.has(rawReturnTo) ? rawReturnTo : 'settings';
+
+  // Generate cryptographically secure state token (256 bits of entropy)
+  const state = randomBytes(32).toString('hex');
+
+  // Store state and returnTo in a short-lived HttpOnly cookie.
+  // Validated and deleted in the callback to prevent replay attacks.
+  const cookieStore = await cookies();
+  cookieStore.set(
+    'discord_oauth_state',
+    JSON.stringify({ state, returnTo: returnToKey }),
+    {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax', // lax required: cookie must arrive on the cross-site redirect back from Discord
+      maxAge: 600, // 10 minutes
+      path: '/',
+    },
+  );
+
+  // Redirect to Discord authorization URL with state included
+  const params = new URLSearchParams({
+    client_id: process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID!,
+    redirect_uri: `${process.env.NEXT_PUBLIC_BASE_URL}/auth/connect/discord`,
+    response_type: 'code',
+    scope: 'identify',
+    state,
+  });
+
+  return NextResponse.redirect(`https://discord.com/oauth2/authorize?${params}`);
+}

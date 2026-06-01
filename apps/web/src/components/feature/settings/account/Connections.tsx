@@ -24,15 +24,7 @@ const PROVIDERS: Record<string, ProviderConfig> = {
     label: 'Discord',
     icon: faDiscord,
     variant: 'discord',
-    getOAuthUrl: () => {
-      const params = new URLSearchParams({
-        client_id: process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID!,
-        redirect_uri: `${process.env.NEXT_PUBLIC_BASE_URL}/auth/connect/discord`,
-        response_type: 'code',
-        scope: 'identify',
-      });
-      return `https://discord.com/oauth2/authorize?${params}`;
-    },
+    getOAuthUrl: () => '/auth/connect/discord/initiate?returnTo=settings',
   },
 };
 
