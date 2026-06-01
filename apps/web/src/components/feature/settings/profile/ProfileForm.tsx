@@ -458,6 +458,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
         onClose={() => setBannerCropWindow(false)}
         fullHeight
         closeOnBackgroundClick={false}
+        label="Crop Banner"
       >
         <span className="text-2xl font-bold mb-6">Crop the image</span>
         <div className="relative w-full grow rounded-2xl overflow-hidden">
@@ -493,6 +494,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
         onClose={() => setPfpCropWindow(false)}
         fullHeight
         closeOnBackgroundClick={false}
+        label="Crop Profile Picture"
       >
         <span className="text-2xl font-bold mb-6">Crop the image</span>
         <div className="relative w-full grow rounded-2xl overflow-hidden">

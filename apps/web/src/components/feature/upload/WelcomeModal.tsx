@@ -19,6 +19,7 @@ export default function WelcomeModal({
       onClose={() => setIsOpen(false)}
       isNarrow
       closeOnBackgroundClick={false}
+      label="Welcome to SimPictures"
     >
       <div className="flex flex-col gap-4">
         <div>
