@@ -18,7 +18,6 @@ import EmojiPicker, { EmojiClickData, Theme } from 'emoji-picker-react';
 import { faFaceSmileBeam } from '@fortawesome/free-regular-svg-icons';
 import useClickOutside from '@/hooks/useClickOutside';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
-import { motion } from 'framer-motion';
 import { CommentContext } from './CommentProvider';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { clsx } from 'clsx';
@@ -216,20 +215,13 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
             <FontAwesomeIcon aria-hidden="true" icon={faFaceSmileBeam} />
           </button>
           {emojiPickerVisible && (
-            <motion.div
-              className="absolute bottom-12 right-0 z-10"
-              ref={emojiMenuRef}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.1 }}
-            >
+            <div className="absolute bottom-12 right-0 z-10" ref={emojiMenuRef}>
               <EmojiPicker
                 onEmojiClick={handleEmojiClick}
                 theme={themeState == 'dark' ? Theme.DARK : Theme.LIGHT}
                 width={300}
               />
-            </motion.div>
+            </div>
           )}
           <button
             className="text-sp-blue-400 disabled:text-sp-gray-400 p-4"
