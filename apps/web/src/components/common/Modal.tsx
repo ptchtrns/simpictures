@@ -1,7 +1,14 @@
 'use client';
 
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
-import { MouseEvent, ReactNode, useContext, useEffect, useRef } from 'react';
+import {
+  MouseEvent,
+  ReactNode,
+  HTMLAttributes,
+  useContext,
+  useEffect,
+  useRef,
+} from 'react';
 import { ModalContext } from '../layout/ModalWrapper';
 import { RoundedButton } from './RoundedButton';
 import BlockElement from './BlockElement';
@@ -20,6 +27,7 @@ interface ModalProps {
   withCloseButton?: boolean;
   isPicture?: boolean;
   onClose?: () => void;
+  swipeHandlers?: HTMLAttributes<HTMLElement>;
 }
 
 const ModalInner = ({
@@ -32,6 +40,7 @@ const ModalInner = ({
   isPicture = false,
   closeOnBackgroundClick = true,
   onClose = () => {},
+  swipeHandlers,
 }: ModalProps) => {
   const { incrementModals, decrementModals, subscribe } =
     useContext(ModalContext);
@@ -71,7 +80,7 @@ const ModalInner = ({
       ref={modalRef}
       className={twMerge(
         clsx(
-          'w-screen h-screen max-w-none max-h-none m-0 p-0 border-0 bg-transparent overflow-y-scroll open:flex justify-center items-center backdrop:bg-black/70 backdrop:backdrop-blur-lg',
+          'w-screen h-screen max-w-none max-h-none m-0 p-0 border-0 bg-transparent overflow-y-scroll [scrollbar-gutter:stable_both-edges] open:flex justify-center items-center backdrop:bg-black/70 backdrop:backdrop-blur-lg text-sp-gray-700 dark:text-sp-gray-100',
           !fullHeight && 'pt-8 pb-20',
         ),
       )}
@@ -99,6 +108,7 @@ const ModalInner = ({
           ),
         )}
         onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
+        {...swipeHandlers}
       >
         {withCloseButton && (
           <div className="block absolute top-3 right-3 z-20">

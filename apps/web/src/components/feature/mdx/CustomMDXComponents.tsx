@@ -1,7 +1,7 @@
 import type { MDXComponents } from 'mdx/types';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { ImgHTMLAttributes, ReactNode } from 'react';
-import Image, { ImageProps } from 'next/image';
+import { ImageProps } from 'next/image';
 import { Components } from 'react-markdown';
 import MDXImage from './MDXImage';
 

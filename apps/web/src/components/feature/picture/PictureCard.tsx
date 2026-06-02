@@ -219,13 +219,13 @@ export default function PictureCard({
                           aria-label={isLiked ? 'Unlike' : 'Like'}
                           onClick={handleLikeClick}
                         />
-                        <span
-                          className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring-3"
+                        <button
+                          type="button"
+                          className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring-3 cursor-pointer bg-transparent border-none p-0"
                           onClick={() => setLikesModal(true)}
-                          tabIndex={0}
                         >
                           {likesNumber} Likes
-                        </span>
+                        </button>
                       </div>
                     ) : (
                       <Link
@@ -262,7 +262,10 @@ export default function PictureCard({
                           })
                       }
                     >
-                      <RoundedButton icon={faXmark} aria-label="Cancel submission" />
+                      <RoundedButton
+                        icon={faXmark}
+                        aria-label="Cancel submission"
+                      />
                       <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                         Cancel
                       </span>

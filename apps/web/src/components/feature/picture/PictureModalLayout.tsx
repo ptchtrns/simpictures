@@ -14,10 +14,32 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ReactNode, useEffect } from 'react';
+import { useSwipeable } from 'react-swipeable';
 
 const PictureModalLayout = ({ children }: { children: ReactNode }) => {
   const { isInPictureRoute, current, goToOrigin } = usePictureModal();
   const router = useRouter();
+
+  const swipeHandlers = useSwipeable({
+    onSwipedLeft: () => {
+      if (current?.next && isInPictureRoute) {
+        const href = current.next.is_published
+          ? `/picture/${current.next.id}`
+          : `/picture/preview/${current.next.preview_uuid}`;
+        router.push(href);
+      }
+    },
+    onSwipedRight: () => {
+      if (current?.prev && isInPictureRoute) {
+        const href = current.prev.is_published
+          ? `/picture/${current.prev.id}`
+          : `/picture/preview/${current.prev.preview_uuid}`;
+        router.push(href);
+      }
+    },
+    trackMouse: false,
+    preventScrollOnSwipe: true,
+  });
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -44,6 +66,7 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
       onClose={goToOrigin}
       isPicture
       label="Picture viewer"
+      swipeHandlers={swipeHandlers}
     >
       {current && (
         <>
@@ -51,7 +74,7 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
             onClick={goToOrigin}
             icon={faClose}
             aria-label="Close"
-            className="fixed top-3 right-4 z-20"
+            className="fixed top-3 z-20 right-[calc(1rem+var(--scrollbar-width,0px))]"
           />
           {current.prev && (
             <Link

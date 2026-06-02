@@ -73,7 +73,7 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
       <div className="m-4">
         {/* header */}
         <div className="w-full flex flex-row justify-between items-center my-4">
-          <h4 className="font-bold">VATSIM Events</h4>
+          <h2 className="font-bold text-lg">VATSIM Events</h2>
           {/* date navigator */}
           <div className="flex items-center justify-between">
             <button
@@ -82,7 +82,11 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
               aria-label="Previous day"
               className="p-1 text-sp-gray-500 dark:text-sp-gray-400 disabled:opacity-30"
             >
-              <FontAwesomeIcon aria-hidden="true" icon={faAngleLeft} className="w-4 h-4" />
+              <FontAwesomeIcon
+                aria-hidden="true"
+                icon={faAngleLeft}
+                className="w-4 h-4"
+              />
             </button>
 
             <span className="text-sm font-medium text-sp-gray-700 dark:text-sp-gray-200">
@@ -95,13 +99,17 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
               aria-label="Next day"
               className="p-1 text-sp-gray-500 dark:text-sp-gray-400 disabled:opacity-30"
             >
-              <FontAwesomeIcon aria-hidden="true" icon={faAngleRight} className="w-4 h-4" />
+              <FontAwesomeIcon
+                aria-hidden="true"
+                icon={faAngleRight}
+                className="w-4 h-4"
+              />
             </button>
           </div>
         </div>
 
         {/* event list */}
-        <div className="flex flex-col gap-4 overflow-scroll h-96">
+        <div className="flex flex-col gap-4 overflow-y-scroll h-86 md:h-116">
           {eventsForDay.length === 0 ? (
             <p className="text-sm text-sp-gray-500 dark:text-sp-gray-400 text-center mt-8">
               No events on this day
@@ -116,13 +124,13 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
                 }}
                 className="flex flex-col items-start gap-1 text-left not-last:pb-3 not-last:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"
               >
-                <h5 className="font-bold flex items-center gap-2">
+                <h3 className="font-bold text-base flex items-center gap-2">
                   {new Date(networkEvent.start_time) <= new Date() &&
                     new Date() <= new Date(networkEvent.end_time) && (
                       <span className="inline-block w-2.5 h-2.5 rounded-full bg-sp-green-400 animate-pulse" />
                     )}
                   {networkEvent.name}
-                </h5>
+                </h3>
                 <p className="text-sp-gray-500 dark:text-sp-gray-400">
                   {`${new Date(networkEvent.start_time)
                     .getUTCHours()
@@ -165,7 +173,7 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
                   quality={90}
                 />
               </div>
-              <h4 className="font-bold mt-6 text-xl">{chosenEvent.name}</h4>
+              <h3 className="font-bold mt-6 text-xl">{chosenEvent.name}</h3>
               <p className="text-sp-gray-500 dark:text-sp-gray-400 mt-2">
                 {displayDate(new Date(chosenEvent.start_time), true, true)} –{' '}
                 {`${new Date(chosenEvent.end_time)
@@ -211,9 +219,9 @@ export const HomePageVatsimSkeleton = () => {
     <BlockElement>
       <div className="m-4">
         <div className="w-full flex flex-row justify-between items-center my-4">
-          <h4 className="font-bold">VATSIM Events</h4>
+          <h2 className="font-bold text-lg">VATSIM Events</h2>
         </div>
-        <div className="flex flex-col gap-4 overflow-scroll h-116">
+        <div className="flex flex-col gap-4 overflow-y-scroll h-116">
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               className="flex flex-col items-start gap-4 text-left not-last:pb-3 not-last:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"

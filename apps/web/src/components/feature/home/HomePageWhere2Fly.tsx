@@ -16,7 +16,7 @@ export const HomePageWhere2Fly = ({ data }: { data: WhereToFlyAirport[] }) => {
     <BlockElement>
       <div className="m-4">
         <div className="w-full flex flex-row justify-between items-center my-4">
-          <h4 className="font-bold">Challenging weather</h4>
+          <h2 className="font-bold text-lg">Challenging weather</h2>
           <span className="block text-right">
             Powered by{' '}
             <ThemedLink
@@ -28,7 +28,7 @@ export const HomePageWhere2Fly = ({ data }: { data: WhereToFlyAirport[] }) => {
             </ThemedLink>
           </span>
         </div>
-        <div className="mt-4 flex flex-col gap-2 overflow-scroll h-96">
+        <div className="mt-4 flex flex-col gap-2 overflow-y-scroll h-86 md:h-116">
           {data &&
             data.map((airport, idx) => (
               <div
@@ -60,7 +60,10 @@ export const HomePageWhere2Fly = ({ data }: { data: WhereToFlyAirport[] }) => {
                           content={scoreLabels[score]}
                           position="bottom"
                         >
-                          <FontAwesomeIcon aria-hidden="true" icon={scoreIcons[score]} />
+                          <FontAwesomeIcon
+                            aria-hidden="true"
+                            icon={scoreIcons[score]}
+                          />
                         </Tooltip>
                       );
                     })}
@@ -82,9 +85,9 @@ export const HomePageWhere2FlySkeleton = () => {
     <BlockElement>
       <div className="m-4">
         <div className="w-full flex flex-row justify-between items-center my-4">
-          <h4 className="font-bold">Challenging Weather</h4>
+          <h2 className="font-bold text-lg">Challenging Weather</h2>
         </div>
-        <div className="flex flex-col gap-4 overflow-scroll h-116">
+        <div className="flex flex-col gap-4 overflow-y-scroll h-116">
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               className="flex flex-col items-start gap-4 text-left not-last:pb-3 not-last:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"

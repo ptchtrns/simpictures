@@ -18,14 +18,19 @@ export const PictureModal = () => {
   const { isInPictureRoute, current, goToOrigin } = usePictureModal();
 
   return (
-    <Modal isOpen={isInPictureRoute} onClose={goToOrigin} isPicture label="Picture viewer">
+    <Modal
+      isOpen={isInPictureRoute}
+      onClose={goToOrigin}
+      isPicture
+      label="Picture viewer"
+    >
       {current && (
         <>
           <RoundedButton
             onClick={goToOrigin}
             icon={faClose}
             aria-label="Close"
-            className="fixed top-3 right-4 z-20"
+            className="fixed top-3 z-20 right-[calc(1rem+var(--scrollbar-width,0px))]"
           />
           {current.prev && (
             <Link
@@ -48,7 +53,7 @@ export const PictureModal = () => {
                   : `/picture/preview/${current.next.preview_uuid}`
               }
               aria-label="Next picture"
-              className="fixed top-16 right-0 bottom-16 w-18 h-auto hover:bg-sp-gray-600/25 z-20 flex items-center justify-center rounded-l-lg group"
+              className="fixed top-16 bottom-16 w-18 h-auto hover:bg-sp-gray-600/25 z-20 flex items-center justify-center rounded-l-lg group right-[var(--scrollbar-width,0px)]"
             >
               <RoundedButtonDiv icon={faArrowRight} />
             </Link>

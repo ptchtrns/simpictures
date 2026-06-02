@@ -99,6 +99,34 @@
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
   }
+
+  h1 {
+    @apply text-3xl font-black;
+  }
+
+  h2 {
+    @apply text-2xl font-bold;
+  }
+
+  h3 {
+    @apply text-xl font-semibold;
+  }
+
+  h4 {
+    @apply text-lg font-medium;
+  }
+
+  h5 {
+    @apply text-base font-medium;
+  }
+
+  h6 {
+    @apply text-sm font-normal;
+  }
+
+  body {
+    @apply dark:bg-sp-gray-900 bg-sp-gray-100;
+  }
 }
 
 :root {
@@ -109,34 +137,6 @@
   :root {
     color-scheme: light only;
   }
-}
-
-body {
-  @apply dark:bg-sp-gray-900 bg-sp-gray-100;
-}
-
-h1 {
-  @apply text-3xl font-black;
-}
-
-h2 {
-  @apply text-2xl font-bold;
-}
-
-h3 {
-  @apply text-xl font-semibold;
-}
-
-h4 {
-  @apply text-lg font-medium;
-}
-
-h5 {
-  @apply text-base font-medium;
-}
-
-h6 {
-  @apply text-sm font-normal;
 }
 
 p {

@@ -73,8 +73,8 @@ const HomePage = () => {
   return (
     <div>
       <h1 className="sr-only">SimPictures</h1>
-      <div className="w-full flex flex-col lg:flex-row lg:items-stretch lg:gap-2">
-        <div className="lg:w-2/3">
+      <div className="w-full flex flex-col lg:flex-row lg:items-stretch gap-2">
+        <div className="lg:w-2/3 lg:shrink-0">
           <Tabs gap={6} className="mb-2">
             <Tab active={true}>Highlighted</Tab>
           </Tabs>
@@ -84,7 +84,7 @@ const HomePage = () => {
             <HighlightedSliderSkeleton />
           )}
         </div>
-        <div className="lg:w-1/3 flex flex-col">
+        <div className="lg:w-1/3 lg:shrink-0 flex flex-col">
           <Tabs gap={6} className="mb-2">
             <Tab
               active={activityTab === 'blog'}

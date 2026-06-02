@@ -282,7 +282,7 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
           </div>
         </div>
       </div>
-      <div className="flex justify-center mt-3">
+      <div className="flex justify-center mt-2">
         <PaginationDots
           total={data.length}
           activeIndex={highlightedIndex}
@@ -297,12 +297,17 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
 
 export const HighlightedSliderSkeleton = () => {
   return (
-    <BlockElement className="w-full">
-      <SkeletonElement className="w-full aspect-16/9 rounded-[11px]" />
-      <div className="p-4 flex flex-col gap-2">
-        <SkeletonElement className="h-5 max-w-full w-36" />
-        <SkeletonElement className="h-4 max-w-full w-56" />
-      </div>
-    </BlockElement>
+    <>
+      <BlockElement className="w-full mb-8">
+        <SkeletonElement className="w-full aspect-video rounded-[11px]" />
+        <div className="p-4">
+          <SkeletonElement className="h-4.5 my-0.5 max-w-full w-36" />
+          <div className="inline-flex gap-2 mt-3 items-center">
+            <SkeletonElement className="size-6 max-w-full rounded-full" />
+            <SkeletonElement className="h-4 max-w-full w-32" />
+          </div>
+        </div>
+      </BlockElement>
+    </>
   );
 };

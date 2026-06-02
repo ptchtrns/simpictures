@@ -1,6 +1,13 @@
 'use client';
 
-import { createContext, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 export const ModalContext = createContext({
   modalsCount: 0,
@@ -16,7 +23,17 @@ const ModalWrapper = ({ children }: { children: ReactNode }) => {
   const closeSubscribersRef = useRef<Set<() => void>>(new Set());
 
   useEffect(() => {
-    document.body.style.overflow = modalsCount > 0 ? 'hidden' : '';
+    if (modalsCount > 0) {
+      const scrollbarWidth =
+        window.innerWidth - document.documentElement.clientWidth;
+      document.documentElement.style.setProperty(
+        '--scrollbar-width',
+        `${scrollbarWidth}px`,
+      );
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
     return () => {
       document.body.style.overflow = '';
     };

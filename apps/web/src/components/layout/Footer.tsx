@@ -14,7 +14,7 @@ export default function Footer() {
       <div className="flex items-end lg:items-start flex-col lg:flex-row 2xl:w-325 2xl:mx-auto">
         <div className="mr-auto flex flex-1 space-x-8 md:space-x-12 text-sm md:text-md">
           <div className="flex flex-col flex-1">
-            <h5 className="font-bold text-sm mb-1">Docs</h5>
+            <h2 className="font-bold text-sm mb-1">Docs</h2>
             <Link href="/docs/about" className="whitespace-nowrap">
               About
             </Link>
@@ -35,12 +35,12 @@ export default function Footer() {
             </Link>
           </div>
           <div className="flex flex-col flex-1">
-            <h5 className="font-bold text-sm mb-1">App</h5>
-            <Link href="/blog" className="whitespace-nowrap">
-              Blog
-            </Link>
+            <h2 className="font-bold text-sm mb-1">App</h2>
             <Link href="/" className="whitespace-nowrap">
               Home page
+            </Link>
+            <Link href="/blog" className="whitespace-nowrap">
+              Blog
             </Link>
           </div>
         </div>
@@ -49,7 +49,7 @@ export default function Footer() {
             <SimPicturesLogo />
           </div>
           <SocialMedia />
-          <Suspense>
+          <Suspense fallback={null}>
             <p className="mt-2 text-sm text-sp-gray-500 dark:text-sp-gray-400">
               &copy; Copyright SimPictures.com {getCurrentYear()}
             </p>

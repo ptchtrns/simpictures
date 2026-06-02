@@ -1,23 +1,32 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export const useInfiniteScroll = (
   callback: () => void,
   hasNextPage: boolean,
   isFetchingNextPage: boolean,
+  pauseAfter = 4,
 ) => {
+  const [fetchCount, setFetchCount] = useState(0);
+  const isPaused = fetchCount >= pauseAfter;
+
   const observerRef = useRef<IntersectionObserver | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
+  const wrappedCallback = useCallback(() => {
+    setFetchCount((c) => c + 1);
+    callback();
+  }, [callback]);
+
   useEffect(() => {
-    if (!hasNextPage || isFetchingNextPage) return;
+    if (!hasNextPage || isFetchingNextPage || isPaused) return;
 
     observerRef.current = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          callback();
+          wrappedCallback();
         }
       },
-      { threshold: 0.1, rootMargin: '200px' }, // Trigger 200px before reaching the element
+      { threshold: 0.1, rootMargin: '200px' },
     );
 
     if (sentinelRef.current) {
@@ -29,7 +38,12 @@ export const useInfiniteScroll = (
         observerRef.current.disconnect();
       }
     };
-  }, [callback, hasNextPage, isFetchingNextPage]);
+  }, [wrappedCallback, hasNextPage, isFetchingNextPage, isPaused]);
 
-  return sentinelRef;
+  const resume = useCallback(() => {
+    setFetchCount(0);
+    callback();
+  }, [callback]);
+
+  return { sentinelRef, isPaused, resume };
 };
