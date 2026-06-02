@@ -47,7 +47,12 @@ export default async function SetUp() {
         the best practices in virtual aviation photography,{' '}
         <b>
           I highly recommend to read{' '}
-          <ThemedLink href="/blog/perfect-screenshots" isExternal withIcon>
+          <ThemedLink
+            href="/blog/perfect-screenshots"
+            isExternal
+            withIcon
+            ariaLabel="Read the perfect screenshots guide"
+          >
             this article
           </ThemedLink>
         </b>

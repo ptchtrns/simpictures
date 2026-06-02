@@ -65,6 +65,7 @@ const SearchBar = forwardRef(
               ref={ref}
             />
             <button
+              aria-label="Search"
               className="absolute block right-3 top-1/2 -translate-y-1/2 hover:cursor-pointer p-2 text-xs"
               onClick={(e: React.MouseEvent) => {
                 // Prevent the default behavior that would cause input to lose focus
@@ -72,7 +73,11 @@ const SearchBar = forwardRef(
                 find(inputValue);
               }}
             >
-              <FontAwesomeIcon aria-hidden="true" icon={faMagnifyingGlass} color="#5E5E5E" />
+              <FontAwesomeIcon
+                aria-hidden="true"
+                icon={faMagnifyingGlass}
+                color="#5E5E5E"
+              />
             </button>
           </div>
         </div>

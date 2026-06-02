@@ -79,6 +79,7 @@ const Changelog = ({ closeModal }: { closeModal: () => void }) => {
           onClick={() => {
             closeModal();
           }}
+          ariaLabel="Read the SimPictures 1.2 changelog"
         >
           here
         </ThemedLink>

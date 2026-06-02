@@ -45,7 +45,9 @@ export function Accordion({
 
   return (
     <AccordionContext.Provider value={{ openItems, toggleItem }}>
-      <div data-accordion-root className={`flex flex-col gap-2 ${className}`}>{children}</div>
+      <div data-accordion-root className={`flex flex-col gap-2 ${className}`}>
+        {children}
+      </div>
     </AccordionContext.Provider>
   );
 }
@@ -81,7 +83,9 @@ export function AccordionTrigger({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     const root = e.currentTarget.closest('[data-accordion-root]');
     if (!root) return;
-    const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-accordion-trigger]'));
+    const triggers = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-accordion-trigger]'),
+    );
     const idx = triggers.indexOf(e.currentTarget);
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -100,6 +104,7 @@ export function AccordionTrigger({
 
   return (
     <button
+      id={`accordion-trigger-${value}`}
       onClick={() => toggleItem(value)}
       onKeyDown={handleKeyDown}
       aria-expanded={isOpen}
@@ -137,6 +142,7 @@ export function AccordionContent({
     <div
       id={`accordion-content-${value}`}
       role="region"
+      aria-labelledby={`accordion-trigger-${value}`}
       className={`overflow-hidden transition-all duration-300 ${
         isOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'
       }`}

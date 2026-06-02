@@ -171,7 +171,7 @@ export const HomePageIvao = ({ data }: { data: IvaoEvent[] }) => {
                   unoptimized
                 />
               </div>
-              <h3 className="font-bold mt-6 text-xl">{chosenEvent.title}</h3>
+              <h2 className="font-bold mt-6 text-xl">{chosenEvent.title}</h2>
               <p className="text-sp-gray-500 dark:text-sp-gray-400 mt-2">
                 {displayDate(new Date(chosenEvent.startDate), true, true)} –{' '}
                 {`${new Date(chosenEvent.endDate)

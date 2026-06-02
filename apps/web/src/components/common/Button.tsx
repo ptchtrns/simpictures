@@ -90,7 +90,6 @@ export function Button({
       />
       {href ? (
         <Link
-          type="button"
           href={href}
           className={innerClasses}
           {...(isExternal

@@ -173,7 +173,7 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
                   quality={90}
                 />
               </div>
-              <h3 className="font-bold mt-6 text-xl">{chosenEvent.name}</h3>
+              <h2 className="font-bold mt-6 text-xl">{chosenEvent.name}</h2>
               <p className="text-sp-gray-500 dark:text-sp-gray-400 mt-2">
                 {displayDate(new Date(chosenEvent.start_time), true, true)} –{' '}
                 {`${new Date(chosenEvent.end_time)

@@ -13,6 +13,7 @@ export function ThemedLink({
   withIcon,
   tabIndex,
   onClick,
+  ariaLabel,
 }: {
   children: ReactNode;
   href: string;
@@ -21,6 +22,7 @@ export function ThemedLink({
   withIcon?: boolean;
   tabIndex?: number;
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+  ariaLabel?: string;
 }) {
   return (
     <>
@@ -29,6 +31,7 @@ export function ThemedLink({
         href={href}
         tabIndex={tabIndex}
         onClick={onClick}
+        aria-label={ariaLabel}
         {...(isExternal
           ? { target: '_blank', rel: 'noopener noreferrer' }
           : {})}

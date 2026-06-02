@@ -24,7 +24,12 @@ export default function CookieMessage({
         <div className="py-3 px-4 my-3 mx-3 sm:mx-14 md:mx-32 xl:mx-52 2xl:mx-auto w-auto 2xl:w-[1300px] flex items-center backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 x-10 z-20 rounded-xl border border-sp-gray-200 dark:border-sp-gray-600">
           <span className="grow pr-4 text-pretty">
             This website uses cookies for best experience.{' '}
-            <ThemedLink href="/docs/cookies/" withIcon isExternal>
+            <ThemedLink
+              href="/docs/cookies/"
+              withIcon
+              isExternal
+              ariaLabel="Learn more about SimPictures cookie policy"
+            >
               Learn more
             </ThemedLink>
           </span>

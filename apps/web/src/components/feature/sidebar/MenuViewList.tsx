@@ -38,12 +38,15 @@ const MenuViewList = ({
     <>
       <button
         className="block lg:hidden w-full text-sp-gray-500 dark:text-sp-gray-400 text-left pt-3 pb-6"
+        aria-expanded={menuOpen}
+        aria-controls="sidebar-menu"
         onClick={() => setMenuOpen((prev) => !prev)}
       >
         <FontAwesomeIcon aria-hidden="true" icon={faBars} className="text-sm" />
         &nbsp;&nbsp;&nbsp;{currentPage}
       </button>
       <aside
+        id="sidebar-menu"
         aria-label={ariaLabel}
         className={`${menuOpen ? 'block' : 'hidden lg:block'} lg:fixed w-64 shrink-0 lg:pl-0 lg:pr-6 pb-6 lg:mt-12`}
       >
