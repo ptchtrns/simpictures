@@ -8,7 +8,10 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { twMerge } from 'tailwind-merge';
 import clsx from 'clsx';
 
-const variantClasses: Record<'neutral' | 'blue' | 'green' | 'red' | 'discord', string> = {
+const variantClasses: Record<
+  'neutral' | 'blue' | 'green' | 'red' | 'discord',
+  string
+> = {
   neutral: 'bg-sp-gray-600 text-sp-gray-200 hover:bg-sp-gray-500 rounded-xl', // base neutral style
   blue: `
     bg-sp-blue-400 text-white
@@ -18,7 +21,7 @@ const variantClasses: Record<'neutral' | 'blue' | 'green' | 'red' | 'discord', s
     rounded-xl
   `,
   green: `
-    bg-sp-green-400 text-white
+    bg-sp-green-400 text-gray-900
     hover:bg-sp-green-400
     active:bg-sp-green-400
     has-[:disabled]:bg-sp-green-400

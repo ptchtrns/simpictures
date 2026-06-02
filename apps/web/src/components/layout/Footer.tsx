@@ -14,32 +14,56 @@ export default function Footer() {
       <div className="flex items-end lg:items-start flex-col lg:flex-row 2xl:w-325 2xl:mx-auto">
         <div className="mr-auto flex flex-1 space-x-8 md:space-x-12 text-sm md:text-md">
           <div className="flex flex-col flex-1">
-            <h2 className="font-bold text-sm mb-1">Docs</h2>
-            <Link href="/docs/about" className="whitespace-nowrap">
+            <h2 className="font-bold text-base mb-1">Docs</h2>
+            <Link
+              href="/docs/about"
+              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
+            >
               About
             </Link>
-            <Link href="/docs/faq" className="whitespace-nowrap">
+            <Link
+              href="/docs/faq"
+              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
+            >
               FAQ
             </Link>
-            <Link href="/docs/guidelines" className="whitespace-nowrap">
+            <Link
+              href="/docs/guidelines"
+              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
+            >
               Guidelines
             </Link>
-            <Link href="/docs/privacy" className="whitespace-nowrap">
+            <Link
+              href="/docs/privacy"
+              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
+            >
               Privacy Policy
             </Link>
-            <Link href="/docs/terms" className="whitespace-nowrap">
+            <Link
+              href="/docs/terms"
+              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
+            >
               Terms of Service
             </Link>
-            <Link href="/docs/cookies" className="whitespace-nowrap">
+            <Link
+              href="/docs/cookies"
+              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
+            >
               Cookies
             </Link>
           </div>
           <div className="flex flex-col flex-1">
-            <h2 className="font-bold text-sm mb-1">App</h2>
-            <Link href="/" className="whitespace-nowrap">
+            <h2 className="font-bold text-base mb-1">App</h2>
+            <Link
+              href="/"
+              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
+            >
               Home page
             </Link>
-            <Link href="/blog" className="whitespace-nowrap">
+            <Link
+              href="/blog"
+              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
+            >
               Blog
             </Link>
           </div>
@@ -60,6 +84,7 @@ export default function Footer() {
               href={'https://www.ptchtrns.com/'}
               target="_blank"
               rel="noopener noreferrer"
+              className="hover:text-sp-blue-400 hover:font-bold"
             >
               ptchtrns
             </Link>

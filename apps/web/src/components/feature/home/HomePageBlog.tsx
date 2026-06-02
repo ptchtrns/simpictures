@@ -24,7 +24,9 @@ export const HomePageBlog = ({ data }: { data: PartialPost[] }) => {
             </Link>
           ))}
         </div>
-        <ThemedLink href="/blog">Read more</ThemedLink>
+        <ThemedLink href="/blog" className="font-bold">
+          Read more
+        </ThemedLink>
       </div>
     </BlockElement>
   );
