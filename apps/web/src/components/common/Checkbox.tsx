@@ -44,7 +44,8 @@ export default function StyledCheckbox({
           id={id}
           name={name}
           onChange={handleChange}
-          className="sr-only"
+          className="sr-only peer"
+          required={required}
           disabled={disabled}
           ref={ref}
           aria-describedby={message ? `${id}-error` : undefined}
@@ -53,6 +54,8 @@ export default function StyledCheckbox({
           className={twMerge(
             clsx(
               'relative w-6 h-6 mr-3 shrink-0 rounded-lg border transition-colors flex items-center justify-center',
+              'peer-focus-visible:ring-2 peer-focus-visible:ring-sp-blue-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-sp-gray-100 dark:peer-focus-visible:ring-offset-sp-gray-900',
+              'peer-disabled:opacity-50 peer-disabled:cursor-not-allowed',
               {
                 'border-sp-blue-500 bg-sp-blue-400': isChecked,
                 'border-sp-red-400 hover:border-sp-red-400':
@@ -82,7 +85,9 @@ export default function StyledCheckbox({
           )}
         </span>
       </label>
-      <FormMessage id={message ? `${id}-error` : undefined}>{message}</FormMessage>
+      <FormMessage id={message ? `${id}-error` : undefined}>
+        {message}
+      </FormMessage>
     </div>
   );
 }

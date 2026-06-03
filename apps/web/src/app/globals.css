@@ -100,6 +100,10 @@
     border-color: var(--color-gray-200, currentcolor);
   }
 
+  :focus-visible {
+    @apply outline-none ring-2 ring-sp-blue-400 ring-offset-2 ring-offset-sp-gray-100 dark:ring-offset-sp-gray-900;
+  }
+
   h1 {
     @apply text-3xl font-black;
   }
