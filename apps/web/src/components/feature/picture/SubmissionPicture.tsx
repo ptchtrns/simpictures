@@ -742,10 +742,11 @@ export default function SubmissionPictureCard({
                           await queryClient.fetchQuery<Airline>({
                             queryKey: ['airline', option.value],
                             queryFn: async () => {
-                              const { data } = await axios.get<Airline>(
+                              const res = await fetch(
                                 `/api/v1/data/airline/${option.value}`,
                               );
-                              return data;
+                              if (!res.ok) throw new Error(res.statusText);
+                              return res.json() as Promise<Airline>;
                             },
                           });
                         } else {
