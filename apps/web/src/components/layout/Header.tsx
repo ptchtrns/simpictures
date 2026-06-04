@@ -45,7 +45,7 @@ import { Notification } from '@/types/Notification';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from '@/components/layout/Logo';
 
-/* 
+/*
 This component contains header displayed on desktop
  */
 
@@ -68,8 +68,12 @@ export default function Header() {
   const [menu, setMenu] = useState<boolean>(false);
   const pathname = usePathname();
   const [themeMenu, setThemeMenu] = useState(false);
-  const { notifications, setNotifications, notificationCount } =
-    useContext(NotificationContext);
+  const {
+    notifications,
+    setNotifications,
+    notificationCount,
+    notificationLabel,
+  } = useContext(NotificationContext);
   const { themeState, setThemeState, expandHeaderHeight } =
     useContext(ThemeContext);
   const { user } = useContext(AuthContext);
@@ -86,14 +90,7 @@ export default function Header() {
     if (notificationCount == 0) return;
     setNotificationsReadPending(true);
     await fetch('/api/v1/notifications/view', { method: 'POST' });
-    setNotifications(
-      (prevNotifications) =>
-        prevNotifications &&
-        prevNotifications.map((prevNotification) => ({
-          ...prevNotification,
-          seen: new Date(),
-        })),
-    );
+    setNotifications();
     setNotificationsReadPending(false);
   };
 
@@ -104,15 +101,7 @@ export default function Header() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: notification.id }),
     });
-    setNotifications(
-      (prevNotifications) =>
-        prevNotifications &&
-        prevNotifications.map((prevNotification) =>
-          prevNotification.id === notification.id
-            ? { ...prevNotification, seen: new Date() }
-            : prevNotification,
-        ),
-    );
+    setNotifications();
   };
 
   useEffect(() => {
@@ -217,8 +206,8 @@ export default function Header() {
                     ref={notificationMenuButtonRef}
                   />
                   {notificationCount > 0 && (
-                    <div className="absolute right-0 bottom-0 text-xs bg-sp-blue-400 text-white size-4 rounded-full flex justify-center items-center cursor-pointer">
-                      <span className="">{notificationCount}</span>
+                    <div className="absolute right-0 bottom-0 text-xs bg-sp-blue-400 text-white size-4.5 rounded-full flex justify-center items-center cursor-pointer">
+                      <span className="">{notificationLabel}</span>
                     </div>
                   )}
                 </div>

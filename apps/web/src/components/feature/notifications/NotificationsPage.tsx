@@ -59,14 +59,7 @@ const NotificationsPage = () => {
     if (notificationCount == 0) return;
     setNotificationsReadPending(true);
     await fetch('/api/v1/notifications/view', { method: 'POST' });
-    setNotifications(
-      (prevNotifications) =>
-        prevNotifications &&
-        prevNotifications.map((prevNotification) => ({
-          ...prevNotification,
-          seen: new Date(),
-        })),
-    );
+    setNotifications();
     setNotificationsReadPending(false);
   };
   const readNotificationHandler = async (notification: Notification) => {
@@ -76,15 +69,7 @@ const NotificationsPage = () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: notification.id }),
     });
-    setNotifications(
-      (prevNotifications) =>
-        prevNotifications &&
-        prevNotifications.map((prevNotification) =>
-          prevNotification.id === notification.id
-            ? { ...prevNotification, seen: new Date() }
-            : prevNotification,
-        ),
-    );
+    setNotifications();
   };
   return (
     <div className="flex flex-col gap-6">

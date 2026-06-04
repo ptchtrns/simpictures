@@ -30,12 +30,14 @@ import { AuthContext } from '../auth/AuthWrapper';
 import { CommentContext } from './CommentProvider';
 import { useCommentLikes } from './useCommentLikes';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
+import CommentLikesModal from './CommentLikesModal';
 
 export default function CommentDisplay({ comment }: { comment: pgComment }) {
   const { user } = useContext(AuthContext);
 
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [commentObject, setCommentObject] = useState<pgComment>(comment);
+  const [likesModal, setLikesModal] = useState<boolean>(false);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -47,10 +49,18 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
 
   const commentFormContext = useContext(CommentContext);
 
-  const { likesNumber, isLiked, handleLikeClick } = useCommentLikes(
+  const {
+    likesNumber,
+    isLiked,
+    handleLikeClick,
+    likedUsers,
+    isLoading,
+    error,
+  } = useCommentLikes(
     comment,
     comment.like_count ? Number(comment.like_count) : 0,
     comment.is_liked,
+    likesModal,
   );
   return (
     <article className="sm:px-2 py-2">
@@ -66,7 +76,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                   commentObject.user_pfp,
                   commentObject.user_pfp_preview_hash,
                   commentObject.user_pfp_storage_version,
-                  'small'
+                  'small',
                 )}
                 fill
                 alt={`${commentObject.user_username}'s profile picture`}
@@ -110,9 +120,14 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                     className=""
                   />
                 )}
-                <span className="block text-xs text-center text-sp-gray-500 dark:text-sp-gray-400">
+                <button
+                  className="block text-xs text-center text-sp-gray-500 dark:text-sp-gray-400"
+                  onClick={() => setLikesModal(true)}
+                  disabled={likesNumber === 0}
+                  aria-label="View likes"
+                >
                   {likesNumber}
-                </span>
+                </button>
               </div>
               {user && (
                 <div className="flex flex-col">
@@ -202,6 +217,13 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
           </span>
         )}
       </div>
+      <CommentLikesModal
+        isOpen={likesModal}
+        setIsOpen={setLikesModal}
+        isLoading={isLoading}
+        error={error as Error | null}
+        likedUsers={likedUsers}
+      />
     </article>
   );
 }

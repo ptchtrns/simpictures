@@ -1,11 +1,32 @@
-import { useMutation } from '@tanstack/react-query';
+import {
+  useQuery,
+  useMutation,
+  QueryFunctionContext,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { ApiResponse } from '@/app/types/response';
 import { useContext, useState, useRef, useEffect } from 'react';
 import { AuthContext } from '../auth/AuthWrapper';
 import { pgComment } from '@/app/types/data/pgComment';
 
-// TODO: behaviour seems different from picture likes
+export type LikedUser = {
+  id: number;
+  username: string;
+  pfp: string;
+  pfp_preview_hash: string;
+  pfp_storage_version: 1 | 2;
+};
 
-// Toggle like function that returns what action was performed
+const fetchLikedUsers = async ({
+  queryKey,
+}: QueryFunctionContext): Promise<LikedUser[]> => {
+  const [, commentId] = queryKey as [string, number];
+  const res = await fetch(`/api/v1/comments/${commentId}/likes`).then(
+    (r) => r.json() as Promise<ApiResponse<LikedUser[]>>,
+  );
+  return res?.data ?? [];
+};
+
 const toggleCommentLike = async (
   commentId: number,
 ): Promise<'added' | 'removed'> => {
@@ -19,10 +40,27 @@ export const useCommentLikes = (
   comment: pgComment,
   initialLikeCount: number,
   initialIsLiked: boolean,
+  modalOpened: boolean,
 ) => {
   const { user } = useContext(AuthContext);
 
-  // Local state for optimistic UI
+  const queryClient = useQueryClient();
+
+  const {
+    data: likedUsers = null,
+    isLoading,
+    error,
+  } = useQuery<LikedUser[]>({
+    queryKey: ['commentLikedUsers', comment.id],
+    queryFn: fetchLikedUsers,
+    enabled: modalOpened && !!user && Number.isFinite(comment.id),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
   const [likesNumber, setLikesNumber] = useState<number>(initialLikeCount);
   const [isLiked, setIsLiked] = useState<boolean>(initialIsLiked);
   const isLikedRef = useRef(isLiked);
@@ -31,7 +69,6 @@ export const useCommentLikes = (
     isLikedRef.current = isLiked;
   }, [isLiked]);
 
-  // Mutation for toggling like
   const mutation = useMutation({
     mutationFn: ({ commentId }: { commentId: number }) =>
       toggleCommentLike(commentId),
@@ -39,18 +76,34 @@ export const useCommentLikes = (
       if (!user) return;
       const previousLikesNumber = likesNumber;
       const previousIsLiked = isLiked;
+      const previousLikedUsers = likedUsers;
       setLikesNumber((prev) => (previousIsLiked ? prev - 1 : prev + 1));
       setIsLiked((prev) => !prev);
+      if (previousLikedUsers && user) {
+        queryClient.setQueryData<LikedUser[]>(
+          ['commentLikedUsers', comment.id],
+          (old) =>
+            previousIsLiked
+              ? old!.filter((u) => u.id !== user.id)
+              : [...old!, user],
+        );
+      }
       return {
         previousLikesNumber,
         previousIsLiked,
+        previousLikedUsers,
       };
     },
     onError: (err, variables, context) => {
-      // Rollback to previous state
       if (context) {
         setIsLiked(context.previousIsLiked);
         setLikesNumber(context.previousLikesNumber);
+        if (context.previousLikedUsers) {
+          queryClient.setQueryData<LikedUser[]>(
+            ['commentLikedUsers', comment.id],
+            context.previousLikedUsers,
+          );
+        }
       }
     },
   });
@@ -61,10 +114,12 @@ export const useCommentLikes = (
   };
 
   return {
+    likedUsers,
     likesNumber,
     isLiked,
     handleLikeClick,
+    isLoading,
+    error,
     isPending: mutation.isPending,
-    error: mutation.error,
   };
 };

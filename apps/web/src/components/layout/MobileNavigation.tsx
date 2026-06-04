@@ -44,7 +44,8 @@ export default function MobileNavigation() {
   >(null);
   const [themeMenuMobile, setThemeMenuMobile] = useState(false);
   const [moreMenu, setMoreMenu] = useState(false);
-  const { notificationCount } = useContext(NotificationContext);
+  const { notificationCount, notificationLabel } =
+    useContext(NotificationContext);
   const { themeState, setThemeState, expandHeaderHeight } =
     useContext(ThemeContext);
   const { user } = useContext(AuthContext);
@@ -140,7 +141,7 @@ export default function MobileNavigation() {
                   Notifications
                   {notificationCount > 0 && (
                     <span className="text-sp-blue-400">
-                      &nbsp;{notificationCount}
+                      &nbsp;{notificationLabel}
                     </span>
                   )}
                 </span>
@@ -429,9 +430,9 @@ export default function MobileNavigation() {
               {notificationCount > 0 && (
                 <div
                   aria-hidden="true"
-                  className="absolute -right-0.5 -bottom-0.5 text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer"
+                  className="absolute -right-0.5 -bottom-0.5 text-[10px] bg-sp-blue-400 text-white size-4 rounded-full flex justify-center items-center cursor-pointer"
                 >
-                  <span>{notificationCount}</span>
+                  <span>{notificationLabel}</span>
                 </div>
               )}
             </div>
@@ -461,9 +462,9 @@ export default function MobileNavigation() {
             {notificationCount > 0 && (
               <div
                 aria-hidden="true"
-                className="absolute -right-0.5 -bottom-0.5 text-[10px] bg-sp-blue-400 text-white size-3.5 rounded-full flex justify-center items-center cursor-pointer"
+                className="absolute -right-0.5 -bottom-0.5 text-[10px] bg-sp-blue-400 text-white size-4 rounded-full flex justify-center items-center cursor-pointer"
               >
-                <span>{notificationCount}</span>
+                <span>{notificationLabel}</span>
               </div>
             )}
             {mobileTab === 'menu' && (

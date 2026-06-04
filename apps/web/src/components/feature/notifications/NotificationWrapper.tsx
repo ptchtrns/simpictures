@@ -9,10 +9,12 @@ export const NotificationContext = createContext<{
   notifications: null | Notification[];
   setNotifications: () => void;
   notificationCount: number;
+  notificationLabel: string;
 }>({
   notifications: null,
   setNotifications: () => undefined,
   notificationCount: 0,
+  notificationLabel: '0',
 });
 
 const NotificationWrapper = ({ children }: { children: ReactNode }) => {
@@ -36,12 +38,16 @@ const NotificationWrapper = ({ children }: { children: ReactNode }) => {
       : 0;
   }, [notifications]);
 
+  const notificationLabel =
+    notificationCount >= 10 ? '9+' : String(notificationCount);
+
   return (
     <NotificationContext.Provider
       value={{
         notifications: notifications || null,
         setNotifications,
         notificationCount,
+        notificationLabel,
       }}
     >
       {children}
