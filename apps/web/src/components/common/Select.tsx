@@ -6,8 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import { faAngleDown } from '@fortawesome/free-solid-svg-icons'; // for select input
 import FormMessage from './FormMessage';
-import { twMerge } from 'tailwind-merge';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils/cn';
 
 export default function Select({
   children,
@@ -56,17 +55,15 @@ export default function Select({
           ref={ref}
           id={id}
           name={name}
-          className={twMerge(
-            clsx(
-              'appearance-none w-full pl-3 pr-3 py-1.75 rounded-xl outline-hidden',
-              'border border-sp-gray-200 dark:border-sp-gray-600',
-              'focus:border-sp-gray-300 dark:focus:border-sp-gray-400',
-              'bg-sp-gray-100 dark:bg-sp-gray-800',
-              'dark:text-sp-gray-100',
-              message &&
-                'border-sp-red-400! hover:border-sp-red-400! focus:border-sp-red-400!',
-              className,
-            ),
+          className={cn(
+            'appearance-none w-full pl-3 pr-3 py-1.75 rounded-xl outline-hidden',
+            'border border-sp-gray-200 dark:border-sp-gray-600',
+            'focus:border-sp-gray-300 dark:focus:border-sp-gray-400',
+            'bg-sp-gray-100 dark:bg-sp-gray-800',
+            'dark:text-sp-gray-100',
+            message &&
+              'border-sp-red-400! hover:border-sp-red-400! focus:border-sp-red-400!',
+            className,
           )}
           onChange={handleSelectChange}
           value={value}
@@ -83,7 +80,9 @@ export default function Select({
           color="#5E5E5E"
         />
       </div>
-      {message && <FormMessage id={id ? `${id}-error` : undefined}>{message}</FormMessage>}
+      {message && (
+        <FormMessage id={id ? `${id}-error` : undefined}>{message}</FormMessage>
+      )}
     </div>
   );
 }

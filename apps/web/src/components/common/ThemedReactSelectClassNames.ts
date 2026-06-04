@@ -1,5 +1,4 @@
-import { twMerge } from 'tailwind-merge';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils/cn';
 
 type SelectClassNamesOptions = {
   message?: boolean;
@@ -9,38 +8,34 @@ const createReactSelectClassNames = ({ message }: SelectClassNamesOptions) => ({
   container: () => '',
 
   control: (state: { isFocused: boolean; menuIsOpen: boolean }) =>
-    twMerge(
-      clsx(
-        // layout
-        'pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border',
+    cn(
+      // layout
+      'pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border',
 
-        // background
-        'bg-sp-gray-100 dark:bg-sp-gray-800',
+      // background
+      'bg-sp-gray-100 dark:bg-sp-gray-800',
 
-        // text
-        'dark:text-sp-gray-100',
+      // text
+      'dark:text-sp-gray-100',
 
-        // default borders
-        'border-sp-gray-200 dark:border-sp-gray-600',
+      // default borders
+      'border-sp-gray-200 dark:border-sp-gray-600',
 
-        // focus state
-        state.isFocused && 'border-sp-gray-300 dark:border-sp-gray-400',
+      // focus state
+      state.isFocused && 'border-sp-gray-300 dark:border-sp-gray-400',
 
-        // open menu state
-        state.menuIsOpen && 'rounded-b-none! hover:cursor-text!',
+      // open menu state
+      state.menuIsOpen && 'rounded-b-none! hover:cursor-text!',
 
-        // error state (must win)
-        message && 'border-sp-red-400! hover:border-sp-red-400!',
-      ),
+      // error state (must win)
+      message && 'border-sp-red-400! hover:border-sp-red-400!',
     ),
 
   menu: () =>
-    twMerge(
-      clsx(
-        'z-[5]! rounded-xl rounded-t-none! overflow-visible border border-t-0!',
-        'bg-white dark:bg-sp-gray-800',
-        'border-sp-gray-300 dark:border-sp-gray-400',
-      ),
+    cn(
+      'z-[5]! rounded-xl rounded-t-none! overflow-visible border border-t-0!',
+      'bg-white dark:bg-sp-gray-800',
+      'border-sp-gray-300 dark:border-sp-gray-400',
     ),
 
   option: () =>

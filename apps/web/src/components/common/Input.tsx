@@ -5,8 +5,7 @@ import { ChangeEvent, FocusEventHandler, ForwardedRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import FormMessage from './FormMessage';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { twMerge } from 'tailwind-merge';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils/cn';
 
 const Input = ({
   icon,
@@ -92,15 +91,13 @@ const Input = ({
           />
           <input
             ref={ref}
-            className={twMerge(
-              clsx(
-                'pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border',
-                'bg-sp-gray-100 dark:bg-sp-gray-800',
-                'border-sp-gray-200 dark:border-sp-gray-600',
-                'focus:border-sp-gray-300 dark:focus:border-sp-gray-400',
-                message && 'border-sp-red-600! focus:border-sp-red-400!',
-                className,
-              ),
+            className={cn(
+              'pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border',
+              'bg-sp-gray-100 dark:bg-sp-gray-800',
+              'border-sp-gray-200 dark:border-sp-gray-600',
+              'focus:border-sp-gray-300 dark:focus:border-sp-gray-400',
+              message && 'border-sp-red-600! focus:border-sp-red-400!',
+              className,
             )}
             type={type}
             placeholder={placeholder}

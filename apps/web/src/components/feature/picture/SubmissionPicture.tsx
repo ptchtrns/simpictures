@@ -41,8 +41,7 @@ import FormMessage from '@/components/common/FormMessage';
 import PictureFullscreen from './PictureFullscreen';
 import BlockElement from '@/components/common/BlockElement';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { twMerge } from 'tailwind-merge';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils/cn';
 import FormGroup from '@/components/common/FormGroup';
 import { pgFullPicture } from '@/app/types/data/pgPicture';
 import PictureAttributionModal from './PictureAttributionModal';
@@ -378,7 +377,10 @@ export default function SubmissionPictureCard({
                       openDiscordThread(data.discord_queue_thread_url as string)
                     }
                   >
-                    <RoundedButton icon={faMessage} aria-label="Open discussion" />
+                    <RoundedButton
+                      icon={faMessage}
+                      aria-label="Open discussion"
+                    />
                     <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                       Discussion
                     </span>
@@ -488,8 +490,9 @@ export default function SubmissionPictureCard({
               </FormGroup>
               <FormGroup title="Setup" className="flex flex-col gap-4 p-4">
                 <div
-                  className={twMerge(
-                    clsx('flex flex-col sm:flex-row', locationType && 'gap-4'),
+                  className={cn(
+                    'flex flex-col sm:flex-row',
+                    locationType && 'gap-4',
                   )}
                 >
                   <div className="flex-1 min-w-0">
@@ -523,13 +526,11 @@ export default function SubmissionPictureCard({
                     />
                   </div>
                   <div
-                    className={twMerge(
-                      clsx(
-                        'flex-1 min-w-0',
-                        locationType && locationType.value != 'cruise'
-                          ? 'block'
-                          : 'hidden',
-                      ),
+                    className={cn(
+                      'flex-1 min-w-0',
+                      locationType && locationType.value != 'cruise'
+                        ? 'block'
+                        : 'hidden',
                     )}
                   >
                     <Controller
@@ -567,13 +568,11 @@ export default function SubmissionPictureCard({
                     />
                   </div>
                   <div
-                    className={twMerge(
-                      clsx(
-                        'flex-1 min-w-0',
-                        locationType && locationType.value == 'cruise'
-                          ? 'block'
-                          : 'hidden',
-                      ),
+                    className={cn(
+                      'flex-1 min-w-0',
+                      locationType && locationType.value == 'cruise'
+                        ? 'block'
+                        : 'hidden',
                     )}
                   >
                     <Input

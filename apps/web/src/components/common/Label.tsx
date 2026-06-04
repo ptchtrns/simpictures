@@ -1,6 +1,5 @@
-import clsx from 'clsx';
 import Link from 'next/link';
-import { twMerge } from 'tailwind-merge';
+import { cn } from '@/lib/utils/cn';
 
 export const LabelDiv = ({
   text,
@@ -12,11 +11,9 @@ export const LabelDiv = ({
 }) => {
   return (
     <div
-      className={twMerge(
-        clsx(
-          'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm',
-          className,
-        ),
+      className={cn(
+        'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm',
+        className,
       )}
       {...rest}
     >
@@ -35,11 +32,9 @@ export const LabelButton = ({
 }) => {
   return (
     <button
-      className={twMerge(
-        clsx(
-          'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm',
-          className,
-        ),
+      className={cn(
+        'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm',
+        className,
       )}
       {...rest}
     >
@@ -60,11 +55,9 @@ export const LabelLink = ({
 }) => {
   return (
     <Link
-      className={twMerge(
-        clsx(
-          'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm',
-          className,
-        ),
+      className={cn(
+        'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm',
+        className,
       )}
       href={href}
       {...rest}

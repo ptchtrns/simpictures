@@ -1,5 +1,4 @@
-import clsx from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { cn } from '@/lib/utils/cn';
 
 type LoadingAnimationCircleProps = {
   size?: 'sm' | 'md' | 'lg';
@@ -28,14 +27,16 @@ export function LoadingAnimationCircle({
   const { size: sizeClasses, thickness } = SIZE_MAP[size];
 
   return (
-    <div role="status" aria-label="Loading..." className="flex items-center justify-center">
+    <div
+      role="status"
+      aria-label="Loading..."
+      className="flex items-center justify-center"
+    >
       <div
-        className={twMerge(
-          clsx(
-            'rounded-full animate-loading-spinner flex',
-            sizeClasses,
-            className,
-          ),
+        className={cn(
+          'rounded-full animate-loading-spinner flex',
+          sizeClasses,
+          className,
         )}
         style={{
           background: 'conic-gradient(#0000 10%, #1da4de)',

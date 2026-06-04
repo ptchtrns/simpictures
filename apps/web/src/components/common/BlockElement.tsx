@@ -1,6 +1,5 @@
 import { HTMLAttributes, Ref } from 'react';
-import { twMerge } from 'tailwind-merge';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils/cn';
 
 interface BlockElementProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -23,13 +22,11 @@ const BlockElement = ({
 
   return (
     <div
-      className={twMerge(
-        clsx(
-          'rounded-xl overflow-visible outline-hidden',
-          backgroundClasses[bgVariant],
-          bordered && 'border border-sp-gray-200 dark:border-sp-gray-600',
-          className,
-        ),
+      className={cn(
+        'rounded-xl overflow-visible outline-hidden',
+        backgroundClasses[bgVariant],
+        bordered && 'border border-sp-gray-200 dark:border-sp-gray-600',
+        className,
       )}
       {...rest}
     >

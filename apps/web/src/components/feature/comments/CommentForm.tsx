@@ -20,8 +20,7 @@ import useClickOutside from '@/hooks/useClickOutside';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { CommentContext } from './CommentProvider';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
-import { clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { cn } from '@/lib/utils/cn';
 
 type CommentFormInputs = {
   comment: string;
@@ -175,15 +174,13 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
           )}
         </div>
         <div
-          className={twMerge(
-            clsx(
-              'relative flex flex-row items-start mt-3 rounded-xl outline-hidden border',
-              'bg-sp-gray-100 dark:bg-sp-gray-800',
-              'border-sp-gray-200 dark:border-sp-gray-600',
-              'focus-within:border-sp-gray-300 dark:focus-within:border-sp-gray-400',
-              (errors.comment || errors.root) &&
-                'border-sp-red-600! focus-within:border-sp-red-400!',
-            ),
+          className={cn(
+            'relative flex flex-row items-start mt-3 rounded-xl outline-hidden border',
+            'bg-sp-gray-100 dark:bg-sp-gray-800',
+            'border-sp-gray-200 dark:border-sp-gray-600',
+            'focus-within:border-sp-gray-300 dark:focus-within:border-sp-gray-400',
+            (errors.comment || errors.root) &&
+              'border-sp-red-600! focus-within:border-sp-red-400!',
           )}
         >
           <TextareaAutosize

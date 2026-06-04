@@ -1,5 +1,4 @@
-import clsx from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { cn } from '@/lib/utils/cn';
 
 export default function FormMessage({
   children,
@@ -18,7 +17,7 @@ export default function FormMessage({
       id={id}
       role={type === 'error' ? 'alert' : undefined}
       aria-live={type === 'error' ? 'assertive' : 'polite'}
-      className={twMerge(clsx(color, className))}
+      className={cn(color, className)}
     >
       {children}
     </p>

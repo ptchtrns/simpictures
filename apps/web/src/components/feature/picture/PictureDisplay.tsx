@@ -7,7 +7,7 @@ import { faHeart } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Image from 'next/image';
 import { useRef } from 'react';
-import { clsx } from 'clsx';
+import { cn } from '@/lib/utils/cn';
 
 export default function PictureDisplay({
   image,
@@ -59,7 +59,7 @@ export default function PictureDisplay({
 
   return (
     <div
-      className={clsx('w-full relative', onClick && 'cursor-pointer', className)}
+      className={cn('w-full relative', onClick && 'cursor-pointer', className)}
       style={{ aspectRatio: aspectRatio }}
       ref={pictureDisplayRef}
     >

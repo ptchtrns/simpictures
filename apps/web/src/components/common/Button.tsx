@@ -5,8 +5,7 @@ import { MouseEvent } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { twMerge } from 'tailwind-merge';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils/cn';
 
 const variantClasses: Record<
   'neutral' | 'blue' | 'green' | 'red' | 'discord',
@@ -75,11 +74,14 @@ export function Button({
   name?: string;
   isExternal?: boolean;
 }) {
-  const classes = twMerge(
-    clsx('inline-flex relative rounded-xl', variantClasses[variant], className),
+  const classes = cn(
+    'inline-flex relative rounded-xl',
+    variantClasses[variant],
+    className,
   );
-  const innerClasses = twMerge(
-    clsx('w-full pl-10 pr-4 py-2 text-left', sizeClasses[size]),
+  const innerClasses = cn(
+    'w-full pl-10 pr-4 py-2 text-left',
+    sizeClasses[size],
   );
   return (
     <div className={classes}>

@@ -5,8 +5,7 @@ import { MouseEvent, Ref } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { twMerge } from 'tailwind-merge';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils/cn';
 
 type RoundedButtonSize = 'sm' | 'md';
 
@@ -57,13 +56,11 @@ export function RoundedButtonLink({
     <Link
       href={href}
       aria-label={ariaLabel}
-      className={twMerge(
-        clsx(
-          baseClasses,
-          sizeClasses[size],
-          contrast ? contrastClasses : normalClasses,
-          className,
-        ),
+      className={cn(
+        baseClasses,
+        sizeClasses[size],
+        contrast ? contrastClasses : normalClasses,
+        className,
       )}
       onClick={onClick}
       {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -71,7 +68,7 @@ export function RoundedButtonLink({
       <FontAwesomeIcon
         aria-hidden="true"
         icon={icon}
-        className={clsx(
+        className={cn(
           iconSizeClasses[size],
           'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2',
         )}
@@ -93,19 +90,17 @@ export function RoundedButtonDiv({
 }) {
   return (
     <div
-      className={twMerge(
-        clsx(
-          baseClasses,
-          sizeClasses[size],
-          contrast ? contrastClasses : normalClasses,
-          className,
-        ),
+      className={cn(
+        baseClasses,
+        sizeClasses[size],
+        contrast ? contrastClasses : normalClasses,
+        className,
       )}
     >
       <FontAwesomeIcon
         aria-hidden="true"
         icon={icon}
-        className={clsx(
+        className={cn(
           iconSizeClasses[size],
           'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2',
         )}
@@ -135,7 +130,15 @@ export const RoundedButton = ({
   contrast?: boolean;
   ref?: Ref<HTMLButtonElement>;
   'aria-label'?: string;
-  'aria-haspopup'?: boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog' | 'false' | 'true';
+  'aria-haspopup'?:
+    | boolean
+    | 'menu'
+    | 'listbox'
+    | 'tree'
+    | 'grid'
+    | 'dialog'
+    | 'false'
+    | 'true';
   'aria-expanded'?: boolean;
   'aria-controls'?: string;
 }) => {
@@ -148,19 +151,17 @@ export const RoundedButton = ({
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
       type={submit ? 'submit' : 'button'}
-      className={twMerge(
-        clsx(
-          baseClasses,
-          sizeClasses[size],
-          contrast ? contrastClasses : normalClasses,
-          className,
-        ),
+      className={cn(
+        baseClasses,
+        sizeClasses[size],
+        contrast ? contrastClasses : normalClasses,
+        className,
       )}
     >
       <FontAwesomeIcon
         aria-hidden="true"
         icon={icon}
-        className={clsx(
+        className={cn(
           iconSizeClasses[size],
           'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2',
         )}

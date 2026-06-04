@@ -6,8 +6,7 @@ import CommentDisplay from './Comment';
 import { pgComment } from '@/app/types/data/pgComment';
 import axios from 'axios';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { twMerge } from 'tailwind-merge';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils/cn';
 
 const fetchComments = async ({
   pageParam,
@@ -55,7 +54,7 @@ export default function CommentList({
   const allComments = data?.pages.flatMap((page) => page.data) || [];
 
   return (
-    <ul className={twMerge(clsx('flex flex-col gap-4 list-none', className))}>
+    <ul className={cn('flex flex-col gap-4 list-none', className)}>
       {allComments.map((dataPiece: pgComment, index) => (
         <li key={dataPiece.id + '-' + index} className="list-none">
           <CommentDisplay comment={dataPiece} />

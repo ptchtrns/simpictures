@@ -2,8 +2,7 @@
 
 import { ReactNode, Ref, useState } from 'react';
 import FormMessage from './FormMessage';
-import { twMerge } from 'tailwind-merge';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils/cn';
 
 export default function StyledCheckbox({
   children,
@@ -51,19 +50,17 @@ export default function StyledCheckbox({
           aria-describedby={message ? `${id}-error` : undefined}
         />
         <span
-          className={twMerge(
-            clsx(
-              'relative w-6 h-6 mr-3 shrink-0 rounded-lg border transition-colors flex items-center justify-center',
-              'peer-focus-visible:ring-2 peer-focus-visible:ring-sp-blue-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-sp-gray-100 dark:peer-focus-visible:ring-offset-sp-gray-900',
-              'peer-disabled:opacity-50 peer-disabled:cursor-not-allowed',
-              {
-                'border-sp-blue-500 bg-sp-blue-400': isChecked,
-                'border-sp-red-400 hover:border-sp-red-400':
-                  !isChecked && message,
-                'border-sp-gray-200 dark:border-sp-gray-600':
-                  !isChecked && !message,
-              },
-            ),
+          className={cn(
+            'relative w-6 h-6 mr-3 shrink-0 rounded-lg border transition-colors flex items-center justify-center',
+            'peer-focus-visible:ring-2 peer-focus-visible:ring-sp-blue-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-sp-gray-100 dark:peer-focus-visible:ring-offset-sp-gray-900',
+            'peer-disabled:opacity-50 peer-disabled:cursor-not-allowed',
+            {
+              'border-sp-blue-500 bg-sp-blue-400': isChecked,
+              'border-sp-red-400 hover:border-sp-red-400':
+                !isChecked && message,
+              'border-sp-gray-200 dark:border-sp-gray-600':
+                !isChecked && !message,
+            },
           )}
         >
           {isChecked && (

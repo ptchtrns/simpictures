@@ -28,8 +28,7 @@ import Select from '@/components/common/Select';
 import WarningBlock from '@/components/common/WarningBlock';
 import axios from 'axios';
 import { Controller } from 'react-hook-form';
-import { twMerge } from 'tailwind-merge';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils/cn';
 import FormGroup from '@/components/common/FormGroup';
 import { useAsyncSelectLoaders } from '@/hooks/useAsyncSelectLoaders';
 import { useQuery } from '@tanstack/react-query';
@@ -374,8 +373,9 @@ export default function MetadataPart() {
           </FormGroup>
           <FormGroup title="Setup" className="flex flex-col gap-4 p-4">
             <div
-              className={twMerge(
-                clsx('flex flex-col sm:flex-row', locationType && 'gap-4'),
+              className={cn(
+                'flex flex-col sm:flex-row',
+                locationType && 'gap-4',
               )}
             >
               <div className="flex-1 min-w-0">
@@ -409,13 +409,11 @@ export default function MetadataPart() {
                 />
               </div>
               <div
-                className={twMerge(
-                  clsx(
-                    'flex-1 min-w-0',
-                    locationType && locationType.value != 'cruise'
-                      ? 'block'
-                      : 'hidden',
-                  ),
+                className={cn(
+                  'flex-1 min-w-0',
+                  locationType && locationType.value != 'cruise'
+                    ? 'block'
+                    : 'hidden',
                 )}
               >
                 <Controller
@@ -453,13 +451,11 @@ export default function MetadataPart() {
                 />
               </div>
               <div
-                className={twMerge(
-                  clsx(
-                    'flex-1 min-w-0',
-                    locationType && locationType.value == 'cruise'
-                      ? 'block'
-                      : 'hidden',
-                  ),
+                className={cn(
+                  'flex-1 min-w-0',
+                  locationType && locationType.value == 'cruise'
+                    ? 'block'
+                    : 'hidden',
                 )}
               >
                 <Input
