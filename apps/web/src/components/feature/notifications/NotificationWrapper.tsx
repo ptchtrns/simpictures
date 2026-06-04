@@ -4,28 +4,29 @@ import { Notification } from '@/types/Notification';
 import axios from 'axios';
 import { createContext, ReactNode, useContext, useMemo } from 'react';
 import { AuthContext } from '../auth/AuthWrapper';
-import useSWR, { KeyedMutator } from 'swr';
+import { useQuery } from '@tanstack/react-query';
 
 export const NotificationContext = createContext<{
   notifications: null | Notification[];
-  setNotifications: KeyedMutator<Notification[]>;
+  setNotifications: () => void;
   notificationCount: number;
 }>({
   notifications: null,
-  setNotifications: async () => undefined,
+  setNotifications: () => undefined,
   notificationCount: 0,
 });
-
-const fetcher = (url: string) => axios.get(url).then((res) => res.data);
 
 const NotificationWrapper = ({ children }: { children: ReactNode }) => {
   const { user } = useContext(AuthContext);
 
-  const { data: notifications, mutate: setNotifications } = useSWR<
+  const { data: notifications, refetch: setNotifications } = useQuery<
     Notification[]
-  >(user ? '/api/v1/notifications' : null, fetcher, {
-    refreshInterval: 15000, // Poll every 15 seconds
-    dedupingInterval: 15000, // Avoid duplicate requests
+  >({
+    queryKey: ['notifications'],
+    queryFn: () => axios.get('/api/v1/notifications').then((res) => res.data),
+    enabled: !!user,
+    refetchInterval: 15000,
+    staleTime: 15000,
   });
 
   const notificationCount = useMemo(() => {
