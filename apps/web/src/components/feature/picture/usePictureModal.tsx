@@ -3,18 +3,18 @@
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { PictureEntry, usePictureList } from './PictureListProvider';
 import { useEffect } from 'react';
-import axios from 'axios';
 import { pgFullPicture } from '@/app/types/data/pgPicture';
 import { useQuery } from '@tanstack/react-query';
 
 async function fetchPicture(
   key: number | string,
 ): Promise<PictureEntry | null> {
-  const params = typeof key === 'number' ? { id: key } : { preview_uuid: key };
-  const { data } = await axios.get<pgFullPicture[]>('/api/v1/pictures/fetch', {
-    params,
-    paramsSerializer: { indexes: null },
-  });
+  const searchParams = new URLSearchParams();
+  if (typeof key === 'number') searchParams.set('id', String(key));
+  else searchParams.set('preview_uuid', key);
+  const data = (await fetch(`/api/v1/pictures/fetch?${searchParams}`).then(
+    (r) => r.json(),
+  )) as pgFullPicture[];
   // Prev and next are applied later
   return { data: data[0] ?? null, prev: null, next: null };
 }

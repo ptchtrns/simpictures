@@ -1,6 +1,5 @@
 'use client';
 
-import axios from 'axios';
 import { Fragment, useEffect, useState } from 'react';
 import { UserCard } from './UserCard';
 import SkeletonElement from '@/components/common/SkeletonElement';
@@ -19,18 +18,13 @@ const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
   >(null);
 
   useEffect(() => {
-    const fetch = async () => {
-      const members = (
-        await axios.get(`/api/v1/members`, {
-          params: {
-            q: q,
-            limit: limit || 100,
-          },
-        })
-      ).data;
+    const loadUsers = async () => {
+      const members = await fetch(
+        `/api/v1/members?${new URLSearchParams({ q, limit: String(limit || 100) })}`,
+      ).then((r) => r.json());
       setUserResult(members);
     };
-    fetch();
+    loadUsers();
   }, [q, limit]);
 
   return (

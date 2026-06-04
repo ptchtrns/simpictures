@@ -4,7 +4,6 @@ import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import Modal from '@/components/common/Modal';
 import Textarea from '@/components/common/Textarea';
 import { faCheck, faStar, faXmark } from '@fortawesome/free-solid-svg-icons';
-import axios from 'axios';
 import { Dispatch, SetStateAction, useState } from 'react';
 
 const PictureSubmitHighlightModal = ({
@@ -22,20 +21,15 @@ const PictureSubmitHighlightModal = ({
   const handleSubmit = async () => {
     setInProgress(true);
     try {
-      await axios.post(`/api/v1/pictures/${data.id}/highlight-request`, {
-        message,
+      await fetch(`/api/v1/pictures/${data.id}/highlight-request`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message }),
       });
       setIsOpen(false);
       setMessage('');
     } catch (error) {
-      if (axios.isAxiosError(error) && error.response) {
-        console.error(
-          'Error submitting highlight request:',
-          error.response.data.error,
-        );
-      } else {
-        console.error('Unexpected error:', error);
-      }
+      console.error('Unexpected error:', error);
     }
     setInProgress(false);
   };

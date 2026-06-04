@@ -6,15 +6,14 @@ import { PartialPost } from '@/app/types/data/blog';
 import { useEffect, useState } from 'react';
 import SkeletonElement from '@/components/common/SkeletonElement';
 import { LabelDiv } from '@/components/common/Label';
-import axios from 'axios';
 
 const BlogPost = () => {
   const [articles, setArticles] = useState<PartialPost[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const fetchArticles = async () => {
-      const response = await axios.get('/api/v1/blog');
-      setArticles(response.data);
+      const data = await fetch('/api/v1/blog').then((r) => r.json());
+      setArticles(data);
       setLoading(false);
     };
     fetchArticles();

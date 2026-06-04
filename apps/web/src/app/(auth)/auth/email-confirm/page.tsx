@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import pool from '@/lib/db/pool';
-import axios from 'axios';
 
 export const metadata: Metadata = {
   title: 'E-mail confirm',
@@ -48,18 +47,14 @@ export default async function Page({ searchParams }: HomeProps) {
       result = 'Data outdated or incorrect';
     } else {
       if (user.newsletter) {
-        await axios.post(
-          `https://api.brevo.com/v3/contacts`,
-          {
-            email: email,
-            listIds: [2],
+        await fetch('https://api.brevo.com/v3/contacts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'api-key': process.env.SECRET_BREVO_API_KEY ?? '',
           },
-          {
-            headers: {
-              'api-key': process.env.SECRET_BREVO_API_KEY ?? '',
-            },
-          },
-        );
+          body: JSON.stringify({ email, listIds: [2] }),
+        });
       }
       await pool.query(
         `UPDATE users SET email_verify_key = null, status = 'normal', newsletter = null WHERE id = $1`,

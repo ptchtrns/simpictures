@@ -1,7 +1,6 @@
 import type { S3Event } from 'aws-lambda';
 import sharp from 'sharp';
 import { encode } from 'blurhash';
-import axios from 'axios';
 import { getRatioInfo, isImageType } from '@simpictures/shared';
 import type { ImageType } from '@simpictures/shared';
 import type {
@@ -20,15 +19,23 @@ async function notifyIngest(payload: IngestPayload): Promise<void> {
     payload.image_type === 'picture'
       ? 'pictures/ingest'
       : 'settings/profile/ingest';
-  await axios
-    .post(`${process.env.SIMPICTURES_BASE_API_ROUTE}/${route}`, payload, {
-      headers: { 'X-API-KEY': process.env.INGEST_KEY },
-    })
-    .catch((e) => {
-      throw new Error(
-        `Ingest POST failed: ${e.response?.status} ${JSON.stringify(e.response?.data)}`,
-      );
-    });
+  const res = await fetch(
+    `${process.env.SIMPICTURES_BASE_API_ROUTE}/${route}`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-KEY': process.env.INGEST_KEY ?? '',
+      },
+      body: JSON.stringify(payload),
+    },
+  );
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new Error(
+      `Ingest POST failed: ${res.status} ${JSON.stringify(data)}`,
+    );
+  }
 }
 
 async function transcodeImage(

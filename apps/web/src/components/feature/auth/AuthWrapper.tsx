@@ -1,7 +1,6 @@
 'use client';
 
 import SessionUser from '@/types/SessionUser';
-import axios from 'axios';
 import {
   createContext,
   Dispatch,
@@ -24,8 +23,8 @@ const AuthWrapper = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const user = await axios.get('/api/v1/me');
-        setUser(user.data);
+        const res = await fetch('/api/v1/me');
+        setUser(await res.json());
       } catch (error) {
         console.error('Error fetching user', error);
       }

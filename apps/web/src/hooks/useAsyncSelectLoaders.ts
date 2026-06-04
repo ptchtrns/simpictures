@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
 
 type SelectOption = { value: string; label: string };
 type LoadOptionsCallback = (options: SelectOption[]) => void;
@@ -16,7 +15,9 @@ const queryKeys = {
 
 // Fetchers
 const fetchAirports = async (q: string): Promise<SelectOption[]> => {
-  const { data } = await axios.get('/api/v1/data/airports', { params: { q } });
+  const data = await fetch(
+    `/api/v1/data/airports?${new URLSearchParams({ q })}`,
+  ).then((r) => r.json());
   return data.map(
     (airport: { id: string; gps_code: string; name: string }) => ({
       value: airport.id,
@@ -29,9 +30,12 @@ const fetchAircraft = async (
   q: string,
   flightsimId?: number,
 ): Promise<SelectOption[]> => {
-  const { data } = await axios.get('/api/v1/data/aircraft', {
-    params: { q, flightsim_id: flightsimId },
-  });
+  const params = new URLSearchParams({ q });
+  if (flightsimId !== undefined)
+    params.set('flightsim_id', String(flightsimId));
+  const data = await fetch(`/api/v1/data/aircraft?${params}`).then((r) =>
+    r.json(),
+  );
   return data.map(
     ({ id: value, name: label }: { id: string; name: string }) => ({
       value,
@@ -41,7 +45,9 @@ const fetchAircraft = async (
 };
 
 const fetchAirlines = async (q: string): Promise<SelectOption[]> => {
-  const { data } = await axios.get('/api/v1/data/airlines', { params: { q } });
+  const data = await fetch(
+    `/api/v1/data/airlines?${new URLSearchParams({ q })}`,
+  ).then((r) => r.json());
   return data.map(
     ({ id: value, name: label }: { id: string; name: string }) => ({
       value,
@@ -54,9 +60,12 @@ const fetchAddons = async (
   q: string,
   flightsimId?: number,
 ): Promise<SelectOption[]> => {
-  const { data } = await axios.get('/api/v1/data/addons', {
-    params: { q, flightsim_id: flightsimId },
-  });
+  const params = new URLSearchParams({ q });
+  if (flightsimId !== undefined)
+    params.set('flightsim_id', String(flightsimId));
+  const data = await fetch(`/api/v1/data/addons?${params}`).then((r) =>
+    r.json(),
+  );
   return data.map(
     ({ id: value, name: label }: { id: string; name: string }) => ({
       value,

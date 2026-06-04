@@ -10,7 +10,6 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
 import { useState } from 'react';
 
 const Sessions = () => {
@@ -27,14 +26,15 @@ const Sessions = () => {
   const { data: sessions = [], isLoading } = useQuery<Session[]>({
     queryKey: ['sessions'],
     queryFn: async () => {
-      const { data } = await axios.get('/api/v1/settings/account/sessions');
-      return data;
+      return fetch('/api/v1/settings/account/sessions').then((r) => r.json());
     },
   });
 
   async function handleLogOut(public_uuid: string) {
-    await axios.delete('/api/v1/settings/account/sessions', {
-      data: { public_uuid },
+    await fetch('/api/v1/settings/account/sessions', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ public_uuid }),
     });
     queryClient.invalidateQueries({ queryKey: ['sessions'] });
   }
@@ -61,7 +61,10 @@ const Sessions = () => {
                   aria-label="Log out this session"
                   onClick={() => handleLogOut(session.public_uuid)}
                 >
-                  <FontAwesomeIcon aria-hidden="true" icon={faRightFromBracket} />
+                  <FontAwesomeIcon
+                    aria-hidden="true"
+                    icon={faRightFromBracket}
+                  />
                 </button>
               )}
             </div>
@@ -73,7 +76,11 @@ const Sessions = () => {
             {session.location ? <span>· {session.location}</span> : null}
             <button
               onClick={() => toggleIp(session.public_uuid)}
-              aria-label={visibleIps.has(session.public_uuid) ? 'Hide IP address' : 'Show IP address'}
+              aria-label={
+                visibleIps.has(session.public_uuid)
+                  ? 'Hide IP address'
+                  : 'Show IP address'
+              }
             >
               <FontAwesomeIcon
                 aria-hidden="true"

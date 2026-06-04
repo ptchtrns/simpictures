@@ -30,7 +30,6 @@
     "@simpictures/shared": "workspace:*",
     "@tanstack/react-query": "^5.90.16",
     "@vercel/edge-config": "^1.2.1",
-    "axios": "^1.7.7",
     "bcryptjs": "^3.0.2",
     "blurhash": "^2.0.5",
     "canvas": "^3.1.0",

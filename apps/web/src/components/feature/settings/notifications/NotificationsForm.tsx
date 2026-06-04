@@ -8,7 +8,6 @@ import {
   NotificationOptions,
   NotificationOptionSetting,
 } from '@/types/Notification';
-import axios from 'axios';
 import { ChangeEvent, useEffect, useState } from 'react';
 
 const NotificationsForm = () => {
@@ -17,10 +16,12 @@ const NotificationsForm = () => {
   const [formMessage, setFormMessage] = useState('');
 
   useEffect(() => {
-    const fetch = async () => {
+    const loadNotifications = async () => {
       try {
-        const res = await axios.get('/api/v1/settings/notifications');
-        setNotificationOptions(res.data as NotificationOptions);
+        const data = await fetch('/api/v1/settings/notifications').then((r) =>
+          r.json(),
+        );
+        setNotificationOptions(data as NotificationOptions);
       } catch (err) {
         setFormMessage(
           'Failed to load notification settings. Please try again later.',
@@ -29,7 +30,7 @@ const NotificationsForm = () => {
       }
     };
 
-    fetch();
+    loadNotifications();
   }, []);
 
   const requestUpdateOptions = async (
@@ -38,14 +39,18 @@ const NotificationsForm = () => {
     if (!newNotificationOptions) return;
 
     try {
-      await axios.post('/api/v1/settings/notifications', {
-        submission_accepted: newNotificationOptions.submission_accepted,
-        submission_rejected: newNotificationOptions.submission_rejected,
-        picture_highlighted: newNotificationOptions.picture_highlighted,
-        comments: newNotificationOptions.comments,
-        picture_likes: newNotificationOptions.picture_likes,
-        comment_likes: newNotificationOptions.comment_likes,
-        replies: newNotificationOptions.replies,
+      await fetch('/api/v1/settings/notifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          submission_accepted: newNotificationOptions.submission_accepted,
+          submission_rejected: newNotificationOptions.submission_rejected,
+          picture_highlighted: newNotificationOptions.picture_highlighted,
+          comments: newNotificationOptions.comments,
+          picture_likes: newNotificationOptions.picture_likes,
+          comment_likes: newNotificationOptions.comment_likes,
+          replies: newNotificationOptions.replies,
+        }),
       });
 
       // Optional: clear message or show success
@@ -74,7 +79,10 @@ const NotificationsForm = () => {
   };
 
   return (
-    <FormGroup title="Notifications" className="p-4 flex flex-col gap-4 mt-4 mb-2">
+    <FormGroup
+      title="Notifications"
+      className="p-4 flex flex-col gap-4 mt-4 mb-2"
+    >
       {[
         ['submission_accepted', 'Submission accepted'],
         ['submission_rejected', 'Submission rejected'],

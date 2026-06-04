@@ -1,7 +1,6 @@
 'use client';
 
 import { pgFullPicture } from '@/app/types/data/pgPicture';
-import axios from 'axios';
 import { useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import {
   createContext,
@@ -92,23 +91,22 @@ const fetchPictureList = async ({
   cursor?: string;
   filter: PicturesFilter;
 }): Promise<PictureListResponse> => {
-  const { data } = await axios.get<PictureListResponse>('/api/v1/pictures', {
-    params: {
-      cursor,
-      sort_by: 'created_at',
-      status: filter.status,
-      user_id: filter.user_id,
-    },
-  });
-  return data;
+  const params = new URLSearchParams({ sort_by: 'created_at' });
+  if (cursor) params.set('cursor', cursor);
+  if (filter.status) params.set('status', filter.status);
+  if (filter.user_id !== undefined)
+    params.set('user_id', String(filter.user_id));
+  return fetch(`/api/v1/pictures?${params}`).then((r) =>
+    r.json(),
+  ) as Promise<PictureListResponse>;
 };
 
 const fetchPictureDetails = async (ids: number[]): Promise<pgFullPicture[]> => {
-  const { data } = await axios.get<pgFullPicture[]>('/api/v1/pictures/fetch', {
-    params: { id: ids },
-    paramsSerializer: { indexes: null },
-  });
-  return data;
+  const params = new URLSearchParams();
+  ids.forEach((id) => params.append('id', String(id)));
+  return fetch(`/api/v1/pictures/fetch?${params}`).then((r) =>
+    r.json(),
+  ) as Promise<pgFullPicture[]>;
 };
 
 /** Returns the lookup key used in `pictureById` for a given picture. */

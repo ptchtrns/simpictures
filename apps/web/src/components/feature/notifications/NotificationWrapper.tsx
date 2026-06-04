@@ -1,7 +1,6 @@
 'use client';
 
 import { Notification } from '@/types/Notification';
-import axios from 'axios';
 import { createContext, ReactNode, useContext, useMemo } from 'react';
 import { AuthContext } from '../auth/AuthWrapper';
 import { useQuery } from '@tanstack/react-query';
@@ -23,7 +22,7 @@ const NotificationWrapper = ({ children }: { children: ReactNode }) => {
     Notification[]
   >({
     queryKey: ['notifications'],
-    queryFn: () => axios.get('/api/v1/notifications').then((res) => res.data),
+    queryFn: () => fetch('/api/v1/notifications').then((r) => r.json()),
     enabled: !!user,
     refetchInterval: 15000,
     staleTime: 15000,

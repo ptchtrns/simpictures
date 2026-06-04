@@ -4,7 +4,6 @@ import FormMessage from '@/components/common/FormMessage';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { Button } from '@/components/common/Button';
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
-import axios from 'axios';
 import { useEffect, useState } from 'react';
 import FormGroup from '@/components/common/FormGroup';
 
@@ -15,18 +14,18 @@ const NewsletterForm = () => {
   const [error, setError] = useState<string>('');
 
   useEffect(() => {
-    const fetch = async () => {
-      const res = await axios
-        .get('/api/v1/settings/newsletter')
+    const loadNewsletter = async () => {
+      const res = await fetch('/api/v1/settings/newsletter')
+        .then((r) => r.json())
         .catch(() => null);
 
-      if (res && !res.data.blacklisted) setNewsletter(true);
+      if (res && !res.blacklisted) setNewsletter(true);
       else setNewsletter(false);
 
-      if (res && res.data.blacklisted) setBlacklisted(true);
+      if (res && res.blacklisted) setBlacklisted(true);
     };
 
-    fetch();
+    loadNewsletter();
   }, []);
 
   const handleSubscribe = async () => {
@@ -34,7 +33,7 @@ const NewsletterForm = () => {
     setError('');
 
     try {
-      await axios.post('/api/v1/settings/newsletter');
+      await fetch('/api/v1/settings/newsletter', { method: 'POST' });
       setNewsletter(true);
     } catch (e: unknown) {
       setError('Subscription failed. Please try again later.');
@@ -49,7 +48,7 @@ const NewsletterForm = () => {
     setError('');
 
     try {
-      await axios.delete('/api/v1/settings/newsletter');
+      await fetch('/api/v1/settings/newsletter', { method: 'DELETE' });
       setNewsletter(false);
     } catch (e: unknown) {
       setError('Unsubscription failed. Please try again later.');
@@ -63,7 +62,7 @@ const NewsletterForm = () => {
     return <LoadingAnimationCircle size="sm" className="my-4" />;
 
   return (
-    <FormGroup title='Newsletter' className='p-4'>
+    <FormGroup title="Newsletter" className="p-4">
       <p>
         Get notified about new SimPictures improvements, news and more stuff
         related to virtual aviation!

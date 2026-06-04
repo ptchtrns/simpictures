@@ -10,7 +10,7 @@ import {
 } from 'react';
 import HomeTabs from './HomeTabs';
 import { Tab, Tabs } from '@/components/common/Tabs';
-import axios from 'axios';
+
 import {
   HighlightedSlider,
   HighlightedSliderSkeleton,
@@ -54,7 +54,7 @@ const HomePage = () => {
   useEffect(() => {
     const fetchStuff = async () => {
       try {
-        const { data } = await axios.get('/api/v1/home');
+        const data = await fetch('/api/v1/home').then((r) => r.json());
         setIvaoEvents(data.ivao);
         setVatsimEvents(data.vatsim);
         setWhereToFly(data.where_to_fly);

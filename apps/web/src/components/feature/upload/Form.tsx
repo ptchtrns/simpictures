@@ -23,7 +23,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
 import type { UploadPicturePayload } from '@/lib/pictures/uploadPicture';
-import axios from 'axios';
+
 import Select from '@/components/common/Select';
 import Slider from '@/components/common/Slider';
 import { ThemedLink } from '@/components/common/ThemedLink';
@@ -156,7 +156,9 @@ export default function UploadForm() {
   const { data: uploadLimit } = useQuery({
     queryKey: ['upload-limit'],
     queryFn: async () => {
-      const { data } = await axios.get('/api/v1/pictures/upload-limit');
+      const data = await fetch('/api/v1/pictures/upload-limit').then((r) =>
+        r.json(),
+      );
       return data as {
         current: number;
         limit: number;
@@ -264,9 +266,11 @@ export default function UploadForm() {
     setUploadStateDescription('Uploading metadata and processing image.');
 
     // Step 1: Submit metadata; server validates, creates the record, and returns a presigned S3 URL
-    const { data: response } = await axios.post('/api/v1/pictures', payload, {
-      validateStatus: () => true,
-    });
+    const response = await fetch('/api/v1/pictures', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).then((r) => r.json());
 
     // Map any field-level validation errors returned by the server back onto the form
     if (response.fieldErrors) {
@@ -296,7 +300,7 @@ export default function UploadForm() {
         },
       );
       formData.append('file', acceptedFile);
-      await axios.post(presignedUrl, formData);
+      await fetch(presignedUrl, { method: 'POST', body: formData });
     } catch (error) {
       setError('image', {
         type: 'server',

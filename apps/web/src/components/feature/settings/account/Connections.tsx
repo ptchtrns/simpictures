@@ -4,7 +4,6 @@ import { Button } from '@/components/common/Button';
 import FormGroup from '@/components/common/FormGroup';
 import { UserConnection } from '@/app/types/data/userConnection';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
-import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -32,11 +31,15 @@ const Connections = ({ connections }: ConnectionsProps) => {
   const router = useRouter();
   const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
 
-  const connectionMap = Object.fromEntries(connections.map((c) => [c.provider, c]));
+  const connectionMap = Object.fromEntries(
+    connections.map((c) => [c.provider, c]),
+  );
 
   async function handleDisconnect(provider: string) {
     setLoadingProvider(provider);
-    await axios.delete(`/api/v1/settings/account/connections/${provider}`);
+    await fetch(`/api/v1/settings/account/connections/${provider}`, {
+      method: 'DELETE',
+    });
     router.refresh();
     setLoadingProvider(null);
   }

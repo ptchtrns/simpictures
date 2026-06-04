@@ -26,7 +26,6 @@ import FormMessage from '@/components/common/FormMessage';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import Select from '@/components/common/Select';
 import WarningBlock from '@/components/common/WarningBlock';
-import axios from 'axios';
 import { Controller } from 'react-hook-form';
 import { cn } from '@/lib/utils/cn';
 import FormGroup from '@/components/common/FormGroup';
@@ -84,7 +83,7 @@ export default function MetadataPart() {
   const { data: flightsims = [] } = useQuery({
     queryKey: ['flightsims'],
     queryFn: async () => {
-      const { data } = await axios.get('/api/v1/data/flightsims');
+      const data = await fetch('/api/v1/data/flightsims').then((r) => r.json());
       return data.map(
         ({ id: value, name: label }: { id: string; name: string }) => ({
           value,

@@ -4,7 +4,6 @@ import {
   QueryFunctionContext,
   useQueryClient,
 } from '@tanstack/react-query';
-import axios from 'axios';
 import { ApiResponse } from '@/app/types/response';
 import { useContext, useState, useRef, useEffect } from 'react';
 import { AuthContext } from '../auth/AuthWrapper';
@@ -21,10 +20,10 @@ const fetchLikedUsers = async ({
   queryKey,
 }: QueryFunctionContext): Promise<LikedUser[]> => {
   const [, pictureId] = queryKey as [string, number];
-  const res = await axios.get<ApiResponse<LikedUser[]>>(
-    `/api/v1/pictures/${pictureId}/likes`,
+  const res = await fetch(`/api/v1/pictures/${pictureId}/likes`).then(
+    (r) => r.json() as Promise<ApiResponse<LikedUser[]>>,
   );
-  return res.data?.data ?? [];
+  return res?.data ?? [];
 };
 
 // Toggle like function that returns what action was performed
@@ -33,10 +32,10 @@ const toggleLike = async (
   currentlyLiked: boolean,
 ): Promise<'added' | 'removed'> => {
   if (currentlyLiked) {
-    await axios.delete(`/api/v1/pictures/${pictureId}/likes`);
+    await fetch(`/api/v1/pictures/${pictureId}/likes`, { method: 'DELETE' });
     return 'removed';
   } else {
-    await axios.post(`/api/v1/pictures/${pictureId}/likes`);
+    await fetch(`/api/v1/pictures/${pictureId}/likes`, { method: 'POST' });
     return 'added';
   }
 };

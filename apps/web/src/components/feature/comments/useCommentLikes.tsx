@@ -1,5 +1,4 @@
 import { useMutation } from '@tanstack/react-query';
-import axios from 'axios';
 import { useContext, useState, useRef, useEffect } from 'react';
 import { AuthContext } from '../auth/AuthWrapper';
 import { pgComment } from '@/app/types/data/pgComment';
@@ -10,10 +9,10 @@ import { pgComment } from '@/app/types/data/pgComment';
 const toggleCommentLike = async (
   commentId: number,
 ): Promise<'added' | 'removed'> => {
-  const result = await axios.post<{ action: 'removed' | 'added' }>(
-    `/api/v1/comments/${commentId}/like`,
-  );
-  return result.data.action;
+  const result = await fetch(`/api/v1/comments/${commentId}/like`, {
+    method: 'POST',
+  }).then((r) => r.json() as Promise<{ action: 'removed' | 'added' }>);
+  return result.action;
 };
 
 export const useCommentLikes = (

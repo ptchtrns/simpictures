@@ -1,14 +1,10 @@
 'use client';
 
-import axios from 'axios';
-
 const downloadFile = async (fileUrl: string, fileName: string) => {
   try {
-    const response = await axios.get(fileUrl, {
-      responseType: 'blob', // Important for downloading files
-    });
-
-    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const response = await fetch(fileUrl);
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = fileName; // Specify the desired file name

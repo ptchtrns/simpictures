@@ -4,7 +4,6 @@ import PictureDisplay from './PictureDisplay';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useContext, useRef, useState } from 'react';
-import axios from 'axios';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -255,11 +254,11 @@ export default function PictureCard({
                     <div
                       className="flex items-center cursor-pointer group gap-1 shrink-0"
                       onClick={() =>
-                        axios
-                          .delete(`/api/v1/pictures/${data.id}/cancel`)
-                          .then(() => {
-                            setCancelled(true);
-                          })
+                        fetch(`/api/v1/pictures/${data.id}/cancel`, {
+                          method: 'DELETE',
+                        }).then(() => {
+                          setCancelled(true);
+                        })
                       }
                     >
                       <RoundedButton

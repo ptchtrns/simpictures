@@ -4,7 +4,6 @@ import { Button } from '@/components/common/Button';
 import CommentSkeleton from './CommentSkeleton';
 import CommentDisplay from './Comment';
 import { pgComment } from '@/app/types/data/pgComment';
-import axios from 'axios';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { cn } from '@/lib/utils/cn';
 
@@ -17,14 +16,11 @@ const fetchComments = async ({
   pictureId?: number;
   commentId?: number;
 }) => {
-  const result = await axios.get('/api/v1/comments', {
-    params: {
-      picture_id: pictureId,
-      comment_id: commentId,
-      cursor: pageParam,
-    },
-  });
-  return result.data;
+  const params = new URLSearchParams();
+  if (pictureId !== undefined) params.set('picture_id', String(pictureId));
+  if (commentId !== undefined) params.set('comment_id', String(commentId));
+  if (pageParam !== undefined) params.set('cursor', String(pageParam));
+  return fetch(`/api/v1/comments?${params}`).then((r) => r.json());
 };
 
 export default function CommentList({

@@ -3,7 +3,6 @@ import { Button } from '@/components/common/Button';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import Modal from '@/components/common/Modal';
 import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
-import axios from 'axios';
 import { Dispatch, SetStateAction, useState } from 'react';
 
 const PictureHighlightModal = ({
@@ -46,22 +45,16 @@ const PictureHighlightModal = ({
           onClick={async () => {
             setHighlightInProgress(true);
             try {
-              const response = await axios.post(
+              const response = await fetch(
                 `/api/v1/pictures/${data.id}/highlight`,
+                { method: 'POST' },
               );
-              if (response.status === 200) {
-                setIsHighlighted(true); // Update the state
-                setIsOpen(false); // Close the modal
+              if (response.ok) {
+                setIsHighlighted(true);
+                setIsOpen(false);
               }
             } catch (error) {
-              if (axios.isAxiosError(error) && error.response) {
-                console.error(
-                  'Error highlighting picture:',
-                  error.response.data.error,
-                );
-              } else {
-                console.error('Unexpected error:', error);
-              }
+              console.error('Unexpected error:', error);
             }
             setHighlightInProgress(false);
           }}

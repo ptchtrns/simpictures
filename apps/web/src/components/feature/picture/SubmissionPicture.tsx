@@ -35,7 +35,6 @@ import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { displayDate } from '@/lib/utils/displayDate';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import WarningBlock from '@/components/common/WarningBlock';
-import axios from 'axios';
 import Select from '@/components/common/Select';
 import FormMessage from '@/components/common/FormMessage';
 import PictureFullscreen from './PictureFullscreen';
@@ -153,10 +152,11 @@ export default function SubmissionPictureCard({
       action: data.action as 'edit' | 'accept' | 'reject',
     };
 
-    const { data: response } = await axios.post(
-      '/api/v1/moderation/submission',
-      payload,
-    );
+    const response = await fetch('/api/v1/moderation/submission', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).then((r) => r.json());
 
     if (response.fieldErrors) {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
@@ -270,10 +270,9 @@ export default function SubmissionPictureCard({
   const { data: airlineInfo } = useQuery<Airline>({
     queryKey: ['airline', selectedAirlineId?.value],
     queryFn: async () => {
-      const { data } = await axios.get<Airline>(
-        `/api/v1/data/airline/${selectedAirlineId?.value}`,
+      return fetch(`/api/v1/data/airline/${selectedAirlineId?.value}`).then(
+        (r) => r.json() as Promise<Airline>,
       );
-      return data;
     },
     enabled:
       !!selectedAirlineId?.value &&

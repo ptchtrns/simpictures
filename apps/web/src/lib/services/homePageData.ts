@@ -2,7 +2,6 @@ import 'server-only';
 import { ivaoExampleEvents } from '@/constants/ivaoExampleEvents';
 import { vatsimExampleEvents } from '@/constants/vatsimExampleEvents';
 import { where2flyExampleConditions } from '@/constants/where2flyExampleConditions';
-import axios from 'axios';
 import { cacheLife } from 'next/cache';
 import getPictureList from '../pictures/getPictureList';
 import fetchBlogPosts from '../blog/fetchBlogPosts';
@@ -23,19 +22,23 @@ export const fetchIvaoEvents = async () => {
 
   const openidUrl = 'https://api.ivao.aero/.well-known/openid-configuration';
 
-  const openIdConfig = await axios.get(openidUrl).then((res) => res.data);
-  const token = await axios
-    .post(openIdConfig.token_endpoint, {
+  const openIdConfig = await fetch(openidUrl).then((r) => r.json());
+  const token = await fetch(openIdConfig.token_endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
       grant_type: 'client_credentials',
       client_id: process.env.IVAO_CLIENT_ID,
       client_secret: process.env.IVAO_CLIENT_SECRET,
       scope: '',
-    })
-    .then((res) => res.data.access_token);
+    }),
+  })
+    .then((r) => r.json())
+    .then((d) => d.access_token);
 
-  const { data } = await axios.get('https://api.ivao.aero/v1/events', {
+  const data = await fetch('https://api.ivao.aero/v1/events', {
     headers: { Authorization: `Bearer ${token}` },
-  });
+  }).then((r) => r.json());
   return data;
 };
 
@@ -48,8 +51,8 @@ export const fetchVatsimEvents = async () => {
     return vatsimExampleEvents;
   }
 
-  const { data } = await axios.get(
-    'https://my.vatsim.net/api/v2/events/latest',
+  const data = await fetch('https://my.vatsim.net/api/v2/events/latest').then(
+    (r) => r.json(),
   );
   return data.data;
 };
@@ -63,7 +66,9 @@ export const fetchWhere2flyConditions = async () => {
     return where2flyExampleConditions.data;
   }
 
-  const { data } = await axios.get('https://where2fly.today/api/top');
+  const data = await fetch('https://where2fly.today/api/top').then((r) =>
+    r.json(),
+  );
   return data.data;
 };
 

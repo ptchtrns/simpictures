@@ -3,7 +3,6 @@ import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import { addEvent } from '@/lib/services/securityEvents';
 import { headers } from 'next/headers';
 import { requestInfo } from '@/lib/services/requestInfo';
-import axios from 'axios';
 import { NextResponse } from 'next/server';
 
 export async function GET() {
@@ -16,7 +15,7 @@ export async function GET() {
       );
     if (!sessionUserIsActive(user))
       return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
-    const response = await axios.get(
+    const response = await fetch(
       `https://api.brevo.com/v3/contacts/${user.email}`,
       {
         headers: {
@@ -24,20 +23,13 @@ export async function GET() {
         },
       },
     );
-    const result = {
-      blacklisted: response.data.emailBlacklisted,
-    };
-    return NextResponse.json(result);
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      if (error.response?.status === 404) {
-        return NextResponse.json(
-          { error: 'No contact found' },
-          { status: 404 },
-        );
-      }
+    if (response.status === 404) {
+      return NextResponse.json({ error: 'No contact found' }, { status: 404 });
     }
-
+    if (!response.ok) throw new Error(`Brevo API error: ${response.status}`);
+    const brevoData = await response.json();
+    return NextResponse.json({ blacklisted: brevoData.emailBlacklisted });
+  } catch (error) {
     console.error('Error fetching newsletter subscription:', error);
     return NextResponse.json(
       { error: 'Error fetching newsletter subscription' },
@@ -53,10 +45,9 @@ export async function DELETE() {
       return NextResponse.json({ error: 'Forbidden.' }, { status: 401 });
     if (!sessionUserIsActive(user))
       return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
-    await axios.delete(`https://api.brevo.com/v3/contacts/${user.email}`, {
-      headers: {
-        'api-key': process.env.SECRET_BREVO_API_KEY ?? '',
-      },
+    await fetch(`https://api.brevo.com/v3/contacts/${user.email}`, {
+      method: 'DELETE',
+      headers: { 'api-key': process.env.SECRET_BREVO_API_KEY ?? '' },
     });
     const { ip, location } = requestInfo(await headers());
     await addEvent({
@@ -90,18 +81,14 @@ export async function POST() {
       );
     if (!sessionUserIsActive(user))
       return NextResponse.json({ error: 'Forbidden.' }, { status: 401 });
-    await axios.post(
-      `https://api.brevo.com/v3/contacts`,
-      {
-        email: user.email,
-        listIds: [2],
+    await fetch('https://api.brevo.com/v3/contacts', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'api-key': process.env.SECRET_BREVO_API_KEY ?? '',
       },
-      {
-        headers: {
-          'api-key': process.env.SECRET_BREVO_API_KEY ?? '',
-        },
-      },
-    );
+      body: JSON.stringify({ email: user.email, listIds: [2] }),
+    });
     const { ip, location } = requestInfo(await headers());
     await addEvent({
       type: 'newsletter_preference_update',

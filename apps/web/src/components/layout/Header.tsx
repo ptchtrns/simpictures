@@ -41,7 +41,6 @@ import { NotificationContext } from '../feature/notifications/NotificationWrappe
 import { AuthContext } from '../feature/auth/AuthWrapper';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { NotificationImage } from '@/components/feature/notifications/NotificationsPage';
-import axios from 'axios';
 import { Notification } from '@/types/Notification';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from '@/components/layout/Logo';
@@ -86,7 +85,7 @@ export default function Header() {
   const readNotificationsHandler = async () => {
     if (notificationCount == 0) return;
     setNotificationsReadPending(true);
-    await axios.post(`/api/v1/notifications/view`);
+    await fetch('/api/v1/notifications/view', { method: 'POST' });
     setNotifications(
       (prevNotifications) =>
         prevNotifications &&
@@ -100,8 +99,10 @@ export default function Header() {
 
   const readNotificationHandler = async (notification: Notification) => {
     if (notification.seen) return;
-    await axios.post(`/api/v1/notifications/view`, {
-      id: notification.id,
+    await fetch('/api/v1/notifications/view', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: notification.id }),
     });
     setNotifications(
       (prevNotifications) =>
@@ -171,7 +172,10 @@ export default function Header() {
               </Suspense>
             </div>
           </div>
-          <nav aria-label="Main navigation" className="relative hidden md:flex text-sp-gray-500 dark:text-sp-gray-400 mr-auto">
+          <nav
+            aria-label="Main navigation"
+            className="relative hidden md:flex text-sp-gray-500 dark:text-sp-gray-400 mr-auto"
+          >
             <Link
               href="/blog/"
               aria-current={pathname === '/blog/' ? 'page' : undefined}
@@ -230,7 +234,12 @@ export default function Header() {
                 >
                   <div className="size-9.75 relative inline-block align-top rounded-full cursor-pointer">
                     <Image
-                      {...generatePfpWithPreview(user.pfp, user.pfp_preview_hash, user.pfp_storage_version, 'small')}
+                      {...generatePfpWithPreview(
+                        user.pfp,
+                        user.pfp_preview_hash,
+                        user.pfp_storage_version,
+                        'small',
+                      )}
                       fill
                       alt={`${user.username}'s profile picture`}
                       className="rounded-full"
@@ -392,7 +401,12 @@ export default function Header() {
                   >
                     <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
                       <Image
-                        {...generatePfpWithPreview(user.pfp, user.pfp_preview_hash, user.pfp_storage_version, 'small')}
+                        {...generatePfpWithPreview(
+                          user.pfp,
+                          user.pfp_preview_hash,
+                          user.pfp_storage_version,
+                          'small',
+                        )}
                         fill
                         alt={`${user.username}'s profile picture`}
                         className="rounded-full"

@@ -11,7 +11,6 @@ import {
   RoundedButtonDiv,
 } from '@/components/common/RoundedButton';
 import { useRouter } from 'next/navigation';
-import axios from 'axios';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { Notification } from '@/types/Notification';
 import BlockElement from '@/components/common/BlockElement';
@@ -59,7 +58,7 @@ const NotificationsPage = () => {
   const readNotificationsHandler = async () => {
     if (notificationCount == 0) return;
     setNotificationsReadPending(true);
-    await axios.post(`/api/v1/notifications/view`);
+    await fetch('/api/v1/notifications/view', { method: 'POST' });
     setNotifications(
       (prevNotifications) =>
         prevNotifications &&
@@ -72,8 +71,10 @@ const NotificationsPage = () => {
   };
   const readNotificationHandler = async (notification: Notification) => {
     if (notification.seen) return;
-    await axios.post(`/api/v1/notifications/view`, {
-      id: notification.id,
+    await fetch('/api/v1/notifications/view', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: notification.id }),
     });
     setNotifications(
       (prevNotifications) =>
@@ -101,7 +102,11 @@ const NotificationsPage = () => {
           onClick={readNotificationsHandler}
         >
           {!notificationsReadPending ? (
-            <RoundedButton icon={faEye} contrast aria-label="Mark all as read" />
+            <RoundedButton
+              icon={faEye}
+              contrast
+              aria-label="Mark all as read"
+            />
           ) : (
             <LoadingAnimationCircle size="sm" />
           )}

@@ -27,7 +27,6 @@ import {
 } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Rnd } from 'react-rnd';
-import axios from 'axios';
 import Watermark from './Watermark';
 
 const WATERMARK_ASPECT = 1279 / 210;
@@ -123,15 +122,21 @@ const PictureWatermarkModal = ({
         };
 
         try {
-          await axios.post(`/api/v1/pictures/${data.id}/watermark`, config);
-          onApply?.(config);
-          setIsOpen(false);
+          const res = await fetch(`/api/v1/pictures/${data.id}/watermark`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(config),
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            setSubmitError(errData?.message ?? 'Failed to apply watermark.');
+          } else {
+            onApply?.(config);
+            setIsOpen(false);
+          }
         } catch (error) {
-          setSubmitError(
-            axios.isAxiosError(error)
-              ? (error.response?.data?.message ?? 'Failed to apply watermark.')
-              : 'Unexpected error.',
-          );
+          console.log(error);
+          setSubmitError('Unexpected error.');
         }
       })(e),
     [box, data.id, handleSubmit, onApply, setIsOpen],
@@ -142,7 +147,10 @@ const PictureWatermarkModal = ({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={() => { handleClose(); setIsOpen(false); }}
+      onClose={() => {
+        handleClose();
+        setIsOpen(false);
+      }}
       closeOnBackgroundClick={false}
       withCloseButton
       label="Place Watermark"

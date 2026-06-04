@@ -4,7 +4,6 @@ import { useState, ChangeEvent, useRef, useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Cropper, { Area } from 'react-easy-crop';
 import Image from 'next/image';
-import axios from 'axios';
 import { HexColorInput, HexColorPicker } from 'react-colorful';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -81,7 +80,11 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
   );
   const [bannerImage, setBannerImage] = useState<string | null>(
     !isHexColor(userObject.banner)
-      ? generateBannerUrl(userObject.banner, userObject.banner_storage_version, 'full')
+      ? generateBannerUrl(
+          userObject.banner,
+          userObject.banner_storage_version,
+          'full',
+        )
       : null,
   );
   const [color, setColor] = useState(
@@ -99,7 +102,9 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
   const colorPickerRef = useRef(null);
 
   // Profile Picture State
-  const [pfpSrc, setPfpSrc] = useState(generatePfpUrl(userObject.pfp, userObject.pfp_storage_version, 'full'));
+  const [pfpSrc, setPfpSrc] = useState(
+    generatePfpUrl(userObject.pfp, userObject.pfp_storage_version, 'full'),
+  );
   const [removePfp, setRemovePfp] = useState(false);
   const [pfpCroppedAreaPixels, setPfpCroppedAreaPixels] = useState<Area | null>(
     null,
@@ -129,7 +134,13 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     const isDefaultColor = isHexColor(imageDefaults.banner);
     const defaultState = {
       mode: isDefaultColor ? 'color' : 'image',
-      image: isDefaultColor ? null : generateBannerUrl(imageDefaults.banner, imageDefaults.bannerStorageVersion, 'full'),
+      image: isDefaultColor
+        ? null
+        : generateBannerUrl(
+            imageDefaults.banner,
+            imageDefaults.bannerStorageVersion,
+            'full',
+          ),
       color: isDefaultColor ? imageDefaults.banner : '#1da4de',
     };
 
@@ -157,28 +168,26 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       homeAirportId: data.homeAirport ? Number(data.homeAirport.value) : null,
     };
 
-    let responseData;
-    try {
-      const response = await axios.post<ApiResponse<ProfileSettingsResponse>>('/api/v1/settings/profile', payload);
-      responseData = response.data;
-    } catch (err) {
-      if (axios.isAxiosError(err) && err.response?.data) {
-        const errData = err.response.data;
-        if (errData.fieldErrors) {
-          Object.entries(errData.fieldErrors).forEach(([field, message]) => {
-            setError(field as keyof UpdateProfileFormInputs, {
-              type: 'server',
-              message: message as string,
-            });
-          });
-        } else {
-          setError('root', {
+    const res = await fetch('/api/v1/settings/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const responseData =
+      (await res.json()) as ApiResponse<ProfileSettingsResponse>;
+    if (!res.ok) {
+      if (responseData.fieldErrors) {
+        Object.entries(responseData.fieldErrors).forEach(([field, message]) => {
+          setError(field as keyof UpdateProfileFormInputs, {
             type: 'server',
-            message: errData.message ?? 'Unexpected error',
+            message: message as string,
           });
-        }
+        });
       } else {
-        setError('root', { type: 'server', message: 'Unexpected error' });
+        setError('root', {
+          type: 'server',
+          message: responseData.message ?? 'Unexpected error',
+        });
       }
       return;
     }
@@ -188,7 +197,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       return;
     }
 
-    if(currentBannerFile && responseData.data?.bannerPresignData){
+    if (currentBannerFile && responseData.data?.bannerPresignData) {
       try {
         const { presignedUrl, fields } = responseData.data?.bannerPresignData;
         const formData = new FormData();
@@ -198,7 +207,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
           },
         );
         formData.append('file', currentBannerFile);
-        await axios.post(presignedUrl, formData);
+        await fetch(presignedUrl, { method: 'POST', body: formData });
       } catch (error) {
         setError('images', {
           type: 'server',
@@ -209,7 +218,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       }
     }
 
-    if(currentPfpFile && responseData.data?.pfpPresignData){
+    if (currentPfpFile && responseData.data?.pfpPresignData) {
       try {
         const { presignedUrl, fields } = responseData.data?.pfpPresignData;
         const formData = new FormData();
@@ -219,7 +228,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
           },
         );
         formData.append('file', currentPfpFile);
-        await axios.post(presignedUrl, formData);
+        await fetch(presignedUrl, { method: 'POST', body: formData });
       } catch (error) {
         setError('images', {
           type: 'server',
@@ -263,10 +272,10 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     inputValue: string,
     callback: (options: { value: string; label: string }[]) => void,
   ) => {
-    axios
-      .get('/api/v1/data/airports', { params: { q: inputValue } })
-      .then((response) => {
-        const options = response.data.map(
+    fetch(`/api/v1/data/airports?${new URLSearchParams({ q: inputValue })}`)
+      .then((r) => r.json())
+      .then((data) => {
+        const options = data.map(
           (airport: { id: string; gps_code: string; name: string }) => ({
             value: airport.id,
             label: `${airport.gps_code} - ${airport.name}`,
@@ -316,7 +325,13 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
 
   const handlePfpCancel = () => {
     setPfpCropWindow(false);
-    setPfpSrc(generatePfpUrl(imageDefaults.pfp, imageDefaults.pfpStorageVersion, 'full'));
+    setPfpSrc(
+      generatePfpUrl(
+        imageDefaults.pfp,
+        imageDefaults.pfpStorageVersion,
+        'full',
+      ),
+    );
     setPfpCroppedAreaPixels(null);
     setRemovePfp(false);
     if (pfpFileInputRef.current) pfpFileInputRef.current.value = '';
@@ -407,7 +422,11 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     setBannerCropWindow(false);
     setBannerImage(
       !isHexColor(imageDefaults.banner)
-        ? generateBannerUrl(imageDefaults.banner, imageDefaults.bannerStorageVersion, 'full')
+        ? generateBannerUrl(
+            imageDefaults.banner,
+            imageDefaults.bannerStorageVersion,
+            'full',
+          )
         : null,
     );
     setBannerCroppedAreaPixels(null);
@@ -609,8 +628,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                 <RoundedButton
                   size="sm"
                   icon={
-                    !isHexColor(imageDefaults.banner) &&
-                    bannerMode !== 'color'
+                    !isHexColor(imageDefaults.banner) && bannerMode !== 'color'
                       ? faPen
                       : faImage
                   }
@@ -619,7 +637,11 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                 />
                 {(!!currentBannerFile ||
                   (bannerMode == 'image' &&
-                    generateBannerUrl(imageDefaults.banner, imageDefaults.bannerStorageVersion, 'full') != bannerImage) ||
+                    generateBannerUrl(
+                      imageDefaults.banner,
+                      imageDefaults.bannerStorageVersion,
+                      'full',
+                    ) != bannerImage) ||
                   (bannerMode == 'color' && imageDefaults.banner != color)) && (
                   <RoundedButton
                     size="sm"
