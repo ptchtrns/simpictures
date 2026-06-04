@@ -46,7 +46,7 @@ async function transcodeImage(
     low: { width: number; height: number };
   },
 ): Promise<TranscodeResult> {
-  const cropped = sharp(inputBuffer).extract({
+  const cropped = sharp(inputBuffer).rotate().extract({
     left: cropData.x,
     top: cropData.y,
     width: cropData.width,
