@@ -38,6 +38,7 @@ import ReadMore from '@/components/common/ReadMore';
 import useClickOutside from '@/hooks/useClickOutside';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import { AuthContext } from '@/components/feature/auth/AuthWrapper';
+import { PictureListContext } from './PictureListProvider';
 import BlockElement from '@/components/common/BlockElement';
 import { LabelDiv } from '@/components/common/Label';
 import { usePictureLikes } from './usePictureLikes';
@@ -62,6 +63,7 @@ export default function PictureCard({
   disableBlockElementStyles?: boolean;
 }) {
   const { user } = useContext(AuthContext);
+  const pictureListCtx = useContext(PictureListContext);
   const { ref, isVisible } = useInView<HTMLDivElement>();
 
   const [likesModal, setLikesModal] = useState<boolean>(false);
@@ -77,10 +79,11 @@ export default function PictureCard({
     Number(data.like_count),
     data.is_liked,
     likesModal,
+    pictureListCtx?.updateLikes,
   );
 
   const [showHeart, setShowHeart] = useState(false);
-  const [cancelled, setCancelled] = useState<boolean>(false);
+  const [cancelled, setCancelled] = useState<boolean>(!!data.is_cancelled);
 
   const handleDoubleClick = () => {
     if (!user) return;
@@ -258,6 +261,7 @@ export default function PictureCard({
                           method: 'DELETE',
                         }).then(() => {
                           setCancelled(true);
+                          pictureListCtx?.cancelPicture(data.preview_uuid);
                         })
                       }
                     >

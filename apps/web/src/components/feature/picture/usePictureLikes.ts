@@ -45,6 +45,7 @@ export const usePictureLikes = (
   initialLikeCount: number,
   initialIsLiked: boolean,
   modalOpened: boolean,
+  onLikeToggled?: (id: number, isLiked: boolean) => void,
 ) => {
   const { user } = useContext(AuthContext);
 
@@ -89,13 +90,14 @@ export const usePictureLikes = (
       const previousLikedUsers = likedUsers;
       setLikesNumber((prev) => (previousIsLiked ? prev - 1 : prev + 1));
       setIsLiked((prev) => !prev);
+      onLikeToggled?.(pictureId, !previousIsLiked);
       if (previousLikedUsers && user) {
         queryClient.setQueryData<LikedUser[]>(
           ['likedUsers', pictureId],
           (old) =>
             previousIsLiked
-              ? old!.filter((u) => u.id !== user.id) // remove user if unliking
-              : [...old!, user], // add user if liking
+              ? old!.filter((u) => u.id !== user.id)
+              : [...old!, user],
         );
       }
       return {
@@ -105,10 +107,10 @@ export const usePictureLikes = (
       };
     },
     onError: (err, variables, context) => {
-      // Rollback to previous state
       if (context) {
         setIsLiked(context.previousIsLiked);
         setLikesNumber(context.previousLikesNumber);
+        onLikeToggled?.(pictureId, context.previousIsLiked);
         if (context.previousLikedUsers) {
           queryClient.setQueryData<LikedUser[]>(
             ['likedUsers', variables.pictureId],

@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import ImageDisplay from './PictureDisplay';
+import PictureDisplay from './PictureDisplay';
 import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
 import Link from 'next/link';
 import { convertLocationPrefix } from '@simpictures/shared';
@@ -23,23 +23,31 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
       scroll={false}
     >
       <div className="overflow-hidden rounded-[11px]">
-        <ImageDisplay
-          image={data.image}
-          alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.username}`}
-          aspectRatio={'16/9'}
-          isProcessing={data.moderation_status === 'processing'}
-          storageVersion={data.storage_version}
-          previewHash={dataURL}
-          size="small"
-          className="group-hover:scale-[101%] transition-all duration-400 ease-out aspect-video"
-        />
+        {data.is_cancelled ? (
+          <div className="aspect-video bg-sp-gray-400" />
+        ) : (
+          <PictureDisplay
+            image={data.image}
+            alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.username}`}
+            aspectRatio={'16/9'}
+            isProcessing={data.moderation_status === 'processing'}
+            storageVersion={data.storage_version}
+            previewHash={dataURL}
+            size="small"
+            className="group-hover:scale-[101%] transition-all duration-400 ease-out aspect-video"
+          />
+        )}
       </div>
       <div className="flex items-center gap-2 px-3 p-1">
         <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 grow">
           by {data.username}
         </span>
         {data.is_highlighted && (
-          <FontAwesomeIcon aria-hidden="true" icon={faMedal} className="text-sp-gold" />
+          <FontAwesomeIcon
+            aria-hidden="true"
+            icon={faMedal}
+            className="text-sp-gold"
+          />
         )}
       </div>
     </Link>

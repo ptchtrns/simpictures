@@ -13,38 +13,14 @@ import {
   useState,
 } from 'react';
 import { PicturesFilter } from '@/lib/pictures/getPictureList';
+import {
+  usePictureDetails,
+  type PictureListItem,
+  type PictureEntry,
+  type PictureById,
+} from './usePictureDetails';
 
-// Types
-
-export type PictureListItem = {
-  id: number;
-  preview_uuid: string;
-  is_published: boolean;
-  user_id?: number;
-  image: string;
-  aspect_ratio: string;
-  preview_hash: string;
-  username: string;
-  pfp_preview_hash: string;
-  pfp: string;
-  created_at: Date;
-  aircraft_registration: string;
-  aircraft_code: string;
-  location_prefix: string;
-  location_airport_icao: string | null;
-  location_string: string | null;
-  is_highlighted: boolean;
-  moderation_status: 'rejected' | 'processing' | null;
-  storage_version: 1 | 2;
-};
-
-export type PictureEntry = {
-  data: pgFullPicture;
-  prev: pgFullPicture | null;
-  next: pgFullPicture | null;
-};
-
-export type PictureById = Record<number | string, PictureEntry>;
+export type { PictureListItem, PictureEntry, PictureById };
 
 export type ListStyle = 'list' | 'masonry';
 
@@ -56,6 +32,8 @@ type PictureListContextType = {
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   resetList: () => void;
+  updateLikes: (id: number, isLiked: boolean) => void;
+  cancelPicture: (key: number | string) => void;
   listStyle: ListStyle;
   setListStyle: Dispatch<SetStateAction<ListStyle>>;
   filter: PicturesFilter;
@@ -101,84 +79,6 @@ const fetchPictureList = async ({
   ) as Promise<PictureListResponse>;
 };
 
-const fetchPictureDetails = async (ids: number[]): Promise<pgFullPicture[]> => {
-  const params = new URLSearchParams();
-  ids.forEach((id) => params.append('id', String(id)));
-  return fetch(`/api/v1/pictures/fetch?${params}`).then((r) =>
-    r.json(),
-  ) as Promise<pgFullPicture[]>;
-};
-
-/** Returns the lookup key used in `pictureById` for a given picture. */
-const pictureKey = (pic: pgFullPicture): number | string =>
-  pic.is_published ? pic.id : pic.preview_uuid;
-
-// Hook: full-detail side-fetch
-
-/**
- * Given the flat list of preview items, fetches full picture details for any
- * IDs not yet in the cache, then stitches prev/next links across the ordered list.
- */
-function usePictureDetails(listItems: PictureListItem[]) {
-  const [pictureById, setPictureById] = useState<PictureById>({});
-  const [orderedPictures, setOrderedPictures] = useState<pgFullPicture[]>([]);
-
-  // Keep a ref mirror of orderedPictures so the async .then() callback can
-  // read the latest value without closing over a stale snapshot.
-  const fetchedIds = useRef<Set<number>>(new Set());
-  const orderedPicturesRef = useRef<pgFullPicture[]>([]);
-  const generationRef = useRef(0);
-
-  useEffect(() => {
-    const idsToFetch = listItems
-      .map((item) => item.id)
-      .filter((id) => !fetchedIds.current.has(id));
-
-    if (idsToFetch.length === 0) return;
-
-    // Mark as in-flight immediately to prevent duplicate fetches.
-    idsToFetch.forEach((id) => fetchedIds.current.add(id));
-
-    const generation = generationRef.current;
-
-    fetchPictureDetails(idsToFetch)
-      .then((newPics) => {
-        if (generationRef.current !== generation) return;
-
-        // Read the current ordered list synchronously from the ref — no stale
-        // closure, no nested setState calls.
-        const combined = [...orderedPicturesRef.current, ...newPics];
-
-        // Rebuild the full prev/next graph over the combined list in one pass.
-        const newById: PictureById = Object.fromEntries(
-          combined.map((pic, index) => [
-            pictureKey(pic),
-            {
-              data: pic,
-              prev: index > 0 ? combined[index - 1] : null,
-              next: index < combined.length - 1 ? combined[index + 1] : null,
-            },
-          ]),
-        );
-
-        orderedPicturesRef.current = combined;
-        setOrderedPictures(combined);
-        setPictureById(newById);
-      })
-      .catch(console.error);
-  }, [listItems]);
-
-  const reset = () => {
-    generationRef.current += 1;
-    orderedPicturesRef.current = [];
-    setPictureById({});
-    setOrderedPictures([]);
-    fetchedIds.current.clear();
-  };
-
-  return { pictureById, orderedPictures, reset };
-}
-
 // Provider
 
 export const PictureListProvider = ({ children }: { children: ReactNode }) => {
@@ -211,14 +111,23 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
       getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
     });
 
-  const pictureListItems = data?.pages.flatMap((page) => page.data) ?? [];
+  const rawPictureListItems = data?.pages.flatMap((page) => page.data) ?? [];
 
   // Full-detail side-fetch + prev/next graph.
   const {
     pictureById,
     orderedPictures,
     reset: resetDetails,
-  } = usePictureDetails(pictureListItems);
+    updateLikes,
+    cancelPicture,
+  } = usePictureDetails(rawPictureListItems);
+
+  const pictureListItems = rawPictureListItems.map((item) => {
+    const key = item.is_published ? item.id : item.preview_uuid;
+    return pictureById[key]?.data.is_cancelled
+      ? { ...item, is_cancelled: true }
+      : item;
+  });
 
   // Reset everything — details cache, ordered list, and the query cache.
   const resetList = () => {
@@ -242,6 +151,8 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
         hasNextPage: !!hasNextPage,
         isFetchingNextPage,
         resetList,
+        updateLikes,
+        cancelPicture,
         listStyle,
         setListStyle,
         filter,

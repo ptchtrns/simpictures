@@ -65,4 +65,5 @@ export interface pgFullPicture {
   is_highlighted: boolean;
   preview_uuid: string;
   storage_version: 1 | 2;
+  is_cancelled?: boolean;
 }
