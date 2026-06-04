@@ -15,55 +15,40 @@ export default function Footer() {
         <div className="mr-auto flex flex-1 space-x-8 md:space-x-12 text-sm md:text-md">
           <div className="flex flex-col flex-1">
             <h2 className="font-bold text-base mb-1">Docs</h2>
-            <Link
-              href="/docs/about"
-              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
-            >
+            <Link href="/docs/about" className="py-0.75 hover:text-sp-blue-400">
               About
             </Link>
-            <Link
-              href="/docs/faq"
-              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
-            >
+            <Link href="/docs/faq" className="py-0.75 hover:text-sp-blue-400">
               FAQ
             </Link>
             <Link
               href="/docs/guidelines"
-              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
+              className="py-0.75 hover:text-sp-blue-400"
             >
               Guidelines
             </Link>
             <Link
               href="/docs/privacy"
-              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
+              className="py-0.75 hover:text-sp-blue-400"
             >
               Privacy Policy
             </Link>
-            <Link
-              href="/docs/terms"
-              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
-            >
+            <Link href="/docs/terms" className="py-0.75 hover:text-sp-blue-400">
               Terms of Service
             </Link>
             <Link
               href="/docs/cookies"
-              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
+              className="py-0.75 hover:text-sp-blue-400"
             >
               Cookies
             </Link>
           </div>
           <div className="flex flex-col flex-1">
             <h2 className="font-bold text-base mb-1">App</h2>
-            <Link
-              href="/"
-              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
-            >
+            <Link href="/" className="py-0.75 hover:text-sp-blue-400">
               Home page
             </Link>
-            <Link
-              href="/blog"
-              className="py-0.75 hover:text-sp-blue-400 hover:font-bold"
-            >
+            <Link href="/blog" className="py-0.75 hover:text-sp-blue-400">
               Blog
             </Link>
           </div>
@@ -84,7 +69,7 @@ export default function Footer() {
               href={'https://www.ptchtrns.com/'}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-sp-blue-400 hover:font-bold"
+              className="hover:text-sp-blue-400"
             >
               ptchtrns
             </Link>
