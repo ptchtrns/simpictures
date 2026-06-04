@@ -1,25 +1,24 @@
-'use server';
-
-import { redirect } from 'next/navigation';
+import { NextResponse } from 'next/server';
+import { cookies, headers } from 'next/headers';
 import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import { createErrorResponse } from '@/lib/utils/createResponse';
-import { signOut } from './signOut';
+import {
+  createErrorResponse,
+  createResponse,
+} from '@/lib/utils/createResponse';
 import { addEvent } from '@/lib/services/securityEvents';
-import { headers } from 'next/headers';
 import { requestInfo } from '@/lib/services/requestInfo';
 
-export async function signOutAll() {
+export async function POST() {
   try {
     const user = await getSessionUser();
-
     if (!user) {
-      return createErrorResponse('Unauthorized.');
+      return NextResponse.json(createErrorResponse('Unauthorized.'), {
+        status: 401,
+      });
     }
 
     await pool.query('DELETE FROM sessions WHERE user_id = $1', [user.id]);
-
-    await signOut();
 
     const { ip, location } = requestInfo(await headers());
 
@@ -32,8 +31,16 @@ export async function signOutAll() {
       identifier: user.username,
       resultCode: 'signed_out',
     });
+
+    const response = NextResponse.json({
+      ...createResponse(undefined),
+      redirectTo: '/auth/',
+    });
+    response.cookies.delete('session');
+    return response;
   } catch (e) {
-    return { message: 'Failed to log out: ' + e };
+    return NextResponse.json(createErrorResponse('Failed to log out: ' + e), {
+      status: 500,
+    });
   }
-  redirect('/auth/');
 }

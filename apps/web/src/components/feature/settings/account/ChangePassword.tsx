@@ -1,9 +1,7 @@
 'use client';
 
 import { faKey, faFloppyDisk } from '@fortawesome/free-solid-svg-icons';
-import changePassword, {
-  ChangePasswordPayload,
-} from '@/app/actions/user/settings/changePassword';
+type ChangePasswordPayload = { oldPassword: string; newPassword: string };
 import { Button } from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import FormMessage from '@/components/common/FormMessage';
@@ -40,7 +38,12 @@ const ChangePassword = () => {
         newPassword: data.newPassword,
       };
 
-      const response = await changePassword(payload);
+      const res = await fetch('/api/v1/settings/account/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const response = await res.json();
 
       if (response.fieldErrors) {
         Object.entries(response.fieldErrors).forEach(([field, message]) => {

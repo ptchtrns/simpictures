@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useContext, useEffect, useState } from 'react';
-import { signOut } from '@/app/actions/auth/signOut';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -86,7 +85,7 @@ export default function MobileNavigation() {
     setGlobalLoadingWrapper(true);
     setThemeState(null);
     setMobileMenu(false);
-    await signOut();
+    await fetch('/api/v1/auth/sign-out', { method: 'POST' });
     setGlobalLoadingWrapper(false);
     location.reload();
   }

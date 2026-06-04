@@ -1,20 +1,19 @@
 'use client';
 
-import sendResetLink, {
-  ResetLinkPayload,
-} from '@/app/actions/auth/sendResetLink';
 import { faAngleRight, faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import Input from '@/components/common/Input';
 import FormMessage from '@/components/common/FormMessage';
 import AuthBackButton from '../AuthBackButton';
 import { Button } from '@/components/common/Button';
 import { useForm } from 'react-hook-form';
+import { useRouter } from 'next/navigation';
 
 type ResetLinkFormInputs = {
   email: string;
 };
 
 export default function ResetLinkForm() {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -23,11 +22,12 @@ export default function ResetLinkForm() {
   } = useForm<ResetLinkFormInputs>();
 
   const onSubmit = async (data: ResetLinkFormInputs) => {
-    const payload: ResetLinkPayload = {
-      email: data.email,
-    };
-
-    const response = await sendResetLink(payload);
+    const res = await fetch('/api/v1/auth/send-reset-link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: data.email }),
+    });
+    const response = await res.json();
 
     if (response.fieldErrors) {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
@@ -45,6 +45,8 @@ export default function ResetLinkForm() {
       setError('root', { type: 'server', message: response.message });
       return;
     }
+
+    router.push(response.redirectTo);
   };
 
   return (

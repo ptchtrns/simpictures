@@ -1,6 +1,5 @@
 ﻿'use client';
 
-import { signOutAll } from '@/app/actions/auth/signOutAll';
 import Modal from '@/components/common/Modal';
 import { Button } from '@/components/common/Button';
 import { ThemedLink } from '@/components/common/ThemedLink';
@@ -12,11 +11,15 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState } from 'react';
 import FormGroup from '@/components/common/FormGroup';
+import { useRouter } from 'next/navigation';
 
 const Actions = () => {
+  const router = useRouter();
   const [deleteAccountModal, setDeleteAccountModal] = useState(false);
   async function signOutAllWrapper() {
-    signOutAll();
+    const res = await fetch('/api/v1/auth/sign-out-all', { method: 'POST' });
+    const data = await res.json();
+    if (data.redirectTo) router.push(data.redirectTo);
   }
   return (
     <FormGroup title="Actions" className="p-4">

@@ -10,12 +10,11 @@ import {
 import Input from '@/components/common/Input';
 import Checkbox from '@/components/common/Checkbox';
 import FormMessage from '@/components/common/FormMessage';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/common/Button';
 import AuthBackButton from '../AuthBackButton';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { useForm } from 'react-hook-form';
-import { signUp, SignUpPayload } from '@/app/actions/auth/signUp';
 
 type SignUpFormInputs = {
   username: string;
@@ -27,6 +26,7 @@ type SignUpFormInputs = {
 };
 
 export default function SignUpForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const username = searchParams.get('username') ?? '';
   const email = searchParams.get('email') ?? '';
@@ -54,16 +54,19 @@ export default function SignUpForm() {
   }, []);
 
   const onSubmit = async (data: SignUpFormInputs) => {
-    const payload: SignUpPayload = {
-      username: data.username,
-      email: data.email,
-      password: data.password,
-      agree: data.agree,
-      newsletter: data.newsletter,
-      platform: platformValue,
-    };
-
-    const response = await signUp(payload);
+    const res = await fetch('/api/v1/auth/sign-up', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: data.username,
+        email: data.email,
+        password: data.password,
+        agree: data.agree,
+        newsletter: data.newsletter,
+        platform: platformValue,
+      }),
+    });
+    const response = await res.json();
 
     if (response.fieldErrors) {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
@@ -81,6 +84,8 @@ export default function SignUpForm() {
       setError('root', { type: 'server', message: response.message });
       return;
     }
+
+    router.push(response.redirectTo);
   };
 
   return (

@@ -1,25 +1,21 @@
-'use server';
-
+import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { redirect } from 'next/navigation';
 import { v4 as uuidv4 } from 'uuid';
 import { sendResetLinkEmail } from '@/lib/services/emailService';
 import pool from '@/lib/db/pool';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import { createErrorResponse } from '@/lib/utils/createResponse';
+import {
+  createErrorResponse,
+  createResponse,
+} from '@/lib/utils/createResponse';
 import { addEvent } from '@/lib/services/securityEvents';
-import { headers } from 'next/headers';
 import { requestInfo } from '@/lib/services/requestInfo';
-
-export type ResetLinkPayload = {
-  email: string;
-};
 
 const allowedFields = ['email'] as const;
 
-export default async function sendResetLink(payload: ResetLinkPayload) {
+export async function POST(request: NextRequest) {
   try {
-    const { email } = payload;
+    const { email } = await request.json();
 
     const Data = z.object({
       email: z
@@ -27,16 +23,16 @@ export default async function sendResetLink(payload: ResetLinkPayload) {
         .max(75, { message: 'E-mail must be 75 or less characters long' }),
     });
 
-    const validation = Data.safeParse({
-      email: email,
-    });
+    const validation = Data.safeParse({ email });
 
     if (!validation.success) {
       const { root, fieldErrors } = handleValidationError(
         validation.error,
         allowedFields,
       );
-      return createErrorResponse(root, fieldErrors);
+      return NextResponse.json(createErrorResponse(root, fieldErrors), {
+        status: 400,
+      });
     }
 
     const user = (
@@ -47,12 +43,13 @@ export default async function sendResetLink(payload: ResetLinkPayload) {
     ).rows[0];
 
     if (!user) {
-      return createErrorResponse(undefined, {
-        email: 'No user with such e-mail found',
-      });
+      return NextResponse.json(
+        createErrorResponse(undefined, {
+          email: 'No user with such e-mail found',
+        }),
+        { status: 400 },
+      );
     }
-
-    // TODO: cooldown by ip
 
     if (
       (user.password_change_at &&
@@ -60,7 +57,9 @@ export default async function sendResetLink(payload: ResetLinkPayload) {
           2 * 60 * 60 * 1000) ||
       user.status === 'banned'
     ) {
-      return createErrorResponse('Please try again later');
+      return NextResponse.json(createErrorResponse('Please try again later'), {
+        status: 429,
+      });
     }
 
     const resetKey = uuidv4();
@@ -76,7 +75,7 @@ export default async function sendResetLink(payload: ResetLinkPayload) {
       [resetKey, user.id],
     );
 
-    const { ip, location } = requestInfo(await headers());
+    const { ip, location } = requestInfo(request.headers);
 
     await addEvent({
       type: 'password_reset_request',
@@ -87,9 +86,16 @@ export default async function sendResetLink(payload: ResetLinkPayload) {
       identifier: user.username,
       resultCode: 'sent',
     });
+
+    return NextResponse.json({
+      ...createResponse(undefined),
+      redirectTo: '/auth/password-reset/success',
+    });
   } catch (error) {
     console.log('Error setting a new password reset key: ', error);
-    return createErrorResponse('Error setting a new password reset key');
+    return NextResponse.json(
+      createErrorResponse('Error setting a new password reset key'),
+      { status: 500 },
+    );
   }
-  redirect('/auth/password-reset/success');
 }

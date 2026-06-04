@@ -20,7 +20,6 @@ import {
   StyledDropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
 import { useContext, useEffect, useRef, useState } from 'react';
-import deleteComment from '@/app/actions/picture/comments/deleteComment';
 import { pgComment } from '@/app/types/data/pgComment';
 import { displayDate } from '@/lib/utils/displayDate';
 import ReadMore from '@/components/common/ReadMore';
@@ -177,7 +176,9 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                         setShowMenu={setDropDownMenu}
                         icon={faTrashCan}
                         onClick={async () => {
-                          deleteComment(commentObject.id);
+                          fetch(`/api/v1/comments/${commentObject.id}`, {
+                            method: 'DELETE',
+                          });
                           setCommentObject((prev) => ({
                             ...prev,
                             updated_at: null,

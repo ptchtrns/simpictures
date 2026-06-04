@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Suspense, useContext, useEffect, useRef, useState } from 'react';
-import { signOut } from '@/app/actions/auth/signOut';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -124,7 +123,7 @@ export default function Header() {
   async function signOutWrapper() {
     setGlobalLoadingWrapper(true);
     setThemeState(null);
-    await signOut();
+    await fetch('/api/v1/auth/sign-out', { method: 'POST' });
     setGlobalLoadingWrapper(false);
     location.reload();
   }

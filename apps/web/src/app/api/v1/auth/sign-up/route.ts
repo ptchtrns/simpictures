@@ -1,10 +1,7 @@
-'use server';
-
+import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
-import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { createNewSession } from '../../../lib/services/auth/createNewSession';
-import { headers } from 'next/headers';
+import { createNewSession } from '@/lib/services/auth/createNewSession';
 import { sendConfirmEmailLink } from '@/lib/services/emailService';
 import pool from '@/lib/db/pool';
 import setPassword from '@/lib/services/setPassword';
@@ -13,17 +10,11 @@ import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import discordLogger from '@/lib/services/discordLogger';
 import { requestInfo } from '@/lib/services/requestInfo';
-import { createErrorResponse } from '@/lib/utils/createResponse';
+import {
+  createErrorResponse,
+  createResponse,
+} from '@/lib/utils/createResponse';
 import { addEvent, hasTooManyAttempts } from '@/lib/services/securityEvents';
-
-export type SignUpPayload = {
-  username: string;
-  email: string;
-  password: string;
-  agree: boolean;
-  newsletter: boolean;
-  platform: string;
-};
 
 const allowedFields = [
   'username',
@@ -33,25 +24,27 @@ const allowedFields = [
   'newsletter',
 ] as const;
 
-export async function signUp(payload: SignUpPayload) {
+export async function POST(request: NextRequest) {
   const sign_up_temporarily_disabled = (await get(
     'sign_up_temporarily_disabled',
   )) as boolean;
   if (sign_up_temporarily_disabled) {
-    return createErrorResponse('Please try again later.');
+    return NextResponse.json(createErrorResponse('Please try again later.'), {
+      status: 400,
+    });
   }
 
   try {
     if (await getSessionUser()) {
-      return createErrorResponse('You are already signed in');
+      return NextResponse.json(
+        createErrorResponse('You are already signed in'),
+        { status: 400 },
+      );
     }
 
-    const { platform, username, email, password, agree, newsletter } = payload;
-
-    const headersList = await headers();
-
-    const { ip, location } = requestInfo(headersList);
-
+    const { platform, username, email, password, agree, newsletter } =
+      await request.json();
+    const { ip, location } = requestInfo(request.headers);
     const lowerCaseEmail = email.toLowerCase();
 
     const tooManyAttempts = await hasTooManyAttempts({
@@ -74,7 +67,10 @@ export async function signUp(payload: SignUpPayload) {
         },
         true,
       );
-      return createErrorResponse(`Too many login attempts. ${supportUuid}`);
+      return NextResponse.json(
+        createErrorResponse(`Too many login attempts. ${supportUuid}`),
+        { status: 429 },
+      );
     }
 
     const Data = z.object({
@@ -96,27 +92,29 @@ export async function signUp(payload: SignUpPayload) {
         .string()
         .min(8, { message: 'Password should be at least 8 characters long' })
         .max(100, { message: 'Password must be 100 or less characters long' }),
-      agree: z.literal(true).refine((val) => val === true, {
-        message: 'You must check this checkbox',
-      }),
+      agree: z
+        .literal(true)
+        .refine((val) => val === true, {
+          message: 'You must check this checkbox',
+        }),
     });
 
     const validation = Data.safeParse({
-      platform: platform,
-      ip: ip,
-      username: username,
+      platform,
+      ip,
+      username,
       email: lowerCaseEmail,
-      password: password,
-      agree: agree,
+      password,
+      agree,
     });
 
     if (!validation.success) {
       await addEvent({
         type: 'sign_up',
         successful: false,
-        ip: ip,
-        location: location,
-        platform: platform,
+        ip,
+        location,
+        platform,
         identifier: username,
         resultCode: 'validation_failed',
       });
@@ -124,7 +122,9 @@ export async function signUp(payload: SignUpPayload) {
         validation.error,
         allowedFields,
       );
-      return createErrorResponse(root, fieldErrors);
+      return NextResponse.json(createErrorResponse(root, fieldErrors), {
+        status: 400,
+      });
     }
 
     const usernameBan = (
@@ -138,15 +138,18 @@ export async function signUp(payload: SignUpPayload) {
       await addEvent({
         type: 'sign_up',
         successful: false,
-        ip: ip,
-        location: location,
-        platform: platform,
+        ip,
+        location,
+        platform,
         identifier: username,
         resultCode: 'invalid_username',
       });
-      return createErrorResponse(undefined, {
-        username: 'This username is unavailable',
-      });
+      return NextResponse.json(
+        createErrorResponse(undefined, {
+          username: 'This username is unavailable',
+        }),
+        { status: 400 },
+      );
     }
 
     const emailBan = (
@@ -160,15 +163,16 @@ export async function signUp(payload: SignUpPayload) {
       await addEvent({
         type: 'sign_up',
         successful: false,
-        ip: ip,
-        location: location,
-        platform: platform,
+        ip,
+        location,
+        platform,
         identifier: username,
         resultCode: 'invalid_email',
       });
-      return createErrorResponse(undefined, {
-        email: 'This e-mail is unavailable',
-      });
+      return NextResponse.json(
+        createErrorResponse(undefined, { email: 'This e-mail is unavailable' }),
+        { status: 400 },
+      );
     }
 
     const userUsername = (
@@ -183,15 +187,18 @@ export async function signUp(payload: SignUpPayload) {
         type: 'sign_up',
         successful: false,
         userId: userUsername.id,
-        ip: ip,
-        location: location,
-        platform: platform,
+        ip,
+        location,
+        platform,
         identifier: username,
         resultCode: 'invalid_username',
       });
-      return createErrorResponse(undefined, {
-        username: 'This username is unavailable',
-      });
+      return NextResponse.json(
+        createErrorResponse(undefined, {
+          username: 'This username is unavailable',
+        }),
+        { status: 400 },
+      );
     }
 
     const userEmail = (
@@ -206,15 +213,16 @@ export async function signUp(payload: SignUpPayload) {
         type: 'sign_up',
         successful: false,
         userId: userEmail.id,
-        ip: ip,
-        location: location,
-        platform: platform,
+        ip,
+        location,
+        platform,
         identifier: username,
         resultCode: 'invalid_email',
       });
-      return createErrorResponse(undefined, {
-        email: 'This e-mail is unavailable',
-      });
+      return NextResponse.json(
+        createErrorResponse(undefined, { email: 'This e-mail is unavailable' }),
+        { status: 400 },
+      );
     }
 
     const emailKey = uuidv4();
@@ -241,32 +249,31 @@ export async function signUp(payload: SignUpPayload) {
           lowerCaseEmail,
           '',
           emailKey,
-          null, // password_change_key
-          null, // password_change_at
-          '', // quick_bio
-          '', // bio
-          newsletter, // newsletter
-          null, // home_airport_id
-          null, // pfp
-          null, // pfp_preview_hash
-          '#ffffff', // banner
-          null, // banner_preview_hash
-          'unverified', // status
-          agree, // agree
+          null,
+          null,
+          '',
+          '',
+          newsletter,
+          null,
+          null,
+          null,
+          '#ffffff',
+          null,
+          'unverified',
+          agree,
         ],
       )
     ).rows[0];
 
     await setPassword(newUser.id, password);
-
     await createNewSession(newUser.id, platform);
 
     await addEvent({
       type: 'sign_up',
       successful: true,
-      ip: ip,
-      location: location,
-      platform: platform,
+      ip,
+      location,
+      platform,
       identifier: username,
       resultCode: 'signed_up',
     });
@@ -275,10 +282,15 @@ export async function signUp(payload: SignUpPayload) {
       'User signed up',
       `[${username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${username}) signed up on the platform`,
     );
+
+    return NextResponse.json({
+      ...createResponse(undefined),
+      redirectTo: '/auth/set-up',
+    });
   } catch (e) {
     console.log(e);
-    return createErrorResponse('Unexpected error.');
+    return NextResponse.json(createErrorResponse('Unexpected error.'), {
+      status: 500,
+    });
   }
-
-  redirect('/auth/set-up');
 }

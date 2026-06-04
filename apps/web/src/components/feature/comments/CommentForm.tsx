@@ -2,9 +2,12 @@
 
 import { faPaperPlane, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import createEditComment, {
-  CommentPayload,
-} from '@/app/actions/picture/comments/createEditComment';
+type CommentPayload = {
+  comment: string;
+  pictureId: number;
+  replyId?: number | null;
+  editId?: number | null;
+};
 import { useState, useContext, useRef, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useQueryClient } from '@tanstack/react-query';
@@ -55,7 +58,12 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
           : undefined,
       };
 
-      const response = await createEditComment(payload);
+      const res = await fetch('/api/v1/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const response = await res.json();
 
       if (!response.success) {
         setError('root', { type: 'server', message: response.message });

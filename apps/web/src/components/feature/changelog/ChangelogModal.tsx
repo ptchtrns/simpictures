@@ -6,7 +6,6 @@ import { AuthContext } from '../auth/AuthWrapper';
 import Changelog from './Changelog';
 import { Button } from '@/components/common/Button';
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
-import viewChangelog from '@/app/actions/user/viewChangelog';
 
 const ChangelogModal = () => {
   const { user } = useContext(AuthContext);
@@ -19,7 +18,7 @@ const ChangelogModal = () => {
   // Call viewChangelog when modal should be shown
   useEffect(() => {
     if (isOpen && !hasMarkedViewed.current) {
-      viewChangelog();
+      fetch('/api/v1/me/changelog', { method: 'POST' });
       hasMarkedViewed.current = true;
     }
   }, [isOpen]);

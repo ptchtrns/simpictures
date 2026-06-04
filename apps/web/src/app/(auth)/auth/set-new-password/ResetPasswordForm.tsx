@@ -1,13 +1,13 @@
 'use client';
 
 import { faAngleRight, faKey } from '@fortawesome/free-solid-svg-icons';
-import resetPassword from '@/app/actions/auth/resetPassword';
 import Input from '@/components/common/Input';
 import AuthBackButton from '../AuthBackButton';
 import { Button } from '@/components/common/Button';
 import { useForm } from 'react-hook-form';
 import FormMessage from '@/components/common/FormMessage';
 import { useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 
 type NewPasswordFormInputs = {
   newPassword: string;
@@ -21,6 +21,7 @@ export default function NewPasswordForm({
   resetKey: string;
   email: string;
 }) {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -41,14 +42,17 @@ export default function NewPasswordForm({
   }, []);
 
   const onSubmit = async (data: NewPasswordFormInputs) => {
-    const payload = {
-      platform: platformValue,
-      resetKey: resetKey,
-      email: email,
-      newPassword: data.newPassword,
-    };
-
-    const response = await resetPassword(payload);
+    const res = await fetch('/api/v1/auth/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        platform: platformValue,
+        resetKey,
+        email,
+        newPassword: data.newPassword,
+      }),
+    });
+    const response = await res.json();
 
     if (response.fieldErrors) {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
@@ -66,6 +70,8 @@ export default function NewPasswordForm({
       setError('root', { type: 'server', message: response.message });
       return;
     }
+
+    router.push(response.redirectTo);
   };
 
   return (

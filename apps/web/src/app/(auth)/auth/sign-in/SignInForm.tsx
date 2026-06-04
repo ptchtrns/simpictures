@@ -1,8 +1,6 @@
 'use client';
 
 import { useMemo } from 'react';
-import { signIn, SignInPayload } from '@/app/actions/auth/signIn';
-
 import {
   faUser,
   faKey,
@@ -11,7 +9,7 @@ import {
 import Input from '@/components/common/Input';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import FormMessage from '@/components/common/FormMessage';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import AuthBackButton from '../AuthBackButton';
 import { Button } from '@/components/common/Button';
 import { useForm } from 'react-hook-form';
@@ -22,6 +20,7 @@ type SignInFormInputs = {
 };
 
 export default function SignInForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const username = searchParams.get('username') ?? '';
 
@@ -48,13 +47,16 @@ export default function SignInForm() {
   }, []);
 
   const onSubmit = async (data: SignInFormInputs) => {
-    const payload: SignInPayload = {
-      username: data.username,
-      password: data.password,
-      platform: platformValue,
-    };
-
-    const response = await signIn(payload);
+    const res = await fetch('/api/v1/auth/sign-in', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: data.username,
+        password: data.password,
+        platform: platformValue,
+      }),
+    });
+    const response = await res.json();
 
     if (response.fieldErrors) {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
@@ -72,6 +74,8 @@ export default function SignInForm() {
       setError('root', { type: 'server', message: response.message });
       return;
     }
+
+    router.push(response.redirectTo);
   };
 
   return (
