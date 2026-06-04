@@ -20,7 +20,7 @@ const variantClasses: Record<
     rounded-xl
   `,
   green: `
-    bg-sp-green-400 text-gray-900
+    bg-sp-green-400 text-white
     hover:bg-sp-green-400
     active:bg-sp-green-400
     has-[:disabled]:bg-sp-green-400

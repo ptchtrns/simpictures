@@ -22,7 +22,8 @@ const createReactSelectClassNames = ({ message }: SelectClassNamesOptions) => ({
       'border-sp-gray-200 dark:border-sp-gray-600',
 
       // focus state
-      state.isFocused && 'border-sp-gray-300 dark:border-sp-gray-400',
+      state.isFocused &&
+        'border-sp-gray-300 dark:border-sp-gray-400 ring-2 ring-sp-blue-400 ring-offset-2 ring-offset-sp-gray-100 dark:ring-offset-sp-gray-900',
 
       // open menu state
       state.menuIsOpen && 'rounded-b-none! hover:cursor-text!',

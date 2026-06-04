@@ -150,6 +150,10 @@ ul {
   @apply list-disc list-inside;
 }
 
+.react-select__input-container input:focus-visible {
+  @apply ring-0 outline-none;
+}
+
 input[type='text']::placeholder,
 input[type='search']::placeholder,
 input[type='password']::placeholder,
