@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import pool from '@/lib/db/pool';
-import setPassword from '@/lib/services/setPassword';
+import setPassword from '@/services/auth/setPassword';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import {
   createErrorResponse,
   createResponse,

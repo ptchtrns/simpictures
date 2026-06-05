@@ -3,8 +3,8 @@ import pool from '@/lib/db/pool';
 import { convertLocationPrefix } from '@simpictures/shared';
 import { notFound, redirect } from 'next/navigation';
 import { validate as isValidUUID } from 'uuid';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import { getFullPictureData } from '@/lib/pictures/getPictureData';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
 import PictureCard from '@/components/feature/picture/PictureCard';
 
 export async function generateMetadata({
@@ -34,7 +34,7 @@ export async function generateMetadata({
       title: `Picture not found`,
     };
   }
-  const pictureRes = (await getFullPictureData([picture.id]))[0];
+  const pictureRes = (await fetchFullPictureData([picture.id]))[0];
   return {
     title: `Picture by ${pictureRes.user_username} (Preview)`,
     description: pictureRes.description,
@@ -90,6 +90,6 @@ export default async function Page({
     return notFound();
   }
 
-  const data = (await getFullPictureData([picture.id]))[0];
+  const data = (await fetchFullPictureData([picture.id]))[0];
   return <PictureCard data={data} />;
 }

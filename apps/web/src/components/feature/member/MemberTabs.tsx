@@ -4,7 +4,7 @@ import { useCallback, useContext, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGrip, faGripLines } from '@fortawesome/free-solid-svg-icons';
 import { Tab, Tabs, Toolbar, ToolbarButton } from '@/components/common/Tabs';
-import useSticky from '@/hooks/useSticky';
+import useSticky from '@/lib/hooks/useSticky';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { usePictureList } from '../picture/PictureListProvider';
 
@@ -74,14 +74,22 @@ const MemberTabs = () => {
               active={listStyle === 'masonry'}
               aria-label="Masonry view"
             >
-              <FontAwesomeIcon aria-hidden="true" className="text-lg pt-1" icon={faGrip} />
+              <FontAwesomeIcon
+                aria-hidden="true"
+                className="text-lg pt-1"
+                icon={faGrip}
+              />
             </ToolbarButton>
             <ToolbarButton
               onClick={() => setListStyle('list')}
               active={listStyle === 'list'}
               aria-label="List view"
             >
-              <FontAwesomeIcon aria-hidden="true" className="text-lg pt-1" icon={faGripLines} />
+              <FontAwesomeIcon
+                aria-hidden="true"
+                className="text-lg pt-1"
+                icon={faGripLines}
+              />
             </ToolbarButton>
           </Toolbar>
         </div>

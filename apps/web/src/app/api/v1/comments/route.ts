@@ -2,15 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { pgComment } from '@/app/types/data/pgComment';
 import pool from '@/lib/db/pool';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
 import { z } from 'zod';
-import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
-import sendNotification from '@/lib/services/notificationService';
-import discordLogger from '@/lib/services/discordLogger';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import sendNotification from '@/services/notification.service';
+import discordLogger from '@/services/discordLogger.service';
 import { generatePfpUrl, generatePictureUrl } from '@simpictures/shared';
 
 export async function POST(request: NextRequest) {
@@ -410,11 +410,11 @@ export async function GET(req: NextRequest) {
 
       ORDER BY
         comment.is_deleted DESC,
-        CASE 
+        CASE
           WHEN $5 IS NULL THEN comment.id
           ELSE NULL
         END DESC,
-        CASE 
+        CASE
             WHEN $5 IS NOT NULL THEN comment.id
             ELSE NULL
         END ASC

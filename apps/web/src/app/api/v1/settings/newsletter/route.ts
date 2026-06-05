@@ -1,8 +1,8 @@
-import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import { addEvent } from '@/lib/services/securityEvents';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { addEvent } from '@/services/securityEvents.service';
 import { headers } from 'next/headers';
-import { requestInfo } from '@/lib/services/requestInfo';
+import { requestInfo } from '@/lib/utils/requestInfo';
 import { NextResponse } from 'next/server';
 
 export async function GET() {

@@ -1,11 +1,11 @@
 import 'server-only';
-import { ivaoExampleEvents } from '@/constants/ivaoExampleEvents';
-import { vatsimExampleEvents } from '@/constants/vatsimExampleEvents';
-import { where2flyExampleConditions } from '@/constants/where2flyExampleConditions';
+import { ivaoExampleEvents } from '@/lib/constants/ivaoExampleEvents';
+import { vatsimExampleEvents } from '@/lib/constants/vatsimExampleEvents';
+import { where2flyExampleConditions } from '@/lib/constants/where2flyExampleConditions';
 import { cacheLife } from 'next/cache';
-import getPictureList from '../pictures/getPictureList';
-import fetchBlogPosts from '../blog/fetchBlogPosts';
-import { getFullPictureData } from '../pictures/getPictureData';
+import { fetchPictureList } from './pictures/getPictureList.service';
+import { fetchFullPictureData } from './pictures/getPictureData.service';
+import fetchBlogPosts from '../repositories/blog/fetchBlogPosts';
 
 // Functions to fetch data for home page in a combined request
 
@@ -73,7 +73,7 @@ export const fetchWhere2flyConditions = async () => {
 };
 
 export const fetchHighligtedPictures = async () => {
-  const { rows } = await getPictureList(
+  const { rows } = await fetchPictureList(
     {
       status: 'highlighted',
     },
@@ -84,7 +84,7 @@ export const fetchHighligtedPictures = async () => {
 
   const highlighted = rows.slice(0, 8).map((i) => i.id);
 
-  return await getFullPictureData(highlighted);
+  return await fetchFullPictureData(highlighted);
 };
 
 export const fetchBlogPostsHomePage = async () => {

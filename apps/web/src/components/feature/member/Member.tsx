@@ -29,7 +29,7 @@ import {
   StyledDropdownMenuLinkOption,
   StyledDropwdownMenu,
 } from '@/components/common/Dropdown';
-import useClickOutside from '@/hooks/useClickOutside';
+import useClickOutside from '@/lib/hooks/useClickOutside';
 import BlockElement from '@/components/common/BlockElement';
 import PictureList from '../picture/PictureList';
 import { isHexColor } from '@/lib/utils/isHexColor';
@@ -72,7 +72,11 @@ const Member = ({
 
   return (
     <>
-      <Modal isOpen={shareModal} onClose={() => setShareModal(false)} label="Share profile">
+      <Modal
+        isOpen={shareModal}
+        onClose={() => setShareModal(false)}
+        label="Share profile"
+      >
         <h2>Share</h2>
         <div className="my-4">
           <ShareLinkComponent

@@ -4,9 +4,9 @@ import pool from '@/lib/db/pool';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { S3Client } from '@aws-sdk/client-s3';
 import { v4 as uuidv4 } from 'uuid';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
-import { getS3Client } from '@/lib/imageProcessing/s3Operations';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import { getS3Client } from '@/services/s3.service';
 import z from 'zod';
 import { Area } from 'react-easy-crop';
 import { IMAGE_TYPES, isAllowedRatio } from '@simpictures/shared';
@@ -51,7 +51,9 @@ export async function requestPresignedUrl(
 
   // TODO: Notify in logs whenever this occurs
   if (current > 20)
-    throw new Error('Upload limit reached, please try again later or contact support');
+    throw new Error(
+      'Upload limit reached, please try again later or contact support',
+    );
 
   await pool.query(`INSERT INTO upload_log (user_id) VALUES ($1)`, [user.id]);
 

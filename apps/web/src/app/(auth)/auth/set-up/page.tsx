@@ -3,7 +3,7 @@ import { faAngleRight, faSliders } from '@fortawesome/free-solid-svg-icons';
 import { Metadata } from 'next';
 import NotificationsForm from '@/components/feature/settings/notifications/NotificationsForm';
 import { redirect } from 'next/navigation';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import BlockElement from '@/components/common/BlockElement';
 import { Button } from '@/components/common/Button';

@@ -1,7 +1,7 @@
 import { getRatioInfo, RatioString } from '@simpictures/shared';
 import { pgFullPicture } from '@/app/types/data/pgPicture';
 import { convertLocationPrefix } from '@simpictures/shared';
-import { getFullPictureData } from '@/lib/pictures/getPictureData';
+import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
 import { notFound } from 'next/navigation';
 import PictureCard from '@/components/feature/picture/PictureCard';
 
@@ -16,7 +16,7 @@ export async function generateMetadata({
       title: `Picture not found`,
     };
   }
-  const picture: pgFullPicture = (await getFullPictureData([idNumber]))[0];
+  const picture: pgFullPicture = (await fetchFullPictureData([idNumber]))[0];
   if (!picture || picture.is_published === false)
     return {
       title: `Picture not found`,
@@ -84,7 +84,7 @@ export default async function Page({
   if (!Number.isInteger(idNumber)) {
     notFound();
   }
-  const data = await getFullPictureData([idNumber]);
+  const data = await fetchFullPictureData([idNumber]);
   if (data[0] && data[0].is_published) {
     return <PictureCard data={data[0]} />;
   } else {

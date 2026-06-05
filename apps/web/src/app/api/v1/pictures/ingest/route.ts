@@ -4,9 +4,9 @@ import {
   createResponse,
 } from '@/lib/utils/createResponse';
 import pool from '@/lib/db/pool';
-import discordLogger from '@/lib/services/discordLogger';
-import { sendDiscordMessage } from '@/lib/services/discordSqs';
-import { addEvent } from '@/lib/services/securityEvents';
+import discordLogger from '@/services/discordLogger.service';
+import { sendDiscordMessage } from '@/services/discordSqs.service';
+import { addEvent } from '@/services/securityEvents.service';
 
 export async function POST(req: NextRequest) {
   const apiKey = req.headers.get('x-api-key');
@@ -90,7 +90,10 @@ export async function POST(req: NextRequest) {
       WHERE image = $4`,
       [inappropriate_detected, accent_color, blurhash, image_key],
     );
-    await sendDiscordMessage({ type: 'queue_create', pictureId: queryResult.id });
+    await sendDiscordMessage({
+      type: 'queue_create',
+      pictureId: queryResult.id,
+    });
     await discordLogger(
       'Submission processed',
       `[Submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${queryResult.preview_uuid}) has been processed and has entered the queue`,

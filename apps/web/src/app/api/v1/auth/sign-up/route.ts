@@ -1,20 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-import { createNewSession } from '@/lib/services/auth/createNewSession';
-import { sendConfirmEmailLink } from '@/lib/services/emailService';
+import { createNewSession } from '@/services/auth/createNewSession';
+import { sendConfirmEmailLink } from '@/services/email.service';
 import pool from '@/lib/db/pool';
-import setPassword from '@/lib/services/setPassword';
+import setPassword from '@/services/auth/setPassword';
 import { get } from '@vercel/edge-config';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import discordLogger from '@/lib/services/discordLogger';
-import { requestInfo } from '@/lib/services/requestInfo';
+import discordLogger from '@/services/discordLogger.service';
+import { requestInfo } from '@/lib/utils/requestInfo';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import { addEvent, hasTooManyAttempts } from '@/lib/services/securityEvents';
+import {
+  addEvent,
+  hasTooManyAttempts,
+} from '@/services/securityEvents.service';
 
 const allowedFields = [
   'username',
@@ -92,11 +95,9 @@ export async function POST(request: NextRequest) {
         .string()
         .min(8, { message: 'Password should be at least 8 characters long' })
         .max(100, { message: 'Password must be 100 or less characters long' }),
-      agree: z
-        .literal(true)
-        .refine((val) => val === true, {
-          message: 'You must check this checkbox',
-        }),
+      agree: z.literal(true).refine((val) => val === true, {
+        message: 'You must check this checkbox',
+      }),
     });
 
     const validation = Data.safeParse({

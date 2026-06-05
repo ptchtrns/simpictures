@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 

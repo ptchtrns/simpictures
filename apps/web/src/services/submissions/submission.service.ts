@@ -1,19 +1,19 @@
 import 'server-only';
 
 import { z } from 'zod';
-import getDistanceBetweenAirports from '@/lib/services/distance';
+import getDistanceBetweenAirports from '@/lib/utils/distance';
 import pool from '@/lib/db/pool';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import sendNotification from '@/lib/services/notificationService';
-import discordLogger from '@/lib/services/discordLogger';
-import { sendDiscordMessage } from '@/lib/services/discordSqs';
+import sendNotification from '@/services/notification.service';
+import discordLogger from '@/services/discordLogger.service';
+import { sendDiscordMessage } from '@/services/discordSqs.service';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
 import { locationTypes } from '@simpictures/shared';
-import { sessionUserIsModerator } from '@/lib/services/auth/authPredicates';
+import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 import { generatePictureUrl } from '@simpictures/shared';
 
 export type SubmissionPayload = {
@@ -436,7 +436,11 @@ export default async function submission(payload: SubmissionPayload) {
       ],
     );
 
-    await sendDiscordMessage({ type: 'queue_update', pictureId: picture, status: 'accepted' });
+    await sendDiscordMessage({
+      type: 'queue_update',
+      pictureId: picture,
+      status: 'accepted',
+    });
     await sendDiscordMessage({ type: 'feed', pictureId: picture });
 
     return createResponse();
@@ -477,7 +481,11 @@ export default async function submission(payload: SubmissionPayload) {
       [rejectionReason, picture, user?.id],
     );
 
-    await sendDiscordMessage({ type: 'queue_update', pictureId: picture, status: 'rejected' });
+    await sendDiscordMessage({
+      type: 'queue_update',
+      pictureId: picture,
+      status: 'rejected',
+    });
 
     return createResponse();
   }

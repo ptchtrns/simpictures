@@ -29,7 +29,7 @@ import WarningBlock from '@/components/common/WarningBlock';
 import { Controller } from 'react-hook-form';
 import { cn } from '@/lib/utils/cn';
 import FormGroup from '@/components/common/FormGroup';
-import { useAsyncSelectLoaders } from '@/hooks/useAsyncSelectLoaders';
+import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useQuery } from '@tanstack/react-query';
 
 export default function MetadataPart() {

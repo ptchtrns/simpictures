@@ -1,19 +1,19 @@
 import 'server-only';
 
-import getDistanceBetweenAirports from '@/lib/services/distance';
+import getDistanceBetweenAirports from '@/lib/utils/distance';
 import { z } from 'zod';
 import pool from '@/lib/db/pool';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import discordLogger from '@/lib/services/discordLogger';
+import discordLogger from '@/services/discordLogger.service';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
 import { locationTypes } from '@simpictures/shared';
 import { Area } from 'react-easy-crop';
-import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
-import { requestPresignedUrl } from '@/lib/imageProcessing/requestPresignedUrl';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import { requestPresignedUrl } from '@/services/presignedUrl.service';
 
 const allowedFields = [
   'image',

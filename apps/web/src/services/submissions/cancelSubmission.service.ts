@@ -1,10 +1,10 @@
 import 'server-only';
 
 import pool from '@/lib/db/pool';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import discordLogger from '@/lib/services/discordLogger';
-import { sendDiscordMessage } from '@/lib/services/discordSqs';
-import { s3Delete } from '../imageProcessing/s3Operations';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import discordLogger from '@/services/discordLogger.service';
+import { sendDiscordMessage } from '@/services/discordSqs.service';
+import { s3Delete } from '../s3.service';
 
 export default async function cancelPicture(id: string) {
   const user = await getSessionUser();

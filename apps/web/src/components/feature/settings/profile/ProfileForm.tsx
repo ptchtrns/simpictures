@@ -29,7 +29,7 @@ import Modal from '@/components/common/Modal';
 import BlockElement from '@/components/common/BlockElement';
 import { generateBannerUrl, generatePfpUrl } from '@simpictures/shared';
 import { RoundedButton } from '@/components/common/RoundedButton';
-import useClickOutside from '@/hooks/useClickOutside';
+import useClickOutside from '@/lib/hooks/useClickOutside';
 import FormMessage from '@/components/common/FormMessage';
 import { ApiResponse, ProfileSettingsResponse } from '@/app/types/response';
 import { isHexColor } from '@/lib/utils/isHexColor';

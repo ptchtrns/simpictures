@@ -22,7 +22,7 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
-import type { UploadPicturePayload } from '@/lib/pictures/uploadPicture';
+import type { UploadPicturePayload } from '@/services/pictures/uploadPicture.service';
 
 import Select from '@/components/common/Select';
 import Slider from '@/components/common/Slider';

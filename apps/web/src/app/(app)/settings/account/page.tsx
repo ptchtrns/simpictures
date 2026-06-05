@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import ChangePassword from '@/components/feature/settings/account/ChangePassword';
 import EmailDisplay from '@/components/feature/settings/account/EmailDisplay';
 import Actions from '@/components/feature/settings/account/Actions';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 import BlockElement from '@/components/common/BlockElement';
 import Sessions from '@/components/feature/settings/account/Sessions';

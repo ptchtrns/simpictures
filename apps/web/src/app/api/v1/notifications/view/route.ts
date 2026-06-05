@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 
 export async function POST(req: Request) {
@@ -22,8 +22,8 @@ export async function POST(req: Request) {
     }
 
     await pool.query(
-      `UPDATE notifications 
-       SET seen = NOW() 
+      `UPDATE notifications
+       SET seen = NOW()
        WHERE (id = $1 OR $1 IS NULL) AND user_id = $2`,
       [id, user.id],
     );

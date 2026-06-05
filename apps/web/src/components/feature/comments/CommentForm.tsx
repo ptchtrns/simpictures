@@ -19,7 +19,7 @@ import Image from 'next/image';
 
 import EmojiPicker, { EmojiClickData, Theme } from 'emoji-picker-react';
 import { faFaceSmileBeam } from '@fortawesome/free-regular-svg-icons';
-import useClickOutside from '@/hooks/useClickOutside';
+import useClickOutside from '@/lib/hooks/useClickOutside';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { CommentContext } from './CommentProvider';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';

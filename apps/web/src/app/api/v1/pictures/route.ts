@@ -3,16 +3,17 @@ import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import getPictureList, {
+import {
+  fetchPictureList,
   allowedSorts,
   PicturesFilter,
   PictureStatus,
   SortBy,
-} from '@/lib/pictures/getPictureList';
+} from '@/services/pictures/getPictureList.service';
 import {
   uploadPicture,
   UploadPicturePayload,
-} from '@/lib/pictures/uploadPicture';
+} from '@/services/pictures/uploadPicture.service';
 
 export async function POST(req: NextRequest) {
   try {
@@ -68,7 +69,7 @@ export async function GET(req: NextRequest) {
       status: (searchParams.get('status') as PictureStatus) || 'published',
     };
 
-    const { rows, nextCursor, hasMore } = await getPictureList(
+    const { rows, nextCursor, hasMore } = await fetchPictureList(
       filter,
       cursor,
       inverted,

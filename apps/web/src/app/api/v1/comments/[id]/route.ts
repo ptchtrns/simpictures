@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db/pool';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import discordLogger from '@/lib/services/discordLogger';
+import discordLogger from '@/services/discordLogger.service';
 
 export async function DELETE(
   _request: NextRequest,

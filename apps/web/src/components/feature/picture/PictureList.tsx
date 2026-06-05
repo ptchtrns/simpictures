@@ -3,12 +3,12 @@
 import { ListStyle, usePictureList } from './PictureListProvider';
 
 import PictureIcon from './PictureIcon';
-import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
+import { useInfiniteScroll } from '@/lib/hooks/useInfiniteScroll';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import PictureCard from './PictureCard';
 import { useEffect, useRef } from 'react';
 import SubmissionPictureCard from './SubmissionPicture';
-import { PicturesFilter } from '@/lib/pictures/getPictureList';
+import { PicturesFilter } from '@/repositories/pictures/getPictureList';
 import { Button } from '@/components/common/Button';
 import { faPlay } from '@fortawesome/free-solid-svg-icons';
 

@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import { NextResponse } from 'next/server';
 
 export async function GET() {

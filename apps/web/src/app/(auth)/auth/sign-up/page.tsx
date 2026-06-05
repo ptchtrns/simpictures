@@ -1,7 +1,7 @@
 import SignUpForm from './SignUpForm';
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 
 export const metadata: Metadata = {
   title: 'Sign up',

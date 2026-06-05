@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
-import { sendResetLinkEmail } from '@/lib/services/emailService';
+import { sendResetLinkEmail } from '@/services/email.service';
 import pool from '@/lib/db/pool';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import { addEvent } from '@/lib/services/securityEvents';
-import { requestInfo } from '@/lib/services/requestInfo';
+import { addEvent } from '@/services/securityEvents.service';
+import { requestInfo } from '@/lib/utils/requestInfo';
 
 const allowedFields = ['email'] as const;
 

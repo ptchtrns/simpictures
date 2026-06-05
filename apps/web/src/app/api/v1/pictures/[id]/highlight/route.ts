@@ -1,9 +1,9 @@
-import discordLogger from '@/lib/services/discordLogger';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import sendNotification from '@/lib/services/notificationService';
+import discordLogger from '@/services/discordLogger.service';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import sendNotification from '@/services/notification.service';
 import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
-import { sessionUserIsModerator } from '@/lib/services/auth/authPredicates';
+import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 import { generatePictureUrl } from '@simpictures/shared';
 
 export async function POST(

@@ -1,12 +1,12 @@
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import sendNotification from '@/lib/services/notificationService';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import sendNotification from '@/services/notification.service';
 import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import { generatePictureUrl } from '@simpictures/shared';
 
 export async function GET(

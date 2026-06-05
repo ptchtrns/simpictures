@@ -3,7 +3,7 @@ import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import cancelPicture from '@/lib/pictures/cancelPicture';
+import cancelPicture from '@/services/submissions/cancelSubmission.service';
 
 export async function DELETE(
   req: NextRequest,

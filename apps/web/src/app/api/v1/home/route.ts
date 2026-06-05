@@ -4,7 +4,7 @@ import {
   fetchIvaoEvents,
   fetchVatsimEvents,
   fetchWhere2flyConditions,
-} from '@/lib/services/homePageData';
+} from '@/services/homePage.service';
 import { NextResponse } from 'next/server';
 
 export async function GET() {

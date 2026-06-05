@@ -4,8 +4,8 @@ import {
   createResponse,
 } from '@/lib/utils/createResponse';
 import pool from '@/lib/db/pool';
-import discordLogger from '@/lib/services/discordLogger';
-import { addEvent } from '@/lib/services/securityEvents';
+import discordLogger from '@/services/discordLogger.service';
+import { addEvent } from '@/services/securityEvents.service';
 
 export async function POST(req: NextRequest) {
   const apiKey = req.headers.get('x-api-key');

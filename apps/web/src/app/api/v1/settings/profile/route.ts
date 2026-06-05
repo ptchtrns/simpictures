@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import { z } from 'zod';
 import pool from '@/lib/db/pool';
 import handleValidationError from '@/lib/utils/handleValidationError';
@@ -6,10 +6,10 @@ import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import { s3Delete } from '@/lib/imageProcessing/s3Operations';
-import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
-import discordLogger from '@/lib/services/discordLogger';
-import { requestPresignedUrl } from '@/lib/imageProcessing/requestPresignedUrl';
+import { s3Delete } from '@/services/s3.service';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import discordLogger from '@/services/discordLogger.service';
+import { requestPresignedUrl } from '@/services/presignedUrl.service';
 import { NextRequest, NextResponse } from 'next/server';
 import { UpdateProfilePayload } from '@/app/types/request';
 

@@ -3,7 +3,7 @@ import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { z } from 'zod';

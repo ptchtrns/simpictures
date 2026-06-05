@@ -1,17 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createNewSession } from '@/lib/services/auth/createNewSession';
+import { createNewSession } from '@/services/auth/createNewSession';
 import { z } from 'zod';
 import pool from '@/lib/db/pool';
 import bcrypt from 'bcryptjs';
 import { get } from '@vercel/edge-config';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import { addEvent, hasTooManyAttempts } from '@/lib/services/securityEvents';
-import { requestInfo } from '@/lib/services/requestInfo';
+import {
+  addEvent,
+  hasTooManyAttempts,
+} from '@/services/securityEvents.service';
+import { requestInfo } from '@/lib/utils/requestInfo';
 
 const allowedFields = ['username', 'password'] as const;
 

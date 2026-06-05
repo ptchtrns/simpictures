@@ -2,8 +2,8 @@
  * This is the page for member data on member page
  */
 
-import { sessionUserIsModerator } from '@/lib/services/auth/authPredicates';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import { redirect } from 'next/navigation';
 
 // force-dynamic was disabled here for nextjs 16 update

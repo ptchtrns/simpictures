@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 import { createResponse } from '@/lib/utils/createResponse';
 

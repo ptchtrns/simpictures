@@ -1,15 +1,14 @@
 import 'server-only';
 
 import { pgFullPicture } from '@/app/types/data/pgPicture';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 
 export async function getFullPictureData(
   id: number[] = [],
   uuids: string[] = [],
+  userId?: number | null,
+  isModerator?: boolean,
 ) {
-  const user = await getSessionUser();
-
   let query = `
     SELECT
       picture.id,
@@ -84,8 +83,7 @@ export async function getFullPictureData(
       ) AS is_highlighted
   `;
 
-  // Add conditional fields for screeners
-  if (user?.status === 'moderator') {
+  if (isModerator) {
     query += `,
       moderator.username AS moderator_username,
       moderator.pfp AS moderator_pfp,
@@ -127,7 +125,7 @@ export async function getFullPictureData(
     LEFT JOIN users AS moderator ON picture.moderation_responsible = moderator.id
     WHERE (picture.id = ANY($2) OR picture.preview_uuid = ANY($3::uuid[]))`;
 
-  if (user?.status !== 'moderator') {
+  if (!isModerator) {
     query += `
       AND (picture.user_id = $1 OR picture.moderation_status IS DISTINCT FROM 'rejected')
     `;
@@ -141,9 +139,8 @@ export async function getFullPictureData(
     ORDER BY COALESCE(array_position($2, picture.id), array_position($3::uuid[], picture.preview_uuid))
   `;
 
-  // Execute query
   const fullPictureObject: pgFullPicture[] = (
-    await pool.query(query, [user?.id, id, uuids])
+    await pool.query(query, [userId ?? null, id, uuids])
   ).rows;
 
   return fullPictureObject;

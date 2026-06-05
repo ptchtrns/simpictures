@@ -1,7 +1,7 @@
 ﻿'use client';
 
-import { useDoubleClick } from '@/hooks/useDoubleClick';
-import { colorPlaceholder } from '@/lib/pictures/colorPlaceholder';
+import { useDoubleClick } from '@/lib/hooks/useDoubleClick';
+import { colorPlaceholder } from '@/lib/utils/colorPlaceholder';
 import { generatePictureUrl } from '@simpictures/shared';
 import { faHeart } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';

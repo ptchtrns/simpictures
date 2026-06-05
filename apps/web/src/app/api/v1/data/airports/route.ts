@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -30,13 +30,13 @@ export async function GET(request: NextRequest) {
       FROM airports
       WHERE (name ILIKE '%' || $1 || '%' OR gps_code = UPPER($1)) AND length(gps_code) = 4
       ORDER BY
-        CASE 
-          WHEN $1 <> '' THEN CASE 
-            WHEN gps_code = UPPER($1) THEN 1 
-            ELSE 2 
+        CASE
+          WHEN $1 <> '' THEN CASE
+            WHEN gps_code = UPPER($1) THEN 1
+            ELSE 2
             END
           ELSE NULL
-        END, 
+        END,
         name
       LIMIT 15
       `,

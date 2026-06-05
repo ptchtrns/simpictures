@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { getUserData } from '@/app/api/v1/member/getUserData';
 import { notFound, redirect } from 'next/navigation';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import Member from '@/components/feature/member/Member';
 
 export async function generateMetadata({

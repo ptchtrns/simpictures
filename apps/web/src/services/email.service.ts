@@ -3,15 +3,15 @@ import 'server-only';
 import { SendMailClient } from 'zeptomail';
 import ejs from 'ejs';
 
-import emailConfirmTemplate from '@/emailTemplates/emailConfirm.html';
-import passwordResetTemplate from '@/emailTemplates/passwordReset.html';
-import pictureAcceptedTemplate from '@/emailTemplates/pictureAccepted.html';
-import pictureRejectedTemplate from '@/emailTemplates/pictureRejected.html';
-import pictureHighlightedTemplate from '@/emailTemplates/pictureHighlighted.html';
-import commentTemplate from '@/emailTemplates/comment.html';
-import replyTemplate from '@/emailTemplates/reply.html';
-import pictureLikesTemplate from '@/emailTemplates/pictureLikes.html';
-import commentLikeTemplate from '@/emailTemplates/commentLike.html';
+import emailConfirmTemplate from '@/lib/emailTemplates/emailConfirm.html';
+import passwordResetTemplate from '@/lib/emailTemplates/passwordReset.html';
+import pictureAcceptedTemplate from '@/lib/emailTemplates/pictureAccepted.html';
+import pictureRejectedTemplate from '@/lib/emailTemplates/pictureRejected.html';
+import pictureHighlightedTemplate from '@/lib/emailTemplates/pictureHighlighted.html';
+import commentTemplate from '@/lib/emailTemplates/comment.html';
+import replyTemplate from '@/lib/emailTemplates/reply.html';
+import pictureLikesTemplate from '@/lib/emailTemplates/pictureLikes.html';
+import commentLikeTemplate from '@/lib/emailTemplates/commentLike.html';
 
 import {
   ConfirmLinkEmailPayload,

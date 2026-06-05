@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { cookies, headers } from 'next/headers';
 import pool from '@/lib/db/pool';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import { addEvent } from '@/lib/services/securityEvents';
-import { requestInfo } from '@/lib/services/requestInfo';
+import { addEvent } from '@/services/securityEvents.service';
+import { requestInfo } from '@/lib/utils/requestInfo';
 
 export async function POST() {
   try {

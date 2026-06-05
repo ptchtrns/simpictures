@@ -1,11 +1,11 @@
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 
 export async function GET(
   req: NextRequest,

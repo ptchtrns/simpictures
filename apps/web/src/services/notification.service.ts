@@ -14,7 +14,7 @@ import {
   sendReplyEmail,
   sendSubmissionAcceptEmail,
   sendSubmissionRejectionEmail,
-} from './emailService';
+} from '@/services/email.service';
 
 const codenameToOption: Record<
   NotificationCodename,

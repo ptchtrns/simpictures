@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import pool from '@/lib/db/pool';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 
 export async function GET() {
   try {

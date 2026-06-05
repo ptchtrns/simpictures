@@ -1,7 +1,7 @@
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
-import { sendDiscordMessage } from '@/lib/services/discordSqs';
+import { sendDiscordMessage } from '@/services/discordSqs.service';
 
 export async function DELETE(
   _req: NextRequest,

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getFullPictureData } from '@/lib/pictures/getPictureData';
+import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
 import { validate as isValidUUID } from 'uuid';
 
 export async function GET(req: NextRequest) {
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const fullPictureObject = await getFullPictureData(ids, uuids);
+    const fullPictureObject = await fetchFullPictureData(ids, uuids);
 
     return fullPictureObject
       ? NextResponse.json(fullPictureObject)

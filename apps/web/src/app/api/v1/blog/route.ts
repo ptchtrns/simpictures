@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fetchBlogPosts from '@/lib/blog/fetchBlogPosts';
+import fetchBlogPosts from '@/repositories/blog/fetchBlogPosts';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);

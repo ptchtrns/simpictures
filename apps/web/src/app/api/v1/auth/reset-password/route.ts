@@ -2,14 +2,17 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import pool from '@/lib/db/pool';
-import setPassword from '@/lib/services/setPassword';
+import setPassword from '@/services/auth/setPassword';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import { requestInfo } from '@/lib/services/requestInfo';
-import { addEvent, hasTooManyAttempts } from '@/lib/services/securityEvents';
+import { requestInfo } from '@/lib/utils/requestInfo';
+import {
+  addEvent,
+  hasTooManyAttempts,
+} from '@/services/securityEvents.service';
 
 const allowedFields = ['newPassword'] as const;
 

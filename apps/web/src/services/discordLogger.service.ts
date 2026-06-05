@@ -1,4 +1,4 @@
-import { sendDiscordMessage } from './discordSqs';
+import { sendDiscordMessage } from './discordSqs.service';
 
 const discordLogger = async (title: string, message: string) => {
   await sendDiscordMessage({

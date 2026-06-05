@@ -4,7 +4,7 @@
 
 import { redirect } from 'next/navigation';
 
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import { getUserData } from '@/app/api/v1/member/getUserData';
 import BlockElement from '@/components/common/BlockElement';
 import ProfileForm from '@/components/feature/settings/profile/ProfileForm';

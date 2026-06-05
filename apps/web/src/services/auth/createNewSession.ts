@@ -3,7 +3,7 @@ import 'server-only';
 import { v4 as uuidv4 } from 'uuid';
 import { cookies, headers } from 'next/headers';
 import pool from '@/lib/db/pool';
-import { requestInfo } from '../requestInfo';
+import { requestInfo } from '../../lib/utils/requestInfo';
 
 export async function createNewSession(userId: number, platform: string) {
   try {

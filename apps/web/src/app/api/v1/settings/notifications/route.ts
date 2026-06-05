@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -8,10 +8,9 @@ export async function GET() {
     if (!user)
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
     const result = (
-      await pool.query(
-        `SELECT notification_options FROM users WHERE id = $1`,
-        [user.id],
-      )
+      await pool.query(`SELECT notification_options FROM users WHERE id = $1`, [
+        user.id,
+      ])
     ).rows[0].notification_options;
     return NextResponse.json(result);
   } catch (error) {

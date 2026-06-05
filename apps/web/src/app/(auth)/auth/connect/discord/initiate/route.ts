@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import pool from '@/lib/db/pool';
 import { randomBytes } from 'crypto';
 
@@ -23,7 +23,9 @@ export async function GET(req: NextRequest) {
     );
 
   const rawReturnTo = req.nextUrl.searchParams.get('returnTo') ?? 'settings';
-  const returnToKey = RETURN_TO_ALLOWLIST.has(rawReturnTo) ? rawReturnTo : 'settings';
+  const returnToKey = RETURN_TO_ALLOWLIST.has(rawReturnTo)
+    ? rawReturnTo
+    : 'settings';
 
   // Generate cryptographically secure state token (256 bits of entropy)
   const state = randomBytes(32).toString('hex');
@@ -52,5 +54,7 @@ export async function GET(req: NextRequest) {
     state,
   });
 
-  return NextResponse.redirect(`https://discord.com/oauth2/authorize?${params}`);
+  return NextResponse.redirect(
+    `https://discord.com/oauth2/authorize?${params}`,
+  );
 }

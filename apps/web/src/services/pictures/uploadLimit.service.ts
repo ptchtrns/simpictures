@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 
 export default async function uploadLimit(): Promise<{

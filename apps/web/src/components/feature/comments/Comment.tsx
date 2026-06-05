@@ -23,7 +23,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { pgComment } from '@/app/types/data/pgComment';
 import { displayDate } from '@/lib/utils/displayDate';
 import ReadMore from '@/components/common/ReadMore';
-import useClickOutside from '@/hooks/useClickOutside';
+import useClickOutside from '@/lib/hooks/useClickOutside';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import { AuthContext } from '../auth/AuthWrapper';
 import { CommentContext } from './CommentProvider';

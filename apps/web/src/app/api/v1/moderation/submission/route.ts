@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createErrorResponse } from '@/lib/utils/createResponse';
-import submission, { SubmissionPayload } from '@/lib/moderation/submission';
+import submission, {
+  SubmissionPayload,
+} from '@/services/submissions/submission.service';
 
 export async function POST(req: NextRequest) {
   try {

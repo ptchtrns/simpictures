@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import { redirect } from 'next/navigation';
 import NotificationsPage from '../../../components/feature/notifications/NotificationsPage';
 import { Metadata } from 'next';

@@ -33,7 +33,7 @@ import SearchBar from './SearchBar';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { Button } from '@/components/common/Button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import useClickOutside from '@/hooks/useClickOutside';
+import useClickOutside from '@/lib/hooks/useClickOutside';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { displayDate } from '@/lib/utils/displayDate';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';

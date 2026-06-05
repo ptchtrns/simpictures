@@ -1,11 +1,11 @@
-import pool from '@/lib/db/pool';
-import { getSessionUser } from '../services/auth/getSessionUser';
+import 'server-only';
 
-// Allowed sort parameters and their corresponding DB columns
+import pool from '@/lib/db/pool';
+
 export const allowedSorts = {
   created_at: 'picture.created_at',
 } as const;
-export type SortBy = keyof typeof allowedSorts; // "created_at" | "id"
+export type SortBy = keyof typeof allowedSorts;
 
 export type PictureStatus =
   | 'published'
@@ -19,21 +19,21 @@ export type PicturesFilter = {
   status?: PictureStatus;
 };
 
-const getPictureList = async (
+export const getPictureList = async (
   filter: PicturesFilter,
   cursor: number | null,
   inverted: boolean,
   sortBy: SortBy,
+  userId?: number | null,
+  isModerator?: boolean,
 ) => {
-  const user = await getSessionUser();
-
-  const sortColumn = allowedSorts[sortBy]; // "picture.created_at" or "picture.id"
+  const sortColumn = allowedSorts[sortBy];
 
   const conditions: string[] = [];
   const values: (string | number)[] = [];
 
   if (cursor !== null) {
-    const operator = inverted ? '>' : '<'; // ASC = inverted = next, DESC = normal
+    const operator = inverted ? '>' : '<';
     conditions.push(`picture.id ${operator} $${values.length + 1}`);
     values.push(cursor);
   }
@@ -44,20 +44,20 @@ const getPictureList = async (
 
   switch (filter.status) {
     case 'queued':
-      if (user && (filter.user_id == user.id || user.status == 'moderator')) {
+      if (userId && (filter.user_id == userId || isModerator)) {
         conditions.push('picture.is_published = false');
         conditions.push("picture.moderation_status = 'queued'");
         break;
       }
     case 'rejected':
-      if (user && (filter.user_id == user.id || user.status == 'moderator')) {
+      if (userId && (filter.user_id == userId || isModerator)) {
         conditions.push('picture.is_published = false');
         conditions.push("picture.moderation_status = 'rejected'");
         break;
       }
     case 'all':
-      if (user && (filter.user_id == user.id || user.status == 'moderator')) {
-        // No additional conditions needed for 'all' with user privileges
+      if (userId && (filter.user_id == userId || isModerator)) {
+        break;
       } else {
         conditions.push('picture.is_published = true');
       }
@@ -106,6 +106,7 @@ const getPictureList = async (
       LEFT JOIN users AS u ON picture.user_id = u.id
       LEFT JOIN aircraft ON picture.aircraft_id = aircraft.id
       LEFT JOIN airports AS location ON picture.location_airport_id = location.id`;
+
   if (conditions.length > 0) {
     query += ` WHERE ${conditions.join(' AND ')}`;
   }
@@ -115,12 +116,10 @@ const getPictureList = async (
   const { rows } = await pool.query(query, values);
   const hasMore = rows.length > 18;
   if (hasMore) {
-    rows.pop(); // remove the extra row
+    rows.pop();
   }
   const lastRow = rows[rows.length - 1];
   const nextCursor = lastRow ? (lastRow.id as number) : undefined;
 
   return { rows, hasMore, nextCursor };
 };
-
-export default getPictureList;

@@ -2,9 +2,9 @@ import 'server-only';
 
 import pool from '@/lib/db/pool';
 import bcrypt from 'bcryptjs';
-import { addEvent } from './securityEvents';
+import { addEvent } from '../securityEvents.service';
 import { headers } from 'next/headers';
-import { requestInfo } from './requestInfo';
+import { requestInfo } from '../../lib/utils/requestInfo';
 
 export default async function setPassword(userId: number, password: string) {
   const headersList = await headers();

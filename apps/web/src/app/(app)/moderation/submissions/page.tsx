@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import PictureList from '@/components/feature/picture/PictureList';
-import { sessionUserIsModerator } from '@/lib/services/auth/authPredicates';
+import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 
 export const metadata: Metadata = {
   title: 'Submissions',

@@ -5,9 +5,9 @@ import {
   createErrorResponse,
   createResponse,
 } from '@/lib/utils/createResponse';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import { addEvent } from '@/lib/services/securityEvents';
-import { requestInfo } from '@/lib/services/requestInfo';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { addEvent } from '@/services/securityEvents.service';
+import { requestInfo } from '@/lib/utils/requestInfo';
 
 export async function POST() {
   try {

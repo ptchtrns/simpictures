@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import UploadForm from '@/components/feature/upload/Form';
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';

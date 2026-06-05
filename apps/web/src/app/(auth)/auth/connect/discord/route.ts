@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
-import { getSessionUser } from '@/lib/services/auth/getSessionUser';
-import { sessionUserIsActive } from '@/lib/services/auth/authPredicates';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import pool from '@/lib/db/pool';
-import { sendDiscordMessage } from '@/lib/services/discordSqs';
+import { sendDiscordMessage } from '@/services/discordSqs.service';
 
 // Must match the allowlist in initiate/route.ts
 const RETURN_TO_PATHS: Record<string, string> = {
@@ -33,25 +33,25 @@ export async function GET(req: NextRequest) {
   const code = searchParams.get('code') ?? undefined;
   const returnedState = searchParams.get('state') ?? undefined;
 
-  if (discordError)
-    return errorRedirect(req, 'denied');
+  if (discordError) return errorRedirect(req, 'denied');
 
   const parsed = paramsSchema.safeParse({ code, state: returnedState });
-  if (!parsed.success)
-    return errorRedirect(req, 'invalid_params');
+  if (!parsed.success) return errorRedirect(req, 'invalid_params');
 
   // Read and immediately delete the stored OAuth state cookie to prevent replay
   const cookieStore = await cookies();
   const rawCookie = cookieStore.get('discord_oauth_state')?.value;
   cookieStore.delete('discord_oauth_state');
 
-  if (!rawCookie)
-    return errorRedirect(req, 'missing_state');
+  if (!rawCookie) return errorRedirect(req, 'missing_state');
 
   let storedState: string;
   let returnToKey: string;
   try {
-    const cookieData = JSON.parse(rawCookie) as { state: string; returnTo: string };
+    const cookieData = JSON.parse(rawCookie) as {
+      state: string;
+      returnTo: string;
+    };
     storedState = cookieData.state;
     returnToKey = cookieData.returnTo;
   } catch {
@@ -78,8 +78,7 @@ export async function GET(req: NextRequest) {
       }),
     });
 
-    if (!tokenRes.ok)
-      return errorRedirect(req, 'token_exchange_failed');
+    if (!tokenRes.ok) return errorRedirect(req, 'token_exchange_failed');
 
     const { access_token } = await tokenRes.json();
 
@@ -87,8 +86,7 @@ export async function GET(req: NextRequest) {
       headers: { Authorization: `Bearer ${access_token}` },
     });
 
-    if (!userRes.ok)
-      return errorRedirect(req, 'user_fetch_failed');
+    if (!userRes.ok) return errorRedirect(req, 'user_fetch_failed');
 
     const { id, username } = await userRes.json();
 

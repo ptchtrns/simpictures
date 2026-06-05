@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { PicturesFilter } from '@/lib/pictures/getPictureList';
+import { PicturesFilter } from '@/repositories/pictures/getPictureList';
 import {
   usePictureDetails,
   type PictureListItem,
