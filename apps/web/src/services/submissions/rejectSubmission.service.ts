@@ -1,33 +1,18 @@
 import 'server-only';
 
 import pool from '@/lib/db/pool';
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import handleValidationError from '@/lib/utils/handleValidationError';
 import sendNotification from '@/services/notification.service';
 import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
-import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 import { generatePictureUrl } from '@simpictures/shared';
-import { rejectSchema } from '@/schemas/picture.schema';
 import { ok, err } from '@/lib/utils/result';
-
-export type RejectSubmissionPayload = {
-  picture: number;
-  screenerNotes: string;
-  rejectionReason: string;
-};
-
-const allowedFields = ['picture', 'screenerNotes', 'rejectionReason'] as const;
+import type { RejectSubmissionPayload } from '@/schemas/picture.schema';
+import type SessionUser from '@/types/SessionUser';
 
 export default async function rejectSubmission(
   payload: RejectSubmissionPayload,
+  user: SessionUser,
 ) {
-  const user = await getSessionUser();
-
-  if (!sessionUserIsModerator(user)) {
-    return err({ reason: 'Unauthorized' as const });
-  }
-
   const { picture, screenerNotes, rejectionReason } = payload;
 
   const pictureObject = (
@@ -36,36 +21,15 @@ export default async function rejectSubmission(
       [picture],
     )
   ).rows[0];
-  if (!pictureObject) {
-    return err({ reason: 'PictureNotFound' as const });
-  }
-  if (pictureObject.moderation_status) {
+  if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
+  if (pictureObject.moderation_status)
     return err({ reason: 'DecisionAlreadyTaken' as const });
-  }
 
   const authorObject = (
     await pool.query(`SELECT email, username FROM users WHERE id = $1`, [
       pictureObject.user_id,
     ])
   ).rows[0];
-
-  const validation = rejectSchema.safeParse({
-    picture,
-    screenerNotes,
-    rejectionReason,
-  });
-
-  if (!validation.success) {
-    const { root, fieldErrors } = handleValidationError(
-      validation.error,
-      allowedFields,
-    );
-    return err({
-      reason: 'ValidationError' as const,
-      message: root,
-      fieldErrors,
-    });
-  }
 
   await pool.query(
     `UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1, allow_appeals = true, moderation_responsible = $3 WHERE id = $2`,

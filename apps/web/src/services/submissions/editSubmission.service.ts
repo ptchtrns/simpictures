@@ -1,55 +1,14 @@
 import 'server-only';
 
 import pool from '@/lib/db/pool';
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import handleValidationError from '@/lib/utils/handleValidationError';
-import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
-import { editSchema } from '@/schemas/picture.schema';
 import { ok, err } from '@/lib/utils/result';
+import type { EditSubmissionPayload } from '@/schemas/picture.schema';
+import type SessionUser from '@/types/SessionUser';
 
-export type EditSubmissionPayload = {
-  picture: number;
-  aircraft: number | string;
-  aircraftReg?: string;
-  airline?: number | string;
-  departure?: number;
-  arrival?: number;
-  flightNumber?: string;
-  callsign?: string;
-  blockTime?: string;
-  locationType: string;
-  locationAirport?: number;
-  customLocation?: string;
-  description: string;
-  addons: (string | number)[];
-  screenerNotes: string;
-};
-
-const allowedFields = [
-  'picture',
-  'aircraft',
-  'aircraftReg',
-  'airline',
-  'departure',
-  'arrival',
-  'flightNumber',
-  'callsign',
-  'blockTime',
-  'locationType',
-  'locationAirport',
-  'customLocation',
-  'description',
-  'addons',
-  'screenerNotes',
-] as const;
-
-export default async function editSubmission(payload: EditSubmissionPayload) {
-  const user = await getSessionUser();
-
-  if (!sessionUserIsModerator(user)) {
-    return err({ reason: 'Unauthorized' as const });
-  }
-
+export default async function editSubmission(
+  payload: EditSubmissionPayload,
+  user: SessionUser,
+) {
   const {
     picture,
     aircraft,
@@ -71,39 +30,7 @@ export default async function editSubmission(payload: EditSubmissionPayload) {
   const pictureObject = (
     await pool.query(`SELECT id FROM pictures WHERE id = $1`, [picture])
   ).rows[0];
-  if (!pictureObject) {
-    return err({ reason: 'PictureNotFound' as const });
-  }
-
-  const validation = editSchema.safeParse({
-    picture,
-    aircraft,
-    aircraftReg,
-    airline,
-    departure,
-    arrival,
-    flightNumber,
-    callsign,
-    blockTime,
-    locationType,
-    locationAirport,
-    customLocation,
-    addons,
-    description,
-    screenerNotes,
-  });
-
-  if (!validation.success) {
-    const { root, fieldErrors } = handleValidationError(
-      validation.error,
-      allowedFields,
-    );
-    return err({
-      reason: 'ValidationError' as const,
-      message: root,
-      fieldErrors,
-    });
-  }
+  if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
 
   await pool.query(
     `

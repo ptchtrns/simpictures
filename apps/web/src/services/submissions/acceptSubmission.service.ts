@@ -2,61 +2,18 @@ import 'server-only';
 
 import pool from '@/lib/db/pool';
 import getDistanceBetweenAirports from '@/lib/utils/distance';
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import handleValidationError from '@/lib/utils/handleValidationError';
 import sendNotification from '@/services/notification.service';
 import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
-import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 import { generatePictureUrl } from '@simpictures/shared';
-import { acceptSchema } from '@/schemas/picture.schema';
 import { ok, err } from '@/lib/utils/result';
-
-export type AcceptSubmissionPayload = {
-  picture: number;
-  aircraft: number | string;
-  aircraftReg?: string;
-  airline?: number | string;
-  departure?: number;
-  arrival?: number;
-  flightNumber?: string;
-  callsign?: string;
-  blockTime?: string;
-  locationType: string;
-  locationAirport?: number;
-  customLocation?: string;
-  description: string;
-  addons: (string | number)[];
-  screenerNotes: string;
-};
-
-const allowedFields = [
-  'picture',
-  'aircraft',
-  'aircraftReg',
-  'airline',
-  'departure',
-  'arrival',
-  'flightNumber',
-  'callsign',
-  'blockTime',
-  'locationType',
-  'locationAirport',
-  'customLocation',
-  'description',
-  'addons',
-  'screenerNotes',
-] as const;
+import type { AcceptSubmissionPayload } from '@/schemas/picture.schema';
+import type SessionUser from '@/types/SessionUser';
 
 export default async function acceptSubmission(
   payload: AcceptSubmissionPayload,
+  user: SessionUser,
 ) {
-  const user = await getSessionUser();
-
-  if (!sessionUserIsModerator(user)) {
-    return err({ reason: 'Unauthorized' as const });
-  }
-
   const {
     picture,
     aircraft,
@@ -81,12 +38,9 @@ export default async function acceptSubmission(
       [picture],
     )
   ).rows[0];
-  if (!pictureObject) {
-    return err({ reason: 'PictureNotFound' as const });
-  }
-  if (pictureObject.moderation_status) {
+  if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
+  if (pictureObject.moderation_status)
     return err({ reason: 'DecisionAlreadyTaken' as const });
-  }
 
   const authorObject = (
     await pool.query(`SELECT email, username FROM users WHERE id = $1`, [
@@ -98,36 +52,6 @@ export default async function acceptSubmission(
     departure && arrival
       ? await getDistanceBetweenAirports(departure, arrival)
       : 0;
-
-  const validation = acceptSchema.safeParse({
-    picture,
-    aircraft,
-    aircraftReg,
-    airline,
-    departure,
-    arrival,
-    flightNumber,
-    callsign,
-    blockTime,
-    locationType,
-    locationAirport,
-    customLocation,
-    addons,
-    description,
-    screenerNotes,
-  });
-
-  if (!validation.success) {
-    const { root, fieldErrors } = handleValidationError(
-      validation.error,
-      allowedFields,
-    );
-    return err({
-      reason: 'ValidationError' as const,
-      message: root,
-      fieldErrors,
-    });
-  }
 
   await pool.query(
     `

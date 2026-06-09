@@ -177,10 +177,15 @@ export type PictureUploadPayload = z.infer<typeof pictureUploadSchema>;
 
 export const editSchema = pictureUploadBaseSchema
   .omit({ flightsim: true, license: true, crop: true, imageMimeType: true })
-  .extend({ picture: z.number().int().positive() })
+  .extend({
+    picture: z.number().int().positive(),
+    screenerNotes: z.string().max(800, {
+      message: 'Screener notes must be 800 or less characters long',
+    }),
+  })
   .superRefine(locationAndDepartureRefine);
 
-export type EditSubmissionPayload = z.infer<typeof rejectSchema>;
+export type EditSubmissionPayload = z.infer<typeof editSchema>;
 
 export const acceptSchema = pictureUploadBaseSchema
   .omit({
@@ -197,10 +202,13 @@ export const acceptSchema = pictureUploadBaseSchema
     aircraft: z.number().int().positive({ message: 'Aircraft is required' }),
     airline: z.number().int().positive().optional(),
     addons: z.array(z.number().int().positive()),
+    screenerNotes: z.string().max(800, {
+      message: 'Screener notes must be 800 or less characters long',
+    }),
   })
   .superRefine(locationAndDepartureRefine);
 
-export type AcceptSubmissionPayload = z.infer<typeof rejectSchema>;
+export type AcceptSubmissionPayload = z.infer<typeof acceptSchema>;
 
 export const rejectSchema = z.object({
   picture: z.number(),
