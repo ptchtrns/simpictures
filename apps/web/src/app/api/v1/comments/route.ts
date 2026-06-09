@@ -4,8 +4,8 @@ import { pgComment } from '@/app/types/data/pgComment';
 import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { ApiResponse } from '@/app/types/response';
-import { z } from 'zod';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import { commentSchema } from '@/schemas/comment.schema';
 import sendNotification from '@/services/notification.service';
 import discordLogger from '@/services/discordLogger.service';
 import { generatePfpUrl, generatePictureUrl } from '@simpictures/shared';
@@ -24,17 +24,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const Data = z.object({
-    comment: z
-      .string()
-      .min(2, { message: 'Comment should be at least two characters long' })
-      .max(500, { message: 'Comment must be 500 or less characters long' }),
-    pictureId: z.number(),
-    replyId: z.number().optional(),
-    editId: z.number().optional(),
+  const result = commentSchema.safeParse({
+    comment,
+    pictureId,
+    replyId,
+    editId,
   });
-
-  const result = Data.safeParse({ comment, pictureId, replyId, editId });
 
   if (!result.success) {
     return NextResponse.json(

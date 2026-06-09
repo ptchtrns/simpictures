@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
-import { z } from 'zod';
 import { createNewSession } from '@/services/auth/createNewSession';
 import { sendConfirmEmailLink } from '@/services/email.service';
 import pool from '@/lib/db/pool';
@@ -11,6 +10,7 @@ import handleValidationError from '@/lib/utils/handleValidationError';
 import discordLogger from '@/services/discordLogger.service';
 import { requestInfo } from '@/lib/utils/requestInfo';
 import { ApiResponse } from '@/app/types/response';
+import { signUpSchema } from '@/schemas/auth.schema';
 import {
   addEvent,
   hasTooManyAttempts,
@@ -76,31 +76,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const Data = z.object({
-      platform: z.string().max(100),
-      username: z
-        .string()
-        .min(3, {
-          message: 'Username should be at least three characters long',
-        })
-        .max(20, { message: 'Username must be 20 or less characters long' })
-        .refine((value) => /^[a-zA-Z0-9_]+$/.test(value), {
-          message:
-            'Username can only contain Latin letters (both big and small), numbers, and underscores (_)',
-        }),
-      email: z
-        .email({ message: 'Incorrect e-mail' })
-        .max(75, { message: 'E-mail must be 75 or less characters long' }),
-      password: z
-        .string()
-        .min(8, { message: 'Password should be at least 8 characters long' })
-        .max(100, { message: 'Password must be 100 or less characters long' }),
-      agree: z.literal(true).refine((val) => val === true, {
-        message: 'You must check this checkbox',
-      }),
-    });
-
-    const validation = Data.safeParse({
+    const validation = signUpSchema.safeParse({
       platform,
       ip,
       username,

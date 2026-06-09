@@ -173,8 +173,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    const responseData =
-      (await res.json()) as ApiResponse<ProfileSettingsResponse>;
+    const responseData: ApiResponse<ProfileSettingsResponse> = await res.json();
     if (!res.ok) {
       if (responseData.fieldErrors) {
         Object.entries(responseData.fieldErrors).forEach(([field, message]) => {
@@ -192,7 +191,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       return;
     }
 
-    if (!responseData.success) {
+    if (!res.ok) {
       setError('root', { type: 'server', message: responseData.message });
       return;
     }

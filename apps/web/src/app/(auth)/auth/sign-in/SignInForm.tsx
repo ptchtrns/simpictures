@@ -70,7 +70,7 @@ export default function SignInForm() {
       return;
     }
 
-    if (!response.success) {
+    if (!res.ok) {
       setError('root', { type: 'server', message: response.message });
       return;
     }

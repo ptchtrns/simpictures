@@ -28,7 +28,7 @@ export async function POST(req: Request) {
       [id, user.id],
     );
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ status: 204 });
   } catch (err) {
     console.error('Error marking notifications as read:', err);
     return NextResponse.json(

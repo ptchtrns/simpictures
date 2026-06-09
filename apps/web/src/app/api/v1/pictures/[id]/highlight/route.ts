@@ -5,6 +5,7 @@ import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 import { generatePictureUrl } from '@simpictures/shared';
+import { ApiResponse } from '@/app/types/response';
 
 export async function POST(
   req: NextRequest,
@@ -85,9 +86,8 @@ export async function POST(
 
     return NextResponse.json(
       {
-        success: true,
         message: `Picture with ID ${id} highlighted successfully.`,
-      },
+      } satisfies ApiResponse,
       { status: 200 },
     );
   } catch (error: unknown) {

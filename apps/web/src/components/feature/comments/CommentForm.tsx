@@ -65,7 +65,7 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
       });
       const response = await res.json();
 
-      if (!response.success) {
+      if (!res.ok) {
         setError('root', { type: 'server', message: response.message });
         return;
       }

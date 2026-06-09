@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import { sendResetLinkEmail } from '@/services/email.service';
 import pool from '@/lib/db/pool';
@@ -7,6 +6,7 @@ import handleValidationError from '@/lib/utils/handleValidationError';
 import { ApiResponse } from '@/app/types/response';
 import { addEvent } from '@/services/securityEvents.service';
 import { requestInfo } from '@/lib/utils/requestInfo';
+import { sendResetLinkSchema } from '@/schemas/auth.schema';
 
 const allowedFields = ['email'] as const;
 
@@ -14,13 +14,7 @@ export async function POST(request: NextRequest) {
   try {
     const { email } = await request.json();
 
-    const Data = z.object({
-      email: z
-        .email({ message: 'Incorrect e-mail' })
-        .max(75, { message: 'E-mail must be 75 or less characters long' }),
-    });
-
-    const validation = Data.safeParse({ email });
+    const validation = sendResetLinkSchema.safeParse({ email });
 
     if (!validation.success) {
       const { root, fieldErrors } = handleValidationError(

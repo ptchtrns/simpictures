@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createNewSession } from '@/services/auth/createNewSession';
-import { z } from 'zod';
 import pool from '@/lib/db/pool';
 import bcrypt from 'bcryptjs';
 import { get } from '@vercel/edge-config';
@@ -12,6 +11,7 @@ import {
   hasTooManyAttempts,
 } from '@/services/securityEvents.service';
 import { requestInfo } from '@/lib/utils/requestInfo';
+import { signInSchema } from '@/schemas/auth.schema';
 
 const allowedFields = ['username', 'password'] as const;
 
@@ -65,19 +65,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const Data = z.object({
-      platform: z.string().max(100),
-      username: z
-        .string()
-        .min(2, { message: 'Login should be at least two characters long' })
-        .max(75, { message: 'Login must be 75 or less characters long' }),
-      password: z
-        .string()
-        .min(2, { message: 'Password should be at least two characters long' })
-        .max(100, { message: 'Password must be 100 or less characters long' }),
-    });
-
-    const validation = Data.safeParse({ platform, username, password });
+    const validation = signInSchema.safeParse({ platform, username, password });
 
     if (!validation.success) {
       await addEvent({

@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import pool from '@/lib/db/pool';
 import setPassword from '@/services/auth/setPassword';
@@ -10,6 +9,7 @@ import {
   addEvent,
   hasTooManyAttempts,
 } from '@/services/securityEvents.service';
+import { resetPasswordSchema } from '@/schemas/auth.schema';
 
 const allowedFields = ['newPassword'] as const;
 
@@ -74,18 +74,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const Data = z.object({
-      newPassword: z
-        .string()
-        .min(8, { message: 'Password should be at least 8 characters long' })
-        .max(100, { message: 'Password must be 100 or less characters long' }),
-      key: z.string().max(100, { message: 'Incorrect data' }),
-      email: z
-        .email({ message: 'Incorrect data' })
-        .max(75, { message: 'Incorrect data' }),
+    const validation = resetPasswordSchema.safeParse({
+      newPassword,
+      key: resetKey,
+      email,
     });
-
-    const validation = Data.safeParse({ newPassword, key: resetKey, email });
 
     if (!validation.success) {
       const { root, fieldErrors } = handleValidationError(

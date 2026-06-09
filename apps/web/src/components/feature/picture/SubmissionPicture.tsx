@@ -30,7 +30,6 @@ import Input from '@/components/common/Input';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import Textarea from '@/components/common/Textarea';
 import { Button } from '@/components/common/Button';
-import type { SubmissionPayload } from '@/services/submissions/submission.service';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { displayDate } from '@/lib/utils/displayDate';
 import { RoundedButton } from '@/components/common/RoundedButton';
@@ -49,45 +48,26 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StyledCheckbox from '@/components/common/Checkbox';
 import { faMessage } from '@fortawesome/free-regular-svg-icons';
 
+type SelectOption = { value: string; label: string };
+
 type SubmissionFormInputs = {
   picture: number;
-  aircraft: {
-    value: string;
-    label: string;
-  };
+  aircraft: SelectOption;
   aircraftReg: string;
-  airline?: {
-    value: string;
-    label: string;
-  } | null;
-  departure: {
-    value: string;
-    label: string;
-  } | null;
-  arrival: {
-    value: string;
-    label: string;
-  } | null;
+  airline?: SelectOption | null;
+  departure: SelectOption | null;
+  arrival: SelectOption | null;
   flightNumber?: string;
   callsign: string;
   blockTime: string;
-  locationType: {
-    value: string;
-    label: string;
-  };
-  locationAirport: {
-    value: string;
-    label: string;
-  } | null;
+  locationType: SelectOption;
+  locationAirport: SelectOption | null;
   customLocation: string;
   description: string;
-  addons: {
-    value: string;
-    label: string;
-  }[];
+  addons: SelectOption[];
   screenerNotes: string;
   rejectionReason: string;
-  action: string;
+  action: 'accept' | 'reject' | 'edit';
 };
 
 type Airline = {
@@ -124,40 +104,45 @@ export default function SubmissionPictureCard({
   });
 
   const onSubmit = async (data: SubmissionFormInputs) => {
-    const payload: SubmissionPayload = {
+    const urls = {
+      accept: '/api/v1/moderation/submission/accept',
+      reject: '/api/v1/moderation/submission/reject',
+      edit: '/api/v1/moderation/submission/edit',
+    };
+
+    const picturePayload = {
       picture: id,
-      aircraft: data.aircraft?.value.startsWith('Custom: ')
-        ? data.aircraft.value
-        : Number(data.aircraft?.value),
+      aircraft: data.aircraft.value,
       aircraftReg: data.aircraftReg,
-      airline: data.airline?.value.startsWith('Custom: ')
-        ? data.airline.value
-        : data.airline
-          ? Number(data.airline?.value)
-          : undefined,
-      departure: data.departure ? Number(data.departure.value) : undefined,
-      arrival: data.arrival ? Number(data.arrival.value) : undefined,
+      airline: data.airline?.value,
+      departure: data.departure?.value,
+      arrival: data.arrival?.value,
       flightNumber: data.flightNumber,
       callsign: data.callsign,
-      blockTime: data.blockTime ? data.blockTime : '0000',
-      locationType: data.locationType?.value ?? '',
-      locationAirport: data.locationAirport
-        ? Number(data.locationAirport.value)
-        : undefined,
+      blockTime: data.blockTime || '0000',
+      locationType: data.locationType?.value,
+      locationAirport: data.locationAirport?.value,
       customLocation: data.customLocation,
       description: data.description,
       addons: data.addons.map((addon) => addon.value),
       screenerNotes: data.screenerNotes,
-      rejectionReason: data.rejectionReason,
-      action: data.action as 'edit' | 'accept' | 'reject',
     };
 
-    const response = await fetch('/api/v1/moderation/submission', {
+    const rejectPayload = {
+      picture: id,
+      screenerNotes: data.screenerNotes,
+      rejectionReason: data.rejectionReason,
+    };
+
+    const payload = data.action === 'reject' ? rejectPayload : picturePayload;
+
+    const res = await fetch(urls[data.action], {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-    }).then((r) => r.json());
+    });
 
+    const response = await res.json();
     if (response.fieldErrors) {
       Object.entries(response.fieldErrors).forEach(([field, message]) => {
         if (field) {
@@ -170,7 +155,7 @@ export default function SubmissionPictureCard({
       return;
     }
 
-    if (!response.success) {
+    if (!res.ok) {
       setError('root', { type: 'server', message: response.message });
       return;
     }

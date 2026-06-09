@@ -1,5 +1,4 @@
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { z } from 'zod';
 import pool from '@/lib/db/pool';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { ApiResponse } from '@/app/types/response';
@@ -9,6 +8,7 @@ import discordLogger from '@/services/discordLogger.service';
 import { requestPresignedUrl } from '@/services/presignedUrl.service';
 import { NextRequest, NextResponse } from 'next/server';
 import { UpdateProfilePayload } from '@/app/types/request';
+import { updateProfileSchema } from '@/schemas/settings.schema';
 
 const allowedFields = ['images', 'quickBio', 'bio', 'homeAirport'] as const;
 
@@ -40,66 +40,7 @@ export async function POST(request: NextRequest) {
   let pfpPresignData, bannerPresignData;
 
   try {
-    const Data = z
-      .object({
-        quickBio: z
-          .string()
-          .max(50, { message: 'Quick bio must be 50 or less characters long' }),
-        bio: z
-          .string()
-          .max(500, { message: 'Bio must 500 or less characters long' }),
-        homeAirport: z.number().nullable(),
-        pfpCrop: z
-          .object({
-            width: z.number().positive(),
-            height: z.number().positive(),
-            x: z.number().nonnegative(),
-            y: z.number().nonnegative(),
-          })
-          .refine((crop) => Math.abs(crop.width / crop.height - 1 / 1) < 0.01, {
-            message: 'Crop ratio is not allowed.',
-          })
-          .nullish(),
-        pfpMimeType: z
-          .enum(['image/jpeg', 'image/png'], {
-            message: 'Only JPG and PNG files are allowed',
-          })
-          .nullish(),
-        bannerCrop: z
-          .object({
-            width: z.number().positive(),
-            height: z.number().positive(),
-            x: z.number().nonnegative(),
-            y: z.number().nonnegative(),
-          })
-          .refine((crop) => Math.abs(crop.width / crop.height - 5 / 2) < 0.01, {
-            message: 'Crop ratio is not allowed.',
-          })
-          .nullish(),
-        bannerMimeType: z
-          .enum(['image/jpeg', 'image/png'], {
-            message: 'Only JPG and PNG files are allowed',
-          })
-          .nullish(),
-      })
-      .superRefine((data, ctx) => {
-        if (!!data.bannerCrop !== !!data.bannerMimeType) {
-          ctx.addIssue({
-            code: 'custom',
-            message: 'bannerCrop and bannerMimeType must be provided together',
-            path: [data.bannerCrop ? 'bannerMimeType' : 'bannerCrop'],
-          });
-        }
-        if (!!data.pfpCrop !== !!data.pfpMimeType) {
-          ctx.addIssue({
-            code: 'custom',
-            message: 'pfpCrop and pfpMimeType must be provided together',
-            path: [data.pfpCrop ? 'pfpMimeType' : 'pfpCrop'],
-          });
-        }
-      });
-
-    const parseResult = Data.safeParse({
+    const validation = updateProfileSchema.safeParse({
       quickBio,
       bio,
       homeAirport: homeAirportId,
@@ -109,12 +50,11 @@ export async function POST(request: NextRequest) {
       bannerMimeType,
     });
 
-    if (!parseResult.success) {
+    if (!validation.success) {
       const { root, fieldErrors } = handleValidationError(
-        parseResult.error,
+        validation.error,
         allowedFields,
       );
-      console.log(parseResult.error);
       return NextResponse.json(
         { message: root, fieldErrors } satisfies ApiResponse,
         {

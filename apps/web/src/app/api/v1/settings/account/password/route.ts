@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import pool from '@/lib/db/pool';
 import setPassword from '@/services/auth/setPassword';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { ApiResponse } from '@/app/types/response';
+import { changePasswordSchema } from '@/schemas/settings.schema';
 
 const allowedFields = ['oldPassword', 'newPassword'] as const;
 
@@ -44,21 +44,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const Data = z.object({
-    oldPassword: z
-      .string()
-      .max(100, { message: 'Password must be 100 or less characters long' }),
-    newPassword: z
-      .string()
-      .min(8, { message: 'Password should be at least 8 characters long' })
-      .max(100, { message: 'Password must be 100 or less characters long' }),
+  const validation = changePasswordSchema.safeParse({
+    oldPassword,
+    newPassword,
   });
 
-  const result = Data.safeParse({ oldPassword, newPassword });
-
-  if (!result.success) {
+  if (!validation.success) {
     const { root, fieldErrors } = handleValidationError(
-      result.error,
+      validation.error,
       allowedFields,
     );
     return NextResponse.json(

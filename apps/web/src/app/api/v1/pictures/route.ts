@@ -7,15 +7,46 @@ import {
   PictureStatus,
   SortBy,
 } from '@/services/pictures/getPictureList.service';
-import {
-  uploadPicture,
-  UploadPicturePayload,
-} from '@/services/pictures/uploadPicture.service';
+import { uploadPicture } from '@/services/pictures/uploadPicture.service';
+import { pictureUploadSchema } from '@/schemas/picture.schema';
+import handleValidationError from '@/lib/utils/handleValidationError';
+
+const allowedFields = [
+  'image',
+  'flightsim',
+  'aircraftReg',
+  'airline',
+  'departure',
+  'arrival',
+  'aircraft',
+  'flightNumber',
+  'callsign',
+  'blockTime',
+  'locationType',
+  'locationAirport',
+  'customLocation',
+  'addons',
+  'description',
+  'license',
+] as const; // preserves string literal types
 
 export async function POST(req: NextRequest) {
   try {
-    const body: UploadPicturePayload = await req.json();
-    const result = await uploadPicture(body);
+    const body = await req.json();
+    const validation = pictureUploadSchema.safeParse(body);
+
+    if (!validation.success) {
+      const { root, fieldErrors } = handleValidationError(
+        validation.error,
+        allowedFields,
+      );
+      return NextResponse.json(
+        { message: root, fieldErrors } satisfies ApiResponse,
+        { status: 400 },
+      );
+    }
+
+    const result = await uploadPicture(validation.data);
     return NextResponse.json(result, {
       status: result.data != null ? 200 : 400,
     });

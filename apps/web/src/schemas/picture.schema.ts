@@ -1,0 +1,220 @@
+import { locationTypes } from '@simpictures/shared';
+import { z } from 'zod';
+
+export const watermarkConfigSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  scale: z.number(),
+  opacity: z.number(),
+  variant: z.enum(['dark', 'white']),
+});
+
+export const pictureUploadBaseSchema = z.object({
+  flightsim: z.preprocess(
+    (v) => (typeof v === 'string' ? Number(v) : v),
+    z.number({ error: 'Flight simulator is required' }).int().positive(),
+  ),
+  aircraft: z.preprocess(
+    (v) => (typeof v === 'string' && !v.startsWith('Custom: ') ? Number(v) : v),
+    z.union([
+      z
+        .string()
+        .min(2, {
+          message: 'Aircraft should be at least two characters long',
+        })
+        .max(100, {
+          message: 'Aircraft must be 100 or less characters long',
+        }),
+      z.number().int().positive({ message: 'Aircraft is required' }),
+    ]),
+  ),
+  aircraftReg: z.string().max(10, {
+    message: 'Aircraft registration number must be 10 or less characters long',
+  }),
+  airline: z.preprocess(
+    (v) => (typeof v === 'string' && !v.startsWith('Custom: ') ? Number(v) : v),
+    z
+      .union([
+        z
+          .string()
+          .min(2, {
+            message: 'Airline should be at least two characters long',
+          })
+          .max(100, {
+            message: 'Airline must be 100 or less characters long',
+          }),
+        z.number().int().positive(),
+      ])
+      .optional(),
+  ),
+  departure: z.preprocess(
+    (v) => (typeof v === 'string' ? Number(v) : v),
+    z.number().int().positive().optional(),
+  ),
+  arrival: z.preprocess(
+    (v) => (typeof v === 'string' ? Number(v) : v),
+    z.number().int().positive().optional(),
+  ),
+  flightNumber: z.string().max(8, {
+    message: 'Flight number must be 8 or less characters long',
+  }),
+  callsign: z
+    .string()
+    .max(10, { message: 'Callsign must be 10 or less characters long' }),
+  blockTime: z.string().regex(/^[0-9]{4}$/, {
+    message: 'Block time must be exactly 4 digits long (0-9)',
+  }),
+  locationType: z.enum(
+    locationTypes.map((item) => item.value),
+    { message: 'Location type is incorrect' },
+  ),
+  locationAirport: z.preprocess(
+    (v) => (typeof v === 'string' ? Number(v) : v),
+    z.number().int().positive().nullish(),
+  ),
+  customLocation: z
+    .string()
+    .max(100, { message: 'Location must be 100 or less characters long' })
+    .nullish(),
+  addons: z.array(
+    z.preprocess(
+      (v) => {
+        if (typeof v !== 'string') return v;
+        const n = Number(v);
+        return Number.isNaN(n) ? v : n;
+      },
+      z.union([
+        z
+          .string()
+          .min(2, {
+            message: 'Addon name must be 2 or more characters long',
+          })
+          .max(100, {
+            message: 'Addon name must be 100 or less characters long',
+          }),
+        z.number().int().positive(),
+      ]),
+    ),
+  ),
+  description: z.string().max(1000, {
+    message: 'Description must be 1000 or less characters long',
+  }),
+  license: z.enum(['All Rights Reserved', 'CC BY-ND 4.0'], {
+    message: 'Please choose a license',
+  }),
+  crop: z
+    .object({
+      width: z.number().positive(),
+      height: z.number().positive(),
+      x: z.number().nonnegative(),
+      y: z.number().nonnegative(),
+    })
+    .refine(
+      (crop) =>
+        [16 / 9, 16 / 10, 3 / 2].some(
+          (r) => Math.abs(crop.width / crop.height - r) < 0.01,
+        ),
+      { message: 'Crop ratio is not allowed.' },
+    ),
+  imageMimeType: z.enum(['image/jpeg', 'image/png'], {
+    message: 'Only JPG and PNG files are allowed',
+  }),
+});
+
+export function locationAndDepartureRefine(
+  data: {
+    locationType: string;
+    customLocation?: string | null;
+    locationAirport?: number | null;
+    departure?: number;
+    arrival?: number;
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (data.locationType === 'cruise') {
+    if (data.customLocation == null) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Custom location is required',
+        path: ['customLocation'],
+      });
+    }
+  } else {
+    if (data.locationAirport == null) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Location airport is required',
+        path: ['locationAirport'],
+      });
+    }
+  }
+
+  if ((data.departure && !data.arrival) || (!data.departure && data.arrival)) {
+    const message =
+      'Both departure and arrival must be provided together or neither should be present.';
+    ctx.addIssue({ code: 'custom', message, path: ['departure'] });
+    ctx.addIssue({ code: 'custom', message, path: ['arrival'] });
+  }
+}
+
+export const pictureUploadSchema = pictureUploadBaseSchema
+  .superRefine(locationAndDepartureRefine)
+  .transform((data) => {
+    const ratios: [number, string][] = [
+      [16 / 9, '16/9'],
+      [16 / 10, '16/10'],
+      [3 / 2, '3/2'],
+    ];
+
+    const aspectRatio = ratios.find(
+      ([r]) => Math.abs(data.crop.width / data.crop.height - r) < 0.01,
+    )![1];
+
+    return { ...data, aspectRatio };
+  });
+
+export type PictureUploadPayload = z.infer<typeof pictureUploadSchema>;
+
+export const editSchema = pictureUploadBaseSchema
+  .omit({ flightsim: true, license: true, crop: true, imageMimeType: true })
+  .extend({ picture: z.number().int().positive() })
+  .superRefine(locationAndDepartureRefine);
+
+export type EditSubmissionPayload = z.infer<typeof rejectSchema>;
+
+export const acceptSchema = pictureUploadBaseSchema
+  .omit({
+    flightsim: true,
+    license: true,
+    crop: true,
+    imageMimeType: true,
+    aircraft: true,
+    airline: true,
+    addons: true,
+  })
+  .extend({
+    picture: z.number().int().positive(),
+    aircraft: z.number().int().positive({ message: 'Aircraft is required' }),
+    airline: z.number().int().positive().optional(),
+    addons: z.array(z.number().int().positive()),
+  })
+  .superRefine(locationAndDepartureRefine);
+
+export type AcceptSubmissionPayload = z.infer<typeof rejectSchema>;
+
+export const rejectSchema = z.object({
+  picture: z.number(),
+  screenerNotes: z.string().max(800, {
+    message: 'Screener notes must be 800 or less characters long',
+  }),
+  rejectionReason: z
+    .string()
+    .min(2, {
+      message: 'Rejection reason must be at least 2 characters long',
+    })
+    .max(800, {
+      message: 'Rejection reason must be 800 or less characters long',
+    }),
+});
+
+export type RejectSubmissionPayload = z.infer<typeof rejectSchema>;

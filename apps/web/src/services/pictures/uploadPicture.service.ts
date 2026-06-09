@@ -1,59 +1,15 @@
 import 'server-only';
 
 import getDistanceBetweenAirports from '@/lib/utils/distance';
-import { z } from 'zod';
 import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import handleValidationError from '@/lib/utils/handleValidationError';
 import discordLogger from '@/services/discordLogger.service';
 import { ApiResponse } from '@/app/types/response';
-import { locationTypes } from '@simpictures/shared';
-import { Area } from 'react-easy-crop';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import { requestPresignedUrl } from '@/services/presignedUrl.service';
+import { PictureUploadPayload } from '@/schemas/picture.schema';
 
-const allowedFields = [
-  'image',
-  'flightsim',
-  'aircraftReg',
-  'airline',
-  'departure',
-  'arrival',
-  'aircraft',
-  'flightNumber',
-  'callsign',
-  'blockTime',
-  'locationType',
-  'locationAirport',
-  'customLocation',
-  'addons',
-  'description',
-  'license',
-] as const; // preserves string literal types
-
-export type UploadPicturePayload = {
-  imageMimeType: string;
-  flightsim: number;
-  aircraft: number | string;
-  aircraftReg?: string;
-  airline?: number | string;
-  departure?: number;
-  arrival?: number;
-  flightNumber?: string;
-  callsign?: string;
-  blockTime?: string;
-  locationType: string;
-  locationAirport?: number;
-  customLocation?: string;
-  addons: (string | number)[];
-  description: string;
-  license: 'CC BY-ND 4.0' | 'All Rights Reserved';
-  crop: Area;
-  ratio: number;
-  aspectRatio: string;
-};
-
-export async function uploadPicture(payload: UploadPicturePayload) {
+export async function uploadPicture(payload: PictureUploadPayload) {
   const {
     imageMimeType,
     flightsim,
@@ -106,159 +62,6 @@ export async function uploadPicture(payload: UploadPicturePayload) {
   }
 
   try {
-    const Data = z
-      .object({
-        flightsim: z.number(),
-        aircraft: z.union([
-          z
-            .string()
-            .min(2, {
-              message: 'Aircraft should be at least two characters long',
-            })
-            .max(100, {
-              message: 'Aircraft must be 100 or less characters long',
-            }),
-          z.number(),
-        ]),
-        aircraftReg: z.string().max(10, {
-          message:
-            'Aircraft registration number must be 10 or less characters long',
-        }),
-        airline: z.union([
-          z
-            .string()
-            .min(2, {
-              message: 'Airline should be at least two characters long',
-            })
-            .max(100, {
-              message: 'Airline must be 100 or less characters long',
-            })
-            .optional(),
-          z.number(),
-        ]),
-        departure: z.number().optional(),
-        arrival: z.number().optional(),
-        flightNumber: z.string().max(8, {
-          message: 'Flight number must be 8 or less characters long',
-        }),
-        callsign: z
-          .string()
-          .max(10, { message: 'Callsign must be 10 or less characters long' }),
-        blockTime: z.string().regex(/^[0-9]{4}$/, {
-          message: 'Block time must be exactly 4 digits long (0-9)',
-        }),
-        locationType: z.enum(
-          locationTypes.map((item) => item.value),
-          { message: 'Location type is incorrect' },
-        ),
-        locationAirport: z.number().nullish(),
-        customLocation: z
-          .string()
-          .max(100, { message: 'Location must be 100 or less characters long' })
-          .nullish(),
-        addons: z.array(
-          z.union([
-            z
-              .string()
-              .min(2, {
-                message: 'Addon name must be 2 or more characters long',
-              })
-              .max(100, {
-                message: 'Addon name must be 100 or less characters long',
-              }),
-            z.number(),
-          ]),
-        ),
-        description: z.string().max(1000, {
-          message: 'Description must be 1000 or less characters long',
-        }),
-        license: z.enum(['All Rights Reserved', 'CC BY-ND 4.0'], {
-          message: 'Please choose a license',
-        }),
-        crop: z
-          .object({
-            width: z.number().positive(),
-            height: z.number().positive(),
-            x: z.number().nonnegative(),
-            y: z.number().nonnegative(),
-          })
-          .refine(
-            (crop) =>
-              [16 / 9, 16 / 10, 3 / 2].some(
-                (r) => Math.abs(crop.width / crop.height - r) < 0.01,
-              ),
-            { message: 'Crop ratio is not allowed.' },
-          ),
-        imageMimeType: z.enum(['image/jpeg', 'image/png'], {
-          message: 'Only JPG and PNG files are allowed',
-        }),
-      })
-      .superRefine((data, ctx) => {
-        if (data.locationType === 'cruise') {
-          if (data.customLocation == null) {
-            ctx.addIssue({
-              code: 'custom',
-              message: 'Custom location is required',
-              path: ['customLocation'],
-            });
-          }
-        } else {
-          if (data.locationAirport == null) {
-            ctx.addIssue({
-              code: 'custom',
-              message: 'Location airport is required',
-              path: ['locationAirport'],
-            });
-          }
-        }
-
-        if (
-          (data.departure && !data.arrival) ||
-          (!data.departure && data.arrival)
-        ) {
-          const message =
-            'Both departure and arrival must be provided together or neither should be present.';
-          ctx.addIssue({
-            code: 'custom',
-            message,
-            path: ['departure'],
-          });
-          ctx.addIssue({
-            code: 'custom',
-            message,
-            path: ['arrival'],
-          });
-        }
-      });
-
-    const validation = Data.safeParse({
-      flightsim: flightsim,
-      aircraft: aircraft,
-      aircraftReg: aircraftReg,
-      airline: airline,
-      departure: departure,
-      arrival: arrival,
-      flightNumber: flightNumber,
-      callsign: callsign,
-      blockTime: blockTime,
-      locationType: locationType,
-      locationAirport: locationAirport,
-      customLocation: customLocation,
-      addons: addons,
-      description: description,
-      license: license,
-      crop: crop,
-      imageMimeType: imageMimeType,
-    });
-
-    if (!validation.success) {
-      const { root, fieldErrors } = handleValidationError(
-        validation.error,
-        allowedFields,
-      );
-      return { message: root, fieldErrors } satisfies ApiResponse;
-    }
-
     // Generate presigned URL for S3 upload (also validates crop ratio and checks upload log limit)
     let presignedUrlResult;
     try {

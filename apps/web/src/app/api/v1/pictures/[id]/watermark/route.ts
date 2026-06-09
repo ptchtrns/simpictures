@@ -3,15 +3,7 @@ import { ApiResponse } from '@/app/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
-import { z } from 'zod';
-
-const watermarkConfigSchema = z.object({
-  x: z.number(),
-  y: z.number(),
-  scale: z.number(),
-  opacity: z.number(),
-  variant: z.enum(['dark', 'white']),
-});
+import { watermarkConfigSchema } from '@/schemas/picture.schema';
 
 export async function POST(
   req: NextRequest,

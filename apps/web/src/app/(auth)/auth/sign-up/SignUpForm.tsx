@@ -80,7 +80,7 @@ export default function SignUpForm() {
       return;
     }
 
-    if (!response.success) {
+    if (!res.ok) {
       setError('root', { type: 'server', message: response.message });
       return;
     }

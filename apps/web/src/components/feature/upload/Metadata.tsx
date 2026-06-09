@@ -19,7 +19,7 @@ import {
   faPuzzlePiece,
   faAlignLeft,
 } from '@fortawesome/free-solid-svg-icons';
-import { UploadContext } from './Form';
+import { UploadContext } from './UploadContext';
 import Image from 'next/image';
 import { locationTypes } from '@simpictures/shared';
 import FormMessage from '@/components/common/FormMessage';

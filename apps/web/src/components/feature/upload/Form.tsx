@@ -1,15 +1,6 @@
 ﻿'use client';
 
-import {
-  useState,
-  createContext,
-  Dispatch,
-  SetStateAction,
-  useEffect,
-  useRef,
-  RefObject,
-  Activity,
-} from 'react';
+import { useState, useEffect, useRef, Activity } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import MetadataPart from './Metadata';
 import {
@@ -22,7 +13,6 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
-import type { UploadPicturePayload } from '@/services/pictures/uploadPicture.service';
 
 import Select from '@/components/common/Select';
 import Slider from '@/components/common/Slider';
@@ -31,121 +21,13 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import BlockElement from '@/components/common/BlockElement';
 import { Area } from 'react-easy-crop';
-import {
-  Control,
-  FieldErrors,
-  useForm,
-  UseFormGetValues,
-  UseFormRegister,
-  UseFormSetValue,
-  UseFormTrigger,
-  UseFormWatch,
-} from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { getRatioInfo, RatioString } from '@simpictures/shared';
+import { UploadContext, UploadPictureFormInputs } from './UploadContext';
 import UploadPart from './Upload';
 import WelcomeModal from './WelcomeModal';
 
 const RATIOS: RatioString[] = ['3/2', '16/10', '16/9'];
-
-type UploadPictureFormInputs = {
-  image: string;
-  flightsim: {
-    value: string;
-    label: string;
-  } | null;
-  aircraftReg: string;
-  airline: {
-    value: string;
-    label: string;
-  } | null;
-  departure: {
-    value: string;
-    label: string;
-  } | null;
-  arrival: {
-    value: string;
-    label: string;
-  } | null;
-  aircraft: {
-    value: string;
-    label: string;
-  } | null;
-  flightNumber: string;
-  callsign: string;
-  blockTime: string;
-  locationType: {
-    value: string;
-    label: string;
-  } | null;
-  locationAirport: {
-    value: string;
-    label: string;
-  } | null;
-  customLocation: string;
-  addons: {
-    value: string;
-    label: string;
-  }[];
-  description: string;
-  license: 'CC BY-ND 4.0' | 'All Rights Reserved' | '';
-};
-
-export const UploadContext = createContext<{
-  step: 'select' | 'crop' | 'metadata';
-  setStep: Dispatch<SetStateAction<'select' | 'crop' | 'metadata'>>;
-  ratio: number;
-  setRatio: Dispatch<SetStateAction<number>>;
-  zoom: number;
-  setZoom: Dispatch<SetStateAction<number>>;
-  crop: { x: number; y: number };
-  setCrop: Dispatch<SetStateAction<{ x: number; y: number }>>;
-  previewURL: string;
-  setPreviewURL: Dispatch<SetStateAction<string>>;
-  croppedAreaPixels: Area;
-  setCroppedAreaPixels: Dispatch<SetStateAction<Area>>;
-  acceptedFile: File | null;
-  setAcceptedFile: Dispatch<SetStateAction<File | null>>;
-  control: Control<
-    UploadPictureFormInputs,
-    any, // eslint-disable-line @typescript-eslint/no-explicit-any
-    UploadPictureFormInputs
-  > | null;
-  watch: UseFormWatch<UploadPictureFormInputs> | null;
-  register: UseFormRegister<UploadPictureFormInputs> | null;
-  setValue: UseFormSetValue<UploadPictureFormInputs> | null;
-  getValues: UseFormGetValues<UploadPictureFormInputs> | null;
-  trigger: UseFormTrigger<UploadPictureFormInputs> | null;
-  errors: FieldErrors<UploadPictureFormInputs> | null;
-  inputRef: RefObject<HTMLInputElement | null> | null;
-}>({
-  step: 'select',
-  setStep: () => {},
-  ratio: 3 / 2,
-  setRatio: () => {},
-  zoom: 1,
-  setZoom: () => {},
-  crop: { x: 0, y: 0 },
-  setCrop: () => {},
-  previewURL: '',
-  setPreviewURL: () => {},
-  croppedAreaPixels: {
-    width: 0,
-    height: 0,
-    x: 0,
-    y: 0,
-  },
-  setCroppedAreaPixels: () => {},
-  acceptedFile: null,
-  setAcceptedFile: () => {},
-  control: null,
-  watch: null,
-  register: null,
-  setValue: null,
-  getValues: null,
-  trigger: null,
-  errors: null,
-  inputRef: null,
-});
 
 export default function UploadForm() {
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -171,10 +53,10 @@ export default function UploadForm() {
   const limit = uploadLimit?.limit ?? 0;
 
   useEffect(() => {
-    if (uploadLimit !== undefined) {
+    if (uploadLimit?.hasAcceptedPicture !== undefined) {
       setWelcomeIsOpen(!uploadLimit.hasAcceptedPicture);
     }
-  }, [uploadLimit]);
+  }, [uploadLimit?.hasAcceptedPicture]);
 
   const [acceptedFile, setAcceptedFile] = useState<File | null>(null);
 
@@ -203,47 +85,29 @@ export default function UploadForm() {
       description: '',
       aircraftReg: '',
       customLocation: '',
+      addons: [],
     },
   });
 
   const onSubmit = async (data: UploadPictureFormInputs) => {
-    // Build the upload payload, normalizing select field values to their IDs.
-    // Aircraft and airline can be custom strings (user-typed); all others are numeric IDs.
-    const payload: UploadPicturePayload = {
-      imageMimeType: acceptedFile?.type ?? '',
-      flightsim: Number(data.flightsim?.value),
-      // Custom aircraft values are kept as strings; known aircraft use their numeric ID
-      aircraft: String(data.aircraft?.value).startsWith('Custom: ')
-        ? data.aircraft!.value
-        : Number(data.aircraft?.value ?? 0),
+    const payload = {
+      imageMimeType: acceptedFile?.type,
+      flightsim: data.flightsim?.value,
+      aircraft: data.aircraft?.value,
       aircraftReg: data.aircraftReg,
-      departure: data.departure ? Number(data.departure.value) : undefined,
-      arrival: data.arrival ? Number(data.arrival.value) : undefined,
-      // Custom airline values are kept as strings; known airlines use their numeric ID
-      airline: String(data.airline?.value).startsWith('Custom: ')
-        ? data.airline!.value
-        : data.airline
-          ? Number(data.airline?.value)
-          : undefined,
+      departure: data.departure?.value,
+      arrival: data.arrival?.value,
+      airline: data.airline?.value,
       flightNumber: data.flightNumber,
       callsign: data.callsign,
-      // Default block time to '0000' if not provided
-      blockTime: data.blockTime ? data.blockTime : '0000',
-      locationType: data.locationType?.value ?? '',
-      locationAirport: data.locationAirport
-        ? Number(data.locationAirport.value)
-        : undefined,
-      customLocation: data.customLocation ?? undefined,
-      // Addons may be numeric IDs or custom string values
-      addons: data.addons.map((addon) => {
-        const n = Number(addon.value);
-        return Number.isNaN(n) ? addon.value : n;
-      }),
+      blockTime: data.blockTime || '0000',
+      locationType: data.locationType?.value,
+      locationAirport: data.locationAirport?.value,
+      customLocation: data.customLocation,
+      addons: data.addons.map((addon) => addon.value),
       description: data.description,
-      license: data.license as 'CC BY-ND 4.0' | 'All Rights Reserved',
+      license: data.license,
       crop: croppedAreaPixels,
-      ratio: ratio,
-      aspectRatio: getRatioInfo(ratio).ratio,
     };
 
     // Scroll to top so the user can see upload progress feedback
@@ -255,7 +119,7 @@ export default function UploadForm() {
 
     // Validate that a file was actually dropped/selected before proceeding
     if (!acceptedFile) {
-      setError('image', {
+      setError('root', {
         type: 'manual',
         message: 'Error initializing picture upload.',
       });
@@ -266,27 +130,24 @@ export default function UploadForm() {
     setUploadStateDescription('Uploading metadata and processing image.');
 
     // Step 1: Submit metadata; server validates, creates the record, and returns a presigned S3 URL
-    const response = await fetch('/api/v1/pictures', {
+    const r = await fetch('/api/v1/pictures', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-    }).then((r) => r.json());
+    });
+    const response = await r.json();
 
-    // Map any field-level validation errors returned by the server back onto the form
-    if (response.fieldErrors) {
-      Object.entries(response.fieldErrors).forEach(([field, message]) => {
-        if (field) {
+    if (!r.ok) {
+      if (response.fieldErrors) {
+        Object.entries(response.fieldErrors).forEach(([field, message]) => {
           setError(field as keyof UploadPictureFormInputs, {
             type: 'server',
             message: message as string,
           });
-        }
-      });
-      return;
-    }
-
-    if (!response.success) {
-      setError('root', { type: 'server', message: response.message });
+        });
+      } else {
+        setError('root', { type: 'server', message: response.message });
+      }
       return;
     }
 
@@ -302,7 +163,7 @@ export default function UploadForm() {
       formData.append('file', acceptedFile);
       await fetch(presignedUrl, { method: 'POST', body: formData });
     } catch (error) {
-      setError('image', {
+      setError('root', {
         type: 'server',
         message:
           error instanceof Error ? error.message : 'Error uploading picture',
