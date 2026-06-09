@@ -3,9 +3,9 @@ import 'server-only';
 import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import { ApiResponse } from '@/app/types/response';
 import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 import { editSchema } from '@/schemas/picture.schema';
+import { ok, err } from '@/lib/utils/result';
 
 export type EditSubmissionPayload = {
   picture: number;
@@ -47,9 +47,7 @@ export default async function editSubmission(payload: EditSubmissionPayload) {
   const user = await getSessionUser();
 
   if (!sessionUserIsModerator(user)) {
-    return {
-      message: 'Unauthorized to perform this action',
-    } satisfies ApiResponse;
+    return err({ reason: 'Unauthorized' as const });
   }
 
   const {
@@ -74,7 +72,7 @@ export default async function editSubmission(payload: EditSubmissionPayload) {
     await pool.query(`SELECT id FROM pictures WHERE id = $1`, [picture])
   ).rows[0];
   if (!pictureObject) {
-    return { message: 'Picture not found' } satisfies ApiResponse;
+    return err({ reason: 'PictureNotFound' as const });
   }
 
   const validation = editSchema.safeParse({
@@ -100,7 +98,11 @@ export default async function editSubmission(payload: EditSubmissionPayload) {
       validation.error,
       allowedFields,
     );
-    return { message: root, fieldErrors } satisfies ApiResponse;
+    return err({
+      reason: 'ValidationError' as const,
+      message: root,
+      fieldErrors,
+    });
   }
 
   await pool.query(
@@ -151,5 +153,5 @@ export default async function editSubmission(payload: EditSubmissionPayload) {
     );
   }
 
-  return {} satisfies ApiResponse;
+  return ok(undefined);
 }

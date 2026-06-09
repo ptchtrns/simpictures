@@ -7,10 +7,10 @@ import handleValidationError from '@/lib/utils/handleValidationError';
 import sendNotification from '@/services/notification.service';
 import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
-import { ApiResponse } from '@/app/types/response';
 import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 import { generatePictureUrl } from '@simpictures/shared';
 import { acceptSchema } from '@/schemas/picture.schema';
+import { ok, err } from '@/lib/utils/result';
 
 export type AcceptSubmissionPayload = {
   picture: number;
@@ -54,9 +54,7 @@ export default async function acceptSubmission(
   const user = await getSessionUser();
 
   if (!sessionUserIsModerator(user)) {
-    return {
-      message: 'Unauthorized to perform this action',
-    } satisfies ApiResponse;
+    return err({ reason: 'Unauthorized' as const });
   }
 
   const {
@@ -84,10 +82,10 @@ export default async function acceptSubmission(
     )
   ).rows[0];
   if (!pictureObject) {
-    return { message: 'Picture not found' } satisfies ApiResponse;
+    return err({ reason: 'PictureNotFound' as const });
   }
   if (pictureObject.moderation_status) {
-    return { message: 'Decision already taken' } satisfies ApiResponse;
+    return err({ reason: 'DecisionAlreadyTaken' as const });
   }
 
   const authorObject = (
@@ -124,7 +122,11 @@ export default async function acceptSubmission(
       validation.error,
       allowedFields,
     );
-    return { message: root, fieldErrors } satisfies ApiResponse;
+    return err({
+      reason: 'ValidationError' as const,
+      message: root,
+      fieldErrors,
+    });
   }
 
   await pool.query(
@@ -152,7 +154,7 @@ export default async function acceptSubmission(
     WHERE id = $16
     `,
     [
-      user?.id,
+      user.id,
       description,
       callsign,
       flightNumber,
@@ -201,5 +203,5 @@ export default async function acceptSubmission(
     },
   });
 
-  return {} satisfies ApiResponse;
+  return ok(undefined);
 }

@@ -565,7 +565,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
             <div className="w-full relative">
               <BlockElement
                 bgVariant="alternative"
-                className="relative rounded-xl overflow-hidden w-full aspect-[2.5/1] flex items-center justify-center"
+                className="relative rounded-xl overflow-hidden w-full aspect-2.5/1 flex items-center justify-center"
               >
                 {bannerMode === 'image' && bannerImage ? (
                   <Image

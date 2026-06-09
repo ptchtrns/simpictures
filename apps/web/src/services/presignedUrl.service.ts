@@ -4,13 +4,14 @@ import pool from '@/lib/db/pool';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { S3Client } from '@aws-sdk/client-s3';
 import { v4 as uuidv4 } from 'uuid';
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import { getS3Client } from '@/services/s3.service';
 import z from 'zod';
 import { Area } from 'react-easy-crop';
 import { IMAGE_TYPES, isAllowedRatio } from '@simpictures/shared';
 import type { ImageType } from '@simpictures/shared';
+import SessionUser from '@/types/SessionUser';
+import { ok, err } from '@/lib/utils/result';
+import { getConfig } from '@/lib/config';
 
 type PresignedUrlResult = {
   uuid: string;
@@ -22,19 +23,14 @@ type RequestPresignedUrlPayload = {
   imageMimeType: string;
   crop: Area;
   imageType: ImageType;
+  user: SessionUser;
 };
 
-export async function requestPresignedUrl(
-  payload: RequestPresignedUrlPayload,
-): Promise<PresignedUrlResult> {
-  const { imageMimeType } = payload;
-  const user = await getSessionUser();
-
-  if (!sessionUserIsActive(user))
-    throw new Error('Not enough permissions for this action.');
+export async function requestPresignedUrl(payload: RequestPresignedUrlPayload) {
+  const { imageMimeType, user } = payload;
 
   const startOfDay = new Date();
-  startOfDay.setHours(0, 0, 0, 0); // Set to the start of today's day (midnight)
+  startOfDay.setHours(0, 0, 0, 0);
 
   const current = (
     await pool.query(
@@ -50,21 +46,12 @@ export async function requestPresignedUrl(
   ).rows[0]['count'];
 
   // TODO: Notify in logs whenever this occurs
-  if (current > 20)
-    throw new Error(
-      'Upload limit reached, please try again later or contact support',
-    );
+  if (current > 20) return err({ reason: 'UploadQuota' });
 
   await pool.query(`INSERT INTO upload_log (user_id) VALUES ($1)`, [user.id]);
 
-  if (
-    !process.env.AWS_REGION ||
-    !process.env.AWS_ACCESS_KEY_ID ||
-    !process.env.AWS_SECRET_ACCESS_KEY ||
-    !process.env.APPLICATION_ENVIRONMENT
-  ) {
-    throw new Error('Server error');
-  }
+  const [configErr, config] = getConfig();
+  if (configErr) return err(configErr);
 
   const UploadPayloadSchema = z
     .object({
@@ -87,11 +74,7 @@ export async function requestPresignedUrl(
     crop: payload.crop,
   });
 
-  if (!validateCrop.success) {
-    const message =
-      validateCrop.error.issues[0]?.message ?? 'Error uploading picture.';
-    throw new Error(message);
-  }
+  if (!validateCrop.success) return err({ reason: 'InvalidCrop' });
 
   const s3client: S3Client = getS3Client();
 
@@ -109,10 +92,10 @@ export async function requestPresignedUrl(
     Bucket: 'simpictures-uploads',
     Key: objectKey,
     Conditions: [
-      { bucket: 'simpictures-uploads' }, // Bucket name
-      { key: objectKey }, // Object key
-      ['content-length-range', 1024, 16 * 1024 * 1024], // File size limit (1KB to 16MB)
-      ['starts-with', '$Content-Type', 'image/'], // Ensure Content-Type starts with "image/"
+      { bucket: 'simpictures-uploads' },
+      { key: objectKey },
+      ['content-length-range', 1024, 16 * 1024 * 1024],
+      ['starts-with', '$Content-Type', 'image/'],
     ],
     Fields: {
       'Content-Type': imageMimeType,
@@ -121,14 +104,14 @@ export async function requestPresignedUrl(
       'x-amz-meta-image-type': payload.imageType,
       'x-amz-meta-image-key': uuid,
       'x-amz-meta-user-id': user.id.toString(),
-      'x-amz-meta-environment': process.env.APPLICATION_ENVIRONMENT,
+      'x-amz-meta-environment': config.APPLICATION_ENVIRONMENT,
     },
-    Expires: 120, // Two minutes
+    Expires: 120,
   });
 
-  return {
-    uuid: uuid,
+  return ok({
+    uuid,
     presignedUrl: url,
     fields,
-  };
+  } satisfies PresignedUrlResult);
 }

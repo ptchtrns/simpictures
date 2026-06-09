@@ -6,10 +6,10 @@ import handleValidationError from '@/lib/utils/handleValidationError';
 import sendNotification from '@/services/notification.service';
 import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
-import { ApiResponse } from '@/app/types/response';
 import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 import { generatePictureUrl } from '@simpictures/shared';
 import { rejectSchema } from '@/schemas/picture.schema';
+import { ok, err } from '@/lib/utils/result';
 
 export type RejectSubmissionPayload = {
   picture: number;
@@ -25,9 +25,7 @@ export default async function rejectSubmission(
   const user = await getSessionUser();
 
   if (!sessionUserIsModerator(user)) {
-    return {
-      message: 'Unauthorized to perform this action',
-    } satisfies ApiResponse;
+    return err({ reason: 'Unauthorized' as const });
   }
 
   const { picture, screenerNotes, rejectionReason } = payload;
@@ -39,10 +37,10 @@ export default async function rejectSubmission(
     )
   ).rows[0];
   if (!pictureObject) {
-    return { message: 'Picture not found' } satisfies ApiResponse;
+    return err({ reason: 'PictureNotFound' as const });
   }
   if (pictureObject.moderation_status) {
-    return { message: 'Decision already taken' } satisfies ApiResponse;
+    return err({ reason: 'DecisionAlreadyTaken' as const });
   }
 
   const authorObject = (
@@ -62,12 +60,16 @@ export default async function rejectSubmission(
       validation.error,
       allowedFields,
     );
-    return { message: root, fieldErrors } satisfies ApiResponse;
+    return err({
+      reason: 'ValidationError' as const,
+      message: root,
+      fieldErrors,
+    });
   }
 
   await pool.query(
     `UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1, allow_appeals = true, moderation_responsible = $3 WHERE id = $2`,
-    [rejectionReason, picture, user?.id],
+    [rejectionReason, picture, user.id],
   );
 
   await sendDiscordMessage({
@@ -100,5 +102,5 @@ export default async function rejectSubmission(
     },
   });
 
-  return {} satisfies ApiResponse;
+  return ok(undefined);
 }

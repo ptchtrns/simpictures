@@ -64,25 +64,26 @@ export async function POST(request: NextRequest) {
     }
 
     if (pfpCrop && pfpMimeType) {
-      try {
-        pfpPresignData = await requestPresignedUrl({
-          imageMimeType: pfpMimeType,
-          crop: pfpCrop,
-          imageType: 'avatar',
-        });
-      } catch (err) {
+      const [presignErr, presign] = await requestPresignedUrl({
+        imageMimeType: pfpMimeType,
+        crop: pfpCrop,
+        imageType: 'avatar',
+        user,
+      });
+      if (presignErr)
         return NextResponse.json(
           {
             message:
-              err instanceof Error ? err.message : 'Error uploading picture',
+              presignErr instanceof Error
+                ? presignErr.message
+                : 'Error uploading picture',
           } satisfies ApiResponse,
           { status: 400 },
         );
-      }
 
       console.log(
         'An avatar is being uploaded. To invoke image optimization lambda function, you can use the following command:',
-        `pnpm -- --filter image-process invoke --key avatars/v2/${pfpPresignData.uuid}.jpg`,
+        `pnpm -- --filter image-process invoke --key avatars/v2/${presign.uuid}.jpg`,
       );
 
       await s3Delete('simpictures-pfp', `${user.pfp}.jpg`);
@@ -112,25 +113,26 @@ export async function POST(request: NextRequest) {
     }
 
     if (bannerMode === 'image' && bannerCrop && bannerMimeType) {
-      try {
-        bannerPresignData = await requestPresignedUrl({
-          imageMimeType: bannerMimeType,
-          crop: bannerCrop,
-          imageType: 'banner',
-        });
-      } catch (err) {
+      const [presignErr, presignData] = await requestPresignedUrl({
+        imageMimeType: bannerMimeType,
+        crop: bannerCrop,
+        imageType: 'banner',
+        user,
+      });
+      if (presignErr)
         return NextResponse.json(
           {
             message:
-              err instanceof Error ? err.message : 'Error uploading picture',
+              presignErr instanceof Error
+                ? presignErr.message
+                : 'Error uploading picture',
           } satisfies ApiResponse,
           { status: 400 },
         );
-      }
 
       console.log(
         'A banner is being uploaded. To invoke image optimization lambda function, you can use the following command:',
-        `pnpm -- --filter image-process invoke --key banners/v2/${bannerPresignData.uuid}.jpg`,
+        `pnpm -- --filter image-process invoke --key banners/v2/${presignData.uuid}.jpg`,
       );
 
       await s3Delete('simpictures-banner', `${user.banner}.jpg`);

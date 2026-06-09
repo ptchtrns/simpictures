@@ -10,6 +10,8 @@ import {
 import { uploadPicture } from '@/services/pictures/uploadPicture.service';
 import { pictureUploadSchema } from '@/schemas/picture.schema';
 import handleValidationError from '@/lib/utils/handleValidationError';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 
 const allowedFields = [
   'image',
@@ -32,6 +34,17 @@ const allowedFields = [
 
 export async function POST(req: NextRequest) {
   try {
+    const user = await getSessionUser();
+
+    if (!sessionUserIsActive(user)) {
+      return NextResponse.json(
+        {
+          message: 'Not enough permissions for this action.',
+        } satisfies ApiResponse,
+        { status: 403 },
+      );
+    }
+
     const body = await req.json();
     const validation = pictureUploadSchema.safeParse(body);
 
@@ -46,10 +59,29 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = await uploadPicture(validation.data);
-    return NextResponse.json(result, {
-      status: result.data != null ? 200 : 400,
-    });
+    const [error, data] = await uploadPicture(validation.data, user);
+
+    if (error) {
+      switch (error.reason) {
+        case 'Quota':
+          return NextResponse.json(
+            { message: 'Submission limit exceeded' } satisfies ApiResponse,
+            { status: 429 },
+          );
+        case 'PresignedUrl':
+          return NextResponse.json(
+            { message: 'Error preparing upload' } satisfies ApiResponse,
+            { status: 500 },
+          );
+        default:
+          return NextResponse.json(
+            { message: 'Unexpected error' } satisfies ApiResponse,
+            { status: 500 },
+          );
+      }
+    }
+
+    return NextResponse.json({ data } satisfies ApiResponse, { status: 201 });
   } catch (error) {
     console.error('Error uploading picture:', error);
     return NextResponse.json(
