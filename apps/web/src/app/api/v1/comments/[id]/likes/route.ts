@@ -1,10 +1,7 @@
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 
 export async function GET(
@@ -15,23 +12,26 @@ export async function GET(
     const commentId = Number((await params).id);
 
     if (!commentId || typeof commentId !== 'number') {
-      return NextResponse.json(createErrorResponse('Invalid ID.'), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: 'Invalid ID.' } satisfies ApiResponse,
+        { status: 400 },
+      );
     }
 
     const user = await getSessionUser();
 
     if (!user) {
-      return NextResponse.json(createErrorResponse('Not authenticated.'), {
-        status: 401,
-      });
+      return NextResponse.json(
+        { message: 'Not authenticated.' } satisfies ApiResponse,
+        { status: 401 },
+      );
     }
 
     if (!sessionUserIsActive(user)) {
-      return NextResponse.json(createErrorResponse('Unauthorized.'), {
-        status: 403,
-      });
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
+        { status: 403 },
+      );
     }
 
     const commentExists = (
@@ -42,9 +42,10 @@ export async function GET(
     ).rows[0].exists;
 
     if (!commentExists) {
-      return NextResponse.json(createErrorResponse('No such comment.'), {
-        status: 404,
-      });
+      return NextResponse.json(
+        { message: 'No such comment.' } satisfies ApiResponse,
+        { status: 404 },
+      );
     }
 
     const likedUsers = (
@@ -64,11 +65,12 @@ export async function GET(
       )
     ).rows;
 
-    return NextResponse.json(createResponse(likedUsers));
+    return NextResponse.json({ data: likedUsers } satisfies ApiResponse);
   } catch (error: unknown) {
     console.error('Unexpected error:', error);
-    return NextResponse.json(createErrorResponse('Internal Server Error'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Internal Server Error' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }

@@ -46,7 +46,7 @@ export default function ResetLinkForm() {
       return;
     }
 
-    router.push(response.redirectTo);
+    router.push('/auth/password-reset/success');
   };
 
   return (

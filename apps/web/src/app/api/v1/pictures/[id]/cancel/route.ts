@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import cancelPicture from '@/services/submissions/cancelSubmission.service';
 
 export async function DELETE(
@@ -13,25 +10,27 @@ export async function DELETE(
     const id = (await params).id;
 
     if (!id) {
-      return NextResponse.json(createErrorResponse('Invalid ID.'), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: 'Invalid ID.' } satisfies ApiResponse,
+        { status: 400 },
+      );
     }
 
     const success = await cancelPicture(id);
 
     if (!success) {
       return NextResponse.json(
-        createErrorResponse('Failed to cancel picture.'),
+        { message: 'Failed to cancel picture.' } satisfies ApiResponse,
         { status: 400 },
       );
     }
 
-    return NextResponse.json(createResponse());
+    return NextResponse.json({} satisfies ApiResponse);
   } catch (error) {
     console.error('Error cancelling picture:', error);
-    return NextResponse.json(createErrorResponse('Unexpected error'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Unexpected error' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }

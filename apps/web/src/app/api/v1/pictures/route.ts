@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import {
   fetchPictureList,
   allowedSorts,
@@ -19,12 +16,15 @@ export async function POST(req: NextRequest) {
   try {
     const body: UploadPicturePayload = await req.json();
     const result = await uploadPicture(body);
-    return NextResponse.json(result, { status: result.success ? 200 : 400 });
+    return NextResponse.json(result, {
+      status: result.data != null ? 200 : 400,
+    });
   } catch (error) {
     console.error('Error uploading picture:', error);
-    return NextResponse.json(createErrorResponse('Unexpected error'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Unexpected error' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }
 
@@ -55,9 +55,10 @@ export async function GET(req: NextRequest) {
     if (rawCursor) {
       const parsed = parseInt(rawCursor, 10);
       if (isNaN(parsed)) {
-        return NextResponse.json(createErrorResponse('Invalid cursor'), {
-          status: 400,
-        });
+        return NextResponse.json(
+          { message: 'Invalid cursor' } satisfies ApiResponse,
+          { status: 400 },
+        );
       }
       cursor = parsed;
     }
@@ -76,13 +77,16 @@ export async function GET(req: NextRequest) {
       sortBy,
     );
 
-    return NextResponse.json(
-      createResponse(rows, undefined, nextCursor, hasMore),
-    );
+    return NextResponse.json({
+      data: rows,
+      cursor: nextCursor,
+      more: hasMore,
+    } satisfies ApiResponse);
   } catch (error) {
     console.error('Error fetching pictures:', error);
-    return NextResponse.json(createErrorResponse('Unexpected error'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Unexpected error' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }

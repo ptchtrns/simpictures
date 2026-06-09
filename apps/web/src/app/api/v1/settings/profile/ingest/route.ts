@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import pool from '@/lib/db/pool';
 import discordLogger from '@/services/discordLogger.service';
 import { addEvent } from '@/services/securityEvents.service';
@@ -10,9 +7,10 @@ import { addEvent } from '@/services/securityEvents.service';
 export async function POST(req: NextRequest) {
   const apiKey = req.headers.get('x-api-key');
   if (!apiKey || apiKey !== process.env.INGEST_KEY) {
-    return NextResponse.json(createErrorResponse('Unauthorized'), {
-      status: 401,
-    });
+    return NextResponse.json(
+      { message: 'Unauthorized' } satisfies ApiResponse,
+      { status: 401 },
+    );
   }
 
   const {
@@ -31,7 +29,7 @@ export async function POST(req: NextRequest) {
       'Profile image processing failed',
       `Profile image processing failed for user \`${user_id}\`, key \`${image_key}\` (reason: ${failure_reason ?? 'unknown'})`,
     );
-    return NextResponse.json(createResponse());
+    return NextResponse.json({} satisfies ApiResponse);
   }
 
   // Handle NSFW detection — reject the image, do not update the user's profile
@@ -48,7 +46,7 @@ export async function POST(req: NextRequest) {
       'NSFW detected on profile image',
       `NSFW content detected on ${image_type} upload for user \`${user_id}\`, key \`${image_key}\`. Image rejected.`,
     );
-    return NextResponse.json(createResponse());
+    return NextResponse.json({} satisfies ApiResponse);
   }
 
   try {
@@ -75,11 +73,12 @@ export async function POST(req: NextRequest) {
       'Profile image updated',
       `User \`${user_id}\` updated their ${image_type} (key: \`${image_key}\`)`,
     );
-    return NextResponse.json(createResponse());
+    return NextResponse.json({} satisfies ApiResponse);
   } catch (error) {
     console.error('Error ingesting profile image:', error);
-    return NextResponse.json(createErrorResponse('Unexpected error'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Unexpected error' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }

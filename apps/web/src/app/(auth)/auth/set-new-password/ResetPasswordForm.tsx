@@ -71,7 +71,7 @@ export default function NewPasswordForm({
       return;
     }
 
-    router.push(response.redirectTo);
+    router.push('/auth/set-new-password/success');
   };
 
   return (

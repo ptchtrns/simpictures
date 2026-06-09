@@ -4,10 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { sendResetLinkEmail } from '@/services/email.service';
 import pool from '@/lib/db/pool';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import { addEvent } from '@/services/securityEvents.service';
 import { requestInfo } from '@/lib/utils/requestInfo';
 
@@ -30,9 +27,12 @@ export async function POST(request: NextRequest) {
         validation.error,
         allowedFields,
       );
-      return NextResponse.json(createErrorResponse(root, fieldErrors), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: root, fieldErrors } satisfies ApiResponse,
+        {
+          status: 400,
+        },
+      );
     }
 
     const user = (
@@ -44,9 +44,9 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        createErrorResponse(undefined, {
-          email: 'No user with such e-mail found',
-        }),
+        {
+          fieldErrors: { email: 'No user with such e-mail found' },
+        } satisfies ApiResponse,
         { status: 400 },
       );
     }
@@ -57,9 +57,10 @@ export async function POST(request: NextRequest) {
           2 * 60 * 60 * 1000) ||
       user.status === 'banned'
     ) {
-      return NextResponse.json(createErrorResponse('Please try again later'), {
-        status: 429,
-      });
+      return NextResponse.json(
+        { message: 'Please try again later' } satisfies ApiResponse,
+        { status: 429 },
+      );
     }
 
     const resetKey = uuidv4();
@@ -87,14 +88,13 @@ export async function POST(request: NextRequest) {
       resultCode: 'sent',
     });
 
-    return NextResponse.json({
-      ...createResponse(undefined),
-      redirectTo: '/auth/password-reset/success',
-    });
+    return NextResponse.json({} satisfies ApiResponse);
   } catch (error) {
     console.log('Error setting a new password reset key: ', error);
     return NextResponse.json(
-      createErrorResponse('Error setting a new password reset key'),
+      {
+        message: 'Error setting a new password reset key',
+      } satisfies ApiResponse,
       { status: 500 },
     );
   }

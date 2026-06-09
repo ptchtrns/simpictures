@@ -85,7 +85,7 @@ export default function SignUpForm() {
       return;
     }
 
-    router.push(response.redirectTo);
+    router.push('/auth/set-up');
   };
 
   return (

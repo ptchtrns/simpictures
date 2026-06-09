@@ -17,9 +17,8 @@ const Actions = () => {
   const router = useRouter();
   const [deleteAccountModal, setDeleteAccountModal] = useState(false);
   async function signOutAllWrapper() {
-    const res = await fetch('/api/v1/auth/sign-out-all', { method: 'POST' });
-    const data = await res.json();
-    if (data.redirectTo) router.push(data.redirectTo);
+    await fetch('/api/v1/auth/sign-out-all', { method: 'POST' });
+    router.push('/auth/');
   }
   return (
     <FormGroup title="Actions" className="p-4">

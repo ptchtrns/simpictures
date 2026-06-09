@@ -2,10 +2,7 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import sendNotification from '@/services/notification.service';
 import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import { generatePictureUrl } from '@simpictures/shared';
 
@@ -18,23 +15,26 @@ export async function GET(
 
     // Validate the ID
     if (!pictureId || typeof pictureId !== 'number') {
-      return NextResponse.json(createErrorResponse('Invalid ID.'), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: 'Invalid ID.' } satisfies ApiResponse,
+        { status: 400 },
+      );
     }
 
     const user = await getSessionUser();
 
     if (!user) {
-      return NextResponse.json(createErrorResponse('Not authenticated.'), {
-        status: 401,
-      });
+      return NextResponse.json(
+        { message: 'Not authenticated.' } satisfies ApiResponse,
+        { status: 401 },
+      );
     }
 
     if (!sessionUserIsActive(user)) {
-      return NextResponse.json(createErrorResponse('Unauthorized.'), {
-        status: 403,
-      });
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
+        { status: 403 },
+      );
     }
 
     const picture = (
@@ -45,7 +45,7 @@ export async function GET(
 
     if (!picture) {
       return NextResponse.json(
-        createErrorResponse('No picture with id found'),
+        { message: 'No picture with id found' } satisfies ApiResponse,
         { status: 404 },
       );
     }
@@ -66,12 +66,13 @@ export async function GET(
         [pictureId],
       )
     ).rows;
-    return NextResponse.json(createResponse(likedUsers));
+    return NextResponse.json({ data: likedUsers } satisfies ApiResponse);
   } catch (error: unknown) {
     console.error('Unexpected error:', error);
-    return NextResponse.json(createErrorResponse('Internal Server Error'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Internal Server Error' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }
 
@@ -84,23 +85,26 @@ export async function POST(
 
     // Validate the ID
     if (!pictureId || typeof pictureId !== 'number') {
-      return NextResponse.json(createErrorResponse('Invalid ID.'), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: 'Invalid ID.' } satisfies ApiResponse,
+        { status: 400 },
+      );
     }
 
     const user = await getSessionUser();
 
     if (!user) {
-      return NextResponse.json(createErrorResponse('Unauthorized.'), {
-        status: 401,
-      });
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
+        { status: 401 },
+      );
     }
 
     if (!sessionUserIsActive(user)) {
-      return NextResponse.json(createErrorResponse('Forbidden.'), {
-        status: 403,
-      });
+      return NextResponse.json(
+        { message: 'Forbidden.' } satisfies ApiResponse,
+        { status: 403 },
+      );
     }
 
     const picture = (
@@ -112,7 +116,7 @@ export async function POST(
 
     if (!picture) {
       return NextResponse.json(
-        createErrorResponse('No picture with id found'),
+        { message: 'No picture with id found' } satisfies ApiResponse,
         { status: 404 },
       );
     }
@@ -200,12 +204,13 @@ export async function POST(
         },
       });
     }
-    return NextResponse.json(createResponse());
+    return NextResponse.json({} satisfies ApiResponse);
   } catch (error: unknown) {
     console.error('Unexpected error:', error);
-    return NextResponse.json(createErrorResponse('Internal Server Error'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Internal Server Error' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }
 
@@ -218,23 +223,26 @@ export async function DELETE(
 
     // Validate the ID
     if (!pictureId || typeof pictureId !== 'number') {
-      return NextResponse.json(createErrorResponse('Invalid ID.'), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: 'Invalid ID.' } satisfies ApiResponse,
+        { status: 400 },
+      );
     }
 
     const user = await getSessionUser();
 
     if (!user) {
-      return NextResponse.json(createErrorResponse('Not authenticated.'), {
-        status: 403,
-      });
+      return NextResponse.json(
+        { message: 'Not authenticated.' } satisfies ApiResponse,
+        { status: 403 },
+      );
     }
 
     if (user.status === 'banned' || user.status === 'unverified') {
-      return NextResponse.json(createErrorResponse('Unauthorized.'), {
-        status: 403,
-      });
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
+        { status: 403 },
+      );
     }
 
     const picture = (
@@ -245,7 +253,7 @@ export async function DELETE(
 
     if (!picture) {
       return NextResponse.json(
-        createErrorResponse('No picture with id found'),
+        { message: 'No picture with id found' } satisfies ApiResponse,
         { status: 404 },
       );
     }
@@ -268,11 +276,12 @@ export async function DELETE(
         [pictureId, user.id],
       );
     }
-    return NextResponse.json(createResponse());
+    return NextResponse.json({} satisfies ApiResponse);
   } catch (error: unknown) {
     console.error('Unexpected error:', error);
-    return NextResponse.json(createErrorResponse('Internal Server Error'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Internal Server Error' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }

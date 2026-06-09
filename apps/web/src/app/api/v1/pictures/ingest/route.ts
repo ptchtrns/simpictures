@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import pool from '@/lib/db/pool';
 import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
@@ -11,9 +8,10 @@ import { addEvent } from '@/services/securityEvents.service';
 export async function POST(req: NextRequest) {
   const apiKey = req.headers.get('x-api-key');
   if (!apiKey || apiKey !== process.env.INGEST_KEY) {
-    return NextResponse.json(createErrorResponse('Unauthorized'), {
-      status: 401,
-    });
+    return NextResponse.json(
+      { message: 'Unauthorized' } satisfies ApiResponse,
+      { status: 401 },
+    );
   }
 
   const {
@@ -33,9 +31,10 @@ export async function POST(req: NextRequest) {
   ).rows[0];
 
   if (!queryResult) {
-    return NextResponse.json(createErrorResponse('Picture not found'), {
-      status: 404,
-    });
+    return NextResponse.json(
+      { message: 'Picture not found' } satisfies ApiResponse,
+      { status: 404 },
+    );
   }
 
   // Handle upstream processing failures (invalid format, processing error)
@@ -56,12 +55,13 @@ export async function POST(req: NextRequest) {
       );
     } catch (error) {
       console.error('Error handling processing failure:', error);
-      return NextResponse.json(createErrorResponse('Unexpected error'), {
-        status: 500,
-      });
+      return NextResponse.json(
+        { message: 'Unexpected error' } satisfies ApiResponse,
+        { status: 500 },
+      );
     }
 
-    return NextResponse.json(createResponse());
+    return NextResponse.json({} satisfies ApiResponse);
   }
 
   // Log security event and Discord alert if NSFW detected
@@ -98,11 +98,12 @@ export async function POST(req: NextRequest) {
       'Submission processed',
       `[Submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${queryResult.preview_uuid}) has been processed and has entered the queue`,
     );
-    return NextResponse.json(createResponse());
+    return NextResponse.json({} satisfies ApiResponse);
   } catch (error) {
     console.error('Error ingesting picture:', error);
-    return NextResponse.json(createErrorResponse('Unexpected error'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Unexpected error' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }

@@ -75,7 +75,7 @@ export default function SignInForm() {
       return;
     }
 
-    router.push(response.redirectTo);
+    router.push('/member/');
   };
 
   return (

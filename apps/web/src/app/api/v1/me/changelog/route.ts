@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
-import { createResponse } from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 
 export async function POST() {
   const user = await getSessionUser();
@@ -14,5 +14,5 @@ export async function POST() {
     user.id,
   ]);
 
-  return NextResponse.json(createResponse(undefined));
+  return NextResponse.json({} satisfies ApiResponse);
 }

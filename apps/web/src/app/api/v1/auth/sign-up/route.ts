@@ -10,10 +10,7 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import discordLogger from '@/services/discordLogger.service';
 import { requestInfo } from '@/lib/utils/requestInfo';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import {
   addEvent,
   hasTooManyAttempts,
@@ -32,15 +29,16 @@ export async function POST(request: NextRequest) {
     'sign_up_temporarily_disabled',
   )) as boolean;
   if (sign_up_temporarily_disabled) {
-    return NextResponse.json(createErrorResponse('Please try again later.'), {
-      status: 400,
-    });
+    return NextResponse.json(
+      { message: 'Please try again later.' } satisfies ApiResponse,
+      { status: 400 },
+    );
   }
 
   try {
     if (await getSessionUser()) {
       return NextResponse.json(
-        createErrorResponse('You are already signed in'),
+        { message: 'You are already signed in' } satisfies ApiResponse,
         { status: 400 },
       );
     }
@@ -71,7 +69,9 @@ export async function POST(request: NextRequest) {
         true,
       );
       return NextResponse.json(
-        createErrorResponse(`Too many login attempts. ${supportUuid}`),
+        {
+          message: `Too many login attempts. ${supportUuid}`,
+        } satisfies ApiResponse,
         { status: 429 },
       );
     }
@@ -123,9 +123,12 @@ export async function POST(request: NextRequest) {
         validation.error,
         allowedFields,
       );
-      return NextResponse.json(createErrorResponse(root, fieldErrors), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: root, fieldErrors } satisfies ApiResponse,
+        {
+          status: 400,
+        },
+      );
     }
 
     const usernameBan = (
@@ -146,9 +149,9 @@ export async function POST(request: NextRequest) {
         resultCode: 'invalid_username',
       });
       return NextResponse.json(
-        createErrorResponse(undefined, {
-          username: 'This username is unavailable',
-        }),
+        {
+          fieldErrors: { username: 'This username is unavailable' },
+        } satisfies ApiResponse,
         { status: 400 },
       );
     }
@@ -171,7 +174,9 @@ export async function POST(request: NextRequest) {
         resultCode: 'invalid_email',
       });
       return NextResponse.json(
-        createErrorResponse(undefined, { email: 'This e-mail is unavailable' }),
+        {
+          fieldErrors: { email: 'This e-mail is unavailable' },
+        } satisfies ApiResponse,
         { status: 400 },
       );
     }
@@ -195,9 +200,9 @@ export async function POST(request: NextRequest) {
         resultCode: 'invalid_username',
       });
       return NextResponse.json(
-        createErrorResponse(undefined, {
-          username: 'This username is unavailable',
-        }),
+        {
+          fieldErrors: { username: 'This username is unavailable' },
+        } satisfies ApiResponse,
         { status: 400 },
       );
     }
@@ -221,7 +226,9 @@ export async function POST(request: NextRequest) {
         resultCode: 'invalid_email',
       });
       return NextResponse.json(
-        createErrorResponse(undefined, { email: 'This e-mail is unavailable' }),
+        {
+          fieldErrors: { email: 'This e-mail is unavailable' },
+        } satisfies ApiResponse,
         { status: 400 },
       );
     }
@@ -284,14 +291,12 @@ export async function POST(request: NextRequest) {
       `[${username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${username}) signed up on the platform`,
     );
 
-    return NextResponse.json({
-      ...createResponse(undefined),
-      redirectTo: '/auth/set-up',
-    });
+    return NextResponse.json({} satisfies ApiResponse);
   } catch (e) {
     console.log(e);
-    return NextResponse.json(createErrorResponse('Unexpected error.'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Unexpected error.' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }

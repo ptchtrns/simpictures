@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import discordLogger from '@/services/discordLogger.service';
 
 export async function DELETE(
@@ -15,9 +12,10 @@ export async function DELETE(
   const commentId = Number(id);
 
   if (isNaN(commentId)) {
-    return NextResponse.json(createErrorResponse('Invalid comment ID'), {
-      status: 400,
-    });
+    return NextResponse.json(
+      { message: 'Invalid comment ID' } satisfies ApiResponse,
+      { status: 400 },
+    );
   }
 
   try {
@@ -25,7 +23,9 @@ export async function DELETE(
 
     if (!user || user.status === 'unverified' || user.status === 'banned') {
       return NextResponse.json(
-        createErrorResponse('Unauthorized to delete this comment'),
+        {
+          message: 'Unauthorized to delete this comment',
+        } satisfies ApiResponse,
         { status: 403 },
       );
     }
@@ -39,7 +39,9 @@ export async function DELETE(
 
     if (!commentRow?.can_delete) {
       return NextResponse.json(
-        createErrorResponse('Unauthorized to delete this comment'),
+        {
+          message: 'Unauthorized to delete this comment',
+        } satisfies ApiResponse,
         { status: 403 },
       );
     }
@@ -54,11 +56,14 @@ export async function DELETE(
       `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) deleted a comment on [picture](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${commentRow.picture_id})`,
     );
 
-    return NextResponse.json(createResponse(undefined, 'Comment deleted'));
+    return NextResponse.json({
+      message: 'Comment deleted',
+    } satisfies ApiResponse);
   } catch (e) {
     console.log('Error deleting a comment: ', e);
-    return NextResponse.json(createErrorResponse('Error deleting a comment'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Error deleting a comment' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }

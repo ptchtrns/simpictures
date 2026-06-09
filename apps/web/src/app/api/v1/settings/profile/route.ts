@@ -2,10 +2,7 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import { z } from 'zod';
 import pool from '@/lib/db/pool';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import { s3Delete } from '@/services/s3.service';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import discordLogger from '@/services/discordLogger.service';
@@ -20,7 +17,9 @@ export async function POST(request: NextRequest) {
 
   if (!sessionUserIsActive(user)) {
     return NextResponse.json(
-      createErrorResponse('Not enough permissions for this action'),
+      {
+        message: 'Not enough permissions for this action',
+      } satisfies ApiResponse,
       { status: 403 },
     );
   }
@@ -116,9 +115,12 @@ export async function POST(request: NextRequest) {
         allowedFields,
       );
       console.log(parseResult.error);
-      return NextResponse.json(createErrorResponse(root, fieldErrors), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: root, fieldErrors } satisfies ApiResponse,
+        {
+          status: 400,
+        },
+      );
     }
 
     if (pfpCrop && pfpMimeType) {
@@ -130,9 +132,10 @@ export async function POST(request: NextRequest) {
         });
       } catch (err) {
         return NextResponse.json(
-          createErrorResponse(
-            err instanceof Error ? err.message : 'Error uploading picture',
-          ),
+          {
+            message:
+              err instanceof Error ? err.message : 'Error uploading picture',
+          } satisfies ApiResponse,
           { status: 400 },
         );
       }
@@ -177,9 +180,10 @@ export async function POST(request: NextRequest) {
         });
       } catch (err) {
         return NextResponse.json(
-          createErrorResponse(
-            err instanceof Error ? err.message : 'Error uploading picture',
-          ),
+          {
+            message:
+              err instanceof Error ? err.message : 'Error uploading picture',
+          } satisfies ApiResponse,
           { status: 400 },
         );
       }
@@ -223,16 +227,15 @@ export async function POST(request: NextRequest) {
       `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile`,
     );
 
-    return NextResponse.json(
-      createResponse(
-        { pfpPresignData, bannerPresignData },
-        'Successfully updated profile',
-      ),
-    );
+    return NextResponse.json({
+      data: { pfpPresignData, bannerPresignData },
+      message: 'Successfully updated profile',
+    } satisfies ApiResponse);
   } catch (err: unknown) {
     console.log(err);
-    return NextResponse.json(createErrorResponse('Unexpected error'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Unexpected error' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }

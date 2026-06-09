@@ -3,10 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { pgComment } from '@/app/types/data/pgComment';
 import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import { z } from 'zod';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import sendNotification from '@/services/notification.service';
@@ -20,7 +17,9 @@ export async function POST(request: NextRequest) {
 
   if (!sessionUserIsActive(user)) {
     return NextResponse.json(
-      createErrorResponse('Not enough permissions for this action.'),
+      {
+        message: 'Not enough permissions for this action.',
+      } satisfies ApiResponse,
       { status: 403 },
     );
   }
@@ -39,11 +38,11 @@ export async function POST(request: NextRequest) {
 
   if (!result.success) {
     return NextResponse.json(
-      createErrorResponse(
-        result.error.issues
+      {
+        message: result.error.issues
           .map((issue) => issue.path + ' ' + issue.message)
           .join(', '),
-      ),
+      } satisfies ApiResponse,
       { status: 400 },
     );
   }
@@ -61,7 +60,9 @@ export async function POST(request: NextRequest) {
 
       if (!checkUserRights) {
         return NextResponse.json(
-          createErrorResponse('Unauthorized to edit this comment'),
+          {
+            message: 'Unauthorized to edit this comment',
+          } satisfies ApiResponse,
           { status: 403 },
         );
       }
@@ -96,9 +97,10 @@ export async function POST(request: NextRequest) {
         `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) edited a [comment](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId})`,
       );
 
-      return NextResponse.json(
-        createResponse(newComment, 'Successfully edited the comment'),
-      );
+      return NextResponse.json({
+        data: newComment,
+        message: 'Successfully edited the comment',
+      } satisfies ApiResponse);
     } else {
       const startOfDay = new Date();
       startOfDay.setHours(0, 0, 0, 0);
@@ -111,7 +113,7 @@ export async function POST(request: NextRequest) {
 
       if (count >= 10) {
         return NextResponse.json(
-          createErrorResponse('Please try again later'),
+          { message: 'Please try again later' } satisfies ApiResponse,
           { status: 429 },
         );
       }
@@ -127,9 +129,9 @@ export async function POST(request: NextRequest) {
 
       if (!replyToCheck) {
         return NextResponse.json(
-          createErrorResponse(
-            "Comment you are trying to reply to doesn't exist",
-          ),
+          {
+            message: "Comment you are trying to reply to doesn't exist",
+          } satisfies ApiResponse,
           { status: 400 },
         );
       }
@@ -262,14 +264,15 @@ export async function POST(request: NextRequest) {
         `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) wrote a [comment](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${pictureId})`,
       );
 
-      return NextResponse.json(
-        createResponse(newComment, 'Successfully created a comment'),
-      );
+      return NextResponse.json({
+        data: newComment,
+        message: 'Successfully created a comment',
+      } satisfies ApiResponse);
     }
   } catch (e) {
     console.log(e);
     return NextResponse.json(
-      createErrorResponse('Error creating a new comment'),
+      { message: 'Error creating a new comment' } satisfies ApiResponse,
       { status: 500 },
     );
   }
@@ -287,9 +290,10 @@ export async function GET(req: NextRequest) {
         ? Number(rawPictureId)
         : null;
     if (pictureId === null) {
-      return NextResponse.json(createErrorResponse('picture_id is required'), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: 'picture_id is required' } satisfies ApiResponse,
+        { status: 400 },
+      );
     }
     const commentId =
       rawCommentId !== null && !isNaN(Number(rawCommentId))
@@ -301,9 +305,10 @@ export async function GET(req: NextRequest) {
     if (rawCursor) {
       const parsed = parseInt(rawCursor, 10);
       if (isNaN(parsed)) {
-        return NextResponse.json(createErrorResponse('Invalid cursor'), {
-          status: 400,
-        });
+        return NextResponse.json(
+          { message: 'Invalid cursor' } satisfies ApiResponse,
+          { status: 400 },
+        );
       }
       cursor = parsed;
     }
@@ -455,13 +460,16 @@ export async function GET(req: NextRequest) {
       }
       return newComment;
     });
-    return NextResponse.json(
-      createResponse(updatedComments, undefined, nextCursor, hasMore),
-    );
+    return NextResponse.json({
+      data: updatedComments,
+      cursor: nextCursor,
+      more: hasMore,
+    } satisfies ApiResponse);
   } catch (error) {
     console.error('Unexpected error', error);
-    return NextResponse.json(createErrorResponse('Unexpected error'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Unexpected error' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }

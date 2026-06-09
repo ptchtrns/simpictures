@@ -6,10 +6,7 @@ import pool from '@/lib/db/pool';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import discordLogger from '@/services/discordLogger.service';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import { locationTypes } from '@simpictures/shared';
 import { Area } from 'react-easy-crop';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
@@ -81,7 +78,9 @@ export async function uploadPicture(payload: UploadPicturePayload) {
   const user = await getSessionUser();
 
   if (!sessionUserIsActive(user)) {
-    return createErrorResponse('Not enough permissions for this action.');
+    return {
+      message: 'Not enough permissions for this action.',
+    } satisfies ApiResponse;
   }
 
   const { current, limit } = (
@@ -103,7 +102,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
   ).rows[0];
 
   if (current >= limit) {
-    return createErrorResponse('Submission limit exceeded');
+    return { message: 'Submission limit exceeded' } satisfies ApiResponse;
   }
 
   try {
@@ -257,7 +256,7 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         validation.error,
         allowedFields,
       );
-      return createErrorResponse(root, fieldErrors);
+      return { message: root, fieldErrors } satisfies ApiResponse;
     }
 
     // Generate presigned URL for S3 upload (also validates crop ratio and checks upload log limit)
@@ -269,9 +268,9 @@ export async function uploadPicture(payload: UploadPicturePayload) {
         imageType: 'picture',
       });
     } catch (err) {
-      return createErrorResponse(
-        err instanceof Error ? err.message : 'Error uploading picture',
-      );
+      return {
+        message: err instanceof Error ? err.message : 'Error uploading picture',
+      } satisfies ApiResponse;
     }
     const { uuid: imageUuid, presignedUrl, fields } = presignedUrlResult;
 
@@ -360,13 +359,15 @@ export async function uploadPicture(payload: UploadPicturePayload) {
       `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a [picture](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${queryResult.rows[0]['preview_uuid']})`,
     );
 
-    return createResponse({
-      previewUuid: queryResult.rows[0]['preview_uuid'] as string,
-      presignedUrl,
-      fields,
-    });
+    return {
+      data: {
+        previewUuid: queryResult.rows[0]['preview_uuid'] as string,
+        presignedUrl,
+        fields,
+      },
+    } satisfies ApiResponse;
   } catch (err: unknown) {
     console.log(err);
-    return createErrorResponse('Unexpected error occured.');
+    return { message: 'Unexpected error occured.' } satisfies ApiResponse;
   }
 }

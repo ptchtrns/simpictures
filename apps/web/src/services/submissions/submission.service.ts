@@ -8,10 +8,7 @@ import handleValidationError from '@/lib/utils/handleValidationError';
 import sendNotification from '@/services/notification.service';
 import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import { locationTypes } from '@simpictures/shared';
 import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 import { generatePictureUrl } from '@simpictures/shared';
@@ -60,7 +57,9 @@ export default async function submission(payload: SubmissionPayload) {
   const user = await getSessionUser();
 
   if (!sessionUserIsModerator(user)) {
-    return createErrorResponse('Unauthorized to perform this action');
+    return {
+      message: 'Unauthorized to perform this action',
+    } satisfies ApiResponse;
   }
 
   const {
@@ -90,10 +89,10 @@ export default async function submission(payload: SubmissionPayload) {
     )
   ).rows[0];
   if (!pictureObject) {
-    return createErrorResponse('Picture not found');
+    return { message: 'Picture not found' } satisfies ApiResponse;
   }
   if (pictureObject.moderation_status) {
-    return createErrorResponse('Decision already taken');
+    return { message: 'Decision already taken' } satisfies ApiResponse;
   }
   const authorObject = (
     await pool.query(`SELECT email, username FROM users WHERE id = $1`, [
@@ -230,7 +229,7 @@ export default async function submission(payload: SubmissionPayload) {
         validation.error,
         allowedFields,
       );
-      return createErrorResponse(root, fieldErrors);
+      return { message: root, fieldErrors } satisfies ApiResponse;
     }
 
     await pool.query(
@@ -285,7 +284,7 @@ export default async function submission(payload: SubmissionPayload) {
       );
     }
 
-    return createResponse();
+    return {} satisfies ApiResponse;
   }
 
   async function accept() {
@@ -389,7 +388,7 @@ export default async function submission(payload: SubmissionPayload) {
         validation.error,
         allowedFields,
       );
-      return createErrorResponse(root, fieldErrors);
+      return { message: root, fieldErrors } satisfies ApiResponse;
     }
 
     await pool.query(
@@ -443,7 +442,7 @@ export default async function submission(payload: SubmissionPayload) {
     });
     await sendDiscordMessage({ type: 'feed', pictureId: picture });
 
-    return createResponse();
+    return {} satisfies ApiResponse;
   }
 
   async function reject() {
@@ -473,7 +472,7 @@ export default async function submission(payload: SubmissionPayload) {
         rejectValidation.error,
         allowedFields,
       );
-      return createErrorResponse(root, fieldErrors);
+      return { message: root, fieldErrors } satisfies ApiResponse;
     }
 
     await pool.query(
@@ -487,12 +486,12 @@ export default async function submission(payload: SubmissionPayload) {
       status: 'rejected',
     });
 
-    return createResponse();
+    return {} satisfies ApiResponse;
   }
 
   if (action === 'accept') {
     const res = await accept();
-    if (!res.success) return res;
+    if (res.message != null || res.fieldErrors != null) return res;
     await discordLogger(
       'Picture accepted',
       `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) accepted [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${picture}) by [${authorObject.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject.username})`,
@@ -544,6 +543,6 @@ export default async function submission(payload: SubmissionPayload) {
   } else if (action === 'edit') {
     return await edit();
   } else {
-    return createErrorResponse('Incorrect action');
+    return { message: 'Incorrect action' } satisfies ApiResponse;
   }
 }

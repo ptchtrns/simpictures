@@ -6,10 +6,7 @@ import bcrypt from 'bcryptjs';
 import { get } from '@vercel/edge-config';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import {
   addEvent,
   hasTooManyAttempts,
@@ -24,15 +21,17 @@ export async function POST(request: NextRequest) {
       'sign_in_temporarily_disabled',
     )) as boolean;
     if (sign_in_temporarily_disabled) {
-      return NextResponse.json(createErrorResponse('Please try again later.'), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: 'Please try again later.' } satisfies ApiResponse,
+        { status: 400 },
+      );
     }
 
     if (await getSessionUser()) {
-      return NextResponse.json(createErrorResponse('Already signed in.'), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: 'Already signed in.' } satisfies ApiResponse,
+        { status: 400 },
+      );
     }
 
     const { username, password, platform } = await request.json();
@@ -59,7 +58,9 @@ export async function POST(request: NextRequest) {
         true,
       );
       return NextResponse.json(
-        createErrorResponse(`Too many login attempts. ${supportUuid}`),
+        {
+          message: `Too many login attempts. ${supportUuid}`,
+        } satisfies ApiResponse,
         { status: 429 },
       );
     }
@@ -92,9 +93,12 @@ export async function POST(request: NextRequest) {
         validation.error,
         allowedFields,
       );
-      return NextResponse.json(createErrorResponse(root, fieldErrors), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: root, fieldErrors } satisfies ApiResponse,
+        {
+          status: 400,
+        },
+      );
     }
 
     const user = (
@@ -114,9 +118,10 @@ export async function POST(request: NextRequest) {
         identifier: username,
         resultCode: 'user_not_found',
       });
-      return NextResponse.json(createErrorResponse('Incorrect credentials'), {
-        status: 401,
-      });
+      return NextResponse.json(
+        { message: 'Incorrect credentials' } satisfies ApiResponse,
+        { status: 401 },
+      );
     }
 
     const blockedWithUser = await hasTooManyAttempts({
@@ -142,7 +147,9 @@ export async function POST(request: NextRequest) {
         true,
       );
       return NextResponse.json(
-        createErrorResponse(`Too many login attempts. ${supportUuid}`),
+        {
+          message: `Too many login attempts. ${supportUuid}`,
+        } satisfies ApiResponse,
         { status: 429 },
       );
     }
@@ -159,10 +166,12 @@ export async function POST(request: NextRequest) {
         resultCode: 'banned',
       });
       return NextResponse.json(
-        createErrorResponse(undefined, {
-          username:
-            'You were banned. Contact support@simpictures.com for more info.',
-        }),
+        {
+          fieldErrors: {
+            username:
+              'You were banned. Contact support@simpictures.com for more info.',
+          },
+        } satisfies ApiResponse,
         { status: 403 },
       );
     }
@@ -180,9 +189,10 @@ export async function POST(request: NextRequest) {
         identifier: username,
         resultCode: 'invalid_password',
       });
-      return NextResponse.json(createErrorResponse('Incorrect credentials'), {
-        status: 401,
-      });
+      return NextResponse.json(
+        { message: 'Incorrect credentials' } satisfies ApiResponse,
+        { status: 401 },
+      );
     }
 
     await createNewSession(user.id, platform);
@@ -197,14 +207,12 @@ export async function POST(request: NextRequest) {
       resultCode: 'signed_in',
     });
 
-    return NextResponse.json({
-      ...createResponse(undefined),
-      redirectTo: `/member/${user.username}`,
-    });
+    return NextResponse.json({} satisfies ApiResponse);
   } catch (e) {
     console.log('Failed to sign in', e);
-    return NextResponse.json(createErrorResponse('Unexpected error.'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Unexpected error.' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }

@@ -5,10 +5,7 @@ import pool from '@/lib/db/pool';
 import setPassword from '@/services/auth/setPassword';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 
 const allowedFields = ['oldPassword', 'newPassword'] as const;
 
@@ -16,9 +13,10 @@ export async function POST(request: NextRequest) {
   const user = await getSessionUser();
 
   if (!user) {
-    return NextResponse.json(createErrorResponse('Unauthorized.'), {
-      status: 401,
-    });
+    return NextResponse.json(
+      { message: 'Unauthorized.' } satisfies ApiResponse,
+      { status: 401 },
+    );
   }
 
   const { oldPassword, newPassword } = await request.json();
@@ -32,15 +30,18 @@ export async function POST(request: NextRequest) {
 
     if (!passwordMatches) {
       return NextResponse.json(
-        createErrorResponse(undefined, { oldPassword: 'Incorrect password' }),
+        {
+          fieldErrors: { oldPassword: 'Incorrect password' },
+        } satisfies ApiResponse,
         { status: 400 },
       );
     }
   } catch (error) {
     console.log(error);
-    return NextResponse.json(createErrorResponse('Error comparing passwords'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Error comparing passwords' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 
   const Data = z.object({
@@ -60,9 +61,12 @@ export async function POST(request: NextRequest) {
       result.error,
       allowedFields,
     );
-    return NextResponse.json(createErrorResponse(root, fieldErrors), {
-      status: 400,
-    });
+    return NextResponse.json(
+      { message: root, fieldErrors } satisfies ApiResponse,
+      {
+        status: 400,
+      },
+    );
   }
 
   try {
@@ -70,14 +74,15 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.log(error);
     return NextResponse.json(
-      createErrorResponse(
-        'An unexpected error occurred during setting your new password',
-      ),
+      {
+        message:
+          'An unexpected error occurred during setting your new password',
+      } satisfies ApiResponse,
       { status: 500 },
     );
   }
 
-  return NextResponse.json(
-    createResponse(undefined, 'Password has been successfully changed'),
-  );
+  return NextResponse.json({
+    message: 'Password has been successfully changed',
+  } satisfies ApiResponse);
 }

@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  createErrorResponse,
-  createResponse,
-} from '@/lib/utils/createResponse';
+import { ApiResponse } from '@/app/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
@@ -24,24 +21,26 @@ export async function POST(
     const id = Number((await params).id);
 
     if (!id || isNaN(id)) {
-      return NextResponse.json(createErrorResponse('Invalid picture ID.'), {
-        status: 400,
-      });
+      return NextResponse.json(
+        { message: 'Invalid picture ID.' } satisfies ApiResponse,
+        { status: 400 },
+      );
     }
 
     const user = await getSessionUser();
 
     if (!user) {
-      return NextResponse.json(createErrorResponse('Unauthorized.'), {
-        status: 401,
-      });
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
+        { status: 401 },
+      );
     }
 
     const parsed = watermarkConfigSchema.safeParse(await req.json());
 
     if (!parsed.success) {
       return NextResponse.json(
-        createErrorResponse('Invalid watermark config.'),
+        { message: 'Invalid watermark config.' } satisfies ApiResponse,
         { status: 400 },
       );
     }
@@ -55,20 +54,22 @@ export async function POST(
     );
 
     if (picture.rows.length === 0) {
-      return NextResponse.json(createErrorResponse('Picture not found.'), {
-        status: 404,
-      });
+      return NextResponse.json(
+        { message: 'Picture not found.' } satisfies ApiResponse,
+        { status: 404 },
+      );
     }
 
     if (picture.rows[0].user_id !== user.id) {
-      return NextResponse.json(createErrorResponse('Forbidden.'), {
-        status: 403,
-      });
+      return NextResponse.json(
+        { message: 'Forbidden.' } satisfies ApiResponse,
+        { status: 403 },
+      );
     }
 
     if (picture.rows[0].watermark !== null) {
       return NextResponse.json(
-        createErrorResponse('Picture is already watermarked.'),
+        { message: 'Picture is already watermarked.' } satisfies ApiResponse,
         { status: 409 },
       );
     }
@@ -92,7 +93,7 @@ export async function POST(
         !process.env.AWS_SECRET_ACCESS_KEY
       ) {
         return NextResponse.json(
-          createErrorResponse('Service misconfigured.'),
+          { message: 'Service misconfigured.' } satisfies ApiResponse,
           { status: 503 },
         );
       }
@@ -123,13 +124,17 @@ export async function POST(
     }
 
     return NextResponse.json(
-      createResponse(null, 'Watermark applied successfully.'),
+      {
+        data: null,
+        message: 'Watermark applied successfully.',
+      } satisfies ApiResponse,
       { status: 200 },
     );
   } catch (error) {
     console.error('Error applying watermark:', error);
-    return NextResponse.json(createErrorResponse('Unexpected error.'), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { message: 'Unexpected error.' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
 }
