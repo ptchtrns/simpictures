@@ -18,9 +18,9 @@ const NotificationsForm = () => {
   useEffect(() => {
     const loadNotifications = async () => {
       try {
-        const data = await fetch('/api/v1/settings/notifications').then((r) =>
-          r.json(),
-        );
+        const data = await fetch('/api/v1/settings/notifications')
+          .then((r) => r.json())
+          .then((res) => res.data);
         setNotificationOptions(data as NotificationOptions);
       } catch (err) {
         setFormMessage(

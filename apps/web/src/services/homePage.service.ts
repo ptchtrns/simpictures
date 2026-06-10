@@ -5,7 +5,7 @@ import { where2flyExampleConditions } from '@/lib/constants/where2flyExampleCond
 import { cacheLife } from 'next/cache';
 import { fetchPictureList } from './pictures/getPictureList.service';
 import { fetchFullPictureData } from './pictures/getPictureData.service';
-import fetchBlogPosts from '../repositories/blog/fetchBlogPosts';
+import { getBlogPosts } from './blog/blog.service';
 
 // Functions to fetch data for home page in a combined request
 
@@ -80,14 +80,15 @@ export const fetchHighligtedPictures = async () => {
     null,
     false,
     'created_at',
+    null,
   );
 
   const highlighted = rows.slice(0, 8).map((i) => i.id);
 
-  return await fetchFullPictureData(highlighted);
+  return await fetchFullPictureData(highlighted, [], null);
 };
 
 export const fetchBlogPostsHomePage = async () => {
-  const posts = await fetchBlogPosts('');
+  const [, posts] = await getBlogPosts('');
   return posts;
 };

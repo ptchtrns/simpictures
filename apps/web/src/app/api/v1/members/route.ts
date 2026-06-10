@@ -1,28 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-import pool from '@/lib/db/pool';
+import { ApiResponse } from '@/app/types/response';
+import { searchMembers } from '@/services/members.service';
 
 export async function GET(req: NextRequest) {
   try {
     const searchParams = req.nextUrl.searchParams;
     const q = searchParams.get('q');
     const limit = Number(searchParams.get('limit')) || 10;
-    if (!q) return NextResponse.json([]);
-    const res = await pool.query(
-      `
-      SELECT username, pfp, pfp_preview_hash, pfp_storage_version, quick_bio, created_at
-      FROM users
-      WHERE username ILIKE '%' || $1 || '%' AND status <> 'banned'
-      ORDER BY username
-      LIMIT $2
-      `,
-      [q, limit],
-    );
-    return NextResponse.json(res.rows);
-  } catch (error) {
-    console.error('Error fetching comments:', error);
+
+    if (!q) {
+      return NextResponse.json({ data: [] } satisfies ApiResponse);
+    }
+
+    const [, rows] = await searchMembers(q, limit);
+
+    return NextResponse.json({ data: rows } satisfies ApiResponse);
+  } catch {
     return NextResponse.json(
-      { error: 'Error fetching comments' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

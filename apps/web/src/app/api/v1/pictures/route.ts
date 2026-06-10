@@ -30,7 +30,7 @@ const allowedFields = [
   'addons',
   'description',
   'license',
-] as const; // preserves string literal types
+] as const;
 
 export async function POST(req: NextRequest) {
   try {
@@ -82,8 +82,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ data } satisfies ApiResponse, { status: 201 });
-  } catch (error) {
-    console.error('Error uploading picture:', error);
+  } catch {
     return NextResponse.json(
       { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
@@ -95,26 +94,22 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
 
-    // Read query parameters
     const sortByRaw = searchParams.get('sort_by');
     const inverted = searchParams.get('inverted') === 'true';
     const rawCursor = searchParams.get('cursor');
 
-    // Validate sortBy
     if (!sortByRaw || !(sortByRaw in allowedSorts)) {
       return NextResponse.json(
         {
-          error: `Invalid sort_by. Allowed values: ${Object.keys(allowedSorts).join(', ')}`,
-        },
+          message: `Invalid sort_by. Allowed values: ${Object.keys(allowedSorts).join(', ')}`,
+        } satisfies ApiResponse,
         { status: 400 },
       );
     }
 
     const sortBy: SortBy = sortByRaw as SortBy;
 
-    // Parse cursor according to sortBy
     let cursor: number | null = null;
-
     if (rawCursor) {
       const parsed = parseInt(rawCursor, 10);
       if (isNaN(parsed)) {
@@ -133,11 +128,13 @@ export async function GET(req: NextRequest) {
       status: (searchParams.get('status') as PictureStatus) || 'published',
     };
 
+    const user = await getSessionUser();
     const { rows, nextCursor, hasMore } = await fetchPictureList(
       filter,
       cursor,
       inverted,
       sortBy,
+      user,
     );
 
     return NextResponse.json({
@@ -145,8 +142,7 @@ export async function GET(req: NextRequest) {
       cursor: nextCursor,
       more: hasMore,
     } satisfies ApiResponse);
-  } catch (error) {
-    console.error('Error fetching pictures:', error);
+  } catch {
     return NextResponse.json(
       { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },

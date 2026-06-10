@@ -1,27 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
-import pool from '@/lib/db/pool';
-import { getSessionUser } from '@/services/auth/getSessionUser';
 import { ApiResponse } from '@/app/types/response';
-import discordLogger from '@/services/discordLogger.service';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import { deleteComment } from '@/services/comments/comment.service';
 
 export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const { id } = await params;
-  const commentId = Number(id);
-
-  if (isNaN(commentId)) {
-    return NextResponse.json(
-      { message: 'Invalid comment ID' } satisfies ApiResponse,
-      { status: 400 },
-    );
-  }
-
   try {
+    const { id } = await params;
+    const commentId = Number(id);
+
+    if (isNaN(commentId)) {
+      return NextResponse.json(
+        { message: 'Invalid comment ID' } satisfies ApiResponse,
+        { status: 400 },
+      );
+    }
+
     const user = await getSessionUser();
 
-    if (!user || user.status === 'unverified' || user.status === 'banned') {
+    if (!sessionUserIsActive(user)) {
       return NextResponse.json(
         {
           message: 'Unauthorized to delete this comment',
@@ -30,39 +30,32 @@ export async function DELETE(
       );
     }
 
-    const commentRow = (
-      await pool.query(
-        `SELECT picture_id, (user_id = $1) AS can_delete FROM comments WHERE id = $2`,
-        [user.id, commentId],
-      )
-    ).rows[0];
+    const [error] = await deleteComment(commentId, user);
 
-    if (!commentRow?.can_delete) {
-      return NextResponse.json(
-        {
-          message: 'Unauthorized to delete this comment',
-        } satisfies ApiResponse,
-        { status: 403 },
-      );
+    if (error) {
+      switch (error.reason) {
+        case 'CommentNotFound':
+        case 'Forbidden':
+          return NextResponse.json(
+            {
+              message: 'Unauthorized to delete this comment',
+            } satisfies ApiResponse,
+            { status: 403 },
+          );
+        default:
+          return NextResponse.json(
+            { message: 'Unexpected error' } satisfies ApiResponse,
+            { status: 500 },
+          );
+      }
     }
-
-    await pool.query(
-      `UPDATE comments SET is_deleted = true, updated_at = null, content = '' WHERE id = $1`,
-      [commentId],
-    );
-
-    await discordLogger(
-      'Comment deleted',
-      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) deleted a comment on [picture](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${commentRow.picture_id})`,
-    );
 
     return NextResponse.json({
       message: 'Comment deleted',
     } satisfies ApiResponse);
-  } catch (e) {
-    console.log('Error deleting a comment: ', e);
+  } catch {
     return NextResponse.json(
-      { message: 'Error deleting a comment' } satisfies ApiResponse,
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

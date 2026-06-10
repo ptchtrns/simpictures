@@ -83,7 +83,9 @@ export default function MetadataPart() {
   const { data: flightsims = [] } = useQuery({
     queryKey: ['flightsims'],
     queryFn: async () => {
-      const data = await fetch('/api/v1/data/flightsims').then((r) => r.json());
+      const data = await fetch('/api/v1/data/flightsims')
+        .then((r) => r.json())
+        .then((res) => res.data);
       return data.map(
         ({ id: value, name: label }: { id: string; name: string }) => ({
           value,

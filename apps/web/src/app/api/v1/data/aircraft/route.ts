@@ -1,11 +1,12 @@
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
+import { ApiResponse } from '@/app/types/response';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import { searchAircraft } from '@/services/data/data.service';
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-
     const q = searchParams.get('q') ?? '';
     const flightsimId = Number(searchParams.get('flightsim_id'));
 
@@ -13,33 +14,24 @@ export async function GET(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { error: 'Not authenticated.' },
+        { message: 'Not authenticated.' } satisfies ApiResponse,
+        { status: 401 },
+      );
+    }
+
+    if (!sessionUserIsActive(user)) {
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
         { status: 403 },
       );
     }
 
-    if (user.status === 'banned' || user.status === 'unverified') {
-      return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
-    }
+    const [, aircraft] = await searchAircraft(q, flightsimId);
 
-    const aircraft = (
-      await pool.query(
-        `
-        SELECT a.id, a.name
-        FROM aircraft a
-        JOIN aircraft_flightsims_relations afr ON a.id = afr.aircraft_id
-        WHERE (name ILIKE '%' || $1 || '%' OR code ILIKE '%' || $1 || '%') AND afr.flightsim_id = $2
-        LIMIT 15
-        `,
-        [q, flightsimId],
-      )
-    ).rows;
-
-    return NextResponse.json(aircraft, { status: 200 });
-  } catch (error: unknown) {
-    console.error('Error fetching:', error);
+    return NextResponse.json({ data: aircraft } satisfies ApiResponse);
+  } catch {
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

@@ -1,13 +1,13 @@
 import 'server-only';
 
-import { getSessionUser } from '@/services/auth/getSessionUser';
 import { getFullPictureData } from '@/repositories/pictures/getPictureData';
+import type SessionUser from '@/types/SessionUser';
 
 export async function fetchFullPictureData(
   id: number[] = [],
   uuids: string[] = [],
+  user: SessionUser | null = null,
 ) {
-  const user = await getSessionUser();
   return getFullPictureData(
     id,
     uuids,

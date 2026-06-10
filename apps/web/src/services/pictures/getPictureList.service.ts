@@ -1,11 +1,11 @@
 import 'server-only';
 
-import { getSessionUser } from '@/services/auth/getSessionUser';
 import {
   getPictureList,
   PicturesFilter,
   SortBy,
 } from '@/repositories/pictures/getPictureList';
+import type SessionUser from '@/types/SessionUser';
 
 export { allowedSorts } from '@/repositories/pictures/getPictureList';
 export type {
@@ -19,8 +19,8 @@ export async function fetchPictureList(
   cursor: number | null,
   inverted: boolean,
   sortBy: SortBy,
+  user: SessionUser | null,
 ) {
-  const user = await getSessionUser();
   return getPictureList(
     filter,
     cursor,

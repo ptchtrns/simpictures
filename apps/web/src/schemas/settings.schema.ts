@@ -1,5 +1,26 @@
 import { z } from 'zod';
 
+const notificationOptionSettingSchema = z.enum([
+  'none',
+  'panel',
+  'email',
+  'all',
+]);
+
+export const notificationSettingsSchema = z.object({
+  submission_accepted: notificationOptionSettingSchema,
+  submission_rejected: notificationOptionSettingSchema,
+  picture_highlighted: notificationOptionSettingSchema,
+  comments: notificationOptionSettingSchema,
+  picture_likes: notificationOptionSettingSchema,
+  comment_likes: notificationOptionSettingSchema,
+  replies: notificationOptionSettingSchema,
+});
+
+export type NotificationSettingsPayload = z.infer<
+  typeof notificationSettingsSchema
+>;
+
 const cropSchema = z.object({
   width: z.number().positive(),
   height: z.number().positive(),
@@ -53,6 +74,12 @@ export const updateProfileSchema = z
       });
     }
   });
+
+export type UpdateProfilePayload = z.infer<typeof updateProfileSchema> & {
+  removePfp?: boolean;
+  bannerMode?: 'image' | 'color';
+  bannerColor?: string;
+};
 
 export const changePasswordSchema = z.object({
   oldPassword: z

@@ -1,21 +1,18 @@
 import 'server-only';
 
-import { getSessionUser } from '@/services/auth/getSessionUser';
 import pool from '@/lib/db/pool';
+import type SessionUser from '@/types/SessionUser';
 
-export default async function uploadLimit(): Promise<{
+export default async function uploadLimit(user: SessionUser | null): Promise<{
   current: number;
   limit: number;
   hasAcceptedPicture: boolean;
 }> {
-  const user = await getSessionUser();
-
   if (!user) return { current: 0, limit: 0, hasAcceptedPicture: false };
 
   const { current, limit, has_accepted_picture } = (
     await pool.query(
-      `
-      SELECT
+      `SELECT
         COUNT(p.id) AS current,
         u.submissions_limit AS limit,
         EXISTS (
@@ -27,8 +24,7 @@ export default async function uploadLimit(): Promise<{
         ON p.user_id = u.id
       AND p.moderation_status = 'queued'
       WHERE u.id = $1
-      GROUP BY u.submissions_limit, u.id;
-    `,
+      GROUP BY u.submissions_limit, u.id`,
       [user.id],
     )
   ).rows[0];

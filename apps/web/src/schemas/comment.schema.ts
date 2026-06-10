@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+export type CommentPayload = {
+  comment: string;
+  pictureId: number;
+  replyId?: number;
+  editId?: number;
+};
+
 export const commentSchema = z.object({
   comment: z
     .string()

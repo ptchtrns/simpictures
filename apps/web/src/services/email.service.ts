@@ -13,6 +13,7 @@ import replyTemplate from '@/lib/emailTemplates/reply.html';
 import pictureLikesTemplate from '@/lib/emailTemplates/pictureLikes.html';
 import commentLikeTemplate from '@/lib/emailTemplates/commentLike.html';
 
+import { getConfig } from '@/lib/config';
 import {
   ConfirmLinkEmailPayload,
   ResetLinkEmailPayload,
@@ -26,13 +27,15 @@ async function sendEmail(
   subject: string,
   htmlbody: string,
 ) {
-  if (!process.env.ZEPTOMAIL_URL || !process.env.ZEPTOMAIL_TOKEN) {
-    return console.log('No zeptomail token or url');
+  const [configError, config] = getConfig();
+  if (configError) {
+    console.error('Email service not configured');
+    return;
   }
 
   const client = new SendMailClient({
-    url: process.env.ZEPTOMAIL_URL,
-    token: process.env.ZEPTOMAIL_TOKEN,
+    url: config.ZEPTOMAIL_URL,
+    token: config.ZEPTOMAIL_TOKEN,
   });
 
   client

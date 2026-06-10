@@ -1,5 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 
+// TODO: Make this feature-agnostic
+
 type SelectOption = { value: string; label: string };
 type LoadOptionsCallback = (options: SelectOption[]) => void;
 
@@ -17,7 +19,9 @@ const queryKeys = {
 const fetchAirports = async (q: string): Promise<SelectOption[]> => {
   const data = await fetch(
     `/api/v1/data/airports?${new URLSearchParams({ q })}`,
-  ).then((r) => r.json());
+  )
+    .then((r) => r.json())
+    .then((res) => res.data);
   return data.map(
     (airport: { id: string; gps_code: string; name: string }) => ({
       value: airport.id,
@@ -33,9 +37,9 @@ const fetchAircraft = async (
   const params = new URLSearchParams({ q });
   if (flightsimId !== undefined)
     params.set('flightsim_id', String(flightsimId));
-  const data = await fetch(`/api/v1/data/aircraft?${params}`).then((r) =>
-    r.json(),
-  );
+  const data = await fetch(`/api/v1/data/aircraft?${params}`)
+    .then((r) => r.json())
+    .then((res) => res.data);
   return data.map(
     ({ id: value, name: label }: { id: string; name: string }) => ({
       value,
@@ -47,7 +51,9 @@ const fetchAircraft = async (
 const fetchAirlines = async (q: string): Promise<SelectOption[]> => {
   const data = await fetch(
     `/api/v1/data/airlines?${new URLSearchParams({ q })}`,
-  ).then((r) => r.json());
+  )
+    .then((r) => r.json())
+    .then((res) => res.data);
   return data.map(
     ({ id: value, name: label }: { id: string; name: string }) => ({
       value,
@@ -63,9 +69,9 @@ const fetchAddons = async (
   const params = new URLSearchParams({ q });
   if (flightsimId !== undefined)
     params.set('flightsim_id', String(flightsimId));
-  const data = await fetch(`/api/v1/data/addons?${params}`).then((r) =>
-    r.json(),
-  );
+  const data = await fetch(`/api/v1/data/addons?${params}`)
+    .then((r) => r.json())
+    .then((res) => res.data);
   return data.map(
     ({ id: value, name: label }: { id: string; name: string }) => ({
       value,

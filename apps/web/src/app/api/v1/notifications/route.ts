@@ -1,27 +1,25 @@
 import { NextResponse } from 'next/server';
-
-import pool from '@/lib/db/pool';
+import { ApiResponse } from '@/app/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
+import { getNotifications } from '@/services/notifications/notifications.service';
 
 export async function GET() {
   try {
     const user = await getSessionUser();
-    if (!user)
+
+    if (!user) {
       return NextResponse.json(
-        { error: 'Error fetching notifications' },
+        { message: 'Unauthorized.' } satisfies ApiResponse,
         { status: 401 },
       );
-    const res = (
-      await pool.query(
-        `SELECT * FROM notifications WHERE user_id = $1 ORDER BY created_at DESC`,
-        [user.id],
-      )
-    ).rows;
-    return NextResponse.json(res);
-  } catch (error) {
-    console.error('Error fetching notifications:', error);
+    }
+
+    const [, rows] = await getNotifications(user);
+
+    return NextResponse.json({ data: rows } satisfies ApiResponse);
+  } catch {
     return NextResponse.json(
-      { error: 'Error fetching notifications' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

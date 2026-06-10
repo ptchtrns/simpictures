@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { v4 as uuidv4 } from 'uuid';
-import { sendResetLinkEmail } from '@/services/email.service';
-import pool from '@/lib/db/pool';
-import handleValidationError from '@/lib/utils/handleValidationError';
 import { ApiResponse } from '@/app/types/response';
+import { sendResetLink } from '@/services/auth/sendResetLink.service';
+import handleValidationError from '@/lib/utils/handleValidationError';
+import { sendResetLinkSchema } from '@/schemas/auth.schema';
 import { addEvent } from '@/services/securityEvents.service';
 import { requestInfo } from '@/lib/utils/requestInfo';
-import { sendResetLinkSchema } from '@/schemas/auth.schema';
 
 const allowedFields = ['email'] as const;
 
@@ -23,72 +21,49 @@ export async function POST(request: NextRequest) {
       );
       return NextResponse.json(
         { message: root, fieldErrors } satisfies ApiResponse,
-        {
-          status: 400,
-        },
-      );
-    }
-
-    const user = (
-      await pool.query(
-        `SELECT id, username, password_change_at, status FROM users WHERE email = $1`,
-        [email],
-      )
-    ).rows[0];
-
-    if (!user) {
-      return NextResponse.json(
-        {
-          fieldErrors: { email: 'No user with such e-mail found' },
-        } satisfies ApiResponse,
         { status: 400 },
       );
     }
 
-    if (
-      (user.password_change_at &&
-        Date.now() - new Date(user.password_change_at).getTime() <
-          2 * 60 * 60 * 1000) ||
-      user.status === 'banned'
-    ) {
-      return NextResponse.json(
-        { message: 'Please try again later' } satisfies ApiResponse,
-        { status: 429 },
-      );
+    const [error, data] = await sendResetLink(email);
+
+    if (error) {
+      switch (error.reason) {
+        case 'UserNotFound':
+          return NextResponse.json(
+            {
+              fieldErrors: { email: 'No user with such e-mail found' },
+            } satisfies ApiResponse,
+            { status: 400 },
+          );
+        case 'RateLimited':
+          return NextResponse.json(
+            { message: 'Please try again later' } satisfies ApiResponse,
+            { status: 429 },
+          );
+        default:
+          return NextResponse.json(
+            { message: 'Unexpected error' } satisfies ApiResponse,
+            { status: 500 },
+          );
+      }
     }
 
-    const resetKey = uuidv4();
-
-    await sendResetLinkEmail({
-      recipientEmail: email,
-      recipientUsername: user.username,
-      resetKey,
-    });
-
-    await pool.query(
-      `UPDATE users SET password_change_key = $1, password_change_at = NOW() WHERE id = $2`,
-      [resetKey, user.id],
-    );
-
     const { ip, location } = requestInfo(request.headers);
-
     await addEvent({
       type: 'password_reset_request',
       successful: true,
       ip,
       location,
-      userId: user.id,
-      identifier: user.username,
+      userId: data!.userId,
+      identifier: data!.username,
       resultCode: 'sent',
     });
 
     return NextResponse.json({} satisfies ApiResponse);
-  } catch (error) {
-    console.log('Error setting a new password reset key: ', error);
+  } catch {
     return NextResponse.json(
-      {
-        message: 'Error setting a new password reset key',
-      } satisfies ApiResponse,
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

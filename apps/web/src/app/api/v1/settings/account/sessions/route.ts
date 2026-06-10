@@ -1,30 +1,28 @@
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
+import { ApiResponse } from '@/app/types/response';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import {
+  getSessions,
+  deleteSession,
+} from '@/services/settings/sessions.service';
 
 export async function GET() {
   try {
     const user = await getSessionUser();
-    if (!user)
-      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
 
-    const result = (
-      await pool.query(
-        `SELECT
-        public_uuid,
-        ip,
-        platform,
-        location,
-        (public_uuid = $2) AS is_current
-        FROM sessions WHERE user_id = $1`,
-        [user.id, user.public_session_uuid],
-      )
-    ).rows;
-    return NextResponse.json(result);
-  } catch (error) {
-    console.error('Error fetching sessions:', error);
+    if (!user) {
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
+        { status: 401 },
+      );
+    }
+
+    const [, rows] = await getSessions(user);
+
+    return NextResponse.json({ data: rows } satisfies ApiResponse);
+  } catch {
     return NextResponse.json(
-      { error: 'Error fetching sessions' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }
@@ -33,26 +31,39 @@ export async function GET() {
 export async function DELETE(request: NextRequest) {
   try {
     const user = await getSessionUser();
-    if (!user)
-      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+
+    if (!user) {
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
+        { status: 401 },
+      );
+    }
 
     const { public_uuid } = await request.json();
-    if (user.public_session_uuid === public_uuid)
-      return NextResponse.json(
-        { error: 'Cannot log out the current session.' },
-        { status: 403 },
-      );
 
-    await pool.query(
-      'DELETE FROM sessions WHERE public_uuid = $1 AND user_id = $2',
-      [public_uuid, user.id],
-    );
+    const [error] = await deleteSession(public_uuid, user);
+
+    if (error) {
+      switch (error.reason) {
+        case 'CurrentSession':
+          return NextResponse.json(
+            {
+              message: 'Cannot log out the current session.',
+            } satisfies ApiResponse,
+            { status: 403 },
+          );
+        default:
+          return NextResponse.json(
+            { message: 'Unexpected error' } satisfies ApiResponse,
+            { status: 500 },
+          );
+      }
+    }
 
     return new NextResponse(null, { status: 204 });
-  } catch (error) {
-    console.error('Error deleting session:', error);
+  } catch {
     return NextResponse.json(
-      { error: 'Error deleting session' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

@@ -1,45 +1,39 @@
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import pool from '@/lib/db/pool';
-import handleValidationError from '@/lib/utils/handleValidationError';
-import { ApiResponse } from '@/app/types/response';
-import { s3Delete } from '@/services/s3.service';
-import { sessionUserIsActive } from '@/lib/utils/authPredicates';
-import discordLogger from '@/services/discordLogger.service';
-import { requestPresignedUrl } from '@/services/presignedUrl.service';
 import { NextRequest, NextResponse } from 'next/server';
-import { UpdateProfilePayload } from '@/app/types/request';
+import { ApiResponse } from '@/app/types/response';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import handleValidationError from '@/lib/utils/handleValidationError';
 import { updateProfileSchema } from '@/schemas/settings.schema';
+import { updateProfile } from '@/services/settings/profile.service';
 
 const allowedFields = ['images', 'quickBio', 'bio', 'homeAirport'] as const;
 
 export async function POST(request: NextRequest) {
-  const user = await getSessionUser();
-
-  if (!sessionUserIsActive(user)) {
-    return NextResponse.json(
-      {
-        message: 'Not enough permissions for this action',
-      } satisfies ApiResponse,
-      { status: 403 },
-    );
-  }
-
-  const {
-    pfpCrop,
-    pfpMimeType,
-    removePfp,
-    bannerMode,
-    bannerCrop,
-    bannerColor,
-    bannerMimeType,
-    quickBio,
-    bio,
-    homeAirportId,
-  }: UpdateProfilePayload = await request.json();
-
-  let pfpPresignData, bannerPresignData;
-
   try {
+    const user = await getSessionUser();
+
+    if (!sessionUserIsActive(user)) {
+      return NextResponse.json(
+        {
+          message: 'Not enough permissions for this action',
+        } satisfies ApiResponse,
+        { status: 403 },
+      );
+    }
+
+    const {
+      pfpCrop,
+      pfpMimeType,
+      removePfp,
+      bannerMode,
+      bannerCrop,
+      bannerColor,
+      bannerMimeType,
+      quickBio,
+      bio,
+      homeAirportId,
+    } = await request.json();
+
     const validation = updateProfileSchema.safeParse({
       quickBio,
       bio,
@@ -57,124 +51,40 @@ export async function POST(request: NextRequest) {
       );
       return NextResponse.json(
         { message: root, fieldErrors } satisfies ApiResponse,
-        {
-          status: 400,
-        },
+        { status: 400 },
       );
     }
 
-    if (pfpCrop && pfpMimeType) {
-      const [presignErr, presign] = await requestPresignedUrl({
-        imageMimeType: pfpMimeType,
-        crop: pfpCrop,
-        imageType: 'avatar',
-        user,
-      });
-      if (presignErr)
-        return NextResponse.json(
-          {
-            message:
-              presignErr instanceof Error
-                ? presignErr.message
-                : 'Error uploading picture',
-          } satisfies ApiResponse,
-          { status: 400 },
-        );
-
-      console.log(
-        'An avatar is being uploaded. To invoke image optimization lambda function, you can use the following command:',
-        `pnpm -- --filter image-process invoke --key avatars/v2/${presign.uuid}.jpg`,
-      );
-
-      await s3Delete('simpictures-pfp', `${user.pfp}.jpg`);
-      await s3Delete('simpictures-processed', `avatars/v2/${user.pfp}.jpg`);
-      await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/full.jpg`);
-      await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/small.webp`);
-      await pool.query(
-        `UPDATE users SET pfp = null, pfp_preview_hash = null WHERE id = $1`,
-        [user.id],
-      );
-
-      await discordLogger(
-        'Profile picture updated',
-        `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile picture`,
-      );
-    }
-
-    if (removePfp) {
-      await s3Delete('simpictures-pfp', `${user.pfp}.jpg`);
-      await s3Delete('simpictures-processed', `avatars/v2/${user.pfp}.jpg`);
-      await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/full.jpg`);
-      await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/small.webp`);
-      await pool.query(
-        `UPDATE users SET pfp = null, pfp_preview_hash = null WHERE id = $1`,
-        [user.id],
-      );
-    }
-
-    if (bannerMode === 'image' && bannerCrop && bannerMimeType) {
-      const [presignErr, presignData] = await requestPresignedUrl({
-        imageMimeType: bannerMimeType,
-        crop: bannerCrop,
-        imageType: 'banner',
-        user,
-      });
-      if (presignErr)
-        return NextResponse.json(
-          {
-            message:
-              presignErr instanceof Error
-                ? presignErr.message
-                : 'Error uploading picture',
-          } satisfies ApiResponse,
-          { status: 400 },
-        );
-
-      console.log(
-        'A banner is being uploaded. To invoke image optimization lambda function, you can use the following command:',
-        `pnpm -- --filter image-process invoke --key banners/v2/${presignData.uuid}.jpg`,
-      );
-
-      await s3Delete('simpictures-banner', `${user.banner}.jpg`);
-      await s3Delete('simpictures-processed', `banners/v2/${user.banner}.jpg`);
-      await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/full.jpg`);
-      await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);
-      await pool.query(
-        `UPDATE users SET banner = $1, banner_preview_hash = null WHERE id = $2`,
-        [bannerColor, user.id],
-      );
-
-      await discordLogger(
-        'Profile banner updated',
-        `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile banner`,
-      );
-    } else if (bannerMode === 'color' && bannerColor !== user.banner) {
-      await s3Delete('simpictures-banner', `${user.banner}.jpg`);
-      await s3Delete('simpictures-processed', `banners/v2/${user.banner}.jpg`);
-      await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/full.jpg`);
-      await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);
-      await pool.query(
-        `UPDATE users SET banner = $1, banner_preview_hash = null WHERE id = $2`,
-        [bannerColor, user.id],
-      );
-    }
-
-    await pool.query(
-      `UPDATE users SET quick_bio = $1, bio = $2, home_airport_id = $3, last_modified = now() WHERE id = $4`,
-      [quickBio, bio, homeAirportId, user.id],
+    const [error, data] = await updateProfile(
+      {
+        ...validation.data,
+        removePfp,
+        bannerMode,
+        bannerColor,
+      },
+      user,
     );
 
-    await discordLogger(
-      'Profile updated',
-      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile`,
-    );
+    if (error) {
+      switch (error.reason) {
+        case 'PresignedUrl':
+          return NextResponse.json(
+            { message: 'Error uploading picture' } satisfies ApiResponse,
+            { status: 400 },
+          );
+        default:
+          return NextResponse.json(
+            { message: 'Unexpected error' } satisfies ApiResponse,
+            { status: 500 },
+          );
+      }
+    }
 
     return NextResponse.json({
-      data: { pfpPresignData, bannerPresignData },
+      data,
       message: 'Successfully updated profile',
     } satisfies ApiResponse);
-  } catch (err: unknown) {
-    console.log(err);
+  } catch {
     return NextResponse.json(
       { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },

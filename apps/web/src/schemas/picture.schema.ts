@@ -9,6 +9,8 @@ export const watermarkConfigSchema = z.object({
   variant: z.enum(['dark', 'white']),
 });
 
+export type WatermarkConfig = z.infer<typeof watermarkConfigSchema>;
+
 export const pictureUploadBaseSchema = z.object({
   flightsim: z.preprocess(
     (v) => (typeof v === 'string' ? Number(v) : v),
@@ -176,10 +178,24 @@ export const pictureUploadSchema = pictureUploadBaseSchema
 export type PictureUploadPayload = z.infer<typeof pictureUploadSchema>;
 
 const screenerExtension = {
-  picture: z.number().int().positive(),
-  aircraft: z.number().int().positive({ message: 'Aircraft is required' }),
-  airline: z.number().int().positive().optional(),
-  addons: z.array(z.number().int().positive()),
+  picture: z.preprocess(
+    (v) => (typeof v === 'string' ? Number(v) : v),
+    z.number().int().positive(),
+  ),
+  aircraft: z.preprocess(
+    (v) => (typeof v === 'string' ? Number(v) : v),
+    z.number().int().positive({ message: 'Aircraft is required' }),
+  ),
+  airline: z.preprocess(
+    (v) => (typeof v === 'string' ? Number(v) : v),
+    z.number().int().positive().optional(),
+  ),
+  addons: z.array(
+    z.preprocess(
+      (v) => (typeof v === 'string' ? Number(v) : v),
+      z.number().int().positive(),
+    ),
+  ),
   screenerNotes: z.string().max(800, {
     message: 'Screener notes must be 800 or less characters long',
   }),

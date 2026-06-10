@@ -6,10 +6,11 @@ import {
   fetchWhere2flyConditions,
 } from '@/services/homePage.service';
 import { NextResponse } from 'next/server';
+import { ApiResponse } from '@/app/types/response';
 
 export async function GET() {
-  try {
-    const [vatsim, ivao, where2Fly, posts, highlighted] = await Promise.all([
+  const [vatsim, ivao, where2Fly, posts, highlighted] =
+    await Promise.allSettled([
       fetchVatsimEvents(),
       fetchIvaoEvents(),
       fetchWhere2flyConditions(),
@@ -17,20 +18,14 @@ export async function GET() {
       fetchHighligtedPictures(),
     ]);
 
-    const data = {
-      vatsim,
-      ivao,
-      where_to_fly: where2Fly,
-      highlighted,
-      posts,
-    };
-
-    return NextResponse.json(data);
-  } catch (error) {
-    console.error('Error fetching home page data:', error);
-    return NextResponse.json(
-      { error: 'Error fetching home page data' },
-      { status: 500 },
-    );
-  }
+  return NextResponse.json({
+    data: {
+      vatsim: vatsim.status === 'fulfilled' ? vatsim.value : null,
+      ivao: ivao.status === 'fulfilled' ? ivao.value : null,
+      where_to_fly: where2Fly.status === 'fulfilled' ? where2Fly.value : null,
+      posts: posts.status === 'fulfilled' ? posts.value : null,
+      highlighted:
+        highlighted.status === 'fulfilled' ? highlighted.value : null,
+    },
+  } satisfies ApiResponse);
 }

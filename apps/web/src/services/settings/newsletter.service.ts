@@ -1,0 +1,54 @@
+import 'server-only';
+
+import { getConfig } from '@/lib/config';
+import { ok, err } from '@/lib/utils/result';
+import type SessionUser from '@/types/SessionUser';
+
+export async function getNewsletterStatus(user: SessionUser) {
+  const [configError, config] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
+  const response = await fetch(
+    `https://api.brevo.com/v3/contacts/${user.email}`,
+    {
+      headers: { 'api-key': config.SECRET_BREVO_API_KEY },
+    },
+  );
+
+  if (response.status === 404)
+    return err({ reason: 'ContactNotFound' as const });
+  if (!response.ok) return err({ reason: 'BrevoError' as const });
+
+  const brevoData = await response.json();
+  return ok({ blacklisted: brevoData.emailBlacklisted as boolean });
+}
+
+export async function subscribeNewsletter(user: SessionUser) {
+  const [configError, config] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
+  await fetch('https://api.brevo.com/v3/contacts', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'api-key': config.SECRET_BREVO_API_KEY,
+    },
+    body: JSON.stringify({ email: user.email, listIds: [2] }),
+  });
+
+  return ok(undefined);
+}
+
+export async function unsubscribeNewsletter(user: SessionUser) {
+  const [configError, config] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
+  const res = await fetch(`https://api.brevo.com/v3/contacts/${user.email}`, {
+    method: 'DELETE',
+    headers: { 'api-key': config.SECRET_BREVO_API_KEY },
+  });
+
+  console.log(res);
+
+  return ok(undefined);
+}

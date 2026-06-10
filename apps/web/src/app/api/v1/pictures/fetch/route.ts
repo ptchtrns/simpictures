@@ -1,37 +1,44 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ApiResponse } from '@/app/types/response';
 import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import { validate as isValidUUID } from 'uuid';
 
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-
   try {
+    const { searchParams } = new URL(req.url);
+
     const ids = searchParams.getAll('id').map(Number);
     const uuids = searchParams.getAll('preview_uuid');
 
     if (ids.some((id) => isNaN(id))) {
       return NextResponse.json(
-        { error: 'Invalid ID format. All IDs must be numbers.' },
+        {
+          message: 'Invalid ID format. All IDs must be numbers.',
+        } satisfies ApiResponse,
         { status: 400 },
       );
     }
 
     if (uuids.some((uuid) => !isValidUUID(uuid))) {
       return NextResponse.json(
-        { error: 'Invalid UUID format.' },
+        { message: 'Invalid UUID format.' } satisfies ApiResponse,
         { status: 400 },
       );
     }
 
-    const fullPictureObject = await fetchFullPictureData(ids, uuids);
+    const user = await getSessionUser();
+    const fullPictureObject = await fetchFullPictureData(ids, uuids, user);
 
     return fullPictureObject
       ? NextResponse.json(fullPictureObject)
-      : NextResponse.json({ error: 'Picture not found' }, { status: 404 });
-  } catch (error: unknown) {
-    console.error('Error fetching picture data:', error);
+      : NextResponse.json(
+          { message: 'Picture not found' } satisfies ApiResponse,
+          { status: 404 },
+        );
+  } catch {
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

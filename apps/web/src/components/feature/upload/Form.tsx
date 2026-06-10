@@ -38,9 +38,9 @@ export default function UploadForm() {
   const { data: uploadLimit } = useQuery({
     queryKey: ['upload-limit'],
     queryFn: async () => {
-      const data = await fetch('/api/v1/pictures/upload-limit').then((r) =>
-        r.json(),
-      );
+      const data = await fetch('/api/v1/pictures/upload-limit')
+        .then((r) => r.json())
+        .then((res) => res.data);
       return data as {
         current: number;
         limit: number;

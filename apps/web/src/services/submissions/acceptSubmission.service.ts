@@ -27,7 +27,6 @@ export default async function acceptSubmission(
     locationType,
     locationAirport,
     customLocation,
-    addons,
     description,
     screenerNotes,
   } = payload;

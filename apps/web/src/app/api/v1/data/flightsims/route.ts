@@ -1,45 +1,36 @@
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
+import { ApiResponse } from '@/app/types/response';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import { searchFlightsims } from '@/services/data/data.service';
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-
     const q = searchParams.get('q') ?? '';
 
     const user = await getSessionUser();
 
     if (!user) {
       return NextResponse.json(
-        { error: 'Not authenticated.' },
+        { message: 'Not authenticated.' } satisfies ApiResponse,
+        { status: 401 },
+      );
+    }
+
+    if (!sessionUserIsActive(user)) {
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
         { status: 403 },
       );
     }
 
-    if (user.status === 'banned' || user.status === 'unverified') {
-      return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
-    }
+    const [, flightsims] = await searchFlightsims(q);
 
-    const flightsims = (
-      await pool.query(
-        `SELECT
-        fs.id, fs.name, COUNT(p.id) AS picture_count
-        FROM flightsims fs
-        LEFT JOIN pictures p ON fs.id = p.flightsim_id
-        WHERE name ILIKE '%' || $1 || '%' OR short_name ILIKE '%' || $1 || '%'
-        GROUP BY fs.id, fs.name
-        ORDER BY picture_count DESC
-        LIMIT 15`,
-        [q],
-      )
-    ).rows;
-
-    return NextResponse.json(flightsims, { status: 200 });
-  } catch (error: unknown) {
-    console.error('Error fetching:', error);
+    return NextResponse.json({ data: flightsims } satisfies ApiResponse);
+  } catch {
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

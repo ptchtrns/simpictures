@@ -25,15 +25,15 @@ export interface pgUser {
   username: string;
   status: 'unverified' | 'banned' | 'normal' | 'moderator';
   banner: string;
-  banner_preview_hash: string;
+  banner_preview_hash: string | null;
   banner_storage_version: 1 | 2;
   quick_bio: string;
   bio: string;
   home_airport_id: number | null;
   home_airport_icao: string | null;
   home_airport_name: string | null;
-  pfp: string;
-  pfp_preview_hash: string;
+  pfp: string | null;
+  pfp_preview_hash: string | null;
   pfp_storage_version: 1 | 2;
   id_mdb?: string;
 }

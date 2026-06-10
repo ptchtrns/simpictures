@@ -274,7 +274,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     fetch(`/api/v1/data/airports?${new URLSearchParams({ q: inputValue })}`)
       .then((r) => r.json())
       .then((data) => {
-        const options = data.map(
+        const options = data.data.map(
           (airport: { id: string; gps_code: string; name: string }) => ({
             value: airport.id,
             label: `${airport.gps_code} - ${airport.name}`,

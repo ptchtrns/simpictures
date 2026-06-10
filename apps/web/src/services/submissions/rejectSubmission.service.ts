@@ -13,7 +13,7 @@ export default async function rejectSubmission(
   payload: RejectSubmissionPayload,
   user: SessionUser,
 ) {
-  const { picture, screenerNotes, rejectionReason } = payload;
+  const { picture, rejectionReason } = payload;
 
   const pictureObject = (
     await pool.query(

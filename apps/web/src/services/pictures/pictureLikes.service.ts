@@ -1,0 +1,148 @@
+import 'server-only';
+
+import pool from '@/lib/db/pool';
+import sendNotification from '@/services/notification.service';
+import { generatePictureUrl } from '@simpictures/shared';
+import { ok, err } from '@/lib/utils/result';
+import type SessionUser from '@/types/SessionUser';
+
+export async function getPictureLikes(pictureId: number) {
+  const picture = (
+    await pool.query(`SELECT image, user_id FROM pictures WHERE id = $1`, [
+      pictureId,
+    ])
+  ).rows[0];
+
+  if (!picture) return err({ reason: 'PictureNotFound' as const });
+
+  const likedUsers = (
+    await pool.query(
+      `SELECT users.id, users.username, users.pfp, users.pfp_preview_hash, users.pfp_storage_version
+       FROM picture_likes
+       JOIN users ON users.id = picture_likes.user_id
+       WHERE picture_likes.picture_id = $1
+       ORDER BY picture_likes.created_at DESC`,
+      [pictureId],
+    )
+  ).rows;
+
+  return ok(likedUsers);
+}
+
+export async function addPictureLike(pictureId: number, user: SessionUser) {
+  const picture = (
+    await pool.query(
+      `SELECT image, user_id, storage_version FROM pictures WHERE id = $1`,
+      [pictureId],
+    )
+  ).rows[0];
+
+  if (!picture) return err({ reason: 'PictureNotFound' as const });
+
+  const exists = (
+    await pool.query(
+      `SELECT EXISTS (
+        SELECT 1 FROM picture_likes WHERE picture_id = $1 AND user_id = $2
+      ) AS exists`,
+      [pictureId, user.id],
+    )
+  ).rows[0].exists;
+
+  if (!exists) {
+    await pool.query(
+      `INSERT INTO picture_likes (picture_id, user_id) VALUES ($1, $2)`,
+      [pictureId, user.id],
+    );
+  }
+
+  const currentCount = (
+    await pool.query(
+      `SELECT COUNT(*) FROM picture_likes WHERE picture_id = $1`,
+      [pictureId],
+    )
+  ).rows[0]['count'];
+
+  if (currentCount == 5) {
+    await sendNotification({
+      userId: picture.user_id,
+      codename: 'picture_like_5',
+      instance: pictureId,
+      data: {
+        panel: {
+          text: 'Your picture got 5 likes!',
+          link: `/picture/${pictureId}`,
+          imageUrl: generatePictureUrl(
+            picture.storage_version,
+            picture.image,
+            'full',
+          ),
+        },
+        email: {
+          imageUrl: generatePictureUrl(
+            picture.storage_version,
+            picture.image,
+            'small',
+          ),
+          pictureUrl: `https://simpictures.com/picture/${pictureId}`,
+          likesNumber: 5,
+        },
+      },
+    });
+  } else if (currentCount == 15) {
+    await sendNotification({
+      userId: picture.user_id,
+      codename: 'picture_like_15',
+      instance: pictureId,
+      data: {
+        panel: {
+          text: 'Your picture got 15 likes!',
+          link: `/picture/${pictureId}`,
+          imageUrl: generatePictureUrl(
+            picture.storage_version,
+            picture.image,
+            'full',
+          ),
+        },
+        email: {
+          imageUrl: generatePictureUrl(
+            picture.storage_version,
+            picture.image,
+            'small',
+          ),
+          pictureUrl: `https://simpictures.com/picture/${pictureId}`,
+          likesNumber: 15,
+        },
+      },
+    });
+  }
+
+  return ok(undefined);
+}
+
+export async function removePictureLike(pictureId: number, user: SessionUser) {
+  const picture = (
+    await pool.query(`SELECT image, user_id FROM pictures WHERE id = $1`, [
+      pictureId,
+    ])
+  ).rows[0];
+
+  if (!picture) return err({ reason: 'PictureNotFound' as const });
+
+  const exists = (
+    await pool.query(
+      `SELECT EXISTS (
+        SELECT 1 FROM picture_likes WHERE picture_id = $1 AND user_id = $2
+      ) AS exists`,
+      [pictureId, user.id],
+    )
+  ).rows[0].exists;
+
+  if (exists) {
+    await pool.query(
+      `DELETE FROM picture_likes WHERE picture_id = $1 AND user_id = $2`,
+      [pictureId, user.id],
+    );
+  }
+
+  return ok(undefined);
+}

@@ -1,18 +1,19 @@
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
+import { ApiResponse } from '@/app/types/response';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import { getAirline } from '@/services/data/data.service';
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const airlineId = Number((await params).id); // Extract the `id` from the body
+    const id = Number((await params).id);
 
-    // Validate the ID
-    if (!airlineId || typeof airlineId !== 'number') {
+    if (!id || isNaN(id)) {
       return NextResponse.json(
-        { error: 'Invalid ID format. ID must be a number.' },
+        { message: 'Invalid ID.' } satisfies ApiResponse,
         { status: 400 },
       );
     }
@@ -21,27 +22,31 @@ export async function GET(
 
     if (!user) {
       return NextResponse.json(
-        { error: 'Not authenticated.' },
+        { message: 'Not authenticated.' } satisfies ApiResponse,
+        { status: 401 },
+      );
+    }
+
+    if (!sessionUserIsActive(user)) {
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
         { status: 403 },
       );
     }
 
-    if (user.status === 'banned' || user.status === 'unverified') {
-      return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
+    const [error, data] = await getAirline(id);
+
+    if (error) {
+      return NextResponse.json(
+        { message: 'Airline not found.' } satisfies ApiResponse,
+        { status: 404 },
+      );
     }
 
-    const airline = (
-      await pool.query(
-        `SELECT id, name, icao, iata, callsign FROM airlines WHERE id = $1`,
-        [airlineId],
-      )
-    ).rows[0];
-
-    return NextResponse.json(airline, { status: 200 });
-  } catch (error: unknown) {
-    console.error('Error fetching:', error);
+    return NextResponse.json({ data } satisfies ApiResponse);
+  } catch {
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

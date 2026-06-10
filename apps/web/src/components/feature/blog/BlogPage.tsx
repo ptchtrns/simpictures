@@ -12,7 +12,9 @@ const BlogPost = () => {
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const fetchArticles = async () => {
-      const data = await fetch('/api/v1/blog').then((r) => r.json());
+      const data = await fetch('/api/v1/blog')
+        .then((r) => r.json())
+        .then((res) => res.data);
       setArticles(data);
       setLoading(false);
     };

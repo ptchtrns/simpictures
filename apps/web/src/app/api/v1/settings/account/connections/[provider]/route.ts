@@ -1,7 +1,7 @@
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
-import { sendDiscordMessage } from '@/services/discordSqs.service';
+import { ApiResponse } from '@/app/types/response';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { deleteConnection } from '@/services/settings/connections.service';
 
 export async function DELETE(
   _req: NextRequest,
@@ -9,28 +9,22 @@ export async function DELETE(
 ) {
   try {
     const user = await getSessionUser();
-    if (!user)
-      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+
+    if (!user) {
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
+        { status: 401 },
+      );
+    }
 
     const { provider } = await params;
 
-    const existing = await pool.query<{ provider_user_id: string }>(
-      'DELETE FROM user_connections WHERE user_id = $1 AND provider = $2 RETURNING provider_user_id::text',
-      [user.id, provider],
-    );
-
-    if (provider === 'discord' && existing.rows[0]?.provider_user_id) {
-      await sendDiscordMessage({
-        type: 'discord_disconnect',
-        discordUserId: existing.rows[0].provider_user_id,
-      });
-    }
+    await deleteConnection(provider, user);
 
     return new NextResponse(null, { status: 204 });
-  } catch (error) {
-    console.error('Error disconnecting provider:', error);
+  } catch {
     return NextResponse.json(
-      { error: 'Error disconnecting provider.' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

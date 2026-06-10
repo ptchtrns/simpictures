@@ -54,7 +54,9 @@ const HomePage = () => {
   useEffect(() => {
     const fetchStuff = async () => {
       try {
-        const data = await fetch('/api/v1/home').then((r) => r.json());
+        const data = await fetch('/api/v1/home')
+          .then((r) => r.json())
+          .then((res) => res.data);
         setIvaoEvents(data.ivao);
         setVatsimEvents(data.vatsim);
         setWhereToFly(data.where_to_fly);

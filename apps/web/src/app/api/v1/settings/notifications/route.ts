@@ -1,22 +1,29 @@
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
+import { ApiResponse } from '@/app/types/response';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { notificationSettingsSchema } from '@/schemas/settings.schema';
+import {
+  getNotificationSettings,
+  updateNotificationSettings,
+} from '@/services/settings/notificationSettings.service';
 
 export async function GET() {
   try {
     const user = await getSessionUser();
-    if (!user)
-      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
-    const result = (
-      await pool.query(`SELECT notification_options FROM users WHERE id = $1`, [
-        user.id,
-      ])
-    ).rows[0].notification_options;
-    return NextResponse.json(result);
-  } catch (error) {
-    console.error('Error fetching notifications:', error);
+
+    if (!user) {
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
+        { status: 401 },
+      );
+    }
+
+    const [, result] = await getNotificationSettings(user);
+
+    return NextResponse.json({ data: result } satisfies ApiResponse);
+  } catch {
     return NextResponse.json(
-      { error: 'Error fetching notifications' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }
@@ -25,36 +32,30 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const user = await getSessionUser();
-    if (!user)
-      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+
+    if (!user) {
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
+        { status: 401 },
+      );
+    }
+
     const body = await request.json();
-    const submissionAccepted = body.submission_accepted;
-    const submissionRejected = body.submission_rejected;
-    const pictureHighlighted = body.picture_highlighted;
-    const comments = body.comments;
-    const pictureLikes = body.picture_likes;
-    const commentLikes = body.comment_likes;
-    const replies = body.replies;
-    const optionsObject = {
-      submission_accepted: submissionAccepted,
-      submission_rejected: submissionRejected,
-      picture_highlighted: pictureHighlighted,
-      comments: comments,
-      picture_likes: pictureLikes,
-      comment_likes: commentLikes,
-      replies: replies,
-    };
-    await pool.query(
-      `UPDATE users SET notification_options = $1 WHERE id = $2`,
-      [JSON.stringify(optionsObject), user.id],
-    );
-    return new NextResponse(null, {
-      status: 204,
-    });
-  } catch (error) {
-    console.error('Error updating notifications:', error);
+    const validation = notificationSettingsSchema.safeParse(body);
+
+    if (!validation.success) {
+      return NextResponse.json(
+        { message: 'Invalid notification settings.' } satisfies ApiResponse,
+        { status: 400 },
+      );
+    }
+
+    await updateNotificationSettings(validation.data, user);
+
+    return new NextResponse(null, { status: 204 });
+  } catch {
     return NextResponse.json(
-      { error: 'Error updating notifications' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

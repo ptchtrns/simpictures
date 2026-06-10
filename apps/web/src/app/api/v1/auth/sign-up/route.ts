@@ -1,20 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
+import { ApiResponse } from '@/app/types/response';
 import { createNewSession } from '@/services/auth/createNewSession';
 import { sendConfirmEmailLink } from '@/services/email.service';
-import pool from '@/lib/db/pool';
 import setPassword from '@/services/auth/setPassword';
-import { get } from '@vercel/edge-config';
+import {
+  checkSignUpEligibility,
+  createUser,
+} from '@/services/auth/signUp.service';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import discordLogger from '@/services/discordLogger.service';
 import { requestInfo } from '@/lib/utils/requestInfo';
-import { ApiResponse } from '@/app/types/response';
 import { signUpSchema } from '@/schemas/auth.schema';
 import {
   addEvent,
   hasTooManyAttempts,
 } from '@/services/securityEvents.service';
+import { get } from '@vercel/edge-config';
 
 const allowedFields = [
   'username',
@@ -25,17 +28,17 @@ const allowedFields = [
 ] as const;
 
 export async function POST(request: NextRequest) {
-  const sign_up_temporarily_disabled = (await get(
-    'sign_up_temporarily_disabled',
-  )) as boolean;
-  if (sign_up_temporarily_disabled) {
-    return NextResponse.json(
-      { message: 'Please try again later.' } satisfies ApiResponse,
-      { status: 400 },
-    );
-  }
-
   try {
+    const sign_up_temporarily_disabled = (await get(
+      'sign_up_temporarily_disabled',
+    )) as boolean;
+    if (sign_up_temporarily_disabled) {
+      return NextResponse.json(
+        { message: 'Please try again later.' } satisfies ApiResponse,
+        { status: 400 },
+      );
+    }
+
     if (await getSessionUser()) {
       return NextResponse.json(
         { message: 'You are already signed in' } satisfies ApiResponse,
@@ -101,112 +104,57 @@ export async function POST(request: NextRequest) {
       );
       return NextResponse.json(
         { message: root, fieldErrors } satisfies ApiResponse,
-        {
-          status: 400,
-        },
-      );
-    }
-
-    const usernameBan = (
-      await pool.query(
-        `SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'username' AND LOWER(value) = LOWER($1)) AS exists`,
-        [username],
-      )
-    ).rows[0]['exists'];
-
-    if (usernameBan) {
-      await addEvent({
-        type: 'sign_up',
-        successful: false,
-        ip,
-        location,
-        platform,
-        identifier: username,
-        resultCode: 'invalid_username',
-      });
-      return NextResponse.json(
-        {
-          fieldErrors: { username: 'This username is unavailable' },
-        } satisfies ApiResponse,
         { status: 400 },
       );
     }
 
-    const emailBan = (
-      await pool.query(
-        `SELECT EXISTS (SELECT 1 FROM blocklist WHERE type = 'email' AND LOWER(value) = LOWER($1)) AS exists`,
-        [lowerCaseEmail],
-      )
-    ).rows[0]['exists'];
+    const [eligibilityError] = await checkSignUpEligibility(
+      username,
+      lowerCaseEmail,
+    );
 
-    if (emailBan) {
-      await addEvent({
-        type: 'sign_up',
-        successful: false,
-        ip,
-        location,
-        platform,
-        identifier: username,
-        resultCode: 'invalid_email',
-      });
-      return NextResponse.json(
-        {
-          fieldErrors: { email: 'This e-mail is unavailable' },
-        } satisfies ApiResponse,
-        { status: 400 },
-      );
-    }
-
-    const userUsername = (
-      await pool.query(
-        `SELECT EXISTS (SELECT 1 FROM users WHERE username = $1) AS exists, id FROM users WHERE username = $1`,
-        [username],
-      )
-    ).rows[0]['exists'];
-
-    if (userUsername) {
-      await addEvent({
-        type: 'sign_up',
-        successful: false,
-        userId: userUsername.id,
-        ip,
-        location,
-        platform,
-        identifier: username,
-        resultCode: 'invalid_username',
-      });
-      return NextResponse.json(
-        {
-          fieldErrors: { username: 'This username is unavailable' },
-        } satisfies ApiResponse,
-        { status: 400 },
-      );
-    }
-
-    const userEmail = (
-      await pool.query(
-        `SELECT EXISTS (SELECT 1 FROM users WHERE email = $1) AS exists, id FROM users WHERE email = $1`,
-        [lowerCaseEmail],
-      )
-    ).rows[0]['exists'];
-
-    if (userEmail) {
-      await addEvent({
-        type: 'sign_up',
-        successful: false,
-        userId: userEmail.id,
-        ip,
-        location,
-        platform,
-        identifier: username,
-        resultCode: 'invalid_email',
-      });
-      return NextResponse.json(
-        {
-          fieldErrors: { email: 'This e-mail is unavailable' },
-        } satisfies ApiResponse,
-        { status: 400 },
-      );
+    if (eligibilityError) {
+      switch (eligibilityError.reason) {
+        case 'UsernameBanned':
+        case 'UsernameUnavailable':
+          await addEvent({
+            type: 'sign_up',
+            successful: false,
+            ip,
+            location,
+            platform,
+            identifier: username,
+            resultCode: 'invalid_username',
+          });
+          return NextResponse.json(
+            {
+              fieldErrors: { username: 'This username is unavailable' },
+            } satisfies ApiResponse,
+            { status: 400 },
+          );
+        case 'EmailBanned':
+        case 'EmailUnavailable':
+          await addEvent({
+            type: 'sign_up',
+            successful: false,
+            ip,
+            location,
+            platform,
+            identifier: username,
+            resultCode: 'invalid_email',
+          });
+          return NextResponse.json(
+            {
+              fieldErrors: { email: 'This e-mail is unavailable' },
+            } satisfies ApiResponse,
+            { status: 400 },
+          );
+        default:
+          return NextResponse.json(
+            { message: 'Unexpected error.' } satisfies ApiResponse,
+            { status: 500 },
+          );
+      }
     }
 
     const emailKey = uuidv4();
@@ -217,40 +165,16 @@ export async function POST(request: NextRequest) {
       recipientUsername: username,
     });
 
-    const newUser = (
-      await pool.query(
-        `
-        INSERT INTO users (
-          username, email, password, email_verify_key, password_change_key,
-          password_change_at, quick_bio, bio, newsletter, home_airport_id,
-          pfp, pfp_preview_hash, banner, banner_preview_hash, status, agree
-        ) VALUES (
-          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16
-        ) RETURNING id;
-      `,
-        [
-          username,
-          lowerCaseEmail,
-          '',
-          emailKey,
-          null,
-          null,
-          '',
-          '',
-          newsletter,
-          null,
-          null,
-          null,
-          '#ffffff',
-          null,
-          'unverified',
-          agree,
-        ],
-      )
-    ).rows[0];
+    const [, newUser] = await createUser(
+      username,
+      lowerCaseEmail,
+      emailKey,
+      newsletter,
+      agree,
+    );
 
-    await setPassword(newUser.id, password);
-    await createNewSession(newUser.id, platform);
+    await setPassword(newUser!.id, password);
+    await createNewSession(newUser!.id, platform);
 
     await addEvent({
       type: 'sign_up',
@@ -268,8 +192,7 @@ export async function POST(request: NextRequest) {
     );
 
     return NextResponse.json({} satisfies ApiResponse);
-  } catch (e) {
-    console.log(e);
+  } catch {
     return NextResponse.json(
       { message: 'Unexpected error.' } satisfies ApiResponse,
       { status: 500 },

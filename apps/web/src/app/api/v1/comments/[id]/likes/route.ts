@@ -1,17 +1,17 @@
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/app/types/response';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import { getCommentLikes } from '@/services/comments/comment.service';
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const commentId = Number((await params).id);
 
-    if (!commentId || typeof commentId !== 'number') {
+    if (!commentId || isNaN(commentId)) {
       return NextResponse.json(
         { message: 'Invalid ID.' } satisfies ApiResponse,
         { status: 400 },
@@ -34,42 +34,27 @@ export async function GET(
       );
     }
 
-    const commentExists = (
-      await pool.query(
-        `SELECT EXISTS (SELECT 1 FROM comments WHERE id = $1 AND is_deleted = false) AS exists`,
-        [commentId],
-      )
-    ).rows[0].exists;
+    const [error, data] = await getCommentLikes(commentId);
 
-    if (!commentExists) {
-      return NextResponse.json(
-        { message: 'No such comment.' } satisfies ApiResponse,
-        { status: 404 },
-      );
+    if (error) {
+      switch (error.reason) {
+        case 'CommentNotFound':
+          return NextResponse.json(
+            { message: 'No such comment.' } satisfies ApiResponse,
+            { status: 404 },
+          );
+        default:
+          return NextResponse.json(
+            { message: 'Unexpected error' } satisfies ApiResponse,
+            { status: 500 },
+          );
+      }
     }
 
-    const likedUsers = (
-      await pool.query(
-        `
-        SELECT users.id,
-          users.username,
-          users.pfp,
-          users.pfp_preview_hash,
-          users.pfp_storage_version
-        FROM comment_likes
-        JOIN users ON users.id = comment_likes.user_id
-        WHERE comment_likes.comment_id = $1
-        ORDER BY comment_likes.created_at DESC;
-        `,
-        [commentId],
-      )
-    ).rows;
-
-    return NextResponse.json({ data: likedUsers } satisfies ApiResponse);
-  } catch (error: unknown) {
-    console.error('Unexpected error:', error);
+    return NextResponse.json({ data } satisfies ApiResponse);
+  } catch {
     return NextResponse.json(
-      { message: 'Internal Server Error' } satisfies ApiResponse,
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

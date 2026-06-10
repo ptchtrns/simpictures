@@ -1,11 +1,12 @@
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
+import { ApiResponse } from '@/app/types/response';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import { searchAddons } from '@/services/data/data.service';
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-
     const q = searchParams.get('q') ?? '';
     const flightsimId = Number(searchParams.get('flightsim_id'));
 
@@ -13,36 +14,24 @@ export async function GET(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { error: 'Not authenticated.' },
+        { message: 'Not authenticated.' } satisfies ApiResponse,
+        { status: 401 },
+      );
+    }
+
+    if (!sessionUserIsActive(user)) {
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
         { status: 403 },
       );
     }
 
-    if (user.status === 'banned' || user.status === 'unverified') {
-      return NextResponse.json({ error: 'Unauthorized.' }, { status: 403 });
-    }
+    const [, addons] = await searchAddons(q, flightsimId);
 
-    const addons = (
-      await pool.query(
-        `
-      SELECT a.id, a.name
-      FROM addons a
-      JOIN addons_flightsims_relations afr ON a.id = afr.addon_id
-      LEFT JOIN addons_airports_relations aar ON a.id = aar.addon_id
-      LEFT JOIN airports ap ON aar.airport_id = ap.id
-      WHERE (a.name ILIKE '%' || $1 || '%' OR ap.gps_code ILIKE '%' || $1 || '%') AND afr.flightsim_id = $2
-      GROUP BY a.id, a.name
-      LIMIT 15
-      `,
-        [q, flightsimId],
-      )
-    ).rows;
-
-    return NextResponse.json(addons, { status: 200 });
-  } catch (error: unknown) {
-    console.error('Error fetching:', error);
+    return NextResponse.json({ data: addons } satisfies ApiResponse);
+  } catch {
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

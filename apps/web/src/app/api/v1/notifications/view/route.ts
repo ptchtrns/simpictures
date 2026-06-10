@@ -1,38 +1,36 @@
 import { NextResponse } from 'next/server';
+import { ApiResponse } from '@/app/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import pool from '@/lib/db/pool';
+import { viewNotificationsSchema } from '@/schemas/notification.schema';
+import { markNotificationsViewed } from '@/services/notifications/notifications.service';
 
 export async function POST(req: Request) {
   try {
     let id: number | null = null;
 
-    // Try to parse JSON body if it exists
     try {
       const body = await req.json();
-      id = body?.id ?? null;
+      const validation = viewNotificationsSchema.safeParse(body);
+      id = validation.success ? (validation.data.id ?? null) : null;
     } catch {
-      // No body → default to null (mark all notifications)
       id = null;
     }
 
     const user = await getSessionUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
+        { status: 401 },
+      );
     }
 
-    await pool.query(
-      `UPDATE notifications
-       SET seen = NOW()
-       WHERE (id = $1 OR $1 IS NULL) AND user_id = $2`,
-      [id, user.id],
-    );
+    await markNotificationsViewed(user, id);
 
-    return NextResponse.json({ status: 204 });
-  } catch (err) {
-    console.error('Error marking notifications as read:', err);
+    return NextResponse.json({} satisfies ApiResponse);
+  } catch {
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

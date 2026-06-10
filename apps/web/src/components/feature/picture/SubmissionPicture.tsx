@@ -93,7 +93,7 @@ export default function SubmissionPictureCard({
     clearErrors,
     control,
     reset,
-    formState: { errors, isSubmitSuccessful, isSubmitting, isValid },
+    formState: { errors, isSubmitSuccessful, isSubmitting },
   } = useForm<SubmissionFormInputs>({ mode: 'onChange' });
 
   const queryClient = useQueryClient();
@@ -818,7 +818,7 @@ export default function SubmissionPictureCard({
                   placeholder="Notes"
                   rows={3}
                   id="notes"
-                  name="screenerNotes"
+                  {...register('screenerNotes')}
                   maxLength={1000}
                   message={errors.screenerNotes?.message}
                   defaultValue={data.notes}

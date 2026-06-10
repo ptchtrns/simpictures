@@ -26,7 +26,9 @@ const Sessions = () => {
   const { data: sessions = [], isLoading } = useQuery<Session[]>({
     queryKey: ['sessions'],
     queryFn: async () => {
-      return fetch('/api/v1/settings/account/sessions').then((r) => r.json());
+      return fetch('/api/v1/settings/account/sessions')
+        .then((r) => r.json())
+        .then((res) => res.data);
     },
   });
 

@@ -24,13 +24,17 @@ const NotificationWrapper = ({ children }: { children: ReactNode }) => {
     Notification[]
   >({
     queryKey: ['notifications'],
-    queryFn: () => fetch('/api/v1/notifications').then((r) => r.json()),
+    queryFn: () =>
+      fetch('/api/v1/notifications')
+        .then((r) => r.json())
+        .then((res) => res.data),
     enabled: !!user,
     refetchInterval: 15000,
     staleTime: 15000,
   });
 
   const notificationCount = useMemo(() => {
+    console.log(notifications);
     return notifications
       ? notifications.filter(
           (notification: Notification) => notification.seen === null,

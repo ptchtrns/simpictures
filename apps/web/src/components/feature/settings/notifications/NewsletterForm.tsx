@@ -17,6 +17,7 @@ const NewsletterForm = () => {
     const loadNewsletter = async () => {
       const res = await fetch('/api/v1/settings/newsletter')
         .then((r) => r.json())
+        .then((res) => res.data)
         .catch(() => null);
 
       if (res && !res.blacklisted) setNewsletter(true);

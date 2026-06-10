@@ -1,21 +1,19 @@
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import sendNotification from '@/services/notification.service';
-import pool from '@/lib/db/pool';
 import { NextRequest, NextResponse } from 'next/server';
+import { ApiResponse } from '@/app/types/response';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
-import { generatePictureUrl } from '@simpictures/shared';
+import { toggleCommentLike } from '@/services/comments/comment.service';
 
 export async function POST(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const commentId = Number((await params).id); // Extract the `id` from the body
+    const commentId = Number((await params).id);
 
-    // Validate the ID
-    if (!commentId || typeof commentId !== 'number') {
+    if (!commentId || isNaN(commentId)) {
       return NextResponse.json(
-        { error: 'Invalid ID format. ID must be a number.' },
+        { message: 'Invalid ID.' } satisfies ApiResponse,
         { status: 400 },
       );
     }
@@ -23,120 +21,40 @@ export async function POST(
     const user = await getSessionUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+      return NextResponse.json(
+        { message: 'Unauthorized.' } satisfies ApiResponse,
+        { status: 401 },
+      );
     }
 
     if (!sessionUserIsActive(user)) {
-      return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
+      return NextResponse.json(
+        { message: 'Forbidden.' } satisfies ApiResponse,
+        { status: 403 },
+      );
     }
 
-    let action: 'removed' | 'added' | null = null;
+    const [error, action] = await toggleCommentLike(commentId, user);
 
-    const commentExists = (
-      await pool.query(
-        `
-        SELECT EXISTS (
-            SELECT 1
-            FROM comments
-            WHERE id = $1 AND is_deleted = false
-        ) AS exists;
-        `,
-        [commentId],
-      )
-    ).rows[0].exists;
-
-    if (!commentExists) {
-      return NextResponse.json({ error: 'No such comment.' }, { status: 404 });
-    }
-
-    const comment = (
-      await pool.query(
-        `SELECT c.user_id, c.picture_id, c.content, u.username, u.pfp
-         FROM comments c JOIN users u ON c.user_id = u.id WHERE c.id = $1`,
-        [commentId],
-      )
-    ).rows[0];
-    const picture = (
-      await pool.query(
-        `SELECT image, storage_version FROM pictures WHERE id = $1`,
-        [comment.picture_id],
-      )
-    ).rows[0];
-
-    const likeExists = (
-      await pool.query(
-        `
-      SELECT EXISTS (
-            SELECT 1
-            FROM comment_likes
-            WHERE comment_id = $1 AND user_id = $2
-      ) AS exists;
-    `,
-        [commentId, user.id],
-      )
-    ).rows[0].exists;
-
-    if (likeExists) {
-      await pool.query(
-        `DELETE FROM comment_likes WHERE comment_id = $1 AND user_id = $2`,
-        [commentId, user.id],
-      );
-      action = 'removed';
-    } else {
-      await pool.query(
-        `INSERT INTO comment_likes (comment_id, user_id) VALUES ($1, $2)`,
-        [commentId, user.id],
-      );
-
-      const currentCount = (
-        await pool.query(
-          `
-        SELECT COUNT(*)
-        FROM comment_likes
-        WHERE comment_id = $1
-      `,
-          [commentId],
-        )
-      ).rows[0]['count'];
-
-      if (currentCount == 1) {
-        // Notification will only be sent once
-        await sendNotification({
-          userId: comment.user_id,
-          codename: 'comment_like',
-          instance: commentId,
-          data: {
-            panel: {
-              text: 'Someone liked your comment!',
-              link: `/picture/${comment.picture_id}`,
-              imageUrl: generatePictureUrl(
-                picture.storage_version,
-                picture.image,
-                'full',
-              ),
-            },
-            email: {
-              imageUrl: generatePictureUrl(
-                picture.storage_version,
-                picture.image,
-                'small',
-              ),
-              pictureUrl: `https://simpictures.com/picture/${comment.picture_id}`,
-              commentAuthorUsername: comment.username,
-              commentAuthorPfpUrl: comment.pfp,
-              commentContent: comment.content,
-            },
-          },
-        });
+    if (error) {
+      switch (error.reason) {
+        case 'CommentNotFound':
+          return NextResponse.json(
+            { message: 'No such comment.' } satisfies ApiResponse,
+            { status: 404 },
+          );
+        default:
+          return NextResponse.json(
+            { message: 'Unexpected error' } satisfies ApiResponse,
+            { status: 500 },
+          );
       }
-
-      action = 'added';
     }
-    return NextResponse.json({ success: true, action }, { status: 200 });
-  } catch (error: unknown) {
-    console.error('Error highlighting a picture:', error);
+
+    return NextResponse.json({ data: { action } } satisfies ApiResponse);
+  } catch {
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
     );
   }

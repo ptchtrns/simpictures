@@ -1,18 +1,23 @@
 import { NextResponse } from 'next/server';
-import { getSessionUser } from '@/services/auth/getSessionUser';
-import pool from '@/lib/db/pool';
 import { ApiResponse } from '@/app/types/response';
+import { getSessionUser } from '@/services/auth/getSessionUser';
+import { markChangelogViewed } from '@/services/me/changelog.service';
 
 export async function POST() {
-  const user = await getSessionUser();
+  try {
+    const user = await getSessionUser();
 
-  if (!user) {
-    return new NextResponse(null, { status: 204 });
+    if (!user) {
+      return new NextResponse(null, { status: 204 });
+    }
+
+    await markChangelogViewed(user);
+
+    return NextResponse.json({} satisfies ApiResponse);
+  } catch {
+    return NextResponse.json(
+      { message: 'Unexpected error' } satisfies ApiResponse,
+      { status: 500 },
+    );
   }
-
-  await pool.query(`UPDATE users SET changelog_viewed = TRUE WHERE id = $1`, [
-    user.id,
-  ]);
-
-  return NextResponse.json({} satisfies ApiResponse);
 }
