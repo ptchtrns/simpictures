@@ -93,8 +93,8 @@ export default function SubmissionPictureCard({
     clearErrors,
     control,
     reset,
-    formState: { errors, isSubmitSuccessful, isSubmitting },
-  } = useForm<SubmissionFormInputs>();
+    formState: { errors, isSubmitSuccessful, isSubmitting, isValid },
+  } = useForm<SubmissionFormInputs>({ mode: 'onChange' });
 
   const queryClient = useQueryClient();
 
@@ -770,6 +770,13 @@ export default function SubmissionPictureCard({
                           type="text"
                           placeholder="FIN1ZR"
                           value={field.value ?? ''}
+                          onChange={(e) => {
+                            field.onChange(
+                              e.target.value
+                                .replace(/[^a-zA-Z0-9]/g, '')
+                                .toUpperCase(),
+                            );
+                          }}
                           id="callsign"
                           maxLength={10}
                           message={errors?.callsign?.message}
@@ -826,6 +833,8 @@ export default function SubmissionPictureCard({
                         setError('rejectionReason', {
                           message: 'Rejection reason is required',
                         });
+                      } else {
+                        clearErrors('rejectionReason');
                       }
                     },
                   })}
@@ -854,7 +863,7 @@ export default function SubmissionPictureCard({
                     className="flex-1"
                     variant="blue"
                     submit
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || Object.keys(errors).length > 0}
                   />
                 )}
               </FormGroup>

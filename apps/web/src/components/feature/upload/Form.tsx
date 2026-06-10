@@ -71,7 +71,7 @@ export default function UploadForm() {
     watch,
     setValue,
     getValues,
-    formState: { isSubmitting, errors },
+    formState: { isSubmitting, errors, isValid },
   } = useForm<UploadPictureFormInputs>({
     mode: 'onChange',
     defaultValues: {
@@ -333,7 +333,7 @@ export default function UploadForm() {
                   variant="blue"
                   className="text-white inline-block"
                   submit
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !isValid}
                 />
               </>
             )}

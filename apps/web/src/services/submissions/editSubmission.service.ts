@@ -3,12 +3,8 @@ import 'server-only';
 import pool from '@/lib/db/pool';
 import { ok, err } from '@/lib/utils/result';
 import type { EditSubmissionPayload } from '@/schemas/picture.schema';
-import type SessionUser from '@/types/SessionUser';
 
-export default async function editSubmission(
-  payload: EditSubmissionPayload,
-  user: SessionUser,
-) {
+export default async function editSubmission(payload: EditSubmissionPayload) {
   const {
     picture,
     aircraft,

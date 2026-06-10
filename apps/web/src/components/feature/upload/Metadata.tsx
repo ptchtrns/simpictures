@@ -122,9 +122,6 @@ export default function MetadataPart() {
         )}
       </div>
       <div className="p-6 flex flex-col gap-6">
-        {errors?.image && (
-          <FormMessage type="error">{errors.image.message}</FormMessage>
-        )}
         <h2>Enter metadata</h2>
         <Controller
           name="flightsim"
