@@ -5,21 +5,22 @@ import { readingTime } from 'reading-time-estimator';
 import { Button } from '@/components/common/Button';
 import SocialMedia from '@/components/layout/SocialMedia';
 import { PartialPost, Post } from '@/app/types/data/blog';
-import fetchBlogPost from '@/repositories/blog/fetchBlogPost';
 import { notFound } from 'next/navigation';
-import fetchBlogPosts from '@/repositories/blog/fetchBlogPosts';
 import { MDXRemote, MDXRemoteOptions } from 'next-mdx-remote-client/rsc';
 import { CustomMDXComponents } from '@/components/feature/mdx/CustomMDXComponents';
 import rehypeSlug from 'rehype-slug';
 import { LabelDiv } from '@/components/common/Label';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
+import { selectBlogPost, selectBlogPosts } from '@/db/queries/blog';
+
+// TODO: Separate concerns
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const article: Post | null = await fetchBlogPost((await params).slug);
+  const article: Post | null = await selectBlogPost((await params).slug);
   if (!article) return notFound();
   return {
     title: article.title,
@@ -47,7 +48,7 @@ export default async function Page({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const article: Post | null = await fetchBlogPost((await params).slug);
+  const article: Post | null = await selectBlogPost((await params).slug);
   if (!article) return notFound();
   const time = readingTime(article.content, { wordsPerMinute: 200 });
   const options: MDXRemoteOptions = {
@@ -183,7 +184,7 @@ export default async function Page({
 }
 
 const ReadMore = async ({ uuid }: { uuid: string }) => {
-  const articles: PartialPost[] = (await fetchBlogPosts(uuid)).slice(0, 3);
+  const articles: PartialPost[] = (await selectBlogPosts(uuid)).slice(0, 3);
   return (
     <>
       <h2 className="mt-8 text-2xl">More articles</h2>

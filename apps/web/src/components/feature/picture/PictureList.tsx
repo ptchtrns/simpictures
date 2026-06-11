@@ -8,7 +8,7 @@ import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import PictureCard from './PictureCard';
 import { useEffect, useRef } from 'react';
 import SubmissionPictureCard from './SubmissionPicture';
-import { PicturesFilter } from '@/repositories/pictures/getPictureList';
+import { PicturesFilter } from '@/db/queries/pictures';
 import { Button } from '@/components/common/Button';
 import { faPlay } from '@fortawesome/free-solid-svg-icons';
 

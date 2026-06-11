@@ -1,0 +1,1095 @@
+import {
+  pgTable,
+  foreignKey,
+  bigint,
+  timestamp,
+  text,
+  smallint,
+  varchar,
+  unique,
+  uuid,
+  boolean,
+  jsonb,
+  numeric,
+  doublePrecision,
+} from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+export const notifications = pgTable(
+  'notifications',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'notifications_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    link: text().notNull(),
+    content: text().notNull(),
+    codename: text().notNull(),
+    image: text(),
+    seen: timestamp({ withTimezone: true, mode: 'string' }),
+    instance: smallint(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'notifications_user_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+  ],
+);
+
+export const blocklist = pgTable('blocklist', {
+  // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+  id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+    name: 'blocklist_id_seq',
+    startWith: 1,
+    increment: 1,
+    minValue: 1,
+    maxValue: 9223372036854775807,
+    cache: 1,
+  }),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+    .defaultNow()
+    .notNull(),
+  type: text().notNull(),
+  value: text().notNull(),
+  note: text(),
+});
+
+export const aircraftFlightsimsRelations = pgTable(
+  'aircraft_flightsims_relations',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'aircraft_flightsims_relations_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    flightsimId: bigint('flightsim_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    aircraftId: bigint('aircraft_id', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.aircraftId],
+      foreignColumns: [aircraft.id],
+      name: 'aircraft_flightsims_relations_aircraft_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.flightsimId],
+      foreignColumns: [flightsims.id],
+      name: 'aircraft_flightsims_relations_flightsim_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+  ],
+);
+
+export const addonsFlightsimsRelations = pgTable(
+  'addons_flightsims_relations',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'addons_flightsims_relations_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    flightsimId: bigint('flightsim_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    addonId: bigint('addon_id', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.addonId],
+      foreignColumns: [addons.id],
+      name: 'addons_flightsims_relations_addon_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.flightsimId],
+      foreignColumns: [flightsims.id],
+      name: 'addons_flightsims_relations_flightsim_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+  ],
+);
+
+export const airlines = pgTable('airlines', {
+  // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+  id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+    name: 'airlines_id_seq',
+    startWith: 1,
+    increment: 1,
+    minValue: 1,
+    maxValue: 9223372036854775807,
+    cache: 1,
+  }),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+    .defaultNow()
+    .notNull(),
+  icao: varchar({ length: 255 }).notNull(),
+  iata: varchar({ length: 255 }).notNull(),
+  callsign: varchar().notNull(),
+  name: varchar({ length: 255 }).notNull(),
+  addedBy: text('added_by'),
+});
+
+export const addons = pgTable(
+  'addons',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'addons_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    name: varchar().notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    developerId: bigint('developer_id', { mode: 'number' }).notNull(),
+    addedBy: text('added_by'),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.developerId],
+      foreignColumns: [developers.id],
+      name: 'addons_developer_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+  ],
+);
+
+export const addonsPicturesRelations = pgTable(
+  'addons_pictures_relations',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'addons_pictures_relations_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    pictureId: bigint('picture_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    addonId: bigint('addon_id', { mode: 'number' }),
+    addonString: text('addon_string'),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.addonId],
+      foreignColumns: [addons.id],
+      name: 'addons_pictures_relations_addon_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+    foreignKey({
+      columns: [table.pictureId],
+      foreignColumns: [pictures.id],
+      name: 'addons_pictures_relations_picture_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+  ],
+);
+
+export const pictureLikes = pgTable(
+  'picture_likes',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'picture_likes_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    pictureId: bigint('picture_id', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.pictureId],
+      foreignColumns: [pictures.id],
+      name: 'picture_likes_picture_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'picture_likes_user_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+  ],
+);
+
+export const sessions = pgTable(
+  'sessions',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'sessions_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    uuid: uuid().notNull(),
+    ip: varchar().notNull(),
+    platform: varchar().notNull(),
+    until: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
+    location: text(),
+    publicUuid: uuid('public_uuid').defaultRandom().notNull(),
+    lastActive: timestamp('last_active', {
+      withTimezone: true,
+      mode: 'string',
+    }).defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'sessions_user_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+    unique('sessions_public_uuid_key').on(table.publicUuid),
+  ],
+);
+
+export const developers = pgTable('developers', {
+  // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+  id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+    name: 'developers_id_seq',
+    startWith: 1,
+    increment: 1,
+    minValue: 1,
+    maxValue: 9223372036854775807,
+    cache: 1,
+  }),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+    .defaultNow()
+    .notNull(),
+  name: varchar().notNull(),
+  addedBy: text('added_by'),
+});
+
+export const users = pgTable(
+  'users',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'users_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    username: varchar({ length: 255 }).notNull(),
+    status: varchar().notNull(),
+    password: varchar().notNull(),
+    email: varchar({ length: 255 }).notNull(),
+    pfp: varchar(),
+    banner: text().default('#1da4de').notNull(),
+    quickBio: varchar('quick_bio').notNull(),
+    bio: text().notNull(),
+    newsletter: boolean(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    homeAirportId: bigint('home_airport_id', { mode: 'number' }),
+    emailVerifyKey: text('email_verify_key'),
+    passwordChangeKey: varchar('password_change_key'),
+    passwordChangeAt: timestamp('password_change_at', {
+      withTimezone: true,
+      mode: 'string',
+    }),
+    bannerPreviewHash: text('banner_preview_hash'),
+    pfpPreviewHash: text('pfp_preview_hash'),
+    submissionsLimit: smallint('submissions_limit')
+      .default(sql`'5'`)
+      .notNull(),
+    lastModified: timestamp('last_modified', {
+      withTimezone: true,
+      mode: 'string',
+    })
+      .defaultNow()
+      .notNull(),
+    agree: boolean().default(false).notNull(),
+    notificationOptions: jsonb('notification_options')
+      .default({
+        replies: 'all',
+        comments: 'all',
+        comment_likes: 'all',
+        picture_likes: 'all',
+        picture_highlighted: 'all',
+        submission_accepted: 'all',
+        submission_rejected: 'all',
+      })
+      .notNull(),
+    rekognitionIgnore: boolean('rekognition_ignore').default(false).notNull(),
+    sharing: boolean().default(true).notNull(),
+    changelogViewed: boolean('changelog_viewed').default(false).notNull(),
+    pfpStorageVersion: smallint('pfp_storage_version')
+      .default(sql`'1'`)
+      .notNull(),
+    bannerStorageVersion: smallint('banner_storage_version')
+      .default(sql`'1'`)
+      .notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.homeAirportId],
+      foreignColumns: [airports.id],
+      name: 'users_home_airport_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+    unique('users_username_key').on(table.username),
+  ],
+);
+
+export const pictures = pgTable(
+  'pictures',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'pictures_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    aspectRatio: text('aspect_ratio'),
+    previewHash: text('preview_hash'),
+    usageOutside: boolean('usage_outside').notNull(),
+    isPublished: boolean('is_published').default(false).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    flightsimId: bigint('flightsim_id', { mode: 'number' }).notNull(),
+    callsign: varchar(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    locationAirportId: bigint('location_airport_id', { mode: 'number' }),
+    locationString: varchar('location_string'),
+    locationPrefix: varchar('location_prefix').notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    airlineId: bigint('airline_id', { mode: 'number' }),
+    airlineString: text('airline_string'),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    aircraftId: bigint('aircraft_id', { mode: 'number' }),
+    aircraftString: text('aircraft_string'),
+    aircraftRegistration: varchar('aircraft_registration', { length: 255 }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    departureAirportId: bigint('departure_airport_id', { mode: 'number' }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    arrivalAirportId: bigint('arrival_airport_id', { mode: 'number' }),
+    flightTime: smallint('flight_time'),
+    flightDistance: smallint('flight_distance'),
+    flightNumber: varchar('flight_number'),
+    image: varchar({ length: 255 }).notNull(),
+    locationAirportIcao: text('location_airport_icao'),
+    departureAirportIcao: text('departure_airport_icao'),
+    arrivalAirportIcao: text('arrival_airport_icao'),
+    moderationStatus: text('moderation_status'),
+    moderationMessage: text('moderation_message'),
+    description: text().default('').notNull(),
+    lastModified: timestamp('last_modified', {
+      withTimezone: true,
+      mode: 'string',
+    })
+      .defaultNow()
+      .notNull(),
+    inappropriateDetected: boolean('inappropriate_detected'),
+    previewUuid: uuid('preview_uuid').defaultRandom().notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    moderationResponsible: bigint('moderation_responsible', { mode: 'number' }),
+    allowAppeals: boolean('allow_appeals').default(false).notNull(),
+    notes: text().default('').notNull(),
+    accentColor: text('accent_color').default('1DA4DE').notNull(),
+    discordQueueMessageId: numeric('discord_queue_message_id'),
+    storageVersion: smallint('storage_version')
+      .default(sql`'1'`)
+      .notNull(),
+    watermark: jsonb(),
+    discordQueueThreadUrl: text('discord_queue_thread_url'),
+    discordHighlightThreadUrl: text('discord_highlight_thread_url'),
+    license: text(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.aircraftId],
+      foreignColumns: [aircraft.id],
+      name: 'pictures_aircraft_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+    foreignKey({
+      columns: [table.airlineId],
+      foreignColumns: [airlines.id],
+      name: 'pictures_airline_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+    foreignKey({
+      columns: [table.arrivalAirportId],
+      foreignColumns: [airports.id],
+      name: 'pictures_arrival_airport_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+    foreignKey({
+      columns: [table.departureAirportId],
+      foreignColumns: [airports.id],
+      name: 'pictures_departure_airport_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+    foreignKey({
+      columns: [table.flightsimId],
+      foreignColumns: [flightsims.id],
+      name: 'pictures_flightsim_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+    foreignKey({
+      columns: [table.locationAirportId],
+      foreignColumns: [airports.id],
+      name: 'pictures_location_airport_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+    foreignKey({
+      columns: [table.moderationResponsible],
+      foreignColumns: [users.id],
+      name: 'pictures_moderation_responsible_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'pictures_user_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+  ],
+);
+
+export const flightsims = pgTable(
+  'flightsims',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'flightsims_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    shortName: varchar('short_name', { length: 255 }).notNull(),
+    name: varchar({ length: 255 }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    developerId: bigint('developer_id', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.developerId],
+      foreignColumns: [developers.id],
+      name: 'flightsims_developer_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+  ],
+);
+
+export const comments = pgTable(
+  'comments',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'comments_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    pictureId: bigint('picture_id', { mode: 'number' }).notNull(),
+    isReply: boolean('is_reply').notNull(),
+    content: text().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }),
+    isDeleted: boolean('is_deleted').notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    replyTo: bigint('reply_to', { mode: 'number' }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    originalReplyTo: bigint('original_reply_to', { mode: 'number' }),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.originalReplyTo],
+      foreignColumns: [table.id],
+      name: 'comments_original_reply_to_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.pictureId],
+      foreignColumns: [pictures.id],
+      name: 'comments_picture_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.replyTo],
+      foreignColumns: [table.id],
+      name: 'comments_reply_to_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'comments_user_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+  ],
+);
+
+export const commentLikes = pgTable(
+  'comment_likes',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'comment_likes_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    commentId: bigint('comment_id', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.commentId],
+      foreignColumns: [comments.id],
+      name: 'comment_likes_comment_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'comment_likes_user_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+  ],
+);
+
+export const aircraftManufacturers = pgTable('aircraft_manufacturers', {
+  // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+  id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+    name: 'aircraft_manufacturer_id_seq',
+    startWith: 1,
+    increment: 1,
+    minValue: 1,
+    maxValue: 9223372036854775807,
+    cache: 1,
+  }),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+    .defaultNow()
+    .notNull(),
+  name: text().notNull(),
+});
+
+export const aircraft = pgTable(
+  'aircraft',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'aircraft_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    name: varchar({ length: 255 }).notNull(),
+    code: varchar({ length: 255 }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    developerId: bigint('developer_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    aircraftManufacturerId: bigint('aircraft_manufacturer_id', {
+      mode: 'number',
+    }),
+    addedBy: text('added_by'),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.developerId],
+      foreignColumns: [developers.id],
+      name: 'aircraft_developer_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+  ],
+);
+
+export const addonsAirportsRelations = pgTable(
+  'addons_airports_relations',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'addons_airports_relations_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    addonId: bigint('addon_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    airportId: bigint('airport_id', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.addonId],
+      foreignColumns: [addons.id],
+      name: 'addons_airports_relations_addon_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.airportId],
+      foreignColumns: [airports.id],
+      name: 'addons_airports_relations_airport_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+  ],
+);
+
+export const blogPostCategoriesRelations = pgTable(
+  'blog_post_categories_relations',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'blog_post_categories_relations_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    postId: bigint('post_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    categoryId: bigint('category_id', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.categoryId],
+      foreignColumns: [blogPostCategories.id],
+      name: 'blog_post_categories_relations_category_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.postId],
+      foreignColumns: [blogPosts.id],
+      name: 'blog_post_categories_relations_post_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+  ],
+);
+
+export const airports = pgTable('airports', {
+  // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+  id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+    name: 'airports_id_seq',
+    startWith: 1,
+    increment: 1,
+    minValue: 1,
+    maxValue: 9223372036854775807,
+    cache: 1,
+  }),
+  name: text().notNull(),
+  ident: text().notNull(),
+  latitudeDeg: doublePrecision('latitude_deg').notNull(),
+  longitudeDeg: doublePrecision('longitude_deg').notNull(),
+  elevationFt: numeric('elevation_ft'),
+  continent: text(),
+  isoCountry: text('iso_country'),
+  isoRegion: text('iso_region'),
+  municipality: text(),
+  scheduledService: boolean('scheduled_service'),
+  gpsCode: text('gps_code'),
+  iataCode: text('iata_code'),
+  localCode: text('local_code'),
+  homeLink: text('home_link'),
+  wikipediaLink: text('wikipedia_link'),
+  keywords: text(),
+});
+
+export const tempAirports = pgTable(
+  'temp_airports',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().notNull(),
+    ident: text(),
+    type: text(),
+    name: text(),
+    latitudeDeg: doublePrecision('latitude_deg'),
+    longitudeDeg: doublePrecision('longitude_deg'),
+    elevationFt: numeric('elevation_ft', { precision: 10, scale: 2 }),
+    continent: text(),
+    isoCountry: text('iso_country'),
+    isoRegion: text('iso_region'),
+    municipality: text(),
+    scheduledService: boolean('scheduled_service'),
+    gpsCode: text('gps_code'),
+    iataCode: text('iata_code'),
+    localCode: text('local_code'),
+    homeLink: text('home_link'),
+    wikipediaLink: text('wikipedia_link'),
+    keywords: text(),
+  },
+  (table) => [unique('temp_airports_id_key').on(table.id)],
+);
+
+export const highlightWeekAssignments = pgTable(
+  'highlight_week_assignments',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'highlight_week_assignments_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    year: smallint().notNull(),
+    weekNumber: smallint('week_number').notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'highlight_week_assignments_user_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+  ],
+);
+
+export const loginAttempts = pgTable(
+  'login_attempts',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'login_attempts_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    ip: text().notNull(),
+    location: text().notNull(),
+    platform: text().notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    successful: boolean().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'login_attempts_user_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+  ],
+);
+
+export const blogPosts = pgTable(
+  'blog_posts',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'blog_posts_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    uuid: uuid().defaultRandom().notNull(),
+    slug: text().notNull(),
+    title: text().notNull(),
+    summary: text().notNull(),
+    content: text().notNull(),
+    imageUrl: text('image_url').notNull(),
+    visibility: text().default('link').notNull(),
+    keywords: text().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'blog_posts_user_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+    unique('blog_posts_uuid_key').on(table.uuid),
+    unique('blog_posts_slug_key').on(table.slug),
+  ],
+);
+
+export const highlightedPictures = pgTable(
+  'highlighted_pictures',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'highlighted_pictures_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    pictureId: bigint('picture_id', { mode: 'number' }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    highlightedBy: bigint('highlighted_by', { mode: 'number' }),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.highlightedBy],
+      foreignColumns: [users.id],
+      name: 'highlighted_pictures_highlighted_by_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.pictureId],
+      foreignColumns: [pictures.id],
+      name: 'highlighted_pictures_picture_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    unique('highlighted_pictures_picture_id_key').on(table.pictureId),
+  ],
+);
+
+export const blogPostCategories = pgTable(
+  'blog_post_categories',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'blog_post_categories_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    displayName: text('display_name').notNull(),
+    name: text().notNull(),
+  },
+  (table) => [unique('blog_post_categories_name_key').on(table.name)],
+);
+
+export const uploadLog = pgTable(
+  'upload_log',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'upload_logs_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'upload_log_user_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+  ],
+);
+
+export const securityEvents = pgTable(
+  'security_events',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'security_events_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }),
+    ip: text().notNull(),
+    location: text().notNull(),
+    type: text().notNull(),
+    platform: text(),
+    identifierHash: text('identifier_hash'),
+    successful: boolean().notNull(),
+    resultCode: text('result_code').notNull(),
+    supportUuid: uuid('support_uuid'),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'security_events_user_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+  ],
+);
+
+export const userConnections = pgTable(
+  'user_connections',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'user_connections_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 9223372036854775807,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    providerUserId: bigint('provider_user_id', { mode: 'number' }),
+    username: text(),
+    provider: text().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'user_connections_user_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    unique('uq_user_provider').on(table.userId, table.provider),
+    unique('uq_provider_user').on(table.providerUserId, table.provider),
+  ],
+);

@@ -151,7 +151,7 @@ const NotificationsPage = () => {
               key={'notification-page-skelethon-' + count}
               className="flex gap-4 items-center"
             >
-              <SkeletonElement className="w-[140px] h-[85px]" />
+              <SkeletonElement className="w-35 h-21.25" />
               <div className="grow flex flex-col gap-4">
                 <SkeletonElement className="max-w-60 h-2.5" />
                 <SkeletonElement className="max-w-40 h-2.5" />

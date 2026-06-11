@@ -1,18 +1,18 @@
 import 'server-only';
 
-import {
-  getPictureList,
-  PicturesFilter,
-  SortBy,
-} from '@/repositories/pictures/getPictureList';
 import type SessionUser from '@/types/SessionUser';
-
-export { allowedSorts } from '@/repositories/pictures/getPictureList';
-export type {
+import {
   PicturesFilter,
-  PictureStatus,
+  selectPictureList,
   SortBy,
-} from '@/repositories/pictures/getPictureList';
+} from '@/db/queries/pictures';
+
+export { allowedSorts } from '@/db/queries/pictures';
+export type {
+  PictureStatus,
+  PicturesFilter,
+  SortBy,
+} from '@/db/queries/pictures';
 
 export async function fetchPictureList(
   filter: PicturesFilter,
@@ -21,7 +21,7 @@ export async function fetchPictureList(
   sortBy: SortBy,
   user: SessionUser | null,
 ) {
-  return getPictureList(
+  return selectPictureList(
     filter,
     cursor,
     inverted,

@@ -36,7 +36,8 @@ export async function GET(req: NextRequest) {
           { message: 'Picture not found' } satisfies ApiResponse,
           { status: 404 },
         );
-  } catch {
+  } catch (e) {
+    console.error('[/api/v1/pictures/fetch]', e);
     return NextResponse.json(
       { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
