@@ -1,6 +1,5 @@
 import 'server-only';
 
-import pool from '@/lib/db/pool';
 import getDistanceBetweenAirports from '@/lib/utils/distance';
 import sendNotification from '@/services/notification.service';
 import discordLogger from '@/services/discordLogger.service';
@@ -9,6 +8,11 @@ import { generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import type { AcceptSubmissionPayload } from '@/schemas/picture.schema';
 import type SessionUser from '@/types/SessionUser';
+import {
+  selectPictureById,
+  updatePictureAccepted,
+} from '@/db/queries/pictures';
+import { selectMember } from '@/db/queries/users';
 
 export default async function acceptSubmission(
   payload: AcceptSubmissionPayload,
@@ -31,70 +35,35 @@ export default async function acceptSubmission(
     screenerNotes,
   } = payload;
 
-  const pictureObject = (
-    await pool.query(
-      `SELECT id, image, user_id, preview_uuid FROM pictures WHERE id = $1`,
-      [picture],
-    )
-  ).rows[0];
+  const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
   if (pictureObject.moderation_status)
     return err({ reason: 'DecisionAlreadyTaken' as const });
 
-  const authorObject = (
-    await pool.query(`SELECT email, username FROM users WHERE id = $1`, [
-      pictureObject.user_id,
-    ])
-  ).rows[0];
+  const authorObject = await selectMember({ id: pictureObject.user_id });
 
   const distance: number =
     departure && arrival
       ? await getDistanceBetweenAirports(departure, arrival)
       : 0;
 
-  await pool.query(
-    `
-    UPDATE pictures
-    SET
-      is_published = TRUE,
-      moderation_status = 'accepted',
-      moderation_message = null,
-      moderation_responsible = $1,
-      description = $2,
-      callsign = $3,
-      flight_number = $4,
-      location_prefix = $5,
-      location_string = $6,
-      location_airport_id = $7,
-      flight_time = $8,
-      airline_id = $9,
-      departure_airport_id = $10,
-      arrival_airport_id = $11,
-      aircraft_id = $12,
-      aircraft_registration = $13,
-      flight_distance = $14,
-      notes = $15
-    WHERE id = $16
-    `,
-    [
-      user.id,
-      description,
-      callsign,
-      flightNumber,
-      locationType,
-      customLocation,
-      locationAirport,
-      blockTime,
-      airline,
-      departure,
-      arrival,
-      aircraft,
-      aircraftReg,
-      distance,
-      screenerNotes,
-      picture,
-    ],
-  );
+  await updatePictureAccepted(picture, {
+    moderationResponsible: user.id,
+    description: description ?? '',
+    callsign: callsign ?? null,
+    flightNumber: flightNumber ?? null,
+    locationPrefix: locationType,
+    locationString: customLocation ?? null,
+    locationAirportId: locationAirport ?? null,
+    flightTime: blockTime ? parseInt(blockTime as string, 10) : null,
+    airlineId: airline ?? null,
+    departureAirportId: departure ?? null,
+    arrivalAirportId: arrival ?? null,
+    aircraftId: aircraft ?? null,
+    aircraftRegistration: aircraftReg ?? null,
+    flightDistance: distance,
+    notes: screenerNotes ?? '',
+  });
 
   await sendDiscordMessage({
     type: 'queue_update',
@@ -105,7 +74,7 @@ export default async function acceptSubmission(
 
   await discordLogger(
     'Picture accepted',
-    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) accepted [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${picture}) by [${authorObject.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject.username})`,
+    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) accepted [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${picture}) by [${authorObject?.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username})`,
   );
 
   await sendNotification({

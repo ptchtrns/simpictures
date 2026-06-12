@@ -1,23 +1,18 @@
 import 'server-only';
 
-import pool from '@/lib/db/pool';
 import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { s3Delete } from '../s3.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import type SessionUser from '@/types/SessionUser';
+import {
+  selectPictureWithAuthor,
+  deletePictureById,
+} from '@/db/queries/pictures';
 
 export default async function cancelPicture(id: string, user: SessionUser) {
-  const picture = (
-    await pool.query(
-      `SELECT p.image, p.user_id, u.username AS author_username, discord_queue_message_id
-       FROM pictures p
-       JOIN users u ON u.id = p.user_id
-       WHERE p.id = $1`,
-      [id],
-    )
-  ).rows[0];
+  const picture = await selectPictureWithAuthor(Number(id));
 
   if (!picture) return err({ reason: 'PictureNotFound' as const });
 
@@ -25,15 +20,16 @@ export default async function cancelPicture(id: string, user: SessionUser) {
     return err({ reason: 'Forbidden' as const });
   }
 
-  await sendDiscordMessage({
-    type: 'queue_delete',
-    discordQueueMessageId: picture.discord_queue_message_id,
-    pictureId: Number(id),
-  });
+  if (picture.discord_queue_message_id) {
+    await sendDiscordMessage({
+      type: 'queue_delete',
+      discordQueueMessageId: picture.discord_queue_message_id,
+      pictureId: Number(id),
+    });
+  }
 
-  await pool.query(`DELETE FROM pictures WHERE id = $1`, [id]);
+  await deletePictureById(Number(id));
 
-  // TODO: put this in getS3Client and generate error there instead
   const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 

@@ -1,0 +1,71 @@
+import 'server-only';
+
+import { and, eq, sql } from 'drizzle-orm';
+
+import { db } from '../index';
+import { userConnections } from '../schema';
+
+export async function selectUserConnections(userId: number) {
+  return await db
+    .select({
+      provider: userConnections.provider,
+      provider_user_id: userConnections.providerUserId,
+      username: userConnections.username,
+      created_at: userConnections.createdAt,
+    })
+    .from(userConnections)
+    .where(eq(userConnections.userId, userId));
+}
+
+export async function selectUserConnectionExists(
+  userId: number,
+  provider: string,
+): Promise<boolean> {
+  const result = await db
+    .select({ id: userConnections.id })
+    .from(userConnections)
+    .where(
+      and(
+        eq(userConnections.userId, userId),
+        eq(userConnections.provider, provider),
+      ),
+    )
+    .limit(1);
+  return result.length > 0;
+}
+
+export async function upsertUserConnection(
+  userId: number,
+  provider: string,
+  providerUserId: number,
+  username: string,
+): Promise<void> {
+  await db
+    .insert(userConnections)
+    .values({ userId, provider, providerUserId, username })
+    .onConflictDoUpdate({
+      target: [userConnections.userId, userConnections.provider],
+      set: {
+        providerUserId: sql`EXCLUDED.provider_user_id`,
+        username: sql`EXCLUDED.username`,
+      },
+    });
+}
+
+export async function deleteUserConnection(
+  userId: number,
+  provider: string,
+): Promise<{ providerUserId: string } | null> {
+  const result = await db
+    .delete(userConnections)
+    .where(
+      and(
+        eq(userConnections.userId, userId),
+        eq(userConnections.provider, provider),
+      ),
+    )
+    .returning({
+      providerUserId: sql<string>`${userConnections.providerUserId}::text`,
+    });
+  return result[0] ?? null;
+}

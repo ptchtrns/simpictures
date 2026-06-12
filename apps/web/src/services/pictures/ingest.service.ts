@@ -1,10 +1,14 @@
 import 'server-only';
 
-import pool from '@/lib/db/pool';
 import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { addEvent } from '@/services/securityEvents.service';
 import { ok, err } from '@/lib/utils/result';
+import {
+  selectPictureForIngest,
+  updatePictureOnProcessingFailed,
+  updatePictureOnIngest,
+} from '@/db/queries/pictures';
 
 type IngestPicturePayload = {
   image_key: string;
@@ -25,14 +29,9 @@ export async function ingestPicture(payload: IngestPicturePayload) {
     failure_reason,
   } = payload;
 
-  const queryResult = (
-    await pool.query(
-      `SELECT id, preview_uuid, user_id FROM pictures WHERE image = $1`,
-      [image_key],
-    )
-  ).rows[0];
+  const picture = await selectPictureForIngest(image_key);
 
-  if (!queryResult) return err({ reason: 'PictureNotFound' as const });
+  if (!picture) return err({ reason: 'PictureNotFound' as const });
 
   if (processing_failed) {
     const message =
@@ -40,10 +39,7 @@ export async function ingestPicture(payload: IngestPicturePayload) {
         ? 'Image format not supported. Please upload a JPEG or PNG.'
         : 'Image processing failed. Please try resubmitting.';
 
-    await pool.query(
-      `UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1 WHERE image = $2`,
-      [message, image_key],
-    );
+    await updatePictureOnProcessingFailed(image_key, message);
     await discordLogger(
       'Image processing failed',
       `Image processing failed for submission with key \`${image_key}\` (reason: ${failure_reason ?? 'unknown'})`,
@@ -58,30 +54,27 @@ export async function ingestPicture(payload: IngestPicturePayload) {
       successful: true,
       ip: 'system',
       location: 'system',
-      userId: queryResult.user_id,
+      userId: picture.user_id,
       resultCode: 'nsfw_detected',
     });
     await discordLogger(
       'NSFW detected',
-      `NSFW has been detected on [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${queryResult.preview_uuid}), moderator action required`,
+      `NSFW has been detected on [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.preview_uuid}), moderator action required`,
     );
   }
 
-  await pool.query(
-    `UPDATE pictures SET
-     moderation_status = 'queued',
-     inappropriate_detected = $1,
-     accent_color = $2,
-     preview_hash = $3
-     WHERE image = $4`,
-    [inappropriate_detected, accent_color, blurhash, image_key],
+  await updatePictureOnIngest(
+    image_key,
+    inappropriate_detected,
+    accent_color,
+    blurhash,
   );
 
-  await sendDiscordMessage({ type: 'queue_create', pictureId: queryResult.id });
+  await sendDiscordMessage({ type: 'queue_create', pictureId: picture.id });
 
   await discordLogger(
     'Submission processed',
-    `[Submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${queryResult.preview_uuid}) has been processed and has entered the queue`,
+    `[Submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.preview_uuid}) has been processed and has entered the queue`,
   );
 
   return ok(undefined);

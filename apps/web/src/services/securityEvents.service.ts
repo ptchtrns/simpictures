@@ -1,6 +1,9 @@
 import 'server-only';
-import pool from '@/lib/db/pool';
-import { createHash, randomUUID } from 'node:crypto';
+
+import {
+  insertSecurityEvent,
+  selectSecurityEventCountExceeds,
+} from '@/db/queries/security';
 
 type SecurityEventInput = {
   type:
@@ -38,13 +41,7 @@ type SecurityEventInput = {
     | 'image_processing_failed';
 };
 
-const getIdentifierHash = (identifier: string) => {
-  const normalized = identifier.trim().toLowerCase();
-  const pepper = process.env.IDENTIFIER_PEPPER || '';
-  return createHash('sha256')
-    .update(pepper + normalized)
-    .digest('hex');
-};
+import { randomUUID } from 'node:crypto';
 
 export const addEvent = async (
   event: SecurityEventInput,
@@ -56,25 +53,7 @@ export const addEvent = async (
     supportUuid = randomUUID();
   }
 
-  await pool.query(
-    `
-        INSERT INTO security_events
-        (type, successful, ip, location, platform, user_id, identifier_hash, result_code, support_uuid)
-        VALUES
-        ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-        `,
-    [
-      event.type,
-      event.successful,
-      event.ip,
-      event.location,
-      event.platform,
-      event.userId ?? null,
-      event.identifier ? getIdentifierHash(event.identifier) : null,
-      event.resultCode,
-      supportUuid,
-    ],
-  );
+  await insertSecurityEvent({ ...event, supportUuid });
 
   return supportUuid;
 };
@@ -98,35 +77,11 @@ export const hasTooManyAttempts = async ({
     );
   }
 
-  const conditions: string[] = [];
-  const params = [];
-  let paramIndex = 1;
-
-  if (userId) {
-    conditions.push(`user_id = $${paramIndex++}`);
-    params.push(userId);
-  }
-  if (ip) {
-    conditions.push(`ip = $${paramIndex++}`);
-    params.push(ip);
-  }
-  if (identifier) {
-    conditions.push(`identifier_hash = $${paramIndex++}`);
-    params.push(getIdentifierHash(identifier));
-  }
-
-  const timeParam = paramIndex++;
-  params.push(hours);
-
-  const query = `
-    SELECT COUNT(*) AS attempts
-    FROM security_events
-    WHERE (${conditions.join(' OR ')})
-      AND created_at >= NOW() - ($${timeParam} * INTERVAL '1 hour')
-  `;
-
-  const result = await pool.query(query, params);
-  const count = parseInt(result.rows[0]?.attempts ?? '0', 10);
-
-  return count >= limit;
+  return selectSecurityEventCountExceeds({
+    userId,
+    ip,
+    identifier,
+    limit,
+    hours,
+  });
 };

@@ -2,8 +2,8 @@ import 'server-only';
 
 import { v4 as uuidv4 } from 'uuid';
 import { cookies, headers } from 'next/headers';
-import pool from '@/lib/db/pool';
 import { requestInfo } from '../../lib/utils/requestInfo';
+import { insertSession } from '@/db/queries/sessions';
 
 export async function createNewSession(userId: number, platform: string) {
   const headersList = await headers();
@@ -13,9 +13,13 @@ export async function createNewSession(userId: number, platform: string) {
   const sixtyDaysFromNow: Date = new Date();
   sixtyDaysFromNow.setDate(sixtyDaysFromNow.getDate() + 60);
 
-  await pool.query(
-    `INSERT INTO sessions (user_id, uuid, ip, location, platform, until) VALUES ($1, $2, $3, $4, $5, $6)`,
-    [userId, newUuid, ip, location, platform, sixtyDaysFromNow],
+  await insertSession(
+    userId,
+    newUuid,
+    ip,
+    location,
+    platform,
+    sixtyDaysFromNow,
   );
 
   const cookieStore = await cookies();

@@ -53,7 +53,7 @@ export const useCommentLikes = (
   } = useQuery<LikedUser[]>({
     queryKey: ['commentLikedUsers', comment.id],
     queryFn: fetchLikedUsers,
-    enabled: modalOpened && !!user && Number.isFinite(comment.id),
+    enabled: modalOpened && !!user,
     staleTime: Infinity,
     gcTime: Infinity,
     refetchOnMount: false,
@@ -85,7 +85,7 @@ export const useCommentLikes = (
           (old) =>
             previousIsLiked
               ? old!.filter((u) => u.id !== user.id)
-              : [...old!, user],
+              : [...old!.filter((u) => u.id !== user.id), user],
         );
       }
       return {

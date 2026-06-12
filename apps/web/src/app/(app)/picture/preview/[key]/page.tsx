@@ -1,11 +1,11 @@
 import { getRatioInfo, RatioString } from '@simpictures/shared';
-import pool from '@/lib/db/pool';
 import { convertLocationPrefix } from '@simpictures/shared';
 import { notFound, redirect } from 'next/navigation';
 import { validate as isValidUUID } from 'uuid';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
 import PictureCard from '@/components/feature/picture/PictureCard';
+import { selectPictureByPreviewUuid } from '@/db/queries/pictures';
 
 export async function generateMetadata({
   params,
@@ -17,12 +17,7 @@ export async function generateMetadata({
     return {
       title: `Picture not found`,
     };
-  const picture = (
-    await pool.query(
-      `SELECT id, moderation_status, is_published, user_id FROM pictures WHERE preview_uuid = $1`,
-      [key],
-    )
-  ).rows[0];
+  const picture = await selectPictureByPreviewUuid(key);
   if (picture && picture.is_published) redirect('/picture/' + picture.id);
   const user = await getSessionUser();
   const isModerator = user?.status === 'moderator';
@@ -41,7 +36,7 @@ export async function generateMetadata({
     openGraph: {
       title: `Picture by ${pictureRes.user_username} (Preview)`,
       description: pictureRes.description,
-      url: 'https://app.simpictureRess.com/pictureRes/' + pictureRes.id, // Replace with the actual URL
+      url: 'https://app.simpictureRess.com/pictureRes/' + pictureRes.id,
       images: [
         {
           url: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureRes.image}.jpg`,
@@ -61,8 +56,8 @@ export async function generateMetadata({
       type: 'article',
     },
     article: {
-      publishedTime: picture.created_at,
-      author: picture.user_username,
+      publishedTime: pictureRes.created_at,
+      author: pictureRes.user_username,
     },
   };
 }
@@ -74,12 +69,7 @@ export default async function Page({
 }) {
   const key = (await params).key;
   if (!isValidUUID(key)) return notFound();
-  const picture = (
-    await pool.query(
-      `SELECT id, moderation_status, is_published, user_id FROM pictures WHERE preview_uuid = $1`,
-      [key],
-    )
-  ).rows[0];
+  const picture = await selectPictureByPreviewUuid(key);
   if (picture && picture.is_published) redirect('/picture/' + picture.id);
   const user = await getSessionUser();
   const isModerator = user?.status === 'moderator';

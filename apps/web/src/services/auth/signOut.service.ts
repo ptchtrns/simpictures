@@ -1,9 +1,9 @@
 import 'server-only';
 
-import pool from '@/lib/db/pool';
 import { ok } from '@/lib/utils/result';
+import { deleteSessionByUuid } from '@/db/queries/sessions';
 
 export async function deleteSession(sessionUuid: string) {
-  await pool.query(`DELETE FROM sessions WHERE uuid = $1`, [sessionUuid]);
+  await deleteSessionByUuid(sessionUuid);
   return ok(undefined);
 }

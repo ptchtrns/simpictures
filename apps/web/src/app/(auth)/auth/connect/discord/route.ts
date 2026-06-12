@@ -3,8 +3,8 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
-import pool from '@/lib/db/pool';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
+import { upsertUserConnection } from '@/db/queries/userConnections';
 
 // Must match the allowlist in initiate/route.ts
 const RETURN_TO_PATHS: Record<string, string> = {
@@ -90,13 +90,7 @@ export async function GET(req: NextRequest) {
 
     const { id, username } = await userRes.json();
 
-    await pool.query(
-      `INSERT INTO user_connections (user_id, provider, provider_user_id, username)
-       VALUES ($1, 'discord', $2, $3)
-       ON CONFLICT (user_id, provider)
-       DO UPDATE SET provider_user_id = EXCLUDED.provider_user_id, username = EXCLUDED.username`,
-      [user.id, id, username],
-    );
+    await upsertUserConnection(user.id, 'discord', Number(id), username);
 
     await sendDiscordMessage({ type: 'discord_connect', discordUserId: id });
   } catch {

@@ -58,7 +58,7 @@ export const usePictureLikes = (
   } = useQuery<LikedUser[]>({
     queryKey: ['likedUsers', pictureId],
     queryFn: fetchLikedUsers,
-    enabled: modalOpened && !!user && Number.isFinite(pictureId),
+    enabled: modalOpened && !!user,
     staleTime: Infinity,
     gcTime: Infinity,
     refetchOnMount: false,
@@ -97,7 +97,7 @@ export const usePictureLikes = (
           (old) =>
             previousIsLiked
               ? old!.filter((u) => u.id !== user.id)
-              : [...old!, user],
+              : [...old!.filter((u) => u.id !== user.id), user],
         );
       }
       return {

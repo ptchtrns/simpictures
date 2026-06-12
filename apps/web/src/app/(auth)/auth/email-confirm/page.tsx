@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
-import pool from '@/lib/db/pool';
+import {
+  selectUserByEmailAndKey,
+  updateUserEmailVerified,
+} from '@/db/queries/users';
 
 export const metadata: Metadata = {
   title: 'E-mail confirm',
@@ -37,12 +40,7 @@ export default async function Page({ searchParams }: HomeProps) {
   }
 
   try {
-    const user = (
-      await pool.query(
-        `SELECT id, newsletter FROM users WHERE email = $1 AND email_verify_key = $2`,
-        [email, emailKey],
-      )
-    ).rows[0];
+    const user = await selectUserByEmailAndKey(email, emailKey);
     if (!user) {
       result = 'Data outdated or incorrect';
     } else {
@@ -56,10 +54,7 @@ export default async function Page({ searchParams }: HomeProps) {
           body: JSON.stringify({ email, listIds: [2] }),
         });
       }
-      await pool.query(
-        `UPDATE users SET email_verify_key = null, status = 'normal', newsletter = null WHERE id = $1`,
-        [user.id],
-      );
+      await updateUserEmailVerified(user.id);
     }
   } catch (error) {
     result =

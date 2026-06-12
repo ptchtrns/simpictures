@@ -1,6 +1,5 @@
 import 'server-only';
 
-import pool from '@/lib/db/pool';
 import sendNotification from '@/services/notification.service';
 import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
@@ -8,6 +7,11 @@ import { generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import type { RejectSubmissionPayload } from '@/schemas/picture.schema';
 import type SessionUser from '@/types/SessionUser';
+import {
+  selectPictureById,
+  updatePictureRejected,
+} from '@/db/queries/pictures';
+import { selectMember } from '@/db/queries/users';
 
 export default async function rejectSubmission(
   payload: RejectSubmissionPayload,
@@ -15,26 +19,14 @@ export default async function rejectSubmission(
 ) {
   const { picture, rejectionReason } = payload;
 
-  const pictureObject = (
-    await pool.query(
-      `SELECT id, image, user_id, preview_uuid FROM pictures WHERE id = $1`,
-      [picture],
-    )
-  ).rows[0];
+  const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
   if (pictureObject.moderation_status)
     return err({ reason: 'DecisionAlreadyTaken' as const });
 
-  const authorObject = (
-    await pool.query(`SELECT email, username FROM users WHERE id = $1`, [
-      pictureObject.user_id,
-    ])
-  ).rows[0];
+  const authorObject = await selectMember({ id: pictureObject.user_id });
 
-  await pool.query(
-    `UPDATE pictures SET moderation_status = 'rejected', moderation_message = $1, allow_appeals = true, moderation_responsible = $3 WHERE id = $2`,
-    [rejectionReason, picture, user.id],
-  );
+  await updatePictureRejected(picture, rejectionReason, user.id);
 
   await sendDiscordMessage({
     type: 'queue_update',
@@ -44,7 +36,7 @@ export default async function rejectSubmission(
 
   await discordLogger(
     'Picture rejected',
-    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) rejected [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.preview_uuid}) by [${authorObject.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject.username})`,
+    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) rejected [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.preview_uuid}) by [${authorObject?.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username})`,
   );
 
   await sendNotification({

@@ -1,21 +1,17 @@
 import 'server-only';
 
-import pool from '@/lib/db/pool';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { ok } from '@/lib/utils/result';
 import type SessionUser from '@/types/SessionUser';
+import { deleteUserConnection } from '@/db/queries/userConnections';
 
 export async function deleteConnection(provider: string, user: SessionUser) {
-  const existing = await pool.query<{ provider_user_id: string }>(
-    `DELETE FROM user_connections WHERE user_id = $1 AND provider = $2
-     RETURNING provider_user_id::text`,
-    [user.id, provider],
-  );
+  const existing = await deleteUserConnection(user.id, provider);
 
-  if (provider === 'discord' && existing.rows[0]?.provider_user_id) {
+  if (provider === 'discord' && existing?.providerUserId) {
     await sendDiscordMessage({
       type: 'discord_disconnect',
-      discordUserId: existing.rows[0].provider_user_id,
+      discordUserId: existing.providerUserId,
     });
   }
 

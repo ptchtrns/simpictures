@@ -1,12 +1,16 @@
 import 'server-only';
 
-import pool from '@/lib/db/pool';
 import discordLogger from '@/services/discordLogger.service';
 import { requestPresignedUrl } from '@/services/presignedUrl.service';
 import { s3Delete } from '@/services/s3.service';
 import { ok, err } from '@/lib/utils/result';
 import type { UpdateProfilePayload } from '@/schemas/settings.schema';
 import type SessionUser from '@/types/SessionUser';
+import {
+  updateUserPfpCleared,
+  updateUserBanner,
+  updateUserProfile,
+} from '@/db/queries/users';
 
 export async function updateProfile(
   payload: UpdateProfilePayload,
@@ -52,10 +56,7 @@ export async function updateProfile(
     await s3Delete('simpictures-processed', `avatars/v2/${user.pfp}.jpg`);
     await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/full.jpg`);
     await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/small.webp`);
-    await pool.query(
-      `UPDATE users SET pfp = null, pfp_preview_hash = null WHERE id = $1`,
-      [user.id],
-    );
+    await updateUserPfpCleared(user.id);
 
     await discordLogger(
       'Profile picture updated',
@@ -68,10 +69,7 @@ export async function updateProfile(
     await s3Delete('simpictures-processed', `avatars/v2/${user.pfp}.jpg`);
     await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/full.jpg`);
     await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/small.webp`);
-    await pool.query(
-      `UPDATE users SET pfp = null, pfp_preview_hash = null WHERE id = $1`,
-      [user.id],
-    );
+    await updateUserPfpCleared(user.id);
   }
 
   if (bannerMode === 'image' && bannerCrop && bannerMimeType) {
@@ -94,10 +92,7 @@ export async function updateProfile(
     await s3Delete('simpictures-processed', `banners/v2/${user.banner}.jpg`);
     await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/full.jpg`);
     await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);
-    await pool.query(
-      `UPDATE users SET banner = $1, banner_preview_hash = null WHERE id = $2`,
-      [bannerColor, user.id],
-    );
+    await updateUserBanner(user.id, bannerColor ?? user.banner);
 
     await discordLogger(
       'Profile banner updated',
@@ -108,15 +103,14 @@ export async function updateProfile(
     await s3Delete('simpictures-processed', `banners/v2/${user.banner}.jpg`);
     await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/full.jpg`);
     await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);
-    await pool.query(
-      `UPDATE users SET banner = $1, banner_preview_hash = null WHERE id = $2`,
-      [bannerColor, user.id],
-    );
+    await updateUserBanner(user.id, bannerColor ?? user.banner);
   }
 
-  await pool.query(
-    `UPDATE users SET quick_bio = $1, bio = $2, home_airport_id = $3, last_modified = now() WHERE id = $4`,
-    [quickBio, bio, homeAirport, user.id],
+  await updateUserProfile(
+    user.id,
+    quickBio ?? '',
+    bio ?? '',
+    homeAirport ?? null,
   );
 
   await discordLogger(

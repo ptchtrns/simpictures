@@ -1,35 +1,16 @@
 import 'server-only';
 
 import haversine from '@/lib/utils/haversine';
-import pool from '@/lib/db/pool';
-
-/**
- *
- * This function returns distance between two airports.
- *
- * @param icao1 Icao for the first airport
- * @param icao2 Icao for the second airport
- * @returns Distance in nautical miles
- */
+import { selectAirportCoordsById } from '@/db/queries/data';
 
 export default async function getDistanceBetweenAirports(
   id1: number,
   id2: number,
 ) {
   try {
-    const airport1 = (
-      await pool.query(
-        `SELECT latitude_deg, longitude_deg FROM airports WHERE id = $1`,
-        [id1],
-      )
-    ).rows[0];
+    const airport1 = await selectAirportCoordsById(id1);
     if (!airport1) throw new Error('Unable to find airport 1 in the database');
-    const airport2 = (
-      await pool.query(
-        `SELECT latitude_deg, longitude_deg FROM airports WHERE id = $1`,
-        [id2],
-      )
-    ).rows[0];
+    const airport2 = await selectAirportCoordsById(id2);
     if (!airport2) throw new Error('Unable to find airport 2 in the database');
     return Number(
       haversine(

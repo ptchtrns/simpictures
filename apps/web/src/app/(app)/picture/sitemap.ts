@@ -1,25 +1,17 @@
-import pool from '@/lib/db/pool';
 import { MetadataRoute } from 'next';
+import {
+  selectPictureCount,
+  selectPicturesInRange,
+} from '@/db/queries/pictures';
 
-// Define the batch size limit for sitemaps (e.g., 50,000 entries)
 const BATCH_SIZE = 50000;
 
-// This function generates the necessary number of sitemaps based on the total pictures count
 export async function generateSitemaps() {
-  // Get the total number of pictures
-  const totalPicturesQuery = await pool.query(
-    `SELECT COUNT(*) FROM pictures`,
-  );
-  const totalPictures = parseInt(totalPicturesQuery.rows[0].count);
-
-  // Calculate how many sitemaps are needed based on BATCH_SIZE
+  const totalPictures = await selectPictureCount();
   const numSitemaps = Math.ceil(totalPictures / BATCH_SIZE);
-
-  // Return an array of sitemaps with their respective IDs
   return Array.from({ length: numSitemaps }, (_, index) => ({ id: index }));
 }
 
-// This function generates the sitemap for a specific batch of pictures
 export default async function sitemap({
   id,
 }: {
@@ -28,13 +20,9 @@ export default async function sitemap({
   const start = id * BATCH_SIZE;
   const end = start + BATCH_SIZE;
 
-  const picturesQuery = await pool.query(
-    `SELECT id, last_modified FROM pictures WHERE id BETWEEN $1 AND $2`,
-    [start, end],
-  );
-  const pictures = picturesQuery.rows;
+  const pictures = await selectPicturesInRange(start, end);
 
-  return pictures.map((picture: { id: number; last_modified: Date }) => ({
+  return pictures.map((picture) => ({
     url: `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${picture.id}`,
     lastModified: picture.last_modified,
   }));

@@ -1,7 +1,19 @@
 import 'server-only';
 
 import { alias } from 'drizzle-orm/pg-core';
-import { and, asc, desc, eq, gt, inArray, lt, or, sql, SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  between,
+  desc,
+  eq,
+  gt,
+  inArray,
+  lt,
+  or,
+  sql,
+  SQL,
+} from 'drizzle-orm';
 
 import type { pgFullPicture } from '@/app/types/data/pgPicture';
 
@@ -337,4 +349,316 @@ export async function selectFullPictureData(
     )`);
 
   return rows as unknown as pgFullPicture[];
+}
+
+export async function selectPictureByPreviewUuid(uuid: string) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      moderation_status: pictures.moderationStatus,
+      is_published: pictures.isPublished,
+      user_id: pictures.userId,
+    })
+    .from(pictures)
+    .where(eq(pictures.previewUuid, uuid))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function selectPictureById(id: number) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      image: pictures.image,
+      user_id: pictures.userId,
+      preview_uuid: pictures.previewUuid,
+      moderation_status: pictures.moderationStatus,
+      storage_version: pictures.storageVersion,
+      watermark: pictures.watermark,
+    })
+    .from(pictures)
+    .where(eq(pictures.id, id))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function selectPictureForIngest(imageKey: string) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      preview_uuid: pictures.previewUuid,
+      user_id: pictures.userId,
+    })
+    .from(pictures)
+    .where(eq(pictures.image, imageKey))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function selectPictureWithAuthor(id: number) {
+  const result = await db
+    .select({
+      image: pictures.image,
+      user_id: pictures.userId,
+      author_username: users.username,
+      discord_queue_message_id: pictures.discordQueueMessageId,
+    })
+    .from(pictures)
+    .innerJoin(users, eq(users.id, pictures.userId))
+    .where(eq(pictures.id, id))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export type InsertPictureValues = {
+  userId: number;
+  usageOutside: boolean;
+  flightsimId: number;
+  callsign: string | null;
+  locationString: string | null;
+  locationAirportId: number | null;
+  locationPrefix: string;
+  airlineId: number | null;
+  airlineString: string | null;
+  aircraftId: number | null;
+  aircraftString: string | null;
+  aircraftRegistration: string | null;
+  flightTime: number | null;
+  flightDistance: number | null;
+  flightNumber: string | null;
+  departureAirportId: number | null;
+  arrivalAirportId: number | null;
+  image: string;
+  description: string;
+  storageVersion: number;
+  moderationStatus: string;
+  aspectRatio: string | null;
+  license: string | null;
+};
+
+export async function insertPicture(values: InsertPictureValues) {
+  const result = await db
+    .insert(pictures)
+    .values(values)
+    .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
+  return result[0];
+}
+
+export async function insertAddonPictureString(
+  pictureId: number,
+  addonString: string,
+): Promise<void> {
+  await db.insert(addonsPicturesRelations).values({ pictureId, addonString });
+}
+
+export async function insertAddonPictureId(
+  pictureId: number,
+  addonId: number,
+): Promise<void> {
+  await db.insert(addonsPicturesRelations).values({ pictureId, addonId });
+}
+
+export async function deleteAddonPictureRelations(
+  pictureId: number,
+): Promise<void> {
+  await db
+    .delete(addonsPicturesRelations)
+    .where(eq(addonsPicturesRelations.pictureId, pictureId));
+}
+
+export async function updatePictureOnProcessingFailed(
+  imageKey: string,
+  message: string,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ moderationStatus: 'rejected', moderationMessage: message })
+    .where(eq(pictures.image, imageKey));
+}
+
+export async function updatePictureOnIngest(
+  imageKey: string,
+  inappropriateDetected: boolean,
+  accentColor: string,
+  previewHash: string,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({
+      moderationStatus: 'queued',
+      inappropriateDetected,
+      accentColor,
+      previewHash,
+    })
+    .where(eq(pictures.image, imageKey));
+}
+
+export type AcceptPictureValues = {
+  moderationResponsible: number;
+  description: string;
+  callsign: string | null;
+  flightNumber: string | null;
+  locationPrefix: string;
+  locationString: string | null;
+  locationAirportId: number | null;
+  flightTime: number | null;
+  airlineId: number | null;
+  departureAirportId: number | null;
+  arrivalAirportId: number | null;
+  aircraftId: number | null;
+  aircraftRegistration: string | null;
+  flightDistance: number;
+  notes: string;
+};
+
+export async function updatePictureAccepted(
+  id: number,
+  values: AcceptPictureValues,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({
+      isPublished: true,
+      moderationStatus: 'accepted',
+      moderationMessage: null,
+      ...values,
+    })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureRejected(
+  id: number,
+  reason: string,
+  moderatorId: number,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({
+      moderationStatus: 'rejected',
+      moderationMessage: reason,
+      allowAppeals: true,
+      moderationResponsible: moderatorId,
+    })
+    .where(eq(pictures.id, id));
+}
+
+export type EditSubmissionValues = {
+  description: string;
+  callsign: string | null;
+  flightNumber: string | null;
+  locationPrefix: string;
+  locationString: string | null;
+  locationAirportId: number | null;
+  flightTime: number | null;
+  airlineId: number | null;
+  departureAirportId: number | null;
+  arrivalAirportId: number | null;
+  aircraftId: number | null;
+  aircraftRegistration: string | null;
+  notes: string;
+};
+
+export async function updatePictureEditSubmission(
+  id: number,
+  values: EditSubmissionValues,
+): Promise<void> {
+  await db.update(pictures).set(values).where(eq(pictures.id, id));
+}
+
+export async function updatePictureWatermark(
+  id: number,
+  watermark: Record<string, unknown>,
+): Promise<void> {
+  await db.update(pictures).set({ watermark }).where(eq(pictures.id, id));
+}
+
+export async function insertHighlightedPicture(
+  pictureId: number,
+  highlightedBy: number,
+): Promise<void> {
+  await db
+    .insert(highlightedPictures)
+    .values({ pictureId, highlightedBy })
+    .onConflictDoNothing({ target: highlightedPictures.pictureId });
+}
+
+export async function deletePictureById(id: number): Promise<void> {
+  await db.delete(pictures).where(eq(pictures.id, id));
+}
+
+export async function selectPictureCount(): Promise<number> {
+  const result = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(pictures);
+  return Number(result[0]?.count ?? 0);
+}
+
+export async function selectPicturesInRange(start: number, end: number) {
+  return await db
+    .select({ id: pictures.id, last_modified: pictures.lastModified })
+    .from(pictures)
+    .where(between(pictures.id, start, end));
+}
+
+export async function selectPictureLikedUsers(pictureId: number) {
+  return await db
+    .select({
+      id: users.id,
+      username: users.username,
+      pfp: users.pfp,
+      pfp_preview_hash: users.pfpPreviewHash,
+      pfp_storage_version: users.pfpStorageVersion,
+    })
+    .from(pictureLikes)
+    .innerJoin(users, eq(users.id, pictureLikes.userId))
+    .where(eq(pictureLikes.pictureId, pictureId))
+    .orderBy(desc(pictureLikes.createdAt));
+}
+
+export async function selectPictureLikeExists(
+  pictureId: number,
+  userId: number,
+): Promise<boolean> {
+  const result = await db
+    .select({ id: pictureLikes.id })
+    .from(pictureLikes)
+    .where(
+      and(
+        eq(pictureLikes.pictureId, pictureId),
+        eq(pictureLikes.userId, userId),
+      ),
+    )
+    .limit(1);
+  return result.length > 0;
+}
+
+export async function insertPictureLike(
+  pictureId: number,
+  userId: number,
+): Promise<void> {
+  await db.insert(pictureLikes).values({ pictureId, userId });
+}
+
+export async function deletePictureLike(
+  pictureId: number,
+  userId: number,
+): Promise<void> {
+  await db
+    .delete(pictureLikes)
+    .where(
+      and(
+        eq(pictureLikes.pictureId, pictureId),
+        eq(pictureLikes.userId, userId),
+      ),
+    );
+}
+
+export async function selectPictureLikeCount(
+  pictureId: number,
+): Promise<number> {
+  const result = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(pictureLikes)
+    .where(eq(pictureLikes.pictureId, pictureId));
+  return Number(result[0]?.count ?? 0);
 }

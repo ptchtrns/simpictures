@@ -1,23 +1,21 @@
 import 'server-only';
 
 import { v4 as uuidv4 } from 'uuid';
-import pool from '@/lib/db/pool';
 import { sendResetLinkEmail } from '@/services/email.service';
 import { ok, err } from '@/lib/utils/result';
+import {
+  selectUserByEmail,
+  updateUserPasswordResetKey,
+} from '@/db/queries/users';
 
 export async function sendResetLink(email: string) {
-  const user = (
-    await pool.query(
-      `SELECT id, username, password_change_at, status FROM users WHERE email = $1`,
-      [email],
-    )
-  ).rows[0];
+  const user = await selectUserByEmail(email);
 
   if (!user) return err({ reason: 'UserNotFound' as const });
 
   if (
-    (user.password_change_at &&
-      Date.now() - new Date(user.password_change_at).getTime() <
+    (user.passwordChangeAt &&
+      Date.now() - new Date(user.passwordChangeAt).getTime() <
         2 * 60 * 60 * 1000) ||
     user.status === 'banned'
   ) {
@@ -32,10 +30,7 @@ export async function sendResetLink(email: string) {
     resetKey,
   });
 
-  await pool.query(
-    `UPDATE users SET password_change_key = $1, password_change_at = NOW() WHERE id = $2`,
-    [resetKey, user.id],
-  );
+  await updateUserPasswordResetKey(user.id, resetKey);
 
-  return ok({ userId: user.id as number, username: user.username as string });
+  return ok({ userId: user.id, username: user.username });
 }

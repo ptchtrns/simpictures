@@ -1,9 +1,12 @@
 import 'server-only';
 
-import pool from '@/lib/db/pool';
 import discordLogger from '@/services/discordLogger.service';
 import { addEvent } from '@/services/securityEvents.service';
 import { ok } from '@/lib/utils/result';
+import {
+  updateUserPfpIngested,
+  updateUserBannerIngested,
+} from '@/db/queries/users';
 
 type ProfileIngestPayload = {
   image_key: string;
@@ -50,16 +53,12 @@ export async function ingestProfileImage(payload: ProfileIngestPayload) {
     return ok(undefined);
   }
 
+  const userId = parseInt(user_id, 10);
+
   if (image_type === 'avatar') {
-    await pool.query(
-      `UPDATE users SET pfp = $1, pfp_preview_hash = $2, pfp_storage_version = $3 WHERE id = $4`,
-      [image_key, blurhash, 2, user_id],
-    );
+    await updateUserPfpIngested(userId, image_key, blurhash, 2);
   } else if (image_type === 'banner') {
-    await pool.query(
-      `UPDATE users SET banner = $1, banner_preview_hash = $2, banner_storage_version = $3 WHERE id = $4`,
-      [image_key, blurhash, 2, user_id],
-    );
+    await updateUserBannerIngested(userId, image_key, blurhash, 2);
   }
 
   await discordLogger(

@@ -1,11 +1,14 @@
 import 'server-only';
 
-import pool from '@/lib/db/pool';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import type { WatermarkConfig } from '@/schemas/picture.schema';
 import type SessionUser from '@/types/SessionUser';
+import {
+  selectPictureById,
+  updatePictureWatermark,
+} from '@/db/queries/pictures';
 
 export async function applyWatermark(
   id: number,
@@ -14,22 +17,14 @@ export async function applyWatermark(
 ) {
   const { x, y, scale, opacity, variant } = config;
 
-  const picture = (
-    await pool.query(
-      `SELECT id, user_id, image, watermark FROM pictures WHERE id = $1`,
-      [id],
-    )
-  ).rows[0];
+  const picture = await selectPictureById(id);
 
   if (!picture) return err({ reason: 'PictureNotFound' as const });
   if (picture.user_id !== user.id) return err({ reason: 'Forbidden' as const });
-  if (picture.watermark !== null)
+  if (picture.watermark !== undefined && picture.watermark !== null)
     return err({ reason: 'AlreadyWatermarked' as const });
 
-  await pool.query(`UPDATE pictures SET watermark = $1 WHERE id = $2`, [
-    { x, y, scale, opacity, variant },
-    id,
-  ]);
+  await updatePictureWatermark(id, { x, y, scale, opacity, variant });
 
   if (process.env.APPLICATION_ENVIRONMENT !== 'prod') {
     console.log(

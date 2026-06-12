@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
-import pool from '@/lib/db/pool';
 import { randomBytes } from 'crypto';
+import { selectUserConnectionExists } from '@/db/queries/userConnections';
 
 // Allowlist prevents open redirects — only these keys are accepted as returnTo values
 const RETURN_TO_ALLOWLIST = new Set(['settings', 'success']);
@@ -13,11 +13,8 @@ export async function GET(req: NextRequest) {
   if (!user || !sessionUserIsActive(user))
     return NextResponse.redirect(new URL('/auth/sign-in', req.url));
 
-  const existing = await pool.query(
-    `SELECT 1 FROM user_connections WHERE user_id = $1 AND provider = 'discord'`,
-    [user.id],
-  );
-  if (existing.rows.length > 0)
+  const existing = await selectUserConnectionExists(user.id, 'discord');
+  if (existing)
     return NextResponse.redirect(
       new URL('/auth/connect/discord/already-connected', req.url),
     );

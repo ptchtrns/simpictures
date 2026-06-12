@@ -1,8 +1,7 @@
 import 'server-only';
 
-import pool from '@/lib/db/pool';
 import { ok, err } from '@/lib/utils/result';
-import type { pgUser } from '@/app/types/data/pgUser';
+import { selectMember } from '@/db/queries/users';
 
 export async function getMember({
   id,
@@ -11,24 +10,10 @@ export async function getMember({
   id?: number;
   username?: string;
 }) {
-  const user: pgUser = (
-    await pool.query(
-      `SELECT
-        u.id, u.created_at, u.username, u.status,
-        u.banner, u.banner_preview_hash, u.banner_storage_version,
-        u.quick_bio, u.bio, u.home_airport_id,
-        a.gps_code AS home_airport_icao,
-        a.name AS home_airport_name,
-        u.pfp, u.pfp_preview_hash, u.pfp_storage_version
-      FROM users u
-      LEFT JOIN airports a ON u.home_airport_id = a.id
-      WHERE
-        ($1::int IS NOT NULL AND u.id = $1)
-        OR ($2::text IS NOT NULL AND u.username = $2)
-      LIMIT 1`,
-      [id ?? null, username ?? null],
-    )
-  ).rows[0];
+  const user = await selectMember({
+    id: id ?? null,
+    username: username ?? null,
+  });
 
   if (!user) return err({ reason: 'MemberNotFound' as const });
 

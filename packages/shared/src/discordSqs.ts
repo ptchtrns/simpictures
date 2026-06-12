@@ -23,7 +23,7 @@ export type DiscordSqsQueueUpdateMessage = {
 
 export type DiscordSqsQueueDeleteMessage = {
   type: 'queue_delete';
-  discordQueueMessageId: 'string';
+  discordQueueMessageId: string;
   pictureId: number;
 };
 

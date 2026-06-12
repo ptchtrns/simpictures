@@ -1,6 +1,5 @@
 import 'server-only';
 
-import pool from '@/lib/db/pool';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { S3Client } from '@aws-sdk/client-s3';
 import { v4 as uuidv4 } from 'uuid';
@@ -12,6 +11,7 @@ import type { ImageType } from '@simpictures/shared';
 import SessionUser from '@/types/SessionUser';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
+import { selectUploadCountToday, insertUploadLog } from '@/db/queries/uploads';
 
 type PresignedUrlResult = {
   uuid: string;
@@ -32,23 +32,11 @@ export async function requestPresignedUrl(payload: RequestPresignedUrlPayload) {
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
 
-  const current = (
-    await pool.query(
-      `
-    SELECT COUNT(*)
-    FROM upload_log
-    WHERE user_id = $1
-    AND created_at >= $2
-    AND created_at <= NOW();
-    `,
-      [user.id, startOfDay],
-    )
-  ).rows[0]['count'];
+  const current = await selectUploadCountToday(user.id, startOfDay);
 
-  // TODO: Notify in logs whenever this occurs
   if (current > 20) return err({ reason: 'UploadQuota' });
 
-  await pool.query(`INSERT INTO upload_log (user_id) VALUES ($1)`, [user.id]);
+  await insertUploadLog(user.id);
 
   const [configErr, config] = getConfig();
   if (configErr) return err(configErr);

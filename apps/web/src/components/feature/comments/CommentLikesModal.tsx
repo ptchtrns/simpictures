@@ -10,14 +10,14 @@ const CommentLikesModal = ({
   isOpen,
   setIsOpen,
   isLoading,
-  error,
   likedUsers,
+  error,
 }: {
   isOpen: boolean;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
   isLoading: boolean;
-  error: Error | null;
   likedUsers: LikedUser[] | null;
+  error: Error | null;
 }) => {
   return (
     <Modal

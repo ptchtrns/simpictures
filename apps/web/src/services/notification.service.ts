@@ -1,6 +1,5 @@
 import 'server-only';
 
-import pool from '@/lib/db/pool';
 import {
   NotificationCodename,
   NotificationOptions,
@@ -15,6 +14,11 @@ import {
   sendSubmissionAcceptEmail,
   sendSubmissionRejectionEmail,
 } from '@/services/email.service';
+import {
+  selectNotificationExists,
+  selectUserForNotification,
+  insertNotification,
+} from '@/db/queries/notifications';
 
 const codenameToOption: Record<
   NotificationCodename,
@@ -31,44 +35,30 @@ const codenameToOption: Record<
 };
 
 const sendNotification = async (payload: NotificationPayload) => {
-  const notificationExists = (
-    await pool.query(
-      `
-      SELECT EXISTS (
-          SELECT 1
-          FROM notifications
-          WHERE instance = $1 AND codename = $2
-      ) AS exists;
-      `,
-      [payload.instance, payload.codename],
-    )
-  ).rows[0]['exists'];
+  const notificationExists = await selectNotificationExists(
+    payload.instance,
+    payload.codename,
+  );
 
   if (notificationExists) return;
 
-  const userRow = (
-    await pool.query(
-      `SELECT notification_options, email, username FROM users WHERE id = $1`,
-      [payload.userId],
-    )
-  ).rows[0];
+  const userRow = await selectUserForNotification(payload.userId);
+  if (!userRow) return;
 
-  const notificationOptions: NotificationOptions = userRow.notification_options;
+  const notificationOptions: NotificationOptions =
+    userRow.notificationOptions as NotificationOptions;
   const setting = notificationOptions[codenameToOption[payload.codename]];
   const doPanel = setting === 'panel' || setting === 'all';
   const doEmail = setting === 'email' || setting === 'all';
 
   if (doPanel) {
-    await pool.query(
-      `INSERT INTO notifications (user_id, link, content, codename, image, instance) VALUES ($1, $2, $3, $4, $5, $6)`,
-      [
-        payload.userId,
-        payload.data.panel.link,
-        payload.data.panel.text,
-        payload.codename,
-        payload.data.panel.imageUrl,
-        payload.instance,
-      ],
+    await insertNotification(
+      payload.userId,
+      payload.data.panel.link,
+      payload.data.panel.text,
+      payload.codename,
+      payload.data.panel.imageUrl,
+      payload.instance,
     );
   }
 
