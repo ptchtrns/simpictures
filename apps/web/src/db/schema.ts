@@ -48,7 +48,7 @@ export const notifications = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-);
+).enableRLS();
 
 export const blocklist = pgTable('blocklist', {
   // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -66,7 +66,7 @@ export const blocklist = pgTable('blocklist', {
   type: text().notNull(),
   value: text().notNull(),
   note: text(),
-});
+}).enableRLS();
 
 export const aircraftFlightsimsRelations = pgTable(
   'aircraft_flightsims_relations',
@@ -101,7 +101,7 @@ export const aircraftFlightsimsRelations = pgTable(
       .onUpdate('restrict')
       .onDelete('restrict'),
   ],
-);
+).enableRLS();
 
 export const addonsFlightsimsRelations = pgTable(
   'addons_flightsims_relations',
@@ -136,7 +136,7 @@ export const addonsFlightsimsRelations = pgTable(
       .onUpdate('restrict')
       .onDelete('restrict'),
   ],
-);
+).enableRLS();
 
 export const airlines = pgTable('airlines', {
   // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -156,7 +156,7 @@ export const airlines = pgTable('airlines', {
   callsign: varchar().notNull(),
   name: varchar({ length: 255 }).notNull(),
   addedBy: text('added_by'),
-});
+}).enableRLS();
 
 export const addons = pgTable(
   'addons',
@@ -187,7 +187,7 @@ export const addons = pgTable(
       .onUpdate('restrict')
       .onDelete('restrict'),
   ],
-);
+).enableRLS();
 
 export const addonsPicturesRelations = pgTable(
   'addons_pictures_relations',
@@ -223,7 +223,7 @@ export const addonsPicturesRelations = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-);
+).enableRLS();
 
 export const pictureLikes = pgTable(
   'picture_likes',
@@ -261,7 +261,7 @@ export const pictureLikes = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-);
+).enableRLS();
 
 export const sessions = pgTable(
   'sessions',
@@ -298,7 +298,7 @@ export const sessions = pgTable(
       .onDelete('cascade'),
     unique('sessions_public_uuid_key').on(table.publicUuid),
   ],
-);
+).enableRLS();
 
 export const developers = pgTable('developers', {
   // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -315,7 +315,7 @@ export const developers = pgTable('developers', {
     .notNull(),
   name: varchar().notNull(),
   addedBy: text('added_by'),
-});
+}).enableRLS();
 
 export const users = pgTable(
   'users',
@@ -392,7 +392,7 @@ export const users = pgTable(
       .onDelete('restrict'),
     unique('users_username_key').on(table.username),
   ],
-);
+).enableRLS();
 
 export const pictures = pgTable(
   'pictures',
@@ -523,7 +523,7 @@ export const pictures = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-);
+).enableRLS();
 
 export const flightsims = pgTable(
   'flightsims',
@@ -551,7 +551,7 @@ export const flightsims = pgTable(
       .onUpdate('restrict')
       .onDelete('restrict'),
   ],
-);
+).enableRLS();
 
 export const comments = pgTable(
   'comments',
@@ -611,7 +611,7 @@ export const comments = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-);
+).enableRLS();
 
 export const commentLikes = pgTable(
   'comment_likes',
@@ -649,7 +649,7 @@ export const commentLikes = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-);
+).enableRLS();
 
 export const aircraftManufacturers = pgTable('aircraft_manufacturers', {
   // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -665,7 +665,7 @@ export const aircraftManufacturers = pgTable('aircraft_manufacturers', {
     .defaultNow()
     .notNull(),
   name: text().notNull(),
-});
+}).enableRLS();
 
 export const aircraft = pgTable(
   'aircraft',
@@ -701,7 +701,7 @@ export const aircraft = pgTable(
       .onUpdate('restrict')
       .onDelete('restrict'),
   ],
-);
+).enableRLS();
 
 export const addonsAirportsRelations = pgTable(
   'addons_airports_relations',
@@ -736,7 +736,7 @@ export const addonsAirportsRelations = pgTable(
       .onUpdate('restrict')
       .onDelete('restrict'),
   ],
-);
+).enableRLS();
 
 export const blogPostCategoriesRelations = pgTable(
   'blog_post_categories_relations',
@@ -774,7 +774,7 @@ export const blogPostCategoriesRelations = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-);
+).enableRLS();
 
 export const airports = pgTable('airports', {
   // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -802,33 +802,7 @@ export const airports = pgTable('airports', {
   homeLink: text('home_link'),
   wikipediaLink: text('wikipedia_link'),
   keywords: text(),
-});
-
-export const tempAirports = pgTable(
-  'temp_airports',
-  {
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    id: bigint({ mode: 'number' }).primaryKey().notNull(),
-    ident: text(),
-    type: text(),
-    name: text(),
-    latitudeDeg: doublePrecision('latitude_deg'),
-    longitudeDeg: doublePrecision('longitude_deg'),
-    elevationFt: numeric('elevation_ft', { precision: 10, scale: 2 }),
-    continent: text(),
-    isoCountry: text('iso_country'),
-    isoRegion: text('iso_region'),
-    municipality: text(),
-    scheduledService: boolean('scheduled_service'),
-    gpsCode: text('gps_code'),
-    iataCode: text('iata_code'),
-    localCode: text('local_code'),
-    homeLink: text('home_link'),
-    wikipediaLink: text('wikipedia_link'),
-    keywords: text(),
-  },
-  (table) => [unique('temp_airports_id_key').on(table.id)],
-);
+}).enableRLS();
 
 export const highlightWeekAssignments = pgTable(
   'highlight_week_assignments',
@@ -859,7 +833,7 @@ export const highlightWeekAssignments = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-);
+).enableRLS();
 
 export const loginAttempts = pgTable(
   'login_attempts',
@@ -892,7 +866,7 @@ export const loginAttempts = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-);
+).enableRLS();
 
 export const blogPosts = pgTable(
   'blog_posts',
@@ -931,7 +905,7 @@ export const blogPosts = pgTable(
     unique('blog_posts_uuid_key').on(table.uuid),
     unique('blog_posts_slug_key').on(table.slug),
   ],
-);
+).enableRLS();
 
 export const highlightedPictures = pgTable(
   'highlighted_pictures',
@@ -970,7 +944,7 @@ export const highlightedPictures = pgTable(
       .onDelete('cascade'),
     unique('highlighted_pictures_picture_id_key').on(table.pictureId),
   ],
-);
+).enableRLS();
 
 export const blogPostCategories = pgTable(
   'blog_post_categories',
@@ -991,7 +965,7 @@ export const blogPostCategories = pgTable(
     name: text().notNull(),
   },
   (table) => [unique('blog_post_categories_name_key').on(table.name)],
-);
+).enableRLS();
 
 export const uploadLog = pgTable(
   'upload_log',
@@ -1020,7 +994,7 @@ export const uploadLog = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-);
+).enableRLS();
 
 export const securityEvents = pgTable(
   'security_events',
@@ -1057,7 +1031,7 @@ export const securityEvents = pgTable(
       .onUpdate('cascade')
       .onDelete('cascade'),
   ],
-);
+).enableRLS();
 
 export const userConnections = pgTable(
   'user_connections',
@@ -1092,4 +1066,4 @@ export const userConnections = pgTable(
     unique('uq_user_provider').on(table.userId, table.provider),
     unique('uq_provider_user').on(table.providerUserId, table.provider),
   ],
-);
+).enableRLS();
