@@ -15,7 +15,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
-export const notifications = pgTable(
+export const notifications = pgTable.withRLS(
   'notifications',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -24,7 +24,6 @@ export const notifications = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -48,16 +47,15 @@ export const notifications = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-).enableRLS();
+);
 
-export const blocklist = pgTable('blocklist', {
+export const blocklist = pgTable.withRLS('blocklist', {
   // You can use { mode: "bigint" } if numbers are exceeding js number limitations
   id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
     name: 'blocklist_id_seq',
     startWith: 1,
     increment: 1,
     minValue: 1,
-    maxValue: 9223372036854775807,
     cache: 1,
   }),
   createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -66,9 +64,9 @@ export const blocklist = pgTable('blocklist', {
   type: text().notNull(),
   value: text().notNull(),
   note: text(),
-}).enableRLS();
+});
 
-export const aircraftFlightsimsRelations = pgTable(
+export const aircraftFlightsimsRelations = pgTable.withRLS(
   'aircraft_flightsims_relations',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -77,7 +75,6 @@ export const aircraftFlightsimsRelations = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -101,9 +98,9 @@ export const aircraftFlightsimsRelations = pgTable(
       .onUpdate('restrict')
       .onDelete('restrict'),
   ],
-).enableRLS();
+);
 
-export const addonsFlightsimsRelations = pgTable(
+export const addonsFlightsimsRelations = pgTable.withRLS(
   'addons_flightsims_relations',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -112,7 +109,6 @@ export const addonsFlightsimsRelations = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -136,16 +132,15 @@ export const addonsFlightsimsRelations = pgTable(
       .onUpdate('restrict')
       .onDelete('restrict'),
   ],
-).enableRLS();
+);
 
-export const airlines = pgTable('airlines', {
+export const airlines = pgTable.withRLS('airlines', {
   // You can use { mode: "bigint" } if numbers are exceeding js number limitations
   id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
     name: 'airlines_id_seq',
     startWith: 1,
     increment: 1,
     minValue: 1,
-    maxValue: 9223372036854775807,
     cache: 1,
   }),
   createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -156,9 +151,9 @@ export const airlines = pgTable('airlines', {
   callsign: varchar().notNull(),
   name: varchar({ length: 255 }).notNull(),
   addedBy: text('added_by'),
-}).enableRLS();
+});
 
-export const addons = pgTable(
+export const addons = pgTable.withRLS(
   'addons',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -167,7 +162,6 @@ export const addons = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -187,9 +181,9 @@ export const addons = pgTable(
       .onUpdate('restrict')
       .onDelete('restrict'),
   ],
-).enableRLS();
+);
 
-export const addonsPicturesRelations = pgTable(
+export const addonsPicturesRelations = pgTable.withRLS(
   'addons_pictures_relations',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -198,7 +192,6 @@ export const addonsPicturesRelations = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -223,9 +216,9 @@ export const addonsPicturesRelations = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-).enableRLS();
+);
 
-export const pictureLikes = pgTable(
+export const pictureLikes = pgTable.withRLS(
   'picture_likes',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -234,7 +227,6 @@ export const pictureLikes = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -261,9 +253,9 @@ export const pictureLikes = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-).enableRLS();
+);
 
-export const sessions = pgTable(
+export const sessions = pgTable.withRLS(
   'sessions',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -272,7 +264,6 @@ export const sessions = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -298,16 +289,15 @@ export const sessions = pgTable(
       .onDelete('cascade'),
     unique('sessions_public_uuid_key').on(table.publicUuid),
   ],
-).enableRLS();
+);
 
-export const developers = pgTable('developers', {
+export const developers = pgTable.withRLS('developers', {
   // You can use { mode: "bigint" } if numbers are exceeding js number limitations
   id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
     name: 'developers_id_seq',
     startWith: 1,
     increment: 1,
     minValue: 1,
-    maxValue: 9223372036854775807,
     cache: 1,
   }),
   createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -315,9 +305,9 @@ export const developers = pgTable('developers', {
     .notNull(),
   name: varchar().notNull(),
   addedBy: text('added_by'),
-}).enableRLS();
+});
 
-export const users = pgTable(
+export const users = pgTable.withRLS(
   'users',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -326,7 +316,6 @@ export const users = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -392,9 +381,9 @@ export const users = pgTable(
       .onDelete('restrict'),
     unique('users_username_key').on(table.username),
   ],
-).enableRLS();
+);
 
-export const pictures = pgTable(
+export const pictures = pgTable.withRLS(
   'pictures',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -403,7 +392,6 @@ export const pictures = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -523,9 +511,9 @@ export const pictures = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-).enableRLS();
+);
 
-export const flightsims = pgTable(
+export const flightsims = pgTable.withRLS(
   'flightsims',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -534,7 +522,6 @@ export const flightsims = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     shortName: varchar('short_name', { length: 255 }).notNull(),
@@ -551,9 +538,9 @@ export const flightsims = pgTable(
       .onUpdate('restrict')
       .onDelete('restrict'),
   ],
-).enableRLS();
+);
 
-export const comments = pgTable(
+export const comments = pgTable.withRLS(
   'comments',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -562,7 +549,6 @@ export const comments = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -611,9 +597,9 @@ export const comments = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-).enableRLS();
+);
 
-export const commentLikes = pgTable(
+export const commentLikes = pgTable.withRLS(
   'comment_likes',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -622,7 +608,6 @@ export const commentLikes = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -649,25 +634,24 @@ export const commentLikes = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-).enableRLS();
+);
 
-export const aircraftManufacturers = pgTable('aircraft_manufacturers', {
+export const aircraftManufacturers = pgTable.withRLS('aircraft_manufacturers', {
   // You can use { mode: "bigint" } if numbers are exceeding js number limitations
   id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
     name: 'aircraft_manufacturer_id_seq',
     startWith: 1,
     increment: 1,
     minValue: 1,
-    maxValue: 9223372036854775807,
     cache: 1,
   }),
   createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
     .defaultNow()
     .notNull(),
   name: text().notNull(),
-}).enableRLS();
+});
 
-export const aircraft = pgTable(
+export const aircraft = pgTable.withRLS(
   'aircraft',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -676,7 +660,6 @@ export const aircraft = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -701,9 +684,9 @@ export const aircraft = pgTable(
       .onUpdate('restrict')
       .onDelete('restrict'),
   ],
-).enableRLS();
+);
 
-export const addonsAirportsRelations = pgTable(
+export const addonsAirportsRelations = pgTable.withRLS(
   'addons_airports_relations',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -712,7 +695,6 @@ export const addonsAirportsRelations = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -736,9 +718,9 @@ export const addonsAirportsRelations = pgTable(
       .onUpdate('restrict')
       .onDelete('restrict'),
   ],
-).enableRLS();
+);
 
-export const blogPostCategoriesRelations = pgTable(
+export const blogPostCategoriesRelations = pgTable.withRLS(
   'blog_post_categories_relations',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -747,7 +729,6 @@ export const blogPostCategoriesRelations = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -774,16 +755,15 @@ export const blogPostCategoriesRelations = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-).enableRLS();
+);
 
-export const airports = pgTable('airports', {
+export const airports = pgTable.withRLS('airports', {
   // You can use { mode: "bigint" } if numbers are exceeding js number limitations
   id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
     name: 'airports_id_seq',
     startWith: 1,
     increment: 1,
     minValue: 1,
-    maxValue: 9223372036854775807,
     cache: 1,
   }),
   name: text().notNull(),
@@ -802,9 +782,9 @@ export const airports = pgTable('airports', {
   homeLink: text('home_link'),
   wikipediaLink: text('wikipedia_link'),
   keywords: text(),
-}).enableRLS();
+});
 
-export const highlightWeekAssignments = pgTable(
+export const highlightWeekAssignments = pgTable.withRLS(
   'highlight_week_assignments',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -813,7 +793,6 @@ export const highlightWeekAssignments = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -833,9 +812,9 @@ export const highlightWeekAssignments = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-).enableRLS();
+);
 
-export const loginAttempts = pgTable(
+export const loginAttempts = pgTable.withRLS(
   'login_attempts',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -844,7 +823,6 @@ export const loginAttempts = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -866,9 +844,9 @@ export const loginAttempts = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-).enableRLS();
+);
 
-export const blogPosts = pgTable(
+export const blogPosts = pgTable.withRLS(
   'blog_posts',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -877,7 +855,6 @@ export const blogPosts = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -905,9 +882,9 @@ export const blogPosts = pgTable(
     unique('blog_posts_uuid_key').on(table.uuid),
     unique('blog_posts_slug_key').on(table.slug),
   ],
-).enableRLS();
+);
 
-export const highlightedPictures = pgTable(
+export const highlightedPictures = pgTable.withRLS(
   'highlighted_pictures',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -916,7 +893,6 @@ export const highlightedPictures = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -944,9 +920,9 @@ export const highlightedPictures = pgTable(
       .onDelete('cascade'),
     unique('highlighted_pictures_picture_id_key').on(table.pictureId),
   ],
-).enableRLS();
+);
 
-export const blogPostCategories = pgTable(
+export const blogPostCategories = pgTable.withRLS(
   'blog_post_categories',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -955,7 +931,6 @@ export const blogPostCategories = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -965,9 +940,9 @@ export const blogPostCategories = pgTable(
     name: text().notNull(),
   },
   (table) => [unique('blog_post_categories_name_key').on(table.name)],
-).enableRLS();
+);
 
-export const uploadLog = pgTable(
+export const uploadLog = pgTable.withRLS(
   'upload_log',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -976,7 +951,6 @@ export const uploadLog = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -994,9 +968,9 @@ export const uploadLog = pgTable(
       .onUpdate('restrict')
       .onDelete('cascade'),
   ],
-).enableRLS();
+);
 
-export const securityEvents = pgTable(
+export const securityEvents = pgTable.withRLS(
   'security_events',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -1005,7 +979,6 @@ export const securityEvents = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -1031,9 +1004,9 @@ export const securityEvents = pgTable(
       .onUpdate('cascade')
       .onDelete('cascade'),
   ],
-).enableRLS();
+);
 
-export const userConnections = pgTable(
+export const userConnections = pgTable.withRLS(
   'user_connections',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -1042,7 +1015,6 @@ export const userConnections = pgTable(
       startWith: 1,
       increment: 1,
       minValue: 1,
-      maxValue: 9223372036854775807,
       cache: 1,
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
@@ -1066,4 +1038,4 @@ export const userConnections = pgTable(
     unique('uq_user_provider').on(table.userId, table.provider),
     unique('uq_provider_user').on(table.providerUserId, table.provider),
   ],
-).enableRLS();
+);
