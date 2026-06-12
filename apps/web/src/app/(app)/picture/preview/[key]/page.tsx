@@ -36,7 +36,7 @@ export async function generateMetadata({
     openGraph: {
       title: `Picture by ${pictureRes.user_username} (Preview)`,
       description: pictureRes.description,
-      url: 'https://app.simpictureRess.com/pictureRes/' + pictureRes.id,
+      url: `https://simpictures.com/picture/${pictureRes.id}`,
       images: [
         {
           url: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureRes.image}.jpg`,
