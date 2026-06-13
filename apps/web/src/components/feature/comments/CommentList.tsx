@@ -3,7 +3,7 @@ import { faAngleDown } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
 import CommentSkeleton from './CommentSkeleton';
 import CommentDisplay from './Comment';
-import { pgComment } from '@/app/types/data/pgComment';
+import { pgComment } from '@/types/data/pgComment';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { cn } from '@/lib/utils/cn';
 

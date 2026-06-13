@@ -4,7 +4,7 @@ import discordLogger from '@/services/discordLogger.service';
 import sendNotification from '@/services/notification.service';
 import { generatePfpUrl, generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
-import type { pgComment } from '@/app/types/data/pgComment';
+import type { pgComment } from '@/types/data/pgComment';
 import type SessionUser from '@/types/SessionUser';
 import { selectPictureById } from '@/db/queries/pictures';
 import {

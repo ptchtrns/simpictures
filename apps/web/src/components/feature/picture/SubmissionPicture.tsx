@@ -41,7 +41,7 @@ import BlockElement from '@/components/common/BlockElement';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { cn } from '@/lib/utils/cn';
 import FormGroup from '@/components/common/FormGroup';
-import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { pgFullPicture } from '@/types/data/pgPicture';
 import PictureAttributionModal from './PictureAttributionModal';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useQuery, useQueryClient } from '@tanstack/react-query';

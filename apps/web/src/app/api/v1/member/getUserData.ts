@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { pgUser } from '@/app/types/data/pgUser';
+import { pgUser } from '@/types/data/pgUser';
 import { selectMember } from '@/db/queries/users';
 
 export async function getUserData({

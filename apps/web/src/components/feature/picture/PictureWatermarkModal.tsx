@@ -1,6 +1,6 @@
 'use client';
 
-import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { pgFullPicture } from '@/types/data/pgPicture';
 import { Button } from '@/components/common/Button';
 import Modal from '@/components/common/Modal';
 import Slider from '@/components/common/Slider';

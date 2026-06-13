@@ -1,4 +1,4 @@
-import { pgComment } from '@/app/types/data/pgComment';
+import { pgComment } from '@/types/data/pgComment';
 import {
   createContext,
   Dispatch,

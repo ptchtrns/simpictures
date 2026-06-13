@@ -3,7 +3,7 @@
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { PictureEntry, usePictureList } from './PictureListProvider';
 import { useEffect } from 'react';
-import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { pgFullPicture } from '@/types/data/pgPicture';
 import { useQuery } from '@tanstack/react-query';
 
 async function fetchPicture(

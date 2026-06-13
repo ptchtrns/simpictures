@@ -31,7 +31,7 @@ import {
 
 import { convertLocationPrefix } from '@simpictures/shared';
 import convertZuluToFullTime from '@/lib/utils/convertMinutesToReadableTime';
-import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { pgFullPicture } from '@/types/data/pgPicture';
 import { displayDate } from '@/lib/utils/displayDate';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import ReadMore from '@/components/common/ReadMore';

@@ -15,7 +15,7 @@ import {
   SQL,
 } from 'drizzle-orm';
 
-import type { pgFullPicture } from '@/app/types/data/pgPicture';
+import type { pgFullPicture } from '@/types/data/pgPicture';
 
 import { db } from '../index';
 import {

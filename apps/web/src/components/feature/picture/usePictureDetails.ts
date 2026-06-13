@@ -1,6 +1,6 @@
 'use client';
 
-import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { pgFullPicture } from '@/types/data/pgPicture';
 import { useEffect, useRef, useState } from 'react';
 
 export type PictureListItem = {

@@ -1,4 +1,4 @@
-import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { pgFullPicture } from '@/types/data/pgPicture';
 import { Button } from '@/components/common/Button';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import Modal from '@/components/common/Modal';

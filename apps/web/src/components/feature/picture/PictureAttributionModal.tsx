@@ -1,4 +1,4 @@
-import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { pgFullPicture } from '@/types/data/pgPicture';
 import { Button } from '@/components/common/Button';
 import Modal from '@/components/common/Modal';
 import { convertLocationPrefix } from '@simpictures/shared';
@@ -26,7 +26,11 @@ const PictureAttributionModal = ({
   const { user } = useContext(AuthContext);
   const { resetModals } = useContext(ModalContext);
   return (
-    <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} label="Share and license">
+    <Modal
+      isOpen={isOpen}
+      onClose={() => setIsOpen(false)}
+      label="Share and license"
+    >
       <h2>Share</h2>
       <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
         <PictureDisplay

@@ -6,7 +6,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
 import PictureDisplay from '../picture/PictureDisplay';
-import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { pgFullPicture } from '@/types/data/pgPicture';
 import { convertLocationPrefix } from '@simpictures/shared';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import Image from 'next/image';

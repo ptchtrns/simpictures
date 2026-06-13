@@ -1,6 +1,6 @@
 'use client';
 
-import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { pgFullPicture } from '@/types/data/pgPicture';
 import { useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import {
   createContext,

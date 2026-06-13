@@ -2,7 +2,7 @@ import 'server-only';
 
 import { and, eq, ne, sql } from 'drizzle-orm';
 
-import type { BlogCategory, PartialPost, Post } from '@/app/types/data/blog';
+import type { BlogCategory, PartialPost, Post } from '@/types/data/blog';
 
 import { db } from '../index';
 import { blogPosts, users } from '../schema';

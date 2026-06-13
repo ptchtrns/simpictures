@@ -15,11 +15,11 @@ import {
   HighlightedSlider,
   HighlightedSliderSkeleton,
 } from './HighlightedSlider';
-import { WhereToFlyAirport } from '@/app/types/data/whereToFly';
+import { WhereToFlyAirport } from '@/types/data/whereToFly';
 import { HomePageBlog, HomePageBlogSkeleton } from './HomePageBlog';
-import { IvaoEvent } from '@/app/types/data/ivaoEvent';
-import { VatsimEvent } from '@/app/types/data/vatsimEvent';
-import { PartialPost } from '@/app/types/data/blog';
+import { IvaoEvent } from '@/types/data/ivaoEvent';
+import { VatsimEvent } from '@/types/data/vatsimEvent';
+import { PartialPost } from '@/types/data/blog';
 import PictureList from '@/components/feature/picture/PictureList';
 import { HomePageVatsim, HomePageVatsimSkeleton } from './HomePageVatsim';
 import { HomePageIvao, HomePageIvaoSkeleton } from './HomePageIvao';
@@ -27,7 +27,7 @@ import {
   HomePageWhere2Fly,
   HomePageWhere2FlySkeleton,
 } from './HomePageWhere2Fly';
-import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { pgFullPicture } from '@/types/data/pgPicture';
 
 export const HomeTabsContext = createContext<{
   listOption: 'newest' | 'highlighted';

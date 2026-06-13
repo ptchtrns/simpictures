@@ -1,5 +1,5 @@
 import { getRatioInfo, RatioString } from '@simpictures/shared';
-import { pgFullPicture } from '@/app/types/data/pgPicture';
+import { pgFullPicture } from '@/types/data/pgPicture';
 import { convertLocationPrefix } from '@simpictures/shared';
 import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
 import { notFound } from 'next/navigation';

@@ -20,7 +20,7 @@ import {
   StyledDropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { pgComment } from '@/app/types/data/pgComment';
+import { pgComment } from '@/types/data/pgComment';
 import { displayDate } from '@/lib/utils/displayDate';
 import ReadMore from '@/components/common/ReadMore';
 import useClickOutside from '@/lib/hooks/useClickOutside';

@@ -20,7 +20,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { pgUser } from '@/app/types/data/pgUser';
+import { pgUser } from '@/types/data/pgUser';
 import ShareLinkComponent from '@/components/common/ShareLinkComponent';
 import MemberTabs from './MemberTabs';
 import Link from 'next/link';

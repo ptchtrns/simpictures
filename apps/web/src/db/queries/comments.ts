@@ -2,7 +2,7 @@ import 'server-only';
 
 import { and, desc, eq, sql } from 'drizzle-orm';
 
-import type { pgComment } from '@/app/types/data/pgComment';
+import type { pgComment } from '@/types/data/pgComment';
 
 import { db } from '../index';
 import { commentLikes, comments, users } from '../schema';
