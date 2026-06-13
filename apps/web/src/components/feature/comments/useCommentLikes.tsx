@@ -4,10 +4,10 @@ import {
   QueryFunctionContext,
   useQueryClient,
 } from '@tanstack/react-query';
-import { ApiResponse } from '@/app/types/response';
+import { ApiResponse } from '@/types/response';
 import { useContext, useState, useRef, useEffect } from 'react';
 import { AuthContext } from '../auth/AuthWrapper';
-import { pgComment } from '@/app/types/data/pgComment';
+import { pgComment } from '@/types/data/pgComment';
 
 export type LikedUser = {
   id: number;

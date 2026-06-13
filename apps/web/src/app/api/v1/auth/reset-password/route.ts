@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ApiResponse } from '@/app/types/response';
+import { ApiResponse } from '@/types/response';
 import { resetPassword } from '@/services/auth/resetPassword.service';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { resetPasswordSchema } from '@/schemas/auth.schema';

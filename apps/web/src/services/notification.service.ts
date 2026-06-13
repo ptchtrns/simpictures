@@ -4,7 +4,7 @@ import {
   NotificationCodename,
   NotificationOptions,
   NotificationPayload,
-} from '@/types/Notification';
+} from '@/app/types/Notification';
 import {
   sendCommentEmail,
   sendCommentLikeEmail,

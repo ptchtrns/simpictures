@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ApiResponse } from '@/app/types/response';
+import { ApiResponse } from '@/types/response';
 import { createNewSession } from '@/services/auth/createNewSession';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { authenticateUser } from '@/services/auth/signIn.service';

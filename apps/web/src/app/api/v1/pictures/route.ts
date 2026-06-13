@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ApiResponse } from '@/app/types/response';
+import { ApiResponse } from '@/types/response';
 import {
   fetchPictureList,
   allowedSorts,

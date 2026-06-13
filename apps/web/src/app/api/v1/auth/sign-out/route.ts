@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies, headers } from 'next/headers';
-import { ApiResponse } from '@/app/types/response';
+import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { deleteSession } from '@/services/auth/signOut.service';
 import { addEvent } from '@/services/securityEvents.service';

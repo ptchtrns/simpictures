@@ -6,7 +6,7 @@ import {
   fetchWhere2flyConditions,
 } from '@/services/homePage.service';
 import { NextResponse } from 'next/server';
-import { ApiResponse } from '@/app/types/response';
+import { ApiResponse } from '@/types/response';
 
 export async function GET() {
   const [vatsim, ivao, where2Fly, posts, highlighted] =

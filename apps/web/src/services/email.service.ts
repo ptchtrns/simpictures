@@ -19,7 +19,7 @@ import {
   ResetLinkEmailPayload,
   ExtractEmailPayload,
   WithRecipient,
-} from '@/types/Notification';
+} from '@/app/types/Notification';
 
 async function sendEmail(
   recipientEmail: string,

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ApiResponse } from '@/app/types/response';
+import { ApiResponse } from '@/types/response';
 import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { validate as isValidUUID } from 'uuid';

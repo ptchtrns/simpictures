@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
-import { ApiResponse } from '@/app/types/response';
+import { ApiResponse } from '@/types/response';
 import { createNewSession } from '@/services/auth/createNewSession';
 import { sendConfirmEmailLink } from '@/services/email.service';
 import setPassword from '@/services/auth/setPassword';

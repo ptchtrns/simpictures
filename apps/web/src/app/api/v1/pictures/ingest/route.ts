@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ApiResponse } from '@/app/types/response';
+import { ApiResponse } from '@/types/response';
 import { ingestPicture } from '@/services/pictures/ingest.service';
 import { getConfig } from '@/lib/config';
 

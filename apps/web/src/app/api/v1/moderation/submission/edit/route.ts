@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ApiResponse } from '@/app/types/response';
+import { ApiResponse } from '@/types/response';
 import editSubmission from '@/services/submissions/editSubmission.service';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { editSchema } from '@/schemas/picture.schema';

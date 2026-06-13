@@ -12,7 +12,7 @@ import {
 } from '@/components/common/RoundedButton';
 import { useRouter } from 'next/navigation';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
-import { Notification } from '@/types/Notification';
+import { Notification } from '@/app/types/Notification';
 import BlockElement from '@/components/common/BlockElement';
 import SkeletonElement from '@/components/common/SkeletonElement';
 

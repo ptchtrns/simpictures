@@ -40,7 +40,7 @@ import { NotificationContext } from '../feature/notifications/NotificationWrappe
 import { AuthContext } from '../feature/auth/AuthWrapper';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { NotificationImage } from '@/components/feature/notifications/NotificationsPage';
-import { Notification } from '@/types/Notification';
+import { Notification } from '@/app/types/Notification';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from '@/components/layout/Logo';
 

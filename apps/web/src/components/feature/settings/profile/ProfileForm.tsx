@@ -19,19 +19,19 @@ import {
   faRotateLeft,
   faPen,
 } from '@fortawesome/free-solid-svg-icons';
-import { UpdateProfilePayload } from '@/app/types/request';
+import { UpdateProfilePayload } from '@/types/request';
 import Textarea from '@/components/common/Textarea';
 import Input from '@/components/common/Input';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import { Button } from '@/components/common/Button';
-import { pgUser } from '@/app/types/data/pgUser';
+import { pgUser } from '@/types/data/pgUser';
 import Modal from '@/components/common/Modal';
 import BlockElement from '@/components/common/BlockElement';
 import { generateBannerUrl, generatePfpUrl } from '@simpictures/shared';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import useClickOutside from '@/lib/hooks/useClickOutside';
 import FormMessage from '@/components/common/FormMessage';
-import { ApiResponse, ProfileSettingsResponse } from '@/app/types/response';
+import { ApiResponse, ProfileSettingsResponse } from '@/types/response';
 import { isHexColor } from '@/lib/utils/isHexColor';
 
 type UpdateProfileFormInputs = {
