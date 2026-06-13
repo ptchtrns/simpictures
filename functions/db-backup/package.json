@@ -1,0 +1,17 @@
+{
+  "name": "@simpictures/db-backup",
+  "description": "AWS Lambda function for scheduled PostgreSQL backups to S3",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1068.0",
+    "@aws-sdk/lib-storage": "^3.1068.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.162",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}
