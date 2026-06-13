@@ -16,14 +16,14 @@ export default async function cancelPicture(id: string, user: SessionUser) {
 
   if (!picture) return err({ reason: 'PictureNotFound' as const });
 
-  if (picture.user_id !== user.id && user.status !== 'moderator') {
+  if (picture.userId !== user.id && user.status !== 'moderator') {
     return err({ reason: 'Forbidden' as const });
   }
 
-  if (picture.discord_queue_message_id) {
+  if (picture.discordQueueMessageId) {
     await sendDiscordMessage({
       type: 'queue_delete',
-      discordQueueMessageId: picture.discord_queue_message_id,
+      discordQueueMessageId: picture.discordQueueMessageId,
       pictureId: Number(id),
     });
   }
@@ -40,7 +40,7 @@ export default async function cancelPicture(id: string, user: SessionUser) {
 
   await discordLogger(
     'Submission cancel',
-    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) removed a submission by [${picture.author_username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${picture.author_username})`,
+    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) removed a submission by [${picture.authorUsername}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${picture.authorUsername})`,
   );
 
   return ok(undefined);

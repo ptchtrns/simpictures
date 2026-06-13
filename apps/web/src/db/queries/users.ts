@@ -2,7 +2,7 @@ import 'server-only';
 
 import { and, between, eq, ilike, isNull, ne, or, sql } from 'drizzle-orm';
 
-import type { pgUser } from '@/app/types/data/pgUser';
+import type { pgUser } from '@/types/data/pgUser';
 
 import { db } from '../index';
 import { airports, pictures, users } from '../schema';
@@ -214,20 +214,20 @@ export async function selectMember({
   const result = await db
     .select({
       id: users.id,
-      created_at: users.createdAt,
+      createdAt: users.createdAt,
       username: users.username,
       status: users.status,
       banner: users.banner,
-      banner_preview_hash: users.bannerPreviewHash,
-      banner_storage_version: users.bannerStorageVersion,
-      quick_bio: users.quickBio,
+      bannerPreviewHash: users.bannerPreviewHash,
+      bannerStorageVersion: users.bannerStorageVersion,
+      quickBio: users.quickBio,
       bio: users.bio,
-      home_airport_id: users.homeAirportId,
-      home_airport_icao: airports.gpsCode,
-      home_airport_name: airports.name,
+      homeAirportId: users.homeAirportId,
+      homeAirportIcao: airports.gpsCode,
+      homeAirportName: airports.name,
       pfp: users.pfp,
-      pfp_preview_hash: users.pfpPreviewHash,
-      pfp_storage_version: users.pfpStorageVersion,
+      pfpPreviewHash: users.pfpPreviewHash,
+      pfpStorageVersion: users.pfpStorageVersion,
     })
     .from(users)
     .leftJoin(airports, eq(users.homeAirportId, airports.id))
@@ -246,10 +246,10 @@ export async function searchMembers(q: string, limit: number) {
     .select({
       username: users.username,
       pfp: users.pfp,
-      pfp_preview_hash: users.pfpPreviewHash,
-      pfp_storage_version: users.pfpStorageVersion,
-      quick_bio: users.quickBio,
-      created_at: users.createdAt,
+      pfpPreviewHash: users.pfpPreviewHash,
+      pfpStorageVersion: users.pfpStorageVersion,
+      quickBio: users.quickBio,
+      createdAt: users.createdAt,
     })
     .from(users)
     .where(and(ilike(users.username, `%${q}%`), ne(users.status, 'banned')))
@@ -282,7 +282,7 @@ export async function selectUserUploadLimit(userId: number) {
     .select({
       current: sql<number>`COUNT(${pictures.id})`,
       limit: users.submissionsLimit,
-      has_accepted_picture: sql<boolean>`EXISTS (
+      hasAcceptedPicture: sql<boolean>`EXISTS (
         SELECT 1 FROM ${pictures} WHERE ${pictures.userId} = ${users.id} AND ${pictures.isPublished} = TRUE
       )`,
     })
@@ -303,7 +303,7 @@ export async function selectUsersInRange(start: number, end: number) {
   return await db
     .select({
       username: users.username,
-      last_modified: users.lastModified,
+      lastModified: users.lastModified,
     })
     .from(users)
     .where(between(users.id, start, end));

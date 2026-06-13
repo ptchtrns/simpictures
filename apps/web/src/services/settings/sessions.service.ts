@@ -8,12 +8,12 @@ import {
 } from '@/db/queries/sessions';
 
 export async function getSessions(user: SessionUser) {
-  const rows = await selectSessionsForUser(user.id, user.public_session_uuid);
+  const rows = await selectSessionsForUser(user.id, user.publicSessionUuid);
   return ok(rows);
 }
 
 export async function deleteSession(publicUuid: string, user: SessionUser) {
-  if (user.public_session_uuid === publicUuid) {
+  if (user.publicSessionUuid === publicUuid) {
     return err({ reason: 'CurrentSession' as const });
   }
 

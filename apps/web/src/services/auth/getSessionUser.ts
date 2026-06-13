@@ -11,18 +11,18 @@ function filterAuthCheck<T extends SessionUser>(obj: T): SessionUser {
   return {
     id: obj.id,
     username: obj.username,
-    quick_bio: obj.quick_bio,
+    quickBio: obj.quickBio,
     email: obj.email,
-    created_at: obj.created_at,
+    createdAt: obj.createdAt,
     pfp: obj.pfp,
-    pfp_preview_hash: obj.pfp_preview_hash,
-    pfp_storage_version: obj.pfp_storage_version,
+    pfpPreviewHash: obj.pfpPreviewHash,
+    pfpStorageVersion: obj.pfpStorageVersion,
     banner: obj.banner,
-    banner_preview_hash: obj.banner_preview_hash,
-    banner_storage_version: obj.banner_storage_version,
+    bannerPreviewHash: obj.bannerPreviewHash,
+    bannerStorageVersion: obj.bannerStorageVersion,
     status: obj.status,
-    changelog_viewed: obj.changelog_viewed,
-    public_session_uuid: obj.public_session_uuid,
+    changelogViewed: obj.changelogViewed,
+    publicSessionUuid: obj.publicSessionUuid,
   };
 }
 
@@ -44,8 +44,8 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
       const threeHoursAgo = new Date(Date.now() - 3 * 60 * 60 * 1000);
       if (
-        !activeSession.last_active ||
-        new Date(activeSession.last_active) < threeHoursAgo
+        !activeSession.lastActive ||
+        new Date(activeSession.lastActive) < threeHoursAgo
       ) {
         await updateSessionLastActive(userSessionCookie);
       }

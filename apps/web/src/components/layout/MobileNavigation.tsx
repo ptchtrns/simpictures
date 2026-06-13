@@ -108,8 +108,8 @@ export default function MobileNavigation() {
                   <Image
                     {...generatePfpWithPreview(
                       user.pfp,
-                      user.pfp_preview_hash,
-                      user.pfp_storage_version,
+                      user.pfpPreviewHash,
+                      user.pfpStorageVersion,
                       'small',
                     )}
                     fill
@@ -122,7 +122,7 @@ export default function MobileNavigation() {
                     {user.username}
                   </span>
                   <p className="block text-sm line-clamp-1 text-sp-gray-500 dark:text-sp-gray-400">
-                    {user.quick_bio}
+                    {user.quickBio}
                   </p>
                 </div>
               </Link>
@@ -418,8 +418,8 @@ export default function MobileNavigation() {
               <Image
                 {...generatePfpWithPreview(
                   user.pfp,
-                  user.pfp_preview_hash,
-                  user.pfp_storage_version,
+                  user.pfpPreviewHash,
+                  user.pfpStorageVersion,
                   'small',
                 )}
                 fill

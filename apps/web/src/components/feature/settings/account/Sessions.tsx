@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { Session } from '@/app/types/data/session';
+import { Session } from '@/types/data/session';
 import FormGroup from '@/components/common/FormGroup';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import {
@@ -32,11 +32,11 @@ const Sessions = () => {
     },
   });
 
-  async function handleLogOut(public_uuid: string) {
+  async function handleLogOut(publicUuid: string) {
     await fetch('/api/v1/settings/account/sessions', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ public_uuid }),
+      body: JSON.stringify({ publicUuid }),
     });
     queryClient.invalidateQueries({ queryKey: ['sessions'] });
   }
@@ -47,13 +47,13 @@ const Sessions = () => {
     <FormGroup title="Sessions" className="p-4 flex flex-col gap-2">
       {sessions.map((session) => (
         <div
-          key={session.public_uuid}
+          key={session.publicUuid}
           className="not-last:pb-3 not-last:border-b border-b-sp-gray-200 dark:border-b-sp-gray-600"
         >
           <div className="flex items-center justify-between">
             <span className="font-bold">{session.platform}</span>
             <div className="flex items-center gap-3">
-              {session.is_current ? (
+              {session.isCurrent ? (
                 <span className="text-xs text-green-500 font-semibold text-right">
                   Current session
                 </span>
@@ -61,7 +61,7 @@ const Sessions = () => {
                 <button
                   className="text-sp-red-400 font-bold"
                   aria-label="Log out this session"
-                  onClick={() => handleLogOut(session.public_uuid)}
+                  onClick={() => handleLogOut(session.publicUuid)}
                 >
                   <FontAwesomeIcon
                     aria-hidden="true"
@@ -73,20 +73,20 @@ const Sessions = () => {
           </div>
           <div className="flex items-center gap-2 mt-1 text-sp-gray-500 dark:text-sp-gray-400">
             <span>
-              {visibleIps.has(session.public_uuid) ? session.ip : '••••••••'}
+              {visibleIps.has(session.publicUuid) ? session.ip : '••••••••'}
             </span>
             {session.location ? <span>· {session.location}</span> : null}
             <button
-              onClick={() => toggleIp(session.public_uuid)}
+              onClick={() => toggleIp(session.publicUuid)}
               aria-label={
-                visibleIps.has(session.public_uuid)
+                visibleIps.has(session.publicUuid)
                   ? 'Hide IP address'
                   : 'Show IP address'
               }
             >
               <FontAwesomeIcon
                 aria-hidden="true"
-                icon={visibleIps.has(session.public_uuid) ? faEyeSlash : faEye}
+                icon={visibleIps.has(session.publicUuid) ? faEyeSlash : faEye}
               />
             </button>
           </div>

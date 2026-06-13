@@ -1,6 +1,6 @@
 'use client';
 
-import { Notification } from '@/app/types/Notification';
+import { Notification } from '@/types/Notification';
 import { createContext, ReactNode, useContext, useMemo } from 'react';
 import { AuthContext } from '../auth/AuthWrapper';
 import { useQuery } from '@tanstack/react-query';

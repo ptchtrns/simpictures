@@ -20,7 +20,7 @@ export async function applyWatermark(
   const picture = await selectPictureById(id);
 
   if (!picture) return err({ reason: 'PictureNotFound' as const });
-  if (picture.user_id !== user.id) return err({ reason: 'Forbidden' as const });
+  if (picture.userId !== user.id) return err({ reason: 'Forbidden' as const });
   if (picture.watermark !== undefined && picture.watermark !== null)
     return err({ reason: 'AlreadyWatermarked' as const });
 

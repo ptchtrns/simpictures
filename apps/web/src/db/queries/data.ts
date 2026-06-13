@@ -20,7 +20,7 @@ export async function searchAirports(q: string) {
     .select({
       id: airports.id,
       name: airports.name,
-      gps_code: airports.gpsCode,
+      gpsCode: airports.gpsCode,
     })
     .from(airports)
     .where(
@@ -44,7 +44,7 @@ export async function selectAirportById(id: number) {
     .select({
       id: airports.id,
       name: airports.name,
-      gps_code: airports.gpsCode,
+      gpsCode: airports.gpsCode,
     })
     .from(airports)
     .where(eq(airports.id, id))
@@ -55,8 +55,8 @@ export async function selectAirportById(id: number) {
 export async function selectAirportCoordsById(id: number) {
   const result = await db
     .select({
-      latitude_deg: airports.latitudeDeg,
-      longitude_deg: airports.longitudeDeg,
+      latitudeDeg: airports.latitudeDeg,
+      longitudeDeg: airports.longitudeDeg,
     })
     .from(airports)
     .where(eq(airports.id, id))
@@ -162,7 +162,7 @@ export async function searchFlightsims(q: string) {
     .select({
       id: flightsims.id,
       name: flightsims.name,
-      picture_count: sql<number>`COUNT(${pictures.id})`,
+      pictureCount: sql<number>`COUNT(${pictures.id})`,
     })
     .from(flightsims)
     .leftJoin(pictures, eq(flightsims.id, pictures.flightsimId))

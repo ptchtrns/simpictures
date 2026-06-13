@@ -8,7 +8,7 @@ import {
 import Image from 'next/image';
 import { displayDate } from '@/lib/utils/displayDate';
 import Modal from '../../common/Modal';
-import { VatsimEvent } from '../../../app/types/data/vatsimEvent';
+import { VatsimEvent } from '@/types/data/vatsimEvent';
 import Markdown from 'react-markdown';
 import { CustomMDComponents } from '../mdx/CustomMDXComponents';
 import { Button } from '../../common/Button';

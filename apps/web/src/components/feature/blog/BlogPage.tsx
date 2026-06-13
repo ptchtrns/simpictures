@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { PartialPost } from '@/app/types/data/blog';
+import { PartialPost } from '@/types/data/blog';
 import { useEffect, useState } from 'react';
 import SkeletonElement from '@/components/common/SkeletonElement';
 import { LabelDiv } from '@/components/common/Label';
@@ -54,7 +54,7 @@ const BlogPost = () => {
               style={{ aspectRatio: '1.91/1' }}
             >
               <Image
-                src={articles[0].image_url}
+                src={articles[0].imageUrl}
                 fill
                 alt={articles[0].title}
                 quality={100}
@@ -62,18 +62,18 @@ const BlogPost = () => {
             </div>
             <h2 className="mt-6 md:mt-8">{articles[0].title}</h2>
             <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
-              {new Date(articles[0].created_at).toLocaleString('en-gb', {
+              {new Date(articles[0].createdAt).toLocaleString('en-gb', {
                 month: 'long',
               })}{' '}
-              {new Date(articles[0].created_at).toLocaleString('de-de', {
+              {new Date(articles[0].createdAt).toLocaleString('de-de', {
                 day: '2-digit',
               })}
-              , {new Date(articles[0].created_at).getFullYear()}
+              , {new Date(articles[0].createdAt).getFullYear()}
             </span>
             {articles[0].categories.map((category) => (
               <LabelDiv
                 key={'article-top-' + category.name}
-                text={category.display_name}
+                text={category.displayName}
                 className="mt-2"
               />
             ))}
@@ -90,7 +90,7 @@ const BlogPost = () => {
                       className="relative rounded-xl overflow-hidden shrink-0"
                       style={{ aspectRatio: '1.91/1' }}
                     >
-                      <Image src={article.image_url} alt={article.title} fill />
+                      <Image src={article.imageUrl} alt={article.title} fill />
                     </div>
                     <div className="flex grow items-center mt-4 pb-2 pr-8 gap-2">
                       <div className="grow">
@@ -98,24 +98,18 @@ const BlogPost = () => {
                           {article.title}
                         </h2>
                         <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
-                          {new Date(article.created_at).toLocaleString(
-                            'en-gb',
-                            {
-                              month: 'long',
-                            },
-                          )}{' '}
-                          {new Date(article.created_at).toLocaleString(
-                            'de-de',
-                            {
-                              day: '2-digit',
-                            },
-                          )}
-                          , {new Date(article.created_at).getFullYear()}
+                          {new Date(article.createdAt).toLocaleString('en-gb', {
+                            month: 'long',
+                          })}{' '}
+                          {new Date(article.createdAt).toLocaleString('de-de', {
+                            day: '2-digit',
+                          })}
+                          , {new Date(article.createdAt).getFullYear()}
                         </span>
                         {article.categories.map((category) => (
                           <LabelDiv
                             key={`article-${index}-${category.name}`}
-                            text={category.display_name}
+                            text={category.displayName}
                             className="mt-2"
                           />
                         ))}

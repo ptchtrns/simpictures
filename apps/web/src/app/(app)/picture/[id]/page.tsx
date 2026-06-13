@@ -17,58 +17,57 @@ export async function generateMetadata({
     };
   }
   const picture: pgFullPicture = (await fetchFullPictureData([idNumber]))[0];
-  if (!picture || picture.is_published === false)
+  if (!picture || picture.isPublished === false)
     return {
       title: `Picture not found`,
     };
   const keywords = [
-    picture.flightsim_name,
-    picture.flightsim_short_name,
-    picture.aircraft_name,
+    picture.flightsimName,
+    picture.flightsimShortName,
+    picture.aircraftName,
   ];
-  if (picture.departure_airport_id && picture.arrival_airport_id) {
+  if (picture.departureAirportId && picture.arrivalAirportId) {
     keywords.push(
-      picture.departure_airport_icao,
-      picture.departure_airport_name,
-      picture.arrival_airport_icao,
-      picture.arrival_airport_name,
+      picture.departureAirportIcao,
+      picture.departureAirportName,
+      picture.arrivalAirportIcao,
+      picture.arrivalAirportName,
     );
   }
-  if (picture.airline_id) keywords.push(picture.airline_name);
+  if (picture.airlineId) keywords.push(picture.airlineName);
   if (picture.callsign) keywords.push(picture.callsign);
-  if (picture.aircraft_registration)
-    keywords.push(picture.aircraft_registration);
+  if (picture.aircraftRegistration) keywords.push(picture.aircraftRegistration);
   picture.addons.forEach((addon) => keywords.push(addon.name));
   return {
-    title: `${picture.aircraft_registration || picture.aircraft_code} ${convertLocationPrefix(picture.location_prefix)} ${picture.location_airport_icao ?? picture.location_string}`,
-    author: picture.user_username,
+    title: `${picture.aircraftRegistration || picture.aircraftCode} ${convertLocationPrefix(picture.locationPrefix)} ${picture.locationAirportIcao ?? picture.locationString}`,
+    author: picture.userUsername,
     description: picture.description,
     keywords: keywords,
     openGraph: {
-      title: `${convertLocationPrefix(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + ' (' + picture.location_airport_icao + ')' : picture.location_string}`,
+      title: `${convertLocationPrefix(picture.locationPrefix)} ${picture.locationAirportIcao ? picture.locationAirportName + ' (' + picture.locationAirportIcao + ')' : picture.locationString}`,
       description: picture.description,
       url: 'https://simpictures.com/picture/' + picture.id, // Replace with the actual URL
       images: [
         {
           url: `https://d1ikoftgz8tdc3.cloudfront.net/${picture.image}.jpg`,
           type: 'image/jpeg',
-          width: getRatioInfo(picture.aspect_ratio as RatioString).sizes.full
+          width: getRatioInfo(picture.aspectRatio as RatioString).sizes.full
             .width,
-          height: getRatioInfo(picture.aspect_ratio as RatioString).sizes.full
+          height: getRatioInfo(picture.aspectRatio as RatioString).sizes.full
             .height,
-          alt: `${convertLocationPrefix(picture.location_prefix)} ${picture.location_airport_icao ? picture.location_airport_name + ' (' + picture.location_airport_icao + ')' : picture.location_string}`,
+          alt: `${convertLocationPrefix(picture.locationPrefix)} ${picture.locationAirportIcao ? picture.locationAirportName + ' (' + picture.locationAirportIcao + ')' : picture.locationString}`,
         },
       ],
       siteName: 'SimPictures',
       locale: 'en_US',
-      license: picture.usage_outside
+      license: picture.usageOutside
         ? 'https://creativecommons.org/licenses/by-nd/4.0/'
         : 'All Rights Reserved',
       type: 'article',
     },
     article: {
-      publishedTime: picture.created_at,
-      author: picture.user_username,
+      publishedTime: picture.createdAt,
+      author: picture.userUsername,
     },
   };
 }
@@ -85,7 +84,7 @@ export default async function Page({
     notFound();
   }
   const data = await fetchFullPictureData([idNumber]);
-  if (data[0] && data[0].is_published) {
+  if (data[0] && data[0].isPublished) {
     return <PictureCard data={data[0]} />;
   } else {
     notFound();

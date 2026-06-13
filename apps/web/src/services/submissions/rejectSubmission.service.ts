@@ -21,10 +21,10 @@ export default async function rejectSubmission(
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
-  if (pictureObject.moderation_status)
+  if (pictureObject.moderationStatus)
     return err({ reason: 'DecisionAlreadyTaken' as const });
 
-  const authorObject = await selectMember({ id: pictureObject.user_id });
+  const authorObject = await selectMember({ id: pictureObject.userId });
 
   await updatePictureRejected(picture, rejectionReason, user.id);
 
@@ -36,23 +36,23 @@ export default async function rejectSubmission(
 
   await discordLogger(
     'Picture rejected',
-    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) rejected [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.preview_uuid}) by [${authorObject?.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username})`,
+    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) rejected [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username})`,
   );
 
   await sendNotification({
-    userId: pictureObject.user_id,
+    userId: pictureObject.userId,
     codename: 'picture_rejected',
     instance: picture,
     data: {
       panel: {
         text: "Your picture wasn't approved — here's why",
-        link: `/picture/preview/${pictureObject.preview_uuid}`,
+        link: `/picture/preview/${pictureObject.previewUuid}`,
         imageUrl: generatePictureUrl(2, pictureObject.image, 'small'),
       },
       email: {
         rejectionReason: rejectionReason,
         imageUrl: generatePictureUrl(2, pictureObject.image, 'full'),
-        pictureUrl: `https://simpictures.com/picture/preview/${pictureObject.preview_uuid}`,
+        pictureUrl: `https://simpictures.com/picture/preview/${pictureObject.previewUuid}`,
         discordInviteUrl: process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? '',
       },
     },

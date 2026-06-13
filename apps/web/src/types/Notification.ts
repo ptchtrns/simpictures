@@ -2,8 +2,8 @@
 
 export interface Notification {
   id: number;
-  created_at: Date;
-  user_id: number;
+  createdAt: Date;
+  userId: number;
   link: string;
   content: string;
   codename: NotificationCodename;

@@ -34,12 +34,12 @@ export async function generateMetadata({
 
   return {
     title: userObject.username,
-    description: userObject.quick_bio,
+    description: userObject.quickBio,
     keywords: [
       userObject.username,
       'profile',
-      userObject.quick_bio,
-      userObject.home_airport_icao ?? '',
+      userObject.quickBio,
+      userObject.homeAirportIcao ?? '',
     ],
     openGraph: {
       type: 'profile',
@@ -58,7 +58,7 @@ export async function generateMetadata({
       ],
       username: userObject.username,
       title: userObject.username,
-      description: userObject.quick_bio,
+      description: userObject.quickBio,
       url: 'https://simpictures.com/member/' + userObject.username, // Replace with the actual URL
       siteName: 'SimPictures',
       locale: 'en_US',

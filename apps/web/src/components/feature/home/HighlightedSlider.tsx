@@ -208,13 +208,13 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                         image={highlightedPicture.image}
                         alt={
                           fullHighlightedPicture
-                            ? `${convertLocationPrefix(fullHighlightedPicture.location_prefix)} ${fullHighlightedPicture.location_airport_icao ? fullHighlightedPicture.location_airport_name + ' (' + fullHighlightedPicture.location_airport_icao + ')' : fullHighlightedPicture.location_string}`
+                            ? `${convertLocationPrefix(fullHighlightedPicture.locationPrefix)} ${fullHighlightedPicture.locationAirportIcao ? fullHighlightedPicture.locationAirportName + ' (' + fullHighlightedPicture.locationAirportIcao + ')' : fullHighlightedPicture.locationString}`
                             : 'Loading'
                         }
                         aspectRatio={'16/9'}
-                        storageVersion={fullHighlightedPicture.storage_version}
+                        storageVersion={fullHighlightedPicture.storageVersion}
                         size="full"
-                        previewHash={highlightedPicture.preview_hash}
+                        previewHash={highlightedPicture.previewHash}
                       />
                     </Link>
                     {fullHighlightedPicture ? (
@@ -227,46 +227,46 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                         ) : (
                           <span className="text-md block line-clamp-1">
                             {convertLocationPrefix(
-                              fullHighlightedPicture.location_prefix,
+                              fullHighlightedPicture.locationPrefix,
                             )}
-                            {fullHighlightedPicture.location_airport_icao ? (
+                            {fullHighlightedPicture.locationAirportIcao ? (
                               <>
                                 &nbsp;
                                 <span>
-                                  {fullHighlightedPicture.location_airport_icao}
+                                  {fullHighlightedPicture.locationAirportIcao}
                                 </span>
                               </>
                             ) : (
                               <span>
                                 &nbsp;
-                                {fullHighlightedPicture.location_string}
+                                {fullHighlightedPicture.locationString}
                               </span>
                             )}
                           </span>
                         )}
                         <Link
-                          href={`/member/${fullHighlightedPicture.user_username}`}
+                          href={`/member/${fullHighlightedPicture.userUsername}`}
                           className="inline-flex gap-2 mt-3"
                           tabIndex={index === highlightedIndex ? 0 : -1}
                         >
                           <div className="relative size-6 rounded-full">
                             <Image
                               {...generatePfpWithPreview(
-                                fullHighlightedPicture.user_pfp,
-                                fullHighlightedPicture.user_pfp_preview_hash,
-                                fullHighlightedPicture.user_pfp_storage_version,
+                                fullHighlightedPicture.userPfp,
+                                fullHighlightedPicture.userPfpPreviewHash,
+                                fullHighlightedPicture.userPfpStorageVersion,
                                 'small',
                               )}
                               fill
                               alt={
-                                fullHighlightedPicture.user_username +
+                                fullHighlightedPicture.userUsername +
                                 ' profile picture'
                               }
                               quality={100}
                               className="rounded-full"
                             />
                           </div>
-                          <span>{fullHighlightedPicture.user_username}</span>
+                          <span>{fullHighlightedPicture.userUsername}</span>
                         </Link>
                       </div>
                     ) : (

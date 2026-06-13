@@ -122,7 +122,7 @@ export async function GET(req: NextRequest) {
     }
 
     const filter: PicturesFilter = {
-      user_id: searchParams.has('user_id')
+      userId: searchParams.has('user_id')
         ? parseInt(searchParams.get('user_id') as string, 10)
         : undefined,
       status: (searchParams.get('status') as PictureStatus) || 'published',

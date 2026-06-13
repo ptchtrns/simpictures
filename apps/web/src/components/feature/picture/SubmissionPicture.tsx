@@ -179,62 +179,60 @@ export default function SubmissionPictureCard({
     reset({
       description: data.description,
       aircraft: {
-        value: data.aircraft_id
-          ? data.aircraft_id.toString()
-          : data.aircraft_name,
-        label: data.aircraft_name,
+        value: data.aircraftId ? data.aircraftId.toString() : data.aircraftName,
+        label: data.aircraftName,
       },
-      aircraftReg: data.aircraft_registration,
+      aircraftReg: data.aircraftRegistration,
       locationType: {
-        value: data.location_prefix,
-        label: convertLocationPrefix(data.location_prefix),
+        value: data.locationPrefix,
+        label: convertLocationPrefix(data.locationPrefix),
       },
-      locationAirport: data.location_airport_id
+      locationAirport: data.locationAirportId
         ? {
-            value: data.location_airport_id.toString(),
-            label: `${data.location_airport_icao} - ${data.location_airport_name}`,
+            value: data.locationAirportId.toString(),
+            label: `${data.locationAirportIcao} - ${data.locationAirportName}`,
           }
         : null,
-      customLocation: data.location_string ?? '',
+      customLocation: data.locationString ?? '',
       addons: data.addons.map((a) => ({
         value: a.id ? a.id.toString() : a.name,
         label: a.name,
       })),
-      departure: data.departure_airport_id
+      departure: data.departureAirportId
         ? {
-            value: data.departure_airport_id.toString(),
-            label: `${data.departure_airport_icao} - ${data.departure_airport_name}`,
+            value: data.departureAirportId.toString(),
+            label: `${data.departureAirportIcao} - ${data.departureAirportName}`,
           }
         : null,
-      arrival: data.arrival_airport_id
+      arrival: data.arrivalAirportId
         ? {
-            value: data.arrival_airport_id.toString(),
-            label: `${data.arrival_airport_icao} - ${data.arrival_airport_name}`,
+            value: data.arrivalAirportId.toString(),
+            label: `${data.arrivalAirportIcao} - ${data.arrivalAirportName}`,
           }
         : null,
-      blockTime: data.flight_time?.toString().padStart(4, '0') ?? '',
-      airline: data.airline_name
+      blockTime: data.flightTime?.toString().padStart(4, '0') ?? '',
+      airline: data.airlineName
         ? {
-            value: data.airline_id
-              ? data.airline_id.toString()
-              : data.airline_name,
-            label: data.airline_name,
+            value: data.airlineId
+              ? data.airlineId.toString()
+              : data.airlineName,
+            label: data.airlineName,
           }
         : null,
       callsign: data.callsign,
-      flightNumber: data.flight_number ?? '',
+      flightNumber: data.flightNumber ?? '',
       screenerNotes: data.notes ?? '',
     });
-    if (!data.aircraft_id) {
+    if (!data.aircraftId) {
       setError('aircraft', {
         type: 'manual',
-        message: data.aircraft_name,
+        message: data.aircraftName,
       });
     }
-    if (!data.airline_id && data.airline_name) {
+    if (!data.airlineId && data.airlineName) {
       setError('airline', {
         type: 'manual',
-        message: data.airline_name,
+        message: data.airlineName,
       });
     }
     data.addons.map((addon, index) => {
@@ -261,17 +259,17 @@ export default function SubmissionPictureCard({
     },
     enabled:
       !!selectedAirlineId?.value &&
-      Number(selectedAirlineId?.value) != data.airline_id,
+      Number(selectedAirlineId?.value) != data.airlineId,
   });
 
   const displayedAirline =
     airlineInfo ??
-    (data.airline_id
+    (data.airlineId
       ? {
-          callsign: data.airline_callsign,
-          icao: data.airline_icao,
-          iata: data.airline_iata,
-          name: data.airline_name,
+          callsign: data.airlineCallsign,
+          icao: data.airlineIcao,
+          iata: data.airlineIata,
+          name: data.airlineName,
         }
       : null);
 
@@ -280,7 +278,7 @@ export default function SubmissionPictureCard({
     loadAircraftOptions,
     loadAirlineOptions,
     loadAddonsOptions,
-  } = useAsyncSelectLoaders(data?.flightsim_id);
+  } = useAsyncSelectLoaders(data?.flightsimId);
 
   function openDiscordThread(url: string) {
     const deepLink = url.replace('https://', 'discord://');
@@ -298,22 +296,22 @@ export default function SubmissionPictureCard({
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
         image={data.image}
-        alt={`${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ? data.location_airport_name + ' (' + data.location_airport_icao + ')' : data.location_string}`}
-        aspectRatio={data.aspect_ratio}
-        previewHash={data.preview_hash}
+        alt={`${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ? data.locationAirportName + ' (' + data.locationAirportIcao + ')' : data.locationString}`}
+        aspectRatio={data.aspectRatio}
+        previewHash={data.previewHash}
         noRounded
-        storageVersion={data.storage_version}
+        storageVersion={data.storageVersion}
       />
       <BlockElement id={id.toString()}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <ImageDisplay
             image={data.image}
-            alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-            aspectRatio={data.aspect_ratio}
+            alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.userUsername}`}
+            aspectRatio={data.aspectRatio}
             isProcessing={false}
-            storageVersion={data.storage_version}
+            storageVersion={data.storageVersion}
             size="full"
-            previewHash={data.preview_hash}
+            previewHash={data.previewHash}
             onClick={() => setFullscreen(true)}
             showGrid={showGrid}
             noRounded
@@ -321,20 +319,20 @@ export default function SubmissionPictureCard({
           <div className="px-6 pt-6">
             <div className="flex flex-col sm:flex-row">
               <Link
-                href={`/member/${data.user_username}`}
+                href={`/member/${data.userUsername}`}
                 className="flex flex-row group"
               >
                 <div className="mr-4">
                   <div className="relative w-12.5 h-12.5 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full">
                     <Image
                       {...generatePfpWithPreview(
-                        data.user_pfp,
-                        data.user_pfp_preview_hash,
-                        data.user_pfp_storage_version,
+                        data.userPfp,
+                        data.userPfpPreviewHash,
+                        data.userPfpStorageVersion,
                         'small',
                       )}
                       fill
-                      alt={`${data.user_username}'s profile picture`}
+                      alt={`${data.userUsername}'s profile picture`}
                       quality={100}
                       className="rounded-full"
                     />
@@ -342,10 +340,10 @@ export default function SubmissionPictureCard({
                 </div>
                 <div>
                   <span className="font-bold text-xl block whitespace-nowrap">
-                    {data.user_username}
+                    {data.userUsername}
                   </span>
                   <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
-                    {displayDate(new Date(data.created_at))}
+                    {displayDate(new Date(data.createdAt))}
                   </span>
                 </div>
               </Link>
@@ -354,11 +352,11 @@ export default function SubmissionPictureCard({
           <div className="p-6">
             <div className="flex flex-col flex-1 gap-4">
               <div className="flex flex-row w-full justify-end gap-4">
-                {data.discord_queue_thread_url && (
+                {data.discordQueueThreadUrl && (
                   <div
                     className="flex items-center cursor-pointer group gap-1"
                     onClick={() =>
-                      openDiscordThread(data.discord_queue_thread_url as string)
+                      openDiscordThread(data.discordQueueThreadUrl as string)
                     }
                   >
                     <RoundedButton
@@ -402,7 +400,7 @@ export default function SubmissionPictureCard({
                   Show grid
                 </StyledCheckbox>
               </div>
-              <span className="font-bold">{data.flightsim_name}</span>
+              <span className="font-bold">{data.flightsimName}</span>
               <Textarea
                 label="Description"
                 icon={faPuzzlePiece}

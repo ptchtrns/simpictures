@@ -142,7 +142,7 @@ const PictureWatermarkModal = ({
     [box, data.id, handleSubmit, onApply, setIsOpen],
   );
 
-  const imageUrl = generatePictureUrl(data.storage_version, data.image, 'full');
+  const imageUrl = generatePictureUrl(data.storageVersion, data.image, 'full');
 
   return (
     <Modal
@@ -161,7 +161,7 @@ const PictureWatermarkModal = ({
         {/* Canvas */}
         <div
           className="relative w-full"
-          style={{ aspectRatio: data.aspect_ratio }}
+          style={{ aspectRatio: data.aspectRatio }}
         >
           <div className="absolute inset-0 rounded-[11px] overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}

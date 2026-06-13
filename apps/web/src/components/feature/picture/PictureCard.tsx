@@ -76,14 +76,14 @@ export default function PictureCard({
     error,
   } = usePictureLikes(
     Number(data.id),
-    Number(data.like_count),
-    data.is_liked,
+    Number(data.likeCount),
+    data.isLiked,
     likesModal,
     pictureListCtx?.updateLikes,
   );
 
   const [showHeart, setShowHeart] = useState(false);
-  const [cancelled, setCancelled] = useState<boolean>(!!data.is_cancelled);
+  const [cancelled, setCancelled] = useState<boolean>(!!data.isCancelled);
 
   const handleDoubleClick = () => {
     if (!user) return;
@@ -102,7 +102,7 @@ export default function PictureCard({
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
 
-  const [isHighlighted, setIsHighlighted] = useState(data.is_highlighted);
+  const [isHighlighted, setIsHighlighted] = useState(data.isHighlighted);
   const [highlightModal, setHighlightModal] = useState<boolean>(false);
   const [submitHighlightModal, setSubmitHighlightModal] =
     useState<boolean>(false);
@@ -148,11 +148,11 @@ export default function PictureCard({
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
         image={data.image}
-        alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-        aspectRatio={data.aspect_ratio}
-        previewHash={data.preview_hash}
-        storageVersion={data.storage_version}
-        isProcessing={data.moderation_status === 'processing'}
+        alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.userUsername}`}
+        aspectRatio={data.aspectRatio}
+        previewHash={data.previewHash}
+        storageVersion={data.storageVersion}
+        isProcessing={data.moderationStatus === 'processing'}
       />
       <BlockElement
         id={`picture-${data.id.toString()}`}
@@ -165,12 +165,12 @@ export default function PictureCard({
         ) : (
           <PictureDisplay
             image={data.image}
-            alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-            aspectRatio={data.aspect_ratio}
-            isProcessing={data.moderation_status === 'processing'}
-            storageVersion={data.storage_version}
+            alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.userUsername}`}
+            aspectRatio={data.aspectRatio}
+            isProcessing={data.moderationStatus === 'processing'}
+            storageVersion={data.storageVersion}
             size="full"
-            previewHash={data.preview_hash}
+            previewHash={data.previewHash}
             onClick={() => setFullscreen(true)}
             onDoubleClick={() => handleDoubleClick()}
             showHeart={showHeart}
@@ -181,20 +181,20 @@ export default function PictureCard({
             <div className="flex flex-col sm:flex-row">
               <div className="grow">
                 <Link
-                  href={`/member/${data.user_username}`}
+                  href={`/member/${data.userUsername}`}
                   className="inline-flex flex-row group items-center w-fit-con"
                 >
                   <div className="mr-3">
                     <div className="relative w-10 h-10 rounded-full">
                       <Image
                         {...generatePfpWithPreview(
-                          data.user_pfp,
-                          data.user_pfp_preview_hash,
-                          data.user_pfp_storage_version,
+                          data.userPfp,
+                          data.userPfpPreviewHash,
+                          data.userPfpStorageVersion,
                           'small',
                         )}
                         fill
-                        alt={`${data.user_username}'s profile picture`}
+                        alt={`${data.userUsername}'s profile picture`}
                         quality={100}
                         className="rounded-full"
                       />
@@ -202,16 +202,16 @@ export default function PictureCard({
                   </div>
                   <div>
                     <span className="font-bold block whitespace-nowrap">
-                      {data.user_username}
+                      {data.userUsername}
                     </span>
                     <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
-                      {displayDate(new Date(data.created_at))}
+                      {displayDate(new Date(data.createdAt))}
                     </span>
                   </div>
                 </Link>
               </div>
               <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
-                {data.is_published ? (
+                {data.isPublished ? (
                   <>
                     {user ? (
                       <div className="flex items-center cursor-pointer gap-1">
@@ -261,7 +261,7 @@ export default function PictureCard({
                           method: 'DELETE',
                         }).then(() => {
                           setCancelled(true);
-                          pictureListCtx?.cancelPicture(data.preview_uuid);
+                          pictureListCtx?.cancelPicture(data.previewUuid);
                         })
                       }
                     >
@@ -299,7 +299,7 @@ export default function PictureCard({
                       setShowMenu={setDropDownMenu}
                       ref={menuRef}
                     >
-                      {data.is_published &&
+                      {data.isPublished &&
                         user?.status === 'moderator' &&
                         !isHighlighted && (
                           <>
@@ -357,14 +357,14 @@ export default function PictureCard({
                     style={{ display: 'inline-flex', width: '100%' }}
                   >
                     <span className="">
-                      {convertLocationPrefix(data.location_prefix)}
-                      {data.location_airport_icao ? (
+                      {convertLocationPrefix(data.locationPrefix)}
+                      {data.locationAirportIcao ? (
                         <>
                           &nbsp;
-                          <span>{data.location_airport_icao}</span>
+                          <span>{data.locationAirportIcao}</span>
                         </>
                       ) : (
-                        <span>&nbsp;{data.location_string}</span>
+                        <span>&nbsp;{data.locationString}</span>
                       )}
                     </span>
                   </div>
@@ -390,7 +390,7 @@ export default function PictureCard({
                   )}
                 </div>
                 <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
-                  {data.departure_airport_icao && data.arrival_airport_icao && (
+                  {data.departureAirportIcao && data.arrivalAirportIcao && (
                     <BlockElement
                       bgVariant="alternative"
                       className="p-4 flex flex-col justify-between overflow-hidden"
@@ -398,11 +398,11 @@ export default function PictureCard({
                       <div className="flex items-center gap-2">
                         <div className="max-w-[40%] overflow-hidden inline-block">
                           <span className="block text-2xl font-bold flex-1">
-                            {data.departure_airport_icao}
+                            {data.departureAirportIcao}
                           </span>
                           <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
-                            {data.departure_airport_municipality ||
-                              data.departure_airport_name}
+                            {data.departureAirportMunicipality ||
+                              data.departureAirportName}
                           </span>
                         </div>
                         <FontAwesomeIcon
@@ -412,18 +412,18 @@ export default function PictureCard({
                         />
                         <div className="max-w-[40%] inline-block">
                           <span className="block text-2xl font-bold flex-1">
-                            {data.arrival_airport_icao}
+                            {data.arrivalAirportIcao}
                           </span>
                           <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
-                            {data.arrival_airport_municipality ||
-                              data.arrival_airport_name}
+                            {data.arrivalAirportMunicipality ||
+                              data.arrivalAirportName}
                           </span>
                         </div>
                       </div>
-                      {data.flight_time && data.flight_time > 0 ? (
+                      {data.flightTime && data.flightTime > 0 ? (
                         <span className="block">
-                          {convertZuluToFullTime(data.flight_time.toString())},{' '}
-                          {data.flight_distance}nm
+                          {convertZuluToFullTime(data.flightTime.toString())},{' '}
+                          {data.flightDistance}nm
                         </span>
                       ) : (
                         <></>
@@ -434,18 +434,18 @@ export default function PictureCard({
                     bgVariant="alternative"
                     className="p-4 flex flex-col justify-evenly overflow-hidden"
                   >
-                    {data.aircraft_registration && (
+                    {data.aircraftRegistration && (
                       <>
                         <span className="text-xl font-bold block">
-                          {data.aircraft_registration}
+                          {data.aircraftRegistration}
                         </span>{' '}
                       </>
                     )}
                     <span className="text-xl font-bold block">
-                      {data.aircraft_name}
+                      {data.aircraftName}
                     </span>
                     <span className="block text-sp-gray-500 dark:text-sp-gray-400">
-                      for {data.flightsim_name}
+                      for {data.flightsimName}
                     </span>
                   </BlockElement>
                   <BlockElement
@@ -454,20 +454,20 @@ export default function PictureCard({
                   >
                     {data.callsign && (
                       <>
-                        {data.airline_callsign && (
+                        {data.airlineCallsign && (
                           <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
-                            {data.airline_callsign}
+                            {data.airlineCallsign}
                           </span>
                         )}
                         <span className="text-xl font-bold">
                           {data.callsign}{' '}
-                          {data.flight_number && `(${data.flight_number})`}
+                          {data.flightNumber && `(${data.flightNumber})`}
                         </span>
                       </>
                     )}
                     <span className="block">
-                      {(data.airline_name &&
-                        `Operated by ${data.airline_name}`) ??
+                      {(data.airlineName &&
+                        `Operated by ${data.airlineName}`) ??
                         'Private operator'}
                     </span>
                   </BlockElement>
@@ -483,55 +483,55 @@ export default function PictureCard({
             </>
           )}
           {!cancelled &&
-            (data.is_published ? (
+            (data.isPublished ? (
               <CommentsProvider>
                 <CommentList
                   pictureId={Number(data.id)}
-                  commentsNumber={data.comment_count}
+                  commentsNumber={data.commentCount}
                   isVisible={isVisible}
                 />
                 {user && <CommentForm pictureId={Number(data.id)} />}
               </CommentsProvider>
-            ) : user?.username == data.user_username ||
+            ) : user?.username == data.userUsername ||
               user?.status == 'moderator' ? (
-              data.moderation_status === 'rejected' ? (
+              data.moderationStatus === 'rejected' ? (
                 <>
-                  {data.moderator_username && (
+                  {data.moderatorUsername && (
                     <div className="py-1 flex items-center gap-2">
                       Screened by{' '}
                       <Link
-                        href={'/member/' + data.moderator_username}
+                        href={'/member/' + data.moderatorUsername}
                         className="inline-flex items-center gap-2 font-bold"
                       >
                         <div className="size-6 inline-block relative">
                           <Image
                             {...generatePfpWithPreview(
-                              data.moderator_pfp ?? '',
-                              data.moderator_pfp_preview_hash,
-                              data.moderator_pfp_storage_version,
+                              data.moderatorPfp ?? '',
+                              data.moderatorPfpPreviewHash,
+                              data.moderatorPfpStorageVersion,
                               'small',
                             )}
                             fill
-                            alt={`${data.moderator_username}'s profile picture`}
+                            alt={`${data.moderatorUsername}'s profile picture`}
                             quality={100}
                             className="rounded-full"
                           />
                         </div>
-                        {data.moderator_username}
+                        {data.moderatorUsername}
                       </Link>
                     </div>
                   )}
                   <WarningBlock className="mt-2" variation="error">
                     <p>Unfortunately, your picture has been rejected.</p>
-                    {data.moderation_message && (
+                    {data.moderationMessage && (
                       <>
                         <p>Reason:</p>
                         <p className="whitespace-pre-line">
-                          {data.moderation_message}
+                          {data.moderationMessage}
                         </p>
                       </>
                     )}
-                    {data.allow_appeals && (
+                    {data.allowAppeals && (
                       <p>
                         You can appeal by sending an email to{' '}
                         <Link
@@ -555,7 +555,7 @@ export default function PictureCard({
                     )}
                   </WarningBlock>
                 </>
-              ) : data.moderation_status === 'processing' ? (
+              ) : data.moderationStatus === 'processing' ? (
                 <WarningBlock className="mt-2" variation="warning">
                   <p>
                     The image is currently being processed, and this process
@@ -564,7 +564,7 @@ export default function PictureCard({
                   </p>
                 </WarningBlock>
               ) : (
-                data.moderation_status === 'queued' && (
+                data.moderationStatus === 'queued' && (
                   <WarningBlock className="mt-2" variation="warning">
                     <div className="flex flex-col gap-2 w-full">
                       <p>

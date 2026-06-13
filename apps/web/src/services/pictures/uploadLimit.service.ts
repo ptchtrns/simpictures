@@ -16,6 +16,6 @@ export default async function uploadLimit(user: SessionUser | null): Promise<{
   return {
     current: Number(row.current),
     limit: Number(row.limit),
-    hasAcceptedPicture: row.has_accepted_picture,
+    hasAcceptedPicture: row.hasAcceptedPicture,
   };
 }

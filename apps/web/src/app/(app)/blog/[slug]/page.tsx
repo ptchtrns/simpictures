@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { readingTime } from 'reading-time-estimator';
 import { Button } from '@/components/common/Button';
 import SocialMedia from '@/components/layout/SocialMedia';
-import { PartialPost, Post } from '@/app/types/data/blog';
+import { PartialPost, Post } from '@/types/data/blog';
 import { notFound } from 'next/navigation';
 import { MDXRemote, MDXRemoteOptions } from 'next-mdx-remote-client/rsc';
 import { CustomMDXComponents } from '@/components/feature/mdx/CustomMDXComponents';
@@ -31,7 +31,7 @@ export async function generateMetadata({
       description: article.summary,
       images: [
         {
-          url: article.image_url,
+          url: article.imageUrl,
           type: 'image/jpeg',
           width: 1200,
           height: 630,
@@ -64,7 +64,7 @@ export default async function Page({
           style={{ aspectRatio: '1.91/1' }}
         >
           <Image
-            src={article.image_url}
+            src={article.imageUrl}
             fill
             alt={article.title}
             quality={100}
@@ -73,33 +73,33 @@ export default async function Page({
         <div className="flex flex-col md:flex-row mt-2 align-top">
           <div className="w-48 xl:w-64 shrink-0 hidden md:block">
             <Link
-              href={'/member/' + article.author_username}
+              href={'/member/' + article.authorUsername}
               className="inline-block"
             >
               <div className="size-20 mt-16 relative rounded-full overflow-hidden">
                 <Image
                   {...generatePfpWithPreview(
-                    article.author_pfp,
-                    article.author_pfp_preview_hash,
-                    article.author_pfp_storage_version,
+                    article.authorPfp,
+                    article.authorPfpPreviewHash,
+                    article.authorPfpStorageVersion,
                     'small',
                   )}
-                  alt={article.author_username + ' profile picture'}
+                  alt={article.authorUsername + ' profile picture'}
                   fill
                 />
               </div>
               <div>
                 <span className="mt-2 block font-bold">
-                  by {article.author_username}
+                  by {article.authorUsername}
                 </span>
                 <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
-                  {new Date(article.created_at).toLocaleString('en-gb', {
+                  {new Date(article.createdAt).toLocaleString('en-gb', {
                     month: 'long',
                   })}{' '}
-                  {new Date(article.created_at).toLocaleString('de-de', {
+                  {new Date(article.createdAt).toLocaleString('de-de', {
                     day: '2-digit',
                   })}
-                  , {new Date(article.created_at).getFullYear()}
+                  , {new Date(article.createdAt).getFullYear()}
                 </span>
               </div>
             </Link>
@@ -109,33 +109,33 @@ export default async function Page({
             <span className="py-2 flex flex-wrap md:hidden items-center gap-2">
               Published by{' '}
               <Link
-                href={'/member/' + article.author_username}
+                href={'/member/' + article.authorUsername}
                 className="inline-flex items-center gap-2 font-bold"
               >
                 <div className="size-6 inline-block relative">
                   <Image
                     {...generatePfpWithPreview(
-                      article.author_pfp,
-                      article.author_pfp_preview_hash,
-                      article.author_pfp_storage_version,
+                      article.authorPfp,
+                      article.authorPfpPreviewHash,
+                      article.authorPfpStorageVersion,
                       'small',
                     )}
                     fill
-                    alt={`${article.author_username}'s profile picture`}
+                    alt={`${article.authorUsername}'s profile picture`}
                     quality={100}
                     className="rounded-full"
                   />
                 </div>
-                {article.author_username}
+                {article.authorUsername}
               </Link>
               on{' '}
-              {new Date(article.created_at).toLocaleString('en-gb', {
+              {new Date(article.createdAt).toLocaleString('en-gb', {
                 month: 'long',
               })}{' '}
-              {new Date(article.created_at).toLocaleString('de-de', {
+              {new Date(article.createdAt).toLocaleString('de-de', {
                 day: '2-digit',
               })}
-              , {new Date(article.created_at).getFullYear()}
+              , {new Date(article.createdAt).getFullYear()}
             </span>
             <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
               {time.text}
@@ -154,7 +154,7 @@ export default async function Page({
             {article.categories.map((category) => (
               <LabelDiv
                 key={`article-${category.name}`}
-                text={category.display_name}
+                text={category.displayName}
                 className="mt-2"
               />
             ))}
@@ -197,24 +197,24 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
                   className="w-full relative rounded-lg overflow-hidden shrink-0"
                   style={{ aspectRatio: '1.91/1' }}
                 >
-                  <Image src={article.image_url} fill alt={article.summary} />
+                  <Image src={article.imageUrl} fill alt={article.summary} />
                 </div>
                 <div className="flex grow items-center pt-6 pb-4 pr-8 gap-2">
                   <div className="grow">
                     <h2 className="font-extrabold">{article.title}</h2>
                     <span className="block mt-2 text-sm text-sp-gray-500 dark:text-sp-gray-400">
-                      {new Date(article.created_at).toLocaleString('en-gb', {
+                      {new Date(article.createdAt).toLocaleString('en-gb', {
                         month: 'long',
                       })}{' '}
-                      {new Date(article.created_at).toLocaleString('de-de', {
+                      {new Date(article.createdAt).toLocaleString('de-de', {
                         day: '2-digit',
                       })}
-                      , {new Date(article.created_at).getFullYear()}
+                      , {new Date(article.createdAt).getFullYear()}
                     </span>
                     {article.categories.map((category) => (
                       <LabelDiv
                         key={`article-${index}-${category.name}`}
-                        text={category.display_name}
+                        text={category.displayName}
                         className="mt-2"
                       />
                     ))}

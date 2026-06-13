@@ -20,9 +20,9 @@ export async function getUserData({
     if (user.status === 'banned') {
       user.username = 'banned';
       user.pfp = null;
-      user.pfp_preview_hash = null;
+      user.pfpPreviewHash = null;
       user.banner = '#000000';
-      user.banner_preview_hash = null;
+      user.bannerPreviewHash = null;
     }
     return user;
   } catch (error) {

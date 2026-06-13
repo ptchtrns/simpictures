@@ -6,7 +6,7 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import BlockElement from '@/components/common/BlockElement';
 import Sessions from '@/components/feature/settings/account/Sessions';
 import Connections from '@/components/feature/settings/account/Connections';
-import { UserConnection } from '@/app/types/data/userConnection';
+import { UserConnection } from '@/types/data/userConnection';
 import { selectUserSharingAndEmail } from '@/db/queries/users';
 import { selectUserConnections } from '@/db/queries/userConnections';
 

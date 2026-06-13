@@ -9,9 +9,9 @@ export async function selectUserConnections(userId: number) {
   return await db
     .select({
       provider: userConnections.provider,
-      provider_user_id: userConnections.providerUserId,
+      providerUserId: userConnections.providerUserId,
       username: userConnections.username,
-      created_at: userConnections.createdAt,
+      createdAt: userConnections.createdAt,
     })
     .from(userConnections)
     .where(eq(userConnections.userId, userId));

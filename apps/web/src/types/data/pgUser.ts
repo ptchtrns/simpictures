@@ -1,39 +1,39 @@
 export interface pgFullUser {
   id: number;
-  created_at: Date;
+  createdAt: Date;
   username: string;
   status: 'unverified' | 'banned' | 'normal' | 'moderator';
   password: string;
   email: string;
   banner: string;
-  banner_preview_hash: string;
-  quick_bio: string;
+  bannerPreviewHash: string;
+  quickBio: string;
   bio: string;
   newsletter: boolean;
-  email_verify_key: string | null;
-  password_change_key: string | null;
-  password_change_at: Date | null;
-  home_airport_id: number | null;
-  home_airport_icao: string;
+  emailVerifyKey: string | null;
+  passwordChangeKey: string | null;
+  passwordChangeAt: Date | null;
+  homeAirportId: number | null;
+  homeAirportIcao: string;
   pfp: string;
-  pfp_preview_hash: string;
+  pfpPreviewHash: string;
 }
 
 export interface pgUser {
   id: number;
-  created_at: Date;
+  createdAt: Date;
   username: string;
   status: 'unverified' | 'banned' | 'normal' | 'moderator';
   banner: string;
-  banner_preview_hash: string | null;
-  banner_storage_version: 1 | 2;
-  quick_bio: string;
+  bannerPreviewHash: string | null;
+  bannerStorageVersion: 1 | 2;
+  quickBio: string;
   bio: string;
-  home_airport_id: number | null;
-  home_airport_icao: string | null;
-  home_airport_name: string | null;
+  homeAirportId: number | null;
+  homeAirportIcao: string | null;
+  homeAirportName: string | null;
   pfp: string | null;
-  pfp_preview_hash: string | null;
-  pfp_storage_version: 1 | 2;
-  id_mdb?: string;
+  pfpPreviewHash: string | null;
+  pfpStorageVersion: 1 | 2;
+  idMdb?: string;
 }

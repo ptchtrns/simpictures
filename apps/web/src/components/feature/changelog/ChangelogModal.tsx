@@ -13,7 +13,7 @@ const ChangelogModal = () => {
   const [manuallyDismissed, setManuallyDismissed] = useState(false);
 
   // Derive whether modal should be open
-  const isOpen = Boolean(user && !user.changelog_viewed && !manuallyDismissed);
+  const isOpen = Boolean(user && !user.changelogViewed && !manuallyDismissed);
 
   // Call viewChangelog when modal should be shown
   useEffect(() => {

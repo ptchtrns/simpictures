@@ -57,8 +57,8 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
     error,
   } = useCommentLikes(
     comment,
-    comment.like_count ? Number(comment.like_count) : 0,
-    comment.is_liked,
+    comment.likeCount ? Number(comment.likeCount) : 0,
+    comment.isLiked,
     likesModal,
   );
   return (
@@ -66,38 +66,38 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
       <div className="flex flex-row">
         <div className="flex flex-row grow">
           <Link
-            href={`/member/${commentObject.user_username}`}
+            href={`/member/${commentObject.userUsername}`}
             className="flex flex-row items-start group"
           >
             <div className="relative w-8 h-8 mt-0.5 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-2">
               <Image
                 {...generatePfpWithPreview(
-                  commentObject.user_pfp,
-                  commentObject.user_pfp_preview_hash,
-                  commentObject.user_pfp_storage_version,
+                  commentObject.userPfp,
+                  commentObject.userPfpPreviewHash,
+                  commentObject.userPfpStorageVersion,
                   'small',
                 )}
                 fill
-                alt={`${commentObject.user_username}'s profile picture`}
+                alt={`${commentObject.userUsername}'s profile picture`}
                 quality={100}
                 className="rounded-full"
               />
             </div>
             <div className="flex flex-col">
               <span
-                className={`font-bold block text-sm ${commentObject.user_status === 'banned' && 'text-sp-gray-500 dark:text-sp-gray-400'}`}
+                className={`font-bold block text-sm ${commentObject.userStatus === 'banned' && 'text-sp-gray-500 dark:text-sp-gray-400'}`}
               >
-                {commentObject.user_username}
+                {commentObject.userUsername}
               </span>
               <span className="text-sp-gray-500 dark:text-sp-gray-400 text-xs block">
-                {displayDate(new Date(commentObject.created_at))}{' '}
-                {commentObject.updated_at && '(edited)'}
+                {displayDate(new Date(commentObject.createdAt))}{' '}
+                {commentObject.updatedAt && '(edited)'}
               </span>
             </div>
           </Link>
         </div>
         <div className="flex items-start gap-1 relative">
-          {!commentObject.is_deleted && (
+          {!commentObject.isDeleted && (
             <>
               <div className="flex flex-col">
                 {user ? (
@@ -159,7 +159,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                   id="comment-menu"
                   triggerRef={menuButtonRef}
                 >
-                  {user && user.username === commentObject.user_username && (
+                  {user && user.username === commentObject.userUsername && (
                     <>
                       <StyledDropdownMenuButtonOption
                         showMenu={dropDownMenu}
@@ -181,8 +181,8 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
                           });
                           setCommentObject((prev) => ({
                             ...prev,
-                            updated_at: null,
-                            is_deleted: true,
+                            updatedAt: null,
+                            isDeleted: true,
                             content: '',
                           }));
                         }}
@@ -208,7 +208,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
         </div>
       </div>
       <div style={{ whiteSpace: 'pre-wrap' }} className="mt-1">
-        {!commentObject.is_deleted ? (
+        {!commentObject.isDeleted ? (
           <ReadMore maxLines={2}>
             <SanitizeContent data={commentObject.content} className="text-md" />
           </ReadMore>

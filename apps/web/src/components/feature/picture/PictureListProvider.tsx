@@ -69,11 +69,10 @@ const fetchPictureList = async ({
   cursor?: string;
   filter: PicturesFilter;
 }): Promise<PictureListResponse> => {
-  const params = new URLSearchParams({ sort_by: 'created_at' });
+  const params = new URLSearchParams({ sort_by: 'createdAt' });
   if (cursor) params.set('cursor', cursor);
   if (filter.status) params.set('status', filter.status);
-  if (filter.user_id !== undefined)
-    params.set('user_id', String(filter.user_id));
+  if (filter.userId !== undefined) params.set('user_id', String(filter.userId));
   return fetch(`/api/v1/pictures?${params}`).then((r) =>
     r.json(),
   ) as Promise<PictureListResponse>;
@@ -123,9 +122,9 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
   } = usePictureDetails(rawPictureListItems);
 
   const pictureListItems = rawPictureListItems.map((item) => {
-    const key = item.is_published ? item.id : item.preview_uuid;
-    return pictureById[key]?.data.is_cancelled
-      ? { ...item, is_cancelled: true }
+    const key = item.isPublished ? item.id : item.previewUuid;
+    return pictureById[key]?.data.isCancelled
+      ? { ...item, isCancelled: true }
       : item;
   });
 

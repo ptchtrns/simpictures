@@ -34,7 +34,7 @@ export async function addPictureLike(pictureId: number, user: SessionUser) {
 
   if (currentCount == 5) {
     await sendNotification({
-      userId: picture.user_id,
+      userId: picture.userId,
       codename: 'picture_like_5',
       instance: pictureId,
       data: {
@@ -42,14 +42,14 @@ export async function addPictureLike(pictureId: number, user: SessionUser) {
           text: 'Your picture got 5 likes!',
           link: `/picture/${pictureId}`,
           imageUrl: generatePictureUrl(
-            picture.storage_version as 1 | 2,
+            picture.storageVersion as 1 | 2,
             picture.image,
             'full',
           ),
         },
         email: {
           imageUrl: generatePictureUrl(
-            picture.storage_version as 1 | 2,
+            picture.storageVersion as 1 | 2,
             picture.image,
             'small',
           ),
@@ -60,7 +60,7 @@ export async function addPictureLike(pictureId: number, user: SessionUser) {
     });
   } else if (currentCount == 15) {
     await sendNotification({
-      userId: picture.user_id,
+      userId: picture.userId,
       codename: 'picture_like_15',
       instance: pictureId,
       data: {
@@ -68,14 +68,14 @@ export async function addPictureLike(pictureId: number, user: SessionUser) {
           text: 'Your picture got 15 likes!',
           link: `/picture/${pictureId}`,
           imageUrl: generatePictureUrl(
-            picture.storage_version as 1 | 2,
+            picture.storageVersion as 1 | 2,
             picture.image,
             'full',
           ),
         },
         email: {
           imageUrl: generatePictureUrl(
-            picture.storage_version as 1 | 2,
+            picture.storageVersion as 1 | 2,
             picture.image,
             'small',
           ),

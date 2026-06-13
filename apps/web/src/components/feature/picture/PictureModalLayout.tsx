@@ -23,17 +23,17 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
   const swipeHandlers = useSwipeable({
     onSwipedLeft: () => {
       if (current?.next && isInPictureRoute) {
-        const href = current.next.is_published
+        const href = current.next.isPublished
           ? `/picture/${current.next.id}`
-          : `/picture/preview/${current.next.preview_uuid}`;
+          : `/picture/preview/${current.next.previewUuid}`;
         router.push(href);
       }
     },
     onSwipedRight: () => {
       if (current?.prev && isInPictureRoute) {
-        const href = current.prev.is_published
+        const href = current.prev.isPublished
           ? `/picture/${current.prev.id}`
-          : `/picture/preview/${current.prev.preview_uuid}`;
+          : `/picture/preview/${current.prev.previewUuid}`;
         router.push(href);
       }
     },
@@ -44,14 +44,14 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowLeft' && current?.prev && isInPictureRoute) {
-        const href = current.prev.is_published
+        const href = current.prev.isPublished
           ? `/picture/${current.prev.id}`
-          : `/picture/preview/${current.prev.preview_uuid}`;
+          : `/picture/preview/${current.prev.previewUuid}`;
         router.push(href);
       } else if (e.key === 'ArrowRight' && current?.next && isInPictureRoute) {
-        const href = current.next.is_published
+        const href = current.next.isPublished
           ? `/picture/${current.next.id}`
-          : `/picture/preview/${current.next.preview_uuid}`;
+          : `/picture/preview/${current.next.previewUuid}`;
         router.push(href);
       }
     };
@@ -79,9 +79,9 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
           {current.prev && (
             <Link
               href={
-                current.prev.is_published
+                current.prev.isPublished
                   ? `/picture/${current.prev.id}`
-                  : `/picture/preview/${current.prev.preview_uuid}`
+                  : `/picture/preview/${current.prev.previewUuid}`
               }
               aria-label="Previous picture"
               className="hidden md:flex fixed top-64 bottom-96 left-14 xl:left-34 2xl:left-[calc((100vw-90.25rem)/2)] w-18 h-auto hover:bg-sp-gray-600/25 z-20 items-center justify-center rounded-l-lg group"
@@ -92,9 +92,9 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
           {current.next && (
             <Link
               href={
-                current.next.is_published
+                current.next.isPublished
                   ? `/picture/${current.next.id}`
-                  : `/picture/preview/${current.next.preview_uuid}`
+                  : `/picture/preview/${current.next.previewUuid}`
               }
               aria-label="Next picture"
               className="hidden md:flex fixed top-64 bottom-96 right-14 xl:right-34 2xl:right-[calc((100vw-90.25rem)/2)] w-18 h-auto hover:bg-sp-gray-600/25 z-20 items-center justify-center rounded-r-lg group"

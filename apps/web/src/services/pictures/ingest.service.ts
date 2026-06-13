@@ -54,12 +54,12 @@ export async function ingestPicture(payload: IngestPicturePayload) {
       successful: true,
       ip: 'system',
       location: 'system',
-      userId: picture.user_id,
+      userId: picture.userId,
       resultCode: 'nsfw_detected',
     });
     await discordLogger(
       'NSFW detected',
-      `NSFW has been detected on [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.preview_uuid}), moderator action required`,
+      `NSFW has been detected on [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.previewUuid}), moderator action required`,
     );
   }
 
@@ -74,7 +74,7 @@ export async function ingestPicture(payload: IngestPicturePayload) {
 
   await discordLogger(
     'Submission processed',
-    `[Submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.preview_uuid}) has been processed and has entered the queue`,
+    `[Submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.previewUuid}) has been processed and has entered the queue`,
   );
 
   return ok(undefined);

@@ -37,10 +37,10 @@ export default async function acceptSubmission(
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
-  if (pictureObject.moderation_status)
+  if (pictureObject.moderationStatus)
     return err({ reason: 'DecisionAlreadyTaken' as const });
 
-  const authorObject = await selectMember({ id: pictureObject.user_id });
+  const authorObject = await selectMember({ id: pictureObject.userId });
 
   const distance: number =
     departure && arrival
@@ -78,7 +78,7 @@ export default async function acceptSubmission(
   );
 
   await sendNotification({
-    userId: pictureObject.user_id,
+    userId: pictureObject.userId,
     codename: 'picture_accepted',
     instance: picture,
     data: {

@@ -61,12 +61,12 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     formState: { isSubmitting, errors, isDirty },
   } = useForm<UpdateProfileFormInputs>({
     defaultValues: {
-      quickBio: userObject.quick_bio,
+      quickBio: userObject.quickBio,
       bio: normalize(userObject.bio),
-      homeAirport: userObject.home_airport_id
+      homeAirport: userObject.homeAirportId
         ? {
-            value: userObject.home_airport_id.toString(),
-            label: `${userObject.home_airport_icao} - ${userObject.home_airport_name}`,
+            value: userObject.homeAirportId.toString(),
+            label: `${userObject.homeAirportIcao} - ${userObject.homeAirportName}`,
           }
         : undefined,
     },
@@ -82,7 +82,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
     !isHexColor(userObject.banner)
       ? generateBannerUrl(
           userObject.banner,
-          userObject.banner_storage_version,
+          userObject.bannerStorageVersion,
           'full',
         )
       : null,
@@ -103,7 +103,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
 
   // Profile Picture State
   const [pfpSrc, setPfpSrc] = useState(
-    generatePfpUrl(userObject.pfp, userObject.pfp_storage_version, 'full'),
+    generatePfpUrl(userObject.pfp, userObject.pfpStorageVersion, 'full'),
   );
   const [removePfp, setRemovePfp] = useState(false);
   const [pfpCroppedAreaPixels, setPfpCroppedAreaPixels] = useState<Area | null>(
@@ -124,9 +124,9 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
   // Change tracking
   const [imageDefaults, setImageDefaults] = useState({
     pfp: userObject.pfp || null,
-    pfpStorageVersion: userObject.pfp_storage_version,
+    pfpStorageVersion: userObject.pfpStorageVersion,
     banner: userObject.banner,
-    bannerStorageVersion: userObject.banner_storage_version,
+    bannerStorageVersion: userObject.bannerStorageVersion,
   });
 
   const pfpChanged = removePfp || !!currentPfpFile;
@@ -275,9 +275,9 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
       .then((r) => r.json())
       .then((data) => {
         const options = data.data.map(
-          (airport: { id: string; gps_code: string; name: string }) => ({
+          (airport: { id: string; gpsCode: string; name: string }) => ({
             value: airport.id,
-            label: `${airport.gps_code} - ${airport.name}`,
+            label: `${airport.gpsCode} - ${airport.name}`,
           }),
         );
         callback(options);
@@ -706,7 +706,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
           id="quickBio"
           {...register('quickBio', { maxLength: 50 })}
           message={errors.quickBio?.message}
-          defaultValue={userObject.quick_bio}
+          defaultValue={userObject.quickBio}
           maxLength={50}
           autoComplete="off"
           withCount

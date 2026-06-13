@@ -24,6 +24,6 @@ export default async function sitemap({
 
   return pictures.map((picture) => ({
     url: `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${picture.id}`,
-    lastModified: picture.last_modified,
+    lastModified: picture.lastModified,
   }));
 }

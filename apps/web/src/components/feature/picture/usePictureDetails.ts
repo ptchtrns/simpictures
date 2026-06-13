@@ -5,25 +5,25 @@ import { useEffect, useRef, useState } from 'react';
 
 export type PictureListItem = {
   id: number;
-  preview_uuid: string;
-  is_published: boolean;
-  user_id?: number;
+  previewUuid: string;
+  isPublished: boolean;
+  userId?: number;
   image: string;
-  aspect_ratio: string;
-  preview_hash: string;
+  aspectRatio: string;
+  previewHash: string;
   username: string;
-  pfp_preview_hash: string;
+  pfpPreviewHash: string;
   pfp: string;
-  created_at: Date;
-  aircraft_registration: string;
-  aircraft_code: string;
-  location_prefix: string;
-  location_airport_icao: string | null;
-  location_string: string | null;
-  is_highlighted: boolean;
-  moderation_status: 'rejected' | 'processing' | null;
-  storage_version: 1 | 2;
-  is_cancelled?: boolean;
+  createdAt: Date;
+  aircraftRegistration: string;
+  aircraftCode: string;
+  locationPrefix: string;
+  locationAirportIcao: string | null;
+  locationString: string | null;
+  isHighlighted: boolean;
+  moderationStatus: 'rejected' | 'processing' | null;
+  storageVersion: 1 | 2;
+  isCancelled?: boolean;
 };
 
 export type PictureEntry = {
@@ -43,7 +43,7 @@ const fetchPictureDetails = async (ids: number[]): Promise<pgFullPicture[]> => {
 };
 
 const pictureKey = (pic: pgFullPicture): number | string =>
-  pic.is_published ? pic.id : pic.preview_uuid;
+  pic.isPublished ? pic.id : pic.previewUuid;
 
 /**
  * Given the flat list of preview items, fetches full picture details for any
@@ -112,8 +112,8 @@ export function usePictureDetails(listItems: PictureListItem[]) {
         ? pic
         : {
             ...pic,
-            is_liked: isLiked,
-            like_count: isLiked ? pic.like_count + 1 : pic.like_count - 1,
+            isLiked: isLiked,
+            likeCount: isLiked ? pic.likeCount + 1 : pic.likeCount - 1,
           };
 
     const newOrdered = orderedPicturesRef.current.map(patch);
@@ -130,7 +130,7 @@ export function usePictureDetails(listItems: PictureListItem[]) {
 
   const cancelPicture = (key: number | string) => {
     const patch = (pic: pgFullPicture): pgFullPicture =>
-      pictureKey(pic) !== key ? pic : { ...pic, is_cancelled: true };
+      pictureKey(pic) !== key ? pic : { ...pic, isCancelled: true };
 
     const newOrdered = orderedPicturesRef.current.map(patch);
     orderedPicturesRef.current = newOrdered;

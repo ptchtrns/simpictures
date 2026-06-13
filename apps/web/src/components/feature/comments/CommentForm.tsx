@@ -73,7 +73,7 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
       const createdComment = response.data;
 
       // If it's a reply, set it in context so ListReplies can handle it
-      if (createdComment?.reply_to) {
+      if (createdComment?.replyTo) {
         commentFormContext.setAddedReply(createdComment);
       } else {
         // For top-level comments (new or edited), invalidate the comments query
@@ -139,8 +139,8 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
                 <Image
                   {...generatePfpWithPreview(
                     user.pfp,
-                    user.pfp_preview_hash,
-                    user.pfp_storage_version,
+                    user.pfpPreviewHash,
+                    user.pfpStorageVersion,
                     'small',
                   )}
                   fill
@@ -160,7 +160,7 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
                 onClick={() => commentFormContext.setReplyTo(null)}
                 className="text-sp-blue-400 font-bold"
               >
-                Replying to {commentFormContext.replyTo.user_username}{' '}
+                Replying to {commentFormContext.replyTo.userUsername}{' '}
                 <FontAwesomeIcon aria-hidden="true" icon={faXmark} />
               </button>
             </div>

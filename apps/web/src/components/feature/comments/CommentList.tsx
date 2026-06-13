@@ -54,14 +54,14 @@ export default function CommentList({
       {allComments.map((dataPiece: pgComment, index) => (
         <li key={dataPiece.id + '-' + index} className="list-none">
           <CommentDisplay comment={dataPiece} />
-          {!dataPiece.is_reply && (
+          {!dataPiece.isReply && (
             <div className="flex gap-2">
               <div className="w-0.5 bg-sp-gray-200 dark:bg-sp-gray-500 rounded-full ml-2 shrink-0"></div>
               <CommentList
                 pictureId={pictureId}
                 commentId={dataPiece.id}
                 isVisible={isVisible}
-                commentsNumber={dataPiece.reply_count}
+                commentsNumber={dataPiece.replyCount}
                 className="grow"
               />
             </div>

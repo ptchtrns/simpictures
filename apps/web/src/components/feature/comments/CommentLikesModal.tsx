@@ -41,8 +41,8 @@ const CommentLikesModal = ({
                   <Image
                     {...generatePfpWithPreview(
                       user.pfp,
-                      user.pfp_preview_hash,
-                      user.pfp_storage_version,
+                      user.pfpPreviewHash,
+                      user.pfpStorageVersion,
                       'small',
                     )}
                     fill

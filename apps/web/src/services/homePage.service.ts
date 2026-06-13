@@ -79,7 +79,7 @@ export const fetchHighligtedPictures = async () => {
     },
     null,
     false,
-    'created_at',
+    'createdAt',
     null,
   );
 

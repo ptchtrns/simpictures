@@ -78,9 +78,9 @@ export async function createComment(
 
   if (replyId) {
     const reply = await selectCommentUserId(replyId);
-    if (reply && reply.user_id !== user.id) {
+    if (reply && reply.userId !== user.id) {
       await sendNotification({
-        userId: reply.user_id,
+        userId: reply.userId,
         codename: 'reply',
         instance: newComment?.id ?? 0,
         data: {
@@ -88,14 +88,14 @@ export async function createComment(
             text: `${user.username} replied to your comment!`,
             link: `/picture/${pictureId}`,
             imageUrl: generatePictureUrl(
-              (picture?.storage_version ?? 1) as 1 | 2,
+              (picture?.storageVersion ?? 1) as 1 | 2,
               picture?.image ?? '',
               'small',
             ),
           },
           email: {
             imageUrl: generatePictureUrl(
-              (picture?.storage_version ?? 1) as 1 | 2,
+              (picture?.storageVersion ?? 1) as 1 | 2,
               picture?.image ?? '',
               'full',
             ),
@@ -104,7 +104,7 @@ export async function createComment(
             replyAuthorUsername: user.username,
             replyAuthorPfpUrl: generatePfpUrl(
               user.pfp,
-              user.pfp_storage_version,
+              user.pfpStorageVersion,
               'small',
             ),
           },
@@ -112,9 +112,9 @@ export async function createComment(
       });
     }
   } else {
-    if (picture && picture.user_id !== user.id) {
+    if (picture && picture.userId !== user.id) {
       await sendNotification({
-        userId: picture.user_id,
+        userId: picture.userId,
         codename: 'comment',
         instance: newComment?.id ?? 0,
         data: {
@@ -122,14 +122,14 @@ export async function createComment(
             text: `${user.username} left a comment under your picture!`,
             link: `/picture/${pictureId}`,
             imageUrl: generatePictureUrl(
-              picture.storage_version as 1 | 2,
+              picture.storageVersion as 1 | 2,
               picture.image,
               'full',
             ),
           },
           email: {
             imageUrl: generatePictureUrl(
-              picture.storage_version as 1 | 2,
+              picture.storageVersion as 1 | 2,
               picture.image,
               'small',
             ),
@@ -138,7 +138,7 @@ export async function createComment(
             commentAuthorUsername: user.username,
             commentAuthorPfpUrl: generatePfpUrl(
               user.pfp,
-              user.pfp_storage_version,
+              user.pfpStorageVersion,
               'small',
             ),
           },
@@ -159,13 +159,13 @@ export async function deleteComment(commentId: number, user: SessionUser) {
   const commentRow = await selectCommentForDelete(user.id, commentId);
 
   if (!commentRow) return err({ reason: 'CommentNotFound' as const });
-  if (!commentRow.can_delete) return err({ reason: 'Forbidden' as const });
+  if (!commentRow.canDelete) return err({ reason: 'Forbidden' as const });
 
   await updateCommentDeleted(commentId);
 
   await discordLogger(
     'Comment deleted',
-    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) deleted a comment on [picture](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${commentRow.picture_id})`,
+    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) deleted a comment on [picture](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${commentRow.pictureId})`,
   );
 
   return ok(undefined);
@@ -176,7 +176,7 @@ export async function toggleCommentLike(commentId: number, user: SessionUser) {
   if (!commentExists) return err({ reason: 'CommentNotFound' as const });
 
   const comment = await selectCommentWithUser(commentId);
-  const picture = comment ? await selectPictureById(comment.picture_id) : null;
+  const picture = comment ? await selectPictureById(comment.pictureId) : null;
 
   const likeExists = await selectCommentLikeExists(commentId, user.id);
 
@@ -192,26 +192,26 @@ export async function toggleCommentLike(commentId: number, user: SessionUser) {
 
     if (currentCount == 1 && comment && picture) {
       await sendNotification({
-        userId: comment.user_id,
+        userId: comment.userId,
         codename: 'comment_like',
         instance: commentId,
         data: {
           panel: {
             text: 'Someone liked your comment!',
-            link: `/picture/${comment.picture_id}`,
+            link: `/picture/${comment.pictureId}`,
             imageUrl: generatePictureUrl(
-              picture.storage_version as 1 | 2,
+              picture.storageVersion as 1 | 2,
               picture.image,
               'full',
             ),
           },
           email: {
             imageUrl: generatePictureUrl(
-              picture.storage_version as 1 | 2,
+              picture.storageVersion as 1 | 2,
               picture.image,
               'small',
             ),
-            pictureUrl: `https://simpictures.com/picture/${comment.picture_id}`,
+            pictureUrl: `https://simpictures.com/picture/${comment.pictureId}`,
             commentAuthorUsername: comment.username,
             commentAuthorPfpUrl: comment.pfp ?? '',
             commentContent: comment.content,
@@ -256,22 +256,22 @@ export async function getComments(
 
   const updatedComments = rows.map((comment) => {
     let newComment = comment;
-    if (comment.user_status === 'banned') {
+    if (comment.userStatus === 'banned') {
       newComment = {
         ...newComment,
-        user_username: 'banned',
-        user_pfp: null,
-        user_pfp_preview_hash: null,
+        userUsername: 'banned',
+        userPfp: null,
+        userPfpPreviewHash: null,
       };
     }
-    if (comment.reply && comment.reply.user_status === 'banned') {
+    if (comment.reply && comment.reply.userStatus === 'banned') {
       newComment = {
         ...newComment,
         reply: {
           ...comment.reply,
-          user_username: 'banned',
-          user_pfp: null,
-          user_pfp_preview_hash: null,
+          userUsername: 'banned',
+          userPfp: null,
+          userPfpPreviewHash: null,
         },
       };
     }

@@ -112,14 +112,14 @@ const Member = ({
                   fill
                   src={generateBannerUrl(
                     userObject.banner,
-                    userObject.banner_storage_version,
+                    userObject.bannerStorageVersion,
                     'full',
                   )}
                   alt="User's banner"
-                  {...(userObject.banner_preview_hash && {
+                  {...(userObject.bannerPreviewHash && {
                     placeholder: 'blur',
                     blurDataURL: blurHashToDataURL(
-                      userObject.banner_preview_hash,
+                      userObject.bannerPreviewHash,
                     ),
                   })}
                 />
@@ -130,8 +130,8 @@ const Member = ({
                 <Image
                   {...generatePfpWithPreview(
                     userObject.pfp,
-                    userObject.pfp_preview_hash,
-                    userObject.pfp_storage_version,
+                    userObject.pfpPreviewHash,
+                    userObject.pfpStorageVersion,
                     'full',
                   )}
                   fill
@@ -142,7 +142,7 @@ const Member = ({
               </div>
               <div className="lg:flex hidden flex-col gap-1">
                 <h1 className="text-3xl font-bold">{userObject.username}</h1>
-                <span className="block">{userObject.quick_bio}</span>
+                <span className="block">{userObject.quickBio}</span>
               </div>
             </div>
           </div>
@@ -220,7 +220,7 @@ const Member = ({
                 <h1 className="text-3xl font-bold mb-1">
                   {userObject.username}
                 </h1>
-                <span className="block">{userObject.quick_bio}</span>
+                <span className="block">{userObject.quickBio}</span>
               </div>
               {/* Mobile version divs END */}
               {userObject.bio && (
@@ -243,15 +243,15 @@ const Member = ({
                   Member since
                 </span>
                 <span className="block">
-                  {displayDate(new Date(userObject.created_at))}
+                  {displayDate(new Date(userObject.createdAt))}
                 </span>
               </div>
-              {userObject.home_airport_icao && (
+              {userObject.homeAirportIcao && (
                 <div className="pb-2 pr-6 inline-block">
                   <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
                     Based in
                   </span>
-                  <span className="block">{userObject.home_airport_icao}</span>
+                  <span className="block">{userObject.homeAirportIcao}</span>
                 </div>
               )}
             </div>
@@ -260,7 +260,7 @@ const Member = ({
       </BlockElement>
       <MemberTabs />
       <PictureList
-        filter={{ status: 'published', user_id: userObject.id }}
+        filter={{ status: 'published', userId: userObject.id }}
         originUrl={`/member/${userObject.username}`}
       />
     </>

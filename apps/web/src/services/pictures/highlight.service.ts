@@ -17,7 +17,7 @@ export async function highlightPicture(id: number, user: SessionUser) {
   await insertHighlightedPicture(id, user.id);
 
   await sendNotification({
-    userId: info.user_id,
+    userId: info.userId,
     codename: 'picture_highlighted',
     instance: id,
     data: {
@@ -25,14 +25,14 @@ export async function highlightPicture(id: number, user: SessionUser) {
         text: 'Congrats, your picture has been highlighted!',
         link: `/picture/${id}`,
         imageUrl: generatePictureUrl(
-          info.storage_version as 1 | 2,
+          info.storageVersion as 1 | 2,
           info.image,
           'full',
         ),
       },
       email: {
         imageUrl: generatePictureUrl(
-          info.storage_version as 1 | 2,
+          info.storageVersion as 1 | 2,
           info.image,
           'small',
         ),

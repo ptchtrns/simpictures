@@ -1,6 +1,6 @@
 import { displayDate } from '@/lib/utils/displayDate';
 import Link from 'next/link';
-import { PartialPost } from '../../../app/types/data/blog';
+import { PartialPost } from '@/types/data/blog';
 import BlockElement from '../../common/BlockElement';
 import SkeletonElement from '../../common/SkeletonElement';
 import { ThemedLink } from '@/components/common/ThemedLink';
@@ -19,7 +19,7 @@ export const HomePageBlog = ({ data }: { data: PartialPost[] }) => {
             >
               <h3 className="font-bold text-base">{post.title}</h3>
               <p className="text-sp-gray-500 dark:text-sp-gray-400">
-                {displayDate(new Date(post.created_at), false)}
+                {displayDate(new Date(post.createdAt), false)}
               </p>
             </Link>
           ))}

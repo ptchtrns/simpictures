@@ -40,7 +40,7 @@ import { NotificationContext } from '../feature/notifications/NotificationWrappe
 import { AuthContext } from '../feature/auth/AuthWrapper';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { NotificationImage } from '@/components/feature/notifications/NotificationsPage';
-import { Notification } from '@/app/types/Notification';
+import { Notification } from '@/types/Notification';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from '@/components/layout/Logo';
 
@@ -224,8 +224,8 @@ export default function Header() {
                     <Image
                       {...generatePfpWithPreview(
                         user.pfp,
-                        user.pfp_preview_hash,
-                        user.pfp_storage_version,
+                        user.pfpPreviewHash,
+                        user.pfpStorageVersion,
                         'small',
                       )}
                       fill
@@ -354,7 +354,7 @@ export default function Header() {
                       {notification.content}
                     </span>
                     <span className="block text-sp-gray-500 dark:text-sp-gray-400">
-                      {displayDate(new Date(notification.created_at))}
+                      {displayDate(new Date(notification.createdAt))}
                     </span>
                   </div>
                   {!notification.seen && (
@@ -391,8 +391,8 @@ export default function Header() {
                       <Image
                         {...generatePfpWithPreview(
                           user.pfp,
-                          user.pfp_preview_hash,
-                          user.pfp_storage_version,
+                          user.pfpPreviewHash,
+                          user.pfpStorageVersion,
                           'small',
                         )}
                         fill
@@ -403,7 +403,7 @@ export default function Header() {
                     <div className="flex-1 min-w-0">
                       <span className="block font-bold">{user.username}</span>
                       <span className="block text-sp-gray-500 dark:text-sp-gray-400 text-sm truncate">
-                        {user.quick_bio}
+                        {user.quickBio}
                       </span>
                     </div>
                   </Link>

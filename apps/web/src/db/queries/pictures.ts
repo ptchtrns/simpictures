@@ -33,7 +33,7 @@ import {
 } from '../schema';
 
 export const allowedSorts = {
-  created_at: pictures.createdAt,
+  createdAt: pictures.createdAt,
 } as const;
 export type SortBy = keyof typeof allowedSorts;
 
@@ -44,7 +44,7 @@ export type PictureStatus =
   | 'queued'
   | 'rejected';
 export type PicturesFilter = {
-  user_id?: number;
+  userId?: number;
   status?: PictureStatus;
 };
 
@@ -57,7 +57,7 @@ export async function selectPictureList(
   isModerator?: boolean,
 ) {
   const locationAirport = alias(airports, 'location');
-  const canSeeHidden = userId && (filter.user_id === userId || isModerator);
+  const canSeeHidden = userId && (filter.userId === userId || isModerator);
   const conditions: SQL[] = [];
 
   if (cursor !== null) {
@@ -65,8 +65,8 @@ export async function selectPictureList(
       inverted ? gt(pictures.id, cursor) : lt(pictures.id, cursor),
     );
   }
-  if (filter.user_id) {
-    conditions.push(eq(pictures.userId, filter.user_id));
+  if (filter.userId) {
+    conditions.push(eq(pictures.userId, filter.userId));
   }
 
   switch (filter.status) {
@@ -101,27 +101,27 @@ export async function selectPictureList(
   let q = db
     .select({
       id: pictures.id,
-      user_id: pictures.userId,
-      is_published: pictures.isPublished,
+      userId: pictures.userId,
+      isPublished: pictures.isPublished,
       image: pictures.image,
-      aspect_ratio: pictures.aspectRatio,
-      preview_hash: pictures.previewHash,
+      aspectRatio: pictures.aspectRatio,
+      previewHash: pictures.previewHash,
       username: users.username,
-      pfp_preview_hash: users.pfpPreviewHash,
+      pfpPreviewHash: users.pfpPreviewHash,
       pfp: users.pfp,
-      created_at: pictures.createdAt,
-      aircraft_registration: pictures.aircraftRegistration,
-      aircraft_code: aircraftTable.code,
-      location_prefix: pictures.locationPrefix,
-      location_airport_icao: locationAirport.gpsCode,
-      location_string: pictures.locationString,
-      preview_uuid: pictures.previewUuid,
-      is_highlighted: sql<boolean>`EXISTS (
+      createdAt: pictures.createdAt,
+      aircraftRegistration: pictures.aircraftRegistration,
+      aircraftCode: aircraftTable.code,
+      locationPrefix: pictures.locationPrefix,
+      locationAirportIcao: locationAirport.gpsCode,
+      locationString: pictures.locationString,
+      previewUuid: pictures.previewUuid,
+      isHighlighted: sql<boolean>`EXISTS (
         SELECT 1 FROM ${highlightedPictures}
         WHERE ${highlightedPictures.pictureId} = ${pictures.id}
       )`,
-      storage_version: pictures.storageVersion,
-      moderation_status: pictures.moderationStatus,
+      storageVersion: pictures.storageVersion,
+      moderationStatus: pictures.moderationStatus,
     })
     .from(pictures)
     .$dynamic();
@@ -205,76 +205,76 @@ export async function selectFullPictureData(
   const rows = await db
     .select({
       id: pictures.id,
-      created_at: pictures.createdAt,
+      createdAt: pictures.createdAt,
       image: pictures.image,
-      user_id: usr.id,
-      user_username: usr.username,
-      user_pfp: usr.pfp,
-      user_pfp_preview_hash: usr.pfpPreviewHash,
-      user_pfp_storage_version: usr.pfpStorageVersion,
-      aspect_ratio: pictures.aspectRatio,
-      flightsim_id: flightsims.id,
-      flightsim_name: flightsims.name,
-      flightsim_short_name: flightsims.shortName,
-      preview_hash: pictures.previewHash,
-      usage_outside: pictures.usageOutside,
-      is_published: pictures.isPublished,
+      userId: usr.id,
+      userUsername: usr.username,
+      userPfp: usr.pfp,
+      userPfpPreviewHash: usr.pfpPreviewHash,
+      userPfpStorageVersion: usr.pfpStorageVersion,
+      aspectRatio: pictures.aspectRatio,
+      flightsimId: flightsims.id,
+      flightsimName: flightsims.name,
+      flightsimShortName: flightsims.shortName,
+      previewHash: pictures.previewHash,
+      usageOutside: pictures.usageOutside,
+      isPublished: pictures.isPublished,
       callsign: pictures.callsign,
-      location_prefix: pictures.locationPrefix,
-      location_string: pictures.locationString,
-      location_airport_id: locationAirport.id,
-      location_airport_icao: locationAirport.gpsCode,
-      location_airport_name: locationAirport.name,
-      airline_id: airlines.id,
-      airline_name: sql<string>`COALESCE(${airlines.name}, ${pictures.airlineString})`,
-      airline_callsign: airlines.callsign,
-      airline_icao: airlines.icao,
-      airline_iata: airlines.iata,
-      aircraft_id: aircraftTable.id,
-      aircraft_name: sql<string>`COALESCE(${aircraftTable.name}, ${pictures.aircraftString})`,
-      aircraft_code: aircraftTable.code,
-      aircraft_registration: pictures.aircraftRegistration,
-      flight_time: pictures.flightTime,
-      flight_distance: pictures.flightDistance,
-      flight_number: pictures.flightNumber,
-      departure_airport_id: departureAirport.id,
-      departure_airport_icao: departureAirport.gpsCode,
-      departure_airport_name: departureAirport.name,
-      departure_airport_municipality: departureAirport.municipality,
-      arrival_airport_id: arrivalAirport.id,
-      arrival_airport_icao: arrivalAirport.gpsCode,
-      arrival_airport_name: arrivalAirport.name,
-      arrival_airport_municipality: arrivalAirport.municipality,
+      locationPrefix: pictures.locationPrefix,
+      locationString: pictures.locationString,
+      locationAirportId: locationAirport.id,
+      locationAirportIcao: locationAirport.gpsCode,
+      locationAirportName: locationAirport.name,
+      airlineId: airlines.id,
+      airlineName: sql<string>`COALESCE(${airlines.name}, ${pictures.airlineString})`,
+      airlineCallsign: airlines.callsign,
+      airlineIcao: airlines.icao,
+      airlineIata: airlines.iata,
+      aircraftId: aircraftTable.id,
+      aircraftName: sql<string>`COALESCE(${aircraftTable.name}, ${pictures.aircraftString})`,
+      aircraftCode: aircraftTable.code,
+      aircraftRegistration: pictures.aircraftRegistration,
+      flightTime: pictures.flightTime,
+      flightDistance: pictures.flightDistance,
+      flightNumber: pictures.flightNumber,
+      departureAirportId: departureAirport.id,
+      departureAirportIcao: departureAirport.gpsCode,
+      departureAirportName: departureAirport.name,
+      departureAirportMunicipality: departureAirport.municipality,
+      arrivalAirportId: arrivalAirport.id,
+      arrivalAirportIcao: arrivalAirport.gpsCode,
+      arrivalAirportName: arrivalAirport.name,
+      arrivalAirportMunicipality: arrivalAirport.municipality,
       description: pictures.description,
-      accent_color: pictures.accentColor,
-      preview_uuid: pictures.previewUuid,
-      allow_appeals: pictures.allowAppeals,
-      storage_version: pictures.storageVersion,
-      comment_count: sql<number>`COALESCE(${commentCountsSq.commentCount}, 0)`,
-      like_count: sql<number>`COALESCE(${likeCountsSq.likeCount}, 0)`,
+      accentColor: pictures.accentColor,
+      previewUuid: pictures.previewUuid,
+      allowAppeals: pictures.allowAppeals,
+      storageVersion: pictures.storageVersion,
+      commentCount: sql<number>`COALESCE(${commentCountsSq.commentCount}, 0)`,
+      likeCount: sql<number>`COALESCE(${likeCountsSq.likeCount}, 0)`,
       addons: sql<{ id: number | null; name: string }[]>`COALESCE(
         jsonb_agg(
           jsonb_build_object('id', ${addonsSq.id}, 'name', COALESCE(${addonsSq.name}, ${addonsSq.addonString}))
         ) FILTER (WHERE COALESCE(${addonsSq.name}, ${addonsSq.addonString}) IS NOT NULL),
         '[]'::jsonb
       )`,
-      moderation_status: pictures.moderationStatus,
-      moderation_message: pictures.moderationMessage,
+      moderationStatus: pictures.moderationStatus,
+      moderationMessage: pictures.moderationMessage,
       watermark: pictures.watermark,
-      is_liked: sql<boolean>`EXISTS (
+      isLiked: sql<boolean>`EXISTS (
         SELECT 1 FROM ${pictureLikes}
         WHERE ${pictureLikes.pictureId} = ${pictures.id}
         AND ${pictureLikes.userId} = ${userId ?? null}
       )`,
-      is_highlighted: sql<boolean>`EXISTS (
+      isHighlighted: sql<boolean>`EXISTS (
         SELECT 1 FROM ${highlightedPictures}
         WHERE ${highlightedPictures.pictureId} = ${pictures.id}
       )`,
-      moderator_username: moderatorUser.username,
-      moderator_pfp: moderatorUser.pfp,
-      moderator_pfp_preview_hash: moderatorUser.pfpPreviewHash,
-      moderator_pfp_storage_version: moderatorUser.pfpStorageVersion,
-      discord_queue_thread_url: pictures.discordQueueThreadUrl,
+      moderatorUsername: moderatorUser.username,
+      moderatorPfp: moderatorUser.pfp,
+      moderatorPfpPreviewHash: moderatorUser.pfpPreviewHash,
+      moderatorPfpStorageVersion: moderatorUser.pfpStorageVersion,
+      discordQueueThreadUrl: pictures.discordQueueThreadUrl,
       notes: pictures.notes,
     })
     .from(pictures)
@@ -355,9 +355,9 @@ export async function selectPictureByPreviewUuid(uuid: string) {
   const result = await db
     .select({
       id: pictures.id,
-      moderation_status: pictures.moderationStatus,
-      is_published: pictures.isPublished,
-      user_id: pictures.userId,
+      moderationStatus: pictures.moderationStatus,
+      isPublished: pictures.isPublished,
+      userId: pictures.userId,
     })
     .from(pictures)
     .where(eq(pictures.previewUuid, uuid))
@@ -370,10 +370,10 @@ export async function selectPictureById(id: number) {
     .select({
       id: pictures.id,
       image: pictures.image,
-      user_id: pictures.userId,
-      preview_uuid: pictures.previewUuid,
-      moderation_status: pictures.moderationStatus,
-      storage_version: pictures.storageVersion,
+      userId: pictures.userId,
+      previewUuid: pictures.previewUuid,
+      moderationStatus: pictures.moderationStatus,
+      storageVersion: pictures.storageVersion,
       watermark: pictures.watermark,
     })
     .from(pictures)
@@ -386,8 +386,8 @@ export async function selectPictureForIngest(imageKey: string) {
   const result = await db
     .select({
       id: pictures.id,
-      preview_uuid: pictures.previewUuid,
-      user_id: pictures.userId,
+      previewUuid: pictures.previewUuid,
+      userId: pictures.userId,
     })
     .from(pictures)
     .where(eq(pictures.image, imageKey))
@@ -399,9 +399,9 @@ export async function selectPictureWithAuthor(id: number) {
   const result = await db
     .select({
       image: pictures.image,
-      user_id: pictures.userId,
-      author_username: users.username,
-      discord_queue_message_id: pictures.discordQueueMessageId,
+      userId: pictures.userId,
+      authorUsername: users.username,
+      discordQueueMessageId: pictures.discordQueueMessageId,
     })
     .from(pictures)
     .innerJoin(users, eq(users.id, pictures.userId))
@@ -595,7 +595,7 @@ export async function selectPictureCount(): Promise<number> {
 
 export async function selectPicturesInRange(start: number, end: number) {
   return await db
-    .select({ id: pictures.id, last_modified: pictures.lastModified })
+    .select({ id: pictures.id, lastModified: pictures.lastModified })
     .from(pictures)
     .where(between(pictures.id, start, end));
 }
@@ -606,8 +606,8 @@ export async function selectPictureLikedUsers(pictureId: number) {
       id: users.id,
       username: users.username,
       pfp: users.pfp,
-      pfp_preview_hash: users.pfpPreviewHash,
-      pfp_storage_version: users.pfpStorageVersion,
+      pfpPreviewHash: users.pfpPreviewHash,
+      pfpStorageVersion: users.pfpStorageVersion,
     })
     .from(pictureLikes)
     .innerJoin(users, eq(users.id, pictureLikes.userId))

@@ -14,10 +14,10 @@ export default async function getDistanceBetweenAirports(
     if (!airport2) throw new Error('Unable to find airport 2 in the database');
     return Number(
       haversine(
-        airport1.latitude_deg,
-        airport1.longitude_deg,
-        airport2.latitude_deg,
-        airport2.longitude_deg,
+        airport1.latitudeDeg,
+        airport1.longitudeDeg,
+        airport2.latitudeDeg,
+        airport2.longitudeDeg,
       ).toFixed(0),
     );
   } catch (error: unknown) {

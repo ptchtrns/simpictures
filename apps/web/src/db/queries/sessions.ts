@@ -48,11 +48,11 @@ export async function selectSessionsForUser(
 ) {
   return await db
     .select({
-      public_uuid: sessions.publicUuid,
+      publicUuid: sessions.publicUuid,
       ip: sessions.ip,
       platform: sessions.platform,
       location: sessions.location,
-      is_current: sql<boolean>`${sessions.publicUuid} = ${currentPublicUuid}`,
+      isCurrent: sql<boolean>`${sessions.publicUuid} = ${currentPublicUuid}`,
     })
     .from(sessions)
     .where(eq(sessions.userId, userId));
@@ -63,19 +63,19 @@ export async function selectSessionWithUser(uuid: string) {
     .select({
       id: users.id,
       username: users.username,
-      quick_bio: users.quickBio,
+      quickBio: users.quickBio,
       email: users.email,
-      created_at: users.createdAt,
+      createdAt: users.createdAt,
       pfp: users.pfp,
-      pfp_preview_hash: users.pfpPreviewHash,
-      pfp_storage_version: users.pfpStorageVersion,
+      pfpPreviewHash: users.pfpPreviewHash,
+      pfpStorageVersion: users.pfpStorageVersion,
       banner: users.banner,
-      banner_preview_hash: users.bannerPreviewHash,
-      banner_storage_version: users.bannerStorageVersion,
+      bannerPreviewHash: users.bannerPreviewHash,
+      bannerStorageVersion: users.bannerStorageVersion,
       status: users.status,
-      changelog_viewed: users.changelogViewed,
-      public_session_uuid: sessions.publicUuid,
-      last_active: sessions.lastActive,
+      changelogViewed: users.changelogViewed,
+      publicSessionUuid: sessions.publicUuid,
+      lastActive: sessions.lastActive,
     })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))

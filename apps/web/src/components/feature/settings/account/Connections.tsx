@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/common/Button';
 import FormGroup from '@/components/common/FormGroup';
-import { UserConnection } from '@/app/types/data/userConnection';
+import { UserConnection } from '@/types/data/userConnection';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

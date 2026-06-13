@@ -35,26 +35,26 @@ const PictureAttributionModal = ({
       <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
         <PictureDisplay
           image={data.image}
-          alt={`${data.aircraft_registration || data.aircraft_code} ${convertLocationPrefix(data.location_prefix)} ${data.location_airport_icao ?? data.location_string}, screenshot by ${data.user_username}`}
-          storageVersion={data.storage_version}
+          alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.userUsername}`}
+          storageVersion={data.storageVersion}
           size="full"
-          aspectRatio={data.aspect_ratio}
-          previewHash={data.preview_hash}
+          aspectRatio={data.aspectRatio}
+          previewHash={data.previewHash}
         />
       </div>
       <div className="mt-4">
         <ShareLinkComponent
           id={data.id.toString()}
           url={
-            data.is_published
+            data.isPublished
               ? `https://simpictures.com/picture/${data.id}`
-              : `https://simpictures.com/picture/preview/${data.preview_uuid}`
+              : `https://simpictures.com/picture/preview/${data.previewUuid}`
           }
           shareText="Check out this picture!"
         />
       </div>
       <h3 className="mb-2 mt-5">License information</h3>
-      {data.usage_outside && (
+      {data.usageOutside && (
         <>
           <p className="my-1">
             The image may be copied and distributed for any purpose, including
@@ -80,14 +80,14 @@ const PictureAttributionModal = ({
           </p>
           <p className="my-1 text-sm">
             <i>
-              Picture by {data.user_username} on https://simpictures.com/member/
-              {data.user_username}, licensed under Creative Commons BY-ND
+              Picture by {data.userUsername} on https://simpictures.com/member/
+              {data.userUsername}, licensed under Creative Commons BY-ND
               (https://creativecommons.org/licenses/by-nd/4.0/).
             </i>
           </p>
         </>
       )}
-      {!data.usage_outside && (
+      {!data.usageOutside && (
         <>
           <p className="my-1">
             This image cannot be copied or redistributed without the
@@ -96,14 +96,14 @@ const PictureAttributionModal = ({
           </p>
         </>
       )}
-      {data.usage_outside && (
+      {data.usageOutside && (
         <>
           <h3 className="mb-2 mt-5">Download</h3>
           <Button
             onClick={() =>
               downloadFile(
                 `https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`,
-                `Picture by ${data.user_username}.jpg`,
+                `Picture by ${data.userUsername}.jpg`,
               )
             }
             icon={faDownload}
@@ -129,35 +129,35 @@ const PictureAttributionModal = ({
               https://d1ikoftgz8tdc3.cloudfront.net/{data.image}.jpg
             </ThemedLink>
           </p>
-          {data.moderator_username && (
+          {data.moderatorUsername && (
             <div className="py-1 flex items-center gap-2">
               Screened by{' '}
               <Link
-                href={'/member/' + data.moderator_username}
+                href={'/member/' + data.moderatorUsername}
                 className="inline-flex items-center gap-2 font-bold"
                 onClick={() => resetModals()}
               >
                 <div className="size-6 inline-block relative">
                   <Image
                     {...generatePfpWithPreview(
-                      data.moderator_pfp,
-                      data.moderator_pfp_preview_hash,
-                      data.moderator_pfp_storage_version,
+                      data.moderatorPfp,
+                      data.moderatorPfpPreviewHash,
+                      data.moderatorPfpStorageVersion,
                       'small',
                     )}
                     fill
-                    alt={`${data.moderator_username}'s profile picture`}
+                    alt={`${data.moderatorUsername}'s profile picture`}
                     quality={100}
                     className="rounded-full"
                   />
                 </div>
-                {data.moderator_username}
+                {data.moderatorUsername}
               </Link>
             </div>
           )}
           <p className="my-1">
             Users allows sharing on social media:{' '}
-            {data.user_sharing ? 'Yes' : 'No'}
+            {data.userSharing ? 'Yes' : 'No'}
           </p>
           <p className="my-1">Moderator notes: {data.notes}</p>
         </>

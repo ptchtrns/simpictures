@@ -12,7 +12,7 @@ import {
 } from '@/components/common/RoundedButton';
 import { useRouter } from 'next/navigation';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
-import { Notification } from '@/app/types/Notification';
+import { Notification } from '@/types/Notification';
 import BlockElement from '@/components/common/BlockElement';
 import SkeletonElement from '@/components/common/SkeletonElement';
 
@@ -136,7 +136,7 @@ const NotificationsPage = () => {
                     {notification.content}
                   </span>
                   <span className="block text-sp-gray-500 dark:text-sp-gray-400">
-                    {displayDate(new Date(notification.created_at))}
+                    {displayDate(new Date(notification.createdAt))}
                   </span>
                 </div>
                 {!notification.seen && (

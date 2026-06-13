@@ -21,6 +21,6 @@ export default async function sitemap({
 
   return users.map((user) => ({
     url: `${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}`,
-    lastModified: user.last_modified,
+    lastModified: user.lastModified,
   }));
 }

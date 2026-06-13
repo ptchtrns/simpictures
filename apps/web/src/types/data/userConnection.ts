@@ -1,6 +1,6 @@
 export interface UserConnection {
   provider: string;
-  provider_user_id: number;
+  providerUserId: number;
   username: string | null;
-  created_at: Date;
+  createdAt: Date;
 }

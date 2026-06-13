@@ -8,7 +8,7 @@ import {
 import Image from 'next/image';
 import { displayDate } from '@/lib/utils/displayDate';
 import Modal from '@/components/common/Modal';
-import { IvaoEvent } from '../../../app/types/data/ivaoEvent';
+import { IvaoEvent } from '@/types/data/ivaoEvent';
 import Markdown from 'react-markdown';
 import { CustomMDComponents } from '../mdx/CustomMDXComponents';
 import { Button } from '../../common/Button';

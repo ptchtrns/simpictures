@@ -7,7 +7,7 @@ import Select from '@/components/common/Select';
 import {
   NotificationOptions,
   NotificationOptionSetting,
-} from '@/app/types/Notification';
+} from '@/types/Notification';
 import { ChangeEvent, useEffect, useState } from 'react';
 
 const NotificationsForm = () => {

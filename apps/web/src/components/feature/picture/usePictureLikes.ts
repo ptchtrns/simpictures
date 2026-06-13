@@ -12,8 +12,8 @@ export type LikedUser = {
   id: number;
   username: string;
   pfp: string;
-  pfp_preview_hash: string;
-  pfp_storage_version: 1 | 2;
+  pfpPreviewHash: string;
+  pfpStorageVersion: 1 | 2;
 };
 
 const fetchLikedUsers = async ({
