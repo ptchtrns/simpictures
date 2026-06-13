@@ -59,7 +59,13 @@ export function usePictureModal() {
     }
   }, [current, hasNextPage, isFetchingNextPage, fetchNextPage, contextPicture]);
 
-  const goToOrigin = () => router.push(originUrl);
+  const goToOrigin = () => {
+    if (originUrl) {
+      router.push(originUrl);
+    } else {
+      window.history.back();
+    }
+  };
 
   return { isInPictureRoute, current, goToOrigin };
 }
