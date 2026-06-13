@@ -8,7 +8,7 @@ import {
   scoreIcons,
   scoreLabels,
   WhereToFlyAirport,
-} from '@/app/types/data/whereToFly';
+} from '@/types/data/whereToFly';
 import SkeletonElement from '@/components/common/SkeletonElement';
 
 export const HomePageWhere2Fly = ({ data }: { data: WhereToFlyAirport[] }) => {
