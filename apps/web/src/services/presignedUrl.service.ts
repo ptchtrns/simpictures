@@ -80,7 +80,12 @@ export async function requestPresignedUrl(payload: RequestPresignedUrlPayload) {
     Bucket: 'simpictures-uploads',
     Key: objectKey,
     Conditions: [
-      { bucket: 'simpictures-uploads' },
+      {
+        bucket:
+          config.APPLICATION_ENVIRONMENT === 'prod'
+            ? 'simpictures-uploads-prod'
+            : 'simpictures-uploads-staging',
+      },
       { key: objectKey },
       ['content-length-range', 1024, 16 * 1024 * 1024],
       ['starts-with', '$Content-Type', 'image/'],
