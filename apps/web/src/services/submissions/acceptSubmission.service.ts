@@ -6,6 +6,7 @@ import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
+import { getConfig } from '@/lib/config';
 import type { AcceptSubmissionPayload } from '@/schemas/picture.schema';
 import type SessionUser from '@/types/SessionUser';
 import {
@@ -18,6 +19,9 @@ export default async function acceptSubmission(
   payload: AcceptSubmissionPayload,
   user: SessionUser,
 ) {
+  const [configError, config] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
   const {
     picture,
     aircraft,
@@ -74,7 +78,7 @@ export default async function acceptSubmission(
 
   await discordLogger(
     'Picture accepted',
-    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) accepted [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/${picture}) by [${authorObject?.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username})`,
+    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) accepted [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/${picture}) by [${authorObject?.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username})`,
   );
 
   await sendNotification({
@@ -90,7 +94,7 @@ export default async function acceptSubmission(
       email: {
         imageUrl: generatePictureUrl(2, pictureObject.image, 'small'),
         pictureUrl: `https://simpictures.com/picture/${picture}`,
-        discordInviteUrl: process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? '',
+        discordInviteUrl: config.NEXT_PUBLIC_DISCORD_INVITE_URL,
       },
     },
   });

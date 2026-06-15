@@ -3,6 +3,7 @@ import {
   selectPictureCount,
   selectPicturesInRange,
 } from '@/db/queries/pictures';
+import { getConfig } from '@/lib/config';
 
 const BATCH_SIZE = 50000;
 
@@ -20,10 +21,13 @@ export default async function sitemap({
   const start = id * BATCH_SIZE;
   const end = start + BATCH_SIZE;
 
+  const [configError, config] = getConfig();
+  if (configError) throw new Error('Missing config');
+
   const pictures = await selectPicturesInRange(start, end);
 
   return pictures.map((picture) => ({
-    url: `${process.env.NEXT_PUBLIC_BASE_URL}/picture/${picture.id}`,
+    url: `${config.NEXT_PUBLIC_BASE_URL}/picture/${picture.id}`,
     lastModified: picture.lastModified,
   }));
 }

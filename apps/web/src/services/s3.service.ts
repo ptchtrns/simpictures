@@ -7,19 +7,19 @@ import {
 } from '@aws-sdk/client-s3';
 import 'server-only';
 import { Readable } from 'stream';
+import { getConfig } from '@/lib/config';
 
 export function getS3Client(): S3Client {
-  const region = process.env.AWS_REGION;
-  const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;
-
-  if (!region || !accessKeyId || !secretAccessKey) {
+  const [configError, config] = getConfig();
+  if (configError)
     throw new Error('AWS environment variables not properly configured');
-  }
 
   return new S3Client({
-    region,
-    credentials: { accessKeyId, secretAccessKey },
+    region: config.AWS_REGION,
+    credentials: {
+      accessKeyId: config.AWS_ACCESS_KEY_ID,
+      secretAccessKey: config.AWS_SECRET_ACCESS_KEY,
+    },
   });
 }
 

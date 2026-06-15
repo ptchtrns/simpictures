@@ -4,11 +4,16 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import { randomBytes } from 'crypto';
 import { selectUserConnectionExists } from '@/db/queries/userConnections';
+import { getConfig } from '@/lib/config';
 
 // Allowlist prevents open redirects — only these keys are accepted as returnTo values
 const RETURN_TO_ALLOWLIST = new Set(['settings', 'success']);
 
 export async function GET(req: NextRequest) {
+  const [configError, config] = getConfig();
+  if (configError)
+    return NextResponse.redirect(new URL('/auth/sign-in', req.url));
+
   const user = await getSessionUser();
   if (!user || !sessionUserIsActive(user))
     return NextResponse.redirect(new URL('/auth/sign-in', req.url));
@@ -44,8 +49,8 @@ export async function GET(req: NextRequest) {
 
   // Redirect to Discord authorization URL with state included
   const params = new URLSearchParams({
-    client_id: process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID!,
-    redirect_uri: `${process.env.NEXT_PUBLIC_BASE_URL}/auth/connect/discord`,
+    client_id: config.NEXT_PUBLIC_DISCORD_CLIENT_ID,
+    redirect_uri: `${config.NEXT_PUBLIC_BASE_URL}/auth/connect/discord`,
     response_type: 'code',
     scope: 'identify',
     state,

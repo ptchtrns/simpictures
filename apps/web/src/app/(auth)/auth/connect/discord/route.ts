@@ -5,6 +5,7 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { upsertUserConnection } from '@/db/queries/userConnections';
+import { getConfig } from '@/lib/config';
 
 // Must match the allowlist in initiate/route.ts
 const RETURN_TO_PATHS: Record<string, string> = {
@@ -65,16 +66,19 @@ export async function GET(req: NextRequest) {
   // Validate returnTo against allowlist before using it as a redirect target
   const redirectPath = RETURN_TO_PATHS[returnToKey] ?? '/settings/account';
 
+  const [configError, config] = getConfig();
+  if (configError) return errorRedirect(req, 'config_error');
+
   try {
     const tokenRes = await fetch('https://discord.com/api/oauth2/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
-        client_id: process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID!,
-        client_secret: process.env.DISCORD_CLIENT_SECRET!,
+        client_id: config.NEXT_PUBLIC_DISCORD_CLIENT_ID,
+        client_secret: config.DISCORD_CLIENT_SECRET,
         grant_type: 'authorization_code',
         code: parsed.data.code,
-        redirect_uri: `${process.env.NEXT_PUBLIC_BASE_URL}/auth/connect/discord`,
+        redirect_uri: `${config.NEXT_PUBLIC_BASE_URL}/auth/connect/discord`,
       }),
     });
 

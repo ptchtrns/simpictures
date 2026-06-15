@@ -6,6 +6,7 @@ import { cacheLife } from 'next/cache';
 import { fetchPictureList } from './pictures/getPictureList.service';
 import { fetchFullPictureData } from './pictures/getPictureData.service';
 import { getBlogPosts } from './blog/blog.service';
+import { getConfig } from '@/lib/config';
 
 // Functions to fetch data for home page in a combined request
 
@@ -15,8 +16,11 @@ export const fetchIvaoEvents = async () => {
   'use cache';
   cacheLife('integration');
 
+  const [configError, config] = getConfig();
+  if (configError) throw new Error('Missing config');
+
   // Return example data if the EXAMPLE_EVENTS env var is set to TRUE (useful for development/testing)
-  if (process.env.EXAMPLE_EVENTS === 'TRUE') {
+  if (config.EXAMPLE_EVENTS === 'TRUE') {
     return ivaoExampleEvents;
   }
 
@@ -28,8 +32,8 @@ export const fetchIvaoEvents = async () => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       grant_type: 'client_credentials',
-      client_id: process.env.IVAO_CLIENT_ID,
-      client_secret: process.env.IVAO_CLIENT_SECRET,
+      client_id: config.IVAO_CLIENT_ID,
+      client_secret: config.IVAO_CLIENT_SECRET,
       scope: '',
     }),
   })
@@ -46,8 +50,11 @@ export const fetchVatsimEvents = async () => {
   'use cache';
   cacheLife('integration');
 
+  const [configError, config] = getConfig();
+  if (configError) throw new Error('Missing config');
+
   // Return example data if the EXAMPLE_EVENTS env var is set to TRUE (useful for development/testing)
-  if (process.env.EXAMPLE_EVENTS === 'TRUE') {
+  if (config.EXAMPLE_EVENTS === 'TRUE') {
     return vatsimExampleEvents;
   }
 
@@ -61,8 +68,11 @@ export const fetchWhere2flyConditions = async () => {
   'use cache';
   cacheLife('integration');
 
+  const [configError, config] = getConfig();
+  if (configError) throw new Error('Missing config');
+
   // Return example data if the EXAMPLE_EVENTS env var is set to TRUE (useful for development/testing)
-  if (process.env.EXAMPLE_EVENTS === 'TRUE') {
+  if (config.EXAMPLE_EVENTS === 'TRUE') {
     return where2flyExampleConditions.data;
   }
 

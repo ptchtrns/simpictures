@@ -6,6 +6,7 @@ import { requestPresignedUrl } from '@/services/presignedUrl.service';
 import { PictureUploadPayload } from '@/schemas/picture.schema';
 import SessionUser from '@/types/SessionUser';
 import { ok, err } from '@/lib/utils/result';
+import { getConfig } from '@/lib/config';
 import {
   insertPicture,
   insertAddonPictureString,
@@ -17,6 +18,9 @@ export async function uploadPicture(
   payload: PictureUploadPayload,
   user: SessionUser,
 ) {
+  const [configError, config] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
   const {
     imageMimeType,
     flightsim,
@@ -99,7 +103,7 @@ export async function uploadPicture(
 
   await discordLogger(
     'New submission',
-    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a [picture](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.previewUuid})`,
+    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a [picture](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.previewUuid})`,
   );
 
   return ok({

@@ -5,6 +5,7 @@ import {
   selectUserByEmailAndKey,
   updateUserEmailVerified,
 } from '@/db/queries/users';
+import { getConfig } from '@/lib/config';
 
 export const metadata: Metadata = {
   title: 'E-mail confirm',
@@ -18,6 +19,7 @@ interface HomeProps {
 }
 
 export default async function Page({ searchParams }: HomeProps) {
+  const [configError, config] = getConfig();
   const email: string = (await searchParams).email ?? '';
 
   const emailKey: string = (await searchParams).emailKey ?? '';
@@ -44,12 +46,12 @@ export default async function Page({ searchParams }: HomeProps) {
     if (!user) {
       result = 'Data outdated or incorrect';
     } else {
-      if (user.newsletter) {
+      if (!configError && user.newsletter) {
         await fetch('https://api.brevo.com/v3/contacts', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'api-key': process.env.SECRET_BREVO_API_KEY ?? '',
+            'api-key': config.SECRET_BREVO_API_KEY,
           },
           body: JSON.stringify({ email, listIds: [2] }),
         });

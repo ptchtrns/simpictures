@@ -18,6 +18,7 @@ import {
   hasTooManyAttempts,
 } from '@/services/securityEvents.service';
 import { get } from '@vercel/edge-config';
+import { getConfig } from '@/lib/config';
 
 const allowedFields = [
   'username',
@@ -28,6 +29,14 @@ const allowedFields = [
 ] as const;
 
 export async function POST(request: NextRequest) {
+  const [configError, config] = getConfig();
+  if (configError) {
+    return NextResponse.json(
+      { message: 'Unexpected error.' } satisfies ApiResponse,
+      { status: 500 },
+    );
+  }
+
   try {
     const sign_up_temporarily_disabled = (await get(
       'sign_up_temporarily_disabled',
@@ -188,7 +197,7 @@ export async function POST(request: NextRequest) {
 
     await discordLogger(
       'User signed up',
-      `[${username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${username}) signed up on the platform`,
+      `[${username}](${config.NEXT_PUBLIC_BASE_URL}/member/${username}) signed up on the platform`,
     );
 
     return NextResponse.json({} satisfies ApiResponse);

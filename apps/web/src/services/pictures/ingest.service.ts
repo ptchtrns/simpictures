@@ -4,6 +4,7 @@ import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { addEvent } from '@/services/securityEvents.service';
 import { ok, err } from '@/lib/utils/result';
+import { getConfig } from '@/lib/config';
 import {
   selectPictureForIngest,
   updatePictureOnProcessingFailed,
@@ -20,6 +21,9 @@ type IngestPicturePayload = {
 };
 
 export async function ingestPicture(payload: IngestPicturePayload) {
+  const [configError, config] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
   const {
     image_key,
     blurhash,
@@ -59,7 +63,7 @@ export async function ingestPicture(payload: IngestPicturePayload) {
     });
     await discordLogger(
       'NSFW detected',
-      `NSFW has been detected on [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.previewUuid}), moderator action required`,
+      `NSFW has been detected on [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.previewUuid}), moderator action required`,
     );
   }
 
@@ -74,7 +78,7 @@ export async function ingestPicture(payload: IngestPicturePayload) {
 
   await discordLogger(
     'Submission processed',
-    `[Submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.previewUuid}) has been processed and has entered the queue`,
+    `[Submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.previewUuid}) has been processed and has entered the queue`,
   );
 
   return ok(undefined);

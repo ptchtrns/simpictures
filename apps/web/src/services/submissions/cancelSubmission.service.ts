@@ -30,7 +30,7 @@ export default async function cancelPicture(id: string, user: SessionUser) {
 
   await deletePictureById(Number(id));
 
-  const [configError] = getConfig();
+  const [configError, config] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
   await s3Delete('simpictures-media', `${picture.image}.jpg`);
@@ -40,7 +40,7 @@ export default async function cancelPicture(id: string, user: SessionUser) {
 
   await discordLogger(
     'Submission cancel',
-    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) removed a submission by [${picture.authorUsername}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${picture.authorUsername})`,
+    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) removed a submission by [${picture.authorUsername}](${config.NEXT_PUBLIC_BASE_URL}/member/${picture.authorUsername})`,
   );
 
   return ok(undefined);

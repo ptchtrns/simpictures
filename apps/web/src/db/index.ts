@@ -1,3 +1,7 @@
 import { createDb } from '@simpictures/db';
+import { getConfig } from '@/lib/config';
 
-export const db = createDb(process.env.DATABASE_URL!);
+const [configError, config] = getConfig();
+if (configError) throw new Error('Missing config');
+
+export const db = createDb(config.DATABASE_URL);

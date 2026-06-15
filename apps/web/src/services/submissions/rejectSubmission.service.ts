@@ -5,6 +5,7 @@ import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
+import { getConfig } from '@/lib/config';
 import type { RejectSubmissionPayload } from '@/schemas/picture.schema';
 import type SessionUser from '@/types/SessionUser';
 import {
@@ -17,6 +18,9 @@ export default async function rejectSubmission(
   payload: RejectSubmissionPayload,
   user: SessionUser,
 ) {
+  const [configError, config] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
   const { picture, rejectionReason } = payload;
 
   const pictureObject = await selectPictureById(picture);
@@ -36,7 +40,7 @@ export default async function rejectSubmission(
 
   await discordLogger(
     'Picture rejected',
-    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) rejected [submission](${process.env.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username})`,
+    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) rejected [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username})`,
   );
 
   await sendNotification({
@@ -53,7 +57,7 @@ export default async function rejectSubmission(
         rejectionReason: rejectionReason,
         imageUrl: generatePictureUrl(2, pictureObject.image, 'full'),
         pictureUrl: `https://simpictures.com/picture/preview/${pictureObject.previewUuid}`,
-        discordInviteUrl: process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? '',
+        discordInviteUrl: config.NEXT_PUBLIC_DISCORD_INVITE_URL,
       },
     },
   });

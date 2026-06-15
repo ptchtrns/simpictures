@@ -22,7 +22,7 @@ export interface Config {
 
 export function getBaseApiUrl(environment: string, config: Config): string {
   const base =
-    environment === 'prod'
+    environment === 'production'
       ? config.baseUrlProd
       : environment === 'staging'
         ? config.baseUrlStaging
@@ -59,7 +59,7 @@ export async function getConfig(): Promise<Config> {
       'CLOUDFRONT_CDN_DISTRIBUTION_ID',
       '/simpictures/CLOUDFRONT_CDN_DISTRIBUTION_ID',
     ),
-    process.env.APPLICATION_ENVIRONMENT!,
+    process.env.NODE_ENV!,
   ]);
   cached = {
     ingestKey,

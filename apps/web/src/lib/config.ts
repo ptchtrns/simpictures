@@ -3,7 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 import { ok, err } from '@/lib/utils/result';
 
-const configSchema = z.object({
+export const configSchema = z.object({
   AWS_REGION: z.string().min(1),
   AWS_ACCESS_KEY_ID: z.string().min(1),
   AWS_SECRET_ACCESS_KEY: z.string().min(1),
@@ -20,7 +20,10 @@ const configSchema = z.object({
   DISCORD_SERVICE_QUEUE_URL: z.string().min(1),
   DISCORD_CLIENT_SECRET: z.string().min(1),
   INGEST_KEY: z.string().min(1),
-  APPLICATION_ENVIRONMENT: z.string().min(1),
+  NODE_ENV: z.string().min(1),
+  NEXT_PUBLIC_BASE_URL: z.string().min(1),
+  NEXT_PUBLIC_DISCORD_INVITE_URL: z.string().min(1),
+  NEXT_PUBLIC_DISCORD_CLIENT_ID: z.string().min(1),
 });
 
 export type Config = z.infer<typeof configSchema>;

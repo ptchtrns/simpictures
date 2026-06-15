@@ -26,16 +26,16 @@ export async function applyWatermark(
 
   await updatePictureWatermark(id, { x, y, scale, opacity, variant });
 
-  if (process.env.APPLICATION_ENVIRONMENT !== 'prod') {
+  const [configError, env] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
+  if (env.NODE_ENV !== 'production') {
     console.log(
       'A watermark is being applied. To manually invoke image processing function, you can use the following command:',
       `pnpm --filter @simpictures/image-process invoke -- --watermark --image ${picture.image} --x ${x} --y ${y} --scale ${scale} --opacity ${opacity} --variant ${variant}`,
     );
     return ok(undefined);
   }
-
-  const [configError, env] = getConfig();
-  if (configError) return err({ reason: 'Config' as const });
 
   const lambda = new LambdaClient({
     region: env.AWS_REGION,

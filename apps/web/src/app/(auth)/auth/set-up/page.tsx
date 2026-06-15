@@ -7,12 +7,14 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import BlockElement from '@/components/common/BlockElement';
 import { Button } from '@/components/common/Button';
+import { getConfig } from '@/lib/config';
 
 export const metadata: Metadata = {
   title: 'Set up your account',
 };
 
 export default async function SetUp() {
+  const [configError, config] = getConfig();
   const user = await getSessionUser();
 
   if (!user) {
@@ -63,7 +65,7 @@ export default async function SetUp() {
         Hang out with the community in our{' '}
         <b>
           <ThemedLink
-            href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ''}
+            href={configError ? '' : config.NEXT_PUBLIC_DISCORD_INVITE_URL}
             isExternal
             withIcon
           >

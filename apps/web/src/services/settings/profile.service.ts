@@ -4,6 +4,7 @@ import discordLogger from '@/services/discordLogger.service';
 import { requestPresignedUrl } from '@/services/presignedUrl.service';
 import { s3Delete } from '@/services/s3.service';
 import { ok, err } from '@/lib/utils/result';
+import { getConfig } from '@/lib/config';
 import type { UpdateProfilePayload } from '@/schemas/settings.schema';
 import type SessionUser from '@/types/SessionUser';
 import {
@@ -16,6 +17,9 @@ export async function updateProfile(
   payload: UpdateProfilePayload,
   user: SessionUser,
 ) {
+  const [configError, config] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
   const {
     pfpCrop,
     pfpMimeType,
@@ -60,7 +64,7 @@ export async function updateProfile(
 
     await discordLogger(
       'Profile picture updated',
-      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile picture`,
+      `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile picture`,
     );
   }
 
@@ -96,7 +100,7 @@ export async function updateProfile(
 
     await discordLogger(
       'Profile banner updated',
-      `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile banner`,
+      `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile banner`,
     );
   } else if (bannerMode === 'color' && bannerColor !== user.banner) {
     await s3Delete('simpictures-banner', `${user.banner}.jpg`);
@@ -115,7 +119,7 @@ export async function updateProfile(
 
   await discordLogger(
     'Profile updated',
-    `[${user.username}](${process.env.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile`,
+    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile`,
   );
 
   return ok({ pfpPresignData, bannerPresignData });
