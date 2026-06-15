@@ -1,4 +1,4 @@
-import { configSchema } from '../src/lib/config.schema.ts';
+import { configSchema } from '../src/lib/config.schema';
 
 const result = configSchema.safeParse(process.env);
 if (!result.success) {
