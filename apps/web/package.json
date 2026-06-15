@@ -93,6 +93,7 @@
     "eslint-config-prettier": "^10.1.8",
     "postcss": "^8",
     "tailwindcss": "^4.1.18",
+    "tsx": "^4.22.4",
     "typescript": "^5",
     "user-agent-data-types": "^0.4.2"
   }
