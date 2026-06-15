@@ -43,7 +43,7 @@ if (args.includes('--watermark')) {
     process.exit(1);
   });
 } else {
-  const bucket = 'simpictures-uploads';
+  const bucket = 'simpictures-uploads-dev';
   const key = arg('key');
   if (!key) {
     console.error('Missing required argument: --key');

@@ -76,16 +76,17 @@ export async function requestPresignedUrl(payload: RequestPresignedUrlPayload) {
 
   const objectKey = uploadPaths[payload.imageType];
 
+  const uploadBucket =
+    config.APPLICATION_ENVIRONMENT === 'prod'
+      ? 'simpictures-uploads-prod'
+      : config.APPLICATION_ENVIRONMENT === 'staging'
+        ? 'simpictures-uploads-staging'
+        : 'simpictures-uploads-dev';
+
   const { url, fields } = await createPresignedPost(s3client, {
-    Bucket: 'simpictures-uploads',
+    Bucket: uploadBucket,
     Key: objectKey,
     Conditions: [
-      {
-        bucket:
-          config.APPLICATION_ENVIRONMENT === 'prod'
-            ? 'simpictures-uploads-prod'
-            : 'simpictures-uploads-staging',
-      },
       { key: objectKey },
       ['content-length-range', 1024, 16 * 1024 * 1024],
       ['starts-with', '$Content-Type', 'image/'],

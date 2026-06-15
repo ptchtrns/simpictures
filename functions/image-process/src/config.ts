@@ -57,7 +57,7 @@ export async function getConfig(): Promise<Config> {
     getParam('/simpictures/WEBSITE_BASE_URL_STAGING'),
     resolve(
       'CLOUDFRONT_CDN_DISTRIBUTION_ID',
-      '/simpictures/image-process/cloudfront-distribution-id',
+      '/simpictures/CLOUDFRONT_CDN_DISTRIBUTION_ID',
     ),
     process.env.APPLICATION_ENVIRONMENT!,
   ]);
