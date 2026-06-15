@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node --experimental-strip-types scripts/check-env.ts",
+    "prebuild": "tsx scripts/check-env.ts",
     "build": "next build",
     "start": "next start",
     "lint": "npx eslint ."
