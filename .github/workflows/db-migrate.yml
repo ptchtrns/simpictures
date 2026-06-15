@@ -1,0 +1,76 @@
+name: db-migrate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - packages/db/migrations/**
+      - packages/db/drizzle.config.ts
+      - .github/workflows/db-migrate.yml
+
+jobs:
+  migrate:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check pending migrations
+        id: check
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          LOCAL=$(find packages/db/migrations -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
+          APPLIED=$(psql "$DATABASE_URL" -t -c "SELECT COUNT(*) FROM drizzle.__drizzle_migrations;" 2>/dev/null | tr -d ' \n' || echo "0")
+          echo "local=$LOCAL applied=$APPLIED"
+          if [ "$LOCAL" -gt "$APPLIED" ]; then
+            echo "needed=true" >> $GITHUB_OUTPUT
+          else
+            echo "needed=false" >> $GITHUB_OUTPUT
+            echo "No pending migrations, skipping"
+          fi
+
+      - name: Configure AWS credentials
+        if: steps.check.outputs.needed == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::975050029876:role/simpictures-deploy
+          aws-region: eu-north-1
+
+      - name: Trigger database backup
+        if: steps.check.outputs.needed == 'true'
+        run: |
+          aws lambda invoke \
+            --function-name simpictures-db-backup \
+            --payload '{}' \
+            --cli-binary-format raw-in-base64-out \
+            response.json
+          cat response.json
+          if grep -q '"errorMessage"' response.json; then
+            echo "Backup lambda returned an error"
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@v4
+        if: steps.check.outputs.needed == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.needed == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        if: steps.check.outputs.needed == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Run database migration
+        if: steps.check.outputs.needed == 'true'
+        working-directory: packages/db
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: pnpm db:migrate
