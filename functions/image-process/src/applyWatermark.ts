@@ -7,6 +7,7 @@ import {
 } from '@aws-sdk/client-cloudfront';
 import type { WatermarkPayload } from './types';
 import { s3Get, s3Upload } from './s3Operations';
+import { getConfig } from './config';
 
 export async function applyWatermark(
   imageBuffer: Buffer,
@@ -93,11 +94,13 @@ export async function applyWatermarkToImage(
     s3Upload('simpictures-media', `${image}.jpg`, watermarked, 'image/jpeg'),
   ]);
 
-  if (process.env.CLOUDFRONT_CDN_DISTRIBUTION_ID) {
+  const config = await getConfig();
+
+  if (config.cloudfrontDistributionId) {
     const cf = new CloudFrontClient({ region: process.env.AWS_REGION });
     await cf.send(
       new CreateInvalidationCommand({
-        DistributionId: process.env.CLOUDFRONT_CDN_DISTRIBUTION_ID,
+        DistributionId: config.cloudfrontDistributionId,
         InvalidationBatch: {
           CallerReference: `watermark-${image}-${Date.now()}`,
           Paths: { Quantity: 1, Items: [`/pictures/v2/${image}/full.jpg`] },

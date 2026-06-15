@@ -2,16 +2,26 @@ import { spawn } from 'child_process';
 import { createGzip } from 'zlib';
 import { S3Client } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
+import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
 import type { ScheduledEvent } from 'aws-lambda';
 
 const s3 = new S3Client({});
+const ssm = new SSMClient({});
+
+async function getParam(name: string, withDecryption = false): Promise<string> {
+  const res = await ssm.send(
+    new GetParameterCommand({ Name: name, WithDecryption: withDecryption }),
+  );
+  const value = res.Parameter?.Value;
+  if (!value) throw new Error(`SSM parameter not found: ${name}`);
+  return value;
+}
 
 export const handler = async (_event: ScheduledEvent): Promise<void> => {
-  const databaseUrl = process.env.DATABASE_URL;
-  const bucket = process.env.S3_BUCKET;
-
-  if (!databaseUrl) throw new Error('DATABASE_URL not set');
-  if (!bucket) throw new Error('S3_BUCKET not set');
+  const [databaseUrl, bucket] = await Promise.all([
+    getParam('/simpictures/DATABASE_URL', true),
+    getParam('/simpictures/DB_BACKUP_BUCKET'),
+  ]);
 
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   const key = `db-backup-${timestamp}.sql.gz`;

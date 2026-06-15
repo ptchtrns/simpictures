@@ -13,23 +13,25 @@ import { s3Delete, s3Get, s3Upload } from './s3Operations';
 import { analyzeImageForModeration } from './rekognition';
 import getAccentColor from './getAccentColor';
 import { validateMagicBytes } from './validateMagicBytes';
+import { getConfig, getBaseApiUrl } from './config';
 
-async function notifyIngest(payload: IngestPayload): Promise<void> {
+async function notifyIngest(
+  payload: IngestPayload,
+  environment: string,
+): Promise<void> {
+  const config = await getConfig();
   const route =
     payload.image_type === 'picture'
       ? 'pictures/ingest'
       : 'settings/profile/ingest';
-  const res = await fetch(
-    `${process.env.SIMPICTURES_BASE_API_ROUTE}/${route}`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-API-KEY': process.env.INGEST_KEY ?? '',
-      },
-      body: JSON.stringify(payload),
+  const res = await fetch(`${getBaseApiUrl(environment, config)}/${route}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-API-KEY': config.ingestKey,
     },
-  );
+    body: JSON.stringify(payload),
+  });
   if (!res.ok) {
     const data = await res.json().catch(() => null);
     throw new Error(
@@ -172,9 +174,12 @@ export async function optimize(
     return;
   }
 
-  if (metadata['environment'] !== process.env.APPLICATION_ENVIRONMENT) {
+  const config = await getConfig();
+  const environment = metadata['environment'];
+
+  if (environment !== config.applicationEnvironment) {
     console.log(
-      `Skipping ${sourceKey}: environment mismatch (got "${metadata['environment']}", expected "${process.env.APPLICATION_ENVIRONMENT}")`,
+      `Skipping ${sourceKey}: environment mismatch (got "${environment}", expected "${config.applicationEnvironment}")`,
     );
     return;
   }
@@ -192,13 +197,16 @@ export async function optimize(
   } catch (e) {
     await s3Delete(sourceBucket, sourceKey);
     console.warn(`Skipping ${sourceKey}: ${(e as Error).message}`);
-    await notifyIngest({
-      image_key: imageKey,
-      image_type: imageType,
-      user_id: userId,
-      processing_failed: true,
-      failure_reason: 'invalid_format',
-    });
+    await notifyIngest(
+      {
+        image_key: imageKey,
+        image_type: imageType,
+        user_id: userId,
+        processing_failed: true,
+        failure_reason: 'invalid_format',
+      },
+      environment,
+    );
     return;
   }
 
@@ -238,21 +246,27 @@ export async function optimize(
 
   if (imageType === 'picture') {
     const accentColor = getAccentColor(rawPixels);
-    await notifyIngest({
-      image_key: imageKey,
-      image_type: 'picture',
-      blurhash,
-      inappropriate_detected: inappropriateDetected,
-      accent_color: accentColor,
-    });
+    await notifyIngest(
+      {
+        image_key: imageKey,
+        image_type: 'picture',
+        blurhash,
+        inappropriate_detected: inappropriateDetected,
+        accent_color: accentColor,
+      },
+      environment,
+    );
   } else {
-    await notifyIngest({
-      image_key: imageKey,
-      image_type: imageType,
-      user_id: userId,
-      blurhash,
-      inappropriate_detected: inappropriateDetected,
-    });
+    await notifyIngest(
+      {
+        image_key: imageKey,
+        image_type: imageType,
+        user_id: userId,
+        blurhash,
+        inappropriate_detected: inappropriateDetected,
+      },
+      environment,
+    );
   }
 
   console.log(
