@@ -167,7 +167,7 @@ const PictureWatermarkModal = ({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={imageUrl}
-              alt="preview"
+              alt="Picture preview"
               className="w-full h-full object-cover pointer-events-none"
               draggable={false}
             />
