@@ -34,7 +34,6 @@ const NotificationWrapper = ({ children }: { children: ReactNode }) => {
   });
 
   const notificationCount = useMemo(() => {
-    console.log(notifications);
     return notifications
       ? notifications.filter(
           (notification: Notification) => notification.seen === null,
