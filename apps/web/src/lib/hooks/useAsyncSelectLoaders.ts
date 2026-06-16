@@ -22,12 +22,10 @@ const fetchAirports = async (q: string): Promise<SelectOption[]> => {
   )
     .then((r) => r.json())
     .then((res) => res.data);
-  return data.map(
-    (airport: { id: string; gps_code: string; name: string }) => ({
-      value: airport.id,
-      label: `${airport.gps_code} - ${airport.name}`,
-    }),
-  );
+  return data.map((airport: { id: string; gpsCode: string; name: string }) => ({
+    value: airport.id,
+    label: `${airport.gpsCode} - ${airport.name}`,
+  }));
 };
 
 const fetchAircraft = async (
