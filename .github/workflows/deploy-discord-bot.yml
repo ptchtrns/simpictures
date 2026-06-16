@@ -2,9 +2,7 @@ name: deploy-discord-bot
 
 on:
   push:
-    branches:
-      - main
-      - dev
+    branches: [dev, main]
     paths:
       - apps/discord-bot/**
       - packages/shared/**
@@ -47,7 +45,7 @@ jobs:
         id: build-image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          ECR_REPOSITORY: simpictures/discord-bot
+          ECR_REPOSITORY: simpictures/discord-bot-${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }}
           IMAGE_TAG: ${{ github.sha }}
           ENV_TAG: ${{ steps.env.outputs.name }}
         run: |
@@ -73,7 +71,7 @@ jobs:
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
           task-definition: task-definition.json
-          container-name: simpictures-discord-bot-${{ steps.env.outputs.name }}
+          container-name: simpictures-discord-bot-${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }}
           image: ${{ steps.build-image.outputs.image }}
 
       - name: Deploy to ECS
@@ -81,5 +79,5 @@ jobs:
         with:
           task-definition: ${{ steps.task-def.outputs.task-definition }}
           cluster: simpictures
-          service: discord-bot-${{ steps.env.outputs.name }}
+          service: discord-bot-${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }}
           wait-for-service-stability: false
