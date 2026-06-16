@@ -46,7 +46,6 @@ import PictureFullscreen from './PictureFullscreen';
 import { useInView } from '@/lib/hooks/useInView';
 import CommentsProvider from '../comments/CommentProvider';
 import CommentForm from '../comments/CommentForm';
-import SkeletonElement from '@/components/common/SkeletonElement';
 import WarningBlock from '@/components/common/WarningBlock';
 import PictureAttributionModal from './PictureAttributionModal';
 import PictureLikesModal from './PictureLikesModal';
@@ -54,6 +53,7 @@ import PictureHighlightModal from './PictureHighlightModal';
 import PictureSubmitHighlightModal from './PictureSubmitHighlightModal';
 import PictureWatermarkModal from './PictureWatermarkModal';
 import { Button } from '@/components/common/Button';
+import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 
 export default function PictureCard({
   data,
@@ -112,6 +112,8 @@ export default function PictureCard({
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
 
+  useProcessingRefresh(data.moderationStatus === 'processing');
+
   if (!data) return null;
 
   return (
@@ -160,22 +162,19 @@ export default function PictureCard({
         bgVariant={disableBlockElementStyles ? 'none' : 'default'}
         bordered={!disableBlockElementStyles}
       >
-        {cancelled ? (
-          <SkeletonElement className="w-full aspect-video rounded-[11px]" />
-        ) : (
-          <PictureDisplay
-            image={data.image}
-            alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.userUsername}`}
-            aspectRatio={data.aspectRatio}
-            isProcessing={data.moderationStatus === 'processing'}
-            storageVersion={data.storageVersion}
-            size="full"
-            previewHash={data.previewHash}
-            onClick={() => setFullscreen(true)}
-            onDoubleClick={() => handleDoubleClick()}
-            showHeart={showHeart}
-          />
-        )}
+        <PictureDisplay
+          image={data.image}
+          alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.userUsername}`}
+          aspectRatio={data.aspectRatio}
+          isProcessing={data.moderationStatus === 'processing'}
+          cancelled={cancelled}
+          storageVersion={data.storageVersion}
+          size="full"
+          previewHash={data.previewHash}
+          onClick={() => setFullscreen(true)}
+          onDoubleClick={() => handleDoubleClick()}
+          showHeart={showHeart}
+        />
         <div className="px-6 my-4">
           <div className="relative">
             <div className="flex flex-col sm:flex-row">
@@ -558,9 +557,9 @@ export default function PictureCard({
               ) : data.moderationStatus === 'processing' ? (
                 <WarningBlock className="mt-2" variation="warning">
                   <p>
-                    The image is currently being processed, and this process
-                    usually takes no longer than a few minutes. If it is stuck
-                    in processing, please reach out to support.
+                    The image is currently being processed. This usually takes
+                    no longer than a few minutes. If the image remains stuck in
+                    processing, please contact support.
                   </p>
                 </WarningBlock>
               ) : (

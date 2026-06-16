@@ -1,13 +1,13 @@
-﻿'use client';
+'use client';
 
 import { useDoubleClick } from '@/lib/hooks/useDoubleClick';
-import { colorPlaceholder } from '@/lib/utils/colorPlaceholder';
 import { generatePictureUrl } from '@simpictures/shared';
 import { faHeart } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Image from 'next/image';
 import { useRef } from 'react';
 import { cn } from '@/lib/utils/cn';
+import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 
 export default function PictureDisplay({
   image,
@@ -16,6 +16,7 @@ export default function PictureDisplay({
   previewHash,
   noRounded,
   isProcessing,
+  cancelled,
   storageVersion,
   size,
   priority = false,
@@ -32,6 +33,7 @@ export default function PictureDisplay({
   previewHash: string;
   noRounded?: boolean;
   isProcessing?: boolean;
+  cancelled?: boolean;
   storageVersion: 1 | 2;
   size: 'full' | 'small';
   priority?: boolean;
@@ -57,10 +59,39 @@ export default function PictureDisplay({
     },
   });
 
+  if (cancelled) {
+    return (
+      <div
+        className={cn(
+          'w-full bg-sp-gray-300 dark:bg-sp-gray-700',
+          !noRounded && 'rounded-[11px]',
+          className,
+        )}
+        style={{ aspectRatio }}
+      />
+    );
+  }
+
+  if (isProcessing) {
+    return (
+      <div
+        className={cn(
+          'w-full bg-sp-gray-300 dark:bg-sp-gray-700 flex items-center justify-center',
+          !noRounded && 'rounded-[11px]',
+          className,
+        )}
+        style={{ aspectRatio }}
+        ref={pictureDisplayRef}
+      >
+        <LoadingAnimationCircle size="lg" />
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn('w-full relative', onClick && 'cursor-pointer', className)}
-      style={{ aspectRatio: aspectRatio }}
+      style={{ aspectRatio }}
       ref={pictureDisplayRef}
     >
       {showHeart && (
@@ -73,57 +104,21 @@ export default function PictureDisplay({
       )}
       {showGrid && (
         <div className="absolute inset-0 z-10 pointer-events-none">
-          <div
-            className="absolute top-0 bottom-0 w-px bg-white/40"
-            style={{ left: '33.333%' }}
-          />
-          <div
-            className="absolute top-0 bottom-0 w-px bg-white/40"
-            style={{ left: '66.666%' }}
-          />
-          <div
-            className="absolute left-0 right-0 h-px bg-white/40"
-            style={{ top: '33.333%' }}
-          />
-          <div
-            className="absolute left-0 right-0 h-px bg-white/40"
-            style={{ top: '66.666%' }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              height: '1px',
-              backgroundColor: 'rgba(255, 255, 255, 0.5)',
-              zIndex: 10,
-              pointerEvents: 'none',
-              width: `33.3%`,
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translateY(-50%)',
-              width: '1px',
-              backgroundColor: 'rgba(255, 255, 255, 0.5)',
-              zIndex: 10,
-              pointerEvents: 'none',
-              height: `33.3%`,
-            }}
-          />
+          <div className="absolute top-0 bottom-0 left-[33.333%] w-px bg-white/40" />
+          <div className="absolute top-0 bottom-0 left-[66.666%] w-px bg-white/40" />
+          <div className="absolute left-0 right-0 top-[33.333%] h-px bg-white/40" />
+          <div className="absolute left-0 right-0 top-[66.666%] h-px bg-white/40" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 h-px w-[33.3%] bg-white/50" />
+          <div className="absolute top-1/2 left-1/2 -translate-y-1/2 w-px h-[33.3%] bg-white/50" />
         </div>
       )}
       <Image
-        src={isProcessing ? colorPlaceholder(aspectRatio) : src}
+        src={src}
         alt={alt}
         fill={true}
         className={`object-cover ${!noRounded && 'rounded-[11px]'}`}
-        placeholder={isProcessing ? colorPlaceholder(aspectRatio) : 'blur'}
-        blurDataURL={isProcessing ? undefined : previewHash}
+        placeholder={previewHash ? 'blur' : 'empty'}
+        blurDataURL={previewHash || undefined}
         priority={priority}
         draggable={draggable}
       />

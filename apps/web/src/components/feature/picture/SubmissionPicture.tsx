@@ -1,6 +1,6 @@
 'use client';
 
-import ImageDisplay from './PictureDisplay';
+import PictureDisplay from './PictureDisplay';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -304,7 +304,7 @@ export default function SubmissionPictureCard({
       />
       <BlockElement id={id.toString()}>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <ImageDisplay
+          <PictureDisplay
             image={data.image}
             alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.userUsername}`}
             aspectRatio={data.aspectRatio}

@@ -23,20 +23,17 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
       scroll={false}
     >
       <div className="overflow-hidden rounded-[11px]">
-        {data.isCancelled ? (
-          <div className="aspect-video bg-sp-gray-400" />
-        ) : (
-          <PictureDisplay
-            image={data.image}
-            alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.username}`}
-            aspectRatio={'16/9'}
-            isProcessing={data.moderationStatus === 'processing'}
-            storageVersion={data.storageVersion}
-            previewHash={dataURL}
-            size="small"
-            className="group-hover:scale-[101%] transition-all duration-400 ease-out aspect-video"
-          />
-        )}
+        <PictureDisplay
+          image={data.image}
+          alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.username}`}
+          aspectRatio={'16/9'}
+          isProcessing={data.moderationStatus === 'processing'}
+          cancelled={!!data.isCancelled}
+          storageVersion={data.storageVersion}
+          previewHash={dataURL}
+          size="small"
+          className="group-hover:scale-[101%] transition-all duration-400 ease-out aspect-video"
+        />
       </div>
       <div className="flex items-center gap-2 px-3 p-1">
         <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 grow">
