@@ -60,7 +60,7 @@ export async function uploadPicture(
 
   console.log(
     'A picture is being uploaded. To invoke image processing lambda function, you can use the following command:',
-    `pnpm -- --filter image-process invoke --key pictures/v2/${imageUuid}.jpg`,
+    `pnpm --filter image-process invoke --key pictures/v2/${imageUuid}.jpg`,
   );
 
   const distance: number =

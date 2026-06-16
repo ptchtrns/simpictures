@@ -34,6 +34,7 @@ type PictureListContextType = {
   resetList: () => void;
   updateLikes: (id: number, isLiked: boolean) => void;
   cancelPicture: (key: number | string) => void;
+  markWatermarked: (key: number | string) => void;
   listStyle: ListStyle;
   setListStyle: Dispatch<SetStateAction<ListStyle>>;
   filter: PicturesFilter;
@@ -119,6 +120,7 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
     reset: resetDetails,
     updateLikes,
     cancelPicture,
+    markWatermarked,
   } = usePictureDetails(rawPictureListItems);
 
   const pictureListItems = rawPictureListItems.map((item) => {
@@ -152,6 +154,7 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
         resetList,
         updateLikes,
         cancelPicture,
+        markWatermarked,
         listStyle,
         setListStyle,
         filter,

@@ -21,7 +21,8 @@ export function useProcessingRefresh(isProcessing: boolean, interval = 2000) {
     };
 
     const onVisibilityChange = () => {
-      document.visibilityState === 'visible' ? start() : stop();
+      if (document.visibilityState === 'visible') start();
+      else stop();
     };
 
     if (document.visibilityState === 'visible') start();

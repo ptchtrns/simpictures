@@ -52,6 +52,7 @@ import PictureLikesModal from './PictureLikesModal';
 import PictureHighlightModal from './PictureHighlightModal';
 import PictureSubmitHighlightModal from './PictureSubmitHighlightModal';
 import PictureWatermarkModal from './PictureWatermarkModal';
+import PictureWatermarkSuccessModal from './PictureWatermarkSuccessModal';
 import { Button } from '@/components/common/Button';
 import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 
@@ -87,13 +88,10 @@ export default function PictureCard({
 
   const handleDoubleClick = () => {
     if (!user) return;
-
     // Trigger the like mutation
     if (!isLiked) handleLikeClick(); // from usePictureLikes hook
-
     // Show heart animation
     setShowHeart(true);
-
     // Hide heart after animation
     setTimeout(() => setShowHeart(false), 800); // match CSS animation duration
   };
@@ -107,6 +105,9 @@ export default function PictureCard({
   const [submitHighlightModal, setSubmitHighlightModal] =
     useState<boolean>(false);
   const [watermarkModal, setWatermarkModal] = useState<boolean>(false);
+  const [watermarkSuccessModal, setWatermarkSuccessModal] =
+    useState<boolean>(false);
+  const [hasWatermark, setHasWatermark] = useState<boolean>(!!data.watermark);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -138,6 +139,16 @@ export default function PictureCard({
         isOpen={watermarkModal}
         setIsOpen={setWatermarkModal}
         data={data}
+        onApply={() => {
+          setHasWatermark(true);
+          const key = data.isPublished ? data.id : data.previewUuid;
+          pictureListCtx?.markWatermarked(key);
+          setWatermarkSuccessModal(true);
+        }}
+      />
+      <PictureWatermarkSuccessModal
+        isOpen={watermarkSuccessModal}
+        setIsOpen={setWatermarkSuccessModal}
       />
       <PictureLikesModal
         isOpen={likesModal}
@@ -570,7 +581,7 @@ export default function PictureCard({
                         Your submission is in the queue and will be reviewed by
                         screeners soon.
                       </p>
-                      {!data.watermark && (
+                      {!hasWatermark && (
                         <Button
                           className="self-start"
                           icon={faStamp}

@@ -144,5 +144,28 @@ export function usePictureDetails(listItems: PictureListItem[]) {
     });
   };
 
-  return { pictureById, orderedPictures, reset, updateLikes, cancelPicture };
+  const markWatermarked = (key: number | string) => {
+    const patch = (pic: pgFullPicture): pgFullPicture =>
+      pictureKey(pic) !== key ? pic : { ...pic, watermark: {} };
+
+    const newOrdered = orderedPicturesRef.current.map(patch);
+    orderedPicturesRef.current = newOrdered;
+    setOrderedPictures(newOrdered);
+    setPictureById((prev) => {
+      const updated: PictureById = {};
+      for (const [k, entry] of Object.entries(prev)) {
+        updated[k] = { ...entry, data: patch(entry.data) };
+      }
+      return updated;
+    });
+  };
+
+  return {
+    pictureById,
+    orderedPictures,
+    reset,
+    updateLikes,
+    cancelPicture,
+    markWatermarked,
+  };
 }
