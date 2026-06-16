@@ -50,3 +50,8 @@ export const resetPasswordSchema = z.object({
     .email({ message: 'Incorrect data' })
     .max(75, { message: 'Incorrect data' }),
 });
+
+export const emailConfirmSchema = z.object({
+  email: z.email().min(2).max(75),
+  emailKey: z.string().min(3).max(100),
+});

@@ -11,6 +11,6 @@
     "declaration": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "drizzle.config.ts"],
+  "include": ["src/**/*.ts", "drizzle.config.ts", "scripts/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }
