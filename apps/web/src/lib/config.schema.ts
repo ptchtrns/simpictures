@@ -17,7 +17,7 @@ export const configSchema = z.object({
   DISCORD_SERVICE_QUEUE_URL: z.string().min(1),
   DISCORD_CLIENT_SECRET: z.string().min(1),
   INGEST_KEY: z.string().min(1),
-  NODE_ENV: z.string().min(1),
+  APP_ENV: z.string().min(1),
   NEXT_PUBLIC_BASE_URL: z.string().min(1),
   NEXT_PUBLIC_DISCORD_INVITE_URL: z.string().min(1),
   NEXT_PUBLIC_DISCORD_CLIENT_ID: z.string().min(1),

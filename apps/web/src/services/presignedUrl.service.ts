@@ -77,9 +77,9 @@ export async function requestPresignedUrl(payload: RequestPresignedUrlPayload) {
   const objectKey = uploadPaths[payload.imageType];
 
   const uploadBucket =
-    config.NODE_ENV === 'production'
+    config.APP_ENV === 'production'
       ? 'simpictures-uploads-prod'
-      : config.NODE_ENV === 'staging'
+      : config.APP_ENV === 'staging'
         ? 'simpictures-uploads-staging'
         : 'simpictures-uploads-dev';
 
@@ -98,7 +98,7 @@ export async function requestPresignedUrl(payload: RequestPresignedUrlPayload) {
       'x-amz-meta-image-type': payload.imageType,
       'x-amz-meta-image-key': uuid,
       'x-amz-meta-user-id': user.id.toString(),
-      'x-amz-meta-environment': config.NODE_ENV,
+      'x-amz-meta-environment': config.APP_ENV,
     },
     Expires: 120,
   });

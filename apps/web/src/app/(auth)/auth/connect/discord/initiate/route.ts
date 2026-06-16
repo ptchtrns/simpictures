@@ -40,7 +40,7 @@ export async function GET(req: NextRequest) {
     JSON.stringify({ state, returnTo: returnToKey }),
     {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: process.env.APP_ENV === 'production',
       sameSite: 'lax', // lax required: cookie must arrive on the cross-site redirect back from Discord
       maxAge: 600, // 10 minutes
       path: '/',
