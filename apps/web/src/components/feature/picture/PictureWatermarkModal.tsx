@@ -164,13 +164,17 @@ const PictureWatermarkModal = ({
           style={{ aspectRatio: data.aspectRatio }}
         >
           <div className="absolute inset-0 rounded-[11px] overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={imageUrl}
-              alt="Picture preview"
-              className="w-full h-full object-cover pointer-events-none"
-              draggable={false}
-            />
+            {data.moderationStatus !== 'processing' && (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={imageUrl}
+                  alt="Picture preview"
+                  className="w-full h-full object-cover pointer-events-none"
+                  draggable={false}
+                />
+              </>
+            )}
           </div>
 
           <div ref={containerRef} className="absolute inset-0">
