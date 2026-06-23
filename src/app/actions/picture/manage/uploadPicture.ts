@@ -351,8 +351,6 @@ export async function uploadPicture(
     const parsedRatio = () => {
       // return ratio in readable format
       switch (ratio) {
-        case "2.3703703703703702": // 64/27, or simply 21/9
-          return "64/27";
         case "1.7777777777777777": // 16/9
           return "16/9";
         case "1.6": // 16/10

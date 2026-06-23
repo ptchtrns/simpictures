@@ -289,13 +289,6 @@ export default function UploadForm() {
                     className={`inline-block mr-2 ${ratio == 16 / 9 && "font-bold"}`}
                     onClick={() => setRatio(16 / 9)}
                   />
-                  <StyledButton
-                    icon={faCrop}
-                    text="21/9"
-                    buttonClassName={`with-border-active with-rounded ${ratio == 64 / 27 && ""}`}
-                    className={`inline-block ${ratio == 64 / 27 && "font-bold"}`}
-                    onClick={() => setRatio(64 / 27)}
-                  />
                 </div>
                 <div className="block lg:hidden">
                   <StyledSelect
@@ -303,7 +296,6 @@ export default function UploadForm() {
                       if (ratio == 3 / 2) return "3/2";
                       else if (ratio == 16 / 10) return "16/10";
                       else if (ratio == 16 / 9) return "16/9";
-                      else if (ratio == 64 / 27) return "21/9";
                       else return "";
                     })()}
                     onChange={(e) => {
@@ -317,9 +309,6 @@ export default function UploadForm() {
                         case "16/9":
                           setRatio(16 / 9);
                           break;
-                        case "21/9":
-                          setRatio(64 / 27);
-                          break;
                       }
                     }}
                     noBottomMargin
@@ -328,7 +317,6 @@ export default function UploadForm() {
                     <option value="3/2">3/2</option>
                     <option value="16/10">16/10</option>
                     <option value="16/9">16/9</option>
-                    <option value="21/9">21/9</option>
                   </StyledSelect>
                 </div>
               </div>
