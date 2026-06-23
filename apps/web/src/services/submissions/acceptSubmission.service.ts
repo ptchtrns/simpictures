@@ -41,7 +41,10 @@ export default async function acceptSubmission(
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
-  if (pictureObject.moderationStatus)
+  if (
+    pictureObject.moderationStatus === 'rejected' ||
+    pictureObject.moderationStatus === 'accepted'
+  )
     return err({ reason: 'DecisionAlreadyTaken' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
