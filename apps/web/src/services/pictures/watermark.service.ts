@@ -28,7 +28,7 @@ export async function applyWatermark(
   const [configError, env] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
-  if (env.APP_ENV !== 'production') {
+  if (env.APP_ENV !== 'production' && env.APP_ENV !== 'staging') {
     console.log(
       'A watermark is being applied. To manually invoke image processing function, you can use the following command:',
       `pnpm --filter @simpictures/image-process invoke -- --watermark --image ${picture.image} --x ${x} --y ${y} --scale ${scale} --opacity ${opacity} --variant ${variant}`,
