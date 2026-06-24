@@ -78,7 +78,7 @@ const ModalInner = ({
     <dialog
       ref={modalRef}
       className={cn(
-        'w-screen h-screen max-w-none max-h-none m-0 p-0 border-0 bg-transparent overflow-y-scroll [scrollbar-gutter:stable_both-edges] open:flex justify-center items-center backdrop:bg-black/70 backdrop:backdrop-blur-lg text-sp-gray-700 dark:text-sp-gray-100',
+        'w-screen h-screen max-w-none max-h-none m-0 p-0 border-0 bg-transparent overflow-y-scroll [scrollbar-gutter:stable_both-edges] open:flex justify-center items-center backdrop:bg-black/70 backdrop:backdrop-blur-lg text-sp-gray-700 dark:text-sp-gray-200',
         !fullHeight && 'pt-8 pb-20',
       )}
       onClick={(e) => {

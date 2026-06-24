@@ -74,7 +74,7 @@ export default function RootLayout({
                   <GlobalLoadingWrapper>
                     <PictureListProvider>
                       <div
-                        className={`bg-sp-gray-100 dark:bg-sp-gray-900 text-sp-gray-700 dark:text-sp-gray-100 relative`}
+                        className={`bg-sp-gray-100 dark:bg-sp-gray-900 text-sp-gray-700 dark:text-sp-gray-200 relative`}
                       >
                         <SkipToContent />
                         <Suspense fallback={<HeaderSkeleton />}>

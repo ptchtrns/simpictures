@@ -53,7 +53,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`text-sp-gray-700 dark:text-sp-gray-100`}>
+      <body className={`text-sp-gray-700 dark:text-sp-gray-200`}>
         <TopLoadingBar />
         <Suspense fallback={<Loading />}>
           <main className="bg-white dark:bg-sp-gray-700 md:bg-sp-gray-100 dark:md:bg-sp-gray-900 h-screen w-full overflow-auto">

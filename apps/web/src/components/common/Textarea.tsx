@@ -76,7 +76,7 @@ export default function Textarea({
             'border border-sp-gray-200 dark:border-sp-gray-600',
             'focus:border-sp-gray-300 dark:focus:border-sp-gray-400',
             'bg-sp-gray-100 dark:bg-sp-gray-800',
-            'dark:text-sp-gray-100',
+            'dark:text-sp-gray-200',
             message &&
               'border-sp-red-400! hover:border-sp-red-400! focus:border-sp-red-400!',
             className,

@@ -54,7 +54,7 @@ const SearchBar = forwardRef(
         <div>
           <div className="block relative">
             <input
-              className={`px-3 py-1.75 dark:text-sp-gray-100 w-full rounded-xl bg-white dark:bg-sp-gray-700 outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400`}
+              className={`px-3 py-1.75 dark:text-sp-gray-200 w-full rounded-xl bg-white dark:bg-sp-gray-700 outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400`}
               type="text"
               aria-label="Search"
               placeholder="Start search here..."

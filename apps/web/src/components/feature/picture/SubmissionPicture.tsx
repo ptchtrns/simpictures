@@ -3,7 +3,7 @@
 import PictureDisplay from './PictureDisplay';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { Activity, useEffect, useState } from 'react';
 
 import {
   faLocationDot,
@@ -17,7 +17,6 @@ import {
   faClock,
   faHashtag,
   faCheck,
-  faComment,
   faNoteSticky,
   faShare,
   faCopy,
@@ -821,39 +820,134 @@ export default function SubmissionPictureCard({
                   message={errors.screenerNotes?.message}
                   defaultValue={data.notes}
                 ></Textarea>
-                <Select
-                  label="Action"
-                  id="action"
-                  {...register('action', {
-                    required: 'Action is required',
-                    onChange: (e) => {
-                      if (e.target.value == 'reject') {
-                        setError('rejectionReason', {
-                          message: 'Rejection reason is required',
-                        });
-                      } else {
-                        clearErrors('rejectionReason');
-                      }
-                    },
-                  })}
-                >
-                  <option value="edit">Save updates</option>
-                  <option value="reject">Reject</option>
-                  <option value="accept">Accept</option>
-                </Select>
-                <div className={`${action !== 'reject' && 'hidden'}`}>
-                  <Textarea
-                    label="Rejection reason"
-                    icon={faComment}
-                    placeholder="Not centered..."
-                    rows={3}
-                    id="rejectionReason"
-                    {...register('rejectionReason')}
-                    maxLength={800}
-                    message={errors.rejectionReason?.message}
-                    withCount
-                  ></Textarea>
-                </div>
+                {(!isSubmitSuccessful || action == 'edit') && (
+                  <Select
+                    label="Action"
+                    id="action"
+                    {...register('action', {
+                      required: 'Action is required',
+                      onChange: (e) => {
+                        if (e.target.value == 'reject') {
+                          setError('rejectionReason', {
+                            message: 'Rejection reason is required',
+                          });
+                        } else {
+                          clearErrors('rejectionReason');
+                        }
+                      },
+                    })}
+                  >
+                    <option value="edit">Save</option>
+                    <option value="reject">Reject</option>
+                    <option value="accept">Save &amp; Accept</option>
+                  </Select>
+                )}
+                <Activity mode={action !== 'reject' ? 'hidden' : 'visible'}>
+                  <div className="grid grid-cols-2 gap-x-4 py-2">
+                    <div className="flex flex-col gap-1">
+                      <p className="text-xs font-semibold text-sp-gray-400 uppercase tracking-wide mb-1">
+                        General
+                      </p>
+                      <StyledCheckbox id="rr-not-fs-screenshot">
+                        Not a flight simulator screenshot
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-duplicate">
+                        Duplicate
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-suspected-unoriginal">
+                        Suspected unoriginal content
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-inaccurate-metadata">
+                        Inaccurate metadata
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-intentionally-bad">
+                        Intentionally bad
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-pirated-content">
+                        Pirated content
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-ui-overlay">
+                        UI overlay/watermark
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-not-real-life-aviation">
+                        Not real-life aviation
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-overprocessed">
+                        Overprocessed, manipulated, AI generated or enhanced
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-inappropriate-content">
+                        Inappropriate content
+                      </StyledCheckbox>
+                    </div>
+                    <div className="flex flex-col gap-4">
+                      <div className="flex flex-col gap-1">
+                        <p className="text-xs font-semibold text-sp-gray-400 uppercase tracking-wide mb-1">
+                          Framing
+                        </p>
+                        <StyledCheckbox id="rr-bad-composition">
+                          Bad composition or centering
+                        </StyledCheckbox>
+                        <StyledCheckbox id="rr-cut-off">Cut off</StyledCheckbox>
+                        <StyledCheckbox id="rr-too-far">Too far</StyledCheckbox>
+                        <StyledCheckbox id="rr-fov-too-wide">
+                          FOV too wide
+                        </StyledCheckbox>
+                        <StyledCheckbox id="rr-bad-leveling">
+                          Bad leveling
+                        </StyledCheckbox>
+                        <StyledCheckbox id="rr-obstruction">
+                          Obstruction
+                        </StyledCheckbox>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <p className="text-xs font-semibold text-sp-gray-400 uppercase tracking-wide mb-1">
+                          Sharpness
+                        </p>
+                        <StyledCheckbox id="rr-blurry-soft">
+                          Blurry/soft
+                        </StyledCheckbox>
+                        <StyledCheckbox id="rr-oversharpened">
+                          Oversharpened
+                        </StyledCheckbox>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <p className="text-xs font-semibold text-sp-gray-400 uppercase tracking-wide mb-1">
+                          Lighting
+                        </p>
+                        <StyledCheckbox id="rr-backlit">Backlit</StyledCheckbox>
+                        <StyledCheckbox id="rr-bad-lighting">
+                          Bad lighting
+                        </StyledCheckbox>
+                        <StyledCheckbox id="rr-too-bright">
+                          Too bright/overexposed
+                        </StyledCheckbox>
+                        <StyledCheckbox id="rr-too-dark">
+                          Too dark/underexposed
+                        </StyledCheckbox>
+                        <StyledCheckbox id="rr-bad-contrast">
+                          Bad contrast
+                        </StyledCheckbox>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <p className="text-xs font-semibold text-sp-gray-400 uppercase tracking-wide mb-1">
+                          Quality
+                        </p>
+                        <StyledCheckbox id="rr-bad-quality">
+                          Bad quality
+                        </StyledCheckbox>
+                        <StyledCheckbox id="rr-bad-watermark">
+                          Bad watermark setting
+                        </StyledCheckbox>
+                        <StyledCheckbox id="rr-low-graphics">
+                          Low graphics settings
+                        </StyledCheckbox>
+                        <StyledCheckbox id="rr-low-quality-scenery">
+                          Low quality scenery
+                        </StyledCheckbox>
+                      </div>
+                    </div>
+                  </div>
+                </Activity>
                 {(!isSubmitSuccessful || action == 'edit') && (
                   <Button
                     icon={faCheck}

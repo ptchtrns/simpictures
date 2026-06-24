@@ -16,7 +16,7 @@ const createReactSelectClassNames = ({ message }: SelectClassNamesOptions) => ({
       'bg-sp-gray-100 dark:bg-sp-gray-800',
 
       // text
-      'dark:text-sp-gray-100',
+      'dark:text-sp-gray-200',
 
       // default borders
       'border-sp-gray-200 dark:border-sp-gray-600',
