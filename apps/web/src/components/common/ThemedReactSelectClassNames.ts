@@ -46,6 +46,8 @@ const createReactSelectClassNames = ({ message }: SelectClassNamesOptions) => ({
     'bg-sp-blue-400 px-3 rounded-full border-2 border-sp-blue-500 mr-0.5 mb-0.5',
 
   multiValueLabel: () => 'text-sm',
+
+  input: () => '[&_input]:[outline:none]! [&_input]:[box-shadow:none]!',
 });
 
 export default createReactSelectClassNames;
