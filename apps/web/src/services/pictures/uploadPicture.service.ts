@@ -24,6 +24,7 @@ export async function uploadPicture(
   const {
     imageMimeType,
     flightsim,
+    category,
     aircraft,
     aircraftReg,
     airline,
@@ -72,6 +73,7 @@ export async function uploadPicture(
     userId: user.id,
     usageOutside: license === 'CC BY-ND 4.0',
     flightsimId: flightsim,
+    category: category,
     callsign: callsign ?? null,
     locationString: customLocation ?? null,
     locationAirportId: locationAirport ?? null,

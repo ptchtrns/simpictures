@@ -59,6 +59,7 @@ export interface pgFullPicture {
   moderatorPfpPreviewHash: string | null;
   moderatorPfpStorageVersion: 1 | 2;
   discordQueueThreadUrl: string | null;
+  category: string | null;
   notes: string | undefined;
   userSharing: string | undefined;
   accentColor: string;

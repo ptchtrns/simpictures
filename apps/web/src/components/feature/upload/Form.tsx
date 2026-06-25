@@ -76,6 +76,7 @@ export default function UploadForm() {
     mode: 'onChange',
     defaultValues: {
       flightsim: null,
+      category: null,
       aircraft: null,
       callsign: '',
       locationType: null,
@@ -93,6 +94,7 @@ export default function UploadForm() {
     const payload = {
       imageMimeType: acceptedFile?.type,
       flightsim: data.flightsim?.value,
+      category: data.category?.value,
       aircraft: data.aircraft?.value,
       aircraftReg: data.aircraftReg,
       departure: data.departure?.value,
@@ -193,6 +195,7 @@ export default function UploadForm() {
   useEffect(() => {
     if (step === 'metadata') {
       trigger('flightsim');
+      trigger('category');
       trigger('aircraft');
       trigger('locationType');
       trigger('license');

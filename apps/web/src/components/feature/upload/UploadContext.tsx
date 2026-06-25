@@ -16,6 +16,7 @@ type SelectOption = { value: string; label: string };
 
 export type UploadPictureFormInputs = {
   flightsim: SelectOption | null;
+  category: SelectOption | null;
   aircraftReg: string;
   airline: SelectOption | null;
   departure: SelectOption | null;

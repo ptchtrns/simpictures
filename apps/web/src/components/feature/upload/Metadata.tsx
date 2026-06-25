@@ -18,10 +18,11 @@ import {
   faClock,
   faPuzzlePiece,
   faAlignLeft,
+  faTag,
 } from '@fortawesome/free-solid-svg-icons';
 import { UploadContext } from './UploadContext';
 import Image from 'next/image';
-import { locationTypes } from '@simpictures/shared';
+import { locationTypes, pictureCategories } from '@simpictures/shared';
 import FormMessage from '@/components/common/FormMessage';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import Select from '@/components/common/Select';
@@ -125,31 +126,60 @@ export default function MetadataPart() {
       </div>
       <div className="p-6 flex flex-col gap-6">
         <h2>Enter metadata</h2>
-        <Controller
-          name="flightsim"
-          control={control}
-          rules={{
-            required: 'Flight simulator is required',
-          }}
-          render={({ field }) => (
-            <ThemedReactSelect
-              label="Flight simulator"
-              required
-              id="flightsimSelect"
-              options={flightsims}
-              icon={faPlay}
+        <div className="flex flex-col sm:flex-row gap-4 w-full">
+          <div className="flex-2 min-w-0">
+            <Controller
               name="flightsim"
-              value={field.value}
-              onChange={(option) => {
-                field.onChange(option);
-                setValue('aircraft', null);
-                setValue('addons', []);
+              control={control}
+              rules={{
+                required: 'Flight simulator is required',
               }}
-              placeholder="X-Plane 12"
-              message={errors?.flightsim?.message}
+              render={({ field }) => (
+                <ThemedReactSelect
+                  label="Flight simulator"
+                  required
+                  id="flightsimSelect"
+                  options={flightsims}
+                  icon={faPlay}
+                  name="flightsim"
+                  value={field.value}
+                  onChange={(option) => {
+                    field.onChange(option);
+                    setValue('aircraft', null);
+                    setValue('addons', []);
+                  }}
+                  placeholder="X-Plane 12"
+                  message={errors?.flightsim?.message}
+                />
+              )}
             />
-          )}
-        />
+          </div>
+          <div className="flex-2 min-w-0">
+            <Controller
+              name="category"
+              control={control}
+              rules={{
+                required: 'Category is required',
+              }}
+              render={({ field }) => (
+                <ThemedReactSelect
+                  label="Category"
+                  required
+                  id="categorySelect"
+                  options={pictureCategories}
+                  icon={faTag}
+                  name="category"
+                  value={field.value}
+                  onChange={(option) => {
+                    field.onChange(option);
+                  }}
+                  placeholder="Select a category"
+                  message={errors?.category?.message}
+                />
+              )}
+            />
+          </div>
+        </div>
         <div className={flightsimValue ? 'flex flex-col gap-6' : 'hidden'}>
           <FormGroup
             title="Aircraft"

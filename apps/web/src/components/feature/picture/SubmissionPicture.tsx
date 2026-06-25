@@ -20,11 +20,15 @@ import {
   faNoteSticky,
   faShare,
   faCopy,
+  faTag,
 } from '@fortawesome/free-solid-svg-icons';
 
-import { convertLocationPrefix } from '@simpictures/shared';
+import {
+  convertLocationPrefix,
+  locationTypes,
+  pictureCategories,
+} from '@simpictures/shared';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
-import { locationTypes } from '@simpictures/shared';
 import Input from '@/components/common/Input';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import Textarea from '@/components/common/Textarea';
@@ -66,6 +70,7 @@ type SubmissionFormInputs = {
   addons: SelectOption[];
   screenerNotes: string;
   rejectionReason: string;
+  category: SelectOption | null;
   action: 'accept' | 'reject' | 'edit';
 };
 
@@ -125,6 +130,7 @@ export default function SubmissionPictureCard({
       description: data.description,
       addons: data.addons.map((addon) => addon.value),
       screenerNotes: data.screenerNotes,
+      category: data.category?.value,
     };
 
     const rejectPayload = {
@@ -221,6 +227,9 @@ export default function SubmissionPictureCard({
       callsign: data.callsign,
       flightNumber: data.flightNumber ?? '',
       screenerNotes: data.notes ?? '',
+      category: data.category
+        ? (pictureCategories.find((c) => c.value === data.category) ?? null)
+        : null,
     });
     if (!data.aircraftId) {
       setError('aircraft', {
@@ -399,7 +408,40 @@ export default function SubmissionPictureCard({
                   Show grid
                 </StyledCheckbox>
               </div>
-              <span className="font-bold">{data.flightsimName}</span>
+              <div className="flex flex-col sm:flex-row gap-4 w-full">
+                <div className="flex-2 min-w-0">
+                  <Input
+                    label="Flight simulator"
+                    icon={faPlane}
+                    type="text"
+                    placeholder=""
+                    id="flightsim"
+                    value={data.flightsimName}
+                    disabled
+                  />
+                </div>
+                <div className="flex-2 min-w-0">
+                  <Controller
+                    name="category"
+                    control={control}
+                    rules={{ required: 'Category is required' }}
+                    render={({ field }) => (
+                      <ThemedReactSelect
+                        label="Category"
+                        required
+                        id="category"
+                        options={pictureCategories}
+                        icon={faTag}
+                        name="category"
+                        value={field.value}
+                        onChange={(option) => field.onChange(option)}
+                        placeholder="Aircraft"
+                        message={errors?.category?.message}
+                      />
+                    )}
+                  />
+                </div>
+              </div>
               <Textarea
                 label="Description"
                 icon={faPuzzlePiece}

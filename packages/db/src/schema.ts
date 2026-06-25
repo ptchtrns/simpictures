@@ -12,7 +12,19 @@ import {
   jsonb,
   numeric,
   doublePrecision,
+  pgEnum,
 } from 'drizzle-orm/pg-core';
+
+export const pictureCategoryEnum = pgEnum('picture_category', [
+  'formation_events',
+  'cockpit_systems_avionics',
+  'interior_wing_view',
+  'detail_shots',
+  'aircraft',
+  'ground_operations',
+  'airport_infrastructure',
+  'environment_scenery_atmosphere',
+]);
 import { sql } from 'drizzle-orm';
 
 export const notifications = pgTable.withRLS(
@@ -405,6 +417,7 @@ export const pictures = pgTable.withRLS(
     isPublished: boolean('is_published').default(false).notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     flightsimId: bigint('flightsim_id', { mode: 'number' }).notNull(),
+    category: pictureCategoryEnum('category'),
     callsign: varchar(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     locationAirportId: bigint('location_airport_id', { mode: 'number' }),

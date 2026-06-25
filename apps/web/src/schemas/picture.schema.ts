@@ -1,4 +1,4 @@
-import { locationTypes } from '@simpictures/shared';
+import { locationTypes, pictureCategoryValues } from '@simpictures/shared';
 import { z } from 'zod';
 
 export const watermarkConfigSchema = z.object({
@@ -16,6 +16,7 @@ export const pictureUploadBaseSchema = z.object({
     (v) => (typeof v === 'string' ? Number(v) : v),
     z.number({ error: 'Flight simulator is required' }).int().positive(),
   ),
+  category: z.enum(pictureCategoryValues, { message: 'Category is required' }),
   aircraft: z.preprocess(
     (v) => (typeof v === 'string' && !v.startsWith('Custom: ') ? Number(v) : v),
     z.union([

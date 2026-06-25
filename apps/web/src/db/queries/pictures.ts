@@ -30,6 +30,7 @@ import {
   pictureLikes,
   pictures,
   users,
+  pictureCategoryEnum,
 } from '../schema';
 
 export const allowedSorts = {
@@ -216,6 +217,7 @@ export async function selectFullPictureData(
       flightsimId: flightsims.id,
       flightsimName: flightsims.name,
       flightsimShortName: flightsims.shortName,
+      category: pictures.category,
       previewHash: pictures.previewHash,
       usageOutside: pictures.usageOutside,
       isPublished: pictures.isPublished,
@@ -414,6 +416,7 @@ export type InsertPictureValues = {
   userId: number;
   usageOutside: boolean;
   flightsimId: number;
+  category: (typeof pictureCategoryEnum.enumValues)[number];
   callsign: string | null;
   locationString: string | null;
   locationAirportId: number | null;
