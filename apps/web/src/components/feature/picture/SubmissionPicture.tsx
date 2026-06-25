@@ -887,9 +887,7 @@ export default function SubmissionPictureCard({
                 <Activity mode={action !== 'reject' ? 'hidden' : 'visible'}>
                   <div className="grid grid-cols-2 gap-x-4 py-2">
                     <div className="flex flex-col gap-1">
-                      <p className="text-xs font-semibold text-sp-gray-400 uppercase tracking-wide mb-1">
-                        General
-                      </p>
+                      <p className="text-sp-gray-400 mb-1">General</p>
                       <StyledCheckbox id="rr-not-fs-screenshot">
                         Not a flight simulator screenshot
                       </StyledCheckbox>
@@ -909,10 +907,22 @@ export default function SubmissionPictureCard({
                         Pirated content
                       </StyledCheckbox>
                       <StyledCheckbox id="rr-ui-overlay">
-                        UI overlay/watermark
+                        UI/overlay/watermark
                       </StyledCheckbox>
-                      <StyledCheckbox id="rr-not-real-life-aviation">
-                        Not real-life aviation
+                      <StyledCheckbox id="rr-livery-not-real">
+                        Livery/registration doesn&apos;t exist in real life
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-airline-wrong-aircraft">
+                        Airline doesn&apos;t operate this aircraft type
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-route-unrealistic">
+                        Route unrealistic for airline/aircraft
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-unsafe-operation">
+                        Aircraft not operated safely or within limits
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-unrealistic-config">
+                        Unrealistic aircraft configuration
                       </StyledCheckbox>
                       <StyledCheckbox id="rr-overprocessed">
                         Overprocessed, manipulated, AI generated or enhanced
@@ -929,12 +939,13 @@ export default function SubmissionPictureCard({
                       <StyledCheckbox id="rr-no-category">
                         No applicable category
                       </StyledCheckbox>
+                      <StyledCheckbox id="rr-addon-not-supported">
+                        Aircraft/addon not supported
+                      </StyledCheckbox>
                     </div>
                     <div className="flex flex-col gap-4">
                       <div className="flex flex-col gap-1">
-                        <p className="text-xs font-semibold text-sp-gray-400 uppercase tracking-wide mb-1">
-                          Framing
-                        </p>
+                        <p className="text-sp-gray-400 mb-1">Framing</p>
                         <StyledCheckbox id="rr-bad-composition">
                           Bad composition or centering
                         </StyledCheckbox>
@@ -951,9 +962,7 @@ export default function SubmissionPictureCard({
                         </StyledCheckbox>
                       </div>
                       <div className="flex flex-col gap-1">
-                        <p className="text-xs font-semibold text-sp-gray-400 uppercase tracking-wide mb-1">
-                          Sharpness
-                        </p>
+                        <p className="text-sp-gray-400 mb-1">Sharpness</p>
                         <StyledCheckbox id="rr-blurry-soft">
                           Blurry/soft
                         </StyledCheckbox>
@@ -962,9 +971,7 @@ export default function SubmissionPictureCard({
                         </StyledCheckbox>
                       </div>
                       <div className="flex flex-col gap-1">
-                        <p className="text-xs font-semibold text-sp-gray-400 uppercase tracking-wide mb-1">
-                          Lighting
-                        </p>
+                        <p className="text-sp-gray-400 mb-1">Lighting</p>
                         <StyledCheckbox id="rr-backlit">Backlit</StyledCheckbox>
                         <StyledCheckbox id="rr-bad-lighting">
                           Bad lighting
@@ -980,9 +987,7 @@ export default function SubmissionPictureCard({
                         </StyledCheckbox>
                       </div>
                       <div className="flex flex-col gap-1">
-                        <p className="text-xs font-semibold text-sp-gray-400 uppercase tracking-wide mb-1">
-                          Quality
-                        </p>
+                        <p className="text-sp-gray-400 mb-1">Quality</p>
                         <StyledCheckbox id="rr-bad-quality">
                           Bad quality
                         </StyledCheckbox>

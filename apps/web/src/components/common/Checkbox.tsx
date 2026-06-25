@@ -51,7 +51,7 @@ export default function StyledCheckbox({
         />
         <span
           className={cn(
-            'relative w-6 h-6 mr-3 shrink-0 rounded-lg border transition-colors flex items-center justify-center',
+            'relative w-6 h-6 mr-3 shrink-0 rounded-lg border flex items-center justify-center',
             'peer-focus-visible:ring-2 peer-focus-visible:ring-sp-blue-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-sp-gray-100 dark:peer-focus-visible:ring-offset-sp-gray-900',
             'peer-disabled:opacity-50 peer-disabled:cursor-not-allowed',
             {
@@ -64,7 +64,11 @@ export default function StyledCheckbox({
           )}
         >
           {isChecked && (
-            <svg className="w-4 h-4 text-white" viewBox="0 0 16 16" fill="none">
+            <svg
+              className="size-4.5 text-white"
+              viewBox="0 0 16 16"
+              fill="none"
+            >
               <path
                 d="M12.207 4.793a1 1 0 00-1.414-1.414l-4.586 4.586-1.793-1.793a1 1 0 00-1.414 1.414l2.5 2.5a1 1 0 001.414 0l5.293-5.293z"
                 fill="currentColor"
