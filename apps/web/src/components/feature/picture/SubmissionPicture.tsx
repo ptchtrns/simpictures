@@ -875,8 +875,17 @@ export default function SubmissionPictureCard({
                       <StyledCheckbox id="rr-overprocessed">
                         Overprocessed, manipulated, AI generated or enhanced
                       </StyledCheckbox>
-                      <StyledCheckbox id="rr-inappropriate-content">
-                        Inappropriate content
+                      <StyledCheckbox id="rr-community-guidelines">
+                        Community guidelines violation
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-sensitive-region">
+                        Sensitive region
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-wrong-category">
+                        Wrong category
+                      </StyledCheckbox>
+                      <StyledCheckbox id="rr-no-category">
+                        No applicable category
                       </StyledCheckbox>
                     </div>
                     <div className="flex flex-col gap-4">

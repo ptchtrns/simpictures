@@ -47,80 +47,92 @@ const BlogPost = () => {
           </div>
         </div>
       ) : (
-        <div>
-          <Link href={'/blog/' + articles[0].slug}>
-            <div
-              className="mt-10 relative rounded-xl overflow-hidden max-h-[55vh] mx-auto"
-              style={{ aspectRatio: '1.91/1' }}
-            >
-              <Image
-                src={articles[0].imageUrl}
-                fill
-                alt={articles[0].title}
-                quality={100}
-              />
-            </div>
-            <h2 className="mt-6 md:mt-8">{articles[0].title}</h2>
-            <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
-              {new Date(articles[0].createdAt).toLocaleString('en-gb', {
-                month: 'long',
-              })}{' '}
-              {new Date(articles[0].createdAt).toLocaleString('de-de', {
-                day: '2-digit',
-              })}
-              , {new Date(articles[0].createdAt).getFullYear()}
-            </span>
-            {articles[0].categories.map((category) => (
-              <LabelDiv
-                key={'article-top-' + category.name}
-                text={category.displayName}
-                className="mt-2"
-              />
-            ))}
-          </Link>
-          <div className="mt-10 md:mt-16 mx-0 grid grid-cols-2 xl:grid-cols-3 gap-4 md:gap-10">
-            {articles.slice(1).map((article: PartialPost, index) => {
-              return (
-                <div key={article.uuid}>
-                  <Link
-                    href={'/blog/' + article.slug}
-                    className="flex flex-col"
-                  >
-                    <div
-                      className="relative rounded-xl overflow-hidden shrink-0"
-                      style={{ aspectRatio: '1.91/1' }}
+        articles[0] && (
+          <div>
+            <Link href={'/blog/' + articles[0].slug}>
+              <div
+                className="mt-10 relative rounded-xl overflow-hidden max-h-[55vh] mx-auto"
+                style={{ aspectRatio: '1.91/1' }}
+              >
+                <Image
+                  src={articles[0].imageUrl}
+                  fill
+                  alt={articles[0].title}
+                  quality={100}
+                />
+              </div>
+              <h2 className="mt-6 md:mt-8">{articles[0].title}</h2>
+              <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
+                {new Date(articles[0].createdAt).toLocaleString('en-gb', {
+                  month: 'long',
+                })}{' '}
+                {new Date(articles[0].createdAt).toLocaleString('de-de', {
+                  day: '2-digit',
+                })}
+                , {new Date(articles[0].createdAt).getFullYear()}
+              </span>
+              {articles[0].categories.map((category) => (
+                <LabelDiv
+                  key={'article-top-' + category.name}
+                  text={category.displayName}
+                  className="mt-2"
+                />
+              ))}
+            </Link>
+            <div className="mt-10 md:mt-16 mx-0 grid grid-cols-2 xl:grid-cols-3 gap-4 md:gap-10">
+              {articles.slice(1).map((article: PartialPost, index) => {
+                return (
+                  <div key={article.uuid}>
+                    <Link
+                      href={'/blog/' + article.slug}
+                      className="flex flex-col"
                     >
-                      <Image src={article.imageUrl} alt={article.title} fill />
-                    </div>
-                    <div className="flex grow items-center mt-4 pb-2 pr-8 gap-2">
-                      <div className="grow">
-                        <h2 className="font-extrabold text-lg md:text-lg">
-                          {article.title}
-                        </h2>
-                        <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
-                          {new Date(article.createdAt).toLocaleString('en-gb', {
-                            month: 'long',
-                          })}{' '}
-                          {new Date(article.createdAt).toLocaleString('de-de', {
-                            day: '2-digit',
-                          })}
-                          , {new Date(article.createdAt).getFullYear()}
-                        </span>
-                        {article.categories.map((category) => (
-                          <LabelDiv
-                            key={`article-${index}-${category.name}`}
-                            text={category.displayName}
-                            className="mt-2"
-                          />
-                        ))}
+                      <div
+                        className="relative rounded-xl overflow-hidden shrink-0"
+                        style={{ aspectRatio: '1.91/1' }}
+                      >
+                        <Image
+                          src={article.imageUrl}
+                          alt={article.title}
+                          fill
+                        />
                       </div>
-                    </div>
-                  </Link>
-                </div>
-              );
-            })}
+                      <div className="flex grow items-center mt-4 pb-2 pr-8 gap-2">
+                        <div className="grow">
+                          <h2 className="font-extrabold text-lg md:text-lg">
+                            {article.title}
+                          </h2>
+                          <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
+                            {new Date(article.createdAt).toLocaleString(
+                              'en-gb',
+                              {
+                                month: 'long',
+                              },
+                            )}{' '}
+                            {new Date(article.createdAt).toLocaleString(
+                              'de-de',
+                              {
+                                day: '2-digit',
+                              },
+                            )}
+                            , {new Date(article.createdAt).getFullYear()}
+                          </span>
+                          {article.categories.map((category) => (
+                            <LabelDiv
+                              key={`article-${index}-${category.name}`}
+                              text={category.displayName}
+                              className="mt-2"
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )
       )}
     </div>
   );
