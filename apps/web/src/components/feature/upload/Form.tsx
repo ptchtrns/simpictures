@@ -197,6 +197,7 @@ export default function UploadForm() {
       trigger('flightsim');
       trigger('category');
       trigger('aircraft');
+      trigger('aircraftReg');
       trigger('locationType');
       trigger('license');
     }

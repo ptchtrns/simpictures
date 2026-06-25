@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext, Activity } from 'react';
 import ThemedReactAsyncCreatableSelect from '@/components/common/ThemedReactAsyncCreatableSelect';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
@@ -22,7 +22,12 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { UploadContext } from './UploadContext';
 import Image from 'next/image';
-import { locationTypes, pictureCategories } from '@simpictures/shared';
+import {
+  isAircraftRequired,
+  locationTypes,
+  pictureCategories,
+  PictureCategoryValue,
+} from '@simpictures/shared';
 import FormMessage from '@/components/common/FormMessage';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import Select from '@/components/common/Select';
@@ -97,8 +102,13 @@ export default function MetadataPart() {
   });
 
   const flightsimValue = watch?.('flightsim');
+  const categoryValue = watch?.('category');
   const locationType = watch?.('locationType');
   const license = watch?.('license');
+
+  const aircraftRequired =
+    categoryValue &&
+    isAircraftRequired(categoryValue.value as PictureCategoryValue);
 
   const {
     loadAirportOptions,
@@ -172,6 +182,12 @@ export default function MetadataPart() {
                   value={field.value}
                   onChange={(option) => {
                     field.onChange(option);
+                    trigger('flightsim');
+                    trigger('category');
+                    trigger('aircraft');
+                    trigger('aircraftReg');
+                    trigger('locationType');
+                    trigger('license');
                   }}
                   placeholder="Select a category"
                   message={errors?.category?.message}
@@ -180,28 +196,183 @@ export default function MetadataPart() {
             />
           </div>
         </div>
-        <div className={flightsimValue ? 'flex flex-col gap-6' : 'hidden'}>
-          <FormGroup
-            title="Aircraft"
-            className="flex flex-col sm:flex-row gap-4 p-4"
-          >
-            <div className="flex-2 min-w-0">
+        <Activity mode={flightsimValue && categoryValue ? 'visible' : 'hidden'}>
+          <div className="flex flex-col gap-6">
+            <FormGroup
+              title="Aircraft"
+              className="flex flex-col sm:flex-row gap-4 p-4"
+            >
+              <div className="flex-2 min-w-0">
+                <Controller
+                  name="aircraft"
+                  control={control}
+                  rules={{
+                    validate: (value) => {
+                      const currentCategory = getValues('category');
+                      const required = currentCategory
+                        ? isAircraftRequired(
+                            currentCategory.value as PictureCategoryValue,
+                          )
+                        : false;
+                      if (required && !value) return 'Aircraft is required';
+                      return true;
+                    },
+                  }}
+                  render={({ field }) => (
+                    <ThemedReactAsyncCreatableSelect
+                      label="Aircraft"
+                      required={!!aircraftRequired}
+                      isClearable={!aircraftRequired}
+                      id="aircraftSelect"
+                      cacheOptions={flightsimValue}
+                      loadOptions={loadAircraftOptions}
+                      defaultOptions
+                      icon={faPlane}
+                      name="aircraft"
+                      value={field.value}
+                      onChange={(option) => field.onChange(option)}
+                      onCreateOption={(value: string) =>
+                        field.onChange({
+                          value: `Custom: ${value}`,
+                          label: `Custom: ${value}`,
+                        })
+                      }
+                      placeholder="Toliss A321"
+                      message={errors?.aircraft?.message}
+                    />
+                  )}
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <Controller
+                  name="aircraftReg"
+                  control={control}
+                  rules={{
+                    validate: (value) => {
+                      const currentCategory = getValues('category');
+                      const required = currentCategory
+                        ? isAircraftRequired(
+                            currentCategory.value as PictureCategoryValue,
+                          )
+                        : false;
+                      if (required && !value)
+                        return 'Aircraft registration is required';
+                      return true;
+                    },
+                  }}
+                  render={({ field }) => (
+                    <Input
+                      label="Aircraft reg"
+                      required={!!aircraftRequired}
+                      icon={faPlane}
+                      type="text"
+                      placeholder="OH-LZG"
+                      id="aircraftReg"
+                      value={field.value}
+                      onChange={(e) => {
+                        field.onChange(
+                          e.target.value
+                            .replace(/[^a-zA-Z0-9-]/g, '')
+                            .toUpperCase(),
+                        );
+                      }}
+                      maxLength={10}
+                      message={errors?.aircraftReg?.message}
+                    />
+                  )}
+                />
+              </div>
+            </FormGroup>
+            <FormGroup title="Route" className="flex flex-col gap-4 p-4">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex-1 min-w-0">
+                  <Controller
+                    name="departure"
+                    control={control}
+                    render={({ field }) => (
+                      <ThemedReactAsyncSelect
+                        label="Departure"
+                        id="departureSelect"
+                        cacheOptions
+                        loadOptions={loadAirportOptions}
+                        defaultOptions
+                        icon={faPlaneDeparture}
+                        name="departure"
+                        value={field.value}
+                        onChange={(option) => field.onChange(option)}
+                        placeholder="EFHK - Helsinki Vantaa Airport"
+                        message={errors?.departure?.message}
+                        isClearable
+                      />
+                    )}
+                  />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <Controller
+                    name="arrival"
+                    control={control}
+                    render={({ field }) => (
+                      <ThemedReactAsyncSelect
+                        label="Arrival"
+                        id="arrivalSelect"
+                        cacheOptions
+                        loadOptions={loadAirportOptions}
+                        defaultOptions
+                        icon={faPlaneArrival}
+                        name="arrival"
+                        value={field.value}
+                        onChange={(option) => field.onChange(option)}
+                        placeholder="EFRO - Rovaniemi Airport"
+                        className="flex-1"
+                        message={errors?.arrival?.message}
+                        isClearable
+                      />
+                    )}
+                  />
+                </div>
+              </div>
               <Controller
-                name="aircraft"
+                name="blockTime"
                 control={control}
-                rules={{
-                  required: 'Aircraft is required',
-                }}
+                render={({ field }) => (
+                  <Input
+                    label="Block time"
+                    icon={faClock}
+                    type="text"
+                    placeholder="0000"
+                    id="blockTime"
+                    value={field.value}
+                    onChange={(e) => {
+                      field.onChange(e.target.value.replace(/[^0-9]/g, ''));
+                    }}
+                    maxLength={4}
+                    message={errors?.blockTime?.message}
+                    onBlur={(e) => {
+                      field.onChange(
+                        !e.target.value.replace(/[^0-9]/g, '')
+                          ? ''
+                          : e.target.value
+                              .replace(/[^0-9]/g, '')
+                              .padStart(4, '0'),
+                      );
+                    }}
+                  />
+                )}
+              />
+            </FormGroup>
+            <FormGroup title="Operator" className="p-4 flex flex-col gap-4">
+              <Controller
+                name="airline"
+                control={control}
                 render={({ field }) => (
                   <ThemedReactAsyncCreatableSelect
-                    label="Aircraft"
-                    required
-                    id="aircraftSelect"
-                    cacheOptions={flightsimValue}
-                    loadOptions={loadAircraftOptions}
+                    label="Airline"
+                    id="airlineSelect"
+                    cacheOptions
+                    loadOptions={loadAirlineOptions}
                     defaultOptions
-                    icon={faPlane}
-                    name="aircraft"
+                    icon={faBuilding}
+                    name="airline"
                     value={field.value}
                     onChange={(option) => field.onChange(option)}
                     onCreateOption={(value: string) =>
@@ -210,397 +381,268 @@ export default function MetadataPart() {
                         label: `Custom: ${value}`,
                       })
                     }
-                    placeholder="Toliss A321"
-                    message={errors?.aircraft?.message}
+                    placeholder="Finnair"
+                    message={errors?.airline?.message}
+                    isClearable
                   />
                 )}
               />
-            </div>
-            <div className="flex-1 min-w-0">
+              <div className="flex flex-row gap-4">
+                <div className="flex-1 min-w-0">
+                  <Controller
+                    name="flightNumber"
+                    control={control}
+                    render={({ field }) => (
+                      <Input
+                        label="Flight number"
+                        icon={faHashtag}
+                        type="text"
+                        placeholder="AY545"
+                        id="flightNumber"
+                        value={field.value}
+                        onChange={(e) => {
+                          field.onChange(
+                            e.target.value
+                              .replace(/[^a-zA-Z0-9]/g, '')
+                              .toUpperCase(),
+                          );
+                        }}
+                        maxLength={8}
+                        message={errors?.flightNumber?.message}
+                      />
+                    )}
+                  />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <Controller
+                    name="callsign"
+                    control={control}
+                    render={({ field }) => (
+                      <Input
+                        label="Callsign"
+                        icon={faWalkieTalkie}
+                        type="text"
+                        placeholder="FIN1ZR"
+                        value={field.value}
+                        onChange={(e) => {
+                          field.onChange(
+                            e.target.value
+                              .replace(/[^a-zA-Z0-9]/g, '')
+                              .toUpperCase(),
+                          );
+                        }}
+                        id="callsign"
+                        maxLength={10}
+                        message={errors?.callsign?.message}
+                      />
+                    )}
+                  />
+                </div>
+              </div>
+            </FormGroup>
+            <FormGroup title="Setup" className="flex flex-col gap-4 p-4">
+              <div
+                className={cn(
+                  'flex flex-col sm:flex-row',
+                  locationType && 'gap-4',
+                )}
+              >
+                <div className="flex-1 min-w-0">
+                  <Controller
+                    name="locationType"
+                    control={control}
+                    rules={{
+                      required: 'Location type is required',
+                    }}
+                    render={({ field }) => (
+                      <ThemedReactSelect
+                        label="Location type"
+                        required
+                        id="locationType"
+                        options={locationTypes}
+                        icon={faLocationDot}
+                        name="locationType"
+                        value={field.value}
+                        onChange={async (option) => {
+                          field.onChange(option);
+                          // Small delay to let the value update
+                          setTimeout(() => {
+                            trigger('locationAirport');
+                            trigger('customLocation');
+                          }, 0);
+                        }}
+                        placeholder="Cruising above"
+                        message={errors?.locationType?.message}
+                      />
+                    )}
+                  />
+                </div>
+                <div
+                  className={cn(
+                    'flex-1 min-w-0',
+                    locationType && locationType.value != 'cruise'
+                      ? 'block'
+                      : 'hidden',
+                  )}
+                >
+                  <Controller
+                    name="locationAirport"
+                    control={control}
+                    rules={{
+                      validate: (value) => {
+                        const currentLocationType = getValues('locationType');
+                        if (
+                          currentLocationType?.value &&
+                          currentLocationType.value !== 'cruise' &&
+                          !value
+                        ) {
+                          return 'Location airport is required';
+                        }
+                        return true;
+                      },
+                    }}
+                    render={({ field }) => (
+                      <ThemedReactAsyncSelect
+                        label="Location ICAO"
+                        required
+                        id="locationAirportselect"
+                        cacheOptions
+                        loadOptions={loadAirportOptions}
+                        defaultOptions
+                        icon={faLocationDot}
+                        name="locationAirport"
+                        placeholder="EFHK - Helsinki Vantaa Airport"
+                        value={field.value}
+                        onChange={(option) => field.onChange(option)}
+                        message={errors?.locationAirport?.message}
+                      />
+                    )}
+                  />
+                </div>
+                <div
+                  className={cn(
+                    'flex-1 min-w-0',
+                    locationType && locationType.value == 'cruise'
+                      ? 'block'
+                      : 'hidden',
+                  )}
+                >
+                  <Input
+                    label="Custom location"
+                    icon={faLocationDot}
+                    type="text"
+                    placeholder="Finland"
+                    id="CustomLocation"
+                    {...register('customLocation', {
+                      validate: (value) => {
+                        const currentLocationType = getValues('locationType');
+                        if (currentLocationType?.value === 'cruise' && !value) {
+                          return 'Custom location is required';
+                        }
+                        return true;
+                      },
+                    })}
+                    maxLength={100}
+                    message={errors?.customLocation?.message}
+                  />
+                </div>
+                {!locationType && <div className="flex-1 min-w-0"></div>}
+              </div>
               <Controller
-                name="aircraftReg"
+                name="addons"
                 control={control}
                 render={({ field }) => (
-                  <Input
-                    label="Aircraft reg"
-                    icon={faPlane}
-                    type="text"
-                    placeholder="OH-LZG"
-                    id="aircraftReg"
+                  <ThemedReactAsyncCreatableSelect
+                    label="Addons"
+                    id="addonsSelect"
+                    cacheOptions={flightsimValue}
+                    loadOptions={loadAddonsOptions}
+                    defaultOptions
+                    icon={faPuzzlePiece}
+                    name="addons"
+                    isMulti={true}
+                    placeholder="Addons"
+                    message={errors?.addons?.message}
                     value={field.value}
-                    onChange={(e) => {
-                      field.onChange(
-                        e.target.value
-                          .replace(/[^a-zA-Z0-9-]/g, '')
-                          .toUpperCase(),
-                      );
+                    onChange={(options) => field.onChange(options)}
+                    onCreateOption={(selected: string) => {
+                      const currentValue = Array.isArray(field.value)
+                        ? field.value
+                        : [];
+                      field.onChange([
+                        ...currentValue,
+                        {
+                          label: `Custom: ${selected}`,
+                          value: `Custom: ${selected}`,
+                        },
+                      ]);
                     }}
-                    maxLength={10}
-                    message={errors?.aircraftReg?.message}
                   />
                 )}
               />
-            </div>
-          </FormGroup>
-          <FormGroup title="Route" className="flex flex-col gap-4 p-4">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-1 min-w-0">
-                <Controller
-                  name="departure"
-                  control={control}
-                  render={({ field }) => (
-                    <ThemedReactAsyncSelect
-                      label="Departure"
-                      id="departureSelect"
-                      cacheOptions
-                      loadOptions={loadAirportOptions}
-                      defaultOptions
-                      icon={faPlaneDeparture}
-                      name="departure"
-                      value={field.value}
-                      onChange={(option) => field.onChange(option)}
-                      placeholder="EFHK - Helsinki Vantaa Airport"
-                      message={errors?.departure?.message}
-                      isClearable
-                    />
-                  )}
-                />
-              </div>
-              <div className="flex-1 min-w-0">
-                <Controller
-                  name="arrival"
-                  control={control}
-                  render={({ field }) => (
-                    <ThemedReactAsyncSelect
-                      label="Arrival"
-                      id="arrivalSelect"
-                      cacheOptions
-                      loadOptions={loadAirportOptions}
-                      defaultOptions
-                      icon={faPlaneArrival}
-                      name="arrival"
-                      value={field.value}
-                      onChange={(option) => field.onChange(option)}
-                      placeholder="EFRO - Rovaniemi Airport"
-                      className="flex-1"
-                      message={errors?.arrival?.message}
-                      isClearable
-                    />
-                  )}
-                />
-              </div>
-            </div>
-            <Controller
-              name="blockTime"
-              control={control}
-              render={({ field }) => (
-                <Input
-                  label="Block time"
-                  icon={faClock}
-                  type="text"
-                  placeholder="0000"
-                  id="blockTime"
-                  value={field.value}
-                  onChange={(e) => {
-                    field.onChange(e.target.value.replace(/[^0-9]/g, ''));
-                  }}
-                  maxLength={4}
-                  message={errors?.blockTime?.message}
-                  onBlur={(e) => {
-                    field.onChange(
-                      !e.target.value.replace(/[^0-9]/g, '')
-                        ? ''
-                        : e.target.value
-                            .replace(/[^0-9]/g, '')
-                            .padStart(4, '0'),
-                    );
-                  }}
-                />
-              )}
+            </FormGroup>
+            <Textarea
+              label="Description"
+              icon={faAlignLeft}
+              placeholder="Write a description"
+              id="description"
+              {...register('description')}
+              rows={4}
+              maxLength={1000}
+              message={errors?.description?.message}
             />
-          </FormGroup>
-          <FormGroup title="Operator" className="p-4 flex flex-col gap-4">
-            <Controller
-              name="airline"
-              control={control}
-              render={({ field }) => (
-                <ThemedReactAsyncCreatableSelect
-                  label="Airline"
-                  id="airlineSelect"
-                  cacheOptions
-                  loadOptions={loadAirlineOptions}
-                  defaultOptions
-                  icon={faBuilding}
-                  name="airline"
-                  value={field.value}
-                  onChange={(option) => field.onChange(option)}
-                  onCreateOption={(value: string) =>
-                    field.onChange({
-                      value: `Custom: ${value}`,
-                      label: `Custom: ${value}`,
-                    })
-                  }
-                  placeholder="Finnair"
-                  message={errors?.airline?.message}
-                  isClearable
-                />
-              )}
-            />
-            <div className="flex flex-row gap-4">
-              <div className="flex-1 min-w-0">
-                <Controller
-                  name="flightNumber"
-                  control={control}
-                  render={({ field }) => (
-                    <Input
-                      label="Flight number"
-                      icon={faHashtag}
-                      type="text"
-                      placeholder="AY545"
-                      id="flightNumber"
-                      value={field.value}
-                      onChange={(e) => {
-                        field.onChange(
-                          e.target.value
-                            .replace(/[^a-zA-Z0-9]/g, '')
-                            .toUpperCase(),
-                        );
-                      }}
-                      maxLength={8}
-                      message={errors?.flightNumber?.message}
-                    />
-                  )}
-                />
-              </div>
-              <div className="flex-1 min-w-0">
-                <Controller
-                  name="callsign"
-                  control={control}
-                  render={({ field }) => (
-                    <Input
-                      label="Callsign"
-                      icon={faWalkieTalkie}
-                      type="text"
-                      placeholder="FIN1ZR"
-                      value={field.value}
-                      onChange={(e) => {
-                        field.onChange(
-                          e.target.value
-                            .replace(/[^a-zA-Z0-9]/g, '')
-                            .toUpperCase(),
-                        );
-                      }}
-                      id="callsign"
-                      maxLength={10}
-                      message={errors?.callsign?.message}
-                    />
-                  )}
-                />
-              </div>
-            </div>
-          </FormGroup>
-          <FormGroup title="Setup" className="flex flex-col gap-4 p-4">
-            <div
-              className={cn(
-                'flex flex-col sm:flex-row',
-                locationType && 'gap-4',
-              )}
-            >
-              <div className="flex-1 min-w-0">
-                <Controller
-                  name="locationType"
-                  control={control}
-                  rules={{
-                    required: 'Location type is required',
-                  }}
-                  render={({ field }) => (
-                    <ThemedReactSelect
-                      label="Location type"
-                      required
-                      id="locationType"
-                      options={locationTypes}
-                      icon={faLocationDot}
-                      name="locationType"
-                      value={field.value}
-                      onChange={async (option) => {
-                        field.onChange(option);
-                        // Small delay to let the value update
-                        setTimeout(() => {
-                          trigger('locationAirport');
-                          trigger('customLocation');
-                        }, 0);
-                      }}
-                      placeholder="Cruising above"
-                      message={errors?.locationType?.message}
-                    />
-                  )}
-                />
-              </div>
-              <div
-                className={cn(
-                  'flex-1 min-w-0',
-                  locationType && locationType.value != 'cruise'
-                    ? 'block'
-                    : 'hidden',
-                )}
+            <div>
+              <Select
+                label="License"
+                id="licenseChoose"
+                {...register('license', {
+                  required: 'License is required',
+                })}
+                message={errors?.license?.message}
+                required
               >
-                <Controller
-                  name="locationAirport"
-                  control={control}
-                  rules={{
-                    validate: (value) => {
-                      const currentLocationType = getValues('locationType');
-                      if (
-                        currentLocationType?.value &&
-                        currentLocationType.value !== 'cruise' &&
-                        !value
-                      ) {
-                        return 'Location airport is required';
-                      }
-                      return true;
-                    },
-                  }}
-                  render={({ field }) => (
-                    <ThemedReactAsyncSelect
-                      label="Location ICAO"
-                      required
-                      id="locationAirportselect"
-                      cacheOptions
-                      loadOptions={loadAirportOptions}
-                      defaultOptions
-                      icon={faLocationDot}
-                      name="locationAirport"
-                      placeholder="EFHK - Helsinki Vantaa Airport"
-                      value={field.value}
-                      onChange={(option) => field.onChange(option)}
-                      message={errors?.locationAirport?.message}
-                    />
-                  )}
-                />
-              </div>
-              <div
-                className={cn(
-                  'flex-1 min-w-0',
-                  locationType && locationType.value == 'cruise'
-                    ? 'block'
-                    : 'hidden',
-                )}
-              >
-                <Input
-                  label="Custom location"
-                  icon={faLocationDot}
-                  type="text"
-                  placeholder="Finland"
-                  id="CustomLocation"
-                  {...register('customLocation', {
-                    validate: (value) => {
-                      const currentLocationType = getValues('locationType');
-                      if (currentLocationType?.value === 'cruise' && !value) {
-                        return 'Custom location is required';
-                      }
-                      return true;
-                    },
-                  })}
-                  maxLength={100}
-                  message={errors?.customLocation?.message}
-                />
-              </div>
-              {!locationType && <div className="flex-1 min-w-0"></div>}
+                <option disabled value="">
+                  Select a license
+                </option>
+                <option value="All Rights Reserved">All Rights Reserved</option>
+                <option value="CC BY-ND 4.0">Creative Commons BY-ND 4.0</option>
+              </Select>
             </div>
-            <Controller
-              name="addons"
-              control={control}
-              render={({ field }) => (
-                <ThemedReactAsyncCreatableSelect
-                  label="Addons"
-                  id="addonsSelect"
-                  cacheOptions={flightsimValue}
-                  loadOptions={loadAddonsOptions}
-                  defaultOptions
-                  icon={faPuzzlePiece}
-                  name="addons"
-                  isMulti={true}
-                  placeholder="Addons"
-                  message={errors?.addons?.message}
-                  value={field.value}
-                  onChange={(options) => field.onChange(options)}
-                  onCreateOption={(selected: string) => {
-                    const currentValue = Array.isArray(field.value)
-                      ? field.value
-                      : [];
-                    field.onChange([
-                      ...currentValue,
-                      {
-                        label: `Custom: ${selected}`,
-                        value: `Custom: ${selected}`,
-                      },
-                    ]);
-                  }}
-                />
-              )}
-            />
-          </FormGroup>
-          <Textarea
-            label="Description"
-            icon={faAlignLeft}
-            placeholder="Write a description"
-            id="description"
-            {...register('description')}
-            rows={4}
-            maxLength={1000}
-            message={errors?.description?.message}
-          />
-          <div>
-            <Select
-              label="License"
-              id="licenseChoose"
-              {...register('license', {
-                required: 'License is required',
-              })}
-              message={errors?.license?.message}
-              required
-            >
-              <option disabled value="">
-                Select a license
-              </option>
-              <option value="All Rights Reserved">All Rights Reserved</option>
-              <option value="CC BY-ND 4.0">Creative Commons BY-ND 4.0</option>
-            </Select>
-          </div>
-          {license === 'All Rights Reserved' && (
-            <WarningBlock>
-              <h3 className="font-bold my-2">All Rights Reserved</h3>
-              <p className="my-2">
-                The image cannot be copied or redistributed without the
-                author&apos;s explicit permission. Sharing the URL to the image
-                on the website is allowed.
-              </p>
-            </WarningBlock>
-          )}
-          {license === 'CC BY-ND 4.0' && (
-            <WarningBlock>
-              <h3 className="font-bold my-2">Creative Commons BY-ND 4.0</h3>
-              <p className="my-2">
-                The image may be copied and distributed for any purpose,
-                including commercial use, provided attribution is given. Learn
-                more about this license here:{' '}
-                <ThemedLink
-                  withIcon
-                  href="https://creativecommons.org/licenses/by-nd/4.0/"
-                  isExternal
-                >
-                  Creative Commons BY-ND 4.0
-                </ThemedLink>
-                .
-              </p>
-            </WarningBlock>
-          )}
-          <div>
-            {errors?.root && (
-              <FormMessage type="error">{errors.root.message}</FormMessage>
+            {license === 'All Rights Reserved' && (
+              <WarningBlock>
+                <h3 className="font-bold my-2">All Rights Reserved</h3>
+                <p className="my-2">
+                  The image cannot be copied or redistributed without the
+                  author&apos;s explicit permission. Sharing the URL to the
+                  image on the website is allowed.
+                </p>
+              </WarningBlock>
             )}
+            {license === 'CC BY-ND 4.0' && (
+              <WarningBlock>
+                <h3 className="font-bold my-2">Creative Commons BY-ND 4.0</h3>
+                <p className="my-2">
+                  The image may be copied and distributed for any purpose,
+                  including commercial use, provided attribution is given. Learn
+                  more about this license here:{' '}
+                  <ThemedLink
+                    withIcon
+                    href="https://creativecommons.org/licenses/by-nd/4.0/"
+                    isExternal
+                  >
+                    Creative Commons BY-ND 4.0
+                  </ThemedLink>
+                  .
+                </p>
+              </WarningBlock>
+            )}
+            <div>
+              {errors?.root && (
+                <FormMessage type="error">{errors.root.message}</FormMessage>
+              )}
+            </div>
           </div>
-        </div>
+        </Activity>
       </div>
     </div>
   );

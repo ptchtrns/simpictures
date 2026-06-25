@@ -1,4 +1,9 @@
-import { locationTypes, pictureCategoryValues } from '@simpictures/shared';
+import {
+  isAircraftRequired,
+  locationTypes,
+  pictureCategoryValues,
+  PictureCategoryValue,
+} from '@simpictures/shared';
 import { z } from 'zod';
 
 export const watermarkConfigSchema = z.object({
@@ -19,21 +24,28 @@ export const pictureUploadBaseSchema = z.object({
   category: z.enum(pictureCategoryValues, { message: 'Category is required' }),
   aircraft: z.preprocess(
     (v) => (typeof v === 'string' && !v.startsWith('Custom: ') ? Number(v) : v),
-    z.union([
-      z
-        .string()
-        .min(2, {
-          message: 'Aircraft should be at least two characters long',
-        })
-        .max(100, {
-          message: 'Aircraft must be 100 or less characters long',
-        }),
-      z.number().int().positive({ message: 'Aircraft is required' }),
-    ]),
+    z
+      .union([
+        z
+          .string()
+          .min(2, {
+            message: 'Aircraft should be at least two characters long',
+          })
+          .max(100, {
+            message: 'Aircraft must be 100 or less characters long',
+          }),
+        z.number().int().positive({ message: 'Aircraft is required' }),
+      ])
+      .optional()
+      .nullable(),
   ),
-  aircraftReg: z.string().max(10, {
-    message: 'Aircraft registration number must be 10 or less characters long',
-  }),
+  aircraftReg: z
+    .string()
+    .max(10, {
+      message:
+        'Aircraft registration number must be 10 or less characters long',
+    })
+    .optional(),
   airline: z.preprocess(
     (v) => (typeof v === 'string' && !v.startsWith('Custom: ') ? Number(v) : v),
     z
@@ -124,6 +136,28 @@ export const pictureUploadBaseSchema = z.object({
   }),
 });
 
+export function aircraftRefine(
+  data: { category: string; aircraft?: unknown; aircraftReg?: string | null },
+  ctx: z.RefinementCtx,
+) {
+  if (isAircraftRequired(data.category as PictureCategoryValue)) {
+    if (!data.aircraft) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Aircraft is required',
+        path: ['aircraft'],
+      });
+    }
+    if (!data.aircraftReg) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Aircraft registration is required',
+        path: ['aircraftReg'],
+      });
+    }
+  }
+}
+
 export function locationAndDepartureRefine(
   data: {
     locationType: string;
@@ -161,6 +195,7 @@ export function locationAndDepartureRefine(
 }
 
 export const pictureUploadSchema = pictureUploadBaseSchema
+  .superRefine(aircraftRefine)
   .superRefine(locationAndDepartureRefine)
   .transform((data) => {
     const ratios: [number, string][] = [
