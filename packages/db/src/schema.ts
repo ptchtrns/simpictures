@@ -19,10 +19,10 @@ export const pictureCategoryEnum = pgEnum('picture_category', [
   'formation_events',
   'cockpit_systems_avionics',
   'interior_wing_view',
-  'detail_shots',
+  'aircraft_detail',
   'aircraft',
   'ground_operations',
-  'airport_infrastructure',
+  'airport',
   'environment_scenery_atmosphere',
 ]);
 import { sql } from 'drizzle-orm';
