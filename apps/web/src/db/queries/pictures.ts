@@ -219,6 +219,7 @@ export async function selectFullPictureData(
       flightsimName: flightsims.name,
       flightsimShortName: flightsims.shortName,
       category: pictures.category,
+      subcategory: pictures.subcategory,
       previewHash: pictures.previewHash,
       usageOutside: pictures.usageOutside,
       isPublished: pictures.isPublished,
@@ -502,7 +503,8 @@ export type AcceptPictureValues = {
   description: string;
   callsign: string | null;
   flightNumber: string | null;
-  locationPrefix: string;
+  category: (typeof pictureCategoryEnum.enumValues)[number];
+  subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];
   locationString: string | null;
   locationAirportId: number | null;
   flightTime: number | null;

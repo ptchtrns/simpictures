@@ -146,7 +146,7 @@ export default function MetadataPart() {
         <div className="flex flex-col gap-6">
           <FormGroup title="Picture Setup" className="flex flex-col gap-4 p-4">
             <div className="flex flex-col lg:flex-row gap-4 w-full">
-              <div className="flex-2 min-w-0">
+              <div className="flex-1 min-w-0">
                 <Controller
                   name="flightsim"
                   control={control}
@@ -173,7 +173,7 @@ export default function MetadataPart() {
                   )}
                 />
               </div>
-              <div className="flex-2 min-w-0">
+              <div className="flex-1 min-w-0">
                 <Controller
                   name="category"
                   control={control}
@@ -213,7 +213,7 @@ export default function MetadataPart() {
                   )}
                 />
               </div>
-              <div className="flex-2 min-w-0">
+              <div className="flex-1 min-w-0">
                 <Controller
                   name="subcategory"
                   control={control}
