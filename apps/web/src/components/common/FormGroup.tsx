@@ -17,7 +17,7 @@ const FormGroup = ({
         className,
       )}
     >
-      <legend className="ml-2 px-2 font-bold">{title}</legend>
+      <legend className="px-2 font-bold">{title}</legend>
       {children}
     </fieldset>
   );

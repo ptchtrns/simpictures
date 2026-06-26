@@ -102,6 +102,13 @@ export function isAircraftRequired(category: PictureCategoryValue): boolean {
   );
 }
 
+export function isLocationRequired(category: PictureCategoryValue): boolean {
+  return (
+    pictureCategories.find((cat) => cat.value === category)?.locationRequired ??
+    false
+  );
+}
+
 export function getSubcategories(category: PictureCategoryValue) {
   return (
     pictureCategories.find((cat) => cat.value === category)?.subcategories ?? []
