@@ -1,6 +1,7 @@
 import {
   isAircraftRequired,
-  locationTypes,
+  isLocationRequired,
+  pictureCategories,
   pictureCategoryValues,
   PictureCategoryValue,
 } from '@simpictures/shared';
@@ -22,6 +23,12 @@ export const pictureUploadBaseSchema = z.object({
     z.number({ error: 'Flight simulator is required' }).int().positive(),
   ),
   category: z.enum(pictureCategoryValues, { message: 'Category is required' }),
+  subcategory: z.enum(
+    pictureCategories.flatMap((cat) =>
+      cat.subcategories.map((sub) => sub.value),
+    ),
+    { message: 'Subcategory is incorrect' },
+  ),
   aircraft: z.preprocess(
     (v) => (typeof v === 'string' && !v.startsWith('Custom: ') ? Number(v) : v),
     z
@@ -79,10 +86,6 @@ export const pictureUploadBaseSchema = z.object({
   blockTime: z.string().regex(/^[0-9]{4}$/, {
     message: 'Block time must be exactly 4 digits long (0-9)',
   }),
-  subcategory: z.enum(
-    locationTypes.map((item) => item.value),
-    { message: 'Location type is incorrect' },
-  ),
   locationAirport: z.preprocess(
     (v) => (typeof v === 'string' ? Number(v) : v),
     z.number().int().positive().nullish(),
@@ -160,6 +163,7 @@ export function aircraftRefine(
 
 export function locationAndDepartureRefine(
   data: {
+    category: string;
     subcategory: string;
     customLocation?: string | null;
     locationAirport?: number | null;
@@ -168,21 +172,23 @@ export function locationAndDepartureRefine(
   },
   ctx: z.RefinementCtx,
 ) {
-  if (data.subcategory === 'cruise') {
-    if (data.customLocation == null) {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'Custom location is required',
-        path: ['customLocation'],
-      });
-    }
-  } else {
-    if (data.locationAirport == null) {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'Location airport is required',
-        path: ['locationAirport'],
-      });
+  if (isLocationRequired(data.category as PictureCategoryValue)) {
+    if (data.subcategory === 'cruise') {
+      if (data.customLocation == null) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Custom location is required',
+          path: ['customLocation'],
+        });
+      }
+    } else {
+      if (data.locationAirport == null) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Location airport is required',
+          path: ['locationAirport'],
+        });
+      }
     }
   }
 

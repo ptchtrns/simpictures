@@ -31,6 +31,7 @@ import {
   pictures,
   users,
   pictureCategoryEnum,
+  pictureSubcategoryEnum,
 } from '../schema';
 
 export const allowedSorts = {
@@ -417,10 +418,10 @@ export type InsertPictureValues = {
   usageOutside: boolean;
   flightsimId: number;
   category: (typeof pictureCategoryEnum.enumValues)[number];
+  subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];
   callsign: string | null;
   locationString: string | null;
   locationAirportId: number | null;
-  locationPrefix: string;
   airlineId: number | null;
   airlineString: string | null;
   aircraftId: number | null;

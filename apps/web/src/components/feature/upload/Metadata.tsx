@@ -255,7 +255,14 @@ export default function MetadataPart() {
                 <div className="flex-1 min-w-0">
                   <Select
                     label="Location type"
-                    {...register('locationType')}
+                    {...register('locationType', {
+                      onChange: () => {
+                        setTimeout(() => {
+                          trigger('locationAirport');
+                          trigger('customLocation');
+                        }, 0);
+                      },
+                    })}
                     required={!!locationRequired}
                   >
                     <option value="airport">Airport</option>
@@ -272,8 +279,12 @@ export default function MetadataPart() {
                       name="locationAirport"
                       control={control}
                       rules={{
-                        validate: () => {
-                          if (locationRequired) {
+                        validate: (value) => {
+                          if (
+                            locationRequired &&
+                            !value?.value &&
+                            locationType == 'airport'
+                          ) {
                             return 'Location airport is required';
                           }
                           return true;
@@ -310,8 +321,12 @@ export default function MetadataPart() {
                       placeholder="Finland"
                       id="CustomLocation"
                       {...register('customLocation', {
-                        validate: () => {
-                          if (locationRequired) {
+                        validate: (value) => {
+                          if (
+                            locationRequired &&
+                            !value &&
+                            locationType != 'airport'
+                          ) {
                             return 'Location airport is required';
                           }
                           return true;
@@ -334,13 +349,9 @@ export default function MetadataPart() {
                     control={control}
                     rules={{
                       validate: (value) => {
-                        const currentCategory = getValues('category');
-                        const required = currentCategory
-                          ? isAircraftRequired(
-                              currentCategory.value as PictureCategoryValue,
-                            )
-                          : false;
-                        if (required && !value) return 'Aircraft is required';
+                        if (aircraftRequired && !value?.value) {
+                          return 'Aircraft is required';
+                        }
                         return true;
                       },
                     }}
@@ -375,13 +386,7 @@ export default function MetadataPart() {
                     control={control}
                     rules={{
                       validate: (value) => {
-                        const currentCategory = getValues('category');
-                        const required = currentCategory
-                          ? isAircraftRequired(
-                              currentCategory.value as PictureCategoryValue,
-                            )
-                          : false;
-                        if (required && !value)
+                        if (aircraftRequired && !value)
                           return 'Aircraft registration is required';
                         return true;
                       },
