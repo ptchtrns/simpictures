@@ -1,5 +1,6 @@
 'use client';
 
+import { PictureCategoryValue } from '@simpictures/shared';
 import { createContext, Dispatch, RefObject, SetStateAction } from 'react';
 import { Area } from 'react-easy-crop';
 import {
@@ -14,9 +15,11 @@ import {
 
 type SelectOption = { value: string; label: string };
 
+type CategoryOption = { value: PictureCategoryValue; label: string };
+
 export type UploadPictureFormInputs = {
   flightsim: SelectOption | null;
-  category: SelectOption | null;
+  category: CategoryOption | null;
   aircraftReg: string;
   airline: SelectOption | null;
   departure: SelectOption | null;
@@ -25,7 +28,8 @@ export type UploadPictureFormInputs = {
   flightNumber: string;
   callsign: string;
   blockTime: string;
-  locationType: SelectOption | null;
+  subcategory: SelectOption | null;
+  locationType: 'airport' | 'custom';
   locationAirport: SelectOption | null;
   customLocation: string;
   addons: SelectOption[];

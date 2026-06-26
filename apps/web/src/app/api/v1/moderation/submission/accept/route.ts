@@ -16,7 +16,7 @@ const allowedFields = [
   'flightNumber',
   'callsign',
   'blockTime',
-  'locationType',
+  'subcategory',
   'locationAirport',
   'customLocation',
   'description',

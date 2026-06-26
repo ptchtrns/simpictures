@@ -79,12 +79,13 @@ export default function UploadForm() {
       category: null,
       aircraft: null,
       callsign: '',
-      locationType: null,
+      subcategory: null,
       license: '',
       blockTime: '',
       flightNumber: '',
       description: '',
       aircraftReg: '',
+      locationType: 'airport',
       customLocation: '',
       addons: [],
     },
@@ -103,7 +104,7 @@ export default function UploadForm() {
       flightNumber: data.flightNumber,
       callsign: data.callsign,
       blockTime: data.blockTime || '0000',
-      locationType: data.locationType?.value,
+      subcategory: data.subcategory?.value,
       locationAirport: data.locationAirport?.value,
       customLocation: data.customLocation,
       addons: data.addons.map((addon) => addon.value),
@@ -198,7 +199,7 @@ export default function UploadForm() {
       trigger('category');
       trigger('aircraft');
       trigger('aircraftReg');
-      trigger('locationType');
+      trigger('subcategory');
       trigger('license');
     }
   }, [step, trigger]);

@@ -79,7 +79,7 @@ export const pictureUploadBaseSchema = z.object({
   blockTime: z.string().regex(/^[0-9]{4}$/, {
     message: 'Block time must be exactly 4 digits long (0-9)',
   }),
-  locationType: z.enum(
+  subcategory: z.enum(
     locationTypes.map((item) => item.value),
     { message: 'Location type is incorrect' },
   ),
@@ -160,7 +160,7 @@ export function aircraftRefine(
 
 export function locationAndDepartureRefine(
   data: {
-    locationType: string;
+    subcategory: string;
     customLocation?: string | null;
     locationAirport?: number | null;
     departure?: number;
@@ -168,7 +168,7 @@ export function locationAndDepartureRefine(
   },
   ctx: z.RefinementCtx,
 ) {
-  if (data.locationType === 'cruise') {
+  if (data.subcategory === 'cruise') {
     if (data.customLocation == null) {
       ctx.addIssue({
         code: 'custom',

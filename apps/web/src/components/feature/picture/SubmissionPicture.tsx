@@ -25,8 +25,10 @@ import {
 
 import {
   convertLocationPrefix,
+  getSubcategories,
   locationTypes,
   pictureCategories,
+  PictureCategoryValue,
 } from '@simpictures/shared';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
 import Input from '@/components/common/Input';
@@ -52,6 +54,7 @@ import StyledCheckbox from '@/components/common/Checkbox';
 import { faMessage } from '@fortawesome/free-regular-svg-icons';
 
 type SelectOption = { value: string; label: string };
+type CategoryOption = { value: PictureCategoryValue; label: string };
 
 type SubmissionFormInputs = {
   picture: number;
@@ -63,14 +66,14 @@ type SubmissionFormInputs = {
   flightNumber?: string;
   callsign: string;
   blockTime: string;
-  locationType: SelectOption;
+  subcategory: SelectOption;
   locationAirport: SelectOption | null;
   customLocation: string;
   description: string;
   addons: SelectOption[];
   screenerNotes: string;
   rejectionReason: string;
-  category: SelectOption | null;
+  category: CategoryOption | null;
   action: 'accept' | 'reject' | 'edit';
 };
 
@@ -98,6 +101,7 @@ export default function SubmissionPictureCard({
     control,
     reset,
     formState: { errors, isSubmitSuccessful, isSubmitting },
+    watch,
   } = useForm<SubmissionFormInputs>({ mode: 'onChange' });
 
   const queryClient = useQueryClient();
@@ -124,7 +128,7 @@ export default function SubmissionPictureCard({
       flightNumber: data.flightNumber,
       callsign: data.callsign,
       blockTime: data.blockTime || '0000',
-      locationType: data.locationType?.value,
+      subcategory: data.subcategory?.value,
       locationAirport: data.locationAirport?.value,
       customLocation: data.customLocation,
       description: data.description,
@@ -170,9 +174,11 @@ export default function SubmissionPictureCard({
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [showGrid, setShowGrid] = useState(false);
 
-  const locationType = useWatch({
+  const categoryValue = watch?.('category');
+
+  const subcategory = useWatch({
     control,
-    name: 'locationType',
+    name: 'subcategory',
   });
 
   const action = useWatch({
@@ -188,7 +194,7 @@ export default function SubmissionPictureCard({
         label: data.aircraftName,
       },
       aircraftReg: data.aircraftRegistration,
-      locationType: {
+      subcategory: {
         value: data.locationPrefix,
         label: convertLocationPrefix(data.locationPrefix),
       },
@@ -515,12 +521,12 @@ export default function SubmissionPictureCard({
                 <div
                   className={cn(
                     'flex flex-col sm:flex-row',
-                    locationType && 'gap-4',
+                    subcategory && 'gap-4',
                   )}
                 >
                   <div className="flex-1 min-w-0">
                     <Controller
-                      name="locationType"
+                      name="subcategory"
                       control={control}
                       rules={{
                         required: 'Location type is required',
@@ -529,10 +535,14 @@ export default function SubmissionPictureCard({
                         <ThemedReactSelect
                           label="Location type"
                           required
-                          id="locationType"
-                          options={locationTypes}
+                          id="subcategory"
+                          options={
+                            categoryValue
+                              ? getSubcategories(categoryValue.value)
+                              : []
+                          }
                           icon={faLocationDot}
-                          name="locationType"
+                          name="subcategory"
                           value={field.value}
                           onChange={async (option) => {
                             field.onChange(option);
@@ -543,7 +553,7 @@ export default function SubmissionPictureCard({
                             }, 0);
                           }}
                           placeholder="Cruising above"
-                          message={errors?.locationType?.message}
+                          message={errors?.subcategory?.message}
                         />
                       )}
                     />
@@ -551,7 +561,7 @@ export default function SubmissionPictureCard({
                   <div
                     className={cn(
                       'flex-1 min-w-0',
-                      locationType && locationType.value != 'cruise'
+                      subcategory && subcategory.value != 'cruise'
                         ? 'block'
                         : 'hidden',
                     )}
@@ -561,10 +571,10 @@ export default function SubmissionPictureCard({
                       control={control}
                       rules={{
                         validate: (value) => {
-                          const currentLocationType = getValues('locationType');
+                          const currentSubcategory = getValues('subcategory');
                           if (
-                            currentLocationType?.value &&
-                            currentLocationType.value !== 'cruise' &&
+                            currentSubcategory?.value &&
+                            currentSubcategory.value !== 'cruise' &&
                             !value
                           ) {
                             return 'Location airport is required';
@@ -593,7 +603,7 @@ export default function SubmissionPictureCard({
                   <div
                     className={cn(
                       'flex-1 min-w-0',
-                      locationType && locationType.value == 'cruise'
+                      subcategory && subcategory.value == 'cruise'
                         ? 'block'
                         : 'hidden',
                     )}
@@ -606,9 +616,9 @@ export default function SubmissionPictureCard({
                       id="CustomLocation"
                       {...register('customLocation', {
                         validate: (value) => {
-                          const currentLocationType = getValues('locationType');
+                          const currentSubcategory = getValues('subcategory');
                           if (
-                            currentLocationType?.value === 'cruise' &&
+                            currentSubcategory?.value === 'cruise' &&
                             !value
                           ) {
                             return 'Custom location is required';
@@ -620,7 +630,7 @@ export default function SubmissionPictureCard({
                       message={errors?.customLocation?.message}
                     />
                   </div>
-                  {!locationType && <div className="flex-1 min-w-0"></div>}
+                  {!subcategory && <div className="flex-1 min-w-0"></div>}
                 </div>
                 {fields.map((field, index) => (
                   <div className="flex gap-4" key={field.id}>
