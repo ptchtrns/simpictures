@@ -1,5 +1,8 @@
-import { getRatioInfo, RatioString } from '@simpictures/shared';
-import { convertLocationPrefix } from '@simpictures/shared';
+import {
+  getPictureTitle,
+  getRatioInfo,
+  RatioString,
+} from '@simpictures/shared';
 import { notFound, redirect } from 'next/navigation';
 import { validate as isValidUUID } from 'uuid';
 import { getSessionUser } from '@/services/auth/getSessionUser';
@@ -45,7 +48,16 @@ export async function generateMetadata({
             .width,
           height: getRatioInfo(pictureRes.aspectRatio as RatioString).sizes.full
             .height,
-          alt: `${convertLocationPrefix(pictureRes.locationPrefix)} ${pictureRes.locationAirportIcao ? pictureRes.locationAirportName + ' (' + pictureRes.locationAirportIcao + ')' : pictureRes.locationString}`,
+          title: getPictureTitle({
+            category: pictureRes.category,
+            subcategory: pictureRes.subcategory,
+            locationPrefix: pictureRes.locationPrefix,
+            aircraftName: pictureRes.aircraftName,
+            locationAirportIcao: pictureRes.locationAirportIcao,
+            locationString: pictureRes.locationString,
+            flightsimName: pictureRes.flightsimName,
+            username: pictureRes.userUsername,
+          }),
         },
       ],
       siteName: 'SimPictures',

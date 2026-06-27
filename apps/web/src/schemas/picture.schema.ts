@@ -173,22 +173,17 @@ export function locationAndDepartureRefine(
   ctx: z.RefinementCtx,
 ) {
   if (isLocationRequired(data.category as PictureCategoryValue)) {
-    if (data.subcategory === 'cruise') {
-      if (data.customLocation == null) {
-        ctx.addIssue({
-          code: 'custom',
-          message: 'Custom location is required',
-          path: ['customLocation'],
-        });
-      }
-    } else {
-      if (data.locationAirport == null) {
-        ctx.addIssue({
-          code: 'custom',
-          message: 'Location airport is required',
-          path: ['locationAirport'],
-        });
-      }
+    if (data.customLocation == null && data.locationAirport == null) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Custom location is required',
+        path: ['customLocation'],
+      });
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Location airport is required',
+        path: ['locationAirport'],
+      });
     }
   }
 

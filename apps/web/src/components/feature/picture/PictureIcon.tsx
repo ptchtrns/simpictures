@@ -3,10 +3,10 @@
 import PictureDisplay from './PictureDisplay';
 import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
 import Link from 'next/link';
-import { convertLocationPrefix } from '@simpictures/shared';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMedal } from '@fortawesome/free-solid-svg-icons';
 import { PictureListItem } from './PictureListProvider';
+import { getPictureTitle } from '@simpictures/shared';
 
 const PictureIcon = ({ data }: { data: PictureListItem }) => {
   const previewHash = data.previewHash;
@@ -25,7 +25,15 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
       <div className="overflow-hidden rounded-[11px]">
         <PictureDisplay
           image={data.image}
-          alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.username}`}
+          alt={getPictureTitle({
+            category: data.category,
+            subcategory: data.subcategory,
+            aircraftName: data.aircraftName,
+            locationAirportIcao: data.locationAirportIcao,
+            locationString: data.locationString,
+            flightsimName: data.flightsimName,
+            username: data.username,
+          })}
           aspectRatio={'16/9'}
           isProcessing={data.moderationStatus === 'processing'}
           cancelled={!!data.isCancelled}

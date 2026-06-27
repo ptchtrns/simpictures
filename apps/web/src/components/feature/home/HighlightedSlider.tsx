@@ -7,7 +7,6 @@ import {
 import Link from 'next/link';
 import PictureDisplay from '../picture/PictureDisplay';
 import { pgFullPicture } from '@/types/data/pgPicture';
-import { convertLocationPrefix } from '@simpictures/shared';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import Image from 'next/image';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
@@ -16,6 +15,7 @@ import { useSwipeable } from 'react-swipeable';
 import BlockElement from '@/components/common/BlockElement';
 import SkeletonElement from '@/components/common/SkeletonElement';
 import { usePictureList } from '../picture/PictureListProvider';
+import { getPictureTitle } from '@simpictures/shared';
 
 export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
   const [highlightedIndex, setHighlightedIndex] = useState(0);
@@ -208,7 +208,21 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                         image={highlightedPicture.image}
                         alt={
                           fullHighlightedPicture
-                            ? `${convertLocationPrefix(fullHighlightedPicture.locationPrefix)} ${fullHighlightedPicture.locationAirportIcao ? fullHighlightedPicture.locationAirportName + ' (' + fullHighlightedPicture.locationAirportIcao + ')' : fullHighlightedPicture.locationString}`
+                            ? getPictureTitle({
+                                category: fullHighlightedPicture.category,
+                                subcategory: fullHighlightedPicture.subcategory,
+                                locationPrefix:
+                                  fullHighlightedPicture.locationPrefix,
+                                aircraftName:
+                                  fullHighlightedPicture.aircraftName,
+                                locationAirportIcao:
+                                  fullHighlightedPicture.locationAirportIcao,
+                                locationString:
+                                  fullHighlightedPicture.locationString,
+                                flightsimName:
+                                  fullHighlightedPicture.flightsimName,
+                                username: fullHighlightedPicture.userUsername,
+                              })
                             : 'Loading'
                         }
                         aspectRatio={'16/9'}
@@ -226,9 +240,15 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                           />
                         ) : (
                           <span className="text-md block line-clamp-1">
-                            {convertLocationPrefix(
-                              fullHighlightedPicture.locationPrefix,
-                            )}
+                            {getPictureTitle({
+                              category: fullHighlightedPicture.category,
+                              subcategory: fullHighlightedPicture.subcategory,
+                              aircraftName: fullHighlightedPicture.aircraftName,
+                              locationAirportIcao:
+                                fullHighlightedPicture.locationAirportIcao,
+                              locationString:
+                                fullHighlightedPicture.locationString,
+                            })}
                             {fullHighlightedPicture.locationAirportIcao ? (
                               <>
                                 &nbsp;

@@ -1,6 +1,10 @@
 'use client';
 
 import { pgFullPicture } from '@/types/data/pgPicture';
+import type {
+  PictureCategoryValue,
+  PictureSubcategoryValue,
+} from '@simpictures/shared';
 import { useEffect, useRef, useState } from 'react';
 
 export type PictureListItem = {
@@ -15,6 +19,10 @@ export type PictureListItem = {
   pfpPreviewHash: string;
   pfp: string;
   createdAt: Date;
+  category: PictureCategoryValue | null;
+  subcategory: PictureSubcategoryValue | null;
+  aircraftName: string;
+  flightsimName: string;
   aircraftRegistration: string;
   aircraftCode: string;
   locationPrefix: string;

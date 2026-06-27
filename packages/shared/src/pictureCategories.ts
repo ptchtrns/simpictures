@@ -114,3 +114,74 @@ export function getSubcategories(category: PictureCategoryValue) {
     pictureCategories.find((cat) => cat.value === category)?.subcategories ?? []
   );
 }
+
+export function getSubcategoryLabel(
+  category: PictureCategoryValue,
+  subcategory: PictureSubcategoryValue,
+): string {
+  const cat = pictureCategories.find((c) => c.value === category);
+  return (
+    cat?.subcategories.find((s) => s.value === subcategory)?.label ??
+    subcategory
+  );
+}
+
+export function findSubcategoryLabel(value: string): string {
+  for (const cat of pictureCategories) {
+    const sub = cat.subcategories.find((s) => s.value === value);
+    if (sub) return sub.label;
+  }
+  return value;
+}
+
+export function getPictureTitle({
+  category,
+  subcategory,
+  locationPrefix,
+  aircraftName,
+  locationAirportIcao,
+  locationString,
+  flightsimName,
+  username,
+}: {
+  category?: PictureCategoryValue | null;
+  subcategory?: PictureSubcategoryValue | null;
+  locationPrefix?: string | null;
+  aircraftName?: string | null;
+  locationAirportIcao?: string | null;
+  locationString?: string | null;
+  flightsimName?: string | null;
+  username?: string | null;
+}): string {
+  const label =
+    category && subcategory
+      ? getSubcategoryLabel(category, subcategory)
+      : locationPrefix
+        ? findSubcategoryLabel(locationPrefix)
+        : '';
+
+  const parts: string[] = label ? [label] : [];
+
+  if (category && !isLocationRequired(category) && aircraftName) {
+    parts.push(aircraftName);
+  }
+
+  const base = parts.join(', ');
+
+  let title: string;
+  if (locationAirportIcao) {
+    title = base
+      ? `${base} at ${locationAirportIcao}`
+      : `at ${locationAirportIcao}`;
+  } else if (locationString) {
+    title = base ? `${base}, ${locationString}` : locationString;
+  } else {
+    title = base;
+  }
+
+  if (flightsimName && username) {
+    title += ` - ${flightsimName} screenshot by ${username}`;
+  }
+
+  return title;
+}

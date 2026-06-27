@@ -1,3 +1,8 @@
+import type {
+  PictureCategoryValue,
+  PictureSubcategoryValue,
+} from '@simpictures/shared';
+
 export interface pgFullPicture {
   id: number;
   createdAt: Date;
@@ -17,7 +22,9 @@ export interface pgFullPicture {
   airlineCallsign: string;
   airlineIcao: string;
   airlineIata: string;
-  locationPrefix: string;
+  category: PictureCategoryValue | null;
+  subcategory: PictureSubcategoryValue | null;
+  locationPrefix: string | null;
   locationString: string | null;
   locationAirportId: number | null;
   locationAirportIcao: string | null;
@@ -59,7 +66,6 @@ export interface pgFullPicture {
   moderatorPfpPreviewHash: string | null;
   moderatorPfpStorageVersion: 1 | 2;
   discordQueueThreadUrl: string | null;
-  category: string | null;
   notes: string | undefined;
   userSharing: string | undefined;
   accentColor: string;

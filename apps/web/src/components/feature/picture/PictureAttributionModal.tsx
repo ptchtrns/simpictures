@@ -1,7 +1,6 @@
 import { pgFullPicture } from '@/types/data/pgPicture';
 import { Button } from '@/components/common/Button';
 import Modal from '@/components/common/Modal';
-import { convertLocationPrefix } from '@simpictures/shared';
 import { Dispatch, SetStateAction, useContext } from 'react';
 import PictureDisplay from './PictureDisplay';
 import ShareLinkComponent from '@/components/common/ShareLinkComponent';
@@ -13,6 +12,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ModalContext } from '@/components/layout/ModalWrapper';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
+import { getPictureTitle } from '@simpictures/shared';
 
 const PictureAttributionModal = ({
   isOpen,
@@ -35,7 +35,16 @@ const PictureAttributionModal = ({
       <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
         <PictureDisplay
           image={data.image}
-          alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.userUsername}`}
+          alt={getPictureTitle({
+            category: data.category,
+            subcategory: data.subcategory,
+            locationPrefix: data.locationPrefix,
+            aircraftName: data.aircraftName,
+            locationAirportIcao: data.locationAirportIcao,
+            locationString: data.locationString,
+            flightsimName: data.flightsimName,
+            username: data.userUsername,
+          })}
           storageVersion={data.storageVersion}
           size="full"
           aspectRatio={data.aspectRatio}

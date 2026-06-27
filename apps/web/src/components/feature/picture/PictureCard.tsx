@@ -29,7 +29,12 @@ import {
   StyledDropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
 
-import { convertLocationPrefix } from '@simpictures/shared';
+import {
+  getPictureTitle,
+  getSubcategoryLabel,
+  findSubcategoryLabel,
+  isLocationRequired,
+} from '@simpictures/shared';
 import convertZuluToFullTime from '@/lib/utils/convertMinutesToReadableTime';
 import { pgFullPicture } from '@/types/data/pgPicture';
 import { displayDate } from '@/lib/utils/displayDate';
@@ -161,7 +166,16 @@ export default function PictureCard({
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
         image={data.image}
-        alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.userUsername}`}
+        alt={getPictureTitle({
+          category: data.category,
+          subcategory: data.subcategory,
+          locationPrefix: data.locationPrefix,
+          aircraftName: data.aircraftName,
+          locationAirportIcao: data.locationAirportIcao,
+          locationString: data.locationString,
+          flightsimName: data.flightsimName,
+          username: data.userUsername,
+        })}
         aspectRatio={data.aspectRatio}
         previewHash={data.previewHash}
         storageVersion={data.storageVersion}
@@ -175,7 +189,13 @@ export default function PictureCard({
       >
         <PictureDisplay
           image={data.image}
-          alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.userUsername}`}
+          alt={getPictureTitle({
+            category: data.category,
+            subcategory: data.subcategory,
+            aircraftName: data.aircraftName,
+            locationAirportIcao: data.locationAirportIcao,
+            locationString: data.locationString,
+          })}
           aspectRatio={data.aspectRatio}
           isProcessing={data.moderationStatus === 'processing'}
           cancelled={cancelled}
@@ -187,161 +207,159 @@ export default function PictureCard({
           showHeart={showHeart}
         />
         <div className="px-6 my-4">
-          <div className="relative">
-            <div className="flex flex-col sm:flex-row">
-              <div className="grow">
-                <Link
-                  href={`/member/${data.userUsername}`}
-                  className="inline-flex flex-row group items-center w-fit-con"
-                >
-                  <div className="mr-3">
-                    <div className="relative w-10 h-10 rounded-full">
-                      <Image
-                        {...generatePfpWithPreview(
-                          data.userPfp,
-                          data.userPfpPreviewHash,
-                          data.userPfpStorageVersion,
-                          'small',
-                        )}
-                        fill
-                        alt={`${data.userUsername}'s profile picture`}
-                        quality={100}
-                        className="rounded-full"
+          <div className="relative flex flex-col sm:flex-row">
+            <div className="grow">
+              <Link
+                href={`/member/${data.userUsername}`}
+                className="inline-flex flex-row group items-center w-fit-con"
+              >
+                <div className="mr-3">
+                  <div className="relative w-10 h-10 rounded-full">
+                    <Image
+                      {...generatePfpWithPreview(
+                        data.userPfp,
+                        data.userPfpPreviewHash,
+                        data.userPfpStorageVersion,
+                        'small',
+                      )}
+                      fill
+                      alt={`${data.userUsername}'s profile picture`}
+                      quality={100}
+                      className="rounded-full"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <span className="font-bold block whitespace-nowrap">
+                    {data.userUsername}
+                  </span>
+                  <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
+                    {displayDate(new Date(data.createdAt))}
+                  </span>
+                </div>
+              </Link>
+            </div>
+            <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
+              {data.isPublished ? (
+                <>
+                  {user ? (
+                    <div className="flex items-center cursor-pointer gap-1">
+                      <RoundedButton
+                        icon={!isLiked ? regularFaHeart : faHeart}
+                        className={`${isLiked ? 'text-sp-red-400!' : 'hover:text-sp-red-400!'}`}
+                        aria-label={isLiked ? 'Unlike' : 'Like'}
+                        onClick={handleLikeClick}
                       />
-                    </div>
-                  </div>
-                  <div>
-                    <span className="font-bold block whitespace-nowrap">
-                      {data.userUsername}
-                    </span>
-                    <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
-                      {displayDate(new Date(data.createdAt))}
-                    </span>
-                  </div>
-                </Link>
-              </div>
-              <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
-                {data.isPublished ? (
-                  <>
-                    {user ? (
-                      <div className="flex items-center cursor-pointer gap-1">
-                        <RoundedButton
-                          icon={!isLiked ? regularFaHeart : faHeart}
-                          className={`${isLiked ? 'text-sp-red-400!' : 'hover:text-sp-red-400!'}`}
-                          aria-label={isLiked ? 'Unlike' : 'Like'}
-                          onClick={handleLikeClick}
-                        />
-                        <button
-                          type="button"
-                          className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring-3 cursor-pointer bg-transparent border-none p-0"
-                          onClick={() => setLikesModal(true)}
-                        >
-                          {likesNumber} Likes
-                        </button>
-                      </div>
-                    ) : (
-                      <Link
-                        href="/auth/"
-                        className="flex items-center cursor-pointer group gap-1"
+                      <button
+                        type="button"
+                        className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring-3 cursor-pointer bg-transparent border-none p-0"
+                        onClick={() => setLikesModal(true)}
                       >
-                        <RoundedButtonDiv icon={regularFaHeart} />
-                        <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none">
-                          {likesNumber} Likes
-                        </span>
-                      </Link>
-                    )}
-                    <div
+                        {likesNumber} Likes
+                      </button>
+                    </div>
+                  ) : (
+                    <Link
+                      href="/auth/"
                       className="flex items-center cursor-pointer group gap-1"
-                      onClick={() => {
-                        setAttributionModal(true);
-                      }}
                     >
-                      <RoundedButton icon={faShare} aria-label="Share" />
-                      <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                        Share
+                      <RoundedButtonDiv icon={regularFaHeart} />
+                      <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none">
+                        {likesNumber} Likes
                       </span>
-                    </div>
-                  </>
-                ) : (
-                  !cancelled && (
-                    <div
-                      className="flex items-center cursor-pointer group gap-1 shrink-0"
-                      onClick={() =>
-                        fetch(`/api/v1/pictures/${data.id}/cancel`, {
-                          method: 'DELETE',
-                        }).then(() => {
-                          setCancelled(true);
-                          pictureListCtx?.cancelPicture(data.previewUuid);
-                        })
-                      }
-                    >
-                      <RoundedButton
-                        icon={faXmark}
-                        aria-label="Cancel submission"
-                      />
-                      <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                        Cancel
-                      </span>
-                    </div>
-                  )
-                )}
-                {!cancelled && (
-                  <div className="text-center flex relative">
-                    <div
-                      className="flex items-center cursor-pointer group gap-1"
-                      onClick={() =>
-                        setDropDownMenu((dropDownMenu) => !dropDownMenu)
-                      }
-                      ref={menuButtonRef}
-                    >
-                      <RoundedButton
-                        icon={faEllipsis}
-                        aria-label="More options"
-                        aria-haspopup="menu"
-                        aria-expanded={dropDownMenu}
-                      />
-                      <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm ">
-                        More
-                      </span>
-                    </div>
-                    <StyledDropwdownMenu
+                    </Link>
+                  )}
+                  <div
+                    className="flex items-center cursor-pointer group gap-1"
+                    onClick={() => {
+                      setAttributionModal(true);
+                    }}
+                  >
+                    <RoundedButton icon={faShare} aria-label="Share" />
+                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                      Share
+                    </span>
+                  </div>
+                </>
+              ) : (
+                !cancelled && (
+                  <div
+                    className="flex items-center cursor-pointer group gap-1 shrink-0"
+                    onClick={() =>
+                      fetch(`/api/v1/pictures/${data.id}/cancel`, {
+                        method: 'DELETE',
+                      }).then(() => {
+                        setCancelled(true);
+                        pictureListCtx?.cancelPicture(data.previewUuid);
+                      })
+                    }
+                  >
+                    <RoundedButton
+                      icon={faXmark}
+                      aria-label="Cancel submission"
+                    />
+                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                      Cancel
+                    </span>
+                  </div>
+                )
+              )}
+              {!cancelled && (
+                <div className="text-center flex relative">
+                  <div
+                    className="flex items-center cursor-pointer group gap-1"
+                    onClick={() =>
+                      setDropDownMenu((dropDownMenu) => !dropDownMenu)
+                    }
+                    ref={menuButtonRef}
+                  >
+                    <RoundedButton
+                      icon={faEllipsis}
+                      aria-label="More options"
+                      aria-haspopup="menu"
+                      aria-expanded={dropDownMenu}
+                    />
+                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm ">
+                      More
+                    </span>
+                  </div>
+                  <StyledDropwdownMenu
+                    showMenu={dropDownMenu}
+                    setShowMenu={setDropDownMenu}
+                    ref={menuRef}
+                  >
+                    {data.isPublished &&
+                      user?.status === 'moderator' &&
+                      !isHighlighted && (
+                        <>
+                          <StyledDropdownMenuButtonOption
+                            showMenu={dropDownMenu}
+                            setShowMenu={setDropDownMenu}
+                            icon={faStar}
+                            text="Submit highlight"
+                            onClick={() => setSubmitHighlightModal(true)}
+                          />
+                          <StyledDropdownMenuButtonOption
+                            showMenu={dropDownMenu}
+                            setShowMenu={setDropDownMenu}
+                            icon={faMedal}
+                            text="Highlight"
+                            onClick={() => setHighlightModal(true)} // Open the confirmation modal
+                          />
+                        </>
+                      )}
+                    <StyledDropdownMenuButtonOption
                       showMenu={dropDownMenu}
                       setShowMenu={setDropDownMenu}
-                      ref={menuRef}
-                    >
-                      {data.isPublished &&
-                        user?.status === 'moderator' &&
-                        !isHighlighted && (
-                          <>
-                            <StyledDropdownMenuButtonOption
-                              showMenu={dropDownMenu}
-                              setShowMenu={setDropDownMenu}
-                              icon={faStar}
-                              text="Submit highlight"
-                              onClick={() => setSubmitHighlightModal(true)}
-                            />
-                            <StyledDropdownMenuButtonOption
-                              showMenu={dropDownMenu}
-                              setShowMenu={setDropDownMenu}
-                              icon={faMedal}
-                              text="Highlight"
-                              onClick={() => setHighlightModal(true)} // Open the confirmation modal
-                            />
-                          </>
-                        )}
-                      <StyledDropdownMenuButtonOption
-                        showMenu={dropDownMenu}
-                        setShowMenu={setDropDownMenu}
-                        icon={faCopy}
-                        text="Copy ID"
-                        onClick={() => {
-                          navigator.clipboard.writeText(data.id.toString());
-                        }}
-                      />
-                    </StyledDropwdownMenu>
-                  </div>
-                )}
-              </div>
+                      icon={faCopy}
+                      text="Copy ID"
+                      onClick={() => {
+                        navigator.clipboard.writeText(data.id.toString());
+                      }}
+                    />
+                  </StyledDropwdownMenu>
+                </div>
+              )}
             </div>
           </div>
           {cancelled ? (
@@ -366,16 +384,18 @@ export default function PictureCard({
                     className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
                     style={{ display: 'inline-flex', width: '100%' }}
                   >
-                    <span className="">
-                      {convertLocationPrefix(data.locationPrefix)}
+                    <span>
+                      {data.category && data.subcategory
+                        ? getSubcategoryLabel(data.category, data.subcategory)
+                        : findSubcategoryLabel(data.locationPrefix ?? '')}
+                      {data.category &&
+                        !isLocationRequired(data.category) &&
+                        data.aircraftName && <>, {data.aircraftName} </>}
                       {data.locationAirportIcao ? (
-                        <>
-                          &nbsp;
-                          <span>{data.locationAirportIcao}</span>
-                        </>
-                      ) : (
-                        <span>&nbsp;{data.locationString}</span>
-                      )}
+                        <> at {data.locationAirportIcao}</>
+                      ) : data.locationString ? (
+                        <>, {data.locationString}</>
+                      ) : null}
                     </span>
                   </div>
                   <div className="mt-1">
@@ -440,24 +460,31 @@ export default function PictureCard({
                       )}
                     </BlockElement>
                   )}
-                  <BlockElement
-                    bgVariant="alternative"
-                    className="p-4 flex flex-col justify-evenly overflow-hidden"
-                  >
-                    {data.aircraftRegistration && (
-                      <>
-                        <span className="text-xl font-bold block">
-                          {data.aircraftRegistration}
-                        </span>{' '}
-                      </>
-                    )}
-                    <span className="text-xl font-bold block">
-                      {data.aircraftName}
-                    </span>
-                    <span className="block text-sp-gray-500 dark:text-sp-gray-400">
-                      for {data.flightsimName}
-                    </span>
-                  </BlockElement>
+                  {data.aircraftRegistration ? (
+                    <BlockElement
+                      bgVariant="alternative"
+                      className="p-4 flex flex-col justify-evenly overflow-hidden"
+                    >
+                      <span className="text-xl font-bold block">
+                        {data.aircraftRegistration}
+                      </span>
+                      <span className="text-xl font-bold block">
+                        {data.aircraftName}
+                      </span>
+                      <span className="block text-sp-gray-500 dark:text-sp-gray-400">
+                        for {data.flightsimName}
+                      </span>
+                    </BlockElement>
+                  ) : (
+                    <BlockElement
+                      bgVariant="alternative"
+                      className="p-4 flex flex-col justify-evenly overflow-hidden"
+                    >
+                      <span className="text-xl font-bold block">
+                        {data.flightsimName}
+                      </span>
+                    </BlockElement>
+                  )}
                   <BlockElement
                     bgVariant="alternative"
                     className="p-4 flex flex-col justify-evenly overflow-hidden"

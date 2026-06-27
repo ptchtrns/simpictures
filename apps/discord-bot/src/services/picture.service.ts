@@ -1,9 +1,5 @@
 import { db } from '../db/database';
-import {
-  convertLocationPrefix,
-  generatePfpUrl,
-  generatePictureUrl,
-} from '@simpictures/shared';
+import { generatePfpUrl, generatePictureUrl } from '@simpictures/shared';
 import { config } from '../config';
 
 interface PictureRow {
@@ -77,7 +73,7 @@ export async function getPictureDetails(
   if (!row?.image) return null;
 
   const locationPart = row.airport_code ?? row.location_string ?? '';
-  const prefix = convertLocationPrefix(row.location_prefix);
+  const prefix = row.location_prefix;
 
   return {
     pictureId: row.id,

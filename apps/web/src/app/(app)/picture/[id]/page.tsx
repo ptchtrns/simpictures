@@ -1,6 +1,9 @@
-import { getRatioInfo, RatioString } from '@simpictures/shared';
+import {
+  getPictureTitle,
+  getRatioInfo,
+  RatioString,
+} from '@simpictures/shared';
 import { pgFullPicture } from '@/types/data/pgPicture';
-import { convertLocationPrefix } from '@simpictures/shared';
 import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
 import { notFound } from 'next/navigation';
 import PictureCard from '@/components/feature/picture/PictureCard';
@@ -39,12 +42,27 @@ export async function generateMetadata({
   if (picture.aircraftRegistration) keywords.push(picture.aircraftRegistration);
   picture.addons.forEach((addon) => keywords.push(addon.name));
   return {
-    title: `${picture.aircraftRegistration || picture.aircraftCode} ${convertLocationPrefix(picture.locationPrefix)} ${picture.locationAirportIcao ?? picture.locationString}`,
+    title: getPictureTitle({
+      category: picture.category,
+      subcategory: picture.subcategory,
+      locationPrefix: picture.locationPrefix,
+      aircraftName: picture.aircraftName,
+      locationAirportIcao: picture.locationAirportIcao,
+      locationString: picture.locationString,
+      flightsimName: picture.flightsimName,
+      username: picture.userUsername,
+    }),
     author: picture.userUsername,
     description: picture.description,
     keywords: keywords,
     openGraph: {
-      title: `${convertLocationPrefix(picture.locationPrefix)} ${picture.locationAirportIcao ? picture.locationAirportName + ' (' + picture.locationAirportIcao + ')' : picture.locationString}`,
+      title: getPictureTitle({
+        category: picture.category,
+        subcategory: picture.subcategory,
+        aircraftName: picture.aircraftName,
+        locationAirportIcao: picture.locationAirportIcao,
+        locationString: picture.locationString,
+      }),
       description: picture.description,
       url: 'https://simpictures.com/picture/' + picture.id, // Replace with the actual URL
       images: [
@@ -55,7 +73,13 @@ export async function generateMetadata({
             .width,
           height: getRatioInfo(picture.aspectRatio as RatioString).sizes.full
             .height,
-          alt: `${convertLocationPrefix(picture.locationPrefix)} ${picture.locationAirportIcao ? picture.locationAirportName + ' (' + picture.locationAirportIcao + ')' : picture.locationString}`,
+          title: getPictureTitle({
+            category: picture.category,
+            subcategory: picture.subcategory,
+            aircraftName: picture.aircraftName,
+            locationAirportIcao: picture.locationAirportIcao,
+            locationString: picture.locationString,
+          }),
         },
       ],
       siteName: 'SimPictures',

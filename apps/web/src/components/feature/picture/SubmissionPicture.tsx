@@ -24,9 +24,10 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 
 import {
-  convertLocationPrefix,
+  getPictureTitle,
   getSubcategories,
-  locationTypes,
+  getSubcategoryLabel,
+  findSubcategoryLabel,
   pictureCategories,
   PictureCategoryValue,
 } from '@simpictures/shared';
@@ -44,7 +45,6 @@ import FormMessage from '@/components/common/FormMessage';
 import PictureFullscreen from './PictureFullscreen';
 import BlockElement from '@/components/common/BlockElement';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { cn } from '@/lib/utils/cn';
 import FormGroup from '@/components/common/FormGroup';
 import { pgFullPicture } from '@/types/data/pgPicture';
 import PictureAttributionModal from './PictureAttributionModal';
@@ -177,11 +177,6 @@ export default function SubmissionPictureCard({
 
   const categoryValue = watch?.('category');
 
-  const subcategory = useWatch({
-    control,
-    name: 'subcategory',
-  });
-
   const locationType = useWatch({
     control,
     name: 'locationType',
@@ -200,10 +195,15 @@ export default function SubmissionPictureCard({
         label: data.aircraftName,
       },
       aircraftReg: data.aircraftRegistration,
-      subcategory: {
-        value: data.locationPrefix,
-        label: convertLocationPrefix(data.locationPrefix),
-      },
+      subcategory: data.subcategory
+        ? {
+            value: data.subcategory,
+            label:
+              data.category && data.subcategory
+                ? getSubcategoryLabel(data.category, data.subcategory)
+                : findSubcategoryLabel(data.locationPrefix ?? ''),
+          }
+        : undefined,
       locationAirport: data.locationAirportId
         ? {
             value: data.locationAirportId.toString(),
@@ -317,7 +317,16 @@ export default function SubmissionPictureCard({
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
         image={data.image}
-        alt={`${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ? data.locationAirportName + ' (' + data.locationAirportIcao + ')' : data.locationString}`}
+        alt={getPictureTitle({
+          category: data.category,
+          subcategory: data.subcategory,
+          locationPrefix: data.locationPrefix,
+          aircraftName: data.aircraftName,
+          locationAirportIcao: data.locationAirportIcao,
+          locationString: data.locationString,
+          flightsimName: data.flightsimName,
+          username: data.userUsername,
+        })}
         aspectRatio={data.aspectRatio}
         previewHash={data.previewHash}
         noRounded
@@ -327,7 +336,13 @@ export default function SubmissionPictureCard({
         <form onSubmit={handleSubmit(onSubmit)}>
           <PictureDisplay
             image={data.image}
-            alt={`${data.aircraftRegistration || data.aircraftCode} ${convertLocationPrefix(data.locationPrefix)} ${data.locationAirportIcao ?? data.locationString}, screenshot by ${data.userUsername}`}
+            alt={getPictureTitle({
+              category: data.category,
+              subcategory: data.subcategory,
+              aircraftName: data.aircraftName,
+              locationAirportIcao: data.locationAirportIcao,
+              locationString: data.locationString,
+            })}
             aspectRatio={data.aspectRatio}
             isProcessing={false}
             storageVersion={data.storageVersion}
