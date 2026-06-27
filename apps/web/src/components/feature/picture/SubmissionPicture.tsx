@@ -30,6 +30,8 @@ import {
   findSubcategoryLabel,
   pictureCategories,
   PictureCategoryValue,
+  isLocationRequired,
+  isAircraftRequired,
 } from '@simpictures/shared';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
 import Input from '@/components/common/Input';
@@ -66,7 +68,7 @@ type SubmissionFormInputs = {
   flightNumber?: string;
   callsign: string;
   blockTime: string;
-  subcategory: SelectOption;
+  subcategory: SelectOption | null;
   locationType: string;
   locationAirport: SelectOption | null;
   customLocation: string;
@@ -99,6 +101,7 @@ export default function SubmissionPictureCard({
     setError,
     getValues,
     clearErrors,
+    setValue,
     control,
     reset,
     formState: { errors, isSubmitSuccessful, isSubmitting },
@@ -176,6 +179,14 @@ export default function SubmissionPictureCard({
   const [showGrid, setShowGrid] = useState(false);
 
   const categoryValue = watch?.('category');
+
+  const locationRequired =
+    categoryValue &&
+    isLocationRequired(categoryValue.value as PictureCategoryValue);
+
+  const aircraftRequired =
+    categoryValue &&
+    isAircraftRequired(categoryValue.value as PictureCategoryValue);
 
   const locationType = useWatch({
     control,
@@ -466,7 +477,19 @@ export default function SubmissionPictureCard({
                           icon={faTag}
                           name="category"
                           value={field.value}
-                          onChange={(option) => field.onChange(option)}
+                          onChange={(option) => {
+                            field.onChange(option);
+                            setValue('subcategory', null);
+                            if (option.value == 'airport') {
+                              setValue('locationType', 'airport');
+                            }
+                            setTimeout(() => {
+                              trigger('aircraft');
+                              trigger('aircraftReg');
+                              trigger('locationAirport');
+                              trigger('customLocation');
+                            }, 0);
+                          }}
                           placeholder="Aircraft"
                           message={errors?.category?.message}
                         />
@@ -511,7 +534,7 @@ export default function SubmissionPictureCard({
                   <div className="flex-1 min-w-0">
                     <Select
                       label="Location type"
-                      required
+                      required={!!locationRequired}
                       {...register('locationType', {
                         onChange: () => {
                           setTimeout(() => {
@@ -537,8 +560,9 @@ export default function SubmissionPictureCard({
                         rules={{
                           validate: (value) => {
                             if (
-                              getValues('locationType') == 'airport' &&
-                              !value
+                              locationRequired &&
+                              !value?.value &&
+                              getValues('locationType') == 'airport'
                             ) {
                               return 'Location airport is required';
                             }
@@ -548,7 +572,10 @@ export default function SubmissionPictureCard({
                         render={({ field }) => (
                           <ThemedReactAsyncSelect
                             label="Location ICAO"
-                            required
+                            required={
+                              !!locationRequired && locationType == 'airport'
+                            }
+                            isClearable={!locationRequired}
                             id="locationAirportselect"
                             cacheOptions
                             loadOptions={loadAirportOptions}
@@ -577,15 +604,18 @@ export default function SubmissionPictureCard({
                         {...register('customLocation', {
                           validate: (value) => {
                             if (
-                              getValues('locationType') != 'airport' &&
-                              !value
+                              locationRequired &&
+                              !value &&
+                              getValues('locationType') == 'custom'
                             ) {
-                              return 'Custom location is required';
+                              return 'Location is required';
                             }
                             return true;
                           },
                         })}
-                        required
+                        required={
+                          !!locationRequired && locationType == 'custom'
+                        }
                         maxLength={100}
                         message={errors?.customLocation?.message}
                       />
@@ -598,12 +628,18 @@ export default function SubmissionPictureCard({
                       name="aircraft"
                       control={control}
                       rules={{
-                        required: 'Aircraft is required',
+                        validate: (value) => {
+                          if (aircraftRequired && !value?.value) {
+                            return 'Aircraft is required';
+                          }
+                          return true;
+                        },
                       }}
                       render={({ field }) => (
                         <ThemedReactAsyncSelect
                           label="Aircraft"
-                          required
+                          required={!!aircraftRequired}
+                          isClearable={!aircraftRequired}
                           id="aircraftSelect"
                           cacheOptions
                           loadOptions={loadAircraftOptions}
