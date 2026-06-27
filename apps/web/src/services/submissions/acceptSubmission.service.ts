@@ -12,6 +12,7 @@ import type SessionUser from '@/types/SessionUser';
 import {
   selectPictureById,
   updatePictureAccepted,
+  insertPictureScreening,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -54,6 +55,14 @@ export default async function acceptSubmission(
     departure && arrival
       ? await getDistanceBetweenAirports(departure, arrival)
       : 0;
+
+  await insertPictureScreening(
+    picture,
+    user.id,
+    'accept',
+    [],
+    screenerNotes ?? '',
+  );
 
   await updatePictureAccepted(picture, {
     moderationResponsible: user.id,

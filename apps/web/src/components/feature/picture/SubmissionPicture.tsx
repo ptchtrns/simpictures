@@ -32,6 +32,7 @@ import {
   PictureCategoryValue,
   isLocationRequired,
   isAircraftRequired,
+  rejectionReasonGroups,
 } from '@simpictures/shared';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
 import Input from '@/components/common/Input';
@@ -963,120 +964,42 @@ export default function SubmissionPictureCard({
                 <Activity mode={action !== 'reject' ? 'hidden' : 'visible'}>
                   <div className="grid grid-cols-2 gap-x-4 py-2">
                     <div className="flex flex-col gap-1">
-                      <p className="text-sp-gray-400 mb-1">General</p>
-                      <StyledCheckbox id="rr-not-fs-screenshot">
-                        Not a flight simulator screenshot
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-duplicate">
-                        Duplicate
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-suspected-unoriginal">
-                        Suspected unoriginal content
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-inaccurate-metadata">
-                        Inaccurate metadata
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-intentionally-bad">
-                        Intentionally bad
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-pirated-content">
-                        Pirated content
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-ui-overlay">
-                        UI/overlay/watermark
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-livery-not-real">
-                        Livery/registration doesn&apos;t exist in real life
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-airline-wrong-aircraft">
-                        Airline doesn&apos;t operate this aircraft type
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-route-unrealistic">
-                        Route unrealistic for airline/aircraft
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-unsafe-operation">
-                        Aircraft not operated safely or within limits
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-unrealistic-config">
-                        Unrealistic aircraft configuration
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-overprocessed">
-                        Overprocessed, manipulated, AI generated or enhanced
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-community-guidelines">
-                        Community guidelines violation
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-sensitive-region">
-                        Sensitive region
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-wrong-category">
-                        Wrong category
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-no-category">
-                        No applicable category
-                      </StyledCheckbox>
-                      <StyledCheckbox id="rr-addon-not-supported">
-                        Aircraft/addon not supported
-                      </StyledCheckbox>
+                      {rejectionReasonGroups
+                        .filter((g) => g.column === 'left')
+                        .map((group) => (
+                          <div key={group.id} className="flex flex-col gap-1">
+                            <p className="text-sp-gray-400 mb-1">
+                              {group.label}
+                            </p>
+                            {group.reasons.map((reason) => (
+                              <StyledCheckbox
+                                key={`rr-${reason.id}`}
+                                id={`rr-${reason.id}`}
+                              >
+                                {reason.label}
+                              </StyledCheckbox>
+                            ))}
+                          </div>
+                        ))}
                     </div>
                     <div className="flex flex-col gap-4">
-                      <div className="flex flex-col gap-1">
-                        <p className="text-sp-gray-400 mb-1">Framing</p>
-                        <StyledCheckbox id="rr-bad-composition">
-                          Bad composition or centering
-                        </StyledCheckbox>
-                        <StyledCheckbox id="rr-cut-off">Cut off</StyledCheckbox>
-                        <StyledCheckbox id="rr-too-far">Too far</StyledCheckbox>
-                        <StyledCheckbox id="rr-fov-too-wide">
-                          FOV too wide
-                        </StyledCheckbox>
-                        <StyledCheckbox id="rr-bad-leveling">
-                          Bad leveling
-                        </StyledCheckbox>
-                        <StyledCheckbox id="rr-obstruction">
-                          Obstruction
-                        </StyledCheckbox>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <p className="text-sp-gray-400 mb-1">Sharpness</p>
-                        <StyledCheckbox id="rr-blurry-soft">
-                          Blurry/soft
-                        </StyledCheckbox>
-                        <StyledCheckbox id="rr-oversharpened">
-                          Oversharpened
-                        </StyledCheckbox>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <p className="text-sp-gray-400 mb-1">Lighting</p>
-                        <StyledCheckbox id="rr-backlit">Backlit</StyledCheckbox>
-                        <StyledCheckbox id="rr-bad-lighting">
-                          Bad lighting
-                        </StyledCheckbox>
-                        <StyledCheckbox id="rr-too-bright">
-                          Too bright/overexposed
-                        </StyledCheckbox>
-                        <StyledCheckbox id="rr-too-dark">
-                          Too dark/underexposed
-                        </StyledCheckbox>
-                        <StyledCheckbox id="rr-bad-contrast">
-                          Bad contrast
-                        </StyledCheckbox>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <p className="text-sp-gray-400 mb-1">Quality</p>
-                        <StyledCheckbox id="rr-bad-quality">
-                          Bad quality
-                        </StyledCheckbox>
-                        <StyledCheckbox id="rr-bad-watermark">
-                          Bad watermark setting
-                        </StyledCheckbox>
-                        <StyledCheckbox id="rr-low-graphics">
-                          Low graphics settings
-                        </StyledCheckbox>
-                        <StyledCheckbox id="rr-low-quality-scenery">
-                          Low quality scenery
-                        </StyledCheckbox>
-                      </div>
+                      {rejectionReasonGroups
+                        .filter((g) => g.column === 'right')
+                        .map((group) => (
+                          <div key={group.id} className="flex flex-col gap-1">
+                            <p className="text-sp-gray-400 mb-1">
+                              {group.label}
+                            </p>
+                            {group.reasons.map((reason) => (
+                              <StyledCheckbox
+                                key={`rr-${reason.id}`}
+                                id={`rr-${reason.id}`}
+                              >
+                                {reason.label}
+                              </StyledCheckbox>
+                            ))}
+                          </div>
+                        ))}
                     </div>
                   </div>
                 </Activity>

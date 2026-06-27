@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const [error] = await editSubmission(validation.data);
+    const [error] = await editSubmission(validation.data, user);
     if (error) {
       switch (error.reason) {
         case 'PictureNotFound':

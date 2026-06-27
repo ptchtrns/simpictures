@@ -2,14 +2,19 @@ import 'server-only';
 
 import { ok, err } from '@/lib/utils/result';
 import type { EditSubmissionPayload } from '@/schemas/picture.schema';
+import type SessionUser from '@/types/SessionUser';
 import {
   selectPictureById,
   updatePictureEditSubmission,
   deleteAddonPictureRelations,
   insertAddonPictureId,
+  insertPictureScreening,
 } from '@/db/queries/pictures';
 
-export default async function editSubmission(payload: EditSubmissionPayload) {
+export default async function editSubmission(
+  payload: EditSubmissionPayload,
+  user: SessionUser,
+) {
   const {
     picture,
     aircraft,
@@ -30,6 +35,14 @@ export default async function editSubmission(payload: EditSubmissionPayload) {
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
+
+  await insertPictureScreening(
+    picture,
+    user.id,
+    'edit',
+    [],
+    screenerNotes ?? '',
+  );
 
   await updatePictureEditSubmission(picture, {
     description: description ?? '',

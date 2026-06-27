@@ -11,6 +11,7 @@ import type SessionUser from '@/types/SessionUser';
 import {
   selectPictureById,
   updatePictureRejected,
+  insertPictureScreening,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -21,7 +22,7 @@ export default async function rejectSubmission(
   const [configError, config] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
-  const { picture, rejectionReason } = payload;
+  const { picture, rejectionReason, screenerNotes } = payload;
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
@@ -32,6 +33,14 @@ export default async function rejectSubmission(
     return err({ reason: 'DecisionAlreadyTaken' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
+
+  await insertPictureScreening(
+    picture,
+    user.id,
+    'reject',
+    [],
+    screenerNotes ?? '',
+  );
 
   await updatePictureRejected(picture, rejectionReason, user.id);
 

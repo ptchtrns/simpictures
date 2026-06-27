@@ -29,9 +29,11 @@ import {
   highlightedPictures,
   pictureLikes,
   pictures,
+  pictureScreenings,
   users,
   pictureCategoryEnum,
   pictureSubcategoryEnum,
+  screenerActionEnum,
 } from '../schema';
 
 export const allowedSorts = {
@@ -643,6 +645,18 @@ export async function insertPictureLike(
   userId: number,
 ): Promise<void> {
   await db.insert(pictureLikes).values({ pictureId, userId });
+}
+
+export async function insertPictureScreening(
+  pictureId: number,
+  screenerId: number | null,
+  action: (typeof screenerActionEnum.enumValues)[number],
+  reasons: string[],
+  note: string,
+): Promise<void> {
+  await db
+    .insert(pictureScreenings)
+    .values({ pictureId, screenerId, action, reasons, note });
 }
 
 export async function deletePictureLike(

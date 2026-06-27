@@ -15,6 +15,12 @@ import {
   pgEnum,
 } from 'drizzle-orm/pg-core';
 
+export const screenerActionEnum = pgEnum('screener_action', [
+  'accept',
+  'reject',
+  'edit',
+]);
+
 export const pictureCategoryEnum = pgEnum('picture_category', [
   'formation_events',
   'aircraft_detail',
@@ -22,6 +28,7 @@ export const pictureCategoryEnum = pgEnum('picture_category', [
   'airport',
   'environment_scenery_atmosphere',
 ]);
+
 export const pictureSubcategoryEnum = pgEnum('picture_subcategory', [
   'group_flight',
   'formation_flying',
@@ -60,6 +67,7 @@ export const pictureSubcategoryEnum = pgEnum('picture_subcategory', [
   'sunset_sunrise',
   'other_environment',
 ]);
+
 import { sql } from 'drizzle-orm';
 
 export const notifications = pgTable.withRLS(
@@ -559,6 +567,46 @@ export const pictures = pgTable.withRLS(
     })
       .onUpdate('restrict')
       .onDelete('cascade'),
+  ],
+);
+
+export const pictureScreenings = pgTable.withRLS(
+  'picture_screenings',
+  {
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'picture_screenings_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    pictureId: bigint('picture_id', { mode: 'number' }).notNull(),
+    screenerId: bigint('screener_id', { mode: 'number' }),
+    action: screenerActionEnum().notNull(),
+    reasons: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    note: text().default('').notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.pictureId],
+      foreignColumns: [pictures.id],
+      name: 'picture_screenings_picture_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.screenerId],
+      foreignColumns: [users.id],
+      name: 'picture_screenings_screener_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('set null'),
   ],
 );
 
