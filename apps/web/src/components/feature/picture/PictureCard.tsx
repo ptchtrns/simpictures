@@ -29,12 +29,7 @@ import {
   StyledDropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
 
-import {
-  getPictureTitle,
-  getSubcategoryLabel,
-  findSubcategoryLabel,
-  isLocationRequired,
-} from '@simpictures/shared';
+import { getPictureTitle, getPictureTitleParts } from '@simpictures/shared';
 import convertZuluToFullTime from '@/lib/utils/convertMinutesToReadableTime';
 import { pgFullPicture } from '@/types/data/pgPicture';
 import { displayDate } from '@/lib/utils/displayDate';
@@ -385,17 +380,36 @@ export default function PictureCard({
                     style={{ display: 'inline-flex', width: '100%' }}
                   >
                     <span>
-                      {data.category && data.subcategory
-                        ? getSubcategoryLabel(data.category, data.subcategory)
-                        : findSubcategoryLabel(data.locationPrefix ?? '')}
-                      {data.category &&
-                        !isLocationRequired(data.category) &&
-                        data.aircraftName && <>, {data.aircraftName} </>}
-                      {data.locationAirportIcao ? (
-                        <> at {data.locationAirportIcao}</>
-                      ) : data.locationString ? (
-                        <>, {data.locationString}</>
-                      ) : null}
+                      {(() => {
+                        const {
+                          subcategoryLabel,
+                          aircraftConnector,
+                          locationPreposition,
+                        } = getPictureTitleParts({
+                          category: data.category,
+                          subcategory: data.subcategory,
+                          locationPrefix: data.locationPrefix,
+                        });
+                        return (
+                          <>
+                            {subcategoryLabel}
+                            {aircraftConnector && data.aircraftName && (
+                              <>
+                                {' '}
+                                {aircraftConnector} {data.aircraftName}
+                              </>
+                            )}
+                            {data.locationAirportIcao ? (
+                              <>
+                                {' '}
+                                {locationPreposition} {data.locationAirportIcao}
+                              </>
+                            ) : data.locationString ? (
+                              <>, {data.locationString}</>
+                            ) : null}
+                          </>
+                        );
+                      })()}
                     </span>
                   </div>
                   <div className="mt-1">

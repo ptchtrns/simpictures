@@ -34,7 +34,6 @@ import { ThemedLink } from '@/components/common/ThemedLink';
 import Select from '@/components/common/Select';
 import WarningBlock from '@/components/common/WarningBlock';
 import { Controller } from 'react-hook-form';
-import { cn } from '@/lib/utils/cn';
 import FormGroup from '@/components/common/FormGroup';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useQuery } from '@tanstack/react-query';
@@ -292,7 +291,9 @@ export default function MetadataPart() {
                       render={({ field }) => (
                         <ThemedReactAsyncSelect
                           label="Location ICAO"
-                          required={!!locationRequired}
+                          required={
+                            !!locationRequired && locationType == 'airport'
+                          }
                           isClearable={!locationRequired}
                           id="locationAirportselect"
                           cacheOptions
@@ -324,14 +325,14 @@ export default function MetadataPart() {
                           if (
                             locationRequired &&
                             !value &&
-                            locationType != 'airport'
+                            locationType == 'custom'
                           ) {
-                            return 'Location airport is required';
+                            return 'Location is required';
                           }
                           return true;
                         },
                       })}
-                      required={!!locationRequired}
+                      required={!!locationRequired && locationType == 'custom'}
                       maxLength={100}
                       message={errors?.customLocation?.message}
                     />
