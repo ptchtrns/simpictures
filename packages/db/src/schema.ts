@@ -586,10 +586,7 @@ export const pictureScreenings = pgTable.withRLS(
     pictureId: bigint('picture_id', { mode: 'number' }).notNull(),
     screenerId: bigint('screener_id', { mode: 'number' }),
     action: screenerActionEnum().notNull(),
-    reasons: text()
-      .array()
-      .notNull()
-      .default(sql`'{}'::text[]`),
+    reasons: text().array(),
     note: text().default('').notNull(),
   },
   (table) => [

@@ -60,7 +60,7 @@ export default async function acceptSubmission(
     picture,
     user.id,
     'accept',
-    [],
+    null,
     screenerNotes ?? '',
   );
 

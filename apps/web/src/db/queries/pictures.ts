@@ -651,7 +651,7 @@ export async function insertPictureScreening(
   pictureId: number,
   screenerId: number | null,
   action: (typeof screenerActionEnum.enumValues)[number],
-  reasons: string[],
+  reasons: string[] | null,
   note: string,
 ): Promise<void> {
   await db

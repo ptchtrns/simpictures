@@ -40,7 +40,7 @@ export default async function editSubmission(
     picture,
     user.id,
     'edit',
-    [],
+    null,
     screenerNotes ?? '',
   );
 
