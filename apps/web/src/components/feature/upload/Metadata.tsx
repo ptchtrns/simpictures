@@ -26,7 +26,6 @@ import {
   getSubcategories,
   isAircraftRequired,
   isLocationRequired,
-  locationTypes,
   pictureCategories,
   PictureCategoryValue,
 } from '@simpictures/shared';
