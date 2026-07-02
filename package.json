@@ -2,15 +2,7 @@
   "name": "simpictures",
   "private": true,
   "version": "1.3.0",
-  "packageManager": "pnpm@10.0.0",
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "canvas",
-      "sharp",
-      "unrs-resolver",
-      "esbuild"
-    ]
-  },
+  "packageManager": "pnpm@11.9.0",
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
