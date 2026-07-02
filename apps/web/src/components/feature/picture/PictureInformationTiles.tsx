@@ -10,9 +10,8 @@ export default function PictureInformationTiles({
 }: {
   data: pgFullPicture;
 }) {
-  const addonName = data.addons?.[0]?.name;
   const hasAircraftTile = Boolean(
-    addonName || data.aircraftRegistration || data.aircraftCode,
+    data.aircraftName || data.aircraftRegistration || data.aircraftCode,
   );
 
   const departure = data.departureAirportIcao || data.departureAirportName;
@@ -31,9 +30,7 @@ export default function PictureInformationTiles({
   ]
     .filter(Boolean)
     .join(', ');
-  const hasRouteTile = Boolean(
-    departure || arrival || data.callsign || data.flightNumber || flightSummary,
-  );
+  const hasRouteTile = departure && arrival;
 
   if (!hasAircraftTile && !hasRouteTile) {
     return null;
@@ -46,9 +43,9 @@ export default function PictureInformationTiles({
           bgVariant="alternative"
           className="p-4 flex flex-col gap-3 overflow-hidden"
         >
-          {addonName && (
+          {data.aircraftName && (
             <span className="text-lg font-bold leading-snug block truncate">
-              {addonName}
+              {data.aircraftName}
             </span>
           )}
           {(data.aircraftRegistration || data.aircraftCode) && (
