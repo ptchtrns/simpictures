@@ -42,27 +42,24 @@ export async function generateMetadata({
   if (picture.aircraftRegistration) keywords.push(picture.aircraftRegistration);
   picture.addons.forEach((addon) => keywords.push(addon.name));
   return {
-    title: getPictureTitle({
-      category: picture.category,
-      subcategory: picture.subcategory,
-      locationPrefix: picture.locationPrefix,
-      aircraftName: picture.aircraftName,
-      locationAirportIcao: picture.locationAirportIcao,
-      locationString: picture.locationString,
-      flightsimName: picture.flightsimName,
-      username: picture.userUsername,
-    }),
+    title: getPictureTitle(
+      { ...picture, username: picture.userUsername },
+      { seo: true },
+    ),
     author: picture.userUsername,
     description: picture.description,
     keywords: keywords,
     openGraph: {
-      title: getPictureTitle({
-        category: picture.category,
-        subcategory: picture.subcategory,
-        aircraftName: picture.aircraftName,
-        locationAirportIcao: picture.locationAirportIcao,
-        locationString: picture.locationString,
-      }),
+      title: getPictureTitle(
+        {
+          category: picture.category,
+          subcategory: picture.subcategory,
+          aircraftName: picture.aircraftName,
+          locationAirportIcao: picture.locationAirportIcao,
+          locationString: picture.locationString,
+        },
+        { seo: true },
+      ),
       description: picture.description,
       url: 'https://simpictures.com/picture/' + picture.id, // Replace with the actual URL
       images: [
@@ -73,13 +70,16 @@ export async function generateMetadata({
             .width,
           height: getRatioInfo(picture.aspectRatio as RatioString).sizes.full
             .height,
-          title: getPictureTitle({
-            category: picture.category,
-            subcategory: picture.subcategory,
-            aircraftName: picture.aircraftName,
-            locationAirportIcao: picture.locationAirportIcao,
-            locationString: picture.locationString,
-          }),
+          title: getPictureTitle(
+            {
+              category: picture.category,
+              subcategory: picture.subcategory,
+              aircraftName: picture.aircraftName,
+              locationAirportIcao: picture.locationAirportIcao,
+              locationString: picture.locationString,
+            },
+            { seo: true },
+          ),
         },
       ],
       siteName: 'SimPictures',

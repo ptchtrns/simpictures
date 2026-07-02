@@ -25,15 +25,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
       <div className="overflow-hidden rounded-[11px]">
         <PictureDisplay
           image={data.image}
-          alt={getPictureTitle({
-            category: data.category,
-            subcategory: data.subcategory,
-            aircraftName: data.aircraftName,
-            locationAirportIcao: data.locationAirportIcao,
-            locationString: data.locationString,
-            flightsimName: data.flightsimName,
-            username: data.username,
-          })}
+          alt={getPictureTitle(data, { seo: true })}
           aspectRatio={'16/9'}
           isProcessing={data.moderationStatus === 'processing'}
           cancelled={!!data.isCancelled}

@@ -35,16 +35,10 @@ const PictureAttributionModal = ({
       <div className="w-full lg:w-[80%] mx-auto mb-4 mt-6">
         <PictureDisplay
           image={data.image}
-          alt={getPictureTitle({
-            category: data.category,
-            subcategory: data.subcategory,
-            locationPrefix: data.locationPrefix,
-            aircraftName: data.aircraftName,
-            locationAirportIcao: data.locationAirportIcao,
-            locationString: data.locationString,
-            flightsimName: data.flightsimName,
-            username: data.userUsername,
-          })}
+          alt={getPictureTitle(
+            { ...data, username: data.userUsername },
+            { seo: true },
+          )}
           storageVersion={data.storageVersion}
           size="full"
           aspectRatio={data.aspectRatio}

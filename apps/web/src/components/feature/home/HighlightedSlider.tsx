@@ -208,21 +208,13 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                         image={highlightedPicture.image}
                         alt={
                           fullHighlightedPicture
-                            ? getPictureTitle({
-                                category: fullHighlightedPicture.category,
-                                subcategory: fullHighlightedPicture.subcategory,
-                                locationPrefix:
-                                  fullHighlightedPicture.locationPrefix,
-                                aircraftName:
-                                  fullHighlightedPicture.aircraftName,
-                                locationAirportIcao:
-                                  fullHighlightedPicture.locationAirportIcao,
-                                locationString:
-                                  fullHighlightedPicture.locationString,
-                                flightsimName:
-                                  fullHighlightedPicture.flightsimName,
-                                username: fullHighlightedPicture.userUsername,
-                              })
+                            ? getPictureTitle(
+                                {
+                                  ...fullHighlightedPicture,
+                                  username: fullHighlightedPicture.userUsername,
+                                },
+                                { seo: true },
+                              )
                             : 'Loading'
                         }
                         aspectRatio={'16/9'}

@@ -48,16 +48,10 @@ export async function generateMetadata({
             .width,
           height: getRatioInfo(pictureRes.aspectRatio as RatioString).sizes.full
             .height,
-          title: getPictureTitle({
-            category: pictureRes.category,
-            subcategory: pictureRes.subcategory,
-            locationPrefix: pictureRes.locationPrefix,
-            aircraftName: pictureRes.aircraftName,
-            locationAirportIcao: pictureRes.locationAirportIcao,
-            locationString: pictureRes.locationString,
-            flightsimName: pictureRes.flightsimName,
-            username: pictureRes.userUsername,
-          }),
+          title: getPictureTitle(
+            { ...pictureRes, username: pictureRes.userUsername },
+            { seo: true },
+          ),
         },
       ],
       siteName: 'SimPictures',

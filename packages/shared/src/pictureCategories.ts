@@ -129,7 +129,7 @@ export const pictureCategories = [
       {
         value: 'pushback' as const,
         label: 'Pushback',
-        titleLabel: 'Pushback',
+        titleLabel: 'Pushing Back',
         locationPreposition: 'at',
       },
       {
@@ -141,7 +141,7 @@ export const pictureCategories = [
       {
         value: 'takeOff' as const,
         label: 'Takeoff',
-        titleLabel: 'Takeoff',
+        titleLabel: 'Taking Off',
         locationPreposition: 'from',
       },
       {
@@ -153,31 +153,31 @@ export const pictureCategories = [
       {
         value: 'goAround' as const,
         label: 'Go-Around',
-        titleLabel: 'Go-Around',
+        titleLabel: 'Going Around',
         locationPreposition: 'at',
       },
       {
         value: 'approach' as const,
         label: 'Approach',
-        titleLabel: 'Approach',
+        titleLabel: 'On Approach',
         locationPreposition: 'to',
       },
       {
         value: 'climb' as const,
         label: 'Climb',
-        titleLabel: 'Climb',
+        titleLabel: 'Climbing',
         locationPreposition: 'from',
       },
       {
         value: 'descend' as const,
         label: 'Descent',
-        titleLabel: 'Descent',
+        titleLabel: 'Descending',
         locationPreposition: 'into',
       },
       {
         value: 'cruise' as const,
         label: 'Cruise',
-        titleLabel: 'Cruise',
+        titleLabel: 'Cruising',
         locationPreposition: 'over',
       },
     ],
@@ -321,59 +321,7 @@ export function findSubcategoryLabel(value: string): string {
   return value;
 }
 
-export function getPictureTitleParts({
-  category,
-  subcategory,
-  locationPrefix,
-}: {
-  category?: PictureCategoryValue | null;
-  subcategory?: PictureSubcategoryValue | null;
-  locationPrefix?: string | null;
-}): {
-  subcategoryLabel: string;
-  aircraftConnector: string | null;
-  locationPreposition: string;
-} {
-  const catData = category
-    ? pictureCategories.find((c) => c.value === category)
-    : null;
-
-  let subData:
-    | (typeof pictureCategories)[number]['subcategories'][number]
-    | null = null;
-  if (catData && subcategory) {
-    subData =
-      catData.subcategories.find((s) => s.value === subcategory) ?? null;
-  } else {
-    const fallbackValue = subcategory ?? locationPrefix;
-    if (fallbackValue) {
-      for (const cat of pictureCategories) {
-        const found = cat.subcategories.find((s) => s.value === fallbackValue);
-        if (found) {
-          subData = found;
-          break;
-        }
-      }
-    }
-  }
-
-  return {
-    subcategoryLabel: subData?.titleLabel ?? '',
-    aircraftConnector: catData?.aircraftConnector ?? null,
-    locationPreposition: subData?.locationPreposition ?? 'at',
-  };
-}
-
-export function getPictureTitle({
-  category,
-  subcategory,
-  locationPrefix,
-  aircraftName,
-  locationAirportIcao,
-  locationString,
-  flightsimName,
-  username,
-}: {
+export interface PictureTitleData {
   category?: PictureCategoryValue | null;
   subcategory?: PictureSubcategoryValue | null;
   locationPrefix?: string | null;
@@ -382,57 +330,132 @@ export function getPictureTitle({
   locationString?: string | null;
   flightsimName?: string | null;
   username?: string | null;
-}): string {
+}
+
+type PictureSubcategoryData =
+  (typeof pictureCategories)[number]['subcategories'][number];
+
+/**
+ * Resolves the category/subcategory config for a picture.
+ *
+ * Subcategory lookup normally goes through the category, but old pictures
+ * only stored a bare `locationPrefix` with no category — and `locationPrefix`
+ * was only ever populated for the "aircraft" category, so that's used
+ * directly instead of scanning every category for a matching value.
+ */
+function resolvePictureCategoryData(
+  data: Pick<PictureTitleData, 'category' | 'subcategory' | 'locationPrefix'>,
+): {
+  catData: PictureCategory | null;
+  subData: PictureSubcategoryData | null;
+} {
+  const { category, subcategory, locationPrefix } = data;
   const catData = category
-    ? pictureCategories.find((c) => c.value === category)
+    ? (pictureCategories.find((c) => c.value === category) ?? null)
     : null;
 
-  // Find subcategory data — fall back to scanning all categories for legacy locationPrefix
-  let subData:
-    | (typeof pictureCategories)[number]['subcategories'][number]
-    | null = null;
   if (catData && subcategory) {
-    subData =
+    const subData =
       catData.subcategories.find((s) => s.value === subcategory) ?? null;
-  } else {
-    const fallbackValue = subcategory ?? locationPrefix;
-    if (fallbackValue) {
-      for (const cat of pictureCategories) {
-        const found = cat.subcategories.find((s) => s.value === fallbackValue);
-        if (found) {
-          subData = found;
-          break;
-        }
-      }
-    }
+    return { catData, subData };
   }
 
+  if (locationPrefix) {
+    const aircraftCatData =
+      pictureCategories.find((c) => c.value === 'aircraft') ?? null;
+    const subData =
+      aircraftCatData?.subcategories.find((s) => s.value === locationPrefix) ??
+      null;
+    return { catData: aircraftCatData, subData };
+  }
+
+  return { catData: null, subData: null };
+}
+
+export function getPictureTitleParts(
+  data: Pick<PictureTitleData, 'category' | 'subcategory' | 'locationPrefix'>,
+): {
+  subcategoryLabel: string;
+  aircraftConnector: string | null;
+  aircraftPrefix: boolean;
+  locationPreposition: string;
+} {
+  const { catData, subData } = resolvePictureCategoryData(data);
+
+  return {
+    subcategoryLabel: subData?.titleLabel ?? '',
+    aircraftConnector: catData?.aircraftConnector ?? null,
+    aircraftPrefix: Boolean(
+      catData?.aircraftRequired && catData?.locationRequired,
+    ),
+    locationPreposition: subData?.locationPreposition ?? 'at',
+  };
+}
+
+/**
+ * "<subcategory> [<connector> <aircraft>] [<preposition> <location>]", e.g.
+ * "Cockpit of Airbus A320 at KJFK" or "On the Ramp, Los Angeles".
+ *
+ * Categories that require both an aircraft and a location (e.g. Aircraft)
+ * lead with the aircraft name instead, e.g. "Boeing 737 Pushback at KJFK".
+ */
+function buildBaseTitle(
+  catData: PictureCategory | null,
+  subData: PictureSubcategoryData | null,
+  data: Pick<
+    PictureTitleData,
+    'aircraftName' | 'locationAirportIcao' | 'locationString'
+  >,
+): string {
+  const { aircraftName, locationAirportIcao, locationString } = data;
   const label = subData?.titleLabel ?? '';
   const locationPreposition = subData?.locationPreposition ?? 'at';
-  const aircraftConnector = catData?.aircraftConnector ?? null;
 
   let base = label;
-
   if (catData && !catData.locationRequired && aircraftName) {
+    const aircraftConnector = catData.aircraftConnector ?? ',';
     base = label
-      ? `${label} ${aircraftConnector ?? ','} ${aircraftName}`
+      ? `${label} ${aircraftConnector} ${aircraftName}`
       : aircraftName;
+  } else if (
+    catData?.aircraftRequired &&
+    catData.locationRequired &&
+    aircraftName
+  ) {
+    base = label ? `${aircraftName} ${label}` : aircraftName;
   }
 
-  let title: string;
   if (locationAirportIcao) {
-    title = base
+    return base
       ? `${base} ${locationPreposition} ${locationAirportIcao}`
       : `${locationPreposition} ${locationAirportIcao}`;
-  } else if (locationString) {
-    title = base ? `${base}, ${locationString}` : locationString;
-  } else {
-    title = base;
   }
-
-  if (flightsimName && username) {
-    title += ` - ${flightsimName} screenshot by ${username}`;
+  if (locationString) {
+    return base ? `${base}, ${locationString}` : locationString;
   }
+  return base;
+}
 
-  return title;
+/**
+ * Builds a human-readable picture title.
+ *
+ * By default this produces the title shown in the UI, which ends with the
+ * flight simulator name (if known). Pass `{ seo: true }` for the SEO/alt-text
+ * variant, which instead appends a "screenshot by <username>" attribution and
+ * only mentions the simulator alongside that attribution.
+ */
+export function getPictureTitle(
+  data: PictureTitleData,
+  { seo = false }: { seo?: boolean } = {},
+): string {
+  const { flightsimName, username } = data;
+  const { catData, subData } = resolvePictureCategoryData(data);
+  const title = buildBaseTitle(catData, subData, data);
+
+  if (seo) {
+    return flightsimName && username
+      ? `${title} - ${flightsimName} screenshot by ${username}`
+      : title;
+  }
+  return flightsimName ? `${title} - ${flightsimName}` : title;
 }

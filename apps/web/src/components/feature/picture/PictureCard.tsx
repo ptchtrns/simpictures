@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import PictureDisplay from './PictureDisplay';
+import PictureInformationTiles from './PictureInformationTiles';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useContext, useRef, useState } from 'react';
@@ -11,7 +12,6 @@ import {
   faHeart,
   faCopy,
   faShare,
-  faArrowRight,
   faMedal,
   faXmark,
   faStamp,
@@ -30,7 +30,6 @@ import {
 } from '@/components/common/Dropdown';
 
 import { getPictureTitle, getPictureTitleParts } from '@simpictures/shared';
-import convertZuluToFullTime from '@/lib/utils/convertMinutesToReadableTime';
 import { pgFullPicture } from '@/types/data/pgPicture';
 import { displayDate } from '@/lib/utils/displayDate';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
@@ -161,16 +160,10 @@ export default function PictureCard({
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
         image={data.image}
-        alt={getPictureTitle({
-          category: data.category,
-          subcategory: data.subcategory,
-          locationPrefix: data.locationPrefix,
-          aircraftName: data.aircraftName,
-          locationAirportIcao: data.locationAirportIcao,
-          locationString: data.locationString,
-          flightsimName: data.flightsimName,
-          username: data.userUsername,
-        })}
+        alt={getPictureTitle(
+          { ...data, username: data.userUsername },
+          { seo: true },
+        )}
         aspectRatio={data.aspectRatio}
         previewHash={data.previewHash}
         storageVersion={data.storageVersion}
@@ -184,13 +177,7 @@ export default function PictureCard({
       >
         <PictureDisplay
           image={data.image}
-          alt={getPictureTitle({
-            category: data.category,
-            subcategory: data.subcategory,
-            aircraftName: data.aircraftName,
-            locationAirportIcao: data.locationAirportIcao,
-            locationString: data.locationString,
-          })}
+          alt={getPictureTitle(data, { seo: true })}
           aspectRatio={data.aspectRatio}
           isProcessing={data.moderationStatus === 'processing'}
           cancelled={cancelled}
@@ -384,14 +371,18 @@ export default function PictureCard({
                         const {
                           subcategoryLabel,
                           aircraftConnector,
+                          aircraftPrefix,
                           locationPreposition,
-                        } = getPictureTitleParts({
-                          category: data.category,
-                          subcategory: data.subcategory,
-                          locationPrefix: data.locationPrefix,
-                        });
+                        } = getPictureTitleParts(data);
+                        // Kept as separate JSX segments (rather than the plain
+                        // getPictureTitle() string) since several of these —
+                        // aircraft, location, flight sim — are expected to
+                        // become individual links.
                         return (
                           <>
+                            {aircraftPrefix && data.aircraftName && (
+                              <>{data.aircraftName} </>
+                            )}
                             {subcategoryLabel}
                             {aircraftConnector && data.aircraftName && (
                               <>
@@ -407,6 +398,7 @@ export default function PictureCard({
                             ) : data.locationString ? (
                               <>, {data.locationString}</>
                             ) : null}
+                            {data.flightsimName && <> - {data.flightsimName}</>}
                           </>
                         );
                       })()}
@@ -433,96 +425,7 @@ export default function PictureCard({
                     </div>
                   )}
                 </div>
-                <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
-                  {data.departureAirportIcao && data.arrivalAirportIcao && (
-                    <BlockElement
-                      bgVariant="alternative"
-                      className="p-4 flex flex-col justify-between overflow-hidden"
-                    >
-                      <div className="flex items-center gap-2">
-                        <div className="max-w-[40%] overflow-hidden inline-block">
-                          <span className="block text-2xl font-bold flex-1">
-                            {data.departureAirportIcao}
-                          </span>
-                          <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
-                            {data.departureAirportMunicipality ||
-                              data.departureAirportName}
-                          </span>
-                        </div>
-                        <FontAwesomeIcon
-                          aria-hidden="true"
-                          icon={faArrowRight}
-                          className="text-sp-gray-500 dark:text-sp-gray-400 px-2"
-                        />
-                        <div className="max-w-[40%] inline-block">
-                          <span className="block text-2xl font-bold flex-1">
-                            {data.arrivalAirportIcao}
-                          </span>
-                          <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
-                            {data.arrivalAirportMunicipality ||
-                              data.arrivalAirportName}
-                          </span>
-                        </div>
-                      </div>
-                      {data.flightTime && data.flightTime > 0 ? (
-                        <span className="block">
-                          {convertZuluToFullTime(data.flightTime.toString())},{' '}
-                          {data.flightDistance}nm
-                        </span>
-                      ) : (
-                        <></>
-                      )}
-                    </BlockElement>
-                  )}
-                  {data.aircraftRegistration ? (
-                    <BlockElement
-                      bgVariant="alternative"
-                      className="p-4 flex flex-col justify-evenly overflow-hidden"
-                    >
-                      <span className="text-xl font-bold block">
-                        {data.aircraftRegistration}
-                      </span>
-                      <span className="text-xl font-bold block">
-                        {data.aircraftName}
-                      </span>
-                      <span className="block text-sp-gray-500 dark:text-sp-gray-400">
-                        for {data.flightsimName}
-                      </span>
-                    </BlockElement>
-                  ) : (
-                    <BlockElement
-                      bgVariant="alternative"
-                      className="p-4 flex flex-col justify-evenly overflow-hidden"
-                    >
-                      <span className="text-xl font-bold block">
-                        {data.flightsimName}
-                      </span>
-                    </BlockElement>
-                  )}
-                  <BlockElement
-                    bgVariant="alternative"
-                    className="p-4 flex flex-col justify-evenly overflow-hidden"
-                  >
-                    {data.callsign && (
-                      <>
-                        {data.airlineCallsign && (
-                          <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
-                            {data.airlineCallsign}
-                          </span>
-                        )}
-                        <span className="text-xl font-bold">
-                          {data.callsign}{' '}
-                          {data.flightNumber && `(${data.flightNumber})`}
-                        </span>
-                      </>
-                    )}
-                    <span className="block">
-                      {(data.airlineName &&
-                        `Operated by ${data.airlineName}`) ??
-                        'Private operator'}
-                    </span>
-                  </BlockElement>
-                </div>
+                <PictureInformationTiles data={data} />
                 <div className="py-1">
                   <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
                     All trademarks and product names mentioned are the property

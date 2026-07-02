@@ -329,16 +329,10 @@ export default function SubmissionPictureCard({
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
         image={data.image}
-        alt={getPictureTitle({
-          category: data.category,
-          subcategory: data.subcategory,
-          locationPrefix: data.locationPrefix,
-          aircraftName: data.aircraftName,
-          locationAirportIcao: data.locationAirportIcao,
-          locationString: data.locationString,
-          flightsimName: data.flightsimName,
-          username: data.userUsername,
-        })}
+        alt={getPictureTitle(
+          { ...data, username: data.userUsername },
+          { seo: true },
+        )}
         aspectRatio={data.aspectRatio}
         previewHash={data.previewHash}
         noRounded
@@ -348,13 +342,7 @@ export default function SubmissionPictureCard({
         <form onSubmit={handleSubmit(onSubmit)}>
           <PictureDisplay
             image={data.image}
-            alt={getPictureTitle({
-              category: data.category,
-              subcategory: data.subcategory,
-              aircraftName: data.aircraftName,
-              locationAirportIcao: data.locationAirportIcao,
-              locationString: data.locationString,
-            })}
+            alt={getPictureTitle(data, { seo: true })}
             aspectRatio={data.aspectRatio}
             isProcessing={false}
             storageVersion={data.storageVersion}

@@ -201,7 +201,8 @@ export async function POST(request: NextRequest) {
     );
 
     return NextResponse.json({} satisfies ApiResponse);
-  } catch {
+  } catch (e) {
+    console.log(e);
     return NextResponse.json(
       { message: 'Unexpected error.' } satisfies ApiResponse,
       { status: 500 },
