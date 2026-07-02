@@ -10,88 +10,127 @@ export default function PictureInformationTiles({
 }: {
   data: pgFullPicture;
 }) {
+  const addonName = data.addons?.[0]?.name;
+  const hasAircraftTile = Boolean(
+    addonName || data.aircraftRegistration || data.aircraftCode,
+  );
+
+  const departure = data.departureAirportIcao || data.departureAirportName;
+  const arrival = data.arrivalAirportIcao || data.arrivalAirportName;
+  const departureCity = data.departureAirportIcao
+    ? data.departureAirportMunicipality || data.departureAirportName
+    : null;
+  const arrivalCity = data.arrivalAirportIcao
+    ? data.arrivalAirportMunicipality || data.arrivalAirportName
+    : null;
+  const hasBlockTime = Boolean(data.flightTime && data.flightTime > 0);
+  const hasDistance = Boolean(data.flightDistance && data.flightDistance > 0);
+  const flightSummary = [
+    hasBlockTime && convertZuluToFullTime(data.flightTime!.toString()),
+    hasDistance && `${data.flightDistance}nm`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const hasRouteTile = Boolean(
+    departure || arrival || data.callsign || data.flightNumber || flightSummary,
+  );
+
+  if (!hasAircraftTile && !hasRouteTile) {
+    return null;
+  }
+
   return (
-    <div className="grid lg:grid-cols-2 2xl:grid-cols-3 py-1 gap-2 md:gap-4">
-      {data.departureAirportIcao && data.arrivalAirportIcao && (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 py-1 gap-2 md:gap-4">
+      {hasAircraftTile && (
         <BlockElement
           bgVariant="alternative"
-          className="p-4 flex flex-col justify-between overflow-hidden"
+          className="p-4 flex flex-col gap-3 overflow-hidden"
         >
-          <div className="flex items-center gap-2">
-            <div className="max-w-[40%] overflow-hidden inline-block">
-              <span className="block text-2xl font-bold flex-1">
-                {data.departureAirportIcao}
-              </span>
-              <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
-                {data.departureAirportMunicipality || data.departureAirportName}
-              </span>
-            </div>
-            <FontAwesomeIcon
-              aria-hidden="true"
-              icon={faArrowRight}
-              className="text-sp-gray-500 dark:text-sp-gray-400 px-2"
-            />
-            <div className="max-w-[40%] inline-block">
-              <span className="block text-2xl font-bold flex-1">
-                {data.arrivalAirportIcao}
-              </span>
-              <span className="block text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
-                {data.arrivalAirportMunicipality || data.arrivalAirportName}
-              </span>
-            </div>
-          </div>
-          {data.flightTime && data.flightTime > 0 ? (
-            <span className="block">
-              {convertZuluToFullTime(data.flightTime.toString())},{' '}
-              {data.flightDistance}nm
+          {addonName && (
+            <span className="text-lg font-bold leading-snug block truncate">
+              {addonName}
             </span>
-          ) : (
-            <></>
+          )}
+          {(data.aircraftRegistration || data.aircraftCode) && (
+            <div className="flex flex-col gap-0.5">
+              {data.aircraftRegistration && (
+                <span className="block text-base font-semibold truncate">
+                  {data.aircraftRegistration}
+                </span>
+              )}
+              {data.aircraftCode && (
+                <span className="block text-sm text-sp-gray-500 dark:text-sp-gray-400 truncate">
+                  {data.aircraftCode}
+                </span>
+              )}
+            </div>
           )}
         </BlockElement>
       )}
-      {data.aircraftRegistration ? (
+      {hasRouteTile && (
         <BlockElement
           bgVariant="alternative"
-          className="p-4 flex flex-col justify-evenly overflow-hidden"
+          className="p-4 flex flex-col gap-3 overflow-hidden"
         >
-          <span className="text-xl font-bold block">
-            {data.aircraftRegistration}
-          </span>
-          <span className="text-xl font-bold block">{data.aircraftName}</span>
-          <span className="block text-sp-gray-500 dark:text-sp-gray-400">
-            for {data.flightsimName}
-          </span>
-        </BlockElement>
-      ) : (
-        <BlockElement
-          bgVariant="alternative"
-          className="p-4 flex flex-col justify-evenly overflow-hidden"
-        >
-          <span className="text-xl font-bold block">{data.flightsimName}</span>
+          {departure && arrival && (
+            <div className="flex items-center gap-2">
+              <div className="max-w-[40%] overflow-hidden inline-block">
+                <span className="block text-2xl font-bold leading-snug truncate">
+                  {departure}
+                </span>
+                {departureCity && (
+                  <span className="block text-sm text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
+                    {departureCity}
+                  </span>
+                )}
+              </div>
+              <FontAwesomeIcon
+                aria-hidden="true"
+                icon={faArrowRight}
+                className="text-sp-gray-500 dark:text-sp-gray-400 px-1"
+              />
+              <div className="max-w-[40%] overflow-hidden inline-block">
+                <span className="block text-2xl font-bold leading-snug truncate">
+                  {arrival}
+                </span>
+                {arrivalCity && (
+                  <span className="block text-sm text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
+                    {arrivalCity}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+          {(data.callsign || data.flightNumber) && (
+            <div className="flex flex-col gap-0.5">
+              {data.airlineCallsign && (
+                <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 truncate">
+                  {data.airlineCallsign}
+                </span>
+              )}
+              <span className="text-base font-semibold truncate">
+                {[data.callsign, data.flightNumber && `(${data.flightNumber})`]
+                  .filter(Boolean)
+                  .join(' ')}
+              </span>
+            </div>
+          )}
+          {(flightSummary || data.airlineName) && (
+            <div className="flex flex-col gap-0.5">
+              {flightSummary && (
+                <span className="block text-sm text-sp-gray-500 dark:text-sp-gray-400">
+                  {flightSummary}
+                </span>
+              )}
+              {data.airlineName && (
+                <span className="block text-sm text-sp-gray-500 dark:text-sp-gray-400 truncate">
+                  Operated by {data.airlineName}
+                </span>
+              )}
+            </div>
+          )}
         </BlockElement>
       )}
-      <BlockElement
-        bgVariant="alternative"
-        className="p-4 flex flex-col justify-evenly overflow-hidden"
-      >
-        {data.callsign && (
-          <>
-            {data.airlineCallsign && (
-              <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
-                {data.airlineCallsign}
-              </span>
-            )}
-            <span className="text-xl font-bold">
-              {data.callsign} {data.flightNumber && `(${data.flightNumber})`}
-            </span>
-          </>
-        )}
-        <span className="block">
-          {(data.airlineName && `Operated by ${data.airlineName}`) ??
-            'Private operator'}
-        </span>
-      </BlockElement>
     </div>
   );
 }
