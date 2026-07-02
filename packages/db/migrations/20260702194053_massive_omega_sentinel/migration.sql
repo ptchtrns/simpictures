@@ -1,0 +1,1 @@
+ALTER TABLE "picture_screenings" ADD COLUMN "final" boolean NOT NULL;

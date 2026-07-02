@@ -588,6 +588,7 @@ export const pictureScreenings = pgTable.withRLS(
     action: screenerActionEnum().notNull(),
     reasons: text().array(),
     note: text().default('').notNull(),
+    final: boolean().notNull(),
   },
   (table) => [
     foreignKey({
