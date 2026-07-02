@@ -42,6 +42,7 @@ export default async function editSubmission(
     'edit',
     null,
     screenerNotes ?? '',
+    false,
   );
 
   await updatePictureEditSubmission(picture, {

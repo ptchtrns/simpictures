@@ -653,10 +653,11 @@ export async function insertPictureScreening(
   action: (typeof screenerActionEnum.enumValues)[number],
   reasons: string[] | null,
   note: string,
+  final: boolean,
 ): Promise<void> {
   await db
     .insert(pictureScreenings)
-    .values({ pictureId, screenerId, action, reasons, note });
+    .values({ pictureId, screenerId, action, reasons, note, final });
 }
 
 export async function deletePictureLike(

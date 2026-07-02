@@ -62,6 +62,7 @@ export default async function acceptSubmission(
     'accept',
     null,
     screenerNotes ?? '',
+    true,
   );
 
   await updatePictureAccepted(picture, {

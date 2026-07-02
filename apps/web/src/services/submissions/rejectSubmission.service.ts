@@ -40,6 +40,7 @@ export default async function rejectSubmission(
     'reject',
     [],
     screenerNotes ?? '',
+    true,
   );
 
   await updatePictureRejected(picture, rejectionReason, user.id);
