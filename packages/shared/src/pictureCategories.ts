@@ -425,13 +425,10 @@ function buildBaseTitle(
     base = label ? `${aircraftName} ${label}` : aircraftName;
   }
 
-  if (locationAirportIcao) {
+  if (locationAirportIcao || locationString) {
     return base
-      ? `${base} ${locationPreposition} ${locationAirportIcao}`
-      : `${locationPreposition} ${locationAirportIcao}`;
-  }
-  if (locationString) {
-    return base ? `${base}, ${locationString}` : locationString;
+      ? `${base} ${locationPreposition} ${locationAirportIcao ?? locationString}`
+      : `${locationPreposition} ${locationAirportIcao ?? locationString}`;
   }
   return base;
 }
