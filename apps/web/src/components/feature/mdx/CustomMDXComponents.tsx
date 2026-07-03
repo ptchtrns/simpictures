@@ -12,17 +12,17 @@ export const CustomMDXComponents: MDXComponents = {
     </h1>
   ),
   h2: ({ id, children }) => (
-    <h2 className="mb-4 mt-4 block" id={id}>
+    <h2 className="mb-3 mt-10 block" id={id}>
       {children}
     </h2>
   ),
   h3: ({ id, children }) => (
-    <h3 className="mb-3 mt-3 block" id={id}>
+    <h3 className="mb-2 mt-8 block" id={id}>
       {children}
     </h3>
   ),
   h4: ({ id, children }) => (
-    <h4 className="mb-2 mt-3 block" id={id}>
+    <h4 className="mb-2 mt-6 block" id={id}>
       {children}
     </h4>
   ),
@@ -36,7 +36,16 @@ export const CustomMDXComponents: MDXComponents = {
       {children}
     </h6>
   ),
-  p: ({ children }) => <p className="mb-4 mt-2 block">{children}</p>,
+  Lead: ({ children }: { children?: ReactNode }) => (
+    <p className="mb-6 text-lg font-medium text-gray-600 dark:text-gray-400">
+      {children}
+    </p>
+  ),
+  p: ({ children }) => (
+    <p className="mb-4 mt-2 block leading-relaxed text-gray-800 dark:text-gray-200">
+      {children}
+    </p>
+  ),
   code: ({ children }) => (
     <code className="wrap-break-word whitespace-break-spaces">{children}</code>
   ),
@@ -71,17 +80,17 @@ export const CustomMDComponents: Components = {
     </h1>
   ),
   h2: ({ id, children }) => (
-    <h2 className="mb-4 mt-4 block" id={id}>
+    <h2 className="mb-3 mt-10 block" id={id}>
       {children}
     </h2>
   ),
   h3: ({ id, children }) => (
-    <h3 className="mb-3 mt-3 block" id={id}>
+    <h3 className="mb-2 mt-8 block" id={id}>
       {children}
     </h3>
   ),
   h4: ({ id, children }) => (
-    <h4 className="mb-2 mt-3 block" id={id}>
+    <h4 className="mb-2 mt-6 block" id={id}>
       {children}
     </h4>
   ),
@@ -95,7 +104,11 @@ export const CustomMDComponents: Components = {
       {children}
     </h6>
   ),
-  p: ({ children }) => <p className="mb-4 mt-3 block">{children}</p>,
+  p: ({ children }) => (
+    <p className="mb-4 mt-3 block leading-relaxed text-gray-800 dark:text-gray-200">
+      {children}
+    </p>
+  ),
   code: ({ children }) => (
     <code className="wrap-break-word whitespace-break-spaces">{children}</code>
   ),

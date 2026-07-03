@@ -12,7 +12,7 @@ export default function FAQ() {
   return (
     <div>
       <h1 className="mb-6 mt-6 block">Frequently Asked Questions</h1>
-      <p className="mb-4 mt-3 block">
+      <p className="mb-4 mt-3 block leading-relaxed text-gray-800 dark:text-gray-200">
         Here are some common questions and answers to help you out. This page
         will be updated over time.
       </p>
