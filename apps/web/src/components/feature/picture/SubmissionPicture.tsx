@@ -959,14 +959,16 @@ export default function SubmissionPictureCard({
                             <p className="text-sp-gray-400 mb-1">
                               {group.label}
                             </p>
-                            {group.reasons.map((reason) => (
-                              <StyledCheckbox
-                                key={`rr-${reason.id}`}
-                                id={`rr-${reason.id}`}
-                              >
-                                {reason.label}
-                              </StyledCheckbox>
-                            ))}
+                            {group.reasons
+                              .filter((reason) => reason.active)
+                              .map((reason) => (
+                                <StyledCheckbox
+                                  key={`rr-${reason.id}`}
+                                  id={`rr-${reason.id}`}
+                                >
+                                  {reason.label}
+                                </StyledCheckbox>
+                              ))}
                           </div>
                         ))}
                     </div>
@@ -978,14 +980,16 @@ export default function SubmissionPictureCard({
                             <p className="text-sp-gray-400 mb-1">
                               {group.label}
                             </p>
-                            {group.reasons.map((reason) => (
-                              <StyledCheckbox
-                                key={`rr-${reason.id}`}
-                                id={`rr-${reason.id}`}
-                              >
-                                {reason.label}
-                              </StyledCheckbox>
-                            ))}
+                            {group.reasons
+                              .filter((reason) => reason.active)
+                              .map((reason) => (
+                                <StyledCheckbox
+                                  key={`rr-${reason.id}`}
+                                  id={`rr-${reason.id}`}
+                                >
+                                  {reason.label}
+                                </StyledCheckbox>
+                              ))}
                           </div>
                         ))}
                     </div>

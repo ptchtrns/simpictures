@@ -7,43 +7,115 @@ export const rejectionReasonGroups = [
       {
         id: 'not-fs-screenshot',
         label: 'Not a flight simulator screenshot',
-      },
-      { id: 'duplicate', label: 'Duplicate' },
-      { id: 'suspected-unoriginal', label: 'Suspected unoriginal content' },
-      { id: 'inaccurate-metadata', label: 'Inaccurate metadata' },
-      { id: 'intentionally-bad', label: 'Intentionally bad' },
-      { id: 'pirated-content', label: 'Pirated content' },
-      { id: 'ui-overlay', label: 'UI/overlay/watermark' },
-      {
-        id: 'livery-not-real',
-        label: "Livery/registration doesn't exist in real life",
+        description:
+          'Submission is not a screenshot of a flight simulator, or does not relate to flight simulation.',
+        active: true,
       },
       {
-        id: 'airline-wrong-aircraft',
-        label: "Airline doesn't operate this aircraft type",
+        id: 'duplicate',
+        label: 'Duplicate',
+        description:
+          'An identical or near-identical screenshot has already been accepted by this author.',
+        active: true,
       },
       {
-        id: 'route-unrealistic',
-        label: 'Route unrealistic for airline/aircraft',
+        id: 'suspected-unoriginal',
+        label: 'Suspected unoriginal content',
+        description:
+          'Screenshot may not have been taken by the author, or may have been uploaded without permission from the original creator. Requires further investigation or clarification from the author.',
+        active: true,
       },
       {
-        id: 'unsafe-operation',
-        label: 'Aircraft not operated safely or within limits',
+        id: 'inaccurate-metadata',
+        label: 'Inaccurate metadata',
+        description:
+          'Required metadata fields are missing, incomplete, or inaccurate.',
+        active: true,
       },
       {
-        id: 'unrealistic-config',
-        label: 'Unrealistic aircraft configuration',
+        id: 'intentionally-bad',
+        label: 'Intentionally bad',
+        description:
+          'Screenshot appears deliberately low quality or is intended to portray an addon negatively.',
+        active: true,
       },
-      { id: 'overprocessed', label: 'Overprocessed' },
-      { id: 'ai', label: 'AI generated or enhanced' },
+      {
+        id: 'pirated-content',
+        label: 'Pirated content',
+        description:
+          'Screenshot contains addons obtained through piracy, addons with pirated elements, or illegally modified addons.',
+        active: true,
+      },
+      {
+        id: 'ui-overlay',
+        label: 'UI/overlay/watermark',
+        description:
+          'Screenshot contains overlays, windows, or other user interface elements, including aircraft labels, or a custom watermark added by author outside of SimPictures UI. Exception: product-related licensing marks (e.g., Prepar3D License mark).',
+        active: true,
+      },
+      {
+        id: 'bad-watermark',
+        label: 'Bad watermark setting',
+        description:
+          "Watermark is too prominent or distracting. Adjust the watermark's size or transparency in settings.",
+        active: true,
+      },
+      {
+        id: 'not-real-life-aviation',
+        label: 'Not real-life aviation',
+        description:
+          'Screenshot does not accurately represent real-life aviation.\n\n- A. Livery or registration does not exist or has not existed in real life.\n- B. Airline does not operate this aircraft type or registration in real life.\n- C. Route is not realistic for the airline or aircraft.\n- D. Aircraft is not operated safely or within its limits.\n- E. Aircraft has an unrealistic configuration (for example wrong engine type).',
+        active: true,
+      },
+      {
+        id: 'overprocessed',
+        label: 'Overprocessed',
+        description:
+          'Screenshot was overprocessed or manipulated, producing an unnatural or heavily altered result.',
+        active: true,
+      },
+      {
+        id: 'ai',
+        label: 'AI generated or enhanced',
+        description:
+          'Screenshot was generated using AI or is noticeably AI-enhanced.',
+        active: true,
+      },
       {
         id: 'community-guidelines',
         label: 'Community guidelines violation',
+        description:
+          'Screenshot or submission metadata violates the community guidelines (section 2), including but not limited to political statements, offensive imagery, hate speech, or other inappropriate content.',
+        active: true,
       },
-      { id: 'sensitive-region', label: 'Sensitive region' },
-      { id: 'wrong-category', label: 'Wrong category' },
-      { id: 'no-category', label: 'No applicable category' },
-      { id: 'addon-not-supported', label: 'Aircraft/addon not supported' },
+      {
+        id: 'sensitive-region',
+        label: 'Sensitive region',
+        description:
+          'Screenshots depicting politically sensitive or war-affected regions are not allowed, unless the screenshot represents current or historical civil flight operations conducted in real life. Each situation is evaluated individually.',
+        active: true,
+      },
+      {
+        id: 'wrong-category',
+        label: 'Wrong category',
+        description:
+          'The assigned category does not match the content of the screenshot.',
+        active: true,
+      },
+      {
+        id: 'no-category',
+        label: 'No applicable category',
+        description:
+          'The screenshot does not fit any available category and cannot be accepted as submitted.',
+        active: true,
+      },
+      {
+        id: 'addon-not-supported',
+        label: 'Aircraft/addon not supported',
+        description:
+          'Specified addon cannot be added to the database. This can be due to bad addon quality, copyright or other reasons.',
+        active: true,
+      },
     ],
   },
   {
@@ -51,12 +123,47 @@ export const rejectionReasonGroups = [
     label: 'Framing',
     column: 'right' as const,
     reasons: [
-      { id: 'bad-composition', label: 'Bad composition or centering' },
-      { id: 'cut-off', label: 'Cut off' },
-      { id: 'too-far', label: 'Too far' },
-      { id: 'fov-too-wide', label: 'FOV too wide' },
-      { id: 'bad-leveling', label: 'Bad leveling' },
-      { id: 'obstruction', label: 'Obstruction' },
+      {
+        id: 'bad-composition',
+        label: 'Bad composition or centering',
+        description:
+          'Not centered, or spacing around the aircraft is unequal or excessive.',
+        active: true,
+      },
+      {
+        id: 'cut-off',
+        label: 'Cut off',
+        description: 'Aircraft is cut off by the image boundary.',
+        active: true,
+      },
+      {
+        id: 'too-far',
+        label: 'Too far',
+        description:
+          'Aircraft is too small or distant in the frame, making it difficult to appreciate as the subject.',
+        active: true,
+      },
+      {
+        id: 'fov-too-wide',
+        label: 'FOV too wide',
+        description:
+          "Field of view is too wide, causing visible distortion of the aircraft's proportions.",
+        active: true,
+      },
+      {
+        id: 'bad-leveling',
+        label: 'Bad leveling',
+        description:
+          "Horizon is not level. Picture must be leveled by the horizon, not the aircraft's pitch.",
+        active: true,
+      },
+      {
+        id: 'obstruction',
+        label: 'Obstruction',
+        description:
+          'Subject is partially or fully obstructed by another object, making the screenshot unsuitable.',
+        active: true,
+      },
     ],
   },
   {
@@ -64,8 +171,19 @@ export const rejectionReasonGroups = [
     label: 'Sharpness',
     column: 'right' as const,
     reasons: [
-      { id: 'blurry-soft', label: 'Blurry/soft' },
-      { id: 'oversharpened', label: 'Oversharpened' },
+      {
+        id: 'blurry-soft',
+        label: 'Blurry/soft',
+        description: 'Screenshot is blurry or lacks sufficient sharpness.',
+        active: true,
+      },
+      {
+        id: 'oversharpened',
+        label: 'Oversharpened',
+        description:
+          'Screenshot has been oversharpened, producing harsh or unnatural edges.',
+        active: true,
+      },
     ],
   },
   {
@@ -73,11 +191,41 @@ export const rejectionReasonGroups = [
     label: 'Lighting',
     column: 'right' as const,
     reasons: [
-      { id: 'backlit', label: 'Backlit' },
-      { id: 'bad-lighting', label: 'Bad lighting' },
-      { id: 'too-bright', label: 'Too bright/overexposed' },
-      { id: 'too-dark', label: 'Too dark/underexposed' },
-      { id: 'bad-contrast', label: 'Bad contrast' },
+      {
+        id: 'backlit',
+        label: 'Backlit',
+        description:
+          'Light source (sun) is positioned behind the aircraft, causing the subject to appear dark or silhouetted against a bright background.',
+        active: true,
+      },
+      {
+        id: 'bad-lighting',
+        label: 'Bad lighting',
+        description:
+          'Lighting conditions make the subject unclear or the shot unacceptable.',
+        active: true,
+      },
+      {
+        id: 'too-bright',
+        label: 'Too bright/overexposed',
+        description:
+          'Screenshot is overexposed or too bright, washing out detail in the subject.',
+        active: true,
+      },
+      {
+        id: 'too-dark',
+        label: 'Too dark/underexposed',
+        description:
+          'Screenshot is underexposed or too dark to clearly show the subject.',
+        active: true,
+      },
+      {
+        id: 'bad-contrast',
+        label: 'Bad contrast',
+        description:
+          'Screenshot has insufficient contrast, making the subject difficult to distinguish from the background.',
+        active: true,
+      },
     ],
   },
   {
@@ -85,10 +233,27 @@ export const rejectionReasonGroups = [
     label: 'Quality',
     column: 'right' as const,
     reasons: [
-      { id: 'bad-quality', label: 'Bad quality' },
-      { id: 'bad-watermark', label: 'Bad watermark setting' },
-      { id: 'low-graphics', label: 'Low graphics settings' },
-      { id: 'low-quality-scenery', label: 'Low quality scenery' },
+      {
+        id: 'bad-quality',
+        label: 'Bad quality',
+        description:
+          'Screenshot does not meet the minimum visual or technical quality standard.',
+        active: true,
+      },
+      {
+        id: 'low-graphics',
+        label: 'Low graphics settings',
+        description:
+          'Screenshot was taken with low simulator graphics settings, resulting in visibly poor texture quality, shadows, or level of detail.',
+        active: true,
+      },
+      {
+        id: 'low-quality-scenery',
+        label: 'Low quality scenery',
+        description:
+          'Scenery or airport addon quality is too low, with visibly poor textures or models that detract from the screenshot.',
+        active: true,
+      },
     ],
   },
 ] as const;

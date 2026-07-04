@@ -9,10 +9,10 @@ const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
     | {
         username: string;
         pfp: string;
-        pfp_preview_hash: string;
-        pfp_storage_version: 1 | 2;
-        quick_bio: string;
-        created_at: Date;
+        pfpPreviewHash: string;
+        pfpStorageVersion: 1 | 2;
+        quickBio: string;
+        createdAt: Date;
       }[]
     | null
   >(null);
@@ -22,7 +22,7 @@ const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
       const members = await fetch(
         `/api/v1/members?${new URLSearchParams({ q, limit: String(limit || 100) })}`,
       ).then((r) => r.json());
-      setUserResult(members);
+      setUserResult(members.data);
     };
     loadUsers();
   }, [q, limit]);
@@ -35,10 +35,10 @@ const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
             <UserCard
               username={user.username}
               pfp={user.pfp}
-              previewHash={user.pfp_preview_hash}
-              storageVersion={user.pfp_storage_version}
-              shortBio={user.quick_bio}
-              joined={user.created_at}
+              previewHash={user.pfpPreviewHash}
+              storageVersion={user.pfpStorageVersion}
+              shortBio={user.quickBio}
+              joined={user.createdAt}
             />
           </Fragment>
         ))}
