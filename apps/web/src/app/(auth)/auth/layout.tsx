@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import Loading from './loading';
 
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import '../../globals.css';
 import React from 'react';
 
@@ -35,23 +36,21 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${mulish.variable}`} suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (() => {
-                try {
-                  const theme = localStorage.getItem("theme");
-                  if (theme === "light" || theme === "dark") {
-                    document.documentElement.classList.add(theme);
-                  } else {
-                    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-                    document.documentElement.classList.add(prefersDark ? "dark" : "light");
-                  }
-                } catch(_) {}
-              })();
-            `,
-          }}
-        />
+        <Script id="set-theme" strategy="beforeInteractive">
+          {`
+            (() => {
+              try {
+                const theme = localStorage.getItem("theme");
+                if (theme === "light" || theme === "dark") {
+                  document.documentElement.classList.add(theme);
+                } else {
+                  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                  document.documentElement.classList.add(prefersDark ? "dark" : "light");
+                }
+              } catch(_) {}
+            })();
+          `}
+        </Script>
       </head>
       <body className={`text-sp-gray-700 dark:text-sp-gray-200`}>
         <TopLoadingBar />

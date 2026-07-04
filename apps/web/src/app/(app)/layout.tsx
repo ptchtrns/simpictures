@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import '../globals.css';
 import { ReactNode, Suspense } from 'react';
 import Header from '@/components/layout/Header';
@@ -47,23 +48,21 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${mulish.variable}`} suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (() => {
-                try {
-                  const theme = localStorage.getItem("theme");
-                  if (theme === "light" || theme === "dark") {
-                    document.documentElement.classList.add(theme);
-                  } else {
-                    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-                    document.documentElement.classList.add(prefersDark ? "dark" : "light");
-                  }
-                } catch(_) {}
-              })();
-            `,
-          }}
-        />
+        <Script id="set-theme" strategy="beforeInteractive">
+          {`
+            (() => {
+              try {
+                const theme = localStorage.getItem("theme");
+                if (theme === "light" || theme === "dark") {
+                  document.documentElement.classList.add(theme);
+                } else {
+                  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                  document.documentElement.classList.add(prefersDark ? "dark" : "light");
+                }
+              } catch(_) {}
+            })();
+          `}
+        </Script>
       </head>
       <body>
         <ThemeWrapper>

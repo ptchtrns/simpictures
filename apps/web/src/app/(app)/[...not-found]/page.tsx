@@ -1,6 +1,5 @@
-'use cache';
-
 import { notFound } from 'next/navigation';
+import { cacheLife } from 'next/cache';
 
 export async function generateMetadata() {
   return {
@@ -9,5 +8,7 @@ export async function generateMetadata() {
 }
 
 export default async function NotFound() {
+  'use cache';
+  cacheLife('max');
   notFound();
 }
