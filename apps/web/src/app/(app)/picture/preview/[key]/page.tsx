@@ -32,7 +32,7 @@ export async function generateMetadata({
       title: `Picture not found`,
     };
   }
-  const pictureRes = (await fetchFullPictureData([picture.id]))[0];
+  const pictureRes = (await fetchFullPictureData([picture.id], [], user))[0];
   return {
     title: `Picture by ${pictureRes.userUsername} (Preview)`,
     description: pictureRes.description,
@@ -86,6 +86,6 @@ export default async function Page({
     return notFound();
   }
 
-  const data = (await fetchFullPictureData([picture.id]))[0];
+  const data = (await fetchFullPictureData([picture.id], [], user))[0];
   return <PictureCard data={data} />;
 }

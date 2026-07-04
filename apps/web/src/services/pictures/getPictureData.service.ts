@@ -1,9 +1,10 @@
 import 'server-only';
 
+import { cache } from 'react';
 import type SessionUser from '@/types/SessionUser';
 import { selectFullPictureData } from '@/db/queries/pictures';
 
-export async function fetchFullPictureData(
+export const fetchFullPictureData = cache(async function fetchFullPictureData(
   id: number[] = [],
   uuids: string[] = [],
   user: SessionUser | null = null,
@@ -14,4 +15,4 @@ export async function fetchFullPictureData(
     user?.id ?? null,
     user?.status === 'moderator',
   );
-}
+});

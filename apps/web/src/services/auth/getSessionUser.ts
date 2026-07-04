@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import SessionUser from '@/types/SessionUser';
 import {
@@ -26,7 +27,7 @@ function filterAuthCheck<T extends SessionUser>(obj: T): SessionUser {
   };
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   try {
     const cookieStore = await cookies();
     const userSessionCookie = cookieStore.get('session')?.value;
@@ -60,4 +61,4 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     console.log('Failed to check auth: ' + e);
     return null;
   }
-}
+});
