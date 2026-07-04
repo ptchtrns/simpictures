@@ -8,10 +8,7 @@ const NotFoundCommonComponent = () => {
         Oops! It looks like the page you&apos;re looking for is missing.
       </p>
       <ThemedLink href="/" className="mt-4 block" withIcon>
-        Go to the app.
-      </ThemedLink>
-      <ThemedLink href="/" className="mt-4 block" withIcon>
-        Visit the home page.
+        Visit the home page
       </ThemedLink>
     </div>
   );
