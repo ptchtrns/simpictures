@@ -1,10 +1,9 @@
 import 'server-only';
 
-import { cache } from 'react';
 import { ok, err } from '@/lib/utils/result';
 import { selectMember } from '@/db/queries/users';
 
-export const getMember = cache(async function getMember({
+export async function getMember({
   id,
   username,
 }: {
@@ -27,4 +26,4 @@ export const getMember = cache(async function getMember({
   }
 
   return ok(user);
-});
+}
