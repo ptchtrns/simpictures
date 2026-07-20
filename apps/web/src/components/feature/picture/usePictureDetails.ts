@@ -29,7 +29,7 @@ export type PictureListItem = {
   locationAirportIcao: string | null;
   locationString: string | null;
   isHighlighted: boolean;
-  moderationStatus: 'rejected' | 'processing' | null;
+  screeningStatus: 'rejected' | 'processing' | null;
   storageVersion: 1 | 2;
   isCancelled?: boolean;
 };

@@ -19,7 +19,7 @@ interface PictureRow {
   username: string;
   pfp: string | null;
   moderator_username: string | null;
-  moderation_message: string | null;
+  screening_message: string | null;
 }
 
 export interface PictureDetails {
@@ -60,12 +60,12 @@ export async function getPictureDetails(
       u.pfp,
       u.pfp_storage_version,
       m.username AS moderator_username,
-      p.moderation_message,
+      p.screening_message,
       p.storage_version
     FROM pictures p
     JOIN users u ON u.id = p.user_id
     LEFT JOIN airports a ON a.id = p.location_airport_id
-    LEFT JOIN users m ON m.id = p.moderation_responsible
+    LEFT JOIN users m ON m.id = p.screening_responsible
     WHERE p.id = $1`,
     [id],
   );
@@ -96,7 +96,7 @@ export async function getPictureDetails(
       'small',
     ),
     moderatorUsername: row.moderator_username,
-    screeningMessage: row.moderation_message,
+    screeningMessage: row.screening_message,
     isPublished: row.is_published,
     discordMessageId: row.discord_queue_message_id,
   };

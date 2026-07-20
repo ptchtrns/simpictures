@@ -91,7 +91,7 @@ export async function uploadPicture(
     image: imageUuid,
     description: description ?? '',
     storageVersion: 2,
-    moderationStatus: 'processing',
+    screeningStatus: 'processing',
     aspectRatio: aspectRatio ?? null,
     license: license ?? null,
   });

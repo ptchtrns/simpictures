@@ -27,7 +27,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
           image={data.image}
           alt={getPictureTitle(data, { seo: true })}
           aspectRatio={'16/9'}
-          isProcessing={data.moderationStatus === 'processing'}
+          isProcessing={data.screeningStatus === 'processing'}
           cancelled={!!data.isCancelled}
           storageVersion={data.storageVersion}
           previewHash={dataURL}

@@ -112,7 +112,7 @@ export default function PictureCard({
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
 
-  useProcessingRefresh(data.moderationStatus === 'processing');
+  useProcessingRefresh(data.screeningStatus === 'processing');
 
   if (!data) return null;
 
@@ -167,7 +167,7 @@ export default function PictureCard({
         aspectRatio={data.aspectRatio}
         previewHash={data.previewHash}
         storageVersion={data.storageVersion}
-        isProcessing={data.moderationStatus === 'processing'}
+        isProcessing={data.screeningStatus === 'processing'}
       />
       <BlockElement
         id={`picture-${data.id.toString()}`}
@@ -179,7 +179,7 @@ export default function PictureCard({
           image={data.image}
           alt={getPictureTitle(data, { seo: true })}
           aspectRatio={data.aspectRatio}
-          isProcessing={data.moderationStatus === 'processing'}
+          isProcessing={data.screeningStatus === 'processing'}
           cancelled={cancelled}
           storageVersion={data.storageVersion}
           size="full"
@@ -442,7 +442,7 @@ export default function PictureCard({
               </CommentsProvider>
             ) : user?.username == data.userUsername ||
               user?.status == 'moderator' ? (
-              data.moderationStatus === 'rejected' ? (
+              data.screeningStatus === 'rejected' ? (
                 <>
                   {data.moderatorUsername && (
                     <div className="py-1 flex items-center gap-2">
@@ -503,7 +503,7 @@ export default function PictureCard({
                     )}
                   </WarningBlock>
                 </>
-              ) : data.moderationStatus === 'processing' ? (
+              ) : data.screeningStatus === 'processing' ? (
                 <WarningBlock className="mt-2" variation="warning">
                   <p>
                     The image is currently being processed. This usually takes
@@ -512,7 +512,7 @@ export default function PictureCard({
                   </p>
                 </WarningBlock>
               ) : (
-                data.moderationStatus === 'queued' && (
+                data.screeningStatus === 'queued' && (
                   <WarningBlock className="mt-2" variation="warning">
                     <div className="flex flex-col gap-2 w-full">
                       <p>
