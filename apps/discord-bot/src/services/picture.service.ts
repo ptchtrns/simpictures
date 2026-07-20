@@ -35,7 +35,7 @@ export interface PictureDetails {
   authorUrl: string;
   authorPfp: string;
   moderatorUsername: string | null;
-  moderationMessage: string | null;
+  screeningMessage: string | null;
   isPublished: boolean;
   discordMessageId: string | null;
 }
@@ -96,7 +96,7 @@ export async function getPictureDetails(
       'small',
     ),
     moderatorUsername: row.moderator_username,
-    moderationMessage: row.moderation_message,
+    screeningMessage: row.moderation_message,
     isPublished: row.is_published,
     discordMessageId: row.discord_queue_message_id,
   };

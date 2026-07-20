@@ -485,8 +485,8 @@ export const pictures = pgTable.withRLS(
     locationAirportIcao: text('location_airport_icao'),
     departureAirportIcao: text('departure_airport_icao'),
     arrivalAirportIcao: text('arrival_airport_icao'),
-    moderationStatus: text('moderation_status'),
-    moderationMessage: text('moderation_message'),
+    screeningStatus: text('screening_status'),
+    screeningMessage: text('screening_message'),
     description: text().default('').notNull(),
     lastModified: timestamp('last_modified', {
       withTimezone: true,
@@ -497,7 +497,7 @@ export const pictures = pgTable.withRLS(
     inappropriateDetected: boolean('inappropriate_detected'),
     previewUuid: uuid('preview_uuid').defaultRandom().notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    moderationResponsible: bigint('moderation_responsible', { mode: 'number' }),
+    screeningResponsible: bigint('screening_responsible', { mode: 'number' }),
     allowAppeals: boolean('allow_appeals').default(false).notNull(),
     notes: text().default('').notNull(),
     accentColor: text('accent_color').default('1DA4DE').notNull(),
@@ -554,9 +554,9 @@ export const pictures = pgTable.withRLS(
       .onUpdate('restrict')
       .onDelete('restrict'),
     foreignKey({
-      columns: [table.moderationResponsible],
+      columns: [table.screeningResponsible],
       foreignColumns: [users.id],
-      name: 'pictures_moderation_responsible_fkey',
+      name: 'pictures_screening_responsible_fkey',
     })
       .onUpdate('restrict')
       .onDelete('set null'),

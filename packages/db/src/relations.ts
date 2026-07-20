@@ -11,9 +11,9 @@ export const relations = defineRelations(schema, (r) => ({
     pictureLikes: r.many.pictureLikes(),
     sessions: r.many.sessions(),
     airport: r.one.airports({ from: r.users.homeAirportId, to: r.airports.id }),
-    pictures_moderationResponsible: r.many.pictures({
+    pictures_screeningResponsible: r.many.pictures({
       from: r.users.id,
-      to: r.pictures.moderationResponsible,
+      to: r.pictures.screeningResponsible,
     }),
     pictures_userId: r.many.pictures({
       from: r.users.id,
@@ -122,8 +122,8 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.pictures.flightsimId,
       to: r.flightsims.id,
     }),
-    user_moderationResponsible: r.one.users({
-      from: r.pictures.moderationResponsible,
+    user_screeningResponsible: r.one.users({
+      from: r.pictures.screeningResponsible,
       to: r.users.id,
     }),
     user_userId: r.one.users({ from: r.pictures.userId, to: r.users.id }),

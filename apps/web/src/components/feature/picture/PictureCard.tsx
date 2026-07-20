@@ -471,11 +471,11 @@ export default function PictureCard({
                   )}
                   <WarningBlock className="mt-2" variation="error">
                     <p>Unfortunately, your picture has been rejected.</p>
-                    {data.moderationMessage && (
+                    {data.screeningMessage && (
                       <>
                         <p>Reason:</p>
                         <p className="whitespace-pre-line">
-                          {data.moderationMessage}
+                          {data.screeningMessage}
                         </p>
                       </>
                     )}

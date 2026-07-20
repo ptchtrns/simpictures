@@ -59,7 +59,7 @@ export interface pgFullPicture {
   ];
   allowAppeals: boolean;
   moderationStatus: string | null;
-  moderationMessage: string | null;
+  screeningMessage: string | null;
   watermark: null | Record<string, string>;
   moderatorUsername: string | null;
   moderatorPfp: string | null;

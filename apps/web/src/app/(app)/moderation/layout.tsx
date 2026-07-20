@@ -29,8 +29,8 @@ export default function RootLayout({
         <div className="mb-2 font-bold">Tools</div>
         <StyledVerticalMenuButtonLink
           icon={faListCheck}
-          href="/moderation/submissions"
-          text="Submissions"
+          href="/moderation/screen"
+          text="Screen"
           isExternal={false}
         />
         <div className="mt-4 mb-2 font-bold">External services</div>
