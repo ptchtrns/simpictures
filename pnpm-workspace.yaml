@@ -2,6 +2,7 @@ packages:
   - 'apps/*'
   - 'functions/*'
   - 'packages/*'
+injectWorkspacePackages: true
 allowBuilds:
   canvas: true
   sharp: true

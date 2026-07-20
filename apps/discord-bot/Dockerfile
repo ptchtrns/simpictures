@@ -13,10 +13,8 @@ COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/discord-bot/package.json ./apps/discord-bot/
 
-# inject-workspace-packages is required for pnpm deploy in pnpm 10+
 # --no-frozen-lockfile: lockfile was generated with full workspace; subset present here
-RUN echo "inject-workspace-packages=true" >> .npmrc && \
-    pnpm install --no-frozen-lockfile
+RUN pnpm install --no-frozen-lockfile
 
 COPY packages/shared/ ./packages/shared/
 COPY apps/discord-bot/ ./apps/discord-bot/

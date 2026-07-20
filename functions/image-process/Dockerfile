@@ -9,8 +9,7 @@ COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY packages/shared/package.json ./packages/shared/
 COPY functions/image-process/package.json ./functions/image-process/
 
-RUN echo "inject-workspace-packages=true" >> .npmrc && \
-    pnpm install --no-frozen-lockfile
+RUN pnpm install --no-frozen-lockfile
 
 COPY packages/shared/ ./packages/shared/
 COPY functions/image-process/ ./functions/image-process/

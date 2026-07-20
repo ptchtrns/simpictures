@@ -8,8 +8,7 @@ WORKDIR /build
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY functions/db-backup/package.json ./functions/db-backup/
 
-RUN echo "inject-workspace-packages=true" >> .npmrc && \
-    pnpm install --no-frozen-lockfile
+RUN pnpm install --no-frozen-lockfile
 
 COPY functions/db-backup/ ./functions/db-backup/
 
