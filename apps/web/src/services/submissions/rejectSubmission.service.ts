@@ -27,8 +27,8 @@ export default async function rejectSubmission(
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
   if (
-    pictureObject.moderationStatus === 'rejected' ||
-    pictureObject.moderationStatus === 'accepted'
+    pictureObject.screeningStatus === 'rejected' ||
+    pictureObject.screeningStatus === 'accepted'
   )
     return err({ reason: 'DecisionAlreadyTaken' as const });
 
