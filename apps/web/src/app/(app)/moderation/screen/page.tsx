@@ -2,10 +2,10 @@ import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
-import Pull from '@/components/feature/screening/Pull';
+import Pull from '@/components/feature/moderation/Pull';
 
 export const metadata: Metadata = {
-  title: 'Submissions',
+  title: 'Screening',
 };
 
 export default async function Page() {

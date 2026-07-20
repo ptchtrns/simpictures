@@ -1,62 +1,15 @@
-'use client';
-
-import {
-  faListCheck,
-  faBook,
-  faClockRotateLeft,
-  faToolbox,
-} from '@fortawesome/free-solid-svg-icons';
-import { StyledVerticalMenuButtonLink } from '@/components/feature/sidebar/NavigationBar';
-import MenuViewWrapper from '@/components/feature/sidebar/MenuViewWrapper';
-import MenuViewList from '@/components/feature/sidebar/MenuViewList';
-import MenuViewContent from '@/components/feature/sidebar/MenuViewContent';
-import { usePathname } from 'next/navigation';
+import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
+import ModerationLayout from '@/components/feature/moderation/ModerationLayout';
+import { Suspense } from 'react';
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const pageTitles: Record<string, string> = {
-    '/moderation/submissions': 'Submissions',
-    '/moderation/highlights-calendar': 'Highlights calendar',
-  };
-  const currentPage = pageTitles[pathname] ?? 'Menu';
   return (
-    <MenuViewWrapper>
-      <MenuViewList currentPage={currentPage} ariaLabel="Moderation navigation">
-        <div className="mb-2 font-bold">Tools</div>
-        <StyledVerticalMenuButtonLink
-          icon={faListCheck}
-          href="/moderation/screen"
-          text="Screen"
-          isExternal={false}
-        />
-        <div className="mt-4 mb-2 font-bold">External services</div>
-        <StyledVerticalMenuButtonLink
-          href="https://app.appsmith.com/app/simpictures/dashboard-67a18669944aad43d16e89c5"
-          text="Appsmith"
-          icon={faToolbox}
-          isExternal={true}
-        />
-        <StyledVerticalMenuButtonLink
-          href="https://www.notion.so/cf5aa01ccd91468e85533b37fd46f8a4"
-          text="Notion"
-          icon={faBook}
-          isExternal={true}
-        />
-        <div className="mt-4 mb-2 font-bold">External resources</div>
-        <StyledVerticalMenuButtonLink
-          href="https://www.airfleets.net/flightlog/search.htm"
-          text="Airfleets Flightlog"
-          icon={faClockRotateLeft}
-          isExternal={true}
-        />
-      </MenuViewList>
-      <MenuViewContent>
-        <div className="w-full">{children}</div>
-      </MenuViewContent>
-    </MenuViewWrapper>
+    <Suspense fallback={<LoadingAnimationCircle />}>
+      <ModerationLayout>{children}</ModerationLayout>
+    </Suspense>
   );
 }

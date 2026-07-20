@@ -1,11 +1,10 @@
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import PictureList from '@/components/feature/picture/PictureList';
 import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 
 export const metadata: Metadata = {
-  title: 'Submissions',
+  title: 'Screening',
 };
 
 export default async function Page() {
@@ -15,11 +14,5 @@ export default async function Page() {
     redirect('/auth/');
   }
 
-  return (
-    <PictureList
-      filter={{ status: 'queued' }}
-      originUrl="/moderation/submissions"
-      overrrideListStyle="list"
-    />
-  );
+  return <p>Test page</p>;
 }
