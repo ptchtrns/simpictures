@@ -3,7 +3,10 @@ import 'server-only';
 import sendNotification from '@/services/notification.service';
 import discordLogger from '@/services/discordLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
-import { generatePictureUrl } from '@simpictures/shared';
+import {
+  generatePictureUrl,
+  getRejectionReasonLabel,
+} from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
 import type { RejectSubmissionPayload } from '@/schemas/picture.schema';
@@ -22,7 +25,7 @@ export default async function rejectSubmission(
   const [configError, config] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
-  const { picture, rejectionReason, screenerNotes } = payload;
+  const { picture, rejectionReasons, screenerNotes } = payload;
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
@@ -38,12 +41,14 @@ export default async function rejectSubmission(
     picture,
     user.id,
     'reject',
-    [],
+    rejectionReasons,
     screenerNotes ?? '',
     true,
   );
 
-  await updatePictureRejected(picture, rejectionReason, user.id);
+  const reasonLabels = rejectionReasons.map(getRejectionReasonLabel);
+
+  await updatePictureRejected(picture, reasonLabels.join('\n'), user.id);
 
   await sendDiscordMessage({
     type: 'queue_update',
@@ -67,7 +72,7 @@ export default async function rejectSubmission(
         imageUrl: generatePictureUrl(2, pictureObject.image, 'small'),
       },
       email: {
-        rejectionReason: rejectionReason,
+        rejectionReasons: reasonLabels,
         imageUrl: generatePictureUrl(2, pictureObject.image, 'full'),
         pictureUrl: `https://simpictures.com/picture/preview/${pictureObject.previewUuid}`,
         discordInviteUrl: config.NEXT_PUBLIC_DISCORD_INVITE_URL,

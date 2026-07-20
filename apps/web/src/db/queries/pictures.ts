@@ -9,6 +9,7 @@ import {
   eq,
   gt,
   inArray,
+  isNull,
   lt,
   or,
   sql,
@@ -266,6 +267,9 @@ export async function selectFullPictureData(
       )`,
       screeningStatus: pictures.screeningStatus,
       screeningMessage: pictures.screeningMessage,
+      screeningResponsible: isModerator
+        ? pictures.screeningResponsible
+        : sql<null>`NULL`,
       watermark: pictures.watermark,
       isLiked: sql<boolean>`EXISTS (
         SELECT 1 FROM ${pictureLikes}
@@ -276,10 +280,14 @@ export async function selectFullPictureData(
         SELECT 1 FROM ${highlightedPictures}
         WHERE ${highlightedPictures.pictureId} = ${pictures.id}
       )`,
-      moderatorUsername: moderatorUser.username,
-      moderatorPfp: moderatorUser.pfp,
-      moderatorPfpPreviewHash: moderatorUser.pfpPreviewHash,
-      moderatorPfpStorageVersion: moderatorUser.pfpStorageVersion,
+      moderatorUsername: isModerator ? moderatorUser.username : sql<null>`NULL`,
+      moderatorPfp: isModerator ? moderatorUser.pfp : sql<null>`NULL`,
+      moderatorPfpPreviewHash: isModerator
+        ? moderatorUser.pfpPreviewHash
+        : sql<null>`NULL`,
+      moderatorPfpStorageVersion: isModerator
+        ? moderatorUser.pfpStorageVersion
+        : sql<null>`NULL`,
       discordQueueThreadUrl: pictures.discordQueueThreadUrl,
       notes: pictures.notes,
     })
@@ -355,6 +363,46 @@ export async function selectFullPictureData(
     )`);
 
   return rows as unknown as pgFullPicture[];
+}
+
+export async function selectClaimedPictureForScreener(userId: number) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      previewUuid: pictures.previewUuid,
+    })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.screeningStatus, 'queued'),
+        eq(pictures.screeningResponsible, userId),
+      ),
+    )
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function selectAndClaimOldestQueuedPicture(userId: number) {
+  const oldestUnclaimed = db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.screeningStatus, 'queued'),
+        isNull(pictures.screeningResponsible),
+      ),
+    )
+    .orderBy(asc(pictures.createdAt), asc(pictures.id))
+    .limit(1)
+    .for('update', { skipLocked: true });
+
+  const result = await db
+    .update(pictures)
+    .set({ screeningResponsible: userId })
+    .where(inArray(pictures.id, oldestUnclaimed))
+    .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
+
+  return result[0] ?? null;
 }
 
 export async function selectPictureByPreviewUuid(uuid: string) {
@@ -511,9 +559,11 @@ export type AcceptPictureValues = {
   locationAirportId: number | null;
   flightTime: number | null;
   airlineId: number | null;
+  airlineString?: null;
   departureAirportId: number | null;
   arrivalAirportId: number | null;
   aircraftId: number | null;
+  aircraftString?: null;
   aircraftRegistration: string | null;
   flightDistance: number;
   notes: string;
@@ -559,9 +609,11 @@ export type EditSubmissionValues = {
   locationAirportId: number | null;
   flightTime: number | null;
   airlineId: number | null;
+  airlineString?: null;
   departureAirportId: number | null;
   arrivalAirportId: number | null;
   aircraftId: number | null;
+  aircraftString?: null;
   aircraftRegistration: string | null;
   notes: string;
 };

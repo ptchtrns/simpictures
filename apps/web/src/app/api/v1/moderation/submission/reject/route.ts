@@ -6,7 +6,7 @@ import { rejectSchema } from '@/schemas/picture.schema';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 
-const allowedFields = ['picture', 'screenerNotes', 'rejectionReason'] as const;
+const allowedFields = ['picture', 'screenerNotes', 'rejectionReasons'] as const;
 
 export async function POST(req: NextRequest) {
   try {

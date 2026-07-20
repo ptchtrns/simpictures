@@ -4,6 +4,7 @@ import {
   pictureCategories,
   pictureCategoryValues,
   PictureCategoryValue,
+  rejectionReasonIds,
 } from '@simpictures/shared';
 import { z } from 'zod';
 
@@ -221,7 +222,7 @@ const screenerExtension = {
   ),
   aircraft: z.preprocess(
     (v) => (typeof v === 'string' ? Number(v) : v),
-    z.number().int().positive({ message: 'Aircraft is required' }),
+    z.number().int().positive().optional(),
   ),
   airline: z.preprocess(
     (v) => (typeof v === 'string' ? Number(v) : v),
@@ -241,6 +242,7 @@ const screenerExtension = {
 export const editSchema = pictureUploadBaseSchema
   .omit({ flightsim: true, license: true, crop: true, imageMimeType: true })
   .extend(screenerExtension)
+  .superRefine(aircraftRefine)
   .superRefine(locationAndDepartureRefine);
 
 export type EditSubmissionPayload = z.infer<typeof editSchema>;
@@ -251,11 +253,10 @@ export const acceptSchema = pictureUploadBaseSchema
     license: true,
     crop: true,
     imageMimeType: true,
-    aircraft: true,
-    airline: true,
     addons: true,
   })
   .extend(screenerExtension)
+  .superRefine(aircraftRefine)
   .superRefine(locationAndDepartureRefine);
 
 export type AcceptSubmissionPayload = z.infer<typeof acceptSchema>;
@@ -265,14 +266,9 @@ export const rejectSchema = z.object({
   screenerNotes: z.string().max(800, {
     message: 'Screener notes must be 800 or less characters long',
   }),
-  rejectionReason: z
-    .string()
-    .min(2, {
-      message: 'Rejection reason must be at least 2 characters long',
-    })
-    .max(800, {
-      message: 'Rejection reason must be 800 or less characters long',
-    }),
+  rejectionReasons: z
+    .array(z.enum(rejectionReasonIds))
+    .min(1, { message: 'Select at least one rejection reason' }),
 });
 
 export type RejectSubmissionPayload = z.infer<typeof rejectSchema>;

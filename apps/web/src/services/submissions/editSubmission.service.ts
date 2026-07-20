@@ -54,9 +54,11 @@ export default async function editSubmission(
     locationAirportId: locationAirport ?? null,
     flightTime: blockTime ? parseInt(blockTime as string, 10) : null,
     airlineId: airline ?? null,
+    ...(airline == null && { airlineString: null }),
     departureAirportId: departure ?? null,
     arrivalAirportId: arrival ?? null,
     aircraftId: aircraft ?? null,
+    ...(aircraft == null && { aircraftString: null }),
     aircraftRegistration: aircraftReg ?? null,
     notes: screenerNotes ?? '',
   });

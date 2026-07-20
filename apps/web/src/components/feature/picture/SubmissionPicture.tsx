@@ -61,7 +61,7 @@ type CategoryOption = { value: PictureCategoryValue; label: string };
 
 type SubmissionFormInputs = {
   picture: number;
-  aircraft: SelectOption;
+  aircraft: SelectOption | null;
   aircraftReg: string;
   airline?: SelectOption | null;
   departure: SelectOption | null;
@@ -76,7 +76,7 @@ type SubmissionFormInputs = {
   description: string;
   addons: SelectOption[];
   screenerNotes: string;
-  rejectionReason: string;
+  rejectionReasons: string[];
   category: CategoryOption | null;
   action: 'accept' | 'reject' | 'edit';
 };
@@ -125,7 +125,7 @@ export default function SubmissionPictureCard({
 
     const picturePayload = {
       picture: id,
-      aircraft: data.aircraft.value,
+      aircraft: data.aircraft?.value,
       aircraftReg: data.aircraftReg,
       airline: data.airline?.value,
       departure: data.departure?.value,
@@ -145,7 +145,7 @@ export default function SubmissionPictureCard({
     const rejectPayload = {
       picture: id,
       screenerNotes: data.screenerNotes,
-      rejectionReason: data.rejectionReason,
+      rejectionReasons: data.rejectionReasons,
     };
 
     const payload = data.action === 'reject' ? rejectPayload : picturePayload;
@@ -166,13 +166,32 @@ export default function SubmissionPictureCard({
           });
         }
       });
-      return;
+      return false;
     }
 
     if (!res.ok) {
       setError('root', { type: 'server', message: response.message });
+      return false;
+    }
+
+    return true;
+  };
+
+  const [rejectionSubmitted, setRejectionSubmitted] = useState(false);
+
+  const submitForm = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    // Rejecting only needs rejectionReasons valid — other fields may carry
+    // stale errors from the accept/edit form and shouldn't block it. This
+    // bypasses handleSubmit, so isSubmitSuccessful never flips — track it
+    // ourselves instead.
+    if (getValues('action') === 'reject') {
+      if (await trigger('rejectionReasons')) {
+        if (await onSubmit(getValues())) setRejectionSubmitted(true);
+      }
       return;
     }
+    await handleSubmit(onSubmit)(e);
   };
 
   const [fullscreen, setFullscreen] = useState(false);
@@ -202,10 +221,15 @@ export default function SubmissionPictureCard({
   useEffect(() => {
     reset({
       description: data.description,
-      aircraft: {
-        value: data.aircraftId ? data.aircraftId.toString() : data.aircraftName,
-        label: data.aircraftName,
-      },
+      aircraft:
+        data.aircraftId && data.aircraftName
+          ? {
+              value: data.aircraftId
+                ? data.aircraftId.toString()
+                : data.aircraftName,
+              label: data.aircraftName,
+            }
+          : null,
       aircraftReg: data.aircraftRegistration,
       subcategory: data.subcategory
         ? {
@@ -339,7 +363,7 @@ export default function SubmissionPictureCard({
         storageVersion={data.storageVersion}
       />
       <BlockElement id={id.toString()}>
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={submitForm}>
           <PictureDisplay
             image={data.image}
             alt={getPictureTitle(data, { seo: true })}
@@ -927,7 +951,8 @@ export default function SubmissionPictureCard({
                   message={errors.screenerNotes?.message}
                   defaultValue={data.notes}
                 ></Textarea>
-                {(!isSubmitSuccessful || action == 'edit') && (
+                {((!isSubmitSuccessful && !rejectionSubmitted) ||
+                  action == 'edit') && (
                   <Select
                     label="Action"
                     id="action"
@@ -935,11 +960,13 @@ export default function SubmissionPictureCard({
                       required: 'Action is required',
                       onChange: (e) => {
                         if (e.target.value == 'reject') {
-                          setError('rejectionReason', {
-                            message: 'Rejection reason is required',
-                          });
+                          if (!getValues('rejectionReasons')?.length) {
+                            setError('rejectionReasons', {
+                              message: 'Select at least one rejection reason',
+                            });
+                          }
                         } else {
-                          clearErrors('rejectionReason');
+                          clearErrors('rejectionReasons');
                         }
                       },
                     })}
@@ -949,60 +976,112 @@ export default function SubmissionPictureCard({
                     <option value="accept">Save &amp; Accept</option>
                   </Select>
                 )}
-                <Activity mode={action !== 'reject' ? 'hidden' : 'visible'}>
-                  <div className="grid grid-cols-2 gap-x-4 py-2">
-                    <div className="flex flex-col gap-1">
-                      {rejectionReasonGroups
-                        .filter((g) => g.column === 'left')
-                        .map((group) => (
-                          <div key={group.id} className="flex flex-col gap-1">
-                            <p className="text-sp-gray-400 mb-1">
-                              {group.label}
-                            </p>
-                            {group.reasons
-                              .filter((reason) => reason.active)
-                              .map((reason) => (
-                                <StyledCheckbox
-                                  key={`rr-${reason.id}`}
-                                  id={`rr-${reason.id}`}
-                                >
-                                  {reason.label}
-                                </StyledCheckbox>
-                              ))}
-                          </div>
-                        ))}
-                    </div>
-                    <div className="flex flex-col gap-4">
-                      {rejectionReasonGroups
-                        .filter((g) => g.column === 'right')
-                        .map((group) => (
-                          <div key={group.id} className="flex flex-col gap-1">
-                            <p className="text-sp-gray-400 mb-1">
-                              {group.label}
-                            </p>
-                            {group.reasons
-                              .filter((reason) => reason.active)
-                              .map((reason) => (
-                                <StyledCheckbox
-                                  key={`rr-${reason.id}`}
-                                  id={`rr-${reason.id}`}
-                                >
-                                  {reason.label}
-                                </StyledCheckbox>
-                              ))}
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                </Activity>
-                {(!isSubmitSuccessful || action == 'edit') && (
+                <Controller
+                  name="rejectionReasons"
+                  control={control}
+                  defaultValue={[]}
+                  render={({ field }) => (
+                    <Activity mode={action !== 'reject' ? 'hidden' : 'visible'}>
+                      <div className="grid grid-cols-2 gap-x-4 py-2">
+                        <div className="flex flex-col gap-1">
+                          {rejectionReasonGroups
+                            .filter((g) => g.column === 'left')
+                            .map((group) => (
+                              <div
+                                key={group.id}
+                                className="flex flex-col gap-1"
+                              >
+                                <p className="text-sp-gray-400 mb-1">
+                                  {group.label}
+                                </p>
+                                {group.reasons
+                                  .filter((reason) => reason.active)
+                                  .map((reason) => (
+                                    <StyledCheckbox
+                                      key={`rr-${reason.id}`}
+                                      id={`rr-${reason.id}`}
+                                      checked={
+                                        field.value?.includes(reason.id) ??
+                                        false
+                                      }
+                                      onChange={(e) => {
+                                        const next = e.target.checked
+                                          ? [...(field.value ?? []), reason.id]
+                                          : (field.value ?? []).filter(
+                                              (id) => id !== reason.id,
+                                            );
+                                        field.onChange(next);
+                                        if (next.length > 0)
+                                          clearErrors('rejectionReasons');
+                                      }}
+                                    >
+                                      {reason.label}
+                                    </StyledCheckbox>
+                                  ))}
+                              </div>
+                            ))}
+                        </div>
+                        <div className="flex flex-col gap-4">
+                          {rejectionReasonGroups
+                            .filter((g) => g.column === 'right')
+                            .map((group) => (
+                              <div
+                                key={group.id}
+                                className="flex flex-col gap-1"
+                              >
+                                <p className="text-sp-gray-400 mb-1">
+                                  {group.label}
+                                </p>
+                                {group.reasons
+                                  .filter((reason) => reason.active)
+                                  .map((reason) => (
+                                    <StyledCheckbox
+                                      key={`rr-${reason.id}`}
+                                      id={`rr-${reason.id}`}
+                                      checked={
+                                        field.value?.includes(reason.id) ??
+                                        false
+                                      }
+                                      onChange={(e) => {
+                                        const next = e.target.checked
+                                          ? [...(field.value ?? []), reason.id]
+                                          : (field.value ?? []).filter(
+                                              (id) => id !== reason.id,
+                                            );
+                                        field.onChange(next);
+                                        if (next.length > 0)
+                                          clearErrors('rejectionReasons');
+                                      }}
+                                    >
+                                      {reason.label}
+                                    </StyledCheckbox>
+                                  ))}
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                      {errors.rejectionReasons && (
+                        <FormMessage>
+                          {errors.rejectionReasons.message}
+                        </FormMessage>
+                      )}
+                    </Activity>
+                  )}
+                />
+                {((!isSubmitSuccessful && !rejectionSubmitted) ||
+                  action == 'edit') && (
                   <Button
                     icon={faCheck}
                     text={isSubmitting ? 'Submitting...' : 'Submit'}
                     className="flex-1"
                     variant="blue"
                     submit
-                    disabled={isSubmitting || Object.keys(errors).length > 0}
+                    disabled={
+                      isSubmitting ||
+                      (action === 'reject'
+                        ? !!errors.rejectionReasons
+                        : Object.keys(errors).length > 0)
+                    }
                   />
                 )}
               </FormGroup>

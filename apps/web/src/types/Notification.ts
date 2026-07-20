@@ -70,7 +70,7 @@ type PictureAcceptedPayload = PictureEmailPayload & {
 };
 
 type PictureRejectedPayload = PictureEmailPayload & {
-  rejectionReason: string;
+  rejectionReasons: string[];
   discordInviteUrl: string;
 };
 

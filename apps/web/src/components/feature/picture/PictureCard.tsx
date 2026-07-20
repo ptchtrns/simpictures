@@ -473,10 +473,12 @@ export default function PictureCard({
                     <p>Unfortunately, your picture has been rejected.</p>
                     {data.screeningMessage && (
                       <>
-                        <p>Reason:</p>
-                        <p className="whitespace-pre-line">
-                          {data.screeningMessage}
-                        </p>
+                        <p>Reason(s):</p>
+                        <ul className="list-disc pl-5">
+                          {data.screeningMessage.split('\n').map((reason) => (
+                            <li key={reason}>{reason}</li>
+                          ))}
+                        </ul>
                       </>
                     )}
                     {data.allowAppeals && (

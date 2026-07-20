@@ -261,3 +261,15 @@ export const rejectionReasonGroups = [
 export type RejectionReasonGroup = (typeof rejectionReasonGroups)[number];
 export type RejectionReasonId =
   (typeof rejectionReasonGroups)[number]['reasons'][number]['id'];
+
+export const rejectionReasonIds = rejectionReasonGroups.flatMap((group) =>
+  group.reasons.map((reason) => reason.id),
+) as [RejectionReasonId, ...RejectionReasonId[]];
+
+export function getRejectionReasonLabel(id: string): string {
+  for (const group of rejectionReasonGroups) {
+    const reason = group.reasons.find((r) => r.id === id);
+    if (reason) return reason.label;
+  }
+  return id;
+}

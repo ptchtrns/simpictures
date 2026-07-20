@@ -55,7 +55,9 @@ async function sendEmail(
       subject,
       htmlbody,
     })
-    .catch((error: Error) => console.log('E-mail send error: ' + error));
+    .catch((error: Error) =>
+      console.log('E-mail send error: ' + JSON.stringify(error)),
+    );
 }
 
 export async function sendConfirmEmailLink(payload: ConfirmLinkEmailPayload) {

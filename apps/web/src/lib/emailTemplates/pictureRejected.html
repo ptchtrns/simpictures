@@ -20,9 +20,11 @@
                   Your recently submitted picture has been reviewed by our screeners and was not approved at this time.
                   The reason for rejection is:
                 </p>
-                <p>
-                  <%=rejectionReason%>
-                </p>
+                <ul style="margin: 0 0 16px; padding-left: 20px;">
+                  <% rejectionReasons.forEach(function(reason) { %>
+                    <li><%=reason%></li>
+                  <% }); %>
+                </ul>
                 <img src="<%=imageUrl%>" alt="Rejected picture" style="border-radius: 8px; width: 100%; display: block;" />
                 <p>
                   We encourage you to review the feedback and, if applicable, resubmit an updated version.

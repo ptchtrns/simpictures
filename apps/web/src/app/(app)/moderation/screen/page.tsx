@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
+import { getPulledSubmission } from '@/services/submissions/pullSubmission.service';
 import Pull from '@/components/feature/moderation/Pull';
 
 export const metadata: Metadata = {
@@ -15,5 +16,7 @@ export default async function Page() {
     redirect('/auth/');
   }
 
-  return <Pull />;
+  const [, pulled] = await getPulledSubmission(user);
+
+  return <Pull pulledUuid={pulled?.previewUuid ?? null} />;
 }
