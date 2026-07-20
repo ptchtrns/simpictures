@@ -209,7 +209,7 @@ export default function UnpublishedPictureView({
                     <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
                       {!cancelled && (
                         <>
-                          {data.moderation_status !== "rejected" && (
+                          {data.screening_status !== "rejected" && (
                             <div
                               className="flex items-center cursor-pointer group gap-1 shrink-0"
                               onClick={() => {
@@ -375,7 +375,7 @@ export default function UnpublishedPictureView({
                         </span>
                       </div>
                     </div>
-                    {data.moderation_status ? (
+                    {data.screening_status ? (
                       <>
                         {data.moderator_username && (
                           <div className="py-1 flex items-center gap-2">
@@ -402,11 +402,11 @@ export default function UnpublishedPictureView({
                         )}
                         <WarningBlock className="mt-2" variation="error">
                           <p>Unfortunately, your picture has been rejected.</p>
-                          {data.moderation_message && (
+                          {data.screening_message && (
                             <>
                               <p>Reason:</p>
                               <p className="whitespace-pre-line">
-                                {data.moderation_message}
+                                {data.screening_message}
                               </p>
                             </>
                           )}

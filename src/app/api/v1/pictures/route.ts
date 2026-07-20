@@ -68,7 +68,7 @@ export async function GET(req: NextRequest) {
       case "unpublishedWithoutRejected":
         if (user && (filter.user_id == user.id || user.status == "moderator")) {
           conditions.push("picture.is_published = false");
-          conditions.push("picture.moderation_status IS NULL");
+          conditions.push("picture.screening_status IS NULL");
         }
         break;
       case "all":
@@ -92,9 +92,9 @@ export async function GET(req: NextRequest) {
         u.pfp,
         picture.created_at,
         picture.aircraft_registration,
-        aircraft.code AS aircraft_code, 
+        aircraft.code AS aircraft_code,
         picture.location_prefix,
-        location.gps_code AS location_airport_icao, 
+        location.gps_code AS location_airport_icao,
         picture.location_string,
         picture.preview_uuid,
         EXISTS (
@@ -102,7 +102,7 @@ export async function GET(req: NextRequest) {
           FROM highlighted_pictures
           WHERE highlighted_pictures.picture_id = picture.id
         ) AS is_highlighted,
-        picture.moderation_status
+        picture.screening_status
       ${
         filter.highlighed
           ? `

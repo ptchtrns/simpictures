@@ -10,44 +10,44 @@ export default async function getFullPictureData(id: number[]) {
 
   // Build base query
   let query = `
-    SELECT 
+    SELECT
       picture.id,
       picture.created_at,
-      picture.image, 
+      picture.image,
       usr.id AS user_id,
       usr.username AS user_username,
-      usr.pfp AS user_pfp, 
-      usr.pfp_preview_hash AS user_pfp_preview_hash, 
+      usr.pfp AS user_pfp,
+      usr.pfp_preview_hash AS user_pfp_preview_hash,
       picture.aspect_ratio,
-      flightsim.name AS flightsim_name, 
-      flightsim.short_name AS flightsim_short_name, 
+      flightsim.name AS flightsim_name,
+      flightsim.short_name AS flightsim_short_name,
       picture.preview_hash,
       picture.usage_outside,
       picture.is_published,
       picture.callsign,
-      picture.location_prefix, 
+      picture.location_prefix,
       picture.location_string,
-      location.gps_code AS location_airport_icao, 
-      location.name AS location_airport_name, 
+      location.gps_code AS location_airport_icao,
+      location.name AS location_airport_name,
       airline.name AS airline_name,
       airline.callsign AS airline_callsign,
-      aircraft.name AS aircraft_name, 
-      aircraft.code AS aircraft_code, 
+      aircraft.name AS aircraft_name,
+      aircraft.code AS aircraft_code,
       picture.aircraft_registration,
       picture.flight_time,
-      picture.flight_distance, 
+      picture.flight_distance,
       picture.flight_number,
-      departure.gps_code AS departure_airport_icao, 
+      departure.gps_code AS departure_airport_icao,
       departure.name AS departure_airport_name,
       departure.municipality AS departure_airport_municipality,
-      arrival.gps_code AS arrival_airport_icao, 
+      arrival.gps_code AS arrival_airport_icao,
       arrival.name AS arrival_airport_name,
       arrival.municipality AS arrival_airport_municipality,
       picture.description,
       picture.accent_color,
       picture.preview_uuid,
-      COALESCE(comment_counts.comment_count, 0) AS comment_count, 
-      COALESCE(like_counts.like_count, 0) AS like_count, 
+      COALESCE(comment_counts.comment_count, 0) AS comment_count,
+      COALESCE(like_counts.like_count, 0) AS like_count,
       COALESCE(
         jsonb_agg(
           DISTINCT jsonb_build_object('id', addons.id, 'name', addons.name)
@@ -116,11 +116,11 @@ export default async function getFullPictureData(id: number[]) {
       FROM picture_likes
       INNER JOIN users ON picture_likes.user_id = users.id
     ) AS liked_users ON picture.id = liked_users.picture_id
-    LEFT JOIN users AS moderator ON picture.moderation_responsible = moderator.id
+    LEFT JOIN users AS moderator ON picture.screening_responsible = moderator.id
     WHERE picture.id = ANY($2)
-    GROUP BY picture.id, usr.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name, 
-        airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code, 
-        departure.name, arrival.id, arrival.gps_code, arrival.name, comment_counts.comment_count, 
+    GROUP BY picture.id, usr.id, flightsim.name, flightsim.short_name, location.id, location.gps_code, location.name,
+        airline.id, airline.name, aircraft.id, aircraft.name, departure.id, departure.gps_code,
+        departure.name, arrival.id, arrival.gps_code, arrival.name, comment_counts.comment_count,
         like_counts.like_count, moderator.id
     ORDER BY array_position($2, picture.id)
   `;

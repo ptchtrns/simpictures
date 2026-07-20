@@ -25,7 +25,7 @@ export default async function uploadLimit() {
     FROM pictures
     WHERE user_id = $1
     AND is_published = FALSE
-    AND moderation_status IS NULL;
+    AND screening_status IS NULL;
     `,
       [user.id],
     )
