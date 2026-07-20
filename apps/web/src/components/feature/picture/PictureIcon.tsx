@@ -19,7 +19,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
           ? `/picture/${data.id}`
           : `/picture/preview/${data.previewUuid}`
       }
-      className={`block w-full bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible outline-hidden border ${data.moderationStatus === 'rejected' ? 'border-sp-red-400' : 'border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500'} group focus-visible:ring-4`}
+      className={`block w-full bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible outline-hidden border ${data.screeningStatus === 'rejected' ? 'border-sp-red-400' : 'border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500'} group focus-visible:ring-4`}
       scroll={false}
     >
       <div className="overflow-hidden rounded-[11px]">
