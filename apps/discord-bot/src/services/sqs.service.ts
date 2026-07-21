@@ -38,7 +38,7 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
       const picture = await getPictureDetails(body.pictureId);
       if (!picture) return;
       const embed = new EmbedBuilder()
-        .setTitle(picture.title)
+        .setTitle(picture.title || null)
         .setDescription(picture.description || null)
         .setColor(hexToColor(picture.accentColor))
         .setAuthor({
@@ -61,7 +61,7 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
       const picture = await getPictureDetails(body.pictureId);
       if (!picture) return;
       const embed = new EmbedBuilder()
-        .setTitle(picture.title)
+        .setTitle(picture.title || null)
         .setDescription(picture.description || null)
         .setColor(COLOR_PENDING)
         .setAuthor({
@@ -122,7 +122,7 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
           embedUrl = picture.previewUrl;
       }
       const embed = new EmbedBuilder()
-        .setTitle(picture.title)
+        .setTitle(picture.title || null)
         .setDescription(picture.description || null)
         .setColor(color)
         .setAuthor({

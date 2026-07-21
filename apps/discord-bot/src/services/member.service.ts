@@ -1,14 +1,10 @@
-import { db } from '../db/database';
+import { apiGet } from '../api/client';
 
 export async function getConnectedUsername(
   discordUserId: string,
 ): Promise<string | null> {
-  const row = await db.queryOne<{ username: string }>(
-    `SELECT u.username
-     FROM user_connections uc
-     JOIN users u ON u.id = uc.user_id
-     WHERE uc.provider = 'discord' AND uc.provider_user_id = $1`,
-    [discordUserId],
+  const data = await apiGet<{ username: string | null }>(
+    `/api/v1/discord/members/${discordUserId}`,
   );
-  return row?.username ?? null;
+  return data?.username ?? null;
 }

@@ -735,3 +735,69 @@ export async function selectPictureLikeCount(
     .where(eq(pictureLikes.pictureId, pictureId));
   return Number(result[0]?.count ?? 0);
 }
+
+export async function selectPictureForDiscordBot(id: number) {
+  const moderatorUser = alias(users, 'moderator');
+  const locationAirport = alias(airports, 'location');
+
+  const result = await db
+    .select({
+      id: pictures.id,
+      image: pictures.image,
+      description: pictures.description,
+      accentColor: pictures.accentColor,
+      createdAt: pictures.createdAt,
+      previewUuid: pictures.previewUuid,
+      isPublished: pictures.isPublished,
+      discordQueueMessageId: pictures.discordQueueMessageId,
+      storageVersion: pictures.storageVersion,
+      category: pictures.category,
+      subcategory: pictures.subcategory,
+      locationPrefix: pictures.locationPrefix,
+      locationString: pictures.locationString,
+      locationAirportIcao: locationAirport.gpsCode,
+      aircraftName: sql<string>`COALESCE(${aircraftTable.name}, ${pictures.aircraftString})`,
+      flightsimName: flightsims.name,
+      username: users.username,
+      pfp: users.pfp,
+      pfpStorageVersion: users.pfpStorageVersion,
+      moderatorUsername: moderatorUser.username,
+      screeningMessage: pictures.screeningMessage,
+    })
+    .from(pictures)
+    .innerJoin(users, eq(users.id, pictures.userId))
+    .leftJoin(
+      locationAirport,
+      eq(locationAirport.id, pictures.locationAirportId),
+    )
+    .leftJoin(aircraftTable, eq(aircraftTable.id, pictures.aircraftId))
+    .leftJoin(flightsims, eq(flightsims.id, pictures.flightsimId))
+    .leftJoin(
+      moderatorUser,
+      eq(moderatorUser.id, pictures.screeningResponsible),
+    )
+    .where(eq(pictures.id, id))
+    .limit(1);
+
+  return result[0] ?? null;
+}
+
+export async function updatePictureDiscordQueueMessageId(
+  id: number,
+  discordQueueMessageId: string | null,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ discordQueueMessageId })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureDiscordQueueThreadUrl(
+  id: number,
+  discordQueueThreadUrl: string | null,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ discordQueueThreadUrl })
+    .where(eq(pictures.id, id));
+}

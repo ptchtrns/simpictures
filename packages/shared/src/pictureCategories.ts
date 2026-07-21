@@ -427,8 +427,8 @@ function buildBaseTitle(
 
   if (locationAirportIcao || locationString) {
     return base
-      ? `${base} ${locationPreposition} ${locationAirportIcao ?? locationString}`
-      : `${locationPreposition} ${locationAirportIcao ?? locationString}`;
+      ? `${base} ${locationPreposition} ${locationAirportIcao || locationString}`
+      : `${locationPreposition} ${locationAirportIcao || locationString}`;
   }
   return base;
 }

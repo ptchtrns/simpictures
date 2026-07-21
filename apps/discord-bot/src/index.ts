@@ -1,7 +1,6 @@
 import './config'; // Validates env vars early — throws on missing required vars
 import { discordBot } from './bot/discord-bot.service';
 import { sqsConsumer } from './services/sqs.service';
-import { db } from './db/database';
 
 async function main(): Promise<void> {
   await discordBot.start();
@@ -10,7 +9,6 @@ async function main(): Promise<void> {
     console.log(`Received ${signal}, shutting down...`);
     sqsConsumer.stop();
     await discordBot.stop();
-    await db.close();
     process.exit(0);
   };
 

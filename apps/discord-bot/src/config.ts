@@ -11,9 +11,6 @@ export const config = {
     queueUrl: requireEnv('DISCORD_SERVICE_QUEUE_URL'),
     region: requireEnv('AWS_REGION'),
   },
-  database: {
-    connectionString: requireEnv('DATABASE_URL'),
-  },
   discord: {
     token: requireEnv('DISCORD_TOKEN'),
     guildId: requireEnv('DISCORD_GUILD_ID'),
@@ -29,4 +26,5 @@ export const config = {
     },
   },
   websiteBaseUrl: requireEnv('WEBSITE_BASE_URL'),
+  websiteApiKey: requireEnv('WEBSITE_API_KEY'),
 } as const;

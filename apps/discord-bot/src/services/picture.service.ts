@@ -1,26 +1,4 @@
-import { db } from '../db/database';
-import { generatePfpUrl, generatePictureUrl } from '@simpictures/shared';
-import { config } from '../config';
-
-interface PictureRow {
-  id: number;
-  image: string;
-  description: string;
-  accent_color: string;
-  created_at: Date;
-  preview_uuid: string;
-  is_published: boolean;
-  discord_queue_message_id: string | null;
-  pfp_storage_version: 1 | 2;
-  storage_version: 1 | 2;
-  location_prefix: string;
-  location_string: string | null;
-  airport_code: string | null;
-  username: string;
-  pfp: string | null;
-  moderator_username: string | null;
-  screening_message: string | null;
-}
+import { apiGet, apiPost } from '../api/client';
 
 export interface PictureDetails {
   pictureId: number;
@@ -40,84 +18,35 @@ export interface PictureDetails {
   discordMessageId: string | null;
 }
 
+type PictureDetailsResponse = Omit<PictureDetails, 'submittedAt'> & {
+  submittedAt: string;
+};
+
 export async function getPictureDetails(
   id: number,
 ): Promise<PictureDetails | null> {
-  const row = await db.queryOne<PictureRow>(
-    `SELECT
-      p.id,
-      p.image,
-      p.description,
-      p.accent_color,
-      p.created_at,
-      p.preview_uuid,
-      p.is_published,
-      p.discord_queue_message_id,
-      p.location_prefix,
-      p.location_string,
-      a.gps_code AS airport_code,
-      u.username,
-      u.pfp,
-      u.pfp_storage_version,
-      m.username AS moderator_username,
-      p.screening_message,
-      p.storage_version
-    FROM pictures p
-    JOIN users u ON u.id = p.user_id
-    LEFT JOIN airports a ON a.id = p.location_airport_id
-    LEFT JOIN users m ON m.id = p.screening_responsible
-    WHERE p.id = $1`,
-    [id],
+  const data = await apiGet<PictureDetailsResponse>(
+    `/api/v1/discord/pictures/${id}`,
   );
+  if (!data) return null;
 
-  if (!row?.image) return null;
-
-  const locationPart = row.airport_code ?? row.location_string ?? '';
-  const prefix = row.location_prefix;
-
-  return {
-    pictureId: row.id,
-    title: [prefix, locationPart].filter(Boolean).join(' '),
-    description: row.description,
-    image: generatePictureUrl(
-      Number(row.storage_version) as 1 | 2,
-      row.image,
-      'full',
-    ),
-    accentColor: row.accent_color,
-    submittedAt: row.created_at,
-    previewUrl: `${config.websiteBaseUrl}/picture/preview/${row.preview_uuid}`,
-    pictureUrl: `${config.websiteBaseUrl}/picture/${row.id}`,
-    authorUsername: row.username,
-    authorUrl: `${config.websiteBaseUrl}/member/${row.username}`,
-    authorPfp: generatePfpUrl(
-      row.pfp,
-      Number(row.pfp_storage_version) as 1 | 2,
-      'small',
-    ),
-    moderatorUsername: row.moderator_username,
-    screeningMessage: row.screening_message,
-    isPublished: row.is_published,
-    discordMessageId: row.discord_queue_message_id,
-  };
+  return { ...data, submittedAt: new Date(data.submittedAt) };
 }
 
 export async function updateDiscordQueueMessageId(
   pictureId: number,
   messageId: string | null,
 ): Promise<void> {
-  await db.query(
-    `UPDATE pictures SET discord_queue_message_id = $1 WHERE id = $2`,
-    [messageId, pictureId],
-  );
+  await apiPost(`/api/v1/discord/pictures/${pictureId}/queue-message`, {
+    discordQueueMessageId: messageId,
+  });
 }
 
 export async function updateDiscordQueueThreadUrl(
   pictureId: number,
   threadUrl: string | null,
 ): Promise<void> {
-  await db.query(
-    `UPDATE pictures SET discord_queue_thread_url = $1 WHERE id = $2`,
-    [threadUrl, pictureId],
-  );
+  await apiPost(`/api/v1/discord/pictures/${pictureId}/queue-thread`, {
+    discordQueueThreadUrl: threadUrl,
+  });
 }

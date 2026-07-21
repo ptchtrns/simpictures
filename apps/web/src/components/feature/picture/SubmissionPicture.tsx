@@ -177,23 +177,6 @@ export default function SubmissionPictureCard({
     return true;
   };
 
-  const [rejectionSubmitted, setRejectionSubmitted] = useState(false);
-
-  const submitForm = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    // Rejecting only needs rejectionReasons valid — other fields may carry
-    // stale errors from the accept/edit form and shouldn't block it. This
-    // bypasses handleSubmit, so isSubmitSuccessful never flips — track it
-    // ourselves instead.
-    if (getValues('action') === 'reject') {
-      if (await trigger('rejectionReasons')) {
-        if (await onSubmit(getValues())) setRejectionSubmitted(true);
-      }
-      return;
-    }
-    await handleSubmit(onSubmit)(e);
-  };
-
   const [fullscreen, setFullscreen] = useState(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [showGrid, setShowGrid] = useState(false);
@@ -217,6 +200,14 @@ export default function SubmissionPictureCard({
     control,
     name: 'action',
   });
+
+  // On reject, bypass other fields' validation errors and clear them
+  const onInvalid = async (invalidErrors: typeof errors) => {
+    if (action === 'reject' && !invalidErrors.rejectionReasons) {
+      clearErrors();
+      await onSubmit(getValues());
+    }
+  };
 
   useEffect(() => {
     reset({
@@ -263,7 +254,9 @@ export default function SubmissionPictureCard({
             label: `${data.arrivalAirportIcao} - ${data.arrivalAirportName}`,
           }
         : null,
-      blockTime: data.flightTime?.toString().padStart(4, '0') ?? '',
+      blockTime: data.flightTime
+        ? data.flightTime.toString().padStart(4, '0')
+        : '',
       airline: data.airlineName
         ? {
             value: data.airlineId
@@ -363,7 +356,7 @@ export default function SubmissionPictureCard({
         storageVersion={data.storageVersion}
       />
       <BlockElement id={id.toString()}>
-        <form onSubmit={submitForm}>
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
           <PictureDisplay
             image={data.image}
             alt={getPictureTitle(data, { seo: true })}
@@ -951,8 +944,7 @@ export default function SubmissionPictureCard({
                   message={errors.screenerNotes?.message}
                   defaultValue={data.notes}
                 ></Textarea>
-                {((!isSubmitSuccessful && !rejectionSubmitted) ||
-                  action == 'edit') && (
+                {(!isSubmitSuccessful || action == 'edit') && (
                   <Select
                     label="Action"
                     id="action"
@@ -1068,8 +1060,7 @@ export default function SubmissionPictureCard({
                     </Activity>
                   )}
                 />
-                {((!isSubmitSuccessful && !rejectionSubmitted) ||
-                  action == 'edit') && (
+                {(!isSubmitSuccessful || action == 'edit') && (
                   <Button
                     icon={faCheck}
                     text={isSubmitting ? 'Submitting...' : 'Submit'}

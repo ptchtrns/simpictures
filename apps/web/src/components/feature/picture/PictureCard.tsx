@@ -389,9 +389,16 @@ export default function PictureCard({
                                 {' '}
                                 {aircraftConnector} {data.aircraftName}
                               </>
-                            )}{' '}
-                            {locationPreposition}{' '}
-                            {data.locationAirportIcao ?? data.locationString}
+                            )}
+                            {(data.locationAirportIcao ||
+                              data.locationString) && (
+                              <>
+                                {' '}
+                                {locationPreposition}{' '}
+                                {data.locationAirportIcao ||
+                                  data.locationString}
+                              </>
+                            )}
                             {data.flightsimName && <> - {data.flightsimName}</>}
                           </>
                         );

@@ -3,7 +3,7 @@ import 'server-only';
 import { and, eq, sql } from 'drizzle-orm';
 
 import { db } from '../index';
-import { userConnections } from '../schema';
+import { userConnections, users } from '../schema';
 
 export async function selectUserConnections(userId: number) {
   return await db
@@ -50,6 +50,23 @@ export async function upsertUserConnection(
         username: sql`EXCLUDED.username`,
       },
     });
+}
+
+export async function selectUsernameByDiscordId(
+  discordUserId: string,
+): Promise<string | null> {
+  const result = await db
+    .select({ username: users.username })
+    .from(userConnections)
+    .innerJoin(users, eq(users.id, userConnections.userId))
+    .where(
+      and(
+        eq(userConnections.provider, 'discord'),
+        sql`${userConnections.providerUserId}::text = ${discordUserId}`,
+      ),
+    )
+    .limit(1);
+  return result[0]?.username ?? null;
 }
 
 export async function deleteUserConnection(
