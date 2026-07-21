@@ -94,7 +94,7 @@ export async function GET(req: NextRequest) {
 
     const { id, username } = await userRes.json();
 
-    await upsertUserConnection(user.id, 'discord', Number(id), username);
+    await upsertUserConnection(user.id, 'discord', id, username);
 
     await sendDiscordMessage({ type: 'discord_connect', discordUserId: id });
   } catch {

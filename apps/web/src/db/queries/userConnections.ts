@@ -37,7 +37,7 @@ export async function selectUserConnectionExists(
 export async function upsertUserConnection(
   userId: number,
   provider: string,
-  providerUserId: number,
+  providerUserId: string,
   username: string,
 ): Promise<void> {
   await db
@@ -62,7 +62,7 @@ export async function selectUsernameByDiscordId(
     .where(
       and(
         eq(userConnections.provider, 'discord'),
-        sql`${userConnections.providerUserId}::text = ${discordUserId}`,
+        eq(userConnections.providerUserId, discordUserId),
       ),
     )
     .limit(1);
@@ -72,7 +72,7 @@ export async function selectUsernameByDiscordId(
 export async function deleteUserConnection(
   userId: number,
   provider: string,
-): Promise<{ providerUserId: string } | null> {
+): Promise<{ providerUserId: string | null } | null> {
   const result = await db
     .delete(userConnections)
     .where(
@@ -82,7 +82,7 @@ export async function deleteUserConnection(
       ),
     )
     .returning({
-      providerUserId: sql<string>`${userConnections.providerUserId}::text`,
+      providerUserId: userConnections.providerUserId,
     });
   return result[0] ?? null;
 }

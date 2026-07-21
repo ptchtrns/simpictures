@@ -1117,8 +1117,7 @@ export const userConnections = pgTable.withRLS(
       .notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     userId: bigint('user_id', { mode: 'number' }).notNull(),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    providerUserId: bigint('provider_user_id', { mode: 'number' }),
+    providerUserId: bigint('provider_user_id', { mode: 'string' }),
     username: text(),
     provider: text().notNull(),
   },
