@@ -5,6 +5,7 @@ import {
   and,
   asc,
   between,
+  count,
   desc,
   eq,
   gt,
@@ -403,6 +404,30 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
     .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
 
   return result[0] ?? null;
+}
+
+export async function selectSubmissionQueueCounts() {
+  const result = await db
+    .select({
+      screeningStatus: pictures.screeningStatus,
+      count: count(),
+    })
+    .from(pictures)
+    .where(
+      or(
+        eq(pictures.screeningStatus, 'queued'),
+        eq(pictures.screeningStatus, 'processing'),
+      ),
+    )
+    .groupBy(pictures.screeningStatus);
+
+  const queued = result.find((r) => r.screeningStatus === 'queued');
+  const processing = result.find((r) => r.screeningStatus === 'processing');
+
+  return {
+    queued: queued?.count ?? 0,
+    processing: processing?.count ?? 0,
+  };
 }
 
 export async function selectPictureByPreviewUuid(uuid: string) {

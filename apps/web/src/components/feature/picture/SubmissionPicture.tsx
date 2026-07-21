@@ -3,7 +3,10 @@
 import PictureDisplay from './PictureDisplay';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Activity, useEffect, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { ApiResponse } from '@/types/response';
 
 import {
   faLocationDot,
@@ -21,6 +24,7 @@ import {
   faShare,
   faCopy,
   faTag,
+  faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons';
 
 import {
@@ -110,6 +114,21 @@ export default function SubmissionPictureCard({
   } = useForm<SubmissionFormInputs>({ mode: 'onChange' });
 
   const queryClient = useQueryClient();
+  const router = useRouter();
+
+  const pullMutation = useMutation({
+    mutationFn: async (): Promise<ApiResponse<{ previewUuid: string }>> => {
+      const res = await fetch('/api/v1/moderation/submission/pull', {
+        method: 'POST',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? 'Unexpected error');
+      return data;
+    },
+    onSuccess: (data) => {
+      if (data.data) router.push(`/moderation/screen/${data.data.previewUuid}`);
+    },
+  });
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -273,7 +292,7 @@ export default function SubmissionPictureCard({
         : null,
       locationType: data.locationAirportId ? 'airport' : 'custom',
     });
-    if (!data.aircraftId) {
+    if (!data.aircraftId && data.aircraftName) {
       setError('aircraft', {
         type: 'manual',
         message: data.aircraftName,
@@ -1071,9 +1090,25 @@ export default function SubmissionPictureCard({
                       isSubmitting ||
                       (action === 'reject'
                         ? !!errors.rejectionReasons
-                        : Object.keys(errors).length > 0)
+                        : Object.keys(errors).filter(
+                            (key) => key !== 'rejectionReasons',
+                          ).length > 0)
                     }
                   />
+                )}
+                {isSubmitSuccessful && action !== 'edit' && (
+                  <div>
+                    <Button
+                      icon={faWandMagicSparkles}
+                      text="Pull submission"
+                      variant="blue"
+                      onClick={() => pullMutation.mutate()}
+                      disabled={pullMutation.isPending}
+                    />
+                    {pullMutation.isError && (
+                      <FormMessage>{pullMutation.error.message}</FormMessage>
+                    )}
+                  </div>
                 )}
               </FormGroup>
             </div>

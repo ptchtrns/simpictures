@@ -5,6 +5,7 @@ import type SessionUser from '@/types/SessionUser';
 import {
   selectClaimedPictureForScreener,
   selectAndClaimOldestQueuedPicture,
+  selectSubmissionQueueCounts,
 } from '@/db/queries/pictures';
 
 export async function pullSubmission(user: SessionUser) {
@@ -20,4 +21,8 @@ export async function pullSubmission(user: SessionUser) {
 export async function getPulledSubmission(user: SessionUser) {
   const existing = await selectClaimedPictureForScreener(user.id);
   return ok(existing ? { previewUuid: existing.previewUuid } : null);
+}
+
+export async function getSubmissionQueueCounts() {
+  return ok(await selectSubmissionQueueCounts());
 }

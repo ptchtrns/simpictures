@@ -20,7 +20,15 @@ const pullPicture = async (): Promise<ApiResponse<{ previewUuid: string }>> => {
   return data;
 };
 
-export default function Pull({ pulledUuid }: { pulledUuid: string | null }) {
+export default function Pull({
+  pulledUuid,
+  queuedCount,
+  processingCount,
+}: {
+  pulledUuid: string | null;
+  queuedCount: number;
+  processingCount: number;
+}) {
   const router = useRouter();
   const mutation = useMutation({
     mutationFn: pullPicture,
@@ -32,6 +40,9 @@ export default function Pull({ pulledUuid }: { pulledUuid: string | null }) {
   return (
     <BlockElement className="flex flex-col gap-4 p-4">
       <h1 className="text-xl font-bold">Screen</h1>
+      <p className="text-sp-gray-300">
+        {queuedCount} in queue, {processingCount} processing
+      </p>
       {pulledUuid ? (
         <>
           <p className="text-sp-gray-300">
