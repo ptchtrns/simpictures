@@ -80,6 +80,11 @@ export interface pgFullPicture {
   userSharing: string | undefined;
   accentColor: string;
   isHighlighted: boolean;
+  isSubmittedHighlight: boolean;
+  highlightVotesFor: number;
+  highlightVotesAgainst: number;
+  highlightVoteMessages: string[];
+  currentModeratorHighlightVote: 'for' | 'against' | null;
   previewUuid: string;
   storageVersion: 1 | 2;
   isCancelled?: boolean;

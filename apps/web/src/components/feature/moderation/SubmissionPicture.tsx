@@ -1,6 +1,6 @@
 'use client';
 
-import PictureDisplay from './PictureDisplay';
+import PictureDisplay from '../picture/PictureDisplay';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -50,12 +50,12 @@ import { RoundedButton } from '@/components/common/RoundedButton';
 import WarningBlock from '@/components/common/WarningBlock';
 import Select from '@/components/common/Select';
 import FormMessage from '@/components/common/FormMessage';
-import PictureFullscreen from './PictureFullscreen';
+import PictureFullscreen from '../picture/PictureFullscreen';
 import BlockElement from '@/components/common/BlockElement';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import FormGroup from '@/components/common/FormGroup';
 import { pgFullPicture } from '@/types/data/pgPicture';
-import PictureAttributionModal from './PictureAttributionModal';
+import PictureAttributionModal from '../picture/PictureAttributionModal';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StyledCheckbox from '@/components/common/Checkbox';

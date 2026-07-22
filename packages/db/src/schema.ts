@@ -1019,6 +1019,50 @@ export const highlightedPictures = pgTable.withRLS(
   ],
 );
 
+export const highlightVoteEnum = pgEnum('highlight_vote', ['for', 'against']);
+
+export const highlightVotes = pgTable.withRLS(
+  'highlight_votes',
+  {
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'highlight_votes_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    pictureId: bigint('picture_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    vote: highlightVoteEnum().notNull(),
+    message: text(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.pictureId],
+      foreignColumns: [pictures.id],
+      name: 'highlight_votes_picture_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'highlight_votes_user_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    unique('highlight_votes_picture_id_user_id_key').on(
+      table.pictureId,
+      table.userId,
+    ),
+  ],
+);
+
 export const blogPostCategories = pgTable.withRLS(
   'blog_post_categories',
   {

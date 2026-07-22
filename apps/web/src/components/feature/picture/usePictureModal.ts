@@ -30,6 +30,7 @@ export function usePictureModal() {
     hasNextPage,
     isFetchingNextPage,
     originUrl,
+    disableNavigationInModal,
   } = usePictureList();
 
   const currentId = params.id ? Number(params.id) : null;
@@ -67,5 +68,5 @@ export function usePictureModal() {
     }
   };
 
-  return { isInPictureRoute, current, goToOrigin };
+  return { isInPictureRoute, current, goToOrigin, disableNavigationInModal };
 }

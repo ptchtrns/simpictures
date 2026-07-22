@@ -17,11 +17,13 @@ import { ReactNode, useEffect } from 'react';
 import { useSwipeable } from 'react-swipeable';
 
 const PictureModalLayout = ({ children }: { children: ReactNode }) => {
-  const { isInPictureRoute, current, goToOrigin } = usePictureModal();
+  const { isInPictureRoute, current, goToOrigin, disableNavigationInModal } =
+    usePictureModal();
   const router = useRouter();
 
   const swipeHandlers = useSwipeable({
     onSwipedLeft: () => {
+      if (disableNavigationInModal) return;
       if (current?.next && isInPictureRoute) {
         const href = current.next.isPublished
           ? `/picture/${current.next.id}`
@@ -30,6 +32,7 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
       }
     },
     onSwipedRight: () => {
+      if (disableNavigationInModal) return;
       if (current?.prev && isInPictureRoute) {
         const href = current.prev.isPublished
           ? `/picture/${current.prev.id}`
@@ -43,6 +46,7 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (disableNavigationInModal) return;
       if (e.key === 'ArrowLeft' && current?.prev && isInPictureRoute) {
         const href = current.prev.isPublished
           ? `/picture/${current.prev.id}`
@@ -58,7 +62,7 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [current, router, isInPictureRoute]);
+  }, [current, router, isInPictureRoute, disableNavigationInModal]);
 
   return (
     <Modal
@@ -76,7 +80,7 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
             aria-label="Close"
             className="fixed top-3 z-20 right-[calc(1rem+var(--scrollbar-width,0px))]"
           />
-          {current.prev && (
+          {!disableNavigationInModal && current.prev && (
             <Link
               href={
                 current.prev.isPublished
@@ -89,7 +93,7 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
               <RoundedButtonDiv icon={faArrowLeft} />
             </Link>
           )}
-          {current.next && (
+          {!disableNavigationInModal && current.next && (
             <Link
               href={
                 current.next.isPublished

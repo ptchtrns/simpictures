@@ -310,6 +310,7 @@ export default function PictureCard({
                     ref={menuRef}
                   >
                     {data.isPublished &&
+                      !data.isSubmittedHighlight &&
                       user?.status === 'moderator' &&
                       !data.isHighlighted && (
                         <StyledDropdownMenuButtonOption

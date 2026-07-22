@@ -168,6 +168,37 @@ export function usePictureDetails(listItems: PictureListItem[]) {
     });
   };
 
+  const updateHighlightVote = (id: number, vote: 'for' | 'against') => {
+    const patch = (pic: pgFullPicture): pgFullPicture => {
+      if (pic.id !== id) return pic;
+      const prevVote = pic.currentModeratorHighlightVote;
+      if (prevVote === vote) return pic;
+      return {
+        ...pic,
+        currentModeratorHighlightVote: vote,
+        highlightVotesFor:
+          pic.highlightVotesFor -
+          (prevVote === 'for' ? 1 : 0) +
+          (vote === 'for' ? 1 : 0),
+        highlightVotesAgainst:
+          pic.highlightVotesAgainst -
+          (prevVote === 'against' ? 1 : 0) +
+          (vote === 'against' ? 1 : 0),
+      };
+    };
+
+    const newOrdered = orderedPicturesRef.current.map(patch);
+    orderedPicturesRef.current = newOrdered;
+    setOrderedPictures(newOrdered);
+    setPictureById((prev) => {
+      const updated: PictureById = {};
+      for (const [k, entry] of Object.entries(prev)) {
+        updated[k] = { ...entry, data: patch(entry.data) };
+      }
+      return updated;
+    });
+  };
+
   return {
     pictureById,
     orderedPictures,
@@ -175,5 +206,6 @@ export function usePictureDetails(listItems: PictureListItem[]) {
     updateLikes,
     cancelPicture,
     markWatermarked,
+    updateHighlightVote,
   };
 }

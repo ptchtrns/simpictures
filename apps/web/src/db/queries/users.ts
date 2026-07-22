@@ -314,6 +314,14 @@ export async function selectUserCount(): Promise<number> {
   return Number(result[0]?.count ?? 0);
 }
 
+export async function selectModeratorCount(): Promise<number> {
+  const result = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(users)
+    .where(eq(users.status, 'moderator'));
+  return Number(result[0]?.count ?? 0);
+}
+
 export async function selectUserByEmailAndKey(email: string, emailKey: string) {
   const result = await db
     .select({ id: users.id, newsletter: users.newsletter })

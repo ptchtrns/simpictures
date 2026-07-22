@@ -22,7 +22,7 @@ import {
 
 export type { PictureListItem, PictureEntry, PictureById };
 
-export type ListStyle = 'list' | 'masonry';
+export type ListStyle = 'list' | 'masonry' | 'highlightVote';
 
 type PictureListContextType = {
   pictureListItems: PictureListItem[];
@@ -35,12 +35,15 @@ type PictureListContextType = {
   updateLikes: (id: number, isLiked: boolean) => void;
   cancelPicture: (key: number | string) => void;
   markWatermarked: (key: number | string) => void;
+  updateHighlightVote: (id: number, vote: 'for' | 'against') => void;
   listStyle: ListStyle;
   setListStyle: Dispatch<SetStateAction<ListStyle>>;
   filter: PicturesFilter;
   setFilter: Dispatch<SetStateAction<PicturesFilter>>;
   originUrl: string;
   setOriginUrl: Dispatch<SetStateAction<string>>;
+  disableNavigationInModal: boolean;
+  setDisableNavigationInModal: Dispatch<SetStateAction<boolean>>;
 };
 
 type PictureListResponse = {
@@ -85,6 +88,8 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<PicturesFilter>({});
   const [originUrl, setOriginUrl] = useState<string>('');
+  const [disableNavigationInModal, setDisableNavigationInModal] =
+    useState<boolean>(false);
   const [listStyle, setListStyle] = useState<ListStyle>(() => {
     if (typeof window === 'undefined') return 'masonry';
     const stored = window.localStorage.getItem('pictureListStyle');
@@ -121,6 +126,7 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
     updateLikes,
     cancelPicture,
     markWatermarked,
+    updateHighlightVote,
   } = usePictureDetails(rawPictureListItems);
 
   const pictureListItems = rawPictureListItems.map((item) => {
@@ -155,12 +161,15 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
         updateLikes,
         cancelPicture,
         markWatermarked,
+        updateHighlightVote,
         listStyle,
         setListStyle,
         filter,
         setFilter,
         originUrl,
         setOriginUrl,
+        disableNavigationInModal,
+        setDisableNavigationInModal,
       }}
     >
       {children}

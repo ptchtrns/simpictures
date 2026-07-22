@@ -290,3 +290,14 @@ export const skipSchema = z.object({
 });
 
 export type SkipSubmissionPayload = z.infer<typeof skipSchema>;
+
+export const highlightVoteSchema = z.object({
+  vote: z.enum(['for', 'against']),
+  message: z
+    .string()
+    .trim()
+    .max(800, { message: 'Message must be 800 or less characters long' })
+    .optional(),
+});
+
+export type HighlightVotePayload = z.infer<typeof highlightVoteSchema>;

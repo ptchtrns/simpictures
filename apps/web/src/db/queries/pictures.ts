@@ -32,6 +32,7 @@ import {
   comments,
   flightsims,
   highlightedPictures,
+  highlightVotes,
   pictureLikes,
   pictures,
   pictureScreenings,
@@ -50,7 +51,7 @@ export type PictureStatus =
   | 'published'
   | 'highlighted'
   | 'all'
-  | 'queued'
+  | 'submitted_highlight'
   | 'rejected';
 export type PicturesFilter = {
   userId?: number;
@@ -79,11 +80,13 @@ export async function selectPictureList(
   }
 
   switch (filter.status) {
-    case 'queued':
+    case 'submitted_highlight':
       if (canSeeHidden) {
         conditions.push(
-          eq(pictures.isPublished, false),
-          eq(pictures.screeningStatus, 'queued'),
+          sql`EXISTS (
+            SELECT 1 FROM ${highlightVotes}
+            WHERE ${highlightVotes.pictureId} = ${pictures.id}
+          )`,
         );
         break;
       }
@@ -296,6 +299,42 @@ export async function selectFullPictureData(
         SELECT 1 FROM ${highlightedPictures}
         WHERE ${highlightedPictures.pictureId} = ${pictures.id}
       )`,
+      isSubmittedHighlight: isModerator
+        ? sql<boolean>`EXISTS (
+            SELECT 1 FROM ${highlightVotes}
+            WHERE ${highlightVotes.pictureId} = ${pictures.id}
+          )`
+        : sql<boolean>`false`,
+      highlightVotesFor: isModerator
+        ? sql<number>`(
+            SELECT COUNT(*) FROM ${highlightVotes}
+            WHERE ${highlightVotes.pictureId} = ${pictures.id}
+            AND ${highlightVotes.vote} = 'for'
+          )`
+        : sql<number>`0`,
+      highlightVotesAgainst: isModerator
+        ? sql<number>`(
+            SELECT COUNT(*) FROM ${highlightVotes}
+            WHERE ${highlightVotes.pictureId} = ${pictures.id}
+            AND ${highlightVotes.vote} = 'against'
+          )`
+        : sql<number>`0`,
+      highlightVoteMessages: isModerator
+        ? sql<string[]>`(
+            SELECT COALESCE(jsonb_agg(${highlightVotes.message} ORDER BY ${highlightVotes.createdAt}), '[]'::jsonb)
+            FROM ${highlightVotes}
+            WHERE ${highlightVotes.pictureId} = ${pictures.id}
+            AND ${highlightVotes.message} IS NOT NULL
+          )`
+        : sql<string[]>`'[]'::jsonb`,
+      currentModeratorHighlightVote: isModerator
+        ? sql<'for' | 'against' | null>`(
+            SELECT ${highlightVotes.vote} FROM ${highlightVotes}
+            WHERE ${highlightVotes.pictureId} = ${pictures.id}
+            AND ${highlightVotes.userId} = ${userId ?? null}
+            LIMIT 1
+          )`
+        : sql<null>`NULL`,
       moderatorUsername: isModerator ? moderatorUser.username : sql<null>`NULL`,
       moderatorPfp: isModerator ? moderatorUser.pfp : sql<null>`NULL`,
       moderatorPfpPreviewHash: isModerator
@@ -769,6 +808,17 @@ export async function insertHighlightedPicture(
     .insert(highlightedPictures)
     .values({ pictureId, highlightedBy })
     .onConflictDoNothing({ target: highlightedPictures.pictureId });
+}
+
+export async function selectPictureIsHighlighted(
+  pictureId: number,
+): Promise<boolean> {
+  const result = await db
+    .select({ id: highlightedPictures.id })
+    .from(highlightedPictures)
+    .where(eq(highlightedPictures.pictureId, pictureId))
+    .limit(1);
+  return result.length > 0;
 }
 
 export async function deletePictureById(id: number): Promise<void> {

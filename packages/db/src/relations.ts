@@ -25,6 +25,7 @@ export const relations = defineRelations(schema, (r) => ({
     loginAttempts: r.many.loginAttempts(),
     blogPosts: r.many.blogPosts(),
     highlightedPictures: r.many.highlightedPictures(),
+    highlightVotes: r.many.highlightVotes(),
     uploadLogs: r.many.uploadLog(),
     securityEvents: r.many.securityEvents(),
     userConnections: r.many.userConnections(),
@@ -129,6 +130,7 @@ export const relations = defineRelations(schema, (r) => ({
     user_userId: r.one.users({ from: r.pictures.userId, to: r.users.id }),
     comments: r.many.comments(),
     highlightedPictures: r.many.highlightedPictures(),
+    highlightVotes: r.many.highlightVotes(),
   },
 
   pictureLikes: {
@@ -243,6 +245,17 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     picture: r.one.pictures({
       from: r.highlightedPictures.pictureId,
+      to: r.pictures.id,
+    }),
+  },
+
+  highlightVotes: {
+    user: r.one.users({
+      from: r.highlightVotes.userId,
+      to: r.users.id,
+    }),
+    picture: r.one.pictures({
+      from: r.highlightVotes.pictureId,
       to: r.pictures.id,
     }),
   },

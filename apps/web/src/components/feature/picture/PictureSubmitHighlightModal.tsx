@@ -21,10 +21,10 @@ const PictureSubmitHighlightModal = ({
   const handleSubmit = async () => {
     setInProgress(true);
     try {
-      await fetch(`/api/v1/pictures/${data.id}/highlight-request`, {
+      await fetch(`/api/v1/pictures/${data.id}/highlight-vote`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ vote: 'for', message }),
       });
       setIsOpen(false);
       setMessage('');

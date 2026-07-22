@@ -4,7 +4,7 @@ import { validate as isValidUUID } from 'uuid';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
 import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
-import SubmissionPictureCard from '@/components/feature/picture/SubmissionPicture';
+import SubmissionPictureCard from '@/components/feature/moderation/SubmissionPicture';
 
 export const metadata: Metadata = {
   title: 'Screening',
