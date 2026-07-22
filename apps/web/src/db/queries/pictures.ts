@@ -51,6 +51,7 @@ export type PictureStatus =
   | 'published'
   | 'highlighted'
   | 'all'
+  | 'queued'
   | 'submitted_highlight'
   | 'rejected';
 export type PicturesFilter = {
@@ -80,6 +81,19 @@ export async function selectPictureList(
   }
 
   switch (filter.status) {
+    case 'queued':
+      if (canSeeHidden) {
+        conditions.push(
+          eq(pictures.isPublished, false),
+          inArray(pictures.screeningStatus, [
+            'processing',
+            'queued',
+            'escalated',
+          ]),
+        );
+        break;
+      }
+    // falls through when not authorized
     case 'submitted_highlight':
       if (canSeeHidden) {
         conditions.push(
