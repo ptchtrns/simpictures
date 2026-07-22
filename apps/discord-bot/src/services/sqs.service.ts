@@ -112,13 +112,13 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
         case 'rejected':
           color = COLOR_REJECTED;
           footerText = `❌ Rejected by ${moderatorName}`;
-          imageUrl = picture.previewUrl;
+          imageUrl = picture.image;
           embedUrl = picture.previewUrl;
           break;
         default:
           color = COLOR_PENDING;
           footerText = '⏳ Pending';
-          imageUrl = picture.previewUrl;
+          imageUrl = picture.image;
           embedUrl = picture.previewUrl;
       }
       const embed = new EmbedBuilder()

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   faWandMagicSparkles,
   faArrowRight,
+  faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
 import BlockElement from '@/components/common/BlockElement';
@@ -20,14 +21,31 @@ const pullPicture = async (): Promise<ApiResponse<{ previewUuid: string }>> => {
   return data;
 };
 
+const pullEscalatedPicture = async (): Promise<
+  ApiResponse<{ previewUuid: string }>
+> => {
+  const res = await fetch('/api/v1/moderation/submission/pull-escalated', {
+    method: 'POST',
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message ?? 'Unexpected error');
+  return data;
+};
+
 export default function Pull({
   pulledUuid,
   queuedCount,
   processingCount,
+  acceptedCount,
+  rejectedCount,
+  escalatedCount,
 }: {
   pulledUuid: string | null;
   queuedCount: number;
   processingCount: number;
+  acceptedCount: number;
+  rejectedCount: number;
+  escalatedCount: number;
 }) {
   const router = useRouter();
   const mutation = useMutation({
@@ -36,18 +54,27 @@ export default function Pull({
       if (data.data) router.push(`/moderation/screen/${data.data.previewUuid}`);
     },
   });
+  const escalatedMutation = useMutation({
+    mutationFn: pullEscalatedPicture,
+    onSuccess: (data) => {
+      if (data.data) router.push(`/moderation/screen/${data.data.previewUuid}`);
+    },
+  });
 
   return (
     <BlockElement className="flex flex-col gap-4 p-4">
       <h1 className="text-xl font-bold">Screen</h1>
-      <p className="text-sp-gray-300">
-        {queuedCount} in queue, {processingCount} processing
-      </p>
+      <ul>
+        <li>{processingCount} processing</li>
+        <li>{queuedCount} in queue</li>
+        <li>{escalatedCount} escalated</li>
+        <li>{acceptedCount + rejectedCount} screened total</li>
+        <li>{acceptedCount} accepted</li>
+        <li>{rejectedCount} rejected</li>
+      </ul>
       {pulledUuid ? (
         <>
-          <p className="text-sp-gray-300">
-            You already have a submission being screened.
-          </p>
+          <p>You already have a submission being screened.</p>
           <div>
             <Button
               icon={faArrowRight}
@@ -59,8 +86,8 @@ export default function Pull({
         </>
       ) : (
         <>
-          <p className="text-sp-gray-300">Pull a picture to screen.</p>
-          <div>
+          <p>Pull a picture to screen.</p>
+          <div className="flex gap-4">
             <Button
               icon={faWandMagicSparkles}
               text="Pull picture"
@@ -68,10 +95,20 @@ export default function Pull({
               onClick={() => mutation.mutate()}
               disabled={mutation.isPending}
             />
+            <Button
+              icon={faTriangleExclamation}
+              text="Pull escalated picture"
+              variant="blue"
+              onClick={() => escalatedMutation.mutate()}
+              disabled={escalatedMutation.isPending}
+            />
           </div>
         </>
       )}
       {mutation.isError && <FormMessage>{mutation.error.message}</FormMessage>}
+      {escalatedMutation.isError && (
+        <FormMessage>{escalatedMutation.error.message}</FormMessage>
+      )}
     </BlockElement>
   );
 }

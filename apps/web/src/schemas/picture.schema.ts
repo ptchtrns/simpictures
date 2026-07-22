@@ -272,3 +272,21 @@ export const rejectSchema = z.object({
 });
 
 export type RejectSubmissionPayload = z.infer<typeof rejectSchema>;
+
+export const escalateSchema = z.object({
+  picture: z.number(),
+  screenerNotes: z.string().max(800, {
+    message: 'Screener notes must be 800 or less characters long',
+  }),
+});
+
+export type EscalateSubmissionPayload = z.infer<typeof escalateSchema>;
+
+export const skipSchema = z.object({
+  picture: z.number(),
+  screenerNotes: z.string().max(800, {
+    message: 'Screener notes must be 800 or less characters long',
+  }),
+});
+
+export type SkipSubmissionPayload = z.infer<typeof skipSchema>;

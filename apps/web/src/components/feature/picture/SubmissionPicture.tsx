@@ -25,6 +25,7 @@ import {
   faCopy,
   faTag,
   faWandMagicSparkles,
+  faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
 
 import {
@@ -82,7 +83,7 @@ type SubmissionFormInputs = {
   screenerNotes: string;
   rejectionReasons: string[];
   category: CategoryOption | null;
-  action: 'accept' | 'reject' | 'edit';
+  action: 'accept' | 'reject' | 'edit' | 'escalate' | 'skip';
 };
 
 type Airline = {
@@ -130,6 +131,20 @@ export default function SubmissionPictureCard({
     },
   });
 
+  const pullEscalatedMutation = useMutation({
+    mutationFn: async (): Promise<ApiResponse<{ previewUuid: string }>> => {
+      const res = await fetch('/api/v1/moderation/submission/pull-escalated', {
+        method: 'POST',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? 'Unexpected error');
+      return data;
+    },
+    onSuccess: (data) => {
+      if (data.data) router.push(`/moderation/screen/${data.data.previewUuid}`);
+    },
+  });
+
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'addons',
@@ -140,6 +155,8 @@ export default function SubmissionPictureCard({
       accept: '/api/v1/moderation/submission/accept',
       reject: '/api/v1/moderation/submission/reject',
       edit: '/api/v1/moderation/submission/edit',
+      escalate: '/api/v1/moderation/submission/escalate',
+      skip: '/api/v1/moderation/submission/skip',
     };
 
     const picturePayload = {
@@ -167,7 +184,17 @@ export default function SubmissionPictureCard({
       rejectionReasons: data.rejectionReasons,
     };
 
-    const payload = data.action === 'reject' ? rejectPayload : picturePayload;
+    const notePayload = {
+      picture: id,
+      screenerNotes: data.screenerNotes,
+    };
+
+    const payload =
+      data.action === 'reject'
+        ? rejectPayload
+        : data.action === 'escalate' || data.action === 'skip'
+          ? notePayload
+          : picturePayload;
 
     const res = await fetch(urls[data.action], {
       method: 'POST',
@@ -220,9 +247,13 @@ export default function SubmissionPictureCard({
     name: 'action',
   });
 
-  // On reject, bypass other fields' validation errors and clear them
+  // On reject/escalate/skip, bypass other fields' validation errors and clear them
   const onInvalid = async (invalidErrors: typeof errors) => {
-    if (action === 'reject' && !invalidErrors.rejectionReasons) {
+    if (
+      (action === 'reject' && !invalidErrors.rejectionReasons) ||
+      action === 'escalate' ||
+      action === 'skip'
+    ) {
       clearErrors();
       await onSubmit(getValues());
     }
@@ -952,6 +983,32 @@ export default function SubmissionPictureCard({
                 </div>
               </FormGroup>
               <FormGroup title="Moderation" className="flex flex-col gap-4 p-4">
+                {data.screeningStatus === 'escalated' &&
+                  data.screenings.length > 0 && (
+                    <div className="flex flex-col gap-2">
+                      <span className="font-bold">Screening history</span>
+                      <span className="text-sp-gray-300">
+                        Visible only if it is an escalated picture.
+                      </span>
+                      {data.screenings.map((screening) => (
+                        <div
+                          key={screening.id}
+                          className="border-b border-sp-gray-200 dark:border-sp-gray-600 pb-2 text-sm"
+                        >
+                          <p>
+                            {screening.action}
+                            {' — '}
+                            {displayDate(new Date(screening.createdAt))}
+                          </p>
+                          {screening.note && (
+                            <p className="whitespace-pre-wrap">
+                              {screening.note}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 <Textarea
                   label="Screener notes"
                   icon={faNoteSticky}
@@ -970,6 +1027,12 @@ export default function SubmissionPictureCard({
                     {...register('action', {
                       required: 'Action is required',
                       onChange: (e) => {
+                        reset(getValues(), {
+                          keepValues: true,
+                          keepDirty: true,
+                          keepErrors: true,
+                          keepTouched: true,
+                        });
                         if (e.target.value == 'reject') {
                           if (!getValues('rejectionReasons')?.length) {
                             setError('rejectionReasons', {
@@ -985,6 +1048,8 @@ export default function SubmissionPictureCard({
                     <option value="edit">Save</option>
                     <option value="reject">Reject</option>
                     <option value="accept">Save &amp; Accept</option>
+                    <option value="escalate">Escalate</option>
+                    <option value="skip">Skip</option>
                   </Select>
                 )}
                 <Controller
@@ -1090,23 +1155,40 @@ export default function SubmissionPictureCard({
                       isSubmitting ||
                       (action === 'reject'
                         ? !!errors.rejectionReasons
-                        : Object.keys(errors).filter(
-                            (key) => key !== 'rejectionReasons',
-                          ).length > 0)
+                        : action === 'escalate' || action === 'skip'
+                          ? false
+                          : Object.keys(errors).filter(
+                              (key) => key !== 'rejectionReasons',
+                            ).length > 0)
                     }
                   />
                 )}
                 {isSubmitSuccessful && action !== 'edit' && (
                   <div>
-                    <Button
-                      icon={faWandMagicSparkles}
-                      text="Pull submission"
-                      variant="blue"
-                      onClick={() => pullMutation.mutate()}
-                      disabled={pullMutation.isPending}
-                    />
+                    <p>Pull next picture to screen.</p>
+                    <div className="flex gap-4">
+                      <Button
+                        icon={faWandMagicSparkles}
+                        text="Pull picture"
+                        variant="blue"
+                        onClick={() => pullMutation.mutate()}
+                        disabled={pullMutation.isPending}
+                      />
+                      <Button
+                        icon={faTriangleExclamation}
+                        text="Pull escalated picture"
+                        variant="blue"
+                        onClick={() => pullEscalatedMutation.mutate()}
+                        disabled={pullEscalatedMutation.isPending}
+                      />
+                    </div>
                     {pullMutation.isError && (
                       <FormMessage>{pullMutation.error.message}</FormMessage>
+                    )}
+                    {pullEscalatedMutation.isError && (
+                      <FormMessage>
+                        {pullEscalatedMutation.error.message}
+                      </FormMessage>
                     )}
                   </div>
                 )}

@@ -86,6 +86,6 @@ export default async function Page({
     return notFound();
   }
 
-  const data = (await fetchFullPictureData([picture.id]))[0];
+  const data = (await fetchFullPictureData([picture.id], [], user))[0];
   return <PictureCard data={data} />;
 }

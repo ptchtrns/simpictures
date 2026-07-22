@@ -1,5 +1,7 @@
 import 'server-only';
 
+import discordLogger from '@/services/discordLogger.service';
+import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import type { EditSubmissionPayload } from '@/schemas/picture.schema';
 import type SessionUser from '@/types/SessionUser';
@@ -10,11 +12,15 @@ import {
   insertAddonPictureId,
   insertPictureScreening,
 } from '@/db/queries/pictures';
+import { selectMember } from '@/db/queries/users';
 
 export default async function editSubmission(
   payload: EditSubmissionPayload,
   user: SessionUser,
 ) {
+  const [configError, config] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
   const {
     picture,
     aircraft,
@@ -35,6 +41,8 @@ export default async function editSubmission(
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
+
+  const authorObject = await selectMember({ id: pictureObject.userId });
 
   await insertPictureScreening(
     picture,
@@ -67,6 +75,11 @@ export default async function editSubmission(
   for (const addon of addons) {
     await insertAddonPictureId(picture, Number(addon));
   }
+
+  await discordLogger(
+    'Picture edited',
+    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) edited [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username})`,
+  );
 
   return ok(undefined);
 }

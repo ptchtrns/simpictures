@@ -3,6 +3,14 @@ import type {
   PictureSubcategoryValue,
 } from '@simpictures/shared';
 
+export interface PictureScreeningRecord {
+  id: number;
+  createdAt: string;
+  action: 'accept' | 'reject' | 'edit' | 'escalate' | 'skip';
+  note: string;
+  final: boolean;
+}
+
 export interface pgFullPicture {
   id: number;
   createdAt: Date;
@@ -68,6 +76,7 @@ export interface pgFullPicture {
   moderatorPfpStorageVersion: 1 | 2;
   discordQueueThreadUrl: string | null;
   notes: string | undefined;
+  screenings: PictureScreeningRecord[];
   userSharing: string | undefined;
   accentColor: string;
   isHighlighted: boolean;

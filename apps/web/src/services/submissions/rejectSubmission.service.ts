@@ -14,7 +14,10 @@ import type SessionUser from '@/types/SessionUser';
 import {
   selectPictureById,
   updatePictureRejected,
+  updatePictureEscalated,
+  updatePictureSkipped,
   insertPictureScreening,
+  selectPriorAcceptRejectScreenings,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -37,6 +40,48 @@ export default async function rejectSubmission(
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 
+  const priorDecisions = await selectPriorAcceptRejectScreenings(picture);
+
+  // Escalated pictures already went through a disagreement — a single
+  // decision on them is final, no second opinion required.
+  if (pictureObject.screeningStatus !== 'escalated') {
+    const lastDecision = priorDecisions[priorDecisions.length - 1];
+
+    if (!lastDecision) {
+      await insertPictureScreening(
+        picture,
+        user.id,
+        'reject',
+        rejectionReasons,
+        screenerNotes ?? '',
+        false,
+      );
+      await updatePictureSkipped(picture);
+      await discordLogger(
+        'Picture rejected (awaiting second opinion)',
+        `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) rejected [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username}) — pending a second screener`,
+      );
+      return ok(undefined);
+    }
+
+    if (lastDecision.action !== 'reject') {
+      await insertPictureScreening(
+        picture,
+        user.id,
+        'reject',
+        rejectionReasons,
+        screenerNotes ?? '',
+        false,
+      );
+      await updatePictureEscalated(picture);
+      await discordLogger(
+        'Picture escalated',
+        `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) escalated [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username}) — screeners disagreed`,
+      );
+      return ok(undefined);
+    }
+  }
+
   await insertPictureScreening(
     picture,
     user.id,
@@ -46,7 +91,13 @@ export default async function rejectSubmission(
     true,
   );
 
-  const reasonLabels = rejectionReasons.map(getRejectionReasonLabel);
+  const priorReasonIds = priorDecisions
+    .filter((decision) => decision.action === 'reject')
+    .flatMap((decision) => decision.reasons ?? []);
+  const allReasonIds = Array.from(
+    new Set([...priorReasonIds, ...rejectionReasons]),
+  );
+  const reasonLabels = allReasonIds.map(getRejectionReasonLabel);
 
   await updatePictureRejected(picture, reasonLabels.join('\n'), user.id);
 

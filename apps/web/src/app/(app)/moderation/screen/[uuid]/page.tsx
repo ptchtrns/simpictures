@@ -24,9 +24,11 @@ export default async function Page({
   if (!isValidUUID(uuid)) return notFound();
 
   const data = (await fetchFullPictureData([], [uuid], user))[0];
-  console.log(data.screeningResponsible, user.id);
   if (!data) return notFound();
-  if (data.screeningStatus != 'queued' || data.screeningResponsible != user.id)
+  if (
+    !['queued', 'escalated'].includes(data.screeningStatus ?? '') ||
+    data.screeningResponsible != user.id
+  )
     redirect('/moderation/screen');
 
   return <SubmissionPictureCard id={data.id} data={data} />;

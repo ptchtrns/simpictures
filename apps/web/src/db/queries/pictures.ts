@@ -17,7 +17,10 @@ import {
   SQL,
 } from 'drizzle-orm';
 
-import type { pgFullPicture } from '@/types/data/pgPicture';
+import type {
+  pgFullPicture,
+  PictureScreeningRecord,
+} from '@/types/data/pgPicture';
 
 import { db } from '../index';
 import {
@@ -201,6 +204,18 @@ export async function selectFullPictureData(
     .leftJoin(addons, eq(addonsPicturesRelations.addonId, addons.id))
     .as('addons_sq');
 
+  const screeningsSq = db
+    .select({
+      pictureId: pictureScreenings.pictureId,
+      id: pictureScreenings.id,
+      createdAt: pictureScreenings.createdAt,
+      action: pictureScreenings.action,
+      note: pictureScreenings.note,
+      final: pictureScreenings.final,
+    })
+    .from(pictureScreenings)
+    .as('screenings_sq');
+
   const visibilityClause = !isModerator
     ? or(
         userId != null ? eq(pictures.userId, userId) : undefined,
@@ -291,6 +306,20 @@ export async function selectFullPictureData(
         : sql<null>`NULL`,
       discordQueueThreadUrl: pictures.discordQueueThreadUrl,
       notes: pictures.notes,
+      screenings: isModerator
+        ? sql<PictureScreeningRecord[]>`COALESCE(
+        jsonb_agg(
+          jsonb_build_object(
+            'id', ${screeningsSq.id},
+            'createdAt', ${screeningsSq.createdAt},
+            'action', ${screeningsSq.action},
+            'note', ${screeningsSq.note},
+            'final', ${screeningsSq.final}
+          ) ORDER BY ${screeningsSq.createdAt} DESC
+        ) FILTER (WHERE ${screeningsSq.id} IS NOT NULL),
+        '[]'::jsonb
+      )`
+        : sql<PictureScreeningRecord[]>`'[]'::jsonb`,
     })
     .from(pictures)
     .leftJoin(usr, eq(pictures.userId, usr.id))
@@ -309,6 +338,7 @@ export async function selectFullPictureData(
     .leftJoin(commentCountsSq, eq(pictures.id, commentCountsSq.pictureId))
     .leftJoin(likeCountsSq, eq(pictures.id, likeCountsSq.pictureId))
     .leftJoin(addonsSq, eq(pictures.id, addonsSq.pictureId))
+    .leftJoin(screeningsSq, eq(pictures.id, screeningsSq.pictureId))
     .leftJoin(
       moderatorUser,
       eq(pictures.screeningResponsible, moderatorUser.id),
@@ -391,6 +421,57 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
       and(
         eq(pictures.screeningStatus, 'queued'),
         isNull(pictures.screeningResponsible),
+        sql`${pictures.createdAt} <= NOW() - INTERVAL '5 minutes'`,
+        sql`NOT EXISTS (
+          SELECT 1 FROM ${pictureScreenings}
+          WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+          AND ${pictureScreenings.screenerId} = ${userId}
+        )`,
+      ),
+    )
+    .orderBy(asc(pictures.createdAt), asc(pictures.id))
+    .limit(1)
+    .for('update', { skipLocked: true });
+
+  const result = await db
+    .update(pictures)
+    .set({ screeningResponsible: userId })
+    .where(inArray(pictures.id, oldestUnclaimed))
+    .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
+
+  return result[0] ?? null;
+}
+
+export async function selectClaimedEscalatedPictureForScreener(userId: number) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      previewUuid: pictures.previewUuid,
+    })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.screeningStatus, 'escalated'),
+        eq(pictures.screeningResponsible, userId),
+      ),
+    )
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function selectAndClaimOldestEscalatedPicture(userId: number) {
+  const oldestUnclaimed = db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.screeningStatus, 'escalated'),
+        isNull(pictures.screeningResponsible),
+        sql`NOT EXISTS (
+          SELECT 1 FROM ${pictureScreenings}
+          WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+          AND ${pictureScreenings.screenerId} = ${userId}
+        )`,
       ),
     )
     .orderBy(asc(pictures.createdAt), asc(pictures.id))
@@ -417,16 +498,25 @@ export async function selectSubmissionQueueCounts() {
       or(
         eq(pictures.screeningStatus, 'queued'),
         eq(pictures.screeningStatus, 'processing'),
+        eq(pictures.screeningStatus, 'accepted'),
+        eq(pictures.screeningStatus, 'rejected'),
+        eq(pictures.screeningStatus, 'escalated'),
       ),
     )
     .groupBy(pictures.screeningStatus);
 
   const queued = result.find((r) => r.screeningStatus === 'queued');
   const processing = result.find((r) => r.screeningStatus === 'processing');
+  const accepted = result.find((r) => r.screeningStatus === 'accepted');
+  const rejected = result.find((r) => r.screeningStatus === 'rejected');
+  const escalated = result.find((r) => r.screeningStatus === 'escalated');
 
   return {
     queued: queued?.count ?? 0,
     processing: processing?.count ?? 0,
+    accepted: accepted?.count ?? 0,
+    rejected: rejected?.count ?? 0,
+    escalated: escalated?.count ?? 0,
   };
 }
 
@@ -625,6 +715,20 @@ export async function updatePictureRejected(
     .where(eq(pictures.id, id));
 }
 
+export async function updatePictureEscalated(id: number): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ screeningStatus: 'escalated', screeningResponsible: null })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureSkipped(id: number): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ screeningResponsible: null })
+    .where(eq(pictures.id, id));
+}
+
 export type EditSubmissionValues = {
   description: string;
   callsign: string | null;
@@ -735,6 +839,23 @@ export async function insertPictureScreening(
   await db
     .insert(pictureScreenings)
     .values({ pictureId, screenerId, action, reasons, note, final });
+}
+
+export async function selectPriorAcceptRejectScreenings(pictureId: number) {
+  return await db
+    .select({
+      id: pictureScreenings.id,
+      action: pictureScreenings.action,
+      reasons: pictureScreenings.reasons,
+    })
+    .from(pictureScreenings)
+    .where(
+      and(
+        eq(pictureScreenings.pictureId, pictureId),
+        inArray(pictureScreenings.action, ['accept', 'reject']),
+      ),
+    )
+    .orderBy(asc(pictureScreenings.createdAt));
 }
 
 export async function deletePictureLike(

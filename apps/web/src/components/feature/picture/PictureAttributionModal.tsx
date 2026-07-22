@@ -1,17 +1,12 @@
 import { pgFullPicture } from '@/types/data/pgPicture';
 import { Button } from '@/components/common/Button';
 import Modal from '@/components/common/Modal';
-import { Dispatch, SetStateAction, useContext } from 'react';
+import { Dispatch, SetStateAction } from 'react';
 import PictureDisplay from './PictureDisplay';
 import ShareLinkComponent from '@/components/common/ShareLinkComponent';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import downloadFile from '@/lib/utils/downloadFile';
 import { faCheck, faDownload } from '@fortawesome/free-solid-svg-icons';
-import { AuthContext } from '../auth/AuthWrapper';
-import Image from 'next/image';
-import Link from 'next/link';
-import { ModalContext } from '@/components/layout/ModalWrapper';
-import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { getPictureTitle } from '@simpictures/shared';
 
 const PictureAttributionModal = ({
@@ -23,8 +18,6 @@ const PictureAttributionModal = ({
   setIsOpen: Dispatch<SetStateAction<boolean>>;
   data: pgFullPicture;
 }) => {
-  const { user } = useContext(AuthContext);
-  const { resetModals } = useContext(ModalContext);
   return (
     <Modal
       isOpen={isOpen}
@@ -117,52 +110,6 @@ const PictureAttributionModal = ({
           <p className="my-1">
             Please read license information before downloading this image.
           </p>
-        </>
-      )}
-      {user && user.status === 'moderator' && (
-        <>
-          <h3 className="mb-2 mt-5">Info for screeners</h3>
-          <p className="my-1">
-            Download link:{' '}
-            <ThemedLink
-              isExternal
-              withIcon
-              href={`https://d1ikoftgz8tdc3.cloudfront.net/${data.image}.jpg`}
-            >
-              https://d1ikoftgz8tdc3.cloudfront.net/{data.image}.jpg
-            </ThemedLink>
-          </p>
-          {data.moderatorUsername && (
-            <div className="py-1 flex items-center gap-2">
-              Screened by{' '}
-              <Link
-                href={'/member/' + data.moderatorUsername}
-                className="inline-flex items-center gap-2 font-bold"
-                onClick={() => resetModals()}
-              >
-                <div className="size-6 inline-block relative">
-                  <Image
-                    {...generatePfpWithPreview(
-                      data.moderatorPfp,
-                      data.moderatorPfpPreviewHash,
-                      data.moderatorPfpStorageVersion,
-                      'small',
-                    )}
-                    fill
-                    alt={`${data.moderatorUsername}'s profile picture`}
-                    quality={100}
-                    className="rounded-full"
-                  />
-                </div>
-                {data.moderatorUsername}
-              </Link>
-            </div>
-          )}
-          <p className="my-1">
-            Users allows sharing on social media:{' '}
-            {data.userSharing ? 'Yes' : 'No'}
-          </p>
-          <p className="my-1">Moderator notes: {data.notes}</p>
         </>
       )}
       <Button

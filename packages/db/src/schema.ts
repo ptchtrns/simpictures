@@ -19,6 +19,8 @@ export const screenerActionEnum = pgEnum('screener_action', [
   'accept',
   'reject',
   'edit',
+  'escalate',
+  'skip',
 ]);
 
 export const pictureCategoryEnum = pgEnum('picture_category', [

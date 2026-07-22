@@ -12,7 +12,10 @@ import type SessionUser from '@/types/SessionUser';
 import {
   selectPictureById,
   updatePictureAccepted,
+  updatePictureEscalated,
+  updatePictureSkipped,
   insertPictureScreening,
+  selectPriorAcceptRejectScreenings,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -50,6 +53,47 @@ export default async function acceptSubmission(
     return err({ reason: 'DecisionAlreadyTaken' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
+
+  // Escalated pictures already went through a disagreement — a single
+  // decision on them is final, no second opinion required.
+  if (pictureObject.screeningStatus !== 'escalated') {
+    const priorDecisions = await selectPriorAcceptRejectScreenings(picture);
+    const lastDecision = priorDecisions[priorDecisions.length - 1];
+
+    if (!lastDecision) {
+      await insertPictureScreening(
+        picture,
+        user.id,
+        'accept',
+        null,
+        screenerNotes ?? '',
+        false,
+      );
+      await updatePictureSkipped(picture);
+      await discordLogger(
+        'Picture accepted (awaiting second opinion)',
+        `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) accepted [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username}) — pending a second screener`,
+      );
+      return ok(undefined);
+    }
+
+    if (lastDecision.action !== 'accept') {
+      await insertPictureScreening(
+        picture,
+        user.id,
+        'accept',
+        null,
+        screenerNotes ?? '',
+        false,
+      );
+      await updatePictureEscalated(picture);
+      await discordLogger(
+        'Picture escalated',
+        `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) escalated [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username}) — screeners disagreed`,
+      );
+      return ok(undefined);
+    }
+  }
 
   const distance: number =
     departure && arrival

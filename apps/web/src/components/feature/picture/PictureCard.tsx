@@ -16,6 +16,7 @@ import {
   faXmark,
   faStamp,
   faStar,
+  faUserShield,
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 
@@ -47,8 +48,8 @@ import CommentsProvider from '../comments/CommentProvider';
 import CommentForm from '../comments/CommentForm';
 import WarningBlock from '@/components/common/WarningBlock';
 import PictureAttributionModal from './PictureAttributionModal';
+import PictureScreenerInfoModal from './PictureScreenerInfoModal';
 import PictureLikesModal from './PictureLikesModal';
-import PictureHighlightModal from './PictureHighlightModal';
 import PictureSubmitHighlightModal from './PictureSubmitHighlightModal';
 import PictureWatermarkModal from './PictureWatermarkModal';
 import PictureWatermarkSuccessModal from './PictureWatermarkSuccessModal';
@@ -97,10 +98,9 @@ export default function PictureCard({
 
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
+  const [screenerInfoModal, setScreenerInfoModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
 
-  const [isHighlighted, setIsHighlighted] = useState(data.isHighlighted);
-  const [highlightModal, setHighlightModal] = useState<boolean>(false);
   const [submitHighlightModal, setSubmitHighlightModal] =
     useState<boolean>(false);
   const [watermarkModal, setWatermarkModal] = useState<boolean>(false);
@@ -123,10 +123,9 @@ export default function PictureCard({
         setIsOpen={setAttributionModal}
         data={data}
       />
-      <PictureHighlightModal
-        isOpen={highlightModal}
-        setIsOpen={setHighlightModal}
-        setIsHighlighted={setIsHighlighted}
+      <PictureScreenerInfoModal
+        isOpen={screenerInfoModal}
+        setIsOpen={setScreenerInfoModal}
         data={data}
       />
       <PictureSubmitHighlightModal
@@ -312,23 +311,14 @@ export default function PictureCard({
                   >
                     {data.isPublished &&
                       user?.status === 'moderator' &&
-                      !isHighlighted && (
-                        <>
-                          <StyledDropdownMenuButtonOption
-                            showMenu={dropDownMenu}
-                            setShowMenu={setDropDownMenu}
-                            icon={faStar}
-                            text="Submit highlight"
-                            onClick={() => setSubmitHighlightModal(true)}
-                          />
-                          <StyledDropdownMenuButtonOption
-                            showMenu={dropDownMenu}
-                            setShowMenu={setDropDownMenu}
-                            icon={faMedal}
-                            text="Highlight"
-                            onClick={() => setHighlightModal(true)} // Open the confirmation modal
-                          />
-                        </>
+                      !data.isHighlighted && (
+                        <StyledDropdownMenuButtonOption
+                          showMenu={dropDownMenu}
+                          setShowMenu={setDropDownMenu}
+                          icon={faStar}
+                          text="Submit highlight"
+                          onClick={() => setSubmitHighlightModal(true)}
+                        />
                       )}
                     <StyledDropdownMenuButtonOption
                       showMenu={dropDownMenu}
@@ -339,6 +329,15 @@ export default function PictureCard({
                         navigator.clipboard.writeText(data.id.toString());
                       }}
                     />
+                    {user?.status === 'moderator' && (
+                      <StyledDropdownMenuButtonOption
+                        showMenu={dropDownMenu}
+                        setShowMenu={setDropDownMenu}
+                        icon={faUserShield}
+                        text="Screener info"
+                        onClick={() => setScreenerInfoModal(true)}
+                      />
+                    )}
                   </StyledDropwdownMenu>
                 </div>
               )}
@@ -352,7 +351,7 @@ export default function PictureCard({
             <>
               <div>
                 <div className="my-3" style={{ whiteSpace: 'pre-wrap' }}>
-                  {isHighlighted && (
+                  {data.isHighlighted && (
                     <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-1.5">
                       <FontAwesomeIcon
                         aria-hidden="true"

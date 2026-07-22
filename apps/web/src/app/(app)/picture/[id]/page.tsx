@@ -5,6 +5,7 @@ import {
 } from '@simpictures/shared';
 import { pgFullPicture } from '@/types/data/pgPicture';
 import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import { notFound } from 'next/navigation';
 import PictureCard from '@/components/feature/picture/PictureCard';
 
@@ -107,7 +108,8 @@ export default async function Page({
   if (!Number.isInteger(idNumber)) {
     notFound();
   }
-  const data = await fetchFullPictureData([idNumber]);
+  const user = await getSessionUser();
+  const data = await fetchFullPictureData([idNumber], [], user);
   if (data[0] && data[0].isPublished) {
     return <PictureCard data={data[0]} />;
   } else {
