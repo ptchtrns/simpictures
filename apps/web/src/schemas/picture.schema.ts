@@ -301,3 +301,9 @@ export const highlightVoteSchema = z.object({
 });
 
 export type HighlightVotePayload = z.infer<typeof highlightVoteSchema>;
+
+export const highlightDecisionSchema = z.object({
+  decision: z.enum(['highlighted', 'declined']),
+});
+
+export type HighlightDecisionPayload = z.infer<typeof highlightDecisionSchema>;

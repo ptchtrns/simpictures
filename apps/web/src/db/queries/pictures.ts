@@ -31,7 +31,6 @@ import {
   airports,
   comments,
   flightsims,
-  highlightedPictures,
   highlightVotes,
   pictureLikes,
   pictures,
@@ -96,12 +95,7 @@ export async function selectPictureList(
     // falls through when not authorized
     case 'submitted_highlight':
       if (canSeeHidden) {
-        conditions.push(
-          sql`EXISTS (
-            SELECT 1 FROM ${highlightVotes}
-            WHERE ${highlightVotes.pictureId} = ${pictures.id}
-          )`,
-        );
+        conditions.push(eq(pictures.highlightStatus, 'submitted'));
         break;
       }
     // falls through when not authorized
@@ -117,14 +111,19 @@ export async function selectPictureList(
     case 'all':
       if (!canSeeHidden) conditions.push(eq(pictures.isPublished, true));
       break;
+    case 'highlighted':
+      conditions.push(
+        eq(pictures.isPublished, true),
+        eq(pictures.highlightStatus, 'highlighted'),
+      );
+      break;
     default:
     case 'published':
-    case 'highlighted':
       conditions.push(eq(pictures.isPublished, true));
       break;
   }
 
-  let q = db
+  const q = db
     .select({
       id: pictures.id,
       userId: pictures.userId,
@@ -142,22 +141,12 @@ export async function selectPictureList(
       locationAirportIcao: locationAirport.gpsCode,
       locationString: pictures.locationString,
       previewUuid: pictures.previewUuid,
-      isHighlighted: sql<boolean>`EXISTS (
-        SELECT 1 FROM ${highlightedPictures}
-        WHERE ${highlightedPictures.pictureId} = ${pictures.id}
-      )`,
+      isHighlighted: sql<boolean>`${pictures.highlightStatus} = 'highlighted'`,
       storageVersion: pictures.storageVersion,
       screeningStatus: pictures.screeningStatus,
     })
     .from(pictures)
     .$dynamic();
-
-  if (filter.status === 'highlighted') {
-    q = q.innerJoin(
-      highlightedPictures,
-      eq(highlightedPictures.pictureId, pictures.id),
-    );
-  }
 
   const rows = await q
     .leftJoin(users, eq(pictures.userId, users.id))
@@ -309,10 +298,7 @@ export async function selectFullPictureData(
         WHERE ${pictureLikes.pictureId} = ${pictures.id}
         AND ${pictureLikes.userId} = ${userId ?? null}
       )`,
-      isHighlighted: sql<boolean>`EXISTS (
-        SELECT 1 FROM ${highlightedPictures}
-        WHERE ${highlightedPictures.pictureId} = ${pictures.id}
-      )`,
+      isHighlighted: sql<boolean>`${pictures.highlightStatus} = 'highlighted'`,
       isSubmittedHighlight: isModerator
         ? sql<boolean>`EXISTS (
             SELECT 1 FROM ${highlightVotes}
@@ -814,23 +800,28 @@ export async function updatePictureWatermark(
   await db.update(pictures).set({ watermark }).where(eq(pictures.id, id));
 }
 
-export async function insertHighlightedPicture(
+export async function updatePictureHighlightStatus(
   pictureId: number,
-  highlightedBy: number,
+  highlightStatus: 'highlighted' | 'declined',
 ): Promise<void> {
   await db
-    .insert(highlightedPictures)
-    .values({ pictureId, highlightedBy })
-    .onConflictDoNothing({ target: highlightedPictures.pictureId });
+    .update(pictures)
+    .set({ highlightStatus })
+    .where(eq(pictures.id, pictureId));
 }
 
 export async function selectPictureIsHighlighted(
   pictureId: number,
 ): Promise<boolean> {
   const result = await db
-    .select({ id: highlightedPictures.id })
-    .from(highlightedPictures)
-    .where(eq(highlightedPictures.pictureId, pictureId))
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.id, pictureId),
+        eq(pictures.highlightStatus, 'highlighted'),
+      ),
+    )
     .limit(1);
   return result.length > 0;
 }

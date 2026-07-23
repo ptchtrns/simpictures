@@ -28,6 +28,7 @@ const Highlights = ({ totalModerators }: { totalModerators: number }) => {
         filter={{ status: 'submitted_highlight' }}
         overrrideListStyle="highlightVote"
         totalModerators={totalModerators}
+        disableNavigationInModal
       />
     </div>
   );

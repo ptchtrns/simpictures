@@ -1,17 +1,23 @@
 'use client';
 
 import { pgFullPicture } from '@/types/data/pgPicture';
-import { ApiResponse } from '@/types/response';
 import Link from 'next/link';
 import { getPictureTitle } from '@simpictures/shared';
 import BlockElement from '@/components/common/BlockElement';
 import PictureDisplay from '@/components/feature/picture/PictureDisplay';
 import { Button } from '@/components/common/Button';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faThumbsUp, faThumbsDown } from '@fortawesome/free-solid-svg-icons';
+import {
+  faThumbsUp,
+  faThumbsDown,
+  faCheck,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 import { useState } from 'react';
 import { usePictureList } from '@/components/feature/picture/PictureListProvider';
+import PictureSubmitHighlightModal from '@/components/feature/picture/PictureSubmitHighlightModal';
+import PictureHighlightDecisionModal from './PictureHighlightDecisionModal';
 
 const HighlightSubmission = ({
   data,
@@ -20,8 +26,13 @@ const HighlightSubmission = ({
   data: pgFullPicture;
   totalModerators: number;
 }) => {
-  const { updateHighlightVote } = usePictureList();
-  const [inProgress, setInProgress] = useState(false);
+  const { updateHighlightVote, resetList } = usePictureList();
+  const [voteModalOpen, setVoteModalOpen] = useState(false);
+  const [voteDirection, setVoteDirection] = useState<'for' | 'against'>('for');
+  const [decisionModalOpen, setDecisionModalOpen] = useState(false);
+  const [decision, setDecision] = useState<'highlighted' | 'declined'>(
+    'highlighted',
+  );
 
   const votesFor = data.highlightVotesFor;
   const votesAgainst = data.highlightVotesAgainst;
@@ -30,133 +41,168 @@ const HighlightSubmission = ({
   const againstPercent =
     totalModerators === 0 ? 0 : (votesAgainst / totalModerators) * 100;
   const votesAbsent = totalModerators - votesFor - votesAgainst;
+  const thresholdMet = forPercent > 50;
 
   const pictureHref = data.isPublished
     ? `/picture/${data.id}`
     : `/picture/preview/${data.previewUuid}`;
 
-  const handleVote = async (vote: 'for' | 'against') => {
-    setInProgress(true);
-    try {
-      const res = await fetch(`/api/v1/pictures/${data.id}/highlight-vote`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ vote }),
-      });
-      if (res.ok) {
-        updateHighlightVote(data.id, vote);
-      } else {
-        const body = (await res.json()) as ApiResponse;
-        console.error(body.message ?? 'Failed to cast vote.');
-      }
-    } catch (error) {
-      console.error('Unexpected error:', error);
-    }
-    setInProgress(false);
+  const openVoteModal = (vote: 'for' | 'against') => {
+    setVoteDirection(vote);
+    setVoteModalOpen(true);
+  };
+
+  const openDecisionModal = (nextDecision: 'highlighted' | 'declined') => {
+    setDecision(nextDecision);
+    setDecisionModalOpen(true);
   };
 
   return (
-    <BlockElement className="flex flex-col sm:flex-row gap-4 p-4">
-      <Link
-        href={pictureHref}
-        scroll={false}
-        className="shrink-0 w-full sm:w-56"
-      >
-        <PictureDisplay
-          image={data.image}
-          alt={getPictureTitle(data)}
-          aspectRatio={data.aspectRatio}
-          previewHash={data.previewHash}
-          storageVersion={data.storageVersion}
-          size="small"
-          draggable={false}
-        />
-      </Link>
-
-      <div className="flex flex-col gap-2 min-w-0 grow">
+    <>
+      <PictureSubmitHighlightModal
+        isOpen={voteModalOpen}
+        setIsOpen={setVoteModalOpen}
+        data={data}
+        vote={voteDirection}
+        onSuccess={() => updateHighlightVote(data.id, voteDirection)}
+      />
+      <PictureHighlightDecisionModal
+        isOpen={decisionModalOpen}
+        setIsOpen={setDecisionModalOpen}
+        data={data}
+        decision={decision}
+        onSuccess={resetList}
+      />
+      <BlockElement className="flex flex-col sm:flex-row gap-4 p-4">
         <Link
           href={pictureHref}
           scroll={false}
-          className="font-bold truncate hover:underline"
+          className="shrink-0 w-full sm:w-56"
         >
-          {getPictureTitle(data)}
+          <PictureDisplay
+            image={data.image}
+            alt={getPictureTitle(data)}
+            aspectRatio={data.aspectRatio}
+            previewHash={data.previewHash}
+            storageVersion={data.storageVersion}
+            size="small"
+            draggable={false}
+          />
         </Link>
 
-        <div className="flex h-2 rounded-full overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-600">
-          <div
-            className="bg-sp-green-400"
-            style={{ width: `${forPercent}%` }}
-          />
-          <div
-            className="bg-sp-red-400"
-            style={{ width: `${againstPercent}%` }}
-          />
-        </div>
-        <p className="text-sm text-sp-gray-500">
-          {votesFor} in favour · {votesAgainst} against · {votesAbsent} absent
-        </p>
+        <div className="flex flex-col gap-2 min-w-0 grow">
+          <Link
+            href={pictureHref}
+            scroll={false}
+            className="font-bold truncate hover:underline"
+          >
+            {getPictureTitle(data)}
+          </Link>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {data.currentModeratorHighlightVote ? (
-            <span
-              className={
-                data.currentModeratorHighlightVote === 'for'
-                  ? 'text-sp-green-400'
-                  : 'text-sp-red-400'
-              }
-            >
-              <FontAwesomeIcon
-                icon={
+          <div className="flex h-2 rounded-full overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-600">
+            <div
+              className="bg-sp-green-400"
+              style={{ width: `${forPercent}%` }}
+            />
+            <div
+              className="bg-sp-red-400"
+              style={{ width: `${againstPercent}%` }}
+            />
+          </div>
+          <p className="text-sm text-sp-gray-500">
+            {votesFor} in favour · {votesAgainst} against · {votesAbsent} absent
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {data.discordQueueThreadUrl && (
+              <Button
+                icon={faDiscord}
+                variant="discord"
+                text="Discuss on Discord"
+                href={data.discordQueueThreadUrl}
+                isExternal
+              />
+            )}
+            {data.currentModeratorHighlightVote ? (
+              <span
+                className={
                   data.currentModeratorHighlightVote === 'for'
-                    ? faThumbsUp
-                    : faThumbsDown
+                    ? 'text-sp-green-400'
+                    : 'text-sp-red-400'
                 }
-                className="mr-2"
-              />
-              You voted{' '}
-              {data.currentModeratorHighlightVote === 'for' ? 'for' : 'against'}
-            </span>
-          ) : (
+              >
+                <FontAwesomeIcon
+                  icon={
+                    data.currentModeratorHighlightVote === 'for'
+                      ? faThumbsUp
+                      : faThumbsDown
+                  }
+                  className="mr-2"
+                />
+                You voted{' '}
+                {data.currentModeratorHighlightVote === 'for'
+                  ? 'for'
+                  : 'against'}
+              </span>
+            ) : (
+              <>
+                <Button
+                  icon={faThumbsUp}
+                  variant="green"
+                  text="Vote for"
+                  onClick={() => openVoteModal('for')}
+                />
+                <Button
+                  icon={faThumbsDown}
+                  variant="red"
+                  text="Vote against"
+                  onClick={() => openVoteModal('against')}
+                />
+              </>
+            )}
+          </div>
+
+          {data.highlightVoteMessages.length > 0 && (
             <>
-              <Button
-                icon={faThumbsUp}
-                variant="green"
-                text="Vote for"
-                disabled={inProgress}
-                onClick={() => handleVote('for')}
-              />
-              <Button
-                icon={faThumbsDown}
-                variant="red"
-                text="Vote against"
-                disabled={inProgress}
-                onClick={() => handleVote('against')}
-              />
+              <p>Voters&apos; notes:</p>
+              <ul className="flex flex-col gap-1">
+                {data.highlightVoteMessages.map((message, index) => (
+                  <li key={index}>
+                    Screener {index + 1}: {message}
+                  </li>
+                ))}
+              </ul>
             </>
           )}
-        </div>
 
-        {data.highlightVoteMessages.length > 0 && (
-          <ul className="flex flex-col gap-1 text-sm text-sp-gray-500">
-            {data.highlightVoteMessages.map((message, index) => (
-              <li key={index}>{message}</li>
-            ))}
-          </ul>
-        )}
-
-        <div className="flex flex-wrap items-center gap-2">
-          {data.discordQueueThreadUrl && (
-            <Button
-              icon={faDiscord}
-              variant="discord"
-              text="Discuss on Discord"
-              href={data.discordQueueThreadUrl}
-              isExternal
-            />
+          {data.currentModeratorHighlightVote && (
+            <div className="flex flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  icon={faCheck}
+                  variant="green"
+                  text="Highlight"
+                  disabled={!thresholdMet}
+                  onClick={() => openDecisionModal('highlighted')}
+                />
+                <Button
+                  icon={faXmark}
+                  variant="red"
+                  text="Decline"
+                  onClick={() => openDecisionModal('declined')}
+                />
+              </div>
+              {!thresholdMet && (
+                <p className="text-sm text-sp-gray-500">
+                  More than 50% of moderators must vote in favour before this
+                  can be highlighted.
+                </p>
+              )}
+            </div>
           )}
         </div>
-      </div>
-    </BlockElement>
+      </BlockElement>
+    </>
   );
 };
 

@@ -1,9 +1,9 @@
 import 'server-only';
 
-import { and, eq } from 'drizzle-orm';
+import { and, count, eq } from 'drizzle-orm';
 
 import { db } from '../index';
-import { highlightVoteEnum, highlightVotes } from '../schema';
+import { highlightVoteEnum, highlightVotes, pictures } from '../schema';
 
 export async function selectHighlightVoteByUser(
   pictureId: number,
@@ -22,11 +22,34 @@ export async function selectHighlightVoteByUser(
   return result.length > 0;
 }
 
+export async function selectHighlightVoteForCount(
+  pictureId: number,
+): Promise<number> {
+  const result = await db
+    .select({ count: count() })
+    .from(highlightVotes)
+    .where(
+      and(
+        eq(highlightVotes.pictureId, pictureId),
+        eq(highlightVotes.vote, 'for'),
+      ),
+    );
+  return result[0]?.count ?? 0;
+}
+
 export async function insertHighlightVote(
   pictureId: number,
   userId: number,
   vote: (typeof highlightVoteEnum.enumValues)[number],
   message: string | null,
 ): Promise<void> {
-  await db.insert(highlightVotes).values({ pictureId, userId, vote, message });
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(highlightVotes)
+      .values({ pictureId, userId, vote, message });
+    await tx
+      .update(pictures)
+      .set({ highlightStatus: 'submitted' })
+      .where(eq(pictures.id, pictureId));
+  });
 }

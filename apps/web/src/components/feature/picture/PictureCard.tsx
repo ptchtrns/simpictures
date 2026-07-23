@@ -132,6 +132,10 @@ export default function PictureCard({
         isOpen={submitHighlightModal}
         setIsOpen={setSubmitHighlightModal}
         data={data}
+        vote="for"
+        title="Submit Highlight"
+        description="Suggest this picture for highlighting."
+        requireMessage
       />
       <PictureWatermarkModal
         isOpen={watermarkModal}

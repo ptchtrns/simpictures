@@ -23,6 +23,12 @@ export const screenerActionEnum = pgEnum('screener_action', [
   'skip',
 ]);
 
+export const highlightStatusEnum = pgEnum('highlight_status', [
+  'highlighted',
+  'submitted',
+  'declined',
+]);
+
 export const pictureCategoryEnum = pgEnum('picture_category', [
   'formation_events',
   'aircraft_detail',
@@ -511,6 +517,7 @@ export const pictures = pgTable.withRLS(
     discordQueueThreadUrl: text('discord_queue_thread_url'),
     discordHighlightThreadUrl: text('discord_highlight_thread_url'),
     license: text(),
+    highlightStatus: highlightStatusEnum('highlight_status'),
   },
   (table) => [
     foreignKey({
