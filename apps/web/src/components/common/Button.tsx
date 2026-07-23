@@ -21,16 +21,16 @@ const variantClasses: Record<
   `,
   green: `
     bg-sp-green-400 text-white
-    hover:bg-sp-green-400
-    active:bg-sp-green-400
-    has-[:disabled]:bg-sp-green-400
+    hover:bg-sp-green-500
+    active:bg-sp-green-500
+    has-[:disabled]:bg-sp-green-300
     rounded-xl
   `,
   red: `
     bg-sp-red-400 text-white
-    hover:bg-sp-red-400
-    active:bg-sp-red-400
-    has-[:disabled]:bg-sp-red-400
+    hover:bg-sp-red-500
+    active:bg-sp-red-500
+    has-[:disabled]:bg-sp-red-300
     rounded-xl
   `,
   discord: `

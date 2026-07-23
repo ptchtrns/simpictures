@@ -4,7 +4,11 @@ import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import Modal from '@/components/common/Modal';
 import Textarea from '@/components/common/Textarea';
 import { faCheck, faStar, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { Dispatch, SetStateAction, useState } from 'react';
+import { Dispatch, SetStateAction } from 'react';
+import { useForm } from 'react-hook-form';
+import FormMessage from '@/components/common/FormMessage';
+
+type FormValues = { message: string };
 
 const PictureSubmitHighlightModal = ({
   isOpen,
@@ -27,8 +31,13 @@ const PictureSubmitHighlightModal = ({
   requireMessage?: boolean;
   onSuccess?: () => void;
 }) => {
-  const [message, setMessage] = useState('');
-  const [inProgress, setInProgress] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({ defaultValues: { message: '' } });
 
   const resolvedTitle = title ?? (vote === 'for' ? 'Vote For' : 'Vote Against');
   const resolvedDescription =
@@ -42,23 +51,25 @@ const PictureSubmitHighlightModal = ({
       ? 'Why should this picture be highlighted?'
       : "Why shouldn't this picture be highlighted?");
 
-  const handleSubmit = async () => {
-    setInProgress(true);
-    try {
-      const res = await fetch(`/api/v1/pictures/${data.id}/highlight-vote`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ vote, message: message.trim() || undefined }),
-      });
-      if (res.ok) {
-        setIsOpen(false);
-        setMessage('');
-        onSuccess?.();
-      }
-    } catch (error) {
-      console.error('Unexpected error:', error);
+  const onSubmit = async (formData: FormValues) => {
+    const res = await fetch(`/api/v1/pictures/${data.id}/highlight-vote`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        vote,
+        message: formData.message.trim() || undefined,
+      }),
+    });
+    const response = await res.json();
+
+    if (!res.ok) {
+      setError('root', { type: 'server', message: response.message });
+      return;
     }
-    setInProgress(false);
+
+    setIsOpen(false);
+    reset();
+    onSuccess?.();
   };
 
   return (
@@ -69,7 +80,7 @@ const PictureSubmitHighlightModal = ({
       closeOnBackgroundClick={false}
       label={resolvedTitle}
     >
-      {inProgress && (
+      {isSubmitting && (
         <div className="absolute top-0 right-0 bottom-0 left-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center">
           <LoadingAnimationCircle />
         </div>
@@ -78,32 +89,41 @@ const PictureSubmitHighlightModal = ({
       <p className="mt-1 mb-4 text-sp-gray-500 dark:text-sp-gray-400">
         {resolvedDescription}
       </p>
-      <Textarea
-        icon={faStar}
-        id="submit-highlight-message"
-        name="message"
-        rows={4}
-        placeholder={resolvedPlaceholder}
-        onChange={(e) => setMessage(e.target.value)}
-      />
-      <div className="flex justify-end gap-4 mt-4">
-        <Button
-          text="Cancel"
-          icon={faXmark}
-          onClick={() => {
-            setIsOpen(false);
-            setMessage('');
-          }}
-          variant="red"
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Textarea
+          icon={faStar}
+          id="submit-highlight-message"
+          rows={4}
+          placeholder={resolvedPlaceholder}
+          required={requireMessage}
+          label="Highlight reason"
+          message={errors.message?.message}
+          {...register('message', {
+            validate: (value) =>
+              !requireMessage || value.trim() ? true : 'A message is required',
+          })}
         />
-        <Button
-          text="Submit"
-          icon={faCheck}
-          onClick={handleSubmit}
-          variant="green"
-          disabled={requireMessage && !message.trim()}
-        />
-      </div>
+        <div className="flex justify-end gap-4 mt-4">
+          <Button
+            text="Cancel"
+            icon={faXmark}
+            disabled={isSubmitting}
+            onClick={() => {
+              setIsOpen(false);
+              reset();
+            }}
+            variant="red"
+          />
+          <Button
+            text="Submit"
+            icon={faCheck}
+            variant="green"
+            submit
+            disabled={isSubmitting}
+          />
+        </div>
+        {errors.root && <FormMessage>{errors.root.message}</FormMessage>}
+      </form>
     </Modal>
   );
 };

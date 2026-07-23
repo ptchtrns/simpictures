@@ -80,8 +80,7 @@ export interface pgFullPicture {
   screenings: PictureScreeningRecord[];
   userSharing: string | undefined;
   accentColor: string;
-  isHighlighted: boolean;
-  isSubmittedHighlight: boolean;
+  highlightStatus: 'highlighted' | 'submitted' | 'declined' | null;
   highlightVotesFor: number;
   highlightVotesAgainst: number;
   highlightVoteMessages: string[];

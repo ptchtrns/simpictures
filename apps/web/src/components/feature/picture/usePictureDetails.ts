@@ -28,7 +28,7 @@ export type PictureListItem = {
   locationPrefix: string;
   locationAirportIcao: string | null;
   locationString: string | null;
-  isHighlighted: boolean;
+  highlightStatus: 'highlighted' | 'submitted' | 'declined' | null;
   screeningStatus: 'rejected' | 'processing' | null;
   storageVersion: 1 | 2;
   isCancelled?: boolean;
@@ -175,6 +175,7 @@ export function usePictureDetails(listItems: PictureListItem[]) {
       if (prevVote === vote) return pic;
       return {
         ...pic,
+        highlightStatus: pic.highlightStatus ?? 'submitted',
         currentModeratorHighlightVote: vote,
         highlightVotesFor:
           pic.highlightVotesFor -
@@ -199,6 +200,25 @@ export function usePictureDetails(listItems: PictureListItem[]) {
     });
   };
 
+  const updateHighlightDecision = (
+    id: number,
+    decision: 'highlighted' | 'declined',
+  ) => {
+    const patch = (pic: pgFullPicture): pgFullPicture =>
+      pic.id !== id ? pic : { ...pic, highlightStatus: decision };
+
+    const newOrdered = orderedPicturesRef.current.map(patch);
+    orderedPicturesRef.current = newOrdered;
+    setOrderedPictures(newOrdered);
+    setPictureById((prev) => {
+      const updated: PictureById = {};
+      for (const [k, entry] of Object.entries(prev)) {
+        updated[k] = { ...entry, data: patch(entry.data) };
+      }
+      return updated;
+    });
+  };
+
   return {
     pictureById,
     orderedPictures,
@@ -207,5 +227,6 @@ export function usePictureDetails(listItems: PictureListItem[]) {
     cancelPicture,
     markWatermarked,
     updateHighlightVote,
+    updateHighlightDecision,
   };
 }

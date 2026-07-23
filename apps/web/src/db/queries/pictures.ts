@@ -96,7 +96,13 @@ export async function selectPictureList(
     // falls through when not authorized
     case 'submitted_highlight':
       if (canSeeHidden) {
-        conditions.push(eq(pictures.highlightStatus, 'submitted'));
+        conditions.push(
+          inArray(pictures.highlightStatus, [
+            'submitted',
+            'declined',
+            'highlighted',
+          ]),
+        );
         break;
       }
     // falls through when not authorized
@@ -142,7 +148,7 @@ export async function selectPictureList(
       locationAirportIcao: locationAirport.gpsCode,
       locationString: pictures.locationString,
       previewUuid: pictures.previewUuid,
-      isHighlighted: sql<boolean>`${pictures.highlightStatus} = 'highlighted'`,
+      highlightStatus: pictures.highlightStatus,
       storageVersion: pictures.storageVersion,
       screeningStatus: pictures.screeningStatus,
     })
@@ -299,13 +305,7 @@ export async function selectFullPictureData(
         WHERE ${pictureLikes.pictureId} = ${pictures.id}
         AND ${pictureLikes.userId} = ${userId ?? null}
       )`,
-      isHighlighted: sql<boolean>`${pictures.highlightStatus} = 'highlighted'`,
-      isSubmittedHighlight: isModerator
-        ? sql<boolean>`EXISTS (
-            SELECT 1 FROM ${highlightVotes}
-            WHERE ${highlightVotes.pictureId} = ${pictures.id}
-          )`
-        : sql<boolean>`false`,
+      highlightStatus: pictures.highlightStatus,
       highlightVotesFor: isModerator
         ? sql<number>`(
             SELECT COUNT(*) FROM ${highlightVotes}

@@ -2,6 +2,7 @@ import { pgFullPicture } from '@/types/data/pgPicture';
 import { Button } from '@/components/common/Button';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import Modal from '@/components/common/Modal';
+import FormMessage from '@/components/common/FormMessage';
 import { getPictureTitle } from '@simpictures/shared';
 import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Dispatch, SetStateAction, useState } from 'react';
@@ -20,6 +21,7 @@ const PictureHighlightDecisionModal = ({
   onSuccess?: () => void;
 }) => {
   const [inProgress, setInProgress] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const title =
     decision === 'highlighted' ? 'Confirm Highlight' : 'Confirm Decline';
@@ -30,19 +32,22 @@ const PictureHighlightDecisionModal = ({
 
   const handleConfirm = async () => {
     setInProgress(true);
-    try {
-      const res = await fetch(`/api/v1/pictures/${data.id}/highlight-decide`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ decision }),
-      });
-      if (res.ok) {
-        setIsOpen(false);
-        onSuccess?.();
-      }
-    } catch (error) {
-      console.error('Unexpected error:', error);
+    setError(null);
+    const res = await fetch(`/api/v1/pictures/${data.id}/highlight-decide`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ decision }),
+    });
+    const response = await res.json();
+
+    if (!res.ok) {
+      setError(response.message);
+      setInProgress(false);
+      return;
     }
+
+    setIsOpen(false);
+    onSuccess?.();
     setInProgress(false);
   };
 
@@ -67,7 +72,10 @@ const PictureHighlightDecisionModal = ({
         <Button
           text="Cancel"
           icon={faXmark}
-          onClick={() => setIsOpen(false)}
+          onClick={() => {
+            setIsOpen(false);
+            setError(null);
+          }}
           variant="red"
         />
         <Button
@@ -77,6 +85,7 @@ const PictureHighlightDecisionModal = ({
           variant="green"
         />
       </div>
+      {error && <FormMessage>{error}</FormMessage>}
     </Modal>
   );
 };

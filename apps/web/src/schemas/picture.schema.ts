@@ -159,6 +159,22 @@ export function aircraftRefine(
         path: ['aircraftReg'],
       });
     }
+    return;
+  }
+
+  if (data.aircraft && !data.aircraftReg) {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Aircraft registration is required when aircraft is set',
+      path: ['aircraftReg'],
+    });
+  }
+  if (!data.aircraft && data.aircraftReg) {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Aircraft is required when aircraft registration is set',
+      path: ['aircraft'],
+    });
   }
 }
 

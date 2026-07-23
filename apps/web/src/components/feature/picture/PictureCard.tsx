@@ -76,8 +76,8 @@ export default function PictureCard({
     isLoading,
     error,
   } = usePictureLikes(
-    Number(data.id),
-    Number(data.likeCount),
+    data.id,
+    data.likeCount,
     data.isLiked,
     likesModal,
     pictureListCtx?.updateLikes,
@@ -107,6 +107,7 @@ export default function PictureCard({
   const [watermarkSuccessModal, setWatermarkSuccessModal] =
     useState<boolean>(false);
   const [hasWatermark, setHasWatermark] = useState<boolean>(!!data.watermark);
+  const [highlightStatus, setHighlightStatus] = useState(data.highlightStatus);
   const [watermarkExpired] = useState<boolean>(
     () => Date.now() - new Date(data.createdAt).getTime() > 5 * 60 * 1000,
   );
@@ -139,6 +140,10 @@ export default function PictureCard({
         title="Submit Highlight"
         description="Suggest this picture for highlighting."
         requireMessage
+        onSuccess={() => {
+          setHighlightStatus((prev) => prev ?? 'submitted');
+          pictureListCtx?.updateHighlightVote(data.id, 'for');
+        }}
       />
       <PictureWatermarkModal
         isOpen={watermarkModal}
@@ -317,10 +322,9 @@ export default function PictureCard({
                     ref={menuRef}
                   >
                     {data.isPublished &&
-                      !data.isSubmittedHighlight &&
+                      highlightStatus === null &&
                       user?.status === 'moderator' &&
-                      user.id !== data.userId &&
-                      !data.isHighlighted && (
+                      user.id !== data.userId && (
                         <StyledDropdownMenuButtonOption
                           showMenu={dropDownMenu}
                           setShowMenu={setDropDownMenu}
@@ -360,7 +364,7 @@ export default function PictureCard({
             <>
               <div>
                 <div className="my-3" style={{ whiteSpace: 'pre-wrap' }}>
-                  {data.isHighlighted && (
+                  {highlightStatus === 'highlighted' && (
                     <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-1.5">
                       <FontAwesomeIcon
                         aria-hidden="true"

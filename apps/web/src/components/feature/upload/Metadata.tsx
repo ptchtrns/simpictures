@@ -352,6 +352,9 @@ export default function MetadataPart() {
                         if (aircraftRequired && !value?.value) {
                           return 'Aircraft is required';
                         }
+                        if (!value?.value && getValues('aircraftReg')) {
+                          return 'Aircraft is required when aircraft registration is set';
+                        }
                         return true;
                       },
                     }}
@@ -367,13 +370,17 @@ export default function MetadataPart() {
                         icon={faPlane}
                         name="aircraft"
                         value={field.value}
-                        onChange={(option) => field.onChange(option)}
-                        onCreateOption={(value: string) =>
+                        onChange={(option) => {
+                          field.onChange(option);
+                          setTimeout(() => trigger('aircraftReg'), 0);
+                        }}
+                        onCreateOption={(value: string) => {
                           field.onChange({
                             value: `Custom: ${value}`,
                             label: `Custom: ${value}`,
-                          })
-                        }
+                          });
+                          setTimeout(() => trigger('aircraftReg'), 0);
+                        }}
                         placeholder="Toliss A321"
                         message={errors?.aircraft?.message}
                       />
@@ -388,6 +395,9 @@ export default function MetadataPart() {
                       validate: (value) => {
                         if (aircraftRequired && !value)
                           return 'Aircraft registration is required';
+                        if (!value && getValues('aircraft')?.value) {
+                          return 'Aircraft registration is required when aircraft is set';
+                        }
                         return true;
                       },
                     }}
@@ -406,6 +416,7 @@ export default function MetadataPart() {
                               .replace(/[^a-zA-Z0-9-]/g, '')
                               .toUpperCase(),
                           );
+                          setTimeout(() => trigger('aircraft'), 0);
                         }}
                         maxLength={10}
                         message={errors?.aircraftReg?.message}

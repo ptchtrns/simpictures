@@ -108,12 +108,12 @@ const Input = ({
             value={value}
             onChange={handleInputChange}
             autoComplete={autoComplete}
-            required={required}
             disabled={disabled}
             onFocus={onFocus}
             onBlur={onBlur}
             onKeyDown={onKeyDown}
             inputMode={inputMode}
+            aria-required={required}
             aria-invalid={!!message}
             aria-describedby={message ? `${id}-error` : undefined}
           />

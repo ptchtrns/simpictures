@@ -89,9 +89,9 @@ export default function Textarea({
           onChange={handleTextAreaChange}
           maxLength={maxLength}
           autoComplete={autoComplete}
-          required={required}
           onBlur={onBlur}
           ref={ref}
+          aria-required={required}
           aria-invalid={!!message}
           aria-describedby={message ? `${id}-error` : undefined}
         ></textarea>

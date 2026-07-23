@@ -36,6 +36,10 @@ type PictureListContextType = {
   cancelPicture: (key: number | string) => void;
   markWatermarked: (key: number | string) => void;
   updateHighlightVote: (id: number, vote: 'for' | 'against') => void;
+  updateHighlightDecision: (
+    id: number,
+    decision: 'highlighted' | 'declined',
+  ) => void;
   listStyle: ListStyle;
   setListStyle: Dispatch<SetStateAction<ListStyle>>;
   filter: PicturesFilter;
@@ -127,6 +131,7 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
     cancelPicture,
     markWatermarked,
     updateHighlightVote,
+    updateHighlightDecision,
   } = usePictureDetails(rawPictureListItems);
 
   const pictureListItems = rawPictureListItems.map((item) => {
@@ -162,6 +167,7 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
         cancelPicture,
         markWatermarked,
         updateHighlightVote,
+        updateHighlightDecision,
         listStyle,
         setListStyle,
         filter,

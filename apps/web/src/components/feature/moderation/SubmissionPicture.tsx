@@ -688,6 +688,9 @@ export default function SubmissionPictureCard({
                           if (aircraftRequired && !value?.value) {
                             return 'Aircraft is required';
                           }
+                          if (!value?.value && getValues('aircraftReg')) {
+                            return 'Aircraft is required when aircraft registration is set';
+                          }
                           return true;
                         },
                       }}
@@ -706,6 +709,7 @@ export default function SubmissionPictureCard({
                           onChange={(option) => {
                             field.onChange(option);
                             clearErrors('aircraft');
+                            setTimeout(() => trigger('aircraftReg'), 0);
                           }}
                           placeholder="Toliss A321"
                           message={errors?.aircraft?.message}
@@ -717,9 +721,21 @@ export default function SubmissionPictureCard({
                     <Controller
                       name="aircraftReg"
                       control={control}
+                      rules={{
+                        validate: (value) => {
+                          if (aircraftRequired && !value) {
+                            return 'Aircraft registration is required';
+                          }
+                          if (!value && getValues('aircraft')?.value) {
+                            return 'Aircraft registration is required when aircraft is set';
+                          }
+                          return true;
+                        },
+                      }}
                       render={({ field }) => (
                         <Input
                           label="Aircraft reg"
+                          required={!!aircraftRequired}
                           icon={faPlane}
                           type="text"
                           placeholder="OH-LZG"
@@ -731,6 +747,7 @@ export default function SubmissionPictureCard({
                                 .replace(/[^a-zA-Z0-9]/g, '')
                                 .toUpperCase(),
                             );
+                            setTimeout(() => trigger('aircraft'), 0);
                           }}
                           maxLength={10}
                           message={errors?.aircraftReg?.message}

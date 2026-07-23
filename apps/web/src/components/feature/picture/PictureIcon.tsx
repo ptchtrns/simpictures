@@ -39,7 +39,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
         <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 grow">
           by {data.username}
         </span>
-        {data.isHighlighted && (
+        {data.highlightStatus === 'highlighted' && (
           <FontAwesomeIcon
             aria-hidden="true"
             icon={faMedal}

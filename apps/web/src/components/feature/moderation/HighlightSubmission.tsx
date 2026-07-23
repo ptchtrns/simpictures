@@ -19,6 +19,7 @@ import { usePictureList } from '@/components/feature/picture/PictureListProvider
 import PictureSubmitHighlightModal from '@/components/feature/moderation/PictureSubmitHighlightModal';
 import PictureHighlightDecisionModal from './PictureHighlightDecisionModal';
 import { AuthContext } from '@/components/feature/auth/AuthWrapper';
+import { cn } from '@/lib/utils/cn';
 
 const HighlightSubmission = ({
   data,
@@ -28,7 +29,7 @@ const HighlightSubmission = ({
   totalModerators: number;
 }) => {
   const { user } = useContext(AuthContext);
-  const { updateHighlightVote, resetList } = usePictureList();
+  const { updateHighlightVote, updateHighlightDecision } = usePictureList();
   const [voteModalOpen, setVoteModalOpen] = useState(false);
   const [voteDirection, setVoteDirection] = useState<'for' | 'against'>('for');
   const [decisionModalOpen, setDecisionModalOpen] = useState(false);
@@ -74,9 +75,16 @@ const HighlightSubmission = ({
         setIsOpen={setDecisionModalOpen}
         data={data}
         decision={decision}
-        onSuccess={resetList}
+        onSuccess={() => updateHighlightDecision(data.id, decision)}
       />
-      <BlockElement className="flex flex-col sm:flex-row gap-4 p-4">
+      <BlockElement
+        className={cn('flex flex-col sm:flex-row gap-4 p-4', {
+          'border border-sp-green-300! bg-linear-to-br from-sp-green-400/20 via-transparent to-transparent':
+            data.highlightStatus === 'highlighted',
+          'border border-sp-red-300! bg-linear-to-br from-sp-red-400/20 via-transparent to-transparent':
+            data.highlightStatus === 'declined',
+        })}
+      >
         <Link
           href={pictureHref}
           scroll={false}
@@ -112,8 +120,8 @@ const HighlightSubmission = ({
               style={{ width: `${againstPercent}%` }}
             />
           </div>
-          <p className="text-sm text-sp-gray-500">
-            {votesFor} in favour · {votesAgainst} against · {votesAbsent} absent
+          <p className="text-sm">
+            {votesFor} in favour, {votesAgainst} against, {votesAbsent} absent
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -121,7 +129,11 @@ const HighlightSubmission = ({
               <Button
                 icon={faDiscord}
                 variant="discord"
-                text="Discuss on Discord"
+                text={
+                  data.highlightStatus != 'highlighted'
+                    ? 'View discussion'
+                    : 'Discuss'
+                }
                 href={data.discordHighlightThreadUrl}
                 isExternal
               />
@@ -148,24 +160,27 @@ const HighlightSubmission = ({
                   : 'against'}
               </span>
             ) : isAuthor ? (
-              <span className="text-sm text-sp-gray-500">
+              <span className="text-sm">
                 You cannot vote on your own picture.
               </span>
             ) : (
-              <>
-                <Button
-                  icon={faThumbsUp}
-                  variant="green"
-                  text="Vote for"
-                  onClick={() => openVoteModal('for')}
-                />
-                <Button
-                  icon={faThumbsDown}
-                  variant="red"
-                  text="Vote against"
-                  onClick={() => openVoteModal('against')}
-                />
-              </>
+              data.highlightStatus != 'highlighted' &&
+              data.highlightStatus != 'declined' && (
+                <>
+                  <Button
+                    icon={faThumbsUp}
+                    variant="green"
+                    text="Vote for"
+                    onClick={() => openVoteModal('for')}
+                  />
+                  <Button
+                    icon={faThumbsDown}
+                    variant="red"
+                    text="Vote against"
+                    onClick={() => openVoteModal('against')}
+                  />
+                </>
+              )
             )}
           </div>
 
@@ -175,38 +190,40 @@ const HighlightSubmission = ({
               <ul className="flex flex-col gap-1">
                 {data.highlightVoteMessages.map((message, index) => (
                   <li key={index}>
-                    Screener {index + 1}: {message}
+                    Voter {index + 1}: {message}
                   </li>
                 ))}
               </ul>
             </>
           )}
 
-          {data.currentModeratorHighlightVote && (
-            <div className="flex flex-col gap-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  icon={faCheck}
-                  variant="green"
-                  text="Highlight"
-                  disabled={!thresholdMet}
-                  onClick={() => openDecisionModal('highlighted')}
-                />
-                <Button
-                  icon={faXmark}
-                  variant="red"
-                  text="Decline"
-                  onClick={() => openDecisionModal('declined')}
-                />
+          {data.currentModeratorHighlightVote &&
+            data.highlightStatus != 'highlighted' &&
+            data.highlightStatus != 'declined' && (
+              <div className="flex flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    icon={faCheck}
+                    variant="green"
+                    text="Highlight"
+                    disabled={!thresholdMet}
+                    onClick={() => openDecisionModal('highlighted')}
+                  />
+                  <Button
+                    icon={faXmark}
+                    variant="red"
+                    text="Decline"
+                    onClick={() => openDecisionModal('declined')}
+                  />
+                </div>
+                {!thresholdMet && (
+                  <p className="">
+                    More than 50% of moderators must vote in favour before this
+                    can be highlighted.
+                  </p>
+                )}
               </div>
-              {!thresholdMet && (
-                <p className="text-sm text-sp-gray-500">
-                  More than 50% of moderators must vote in favour before this
-                  can be highlighted.
-                </p>
-              )}
-            </div>
-          )}
+            )}
         </div>
       </BlockElement>
     </>

@@ -2,6 +2,7 @@
 
 import { pgFullPicture } from '@/types/data/pgPicture';
 import { Button } from '@/components/common/Button';
+import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import Modal from '@/components/common/Modal';
 import Slider from '@/components/common/Slider';
 import {
@@ -157,7 +158,13 @@ const PictureWatermarkModal = ({
     >
       <h2 className="text-lg font-bold mb-4">Place Watermark</h2>
 
-      <form onSubmit={handleFormSubmit}>
+      <form onSubmit={handleFormSubmit} className="relative">
+        {isSubmitting && (
+          <div className="rounded-xl absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center">
+            <LoadingAnimationCircle />
+            <span>Applying watermark...</span>
+          </div>
+        )}
         {/* Canvas */}
         <div
           className="relative w-full"
@@ -276,10 +283,11 @@ const PictureWatermarkModal = ({
               text="Cancel"
               icon={faXmark}
               variant="red"
+              disabled={isSubmitting}
               onClick={() => setIsOpen(false)}
             />
             <Button
-              text="Apply"
+              text={isSubmitting ? 'Applying...' : 'Apply'}
               icon={faCheck}
               variant="green"
               submit
