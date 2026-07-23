@@ -516,6 +516,7 @@ export const pictures = pgTable.withRLS(
     watermark: jsonb(),
     discordQueueThreadUrl: text('discord_queue_thread_url'),
     discordHighlightThreadUrl: text('discord_highlight_thread_url'),
+    discordHighlightMessageId: numeric('discord_highlight_message_id'),
     license: text(),
     highlightStatus: highlightStatusEnum('highlight_status'),
   },

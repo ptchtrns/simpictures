@@ -75,6 +75,7 @@ export interface pgFullPicture {
   moderatorPfpPreviewHash: string | null;
   moderatorPfpStorageVersion: 1 | 2;
   discordQueueThreadUrl: string | null;
+  discordHighlightThreadUrl: string | null;
   notes: string | undefined;
   screenings: PictureScreeningRecord[];
   userSharing: string | undefined;

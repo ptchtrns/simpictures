@@ -1,6 +1,7 @@
 import 'server-only';
 
 import discordLogger from '@/services/discordLogger.service';
+import { sendDiscordMessage } from '@/services/discordSqs.service';
 import sendNotification from '@/services/notification.service';
 import { generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
@@ -29,6 +30,13 @@ export async function decideHighlight(
   }
 
   await updatePictureHighlightStatus(id, decision);
+
+  await sendDiscordMessage({
+    type: 'highlight_update',
+    pictureId: id,
+    status: decision,
+    decidedBy: user.username,
+  });
 
   if (decision === 'highlighted') {
     await sendNotification({

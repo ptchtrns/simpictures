@@ -11,6 +11,8 @@ import {
   selectPictureForDiscordBot,
   updatePictureDiscordQueueMessageId,
   updatePictureDiscordQueueThreadUrl,
+  updatePictureDiscordHighlightThreadUrl,
+  updatePictureDiscordHighlightMessageId,
 } from '@/db/queries/pictures';
 
 export async function getPictureDetailsForDiscordBot(id: number) {
@@ -47,6 +49,7 @@ export async function getPictureDetailsForDiscordBot(id: number) {
     screeningMessage: row.screeningMessage,
     isPublished: row.isPublished,
     discordMessageId: row.discordQueueMessageId,
+    discordHighlightMessageId: row.discordHighlightMessageId,
   });
 }
 
@@ -63,5 +66,21 @@ export async function setPictureDiscordQueueThreadUrl(
   discordQueueThreadUrl: string | null,
 ) {
   await updatePictureDiscordQueueThreadUrl(id, discordQueueThreadUrl);
+  return ok(undefined);
+}
+
+export async function setPictureDiscordHighlightThreadUrl(
+  id: number,
+  discordHighlightThreadUrl: string | null,
+) {
+  await updatePictureDiscordHighlightThreadUrl(id, discordHighlightThreadUrl);
+  return ok(undefined);
+}
+
+export async function setPictureDiscordHighlightMessageId(
+  id: number,
+  discordHighlightMessageId: string | null,
+) {
+  await updatePictureDiscordHighlightMessageId(id, discordHighlightMessageId);
   return ok(undefined);
 }

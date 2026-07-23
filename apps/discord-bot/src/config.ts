@@ -22,6 +22,7 @@ export const config = {
       queue: requireEnv('DISCORD_QUEUE_CHANNEL_ID'),
       logs: requireEnv('DISCORD_LOGS_CHANNEL_ID'),
       feed: requireEnv('DISCORD_FEED_CHANNEL_ID'),
+      highlights: requireEnv('DISCORD_HIGHLIGHTS_CHANNEL_ID'),
       init: requireEnv('DISCORD_VERIFY_CHANNEL_ID'),
     },
   },

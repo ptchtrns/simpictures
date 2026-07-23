@@ -48,9 +48,9 @@ import CommentsProvider from '../comments/CommentProvider';
 import CommentForm from '../comments/CommentForm';
 import WarningBlock from '@/components/common/WarningBlock';
 import PictureAttributionModal from './PictureAttributionModal';
-import PictureScreenerInfoModal from './PictureScreenerInfoModal';
+import PictureScreenerInfoModal from '../moderation/PictureScreenerInfoModal';
 import PictureLikesModal from './PictureLikesModal';
-import PictureSubmitHighlightModal from './PictureSubmitHighlightModal';
+import PictureSubmitHighlightModal from '../moderation/PictureSubmitHighlightModal';
 import PictureWatermarkModal from './PictureWatermarkModal';
 import PictureWatermarkSuccessModal from './PictureWatermarkSuccessModal';
 import { Button } from '@/components/common/Button';
@@ -107,6 +107,9 @@ export default function PictureCard({
   const [watermarkSuccessModal, setWatermarkSuccessModal] =
     useState<boolean>(false);
   const [hasWatermark, setHasWatermark] = useState<boolean>(!!data.watermark);
+  const [watermarkExpired] = useState<boolean>(
+    () => Date.now() - new Date(data.createdAt).getTime() > 5 * 60 * 1000,
+  );
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -316,6 +319,7 @@ export default function PictureCard({
                     {data.isPublished &&
                       !data.isSubmittedHighlight &&
                       user?.status === 'moderator' &&
+                      user.id !== data.userId &&
                       !data.isHighlighted && (
                         <StyledDropdownMenuButtonOption
                           showMenu={dropDownMenu}
@@ -525,22 +529,29 @@ export default function PictureCard({
                   </p>
                 </WarningBlock>
               ) : (
-                data.screeningStatus === 'queued' && (
+                (data.screeningStatus === 'queued' ||
+                  data.screeningStatus === 'escalated') && (
                   <WarningBlock className="mt-2" variation="warning">
                     <div className="flex flex-col gap-2 w-full">
                       <p>
                         Your submission is in the queue and will be reviewed by
                         screeners soon.
                       </p>
-                      {!hasWatermark && (
-                        <Button
-                          className="self-start"
-                          icon={faStamp}
-                          text="Add watermark"
-                          variant="blue"
-                          onClick={() => setWatermarkModal(true)}
-                        />
-                      )}
+                      {!hasWatermark &&
+                        (watermarkExpired ? (
+                          <p className="text-sm text-sp-gray-500">
+                            Watermarks can only be added within 5 minutes of
+                            upload.
+                          </p>
+                        ) : (
+                          <Button
+                            className="self-start"
+                            icon={faStamp}
+                            text="Add watermark"
+                            variant="blue"
+                            onClick={() => setWatermarkModal(true)}
+                          />
+                        ))}
                     </div>
                   </WarningBlock>
                 )

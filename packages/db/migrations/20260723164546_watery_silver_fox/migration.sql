@@ -1,0 +1,1 @@
+ALTER TABLE "pictures" ADD COLUMN "discord_highlight_message_id" numeric;

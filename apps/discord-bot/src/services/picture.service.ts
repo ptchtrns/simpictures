@@ -16,6 +16,7 @@ export interface PictureDetails {
   screeningMessage: string | null;
   isPublished: boolean;
   discordMessageId: string | null;
+  discordHighlightMessageId: string | null;
 }
 
 type PictureDetailsResponse = Omit<PictureDetails, 'submittedAt'> & {
@@ -48,5 +49,23 @@ export async function updateDiscordQueueThreadUrl(
 ): Promise<void> {
   await apiPost(`/api/v1/discord/pictures/${pictureId}/queue-thread`, {
     discordQueueThreadUrl: threadUrl,
+  });
+}
+
+export async function updateDiscordHighlightThreadUrl(
+  pictureId: number,
+  threadUrl: string | null,
+): Promise<void> {
+  await apiPost(`/api/v1/discord/pictures/${pictureId}/highlight-thread`, {
+    discordHighlightThreadUrl: threadUrl,
+  });
+}
+
+export async function updateDiscordHighlightMessageId(
+  pictureId: number,
+  messageId: string | null,
+): Promise<void> {
+  await apiPost(`/api/v1/discord/pictures/${pictureId}/highlight-message`, {
+    discordHighlightMessageId: messageId,
   });
 }

@@ -67,6 +67,13 @@ export async function POST(
             } satisfies ApiResponse,
             { status: 409 },
           );
+        case 'IsAuthor':
+          return NextResponse.json(
+            {
+              message: 'You cannot vote on your own submission.',
+            } satisfies ApiResponse,
+            { status: 403 },
+          );
         case 'AlreadyVoted':
           return NextResponse.json(
             {

@@ -12,6 +12,7 @@ import {
   inArray,
   isNull,
   lt,
+  ne,
   or,
   sql,
   SQL,
@@ -344,6 +345,7 @@ export async function selectFullPictureData(
         ? moderatorUser.pfpStorageVersion
         : sql<null>`NULL`,
       discordQueueThreadUrl: pictures.discordQueueThreadUrl,
+      discordHighlightThreadUrl: pictures.discordHighlightThreadUrl,
       notes: pictures.notes,
       screenings: isModerator
         ? sql<PictureScreeningRecord[]>`COALESCE(
@@ -453,6 +455,8 @@ export async function selectClaimedPictureForScreener(userId: number) {
 }
 
 export async function selectAndClaimOldestQueuedPicture(userId: number) {
+  const isDevelopment = process.env.APP_ENV === 'development';
+
   const oldestUnclaimed = db
     .select({ id: pictures.id })
     .from(pictures)
@@ -460,7 +464,10 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
       and(
         eq(pictures.screeningStatus, 'queued'),
         isNull(pictures.screeningResponsible),
-        sql`${pictures.createdAt} <= NOW() - INTERVAL '5 minutes'`,
+        isDevelopment
+          ? undefined
+          : sql`${pictures.createdAt} <= NOW() - INTERVAL '5 minutes'`,
+        isDevelopment ? undefined : ne(pictures.userId, userId),
         sql`NOT EXISTS (
           SELECT 1 FROM ${pictureScreenings}
           WHERE ${pictureScreenings.pictureId} = ${pictures.id}
@@ -583,6 +590,8 @@ export async function selectPictureById(id: number) {
       screeningStatus: pictures.screeningStatus,
       storageVersion: pictures.storageVersion,
       watermark: pictures.watermark,
+      discordHighlightThreadUrl: pictures.discordHighlightThreadUrl,
+      createdAt: pictures.createdAt,
     })
     .from(pictures)
     .where(eq(pictures.id, id))
@@ -951,6 +960,7 @@ export async function selectPictureForDiscordBot(id: number) {
       previewUuid: pictures.previewUuid,
       isPublished: pictures.isPublished,
       discordQueueMessageId: pictures.discordQueueMessageId,
+      discordHighlightMessageId: pictures.discordHighlightMessageId,
       storageVersion: pictures.storageVersion,
       category: pictures.category,
       subcategory: pictures.subcategory,
@@ -1000,5 +1010,25 @@ export async function updatePictureDiscordQueueThreadUrl(
   await db
     .update(pictures)
     .set({ discordQueueThreadUrl })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureDiscordHighlightThreadUrl(
+  id: number,
+  discordHighlightThreadUrl: string | null,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ discordHighlightThreadUrl })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureDiscordHighlightMessageId(
+  id: number,
+  discordHighlightMessageId: string | null,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ discordHighlightMessageId })
     .where(eq(pictures.id, id));
 }

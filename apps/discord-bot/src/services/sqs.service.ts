@@ -11,6 +11,8 @@ import {
   getPictureDetails,
   updateDiscordQueueMessageId,
   updateDiscordQueueThreadUrl,
+  updateDiscordHighlightThreadUrl,
+  updateDiscordHighlightMessageId,
 } from './picture.service';
 import { hexToColor } from '../helpers/color.helper';
 
@@ -137,6 +139,73 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
       await discordBot.editEmbed(
         config.discord.channels.queue,
         picture.discordMessageId,
+        embed,
+      );
+      break;
+    }
+
+    case 'highlight_create': {
+      const picture = await getPictureDetails(body.pictureId);
+      if (!picture) return;
+      const embed = new EmbedBuilder()
+        .setTitle(picture.title || null)
+        .setDescription(picture.description || null)
+        .setColor(hexToColor(picture.accentColor))
+        .setAuthor({
+          name: picture.authorUsername,
+          iconURL: picture.authorPfp,
+          url: picture.authorUrl,
+        })
+        .setImage(picture.image)
+        .setURL(picture.pictureUrl)
+        .setTimestamp(picture.submittedAt)
+        .setFooter({ text: '⭐ Highlight suggestion' });
+      const messageId = await discordBot.sendEmbed(
+        config.discord.channels.highlights,
+        embed,
+      );
+      await updateDiscordHighlightMessageId(body.pictureId, messageId);
+      const threadId = await discordBot.createThread(
+        config.discord.channels.highlights,
+        messageId,
+        picture.title,
+      );
+      if (threadId) {
+        await discordBot.sendThreadMessage(
+          threadId,
+          'Please discuss this highlight suggestion in this thread.',
+        );
+        const threadUrl = `https://discord.com/channels/${config.discord.guildId}/${threadId}`;
+        await updateDiscordHighlightThreadUrl(body.pictureId, threadUrl);
+      }
+      break;
+    }
+
+    case 'highlight_update': {
+      const picture = await getPictureDetails(body.pictureId);
+      if (!picture || !picture.discordHighlightMessageId) return;
+      const color =
+        body.status === 'highlighted' ? COLOR_ACCEPTED : COLOR_REJECTED;
+      const footerText =
+        body.status === 'highlighted'
+          ? `✅ Highlighted by ${body.decidedBy}`
+          : `❌ Declined by ${body.decidedBy}`;
+      const embed = new EmbedBuilder()
+        .setTitle(picture.title || null)
+        .setDescription(picture.description || null)
+        .setColor(color)
+        .setAuthor({
+          name: picture.authorUsername,
+          iconURL: picture.authorPfp,
+          url: picture.authorUrl,
+        })
+        .setImage(picture.image)
+        .setURL(picture.pictureUrl)
+        .setTimestamp(picture.submittedAt)
+        .setFooter({ text: footerText });
+      await discordBot.editEmbed(
+        config.discord.channels.highlights,
+        picture.discordHighlightMessageId,
         embed,
       );
       break;

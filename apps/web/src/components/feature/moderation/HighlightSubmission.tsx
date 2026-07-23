@@ -14,10 +14,11 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { usePictureList } from '@/components/feature/picture/PictureListProvider';
-import PictureSubmitHighlightModal from '@/components/feature/picture/PictureSubmitHighlightModal';
+import PictureSubmitHighlightModal from '@/components/feature/moderation/PictureSubmitHighlightModal';
 import PictureHighlightDecisionModal from './PictureHighlightDecisionModal';
+import { AuthContext } from '@/components/feature/auth/AuthWrapper';
 
 const HighlightSubmission = ({
   data,
@@ -26,6 +27,7 @@ const HighlightSubmission = ({
   data: pgFullPicture;
   totalModerators: number;
 }) => {
+  const { user } = useContext(AuthContext);
   const { updateHighlightVote, resetList } = usePictureList();
   const [voteModalOpen, setVoteModalOpen] = useState(false);
   const [voteDirection, setVoteDirection] = useState<'for' | 'against'>('for');
@@ -42,6 +44,7 @@ const HighlightSubmission = ({
     totalModerators === 0 ? 0 : (votesAgainst / totalModerators) * 100;
   const votesAbsent = totalModerators - votesFor - votesAgainst;
   const thresholdMet = forPercent > 50;
+  const isAuthor = user?.id === data.userId;
 
   const pictureHref = data.isPublished
     ? `/picture/${data.id}`
@@ -114,12 +117,12 @@ const HighlightSubmission = ({
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
-            {data.discordQueueThreadUrl && (
+            {data.discordHighlightThreadUrl && (
               <Button
                 icon={faDiscord}
                 variant="discord"
                 text="Discuss on Discord"
-                href={data.discordQueueThreadUrl}
+                href={data.discordHighlightThreadUrl}
                 isExternal
               />
             )}
@@ -143,6 +146,10 @@ const HighlightSubmission = ({
                 {data.currentModeratorHighlightVote === 'for'
                   ? 'for'
                   : 'against'}
+              </span>
+            ) : isAuthor ? (
+              <span className="text-sm text-sp-gray-500">
+                You cannot vote on your own picture.
               </span>
             ) : (
               <>

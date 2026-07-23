@@ -27,6 +27,18 @@ export type DiscordSqsQueueDeleteMessage = {
   pictureId: number;
 };
 
+export type DiscordSqsHighlightCreateMessage = {
+  type: 'highlight_create';
+  pictureId: number;
+};
+
+export type DiscordSqsHighlightUpdateMessage = {
+  type: 'highlight_update';
+  pictureId: number;
+  status: 'highlighted' | 'declined';
+  decidedBy: string;
+};
+
 export type DiscordSqsDiscordConnectMessage = {
   type: 'discord_connect';
   discordUserId: string;
@@ -43,5 +55,7 @@ export type DiscordSqsMessage =
   | DiscordSqsQueueCreateMessage
   | DiscordSqsQueueUpdateMessage
   | DiscordSqsQueueDeleteMessage
+  | DiscordSqsHighlightCreateMessage
+  | DiscordSqsHighlightUpdateMessage
   | DiscordSqsDiscordConnectMessage
   | DiscordSqsDiscordDisconnectMessage;

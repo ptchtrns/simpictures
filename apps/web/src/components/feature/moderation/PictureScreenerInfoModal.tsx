@@ -1,8 +1,8 @@
 import { pgFullPicture } from '@/types/data/pgPicture';
 import { Button } from '@/components/common/Button';
+import BlockElement from '@/components/common/BlockElement';
 import Modal from '@/components/common/Modal';
 import { Dispatch, SetStateAction } from 'react';
-import { ThemedLink } from '@/components/common/ThemedLink';
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { displayDate } from '@/lib/utils/displayDate';
 
@@ -26,19 +26,23 @@ const PictureScreenerInfoModal = ({
         <div className="flex flex-col gap-2 mt-3">
           <h3 className="mb-2">Screening history</h3>
           {data.screenings.map((screening) => (
-            <div
+            <BlockElement
               key={screening.id}
-              className="border-b border-sp-gray-200 dark:border-sp-gray-600 pb-2 text-sm"
+              bgVariant="alternative"
+              className="p-3"
             >
-              <p>
-                {screening.action}
-                {' — '}
-                {displayDate(new Date(screening.createdAt))}
-              </p>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-medium capitalize">
+                  {screening.action}
+                </span>
+                <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 shrink-0">
+                  {displayDate(new Date(screening.createdAt), true)}
+                </span>
+              </div>
               {screening.note && (
-                <p className="whitespace-pre-wrap">{screening.note}</p>
+                <p className="mt-1 whitespace-pre-wrap">{screening.note}</p>
               )}
-            </div>
+            </BlockElement>
           ))}
         </div>
       )}
