@@ -333,11 +333,18 @@ function pickColumns(
   );
 }
 
+export interface PictureImage {
+  key: string;
+  storageVersion: number;
+}
+
 export interface ExportedData {
   datasets: Record<string, unknown[]>;
-  pictureImageKeys: string[];
+  pictureImages: PictureImage[];
   pfp: string | null;
+  pfpStorageVersion: number;
   banner: string | null;
+  bannerStorageVersion: number;
 }
 
 export async function queryUserData(
@@ -359,13 +366,35 @@ export async function queryUserData(
   }
 
   const user = result.user[0] as { pfp: string | null; banner: string };
+
+  // storageVersion columns are excluded from the exported JSON (not
+  // user-facing data), so fetch them separately for routing image lookups
+  // to the correct bucket/key layout.
+  const pictureStorage = await db
+    .select({ image: pictures.image, storageVersion: pictures.storageVersion })
+    .from(pictures)
+    .where(eq(pictures.userId, userId))
+    .orderBy(asc(pictures.id));
+
+  const [userStorage] = await db
+    .select({
+      pfpStorageVersion: users.pfpStorageVersion,
+      bannerStorageVersion: users.bannerStorageVersion,
+    })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
   return {
     datasets: result,
-    pictureImageKeys: (result.pictures as { image: string }[]).map(
-      (p) => p.image,
-    ),
+    pictureImages: pictureStorage.map((p) => ({
+      key: p.image,
+      storageVersion: p.storageVersion,
+    })),
     pfp: user.pfp,
+    pfpStorageVersion: userStorage.pfpStorageVersion,
     // banner column holds either a hex color or an image key
     banner: user.banner.startsWith('#') ? null : user.banner,
+    bannerStorageVersion: userStorage.bannerStorageVersion,
   };
 }

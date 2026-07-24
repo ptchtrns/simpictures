@@ -9,6 +9,8 @@ const s3 = new S3Client({ region: process.env.AWS_REGION ?? 'eu-north-1' });
 const MEDIA_BUCKET = 'simpictures-media';
 const PFP_BUCKET = 'simpictures-pfp';
 const BANNER_BUCKET = 'simpictures-banner';
+const CDN_BUCKET = 'simpictures-cdn';
+const PROCESSED_BUCKET = 'simpictures-processed';
 
 interface ImageSource {
   bucket: string;
@@ -72,24 +74,60 @@ export async function buildArchive(
     );
   }
 
-  const images: ImageSource[] = data.pictureImageKeys.map((key) => ({
-    bucket: MEDIA_BUCKET,
-    key: `${key}.jpg`,
-    archivePath: `images/pictures/${key}.jpg`,
-  }));
+  const images: ImageSource[] = data.pictureImages.flatMap(
+    ({ key, storageVersion }) =>
+      storageVersion === 2
+        ? [
+            {
+              bucket: CDN_BUCKET,
+              key: `pictures/v2/${key}/full.jpg`,
+              archivePath: `images/pictures/${key}.jpg`,
+            },
+            // pre-watermark, pre-optimize original kept flat (uuid.jpg, no
+            // directory) unlike the published cdn copy
+            {
+              bucket: PROCESSED_BUCKET,
+              key: `pictures/v2/${key}.jpg`,
+              archivePath: `images/pictures/${key}-original.jpg`,
+            },
+          ]
+        : [
+            {
+              bucket: MEDIA_BUCKET,
+              key: `${key}.jpg`,
+              archivePath: `images/pictures/${key}.jpg`,
+            },
+          ],
+  );
   if (data.pfp) {
-    images.push({
-      bucket: PFP_BUCKET,
-      key: `${data.pfp}.jpg`,
-      archivePath: 'images/avatar.jpg',
-    });
+    images.push(
+      data.pfpStorageVersion === 2
+        ? {
+            bucket: CDN_BUCKET,
+            key: `avatars/v2/${data.pfp}/full.jpg`,
+            archivePath: 'images/avatar.jpg',
+          }
+        : {
+            bucket: PFP_BUCKET,
+            key: `${data.pfp}.jpg`,
+            archivePath: 'images/avatar.jpg',
+          },
+    );
   }
   if (data.banner) {
-    images.push({
-      bucket: BANNER_BUCKET,
-      key: `${data.banner}.jpg`,
-      archivePath: 'images/banner.jpg',
-    });
+    images.push(
+      data.bannerStorageVersion === 2
+        ? {
+            bucket: CDN_BUCKET,
+            key: `banners/v2/${data.banner}/full.jpg`,
+            archivePath: 'images/banner.jpg',
+          }
+        : {
+            bucket: BANNER_BUCKET,
+            key: `${data.banner}.jpg`,
+            archivePath: 'images/banner.jpg',
+          },
+    );
   }
 
   const missing: string[] = [];
