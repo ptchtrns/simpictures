@@ -6,6 +6,7 @@ import {
   faClockRotateLeft,
   faToolbox,
   faMedal,
+  faUserShield,
 } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { StyledVerticalMenuButtonLink } from '@/components/feature/sidebar/NavigationBar';
@@ -32,6 +33,12 @@ const toolLinks: ModerationLink[] = [
     icon: faMedal,
     href: '/moderation/highlights',
     text: 'Highlights',
+    isExternal: false,
+  },
+  {
+    icon: faUserShield,
+    href: '/moderation/gdpr',
+    text: 'GDPR export',
     isExternal: false,
   },
 ];

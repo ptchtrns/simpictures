@@ -29,6 +29,14 @@ export const relations = defineRelations(schema, (r) => ({
     uploadLogs: r.many.uploadLog(),
     securityEvents: r.many.securityEvents(),
     userConnections: r.many.userConnections(),
+    gdprExportRequests_userId: r.many.gdprExportRequests({
+      from: r.users.id,
+      to: r.gdprExportRequests.userId,
+    }),
+    gdprExportRequests_triggeredBy: r.many.gdprExportRequests({
+      from: r.users.id,
+      to: r.gdprExportRequests.triggeredBy,
+    }),
   },
 
   aircraftFlightsimsRelations: {
@@ -270,5 +278,16 @@ export const relations = defineRelations(schema, (r) => ({
 
   userConnections: {
     user: r.one.users({ from: r.userConnections.userId, to: r.users.id }),
+  },
+
+  gdprExportRequests: {
+    user: r.one.users({
+      from: r.gdprExportRequests.userId,
+      to: r.users.id,
+    }),
+    triggeredByUser: r.one.users({
+      from: r.gdprExportRequests.triggeredBy,
+      to: r.users.id,
+    }),
   },
 }));

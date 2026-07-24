@@ -15,7 +15,9 @@ type SecurityEventInput = {
     | 'sign_out'
     | 'send_reset_link'
     | 'sign_out_all'
-    | 'newsletter_preference_update';
+    | 'newsletter_preference_update'
+    | 'gdpr_export_trigger'
+    | 'gdpr_download';
   successful: boolean;
   ip: string;
   location: string;
@@ -38,7 +40,14 @@ type SecurityEventInput = {
     | 'subscribed'
     | 'unsubscribed'
     | 'nsfw_detected'
-    | 'image_processing_failed';
+    | 'image_processing_failed'
+    | 'triggered'
+    | 'invalid_passphrase'
+    | 'request_not_found'
+    | 'not_ready'
+    | 'expired'
+    | 'already_downloaded'
+    | 'downloaded';
 };
 
 import { randomUUID } from 'node:crypto';

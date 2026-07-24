@@ -12,6 +12,7 @@ import commentTemplate from '@/lib/emailTemplates/comment.html';
 import replyTemplate from '@/lib/emailTemplates/reply.html';
 import pictureLikesTemplate from '@/lib/emailTemplates/pictureLikes.html';
 import commentLikeTemplate from '@/lib/emailTemplates/commentLike.html';
+import gdprExportTemplate from '@/lib/emailTemplates/gdprExport.html';
 
 import { getConfig } from '@/lib/config';
 import {
@@ -150,6 +151,20 @@ export async function sendPictureLikeEmail(
     payload.recipientEmail,
     payload.recipientUsername,
     `You've got ${payload.likesNumber} likes on your picture!`,
+    htmlContent,
+  );
+}
+
+export async function sendGdprExportEmail(payload: {
+  recipientEmail: string;
+  recipientUsername: string;
+  requestKey: string;
+}) {
+  const htmlContent = ejs.render(gdprExportTemplate, payload);
+  await sendEmail(
+    payload.recipientEmail,
+    payload.recipientUsername,
+    'Your SimPictures data export is ready',
     htmlContent,
   );
 }

@@ -1155,6 +1155,49 @@ export const securityEvents = pgTable.withRLS(
   ],
 );
 
+export const gdprExportRequests = pgTable.withRLS(
+  'gdpr_export_requests',
+  {
+    id: uuid().defaultRandom().primaryKey(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    triggeredBy: bigint('triggered_by', { mode: 'number' }).notNull(),
+    completedAt: timestamp('completed_at', {
+      withTimezone: true,
+      mode: 'string',
+    }),
+    openedAt: timestamp('opened_at', { withTimezone: true, mode: 'string' }),
+    downloadedAt: timestamp('downloaded_at', {
+      withTimezone: true,
+      mode: 'string',
+    }),
+    expiresAt: timestamp('expires_at', {
+      withTimezone: true,
+      mode: 'string',
+    }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'gdpr_export_requests_user_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.triggeredBy],
+      foreignColumns: [users.id],
+      name: 'gdpr_export_requests_triggered_by_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+  ],
+);
+
 export const userConnections = pgTable.withRLS(
   'user_connections',
   {
