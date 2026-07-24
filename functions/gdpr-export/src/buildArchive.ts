@@ -9,7 +9,6 @@ const s3 = new S3Client({ region: process.env.AWS_REGION ?? 'eu-north-1' });
 const MEDIA_BUCKET = 'simpictures-media';
 const PFP_BUCKET = 'simpictures-pfp';
 const BANNER_BUCKET = 'simpictures-banner';
-const CDN_BUCKET = 'simpictures-cdn';
 const PROCESSED_BUCKET = 'simpictures-processed';
 
 interface ImageSource {
@@ -74,37 +73,28 @@ export async function buildArchive(
     );
   }
 
-  const images: ImageSource[] = data.pictureImages.flatMap(
+  // v2 originals live flat (uuid.jpg, no directory) in the processed
+  // bucket, pre-watermark and pre-optimize, unlike the published cdn copy
+  const images: ImageSource[] = data.pictureImages.map(
     ({ key, storageVersion }) =>
       storageVersion === 2
-        ? [
-            {
-              bucket: CDN_BUCKET,
-              key: `pictures/v2/${key}/full.jpg`,
-              archivePath: `images/pictures/${key}.jpg`,
-            },
-            // pre-watermark, pre-optimize original kept flat (uuid.jpg, no
-            // directory) unlike the published cdn copy
-            {
-              bucket: PROCESSED_BUCKET,
-              key: `pictures/v2/${key}.jpg`,
-              archivePath: `images/pictures/${key}-original.jpg`,
-            },
-          ]
-        : [
-            {
-              bucket: MEDIA_BUCKET,
-              key: `${key}.jpg`,
-              archivePath: `images/pictures/${key}.jpg`,
-            },
-          ],
+        ? {
+            bucket: PROCESSED_BUCKET,
+            key: `pictures/v2/${key}.jpg`,
+            archivePath: `images/pictures/${key}.jpg`,
+          }
+        : {
+            bucket: MEDIA_BUCKET,
+            key: `${key}.jpg`,
+            archivePath: `images/pictures/${key}.jpg`,
+          },
   );
   if (data.pfp) {
     images.push(
       data.pfpStorageVersion === 2
         ? {
-            bucket: CDN_BUCKET,
-            key: `avatars/v2/${data.pfp}/full.jpg`,
+            bucket: PROCESSED_BUCKET,
+            key: `avatars/v2/${data.pfp}.jpg`,
             archivePath: 'images/avatar.jpg',
           }
         : {
@@ -118,8 +108,8 @@ export async function buildArchive(
     images.push(
       data.bannerStorageVersion === 2
         ? {
-            bucket: CDN_BUCKET,
-            key: `banners/v2/${data.banner}/full.jpg`,
+            bucket: PROCESSED_BUCKET,
+            key: `banners/v2/${data.banner}.jpg`,
             archivePath: 'images/banner.jpg',
           }
         : {
