@@ -51,7 +51,7 @@ export async function getConfig(): Promise<Config> {
     cloudfrontDistributionId,
     applicationEnvironment,
   ] = await Promise.all([
-    resolve('INGEST_KEY', '/simpictures/IMAGE_PROCESS_INGEST_KEY', true),
+    resolve('INGEST_KEY', '/simpictures/INGEST_KEY', true),
     process.env.WEBSITE_BASE_URL!,
     getParam('/simpictures/WEBSITE_BASE_URL_PROD'),
     getParam('/simpictures/WEBSITE_BASE_URL_STAGING'),
