@@ -654,7 +654,7 @@ export async function updatePictureCategory(
       // Mirrors the screener edit form, which keeps the legacy column in step
       // with the subcategory it replaced.
       locationPrefix: values.subcategory,
-      categorizationResponsible: categorizationResponsible,
+      categorizationResponsible: values.categorizationResponsible,
     })
     .where(eq(pictures.id, id));
 }
