@@ -29,8 +29,7 @@ const PictureList = ({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    pictureListItems,
-    orderedPictures,
+    pictures,
     listStyle: contextListStyle,
     setFilter,
     setOriginUrl,
@@ -72,7 +71,7 @@ const PictureList = ({
           ref={listRef}
           className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 list-none"
         >
-          {pictureListItems.map((picture, index) => (
+          {pictures.map((picture, index) => (
             <li key={picture.id.toString() + '-' + index} className="list-none">
               <PictureIcon data={picture} />
             </li>
@@ -80,7 +79,7 @@ const PictureList = ({
         </ul>
       ) : listStyle == 'list' ? (
         <ul ref={listRef} className="flex flex-col gap-4 list-none">
-          {orderedPictures.map((picture, index) => (
+          {pictures.map((picture, index) => (
             <li key={`picture-full-${index}`} className="list-none">
               <PictureCard data={picture} />
             </li>
@@ -88,7 +87,7 @@ const PictureList = ({
         </ul>
       ) : (
         listStyle == 'highlightVote' &&
-        orderedPictures.map((picture, index) => (
+        pictures.map((picture, index) => (
           <li key={`picture-full-${index}`} className="list-none">
             <HighlightSubmission data={picture} totalStaff={totalStaff ?? 0} />
           </li>

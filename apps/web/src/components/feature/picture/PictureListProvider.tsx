@@ -9,25 +9,24 @@ import {
   SetStateAction,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
 import { PicturesFilter } from '@/db/queries/pictures';
 import {
   usePictureDetails,
-  type PictureListItem,
   type PictureEntry,
   type PictureById,
 } from './usePictureDetails';
 
-export type { PictureListItem, PictureEntry, PictureById };
+export type { PictureEntry, PictureById };
 
 export type ListStyle = 'list' | 'masonry' | 'highlightVote';
 
 type PictureListContextType = {
-  pictureListItems: PictureListItem[];
   pictureById: PictureById;
-  orderedPictures: pgFullPicture[];
+  pictures: pgFullPicture[];
   fetchNextPage: () => void;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
@@ -51,7 +50,7 @@ type PictureListContextType = {
 };
 
 type PictureListResponse = {
-  data: PictureListItem[];
+  data: pgFullPicture[];
   cursor: string | null;
 };
 
@@ -120,28 +119,24 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
       getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
     });
 
-  const rawPictureListItems = data?.pages.flatMap((page) => page.data) ?? [];
+  const fetchedPictures = useMemo(
+    () => data?.pages.flatMap((page) => page.data) ?? [],
+    [data],
+  );
 
-  // Full-detail side-fetch + prev/next graph.
+  // Local mutations + prev/next graph.
   const {
     pictureById,
-    orderedPictures,
+    orderedPictures: pictures,
     reset: resetDetails,
     updateLikes,
     cancelPicture,
     markWatermarked,
     updateHighlightVote,
     updateHighlightDecision,
-  } = usePictureDetails(rawPictureListItems);
+  } = usePictureDetails(fetchedPictures);
 
-  const pictureListItems = rawPictureListItems.map((item) => {
-    const key = item.isPublished ? item.id : item.previewUuid;
-    return pictureById[key]?.data.isCancelled
-      ? { ...item, isCancelled: true }
-      : item;
-  });
-
-  // Reset everything — details cache, ordered list, and the query cache.
+  // Reset everything — local mutations and the query cache.
   const resetList = () => {
     resetDetails();
     queryClient.resetQueries({ queryKey: ['pictures'] });
@@ -156,9 +151,8 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
   return (
     <PictureListContext.Provider
       value={{
-        pictureListItems,
         pictureById,
-        orderedPictures,
+        pictures,
         fetchNextPage,
         hasNextPage: !!hasNextPage,
         isFetchingNextPage,

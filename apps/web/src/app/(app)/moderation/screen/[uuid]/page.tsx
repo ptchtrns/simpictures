@@ -6,7 +6,7 @@ import {
   sessionUserIsAdmin,
   sessionUserIsScreener,
 } from '@/lib/utils/authPredicates';
-import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
+import { fetchPictures } from '@/services/pictures/getPictures.service';
 import SubmissionPictureCard from '@/components/feature/moderation/SubmissionPicture';
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export default async function Page({
   }
   if (!isValidUUID(uuid)) return notFound();
 
-  const data = (await fetchFullPictureData([], [uuid], user))[0];
+  const data = (await fetchPictures({ uuids: [uuid], user })).rows[0];
   if (!data) return notFound();
   if (
     !['queued', 'escalated'].includes(data.screeningStatus ?? '') ||

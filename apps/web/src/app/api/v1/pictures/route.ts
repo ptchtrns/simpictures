@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import {
-  fetchPictureList,
+  fetchPictures,
   allowedSorts,
   PicturesFilter,
   PictureStatus,
   SortBy,
-} from '@/services/pictures/getPictureList.service';
+} from '@/services/pictures/getPictures.service';
+import { validate as isValidUUID } from 'uuid';
 import { uploadPicture } from '@/services/pictures/uploadPicture.service';
 import { pictureUploadSchema } from '@/schemas/picture.schema';
 import handleValidationError from '@/lib/utils/handleValidationError';
@@ -94,6 +95,34 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
 
+    // Lookup mode: full data for specific pictures.
+    const ids = searchParams.getAll('id').map(Number);
+    const uuids = searchParams.getAll('preview_uuid');
+
+    if (ids.length > 0 || uuids.length > 0) {
+      if (ids.some((id) => isNaN(id))) {
+        return NextResponse.json(
+          {
+            message: 'Invalid ID format. All IDs must be numbers.',
+          } satisfies ApiResponse,
+          { status: 400 },
+        );
+      }
+
+      if (uuids.some((uuid) => !isValidUUID(uuid))) {
+        return NextResponse.json(
+          { message: 'Invalid UUID format.' } satisfies ApiResponse,
+          { status: 400 },
+        );
+      }
+
+      const user = await getSessionUser();
+      const { rows } = await fetchPictures({ ids, uuids, user });
+
+      return NextResponse.json({ data: rows } satisfies ApiResponse);
+    }
+
+    // List mode: a page of the feed.
     const sortByRaw = searchParams.get('sort_by');
     const inverted = searchParams.get('inverted') === 'true';
     const rawCursor = searchParams.get('cursor');
@@ -129,20 +158,21 @@ export async function GET(req: NextRequest) {
     };
 
     const user = await getSessionUser();
-    const { rows, nextCursor, hasMore } = await fetchPictureList(
+    const { rows, nextCursor, hasMore } = await fetchPictures({
       filter,
       cursor,
       inverted,
       sortBy,
       user,
-    );
+    });
 
     return NextResponse.json({
       data: rows,
       cursor: nextCursor,
       more: hasMore,
     } satisfies ApiResponse);
-  } catch {
+  } catch (e) {
+    console.error('[/api/v1/pictures]', e);
     return NextResponse.json(
       { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },

@@ -5,10 +5,10 @@ import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMedal } from '@fortawesome/free-solid-svg-icons';
-import { PictureListItem } from './PictureListProvider';
+import { pgFullPicture } from '@/types/data/pgPicture';
 import { getPictureTitle } from '@simpictures/shared';
 
-const PictureIcon = ({ data }: { data: PictureListItem }) => {
+const PictureIcon = ({ data }: { data: pgFullPicture }) => {
   const previewHash = data.previewHash;
   const dataURL = blurHashToDataURL(previewHash) || '';
 
@@ -25,7 +25,10 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
       <div className="overflow-hidden rounded-[11px]">
         <PictureDisplay
           image={data.image}
-          alt={getPictureTitle(data, { seo: true })}
+          alt={getPictureTitle(
+            { ...data, username: data.userUsername },
+            { seo: true },
+          )}
           aspectRatio={'16/9'}
           isProcessing={data.screeningStatus === 'processing'}
           cancelled={!!data.isCancelled}
@@ -37,7 +40,7 @@ const PictureIcon = ({ data }: { data: PictureListItem }) => {
       </div>
       <div className="flex items-center gap-2 px-3 p-1">
         <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 grow">
-          by {data.username}
+          by {data.userUsername}
         </span>
         {data.highlightStatus === 'highlighted' && (
           <FontAwesomeIcon

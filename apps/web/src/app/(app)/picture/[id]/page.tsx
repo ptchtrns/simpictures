@@ -4,7 +4,7 @@ import {
   RatioString,
 } from '@simpictures/shared';
 import { pgFullPicture } from '@/types/data/pgPicture';
-import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
+import { fetchPictures } from '@/services/pictures/getPictures.service';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { notFound } from 'next/navigation';
 import PictureCard from '@/components/feature/picture/PictureCard';
@@ -20,7 +20,8 @@ export async function generateMetadata({
       title: `Picture not found`,
     };
   }
-  const picture: pgFullPicture = (await fetchFullPictureData([idNumber]))[0];
+  const picture: pgFullPicture = (await fetchPictures({ ids: [idNumber] }))
+    .rows[0];
   if (!picture || picture.isPublished === false)
     return {
       title: `Picture not found`,
@@ -109,9 +110,9 @@ export default async function Page({
     notFound();
   }
   const user = await getSessionUser();
-  const data = await fetchFullPictureData([idNumber], [], user);
-  if (data[0] && data[0].isPublished) {
-    return <PictureCard data={data[0]} />;
+  const { rows } = await fetchPictures({ ids: [idNumber], user });
+  if (rows[0] && rows[0].isPublished) {
+    return <PictureCard data={rows[0]} />;
   } else {
     notFound();
   }

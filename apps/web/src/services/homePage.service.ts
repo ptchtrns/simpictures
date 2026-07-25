@@ -3,8 +3,7 @@ import { ivaoExampleEvents } from '@/lib/constants/ivaoExampleEvents';
 import { vatsimExampleEvents } from '@/lib/constants/vatsimExampleEvents';
 import { where2flyExampleConditions } from '@/lib/constants/where2flyExampleConditions';
 import { cacheLife } from 'next/cache';
-import { fetchPictureList } from './pictures/getPictureList.service';
-import { fetchFullPictureData } from './pictures/getPictureData.service';
+import { fetchPictures } from './pictures/getPictures.service';
 import { getBlogPosts } from './blog/blog.service';
 import { getConfig } from '@/lib/config';
 
@@ -83,19 +82,11 @@ export const fetchWhere2flyConditions = async () => {
 };
 
 export const fetchHighligtedPictures = async () => {
-  const { rows } = await fetchPictureList(
-    {
-      status: 'highlighted',
-    },
-    null,
-    false,
-    'createdAt',
-    null,
-  );
+  const { rows } = await fetchPictures({
+    filter: { status: 'highlighted' },
+  });
 
-  const highlighted = rows.slice(0, 8).map((i) => i.id);
-
-  return await fetchFullPictureData(highlighted, [], null);
+  return rows.slice(0, 8);
 };
 
 export const fetchBlogPostsHomePage = async () => {

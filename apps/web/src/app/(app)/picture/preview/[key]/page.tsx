@@ -6,7 +6,7 @@ import {
 import { notFound, redirect } from 'next/navigation';
 import { validate as isValidUUID } from 'uuid';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
+import { fetchPictures } from '@/services/pictures/getPictures.service';
 import PictureCard from '@/components/feature/picture/PictureCard';
 import { selectPictureByPreviewUuid } from '@/db/queries/pictures';
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
@@ -33,7 +33,7 @@ export async function generateMetadata({
       title: `Picture not found`,
     };
   }
-  const pictureRes = (await fetchFullPictureData([picture.id]))[0];
+  const pictureRes = (await fetchPictures({ ids: [picture.id] })).rows[0];
   return {
     title: `Picture by ${pictureRes.userUsername} (Preview)`,
     description: pictureRes.description,
@@ -87,6 +87,6 @@ export default async function Page({
     return notFound();
   }
 
-  const data = (await fetchFullPictureData([picture.id], [], user))[0];
+  const data = (await fetchPictures({ ids: [picture.id], user })).rows[0];
   return <PictureCard data={data} />;
 }

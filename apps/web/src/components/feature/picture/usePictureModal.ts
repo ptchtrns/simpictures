@@ -12,9 +12,9 @@ async function fetchPicture(
   const searchParams = new URLSearchParams();
   if (typeof key === 'number') searchParams.set('id', String(key));
   else searchParams.set('preview_uuid', key);
-  const data = (await fetch(`/api/v1/pictures/fetch?${searchParams}`).then(
-    (r) => r.json(),
-  )) as pgFullPicture[];
+  const { data } = (await fetch(`/api/v1/pictures?${searchParams}`).then((r) =>
+    r.json(),
+  )) as { data: pgFullPicture[] };
   // Prev and next are applied later
   return { data: data[0] ?? null, prev: null, next: null };
 }

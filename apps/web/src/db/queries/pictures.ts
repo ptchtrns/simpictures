@@ -59,129 +59,43 @@ export type PicturesFilter = {
   status?: PictureStatus;
 };
 
-export async function selectPictureList(
-  filter: PicturesFilter,
-  cursor: number | null,
-  inverted: boolean,
-  sortBy: SortBy,
-  userId?: number | null,
-  isModerator?: boolean,
-) {
-  const locationAirport = alias(airports, 'location');
-  const canSeeHidden = userId && (filter.userId === userId || isModerator);
-  const conditions: SQL[] = [];
+export type SelectPicturesParams = {
+  /** Lookup mode: full data for these picture ids / preview uuids. */
+  ids?: number[];
+  uuids?: string[];
+  /** List mode: a page of the feed. Passing a filter selects this mode. */
+  filter?: PicturesFilter;
+  cursor?: number | null;
+  inverted?: boolean;
+  sortBy?: SortBy;
+  userId?: number | null;
+  isModerator?: boolean;
+};
 
-  if (cursor !== null) {
-    conditions.push(
-      inverted ? gt(pictures.id, cursor) : lt(pictures.id, cursor),
-    );
-  }
-  if (filter.userId) {
-    conditions.push(eq(pictures.userId, filter.userId));
-  }
+export const PICTURE_PAGE_SIZE = 18;
 
-  switch (filter.status) {
-    case 'queued':
-      if (canSeeHidden) {
-        conditions.push(
-          eq(pictures.isPublished, false),
-          inArray(pictures.screeningStatus, [
-            'processing',
-            'queued',
-            'escalated',
-          ]),
-        );
-        break;
-      }
-    // falls through when not authorized
-    case 'submitted_highlight':
-      if (canSeeHidden) {
-        conditions.push(
-          inArray(pictures.highlightStatus, [
-            'submitted',
-            'declined',
-            'highlighted',
-          ]),
-        );
-        break;
-      }
-    // falls through when not authorized
-    case 'rejected':
-      if (canSeeHidden) {
-        conditions.push(
-          eq(pictures.isPublished, false),
-          eq(pictures.screeningStatus, 'rejected'),
-        );
-        break;
-      }
-    // falls through when not authorized
-    case 'all':
-      if (!canSeeHidden) conditions.push(eq(pictures.isPublished, true));
-      break;
-    case 'highlighted':
-      conditions.push(
-        eq(pictures.isPublished, true),
-        eq(pictures.highlightStatus, 'highlighted'),
-      );
-      break;
-    default:
-    case 'published':
-      conditions.push(eq(pictures.isPublished, true));
-      break;
-  }
-
-  const q = db
-    .select({
-      id: pictures.id,
-      userId: pictures.userId,
-      isPublished: pictures.isPublished,
-      image: pictures.image,
-      aspectRatio: pictures.aspectRatio,
-      previewHash: pictures.previewHash,
-      username: users.username,
-      pfpPreviewHash: users.pfpPreviewHash,
-      pfp: users.pfp,
-      createdAt: pictures.createdAt,
-      aircraftRegistration: pictures.aircraftRegistration,
-      aircraftCode: aircraftTable.code,
-      locationPrefix: pictures.locationPrefix,
-      locationAirportIcao: locationAirport.gpsCode,
-      locationString: pictures.locationString,
-      previewUuid: pictures.previewUuid,
-      highlightStatus: pictures.highlightStatus,
-      storageVersion: pictures.storageVersion,
-      screeningStatus: pictures.screeningStatus,
-    })
-    .from(pictures)
-    .$dynamic();
-
-  const rows = await q
-    .leftJoin(users, eq(pictures.userId, users.id))
-    .leftJoin(aircraftTable, eq(pictures.aircraftId, aircraftTable.id))
-    .leftJoin(
-      locationAirport,
-      eq(pictures.locationAirportId, locationAirport.id),
-    )
-    .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(
-      inverted ? asc(allowedSorts[sortBy]) : desc(allowedSorts[sortBy]),
-      inverted ? asc(pictures.id) : desc(pictures.id),
-    )
-    .limit(19);
-
-  const hasMore = rows.length > 18;
-  if (hasMore) rows.pop();
-  const nextCursor = rows[rows.length - 1]?.id;
-
-  return { rows, hasMore, nextCursor };
-}
-
-export async function selectFullPictureData(
-  id: number[] = [],
-  uuids: string[] = [],
-  userId?: number | null,
-  isModerator?: boolean,
-): Promise<pgFullPicture[]> {
+/**
+ * Full picture data, either for a page of the feed (pass `filter`) or for
+ * specific pictures (pass `ids` / `uuids`).
+ *
+ * In list mode the page of ids is resolved in a subquery, so the aggregates
+ * and correlated subqueries below only ever run over one page of rows instead
+ * of over the whole table.
+ */
+export async function selectPictures({
+  ids = [],
+  uuids = [],
+  filter,
+  cursor = null,
+  inverted = false,
+  sortBy = 'createdAt',
+  userId = null,
+  isModerator = false,
+}: SelectPicturesParams): Promise<{
+  rows: pgFullPicture[];
+  hasMore: boolean;
+  nextCursor?: number;
+}> {
   const usr = alias(users, 'usr');
   const locationAirport = alias(airports, 'location');
   const departureAirport = alias(airports, 'departure');
@@ -229,6 +143,7 @@ export async function selectFullPictureData(
     .from(pictureScreenings)
     .as('screenings_sq');
 
+  // Rejected pictures are visible to moderators and to their author only.
   const visibilityClause = !isModerator
     ? or(
         userId != null ? eq(pictures.userId, userId) : undefined,
@@ -236,7 +151,86 @@ export async function selectFullPictureData(
       )
     : undefined;
 
-  const rows = await db
+  const canSeeHidden = userId && (filter?.userId === userId || isModerator);
+  const pageConditions: SQL[] = [];
+
+  if (filter) {
+    if (cursor !== null) {
+      pageConditions.push(
+        inverted ? gt(pictures.id, cursor) : lt(pictures.id, cursor),
+      );
+    }
+    if (filter.userId) {
+      pageConditions.push(eq(pictures.userId, filter.userId));
+    }
+
+    switch (filter.status) {
+      case 'queued':
+        if (canSeeHidden) {
+          pageConditions.push(
+            eq(pictures.isPublished, false),
+            inArray(pictures.screeningStatus, [
+              'processing',
+              'queued',
+              'escalated',
+            ]),
+          );
+          break;
+        }
+      // falls through when not authorized
+      case 'submitted_highlight':
+        if (canSeeHidden) {
+          pageConditions.push(
+            inArray(pictures.highlightStatus, [
+              'submitted',
+              'declined',
+              'highlighted',
+            ]),
+          );
+          break;
+        }
+      // falls through when not authorized
+      case 'rejected':
+        if (canSeeHidden) {
+          pageConditions.push(
+            eq(pictures.isPublished, false),
+            eq(pictures.screeningStatus, 'rejected'),
+          );
+          break;
+        }
+      // falls through when not authorized
+      case 'all':
+        if (!canSeeHidden) pageConditions.push(eq(pictures.isPublished, true));
+        break;
+      case 'highlighted':
+        pageConditions.push(
+          eq(pictures.isPublished, true),
+          eq(pictures.highlightStatus, 'highlighted'),
+        );
+        break;
+      default:
+      case 'published':
+        pageConditions.push(eq(pictures.isPublished, true));
+        break;
+    }
+  }
+
+  const pageOrder = [
+    inverted ? asc(allowedSorts[sortBy]) : desc(allowedSorts[sortBy]),
+    inverted ? asc(pictures.id) : desc(pictures.id),
+  ];
+
+  // One row over the page size, so we know whether another page follows.
+  const page = filter
+    ? db
+        .select({ id: pictures.id })
+        .from(pictures)
+        .where(and(...pageConditions, visibilityClause))
+        .orderBy(...pageOrder)
+        .limit(PICTURE_PAGE_SIZE + 1)
+    : null;
+
+  const rows = (await db
     .select({
       id: pictures.id,
       createdAt: pictures.createdAt,
@@ -385,13 +379,17 @@ export async function selectFullPictureData(
       eq(pictures.screeningResponsible, moderatorUser.id),
     )
     .where(
-      and(
-        or(
-          id.length > 0 ? inArray(pictures.id, id) : sql`false`,
-          uuids.length > 0 ? inArray(pictures.previewUuid, uuids) : sql`false`,
-        ),
-        visibilityClause,
-      ),
+      page
+        ? inArray(pictures.id, page)
+        : and(
+            or(
+              ids.length > 0 ? inArray(pictures.id, ids) : sql`false`,
+              uuids.length > 0
+                ? inArray(pictures.previewUuid, uuids)
+                : sql`false`,
+            ),
+            visibilityClause,
+          ),
     )
     .groupBy(
       pictures.id,
@@ -415,11 +413,18 @@ export async function selectFullPictureData(
       commentCountsSq.commentCount,
       likeCountsSq.likeCount,
       moderatorUser.id,
-    ).orderBy(sql`COALESCE(
+    )
+    // List mode keeps the feed order; lookup mode returns the pictures in the
+    // order they were asked for.
+    .orderBy(
+      ...(page
+        ? pageOrder
+        : [
+            sql`COALESCE(
       array_position(${
-        id.length > 0
+        ids.length > 0
           ? sql`ARRAY[${sql.join(
-              id.map((v) => sql`${v}`),
+              ids.map((v) => sql`${v}`),
               sql.raw(', '),
             )}]::bigint[]`
           : sql`ARRAY[]::bigint[]`
@@ -432,9 +437,18 @@ export async function selectFullPictureData(
             )}]::uuid[]`
           : sql`ARRAY[]::uuid[]`
       }, ${pictures.previewUuid})
-    )`);
+    )`,
+          ]),
+    )) as unknown as pgFullPicture[];
 
-  return rows as unknown as pgFullPicture[];
+  const hasMore = !!page && rows.length > PICTURE_PAGE_SIZE;
+  if (hasMore) rows.pop();
+
+  return {
+    rows,
+    hasMore,
+    nextCursor: page ? rows[rows.length - 1]?.id : undefined,
+  };
 }
 
 export async function selectClaimedPictureForScreener(userId: number) {
