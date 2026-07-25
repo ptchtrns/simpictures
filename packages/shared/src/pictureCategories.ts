@@ -259,6 +259,12 @@ export const pictureCategories = [
         locationPreposition: 'at',
       },
       {
+        value: 'moonshot' as const,
+        label: 'Moonshot',
+        titleLabel: 'Moonshot',
+        locationPreposition: 'over',
+      },
+      {
         value: 'other_environment' as const,
         label: 'Other',
         titleLabel: 'Scenery',
