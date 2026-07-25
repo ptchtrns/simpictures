@@ -127,6 +127,7 @@ const pictureColumns = {
   discordHighlightMessageId: false,
   license: true,
   highlightStatus: true,
+  categorizationResponsible: false,
 } satisfies ColumnPlan<typeof pictures>;
 
 const commentColumns = {
