@@ -81,6 +81,7 @@ export const pictureSubcategoryEnum = pgEnum('picture_subcategory', [
   'cityscape',
   'weather',
   'sunset_sunrise',
+  'moonshot',
   'other_environment',
 ]);
 
