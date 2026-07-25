@@ -547,6 +547,117 @@ export async function selectAndClaimOldestEscalatedPicture(userId: number) {
   return result[0] ?? null;
 }
 
+/*
+ * Categorization backfill queries. Pictures published before categories
+ * existed have no category/subcategory, so staff fill them in one at a time
+ * through the categorization tool. Temporary — these go away with the tool.
+ *
+ * "Uncategorized" means published and missing either half of the pair: an
+ * unpaired half is unusable, since subcategory labels are only resolvable
+ * through their category.
+ */
+function uncategorizedPictureFilter() {
+  return and(
+    eq(pictures.isPublished, true),
+    or(isNull(pictures.category), isNull(pictures.subcategory)),
+  );
+}
+
+export async function selectClaimedPictureForCategorization(userId: number) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      previewUuid: pictures.previewUuid,
+    })
+    .from(pictures)
+    .where(
+      and(
+        uncategorizedPictureFilter(),
+        eq(pictures.categorizationResponsible, userId),
+      ),
+    )
+    .limit(1);
+  return result[0] ?? null;
+}
+
+/*
+ * Random rather than oldest-first: unlike the screening queue, where authors
+ * wait on a decision, the backfill backlog has no ordering that matters.
+ */
+export async function selectAndClaimUncategorizedPicture(userId: number) {
+  const unclaimed = db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(
+      and(
+        uncategorizedPictureFilter(),
+        isNull(pictures.categorizationResponsible),
+      ),
+    )
+    .orderBy(sql`random()`)
+    .limit(1)
+    .for('update', { skipLocked: true });
+
+  const result = await db
+    .update(pictures)
+    .set({ categorizationResponsible: userId })
+    .where(inArray(pictures.id, unclaimed))
+    .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
+
+  return result[0] ?? null;
+}
+
+export async function selectUncategorizedPictureCounts() {
+  const result = await db
+    .select({
+      total: count(),
+      claimed: sql<number>`COUNT(${pictures.categorizationResponsible})`,
+    })
+    .from(pictures)
+    .where(uncategorizedPictureFilter());
+
+  return {
+    remaining: Number(result[0]?.total ?? 0),
+    claimed: Number(result[0]?.claimed ?? 0),
+  };
+}
+
+export async function selectPictureForCategorization(id: number) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      userId: pictures.userId,
+      previewUuid: pictures.previewUuid,
+      isPublished: pictures.isPublished,
+      category: pictures.category,
+      subcategory: pictures.subcategory,
+      categorizationResponsible: pictures.categorizationResponsible,
+    })
+    .from(pictures)
+    .where(eq(pictures.id, id))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function updatePictureCategory(
+  id: number,
+  values: {
+    category: (typeof pictureCategoryEnum.enumValues)[number];
+    subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];
+  },
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({
+      ...values,
+      // Mirrors the screener edit form, which keeps the legacy column in step
+      // with the subcategory it replaced.
+      locationPrefix: values.subcategory,
+      categorizationResponsible: null,
+    })
+    .where(eq(pictures.id, id));
+}
+
 export async function selectSubmissionQueueCounts() {
   const result = await db
     .select({

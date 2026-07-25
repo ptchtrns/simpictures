@@ -8,6 +8,7 @@ import {
   faMedal,
   faUserShield,
   faScroll,
+  faTags,
 } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { StyledVerticalMenuButtonLink } from '@/components/feature/sidebar/NavigationBar';
@@ -43,6 +44,14 @@ const toolLinks: ModerationLink[] = [
     icon: faMedal,
     href: '/moderation/highlights',
     text: 'Highlights',
+    isExternal: false,
+  },
+  /* Temporary: backfills the category/subcategory pair on pictures published
+   * before categories existed. Remove with the tool once the backlog clears. */
+  {
+    icon: faTags,
+    href: '/moderation/categorize',
+    text: 'Categorize',
     isExternal: false,
   },
   {

@@ -1,0 +1,2 @@
+ALTER TABLE "pictures" ADD COLUMN "categorization_responsible" bigint;--> statement-breakpoint
+ALTER TABLE "pictures" ADD CONSTRAINT "pictures_categorization_responsible_fkey" FOREIGN KEY ("categorization_responsible") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE RESTRICT;

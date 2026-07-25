@@ -517,6 +517,16 @@ export const pictures = pgTable.withRLS(
     previewUuid: uuid('preview_uuid').defaultRandom().notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     screeningResponsible: bigint('screening_responsible', { mode: 'number' }),
+    /*
+     * Staff member currently holding this picture in the categorization
+     * backfill tool. Temporary: pictures uploaded before categories existed
+     * have no category/subcategory, and this column goes away with the tool
+     * once the backlog is empty.
+     */
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    categorizationResponsible: bigint('categorization_responsible', {
+      mode: 'number',
+    }),
     allowAppeals: boolean('allow_appeals').default(false).notNull(),
     notes: text().default('').notNull(),
     accentColor: text('accent_color').default('1DA4DE').notNull(),
@@ -578,6 +588,13 @@ export const pictures = pgTable.withRLS(
       columns: [table.screeningResponsible],
       foreignColumns: [users.id],
       name: 'pictures_screening_responsible_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.categorizationResponsible],
+      foreignColumns: [users.id],
+      name: 'pictures_categorization_responsible_fkey',
     })
       .onUpdate('restrict')
       .onDelete('set null'),
