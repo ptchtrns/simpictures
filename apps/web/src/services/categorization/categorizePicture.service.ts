@@ -31,7 +31,11 @@ export async function categorizePicture(
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 
-  await updatePictureCategory(picture, { category, subcategory });
+  await updatePictureCategory(picture, {
+    category,
+    subcategory,
+    categorizationResponsible: user.id,
+  });
 
   await auditLogger({
     action: 'picture.categorize',

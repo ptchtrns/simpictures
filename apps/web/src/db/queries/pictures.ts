@@ -644,6 +644,7 @@ export async function updatePictureCategory(
   values: {
     category: (typeof pictureCategoryEnum.enumValues)[number];
     subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];
+    categorizationResponsible: number;
   },
 ): Promise<void> {
   await db
@@ -653,7 +654,7 @@ export async function updatePictureCategory(
       // Mirrors the screener edit form, which keeps the legacy column in step
       // with the subcategory it replaced.
       locationPrefix: values.subcategory,
-      categorizationResponsible: null,
+      categorizationResponsible: categorizationResponsible,
     })
     .where(eq(pictures.id, id));
 }
