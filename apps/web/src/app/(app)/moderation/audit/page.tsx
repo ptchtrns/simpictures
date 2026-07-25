@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import AuditLog from '@/components/feature/moderation/AuditLog';
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const user = await getSessionUser();
-  if (!sessionUserIsModerator(user)) {
+  if (!sessionUserIsAdmin(user)) {
     redirect('/auth/');
   }
 

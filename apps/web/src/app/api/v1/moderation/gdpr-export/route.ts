@@ -3,7 +3,7 @@ import { ApiResponse } from '@/types/response';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { triggerGdprExportSchema } from '@/schemas/gdpr.schema';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import { triggerGdprExport } from '@/services/gdpr/triggerExport.service';
 import { addEvent } from '@/services/securityEvents.service';
 import { requestInfo } from '@/lib/utils/requestInfo';
@@ -14,7 +14,7 @@ const allowedFields = ['username', 'passphrase'] as const;
 export async function POST(req: NextRequest) {
   try {
     const user = await getSessionUser();
-    if (!sessionUserIsModerator(user)) {
+    if (!sessionUserIsAdmin(user)) {
       return NextResponse.json(
         {
           message: 'Unauthorized to perform this action',

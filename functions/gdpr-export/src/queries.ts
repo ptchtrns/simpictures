@@ -27,6 +27,7 @@ import {
   sessions,
   uploadLog,
   userConnections,
+  userRoles,
   users,
 } from '@simpictures/db';
 import type { AuditMetadata } from '@simpictures/shared';
@@ -53,7 +54,8 @@ const userColumns = {
   id: true,
   createdAt: true,
   username: true,
-  status: true,
+  // superseded by user_roles, exported as the userRoles dataset instead
+  status: false,
   password: false,
   email: true,
   pfp: true,
@@ -211,6 +213,15 @@ const userConnectionColumns = {
   provider: true,
 } satisfies ColumnPlan<typeof userConnections>;
 
+/* granted_by names the staff member who granted the role — Art. 15(4). */
+const userRoleColumns = {
+  id: true,
+  userId: false,
+  role: true,
+  grantedAt: true,
+  grantedBy: false,
+} satisfies ColumnPlan<typeof userRoles>;
+
 const uploadLogColumns = {
   id: true,
   createdAt: true,
@@ -362,6 +373,12 @@ const datasets: DatasetSpec[] = [
     table: userConnections,
     userColumn: userConnections.userId,
     plan: userConnectionColumns,
+  },
+  {
+    name: 'userRoles',
+    table: userRoles,
+    userColumn: userRoles.userId,
+    plan: userRoleColumns,
   },
   {
     name: 'uploadLog',

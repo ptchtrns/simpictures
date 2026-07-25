@@ -1,8 +1,10 @@
+import type { UserRole } from '@simpictures/shared';
+
 export interface pgFullUser {
   id: number;
   createdAt: Date;
   username: string;
-  status: 'unverified' | 'banned' | 'normal' | 'moderator';
+  roles: UserRole[];
   password: string;
   email: string;
   banner: string;
@@ -23,7 +25,7 @@ export interface pgUser {
   id: number;
   createdAt: Date;
   username: string;
-  status: 'unverified' | 'banned' | 'normal' | 'moderator';
+  roles: UserRole[];
   banner: string;
   bannerPreviewHash: string | null;
   bannerStorageVersion: 1 | 2;

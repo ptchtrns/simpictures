@@ -2,8 +2,10 @@ import 'server-only';
 
 import { and, eq, sql } from 'drizzle-orm';
 
+import type { UserRole } from '@simpictures/shared';
+
 import { db } from '../index';
-import { sessions, users } from '../schema';
+import { sessions, userRoles, users } from '../schema';
 
 export async function insertSession(
   userId: number,
@@ -72,7 +74,11 @@ export async function selectSessionWithUser(uuid: string) {
       banner: users.banner,
       bannerPreviewHash: users.bannerPreviewHash,
       bannerStorageVersion: users.bannerStorageVersion,
-      status: users.status,
+      roles: sql<UserRole[]>`COALESCE((
+        SELECT ARRAY_AGG(${userRoles.role})
+        FROM ${userRoles}
+        WHERE ${userRoles.userId} = ${users.id}
+      ), '{}')`,
       changelogViewed: users.changelogViewed,
       publicSessionUuid: sessions.publicUuid,
       lastActive: sessions.lastActive,

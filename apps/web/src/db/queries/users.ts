@@ -1,11 +1,28 @@
 import 'server-only';
 
-import { and, between, eq, ilike, isNull, ne, or, sql } from 'drizzle-orm';
+import { and, between, eq, ilike, isNull, not, or, sql } from 'drizzle-orm';
+import { USER_ROLE, type UserRole } from '@simpictures/shared';
 
 import type { pgUser } from '@/types/data/pgUser';
 
 import { db } from '../index';
-import { airports, pictures, users } from '../schema';
+import { airports, pictures, userRoles, users } from '../schema';
+
+/*
+ * Roles of the user row being selected, as a plain array. Kept as one
+ * aggregate subquery so no caller has to join and regroup.
+ */
+const rolesOf = sql<UserRole[]>`COALESCE((
+  SELECT ARRAY_AGG(${userRoles.role})
+  FROM ${userRoles}
+  WHERE ${userRoles.userId} = ${users.id}
+), '{}')`;
+
+const isBanned = sql`EXISTS (
+  SELECT 1 FROM ${userRoles}
+  WHERE ${userRoles.userId} = ${users.id}
+    AND ${userRoles.role} = ${USER_ROLE.BANNED}
+)`;
 
 export async function selectUserByIdentifier(identifier: string) {
   const result = await db
@@ -14,7 +31,7 @@ export async function selectUserByIdentifier(identifier: string) {
       username: users.username,
       email: users.email,
       password: users.password,
-      status: users.status,
+      roles: rolesOf,
     })
     .from(users)
     .where(or(eq(users.username, identifier), eq(users.email, identifier)))
@@ -28,7 +45,7 @@ export async function selectUserByEmail(email: string) {
       id: users.id,
       username: users.username,
       passwordChangeAt: users.passwordChangeAt,
-      status: users.status,
+      roles: rolesOf,
     })
     .from(users)
     .where(eq(users.email, email))
@@ -106,7 +123,6 @@ export async function insertUser(
       pfpPreviewHash: null,
       banner: '#ffffff',
       bannerPreviewHash: null,
-      status: 'unverified',
       agree,
     })
     .returning({ id: users.id });
@@ -216,7 +232,7 @@ export async function selectMember({
       id: users.id,
       createdAt: users.createdAt,
       username: users.username,
-      status: users.status,
+      roles: rolesOf,
       banner: users.banner,
       bannerPreviewHash: users.bannerPreviewHash,
       bannerStorageVersion: users.bannerStorageVersion,
@@ -252,7 +268,7 @@ export async function searchMembers(q: string, limit: number) {
       createdAt: users.createdAt,
     })
     .from(users)
-    .where(and(ilike(users.username, `%${q}%`), ne(users.status, 'banned')))
+    .where(and(ilike(users.username, `%${q}%`), not(isBanned)))
     .orderBy(users.username)
     .limit(limit);
 }
@@ -314,11 +330,25 @@ export async function selectUserCount(): Promise<number> {
   return Number(result[0]?.count ?? 0);
 }
 
-export async function selectModeratorCount(): Promise<number> {
+/*
+ * Everyone eligible to vote on highlights: all staff, counted once each even
+ * when they hold both staff roles. This is the denominator of the highlight
+ * vote threshold.
+ */
+export async function selectStaffCount(): Promise<number> {
   const result = await db
     .select({ count: sql<number>`COUNT(*)` })
     .from(users)
-    .where(eq(users.status, 'moderator'));
+    .where(
+      and(
+        not(isBanned),
+        sql`EXISTS (
+          SELECT 1 FROM ${userRoles}
+          WHERE ${userRoles.userId} = ${users.id}
+            AND ${userRoles.role} IN (${USER_ROLE.SCREENER}, ${USER_ROLE.ADMIN})
+        )`,
+      ),
+    );
   return Number(result[0]?.count ?? 0);
 }
 
@@ -332,10 +362,45 @@ export async function selectUserByEmailAndKey(email: string, emailKey: string) {
 }
 
 export async function updateUserEmailVerified(id: number): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx
+      .update(users)
+      .set({ emailVerifyKey: null, newsletter: null })
+      .where(eq(users.id, id));
+    await tx
+      .insert(userRoles)
+      .values({ userId: id, role: USER_ROLE.EMAIL_VERIFIED })
+      .onConflictDoNothing();
+  });
+}
+
+export async function selectUserRoles(userId: number): Promise<UserRole[]> {
+  const result = await db
+    .select({ role: userRoles.role })
+    .from(userRoles)
+    .where(eq(userRoles.userId, userId));
+  return result.map((row) => row.role);
+}
+
+/* Granting a role the user already holds is a no-op, not an error. */
+export async function insertUserRole(
+  userId: number,
+  role: UserRole,
+  grantedBy: number | null,
+): Promise<void> {
   await db
-    .update(users)
-    .set({ emailVerifyKey: null, status: 'normal', newsletter: null })
-    .where(eq(users.id, id));
+    .insert(userRoles)
+    .values({ userId, role, grantedBy })
+    .onConflictDoNothing();
+}
+
+export async function deleteUserRole(
+  userId: number,
+  role: UserRole,
+): Promise<void> {
+  await db
+    .delete(userRoles)
+    .where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
 }
 
 export async function selectUserSharingAndEmail(id: number) {

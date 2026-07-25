@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { USER_ROLE } from '@simpictures/shared';
 import { pgUser } from '@/types/data/pgUser';
 import { selectMember } from '@/db/queries/users';
 
@@ -17,7 +18,7 @@ export async function getUserData({
     });
     if (!user) return null;
 
-    if (user.status === 'banned') {
+    if (user.roles.includes(USER_ROLE.BANNED)) {
       user.username = 'banned';
       user.pfp = null;
       user.pfpPreviewHash = null;

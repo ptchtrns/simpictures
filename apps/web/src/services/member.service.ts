@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { USER_ROLE } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { selectMember } from '@/db/queries/users';
 
@@ -17,7 +18,7 @@ export async function getMember({
 
   if (!user) return err({ reason: 'MemberNotFound' as const });
 
-  if (user.status === 'banned') {
+  if (user.roles.includes(USER_ROLE.BANNED)) {
     user.username = 'banned';
     user.pfp = null;
     user.pfpPreviewHash = null;

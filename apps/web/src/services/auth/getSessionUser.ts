@@ -20,7 +20,7 @@ function filterAuthCheck<T extends SessionUser>(obj: T): SessionUser {
     banner: obj.banner,
     bannerPreviewHash: obj.bannerPreviewHash,
     bannerStorageVersion: obj.bannerStorageVersion,
-    status: obj.status,
+    roles: obj.roles,
     changelogViewed: obj.changelogViewed,
     publicSessionUuid: obj.publicSessionUuid,
   };

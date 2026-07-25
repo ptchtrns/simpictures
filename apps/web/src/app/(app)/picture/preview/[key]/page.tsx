@@ -9,6 +9,7 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import { fetchFullPictureData } from '@/services/pictures/getPictureData.service';
 import PictureCard from '@/components/feature/picture/PictureCard';
 import { selectPictureByPreviewUuid } from '@/db/queries/pictures';
+import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 
 export async function generateMetadata({
   params,
@@ -23,11 +24,11 @@ export async function generateMetadata({
   const picture = await selectPictureByPreviewUuid(key);
   if (picture && picture.isPublished) redirect('/picture/' + picture.id);
   const user = await getSessionUser();
-  const isModerator = user?.status === 'moderator';
+  const isStaff = sessionUserIsStaff(user);
   const isOwner = user?.id === picture?.userId;
   const isRejected = picture?.screeningStatus === 'rejected';
 
-  if (!picture || (isRejected && !isModerator && !isOwner)) {
+  if (!picture || (isRejected && !isStaff && !isOwner)) {
     return {
       title: `Picture not found`,
     };
@@ -78,11 +79,11 @@ export default async function Page({
   const picture = await selectPictureByPreviewUuid(key);
   if (picture && picture.isPublished) redirect('/picture/' + picture.id);
   const user = await getSessionUser();
-  const isModerator = user?.status === 'moderator';
+  const isStaff = sessionUserIsStaff(user);
   const isOwner = user?.id === picture?.userId;
   const isRejected = picture?.screeningStatus === 'rejected';
 
-  if (!picture || (isRejected && !isModerator && !isOwner)) {
+  if (!picture || (isRejected && !isStaff && !isOwner)) {
     return notFound();
   }
 

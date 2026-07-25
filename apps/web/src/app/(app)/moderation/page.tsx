@@ -2,7 +2,7 @@
  * This is the page for member data on member page
  */
 
-import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
+import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { redirect } from 'next/navigation';
 
@@ -10,7 +10,7 @@ import { redirect } from 'next/navigation';
 
 export default async function Page() {
   const user = await getSessionUser();
-  if (!sessionUserIsModerator(user)) {
+  if (!sessionUserIsStaff(user)) {
     // if no user and no username in url
     redirect('/auth/');
   }

@@ -7,7 +7,7 @@ export interface pgComment {
   userPfp: string | null;
   userPfpPreviewHash: string | null;
   userPfpStorageVersion: 1 | 2;
-  userStatus: string;
+  userBanned: boolean;
   isReply: boolean;
   content: string;
   isDeleted: boolean;

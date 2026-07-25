@@ -38,6 +38,22 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.gdprExportRequests.triggeredBy,
     }),
     auditLog: r.many.auditLog(),
+    userRoles_userId: r.many.userRoles({
+      from: r.users.id,
+      to: r.userRoles.userId,
+    }),
+    userRoles_grantedBy: r.many.userRoles({
+      from: r.users.id,
+      to: r.userRoles.grantedBy,
+    }),
+  },
+
+  userRoles: {
+    user: r.one.users({ from: r.userRoles.userId, to: r.users.id }),
+    grantedByUser: r.one.users({
+      from: r.userRoles.grantedBy,
+      to: r.users.id,
+    }),
   },
 
   aircraftFlightsimsRelations: {

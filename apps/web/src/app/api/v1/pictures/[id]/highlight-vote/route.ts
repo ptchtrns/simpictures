@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
+import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import { highlightVoteSchema } from '@/schemas/picture.schema';
 import { castHighlightVote } from '@/services/pictures/highlightVote.service';
 
@@ -28,10 +28,10 @@ export async function POST(
       );
     }
 
-    if (!sessionUserIsModerator(user)) {
+    if (!sessionUserIsStaff(user)) {
       return NextResponse.json(
         {
-          message: 'Forbidden. Only moderators can vote on highlights.',
+          message: 'Forbidden. Only staff can vote on highlights.',
         } satisfies ApiResponse,
         { status: 403 },
       );

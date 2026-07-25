@@ -249,7 +249,12 @@ export async function selectComments(
       usr.pfp AS "userPfp",
       usr.pfp_preview_hash AS "userPfpPreviewHash",
       usr.pfp_storage_version AS "userPfpStorageVersion",
-      usr.status AS "userStatus",
+      EXISTS (
+        SELECT 1
+        FROM user_roles
+        WHERE user_roles.user_id = usr.id
+          AND user_roles.role = 'banned'
+      ) AS "userBanned",
 
       comment.is_reply AS "isReply",
       comment.content AS content,
@@ -304,7 +309,12 @@ export async function selectComments(
         'userUsername', ru.username,
         'userPfp', ru.pfp,
         'userPfpPreviewHash', ru.pfp_preview_hash,
-        'userStatus', ru.status
+        'userBanned', EXISTS (
+          SELECT 1
+          FROM user_roles
+          WHERE user_roles.user_id = ru.id
+            AND user_roles.role = 'banned'
+        )
       ) AS reply
       FROM (
         SELECT *

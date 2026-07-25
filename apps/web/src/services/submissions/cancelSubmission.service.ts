@@ -5,6 +5,7 @@ import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { s3Delete } from '../s3.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
+import { sessionUserIsScreener } from '@/lib/utils/authPredicates';
 import type SessionUser from '@/types/SessionUser';
 import {
   selectPictureWithAuthor,
@@ -16,7 +17,7 @@ export default async function cancelPicture(id: string, user: SessionUser) {
 
   if (!picture) return err({ reason: 'PictureNotFound' as const });
 
-  if (picture.userId !== user.id && user.status !== 'moderator') {
+  if (picture.userId !== user.id && !sessionUserIsScreener(user)) {
     return err({ reason: 'Forbidden' as const });
   }
 

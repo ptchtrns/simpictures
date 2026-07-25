@@ -3,6 +3,7 @@ import 'server-only';
 import auditLogger from '@/services/auditLogger.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import type { EscalateSubmissionPayload } from '@/schemas/picture.schema';
 import type SessionUser from '@/types/SessionUser';
 import {
@@ -28,6 +29,13 @@ export default async function escalateSubmission(
     pictureObject.screeningStatus === 'accepted'
   )
     return err({ reason: 'DecisionAlreadyTaken' as const });
+  // Already escalated: only an admin may act on it, and escalating it again
+  // would be a no-op anyway.
+  if (
+    pictureObject.screeningStatus === 'escalated' &&
+    !sessionUserIsAdmin(user)
+  )
+    return err({ reason: 'EscalatedAdminOnly' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 

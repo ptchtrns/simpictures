@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import type SessionUser from '@/types/SessionUser';
 import {
   PicturesFilter,
@@ -27,6 +28,6 @@ export async function fetchPictureList(
     inverted,
     sortBy,
     user?.id ?? null,
-    user?.status === 'moderator',
+    sessionUserIsStaff(user),
   );
 }

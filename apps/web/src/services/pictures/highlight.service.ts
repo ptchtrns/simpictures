@@ -11,7 +11,7 @@ import {
   updatePictureHighlightStatus,
 } from '@/db/queries/pictures';
 import { selectHighlightVoteForCount } from '@/db/queries/highlightVotes';
-import { selectModeratorCount } from '@/db/queries/users';
+import { selectStaffCount } from '@/db/queries/users';
 
 export async function decideHighlight(
   id: number,
@@ -23,8 +23,8 @@ export async function decideHighlight(
 
   if (decision === 'highlighted') {
     const votesFor = await selectHighlightVoteForCount(id);
-    const totalModerators = await selectModeratorCount();
-    if (totalModerators === 0 || votesFor / totalModerators <= 0.5) {
+    const totalStaff = await selectStaffCount();
+    if (totalStaff === 0 || votesFor / totalStaff <= 0.5) {
       return err({ reason: 'ThresholdNotMet' as const });
     }
   }

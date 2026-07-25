@@ -38,6 +38,7 @@ import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { displayDate } from '@/lib/utils/displayDate';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
 import { AuthContext } from '../feature/auth/AuthWrapper';
+import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { NotificationImage } from '@/components/feature/notifications/NotificationsPage';
 import { Notification } from '@/types/Notification';
@@ -420,7 +421,7 @@ export default function Header() {
                     icon={faMoon}
                     text={'Theme'}
                   />
-                  {user.status === 'moderator' && (
+                  {sessionUserIsStaff(user) && (
                     <StyledDropdownMenuLinkOption
                       showMenu={showUserMenu}
                       setShowMenu={setShowUserMenu}

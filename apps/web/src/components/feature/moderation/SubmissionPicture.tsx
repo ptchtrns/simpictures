@@ -4,7 +4,7 @@ import PictureDisplay from '../picture/PictureDisplay';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Activity, useEffect, useState } from 'react';
+import { Activity, useContext, useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { ApiResponse } from '@/types/response';
 
@@ -60,6 +60,8 @@ import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StyledCheckbox from '@/components/common/Checkbox';
 import { faMessage } from '@fortawesome/free-regular-svg-icons';
+import { AuthContext } from '@/components/feature/auth/AuthWrapper';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 
 type SelectOption = { value: string; label: string };
 type CategoryOption = { value: PictureCategoryValue; label: string };
@@ -100,6 +102,8 @@ export default function SubmissionPictureCard({
   id: number;
   data: pgFullPicture;
 }) {
+  const { user } = useContext(AuthContext);
+  const isAdmin = sessionUserIsAdmin(user);
   const {
     register,
     trigger,
@@ -1191,13 +1195,15 @@ export default function SubmissionPictureCard({
                         onClick={() => pullMutation.mutate()}
                         disabled={pullMutation.isPending}
                       />
-                      <Button
-                        icon={faTriangleExclamation}
-                        text="Pull escalated picture"
-                        variant="blue"
-                        onClick={() => pullEscalatedMutation.mutate()}
-                        disabled={pullEscalatedMutation.isPending}
-                      />
+                      {isAdmin && (
+                        <Button
+                          icon={faTriangleExclamation}
+                          text="Pull escalated picture"
+                          variant="blue"
+                          onClick={() => pullEscalatedMutation.mutate()}
+                          disabled={pullEscalatedMutation.isPending}
+                        />
+                      )}
                     </div>
                     {pullMutation.isError && (
                       <FormMessage>{pullMutation.error.message}</FormMessage>

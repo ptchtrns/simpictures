@@ -1,11 +1,7 @@
-export const USER_STATUS = {
-  UNVERIFIED: 'unverified',
-  BANNED: 'banned',
-  NORMAL: 'normal',
-  MODERATOR: 'moderator',
-} as const;
+import type { UserRole } from '@simpictures/shared';
 
-export type UserStatus = (typeof USER_STATUS)[keyof typeof USER_STATUS];
+export { USER_ROLE, USER_ROLES } from '@simpictures/shared';
+export type { UserRole };
 
 export default interface SessionUser {
   id: number;
@@ -19,7 +15,7 @@ export default interface SessionUser {
   banner: string;
   bannerPreviewHash: string;
   bannerStorageVersion: 1 | 2;
-  status: UserStatus;
+  roles: UserRole[];
   changelogViewed: boolean;
   publicSessionUuid: string;
 }

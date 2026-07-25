@@ -15,12 +15,20 @@ import MenuViewWrapper from '@/components/feature/sidebar/MenuViewWrapper';
 import MenuViewList from '@/components/feature/sidebar/MenuViewList';
 import MenuViewContent from '@/components/feature/sidebar/MenuViewContent';
 import { usePathname } from 'next/navigation';
+import { useContext } from 'react';
+import { AuthContext } from '@/components/feature/auth/AuthWrapper';
+import {
+  sessionUserIsAdmin,
+  sessionUserIsScreener,
+} from '@/lib/utils/authPredicates';
 
 type ModerationLink = {
   href: string;
   text: string;
   icon: IconDefinition;
   isExternal: boolean;
+  /* Omitted for links every staff member may open. */
+  visibleTo?: 'screener' | 'admin';
 };
 
 const toolLinks: ModerationLink[] = [
@@ -29,6 +37,7 @@ const toolLinks: ModerationLink[] = [
     href: '/moderation/screen',
     text: 'Screen',
     isExternal: false,
+    visibleTo: 'screener',
   },
   {
     icon: faMedal,
@@ -41,12 +50,14 @@ const toolLinks: ModerationLink[] = [
     href: '/moderation/audit',
     text: 'Audit log',
     isExternal: false,
+    visibleTo: 'admin',
   },
   {
     icon: faUserShield,
     href: '/moderation/gdpr',
     text: 'GDPR export',
     isExternal: false,
+    visibleTo: 'admin',
   },
 ];
 
@@ -85,11 +96,19 @@ export default function ModerationLayout({
 }) {
   const pathname = usePathname();
   const currentPage = pageTitles[pathname] ?? 'Menu';
+  const { user } = useContext(AuthContext);
+
+  const visibleToolLinks = toolLinks.filter((link) => {
+    if (link.visibleTo === 'screener') return sessionUserIsScreener(user);
+    if (link.visibleTo === 'admin') return sessionUserIsAdmin(user);
+    return true;
+  });
+
   return (
     <MenuViewWrapper>
       <MenuViewList currentPage={currentPage} ariaLabel="Moderation navigation">
         <div className="mb-2 font-bold">Tools</div>
-        {toolLinks.map((link) => (
+        {visibleToolLinks.map((link) => (
           <StyledVerticalMenuButtonLink key={link.href} {...link} />
         ))}
         <div className="mt-4 mb-2 font-bold">External services</div>

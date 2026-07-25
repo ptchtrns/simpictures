@@ -38,6 +38,7 @@ import ReadMore from '@/components/common/ReadMore';
 import useClickOutside from '@/lib/hooks/useClickOutside';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import { AuthContext } from '@/components/feature/auth/AuthWrapper';
+import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import { PictureListContext } from './PictureListProvider';
 import BlockElement from '@/components/common/BlockElement';
 import { LabelDiv } from '@/components/common/Label';
@@ -323,7 +324,7 @@ export default function PictureCard({
                   >
                     {data.isPublished &&
                       highlightStatus === null &&
-                      user?.status === 'moderator' &&
+                      sessionUserIsStaff(user) &&
                       user.id !== data.userId && (
                         <StyledDropdownMenuButtonOption
                           showMenu={dropDownMenu}
@@ -342,7 +343,7 @@ export default function PictureCard({
                         navigator.clipboard.writeText(data.id.toString());
                       }}
                     />
-                    {user?.status === 'moderator' && (
+                    {sessionUserIsStaff(user) && (
                       <StyledDropdownMenuButtonOption
                         showMenu={dropDownMenu}
                         setShowMenu={setDropDownMenu}
@@ -460,7 +461,7 @@ export default function PictureCard({
                 {user && <CommentForm pictureId={Number(data.id)} />}
               </CommentsProvider>
             ) : user?.username == data.userUsername ||
-              user?.status == 'moderator' ? (
+              sessionUserIsStaff(user) ? (
               data.screeningStatus === 'rejected' ? (
                 <>
                   {data.moderatorUsername && (

@@ -4,6 +4,7 @@ import { getUserData } from '@/app/api/v1/member/getUserData';
 import { notFound, redirect } from 'next/navigation';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import Member from '@/components/feature/member/Member';
+import { USER_ROLE } from '@simpictures/shared';
 
 export async function generateMetadata({
   params,
@@ -25,7 +26,7 @@ export async function generateMetadata({
     // if there is a username however, get a user
     userObject = await getUserData({ username });
   }
-  if (!userObject || userObject.status === 'banned') {
+  if (!userObject || userObject.roles.includes(USER_ROLE.BANNED)) {
     // if there is not such user or user is banned, show no user
     return {
       title: 'User not found',
@@ -86,7 +87,7 @@ export default async function Page({
   }
   const userObject = await getUserData({ username });
 
-  if (!userObject || userObject.status === 'banned') {
+  if (!userObject || userObject.roles.includes(USER_ROLE.BANNED)) {
     // if there is not such user or user is banned, show no user
     notFound();
   }

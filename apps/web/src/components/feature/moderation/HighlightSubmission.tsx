@@ -23,10 +23,10 @@ import { cn } from '@/lib/utils/cn';
 
 const HighlightSubmission = ({
   data,
-  totalModerators,
+  totalStaff,
 }: {
   data: pgFullPicture;
-  totalModerators: number;
+  totalStaff: number;
 }) => {
   const { user } = useContext(AuthContext);
   const { updateHighlightVote, updateHighlightDecision } = usePictureList();
@@ -39,11 +39,10 @@ const HighlightSubmission = ({
 
   const votesFor = data.highlightVotesFor;
   const votesAgainst = data.highlightVotesAgainst;
-  const forPercent =
-    totalModerators === 0 ? 0 : (votesFor / totalModerators) * 100;
+  const forPercent = totalStaff === 0 ? 0 : (votesFor / totalStaff) * 100;
   const againstPercent =
-    totalModerators === 0 ? 0 : (votesAgainst / totalModerators) * 100;
-  const votesAbsent = totalModerators - votesFor - votesAgainst;
+    totalStaff === 0 ? 0 : (votesAgainst / totalStaff) * 100;
+  const votesAbsent = totalStaff - votesFor - votesAgainst;
   const thresholdMet = forPercent > 50;
   const isAuthor = user?.id === data.userId;
 
@@ -218,8 +217,8 @@ const HighlightSubmission = ({
                 </div>
                 {!thresholdMet && (
                   <p className="">
-                    More than 50% of moderators must vote in favour before this
-                    can be highlighted.
+                    More than 50% of staff must vote in favour before this can
+                    be highlighted.
                   </p>
                 )}
               </div>

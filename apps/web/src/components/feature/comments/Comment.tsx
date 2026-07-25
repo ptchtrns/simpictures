@@ -85,7 +85,7 @@ export default function CommentDisplay({ comment }: { comment: pgComment }) {
             </div>
             <div className="flex flex-col">
               <span
-                className={`font-bold block text-sm ${commentObject.userStatus === 'banned' && 'text-sp-gray-500 dark:text-sp-gray-400'}`}
+                className={`font-bold block text-sm ${commentObject.userBanned && 'text-sp-gray-500 dark:text-sp-gray-400'}`}
               >
                 {commentObject.userUsername}
               </span>

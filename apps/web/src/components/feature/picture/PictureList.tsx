@@ -17,13 +17,13 @@ const PictureList = ({
   filter,
   overrrideListStyle,
   disableNavigationInModal = false,
-  totalModerators,
+  totalStaff,
 }: {
   originUrl: string;
   filter: PicturesFilter;
   overrrideListStyle?: ListStyle;
   disableNavigationInModal?: boolean;
-  totalModerators?: number;
+  totalStaff?: number;
 }) => {
   const {
     fetchNextPage,
@@ -90,10 +90,7 @@ const PictureList = ({
         listStyle == 'highlightVote' &&
         orderedPictures.map((picture, index) => (
           <li key={`picture-full-${index}`} className="list-none">
-            <HighlightSubmission
-              data={picture}
-              totalModerators={totalModerators ?? 0}
-            />
+            <HighlightSubmission data={picture} totalStaff={totalStaff ?? 0} />
           </li>
         ))
       )}

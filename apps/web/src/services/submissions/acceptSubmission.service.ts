@@ -6,6 +6,7 @@ import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import { getConfig } from '@/lib/config';
 import type { AcceptSubmissionPayload } from '@/schemas/picture.schema';
 import type SessionUser from '@/types/SessionUser';
@@ -51,6 +52,13 @@ export default async function acceptSubmission(
     pictureObject.screeningStatus === 'accepted'
   )
     return err({ reason: 'DecisionAlreadyTaken' as const });
+  // A screener can reach an escalated picture by id without going through the
+  // admin-only pull, so the route guard alone is not enough.
+  if (
+    pictureObject.screeningStatus === 'escalated' &&
+    !sessionUserIsAdmin(user)
+  )
+    return err({ reason: 'EscalatedAdminOnly' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 

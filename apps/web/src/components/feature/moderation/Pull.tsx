@@ -2,6 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { useContext } from 'react';
 import {
   faWandMagicSparkles,
   faArrowRight,
@@ -11,6 +12,8 @@ import { Button } from '@/components/common/Button';
 import BlockElement from '@/components/common/BlockElement';
 import FormMessage from '@/components/common/FormMessage';
 import { ApiResponse } from '@/types/response';
+import { AuthContext } from '@/components/feature/auth/AuthWrapper';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 
 const pullPicture = async (): Promise<ApiResponse<{ previewUuid: string }>> => {
   const res = await fetch('/api/v1/moderation/submission/pull', {
@@ -48,6 +51,8 @@ export default function Pull({
   escalatedCount: number;
 }) {
   const router = useRouter();
+  const { user } = useContext(AuthContext);
+  const isAdmin = sessionUserIsAdmin(user);
   const mutation = useMutation({
     mutationFn: pullPicture,
     onSuccess: (data) => {
@@ -95,13 +100,15 @@ export default function Pull({
               onClick={() => mutation.mutate()}
               disabled={mutation.isPending}
             />
-            <Button
-              icon={faTriangleExclamation}
-              text="Pull escalated picture"
-              variant="blue"
-              onClick={() => escalatedMutation.mutate()}
-              disabled={escalatedMutation.isPending}
-            />
+            {isAdmin && (
+              <Button
+                icon={faTriangleExclamation}
+                text="Pull escalated picture"
+                variant="blue"
+                onClick={() => escalatedMutation.mutate()}
+                disabled={escalatedMutation.isPending}
+              />
+            )}
           </div>
         </>
       )}

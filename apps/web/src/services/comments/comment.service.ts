@@ -275,7 +275,7 @@ export async function getComments(
 
   const updatedComments = rows.map((comment) => {
     let newComment = comment;
-    if (comment.userStatus === 'banned') {
+    if (comment.userBanned) {
       newComment = {
         ...newComment,
         userUsername: 'banned',
@@ -283,7 +283,7 @@ export async function getComments(
         userPfpPreviewHash: null,
       };
     }
-    if (comment.reply && comment.reply.userStatus === 'banned') {
+    if (comment.reply && comment.reply.userBanned) {
       newComment = {
         ...newComment,
         reply: {

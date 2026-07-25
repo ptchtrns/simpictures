@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import { getAuditLog } from '@/services/auditLog.service';
 
 export async function GET(req: NextRequest) {
   try {
     const user = await getSessionUser();
-    if (!sessionUserIsModerator(user)) {
+    if (!sessionUserIsAdmin(user)) {
       return NextResponse.json(
         {
           message: 'Unauthorized to perform this action',

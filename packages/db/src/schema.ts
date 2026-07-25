@@ -24,6 +24,13 @@ export const screenerActionEnum = pgEnum('screener_action', [
   'skip',
 ]);
 
+export const userRoleEnum = pgEnum('user_role', [
+  'email_verified',
+  'screener',
+  'admin',
+  'banned',
+]);
+
 export const highlightStatusEnum = pgEnum('highlight_status', [
   'highlighted',
   'submitted',
@@ -386,7 +393,10 @@ export const users = pgTable.withRLS(
       .defaultNow()
       .notNull(),
     username: varchar({ length: 255 }).notNull(),
-    status: varchar().notNull(),
+    // Replaced by user_roles. Retained only so older versions still running
+    // against this database keep working; new code neither reads nor writes
+    // it.
+    status: varchar().default('unverified').notNull(),
     password: varchar().notNull(),
     email: varchar({ length: 255 }).notNull(),
     pfp: varchar(),
@@ -1236,6 +1246,55 @@ export const auditLog = pgTable.withRLS(
     index('audit_log_actor_id_idx').on(table.actorId),
     index('audit_log_action_idx').on(table.action),
     index('audit_log_target_idx').on(table.targetType, table.targetId),
+  ],
+);
+
+/*
+ * Roles a user holds. Additive and independent — a user can hold any
+ * combination, and holding one never implies another (an admin who also
+ * screens needs both rows). Supersedes users.status, so 'banned' lives here
+ * too and is checked before every other role.
+ */
+export const userRoles = pgTable.withRLS(
+  'user_roles',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'user_roles_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    role: userRoleEnum().notNull(),
+    grantedAt: timestamp('granted_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // null when the role was granted by the platform itself (email
+    // verification) rather than by a signed-in user
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    grantedBy: bigint('granted_by', { mode: 'number' }),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'user_roles_user_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.grantedBy],
+      foreignColumns: [users.id],
+      name: 'user_roles_granted_by_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    unique('uq_user_role').on(table.userId, table.role),
+    index('user_roles_user_id_idx').on(table.userId),
+    index('user_roles_role_idx').on(table.role),
   ],
 );
 

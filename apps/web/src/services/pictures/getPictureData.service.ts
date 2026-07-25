@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import type SessionUser from '@/types/SessionUser';
 import { selectFullPictureData } from '@/db/queries/pictures';
 
@@ -12,6 +13,6 @@ export async function fetchFullPictureData(
     id,
     uuids,
     user?.id ?? null,
-    user?.status === 'moderator',
+    sessionUserIsStaff(user),
   );
 }

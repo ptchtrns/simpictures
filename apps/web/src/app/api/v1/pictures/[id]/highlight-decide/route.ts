@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import { highlightDecisionSchema } from '@/schemas/picture.schema';
 import { decideHighlight } from '@/services/pictures/highlight.service';
 
@@ -28,10 +28,10 @@ export async function POST(
       );
     }
 
-    if (!sessionUserIsModerator(user)) {
+    if (!sessionUserIsAdmin(user)) {
       return NextResponse.json(
         {
-          message: 'Forbidden. Only moderators can decide on highlights.',
+          message: 'Forbidden. Only admins can decide on highlights.',
         } satisfies ApiResponse,
         { status: 403 },
       );

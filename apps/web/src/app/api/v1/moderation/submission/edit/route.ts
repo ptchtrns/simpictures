@@ -4,7 +4,7 @@ import editSubmission from '@/services/submissions/editSubmission.service';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { editSchema } from '@/schemas/picture.schema';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsModerator } from '@/lib/utils/authPredicates';
+import { sessionUserIsScreener } from '@/lib/utils/authPredicates';
 
 const allowedFields = [
   'picture',
@@ -27,7 +27,7 @@ const allowedFields = [
 export async function POST(req: NextRequest) {
   try {
     const user = await getSessionUser();
-    if (!sessionUserIsModerator(user)) {
+    if (!sessionUserIsScreener(user)) {
       return NextResponse.json(
         {
           message: 'Unauthorized to perform this action',
@@ -56,6 +56,13 @@ export async function POST(req: NextRequest) {
           return NextResponse.json(
             { message: 'Picture not found' } satisfies ApiResponse,
             { status: 404 },
+          );
+        case 'EscalatedAdminOnly':
+          return NextResponse.json(
+            {
+              message: 'Only admins can act on escalated pictures',
+            } satisfies ApiResponse,
+            { status: 403 },
           );
       }
     }
