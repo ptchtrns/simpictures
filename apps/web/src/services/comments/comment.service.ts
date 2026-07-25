@@ -1,6 +1,6 @@
 import 'server-only';
 
-import discordLogger from '@/services/discordLogger.service';
+import auditLogger from '@/services/auditLogger.service';
 import sendNotification from '@/services/notification.service';
 import { generatePfpUrl, generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
@@ -32,7 +32,7 @@ export async function editComment(
   comment: string,
   user: SessionUser,
 ) {
-  const [configError, config] = getConfig();
+  const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
   const canEdit = await selectCommentOwnership(user.id, editId);
@@ -44,10 +44,13 @@ export async function editComment(
     new Date().toISOString(),
   );
 
-  await discordLogger(
-    'Comment edited',
-    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) edited a [comment](${config.NEXT_PUBLIC_BASE_URL}/picture/${pictureId})`,
-  );
+  await auditLogger({
+    action: 'comment.edit',
+    targetType: 'comment',
+    targetId: editId,
+    actorId: user.id,
+    metadata: { pictureId },
+  });
 
   return ok(newComment as pgComment);
 }
@@ -60,7 +63,7 @@ export async function createComment(
   }: { comment: string; pictureId: number; replyId?: number },
   user: SessionUser,
 ) {
-  const [configError, config] = getConfig();
+  const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
   const startOfDay = new Date();
@@ -154,16 +157,19 @@ export async function createComment(
     }
   }
 
-  await discordLogger(
-    'Comment created',
-    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) wrote a [comment](${config.NEXT_PUBLIC_BASE_URL}/picture/${pictureId})`,
-  );
+  await auditLogger({
+    action: 'comment.create',
+    targetType: 'comment',
+    targetId: newComment?.id ?? null,
+    actorId: user.id,
+    metadata: { pictureId },
+  });
 
   return ok(newComment);
 }
 
 export async function deleteComment(commentId: number, user: SessionUser) {
-  const [configError, config] = getConfig();
+  const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
   const commentRow = await selectCommentForDelete(user.id, commentId);
@@ -173,10 +179,13 @@ export async function deleteComment(commentId: number, user: SessionUser) {
 
   await updateCommentDeleted(commentId);
 
-  await discordLogger(
-    'Comment deleted',
-    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) deleted a comment on [picture](${config.NEXT_PUBLIC_BASE_URL}/picture/${commentRow.pictureId})`,
-  );
+  await auditLogger({
+    action: 'comment.delete',
+    targetType: 'comment',
+    targetId: commentId,
+    actorId: user.id,
+    metadata: { pictureId: commentRow.pictureId },
+  });
 
   return ok(undefined);
 }

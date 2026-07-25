@@ -330,6 +330,9 @@ importers:
       '@simpictures/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@simpictures/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       archiver:
         specifier: ^7.0.1
         version: 7.0.1

@@ -1,6 +1,18 @@
-import { asc, eq, getTableColumns } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  eq,
+  getTableColumns,
+  inArray,
+  isNull,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import {
+  auditLog,
   blogPosts,
   commentLikes,
   comments,
@@ -17,6 +29,7 @@ import {
   userConnections,
   users,
 } from '@simpictures/db';
+import type { AuditMetadata } from '@simpictures/shared';
 
 export type Db = ReturnType<typeof createDb>;
 
@@ -235,6 +248,58 @@ const highlightWeekAssignmentColumns = {
   userId: false,
 } satisfies ColumnPlan<typeof highlightWeekAssignments>;
 
+/*
+ * The audit log is exported twice: the actions the subject took (actor_id is
+ * them) and the actions taken on them by someone else. actor_id is dropped
+ * from both — in the first it is the subject themselves, in the second it
+ * identifies the moderator who acted, which Art. 15(4) keeps out.
+ */
+const auditLogColumns = {
+  id: true,
+  actorId: false,
+  action: true,
+  targetType: true,
+  targetId: true,
+  // exported key by key, see auditMetadataColumns
+  metadata: false,
+  createdAt: true,
+} satisfies ColumnPlan<typeof auditLog>;
+
+/*
+ * metadata is free-form jsonb, so it gets its own verdict per key. Anything
+ * naming or numbering another account, and anything that is purely an
+ * internal moderation handle, stays out.
+ */
+const auditMetadataColumns = {
+  authorId: false,
+  authorUsername: false,
+  previewUuid: false,
+  pictureId: true,
+  rejectionReasons: true,
+  failureReason: true,
+  imageType: true,
+  imageKey: true,
+  vote: true,
+  decision: true,
+  // always the subject's own username, already in user.json
+  username: false,
+} satisfies Record<keyof AuditMetadata, boolean>;
+
+const exportedMetadataKeys = Object.entries(auditMetadataColumns)
+  .filter(([, exported]) => exported)
+  .map(([key]) => key);
+
+function pickMetadata(metadata: unknown): Record<string, unknown> | null {
+  if (!metadata || typeof metadata !== 'object') return null;
+  const source = metadata as Record<string, unknown>;
+  const picked = Object.fromEntries(
+    exportedMetadataKeys
+      .filter((key) => source[key] !== undefined)
+      .map((key) => [key, source[key]]),
+  );
+  return Object.keys(picked).length > 0 ? picked : null;
+}
+
 interface DatasetSpec {
   name: string;
   table: PgTable;
@@ -333,6 +398,56 @@ function pickColumns(
   );
 }
 
+async function selectAuditRows(db: Db, where: SQL) {
+  const rows = await db
+    .select({
+      ...pickColumns(auditLog, auditLogColumns),
+      metadata: auditLog.metadata,
+    })
+    .from(auditLog)
+    .where(where)
+    .orderBy(asc(auditLog.id));
+
+  return rows.map((row) => ({
+    ...row,
+    metadata: pickMetadata(row.metadata),
+  }));
+}
+
+/**
+ * Audit entries the subject did not write themselves but that are about them:
+ * decisions on their pictures and comments, and actions on their account.
+ * target_id is text, hence the cast on the id subqueries.
+ */
+function auditLogAboutSubject(db: Db, userId: number): SQL {
+  const ownPictureIds = db
+    .select({ id: sql<string>`${pictures.id}::text` })
+    .from(pictures)
+    .where(eq(pictures.userId, userId));
+  const ownCommentIds = db
+    .select({ id: sql<string>`${comments.id}::text` })
+    .from(comments)
+    .where(eq(comments.userId, userId));
+
+  return and(
+    or(isNull(auditLog.actorId), ne(auditLog.actorId, userId)),
+    or(
+      and(
+        eq(auditLog.targetType, 'user'),
+        eq(auditLog.targetId, String(userId)),
+      ),
+      and(
+        eq(auditLog.targetType, 'picture'),
+        inArray(auditLog.targetId, ownPictureIds),
+      ),
+      and(
+        eq(auditLog.targetType, 'comment'),
+        inArray(auditLog.targetId, ownCommentIds),
+      ),
+    ),
+  )!;
+}
+
 export interface PictureImage {
   key: string;
   storageVersion: number;
@@ -364,6 +479,12 @@ export async function queryUserData(
   if (result.user.length === 0) {
     throw new Error(`User ${userId} not found`);
   }
+
+  result.auditLog = await selectAuditRows(db, eq(auditLog.actorId, userId));
+  result.auditLogAboutYou = await selectAuditRows(
+    db,
+    auditLogAboutSubject(db, userId),
+  );
 
   const user = result.user[0] as { pfp: string | null; banner: string };
 

@@ -1,7 +1,7 @@
 import 'server-only';
 
 import getDistanceBetweenAirports from '@/lib/utils/distance';
-import discordLogger from '@/services/discordLogger.service';
+import auditLogger from '@/services/auditLogger.service';
 import { requestPresignedUrl } from '@/services/presignedUrl.service';
 import { PictureUploadPayload } from '@/schemas/picture.schema';
 import SessionUser from '@/types/SessionUser';
@@ -18,7 +18,7 @@ export async function uploadPicture(
   payload: PictureUploadPayload,
   user: SessionUser,
 ) {
-  const [configError, config] = getConfig();
+  const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
   const {
@@ -103,10 +103,17 @@ export async function uploadPicture(
       await insertAddonPictureId(picture.id, addon);
   }
 
-  await discordLogger(
-    'New submission',
-    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) submitted a [picture](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.previewUuid})`,
-  );
+  await auditLogger({
+    action: 'picture.upload',
+    targetType: 'picture',
+    targetId: picture.id,
+    actorId: user.id,
+    metadata: {
+      authorId: user.id,
+      authorUsername: user.username,
+      previewUuid: picture.previewUuid as string,
+    },
+  });
 
   return ok({
     previewUuid: picture.previewUuid as string,

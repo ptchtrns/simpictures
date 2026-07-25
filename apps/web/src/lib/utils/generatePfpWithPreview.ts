@@ -1,5 +1,5 @@
-import { generatePfpUrl } from "@simpictures/shared";
-import { blurHashToDataURL } from "./pixelsToBase64";
+import { generatePfpUrl } from '@simpictures/shared';
+import { blurHashToDataURL } from './pixelsToBase64';
 
 export function generatePfpWithPreview(
   pfp: string | null,

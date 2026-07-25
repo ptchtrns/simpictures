@@ -10,7 +10,7 @@ import {
 } from '@/services/auth/signUp.service';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import discordLogger from '@/services/discordLogger.service';
+import auditLogger from '@/services/auditLogger.service';
 import { requestInfo } from '@/lib/utils/requestInfo';
 import { signUpSchema } from '@/schemas/auth.schema';
 import {
@@ -29,7 +29,7 @@ const allowedFields = [
 ] as const;
 
 export async function POST(request: NextRequest) {
-  const [configError, config] = getConfig();
+  const [configError] = getConfig();
   if (configError) {
     return NextResponse.json(
       { message: 'Unexpected error.' } satisfies ApiResponse,
@@ -195,10 +195,13 @@ export async function POST(request: NextRequest) {
       resultCode: 'signed_up',
     });
 
-    await discordLogger(
-      'User signed up',
-      `[${username}](${config.NEXT_PUBLIC_BASE_URL}/member/${username}) signed up on the platform`,
-    );
+    await auditLogger({
+      action: 'user.sign_up',
+      targetType: 'user',
+      targetId: newUser!.id,
+      actorId: newUser!.id,
+      metadata: { username },
+    });
 
     return NextResponse.json({} satisfies ApiResponse);
   } catch (e) {

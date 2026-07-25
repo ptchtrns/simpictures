@@ -46,8 +46,6 @@ export async function POST(req: NextRequest) {
 
     const { ip, location } = requestInfo(req.headers);
 
-    console.log(config.GDPR_EXPORT_PASSPHRASE);
-
     if (validation.data.passphrase !== config.GDPR_EXPORT_PASSPHRASE) {
       await addEvent({
         type: 'gdpr_export_trigger',

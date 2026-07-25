@@ -1,6 +1,6 @@
 import 'server-only';
 
-import discordLogger from '@/services/discordLogger.service';
+import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { addEvent } from '@/services/securityEvents.service';
 import { ok, err } from '@/lib/utils/result';
@@ -21,7 +21,7 @@ type IngestPicturePayload = {
 };
 
 export async function ingestPicture(payload: IngestPicturePayload) {
-  const [configError, config] = getConfig();
+  const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
   const {
@@ -44,10 +44,17 @@ export async function ingestPicture(payload: IngestPicturePayload) {
         : 'Image processing failed. Please try resubmitting.';
 
     await updatePictureOnProcessingFailed(image_key, message);
-    await discordLogger(
-      'Image processing failed',
-      `Image processing failed for submission with key \`${image_key}\` (reason: ${failure_reason ?? 'unknown'})`,
-    );
+    await auditLogger({
+      action: 'picture.processing_failed',
+      targetType: 'picture',
+      targetId: picture.id,
+      metadata: {
+        authorId: picture.userId,
+        previewUuid: picture.previewUuid,
+        imageKey: image_key,
+        failureReason: failure_reason ?? 'unknown',
+      },
+    });
 
     return ok(undefined);
   }
@@ -61,10 +68,15 @@ export async function ingestPicture(payload: IngestPicturePayload) {
       userId: picture.userId,
       resultCode: 'nsfw_detected',
     });
-    await discordLogger(
-      'NSFW detected',
-      `NSFW has been detected on [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.previewUuid}), moderator action required`,
-    );
+    await auditLogger({
+      action: 'picture.nsfw_detected',
+      targetType: 'picture',
+      targetId: picture.id,
+      metadata: {
+        authorId: picture.userId,
+        previewUuid: picture.previewUuid,
+      },
+    });
   }
 
   await updatePictureOnIngest(
@@ -76,10 +88,15 @@ export async function ingestPicture(payload: IngestPicturePayload) {
 
   await sendDiscordMessage({ type: 'queue_create', pictureId: picture.id });
 
-  await discordLogger(
-    'Submission processed',
-    `[Submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${picture.previewUuid}) has been processed and has entered the queue`,
-  );
+  await auditLogger({
+    action: 'picture.processed',
+    targetType: 'picture',
+    targetId: picture.id,
+    metadata: {
+      authorId: picture.userId,
+      previewUuid: picture.previewUuid,
+    },
+  });
 
   return ok(undefined);
 }

@@ -15,7 +15,11 @@ export const generatePictureUrl = (
   return '';
 };
 
-export const generateBannerUrl = (uuid: string, storageVersion: 1 | 2, size: 'small' | 'full') => {
+export const generateBannerUrl = (
+  uuid: string,
+  storageVersion: 1 | 2,
+  size: 'small' | 'full',
+) => {
   if (storageVersion === 1) {
     return `https://d1whumh1lk94b9.cloudfront.net/${uuid}.jpg`;
   } else if (storageVersion === 2) {
@@ -28,7 +32,11 @@ export const generateBannerUrl = (uuid: string, storageVersion: 1 | 2, size: 'sm
   return '';
 };
 
-export const generatePfpUrl = (pfp: string | null, storageVersion: 1 | 2, size: 'small' | 'full') => {
+export const generatePfpUrl = (
+  pfp: string | null,
+  storageVersion: 1 | 2,
+  size: 'small' | 'full',
+) => {
   if (storageVersion === 1) {
     return pfp
       ? `https://d857qi8ux23to.cloudfront.net/${pfp}.jpg`

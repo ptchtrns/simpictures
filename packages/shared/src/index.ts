@@ -1,3 +1,4 @@
+export * from './auditLog';
 export * from './discordSqs';
 export * from './imageSizes';
 export * from './pictureCategories';

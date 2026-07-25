@@ -46,7 +46,8 @@ export const StyledDropwdownMenu = ({
 
   useEffect(() => {
     if (showMenu) {
-      const first = innerRef.current?.querySelector<HTMLElement>('[role="menuitem"]');
+      const first =
+        innerRef.current?.querySelector<HTMLElement>('[role="menuitem"]');
       first?.focus();
     }
   }, [showMenu]);

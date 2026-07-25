@@ -1,6 +1,6 @@
 import 'server-only';
 
-import discordLogger from '@/services/discordLogger.service';
+import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
@@ -20,7 +20,7 @@ export async function castHighlightVote(
   vote: 'for' | 'against',
   message: string | null,
 ) {
-  const [configError, config] = getConfig();
+  const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
   const info = await selectPictureById(id);
@@ -44,10 +44,13 @@ export async function castHighlightVote(
     await sendDiscordMessage({ type: 'highlight_create', pictureId: id });
   }
 
-  await discordLogger(
-    'Highlight vote cast',
-    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) voted "${vote}" on [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/${id})`,
-  );
+  await auditLogger({
+    action: 'picture.highlight_vote',
+    targetType: 'picture',
+    targetId: id,
+    actorId: user.id,
+    metadata: { authorId: info.userId, vote },
+  });
 
   return ok(undefined);
 }

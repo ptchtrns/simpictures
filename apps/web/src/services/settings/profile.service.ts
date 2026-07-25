@@ -1,6 +1,6 @@
 import 'server-only';
 
-import discordLogger from '@/services/discordLogger.service';
+import auditLogger from '@/services/auditLogger.service';
 import { requestPresignedUrl } from '@/services/presignedUrl.service';
 import { s3Delete } from '@/services/s3.service';
 import { ok, err } from '@/lib/utils/result';
@@ -17,7 +17,7 @@ export async function updateProfile(
   payload: UpdateProfilePayload,
   user: SessionUser,
 ) {
-  const [configError, config] = getConfig();
+  const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
   const {
@@ -62,10 +62,13 @@ export async function updateProfile(
     await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/small.webp`);
     await updateUserPfpCleared(user.id);
 
-    await discordLogger(
-      'Profile picture updated',
-      `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile picture`,
-    );
+    await auditLogger({
+      action: 'user.pfp_update',
+      targetType: 'user',
+      targetId: user.id,
+      actorId: user.id,
+      metadata: { username: user.username },
+    });
   }
 
   if (removePfp) {
@@ -98,10 +101,13 @@ export async function updateProfile(
     await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);
     await updateUserBanner(user.id, bannerColor ?? user.banner);
 
-    await discordLogger(
-      'Profile banner updated',
-      `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile banner`,
-    );
+    await auditLogger({
+      action: 'user.banner_update',
+      targetType: 'user',
+      targetId: user.id,
+      actorId: user.id,
+      metadata: { username: user.username },
+    });
   } else if (bannerMode === 'color' && bannerColor !== user.banner) {
     await s3Delete('simpictures-banner', `${user.banner}.jpg`);
     await s3Delete('simpictures-processed', `banners/v2/${user.banner}.jpg`);
@@ -117,10 +123,13 @@ export async function updateProfile(
     homeAirport ?? null,
   );
 
-  await discordLogger(
-    'Profile updated',
-    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) updated their profile`,
-  );
+  await auditLogger({
+    action: 'user.profile_update',
+    targetType: 'user',
+    targetId: user.id,
+    actorId: user.id,
+    metadata: { username: user.username },
+  });
 
   return ok({ pfpPresignData, bannerPresignData });
 }

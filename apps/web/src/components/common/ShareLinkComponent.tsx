@@ -113,9 +113,19 @@ const ShareLinkComponent = ({
       </div>
       <div className="flex gap-2 md:gap-4 flex-wrap">
         {shareLinks.map(({ href, icon, label }, index) => (
-          <RoundedButtonLink key={index} href={href} isExternal icon={icon} aria-label={label} />
+          <RoundedButtonLink
+            key={index}
+            href={href}
+            isExternal
+            icon={icon}
+            aria-label={label}
+          />
         ))}
-        <RoundedButton icon={faLink} onClick={handleCopyLink} aria-label="Copy link" />
+        <RoundedButton
+          icon={faLink}
+          onClick={handleCopyLink}
+          aria-label="Copy link"
+        />
       </div>
     </>
   );

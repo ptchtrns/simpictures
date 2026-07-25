@@ -33,7 +33,11 @@ export default function HeaderSkeleton() {
       {/* Mobile bottom navigation skeleton */}
       <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 flex items-center border border-sp-gray-200 dark:border-sp-gray-600">
         <div className="flex-1 flex flex-col items-center text-sp-gray-500 dark:text-sp-gray-400">
-          <FontAwesomeIcon aria-hidden="true" icon={faHome} className="text-lg opacity-50" />
+          <FontAwesomeIcon
+            aria-hidden="true"
+            icon={faHome}
+            className="text-lg opacity-50"
+          />
         </div>
         <div className="flex-1 flex flex-col items-center text-sp-gray-500 dark:text-sp-gray-400">
           <FontAwesomeIcon
@@ -43,10 +47,18 @@ export default function HeaderSkeleton() {
           />
         </div>
         <div className="flex-1 flex flex-col items-center text-sp-gray-500 dark:text-sp-gray-400">
-          <FontAwesomeIcon aria-hidden="true" icon={faPlus} className="text-xl opacity-50" />
+          <FontAwesomeIcon
+            aria-hidden="true"
+            icon={faPlus}
+            className="text-xl opacity-50"
+          />
         </div>
         <div className="flex-1 flex flex-col items-center text-sp-gray-500 dark:text-sp-gray-400">
-          <FontAwesomeIcon aria-hidden="true" icon={faUser} className="text-lg opacity-50" />
+          <FontAwesomeIcon
+            aria-hidden="true"
+            icon={faUser}
+            className="text-lg opacity-50"
+          />
         </div>
       </div>
     </>

@@ -14,7 +14,12 @@ export default function HelpModal({
   setOpen: Dispatch<SetStateAction<boolean>>;
 }) {
   return (
-    <Modal isOpen={open} onClose={() => setOpen(false)} isNarrow label="Need help?">
+    <Modal
+      isOpen={open}
+      onClose={() => setOpen(false)}
+      isNarrow
+      label="Need help?"
+    >
       <h2 className="text-2xl font-bold dark:text-white mb-2">Need help?</h2>
       <p className="dark:text-white">
         <ThemedLink isExternal href="mailto:support@simpictures.com">

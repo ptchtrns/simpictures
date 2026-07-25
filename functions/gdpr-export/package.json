@@ -11,6 +11,7 @@
     "@aws-sdk/client-ssm": "^3.1068.0",
     "@aws-sdk/lib-storage": "^3.1068.0",
     "@simpictures/db": "workspace:*",
+    "@simpictures/shared": "workspace:*",
     "archiver": "^7.0.1",
     "drizzle-orm": "1.0.0-beta.22",
     "pg": "^8.21.0"

@@ -28,7 +28,12 @@ export const UserCard = ({
       <BlockElement className="p-6 flex xl:flex-col flex-row gap-4 md:gap-6 items-center xl:items-baseline h-[160px] xl:h-full">
         <div className="w-[110px] h-[110px] xl:w-[140px] xl:h-[140px] relative inline-block align-top shrink-0">
           <Image
-            {...generatePfpWithPreview(pfp, previewHash, storageVersion, 'small')}
+            {...generatePfpWithPreview(
+              pfp,
+              previewHash,
+              storageVersion,
+              'small',
+            )}
             fill
             alt={`${username}'s profile picture`}
             quality={100}
@@ -81,7 +86,12 @@ export const VerticalUserCard = ({
       <div className="shrink-0 grow">
         <div className="w-[140px] h-[140px] relative inline-block">
           <Image
-            {...generatePfpWithPreview(pfp, previewHash, storageVersion, 'small')}
+            {...generatePfpWithPreview(
+              pfp,
+              previewHash,
+              storageVersion,
+              'small',
+            )}
             fill
             alt={`${username}'s profile picture`}
             quality={100}

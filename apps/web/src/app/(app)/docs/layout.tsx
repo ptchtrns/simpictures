@@ -32,7 +32,10 @@ export default function RootLayout({
   return (
     <div className="items-center">
       <MenuViewWrapper>
-        <MenuViewList currentPage={currentPage} ariaLabel="Documentation navigation">
+        <MenuViewList
+          currentPage={currentPage}
+          ariaLabel="Documentation navigation"
+        >
           <StyledVerticalMenuButtonLink
             icon={faCloud}
             href="/docs/about"

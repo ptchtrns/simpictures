@@ -1,6 +1,6 @@
 import 'server-only';
 
-import discordLogger from '@/services/discordLogger.service';
+import auditLogger from '@/services/auditLogger.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import type { SkipSubmissionPayload } from '@/schemas/picture.schema';
@@ -16,7 +16,7 @@ export default async function skipSubmission(
   payload: SkipSubmissionPayload,
   user: SessionUser,
 ) {
-  const [configError, config] = getConfig();
+  const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
   const { picture, screenerNotes } = payload;
@@ -42,10 +42,17 @@ export default async function skipSubmission(
 
   await updatePictureSkipped(picture);
 
-  await discordLogger(
-    'Picture skipped',
-    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) skipped [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username})`,
-  );
+  await auditLogger({
+    action: 'picture.skip',
+    targetType: 'picture',
+    targetId: picture,
+    actorId: user.id,
+    metadata: {
+      authorId: pictureObject.userId,
+      authorUsername: authorObject?.username,
+      previewUuid: pictureObject.previewUuid,
+    },
+  });
 
   return ok(undefined);
 }

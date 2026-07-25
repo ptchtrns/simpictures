@@ -7,6 +7,7 @@ import {
   faToolbox,
   faMedal,
   faUserShield,
+  faScroll,
 } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { StyledVerticalMenuButtonLink } from '@/components/feature/sidebar/NavigationBar';
@@ -33,6 +34,12 @@ const toolLinks: ModerationLink[] = [
     icon: faMedal,
     href: '/moderation/highlights',
     text: 'Highlights',
+    isExternal: false,
+  },
+  {
+    icon: faScroll,
+    href: '/moderation/audit',
+    text: 'Audit log',
     isExternal: false,
   },
   {

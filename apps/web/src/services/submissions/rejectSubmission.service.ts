@@ -1,7 +1,7 @@
 import 'server-only';
 
 import sendNotification from '@/services/notification.service';
-import discordLogger from '@/services/discordLogger.service';
+import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import {
   generatePictureUrl,
@@ -57,10 +57,18 @@ export default async function rejectSubmission(
         false,
       );
       await updatePictureSkipped(picture);
-      await discordLogger(
-        'Picture rejected (awaiting second opinion)',
-        `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) rejected [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username}) — pending a second screener`,
-      );
+      await auditLogger({
+        action: 'picture.reject_pending_second_opinion',
+        targetType: 'picture',
+        targetId: picture,
+        actorId: user.id,
+        metadata: {
+          authorId: pictureObject.userId,
+          authorUsername: authorObject?.username,
+          previewUuid: pictureObject.previewUuid,
+          rejectionReasons: rejectionReasons.map(getRejectionReasonLabel),
+        },
+      });
       return ok(undefined);
     }
 
@@ -74,10 +82,17 @@ export default async function rejectSubmission(
         false,
       );
       await updatePictureEscalated(picture);
-      await discordLogger(
-        'Picture escalated',
-        `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) escalated [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username}) — screeners disagreed`,
-      );
+      await auditLogger({
+        action: 'picture.escalate',
+        targetType: 'picture',
+        targetId: picture,
+        actorId: user.id,
+        metadata: {
+          authorId: pictureObject.userId,
+          authorUsername: authorObject?.username,
+          previewUuid: pictureObject.previewUuid,
+        },
+      });
       return ok(undefined);
     }
   }
@@ -107,10 +122,18 @@ export default async function rejectSubmission(
     status: 'rejected',
   });
 
-  await discordLogger(
-    'Picture rejected',
-    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) rejected [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username})`,
-  );
+  await auditLogger({
+    action: 'picture.reject',
+    targetType: 'picture',
+    targetId: picture,
+    actorId: user.id,
+    metadata: {
+      authorId: pictureObject.userId,
+      authorUsername: authorObject?.username,
+      previewUuid: pictureObject.previewUuid,
+      rejectionReasons: reasonLabels,
+    },
+  });
 
   await sendNotification({
     userId: pictureObject.userId,

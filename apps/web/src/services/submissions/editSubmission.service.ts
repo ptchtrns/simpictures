@@ -1,6 +1,6 @@
 import 'server-only';
 
-import discordLogger from '@/services/discordLogger.service';
+import auditLogger from '@/services/auditLogger.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import type { EditSubmissionPayload } from '@/schemas/picture.schema';
@@ -18,7 +18,7 @@ export default async function editSubmission(
   payload: EditSubmissionPayload,
   user: SessionUser,
 ) {
-  const [configError, config] = getConfig();
+  const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
   const {
@@ -76,10 +76,17 @@ export default async function editSubmission(
     await insertAddonPictureId(picture, Number(addon));
   }
 
-  await discordLogger(
-    'Picture edited',
-    `[${user.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}) edited [submission](${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${pictureObject.previewUuid}) by [${authorObject?.username}](${config.NEXT_PUBLIC_BASE_URL}/member/${authorObject?.username})`,
-  );
+  await auditLogger({
+    action: 'picture.edit',
+    targetType: 'picture',
+    targetId: picture,
+    actorId: user.id,
+    metadata: {
+      authorId: pictureObject.userId,
+      authorUsername: authorObject?.username,
+      previewUuid: pictureObject.previewUuid,
+    },
+  });
 
   return ok(undefined);
 }

@@ -25,7 +25,10 @@ const MDXImage = ({ alt, ...rest }: MDXImageProps) => {
       />
       {fullscreen &&
         createPortal(
-          <FullscreenViewer fullscreen={fullscreen} setFullscreen={setFullscreen}>
+          <FullscreenViewer
+            fullscreen={fullscreen}
+            setFullscreen={setFullscreen}
+          >
             <Image
               src={rest.src as string}
               alt={alt || ''}
@@ -36,7 +39,7 @@ const MDXImage = ({ alt, ...rest }: MDXImageProps) => {
               className="max-w-full max-h-screen object-contain"
             />
           </FullscreenViewer>,
-          document.body
+          document.body,
         )}
     </>
   );

@@ -13,6 +13,7 @@ import {
   numeric,
   doublePrecision,
   pgEnum,
+  index,
 } from 'drizzle-orm/pg-core';
 
 export const screenerActionEnum = pgEnum('screener_action', [
@@ -1195,6 +1196,46 @@ export const gdprExportRequests = pgTable.withRLS(
     })
       .onUpdate('restrict')
       .onDelete('restrict'),
+  ],
+);
+
+export const auditLog = pgTable.withRLS(
+  'audit_log',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'audit_log_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // null when the action was performed by the platform itself (lambda
+    // callbacks, automated screening) rather than by a signed-in user
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    actorId: bigint('actor_id', { mode: 'number' }),
+    action: text().notNull(),
+    targetType: text('target_type').notNull(),
+    // text rather than bigint so uuid-keyed targets fit the same column
+    targetId: text('target_id'),
+    metadata: jsonb().$type<Record<string, unknown>>(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.actorId],
+      foreignColumns: [users.id],
+      name: 'audit_log_actor_id_fkey',
+    })
+      .onUpdate('cascade')
+      // the trail has to outlive the account it describes
+      .onDelete('set null'),
+    index('audit_log_created_at_idx').on(table.createdAt.desc()),
+    index('audit_log_actor_id_idx').on(table.actorId),
+    index('audit_log_action_idx').on(table.action),
+    index('audit_log_target_idx').on(table.targetType, table.targetId),
   ],
 );
 

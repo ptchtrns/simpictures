@@ -1,7 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { CSSProperties, KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react';
+import {
+  CSSProperties,
+  KeyboardEvent,
+  MouseEvent,
+  ReactNode,
+  Ref,
+} from 'react';
 
 export const Toolbar = ({
   children,
@@ -16,17 +22,29 @@ export const Toolbar = ({
 }) => {
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const buttons = Array.from(e.currentTarget.querySelectorAll('button')) as HTMLElement[];
+    const buttons = Array.from(
+      e.currentTarget.querySelectorAll('button'),
+    ) as HTMLElement[];
     const idx = buttons.indexOf(document.activeElement as HTMLElement);
     if (idx === -1) return;
     e.preventDefault();
-    const next = e.key === 'ArrowRight' ? (idx + 1) % buttons.length : (idx - 1 + buttons.length) % buttons.length;
-    buttons.forEach((b, i) => { b.tabIndex = i === next ? 0 : -1; });
+    const next =
+      e.key === 'ArrowRight'
+        ? (idx + 1) % buttons.length
+        : (idx - 1 + buttons.length) % buttons.length;
+    buttons.forEach((b, i) => {
+      b.tabIndex = i === next ? 0 : -1;
+    });
     buttons[next]?.focus();
   };
 
   return (
-    <div role="toolbar" aria-label={ariaLabel} className={`flex shrink-0 items-center gap-${gap} px-2 ${className ?? ''}`} onKeyDown={handleKeyDown}>
+    <div
+      role="toolbar"
+      aria-label={ariaLabel}
+      className={`flex shrink-0 items-center gap-${gap} px-2 ${className ?? ''}`}
+      onKeyDown={handleKeyDown}
+    >
       {children}
     </div>
   );
@@ -69,11 +87,16 @@ export const Tabs = ({
 }) => {
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const tabs = Array.from(e.currentTarget.querySelectorAll('[role="tab"]')) as HTMLElement[];
+    const tabs = Array.from(
+      e.currentTarget.querySelectorAll('[role="tab"]'),
+    ) as HTMLElement[];
     const idx = tabs.indexOf(document.activeElement as HTMLElement);
     if (idx === -1) return;
     e.preventDefault();
-    const next = e.key === 'ArrowRight' ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+    const next =
+      e.key === 'ArrowRight'
+        ? (idx + 1) % tabs.length
+        : (idx - 1 + tabs.length) % tabs.length;
     tabs[next]?.focus();
     tabs[next]?.click();
   };

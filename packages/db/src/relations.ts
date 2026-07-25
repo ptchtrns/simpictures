@@ -37,6 +37,7 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.users.id,
       to: r.gdprExportRequests.triggeredBy,
     }),
+    auditLog: r.many.auditLog(),
   },
 
   aircraftFlightsimsRelations: {
@@ -289,5 +290,9 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.gdprExportRequests.triggeredBy,
       to: r.users.id,
     }),
+  },
+
+  auditLog: {
+    actor: r.one.users({ from: r.auditLog.actorId, to: r.users.id }),
   },
 }));

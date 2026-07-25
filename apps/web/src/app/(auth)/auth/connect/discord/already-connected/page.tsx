@@ -13,7 +13,8 @@ export default function DiscordAlreadyConnectedPage() {
     <>
       <h1 className="text-3xl font-extrabold block mb-2">Already connected</h1>
       <p className="text-base font-normal block mb-12">
-        Your account already has a Discord connection. Disconnect it first before linking a new one.
+        Your account already has a Discord connection. Disconnect it first
+        before linking a new one.
       </p>
       <FontAwesomeIcon
         aria-hidden="true"

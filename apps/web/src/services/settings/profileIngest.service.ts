@@ -1,6 +1,6 @@
 import 'server-only';
 
-import discordLogger from '@/services/discordLogger.service';
+import auditLogger from '@/services/auditLogger.service';
 import { addEvent } from '@/services/securityEvents.service';
 import { ok } from '@/lib/utils/result';
 import {
@@ -30,10 +30,16 @@ export async function ingestProfileImage(payload: ProfileIngestPayload) {
   } = payload;
 
   if (processing_failed) {
-    await discordLogger(
-      'Profile image processing failed',
-      `Profile image processing failed for user \`${user_id}\`, key \`${image_key}\` (reason: ${failure_reason ?? 'unknown'})`,
-    );
+    await auditLogger({
+      action: 'user.image_processing_failed',
+      targetType: 'user',
+      targetId: user_id,
+      metadata: {
+        imageType: image_type,
+        imageKey: image_key,
+        failureReason: failure_reason ?? 'unknown',
+      },
+    });
     return ok(undefined);
   }
 
@@ -46,10 +52,12 @@ export async function ingestProfileImage(payload: ProfileIngestPayload) {
       userId: parseInt(user_id, 10),
       resultCode: 'nsfw_detected',
     });
-    await discordLogger(
-      'NSFW detected on profile image',
-      `NSFW content detected on ${image_type} upload for user \`${user_id}\`, key \`${image_key}\`. Image rejected.`,
-    );
+    await auditLogger({
+      action: 'user.image_nsfw_detected',
+      targetType: 'user',
+      targetId: user_id,
+      metadata: { imageType: image_type, imageKey: image_key },
+    });
     return ok(undefined);
   }
 
@@ -61,10 +69,12 @@ export async function ingestProfileImage(payload: ProfileIngestPayload) {
     await updateUserBannerIngested(userId, image_key, blurhash, 2);
   }
 
-  await discordLogger(
-    'Profile image updated',
-    `User \`${user_id}\` updated their ${image_type} (key: \`${image_key}\`)`,
-  );
+  await auditLogger({
+    action: 'user.image_processed',
+    targetType: 'user',
+    targetId: userId,
+    metadata: { imageType: image_type, imageKey: image_key },
+  });
 
   return ok(undefined);
 }

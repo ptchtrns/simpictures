@@ -26,16 +26,6 @@ const client = new SQSClient({
 
 async function processMessage(body: DiscordSqsMessage): Promise<void> {
   switch (body.type) {
-    case 'log': {
-      const embed = new EmbedBuilder()
-        .setTitle(body.title)
-        .setDescription(body.message)
-        .setFooter({ text: body.environment })
-        .setTimestamp();
-      await discordBot.sendEmbed(config.discord.channels.logs, embed);
-      break;
-    }
-
     case 'feed': {
       const picture = await getPictureDetails(body.pictureId);
       if (!picture) return;

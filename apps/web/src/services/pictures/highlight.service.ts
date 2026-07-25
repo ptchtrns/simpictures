@@ -1,6 +1,6 @@
 import 'server-only';
 
-import discordLogger from '@/services/discordLogger.service';
+import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import sendNotification from '@/services/notification.service';
 import { generatePictureUrl } from '@simpictures/shared';
@@ -65,12 +65,13 @@ export async function decideHighlight(
     });
   }
 
-  await discordLogger(
-    decision === 'highlighted'
-      ? 'Submission highlighted'
-      : 'Highlight declined',
-    `Submission #${id} ${decision === 'highlighted' ? 'highlighted' : 'highlight declined'} by ${user.username}`,
-  );
+  await auditLogger({
+    action: 'picture.highlight_decision',
+    targetType: 'picture',
+    targetId: id,
+    actorId: user.id,
+    metadata: { authorId: info.userId, decision },
+  });
 
   return ok(undefined);
 }
