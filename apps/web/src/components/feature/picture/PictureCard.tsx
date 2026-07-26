@@ -30,7 +30,7 @@ import {
   StyledDropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
 
-import { getPictureTitle, getPictureTitleParts } from '@simpictures/shared';
+import { getPictureTitle, getPictureTitleTemplate } from '@simpictures/shared';
 import { pgFullPicture } from '@/types/data/pgPicture';
 import { displayDate } from '@/lib/utils/displayDate';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
@@ -381,37 +381,30 @@ export default function PictureCard({
                   >
                     <span>
                       {(() => {
-                        const {
-                          subcategoryLabel,
-                          aircraftConnector,
-                          aircraftPrefix,
-                          locationPreposition,
-                        } = getPictureTitleParts(data);
-                        // Kept as separate JSX segments (rather than the plain
-                        // getPictureTitle() string) since several of these —
-                        // aircraft, location, flight sim — are expected to
-                        // become individual links.
+                        const template = getPictureTitleTemplate(data);
+                        const location =
+                          data.locationAirportIcao || data.locationString;
+                        // Split into segments (rather than using the plain
+                        // getPictureTitle() string) since aircraft, location,
+                        // flight sim are expected to become individual links.
+                        const segments = template
+                          .split(/(\{aircraft\}|\{location\})/)
+                          .map((segment, i) => {
+                            if (segment === '{aircraft}') {
+                              return data.aircraftName ? (
+                                <span key={i}>{data.aircraftName}</span>
+                              ) : null;
+                            }
+                            if (segment === '{location}') {
+                              return location ? (
+                                <span key={i}>{location}</span>
+                              ) : null;
+                            }
+                            return <span key={i}>{segment}</span>;
+                          });
                         return (
                           <>
-                            {aircraftPrefix && data.aircraftName && (
-                              <>{data.aircraftName} </>
-                            )}
-                            {subcategoryLabel}
-                            {aircraftConnector && data.aircraftName && (
-                              <>
-                                {' '}
-                                {aircraftConnector} {data.aircraftName}
-                              </>
-                            )}
-                            {(data.locationAirportIcao ||
-                              data.locationString) && (
-                              <>
-                                {' '}
-                                {locationPreposition}{' '}
-                                {data.locationAirportIcao ||
-                                  data.locationString}
-                              </>
-                            )}
+                            {segments}
                             {data.flightsimName && <> - {data.flightsimName}</>}
                           </>
                         );

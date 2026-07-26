@@ -30,15 +30,17 @@ import {
 
 import {
   getPictureTitle,
-  getSubcategories,
-  getSubcategoryLabel,
-  findSubcategoryLabel,
   pictureCategories,
   PictureCategoryValue,
-  isLocationRequired,
-  isAircraftRequired,
   rejectionReasonGroups,
 } from '@simpictures/shared';
+import {
+  getSubcategoryOptions,
+  getSubcategoryLabel,
+  findSubcategoryLabel,
+  isLocationRequired,
+  isAircraftRequired,
+} from '@/lib/utils/pictureCategoryFields';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
 import Input from '@/components/common/Input';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
@@ -570,7 +572,7 @@ export default function SubmissionPictureCard({
                           id="subcategory"
                           options={
                             categoryValue
-                              ? getSubcategories(categoryValue.value)
+                              ? getSubcategoryOptions(categoryValue.value)
                               : []
                           }
                           icon={faLocationDot}

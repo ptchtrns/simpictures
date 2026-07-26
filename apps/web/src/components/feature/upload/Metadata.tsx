@@ -22,13 +22,12 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { UploadContext } from './UploadContext';
 import Image from 'next/image';
+import { pictureCategories, PictureCategoryValue } from '@simpictures/shared';
 import {
-  getSubcategories,
+  getSubcategoryOptions,
   isAircraftRequired,
   isLocationRequired,
-  pictureCategories,
-  PictureCategoryValue,
-} from '@simpictures/shared';
+} from '@/lib/utils/pictureCategoryFields';
 import FormMessage from '@/components/common/FormMessage';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import Select from '@/components/common/Select';
@@ -225,7 +224,7 @@ export default function MetadataPart() {
                       id="subcategory"
                       options={
                         categoryValue
-                          ? getSubcategories(categoryValue.value)
+                          ? getSubcategoryOptions(categoryValue.value)
                           : []
                       }
                       icon={faLocationDot}

@@ -2,6 +2,7 @@ export * from './auditLog';
 export * from './discordSqs';
 export * from './imageSizes';
 export * from './pictureCategories';
+export * from './pictureTitle';
 export * from './rejectionReasons';
 export * from './roles';
 export * from './urls';

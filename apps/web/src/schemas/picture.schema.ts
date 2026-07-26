@@ -1,12 +1,14 @@
 import {
-  getSubcategories,
-  isAircraftRequired,
-  isLocationRequired,
   pictureCategories,
-  pictureCategoryValues,
   PictureCategoryValue,
   rejectionReasonIds,
 } from '@simpictures/shared';
+import {
+  getSubcategoryOptions,
+  isAircraftRequired,
+  isLocationRequired,
+  pictureCategoryValues,
+} from '@/lib/utils/pictureCategoryFields';
 import { z } from 'zod';
 
 export const watermarkConfigSchema = z.object({
@@ -322,7 +324,7 @@ export const categorizeSchema = pictureUploadBaseSchema
     ),
   })
   .superRefine((data, ctx) => {
-    const subcategories = getSubcategories(data.category);
+    const subcategories = getSubcategoryOptions(data.category);
     if (!subcategories.some((sub) => sub.value === data.subcategory)) {
       ctx.addIssue({
         code: 'custom',

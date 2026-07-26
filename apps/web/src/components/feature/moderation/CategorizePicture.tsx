@@ -16,12 +16,12 @@ import {
 
 import {
   getPictureTitle,
-  getSubcategories,
   pictureCategories,
   PictureCategory,
   PictureCategoryValue,
   PictureSubcategoryValue,
 } from '@simpictures/shared';
+import { getSubcategoryOptions } from '@/lib/utils/pictureCategoryFields';
 import { ApiResponse } from '@/types/response';
 import { pgFullPicture } from '@/types/data/pgPicture';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
@@ -141,7 +141,7 @@ export default function CategorizePictureCard({
     // category above or the select would hold a value it cannot offer.
     const subcategoryValue = data.subcategory ?? guess.subcategory?.value;
     const subcategory =
-      getSubcategories(category.value).find(
+      getSubcategoryOptions(category.value).find(
         (sub) => sub.value === subcategoryValue,
       ) ?? null;
 
@@ -306,7 +306,7 @@ export default function CategorizePictureCard({
                           id="subcategory"
                           options={
                             categoryValue
-                              ? getSubcategories(categoryValue.value)
+                              ? getSubcategoryOptions(categoryValue.value)
                               : []
                           }
                           icon={faLocationDot}
