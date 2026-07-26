@@ -111,6 +111,12 @@ export const pictureCategories = [
         titleTemplate: 'Livery Detail of {aircraft}',
       },
       {
+        value: 'weapon_bay' as const,
+        label: 'Weapon Bay',
+        locationPreposition: null,
+        titleTemplate: 'Weapon Bay of {aircraft}',
+      },
+      {
         value: 'other_exterior' as const,
         label: 'Other',
         locationPreposition: null,
@@ -269,7 +275,7 @@ export const pictureCategories = [
       {
         value: 'other_environment' as const,
         label: 'Other',
-        locationPreposition: { airport: 'at', custom: 'at' },
+        locationPreposition: { airport: 'at', custom: 'over' },
         titleTemplate: 'Scenery {preposition} {location}',
       },
     ] satisfies PictureSubcategoryDefinition[],

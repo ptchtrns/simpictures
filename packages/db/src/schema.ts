@@ -61,6 +61,7 @@ export const pictureSubcategoryEnum = pgEnum('picture_subcategory', [
   'nose',
   'wing_control_surfaces',
   'livery_detail',
+  'weapon_bay',
   'other_exterior',
   'ramp',
   'pushback',
