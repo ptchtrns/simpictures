@@ -212,6 +212,12 @@ export const pictureCategories = [
         titleTemplate: 'Airport Overview {preposition} {location}',
       },
       {
+        value: 'spotting_location' as const,
+        label: 'Spotting Location',
+        locationPreposition: { airport: 'at', custom: 'at' },
+        titleTemplate: 'Spotting Location {preposition} {location}',
+      },
+      {
         value: 'terminal' as const,
         label: 'Terminal',
         locationPreposition: { airport: 'at', custom: 'at' },
