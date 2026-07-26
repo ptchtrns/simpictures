@@ -164,6 +164,13 @@ export const rejectionReasonGroups = [
           'Subject is partially or fully obstructed by another object, making the screenshot unsuitable.',
         active: true,
       },
+      {
+        id: 'bad-angle',
+        label: 'Bad angle',
+        description:
+          'Camera angle is unflattering or fails to showcase the aircraft well, such as an extreme top-down or bottom-up perspective.',
+        active: true,
+      },
     ],
   },
   {
