@@ -190,6 +190,13 @@ export const pictureCategories = [
         locationPreposition: { airport: 'over', custom: 'over' },
         titleTemplate: '{aircraft} Cruising {preposition} {location}',
       },
+      {
+        value: 'aerobatics' as const,
+        label: 'Aerobatics',
+        locationPreposition: { airport: 'over', custom: 'over' },
+        titleTemplate:
+          '{aircraft} Performing Aerobatics {preposition} {location}',
+      },
     ] satisfies PictureSubcategoryDefinition[],
   },
   {
