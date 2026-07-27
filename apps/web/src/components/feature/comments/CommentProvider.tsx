@@ -1,4 +1,4 @@
-import { pgComment } from '@/types/data/pgComment';
+import type { CommentRow, InsertedComment } from '@/db/queries/comments';
 import {
   createContext,
   Dispatch,
@@ -8,10 +8,10 @@ import {
 } from 'react';
 
 export const CommentContext = createContext<{
-  addedReply: pgComment | null;
-  setAddedReply: Dispatch<SetStateAction<pgComment | null>>;
-  replyTo: pgComment | null;
-  setReplyTo: Dispatch<SetStateAction<pgComment | null>>;
+  addedReply: InsertedComment | null;
+  setAddedReply: Dispatch<SetStateAction<InsertedComment | null>>;
+  replyTo: CommentRow | null;
+  setReplyTo: Dispatch<SetStateAction<CommentRow | null>>;
   editId: number | null;
   setEditId: Dispatch<SetStateAction<number | null>>;
   editText: string;
@@ -28,8 +28,8 @@ export const CommentContext = createContext<{
 });
 
 const CommentsProvider = ({ children }: { children: ReactNode }) => {
-  const [replyTo, setReplyTo] = useState<pgComment | null>(null);
-  const [addedReply, setAddedReply] = useState<pgComment | null>(null);
+  const [replyTo, setReplyTo] = useState<CommentRow | null>(null);
+  const [addedReply, setAddedReply] = useState<InsertedComment | null>(null);
   const [editId, setEditId] = useState<number | null>(null);
   const [editText, setEditText] = useState('');
 

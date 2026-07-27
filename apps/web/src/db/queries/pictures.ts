@@ -18,11 +18,6 @@ import {
   SQL,
 } from 'drizzle-orm';
 
-import type {
-  pgFullPicture,
-  PictureScreeningRecord,
-} from '@/types/data/pgPicture';
-
 import { db } from '../index';
 import {
   addonsPicturesRelations,
@@ -74,6 +69,22 @@ export type SelectPicturesParams = {
 
 export const PICTURE_PAGE_SIZE = 18;
 
+// Never called — exists only so ScreeningRow below can be inferred from the schema.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function selectScreeningRowShape() {
+  return db
+    .select({
+      id: pictureScreenings.id,
+      createdAt: pictureScreenings.createdAt,
+      action: pictureScreenings.action,
+      note: pictureScreenings.note,
+      final: pictureScreenings.final,
+    })
+    .from(pictureScreenings);
+}
+
+type ScreeningRow = Awaited<ReturnType<typeof selectScreeningRowShape>>[number];
+
 /**
  * Full picture data, either for a page of the feed (pass `filter`) or for
  * specific pictures (pass `ids` / `uuids`).
@@ -82,7 +93,7 @@ export const PICTURE_PAGE_SIZE = 18;
  * and correlated subqueries below only ever run over one page of rows instead
  * of over the whole table.
  */
-export async function selectPictures({
+function selectPictureRows({
   ids = [],
   uuids = [],
   filter,
@@ -91,11 +102,7 @@ export async function selectPictures({
   sortBy = 'createdAt',
   userId = null,
   isModerator = false,
-}: SelectPicturesParams): Promise<{
-  rows: pgFullPicture[];
-  hasMore: boolean;
-  nextCursor?: number;
-}> {
+}: SelectPicturesParams) {
   const usr = alias(users, 'usr');
   const locationAirport = alias(airports, 'location');
   const departureAirport = alias(airports, 'departure');
@@ -230,119 +237,122 @@ export async function selectPictures({
         .limit(PICTURE_PAGE_SIZE + 1)
     : null;
 
-  const rows = (await db
-    .select({
-      id: pictures.id,
-      createdAt: pictures.createdAt,
-      image: pictures.image,
-      userId: usr.id,
-      userUsername: usr.username,
-      userPfp: usr.pfp,
-      userPfpPreviewHash: usr.pfpPreviewHash,
-      userPfpStorageVersion: usr.pfpStorageVersion,
-      aspectRatio: pictures.aspectRatio,
-      flightsimId: flightsims.id,
-      flightsimName: flightsims.name,
-      flightsimShortName: flightsims.shortName,
-      category: pictures.category,
-      subcategory: pictures.subcategory,
-      previewHash: pictures.previewHash,
-      usageOutside: pictures.usageOutside,
-      isPublished: pictures.isPublished,
-      callsign: pictures.callsign,
-      locationPrefix: pictures.locationPrefix,
-      locationString: pictures.locationString,
-      locationAirportId: locationAirport.id,
-      locationAirportIcao: locationAirport.gpsCode,
-      locationAirportName: locationAirport.name,
-      airlineId: airlines.id,
-      airlineName: sql<string>`COALESCE(${airlines.name}, ${pictures.airlineString})`,
-      airlineCallsign: airlines.callsign,
-      airlineIcao: airlines.icao,
-      airlineIata: airlines.iata,
-      aircraftId: aircraftTable.id,
-      aircraftName: sql<string>`COALESCE(${aircraftTable.name}, ${pictures.aircraftString})`,
-      aircraftCode: aircraftTable.code,
-      aircraftRegistration: pictures.aircraftRegistration,
-      flightTime: pictures.flightTime,
-      flightDistance: pictures.flightDistance,
-      flightNumber: pictures.flightNumber,
-      departureAirportId: departureAirport.id,
-      departureAirportIcao: departureAirport.gpsCode,
-      departureAirportName: departureAirport.name,
-      departureAirportMunicipality: departureAirport.municipality,
-      arrivalAirportId: arrivalAirport.id,
-      arrivalAirportIcao: arrivalAirport.gpsCode,
-      arrivalAirportName: arrivalAirport.name,
-      arrivalAirportMunicipality: arrivalAirport.municipality,
-      description: pictures.description,
-      accentColor: pictures.accentColor,
-      previewUuid: pictures.previewUuid,
-      allowAppeals: pictures.allowAppeals,
-      storageVersion: pictures.storageVersion,
-      commentCount: sql<number>`COALESCE(${commentCountsSq.commentCount}, 0)`,
-      likeCount: sql<number>`COALESCE(${likeCountsSq.likeCount}, 0)`,
-      addons: sql<{ id: number | null; name: string }[]>`COALESCE(
+  return (
+    db
+      .select({
+        id: pictures.id,
+        createdAt: pictures.createdAt,
+        image: pictures.image,
+        userId: usr.id,
+        userUsername: usr.username,
+        userPfp: usr.pfp,
+        userPfpPreviewHash: usr.pfpPreviewHash,
+        userPfpStorageVersion: sql<1 | 2>`${usr.pfpStorageVersion}`,
+        aspectRatio: pictures.aspectRatio,
+        flightsimId: flightsims.id,
+        flightsimName: flightsims.name,
+        flightsimShortName: flightsims.shortName,
+        category: pictures.category,
+        subcategory: pictures.subcategory,
+        previewHash: pictures.previewHash,
+        usageOutside: pictures.usageOutside,
+        isPublished: pictures.isPublished,
+        callsign: pictures.callsign,
+        locationPrefix: pictures.locationPrefix,
+        locationString: pictures.locationString,
+        locationAirportId: locationAirport.id,
+        locationAirportIcao: locationAirport.gpsCode,
+        locationAirportName: locationAirport.name,
+        airlineId: airlines.id,
+        airlineName: sql<string>`COALESCE(${airlines.name}, ${pictures.airlineString})`,
+        airlineCallsign: airlines.callsign,
+        airlineIcao: airlines.icao,
+        airlineIata: airlines.iata,
+        aircraftId: aircraftTable.id,
+        aircraftName: sql<string>`COALESCE(${aircraftTable.name}, ${pictures.aircraftString})`,
+        aircraftCode: aircraftTable.code,
+        aircraftRegistration: pictures.aircraftRegistration,
+        flightTime: pictures.flightTime,
+        flightDistance: pictures.flightDistance,
+        flightNumber: pictures.flightNumber,
+        departureAirportId: departureAirport.id,
+        departureAirportIcao: departureAirport.gpsCode,
+        departureAirportName: departureAirport.name,
+        departureAirportMunicipality: departureAirport.municipality,
+        arrivalAirportId: arrivalAirport.id,
+        arrivalAirportIcao: arrivalAirport.gpsCode,
+        arrivalAirportName: arrivalAirport.name,
+        arrivalAirportMunicipality: arrivalAirport.municipality,
+        description: pictures.description,
+        accentColor: pictures.accentColor,
+        previewUuid: pictures.previewUuid,
+        allowAppeals: pictures.allowAppeals,
+        storageVersion: sql<1 | 2>`${pictures.storageVersion}`,
+        commentCount: sql<number>`COALESCE(${commentCountsSq.commentCount}, 0)`,
+        likeCount: sql<number>`COALESCE(${likeCountsSq.likeCount}, 0)`,
+        addons: sql<{ id: number | null; name: string }[]>`COALESCE(
         jsonb_agg(
           jsonb_build_object('id', ${addonsSq.id}, 'name', COALESCE(${addonsSq.name}, ${addonsSq.addonString}))
         ) FILTER (WHERE COALESCE(${addonsSq.name}, ${addonsSq.addonString}) IS NOT NULL),
         '[]'::jsonb
       )`,
-      screeningStatus: pictures.screeningStatus,
-      screeningMessage: pictures.screeningMessage,
-      screeningResponsible: isModerator
-        ? pictures.screeningResponsible
-        : sql<null>`NULL`,
-      watermark: pictures.watermark,
-      isLiked: sql<boolean>`EXISTS (
+        screeningStatus: pictures.screeningStatus,
+        screeningMessage: pictures.screeningMessage,
+        screeningResponsible: isModerator
+          ? pictures.screeningResponsible
+          : sql<null>`NULL`,
+        watermark: pictures.watermark,
+        isLiked: sql<boolean>`EXISTS (
         SELECT 1 FROM ${pictureLikes}
         WHERE ${pictureLikes.pictureId} = ${pictures.id}
         AND ${pictureLikes.userId} = ${userId ?? null}
       )`,
-      highlightStatus: pictures.highlightStatus,
-      highlightVotesFor: isModerator
-        ? sql<number>`(
+        highlightStatus: pictures.highlightStatus,
+        highlightVotesFor: isModerator
+          ? sql<number>`(
             SELECT COUNT(*) FROM ${highlightVotes}
             WHERE ${highlightVotes.pictureId} = ${pictures.id}
             AND ${highlightVotes.vote} = 'for'
           )`
-        : sql<number>`0`,
-      highlightVotesAgainst: isModerator
-        ? sql<number>`(
+          : sql<number>`0`,
+        highlightVotesAgainst: isModerator
+          ? sql<number>`(
             SELECT COUNT(*) FROM ${highlightVotes}
             WHERE ${highlightVotes.pictureId} = ${pictures.id}
             AND ${highlightVotes.vote} = 'against'
           )`
-        : sql<number>`0`,
-      highlightVoteMessages: isModerator
-        ? sql<string[]>`(
+          : sql<number>`0`,
+        highlightVoteMessages: isModerator
+          ? sql<string[]>`(
             SELECT COALESCE(jsonb_agg(${highlightVotes.message} ORDER BY ${highlightVotes.createdAt}), '[]'::jsonb)
             FROM ${highlightVotes}
             WHERE ${highlightVotes.pictureId} = ${pictures.id}
             AND ${highlightVotes.message} IS NOT NULL
           )`
-        : sql<string[]>`'[]'::jsonb`,
-      currentModeratorHighlightVote: isModerator
-        ? sql<'for' | 'against' | null>`(
+          : sql<string[]>`'[]'::jsonb`,
+        currentModeratorHighlightVote: isModerator
+          ? sql<'for' | 'against' | null>`(
             SELECT ${highlightVotes.vote} FROM ${highlightVotes}
             WHERE ${highlightVotes.pictureId} = ${pictures.id}
             AND ${highlightVotes.userId} = ${userId ?? null}
             LIMIT 1
           )`
-        : sql<null>`NULL`,
-      moderatorUsername: isModerator ? moderatorUser.username : sql<null>`NULL`,
-      moderatorPfp: isModerator ? moderatorUser.pfp : sql<null>`NULL`,
-      moderatorPfpPreviewHash: isModerator
-        ? moderatorUser.pfpPreviewHash
-        : sql<null>`NULL`,
-      moderatorPfpStorageVersion: isModerator
-        ? moderatorUser.pfpStorageVersion
-        : sql<null>`NULL`,
-      discordQueueThreadUrl: pictures.discordQueueThreadUrl,
-      discordHighlightThreadUrl: pictures.discordHighlightThreadUrl,
-      notes: pictures.notes,
-      screenings: isModerator
-        ? sql<PictureScreeningRecord[]>`COALESCE(
+          : sql<null>`NULL`,
+        moderatorUsername: isModerator
+          ? moderatorUser.username
+          : sql<null>`NULL`,
+        moderatorPfp: isModerator ? moderatorUser.pfp : sql<null>`NULL`,
+        moderatorPfpPreviewHash: isModerator
+          ? moderatorUser.pfpPreviewHash
+          : sql<null>`NULL`,
+        moderatorPfpStorageVersion: isModerator
+          ? sql<1 | 2 | null>`${moderatorUser.pfpStorageVersion}`
+          : sql<null>`NULL`,
+        discordQueueThreadUrl: pictures.discordQueueThreadUrl,
+        discordHighlightThreadUrl: pictures.discordHighlightThreadUrl,
+        notes: pictures.notes,
+        screenings: isModerator
+          ? sql<ScreeningRow[]>`COALESCE(
         jsonb_agg(
           jsonb_build_object(
             'id', ${screeningsSq.id},
@@ -354,73 +364,76 @@ export async function selectPictures({
         ) FILTER (WHERE ${screeningsSq.id} IS NOT NULL),
         '[]'::jsonb
       )`
-        : sql<PictureScreeningRecord[]>`'[]'::jsonb`,
-    })
-    .from(pictures)
-    .leftJoin(usr, eq(pictures.userId, usr.id))
-    .leftJoin(flightsims, eq(pictures.flightsimId, flightsims.id))
-    .leftJoin(
-      locationAirport,
-      eq(pictures.locationAirportId, locationAirport.id),
-    )
-    .leftJoin(airlines, eq(pictures.airlineId, airlines.id))
-    .leftJoin(aircraftTable, eq(pictures.aircraftId, aircraftTable.id))
-    .leftJoin(
-      departureAirport,
-      eq(pictures.departureAirportId, departureAirport.id),
-    )
-    .leftJoin(arrivalAirport, eq(pictures.arrivalAirportId, arrivalAirport.id))
-    .leftJoin(commentCountsSq, eq(pictures.id, commentCountsSq.pictureId))
-    .leftJoin(likeCountsSq, eq(pictures.id, likeCountsSq.pictureId))
-    .leftJoin(addonsSq, eq(pictures.id, addonsSq.pictureId))
-    .leftJoin(screeningsSq, eq(pictures.id, screeningsSq.pictureId))
-    .leftJoin(
-      moderatorUser,
-      eq(pictures.screeningResponsible, moderatorUser.id),
-    )
-    .where(
-      page
-        ? inArray(pictures.id, page)
-        : and(
-            or(
-              ids.length > 0 ? inArray(pictures.id, ids) : sql`false`,
-              uuids.length > 0
-                ? inArray(pictures.previewUuid, uuids)
-                : sql`false`,
+          : sql<ScreeningRow[]>`'[]'::jsonb`,
+      })
+      .from(pictures)
+      .leftJoin(usr, eq(pictures.userId, usr.id))
+      .leftJoin(flightsims, eq(pictures.flightsimId, flightsims.id))
+      .leftJoin(
+        locationAirport,
+        eq(pictures.locationAirportId, locationAirport.id),
+      )
+      .leftJoin(airlines, eq(pictures.airlineId, airlines.id))
+      .leftJoin(aircraftTable, eq(pictures.aircraftId, aircraftTable.id))
+      .leftJoin(
+        departureAirport,
+        eq(pictures.departureAirportId, departureAirport.id),
+      )
+      .leftJoin(
+        arrivalAirport,
+        eq(pictures.arrivalAirportId, arrivalAirport.id),
+      )
+      .leftJoin(commentCountsSq, eq(pictures.id, commentCountsSq.pictureId))
+      .leftJoin(likeCountsSq, eq(pictures.id, likeCountsSq.pictureId))
+      .leftJoin(addonsSq, eq(pictures.id, addonsSq.pictureId))
+      .leftJoin(screeningsSq, eq(pictures.id, screeningsSq.pictureId))
+      .leftJoin(
+        moderatorUser,
+        eq(pictures.screeningResponsible, moderatorUser.id),
+      )
+      .where(
+        page
+          ? inArray(pictures.id, page)
+          : and(
+              or(
+                ids.length > 0 ? inArray(pictures.id, ids) : sql`false`,
+                uuids.length > 0
+                  ? inArray(pictures.previewUuid, uuids)
+                  : sql`false`,
+              ),
+              visibilityClause,
             ),
-            visibilityClause,
-          ),
-    )
-    .groupBy(
-      pictures.id,
-      usr.id,
-      flightsims.id,
-      flightsims.name,
-      flightsims.shortName,
-      locationAirport.id,
-      locationAirport.gpsCode,
-      locationAirport.name,
-      airlines.id,
-      airlines.name,
-      aircraftTable.id,
-      aircraftTable.name,
-      departureAirport.id,
-      departureAirport.gpsCode,
-      departureAirport.name,
-      arrivalAirport.id,
-      arrivalAirport.gpsCode,
-      arrivalAirport.name,
-      commentCountsSq.commentCount,
-      likeCountsSq.likeCount,
-      moderatorUser.id,
-    )
-    // List mode keeps the feed order; lookup mode returns the pictures in the
-    // order they were asked for.
-    .orderBy(
-      ...(page
-        ? pageOrder
-        : [
-            sql`COALESCE(
+      )
+      .groupBy(
+        pictures.id,
+        usr.id,
+        flightsims.id,
+        flightsims.name,
+        flightsims.shortName,
+        locationAirport.id,
+        locationAirport.gpsCode,
+        locationAirport.name,
+        airlines.id,
+        airlines.name,
+        aircraftTable.id,
+        aircraftTable.name,
+        departureAirport.id,
+        departureAirport.gpsCode,
+        departureAirport.name,
+        arrivalAirport.id,
+        arrivalAirport.gpsCode,
+        arrivalAirport.name,
+        commentCountsSq.commentCount,
+        likeCountsSq.likeCount,
+        moderatorUser.id,
+      )
+      // List mode keeps the feed order; lookup mode returns the pictures in the
+      // order they were asked for.
+      .orderBy(
+        ...(page
+          ? pageOrder
+          : [
+              sql`COALESCE(
       array_position(${
         ids.length > 0
           ? sql`ARRAY[${sql.join(
@@ -438,16 +451,27 @@ export async function selectPictures({
           : sql`ARRAY[]::uuid[]`
       }, ${pictures.previewUuid})
     )`,
-          ]),
-    )) as unknown as pgFullPicture[];
+            ]),
+      )
+  );
+}
 
-  const hasMore = !!page && rows.length > PICTURE_PAGE_SIZE;
+export type PictureRow = Awaited<ReturnType<typeof selectPictureRows>>[number];
+
+export async function selectPictures(params: SelectPicturesParams): Promise<{
+  rows: PictureRow[];
+  hasMore: boolean;
+  nextCursor?: number;
+}> {
+  const rows = await selectPictureRows(params);
+
+  const hasMore = !!params.filter && rows.length > PICTURE_PAGE_SIZE;
   if (hasMore) rows.pop();
 
   return {
     rows,
     hasMore,
-    nextCursor: page ? rows[rows.length - 1]?.id : undefined,
+    nextCursor: params.filter ? rows[rows.length - 1]?.id : undefined,
   };
 }
 

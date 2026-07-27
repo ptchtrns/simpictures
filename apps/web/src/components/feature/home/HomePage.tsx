@@ -27,7 +27,7 @@ import {
   HomePageWhere2Fly,
   HomePageWhere2FlySkeleton,
 } from './HomePageWhere2Fly';
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 
 export const HomeTabsContext = createContext<{
   listOption: 'newest' | 'highlighted';
@@ -49,7 +49,7 @@ const HomePage = () => {
   const [ivaoEvents, setIvaoEvents] = useState<IvaoEvent[]>([]);
   const [vatsimEvents, setVatsimEvents] = useState<VatsimEvent[]>([]);
   const [posts, setPosts] = useState<PartialPost[]>([]);
-  const [highlighted, setHighlighted] = useState<pgFullPicture[] | null>(null);
+  const [highlighted, setHighlighted] = useState<PictureRow[] | null>(null);
 
   useEffect(() => {
     const fetchStuff = async () => {

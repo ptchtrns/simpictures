@@ -3,7 +3,7 @@
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { PictureEntry, usePictureList } from './PictureListProvider';
 import { useEffect } from 'react';
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 import { useQuery } from '@tanstack/react-query';
 
 async function fetchPicture(
@@ -14,7 +14,7 @@ async function fetchPicture(
   else searchParams.set('preview_uuid', key);
   const { data } = (await fetch(`/api/v1/pictures?${searchParams}`).then((r) =>
     r.json(),
-  )) as { data: pgFullPicture[] };
+  )) as { data: PictureRow[] };
   // Prev and next are applied later
   return { data: data[0] ?? null, prev: null, next: null };
 }

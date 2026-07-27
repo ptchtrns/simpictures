@@ -1,19 +1,22 @@
 'use client';
 
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 import { useMemo, useState } from 'react';
 
+/** A picture row plus UI-only local mutations that never come from the server. */
+export type PictureEntryData = PictureRow & { isCancelled?: boolean };
+
 export type PictureEntry = {
-  data: pgFullPicture;
-  prev: pgFullPicture | null;
-  next: pgFullPicture | null;
+  data: PictureEntryData;
+  prev: PictureEntryData | null;
+  next: PictureEntryData | null;
 };
 
 export type PictureById = Record<number | string, PictureEntry>;
 
-type PicturePatch = Partial<pgFullPicture>;
+type PicturePatch = Partial<PictureEntryData>;
 
-const pictureKey = (pic: pgFullPicture): number | string =>
+const pictureKey = (pic: PictureEntryData): number | string =>
   pic.isPublished ? pic.id : pic.previewUuid;
 
 /**
@@ -23,7 +26,7 @@ const pictureKey = (pic: pgFullPicture): number | string =>
  * The pictures themselves come from the list query — the server returns full
  * picture data for every page, so nothing is fetched here.
  */
-export function usePictureDetails(pictures: pgFullPicture[]) {
+export function usePictureDetails(pictures: PictureRow[]) {
   const [patches, setPatches] = useState<Record<number | string, PicturePatch>>(
     {},
   );
@@ -59,8 +62,8 @@ export function usePictureDetails(pictures: pgFullPicture[]) {
   // previous vote), so it runs inside the state updater rather than over a
   // possibly stale render.
   const patchPicture = (
-    find: (pic: pgFullPicture) => boolean,
-    update: (pic: pgFullPicture) => PicturePatch | null,
+    find: (pic: PictureEntryData) => boolean,
+    update: (pic: PictureEntryData) => PicturePatch | null,
   ) => {
     setPatches((prev) => {
       const pic = pictures.find(find);

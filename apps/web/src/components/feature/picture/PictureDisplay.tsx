@@ -29,8 +29,8 @@ export default function PictureDisplay({
 }: {
   image: string;
   alt: string;
-  aspectRatio: string;
-  previewHash: string;
+  aspectRatio: string | null;
+  previewHash: string | null;
   noRounded?: boolean;
   isProcessing?: boolean;
   cancelled?: boolean;
@@ -45,6 +45,7 @@ export default function PictureDisplay({
   className?: string;
 }) {
   const src = generatePictureUrl(storageVersion, image, size);
+  const cssAspectRatio = aspectRatio ?? undefined;
 
   const pictureDisplayRef = useRef<HTMLDivElement | null>(null);
 
@@ -67,7 +68,7 @@ export default function PictureDisplay({
           !noRounded && 'rounded-[11px]',
           className,
         )}
-        style={{ aspectRatio }}
+        style={{ aspectRatio: cssAspectRatio }}
       />
     );
   }
@@ -80,7 +81,7 @@ export default function PictureDisplay({
           !noRounded && 'rounded-[11px]',
           className,
         )}
-        style={{ aspectRatio }}
+        style={{ aspectRatio: cssAspectRatio }}
         ref={pictureDisplayRef}
       >
         <LoadingAnimationCircle size="lg" />
@@ -91,7 +92,7 @@ export default function PictureDisplay({
   return (
     <div
       className={cn('w-full relative', onClick && 'cursor-pointer', className)}
-      style={{ aspectRatio }}
+      style={{ aspectRatio: cssAspectRatio }}
       ref={pictureDisplayRef}
     >
       {showHeart && (

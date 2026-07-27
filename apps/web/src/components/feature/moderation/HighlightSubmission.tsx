@@ -1,6 +1,6 @@
 'use client';
 
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 import Link from 'next/link';
 import { getPictureTitle } from '@simpictures/shared';
 import BlockElement from '@/components/common/BlockElement';
@@ -25,7 +25,7 @@ const HighlightSubmission = ({
   data,
   totalStaff,
 }: {
-  data: pgFullPicture;
+  data: PictureRow;
   totalStaff: number;
 }) => {
   const { user } = useContext(AuthContext);

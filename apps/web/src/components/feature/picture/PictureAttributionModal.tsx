@@ -1,4 +1,4 @@
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 import { Button } from '@/components/common/Button';
 import Modal from '@/components/common/Modal';
 import { Dispatch, SetStateAction } from 'react';
@@ -16,7 +16,7 @@ const PictureAttributionModal = ({
 }: {
   isOpen: boolean;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
-  data: pgFullPicture;
+  data: PictureRow;
 }) => {
   return (
     <Modal

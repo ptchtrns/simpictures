@@ -7,7 +7,7 @@ import {
 import { ApiResponse } from '@/types/response';
 import { useContext, useState, useRef, useEffect } from 'react';
 import { AuthContext } from '../auth/AuthWrapper';
-import { pgComment } from '@/types/data/pgComment';
+import type { CommentRow } from '@/db/queries/comments';
 
 export type LikedUser = {
   id: number;
@@ -37,7 +37,7 @@ const toggleCommentLike = async (
 };
 
 export const useCommentLikes = (
-  comment: pgComment,
+  comment: CommentRow,
   initialLikeCount: number,
   initialIsLiked: boolean,
   modalOpened: boolean,

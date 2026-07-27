@@ -6,6 +6,7 @@ import { PartialPost } from '@/types/data/blog';
 import { useEffect, useState } from 'react';
 import SkeletonElement from '@/components/common/SkeletonElement';
 import { LabelDiv } from '@/components/common/Label';
+import { cn } from '@/lib/utils/cn';
 
 const BlogPost = () => {
   const [articles, setArticles] = useState<PartialPost[]>([]);
@@ -51,8 +52,9 @@ const BlogPost = () => {
           <div>
             <Link href={'/blog/' + articles[0].slug}>
               <div
-                className="mt-10 relative rounded-xl overflow-hidden max-h-[55vh] mx-auto"
-                style={{ aspectRatio: '1.91/1' }}
+                className={cn(
+                  'aspect-[1.91/1] mt-10 relative rounded-xl overflow-hidden max-h-[55vh] mx-auto',
+                )}
               >
                 <Image
                   src={articles[0].imageUrl}
@@ -88,8 +90,9 @@ const BlogPost = () => {
                       className="flex flex-col"
                     >
                       <div
-                        className="relative rounded-xl overflow-hidden shrink-0"
-                        style={{ aspectRatio: '1.91/1' }}
+                        className={cn(
+                          'aspect-[1.91/1] relative rounded-xl overflow-hidden shrink-0',
+                        )}
                       >
                         <Image
                           src={article.imageUrl}

@@ -5,7 +5,6 @@ import sendNotification from '@/services/notification.service';
 import { generatePfpUrl, generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
-import type { pgComment } from '@/types/data/pgComment';
 import type SessionUser from '@/types/SessionUser';
 import { selectPictureById } from '@/db/queries/pictures';
 import {
@@ -52,7 +51,7 @@ export async function editComment(
     metadata: { pictureId },
   });
 
-  return ok(newComment as pgComment);
+  return ok(newComment);
 }
 
 export async function createComment(

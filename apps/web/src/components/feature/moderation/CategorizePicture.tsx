@@ -23,7 +23,7 @@ import {
 } from '@simpictures/shared';
 import { getSubcategoryOptions } from '@/lib/utils/pictureCategoryFields';
 import { ApiResponse } from '@/types/response';
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
 import { Button } from '@/components/common/Button';
 import FormMessage from '@/components/common/FormMessage';
@@ -97,7 +97,7 @@ export default function CategorizePictureCard({
   data,
 }: {
   id: number;
-  data: pgFullPicture;
+  data: PictureRow;
 }) {
   const router = useRouter();
   const {

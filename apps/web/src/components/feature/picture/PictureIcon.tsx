@@ -5,12 +5,12 @@ import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMedal } from '@fortawesome/free-solid-svg-icons';
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureEntryData } from './usePictureDetails';
 import { getPictureTitle } from '@simpictures/shared';
 
-const PictureIcon = ({ data }: { data: pgFullPicture }) => {
+const PictureIcon = ({ data }: { data: PictureEntryData }) => {
   const previewHash = data.previewHash;
-  const dataURL = blurHashToDataURL(previewHash) || '';
+  const dataURL = blurHashToDataURL(previewHash ?? undefined) || '';
 
   return (
     <Link

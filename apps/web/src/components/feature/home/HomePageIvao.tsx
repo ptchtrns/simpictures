@@ -7,6 +7,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import Image from 'next/image';
 import { displayDate } from '@/lib/utils/displayDate';
+import { cn } from '@/lib/utils/cn';
 import Modal from '@/components/common/Modal';
 import { IvaoEvent } from '@/types/data/ivaoEvent';
 import Markdown from 'react-markdown';
@@ -161,8 +162,9 @@ export const HomePageIvao = ({ data }: { data: IvaoEvent[] }) => {
           {chosenEvent && (
             <div className="pt-10">
               <div
-                className="rounded-xl w-full mb-2 relative overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500"
-                style={{ aspectRatio: '16/9' }}
+                className={cn(
+                  'aspect-[16/9] rounded-xl w-full mb-2 relative overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500',
+                )}
               >
                 <Image
                   src={chosenEvent.imageUrl}

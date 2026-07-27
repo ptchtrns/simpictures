@@ -24,7 +24,7 @@ import Textarea from '@/components/common/Textarea';
 import Input from '@/components/common/Input';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import { Button } from '@/components/common/Button';
-import { pgUser } from '@/types/data/pgUser';
+import type { MemberRow } from '@/db/queries/users';
 import Modal from '@/components/common/Modal';
 import BlockElement from '@/components/common/BlockElement';
 import { generateBannerUrl, generatePfpUrl } from '@simpictures/shared';
@@ -51,7 +51,7 @@ const normalize = (str: string) =>
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
     .trim();
 
-export default function ProfileForm({ userObject }: { userObject: pgUser }) {
+export default function ProfileForm({ userObject }: { userObject: MemberRow }) {
   const {
     register,
     handleSubmit,

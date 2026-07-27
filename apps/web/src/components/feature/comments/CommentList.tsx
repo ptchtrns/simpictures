@@ -3,9 +3,11 @@ import { faAngleDown } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
 import CommentSkeleton from './CommentSkeleton';
 import CommentDisplay from './Comment';
-import { pgComment } from '@/types/data/pgComment';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import type { CommentRow } from '@/db/queries/comments';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/lib/utils/cn';
+import { useContext, useEffect } from 'react';
+import { CommentContext } from './CommentProvider';
 
 const fetchComments = async ({
   pageParam,
@@ -36,6 +38,9 @@ export default function CommentList({
   isVisible: boolean;
   className?: string;
 }) {
+  const queryClient = useQueryClient();
+  const { addedReply, setAddedReply } = useContext(CommentContext);
+
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useInfiniteQuery({
       queryKey: ['comments', pictureId, commentId],
@@ -47,11 +52,24 @@ export default function CommentList({
       enabled: isVisible,
     });
 
+  useEffect(() => {
+    if (
+      commentId !== undefined &&
+      (addedReply?.originalReplyTo === commentId ||
+        addedReply?.replyTo === commentId)
+    ) {
+      queryClient.invalidateQueries({
+        queryKey: ['comments', pictureId, commentId],
+      });
+      setAddedReply(null);
+    }
+  }, [addedReply, commentId, pictureId, queryClient, setAddedReply]);
+
   const allComments = data?.pages.flatMap((page) => page.data) || [];
 
   return (
     <ul className={cn('flex flex-col gap-4 list-none', className)}>
-      {allComments.map((dataPiece: pgComment, index) => (
+      {allComments.map((dataPiece: CommentRow, index) => (
         <li key={dataPiece.id + '-' + index} className="list-none">
           <CommentDisplay comment={dataPiece} />
           {!dataPiece.isReply && (

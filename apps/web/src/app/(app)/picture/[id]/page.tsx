@@ -3,7 +3,7 @@ import {
   getRatioInfo,
   RatioString,
 } from '@simpictures/shared';
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 import { fetchPictures } from '@/services/pictures/getPictures.service';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { notFound } from 'next/navigation';
@@ -20,7 +20,7 @@ export async function generateMetadata({
       title: `Picture not found`,
     };
   }
-  const picture: pgFullPicture = (await fetchPictures({ ids: [idNumber] }))
+  const picture: PictureRow = (await fetchPictures({ ids: [idNumber] }))
     .rows[0];
   if (!picture || picture.isPublished === false)
     return {

@@ -17,8 +17,8 @@ const PictureFullscreen = ({
   setFullscreen: Dispatch<SetStateAction<boolean>>;
   image: string;
   alt: string;
-  aspectRatio: string;
-  previewHash: string;
+  aspectRatio: string | null;
+  previewHash: string | null;
   storageVersion: 1 | 2;
   noRounded?: boolean;
   isProcessing?: boolean;

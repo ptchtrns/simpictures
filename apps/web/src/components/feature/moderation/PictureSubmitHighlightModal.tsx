@@ -1,4 +1,4 @@
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 import { Button } from '@/components/common/Button';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import Modal from '@/components/common/Modal';
@@ -23,7 +23,7 @@ const PictureSubmitHighlightModal = ({
 }: {
   isOpen: boolean;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
-  data: pgFullPicture;
+  data: PictureRow;
   vote?: 'for' | 'against';
   title?: string;
   description?: string;

@@ -20,7 +20,7 @@ import {
   StyledDropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { pgComment } from '@/types/data/pgComment';
+import type { CommentRow } from '@/db/queries/comments';
 import { displayDate } from '@/lib/utils/displayDate';
 import ReadMore from '@/components/common/ReadMore';
 import useClickOutside from '@/lib/hooks/useClickOutside';
@@ -31,11 +31,11 @@ import { useCommentLikes } from './useCommentLikes';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import CommentLikesModal from './CommentLikesModal';
 
-export default function CommentDisplay({ comment }: { comment: pgComment }) {
+export default function CommentDisplay({ comment }: { comment: CommentRow }) {
   const { user } = useContext(AuthContext);
 
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
-  const [commentObject, setCommentObject] = useState<pgComment>(comment);
+  const [commentObject, setCommentObject] = useState<CommentRow>(comment);
   const [likesModal, setLikesModal] = useState<boolean>(false);
 
   const menuButtonRef = useRef(null);

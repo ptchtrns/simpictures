@@ -1,4 +1,4 @@
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 import { Button } from '@/components/common/Button';
 import BlockElement from '@/components/common/BlockElement';
 import Modal from '@/components/common/Modal';
@@ -13,7 +13,7 @@ const PictureScreenerInfoModal = ({
 }: {
   isOpen: boolean;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
-  data: pgFullPicture;
+  data: PictureRow;
 }) => {
   return (
     <Modal

@@ -1,8 +1,7 @@
 import 'server-only';
 
 import { USER_ROLE } from '@simpictures/shared';
-import { pgUser } from '@/types/data/pgUser';
-import { selectMember } from '@/db/queries/users';
+import { selectMember, type MemberRow } from '@/db/queries/users';
 
 export async function getUserData({
   id,
@@ -10,7 +9,7 @@ export async function getUserData({
 }: {
   id?: number;
   username?: string;
-}): Promise<pgUser | null> {
+}): Promise<MemberRow | null> {
   try {
     const user = await selectMember({
       id: id ?? null,

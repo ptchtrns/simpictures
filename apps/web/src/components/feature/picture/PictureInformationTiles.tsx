@@ -3,12 +3,12 @@ import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 
 import BlockElement from '@/components/common/BlockElement';
 import convertZuluToFullTime from '@/lib/utils/convertMinutesToReadableTime';
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 
 export default function PictureInformationTiles({
   data,
 }: {
-  data: pgFullPicture;
+  data: PictureRow;
 }) {
   const hasAircraftTile = Boolean(
     data.aircraftName || data.aircraftRegistration || data.aircraftCode,

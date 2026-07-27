@@ -31,7 +31,7 @@ import {
 } from '@/components/common/Dropdown';
 
 import { getPictureTitle, getPictureTitleTemplate } from '@simpictures/shared';
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureEntryData } from './usePictureDetails';
 import { displayDate } from '@/lib/utils/displayDate';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import ReadMore from '@/components/common/ReadMore';
@@ -61,7 +61,7 @@ export default function PictureCard({
   data,
   disableBlockElementStyles = false,
 }: {
-  data: pgFullPicture;
+  data: PictureEntryData;
   disableBlockElementStyles?: boolean;
 }) {
   const { user } = useContext(AuthContext);
@@ -469,7 +469,7 @@ export default function PictureCard({
                             {...generatePfpWithPreview(
                               data.moderatorPfp ?? '',
                               data.moderatorPfpPreviewHash,
-                              data.moderatorPfpStorageVersion,
+                              data.moderatorPfpStorageVersion ?? 1,
                               'small',
                             )}
                             fill

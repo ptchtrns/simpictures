@@ -3,8 +3,6 @@ import 'server-only';
 import { and, between, eq, ilike, isNull, not, or, sql } from 'drizzle-orm';
 import { USER_ROLE, type UserRole } from '@simpictures/shared';
 
-import type { pgUser } from '@/types/data/pgUser';
-
 import { db } from '../index';
 import { airports, pictures, userRoles, users } from '../schema';
 
@@ -220,14 +218,14 @@ export async function updateUserBannerIngested(
     .where(eq(users.id, id));
 }
 
-export async function selectMember({
+function selectMemberRows({
   id,
   username,
 }: {
   id?: number | null;
   username?: string | null;
-}): Promise<pgUser | null> {
-  const result = await db
+}) {
+  return db
     .select({
       id: users.id,
       createdAt: users.createdAt,
@@ -235,7 +233,7 @@ export async function selectMember({
       roles: rolesOf,
       banner: users.banner,
       bannerPreviewHash: users.bannerPreviewHash,
-      bannerStorageVersion: users.bannerStorageVersion,
+      bannerStorageVersion: sql<1 | 2>`${users.bannerStorageVersion}`,
       quickBio: users.quickBio,
       bio: users.bio,
       homeAirportId: users.homeAirportId,
@@ -243,7 +241,7 @@ export async function selectMember({
       homeAirportName: airports.name,
       pfp: users.pfp,
       pfpPreviewHash: users.pfpPreviewHash,
-      pfpStorageVersion: users.pfpStorageVersion,
+      pfpStorageVersion: sql<1 | 2>`${users.pfpStorageVersion}`,
     })
     .from(users)
     .leftJoin(airports, eq(users.homeAirportId, airports.id))
@@ -254,7 +252,16 @@ export async function selectMember({
       ),
     )
     .limit(1);
-  return (result[0] as unknown as pgUser) ?? null;
+}
+
+export type MemberRow = Awaited<ReturnType<typeof selectMemberRows>>[number];
+
+export async function selectMember(args: {
+  id?: number | null;
+  username?: string | null;
+}): Promise<MemberRow | null> {
+  const result = await selectMemberRows(args);
+  return result[0] ?? null;
 }
 
 export async function searchMembers(q: string, limit: number) {

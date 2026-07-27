@@ -156,7 +156,8 @@ export async function GET(req: NextRequest) {
       cursor: result!.cursor,
       more: result!.more,
     } satisfies ApiResponse);
-  } catch {
+  } catch (e) {
+    console.log(e);
     return NextResponse.json(
       { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },

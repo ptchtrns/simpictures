@@ -1,6 +1,6 @@
 'use client';
 
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 import { useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import {
   createContext,
@@ -18,6 +18,7 @@ import {
   usePictureDetails,
   type PictureEntry,
   type PictureById,
+  type PictureEntryData,
 } from './usePictureDetails';
 
 export type { PictureEntry, PictureById };
@@ -26,7 +27,7 @@ export type ListStyle = 'list' | 'masonry' | 'highlightVote';
 
 type PictureListContextType = {
   pictureById: PictureById;
-  pictures: pgFullPicture[];
+  pictures: PictureEntryData[];
   fetchNextPage: () => void;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
@@ -50,7 +51,7 @@ type PictureListContextType = {
 };
 
 type PictureListResponse = {
-  data: pgFullPicture[];
+  data: PictureRow[];
   cursor: string | null;
 };
 

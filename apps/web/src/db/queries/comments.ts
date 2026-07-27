@@ -1,11 +1,11 @@
 import 'server-only';
 
-import { and, desc, eq, sql } from 'drizzle-orm';
-
-import type { pgComment } from '@/types/data/pgComment';
+import { alias } from 'drizzle-orm/pg-core';
+import { and, asc, desc, eq, gt, lt, or, sql } from 'drizzle-orm';
+import { USER_ROLE } from '@simpictures/shared';
 
 import { db } from '../index';
-import { commentLikes, comments, users } from '../schema';
+import { commentLikes, comments, userRoles, users } from '../schema';
 
 export async function selectCommentOwnership(
   userId: number,
@@ -23,7 +23,7 @@ export async function updateCommentContent(
   id: number,
   content: string,
   updatedAt: string,
-): Promise<pgComment | null> {
+) {
   const [updated] = await db
     .update(comments)
     .set({ content, updatedAt })
@@ -52,7 +52,7 @@ export async function updateCommentContent(
     userUsername: usr?.username ?? '',
     userPfp: usr?.pfp ?? null,
     likeCount: 0,
-  } as unknown as pgComment;
+  };
 }
 
 export async function selectCommentCountToday(
@@ -81,43 +81,73 @@ export async function selectCommentExists(id: number): Promise<boolean> {
   return result.length > 0;
 }
 
+/*
+ * A reply's `originalReplyTo` always already holds the flattened root of its
+ * own thread, so replying to any existing comment only needs one lookup: use
+ * the parent's originalReplyTo if it has one (parent is itself a reply), else
+ * the parent's own id (parent is top-level).
+ */
 export async function insertCommentWithOriginalReplyTo(
   userId: number,
   pictureId: number,
   replyId: number | null,
   content: string,
-): Promise<pgComment | null> {
-  const result = await db.execute(sql`
-    WITH RECURSIVE find_original AS (
-      SELECT id, reply_to FROM comments WHERE id = ${replyId}
-      UNION ALL
-      SELECT c.id, c.reply_to FROM comments c
-      JOIN find_original fo ON c.id = fo.reply_to
-      WHERE fo.reply_to IS NOT NULL
-    ),
-    inserted_comment AS (
-      INSERT INTO comments (user_id, picture_id, reply_to, original_reply_to, content, updated_at, is_deleted, is_reply)
-      VALUES (
-        ${userId}, ${pictureId}, ${replyId},
-        CASE WHEN ${replyId}::bigint IS NULL THEN NULL
-             ELSE (SELECT id FROM find_original WHERE reply_to IS NULL LIMIT 1)
-        END,
-        ${content}, NULL, FALSE,
-        CASE WHEN ${replyId}::bigint IS NULL THEN FALSE ELSE TRUE END
-      )
-      RETURNING id, created_at, user_id, reply_to, original_reply_to, content, updated_at, is_deleted
-    )
-    SELECT
-      ic.id, ic.created_at AS "createdAt",
-      usr.username AS "userUsername",
-      usr.pfp AS "userPfp",
-      ic.reply_to AS "replyTo", ic.original_reply_to AS "originalReplyTo", ic.content, ic.updated_at AS "updatedAt", ic.is_deleted AS "isDeleted",
-      0 AS "likeCount"
-    FROM inserted_comment ic
-    JOIN users usr ON ic.user_id = usr.id
-  `);
-  return (result.rows[0] as unknown as pgComment) ?? null;
+) {
+  let originalReplyTo: number | null = null;
+
+  if (replyId !== null) {
+    const [parent] = await db
+      .select({
+        id: comments.id,
+        originalReplyTo: comments.originalReplyTo,
+      })
+      .from(comments)
+      .where(eq(comments.id, replyId))
+      .limit(1);
+    originalReplyTo = parent?.originalReplyTo ?? parent?.id ?? null;
+  }
+
+  const [inserted] = await db
+    .insert(comments)
+    .values({
+      userId,
+      pictureId,
+      replyTo: replyId,
+      originalReplyTo,
+      content,
+      updatedAt: null,
+      isDeleted: false,
+      isReply: replyId !== null,
+    })
+    .returning({
+      id: comments.id,
+      createdAt: comments.createdAt,
+      replyTo: comments.replyTo,
+      originalReplyTo: comments.originalReplyTo,
+      content: comments.content,
+      updatedAt: comments.updatedAt,
+      isDeleted: comments.isDeleted,
+    });
+
+  if (!inserted) return null;
+
+  const [usr] = await db
+    .select({ username: users.username, pfp: users.pfp })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  return {
+    ...inserted,
+    userUsername: usr?.username ?? '',
+    userPfp: usr?.pfp ?? null,
+    likeCount: 0,
+  };
 }
+
+export type InsertedComment = NonNullable<
+  Awaited<ReturnType<typeof insertCommentWithOriginalReplyTo>>
+>;
 
 export async function selectCommentUserId(
   commentId: number,
@@ -231,126 +261,209 @@ export async function selectCommentLikedUsers(commentId: number) {
     .orderBy(desc(commentLikes.createdAt));
 }
 
+/*
+ * One row per top-level comment or per reply (depending on commentId),
+ * including the earliest reply preview via a LATERAL join so the UI can show
+ * a peek of the first reply without a second round trip.
+ */
+function selectCommentRows(
+  pictureId: number,
+  limit: number,
+  userId: number | null,
+  cursor: number | null,
+  commentId: number | null,
+) {
+  const commentUser = alias(users, 'comment_user');
+  const replyComment = alias(comments, 'reply_comment');
+  const replyUser = alias(users, 'reply_user');
+
+  const likeCountsSq = db
+    .select({
+      commentId: commentLikes.commentId,
+      likeCount: sql<number>`COUNT(*)`.as('like_count'),
+    })
+    .from(commentLikes)
+    .groupBy(commentLikes.commentId)
+    .as('like_counts');
+
+  const replyCountsSq = db
+    .select({
+      originalReplyTo: comments.originalReplyTo,
+      replyCount: sql<number>`COUNT(*)`.as('reply_count'),
+    })
+    .from(comments)
+    .groupBy(comments.originalReplyTo)
+    .as('reply_counts');
+
+  const replyLikeCountsSq = db
+    .select({
+      commentId: commentLikes.commentId,
+      likeCount: sql<number>`COUNT(*)`.as('reply_like_count'),
+    })
+    .from(commentLikes)
+    .groupBy(commentLikes.commentId)
+    .as('reply_like_counts');
+
+  const replyPreviewSq = db
+    .select({
+      id: replyComment.id,
+      createdAt: replyComment.createdAt,
+      updatedAt: replyComment.updatedAt,
+      content: replyComment.content,
+      isDeleted: replyComment.isDeleted,
+      originalReplyTo: replyComment.originalReplyTo,
+      likeCount: sql<number>`COALESCE(${replyLikeCountsSq.likeCount}, 0)`.as(
+        'reply_preview_like_count',
+      ),
+      isLiked: sql<boolean>`EXISTS (
+        SELECT 1 FROM ${commentLikes}
+        WHERE ${commentLikes.commentId} = ${replyComment.id}
+          AND ${commentLikes.userId} = ${userId}
+      )`.as('reply_preview_is_liked'),
+      userId: sql<number>`${replyUser.id}`.as('reply_preview_user_id'),
+      userUsername: replyUser.username,
+      userPfp: replyUser.pfp,
+      userPfpPreviewHash: replyUser.pfpPreviewHash,
+      userBanned: sql<boolean>`EXISTS (
+        SELECT 1 FROM ${userRoles}
+        WHERE ${userRoles.userId} = ${replyUser.id}
+          AND ${userRoles.role} = ${USER_ROLE.BANNED}
+      )`.as('reply_preview_user_banned'),
+    })
+    .from(replyComment)
+    .leftJoin(replyUser, eq(replyComment.userId, replyUser.id))
+    .leftJoin(
+      replyLikeCountsSq,
+      eq(replyComment.id, replyLikeCountsSq.commentId),
+    )
+    .where(eq(replyComment.originalReplyTo, comments.id))
+    .orderBy(asc(replyComment.id))
+    .limit(1)
+    .as('reply_preview');
+
+  const scopeClause = or(
+    commentId === null ? eq(comments.isReply, false) : sql`false`,
+    commentId !== null ? eq(comments.originalReplyTo, commentId) : sql`false`,
+  );
+
+  const cursorClause =
+    cursor === null
+      ? undefined
+      : or(
+          commentId === null ? lt(comments.id, cursor) : sql`false`,
+          gt(comments.id, cursor),
+        );
+
+  return db
+    .select({
+      id: comments.id,
+      createdAt: comments.createdAt,
+      updatedAt: comments.updatedAt,
+      userId: commentUser.id,
+      userUsername: commentUser.username,
+      userPfp: commentUser.pfp,
+      userPfpPreviewHash: commentUser.pfpPreviewHash,
+      userPfpStorageVersion: sql<1 | 2>`${commentUser.pfpStorageVersion}`,
+      userBanned: sql<boolean>`EXISTS (
+        SELECT 1 FROM ${userRoles}
+        WHERE ${userRoles.userId} = ${commentUser.id}
+          AND ${userRoles.role} = ${USER_ROLE.BANNED}
+      )`,
+      isReply: comments.isReply,
+      content: comments.content,
+      isDeleted: comments.isDeleted,
+      likeCount: sql<number>`COALESCE(${likeCountsSq.likeCount}, 0)`,
+      replyCount: sql<number>`COALESCE(${replyCountsSq.replyCount}, 0)`,
+      isLiked: sql<boolean>`EXISTS (
+        SELECT 1 FROM ${commentLikes}
+        WHERE ${commentLikes.commentId} = ${comments.id}
+          AND ${commentLikes.userId} = ${userId}
+      )`,
+      replyId: replyPreviewSq.id,
+      replyCreatedAt: replyPreviewSq.createdAt,
+      replyUpdatedAt: replyPreviewSq.updatedAt,
+      replyContent: replyPreviewSq.content,
+      replyIsDeleted: replyPreviewSq.isDeleted,
+      replyOriginalReplyTo: replyPreviewSq.originalReplyTo,
+      replyLikeCount: replyPreviewSq.likeCount,
+      replyIsLiked: replyPreviewSq.isLiked,
+      replyUserId: replyPreviewSq.userId,
+      replyUserUsername: replyPreviewSq.userUsername,
+      replyUserPfp: replyPreviewSq.userPfp,
+      replyUserPfpPreviewHash: replyPreviewSq.userPfpPreviewHash,
+      replyUserBanned: replyPreviewSq.userBanned,
+    })
+    .from(comments)
+    .leftJoin(commentUser, eq(comments.userId, commentUser.id))
+    .leftJoin(likeCountsSq, eq(comments.id, likeCountsSq.commentId))
+    .leftJoin(
+      replyCountsSq,
+      eq(comments.originalReplyTo, replyCountsSq.originalReplyTo),
+    )
+    .leftJoinLateral(replyPreviewSq, eq(comments.isReply, false))
+    .where(and(eq(comments.pictureId, pictureId), scopeClause, cursorClause))
+    .orderBy(
+      desc(comments.isDeleted),
+      commentId === null ? desc(comments.id) : asc(comments.id),
+    )
+    .limit(limit);
+}
+
+type RawCommentRow = Awaited<ReturnType<typeof selectCommentRows>>[number];
+
+function toCommentRow(row: RawCommentRow) {
+  return {
+    id: row.id,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    userId: row.userId,
+    userUsername: row.userUsername,
+    userPfp: row.userPfp,
+    userPfpPreviewHash: row.userPfpPreviewHash,
+    userPfpStorageVersion: row.userPfpStorageVersion,
+    userBanned: row.userBanned,
+    isReply: row.isReply,
+    content: row.content,
+    isDeleted: row.isDeleted,
+    likeCount: row.likeCount,
+    replyCount: row.replyCount,
+    isLiked: row.isLiked,
+    reply:
+      row.replyId == null
+        ? undefined
+        : {
+            id: row.replyId,
+            createdAt: row.replyCreatedAt,
+            updatedAt: row.replyUpdatedAt,
+            content: row.replyContent,
+            isDeleted: row.replyIsDeleted,
+            originalReplyTo: row.replyOriginalReplyTo,
+            likeCount: row.replyLikeCount,
+            isLiked: row.replyIsLiked,
+            userId: row.replyUserId,
+            userUsername: row.replyUserUsername,
+            userPfp: row.replyUserPfp,
+            userPfpPreviewHash: row.replyUserPfpPreviewHash,
+            userBanned: row.replyUserBanned,
+          },
+  };
+}
+
+export type CommentRow = ReturnType<typeof toCommentRow>;
+
 export async function selectComments(
   pictureId: number,
   limit: number,
   userId: number | null,
   cursor: number | null,
   commentId: number | null,
-): Promise<pgComment[]> {
-  const result = await db.execute(sql`
-    SELECT
-      comment.id AS id,
-      comment.created_at AS "createdAt",
-      comment.updated_at AS "updatedAt",
-
-      usr.username AS "userUsername",
-      usr.id AS "userId",
-      usr.pfp AS "userPfp",
-      usr.pfp_preview_hash AS "userPfpPreviewHash",
-      usr.pfp_storage_version AS "userPfpStorageVersion",
-      EXISTS (
-        SELECT 1
-        FROM user_roles
-        WHERE user_roles.user_id = usr.id
-          AND user_roles.role = 'banned'
-      ) AS "userBanned",
-
-      comment.is_reply AS "isReply",
-      comment.content AS content,
-      comment.is_deleted AS "isDeleted",
-
-      COALESCE(like_counts.like_count, 0) AS "likeCount",
-      COALESCE(reply_counts.reply_count, 0) AS "replyCount",
-
-      EXISTS (
-        SELECT 1
-        FROM comment_likes
-        WHERE comment_likes.comment_id = comment.id
-          AND comment_likes.user_id = ${userId}
-      ) AS "isLiked",
-
-      reply.reply AS reply
-
-    FROM comments AS comment
-
-    LEFT JOIN users usr ON comment.user_id = usr.id
-
-    LEFT JOIN (
-      SELECT comment_id, COUNT(*) AS like_count
-      FROM comment_likes
-      GROUP BY comment_id
-    ) AS like_counts
-    ON comment.id = like_counts.comment_id
-
-    LEFT JOIN (
-      SELECT original_reply_to, COUNT(*) AS reply_count
-      FROM comments
-      GROUP BY original_reply_to
-    ) AS reply_counts
-    ON comment.id = reply_counts.original_reply_to
-
-    LEFT JOIN LATERAL (
-      SELECT json_build_object(
-        'id', r.id,
-        'createdAt', r.created_at,
-        'updatedAt', r.updated_at,
-        'content', r.content,
-        'isDeleted', r.is_deleted,
-        'originalReplyTo', r.original_reply_to,
-        'likeCount', COALESCE(rl.like_count, 0),
-        'isLiked', EXISTS (
-          SELECT 1
-          FROM comment_likes cl
-          WHERE cl.comment_id = r.id
-            AND cl.user_id = ${userId}
-        ),
-        'userId', ru.id,
-        'userUsername', ru.username,
-        'userPfp', ru.pfp,
-        'userPfpPreviewHash', ru.pfp_preview_hash,
-        'userBanned', EXISTS (
-          SELECT 1
-          FROM user_roles
-          WHERE user_roles.user_id = ru.id
-            AND user_roles.role = 'banned'
-        )
-      ) AS reply
-      FROM (
-        SELECT *
-        FROM comments
-        WHERE original_reply_to = comment.id
-        ORDER BY id ASC
-        LIMIT 1
-      ) r
-      LEFT JOIN users ru ON r.user_id = ru.id
-      LEFT JOIN (
-        SELECT comment_id, COUNT(*) AS like_count
-        FROM comment_likes
-        GROUP BY comment_id
-      ) rl ON r.id = rl.comment_id
-    ) reply ON comment.is_reply = false
-
-    WHERE
-      comment.picture_id = ${pictureId}
-      AND (
-        (${commentId}::bigint IS NULL AND comment.is_reply = false)
-        OR (comment.original_reply_to = ${commentId})
-      )
-      AND (${cursor}::bigint IS NULL OR ((${commentId}::bigint IS NULL AND comment.id < ${cursor}) OR comment.id > ${cursor}))
-
-    ORDER BY
-      comment.is_deleted DESC,
-      CASE
-        WHEN ${commentId}::bigint IS NULL THEN comment.id
-        ELSE NULL
-      END DESC,
-      CASE
-        WHEN ${commentId}::bigint IS NOT NULL THEN comment.id
-        ELSE NULL
-      END ASC
-
-    LIMIT ${limit};
-  `);
-  return result.rows as unknown as pgComment[];
+): Promise<CommentRow[]> {
+  const rows = await selectCommentRows(
+    pictureId,
+    limit,
+    userId,
+    cursor,
+    commentId,
+  );
+  return rows.map(toCommentRow);
 }

@@ -7,6 +7,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import Image from 'next/image';
 import { displayDate } from '@/lib/utils/displayDate';
+import { cn } from '@/lib/utils/cn';
 import Modal from '../../common/Modal';
 import { VatsimEvent } from '@/types/data/vatsimEvent';
 import Markdown from 'react-markdown';
@@ -163,8 +164,9 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
           {chosenEvent && (
             <div className="pt-10">
               <div
-                className="rounded-xl w-full mb-2 relative overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500"
-                style={{ aspectRatio: '16/9' }}
+                className={cn(
+                  'aspect-[16/9] rounded-xl w-full mb-2 relative overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500',
+                )}
               >
                 <Image
                   src={chosenEvent.banner}

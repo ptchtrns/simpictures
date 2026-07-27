@@ -30,7 +30,7 @@ const FindLayout = ({ children }: { children: ReactNode }) => {
 
   return (
     <>
-      <div className="md:hidden">
+      <div className="md:hidden flex flex-col gap-4">
         <Suspense>
           <SearchBar
             onTop={false}
@@ -40,8 +40,8 @@ const FindLayout = ({ children }: { children: ReactNode }) => {
           />
         </Suspense>
       </div>
-      <div>
-        <Tabs>
+      <div className="flex flex-col gap-4">
+        <Tabs className="h-8.5">
           <Tab
             href={`/find/members?${searchParams.toString()}`}
             active={pathname.startsWith('/find/members')}

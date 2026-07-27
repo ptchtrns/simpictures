@@ -1,4 +1,4 @@
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 import { Button } from '@/components/common/Button';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import Modal from '@/components/common/Modal';
@@ -16,7 +16,7 @@ const PictureHighlightDecisionModal = ({
 }: {
   isOpen: boolean;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
-  data: pgFullPicture;
+  data: PictureRow;
   decision: 'highlighted' | 'declined';
   onSuccess?: () => void;
 }) => {

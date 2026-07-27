@@ -6,7 +6,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
 import PictureDisplay from '../picture/PictureDisplay';
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import Image from 'next/image';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
@@ -17,7 +17,7 @@ import SkeletonElement from '@/components/common/SkeletonElement';
 import { usePictureList } from '../picture/PictureListProvider';
 import { getPictureTitle } from '@simpictures/shared';
 
-export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
+export const HighlightedSlider = ({ data }: { data: PictureRow[] }) => {
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const highlightedPictureLinkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const sliderRef = useRef<HTMLDivElement | null>(null);
@@ -180,7 +180,7 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
             id="highlighted-slider"
             className="overflow-y-hidden overflow-x-hidden flex items-start transition-all duration-300 gap-2 snap-x"
           >
-            {data.map((highlightedPicture: pgFullPicture, index: number) => {
+            {data.map((highlightedPicture: PictureRow, index: number) => {
               const fullHighlightedPicture = data[index];
               return (
                 <div
@@ -195,7 +195,7 @@ export const HighlightedSlider = ({ data }: { data: pgFullPicture[] }) => {
                       ref={(el) => {
                         highlightedPictureLinkRefs.current[index] = el;
                       }}
-                      className="aspect-video"
+                      className="block aspect-video"
                       onClick={() => {
                         setFilter((prev) => ({
                           ...prev,

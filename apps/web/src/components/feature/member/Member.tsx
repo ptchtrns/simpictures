@@ -20,7 +20,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { pgUser } from '@/types/data/pgUser';
+import type { MemberRow } from '@/db/queries/users';
 import ShareLinkComponent from '@/components/common/ShareLinkComponent';
 import MemberTabs from './MemberTabs';
 import Link from 'next/link';
@@ -58,7 +58,7 @@ const Member = ({
   userObject,
   sameUserMode,
 }: {
-  userObject: pgUser;
+  userObject: MemberRow;
   sameUserMode: boolean;
 }) => {
   const [shareModal, setShareModal] = useState(false);
@@ -97,7 +97,7 @@ const Member = ({
         <div className="relative z-0">
           <div className="relative">
             <div
-              className={`w-full aspect-[2.5/1] bg-cover bg-center relative rounded-[11px] overflow-hidden`}
+              className={`w-full aspect-2.5/1 bg-cover bg-center relative rounded-[11px] overflow-hidden`}
               style={
                 isHexColor(userObject.banner)
                   ? { backgroundColor: userObject.banner }

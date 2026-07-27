@@ -56,7 +56,7 @@ import PictureFullscreen from '../picture/PictureFullscreen';
 import BlockElement from '@/components/common/BlockElement';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import FormGroup from '@/components/common/FormGroup';
-import { pgFullPicture } from '@/types/data/pgPicture';
+import type { PictureRow } from '@/db/queries/pictures';
 import PictureAttributionModal from '../picture/PictureAttributionModal';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -102,7 +102,7 @@ export default function SubmissionPictureCard({
   data,
 }: {
   id: number;
-  data: pgFullPicture;
+  data: PictureRow;
 }) {
   const { user } = useContext(AuthContext);
   const isAdmin = sessionUserIsAdmin(user);
@@ -277,7 +277,7 @@ export default function SubmissionPictureCard({
               label: data.aircraftName,
             }
           : null,
-      aircraftReg: data.aircraftRegistration,
+      aircraftReg: data.aircraftRegistration ?? '',
       subcategory: data.subcategory
         ? {
             value: data.subcategory,
@@ -321,7 +321,7 @@ export default function SubmissionPictureCard({
             label: data.airlineName,
           }
         : null,
-      callsign: data.callsign,
+      callsign: data.callsign ?? '',
       flightNumber: data.flightNumber ?? '',
       screenerNotes: data.notes ?? '',
       category: data.category
@@ -384,7 +384,7 @@ export default function SubmissionPictureCard({
     loadAircraftOptions,
     loadAirlineOptions,
     loadAddonsOptions,
-  } = useAsyncSelectLoaders(data?.flightsimId);
+  } = useAsyncSelectLoaders(data?.flightsimId ?? undefined);
 
   function openDiscordThread(url: string) {
     const deepLink = url.replace('https://', 'discord://');
@@ -521,7 +521,7 @@ export default function SubmissionPictureCard({
                       type="text"
                       placeholder=""
                       id="flightsim"
-                      value={data.flightsimName}
+                      value={data.flightsimName ?? ''}
                       disabled
                     />
                   </div>
