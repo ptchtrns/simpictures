@@ -17,6 +17,7 @@ import {
   faStamp,
   faStar,
   faUserShield,
+  faCircleQuestion,
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 
@@ -30,13 +31,18 @@ import {
   StyledDropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
 
-import { getPictureTitle, getPictureTitleTemplate } from '@simpictures/shared';
+import {
+  getPictureTitle,
+  getPictureTitleTemplate,
+  getRejectionReasonDescription,
+} from '@simpictures/shared';
 import type { PictureEntryData } from './usePictureDetails';
 import { displayDate } from '@/lib/utils/displayDate';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import ReadMore from '@/components/common/ReadMore';
 import useClickOutside from '@/lib/hooks/useClickOutside';
 import SanitizeContent from '@/components/common/SanitizeContent';
+import Tooltip from '@/components/common/Tooltip';
 import { AuthContext } from '@/components/feature/auth/AuthWrapper';
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import { PictureListContext } from './PictureListProvider';
@@ -456,68 +462,55 @@ export default function PictureCard({
             ) : user?.username == data.userUsername ||
               sessionUserIsStaff(user) ? (
               data.screeningStatus === 'rejected' ? (
-                <>
-                  {data.moderatorUsername && (
-                    <div className="py-1 flex items-center gap-2">
-                      Screened by{' '}
-                      <Link
-                        href={'/member/' + data.moderatorUsername}
-                        className="inline-flex items-center gap-2 font-bold"
-                      >
-                        <div className="size-6 inline-block relative">
-                          <Image
-                            {...generatePfpWithPreview(
-                              data.moderatorPfp ?? '',
-                              data.moderatorPfpPreviewHash,
-                              data.moderatorPfpStorageVersion ?? 1,
-                              'small',
-                            )}
-                            fill
-                            alt={`${data.moderatorUsername}'s profile picture`}
-                            quality={100}
-                            className="rounded-full"
-                          />
-                        </div>
-                        {data.moderatorUsername}
-                      </Link>
-                    </div>
+                <WarningBlock className="mt-2" variation="error">
+                  <p>Unfortunately, your picture has been rejected.</p>
+                  {data.screeningMessage && (
+                    <>
+                      <p>Reason(s):</p>
+                      <ul className="list-disc pl-5">
+                        {data.screeningMessage.split('\n').map((reason) => {
+                          const description =
+                            getRejectionReasonDescription(reason);
+                          return (
+                            <li key={reason}>
+                              {reason}
+                              {description && (
+                                <Tooltip content={description}>
+                                  <FontAwesomeIcon
+                                    icon={faCircleQuestion}
+                                    className="ml-1.5 cursor-help"
+                                    tabIndex={0}
+                                    aria-label={description}
+                                  />
+                                </Tooltip>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </>
                   )}
-                  <WarningBlock className="mt-2" variation="error">
-                    <p>Unfortunately, your picture has been rejected.</p>
-                    {data.screeningMessage && (
-                      <>
-                        <p>Reason(s):</p>
-                        <ul className="list-disc pl-5">
-                          {data.screeningMessage.split('\n').map((reason) => (
-                            <li key={reason}>{reason}</li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                    {data.allowAppeals && (
-                      <p>
-                        You can appeal by sending an email to{' '}
-                        <Link
-                          href="mailto:appeal@simpictures.com"
-                          className="font-bold"
-                        >
-                          appeal@simpictures.com
-                        </Link>{' '}
-                        or by creating a ticket on our{' '}
-                        <Link
-                          href={
-                            process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ''
-                          }
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-bold"
-                        >
-                          Discord server
-                        </Link>
-                      </p>
-                    )}
-                  </WarningBlock>
-                </>
+                  {data.allowAppeals && (
+                    <p>
+                      You can appeal by sending an email to{' '}
+                      <Link
+                        href="mailto:appeal@simpictures.com"
+                        className="font-bold"
+                      >
+                        appeal@simpictures.com
+                      </Link>{' '}
+                      or by creating a ticket on our{' '}
+                      <Link
+                        href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ''}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold"
+                      >
+                        Discord server
+                      </Link>
+                    </p>
+                  )}
+                </WarningBlock>
               ) : data.screeningStatus === 'processing' ? (
                 <WarningBlock className="mt-2" variation="warning">
                   <p>

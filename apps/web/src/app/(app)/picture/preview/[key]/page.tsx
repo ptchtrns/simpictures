@@ -33,7 +33,7 @@ export async function generateMetadata({
       title: `Picture not found`,
     };
   }
-  const pictureRes = (await fetchPictures({ ids: [picture.id] })).rows[0];
+  const pictureRes = (await fetchPictures({ ids: [picture.id], user })).rows[0];
   return {
     title: `Picture by ${pictureRes.userUsername} (Preview)`,
     description: pictureRes.description,

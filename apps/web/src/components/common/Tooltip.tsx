@@ -1,7 +1,15 @@
 'use client';
 
-import { ReactNode, useState, useRef, useLayoutEffect, useId } from 'react';
+import {
+  ReactNode,
+  useState,
+  useRef,
+  useCallback,
+  useLayoutEffect,
+  useId,
+} from 'react';
 import { createPortal } from 'react-dom';
+import { cn } from '@/lib/utils/cn';
 
 interface TooltipProps {
   content: string;
@@ -15,6 +23,14 @@ const Tooltip = ({ content, children, position = 'top' }: TooltipProps) => {
   const coordsRef = useRef({ top: 0, left: 0 });
   const wrapperRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
+  // Modal <dialog> sits in the browser's top layer, above a body portal.
+  // Portal into it when present so the tooltip isn't hidden behind the modal.
+  const [portalTarget, setPortalTarget] = useState<Element | null>(null);
+
+  const setWrapperRef = useCallback((node: HTMLDivElement | null) => {
+    wrapperRef.current = node;
+    if (node) setPortalTarget(node.closest('dialog') ?? document.body);
+  }, []);
 
   useLayoutEffect(() => {
     if (wrapperRef.current && tooltipRef.current) {
@@ -58,15 +74,15 @@ const Tooltip = ({ content, children, position = 'top' }: TooltipProps) => {
     top: 'border-l-8 border-r-8 border-t-0 border-b-8 border-b-sp-blue-400 left-1/2 -translate-x-1/2 top-full',
     bottom:
       'border-l-8 border-r-8 border-t-8 border-b-0 border-t-sp-blue-400 left-1/2 -translate-x-1/2 bottom-full',
-    left: 'border-t-8 border-b-8 border-l-0 border-r-8 border-r-sp-blue-400 top-1/2 -translate-y-1/2 right-full',
+    left: 'border-t-8 border-b-8 border-l-0 border-r-8 border-r-sp-blue-400 top-1/2 -translate-y-1/2 left-full',
     right:
-      'border-t-8 border-b-8 border-l-8 border-r-0 border-l-sp-blue-400 top-1/2 -translate-y-1/2 left-full',
+      'border-t-8 border-b-8 border-l-8 border-r-0 border-l-sp-blue-400 top-1/2 -translate-y-1/2 right-full',
   };
 
   return (
     <>
       <div
-        ref={wrapperRef}
+        ref={setWrapperRef}
         className={`inline-block`}
         onMouseEnter={() => setVisible(true)}
         onMouseLeave={() => setVisible(false)}
@@ -77,22 +93,25 @@ const Tooltip = ({ content, children, position = 'top' }: TooltipProps) => {
         {children}
       </div>
 
-      {createPortal(
-        <div
-          id={tooltipId}
-          role="tooltip"
-          ref={tooltipRef}
-          aria-hidden={!visible}
-          className={`font-sans fixed z-50 px-4 py-1.5 rounded bg-sp-blue-400 text-white font-bold text-sm whitespace-nowrap pointer-events-none transition-opacity duration-300
-          ${visible ? 'opacity-100' : 'opacity-0'}`}
-        >
-          {content}
+      {portalTarget &&
+        createPortal(
           <div
-            className={`absolute w-0 h-0 border-transparent rotate-180 ${arrowClasses[position]}`}
-          />
-        </div>,
-        document.body,
-      )}
+            id={tooltipId}
+            role="tooltip"
+            ref={tooltipRef}
+            aria-hidden={!visible}
+            className={cn(
+              'font-sans fixed z-50 px-4 py-1.5 rounded bg-sp-blue-400 text-white font-bold text-sm max-w-xs pointer-events-none transition-opacity duration-300',
+              visible ? 'opacity-100' : 'opacity-0',
+            )}
+          >
+            {content}
+            <div
+              className={`absolute w-0 h-0 border-transparent rotate-180 ${arrowClasses[position]}`}
+            />
+          </div>,
+          portalTarget,
+        )}
     </>
   );
 };

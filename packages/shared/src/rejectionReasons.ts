@@ -280,3 +280,15 @@ export function getRejectionReasonLabel(id: string): string {
   }
   return id;
 }
+
+export function getRejectionReasonDescription(
+  idOrLabel: string,
+): string | undefined {
+  for (const group of rejectionReasonGroups) {
+    const reason = group.reasons.find(
+      (r) => r.id === idOrLabel || r.label === idOrLabel,
+    );
+    if (reason) return reason.description;
+  }
+  return undefined;
+}

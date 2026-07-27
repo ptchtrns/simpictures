@@ -6,7 +6,7 @@ import { selectStaffCount } from '@/db/queries/users';
 import Highlights from '@/components/feature/moderation/Highlights';
 
 export const metadata: Metadata = {
-  title: 'Screening',
+  title: 'Highlights',
 };
 
 export default async function Page() {

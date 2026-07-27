@@ -26,7 +26,9 @@ import {
   faTag,
   faWandMagicSparkles,
   faTriangleExclamation,
+  faCircleQuestion,
 } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import {
   getPictureTitle,
@@ -61,6 +63,7 @@ import PictureAttributionModal from '../picture/PictureAttributionModal';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StyledCheckbox from '@/components/common/Checkbox';
+import Tooltip from '@/components/common/Tooltip';
 import { faMessage } from '@fortawesome/free-regular-svg-icons';
 import { AuthContext } from '@/components/feature/auth/AuthWrapper';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
@@ -1117,6 +1120,18 @@ export default function SubmissionPictureCard({
                                       }}
                                     >
                                       {reason.label}
+                                      <Tooltip content={reason.description}>
+                                        <FontAwesomeIcon
+                                          icon={faCircleQuestion}
+                                          className="ml-1.5 cursor-help"
+                                          tabIndex={0}
+                                          aria-label={reason.description}
+                                          onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                          }}
+                                        />
+                                      </Tooltip>
                                     </StyledCheckbox>
                                   ))}
                               </div>
@@ -1155,6 +1170,18 @@ export default function SubmissionPictureCard({
                                       }}
                                     >
                                       {reason.label}
+                                      <Tooltip content={reason.description}>
+                                        <FontAwesomeIcon
+                                          icon={faCircleQuestion}
+                                          className="ml-1.5 cursor-help"
+                                          tabIndex={0}
+                                          aria-label={reason.description}
+                                          onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                          }}
+                                        />
+                                      </Tooltip>
                                     </StyledCheckbox>
                                   ))}
                               </div>

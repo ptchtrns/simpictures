@@ -1,12 +1,11 @@
-/**
- * This is the page for member data on member page
- */
-
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import { getSessionUser } from '@/services/auth/getSessionUser';
+import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-// force-dynamic was disabled here for nextjs 16 update
+export const metadata: Metadata = {
+  title: 'Moderation Panel',
+};
 
 export default async function Page() {
   const user = await getSessionUser();
