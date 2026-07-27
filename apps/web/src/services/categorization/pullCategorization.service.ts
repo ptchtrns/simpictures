@@ -1,14 +1,14 @@
 import 'server-only';
 
 import { ok, err } from '@/lib/utils/result';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectClaimedPictureForCategorization,
   selectAndClaimUncategorizedPicture,
   selectUncategorizedPictureCounts,
 } from '@/db/queries/pictures';
 
-export async function pullCategorization(user: SessionUser) {
+export async function pullCategorization(user: SessionUserRow) {
   const existing = await selectClaimedPictureForCategorization(user.id);
   if (existing) return ok({ previewUuid: existing.previewUuid });
 
@@ -18,7 +18,7 @@ export async function pullCategorization(user: SessionUser) {
   return ok({ previewUuid: claimed.previewUuid });
 }
 
-export async function getPulledCategorization(user: SessionUser) {
+export async function getPulledCategorization(user: SessionUserRow) {
   const existing = await selectClaimedPictureForCategorization(user.id);
   return ok(existing ? { previewUuid: existing.previewUuid } : null);
 }

@@ -5,13 +5,13 @@ import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
 import { selectUserByIdentifier } from '@/db/queries/users';
 import { insertGdprExportRequest } from '@/db/queries/gdprExportRequests';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 
 const EXPORT_REQUEST_TTL_DAYS = 30;
 
 export async function triggerGdprExport(
   username: string,
-  moderator: SessionUser,
+  moderator: SessionUserRow,
 ) {
   const targetUser = await selectUserByIdentifier(username);
   if (!targetUser) return err({ reason: 'UserNotFound' as const });

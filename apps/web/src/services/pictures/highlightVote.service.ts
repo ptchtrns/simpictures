@@ -4,7 +4,7 @@ import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,
   selectPictureIsHighlighted,
@@ -16,7 +16,7 @@ import {
 
 export async function castHighlightVote(
   id: number,
-  user: SessionUser,
+  user: SessionUserRow,
   vote: 'for' | 'against',
   message: string | null,
 ) {

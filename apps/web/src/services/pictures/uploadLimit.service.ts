@@ -1,9 +1,11 @@
 import 'server-only';
 
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import { selectUserUploadLimit } from '@/db/queries/users';
 
-export default async function uploadLimit(user: SessionUser | null): Promise<{
+export default async function uploadLimit(
+  user: SessionUserRow | null,
+): Promise<{
   current: number;
   limit: number;
   hasAcceptedPicture: boolean;

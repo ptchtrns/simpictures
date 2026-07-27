@@ -6,7 +6,7 @@ import { s3Delete } from '@/services/s3.service';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
 import type { UpdateProfilePayload } from '@/schemas/settings.schema';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   updateUserPfpCleared,
   updateUserBanner,
@@ -15,7 +15,7 @@ import {
 
 export async function updateProfile(
   payload: UpdateProfilePayload,
-  user: SessionUser,
+  user: SessionUserRow,
 ) {
   const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });

@@ -5,7 +5,7 @@ import sendNotification from '@/services/notification.service';
 import { generatePfpUrl, generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import { selectPictureById } from '@/db/queries/pictures';
 import {
   selectCommentOwnership,
@@ -29,7 +29,7 @@ export async function editComment(
   editId: number,
   pictureId: number,
   comment: string,
-  user: SessionUser,
+  user: SessionUserRow,
 ) {
   const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
@@ -60,7 +60,7 @@ export async function createComment(
     pictureId,
     replyId,
   }: { comment: string; pictureId: number; replyId?: number },
-  user: SessionUser,
+  user: SessionUserRow,
 ) {
   const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
@@ -167,7 +167,7 @@ export async function createComment(
   return ok(newComment);
 }
 
-export async function deleteComment(commentId: number, user: SessionUser) {
+export async function deleteComment(commentId: number, user: SessionUserRow) {
   const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
@@ -189,7 +189,10 @@ export async function deleteComment(commentId: number, user: SessionUser) {
   return ok(undefined);
 }
 
-export async function toggleCommentLike(commentId: number, user: SessionUser) {
+export async function toggleCommentLike(
+  commentId: number,
+  user: SessionUserRow,
+) {
   const commentExists = await selectCommentExists(commentId);
   if (!commentExists) return err({ reason: 'CommentNotFound' as const });
 

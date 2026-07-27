@@ -3,13 +3,13 @@ import 'server-only';
 import bcrypt from 'bcryptjs';
 import setPassword from '@/services/auth/setPassword';
 import { ok, err } from '@/lib/utils/result';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import { selectUserPasswordById } from '@/db/queries/users';
 
 export async function changePassword(
   oldPassword: string,
   newPassword: string,
-  user: SessionUser,
+  user: SessionUserRow,
 ) {
   const userPassword = await selectUserPasswordById(user.id);
   if (!userPassword) return err({ reason: 'IncorrectPassword' as const });

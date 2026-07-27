@@ -1,13 +1,13 @@
 import 'server-only';
 
 import { cookies } from 'next/headers';
-import SessionUser from '@/types/SessionUser';
 import {
   selectSessionWithUser,
   updateSessionLastActive,
+  type SessionUserRow,
 } from '@/db/queries/sessions';
 
-function filterAuthCheck<T extends SessionUser>(obj: T): SessionUser {
+function filterAuthCheck<T extends SessionUserRow>(obj: T): SessionUserRow {
   return {
     id: obj.id,
     username: obj.username,
@@ -26,7 +26,7 @@ function filterAuthCheck<T extends SessionUser>(obj: T): SessionUser {
   };
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+export async function getSessionUser(): Promise<SessionUserRow | null> {
   try {
     const cookieStore = await cookies();
     const userSessionCookie = cookieStore.get('session')?.value;
@@ -55,7 +55,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
       return null;
     }
 
-    return filterAuthCheck(activeSession as unknown as SessionUser);
+    return filterAuthCheck(activeSession);
   } catch (e) {
     console.log('Failed to check auth: ' + e);
     return null;

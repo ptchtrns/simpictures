@@ -9,7 +9,7 @@ import { ok, err } from '@/lib/utils/result';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import { getConfig } from '@/lib/config';
 import type { AcceptSubmissionPayload } from '@/schemas/picture.schema';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,
   updatePictureAccepted,
@@ -22,7 +22,7 @@ import { selectMember } from '@/db/queries/users';
 
 export default async function acceptSubmission(
   payload: AcceptSubmissionPayload,
-  user: SessionUser,
+  user: SessionUserRow,
 ) {
   const [configError, config] = getConfig();
   if (configError) return err({ reason: 'Config' as const });

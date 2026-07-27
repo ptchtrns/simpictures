@@ -1,6 +1,6 @@
 'use client';
 
-import SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   createContext,
   Dispatch,
@@ -11,15 +11,17 @@ import {
 } from 'react';
 
 export const AuthContext = createContext<{
-  user: SessionUser | null | undefined;
-  setUser: Dispatch<SetStateAction<SessionUser | null | undefined>>;
+  user: SessionUserRow | null | undefined;
+  setUser: Dispatch<SetStateAction<SessionUserRow | null | undefined>>;
 }>({
   user: null,
   setUser: () => {},
 });
 
 const AuthWrapper = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<SessionUser | null | undefined>(undefined);
+  const [user, setUser] = useState<SessionUserRow | null | undefined>(
+    undefined,
+  );
   useEffect(() => {
     const fetchUser = async () => {
       try {

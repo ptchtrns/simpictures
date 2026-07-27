@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import { PicturesFilter, selectPictures, SortBy } from '@/db/queries/pictures';
 
 export { allowedSorts, PICTURE_PAGE_SIZE } from '@/db/queries/pictures';
@@ -20,7 +20,7 @@ type FetchPicturesParams = {
   cursor?: number | null;
   inverted?: boolean;
   sortBy?: SortBy;
-  user?: SessionUser | null;
+  user?: SessionUserRow | null;
 };
 
 export async function fetchPictures({

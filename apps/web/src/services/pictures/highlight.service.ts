@@ -5,7 +5,7 @@ import { sendDiscordMessage } from '@/services/discordSqs.service';
 import sendNotification from '@/services/notification.service';
 import { generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,
   updatePictureHighlightStatus,
@@ -15,7 +15,7 @@ import { selectStaffCount } from '@/db/queries/users';
 
 export async function decideHighlight(
   id: number,
-  user: SessionUser,
+  user: SessionUserRow,
   decision: 'highlighted' | 'declined',
 ) {
   const info = await selectPictureById(id);

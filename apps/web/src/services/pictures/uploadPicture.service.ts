@@ -4,7 +4,7 @@ import getDistanceBetweenAirports from '@/lib/utils/distance';
 import auditLogger from '@/services/auditLogger.service';
 import { requestPresignedUrl } from '@/services/presignedUrl.service';
 import { PictureUploadPayload } from '@/schemas/picture.schema';
-import SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
 import {
@@ -16,7 +16,7 @@ import { selectUserSubmissionQuota } from '@/db/queries/users';
 
 export async function uploadPicture(
   payload: PictureUploadPayload,
-  user: SessionUser,
+  user: SessionUserRow,
 ) {
   const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });

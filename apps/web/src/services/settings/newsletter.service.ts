@@ -2,9 +2,9 @@ import 'server-only';
 
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 
-export async function getNewsletterStatus(user: SessionUser) {
+export async function getNewsletterStatus(user: SessionUserRow) {
   const [configError, config] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
@@ -23,7 +23,7 @@ export async function getNewsletterStatus(user: SessionUser) {
   return ok({ blacklisted: brevoData.emailBlacklisted as boolean });
 }
 
-export async function subscribeNewsletter(user: SessionUser) {
+export async function subscribeNewsletter(user: SessionUserRow) {
   const [configError, config] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
@@ -39,7 +39,7 @@ export async function subscribeNewsletter(user: SessionUser) {
   return ok(undefined);
 }
 
-export async function unsubscribeNewsletter(user: SessionUser) {
+export async function unsubscribeNewsletter(user: SessionUserRow) {
   const [configError, config] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 

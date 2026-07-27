@@ -8,7 +8,7 @@ import z from 'zod';
 import { Area } from 'react-easy-crop';
 import { IMAGE_TYPES, isAllowedRatio } from '@simpictures/shared';
 import type { ImageType } from '@simpictures/shared';
-import SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
 import { selectUploadCountToday, insertUploadLog } from '@/db/queries/uploads';
@@ -23,7 +23,7 @@ type RequestPresignedUrlPayload = {
   imageMimeType: string;
   crop: Area;
   imageType: ImageType;
-  user: SessionUser;
+  user: SessionUserRow;
 };
 
 export async function requestPresignedUrl(payload: RequestPresignedUrlPayload) {

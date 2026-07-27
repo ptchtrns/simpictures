@@ -12,8 +12,8 @@ import type { CommentRow } from '@/db/queries/comments';
 export type LikedUser = {
   id: number;
   username: string;
-  pfp: string;
-  pfpPreviewHash: string;
+  pfp: string | null;
+  pfpPreviewHash: string | null;
   pfpStorageVersion: 1 | 2;
 };
 

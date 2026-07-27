@@ -3,7 +3,7 @@ import 'server-only';
 import auditLogger from '@/services/auditLogger.service';
 import { ok, err } from '@/lib/utils/result';
 import type { CategorizePicturePayload } from '@/schemas/picture.schema';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureForCategorization,
   updatePictureCategory,
@@ -18,7 +18,7 @@ import { selectMember } from '@/db/queries/users';
  */
 export async function categorizePicture(
   payload: CategorizePicturePayload,
-  user: SessionUser,
+  user: SessionUserRow,
 ) {
   const { picture, category, subcategory } = payload;
 

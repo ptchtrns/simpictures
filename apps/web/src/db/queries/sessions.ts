@@ -74,10 +74,10 @@ export async function selectSessionWithUser(uuid: string) {
       createdAt: users.createdAt,
       pfp: users.pfp,
       pfpPreviewHash: users.pfpPreviewHash,
-      pfpStorageVersion: users.pfpStorageVersion,
+      pfpStorageVersion: sql<1 | 2>`${users.pfpStorageVersion}`,
       banner: users.banner,
       bannerPreviewHash: users.bannerPreviewHash,
-      bannerStorageVersion: users.bannerStorageVersion,
+      bannerStorageVersion: sql<1 | 2>`${users.bannerStorageVersion}`,
       roles: sql<UserRole[]>`COALESCE((
         SELECT ARRAY_AGG(${userRoles.role})
         FROM ${userRoles}
@@ -93,6 +93,11 @@ export async function selectSessionWithUser(uuid: string) {
     .limit(1);
   return result[0] ?? null;
 }
+
+export type SessionUserRow = Omit<
+  NonNullable<Awaited<ReturnType<typeof selectSessionWithUser>>>,
+  'lastActive'
+>;
 
 export async function updateSessionLastActive(uuid: string): Promise<void> {
   await db

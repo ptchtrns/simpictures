@@ -1,5 +1,5 @@
 import { USER_ROLE, type UserRole } from '@simpictures/shared';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 
 /*
  * Every permission question about a signed-in user goes through here.
@@ -10,14 +10,14 @@ import type SessionUser from '@/types/SessionUser';
  */
 
 export function hasRole(
-  user: Pick<SessionUser, 'roles'> | null | undefined,
+  user: Pick<SessionUserRow, 'roles'> | null | undefined,
   role: UserRole,
 ): boolean {
   return !!user && user.roles.includes(role);
 }
 
 export function sessionUserIsBanned(
-  user: Pick<SessionUser, 'roles'> | null | undefined,
+  user: Pick<SessionUserRow, 'roles'> | null | undefined,
 ): boolean {
   return hasRole(user, USER_ROLE.BANNED);
 }
@@ -27,36 +27,36 @@ export function sessionUserIsBanned(
  * through this rather than through hasRole directly.
  */
 function can(
-  user: SessionUser | null | undefined,
+  user: SessionUserRow | null | undefined,
   role: UserRole,
-): user is SessionUser {
+): user is SessionUserRow {
   return !!user && !sessionUserIsBanned(user) && user.roles.includes(role);
 }
 
 /* Verified email and not banned — the bar for taking part at all. */
 export function sessionUserIsActive(
-  user: SessionUser | null | undefined,
-): user is SessionUser {
+  user: SessionUserRow | null | undefined,
+): user is SessionUserRow {
   return can(user, USER_ROLE.EMAIL_VERIFIED);
 }
 
 /* Screens the submission queue and votes on highlights. */
 export function sessionUserIsScreener(
-  user: SessionUser | null | undefined,
-): user is SessionUser {
+  user: SessionUserRow | null | undefined,
+): user is SessionUserRow {
   return can(user, USER_ROLE.SCREENER);
 }
 
 /* Handles escalations, highlight decisions, the audit log and GDPR exports. */
 export function sessionUserIsAdmin(
-  user: SessionUser | null | undefined,
-): user is SessionUser {
+  user: SessionUserRow | null | undefined,
+): user is SessionUserRow {
   return can(user, USER_ROLE.ADMIN);
 }
 
 /* May open the moderation area at all — the union of the staff roles. */
 export function sessionUserIsStaff(
-  user: SessionUser | null | undefined,
-): user is SessionUser {
+  user: SessionUserRow | null | undefined,
+): user is SessionUserRow {
   return sessionUserIsScreener(user) || sessionUserIsAdmin(user);
 }

@@ -4,7 +4,7 @@ import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import type { WatermarkConfig } from '@/schemas/picture.schema';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,
   updatePictureWatermark,
@@ -13,7 +13,7 @@ import {
 export async function applyWatermark(
   id: number,
   config: WatermarkConfig,
-  user: SessionUser,
+  user: SessionUserRow,
 ) {
   const { x, y, scale, opacity, variant } = config;
 

@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { ok, err } from '@/lib/utils/result';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectClaimedPictureForScreener,
   selectAndClaimOldestQueuedPicture,
@@ -10,7 +10,7 @@ import {
   selectSubmissionQueueCounts,
 } from '@/db/queries/pictures';
 
-export async function pullSubmission(user: SessionUser) {
+export async function pullSubmission(user: SessionUserRow) {
   const existing = await selectClaimedPictureForScreener(user.id);
   if (existing) return ok({ previewUuid: existing.previewUuid });
 
@@ -20,12 +20,12 @@ export async function pullSubmission(user: SessionUser) {
   return ok({ previewUuid: claimed.previewUuid });
 }
 
-export async function getPulledSubmission(user: SessionUser) {
+export async function getPulledSubmission(user: SessionUserRow) {
   const existing = await selectClaimedPictureForScreener(user.id);
   return ok(existing ? { previewUuid: existing.previewUuid } : null);
 }
 
-export async function pullEscalatedSubmission(user: SessionUser) {
+export async function pullEscalatedSubmission(user: SessionUserRow) {
   const existing = await selectClaimedEscalatedPictureForScreener(user.id);
   if (existing) return ok({ previewUuid: existing.previewUuid });
 
@@ -35,7 +35,7 @@ export async function pullEscalatedSubmission(user: SessionUser) {
   return ok({ previewUuid: claimed.previewUuid });
 }
 
-export async function getPulledEscalatedSubmission(user: SessionUser) {
+export async function getPulledEscalatedSubmission(user: SessionUserRow) {
   const existing = await selectClaimedEscalatedPictureForScreener(user.id);
   return ok(existing ? { previewUuid: existing.previewUuid } : null);
 }

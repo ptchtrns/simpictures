@@ -1,19 +1,19 @@
 import 'server-only';
 
 import { ok } from '@/lib/utils/result';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectNotificationsForUser,
   updateNotificationsSeen,
 } from '@/db/queries/notifications';
 
-export async function getNotifications(user: SessionUser) {
+export async function getNotifications(user: SessionUserRow) {
   const rows = await selectNotificationsForUser(user.id);
   return ok(rows);
 }
 
 export async function markNotificationsViewed(
-  user: SessionUser,
+  user: SessionUserRow,
   id: number | null,
 ) {
   await updateNotificationsSeen(id, user.id);

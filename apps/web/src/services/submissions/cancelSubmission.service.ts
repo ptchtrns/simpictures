@@ -6,13 +6,13 @@ import { s3Delete } from '../s3.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import { sessionUserIsScreener } from '@/lib/utils/authPredicates';
-import type SessionUser from '@/types/SessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureWithAuthor,
   deletePictureById,
 } from '@/db/queries/pictures';
 
-export default async function cancelPicture(id: string, user: SessionUser) {
+export default async function cancelPicture(id: string, user: SessionUserRow) {
   const picture = await selectPictureWithAuthor(Number(id));
 
   if (!picture) return err({ reason: 'PictureNotFound' as const });
