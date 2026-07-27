@@ -25,7 +25,7 @@ import { displayDate } from '@/lib/utils/displayDate';
 import ReadMore from '@/components/common/ReadMore';
 import useClickOutside from '@/lib/hooks/useClickOutside';
 import SanitizeContent from '@/components/common/SanitizeContent';
-import { AuthContext } from '../auth/AuthWrapper';
+import { AuthContext } from '../../layout/AuthWrapper';
 import { CommentContext } from './CommentProvider';
 import { useCommentLikes } from './useCommentLikes';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';

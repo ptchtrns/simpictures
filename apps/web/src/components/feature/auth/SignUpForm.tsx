@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   faUser,
   faKey,
@@ -12,7 +12,7 @@ import Checkbox from '@/components/common/Checkbox';
 import FormMessage from '@/components/common/FormMessage';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/common/Button';
-import AuthBackButton from '../AuthBackButton';
+import AuthBackButton from './AuthBackButton';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { useForm } from 'react-hook-form';
 
@@ -35,6 +35,7 @@ export default function SignUpForm() {
     handleSubmit,
     setError,
     getValues,
+    setValue,
     formState: { isSubmitting, errors },
   } = useForm<SignUpFormInputs>({
     defaultValues: {
@@ -42,6 +43,12 @@ export default function SignUpForm() {
       email: email,
     },
   });
+
+  useEffect(() => {
+    setValue('username', username);
+    setValue('email', email);
+  }, [username, email, setValue]);
+
   const platformValue = useMemo(() => {
     if (navigator.userAgentData) {
       const brands = navigator.userAgentData.brands;
@@ -89,15 +96,17 @@ export default function SignUpForm() {
   };
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <AuthBackButton href="/auth/" />
-      <h1 className="text-3xl font-extrabold block mb-2">
-        Set up a fresh account!
-      </h1>
-      <span className="text-base font-normal block mb-6">
-        Welcome onboard! Get started by creating a new account.
-      </span>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-extrabold block">
+          Set up a fresh account!
+        </h1>
+        <span className="text-base font-normal block">
+          Welcome onboard! Get started by creating a new account.
+        </span>
+      </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <Input
           icon={faUser}
           type="text"
@@ -166,6 +175,6 @@ export default function SignUpForm() {
         />
         {errors.root && <FormMessage>{errors.root.message}</FormMessage>}
       </form>
-    </>
+    </div>
   );
 }

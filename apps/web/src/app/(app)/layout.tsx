@@ -12,7 +12,7 @@ config.autoAddCss = false;
 import CookieMessage from '@/components/feature/cookie/CookieMessage';
 import ThemeWrapper from '../../components/layout/ThemeWrapper';
 import NotificationWrapper from '../../components/feature/notifications/NotificationWrapper';
-import AuthWrapper from '../../components/feature/auth/AuthWrapper';
+import AuthWrapper from '../../components/layout/AuthWrapper';
 import UnverifiedMessage from '../../components/layout/UnverifiedMessage';
 import Footer from '@/components/layout/Footer';
 import ModalWrapper from '../../components/layout/ModalWrapper';

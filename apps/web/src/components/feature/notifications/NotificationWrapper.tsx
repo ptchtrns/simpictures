@@ -2,7 +2,7 @@
 
 import { Notification } from '@/types/Notification';
 import { createContext, ReactNode, useContext, useMemo } from 'react';
-import { AuthContext } from '../auth/AuthWrapper';
+import { AuthContext } from '../../layout/AuthWrapper';
 import { useQuery } from '@tanstack/react-query';
 
 export const NotificationContext = createContext<{

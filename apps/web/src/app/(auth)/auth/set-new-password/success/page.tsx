@@ -1,7 +1,7 @@
 ﻿import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faKey, faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { Metadata } from 'next';
-import AuthBackButton from '../../AuthBackButton';
+import AuthBackButton from '@/components/feature/auth/AuthBackButton';
 import { Button } from '@/components/common/Button';
 
 export const metadata: Metadata = {

@@ -2,7 +2,7 @@
 
 import { faAngleRight, faKey } from '@fortawesome/free-solid-svg-icons';
 import Input from '@/components/common/Input';
-import AuthBackButton from '../AuthBackButton';
+import AuthBackButton from './AuthBackButton';
 import { Button } from '@/components/common/Button';
 import { useForm } from 'react-hook-form';
 import FormMessage from '@/components/common/FormMessage';
@@ -75,13 +75,15 @@ export default function NewPasswordForm({
   };
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <AuthBackButton href="/auth/" />
-      <h1 className="text-3xl font-extrabold block mb-2">Password reset</h1>
-      <span className="text-base font-normal block mb-6">
-        You can now set a new password to your account.
-      </span>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-extrabold block">Password reset</h1>
+        <span className="text-base font-normal block">
+          You can now set a new password to your account.
+        </span>
+      </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <Input
           icon={faKey}
           type="password"
@@ -110,11 +112,11 @@ export default function NewPasswordForm({
           text={isSubmitting ? 'Loading...' : 'Reset'}
           submit
           variant="blue"
-          className="mt-6 w-full"
+          className="w-full"
           disabled={isSubmitting}
         />
         {errors.root && <FormMessage>{errors.root.message}</FormMessage>}
       </form>
-    </>
+    </div>
   );
 }

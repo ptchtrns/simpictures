@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import InitialForm from './InitialForm';
+import InitialForm from '@/components/feature/auth/InitialForm';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 
 export default async function Page() {

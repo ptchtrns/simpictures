@@ -17,7 +17,7 @@ import MenuViewList from '@/components/feature/sidebar/MenuViewList';
 import MenuViewContent from '@/components/feature/sidebar/MenuViewContent';
 import { usePathname } from 'next/navigation';
 import { useContext } from 'react';
-import { AuthContext } from '@/components/feature/auth/AuthWrapper';
+import { AuthContext } from '@/components/layout/AuthWrapper';
 import {
   sessionUserIsAdmin,
   sessionUserIsScreener,

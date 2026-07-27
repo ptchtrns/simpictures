@@ -18,7 +18,7 @@ import { useContext, useState } from 'react';
 import { usePictureList } from '@/components/feature/picture/PictureListProvider';
 import PictureSubmitHighlightModal from '@/components/feature/moderation/PictureSubmitHighlightModal';
 import PictureHighlightDecisionModal from './PictureHighlightDecisionModal';
-import { AuthContext } from '@/components/feature/auth/AuthWrapper';
+import { AuthContext } from '@/components/layout/AuthWrapper';
 import { cn } from '@/lib/utils/cn';
 import NoPictureList from '../picture/NoPictureList';
 

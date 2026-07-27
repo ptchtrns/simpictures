@@ -1,7 +1,7 @@
 ﻿import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import { Metadata } from 'next';
-import AuthBackButton from '../../AuthBackButton';
+import AuthBackButton from '@/components/feature/auth/AuthBackButton';
 
 export const metadata: Metadata = {
   title: 'E-mail sent',

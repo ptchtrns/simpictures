@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   faUser,
   faKey,
@@ -10,7 +10,7 @@ import Input from '@/components/common/Input';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import FormMessage from '@/components/common/FormMessage';
 import { useRouter, useSearchParams } from 'next/navigation';
-import AuthBackButton from '../AuthBackButton';
+import AuthBackButton from './AuthBackButton';
 import { Button } from '@/components/common/Button';
 import { useForm } from 'react-hook-form';
 
@@ -28,12 +28,17 @@ export default function SignInForm() {
     register,
     handleSubmit,
     setError,
+    setValue,
     formState: { isSubmitting, errors },
   } = useForm<SignInFormInputs>({
     defaultValues: {
       username: username,
     },
   });
+
+  useEffect(() => {
+    setValue('username', username);
+  }, [username, setValue]);
 
   const platformValue = useMemo(() => {
     if (navigator.userAgentData) {
@@ -79,14 +84,16 @@ export default function SignInForm() {
   };
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <AuthBackButton href="/auth/" />
-      <h1 className="text-3xl font-extrabold block mb-2">Already a member?</h1>
-      <span className="text-base font-normal block mb-6">
-        Sign in to access all of the features. We&apos;re thrilled to have you
-        back!
-      </span>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-extrabold block">Already a member?</h1>
+        <span className="text-base font-normal block">
+          Sign in to access all of the features. We&apos;re thrilled to have you
+          back!
+        </span>
+      </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <Input
           icon={faUser}
           type="text"
@@ -115,11 +122,11 @@ export default function SignInForm() {
           text={isSubmitting ? 'Loading...' : 'Log in'}
           submit
           variant="blue"
-          className="mt-6 w-full"
+          className="w-full"
           disabled={isSubmitting}
         />
         {errors.root && <FormMessage>{errors.root.message}</FormMessage>}
       </form>
-    </>
+    </div>
   );
 }

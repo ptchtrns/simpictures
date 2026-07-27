@@ -44,9 +44,10 @@ export default function StyledCheckbox({
           name={name}
           onChange={handleChange}
           className="sr-only peer"
-          required={required}
           disabled={disabled}
           ref={ref}
+          aria-required={required}
+          aria-invalid={!!message}
           aria-describedby={message ? `${id}-error` : undefined}
         />
         <span

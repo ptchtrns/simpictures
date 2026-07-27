@@ -12,7 +12,7 @@ import { Button } from '@/components/common/Button';
 import BlockElement from '@/components/common/BlockElement';
 import FormMessage from '@/components/common/FormMessage';
 import { ApiResponse } from '@/types/response';
-import { AuthContext } from '@/components/feature/auth/AuthWrapper';
+import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 
 const pullPicture = async (): Promise<ApiResponse<{ previewUuid: string }>> => {

@@ -3,7 +3,7 @@
 import WarningBlock from '@/components/common/WarningBlock';
 import { useContext } from 'react';
 import { USER_ROLE } from '@simpictures/shared';
-import { AuthContext } from '../feature/auth/AuthWrapper';
+import { AuthContext } from './AuthWrapper';
 import { hasRole } from '@/lib/utils/authPredicates';
 
 const UnverifiedMessage = () => {

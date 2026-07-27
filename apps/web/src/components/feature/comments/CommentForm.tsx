@@ -14,7 +14,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import TextareaAutosize from 'react-textarea-autosize';
 import FormMessage from '@/components/common/FormMessage';
-import { AuthContext } from '../auth/AuthWrapper';
+import { AuthContext } from '../../layout/AuthWrapper';
 import Image from 'next/image';
 
 import EmojiPicker, { EmojiClickData, Theme } from 'emoji-picker-react';

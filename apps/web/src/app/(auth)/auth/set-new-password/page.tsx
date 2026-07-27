@@ -1,6 +1,6 @@
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { redirect } from 'next/navigation';
-import NewPasswordForm from './ResetPasswordForm';
+import NewPasswordForm from '@/components/feature/auth/ResetPasswordForm';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {

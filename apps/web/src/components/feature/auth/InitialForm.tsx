@@ -9,26 +9,26 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { ChangeEvent, useState } from 'react';
 import { z } from 'zod';
-import AuthBackButton from './AuthBackButton';
-
-const emailSchema = z.email();
+import AuthBackButton from '@/components/feature/auth/AuthBackButton';
 
 export default function InitialForm() {
   const [userInput, setUserInput] = useState('');
 
-  const isEmail = emailSchema.safeParse(userInput).success;
+  const isEmail = z.email().safeParse(userInput).success;
 
   const signUpHref = isEmail
     ? `/auth/sign-up/?email=${encodeURIComponent(userInput)}`
     : `/auth/sign-up/?username=${encodeURIComponent(userInput)}`;
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <AuthBackButton href="/" />
-      <h1 className="text-3xl font-extrabold block mb-2">Welcome!</h1>
-      <span className="text-base font-normal block mb-6">
-        Please select an option to authorise yourself
-      </span>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-extrabold block">Welcome!</h1>
+        <span className="text-base font-normal block">
+          Please select an option to authorise yourself
+        </span>
+      </div>
       <Input
         icon={faUser}
         type="text"
@@ -43,22 +43,22 @@ export default function InitialForm() {
         maxLength={100}
         label="Username or e-mail"
       />
-      <div className="mt-8">
+      <div className="flex flex-col gap-4">
         <Button
           icon={faRightToBracket}
-          href={`/auth/sign-in/?user=${encodeURIComponent(userInput)}`}
+          href={`/auth/sign-in/?username=${encodeURIComponent(userInput)}`}
           text="Log in"
-          className="mb-4 w-full"
+          className="w-full"
           variant="blue"
         />
         <Button
           icon={faUserPlus}
           href={signUpHref}
           text="Sign up"
-          className="mb-2 w-full"
+          className="w-full"
           variant="green"
         />
       </div>
-    </>
+    </div>
   );
 }

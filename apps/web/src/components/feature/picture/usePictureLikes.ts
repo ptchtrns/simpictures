@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-query';
 import { ApiResponse } from '@/types/response';
 import { useContext, useState, useRef, useEffect } from 'react';
-import { AuthContext } from '../auth/AuthWrapper';
+import { AuthContext } from '../../layout/AuthWrapper';
 
 export type LikedUser = {
   id: number;

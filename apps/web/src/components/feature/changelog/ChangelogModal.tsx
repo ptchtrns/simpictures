@@ -2,7 +2,7 @@
 
 import Modal from '@/components/common/Modal';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { AuthContext } from '../auth/AuthWrapper';
+import { AuthContext } from '../../layout/AuthWrapper';
 import Changelog from './Changelog';
 import { Button } from '@/components/common/Button';
 import { faCheck } from '@fortawesome/free-solid-svg-icons';

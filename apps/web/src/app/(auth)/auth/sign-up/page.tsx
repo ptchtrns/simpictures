@@ -1,4 +1,4 @@
-import SignUpForm from './SignUpForm';
+import SignUpForm from '@/components/feature/auth/SignUpForm';
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import { getSessionUser } from '@/services/auth/getSessionUser';

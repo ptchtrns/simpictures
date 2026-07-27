@@ -44,7 +44,7 @@ import useClickOutside from '@/lib/hooks/useClickOutside';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { displayDate } from '@/lib/utils/displayDate';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
-import { AuthContext } from '../feature/auth/AuthWrapper';
+import { AuthContext } from './AuthWrapper';
 import { cn } from '@/lib/utils/cn';
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';

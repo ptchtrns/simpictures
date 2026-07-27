@@ -3,7 +3,7 @@
 import { faAngleRight, faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import Input from '@/components/common/Input';
 import FormMessage from '@/components/common/FormMessage';
-import AuthBackButton from '../AuthBackButton';
+import AuthBackButton from './AuthBackButton';
 import { Button } from '@/components/common/Button';
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
@@ -50,28 +50,28 @@ export default function ResetLinkForm() {
   };
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <AuthBackButton href="/auth/sign-in" />
-      <h1 className="text-3xl font-extrabold block mb-2">Password reset</h1>
-      <span className="text-base font-normal block mb-6">
-        You will get a link on your email to reset your password.
-      </span>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="mt-2">
-          <Input
-            icon={faEnvelope}
-            type="text"
-            placeholder="E-mail"
-            id="email"
-            {...register('email', {
-              required: 'E-mail is required',
-              maxLength: 100,
-            })}
-            maxLength={100}
-            message={errors.email?.message}
-            label="E-mail"
-          />
-        </div>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-extrabold block">Password reset</h1>
+        <span className="text-base font-normal block">
+          You will get a link on your email to reset your password.
+        </span>
+      </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <Input
+          icon={faEnvelope}
+          type="text"
+          placeholder="E-mail"
+          id="email"
+          {...register('email', {
+            required: 'E-mail is required',
+            maxLength: 100,
+          })}
+          maxLength={100}
+          message={errors.email?.message}
+          label="E-mail"
+        />
         <Button
           icon={faAngleRight}
           text={isSubmitting ? 'Loading...' : 'Reset'}
@@ -82,6 +82,6 @@ export default function ResetLinkForm() {
         />
         {errors.root && <FormMessage>{errors.root.message}</FormMessage>}
       </form>
-    </>
+    </div>
   );
 }

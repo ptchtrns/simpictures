@@ -65,7 +65,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StyledCheckbox from '@/components/common/Checkbox';
 import Tooltip from '@/components/common/Tooltip';
 import { faMessage } from '@fortawesome/free-regular-svg-icons';
-import { AuthContext } from '@/components/feature/auth/AuthWrapper';
+import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import NoPictureList from '../picture/NoPictureList';
 

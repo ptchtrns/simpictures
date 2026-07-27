@@ -43,7 +43,7 @@ import ReadMore from '@/components/common/ReadMore';
 import useClickOutside from '@/lib/hooks/useClickOutside';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import Tooltip from '@/components/common/Tooltip';
-import { AuthContext } from '@/components/feature/auth/AuthWrapper';
+import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import { PictureListContext } from './PictureListProvider';
 import BlockElement from '@/components/common/BlockElement';

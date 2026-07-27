@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
-import GdprDownloadForm from './GdprDownloadForm';
+import GdprDownloadForm from '@/components/feature/auth/GdprDownloadForm';
 
 export const metadata: Metadata = {
   title: 'Download your data export',
