@@ -7,16 +7,3 @@ export type ApiResponse<T = unknown> = {
   cursor?: number;
   more?: boolean;
 };
-
-export type ProfileSettingsResponse = {
-  pfpPresignData?: {
-    uuid: string;
-    presignedUrl: string;
-    fields: Record<string, string>;
-  };
-  bannerPresignData?: {
-    uuid: string;
-    presignedUrl: string;
-    fields: Record<string, string>;
-  };
-};

@@ -1,15 +1,6 @@
 // Notifications in database
 
-export interface Notification {
-  id: number;
-  createdAt: Date;
-  userId: number;
-  link: string;
-  content: string;
-  codename: NotificationCodename;
-  image: string | null;
-  seen: Date | null;
-}
+export type { NotificationRow as Notification } from '@/db/queries/notifications';
 
 export type NotificationCodename =
   | 'picture_accepted'

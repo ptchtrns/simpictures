@@ -51,7 +51,7 @@ export async function updateProfile(
 
     console.log(
       'An avatar is being uploaded. To invoke image optimization lambda function, you can use the following command:',
-      `pnpm -- --filter image-process invoke --key avatars/v2/${presign.uuid}.jpg`,
+      `pnpm --filter image-process invoke --key avatars/v2/${presign.uuid}.jpg`,
     );
 
     pfpPresignData = presign;
@@ -90,7 +90,7 @@ export async function updateProfile(
 
     console.log(
       'A banner is being uploaded. To invoke image optimization lambda function, you can use the following command:',
-      `pnpm -- --filter image-process invoke --key banners/v2/${presignData.uuid}.jpg`,
+      `pnpm --filter image-process invoke --key banners/v2/${presignData.uuid}.jpg`,
     );
 
     bannerPresignData = presignData;

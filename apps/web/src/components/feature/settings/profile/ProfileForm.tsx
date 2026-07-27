@@ -19,7 +19,6 @@ import {
   faRotateLeft,
   faPen,
 } from '@fortawesome/free-solid-svg-icons';
-import { UpdateProfilePayload } from '@/types/request';
 import Textarea from '@/components/common/Textarea';
 import Input from '@/components/common/Input';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
@@ -31,8 +30,9 @@ import { generateBannerUrl, generatePfpUrl } from '@simpictures/shared';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import useClickOutside from '@/lib/hooks/useClickOutside';
 import FormMessage from '@/components/common/FormMessage';
-import { ApiResponse, ProfileSettingsResponse } from '@/types/response';
+import { ApiResponse } from '@/types/response';
 import { isHexColor } from '@/lib/utils/isHexColor';
+import type { UpdateProfilePayload as ValidatedProfileFields } from '@/schemas/settings.schema';
 
 type UpdateProfileFormInputs = {
   images: string;
@@ -42,6 +42,39 @@ type UpdateProfileFormInputs = {
     value: string;
     label: string;
   };
+};
+
+type ProfileSettingsResponse = {
+  pfpPresignData?: {
+    uuid: string;
+    presignedUrl: string;
+    fields: Record<string, string>;
+  };
+  bannerPresignData?: {
+    uuid: string;
+    presignedUrl: string;
+    fields: Record<string, string>;
+  };
+};
+
+// POST body for /api/v1/settings/profile. Validated fields are picked from
+// the zod schema type so they can't drift from it; mime types stay raw
+// strings (server validates them); the rest is client-only.
+type UpdateProfilePayload = Pick<
+  ValidatedProfileFields,
+  | 'pfpCrop'
+  | 'bannerCrop'
+  | 'quickBio'
+  | 'bio'
+  | 'removePfp'
+  | 'bannerMode'
+  | 'bannerColor'
+> & {
+  pfpMimeType?: string;
+  bannerMimeType?: string;
+  pfpUuid?: string;
+  bannerUuid?: string;
+  homeAirportId: number | null;
 };
 
 // Normalize text for comparison in textarea

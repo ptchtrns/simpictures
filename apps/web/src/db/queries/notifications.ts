@@ -1,10 +1,11 @@
 import 'server-only';
 
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
+
+import type { NotificationCodename } from '@/types/Notification';
 
 import { db } from '../index';
 import { notifications, users } from '../schema';
-import { sql } from 'drizzle-orm';
 
 export async function selectNotificationExists(
   instance: number,
@@ -51,11 +52,25 @@ export async function insertNotification(
 
 export async function selectNotificationsForUser(userId: number) {
   return await db
-    .select()
+    .select({
+      id: notifications.id,
+      createdAt: notifications.createdAt,
+      userId: notifications.userId,
+      link: notifications.link,
+      content: notifications.content,
+      codename: sql<NotificationCodename>`${notifications.codename}`,
+      image: notifications.image,
+      seen: notifications.seen,
+      instance: notifications.instance,
+    })
     .from(notifications)
     .where(eq(notifications.userId, userId))
     .orderBy(desc(notifications.createdAt));
 }
+
+export type NotificationRow = Awaited<
+  ReturnType<typeof selectNotificationsForUser>
+>[number];
 
 export async function updateNotificationsSeen(
   id: number | null,
