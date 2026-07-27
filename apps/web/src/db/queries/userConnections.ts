@@ -17,6 +17,10 @@ export async function selectUserConnections(userId: number) {
     .where(eq(userConnections.userId, userId));
 }
 
+export type UserConnectionRow = Awaited<
+  ReturnType<typeof selectUserConnections>
+>[number];
+
 export async function selectUserConnectionExists(
   userId: number,
   provider: string,

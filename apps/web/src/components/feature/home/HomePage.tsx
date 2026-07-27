@@ -19,7 +19,7 @@ import { WhereToFlyAirport } from '@/types/data/whereToFly';
 import { HomePageBlog, HomePageBlogSkeleton } from './HomePageBlog';
 import { IvaoEvent } from '@/types/data/ivaoEvent';
 import { VatsimEvent } from '@/types/data/vatsimEvent';
-import { PartialPost } from '@/types/data/blog';
+import type { PartialPostRow } from '@/db/queries/blog';
 import PictureList from '@/components/feature/picture/PictureList';
 import { HomePageVatsim, HomePageVatsimSkeleton } from './HomePageVatsim';
 import { HomePageIvao, HomePageIvaoSkeleton } from './HomePageIvao';
@@ -48,7 +48,7 @@ const HomePage = () => {
   const [whereToFly, setWhereToFly] = useState<WhereToFlyAirport[]>([]);
   const [ivaoEvents, setIvaoEvents] = useState<IvaoEvent[]>([]);
   const [vatsimEvents, setVatsimEvents] = useState<VatsimEvent[]>([]);
-  const [posts, setPosts] = useState<PartialPost[]>([]);
+  const [posts, setPosts] = useState<PartialPostRow[]>([]);
   const [highlighted, setHighlighted] = useState<PictureRow[] | null>(null);
 
   useEffect(() => {

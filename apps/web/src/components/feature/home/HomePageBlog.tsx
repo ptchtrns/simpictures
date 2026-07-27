@@ -1,11 +1,11 @@
 import { displayDate } from '@/lib/utils/displayDate';
 import Link from 'next/link';
-import { PartialPost } from '@/types/data/blog';
+import type { PartialPostRow } from '@/db/queries/blog';
 import BlockElement from '../../common/BlockElement';
 import SkeletonElement from '../../common/SkeletonElement';
 import { ThemedLink } from '@/components/common/ThemedLink';
 
-export const HomePageBlog = ({ data }: { data: PartialPost[] }) => {
+export const HomePageBlog = ({ data }: { data: PartialPostRow[] }) => {
   return (
     <BlockElement>
       <div className="m-4 flex flex-col gap-4">

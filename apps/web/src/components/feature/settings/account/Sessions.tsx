@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { Session } from '@/types/data/session';
+import type { SessionRow } from '@/db/queries/sessions';
 import FormGroup from '@/components/common/FormGroup';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import {
@@ -23,7 +23,7 @@ const Sessions = () => {
       return next;
     });
 
-  const { data: sessions = [], isLoading } = useQuery<Session[]>({
+  const { data: sessions = [], isLoading } = useQuery<SessionRow[]>({
     queryKey: ['sessions'],
     queryFn: async () => {
       return fetch('/api/v1/settings/account/sessions')

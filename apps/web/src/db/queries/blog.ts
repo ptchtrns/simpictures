@@ -2,12 +2,15 @@ import 'server-only';
 
 import { and, eq, ne, sql } from 'drizzle-orm';
 
-import type { BlogCategory, PartialPost, Post } from '@/types/data/blog';
-
 import { db } from '../index';
 import { blogPosts, users } from '../schema';
 
 const CDN_BASE = sql.raw("'https://dsnlhrsdkgpnq.cloudfront.net/'");
+
+export type BlogCategory = {
+  name: string;
+  displayName: string;
+};
 
 const categoriesSql = sql<BlogCategory[]>`COALESCE(
   (
@@ -19,7 +22,7 @@ const categoriesSql = sql<BlogCategory[]>`COALESCE(
   '[]'::json
 )`;
 
-export async function selectBlogPost(slug: string): Promise<Post | null> {
+export async function selectBlogPost(slug: string) {
   const result = await db
     .select({
       uuid: blogPosts.uuid,
@@ -33,7 +36,7 @@ export async function selectBlogPost(slug: string): Promise<Post | null> {
       authorUsername: users.username,
       authorPfp: users.pfp,
       authorPfpPreviewHash: users.pfpPreviewHash,
-      authorPfpStorageVersion: users.pfpStorageVersion,
+      authorPfpStorageVersion: sql<1 | 2>`${users.pfpStorageVersion}`,
       categories: categoriesSql,
     })
     .from(blogPosts)
@@ -41,13 +44,13 @@ export async function selectBlogPost(slug: string): Promise<Post | null> {
     .where(eq(blogPosts.slug, slug))
     .limit(1);
 
-  return (result[0] as Post) ?? null;
+  return result[0] ?? null;
 }
 
-export async function selectBlogPosts(
-  excludedUuid?: string,
-): Promise<PartialPost[]> {
-  const result = await db
+export type PostRow = NonNullable<Awaited<ReturnType<typeof selectBlogPost>>>;
+
+export async function selectBlogPosts(excludedUuid?: string) {
+  return await db
     .select({
       uuid: blogPosts.uuid,
       title: blogPosts.title,
@@ -59,7 +62,7 @@ export async function selectBlogPosts(
       authorUsername: users.username,
       authorPfp: users.pfp,
       authorPfpPreviewHash: users.pfpPreviewHash,
-      authorPfpStorageVersion: users.pfpStorageVersion,
+      authorPfpStorageVersion: sql<1 | 2>`${users.pfpStorageVersion}`,
       categories: categoriesSql,
     })
     .from(blogPosts)
@@ -73,6 +76,8 @@ export async function selectBlogPosts(
         : eq(blogPosts.visibility, 'public'),
     )
     .orderBy(sql`${blogPosts.createdAt} DESC`);
-
-  return result as PartialPost[];
 }
+
+export type PartialPostRow = Awaited<
+  ReturnType<typeof selectBlogPosts>
+>[number];

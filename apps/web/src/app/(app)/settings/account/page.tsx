@@ -6,7 +6,6 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import BlockElement from '@/components/common/BlockElement';
 import Sessions from '@/components/feature/settings/account/Sessions';
 import Connections from '@/components/feature/settings/account/Connections';
-import { UserConnection } from '@/types/data/userConnection';
 import { selectUserSharingAndEmail } from '@/db/queries/users';
 import { selectUserConnections } from '@/db/queries/userConnections';
 
@@ -24,9 +23,9 @@ export default async function Page() {
   return (
     <BlockElement className="p-6 w-full flex flex-col gap-4">
       <h1 className="text-xl font-bold">Account</h1>
-      <EmailDisplay email={userData.email as string} />
+      <EmailDisplay email={userData.email} />
       <ChangePassword />
-      <Connections connections={connections as unknown as UserConnection[]} />
+      <Connections connections={connections} />
       <Sessions />
       <Actions />
     </BlockElement>

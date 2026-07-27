@@ -60,6 +60,10 @@ export async function selectSessionsForUser(
     .where(eq(sessions.userId, userId));
 }
 
+export type SessionRow = Awaited<
+  ReturnType<typeof selectSessionsForUser>
+>[number];
+
 export async function selectSessionWithUser(uuid: string) {
   const result = await db
     .select({

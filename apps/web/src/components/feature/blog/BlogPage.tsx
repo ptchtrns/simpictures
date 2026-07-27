@@ -2,14 +2,14 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { PartialPost } from '@/types/data/blog';
+import type { PartialPostRow } from '@/db/queries/blog';
 import { useEffect, useState } from 'react';
 import SkeletonElement from '@/components/common/SkeletonElement';
 import { LabelDiv } from '@/components/common/Label';
 import { cn } from '@/lib/utils/cn';
 
 const BlogPost = () => {
-  const [articles, setArticles] = useState<PartialPost[]>([]);
+  const [articles, setArticles] = useState<PartialPostRow[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const fetchArticles = async () => {
@@ -82,7 +82,7 @@ const BlogPost = () => {
               ))}
             </Link>
             <div className="mt-10 md:mt-16 mx-0 grid grid-cols-2 xl:grid-cols-3 gap-4 md:gap-10">
-              {articles.slice(1).map((article: PartialPost, index) => {
+              {articles.slice(1).map((article: PartialPostRow, index) => {
                 return (
                   <div key={article.uuid}>
                     <Link

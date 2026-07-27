@@ -2,13 +2,13 @@
 
 import { Button } from '@/components/common/Button';
 import FormGroup from '@/components/common/FormGroup';
-import { UserConnection } from '@/types/data/userConnection';
+import type { UserConnectionRow } from '@/db/queries/userConnections';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 interface ConnectionsProps {
-  connections: UserConnection[];
+  connections: UserConnectionRow[];
 }
 
 interface ProviderConfig {
