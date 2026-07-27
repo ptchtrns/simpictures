@@ -64,6 +64,7 @@ import StyledCheckbox from '@/components/common/Checkbox';
 import { faMessage } from '@fortawesome/free-regular-svg-icons';
 import { AuthContext } from '@/components/feature/auth/AuthWrapper';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import NoPictureList from '../picture/NoPictureList';
 
 type SelectOption = { value: string; label: string };
 type CategoryOption = { value: PictureCategoryValue; label: string };
@@ -104,6 +105,7 @@ export default function SubmissionPictureCard({
   id: number;
   data: PictureRow;
 }) {
+  NoPictureList();
   const { user } = useContext(AuthContext);
   const isAdmin = sessionUserIsAdmin(user);
   const {

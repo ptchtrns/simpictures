@@ -15,6 +15,7 @@ import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { Notification } from '@/types/Notification';
 import BlockElement from '@/components/common/BlockElement';
 import SkeletonElement from '@/components/common/SkeletonElement';
+import NoPictureList from '../picture/NoPictureList';
 
 export function NotificationImage({ image }: { image: string }) {
   const createFallbackImage = (
@@ -50,6 +51,7 @@ export function NotificationImage({ image }: { image: string }) {
 }
 
 const NotificationsPage = () => {
+  NoPictureList();
   const { notifications, setNotifications, notificationCount } =
     useContext(NotificationContext);
   const router = useRouter();

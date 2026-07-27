@@ -20,6 +20,7 @@ import PictureSubmitHighlightModal from '@/components/feature/moderation/Picture
 import PictureHighlightDecisionModal from './PictureHighlightDecisionModal';
 import { AuthContext } from '@/components/feature/auth/AuthWrapper';
 import { cn } from '@/lib/utils/cn';
+import NoPictureList from '../picture/NoPictureList';
 
 const HighlightSubmission = ({
   data,
@@ -28,6 +29,7 @@ const HighlightSubmission = ({
   data: PictureRow;
   totalStaff: number;
 }) => {
+  NoPictureList();
   const { user } = useContext(AuthContext);
   const { updateHighlightVote, updateHighlightDecision } = usePictureList();
   const [voteModalOpen, setVoteModalOpen] = useState(false);

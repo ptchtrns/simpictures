@@ -15,6 +15,7 @@ import SkeletonElement from '@/components/common/SkeletonElement';
 import Select from '@/components/common/Select';
 import Input from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
+import NoPictureList from '../picture/NoPictureList';
 
 type AuditLogEntry = {
   id: number;
@@ -132,6 +133,8 @@ function AuditLogRow({ entry }: { entry: AuditLogEntry }) {
 }
 
 export default function AuditLog() {
+  NoPictureList();
+
   const [action, setAction] = useState('');
   const [actorInput, setActorInput] = useState('');
   const [actor, setActor] = useState('');
