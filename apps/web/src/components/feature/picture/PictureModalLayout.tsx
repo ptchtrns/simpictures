@@ -88,7 +88,7 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
                   : `/picture/preview/${current.prev.previewUuid}`
               }
               aria-label="Previous picture"
-              className="hidden md:flex fixed top-64 bottom-96 left-14 xl:left-34 2xl:left-[calc((100vw-90.25rem)/2)] w-18 h-auto hover:bg-sp-gray-600/25 z-20 items-center justify-center rounded-l-lg group"
+              className="hidden md:flex fixed top-1/2 -translate-y-1/2 h-1/2 left-14 xl:left-34 2xl:left-[calc((100vw-90.25rem)/2)] w-18 hover:bg-sp-gray-600/25 z-20 items-center justify-center rounded-l-lg group"
             >
               <RoundedButtonDiv icon={faArrowLeft} />
             </Link>
@@ -101,7 +101,7 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
                   : `/picture/preview/${current.next.previewUuid}`
               }
               aria-label="Next picture"
-              className="hidden md:flex fixed top-64 bottom-96 right-14 xl:right-34 2xl:right-[calc((100vw-90.25rem)/2)] w-18 h-auto hover:bg-sp-gray-600/25 z-20 items-center justify-center rounded-r-lg group"
+              className="hidden md:flex fixed top-1/2 -translate-y-1/2 h-1/2 right-14 xl:right-34 2xl:right-[calc((100vw-90.25rem)/2)] w-18 hover:bg-sp-gray-600/25 z-20 items-center justify-center rounded-r-lg group"
             >
               <RoundedButtonDiv icon={faArrowRight} />
             </Link>
