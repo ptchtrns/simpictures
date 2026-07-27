@@ -16,6 +16,8 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import BlockElement from './BlockElement';
+import { cn } from '@/lib/utils/cn';
 
 export const StyledDropwdownMenu = ({
   children,
@@ -84,17 +86,19 @@ export const StyledDropwdownMenu = ({
   };
 
   return (
-    <div
+    <BlockElement
       ref={mergedRef}
       {...(id && { id })}
       role="menu"
       onKeyDown={handleKeyDown}
-      className={`shadow absolute top-[calc(100%+0.5rem)] right-0 w-64 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 outline-hidden border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl overflow-hidden p-1.5 z-20 ${
-        showMenu ? 'animate-fade-in-down' : 'hidden'
-      }`}
+      bgVariant="glass"
+      className={cn(
+        'drop-shadow-xl absolute top-[calc(100%+0.5rem)] right-0 w-64 overflow-hidden p-1.5 z-20',
+        showMenu ? 'animate-fade-in-down' : 'hidden',
+      )}
     >
       {children}
-    </div>
+    </BlockElement>
   );
 };
 

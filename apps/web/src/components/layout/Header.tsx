@@ -2,7 +2,14 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { Suspense, useContext, useEffect, useRef, useState } from 'react';
+import {
+  Activity,
+  Suspense,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -38,12 +45,14 @@ import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { displayDate } from '@/lib/utils/displayDate';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
 import { AuthContext } from '../feature/auth/AuthWrapper';
+import { cn } from '@/lib/utils/cn';
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { NotificationImage } from '@/components/feature/notifications/NotificationsPage';
 import { Notification } from '@/types/Notification';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from '@/components/layout/Logo';
+import BlockElement from '@/components/common/BlockElement';
 
 /*
 This component contains header displayed on desktop
@@ -272,13 +281,17 @@ export default function Header() {
           </nav>
         )}
       </header>
-      <div
-        className={`fixed right-12 xl:right-48 2xl:right-standard z-20 ${user && notificationsMenu ? 'hidden md:block animate-fade-in-down' : 'hidden'}`}
-        style={{ top: '8px' }}
-        ref={notificationMenuRef}
-      >
-        <div
-          className={`w-96 absolute z-10 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl overflow-hidden top-16 right-0 h-96 overflow-y-scroll [&::-webkit-scrollbar]:bg-transparent [&::-webkit-scrollbar]:rounded-xl [&::-webkit-scrollbar]:w-1.5 [&::-webkit-thumb]:bg-sp-gray-300 dark:[&::-webkit-thumb]:bg-sp-gray-500 [&::-webkit-thumb]:rounded-xl ${notifications && notifications.length != 0 && 'bg-linear-to-t from-black/5 to-20% to-transparent'}`}
+      <Activity mode={user && notificationsMenu ? 'visible' : 'hidden'}>
+        <BlockElement
+          ref={notificationMenuRef}
+          bgVariant="glass"
+          style={{ top: '72px' }}
+          className={cn(
+            'hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-20 w-96 drop-shadow-xl overflow-hidden h-96 overflow-y-scroll animate-fade-in-down [&::-webkit-scrollbar]:bg-transparent [&::-webkit-scrollbar]:rounded-xl [&::-webkit-scrollbar]:w-1.5 [&::-webkit-thumb]:bg-sp-gray-300 dark:[&::-webkit-thumb]:bg-sp-gray-500 [&::-webkit-thumb]:rounded-xl',
+            notifications &&
+              notifications.length != 0 &&
+              'bg-linear-to-t from-black/5 to-20% to-transparent',
+          )}
         >
           <div className="mx-4 my-3 flex items-center gap-2">
             <div className="grow">
@@ -364,8 +377,8 @@ export default function Header() {
                 </Link>
               ))}
           </div>
-        </div>
-      </div>
+        </BlockElement>
+      </Activity>
       {user && (
         <div
           className="hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-20"

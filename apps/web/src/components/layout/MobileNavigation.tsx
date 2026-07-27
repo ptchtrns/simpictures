@@ -30,6 +30,7 @@ import { AuthContext } from '../feature/auth/AuthWrapper';
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from './Logo';
+import BlockElement from '@/components/common/BlockElement';
 
 /*
 This component contains bottom navigation menu displayed on mobile
@@ -97,7 +98,10 @@ export default function MobileNavigation() {
         <div className="fixed md:hidden left-0 top-0 w-full h-13 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 z-15"></div>
       )}
       {mobileMenu && (
-        <div className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 border border-sp-gray-200 dark:border-sp-gray-600 rounded-xl z-10 flex flex-col py-3 px-3 animate-fade-in-up">
+        <BlockElement
+          bgVariant="glass"
+          className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 z-10 flex flex-col py-3 px-3 animate-fade-in-up"
+        >
           {user && !themeMenuMobile && !moreMenu && (
             <>
               <Link
@@ -331,7 +335,7 @@ export default function MobileNavigation() {
               </button>
             </>
           )}
-        </div>
+        </BlockElement>
       )}
       <div className="fixed bottom-0 left-0 right-0 h-24 md:hidden z-10 bg-linear-to-t from-black/10 to-transparent"></div>
       <nav

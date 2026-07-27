@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils/cn';
 
 interface BlockElementProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
-  bgVariant?: 'default' | 'alternative' | 'none';
+  bgVariant?: 'default' | 'alternative' | 'none' | 'overlay' | 'glass';
   bordered?: boolean;
 }
 
@@ -18,6 +18,8 @@ const BlockElement = ({
     default: 'bg-white dark:bg-sp-gray-700',
     alternative: 'bg-sp-gray-100 dark:bg-sp-gray-800',
     none: '',
+    overlay: 'bg-black/70 backdrop-blur-lg',
+    glass: 'backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92',
   };
 
   return (

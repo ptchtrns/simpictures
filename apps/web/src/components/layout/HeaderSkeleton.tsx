@@ -7,6 +7,7 @@ import {
   faPlus,
   faUser,
 } from '@fortawesome/free-solid-svg-icons';
+import BlockElement from '@/components/common/BlockElement';
 
 export default function HeaderSkeleton() {
   return (
@@ -31,7 +32,10 @@ export default function HeaderSkeleton() {
       </header>
 
       {/* Mobile bottom navigation skeleton */}
-      <div className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 rounded-xl h-14 z-20 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 flex items-center border border-sp-gray-200 dark:border-sp-gray-600">
+      <BlockElement
+        bgVariant="glass"
+        className="fixed md:hidden bottom-3 left-3 sm:left-14 right-3 sm:right-14 h-14 z-20 flex items-center"
+      >
         <div className="flex-1 flex flex-col items-center text-sp-gray-500 dark:text-sp-gray-400">
           <FontAwesomeIcon
             aria-hidden="true"
@@ -60,7 +64,7 @@ export default function HeaderSkeleton() {
             className="text-lg opacity-50"
           />
         </div>
-      </div>
+      </BlockElement>
     </>
   );
 }

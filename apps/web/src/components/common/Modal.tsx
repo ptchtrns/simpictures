@@ -88,11 +88,11 @@ const ModalInner = ({
       aria-label={label}
     >
       <BlockElement
+        bgVariant={isPicture ? 'default' : 'overlay'}
         className={cn(
           'relative my-auto overflow-hidden w-full flex flex-col mx-3 sm:mx-14',
           {
-            'backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92 p-6':
-              !isPicture,
+            'p-6': !isPicture,
             'md:w-140 md:mx-auto': isNarrow,
             'h-3/4 md:h-1/2': fullHeight,
           },

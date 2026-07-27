@@ -115,6 +115,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
   const [pfpZoom, setPfpZoom] = useState(1);
   const [currentPfpFile, setCurrentPfpFile] = useState<File | null>(null);
   const pfpFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [showPfpActionModal, setShowPfpActionModal] = useState(false);
 
   useClickOutside(
     () => setShowColorPicker(false),
@@ -542,6 +543,50 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
         </div>
       </Modal>
 
+      {/* Pfp Action Modal */}
+      <Modal
+        isOpen={showPfpActionModal}
+        onClose={() => setShowPfpActionModal(false)}
+        isNarrow
+        withCloseButton
+        label="Profile Picture Actions"
+      >
+        <span className="text-2xl font-bold mb-6">Profile picture</span>
+        <div className="w-full flex flex-col gap-2">
+          <Button
+            icon={faImage}
+            text="Change picture"
+            variant="blue"
+            onClick={() => {
+              setShowPfpActionModal(false);
+              pfpFileInputRef.current?.click();
+            }}
+          />
+          {(removePfp || currentPfpFile) && (
+            <Button
+              icon={faRotateLeft}
+              text="Reset to previous picture"
+              variant="neutral"
+              onClick={() => {
+                setShowPfpActionModal(false);
+                handlePfpCancel();
+              }}
+            />
+          )}
+          {!removePfp && !currentPfpFile && imageDefaults.pfp && (
+            <Button
+              icon={faTrashCan}
+              text="Remove profile picture"
+              variant="red"
+              onClick={() => {
+                setShowPfpActionModal(false);
+                handleRemovePfp();
+              }}
+            />
+          )}
+        </div>
+      </Modal>
+
       {/* Banner and pfp section */}
       <input
         type="file"
@@ -586,7 +631,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
               <div className="absolute top-4 right-4 flex flex-row gap-2">
                 <div className="relative">
                   <RoundedButton
-                    size="sm"
+                    size="md"
                     icon={faPalette}
                     aria-label="Set banner color"
                     ref={showColorPickerButtonRef}
@@ -595,7 +640,8 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                   {showColorPicker && (
                     <BlockElement
                       id="pickColor"
-                      className="absolute top-9 right-0 w-64 z-10 p-4 flex flex-col gap-4"
+                      bgVariant="glass"
+                      className="absolute top-11 right-0 w-64 z-10 p-4 flex flex-col gap-4 drop-shadow-xl"
                       ref={colorPickerRef}
                     >
                       <HexColorPicker
@@ -625,7 +671,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                   )}
                 </div>
                 <RoundedButton
-                  size="sm"
+                  size="md"
                   icon={
                     !isHexColor(imageDefaults.banner) && bannerMode !== 'color'
                       ? faPen
@@ -643,7 +689,7 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                     ) != bannerImage) ||
                   (bannerMode == 'color' && imageDefaults.banner != color)) && (
                   <RoundedButton
-                    size="sm"
+                    size="md"
                     icon={faRotateLeft}
                     aria-label="Reset banner"
                     onClick={handleBannerCancel}
@@ -666,28 +712,11 @@ export default function ProfileForm({ userObject }: { userObject: pgUser }) {
                   )}
                   <div className="absolute top-1 right-1 flex gap-1">
                     <RoundedButton
-                      size="sm"
+                      size="md"
                       icon={faPen}
                       aria-label="Edit profile picture"
-                      onClick={() => pfpFileInputRef.current?.click()}
+                      onClick={() => setShowPfpActionModal(true)}
                     />
-                    {removePfp || currentPfpFile ? (
-                      <RoundedButton
-                        size="sm"
-                        icon={faRotateLeft}
-                        aria-label="Reset profile picture"
-                        onClick={handlePfpCancel}
-                      />
-                    ) : (
-                      imageDefaults.pfp && (
-                        <RoundedButton
-                          size="sm"
-                          icon={faTrashCan}
-                          aria-label="Remove profile picture"
-                          onClick={handleRemovePfp}
-                        />
-                      )
-                    )}
                   </div>
                 </div>
               </div>
