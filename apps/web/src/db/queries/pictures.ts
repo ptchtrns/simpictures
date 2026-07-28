@@ -177,11 +177,7 @@ function selectPictureRows({
         if (canSeeHidden) {
           pageConditions.push(
             eq(pictures.isPublished, false),
-            inArray(pictures.screeningStatus, [
-              'processing',
-              'draft',
-              'rejected', // To be removed once I can upload something
-            ]),
+            inArray(pictures.screeningStatus, ['processing', 'draft']),
           );
           break;
         }

@@ -64,7 +64,7 @@ type UploadLimit = {
   hasAcceptedPicture: boolean;
 };
 
-type UploadData = {
+export type UploadData = {
   uploadLimit: UploadLimit;
   drafts: PictureRow[];
 };
@@ -82,8 +82,10 @@ const fetchUploadData = async (): Promise<UploadData> => {
 
 export const ImagePreparationProvider = ({
   children,
+  initialUploadData,
 }: {
   children: ReactNode;
+  initialUploadData?: UploadData;
 }) => {
   const [ratio, setRatio] = useState<number>(16 / 9);
   const [zoom, setZoom] = useState<number>(1);
@@ -100,6 +102,7 @@ export const ImagePreparationProvider = ({
   const { isLoading: isLoadingDrafts, data: uploadData } = useQuery({
     queryKey: ['upload-data'],
     queryFn: fetchUploadData,
+    initialData: initialUploadData,
   });
 
   const value = {

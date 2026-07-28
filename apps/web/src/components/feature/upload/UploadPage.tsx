@@ -1,9 +1,16 @@
 import Upload from './Upload';
-import { ImagePreparationProvider } from './ImagePreparationProvider';
+import {
+  ImagePreparationProvider,
+  UploadData,
+} from './ImagePreparationProvider';
 
-const UploadPage = async () => {
+const UploadPage = async ({
+  initialUploadData,
+}: {
+  initialUploadData?: UploadData;
+}) => {
   return (
-    <ImagePreparationProvider>
+    <ImagePreparationProvider initialUploadData={initialUploadData}>
       <Upload />
     </ImagePreparationProvider>
   );

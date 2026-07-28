@@ -39,7 +39,7 @@ const UploadLimitIndicator = () => {
 };
 
 const Upload = () => {
-  const { acceptedFile, uploadLimit, isUploadDataLoaded, drafts } =
+  const { acceptedFile, uploadLimit, isUploadDataLoaded } =
     useImagePreparation();
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
   const welcomeIsOpen =
