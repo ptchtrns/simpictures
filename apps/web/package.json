@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "prebuild": "tsx --env-file=.env scripts/check-env.ts",
+    "prebuild": "tsx scripts/check-env.ts",
     "build": "next build",
     "start": "next start",
     "lint": "npx eslint ."
