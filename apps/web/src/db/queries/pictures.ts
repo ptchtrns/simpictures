@@ -44,6 +44,7 @@ export type SortBy = keyof typeof allowedSorts;
 
 export type PictureStatus =
   | 'published'
+  | 'drafted'
   | 'highlighted'
   | 'all'
   | 'queued'
@@ -172,6 +173,18 @@ function selectPictureRows({
     }
 
     switch (filter.status) {
+      case 'drafted':
+        if (canSeeHidden) {
+          pageConditions.push(
+            eq(pictures.isPublished, false),
+            inArray(pictures.screeningStatus, [
+              'processing',
+              'draft',
+              'rejected', // To be removed once I can upload something
+            ]),
+          );
+          break;
+        }
       case 'queued':
         if (canSeeHidden) {
           pageConditions.push(

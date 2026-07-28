@@ -1,195 +1,95 @@
-﻿'use client';
+'use client';
 
-import { faCloudArrowUp } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import Cropper, { Area } from 'react-easy-crop';
-import { UploadContext } from './UploadContext';
+import { Activity, useState } from 'react';
+import SelectFile from './SelectFile';
+import Crop from './Crop';
+import { useImagePreparation } from './ImagePreparationProvider';
+import BlockElement from '@/components/common/BlockElement';
+import Drafts from './Drafts';
+import WelcomeModal from './WelcomeModal';
 
-export default function UploadPart() {
-  const {
-    step,
-    setStep,
-    ratio,
-    zoom,
-    setZoom,
-    previewURL,
-    setPreviewURL,
-    setCroppedAreaPixels,
-    setAcceptedFile,
-    inputRef,
-    crop,
-    setCrop,
-  } = useContext(UploadContext);
+const UploadLimitIndicator = () => {
+  const { uploadLimit, isUploadDataLoaded } = useImagePreparation();
 
-  const [lineWidth, setLineWidth] = useState(0);
-  const [lineHeight, setLineHeight] = useState(0);
+  if (!isUploadDataLoaded) return null;
 
-  const cropGridRef = useRef<HTMLDivElement | null>(null);
+  const { current, limit } = uploadLimit;
+  const isFull = limit !== 0 && current >= limit;
 
-  const setHorizontalLine = () => {
-    if (!cropGridRef.current) {
-      cropGridRef.current = document.querySelector(
-        'div.reactEasyCrop_CropArea.reactEasyCrop_CropAreaGrid',
-      );
-      if (!cropGridRef.current) return;
-    }
-    setLineWidth(cropGridRef.current.clientWidth / 3);
-    setLineHeight(cropGridRef.current.clientHeight / 3);
-  };
-
-  const [isDragging, setIsDragging] = useState(false);
-
-  const onDrop = useCallback(
-    (files: File[]) => {
-      if (files && files.length > 0) {
-        const validFiles = files.filter(
-          (file) => file.type === 'image/jpeg' || file.type === 'image/png',
-        );
-        if (validFiles.length === 0)
-          return alert('Only .png and .jpeg files allowed');
-        setPreviewURL(URL.createObjectURL(files[0]));
-        setAcceptedFile(files[0]);
-        setStep('crop');
-      }
-    },
-    [setPreviewURL, setAcceptedFile, setStep],
+  return (
+    <div className="flex flex-col gap-1">
+      <progress
+        value={limit !== 0 ? current / limit : 0}
+        className="
+          w-full max-w-64 h-3 rounded-full bg-sp-gray-300
+          [&::-webkit-progress-bar]:rounded-full
+          [&::-webkit-progress-value]:rounded-full
+          [&::-webkit-progress-bar]:bg-transparent
+          [&::-webkit-progress-value]:bg-sp-blue-400
+          [&::-moz-progress-bar]:rounded-full
+          [&::-moz-progress-bar]:bg-sp-blue-400
+        "
+      ></progress>
+      <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
+        {current}&#47;{limit} pictures in the queue
+        {isFull && ' — queue full, wait for screening before uploading more'}
+      </span>
+    </div>
   );
+};
 
-  // Handle file input click
-  const handleClick = () => {
-    if (inputRef) inputRef.current?.click();
-  };
-
-  // Handle paste event
-  useEffect(() => {
-    const handlePaste = (event: ClipboardEvent) => {
-      if (event.clipboardData?.files.length) {
-        const files = Array.from(event.clipboardData.files);
-        onDrop(files);
-      }
-    };
-
-    document.addEventListener('paste', handlePaste);
-
-    return () => {
-      document.removeEventListener('paste', handlePaste);
-    };
-  }, [onDrop]);
-
-  // Handle drag-and-drop
-  useEffect(() => {
-    const handleDragOver = (event: DragEvent) => {
-      event.preventDefault();
-      setIsDragging(true);
-    };
-
-    const handleDrop = (event: DragEvent) => {
-      event.preventDefault();
-      setIsDragging(false);
-      const files = event.dataTransfer?.files;
-      if (files?.length) {
-        onDrop(Array.from(files));
-      }
-    };
-
-    const handleDragLeave = () => setIsDragging(false);
-
-    document.addEventListener('dragover', handleDragOver);
-    document.addEventListener('drop', handleDrop);
-    document.addEventListener('dragleave', handleDragLeave);
-
-    return () => {
-      document.removeEventListener('dragover', handleDragOver);
-      document.removeEventListener('drop', handleDrop);
-      document.removeEventListener('dragleave', handleDragLeave);
-    };
-  }, [onDrop]);
-
-  const onCropComplete = (croppedArea: Area, croppedAreaPixels: Area) => {
-    if (croppedAreaPixels && !isNaN(croppedAreaPixels.width)) {
-      setCroppedAreaPixels(croppedAreaPixels);
-    }
-  };
+const Upload = () => {
+  const { acceptedFile, uploadLimit, isUploadDataLoaded, drafts } =
+    useImagePreparation();
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+  const welcomeIsOpen =
+    !welcomeDismissed && isUploadDataLoaded && !uploadLimit.hasAcceptedPicture;
 
   return (
     <div>
-      <div className={step === 'select' ? 'block' : 'hidden'}>
-        <div
-          className={`h-[calc(85vh-12rem)] rounded-[11px] flex justify-center items-center text-center flex-col ${isDragging ? 'bg-gray-300' : 'hover:bg-sp-gray-200 dark:hover:bg-sp-gray-500'} cursor-pointer`}
-          onClick={handleClick}
-        >
-          <input
-            type="file"
-            ref={inputRef}
-            style={{ display: 'none' }}
-            accept="image/jpeg,image/png"
-            onChange={(e) => {
-              if (e.target.files) onDrop(Array.from(e.target.files));
-            }}
-          />
-          <div>
-            <FontAwesomeIcon
-              aria-hidden="true"
-              icon={faCloudArrowUp}
-              className="h-24 mb-2"
-            />
+      <Activity mode={acceptedFile ? 'hidden' : 'visible'}>
+        <BlockElement className="p-4 md:p-6">
+          <div className="flex flex-col md:flex-row gap-6">
+            <div className="flex-1 flex flex-col gap-3">
+              <div>
+                <h2 className="text-lg font-semibold">Upload a picture</h2>
+                <p className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
+                  Pick a picture to crop and describe before submitting it for
+                  screening.
+                </p>
+              </div>
+              <div className="grow min-h-64 md:min-h-[calc(85vh-16rem)]">
+                <SelectFile />
+              </div>
+              <UploadLimitIndicator />
+            </div>
+            <div className="border-t md:border-t-0 md:border-l border-sp-gray-200 dark:border-sp-gray-600" />
+            <div className="flex-1 flex flex-col gap-3">
+              <div>
+                <h2 className="text-lg font-semibold">Continue a draft</h2>
+                <p className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
+                  Pictures you have uploaded but not yet submitted. Open one to
+                  fill in its details and submit it.
+                </p>
+              </div>
+              <div className="grow overflow-y-auto md:max-h-[calc(85vh-16rem)]">
+                <Drafts />
+              </div>
+            </div>
           </div>
-          <span className="px-4 text-pretty">
-            Drag and drop, click here or paste (ctrl + v) to upload a picture
-          </span>
-        </div>
-      </div>
+        </BlockElement>
+      </Activity>
 
-      <div className={step !== 'select' ? 'block' : 'hidden'}>
-        <div className="w-full h-[65vh] relative rounded-xl overflow-hidden">
-          <Cropper
-            image={previewURL}
-            crop={crop}
-            zoom={zoom}
-            aspect={ratio}
-            onCropChange={(crop) => {
-              // Fix for behvaiour after library update
-              // Of x and y values becoming NaN after switching to the crop 2nd time
-              if (isNaN(crop.x) || isNaN(crop.y)) {
-                setCrop({ x: 0, y: 0 });
-                return;
-              }
-              setCrop(crop);
-            }}
-            onCropComplete={onCropComplete}
-            onCropAreaChange={() => setHorizontalLine()}
-            onZoomChange={setZoom}
-            zoomSpeed={0.07}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              height: '1px',
-              backgroundColor: 'rgba(255, 255, 255, 0.5)',
-              zIndex: 10,
-              pointerEvents: 'none',
-              width: `${lineWidth}px`,
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translateY(-50%)',
-              width: '1px',
-              backgroundColor: 'rgba(255, 255, 255, 0.5)',
-              zIndex: 10,
-              pointerEvents: 'none',
-              height: `${lineHeight}px`,
-            }}
-          />
-        </div>
-      </div>
+      <Activity mode={acceptedFile ? 'visible' : 'hidden'}>
+        <Crop />
+      </Activity>
+
+      <WelcomeModal
+        isOpen={welcomeIsOpen}
+        onClose={() => setWelcomeDismissed(true)}
+      />
     </div>
   );
-}
+};
+
+export default Upload;
