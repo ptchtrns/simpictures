@@ -39,7 +39,7 @@ const UploadLimitIndicator = () => {
 };
 
 const Upload = () => {
-  const { acceptedFile, uploadLimit, isUploadDataLoaded } =
+  const { acceptedFile, uploadLimit, isUploadDataLoaded, drafts } =
     useImagePreparation();
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
   const welcomeIsOpen =
@@ -53,7 +53,7 @@ const Upload = () => {
             <div className="flex-1 flex flex-col gap-3">
               <div>
                 <h2 className="text-lg font-semibold">Upload a picture</h2>
-                <p className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
+                <p className="text-sp-gray-500 dark:text-sp-gray-400">
                   Pick a picture to crop and describe before submitting it for
                   screening.
                 </p>
@@ -63,19 +63,23 @@ const Upload = () => {
               </div>
               <UploadLimitIndicator />
             </div>
-            <div className="border-t md:border-t-0 md:border-l border-sp-gray-200 dark:border-sp-gray-600" />
-            <div className="flex-1 flex flex-col gap-3">
-              <div>
-                <h2 className="text-lg font-semibold">Continue a draft</h2>
-                <p className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
-                  Pictures you have uploaded but not yet submitted. Open one to
-                  fill in its details and submit it.
-                </p>
-              </div>
-              <div className="grow overflow-y-auto md:max-h-[calc(85vh-16rem)]">
-                <Drafts />
-              </div>
-            </div>
+            {drafts.length > 0 && (
+              <>
+                <div className="border-t md:border-t-0 md:border-l border-sp-gray-200 dark:border-sp-gray-600" />
+                <div className="flex-1 flex flex-col gap-3">
+                  <div>
+                    <h2 className="text-lg font-semibold">Continue a draft</h2>
+                    <p className="text-sp-gray-500 dark:text-sp-gray-400">
+                      Pictures you have uploaded but not yet submitted. Open one
+                      to fill in its details and submit it.
+                    </p>
+                  </div>
+                  <div className="grow overflow-y-auto md:max-h-[calc(85vh-16rem)]">
+                    <Drafts />
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </BlockElement>
       </Activity>

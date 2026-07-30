@@ -3,26 +3,36 @@
 import { useRef, useState } from 'react';
 import Cropper, { Area } from 'react-easy-crop';
 import {
-  faCheck,
   faCrop,
   faMinus,
   faPlus,
   faClose,
+  faUpload,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/common/Button';
 import Select from '@/components/common/Select';
 import Slider from '@/components/common/Slider';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { useImagePreparation } from './ImagePreparationProvider';
 import BlockElement from '@/components/common/BlockElement';
+import FormMessage from '@/components/common/FormMessage';
+import { ApiResponse } from '@/types/response';
 import { getRatioInfo, RatioString } from '@simpictures/shared';
 
 const RATIOS: RatioString[] = ['3/2', '16/10', '16/9'];
 
+type UploadResponseData = {
+  previewUuid: string;
+  presignedUrl: string;
+  fields: Record<string, string>;
+};
+
 const Crop = () => {
   const {
     previewURL,
+    croppedAreaPixels,
     setCroppedAreaPixels,
     crop,
     setCrop,
@@ -30,9 +40,14 @@ const Crop = () => {
     setZoom,
     ratio,
     setRatio,
+    acceptedFile,
     setAcceptedFile,
     inputRef,
   } = useImagePreparation();
+
+  const queryClient = useQueryClient();
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const [lineWidth, setLineWidth] = useState(0);
   const [lineHeight, setLineHeight] = useState(0);
@@ -53,6 +68,55 @@ const Crop = () => {
   const onCropComplete = (croppedArea: Area, croppedAreaPixels: Area) => {
     if (croppedAreaPixels && !isNaN(croppedAreaPixels.width)) {
       setCroppedAreaPixels(croppedAreaPixels);
+    }
+  };
+
+  const handleUpload = async () => {
+    if (!acceptedFile) return;
+
+    setUploadError(null);
+    setIsUploading(true);
+
+    try {
+      const res = await fetch('/api/v1/pictures', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          imageMimeType: acceptedFile.type,
+          crop: croppedAreaPixels,
+        }),
+      });
+      const body: ApiResponse<UploadResponseData> = await res.json();
+
+      if (!res.ok || !body.data) {
+        setUploadError(body.message ?? 'Error uploading picture');
+        return;
+      }
+
+      const { presignedUrl, fields } = body.data;
+      const formData = new FormData();
+      Object.entries(fields).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+      formData.append('file', acceptedFile);
+
+      const uploadRes = await fetch(presignedUrl, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!uploadRes.ok) {
+        setUploadError('Error uploading picture');
+        return;
+      }
+
+      queryClient.invalidateQueries({ queryKey: ['upload-data'] });
+      setAcceptedFile(null);
+      if (inputRef?.current) inputRef.current.value = '';
+    } catch {
+      setUploadError('Error uploading picture');
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -161,19 +225,23 @@ const Crop = () => {
           </Select>
         </div>
         <div className="flex items-center gap-4">
+          {uploadError && <FormMessage type="error">{uploadError}</FormMessage>}
           <Button
             icon={faClose}
             text="Cancel"
+            disabled={isUploading}
             onClick={() => {
               setAcceptedFile(null);
               if (inputRef?.current) inputRef.current.value = '';
             }}
           />
           <Button
-            icon={faCheck}
-            text="Submit"
+            icon={faUpload}
+            text={isUploading ? 'Uploading...' : 'Upload'}
             variant="blue"
             className="text-white"
+            disabled={isUploading}
+            onClick={handleUpload}
           />
         </div>
       </div>

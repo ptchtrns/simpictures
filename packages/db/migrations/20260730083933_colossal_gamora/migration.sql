@@ -1,0 +1,1 @@
+ALTER TABLE "pictures" ALTER COLUMN "flightsim_id" DROP NOT NULL;

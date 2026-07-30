@@ -77,14 +77,14 @@ export default function PictureDisplay({
     return (
       <div
         className={cn(
-          'w-full bg-sp-gray-300 dark:bg-sp-gray-700 flex items-center justify-center',
+          'w-full bg-sp-gray-300 dark:bg-sp-gray-600 flex items-center justify-center',
           !noRounded && 'rounded-[11px]',
           className,
         )}
         style={{ aspectRatio: cssAspectRatio }}
         ref={pictureDisplayRef}
       >
-        <LoadingAnimationCircle size="lg" />
+        <LoadingAnimationCircle size="sm" />
       </div>
     );
   }

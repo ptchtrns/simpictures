@@ -1,17 +1,12 @@
 import 'server-only';
 
-import getDistanceBetweenAirports from '@/lib/utils/distance';
 import auditLogger from '@/services/auditLogger.service';
 import { requestPresignedUrl } from '@/services/presignedUrl.service';
 import { PictureUploadPayload } from '@/schemas/picture.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
-import {
-  insertPicture,
-  insertAddonPictureString,
-  insertAddonPictureId,
-} from '@/db/queries/pictures';
+import { insertPicture } from '@/db/queries/pictures';
 import { selectUserSubmissionQuota } from '@/db/queries/users';
 
 export async function uploadPicture(
@@ -21,27 +16,7 @@ export async function uploadPicture(
   const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
-  const {
-    imageMimeType,
-    flightsim,
-    category,
-    aircraft,
-    aircraftReg,
-    airline,
-    departure,
-    arrival,
-    flightNumber,
-    callsign,
-    blockTime,
-    subcategory,
-    locationAirport,
-    customLocation,
-    addons,
-    description,
-    license,
-    aspectRatio,
-    crop,
-  } = payload;
+  const { imageMimeType, aspectRatio, crop } = payload;
 
   const quota = await selectUserSubmissionQuota(user.id);
   if (!quota || quota.current >= quota.limit) {
@@ -64,44 +39,15 @@ export async function uploadPicture(
     `pnpm --filter image-process invoke --key pictures/v2/${imageUuid}.jpg`,
   );
 
-  const distance: number =
-    departure && arrival
-      ? await getDistanceBetweenAirports(departure, arrival)
-      : 0;
-
   const picture = await insertPicture({
     userId: user.id,
-    usageOutside: license === 'CC BY-ND 4.0',
-    flightsimId: flightsim,
-    category: category,
-    callsign: callsign ?? null,
-    locationString: customLocation ?? null,
-    locationAirportId: locationAirport ?? null,
-    subcategory: subcategory,
-    airlineId: typeof airline === 'number' ? airline : null,
-    airlineString: typeof airline === 'string' ? airline : null,
-    aircraftId: typeof aircraft === 'number' ? aircraft : null,
-    aircraftString: typeof aircraft === 'string' ? aircraft : null,
-    aircraftRegistration: aircraftReg ?? null,
-    flightTime: blockTime ? parseInt(blockTime, 10) : null,
-    flightDistance: distance,
-    flightNumber: flightNumber ?? null,
-    departureAirportId: departure ?? null,
-    arrivalAirportId: arrival ?? null,
     image: imageUuid,
-    description: description ?? '',
     storageVersion: 2,
     screeningStatus: 'processing',
     aspectRatio: aspectRatio ?? null,
-    license: license ?? null,
+    description: '',
+    usageOutside: false,
   });
-
-  for (const addon of addons) {
-    if (typeof addon === 'string')
-      await insertAddonPictureString(picture.id, addon);
-    if (typeof addon === 'number')
-      await insertAddonPictureId(picture.id, addon);
-  }
 
   await auditLogger({
     action: 'picture.upload',

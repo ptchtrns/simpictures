@@ -482,7 +482,7 @@ export const pictures = pgTable.withRLS(
     usageOutside: boolean('usage_outside').notNull(),
     isPublished: boolean('is_published').default(false).notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    flightsimId: bigint('flightsim_id', { mode: 'number' }).notNull(),
+    flightsimId: bigint('flightsim_id', { mode: 'number' }),
     category: pictureCategoryEnum('category'),
     subcategory: pictureSubcategoryEnum('subcategory'),
     callsign: varchar(),

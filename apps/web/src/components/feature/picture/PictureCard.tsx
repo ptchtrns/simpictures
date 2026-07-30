@@ -14,7 +14,6 @@ import {
   faShare,
   faMedal,
   faXmark,
-  faStamp,
   faStar,
   faUserShield,
   faCircleQuestion,
@@ -58,9 +57,6 @@ import PictureAttributionModal from './PictureAttributionModal';
 import PictureScreenerInfoModal from '../moderation/PictureScreenerInfoModal';
 import PictureLikesModal from './PictureLikesModal';
 import PictureSubmitHighlightModal from '../moderation/PictureSubmitHighlightModal';
-import PictureWatermarkModal from './PictureWatermarkModal';
-import PictureWatermarkSuccessModal from './PictureWatermarkSuccessModal';
-import { Button } from '@/components/common/Button';
 import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 
 export default function PictureCard({
@@ -110,14 +106,7 @@ export default function PictureCard({
 
   const [submitHighlightModal, setSubmitHighlightModal] =
     useState<boolean>(false);
-  const [watermarkModal, setWatermarkModal] = useState<boolean>(false);
-  const [watermarkSuccessModal, setWatermarkSuccessModal] =
-    useState<boolean>(false);
-  const [hasWatermark, setHasWatermark] = useState<boolean>(!!data.watermark);
   const [highlightStatus, setHighlightStatus] = useState(data.highlightStatus);
-  const [watermarkExpired] = useState<boolean>(
-    () => Date.now() - new Date(data.createdAt).getTime() > 5 * 60 * 1000,
-  );
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -151,21 +140,6 @@ export default function PictureCard({
           setHighlightStatus((prev) => prev ?? 'submitted');
           pictureListCtx?.updateHighlightVote(data.id, 'for');
         }}
-      />
-      <PictureWatermarkModal
-        isOpen={watermarkModal}
-        setIsOpen={setWatermarkModal}
-        data={data}
-        onApply={() => {
-          setHasWatermark(true);
-          const key = data.isPublished ? data.id : data.previewUuid;
-          pictureListCtx?.markWatermarked(key);
-          setWatermarkSuccessModal(true);
-        }}
-      />
-      <PictureWatermarkSuccessModal
-        isOpen={watermarkSuccessModal}
-        setIsOpen={setWatermarkSuccessModal}
       />
       <PictureLikesModal
         isOpen={likesModal}
@@ -523,27 +497,10 @@ export default function PictureCard({
                 (data.screeningStatus === 'queued' ||
                   data.screeningStatus === 'escalated') && (
                   <WarningBlock className="mt-2" variation="warning">
-                    <div className="flex flex-col gap-2 w-full">
-                      <p>
-                        Your submission is in the queue and will be reviewed by
-                        screeners soon.
-                      </p>
-                      {!hasWatermark &&
-                        (watermarkExpired ? (
-                          <p className="text-sm text-sp-gray-500">
-                            Watermarks can only be added within 5 minutes of
-                            upload.
-                          </p>
-                        ) : (
-                          <Button
-                            className="self-start"
-                            icon={faStamp}
-                            text="Add watermark"
-                            variant="blue"
-                            onClick={() => setWatermarkModal(true)}
-                          />
-                        ))}
-                    </div>
+                    <p>
+                      Your submission is in the queue and will be reviewed by
+                      screeners soon.
+                    </p>
                   </WarningBlock>
                 )
               )

@@ -10,6 +10,7 @@ import {
   eq,
   gt,
   inArray,
+  InferInsertModel,
   isNull,
   lt,
   ne,
@@ -786,32 +787,16 @@ export async function selectPictureWithAuthor(id: number) {
   return result[0] ?? null;
 }
 
-export type InsertPictureValues = {
-  userId: number;
-  usageOutside: boolean;
-  flightsimId: number;
-  category: (typeof pictureCategoryEnum.enumValues)[number];
-  subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];
-  callsign: string | null;
-  locationString: string | null;
-  locationAirportId: number | null;
-  airlineId: number | null;
-  airlineString: string | null;
-  aircraftId: number | null;
-  aircraftString: string | null;
-  aircraftRegistration: string | null;
-  flightTime: number | null;
-  flightDistance: number | null;
-  flightNumber: string | null;
-  departureAirportId: number | null;
-  arrivalAirportId: number | null;
-  image: string;
-  description: string;
-  storageVersion: number;
-  screeningStatus: string;
-  aspectRatio: string | null;
-  license: string | null;
-};
+export type InsertPictureValues = Pick<
+  InferInsertModel<typeof pictures>,
+  | 'userId'
+  | 'image'
+  | 'storageVersion'
+  | 'screeningStatus'
+  | 'aspectRatio'
+  | 'usageOutside'
+  | 'description'
+>;
 
 export async function insertPicture(values: InsertPictureValues) {
   const result = await db
@@ -862,7 +847,7 @@ export async function updatePictureOnIngest(
   await db
     .update(pictures)
     .set({
-      screeningStatus: 'queued',
+      screeningStatus: 'draft',
       inappropriateDetected,
       accentColor,
       previewHash,
@@ -870,23 +855,25 @@ export async function updatePictureOnIngest(
     .where(eq(pictures.image, imageKey));
 }
 
-export type AcceptPictureValues = {
+export type AcceptPictureValues = Pick<
+  InferInsertModel<typeof pictures>,
+  | 'callsign'
+  | 'flightNumber'
+  | 'locationString'
+  | 'locationAirportId'
+  | 'flightTime'
+  | 'airlineId'
+  | 'departureAirportId'
+  | 'arrivalAirportId'
+  | 'aircraftId'
+  | 'aircraftRegistration'
+> & {
   screeningResponsible: number;
   description: string;
-  callsign: string | null;
-  flightNumber: string | null;
   category: (typeof pictureCategoryEnum.enumValues)[number];
   subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];
-  locationString: string | null;
-  locationAirportId: number | null;
-  flightTime: number | null;
-  airlineId: number | null;
   airlineString?: null;
-  departureAirportId: number | null;
-  arrivalAirportId: number | null;
-  aircraftId: number | null;
   aircraftString?: null;
-  aircraftRegistration: string | null;
   flightDistance: number;
   notes: string;
 };

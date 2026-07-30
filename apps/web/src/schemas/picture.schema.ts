@@ -1,4 +1,5 @@
 import {
+  getRatioInfo,
   pictureCategories,
   PictureCategoryValue,
   rejectionReasonIds,
@@ -215,19 +216,21 @@ export function locationAndDepartureRefine(
   }
 }
 
-export const pictureUploadSchema = pictureUploadBaseSchema
+export const pictureSubmitSchema = pictureUploadBaseSchema
   .superRefine(aircraftRefine)
   .superRefine(locationAndDepartureRefine)
   .transform((data) => {
-    const ratios: [number, string][] = [
-      [16 / 9, '16/9'],
-      [16 / 10, '16/10'],
-      [3 / 2, '3/2'],
-    ];
+    const aspectRatio = getRatioInfo(data.crop.width / data.crop.height).ratio;
 
-    const aspectRatio = ratios.find(
-      ([r]) => Math.abs(data.crop.width / data.crop.height - r) < 0.01,
-    )![1];
+    return { ...data, aspectRatio };
+  });
+
+export type PictureSubmitPayload = z.infer<typeof pictureSubmitSchema>;
+
+export const pictureUploadSchema = pictureUploadBaseSchema
+  .pick({ crop: true, imageMimeType: true })
+  .transform((data) => {
+    const aspectRatio = getRatioInfo(data.crop.width / data.crop.height).ratio;
 
     return { ...data, aspectRatio };
   });

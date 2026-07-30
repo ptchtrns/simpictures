@@ -14,24 +14,7 @@ import handleValidationError from '@/lib/utils/handleValidationError';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 
-const allowedFields = [
-  'image',
-  'flightsim',
-  'aircraftReg',
-  'airline',
-  'departure',
-  'arrival',
-  'aircraft',
-  'flightNumber',
-  'callsign',
-  'blockTime',
-  'subcategory',
-  'locationAirport',
-  'customLocation',
-  'addons',
-  'description',
-  'license',
-] as const;
+const allowedFields = ['imageMimeType', 'crop'] as const;
 
 export async function POST(req: NextRequest) {
   try {

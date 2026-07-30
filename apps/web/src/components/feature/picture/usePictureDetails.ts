@@ -91,12 +91,6 @@ export function usePictureDetails(pictures: PictureRow[]) {
       () => ({ isCancelled: true }),
     );
 
-  const markWatermarked = (key: number | string) =>
-    patchPicture(
-      (pic) => pictureKey(pic) === key,
-      () => ({ watermark: {} }),
-    );
-
   const updateHighlightVote = (id: number, vote: 'for' | 'against') =>
     patchPicture(
       (pic) => pic.id === id,
@@ -133,7 +127,6 @@ export function usePictureDetails(pictures: PictureRow[]) {
     reset,
     updateLikes,
     cancelPicture,
-    markWatermarked,
     updateHighlightVote,
     updateHighlightDecision,
   };
