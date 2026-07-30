@@ -1,8 +1,8 @@
 'use client';
 
-import { Activity, useState } from 'react';
+import { Activity, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import ThemedReactAsyncCreatableSelect from '@/components/common/ThemedReactAsyncCreatableSelect';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
@@ -285,11 +285,36 @@ const Metadata = ({ data }: { data: PictureRow }) => {
     },
   });
 
-  const flightsimValue = watch('flightsim');
-  const categoryValue = watch('category');
-  const subcategoryValue = watch('subcategory');
-  const license = watch('license');
-  const locationType = watch('locationType');
+  const flightsimValue = useWatch({ control, name: 'flightsim' });
+  const categoryValue = useWatch({ control, name: 'category' });
+  const subcategoryValue = useWatch({ control, name: 'subcategory' });
+  const license = useWatch({ control, name: 'license' });
+  const locationType = useWatch({ control, name: 'locationType' });
+
+  useEffect(() => {
+    setValue('aircraft', null);
+    setValue('addons', []);
+  }, [flightsimValue, setValue]);
+
+  useEffect(() => {
+    setValue('subcategory', null);
+    if (categoryValue?.value == 'airport') {
+      setValue('locationType', 'airport');
+    }
+    trigger('flightsim');
+    trigger('category');
+    trigger('aircraft');
+    trigger('aircraftReg');
+    trigger('subcategory');
+    trigger('license');
+    trigger('locationAirport');
+    trigger('customLocation');
+  }, [categoryValue?.value, setValue, trigger]);
+
+  useEffect(() => {
+    trigger('locationAirport');
+    trigger('customLocation');
+  }, [subcategoryValue, trigger]);
 
   const aircraftRequired =
     categoryValue &&
@@ -364,11 +389,7 @@ const Metadata = ({ data }: { data: PictureRow }) => {
                       icon={faPlay}
                       name="flightsim"
                       value={field.value}
-                      onChange={(option) => {
-                        field.onChange(option);
-                        setValue('aircraft', null);
-                        setValue('addons', []);
-                      }}
+                      onChange={(option) => field.onChange(option)}
                       placeholder="X-Plane 12"
                       message={errors?.flightsim?.message}
                     />
@@ -391,24 +412,7 @@ const Metadata = ({ data }: { data: PictureRow }) => {
                       icon={faTag}
                       name="category"
                       value={field.value}
-                      onChange={(option) => {
-                        field.onChange(option);
-                        setValue('subcategory', null);
-                        if (option.value == 'airport') {
-                          setValue('locationType', 'airport');
-                        }
-                        // Small delay to let the value update
-                        setTimeout(() => {
-                          trigger('flightsim');
-                          trigger('category');
-                          trigger('aircraft');
-                          trigger('aircraftReg');
-                          trigger('subcategory');
-                          trigger('license');
-                          trigger('locationAirport');
-                          trigger('customLocation');
-                        }, 0);
-                      }}
+                      onChange={(option) => field.onChange(option)}
                       placeholder="Aircraft"
                       message={errors?.category?.message}
                     />
@@ -437,14 +441,7 @@ const Metadata = ({ data }: { data: PictureRow }) => {
                       icon={faLocationDot}
                       name="subcategory"
                       value={field.value}
-                      onChange={async (option) => {
-                        field.onChange(option);
-                        // Small delay to let the value update
-                        setTimeout(() => {
-                          trigger('locationAirport');
-                          trigger('customLocation');
-                        }, 0);
-                      }}
+                      onChange={(option) => field.onChange(option)}
                       placeholder="Cruising above"
                       message={errors?.subcategory?.message}
                     />
