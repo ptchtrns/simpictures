@@ -227,8 +227,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
       return body;
     },
     onSuccess: () => {
-      router.refresh();
-      router.push('/upload');
+      window.location.href = `/picture/preview/${data.previewUuid}`;
     },
   });
 
