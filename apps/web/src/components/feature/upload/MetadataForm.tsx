@@ -161,9 +161,8 @@ function buildMetadataPayload(values: MetadataFormInputs) {
   };
 }
 
-const Metadata = ({ data }: { data: PictureRow }) => {
+const MetadataForm = ({ data }: { data: PictureRow }) => {
   const {
-    watch,
     control,
     register,
     setValue,
@@ -947,4 +946,4 @@ const Metadata = ({ data }: { data: PictureRow }) => {
   );
 };
 
-export default Metadata;
+export default MetadataForm;

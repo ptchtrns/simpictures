@@ -75,10 +75,12 @@ const PictureWatermarkModal = ({
   const [box, setBox] = useState<Box | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const lastWidthRef = useRef<number | null>(null);
 
   const handleClose = () => {
     setBox(null);
     setSubmitError(null);
+    lastWidthRef.current = null;
     reset();
   };
 
@@ -95,6 +97,7 @@ const PictureWatermarkModal = ({
       }
       const w = width * (INITIAL_SCALE / 100);
       const h = w / WATERMARK_ASPECT;
+      lastWidthRef.current = width;
       setBox({
         x: width / 2 - w / 2,
         y: height * 0.8 - h / 2,
@@ -104,6 +107,36 @@ const PictureWatermarkModal = ({
     };
 
     requestAnimationFrame(init);
+  }, [isOpen]);
+
+  // Rescale box when container size changes (window resize, modal reflow)
+  // so the watermark stays put relative to the image instead of drifting.
+  useEffect(() => {
+    if (!isOpen) return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (!width) return;
+      const prevWidth = lastWidthRef.current;
+      lastWidthRef.current = width;
+      if (!prevWidth || prevWidth === width) return;
+
+      const scale = width / prevWidth;
+      setBox((prev) =>
+        prev
+          ? {
+              x: prev.x * scale,
+              y: prev.y * scale,
+              width: prev.width * scale,
+              height: prev.height * scale,
+            }
+          : prev,
+      );
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [isOpen]);
 
   const handleFormSubmit = useCallback(
@@ -244,8 +277,8 @@ const PictureWatermarkModal = ({
         </div>
 
         {/* Controls */}
-        <div className="flex justify-between gap-3 mt-6">
-          <div className="flex flex-row gap-3 items-start">
+        <div className="flex flex-col md:flex-row md:justify-between gap-4 mt-6">
+          <div className="flex flex-wrap gap-3 items-start">
             <Button
               icon={faMoon}
               text="Dark"
@@ -259,7 +292,7 @@ const PictureWatermarkModal = ({
               onClick={() => setValue('variant', 'white')}
             />
 
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1 min-w-35">
               <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
                 Opacity: {opacity}%
               </span>
@@ -273,7 +306,7 @@ const PictureWatermarkModal = ({
             </div>
           </div>
 
-          <div className="flex flex-row gap-3 items-end">
+          <div className="flex flex-wrap gap-3 items-end justify-end">
             {submitError && (
               <span className="text-sm text-red-500 self-center">
                 {submitError}
