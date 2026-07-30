@@ -238,6 +238,14 @@ export const pictureUploadSchema = pictureUploadBaseSchema
 export type PictureUploadPayload = z.infer<typeof pictureUploadSchema>;
 
 /*
+ * Block time is optional everywhere: not every flight has (or needs) one
+ * recorded, so neither draft saves nor queue submission should require it.
+ */
+const optionalBlockTimeSchema = z
+  .union([pictureUploadBaseSchema.shape.blockTime, z.literal('')])
+  .nullish();
+
+/*
  * Draft save: the picture already exists (created at the initial image
  * upload step), so no crop/imageMimeType here. Fields that are required for
  * queue submission are relaxed to optional/nullable, since a draft can be
@@ -249,9 +257,7 @@ export const pictureDraftSchema = pictureUploadBaseSchema
     flightsim: pictureUploadBaseSchema.shape.flightsim.nullish(),
     category: pictureUploadBaseSchema.shape.category.nullish(),
     subcategory: pictureUploadBaseSchema.shape.subcategory.nullish(),
-    blockTime: z
-      .union([pictureUploadBaseSchema.shape.blockTime, z.literal('')])
-      .nullish(),
+    blockTime: optionalBlockTimeSchema,
     license: pictureUploadBaseSchema.shape.license.nullish(),
   });
 
@@ -263,6 +269,9 @@ export type PictureDraftPayload = z.infer<typeof pictureDraftSchema>;
  */
 export const pictureQueueSchema = pictureUploadBaseSchema
   .omit({ crop: true, imageMimeType: true })
+  .extend({
+    blockTime: optionalBlockTimeSchema,
+  })
   .superRefine(aircraftRefine)
   .superRefine(locationAndDepartureRefine);
 

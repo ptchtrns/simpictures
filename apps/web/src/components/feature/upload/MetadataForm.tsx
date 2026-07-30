@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, useEffect, useState } from 'react';
+import { Activity, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import ThemedReactAsyncCreatableSelect from '@/components/common/ThemedReactAsyncCreatableSelect';
@@ -148,7 +148,7 @@ function buildMetadataPayload(values: MetadataFormInputs) {
     arrival: values.arrival?.value,
     flightNumber: values.flightNumber,
     callsign: values.callsign,
-    blockTime: values.blockTime,
+    blockTime: values.blockTime ?? null,
     locationAirport:
       values.locationType === 'airport'
         ? values.locationAirport?.value
@@ -290,25 +290,33 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
   const license = useWatch({ control, name: 'license' });
   const locationType = useWatch({ control, name: 'locationType' });
 
+  const previousFlightsimValue = useRef(flightsimValue);
   useEffect(() => {
-    setValue('aircraft', null);
-    setValue('addons', []);
+    if (previousFlightsimValue.current?.value !== flightsimValue?.value) {
+      setValue('aircraft', null);
+      setValue('addons', []);
+    }
+    previousFlightsimValue.current = flightsimValue;
   }, [flightsimValue, setValue]);
 
+  const previousCategoryValue = useRef(categoryValue);
   useEffect(() => {
-    setValue('subcategory', null);
-    if (categoryValue?.value == 'airport') {
-      setValue('locationType', 'airport');
+    if (previousCategoryValue.current?.value !== categoryValue?.value) {
+      setValue('subcategory', null);
+      if (categoryValue?.value == 'airport') {
+        setValue('locationType', 'airport');
+      }
+      trigger('flightsim');
+      trigger('category');
+      trigger('aircraft');
+      trigger('aircraftReg');
+      trigger('subcategory');
+      trigger('license');
+      trigger('locationAirport');
+      trigger('customLocation');
     }
-    trigger('flightsim');
-    trigger('category');
-    trigger('aircraft');
-    trigger('aircraftReg');
-    trigger('subcategory');
-    trigger('license');
-    trigger('locationAirport');
-    trigger('customLocation');
-  }, [categoryValue?.value, setValue, trigger]);
+    previousCategoryValue.current = categoryValue;
+  }, [categoryValue, setValue, trigger]);
 
   useEffect(() => {
     trigger('locationAirport');
