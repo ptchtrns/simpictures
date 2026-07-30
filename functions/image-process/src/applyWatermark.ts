@@ -40,9 +40,9 @@ export async function applyWatermark(
     config.variant === 'dark' ? 'watermark_dark.svg' : 'watermark_white.svg';
   const watermarkSvg = await readFile(join(__dirname, svgFile));
 
-  const targetWidth = Math.max(
-    1,
-    Math.round(imageWidth * (config.scale / 100)),
+  const targetWidth = Math.min(
+    imageWidth,
+    Math.max(1, Math.round(imageWidth * (config.scale / 100))),
   );
 
   const resized = await sharp(watermarkSvg)

@@ -1,6 +1,17 @@
 import 'server-only';
 
-import { and, between, eq, ilike, isNull, not, or, sql } from 'drizzle-orm';
+import {
+  and,
+  between,
+  eq,
+  exists,
+  ilike,
+  inArray,
+  isNull,
+  not,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { USER_ROLE, type UserRole } from '@simpictures/shared';
 
 import { db } from '../index';
@@ -305,16 +316,26 @@ export async function selectUserUploadLimit(userId: number) {
     .select({
       current: sql<number>`COUNT(${pictures.id})`,
       limit: users.submissionsLimit,
-      hasAcceptedPicture: sql<boolean>`EXISTS (
-        SELECT 1 FROM ${pictures} WHERE ${pictures.userId} = ${users.id} AND ${pictures.isPublished} = TRUE
-      )`,
+      hasAcceptedPicture: sql<boolean>`${exists(
+        db
+          .select({ id: sql`1` })
+          .from(pictures)
+          .where(
+            and(eq(pictures.userId, users.id), eq(pictures.isPublished, true)),
+          ),
+      )}`,
     })
     .from(users)
     .leftJoin(
       pictures,
       and(
         eq(pictures.userId, users.id),
-        eq(pictures.screeningStatus, 'queued'),
+        inArray(pictures.screeningStatus, [
+          'queued',
+          'processing',
+          'draft',
+          'escalated',
+        ]),
       ),
     )
     .where(eq(users.id, userId))

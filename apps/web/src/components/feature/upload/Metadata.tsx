@@ -40,7 +40,7 @@ import WarningBlock from '@/components/common/WarningBlock';
 import { Controller } from 'react-hook-form';
 import FormGroup from '@/components/common/FormGroup';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { PictureRow } from '@/db/queries/pictures';
 import { ApiResponse } from '@/types/response';
 import PictureDisplay from '@/components/feature/picture/PictureDisplay';
@@ -48,6 +48,7 @@ import BlockElement from '@/components/common/BlockElement';
 import { Button } from '@/components/common/Button';
 import PictureWatermarkModal from '@/components/feature/picture/PictureWatermarkModal';
 import PictureWatermarkSuccessModal from '@/components/feature/picture/PictureWatermarkSuccessModal';
+import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 
 type SelectOption = { value: string; label: string };
 
@@ -177,7 +178,6 @@ const Metadata = ({ data }: { data: PictureRow }) => {
   });
 
   const router = useRouter();
-  const queryClient = useQueryClient();
   const isEditable = data.screeningStatus === 'draft';
 
   const saveMutation = useMutation({
@@ -202,7 +202,7 @@ const Metadata = ({ data }: { data: PictureRow }) => {
       return body;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['upload-data'] });
+      router.refresh();
     },
   });
 
@@ -228,7 +228,7 @@ const Metadata = ({ data }: { data: PictureRow }) => {
       return body;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['upload-data'] });
+      router.refresh();
       router.push('/upload');
     },
   });
@@ -243,7 +243,7 @@ const Metadata = ({ data }: { data: PictureRow }) => {
       return body;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['upload-data'] });
+      router.refresh();
       router.push('/upload');
     },
   });
@@ -307,6 +307,8 @@ const Metadata = ({ data }: { data: PictureRow }) => {
   } = useAsyncSelectLoaders(
     flightsimValue?.value ? Number(flightsimValue?.value) : undefined,
   );
+
+  useProcessingRefresh(data.screeningStatus === 'processing');
 
   return (
     <BlockElement className="overflow-visible!">

@@ -9,10 +9,7 @@ import Drafts from './Drafts';
 import WelcomeModal from './WelcomeModal';
 
 const UploadLimitIndicator = () => {
-  const { uploadLimit, isUploadDataLoaded } = useImagePreparation();
-
-  if (!isUploadDataLoaded) return null;
-
+  const { uploadLimit } = useImagePreparation();
   const { current, limit } = uploadLimit;
   const isFull = limit !== 0 && current >= limit;
 
@@ -39,11 +36,9 @@ const UploadLimitIndicator = () => {
 };
 
 const Upload = () => {
-  const { acceptedFile, uploadLimit, isUploadDataLoaded, drafts } =
-    useImagePreparation();
+  const { acceptedFile, uploadLimit, drafts } = useImagePreparation();
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
-  const welcomeIsOpen =
-    !welcomeDismissed && isUploadDataLoaded && !uploadLimit.hasAcceptedPicture;
+  const welcomeIsOpen = !welcomeDismissed && !uploadLimit.hasAcceptedPicture;
 
   return (
     <div>

@@ -10,7 +10,7 @@ import {
   faUpload,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/common/Button';
 import Select from '@/components/common/Select';
 import Slider from '@/components/common/Slider';
@@ -45,7 +45,7 @@ const Crop = () => {
     inputRef,
   } = useImagePreparation();
 
-  const queryClient = useQueryClient();
+  const router = useRouter();
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -110,7 +110,7 @@ const Crop = () => {
         return;
       }
 
-      queryClient.invalidateQueries({ queryKey: ['upload-data'] });
+      router.refresh();
       setAcceptedFile(null);
       if (inputRef?.current) inputRef.current.value = '';
     } catch {

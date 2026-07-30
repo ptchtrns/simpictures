@@ -22,7 +22,7 @@ const Page = async () => {
     }),
   ]);
 
-  return <UploadPage initialUploadData={{ uploadLimit: limit, drafts }} />;
+  return <UploadPage uploadData={{ uploadLimit: limit, drafts }} />;
 };
 
 export default Page;

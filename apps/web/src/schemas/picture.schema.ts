@@ -15,7 +15,7 @@ import { z } from 'zod';
 export const watermarkConfigSchema = z.object({
   x: z.number(),
   y: z.number(),
-  scale: z.number(),
+  scale: z.number().min(1).max(100),
   opacity: z.number(),
   variant: z.enum(['dark', 'white']),
 });

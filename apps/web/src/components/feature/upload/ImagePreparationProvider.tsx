@@ -1,8 +1,7 @@
 'use client';
 
 import { PictureRow } from '@/db/queries/pictures';
-import { ApiResponse } from '@/types/response';
-import { useQuery } from '@tanstack/react-query';
+import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 import {
   createContext,
   Dispatch,
@@ -30,9 +29,7 @@ const ImagePreparationContext = createContext<{
   setAcceptedFile: Dispatch<SetStateAction<File | null>>;
   inputRef: RefObject<HTMLInputElement | null> | null;
   drafts: PictureRow[];
-  isLoadingDrafts: boolean;
   uploadLimit: UploadLimit;
-  isUploadDataLoaded: boolean;
 }>({
   ratio: 3 / 2,
   setRatio: () => {},
@@ -53,9 +50,7 @@ const ImagePreparationContext = createContext<{
   setAcceptedFile: () => {},
   inputRef: null,
   drafts: [],
-  isLoadingDrafts: false,
   uploadLimit: { current: 0, limit: 0, hasAcceptedPicture: false },
-  isUploadDataLoaded: false,
 });
 
 type UploadLimit = {
@@ -69,23 +64,12 @@ export type UploadData = {
   drafts: PictureRow[];
 };
 
-const fetchUploadData = async (): Promise<UploadData> => {
-  const res = await fetch('/api/v1/pictures/upload');
-  const body = (await res.json()) as ApiResponse<UploadData>;
-  return (
-    body.data ?? {
-      uploadLimit: { current: 0, limit: 0, hasAcceptedPicture: false },
-      drafts: [],
-    }
-  );
-};
-
 export const ImagePreparationProvider = ({
   children,
-  initialUploadData,
+  uploadData,
 }: {
   children: ReactNode;
-  initialUploadData?: UploadData;
+  uploadData: UploadData;
 }) => {
   const [ratio, setRatio] = useState<number>(16 / 9);
   const [zoom, setZoom] = useState<number>(1);
@@ -99,11 +83,10 @@ export const ImagePreparationProvider = ({
   });
   const [acceptedFile, setAcceptedFile] = useState<File | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const { isLoading: isLoadingDrafts, data: uploadData } = useQuery({
-    queryKey: ['upload-data'],
-    queryFn: fetchUploadData,
-    initialData: initialUploadData,
-  });
+
+  useProcessingRefresh(
+    uploadData.drafts.some((draft) => draft.screeningStatus === 'processing'),
+  );
 
   const value = {
     ratio,
@@ -119,14 +102,8 @@ export const ImagePreparationProvider = ({
     acceptedFile,
     setAcceptedFile,
     inputRef,
-    drafts: uploadData?.drafts ?? [],
-    isLoadingDrafts,
-    uploadLimit: uploadData?.uploadLimit ?? {
-      current: 0,
-      limit: 0,
-      hasAcceptedPicture: false,
-    },
-    isUploadDataLoaded: uploadData !== undefined,
+    drafts: uploadData.drafts,
+    uploadLimit: uploadData.uploadLimit,
   };
 
   return (
