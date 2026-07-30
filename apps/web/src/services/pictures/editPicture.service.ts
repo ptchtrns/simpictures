@@ -2,111 +2,104 @@ import 'server-only';
 
 import getDistanceBetweenAirports from '@/lib/utils/distance';
 import auditLogger from '@/services/auditLogger.service';
-import { requestPresignedUrl } from '@/services/presignedUrl.service';
-import { PictureSubmitPayload } from '@/schemas/picture.schema';
+import { sendDiscordMessage } from '@/services/discordSqs.service';
+import type {
+  PictureDraftPayload,
+  PictureQueuePayload,
+} from '@/schemas/picture.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import { ok, err } from '@/lib/utils/result';
-import { getConfig } from '@/lib/config';
 import {
-  insertPicture,
+  selectPictureById,
+  updatePictureMetadata,
+  deleteAddonPictureRelations,
   insertAddonPictureString,
   insertAddonPictureId,
+  type UpdatePictureMetadataValues,
 } from '@/db/queries/pictures';
-import { selectUserSubmissionQuota } from '@/db/queries/users';
 
-export async function uploadPicture(
-  payload: PictureSubmitPayload,
-  user: SessionUserRow,
-) {
-  const [configError] = getConfig();
-  if (configError) return err({ reason: 'Config' as const });
-
-  const {
-    imageMimeType,
-    flightsim,
-    category,
-    aircraft,
-    aircraftReg,
-    airline,
-    departure,
-    arrival,
-    flightNumber,
-    callsign,
-    blockTime,
-    subcategory,
-    locationAirport,
-    customLocation,
-    addons,
-    description,
-    license,
-    aspectRatio,
-    crop,
-  } = payload;
-
-  const quota = await selectUserSubmissionQuota(user.id);
-  if (!quota || quota.current >= quota.limit) {
-    return err({ reason: 'Quota' });
-  }
-
-  const [presignedError, presignedData] = await requestPresignedUrl({
-    imageMimeType,
-    crop,
-    imageType: 'picture',
-    user,
-  });
-
-  if (presignedError) return err({ reason: 'PresignedUrl' });
-
-  const { uuid: imageUuid, presignedUrl, fields } = presignedData;
-
-  console.log(
-    'A picture is being uploaded. To invoke image processing lambda function, you can use the following command:',
-    `pnpm --filter image-process invoke --key pictures/v2/${imageUuid}.jpg`,
-  );
-
-  const distance: number =
-    departure && arrival
-      ? await getDistanceBetweenAirports(departure, arrival)
-      : 0;
-
-  const picture = await insertPicture({
-    userId: user.id,
-    usageOutside: license === 'CC BY-ND 4.0',
-    flightsimId: flightsim,
-    category: category,
-    callsign: callsign ?? null,
-    locationString: customLocation ?? null,
-    locationAirportId: locationAirport ?? null,
-    subcategory: subcategory,
-    airlineId: typeof airline === 'number' ? airline : null,
-    airlineString: typeof airline === 'string' ? airline : null,
-    aircraftId: typeof aircraft === 'number' ? aircraft : null,
-    aircraftString: typeof aircraft === 'string' ? aircraft : null,
-    aircraftRegistration: aircraftReg ?? null,
-    flightTime: blockTime ? parseInt(blockTime, 10) : null,
-    flightDistance: distance,
-    flightNumber: flightNumber ?? null,
-    departureAirportId: departure ?? null,
-    arrivalAirportId: arrival ?? null,
-    image: imageUuid,
-    description: description ?? '',
-    storageVersion: 2,
-    screeningStatus: 'processing',
-    aspectRatio: aspectRatio ?? null,
-    license: license ?? null,
-  });
-
+async function syncAddons(pictureId: number, addons: (string | number)[] = []) {
+  await deleteAddonPictureRelations(pictureId);
   for (const addon of addons) {
     if (typeof addon === 'string')
-      await insertAddonPictureString(picture.id, addon);
-    if (typeof addon === 'number')
-      await insertAddonPictureId(picture.id, addon);
+      await insertAddonPictureString(pictureId, addon);
+    if (typeof addon === 'number') await insertAddonPictureId(pictureId, addon);
+  }
+}
+
+async function toMetadataValues(
+  payload: PictureDraftPayload | PictureQueuePayload,
+): Promise<UpdatePictureMetadataValues> {
+  const distance =
+    payload.departure && payload.arrival
+      ? await getDistanceBetweenAirports(payload.departure, payload.arrival)
+      : 0;
+
+  return {
+    flightsimId: payload.flightsim ?? null,
+    category: payload.category ?? null,
+    subcategory: payload.subcategory ?? null,
+    callsign: payload.callsign || null,
+    locationString: payload.customLocation ?? null,
+    locationAirportId: payload.locationAirport ?? null,
+    airlineId: typeof payload.airline === 'number' ? payload.airline : null,
+    airlineString: typeof payload.airline === 'string' ? payload.airline : null,
+    aircraftId: typeof payload.aircraft === 'number' ? payload.aircraft : null,
+    aircraftString:
+      typeof payload.aircraft === 'string' ? payload.aircraft : null,
+    aircraftRegistration: payload.aircraftReg || null,
+    flightTime: payload.blockTime ? parseInt(payload.blockTime, 10) : null,
+    flightDistance: distance,
+    flightNumber: payload.flightNumber || null,
+    departureAirportId: payload.departure ?? null,
+    arrivalAirportId: payload.arrival ?? null,
+    description: payload.description ?? '',
+    usageOutside: payload.license === 'CC BY-ND 4.0',
+  };
+}
+
+export async function savePictureDraft(
+  id: number,
+  payload: PictureDraftPayload,
+  user: SessionUserRow,
+) {
+  const picture = await selectPictureById(id);
+
+  if (!picture) return err({ reason: 'PictureNotFound' as const });
+  if (picture.userId !== user.id) return err({ reason: 'Forbidden' as const });
+  if (picture.screeningStatus !== 'draft') {
+    return err({ reason: 'NotEditable' as const });
   }
 
+  await updatePictureMetadata(id, await toMetadataValues(payload));
+  await syncAddons(id, payload.addons);
+
+  return ok(undefined);
+}
+
+export async function submitPictureToQueue(
+  id: number,
+  payload: PictureQueuePayload,
+  user: SessionUserRow,
+) {
+  const picture = await selectPictureById(id);
+
+  if (!picture) return err({ reason: 'PictureNotFound' as const });
+  if (picture.userId !== user.id) return err({ reason: 'Forbidden' as const });
+  if (picture.screeningStatus !== 'draft') {
+    return err({ reason: 'NotEditable' as const });
+  }
+
+  await updatePictureMetadata(id, {
+    ...(await toMetadataValues(payload)),
+    screeningStatus: 'queued',
+  });
+  await syncAddons(id, payload.addons);
+
   await auditLogger({
-    action: 'picture.upload',
+    action: 'picture.submit',
     targetType: 'picture',
-    targetId: picture.id,
+    targetId: id,
     actorId: user.id,
     metadata: {
       authorId: user.id,
@@ -115,9 +108,7 @@ export async function uploadPicture(
     },
   });
 
-  return ok({
-    previewUuid: picture.previewUuid as string,
-    presignedUrl,
-    fields,
-  });
+  await sendDiscordMessage({ type: 'queue_create', pictureId: id });
+
+  return ok(undefined);
 }

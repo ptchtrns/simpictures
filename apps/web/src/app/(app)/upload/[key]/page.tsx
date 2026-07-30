@@ -10,11 +10,7 @@ const Page = async ({ params }: { params: Promise<{ key: string }> }) => {
   const user = await getSessionUser();
   const picture = await fetchPictures({ user, uuids: [key] });
 
-  if (!picture.rows[0]) {
-    return {
-      title: `Picture not found`,
-    };
-  }
+  if (!picture.rows[0]) return notFound();
   return <Metadata data={picture.rows[0]} />;
 };
 

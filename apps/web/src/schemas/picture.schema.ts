@@ -237,6 +237,37 @@ export const pictureUploadSchema = pictureUploadBaseSchema
 
 export type PictureUploadPayload = z.infer<typeof pictureUploadSchema>;
 
+/*
+ * Draft save: the picture already exists (created at the initial image
+ * upload step), so no crop/imageMimeType here. Fields that are required for
+ * queue submission are relaxed to optional/nullable, since a draft can be
+ * saved half-filled.
+ */
+export const pictureDraftSchema = pictureUploadBaseSchema
+  .omit({ crop: true, imageMimeType: true })
+  .extend({
+    flightsim: pictureUploadBaseSchema.shape.flightsim.nullish(),
+    category: pictureUploadBaseSchema.shape.category.nullish(),
+    subcategory: pictureUploadBaseSchema.shape.subcategory.nullish(),
+    blockTime: z
+      .union([pictureUploadBaseSchema.shape.blockTime, z.literal('')])
+      .nullish(),
+    license: pictureUploadBaseSchema.shape.license.nullish(),
+  });
+
+export type PictureDraftPayload = z.infer<typeof pictureDraftSchema>;
+
+/*
+ * Queue submission: same shape as the original upload's metadata half, minus
+ * crop/imageMimeType which were already resolved at the initial upload step.
+ */
+export const pictureQueueSchema = pictureUploadBaseSchema
+  .omit({ crop: true, imageMimeType: true })
+  .superRefine(aircraftRefine)
+  .superRefine(locationAndDepartureRefine);
+
+export type PictureQueuePayload = z.infer<typeof pictureQueueSchema>;
+
 const screenerExtension = {
   picture: z.preprocess(
     (v) => (typeof v === 'string' ? Number(v) : v),

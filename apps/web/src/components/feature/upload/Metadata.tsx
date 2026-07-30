@@ -1,6 +1,7 @@
 'use client';
 
 import { Activity, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import ThemedReactAsyncCreatableSelect from '@/components/common/ThemedReactAsyncCreatableSelect';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
@@ -21,6 +22,8 @@ import {
   faAlignLeft,
   faTag,
   faStamp,
+  faFloppyDisk,
+  faPaperPlane,
 } from '@fortawesome/free-solid-svg-icons';
 import { pictureCategories, PictureCategoryValue } from '@simpictures/shared';
 import {
@@ -36,8 +39,9 @@ import WarningBlock from '@/components/common/WarningBlock';
 import { Controller } from 'react-hook-form';
 import FormGroup from '@/components/common/FormGroup';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PictureRow } from '@/db/queries/pictures';
+import { ApiResponse } from '@/types/response';
 import PictureDisplay from '@/components/feature/picture/PictureDisplay';
 import BlockElement from '@/components/common/BlockElement';
 import { Button } from '@/components/common/Button';
@@ -130,6 +134,31 @@ function buildDefaultValues(data: PictureRow): MetadataFormInputs {
   };
 }
 
+function buildMetadataPayload(values: MetadataFormInputs) {
+  return {
+    flightsim: values.flightsim?.value,
+    category: values.category?.value,
+    subcategory: values.subcategory?.value,
+    aircraft: values.aircraft?.value,
+    aircraftReg: values.aircraftReg,
+    airline: values.airline?.value,
+    departure: values.departure?.value,
+    arrival: values.arrival?.value,
+    flightNumber: values.flightNumber,
+    callsign: values.callsign,
+    blockTime: values.blockTime,
+    locationAirport:
+      values.locationType === 'airport'
+        ? values.locationAirport?.value
+        : undefined,
+    customLocation:
+      values.locationType === 'custom' ? values.customLocation : undefined,
+    addons: values.addons.map((addon) => addon.value),
+    description: values.description,
+    license: values.license,
+  };
+}
+
 const Metadata = ({ data }: { data: PictureRow }) => {
   const {
     watch,
@@ -138,11 +167,83 @@ const Metadata = ({ data }: { data: PictureRow }) => {
     setValue,
     getValues,
     trigger,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<MetadataFormInputs>({
     mode: 'onChange',
     defaultValues: buildDefaultValues(data),
   });
+
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const isEditable = data.screeningStatus === 'draft';
+
+  const saveMutation = useMutation({
+    mutationFn: async (values: MetadataFormInputs) => {
+      const res = await fetch(`/api/v1/pictures/${data.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildMetadataPayload(values)),
+      });
+      const body: ApiResponse = await res.json();
+      if (!res.ok) {
+        if (body.fieldErrors) {
+          Object.entries(body.fieldErrors).forEach(([field, message]) => {
+            setError(field as keyof MetadataFormInputs, {
+              type: 'server',
+              message,
+            });
+          });
+        }
+        throw new Error(body.message ?? 'Error saving draft');
+      }
+      return body;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['upload-data'] });
+    },
+  });
+
+  const submitMutation = useMutation({
+    mutationFn: async (values: MetadataFormInputs) => {
+      const res = await fetch(`/api/v1/pictures/${data.id}/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildMetadataPayload(values)),
+      });
+      const body: ApiResponse = await res.json();
+      if (!res.ok) {
+        if (body.fieldErrors) {
+          Object.entries(body.fieldErrors).forEach(([field, message]) => {
+            setError(field as keyof MetadataFormInputs, {
+              type: 'server',
+              message,
+            });
+          });
+        }
+        throw new Error(body.message ?? 'Error submitting picture');
+      }
+      return body;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['upload-data'] });
+      router.push('/upload');
+    },
+  });
+
+  const handleSave = () => {
+    saveMutation.reset();
+    clearErrors('root');
+    saveMutation.mutate(getValues());
+  };
+
+  const handleSubmitToQueue = async () => {
+    submitMutation.reset();
+    const valid = await trigger();
+    if (!valid) return;
+    submitMutation.mutate(getValues());
+  };
 
   const [watermarkModal, setWatermarkModal] = useState(false);
   const [watermarkSuccessModal, setWatermarkSuccessModal] = useState(false);
@@ -765,6 +866,46 @@ const Metadata = ({ data }: { data: PictureRow }) => {
             </div>
           </Activity>
         </div>
+        {!isEditable && (
+          <WarningBlock>
+            <p>
+              This picture has already been submitted and can no longer be
+              edited here.
+            </p>
+          </WarningBlock>
+        )}
+        {isEditable && (
+          <div className="flex flex-col gap-2">
+            <div className="flex gap-4">
+              <Button
+                icon={faFloppyDisk}
+                text={saveMutation.isPending ? 'Saving...' : 'Save draft'}
+                onClick={handleSave}
+                disabled={saveMutation.isPending || submitMutation.isPending}
+              />
+              <Button
+                icon={faPaperPlane}
+                text={submitMutation.isPending ? 'Submitting...' : 'Submit'}
+                variant="green"
+                onClick={handleSubmitToQueue}
+                disabled={saveMutation.isPending || submitMutation.isPending}
+              />
+            </div>
+            {saveMutation.isSuccess && (
+              <FormMessage type="success">Draft saved.</FormMessage>
+            )}
+            {saveMutation.isError && (
+              <FormMessage type="error">
+                {saveMutation.error.message}
+              </FormMessage>
+            )}
+            {submitMutation.isError && (
+              <FormMessage type="error">
+                {submitMutation.error.message}
+              </FormMessage>
+            )}
+          </div>
+        )}
       </div>
     </BlockElement>
   );

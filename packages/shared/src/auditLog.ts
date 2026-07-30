@@ -6,6 +6,7 @@
 
 export const AUDIT_ACTIONS = [
   'picture.upload',
+  'picture.submit',
   'picture.processed',
   'picture.processing_failed',
   'picture.nsfw_detected',
@@ -64,7 +65,8 @@ export type AuditMetadata = {
 };
 
 export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
-  'picture.upload': 'Picture submitted',
+  'picture.upload': 'Picture uploaded',
+  'picture.submit': 'Picture submitted to queue',
   'picture.processed': 'Submission processed',
   'picture.processing_failed': 'Image processing failed',
   'picture.nsfw_detected': 'NSFW detected',

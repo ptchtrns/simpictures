@@ -948,6 +948,38 @@ export async function updatePictureEditSubmission(
   await db.update(pictures).set(values).where(eq(pictures.id, id));
 }
 
+export type UpdatePictureMetadataValues = Partial<
+  Pick<
+    InferInsertModel<typeof pictures>,
+    | 'flightsimId'
+    | 'category'
+    | 'subcategory'
+    | 'callsign'
+    | 'locationString'
+    | 'locationAirportId'
+    | 'airlineId'
+    | 'airlineString'
+    | 'aircraftId'
+    | 'aircraftString'
+    | 'aircraftRegistration'
+    | 'flightTime'
+    | 'flightDistance'
+    | 'flightNumber'
+    | 'departureAirportId'
+    | 'arrivalAirportId'
+    | 'description'
+    | 'usageOutside'
+    | 'screeningStatus'
+  >
+>;
+
+export async function updatePictureMetadata(
+  id: number,
+  values: UpdatePictureMetadataValues,
+): Promise<void> {
+  await db.update(pictures).set(values).where(eq(pictures.id, id));
+}
+
 export async function updatePictureWatermark(
   id: number,
   watermark: Record<string, unknown>,
