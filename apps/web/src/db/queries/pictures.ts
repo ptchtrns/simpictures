@@ -375,6 +375,7 @@ function selectPictureRows({
         '[]'::jsonb
       )`
           : sql<ScreeningRow[]>`'[]'::jsonb`,
+        license: pictures.license,
       })
       .from(pictures)
       .leftJoin(usr, eq(pictures.userId, usr.id))
@@ -966,6 +967,7 @@ export type UpdatePictureMetadataValues = Partial<
     | 'arrivalAirportId'
     | 'description'
     | 'usageOutside'
+    | 'license'
     | 'screeningStatus'
   >
 >;

@@ -131,7 +131,7 @@ function buildDefaultValues(data: PictureRow): MetadataFormInputs {
     flightNumber: data.flightNumber ?? '',
     callsign: data.callsign ?? '',
     description: data.description ?? '',
-    license: data.usageOutside ? 'CC BY-ND 4.0' : 'All Rights Reserved',
+    license: data.license ?? '',
   };
 }
 
@@ -156,7 +156,7 @@ function buildMetadataPayload(values: MetadataFormInputs) {
       values.locationType === 'custom' ? values.customLocation : undefined,
     addons: values.addons.map((addon) => addon.value),
     description: values.description,
-    license: values.license,
+    license: values.license || undefined,
   };
 }
 
