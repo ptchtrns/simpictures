@@ -18,7 +18,7 @@ const BlockElement = ({
     default: 'bg-white dark:bg-sp-gray-700',
     alternative: 'bg-sp-gray-100 dark:bg-sp-gray-800',
     none: '',
-    overlay: 'bg-black/70 backdrop-blur-lg',
+    overlay: 'bg-white/85 dark:bg-black/80 backdrop-blur-lg',
     glass: 'backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92',
   };
 
