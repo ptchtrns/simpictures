@@ -34,6 +34,7 @@ import {
 import {
   getPictureTitle,
   getPictureTitleTemplate,
+  hasTitleData,
   getRejectionReasonDescription,
 } from '@simpictures/shared';
 import type { PictureEntryData } from './usePictureDetails';
@@ -378,6 +379,7 @@ export default function PictureCard({
                   >
                     <span>
                       {(() => {
+                        if (!hasTitleData(data)) return 'No Title Available';
                         const template = getPictureTitleTemplate(data);
                         const location =
                           data.locationAirportIcao || data.locationString;
