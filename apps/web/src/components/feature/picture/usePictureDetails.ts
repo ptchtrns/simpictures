@@ -4,7 +4,7 @@ import type { PictureRow } from '@/db/queries/pictures';
 import { useMemo, useState } from 'react';
 
 /** A picture row plus UI-only local mutations that never come from the server. */
-export type PictureEntryData = PictureRow & { isCancelled?: boolean };
+export type PictureEntryData = PictureRow & { isRemoved?: boolean };
 
 export type PictureEntry = {
   data: PictureEntryData;
@@ -20,7 +20,7 @@ const pictureKey = (pic: PictureEntryData): number | string =>
   pic.isPublished ? pic.id : pic.previewUuid;
 
 /**
- * Applies local mutations (likes, cancellations, highlight votes...) on top of
+ * Applies local mutations (likes, removals, highlight votes...) on top of
  * the fetched pages and stitches prev/next links across the ordered list.
  *
  * The pictures themselves come from the list query — the server returns full
@@ -85,10 +85,10 @@ export function usePictureDetails(pictures: PictureRow[]) {
       }),
     );
 
-  const cancelPicture = (key: number | string) =>
+  const removePicture = (key: number | string) =>
     patchPicture(
       (pic) => pictureKey(pic) === key,
-      () => ({ isCancelled: true }),
+      () => ({ isRemoved: true }),
     );
 
   const updateHighlightVote = (id: number, vote: 'for' | 'against') =>
@@ -126,7 +126,7 @@ export function usePictureDetails(pictures: PictureRow[]) {
     orderedPictures,
     reset,
     updateLikes,
-    cancelPicture,
+    removePicture,
     updateHighlightVote,
     updateHighlightDecision,
   };

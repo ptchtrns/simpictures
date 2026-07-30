@@ -31,7 +31,7 @@ const PictureIcon = ({ data }: { data: PictureEntryData }) => {
           )}
           aspectRatio={'16/9'}
           isProcessing={data.screeningStatus === 'processing'}
-          cancelled={!!data.isCancelled}
+          removed={!!data.isRemoved}
           storageVersion={data.storageVersion}
           previewHash={dataURL}
           size="small"

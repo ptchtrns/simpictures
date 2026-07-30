@@ -24,6 +24,7 @@ import {
   faStamp,
   faFloppyDisk,
   faPaperPlane,
+  faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
 import { pictureCategories, PictureCategoryValue } from '@simpictures/shared';
 import {
@@ -231,6 +232,26 @@ const Metadata = ({ data }: { data: PictureRow }) => {
       router.push('/upload');
     },
   });
+
+  const removeMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`/api/v1/pictures/${data.id}/remove`, {
+        method: 'DELETE',
+      });
+      const body: ApiResponse = await res.json();
+      if (!res.ok) throw new Error(body.message ?? 'Error removing picture');
+      return body;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['upload-data'] });
+      router.push('/upload');
+    },
+  });
+
+  const handleRemove = () => {
+    removeMutation.reset();
+    removeMutation.mutate();
+  };
 
   const handleSave = () => {
     saveMutation.reset();
@@ -890,6 +911,17 @@ const Metadata = ({ data }: { data: PictureRow }) => {
                 onClick={handleSubmitToQueue}
                 disabled={saveMutation.isPending || submitMutation.isPending}
               />
+              <Button
+                icon={faTrashCan}
+                text={removeMutation.isPending ? 'Removing...' : 'Remove'}
+                variant="red"
+                onClick={handleRemove}
+                disabled={
+                  saveMutation.isPending ||
+                  submitMutation.isPending ||
+                  removeMutation.isPending
+                }
+              />
             </div>
             {saveMutation.isSuccess && (
               <FormMessage type="success">Draft saved.</FormMessage>
@@ -902,6 +934,11 @@ const Metadata = ({ data }: { data: PictureRow }) => {
             {submitMutation.isError && (
               <FormMessage type="error">
                 {submitMutation.error.message}
+              </FormMessage>
+            )}
+            {removeMutation.isError && (
+              <FormMessage type="error">
+                {removeMutation.error.message}
               </FormMessage>
             )}
           </div>

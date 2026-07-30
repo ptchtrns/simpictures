@@ -13,7 +13,8 @@ import {
   faCopy,
   faShare,
   faMedal,
-  faXmark,
+  faPen,
+  faTrashCan,
   faStar,
   faUserShield,
   faCircleQuestion,
@@ -87,7 +88,7 @@ export default function PictureCard({
   );
 
   const [showHeart, setShowHeart] = useState(false);
-  const [cancelled, setCancelled] = useState<boolean>(!!data.isCancelled);
+  const [removed, setRemoved] = useState<boolean>(!!data.isRemoved);
 
   const handleDoubleClick = () => {
     if (!user) return;
@@ -172,7 +173,7 @@ export default function PictureCard({
           alt={getPictureTitle(data, { seo: true })}
           aspectRatio={data.aspectRatio}
           isProcessing={data.screeningStatus === 'processing'}
-          cancelled={cancelled}
+          removed={removed}
           storageVersion={data.storageVersion}
           size="full"
           previewHash={data.previewHash}
@@ -256,29 +257,45 @@ export default function PictureCard({
                   </div>
                 </>
               ) : (
-                !cancelled && (
-                  <div
-                    className="flex items-center cursor-pointer group gap-1 shrink-0"
-                    onClick={() =>
-                      fetch(`/api/v1/pictures/${data.id}/cancel`, {
-                        method: 'DELETE',
-                      }).then(() => {
-                        setCancelled(true);
-                        pictureListCtx?.cancelPicture(data.previewUuid);
-                      })
-                    }
-                  >
-                    <RoundedButton
-                      icon={faXmark}
-                      aria-label="Cancel submission"
-                    />
-                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                      Cancel
-                    </span>
-                  </div>
+                !removed && (
+                  <>
+                    {data.screeningStatus === 'draft' && (
+                      <Link
+                        href={`/upload/${data.previewUuid}`}
+                        className="flex items-center cursor-pointer group gap-1 shrink-0"
+                      >
+                        <RoundedButtonDiv icon={faPen} />
+                        <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                          Edit
+                        </span>
+                      </Link>
+                    )}
+                    {(data.screeningStatus === 'draft' ||
+                      data.screeningStatus === 'queued') && (
+                      <div
+                        className="flex items-center cursor-pointer group gap-1 shrink-0"
+                        onClick={() =>
+                          fetch(`/api/v1/pictures/${data.id}/remove`, {
+                            method: 'DELETE',
+                          }).then(() => {
+                            setRemoved(true);
+                            pictureListCtx?.removePicture(data.previewUuid);
+                          })
+                        }
+                      >
+                        <RoundedButton
+                          icon={faTrashCan}
+                          aria-label="Remove submission"
+                        />
+                        <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                          Remove
+                        </span>
+                      </div>
+                    )}
+                  </>
                 )
               )}
-              {!cancelled && (
+              {!removed && (
                 <div className="text-center flex relative">
                   <div
                     className="flex items-center cursor-pointer group gap-1"
@@ -337,9 +354,9 @@ export default function PictureCard({
               )}
             </div>
           </div>
-          {cancelled ? (
+          {removed ? (
             <div className="mt-4 text-sp-gray-500 dark:text-sp-gray-400">
-              <p>Submission cancelled.</p>
+              <p>Submission removed.</p>
             </div>
           ) : (
             <>
@@ -423,7 +440,7 @@ export default function PictureCard({
               </div>
             </>
           )}
-          {!cancelled &&
+          {!removed &&
             (data.isPublished ? (
               <CommentsProvider>
                 <CommentList

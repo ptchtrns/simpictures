@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import cancelPicture from '@/services/submissions/cancelSubmission.service';
+import removePicture from '@/services/submissions/removeSubmission.service';
 
 export async function DELETE(
   _req: NextRequest,
@@ -26,7 +26,7 @@ export async function DELETE(
       );
     }
 
-    const [error] = await cancelPicture(id, user);
+    const [error] = await removePicture(id, user);
 
     if (error) {
       switch (error.reason) {

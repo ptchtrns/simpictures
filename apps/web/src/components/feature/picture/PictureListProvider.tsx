@@ -33,7 +33,7 @@ type PictureListContextType = {
   isFetchingNextPage: boolean;
   resetList: () => void;
   updateLikes: (id: number, isLiked: boolean) => void;
-  cancelPicture: (key: number | string) => void;
+  removePicture: (key: number | string) => void;
   updateHighlightVote: (id: number, vote: 'for' | 'against') => void;
   updateHighlightDecision: (
     id: number,
@@ -130,7 +130,7 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
     orderedPictures: pictures,
     reset: resetDetails,
     updateLikes,
-    cancelPicture,
+    removePicture,
     updateHighlightVote,
     updateHighlightDecision,
   } = usePictureDetails(fetchedPictures);
@@ -157,7 +157,7 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
         isFetchingNextPage,
         resetList,
         updateLikes,
-        cancelPicture,
+        removePicture,
         updateHighlightVote,
         updateHighlightDecision,
         listStyle,
