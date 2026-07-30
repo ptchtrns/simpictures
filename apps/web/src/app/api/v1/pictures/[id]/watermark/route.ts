@@ -57,14 +57,6 @@ export async function POST(
             } satisfies ApiResponse,
             { status: 409 },
           );
-        case 'TooOld':
-          return NextResponse.json(
-            {
-              message:
-                'Watermarks can only be applied within 5 minutes of upload.',
-            } satisfies ApiResponse,
-            { status: 409 },
-          );
         case 'Config':
           return NextResponse.json(
             { message: 'Service misconfigured.' } satisfies ApiResponse,

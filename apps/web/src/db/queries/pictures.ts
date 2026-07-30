@@ -512,9 +512,6 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
       and(
         eq(pictures.screeningStatus, 'queued'),
         isNull(pictures.screeningResponsible),
-        isDevelopment
-          ? undefined
-          : sql`${pictures.createdAt} <= NOW() - INTERVAL '5 minutes'`,
         isDevelopment ? undefined : ne(pictures.userId, userId),
         sql`NOT EXISTS (
           SELECT 1 FROM ${pictureScreenings}
@@ -984,7 +981,19 @@ export async function updatePictureWatermark(
   id: number,
   watermark: Record<string, unknown>,
 ): Promise<void> {
-  await db.update(pictures).set({ watermark }).where(eq(pictures.id, id));
+  await db
+    .update(pictures)
+    .set({ watermark, screeningStatus: 'processing' })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureOnWatermarkIngest(
+  imageKey: string,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ screeningStatus: 'draft' })
+    .where(eq(pictures.image, imageKey));
 }
 
 export async function updatePictureHighlightStatus(

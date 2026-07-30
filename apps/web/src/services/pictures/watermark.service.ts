@@ -23,9 +23,6 @@ export async function applyWatermark(
   if (picture.userId !== user.id) return err({ reason: 'Forbidden' as const });
   if (picture.watermark!) return err({ reason: 'AlreadyWatermarked' as const });
 
-  const ageMs = Date.now() - new Date(picture.createdAt).getTime();
-  if (ageMs > 5 * 60 * 1000) return err({ reason: 'TooOld' as const });
-
   await updatePictureWatermark(id, { x, y, scale, opacity, variant });
 
   const [configError, env] = getConfig();
