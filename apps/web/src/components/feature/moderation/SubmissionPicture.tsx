@@ -1011,33 +1011,32 @@ export default function SubmissionPictureCard({
                 </div>
               </FormGroup>
               <FormGroup title="Moderation" className="flex flex-col gap-4 p-4">
-                {data.screeningStatus === 'escalated' &&
-                  data.screenings.length > 0 && (
-                    <div className="flex flex-col gap-2">
-                      <span className="font-bold">Screening history</span>
-                      <span className="text-sp-gray-300">
-                        Visible only if it is an escalated picture.
-                      </span>
-                      {data.screenings.map((screening) => (
-                        <div
-                          key={screening.id}
-                          className="border-b border-sp-gray-200 dark:border-sp-gray-600 pb-2 text-sm"
-                        >
-                          <p>
-                            {screening.action}
-                            {' — '}
-                            {displayDate(new Date(screening.createdAt))}
-                            status{' '}
+                {data.status === 'escalated' && data.screenings.length > 0 && (
+                  <div className="flex flex-col gap-2">
+                    <span className="font-bold">Screening history</span>
+                    <span className="text-sp-gray-300">
+                      Visible only if it is an escalated picture.
+                    </span>
+                    {data.screenings.map((screening) => (
+                      <div
+                        key={screening.id}
+                        className="border-b border-sp-gray-200 dark:border-sp-gray-600 pb-2 text-sm"
+                      >
+                        <p>
+                          {screening.action}
+                          {' — '}
+                          {displayDate(new Date(screening.createdAt))}
+                          status{' '}
+                        </p>
+                        {screening.note && (
+                          <p className="whitespace-pre-wrap">
+                            {screening.note}
                           </p>
-                          {screening.note && (
-                            <p className="whitespace-pre-wrap">
-                              {screening.note}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <Textarea
                   label="Screener notes"
                   icon={faNoteSticky}
