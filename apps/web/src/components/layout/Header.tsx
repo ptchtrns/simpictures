@@ -198,11 +198,6 @@ export default function Header() {
                   contrast
                   aria-label="Upload picture"
                   className="ml-3"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (pathname.startsWith('/upload')) location.reload();
-                    else router.push('/upload');
-                  }}
                 />
                 <div
                   className="ml-3 relative"

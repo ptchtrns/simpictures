@@ -4,7 +4,7 @@ import auditLogger from '@/services/auditLogger.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
-import type { EditSubmissionPayload } from '@/schemas/picture.schema';
+import type { EditSubmissionPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,

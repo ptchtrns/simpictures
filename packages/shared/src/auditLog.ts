@@ -6,6 +6,7 @@
 
 export const AUDIT_ACTIONS = [
   'picture.upload',
+  'picture.submit',
   'picture.processed',
   'picture.processing_failed',
   'picture.nsfw_detected',
@@ -17,7 +18,7 @@ export const AUDIT_ACTIONS = [
   'picture.skip',
   'picture.edit',
   'picture.categorize',
-  'picture.cancel',
+  'picture.remove',
   'picture.highlight_vote',
   'picture.highlight_decision',
   'comment.create',
@@ -64,7 +65,8 @@ export type AuditMetadata = {
 };
 
 export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
-  'picture.upload': 'Picture submitted',
+  'picture.upload': 'Picture uploaded',
+  'picture.submit': 'Picture submitted to queue',
   'picture.processed': 'Submission processed',
   'picture.processing_failed': 'Image processing failed',
   'picture.nsfw_detected': 'NSFW detected',
@@ -78,7 +80,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   'picture.skip': 'Picture skipped',
   'picture.edit': 'Picture edited',
   'picture.categorize': 'Picture categorized',
-  'picture.cancel': 'Submission removed',
+  'picture.remove': 'Submission removed',
   'picture.highlight_vote': 'Highlight vote cast',
   'picture.highlight_decision': 'Highlight decided',
   'comment.create': 'Comment created',

@@ -53,6 +53,15 @@ const MemberTabs = () => {
             Highlighted
           </Tab>
           <Tab
+            active={filter.status === 'drafted'}
+            onClick={() => {
+              if (filter.status === 'drafted') return;
+              setFilter((prev) => ({ ...prev, status: 'drafted' }));
+            }}
+          >
+            Drafts
+          </Tab>
+          <Tab
             active={filter.status === 'queued'}
             onClick={() => {
               if (filter.status === 'queued') return;

@@ -4,19 +4,18 @@ import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import Modal from '@/components/common/Modal';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { Button } from '@/components/common/Button';
-import { Dispatch, SetStateAction } from 'react';
 
 export default function WelcomeModal({
   isOpen,
-  setIsOpen,
+  onClose,
 }: {
   isOpen: boolean;
-  setIsOpen: Dispatch<SetStateAction<boolean>>;
+  onClose: () => void;
 }) {
   return (
     <Modal
       isOpen={isOpen}
-      onClose={() => setIsOpen(false)}
+      onClose={onClose}
       isNarrow
       closeOnBackgroundClick={false}
       label="Welcome to SimPictures"
@@ -69,7 +68,7 @@ export default function WelcomeModal({
           icon={faAngleRight}
           text="Start uploading"
           variant="green"
-          onClick={() => setIsOpen(false)}
+          onClick={onClose}
         />
       </div>
     </Modal>

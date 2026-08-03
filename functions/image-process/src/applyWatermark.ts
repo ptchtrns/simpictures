@@ -7,7 +7,28 @@ import {
 } from '@aws-sdk/client-cloudfront';
 import type { WatermarkPayload } from './types';
 import { s3Get, s3Upload } from './s3Operations';
-import { getConfig } from './config';
+import { getConfig, getBaseApiUrl } from './config';
+
+async function notifyWatermarkIngest(image: string): Promise<void> {
+  const config = await getConfig();
+  const res = await fetch(
+    `${getBaseApiUrl(config.applicationEnvironment, config)}/pictures/watermark/ingest`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-KEY': config.ingestKey,
+      },
+      body: JSON.stringify({ image_key: image }),
+    },
+  );
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new Error(
+      `Watermark ingest POST failed: ${res.status} ${JSON.stringify(data)}`,
+    );
+  }
+}
 
 export async function applyWatermark(
   imageBuffer: Buffer,
@@ -19,9 +40,9 @@ export async function applyWatermark(
     config.variant === 'dark' ? 'watermark_dark.svg' : 'watermark_white.svg';
   const watermarkSvg = await readFile(join(__dirname, svgFile));
 
-  const targetWidth = Math.max(
-    1,
-    Math.round(imageWidth * (config.scale / 100)),
+  const targetWidth = Math.min(
+    imageWidth,
+    Math.max(1, Math.round(imageWidth * (config.scale / 100))),
   );
 
   const resized = await sharp(watermarkSvg)
@@ -117,6 +138,8 @@ export async function applyWatermarkToImage(
       }),
     );
   }
+
+  await notifyWatermarkIngest(image);
 
   console.log(`Done: watermark applied to ${image}`);
 }

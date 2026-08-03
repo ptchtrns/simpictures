@@ -70,6 +70,38 @@ export function getPictureTitleTemplate(
   return subcategoryData.titleTemplate.replace('{preposition}', preposition);
 }
 
+/**
+ * Whether `data` has everything the resolved titleTemplate's tokens need
+ * (e.g. a template with `{aircraft}` requires `aircraftName`). Use this
+ * before rendering a title instead of checking the filled string for
+ * emptiness — a template like "{aircraft} Taxiing {preposition} {location}"
+ * with only `location` set still fills to a non-empty "Taxiing at KJFK",
+ * silently dropping the aircraft.
+ */
+export function hasTitleData(
+  data: Pick<
+    PictureTitleData,
+    | 'category'
+    | 'subcategory'
+    | 'locationPrefix'
+    | 'locationAirportIcao'
+    | 'locationString'
+    | 'aircraftName'
+  >,
+): boolean {
+  const template = getPictureTitleTemplate(data);
+  if (!template) return false;
+  if (template.includes('{aircraft}') && !data.aircraftName) return false;
+  if (
+    template.includes('{location}') &&
+    !data.locationAirportIcao &&
+    !data.locationString
+  ) {
+    return false;
+  }
+  return true;
+}
+
 function fillTitleTemplate(
   template: string,
   values: { aircraft?: string | null; location?: string | null },
@@ -96,6 +128,7 @@ export function getPictureTitle(
     locationAirportIcao,
     locationString,
   } = data;
+  if (!hasTitleData(data)) return 'No Title Available';
   const template = getPictureTitleTemplate(data);
   const title = fillTitleTemplate(template, {
     aircraft: aircraftName,

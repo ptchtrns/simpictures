@@ -10,6 +10,7 @@ import {
   eq,
   gt,
   inArray,
+  InferInsertModel,
   isNull,
   lt,
   ne,
@@ -44,6 +45,7 @@ export type SortBy = keyof typeof allowedSorts;
 
 export type PictureStatus =
   | 'published'
+  | 'drafted'
   | 'highlighted'
   | 'all'
   | 'queued'
@@ -172,6 +174,14 @@ function selectPictureRows({
     }
 
     switch (filter.status) {
+      case 'drafted':
+        if (canSeeHidden) {
+          pageConditions.push(
+            eq(pictures.isPublished, false),
+            inArray(pictures.screeningStatus, ['processing', 'draft']),
+          );
+          break;
+        }
       case 'queued':
         if (canSeeHidden) {
           pageConditions.push(
@@ -365,6 +375,7 @@ function selectPictureRows({
         '[]'::jsonb
       )`
           : sql<ScreeningRow[]>`'[]'::jsonb`,
+        license: pictures.license,
       })
       .from(pictures)
       .leftJoin(usr, eq(pictures.userId, usr.id))
@@ -502,9 +513,6 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
       and(
         eq(pictures.screeningStatus, 'queued'),
         isNull(pictures.screeningResponsible),
-        isDevelopment
-          ? undefined
-          : sql`${pictures.createdAt} <= NOW() - INTERVAL '5 minutes'`,
         isDevelopment ? undefined : ne(pictures.userId, userId),
         sql`NOT EXISTS (
           SELECT 1 FROM ${pictureScreenings}
@@ -777,32 +785,16 @@ export async function selectPictureWithAuthor(id: number) {
   return result[0] ?? null;
 }
 
-export type InsertPictureValues = {
-  userId: number;
-  usageOutside: boolean;
-  flightsimId: number;
-  category: (typeof pictureCategoryEnum.enumValues)[number];
-  subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];
-  callsign: string | null;
-  locationString: string | null;
-  locationAirportId: number | null;
-  airlineId: number | null;
-  airlineString: string | null;
-  aircraftId: number | null;
-  aircraftString: string | null;
-  aircraftRegistration: string | null;
-  flightTime: number | null;
-  flightDistance: number | null;
-  flightNumber: string | null;
-  departureAirportId: number | null;
-  arrivalAirportId: number | null;
-  image: string;
-  description: string;
-  storageVersion: number;
-  screeningStatus: string;
-  aspectRatio: string | null;
-  license: string | null;
-};
+export type InsertPictureValues = Pick<
+  InferInsertModel<typeof pictures>,
+  | 'userId'
+  | 'image'
+  | 'storageVersion'
+  | 'screeningStatus'
+  | 'aspectRatio'
+  | 'usageOutside'
+  | 'description'
+>;
 
 export async function insertPicture(values: InsertPictureValues) {
   const result = await db
@@ -853,7 +845,7 @@ export async function updatePictureOnIngest(
   await db
     .update(pictures)
     .set({
-      screeningStatus: 'queued',
+      screeningStatus: 'draft',
       inappropriateDetected,
       accentColor,
       previewHash,
@@ -861,23 +853,25 @@ export async function updatePictureOnIngest(
     .where(eq(pictures.image, imageKey));
 }
 
-export type AcceptPictureValues = {
+export type AcceptPictureValues = Pick<
+  InferInsertModel<typeof pictures>,
+  | 'callsign'
+  | 'flightNumber'
+  | 'locationString'
+  | 'locationAirportId'
+  | 'flightTime'
+  | 'airlineId'
+  | 'departureAirportId'
+  | 'arrivalAirportId'
+  | 'aircraftId'
+  | 'aircraftRegistration'
+> & {
   screeningResponsible: number;
   description: string;
-  callsign: string | null;
-  flightNumber: string | null;
   category: (typeof pictureCategoryEnum.enumValues)[number];
   subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];
-  locationString: string | null;
-  locationAirportId: number | null;
-  flightTime: number | null;
-  airlineId: number | null;
   airlineString?: null;
-  departureAirportId: number | null;
-  arrivalAirportId: number | null;
-  aircraftId: number | null;
   aircraftString?: null;
-  aircraftRegistration: string | null;
   flightDistance: number;
   notes: string;
 };
@@ -952,11 +946,56 @@ export async function updatePictureEditSubmission(
   await db.update(pictures).set(values).where(eq(pictures.id, id));
 }
 
+export type UpdatePictureMetadataValues = Partial<
+  Pick<
+    InferInsertModel<typeof pictures>,
+    | 'flightsimId'
+    | 'category'
+    | 'subcategory'
+    | 'callsign'
+    | 'locationString'
+    | 'locationAirportId'
+    | 'airlineId'
+    | 'airlineString'
+    | 'aircraftId'
+    | 'aircraftString'
+    | 'aircraftRegistration'
+    | 'flightTime'
+    | 'flightDistance'
+    | 'flightNumber'
+    | 'departureAirportId'
+    | 'arrivalAirportId'
+    | 'description'
+    | 'usageOutside'
+    | 'license'
+    | 'screeningStatus'
+  >
+>;
+
+export async function updatePictureMetadata(
+  id: number,
+  values: UpdatePictureMetadataValues,
+): Promise<void> {
+  await db.update(pictures).set(values).where(eq(pictures.id, id));
+}
+
 export async function updatePictureWatermark(
   id: number,
   watermark: Record<string, unknown>,
 ): Promise<void> {
-  await db.update(pictures).set({ watermark }).where(eq(pictures.id, id));
+  await db
+    .update(pictures)
+    .set({ watermark, screeningStatus: 'processing' })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureOnWatermarkIngest(
+  imageKey: string,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ screeningStatus: 'draft' })
+    .where(eq(pictures.image, imageKey));
 }
 
 export async function updatePictureHighlightStatus(

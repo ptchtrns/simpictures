@@ -13,8 +13,8 @@ import {
   faCopy,
   faShare,
   faMedal,
-  faXmark,
-  faStamp,
+  faPen,
+  faTrashCan,
   faStar,
   faUserShield,
   faCircleQuestion,
@@ -34,6 +34,7 @@ import {
 import {
   getPictureTitle,
   getPictureTitleTemplate,
+  hasTitleData,
   getRejectionReasonDescription,
 } from '@simpictures/shared';
 import type { PictureEntryData } from './usePictureDetails';
@@ -58,9 +59,6 @@ import PictureAttributionModal from './PictureAttributionModal';
 import PictureScreenerInfoModal from '../moderation/PictureScreenerInfoModal';
 import PictureLikesModal from './PictureLikesModal';
 import PictureSubmitHighlightModal from '../moderation/PictureSubmitHighlightModal';
-import PictureWatermarkModal from './PictureWatermarkModal';
-import PictureWatermarkSuccessModal from './PictureWatermarkSuccessModal';
-import { Button } from '@/components/common/Button';
 import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 
 export default function PictureCard({
@@ -91,7 +89,7 @@ export default function PictureCard({
   );
 
   const [showHeart, setShowHeart] = useState(false);
-  const [cancelled, setCancelled] = useState<boolean>(!!data.isCancelled);
+  const [removed, setRemoved] = useState<boolean>(!!data.isRemoved);
 
   const handleDoubleClick = () => {
     if (!user) return;
@@ -110,14 +108,7 @@ export default function PictureCard({
 
   const [submitHighlightModal, setSubmitHighlightModal] =
     useState<boolean>(false);
-  const [watermarkModal, setWatermarkModal] = useState<boolean>(false);
-  const [watermarkSuccessModal, setWatermarkSuccessModal] =
-    useState<boolean>(false);
-  const [hasWatermark, setHasWatermark] = useState<boolean>(!!data.watermark);
   const [highlightStatus, setHighlightStatus] = useState(data.highlightStatus);
-  const [watermarkExpired] = useState<boolean>(
-    () => Date.now() - new Date(data.createdAt).getTime() > 5 * 60 * 1000,
-  );
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -152,21 +143,6 @@ export default function PictureCard({
           pictureListCtx?.updateHighlightVote(data.id, 'for');
         }}
       />
-      <PictureWatermarkModal
-        isOpen={watermarkModal}
-        setIsOpen={setWatermarkModal}
-        data={data}
-        onApply={() => {
-          setHasWatermark(true);
-          const key = data.isPublished ? data.id : data.previewUuid;
-          pictureListCtx?.markWatermarked(key);
-          setWatermarkSuccessModal(true);
-        }}
-      />
-      <PictureWatermarkSuccessModal
-        isOpen={watermarkSuccessModal}
-        setIsOpen={setWatermarkSuccessModal}
-      />
       <PictureLikesModal
         isOpen={likesModal}
         setIsOpen={setLikesModal}
@@ -198,7 +174,7 @@ export default function PictureCard({
           alt={getPictureTitle(data, { seo: true })}
           aspectRatio={data.aspectRatio}
           isProcessing={data.screeningStatus === 'processing'}
-          cancelled={cancelled}
+          removed={removed}
           storageVersion={data.storageVersion}
           size="full"
           previewHash={data.previewHash}
@@ -282,29 +258,45 @@ export default function PictureCard({
                   </div>
                 </>
               ) : (
-                !cancelled && (
-                  <div
-                    className="flex items-center cursor-pointer group gap-1 shrink-0"
-                    onClick={() =>
-                      fetch(`/api/v1/pictures/${data.id}/cancel`, {
-                        method: 'DELETE',
-                      }).then(() => {
-                        setCancelled(true);
-                        pictureListCtx?.cancelPicture(data.previewUuid);
-                      })
-                    }
-                  >
-                    <RoundedButton
-                      icon={faXmark}
-                      aria-label="Cancel submission"
-                    />
-                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                      Cancel
-                    </span>
-                  </div>
+                !removed && (
+                  <>
+                    {data.screeningStatus === 'draft' && (
+                      <Link
+                        href={`/upload/${data.previewUuid}`}
+                        className="flex items-center cursor-pointer group gap-1 shrink-0"
+                      >
+                        <RoundedButtonDiv icon={faPen} />
+                        <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                          Edit
+                        </span>
+                      </Link>
+                    )}
+                    {(data.screeningStatus === 'draft' ||
+                      data.screeningStatus === 'queued') && (
+                      <div
+                        className="flex items-center cursor-pointer group gap-1 shrink-0"
+                        onClick={() =>
+                          fetch(`/api/v1/pictures/${data.id}/remove`, {
+                            method: 'DELETE',
+                          }).then(() => {
+                            setRemoved(true);
+                            pictureListCtx?.removePicture(data.previewUuid);
+                          })
+                        }
+                      >
+                        <RoundedButton
+                          icon={faTrashCan}
+                          aria-label="Remove submission"
+                        />
+                        <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                          Remove
+                        </span>
+                      </div>
+                    )}
+                  </>
                 )
               )}
-              {!cancelled && (
+              {!removed && (
                 <div className="text-center flex relative">
                   <div
                     className="flex items-center cursor-pointer group gap-1"
@@ -363,9 +355,9 @@ export default function PictureCard({
               )}
             </div>
           </div>
-          {cancelled ? (
+          {removed ? (
             <div className="mt-4 text-sp-gray-500 dark:text-sp-gray-400">
-              <p>Submission cancelled.</p>
+              <p>Submission removed.</p>
             </div>
           ) : (
             <>
@@ -387,6 +379,7 @@ export default function PictureCard({
                   >
                     <span>
                       {(() => {
+                        if (!hasTitleData(data)) return 'No Title Available';
                         const template = getPictureTitleTemplate(data);
                         const location =
                           data.locationAirportIcao || data.locationString;
@@ -449,7 +442,7 @@ export default function PictureCard({
               </div>
             </>
           )}
-          {!cancelled &&
+          {!removed &&
             (data.isPublished ? (
               <CommentsProvider>
                 <CommentList
@@ -523,27 +516,10 @@ export default function PictureCard({
                 (data.screeningStatus === 'queued' ||
                   data.screeningStatus === 'escalated') && (
                   <WarningBlock className="mt-2" variation="warning">
-                    <div className="flex flex-col gap-2 w-full">
-                      <p>
-                        Your submission is in the queue and will be reviewed by
-                        screeners soon.
-                      </p>
-                      {!hasWatermark &&
-                        (watermarkExpired ? (
-                          <p className="text-sm text-sp-gray-500">
-                            Watermarks can only be added within 5 minutes of
-                            upload.
-                          </p>
-                        ) : (
-                          <Button
-                            className="self-start"
-                            icon={faStamp}
-                            text="Add watermark"
-                            variant="blue"
-                            onClick={() => setWatermarkModal(true)}
-                          />
-                        ))}
-                    </div>
+                    <p>
+                      Your submission is in the queue and will be reviewed by
+                      screeners soon.
+                    </p>
                   </WarningBlock>
                 )
               )

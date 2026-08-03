@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { watermarkConfigSchema } from '@/schemas/picture.schema';
+import { watermarkConfigSchema } from '@/schemas/watermark.schema';
 import { applyWatermark } from '@/services/pictures/watermark.service';
 
 export async function POST(
@@ -54,14 +54,6 @@ export async function POST(
           return NextResponse.json(
             {
               message: 'Picture is already watermarked.',
-            } satisfies ApiResponse,
-            { status: 409 },
-          );
-        case 'TooOld':
-          return NextResponse.json(
-            {
-              message:
-                'Watermarks can only be applied within 5 minutes of upload.',
             } satisfies ApiResponse,
             { status: 409 },
           );

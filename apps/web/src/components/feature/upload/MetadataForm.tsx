@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState, useContext, Activity } from 'react';
+import { Activity, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useForm, useWatch } from 'react-hook-form';
 import ThemedReactAsyncCreatableSelect from '@/components/common/ThemedReactAsyncCreatableSelect';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
@@ -19,11 +21,14 @@ import {
   faPuzzlePiece,
   faAlignLeft,
   faTag,
+  faStamp,
+  faFloppyDisk,
+  faPaperPlane,
+  faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
-import { UploadContext } from './UploadContext';
-import Image from 'next/image';
 import { pictureCategories, PictureCategoryValue } from '@simpictures/shared';
 import {
+  getSubcategoryLabel,
   getSubcategoryOptions,
   isAircraftRequired,
   isLocationRequired,
@@ -35,55 +40,234 @@ import WarningBlock from '@/components/common/WarningBlock';
 import { Controller } from 'react-hook-form';
 import FormGroup from '@/components/common/FormGroup';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { PictureRow } from '@/db/queries/pictures';
+import { ApiResponse } from '@/types/response';
+import PictureDisplay from '@/components/feature/picture/PictureDisplay';
+import BlockElement from '@/components/common/BlockElement';
+import { Button } from '@/components/common/Button';
+import PictureWatermarkModal from '@/components/feature/picture/PictureWatermarkModal';
+import PictureWatermarkSuccessModal from '@/components/feature/picture/PictureWatermarkSuccessModal';
+import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 
-export default function MetadataPart() {
+type SelectOption = { value: string; label: string };
+
+type MetadataFormInputs = {
+  flightsim: SelectOption | null;
+  category: SelectOption | null;
+  subcategory: SelectOption | null;
+  locationType: 'airport' | 'custom';
+  locationAirport: SelectOption | null;
+  customLocation: string;
+  aircraft: SelectOption | null;
+  aircraftReg: string;
+  addons: SelectOption[];
+  airline: SelectOption | null;
+  departure: SelectOption | null;
+  arrival: SelectOption | null;
+  blockTime: string;
+  flightNumber: string;
+  callsign: string;
+  description: string;
+  license: string;
+};
+
+const toOption = (
+  value: string | number | null | undefined,
+  label: string | null | undefined,
+): SelectOption | null =>
+  value != null
+    ? { value: String(value), label: label ?? String(value) }
+    : null;
+
+function buildDefaultValues(data: PictureRow): MetadataFormInputs {
+  const categoryLabel = data.category
+    ? (pictureCategories.find((cat) => cat.value === data.category)?.label ??
+      data.category)
+    : null;
+  const subcategoryLabel =
+    data.category && data.subcategory
+      ? getSubcategoryLabel(
+          data.category as PictureCategoryValue,
+          data.subcategory,
+        )
+      : null;
+
+  return {
+    flightsim: toOption(data.flightsimId, data.flightsimName),
+    category: toOption(data.category, categoryLabel),
+    subcategory: toOption(data.subcategory, subcategoryLabel),
+    locationType: data.locationAirportId ? 'airport' : 'custom',
+    locationAirport: data.locationAirportId
+      ? toOption(
+          data.locationAirportId,
+          `${data.locationAirportIcao} - ${data.locationAirportName}`,
+        )
+      : null,
+    customLocation: data.locationString ?? '',
+    aircraft: data.aircraftId
+      ? toOption(data.aircraftId, data.aircraftName)
+      : toOption(data.aircraftName, data.aircraftName),
+    aircraftReg: data.aircraftRegistration ?? '',
+    addons: data.addons.map(
+      (addon) => toOption(addon.id ?? addon.name, addon.name)!,
+    ),
+    airline: data.airlineId
+      ? toOption(data.airlineId, data.airlineName)
+      : toOption(data.airlineName, data.airlineName),
+    departure: data.departureAirportId
+      ? toOption(
+          data.departureAirportId,
+          `${data.departureAirportIcao} - ${data.departureAirportName}`,
+        )
+      : null,
+    arrival: data.arrivalAirportId
+      ? toOption(
+          data.arrivalAirportId,
+          `${data.arrivalAirportIcao} - ${data.arrivalAirportName}`,
+        )
+      : null,
+    blockTime:
+      data.flightTime != null ? String(data.flightTime).padStart(4, '0') : '',
+    flightNumber: data.flightNumber ?? '',
+    callsign: data.callsign ?? '',
+    description: data.description ?? '',
+    license: data.license ?? '',
+  };
+}
+
+function buildMetadataPayload(values: MetadataFormInputs) {
+  return {
+    flightsim: values.flightsim?.value,
+    category: values.category?.value,
+    subcategory: values.subcategory?.value,
+    aircraft: values.aircraft?.value,
+    aircraftReg: values.aircraftReg,
+    airline: values.airline?.value,
+    departure: values.departure?.value,
+    arrival: values.arrival?.value,
+    flightNumber: values.flightNumber,
+    callsign: values.callsign,
+    blockTime: values.blockTime ?? null,
+    locationAirport:
+      values.locationType === 'airport'
+        ? values.locationAirport?.value
+        : undefined,
+    customLocation:
+      values.locationType === 'custom' ? values.customLocation : undefined,
+    addons: values.addons.map((addon) => addon.value),
+    description: values.description,
+    license: values.license || undefined,
+  };
+}
+
+const MetadataForm = ({ data }: { data: PictureRow }) => {
   const {
-    previewURL,
-    ratio,
-    croppedAreaPixels,
-    errors,
-    watch,
     control,
     register,
     setValue,
     getValues,
     trigger,
-  } = useContext(UploadContext);
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm<MetadataFormInputs>({
+    mode: 'onChange',
+    defaultValues: buildDefaultValues(data),
+  });
 
-  const [croppedImagePreviewURL, setCroppedImagePreviewURL] = useState('');
+  const router = useRouter();
+  const isEditable =
+    data.screeningStatus === 'draft' || data.screeningStatus === 'processing';
 
-  useEffect(() => {
-    const image = new window.Image();
-    image.onload = () => {
-      const canvas = document.createElement('canvas');
-      const context = canvas.getContext('2d')!;
+  const saveMutation = useMutation({
+    mutationFn: async (values: MetadataFormInputs) => {
+      const res = await fetch(`/api/v1/pictures/${data.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildMetadataPayload(values)),
+      });
+      const body: ApiResponse = await res.json();
+      if (!res.ok) {
+        if (body.fieldErrors) {
+          Object.entries(body.fieldErrors).forEach(([field, message]) => {
+            setError(field as keyof MetadataFormInputs, {
+              type: 'server',
+              message,
+            });
+          });
+        }
+        throw new Error(body.message ?? 'Error saving draft');
+      }
+      return body;
+    },
+    onSuccess: () => {
+      router.refresh();
+    },
+  });
 
-      // Set canvas dimensions to the cropped area
-      canvas.width = croppedAreaPixels.width;
-      canvas.height = croppedAreaPixels.height;
+  const submitMutation = useMutation({
+    mutationFn: async (values: MetadataFormInputs) => {
+      const res = await fetch(`/api/v1/pictures/${data.id}/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildMetadataPayload(values)),
+      });
+      const body: ApiResponse = await res.json();
+      if (!res.ok) {
+        if (body.fieldErrors) {
+          Object.entries(body.fieldErrors).forEach(([field, message]) => {
+            setError(field as keyof MetadataFormInputs, {
+              type: 'server',
+              message,
+            });
+          });
+        }
+        throw new Error(body.message ?? 'Error submitting picture');
+      }
+      return body;
+    },
+    onSuccess: () => {
+      window.location.href = `/picture/preview/${data.previewUuid}`;
+    },
+  });
 
-      // Draw the cropped portion of the image onto the canvas
-      context.drawImage(
-        image,
-        croppedAreaPixels.x,
-        croppedAreaPixels.y,
-        croppedAreaPixels.width,
-        croppedAreaPixels.height,
-        0,
-        0,
-        canvas.width,
-        canvas.height,
-      );
+  const removeMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`/api/v1/pictures/${data.id}/remove`, {
+        method: 'DELETE',
+      });
+      const body: ApiResponse = await res.json();
+      if (!res.ok) throw new Error(body.message ?? 'Error removing picture');
+      return body;
+    },
+    onSuccess: () => {
+      router.refresh();
+      router.push('/upload');
+    },
+  });
 
-      const croppedDataURL = canvas.toDataURL('image/jpeg');
+  const handleRemove = () => {
+    removeMutation.reset();
+    removeMutation.mutate();
+  };
 
-      // Set the cropped image as the source for the image
-      setCroppedImagePreviewURL(croppedDataURL);
-      canvas.parentNode?.removeChild(canvas);
-    };
-    image.src = previewURL;
-  }, [croppedAreaPixels, previewURL]);
+  const handleSave = () => {
+    saveMutation.reset();
+    clearErrors('root');
+    saveMutation.mutate(getValues());
+  };
+
+  const handleSubmitToQueue = async () => {
+    submitMutation.reset();
+    const valid = await trigger();
+    if (!valid) return;
+    submitMutation.mutate(getValues());
+  };
+
+  const [watermarkModal, setWatermarkModal] = useState(false);
+  const [watermarkSuccessModal, setWatermarkSuccessModal] = useState(false);
+  const [hasWatermark, setHasWatermark] = useState(!!data.watermark);
 
   const { data: flightsims = [] } = useQuery({
     queryKey: ['flightsims'],
@@ -100,11 +284,44 @@ export default function MetadataPart() {
     },
   });
 
-  const flightsimValue = watch?.('flightsim');
-  const categoryValue = watch?.('category');
-  const subcategoryValue = watch?.('subcategory');
-  const license = watch?.('license');
-  const locationType = watch?.('locationType');
+  const flightsimValue = useWatch({ control, name: 'flightsim' });
+  const categoryValue = useWatch({ control, name: 'category' });
+  const subcategoryValue = useWatch({ control, name: 'subcategory' });
+  const license = useWatch({ control, name: 'license' });
+  const locationType = useWatch({ control, name: 'locationType' });
+
+  const previousFlightsimValue = useRef(flightsimValue);
+  useEffect(() => {
+    if (previousFlightsimValue.current?.value !== flightsimValue?.value) {
+      setValue('aircraft', null);
+      setValue('addons', []);
+    }
+    previousFlightsimValue.current = flightsimValue;
+  }, [flightsimValue, setValue]);
+
+  const previousCategoryValue = useRef(categoryValue);
+  useEffect(() => {
+    if (previousCategoryValue.current?.value !== categoryValue?.value) {
+      setValue('subcategory', null);
+      if (categoryValue?.value == 'airport') {
+        setValue('locationType', 'airport');
+      }
+      trigger('flightsim');
+      trigger('category');
+      trigger('aircraft');
+      trigger('aircraftReg');
+      trigger('subcategory');
+      trigger('license');
+      trigger('locationAirport');
+      trigger('customLocation');
+    }
+    previousCategoryValue.current = categoryValue;
+  }, [categoryValue, setValue, trigger]);
+
+  useEffect(() => {
+    trigger('locationAirport');
+    trigger('customLocation');
+  }, [subcategoryValue, trigger]);
 
   const aircraftRequired =
     categoryValue &&
@@ -123,23 +340,43 @@ export default function MetadataPart() {
     flightsimValue?.value ? Number(flightsimValue?.value) : undefined,
   );
 
-  if (!watch || !control || !getValues || !register || !setValue || !trigger)
-    return null;
+  useProcessingRefresh(data.screeningStatus === 'processing');
 
   return (
-    <div className="overflow-visible!">
-      <div className={`w-full relative`} style={{ aspectRatio: ratio }}>
-        {croppedImagePreviewURL && (
-          <Image
-            src={croppedImagePreviewURL}
-            alt="Image preview"
-            fill={true}
-            className="object-contain rounded-[11px]"
-          />
-        )}
-      </div>
+    <BlockElement className="overflow-visible!">
+      <PictureWatermarkModal
+        isOpen={watermarkModal}
+        setIsOpen={setWatermarkModal}
+        data={data}
+        onApply={() => {
+          setHasWatermark(true);
+          setWatermarkSuccessModal(true);
+        }}
+      />
+      <PictureWatermarkSuccessModal
+        isOpen={watermarkSuccessModal}
+        setIsOpen={setWatermarkSuccessModal}
+      />
+      <PictureDisplay
+        image={data.image}
+        alt="Image preview"
+        aspectRatio={data.aspectRatio}
+        previewHash={data.previewHash}
+        storageVersion={data.storageVersion}
+        isProcessing={data.screeningStatus === 'processing'}
+        size="full"
+      />
       <div className="p-6 flex flex-col gap-6">
         <h2>Enter metadata</h2>
+        {!hasWatermark && (
+          <Button
+            className="self-start"
+            icon={faStamp}
+            text="Add watermark"
+            variant="blue"
+            onClick={() => setWatermarkModal(true)}
+          />
+        )}
         <div className="flex flex-col gap-6">
           <FormGroup title="Picture Setup" className="flex flex-col gap-4 p-4">
             <div className="flex flex-col lg:flex-row gap-4 w-full">
@@ -159,11 +396,7 @@ export default function MetadataPart() {
                       icon={faPlay}
                       name="flightsim"
                       value={field.value}
-                      onChange={(option) => {
-                        field.onChange(option);
-                        setValue('aircraft', null);
-                        setValue('addons', []);
-                      }}
+                      onChange={(option) => field.onChange(option)}
                       placeholder="X-Plane 12"
                       message={errors?.flightsim?.message}
                     />
@@ -186,24 +419,7 @@ export default function MetadataPart() {
                       icon={faTag}
                       name="category"
                       value={field.value}
-                      onChange={(option) => {
-                        field.onChange(option);
-                        setValue('subcategory', null);
-                        if (option.value == 'airport') {
-                          setValue('locationType', 'airport');
-                        }
-                        // Small delay to let the value update
-                        setTimeout(() => {
-                          trigger('flightsim');
-                          trigger('category');
-                          trigger('aircraft');
-                          trigger('aircraftReg');
-                          trigger('subcategory');
-                          trigger('license');
-                          trigger('locationAirport');
-                          trigger('customLocation');
-                        }, 0);
-                      }}
+                      onChange={(option) => field.onChange(option)}
                       placeholder="Aircraft"
                       message={errors?.category?.message}
                     />
@@ -224,20 +440,15 @@ export default function MetadataPart() {
                       id="subcategory"
                       options={
                         categoryValue
-                          ? getSubcategoryOptions(categoryValue.value)
+                          ? getSubcategoryOptions(
+                              categoryValue.value as PictureCategoryValue,
+                            )
                           : []
                       }
                       icon={faLocationDot}
                       name="subcategory"
                       value={field.value}
-                      onChange={async (option) => {
-                        field.onChange(option);
-                        // Small delay to let the value update
-                        setTimeout(() => {
-                          trigger('locationAirport');
-                          trigger('customLocation');
-                        }, 0);
-                      }}
+                      onChange={(option) => field.onChange(option)}
                       placeholder="Cruising above"
                       message={errors?.subcategory?.message}
                     />
@@ -682,7 +893,65 @@ export default function MetadataPart() {
             </div>
           </Activity>
         </div>
+        {!isEditable && (
+          <WarningBlock>
+            <p>
+              This picture has already been submitted and can no longer be
+              edited here.
+            </p>
+          </WarningBlock>
+        )}
+        {isEditable && (
+          <div className="flex flex-col gap-2">
+            <div className="flex gap-4">
+              <Button
+                icon={faFloppyDisk}
+                text={saveMutation.isPending ? 'Saving...' : 'Save draft'}
+                onClick={handleSave}
+                disabled={saveMutation.isPending || submitMutation.isPending}
+              />
+              <Button
+                icon={faPaperPlane}
+                text={submitMutation.isPending ? 'Submitting...' : 'Submit'}
+                variant="green"
+                onClick={handleSubmitToQueue}
+                disabled={saveMutation.isPending || submitMutation.isPending}
+              />
+              <Button
+                icon={faTrashCan}
+                text={removeMutation.isPending ? 'Removing...' : 'Remove'}
+                variant="red"
+                onClick={handleRemove}
+                disabled={
+                  saveMutation.isPending ||
+                  submitMutation.isPending ||
+                  removeMutation.isPending
+                }
+              />
+            </div>
+            {saveMutation.isSuccess && (
+              <FormMessage type="success">Draft saved.</FormMessage>
+            )}
+            {saveMutation.isError && (
+              <FormMessage type="error">
+                {saveMutation.error.message}
+              </FormMessage>
+            )}
+            {submitMutation.isError && (
+              <FormMessage type="error">
+                {submitMutation.error.message}
+              </FormMessage>
+            )}
+            {removeMutation.isError && (
+              <FormMessage type="error">
+                {removeMutation.error.message}
+              </FormMessage>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+    </BlockElement>
   );
-}
+};
+
+export default MetadataForm;

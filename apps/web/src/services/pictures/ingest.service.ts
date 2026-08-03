@@ -86,8 +86,6 @@ export async function ingestPicture(payload: IngestPicturePayload) {
     blurhash,
   );
 
-  await sendDiscordMessage({ type: 'queue_create', pictureId: picture.id });
-
   await auditLogger({
     action: 'picture.processed',
     targetType: 'picture',

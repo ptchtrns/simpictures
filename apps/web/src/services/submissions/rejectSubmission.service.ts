@@ -10,7 +10,7 @@ import {
 import { ok, err } from '@/lib/utils/result';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import { getConfig } from '@/lib/config';
-import type { RejectSubmissionPayload } from '@/schemas/picture.schema';
+import type { RejectSubmissionPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,

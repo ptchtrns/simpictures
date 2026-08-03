@@ -1,18 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import cancelPicture from '@/services/submissions/cancelSubmission.service';
+import { pictureQueueSchema } from '@/schemas/pictureUpload.schema';
+import handleValidationError from '@/lib/utils/handleValidationError';
+import { submitPictureToQueue } from '@/services/pictures/editPicture.service';
 
-export async function DELETE(
-  _req: NextRequest,
+const allowedFields = [
+  'flightsim',
+  'category',
+  'subcategory',
+  'aircraft',
+  'aircraftReg',
+  'airline',
+  'departure',
+  'arrival',
+  'flightNumber',
+  'callsign',
+  'blockTime',
+  'locationAirport',
+  'customLocation',
+  'addons',
+  'description',
+  'license',
+] as const;
+
+export async function POST(
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const id = (await params).id;
+    const id = Number((await params).id);
 
-    if (!id) {
+    if (!id || isNaN(id)) {
       return NextResponse.json(
-        { message: 'Invalid ID.' } satisfies ApiResponse,
+        { message: 'Invalid picture ID.' } satisfies ApiResponse,
         { status: 400 },
       );
     }
@@ -26,7 +47,20 @@ export async function DELETE(
       );
     }
 
-    const [error] = await cancelPicture(id, user);
+    const validation = pictureQueueSchema.safeParse(await req.json());
+
+    if (!validation.success) {
+      const { root, fieldErrors } = handleValidationError(
+        validation.error,
+        allowedFields,
+      );
+      return NextResponse.json(
+        { message: root, fieldErrors } satisfies ApiResponse,
+        { status: 400 },
+      );
+    }
+
+    const [error] = await submitPictureToQueue(id, validation.data, user);
 
     if (error) {
       switch (error.reason) {
@@ -40,10 +74,12 @@ export async function DELETE(
             { message: 'Forbidden.' } satisfies ApiResponse,
             { status: 403 },
           );
-        case 'Config':
+        case 'NotEditable':
           return NextResponse.json(
-            { message: 'Service misconfigured.' } satisfies ApiResponse,
-            { status: 503 },
+            {
+              message: 'This picture can no longer be edited.',
+            } satisfies ApiResponse,
+            { status: 409 },
           );
         default:
           return NextResponse.json(

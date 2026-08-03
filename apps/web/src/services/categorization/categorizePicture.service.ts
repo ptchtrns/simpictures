@@ -2,7 +2,7 @@ import 'server-only';
 
 import auditLogger from '@/services/auditLogger.service';
 import { ok, err } from '@/lib/utils/result';
-import type { CategorizePicturePayload } from '@/schemas/picture.schema';
+import type { CategorizePicturePayload } from '@/schemas/pictureMisc.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureForCategorization,

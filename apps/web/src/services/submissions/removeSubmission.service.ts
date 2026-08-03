@@ -12,7 +12,7 @@ import {
   deletePictureById,
 } from '@/db/queries/pictures';
 
-export default async function cancelPicture(id: string, user: SessionUserRow) {
+export default async function removePicture(id: string, user: SessionUserRow) {
   const picture = await selectPictureWithAuthor(Number(id));
 
   if (!picture) return err({ reason: 'PictureNotFound' as const });
@@ -40,7 +40,7 @@ export default async function cancelPicture(id: string, user: SessionUserRow) {
   await s3Delete('simpictures-cdn', `pictures/v2/${picture.image}/small.webp`);
 
   await auditLogger({
-    action: 'picture.cancel',
+    action: 'picture.remove',
     targetType: 'picture',
     targetId: Number(id),
     actorId: user.id,
