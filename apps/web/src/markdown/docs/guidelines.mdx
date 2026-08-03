@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { rejectionReasonGroups } from '@simpictures/shared';
 import Markdown from 'react-markdown';
+import rehypeSlug from 'rehype-slug';
 import { CustomMDComponents } from '@/components/feature/mdx/CustomMDXComponents';
 
 export const rejectionGroupIntros = {
@@ -101,13 +102,20 @@ Screenshots are rejected when they fall under any of the following reasons. Scre
 {rejectionReasonGroups.map((group, groupIndex) => (
 
   <Fragment key={group.id}>
-    <Markdown components={CustomMDComponents}>
+    <Markdown
+        components={CustomMDComponents}
+        rehypePlugins={[rehypeSlug]}
+    >
       {`### 4.${groupIndex + 1} ${group.label} Rejections${rejectionGroupIntros[group.id] ? `\n\n${rejectionGroupIntros[group.id]}` : ''}`}
     </Markdown>
     {group.reasons
       .filter((reason) => reason.active)
       .map((reason, reasonIndex) => (
-        <Markdown key={reason.id} components={CustomMDComponents}>
+        <Markdown
+            key={reason.id}
+            components={CustomMDComponents}
+            rehypePlugins={[rehypeSlug]}
+        >
           {`#### 4.${groupIndex + 1}.${reasonIndex + 1} ${reason.label}\n\n${reason.description}`}
         </Markdown>
       ))}

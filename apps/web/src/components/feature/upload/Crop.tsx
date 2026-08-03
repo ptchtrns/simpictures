@@ -189,7 +189,7 @@ const Crop = () => {
           className="text-sp-gray-500 dark:text-sp-gray-400"
         />
         <ThemedLink
-          href="/blog/perfect-screenshots#cropping"
+          href="/docs/guidelines#42-framing-rejections"
           isExternal
           className="font-bold ml-2 whitespace-nowrap"
         >
