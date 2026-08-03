@@ -91,7 +91,10 @@ export default async function Page({
     // if there is not such user or user is banned, show no user
     notFound();
   }
-  if (user && userObject.username === user.username) {
+  if (
+    user &&
+    (userObject.username === user.username || user.roles.includes('screener'))
+  ) {
     // check if user is the same as the one signed in
     sameUserMode = true;
   } else {
