@@ -68,7 +68,7 @@ export async function savePictureDraft(
 
   if (!picture) return err({ reason: 'PictureNotFound' as const });
   if (picture.userId !== user.id) return err({ reason: 'Forbidden' as const });
-  if (picture.screeningStatus !== 'draft') {
+  if (picture.status !== 'draft') {
     return err({ reason: 'NotEditable' as const });
   }
 
@@ -87,13 +87,13 @@ export async function submitPictureToQueue(
 
   if (!picture) return err({ reason: 'PictureNotFound' as const });
   if (picture.userId !== user.id) return err({ reason: 'Forbidden' as const });
-  if (picture.screeningStatus !== 'draft') {
+  if (picture.status !== 'draft') {
     return err({ reason: 'NotEditable' as const });
   }
 
   await updatePictureMetadata(id, {
     ...(await toMetadataValues(payload)),
-    screeningStatus: 'queued',
+    status: 'queued',
   });
   await syncAddons(id, payload.addons);
 

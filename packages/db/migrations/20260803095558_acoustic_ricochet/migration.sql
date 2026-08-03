@@ -1,0 +1,1 @@
+ALTER TABLE "pictures" RENAME COLUMN "screening_status" TO "status";

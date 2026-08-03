@@ -31,16 +31,16 @@ const PictureCardRow = ({ data }: { data: PictureEntryData }) => {
           image={data.image}
           alt={getPictureTitle(pictureWithUsername, { seo: true })}
           aspectRatio="16/9"
-          isProcessing={data.screeningStatus === 'processing'}
+          isProcessing={data.status === 'processing'}
           previewHash={data.image}
           storageVersion={data.storageVersion}
           className="flex-1"
         />
         <div className="flex-2 min-w-0">
           <h2 className="text-sm truncate">{title}</h2>
-          {data.screeningStatus && (
+          {data.status && (
             <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
-              {statusLabels[data.screeningStatus] ?? data.screeningStatus},{' '}
+              {statusLabels[data.status] ?? data.status},{' '}
               {displayDate(new Date(data.createdAt))}
             </span>
           )}

@@ -204,7 +204,7 @@ const PictureWatermarkModal = ({
           style={{ aspectRatio: data.aspectRatio ?? undefined }}
         >
           <div className="absolute inset-0 rounded-[11px] overflow-hidden">
-            {data.screeningStatus !== 'processing' && (
+            {data.status !== 'processing' && (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

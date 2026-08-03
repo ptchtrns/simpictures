@@ -43,7 +43,7 @@ export async function uploadPicture(
     userId: user.id,
     image: imageUuid,
     storageVersion: 2,
-    screeningStatus: 'processing',
+    status: 'processing',
     aspectRatio: aspectRatio ?? null,
     description: '',
     usageOutside: false,

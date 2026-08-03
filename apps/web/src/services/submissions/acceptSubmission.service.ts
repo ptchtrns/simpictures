@@ -48,23 +48,20 @@ export default async function acceptSubmission(
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
   if (
-    pictureObject.screeningStatus === 'rejected' ||
-    pictureObject.screeningStatus === 'accepted'
+    pictureObject.status === 'rejected' ||
+    pictureObject.status === 'accepted'
   )
     return err({ reason: 'DecisionAlreadyTaken' as const });
   // A screener can reach an escalated picture by id without going through the
   // admin-only pull, so the route guard alone is not enough.
-  if (
-    pictureObject.screeningStatus === 'escalated' &&
-    !sessionUserIsAdmin(user)
-  )
+  if (pictureObject.status === 'escalated' && !sessionUserIsAdmin(user))
     return err({ reason: 'EscalatedAdminOnly' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 
   // Escalated pictures already went through a disagreement — a single
   // decision on them is final, no second opinion required.
-  if (pictureObject.screeningStatus !== 'escalated') {
+  if (pictureObject.status !== 'escalated') {
     const priorDecisions = await selectPriorAcceptRejectScreenings(picture);
     const lastDecision = priorDecisions[priorDecisions.length - 1];
 

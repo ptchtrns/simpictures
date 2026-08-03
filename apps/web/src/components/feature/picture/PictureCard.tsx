@@ -114,7 +114,7 @@ export default function PictureCard({
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
 
-  useProcessingRefresh(data.screeningStatus === 'processing');
+  useProcessingRefresh(data.status === 'processing');
 
   if (!data) return null;
 
@@ -161,7 +161,7 @@ export default function PictureCard({
         aspectRatio={data.aspectRatio}
         previewHash={data.previewHash}
         storageVersion={data.storageVersion}
-        isProcessing={data.screeningStatus === 'processing'}
+        isProcessing={data.status === 'processing'}
       />
       <BlockElement
         id={`picture-${data.id.toString()}`}
@@ -173,7 +173,7 @@ export default function PictureCard({
           image={data.image}
           alt={getPictureTitle(data, { seo: true })}
           aspectRatio={data.aspectRatio}
-          isProcessing={data.screeningStatus === 'processing'}
+          isProcessing={data.status === 'processing'}
           removed={removed}
           storageVersion={data.storageVersion}
           size="full"
@@ -260,7 +260,7 @@ export default function PictureCard({
               ) : (
                 !removed && (
                   <>
-                    {data.screeningStatus === 'draft' && (
+                    {data.status === 'draft' && (
                       <Link
                         href={`/upload/${data.previewUuid}`}
                         className="flex items-center cursor-pointer group gap-1 shrink-0"
@@ -271,8 +271,7 @@ export default function PictureCard({
                         </span>
                       </Link>
                     )}
-                    {(data.screeningStatus === 'draft' ||
-                      data.screeningStatus === 'queued') && (
+                    {(data.status === 'draft' || data.status === 'queued') && (
                       <div
                         className="flex items-center cursor-pointer group gap-1 shrink-0"
                         onClick={() =>
@@ -454,7 +453,7 @@ export default function PictureCard({
               </CommentsProvider>
             ) : user?.username == data.userUsername ||
               sessionUserIsStaff(user) ? (
-              data.screeningStatus === 'rejected' ? (
+              data.status === 'rejected' ? (
                 <WarningBlock className="mt-2" variation="error">
                   <p>Unfortunately, your picture has been rejected.</p>
                   {data.screeningMessage && (
@@ -504,7 +503,7 @@ export default function PictureCard({
                     </p>
                   )}
                 </WarningBlock>
-              ) : data.screeningStatus === 'processing' ? (
+              ) : data.status === 'processing' ? (
                 <WarningBlock className="mt-2" variation="warning">
                   <p>
                     The image is currently being processed. This usually takes
@@ -513,8 +512,7 @@ export default function PictureCard({
                   </p>
                 </WarningBlock>
               ) : (
-                (data.screeningStatus === 'queued' ||
-                  data.screeningStatus === 'escalated') && (
+                (data.status === 'queued' || data.status === 'escalated') && (
                   <WarningBlock className="mt-2" variation="warning">
                     <p>
                       Your submission is in the queue and will be reviewed by

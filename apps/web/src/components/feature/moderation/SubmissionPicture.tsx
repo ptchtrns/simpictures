@@ -1027,6 +1027,7 @@ export default function SubmissionPictureCard({
                             {screening.action}
                             {' — '}
                             {displayDate(new Date(screening.createdAt))}
+                            status{' '}
                           </p>
                           {screening.note && (
                             <p className="whitespace-pre-wrap">

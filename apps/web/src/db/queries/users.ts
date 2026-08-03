@@ -303,7 +303,7 @@ export async function selectUserSubmissionQuota(userId: number) {
       and(
         eq(pictures.userId, users.id),
         eq(pictures.isPublished, false),
-        isNull(pictures.screeningStatus),
+        isNull(pictures.status),
       ),
     )
     .where(eq(users.id, userId))
@@ -330,7 +330,7 @@ export async function selectUserUploadLimit(userId: number) {
       pictures,
       and(
         eq(pictures.userId, users.id),
-        inArray(pictures.screeningStatus, [
+        inArray(pictures.status, [
           'queued',
           'processing',
           'draft',

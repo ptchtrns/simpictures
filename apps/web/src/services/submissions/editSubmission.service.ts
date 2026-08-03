@@ -44,10 +44,7 @@ export default async function editSubmission(
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
   // A screener can reach an escalated picture by id without going through the
   // admin-only pull, so the route guard alone is not enough.
-  if (
-    pictureObject.screeningStatus === 'escalated' &&
-    !sessionUserIsAdmin(user)
-  )
+  if (pictureObject.status === 'escalated' && !sessionUserIsAdmin(user))
     return err({ reason: 'EscalatedAdminOnly' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });

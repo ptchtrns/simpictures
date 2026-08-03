@@ -177,8 +177,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
   });
 
   const router = useRouter();
-  const isEditable =
-    data.screeningStatus === 'draft' || data.screeningStatus === 'processing';
+  const isEditable = data.status === 'draft' || data.status === 'processing';
 
   const saveMutation = useMutation({
     mutationFn: async (values: MetadataFormInputs) => {
@@ -340,7 +339,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
     flightsimValue?.value ? Number(flightsimValue?.value) : undefined,
   );
 
-  useProcessingRefresh(data.screeningStatus === 'processing');
+  useProcessingRefresh(data.status === 'processing');
 
   return (
     <BlockElement className="overflow-visible!">
@@ -363,7 +362,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
         aspectRatio={data.aspectRatio}
         previewHash={data.previewHash}
         storageVersion={data.storageVersion}
-        isProcessing={data.screeningStatus === 'processing'}
+        isProcessing={data.status === 'processing'}
         size="full"
       />
       <div className="p-6 flex flex-col gap-6">

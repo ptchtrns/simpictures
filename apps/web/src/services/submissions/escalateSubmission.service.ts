@@ -25,16 +25,13 @@ export default async function escalateSubmission(
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
   if (
-    pictureObject.screeningStatus === 'rejected' ||
-    pictureObject.screeningStatus === 'accepted'
+    pictureObject.status === 'rejected' ||
+    pictureObject.status === 'accepted'
   )
     return err({ reason: 'DecisionAlreadyTaken' as const });
   // Already escalated: only an admin may act on it, and escalating it again
   // would be a no-op anyway.
-  if (
-    pictureObject.screeningStatus === 'escalated' &&
-    !sessionUserIsAdmin(user)
-  )
+  if (pictureObject.status === 'escalated' && !sessionUserIsAdmin(user))
     return err({ reason: 'EscalatedAdminOnly' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });

@@ -26,7 +26,7 @@ export async function generateMetadata({
   const user = await getSessionUser();
   const isStaff = sessionUserIsStaff(user);
   const isOwner = user?.id === picture?.userId;
-  const isRejected = picture?.screeningStatus === 'rejected';
+  const isRejected = picture?.status === 'rejected';
 
   if (!picture || (isRejected && !isStaff && !isOwner)) {
     return {
@@ -81,7 +81,7 @@ export default async function Page({
   const user = await getSessionUser();
   const isStaff = sessionUserIsStaff(user);
   const isOwner = user?.id === picture?.userId;
-  const isRejected = picture?.screeningStatus === 'rejected';
+  const isRejected = picture?.status === 'rejected';
 
   if (!picture || (isRejected && !isStaff && !isOwner)) {
     return notFound();

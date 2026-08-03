@@ -109,7 +109,7 @@ const pictureColumns = {
   locationAirportIcao: true,
   departureAirportIcao: true,
   arrivalAirportIcao: true,
-  screeningStatus: true,
+  status: true,
   screeningMessage: true,
   description: true,
   lastModified: true,

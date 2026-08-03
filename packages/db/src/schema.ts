@@ -508,7 +508,7 @@ export const pictures = pgTable.withRLS(
     locationAirportIcao: text('location_airport_icao'),
     departureAirportIcao: text('departure_airport_icao'),
     arrivalAirportIcao: text('arrival_airport_icao'),
-    screeningStatus: text('screening_status'),
+    status: text('status'),
     screeningMessage: text('screening_message'),
     description: text().default('').notNull(),
     lastModified: timestamp('last_modified', {

@@ -156,7 +156,7 @@ function selectPictureRows({
   const visibilityClause = !isModerator
     ? or(
         userId != null ? eq(pictures.userId, userId) : undefined,
-        sql`${pictures.screeningStatus} IS DISTINCT FROM 'rejected'`,
+        sql`${pictures.status} IS DISTINCT FROM 'rejected'`,
       )
     : undefined;
 
@@ -178,7 +178,7 @@ function selectPictureRows({
         if (canSeeHidden) {
           pageConditions.push(
             eq(pictures.isPublished, false),
-            inArray(pictures.screeningStatus, ['processing', 'draft']),
+            inArray(pictures.status, ['processing', 'draft']),
           );
           break;
         }
@@ -186,11 +186,7 @@ function selectPictureRows({
         if (canSeeHidden) {
           pageConditions.push(
             eq(pictures.isPublished, false),
-            inArray(pictures.screeningStatus, [
-              'processing',
-              'queued',
-              'escalated',
-            ]),
+            inArray(pictures.status, ['processing', 'queued', 'escalated']),
           );
           break;
         }
@@ -211,7 +207,7 @@ function selectPictureRows({
         if (canSeeHidden) {
           pageConditions.push(
             eq(pictures.isPublished, false),
-            eq(pictures.screeningStatus, 'rejected'),
+            eq(pictures.status, 'rejected'),
           );
           break;
         }
@@ -306,7 +302,7 @@ function selectPictureRows({
         ) FILTER (WHERE COALESCE(${addonsSq.name}, ${addonsSq.addonString}) IS NOT NULL),
         '[]'::jsonb
       )`,
-        screeningStatus: pictures.screeningStatus,
+        status: pictures.status,
         screeningMessage: pictures.screeningMessage,
         screeningResponsible: isModerator
           ? pictures.screeningResponsible
@@ -495,7 +491,7 @@ export async function selectClaimedPictureForScreener(userId: number) {
     .from(pictures)
     .where(
       and(
-        eq(pictures.screeningStatus, 'queued'),
+        eq(pictures.status, 'queued'),
         eq(pictures.screeningResponsible, userId),
       ),
     )
@@ -511,7 +507,7 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
     .from(pictures)
     .where(
       and(
-        eq(pictures.screeningStatus, 'queued'),
+        eq(pictures.status, 'queued'),
         isNull(pictures.screeningResponsible),
         isDevelopment ? undefined : ne(pictures.userId, userId),
         sql`NOT EXISTS (
@@ -543,7 +539,7 @@ export async function selectClaimedEscalatedPictureForScreener(userId: number) {
     .from(pictures)
     .where(
       and(
-        eq(pictures.screeningStatus, 'escalated'),
+        eq(pictures.status, 'escalated'),
         eq(pictures.screeningResponsible, userId),
       ),
     )
@@ -557,7 +553,7 @@ export async function selectAndClaimOldestEscalatedPicture(userId: number) {
     .from(pictures)
     .where(
       and(
-        eq(pictures.screeningStatus, 'escalated'),
+        eq(pictures.status, 'escalated'),
         isNull(pictures.screeningResponsible),
         sql`NOT EXISTS (
           SELECT 1 FROM ${pictureScreenings}
@@ -694,26 +690,26 @@ export async function updatePictureCategory(
 export async function selectSubmissionQueueCounts() {
   const result = await db
     .select({
-      screeningStatus: pictures.screeningStatus,
+      status: pictures.status,
       count: count(),
     })
     .from(pictures)
     .where(
       or(
-        eq(pictures.screeningStatus, 'queued'),
-        eq(pictures.screeningStatus, 'processing'),
-        eq(pictures.screeningStatus, 'accepted'),
-        eq(pictures.screeningStatus, 'rejected'),
-        eq(pictures.screeningStatus, 'escalated'),
+        eq(pictures.status, 'queued'),
+        eq(pictures.status, 'processing'),
+        eq(pictures.status, 'accepted'),
+        eq(pictures.status, 'rejected'),
+        eq(pictures.status, 'escalated'),
       ),
     )
-    .groupBy(pictures.screeningStatus);
+    .groupBy(pictures.status);
 
-  const queued = result.find((r) => r.screeningStatus === 'queued');
-  const processing = result.find((r) => r.screeningStatus === 'processing');
-  const accepted = result.find((r) => r.screeningStatus === 'accepted');
-  const rejected = result.find((r) => r.screeningStatus === 'rejected');
-  const escalated = result.find((r) => r.screeningStatus === 'escalated');
+  const queued = result.find((r) => r.status === 'queued');
+  const processing = result.find((r) => r.status === 'processing');
+  const accepted = result.find((r) => r.status === 'accepted');
+  const rejected = result.find((r) => r.status === 'rejected');
+  const escalated = result.find((r) => r.status === 'escalated');
 
   return {
     queued: queued?.count ?? 0,
@@ -728,7 +724,7 @@ export async function selectPictureByPreviewUuid(uuid: string) {
   const result = await db
     .select({
       id: pictures.id,
-      screeningStatus: pictures.screeningStatus,
+      status: pictures.status,
       isPublished: pictures.isPublished,
       userId: pictures.userId,
     })
@@ -745,7 +741,7 @@ export async function selectPictureById(id: number) {
       image: pictures.image,
       userId: pictures.userId,
       previewUuid: pictures.previewUuid,
-      screeningStatus: pictures.screeningStatus,
+      status: pictures.status,
       storageVersion: pictures.storageVersion,
       watermark: pictures.watermark,
       discordHighlightThreadUrl: pictures.discordHighlightThreadUrl,
@@ -790,7 +786,7 @@ export type InsertPictureValues = Pick<
   | 'userId'
   | 'image'
   | 'storageVersion'
-  | 'screeningStatus'
+  | 'status'
   | 'aspectRatio'
   | 'usageOutside'
   | 'description'
@@ -832,7 +828,7 @@ export async function updatePictureOnProcessingFailed(
 ): Promise<void> {
   await db
     .update(pictures)
-    .set({ screeningStatus: 'rejected', screeningMessage: message })
+    .set({ status: 'rejected', screeningMessage: message })
     .where(eq(pictures.image, imageKey));
 }
 
@@ -845,7 +841,7 @@ export async function updatePictureOnIngest(
   await db
     .update(pictures)
     .set({
-      screeningStatus: 'draft',
+      status: 'draft',
       inappropriateDetected,
       accentColor,
       previewHash,
@@ -884,7 +880,7 @@ export async function updatePictureAccepted(
     .update(pictures)
     .set({
       isPublished: true,
-      screeningStatus: 'accepted',
+      status: 'accepted',
       screeningMessage: null,
       ...values,
     })
@@ -899,7 +895,7 @@ export async function updatePictureRejected(
   await db
     .update(pictures)
     .set({
-      screeningStatus: 'rejected',
+      status: 'rejected',
       screeningMessage: reason,
       allowAppeals: true,
       screeningResponsible: moderatorId,
@@ -910,7 +906,7 @@ export async function updatePictureRejected(
 export async function updatePictureEscalated(id: number): Promise<void> {
   await db
     .update(pictures)
-    .set({ screeningStatus: 'escalated', screeningResponsible: null })
+    .set({ status: 'escalated', screeningResponsible: null })
     .where(eq(pictures.id, id));
 }
 
@@ -968,7 +964,7 @@ export type UpdatePictureMetadataValues = Partial<
     | 'description'
     | 'usageOutside'
     | 'license'
-    | 'screeningStatus'
+    | 'status'
   >
 >;
 
@@ -985,7 +981,7 @@ export async function updatePictureWatermark(
 ): Promise<void> {
   await db
     .update(pictures)
-    .set({ watermark, screeningStatus: 'processing' })
+    .set({ watermark, status: 'processing' })
     .where(eq(pictures.id, id));
 }
 
@@ -994,7 +990,7 @@ export async function updatePictureOnWatermarkIngest(
 ): Promise<void> {
   await db
     .update(pictures)
-    .set({ screeningStatus: 'draft' })
+    .set({ status: 'draft' })
     .where(eq(pictures.image, imageKey));
 }
 

@@ -29,13 +29,13 @@ export default async function Page({
   const data = (await fetchPictures({ uuids: [uuid], user })).rows[0];
   if (!data) return notFound();
   if (
-    !['queued', 'escalated'].includes(data.screeningStatus ?? '') ||
+    !['queued', 'escalated'].includes(data.status ?? '') ||
     data.screeningResponsible != user.id
   )
     redirect('/moderation/screen');
   // Escalated pictures are the admins' call, so don't hand a screener a form
   // every action of which would be refused.
-  if (data.screeningStatus === 'escalated' && !sessionUserIsAdmin(user))
+  if (data.status === 'escalated' && !sessionUserIsAdmin(user))
     redirect('/moderation/screen');
 
   return <SubmissionPictureCard id={data.id} data={data} />;

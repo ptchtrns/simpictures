@@ -85,7 +85,7 @@ export const ImagePreparationProvider = ({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useProcessingRefresh(
-    uploadData.drafts.some((draft) => draft.screeningStatus === 'processing'),
+    uploadData.drafts.some((draft) => draft.status === 'processing'),
   );
 
   const value = {
