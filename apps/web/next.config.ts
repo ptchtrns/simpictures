@@ -95,6 +95,7 @@ const nextConfig: NextConfig = {
       expire: 1860, // 31 minutes
     },
   },
+  partialPrefetching: true,
 };
 
 const withMDX = createMDX({
