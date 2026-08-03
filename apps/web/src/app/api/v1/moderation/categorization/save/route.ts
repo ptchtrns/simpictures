@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { categorizePicture } from '@/services/categorization/categorizePicture.service';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import { categorizeSchema } from '@/schemas/picture.schema';
+import { categorizeSchema } from '@/schemas/pictureMisc.schema';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 

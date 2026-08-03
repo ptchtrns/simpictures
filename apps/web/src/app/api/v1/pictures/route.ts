@@ -9,7 +9,7 @@ import {
 } from '@/services/pictures/getPictures.service';
 import { validate as isValidUUID } from 'uuid';
 import { uploadPicture } from '@/services/pictures/uploadPicture.service';
-import { pictureUploadSchema } from '@/schemas/picture.schema';
+import { pictureUploadSchema } from '@/schemas/pictureUpload.schema';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';

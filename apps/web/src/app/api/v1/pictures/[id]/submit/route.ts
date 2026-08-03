@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { pictureQueueSchema } from '@/schemas/picture.schema';
+import { pictureQueueSchema } from '@/schemas/pictureUpload.schema';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { submitPictureToQueue } from '@/services/pictures/editPicture.service';
 

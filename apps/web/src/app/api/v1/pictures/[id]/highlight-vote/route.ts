@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
-import { highlightVoteSchema } from '@/schemas/picture.schema';
+import { highlightVoteSchema } from '@/schemas/pictureMisc.schema';
 import { castHighlightVote } from '@/services/pictures/highlightVote.service';
 
 export async function POST(

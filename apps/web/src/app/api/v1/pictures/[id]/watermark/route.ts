@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { watermarkConfigSchema } from '@/schemas/picture.schema';
+import { watermarkConfigSchema } from '@/schemas/watermark.schema';
 import { applyWatermark } from '@/services/pictures/watermark.service';
 
 export async function POST(

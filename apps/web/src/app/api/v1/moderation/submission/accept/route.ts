@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import acceptSubmission from '@/services/submissions/acceptSubmission.service';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import { acceptSchema } from '@/schemas/picture.schema';
+import { acceptSchema } from '@/schemas/pictureScreener.schema';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsScreener } from '@/lib/utils/authPredicates';
 

@@ -2,7 +2,7 @@ import 'server-only';
 
 import auditLogger from '@/services/auditLogger.service';
 import { requestPresignedUrl } from '@/services/presignedUrl.service';
-import { PictureUploadPayload } from '@/schemas/picture.schema';
+import { PictureUploadPayload } from '@/schemas/pictureUpload.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';

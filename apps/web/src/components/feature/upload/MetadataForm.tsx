@@ -177,7 +177,8 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
   });
 
   const router = useRouter();
-  const isEditable = data.screeningStatus === 'draft';
+  const isEditable =
+    data.screeningStatus === 'draft' || data.screeningStatus === 'processing';
 
   const saveMutation = useMutation({
     mutationFn: async (values: MetadataFormInputs) => {

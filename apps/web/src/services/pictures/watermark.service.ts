@@ -3,7 +3,7 @@ import 'server-only';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
-import type { WatermarkConfig } from '@/schemas/picture.schema';
+import type { WatermarkConfig } from '@/schemas/watermark.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,

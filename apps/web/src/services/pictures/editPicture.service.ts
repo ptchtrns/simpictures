@@ -6,7 +6,7 @@ import { sendDiscordMessage } from '@/services/discordSqs.service';
 import type {
   PictureDraftPayload,
   PictureQueuePayload,
-} from '@/schemas/picture.schema';
+} from '@/schemas/pictureUpload.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import { ok, err } from '@/lib/utils/result';
 import {
