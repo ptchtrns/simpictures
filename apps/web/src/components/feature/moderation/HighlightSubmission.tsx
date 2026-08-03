@@ -89,6 +89,7 @@ const HighlightSubmission = ({
         <Link
           href={pictureHref}
           scroll={false}
+          prefetch={false}
           className="shrink-0 w-full sm:w-56"
         >
           <PictureDisplay
