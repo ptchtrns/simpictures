@@ -61,7 +61,7 @@ export default async function getFullUnpublishedPictureData(id: string) {
           ) FILTER (WHERE COALESCE(addons.name, addons.addon_string) IS NOT NULL),
           '[]'::jsonb
       ) AS addons,
-      picture.screening_status,
+      picture.status,
       picture.screening_message
   `;
 

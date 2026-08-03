@@ -79,7 +79,7 @@ export default async function submission(
     newState.message = "Picture not found";
     return { ...newState };
   }
-  if (picture.screening_status) {
+  if (picture.status) {
     newState.message = "Decision already taken";
     return { ...newState };
   }
@@ -108,7 +108,7 @@ export default async function submission(
     }
 
     await client.query(
-      `UPDATE pictures SET screening_status = 'rejected', screening_message = $1, allow_appeals = $3, screening_responsible = $4 WHERE id = $2`,
+      `UPDATE pictures SET status = 'rejected', screening_message = $1, allow_appeals = $3, screening_responsible = $4 WHERE id = $2`,
       [submissionMessage, pictureId, allowAppeals, userId],
     );
 
@@ -144,7 +144,7 @@ export default async function submission(
       UPDATE pictures
       SET
         is_published = TRUE,
-        screening_status = null,
+        status = null,
         screening_message = null,
         screening_responsible = $1
       WHERE

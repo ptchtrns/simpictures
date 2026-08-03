@@ -209,7 +209,7 @@ export default function UnpublishedPictureView({
                     <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
                       {!cancelled && (
                         <>
-                          {data.screening_status !== "rejected" && (
+                          {data.status !== "rejected" && (
                             <div
                               className="flex items-center cursor-pointer group gap-1 shrink-0"
                               onClick={() => {
@@ -375,7 +375,7 @@ export default function UnpublishedPictureView({
                         </span>
                       </div>
                     </div>
-                    {data.screening_status ? (
+                    {data.status ? (
                       <>
                         {data.moderator_username && (
                           <div className="py-1 flex items-center gap-2">

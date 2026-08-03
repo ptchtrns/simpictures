@@ -67,7 +67,7 @@ export type PictureListItem = {
   location_airport_icao: string | null;
   location_string: string | null;
   is_highlighted: boolean;
-  screening_status: "rejected" | null;
+  status: "rejected" | null;
   preview_uuid: string;
 };
 export const PicturesContext = createContext<{

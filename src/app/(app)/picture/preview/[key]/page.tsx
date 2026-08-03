@@ -23,7 +23,7 @@ export async function generateMetadata({
   const client = await pgConnect();
   const picture = (
     await client.query(
-      `SELECT id, screening_status, is_published, user_id FROM pictures WHERE preview_uuid = $1`,
+      `SELECT id, status, is_published, user_id FROM pictures WHERE preview_uuid = $1`,
       [key],
     )
   ).rows[0];
@@ -31,7 +31,7 @@ export async function generateMetadata({
   const user: CheckAuth | null = await internal_checkAuth();
   if (
     !picture ||
-    (picture.screening_status === "rejected" &&
+    (picture.status === "rejected" &&
       (!user || user.status !== "moderator") &&
       (!user || user.id !== picture.user_id))
   )
@@ -84,14 +84,14 @@ export async function generateViewport({
   const client = await pgConnect();
   const picture = (
     await client.query(
-      `SELECT id, screening_status, is_published, accent_color, user_id FROM pictures WHERE preview_uuid = $1`,
+      `SELECT id, status, is_published, accent_color, user_id FROM pictures WHERE preview_uuid = $1`,
       [key],
     )
   ).rows[0];
   const user: CheckAuth | null = await internal_checkAuth();
   if (
     !picture ||
-    (picture.screening_status === "rejected" &&
+    (picture.status === "rejected" &&
       (!user || user.status !== "moderator") &&
       (!user || user.id !== picture.user_id))
   )
@@ -116,7 +116,7 @@ export default async function PicturePage({
   const client = await pgConnect();
   const picture = (
     await client.query(
-      `SELECT id, screening_status, is_published, user_id FROM pictures WHERE preview_uuid = $1`,
+      `SELECT id, status, is_published, user_id FROM pictures WHERE preview_uuid = $1`,
       [key],
     )
   ).rows[0];
@@ -124,7 +124,7 @@ export default async function PicturePage({
   const user: CheckAuth | null = await internal_checkAuth();
   if (
     !picture ||
-    (picture.screening_status === "rejected" &&
+    (picture.status === "rejected" &&
       (!user || user.status !== "moderator") &&
       (!user || user.id !== picture.user_id))
   )

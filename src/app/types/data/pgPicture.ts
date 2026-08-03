@@ -68,7 +68,7 @@ export type pgFullUnpublishedPicture = Omit<
   "is_liked" | "like_count" | "comment_count" | "liked_users" | "is_highlighted"
 > & {
   aircraft_id: number | null;
-  screening_status: string | null;
+  status: string | null;
   screening_message: string | null;
   addons: [
     {
