@@ -57,13 +57,13 @@ export const HomePageWhere2Fly = ({ data }: { data: WhereToFlyAirport[] }) => {
                     {airport.scores.map((score) => {
                       return (
                         <Tooltip
-                          key={airport + '-' + score}
-                          content={scoreLabels[score]}
+                          key={airport + '-' + score.reason}
+                          content={scoreLabels[score.reason]}
                           position="bottom"
                         >
                           <FontAwesomeIcon
                             aria-hidden="true"
-                            icon={scoreIcons[score]}
+                            icon={scoreIcons[score.reason]}
                           />
                         </Tooltip>
                       );

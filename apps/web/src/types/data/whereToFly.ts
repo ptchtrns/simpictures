@@ -62,14 +62,29 @@ export const scoreLabels: Record<WhereToFlyScore, string> = {
   VATSIM_POPULAR: 'Popular Airport',
 };
 
+export type WhereToFlyScoreData =
+  | null
+  | { tempo?: boolean; probability?: number }
+  | { stations: { facility: string; logon_time: string }[] }
+  | { movements: number };
+
+export type WhereToFlyScoreEntry = {
+  reason: WhereToFlyScore;
+  source: 'metar' | 'taf' | 'vatsim';
+  valid_from: string;
+  valid_to: string;
+  data: WhereToFlyScoreData;
+};
+
 export type WhereToFlyAirport = {
   name: string;
   icao: string;
   iata: string | null;
-  contient: string;
+  continent: string;
   country: string;
   region: string;
   metar: string;
+  taf: string;
   longestRwyFt: number;
-  scores: WhereToFlyScore[];
+  scores: WhereToFlyScoreEntry[];
 };
