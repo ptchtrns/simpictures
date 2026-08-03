@@ -10,6 +10,7 @@ import {
   WhereToFlyAirport,
 } from '@/types/data/whereToFly';
 import SkeletonElement from '@/components/common/SkeletonElement';
+import { fetchWhere2flyConditions } from '@/services/homePage.service';
 
 export const HomePageWhere2Fly = ({ data }: { data: WhereToFlyAirport[] }) => {
   return (
@@ -78,6 +79,11 @@ export const HomePageWhere2Fly = ({ data }: { data: WhereToFlyAirport[] }) => {
       </div>
     </BlockElement>
   );
+};
+
+export const HomePageWhere2FlyData = async () => {
+  const data = await fetchWhere2flyConditions();
+  return <HomePageWhere2Fly data={data} />;
 };
 
 export const HomePageWhere2FlySkeleton = () => {

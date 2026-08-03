@@ -1,4 +1,6 @@
-﻿import { useCallback, useContext, useEffect } from 'react';
+﻿'use client';
+
+import { useCallback, useContext, useEffect } from 'react';
 import { Tab, Tabs, Toolbar, ToolbarButton } from '../../common/Tabs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGrip, faGripLines } from '@fortawesome/free-solid-svg-icons';

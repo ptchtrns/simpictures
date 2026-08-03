@@ -1,4 +1,4 @@
-import HomePage from '../../components/feature/home/HomePage';
+import HomePage from '@/components/feature/home/HomePage';
 
 export async function generateMetadata() {
   return {
@@ -6,6 +6,8 @@ export async function generateMetadata() {
   };
 }
 
-export default function Page() {
+const Page = () => {
   return <HomePage />;
-}
+};
+
+export default Page;

@@ -1,4 +1,6 @@
-﻿import { useEffect, useRef, useState, useCallback } from 'react';
+﻿'use client';
+
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faChevronLeft,
@@ -10,7 +12,7 @@ import type { PictureRow } from '@/db/queries/pictures';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import Image from 'next/image';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
-import PaginationDots from './PaginationDots';
+import PaginationDots from '../../common/PaginationDots';
 import { useSwipeable } from 'react-swipeable';
 import BlockElement from '@/components/common/BlockElement';
 import SkeletonElement from '@/components/common/SkeletonElement';
