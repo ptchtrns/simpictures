@@ -7,6 +7,7 @@ import {
   Dispatch,
   ReactNode,
   SetStateAction,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -47,9 +48,10 @@ type PictureListContextType = {
   setOriginUrl: Dispatch<SetStateAction<string>>;
   disableNavigationInModal: boolean;
   setDisableNavigationInModal: Dispatch<SetStateAction<boolean>>;
+  seedInitialData: (filter: PicturesFilter, data: PictureListResponse) => void;
 };
 
-type PictureListResponse = {
+export type PictureListResponse = {
   data: PictureRow[];
   cursor: string | null;
 };
@@ -135,11 +137,22 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
     updateHighlightDecision,
   } = usePictureDetails(fetchedPictures);
 
+  // Seed the query cache with server-fetched data so the first page doesn't refetch on mount.
+  const seedInitialData = useCallback(
+    (filter: PicturesFilter, initialData: PictureListResponse) => {
+      queryClient.setQueryData(['pictures', filter], {
+        pages: [initialData],
+        pageParams: [undefined],
+      });
+    },
+    [queryClient],
+  );
+
   // Reset everything — local mutations and the query cache.
-  const resetList = () => {
+  const resetList = useCallback(() => {
     resetDetails();
     queryClient.resetQueries({ queryKey: ['pictures'] });
-  };
+  }, [resetDetails, queryClient]);
 
   // When the filter changes, clear stale detail state so we don't mix results.
   useEffect(() => {
@@ -147,29 +160,53 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
 
+  const value = useMemo(
+    () => ({
+      pictureById,
+      pictures,
+      fetchNextPage,
+      hasNextPage: !!hasNextPage,
+      isFetchingNextPage,
+      resetList,
+      updateLikes,
+      removePicture,
+      updateHighlightVote,
+      updateHighlightDecision,
+      listStyle,
+      setListStyle,
+      filter,
+      setFilter,
+      originUrl,
+      setOriginUrl,
+      disableNavigationInModal,
+      setDisableNavigationInModal,
+      seedInitialData,
+    }),
+    [
+      pictureById,
+      pictures,
+      fetchNextPage,
+      hasNextPage,
+      isFetchingNextPage,
+      resetList,
+      updateLikes,
+      removePicture,
+      updateHighlightVote,
+      updateHighlightDecision,
+      listStyle,
+      setListStyle,
+      filter,
+      setFilter,
+      originUrl,
+      setOriginUrl,
+      disableNavigationInModal,
+      setDisableNavigationInModal,
+      seedInitialData,
+    ],
+  );
+
   return (
-    <PictureListContext.Provider
-      value={{
-        pictureById,
-        pictures,
-        fetchNextPage,
-        hasNextPage: !!hasNextPage,
-        isFetchingNextPage,
-        resetList,
-        updateLikes,
-        removePicture,
-        updateHighlightVote,
-        updateHighlightDecision,
-        listStyle,
-        setListStyle,
-        filter,
-        setFilter,
-        originUrl,
-        setOriginUrl,
-        disableNavigationInModal,
-        setDisableNavigationInModal,
-      }}
-    >
+    <PictureListContext.Provider value={value}>
       {children}
     </PictureListContext.Provider>
   );

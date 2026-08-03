@@ -1,7 +1,7 @@
 'use client';
 
 import type { PictureRow } from '@/db/queries/pictures';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 /** A picture row plus UI-only local mutations that never come from the server. */
 export type PictureEntryData = PictureRow & { isRemoved?: boolean };
@@ -61,65 +61,77 @@ export function usePictureDetails(pictures: PictureRow[]) {
   // The update below reads the picture as it currently stands (like counts,
   // previous vote), so it runs inside the state updater rather than over a
   // possibly stale render.
-  const patchPicture = (
-    find: (pic: PictureEntryData) => boolean,
-    update: (pic: PictureEntryData) => PicturePatch | null,
-  ) => {
-    setPatches((prev) => {
-      const pic = pictures.find(find);
-      if (!pic) return prev;
-      const key = pictureKey(pic);
-      const patch = update({ ...pic, ...prev[key] });
-      return patch ? { ...prev, [key]: { ...prev[key], ...patch } } : prev;
-    });
-  };
+  const patchPicture = useCallback(
+    (
+      find: (pic: PictureEntryData) => boolean,
+      update: (pic: PictureEntryData) => PicturePatch | null,
+    ) => {
+      setPatches((prev) => {
+        const pic = pictures.find(find);
+        if (!pic) return prev;
+        const key = pictureKey(pic);
+        const patch = update({ ...pic, ...prev[key] });
+        return patch ? { ...prev, [key]: { ...prev[key], ...patch } } : prev;
+      });
+    },
+    [pictures],
+  );
 
-  const reset = () => setPatches({});
+  const reset = useCallback(() => setPatches({}), []);
 
-  const updateLikes = (id: number, isLiked: boolean) =>
-    patchPicture(
-      (pic) => pic.id === id,
-      (pic) => ({
-        isLiked,
-        likeCount: isLiked ? pic.likeCount + 1 : pic.likeCount - 1,
-      }),
-    );
+  const updateLikes = useCallback(
+    (id: number, isLiked: boolean) =>
+      patchPicture(
+        (pic) => pic.id === id,
+        (pic) => ({
+          isLiked,
+          likeCount: isLiked ? pic.likeCount + 1 : pic.likeCount - 1,
+        }),
+      ),
+    [patchPicture],
+  );
 
-  const removePicture = (key: number | string) =>
-    patchPicture(
-      (pic) => pictureKey(pic) === key,
-      () => ({ isRemoved: true }),
-    );
+  const removePicture = useCallback(
+    (key: number | string) =>
+      patchPicture(
+        (pic) => pictureKey(pic) === key,
+        () => ({ isRemoved: true }),
+      ),
+    [patchPicture],
+  );
 
-  const updateHighlightVote = (id: number, vote: 'for' | 'against') =>
-    patchPicture(
-      (pic) => pic.id === id,
-      (pic) => {
-        const prevVote = pic.currentModeratorHighlightVote;
-        if (prevVote === vote) return null;
-        return {
-          highlightStatus: pic.highlightStatus ?? 'submitted',
-          currentModeratorHighlightVote: vote,
-          highlightVotesFor:
-            pic.highlightVotesFor -
-            (prevVote === 'for' ? 1 : 0) +
-            (vote === 'for' ? 1 : 0),
-          highlightVotesAgainst:
-            pic.highlightVotesAgainst -
-            (prevVote === 'against' ? 1 : 0) +
-            (vote === 'against' ? 1 : 0),
-        };
-      },
-    );
+  const updateHighlightVote = useCallback(
+    (id: number, vote: 'for' | 'against') =>
+      patchPicture(
+        (pic) => pic.id === id,
+        (pic) => {
+          const prevVote = pic.currentModeratorHighlightVote;
+          if (prevVote === vote) return null;
+          return {
+            highlightStatus: pic.highlightStatus ?? 'submitted',
+            currentModeratorHighlightVote: vote,
+            highlightVotesFor:
+              pic.highlightVotesFor -
+              (prevVote === 'for' ? 1 : 0) +
+              (vote === 'for' ? 1 : 0),
+            highlightVotesAgainst:
+              pic.highlightVotesAgainst -
+              (prevVote === 'against' ? 1 : 0) +
+              (vote === 'against' ? 1 : 0),
+          };
+        },
+      ),
+    [patchPicture],
+  );
 
-  const updateHighlightDecision = (
-    id: number,
-    decision: 'highlighted' | 'declined',
-  ) =>
-    patchPicture(
-      (pic) => pic.id === id,
-      () => ({ highlightStatus: decision }),
-    );
+  const updateHighlightDecision = useCallback(
+    (id: number, decision: 'highlighted' | 'declined') =>
+      patchPicture(
+        (pic) => pic.id === id,
+        () => ({ highlightStatus: decision }),
+      ),
+    [patchPicture],
+  );
 
   return {
     pictureById,

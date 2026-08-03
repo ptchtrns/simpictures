@@ -1,12 +1,16 @@
 'use client';
 
-import { ListStyle, usePictureList } from './PictureListProvider';
+import {
+  ListStyle,
+  PictureListResponse,
+  usePictureList,
+} from './PictureListProvider';
 
 import PictureIcon from './PictureIcon';
 import { useInfiniteScroll } from '@/lib/hooks/useInfiniteScroll';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import PictureCard from './PictureCard';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { PicturesFilter } from '@/db/queries/pictures';
 import { Button } from '@/components/common/Button';
 import { faPlay } from '@fortawesome/free-solid-svg-icons';
@@ -18,12 +22,14 @@ const PictureList = ({
   overrrideListStyle,
   disableNavigationInModal = false,
   totalStaff,
+  initialData,
 }: {
   originUrl: string;
   filter: PicturesFilter;
   overrrideListStyle?: ListStyle;
   disableNavigationInModal?: boolean;
   totalStaff?: number;
+  initialData?: PictureListResponse;
 }) => {
   const {
     fetchNextPage,
@@ -34,18 +40,31 @@ const PictureList = ({
     setFilter,
     setOriginUrl,
     setDisableNavigationInModal,
+    seedInitialData,
   } = usePictureList();
+
+  // Keep a stable filter reference across renders where the value is the
+  // same but the caller passed a fresh object literal — avoids re-triggering
+  // the effect below (and the context re-renders it causes) on every render.
+  const filterKey = JSON.stringify(filter);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const stableFilter = useMemo(() => filter, [filterKey]);
+
   useEffect(() => {
+    if (initialData) seedInitialData(stableFilter, initialData);
     setOriginUrl(originUrl);
-    setFilter(filter);
+    setFilter(stableFilter);
     setDisableNavigationInModal(disableNavigationInModal);
+    // initialData is only meant to seed the very first render of this filter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     originUrl,
-    filter,
+    stableFilter,
     setFilter,
     setOriginUrl,
     setDisableNavigationInModal,
     disableNavigationInModal,
+    seedInitialData,
   ]);
   const { sentinelRef, isPaused, resume } = useInfiniteScroll(
     fetchNextPage,

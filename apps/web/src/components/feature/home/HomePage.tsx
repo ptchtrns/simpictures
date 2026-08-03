@@ -1,6 +1,8 @@
+import { Suspense } from 'react';
 import HomeTabs from './HomeTabs';
 import HomePageOverview from './HomePageOverview';
-import PictureList from '@/components/feature/picture/PictureList';
+import { PictureListData } from '@/components/feature/picture/PictureListData';
+import PictureListSkeleton from '@/components/feature/picture/PictureListSkeleton';
 
 const HomePage = () => {
   return (
@@ -9,7 +11,9 @@ const HomePage = () => {
       <HomePageOverview />
       <div className="mt-4">
         <HomeTabs />
-        <PictureList filter={{ status: 'published' }} originUrl="/" />
+        <Suspense fallback={<PictureListSkeleton />}>
+          <PictureListData filter={{ status: 'published' }} originUrl="/" />
+        </Suspense>
       </div>
     </div>
   );
