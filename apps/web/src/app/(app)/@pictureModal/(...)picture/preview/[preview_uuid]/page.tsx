@@ -1,24 +1,9 @@
-'use client';
+import PicturePreviewModalPage from '@/components/feature/picture/PicturePreviewModalPage';
 
-import PictureCard from '@/components/feature/picture/PictureCard';
-import { usePictureModal } from '@/components/feature/picture/usePictureModal';
-import WarningBlock from '@/components/common/WarningBlock';
+// Content is entirely client/query-derived and can legitimately render
+// nothing, so it can't be validated for instant navigation.
+export const instant = false;
 
 export default function Page() {
-  const { current } = usePictureModal();
-  if (!current) return null;
-  if (!current.data) {
-    return (
-      <WarningBlock variation="error" className="m-4">
-        Picture not found.
-      </WarningBlock>
-    );
-  }
-  return (
-    <PictureCard
-      key={current.data.id}
-      data={current.data}
-      disableBlockElementStyles={true}
-    />
-  );
+  return <PicturePreviewModalPage />;
 }

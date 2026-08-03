@@ -8,13 +8,13 @@ import {
   useContext,
   useEffect,
   useRef,
+  useSyncExternalStore,
 } from 'react';
 import { ModalContext } from '../layout/ModalWrapper';
 import { RoundedButton } from './RoundedButton';
 import BlockElement from './BlockElement';
 import { cn } from '@/lib/utils/cn';
 import { createPortal } from 'react-dom';
-import dynamic from 'next/dynamic';
 
 interface ModalProps {
   children: ReactNode;
@@ -121,6 +121,21 @@ const ModalInner = ({
   );
 };
 
-const Modal = dynamic(() => Promise.resolve(ModalInner), { ssr: false });
+const emptySubscribe = () => () => {};
+
+const useMounted = () =>
+  useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+
+const Modal = (props: ModalProps) => {
+  const mounted = useMounted();
+
+  if (!mounted) return null;
+
+  return <ModalInner {...props} />;
+};
 
 export default Modal;
