@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { getUserData } from '@/app/api/v1/member/getUserData';
 import { notFound, redirect } from 'next/navigation';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import Member from '@/components/feature/member/Member';
+import MemberPage from '@/components/feature/member/MemberPage';
 import { USER_ROLE } from '@simpictures/shared';
 
 export async function generateMetadata({
@@ -98,5 +98,5 @@ export default async function Page({
     sameUserMode = false;
   }
 
-  return <Member userObject={userObject} sameUserMode={sameUserMode} />;
+  return <MemberPage userObject={userObject} sameUserMode={sameUserMode} />;
 }

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils/cn';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { usePictureList } from '../picture/PictureListProvider';
 
-const MemberTabs = () => {
+const MemberTabs = ({ sameUserMode }: { sameUserMode: boolean }) => {
   const { setExpandHeaderHeight } = useContext(ThemeContext);
   const { listStyle, setListStyle, filter, setFilter } = usePictureList();
   const { ref, isSticky } = useSticky(58);
@@ -52,33 +52,37 @@ const MemberTabs = () => {
           >
             Highlighted
           </Tab>
-          <Tab
-            active={filter.status === 'drafted'}
-            onClick={() => {
-              if (filter.status === 'drafted') return;
-              setFilter((prev) => ({ ...prev, status: 'drafted' }));
-            }}
-          >
-            Drafts
-          </Tab>
-          <Tab
-            active={filter.status === 'queued'}
-            onClick={() => {
-              if (filter.status === 'queued') return;
-              setFilter((prev) => ({ ...prev, status: 'queued' }));
-            }}
-          >
-            Queued
-          </Tab>
-          <Tab
-            active={filter.status === 'rejected'}
-            onClick={() => {
-              if (filter.status === 'rejected') return;
-              setFilter((prev) => ({ ...prev, status: 'rejected' }));
-            }}
-          >
-            Rejected
-          </Tab>
+          {sameUserMode && (
+            <>
+              <Tab
+                active={filter.status === 'drafted'}
+                onClick={() => {
+                  if (filter.status === 'drafted') return;
+                  setFilter((prev) => ({ ...prev, status: 'drafted' }));
+                }}
+              >
+                Drafts
+              </Tab>
+              <Tab
+                active={filter.status === 'queued'}
+                onClick={() => {
+                  if (filter.status === 'queued') return;
+                  setFilter((prev) => ({ ...prev, status: 'queued' }));
+                }}
+              >
+                Queued
+              </Tab>
+              <Tab
+                active={filter.status === 'rejected'}
+                onClick={() => {
+                  if (filter.status === 'rejected') return;
+                  setFilter((prev) => ({ ...prev, status: 'rejected' }));
+                }}
+              >
+                Rejected
+              </Tab>
+            </>
+          )}
         </Tabs>
         <Toolbar gap={6}>
           <ToolbarButton

@@ -13,16 +13,9 @@ import {
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
 import Modal from '@/components/common/Modal';
-import {
-  createContext,
-  Dispatch,
-  SetStateAction,
-  useRef,
-  useState,
-} from 'react';
+import { useRef, useState } from 'react';
 import type { MemberRow } from '@/db/queries/users';
 import ShareLinkComponent from '@/components/common/ShareLinkComponent';
-import MemberTabs from './MemberTabs';
 import Link from 'next/link';
 import {
   StyledDropdownMenuButtonOption,
@@ -31,28 +24,9 @@ import {
 } from '@/components/common/Dropdown';
 import useClickOutside from '@/lib/hooks/useClickOutside';
 import BlockElement from '@/components/common/BlockElement';
-import PictureList from '../picture/PictureList';
 import { isHexColor } from '@/lib/utils/isHexColor';
 import { generateBannerUrl } from '@simpictures/shared';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
-
-export const MemberTabsContext = createContext<{
-  listOption: 'newest' | 'highlighted' | 'unpublished';
-  setListOption: Dispatch<
-    SetStateAction<'newest' | 'highlighted' | 'unpublished'>
-  >;
-  listStyle: 'list' | 'masonry';
-  setListStyle: Dispatch<SetStateAction<'list' | 'masonry'>>;
-  triggerResetFetch: () => void;
-  showUnpublished: boolean;
-}>({
-  listStyle: 'masonry',
-  setListStyle: () => {},
-  listOption: 'newest',
-  setListOption: () => {},
-  triggerResetFetch: () => {},
-  showUnpublished: false,
-});
 
 const Member = ({
   userObject,
@@ -258,11 +232,6 @@ const Member = ({
           </div>
         </div>
       </BlockElement>
-      <MemberTabs />
-      <PictureList
-        filter={{ status: 'published', userId: userObject.id }}
-        originUrl={`/member/${userObject.username}`}
-      />
     </>
   );
 };
