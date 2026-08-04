@@ -75,7 +75,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'cdn.simpictures.net', // cdn
+        hostname: 'cdn.simpictures.com', // cdn
         port: '',
         pathname: '/**',
       },

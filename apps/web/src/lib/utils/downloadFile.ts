@@ -2,7 +2,7 @@
 
 const downloadFile = async (fileUrl: string, fileName: string) => {
   try {
-    const response = await fetch(fileUrl);
+    const response = await fetch(fileUrl, { cache: 'no-store' });
     const blob = await response.blob();
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');

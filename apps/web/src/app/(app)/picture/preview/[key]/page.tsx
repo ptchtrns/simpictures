@@ -1,4 +1,5 @@
 import {
+  generatePictureUrl,
   getPictureTitle,
   getRatioInfo,
   RatioString,
@@ -43,7 +44,11 @@ export async function generateMetadata({
       url: `https://simpictures.com/picture/${pictureRes.id}`,
       images: [
         {
-          url: `https://d1ikoftgz8tdc3.cloudfront.net/${pictureRes.image}.jpg`,
+          url: generatePictureUrl(
+            pictureRes.storageVersion,
+            pictureRes.image,
+            'full',
+          ),
           type: 'image/jpeg',
           width: getRatioInfo(pictureRes.aspectRatio as RatioString).sizes.full
             .width,
