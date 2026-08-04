@@ -42,7 +42,7 @@ async function sendEmail(
   client
     .sendMail({
       from: {
-        address: 'notifications@simpictures.com',
+        address: 'notifications@notify.simpictures.com',
         name: 'SimPictures',
       },
       to: [
