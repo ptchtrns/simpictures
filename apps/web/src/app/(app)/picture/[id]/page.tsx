@@ -105,11 +105,7 @@ export async function generateMetadata({
 
 // Because of Cache Components, dynamic generateViewport had to be removed
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const idNumber = Number((await params).id);
   if (!Number.isInteger(idNumber)) {
     notFound();
@@ -121,4 +117,6 @@ export default async function Page({
   } else {
     notFound();
   }
-}
+};
+
+export default Page;

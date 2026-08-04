@@ -12,7 +12,7 @@ interface GdprExportPageProps {
   }>;
 }
 
-export default async function Page({ searchParams }: GdprExportPageProps) {
+const Page = async ({ searchParams }: GdprExportPageProps) => {
   const requestKey: string = (await searchParams).key ?? '';
 
   if (requestKey === '') {
@@ -20,4 +20,6 @@ export default async function Page({ searchParams }: GdprExportPageProps) {
   }
 
   return <GdprDownloadForm requestKey={requestKey} />;
-}
+};
+
+export default Page;

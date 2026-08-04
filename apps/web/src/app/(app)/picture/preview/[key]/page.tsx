@@ -74,11 +74,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ key: string }>;
-}) {
+const Page = async ({ params }: { params: Promise<{ key: string }> }) => {
   const key = (await params).key;
   if (!isValidUUID(key)) return notFound();
   const picture = await selectPictureByPreviewUuid(key);
@@ -94,4 +90,6 @@ export default async function Page({
 
   const data = (await fetchPictures({ ids: [picture.id], user })).rows[0];
   return <PictureCard data={data} />;
-}
+};
+
+export default Page;

@@ -17,8 +17,6 @@ import {
   type PostRow,
 } from '@/db/queries/blog';
 
-// TODO: Separate concerns
-
 export async function generateMetadata({
   params,
 }: {
@@ -47,11 +45,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+const Page = async ({ params }: { params: Promise<{ slug: string }> }) => {
   const article: PostRow | null = await selectBlogPost((await params).slug);
   if (!article) return notFound();
   const time = readingTime(article.content, { wordsPerMinute: 200 });
@@ -185,7 +179,9 @@ export default async function Page({
       <ReadMore uuid={article.uuid} />
     </div>
   );
-}
+};
+
+export default Page;
 
 const ReadMore = async ({ uuid }: { uuid: string }) => {
   const articles: PartialPostRow[] = (await selectBlogPosts(uuid)).slice(0, 3);

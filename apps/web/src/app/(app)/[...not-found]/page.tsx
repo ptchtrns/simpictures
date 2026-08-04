@@ -7,8 +7,10 @@ export async function generateMetadata() {
   };
 }
 
-export default async function NotFound() {
+const NotFound = async () => {
   'use cache';
   cacheLife('max');
   notFound();
-}
+};
+
+export default NotFound;

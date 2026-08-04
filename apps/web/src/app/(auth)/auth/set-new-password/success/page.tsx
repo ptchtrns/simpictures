@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Password changed',
 };
 
-export default async function PasswordIsSet() {
+const PasswordIsSet = async () => {
   return (
     <>
       <AuthBackButton href="/auth/" />
@@ -32,4 +32,6 @@ export default async function PasswordIsSet() {
       />
     </>
   );
-}
+};
+
+export default PasswordIsSet;

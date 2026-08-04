@@ -7,6 +7,8 @@ export const metadata: Metadata = {
     'Explore the standards and best practices for participation in the SimPictures community.',
 };
 
-export default async function Page() {
+const Page = async () => {
   return <DisplayGuidelinesMarkdown />;
-}
+};
+
+export default Page;

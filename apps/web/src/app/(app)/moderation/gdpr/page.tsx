@@ -8,11 +8,13 @@ export const metadata: Metadata = {
   title: 'GDPR export',
 };
 
-export default async function Page() {
+const Page = async () => {
   const user = await getSessionUser();
   if (!sessionUserIsAdmin(user)) {
     redirect('/auth/');
   }
 
   return <GdprExportForm />;
-}
+};
+
+export default Page;

@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description: 'Read the terms of service for using SimPictures.',
 };
 
-export default async function Page() {
+const Page = async () => {
   return <DisplayTermsMarkdown />;
-}
+};
+
+export default Page;

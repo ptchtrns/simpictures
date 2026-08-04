@@ -14,7 +14,7 @@ interface HomeProps {
   }>;
 }
 
-export default async function Page({ searchParams }: HomeProps) {
+const Page = async ({ searchParams }: HomeProps) => {
   const { email, emailKey } = await searchParams;
 
   const validation = emailConfirmSchema.safeParse({ email, emailKey });
@@ -28,4 +28,6 @@ export default async function Page({ searchParams }: HomeProps) {
   }
 
   redirect('/auth/email-confirm/success');
-}
+};
+
+export default Page;

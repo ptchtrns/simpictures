@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: 'Set up your account',
 };
 
-export default async function SetUp() {
+const SetUp = async () => {
   const [configError, config] = getConfig();
   const user = await getSessionUser();
 
@@ -56,4 +56,6 @@ export default async function SetUp() {
       />
     </>
   );
-}
+};
+
+export default SetUp;

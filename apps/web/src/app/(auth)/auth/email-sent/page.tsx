@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Check your e-mail',
 };
 
-export default async function EmailSent() {
+const EmailSent = async () => {
   return (
     <>
       <h1 className="text-3xl font-extrabold block mb-2">
@@ -30,4 +30,6 @@ export default async function EmailSent() {
       />
     </>
   );
-}
+};
+
+export default EmailSent;

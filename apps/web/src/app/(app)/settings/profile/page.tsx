@@ -9,7 +9,7 @@ import { getUserData } from '@/app/api/v1/member/getUserData';
 import BlockElement from '@/components/common/BlockElement';
 import ProfileForm from '@/components/feature/settings/profile/ProfileForm';
 
-export default async function Page() {
+const Page = async () => {
   const user = await getSessionUser();
   if (!user) redirect('/auth/');
   const userObject = await getUserData({ id: user.id });
@@ -21,4 +21,6 @@ export default async function Page() {
       <ProfileForm userObject={userObject} />
     </BlockElement>
   );
-}
+};
+
+export default Page;

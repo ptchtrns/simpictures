@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation';
 
-export default async function Page() {
+const Page = async () => {
   redirect('/settings/profile/');
-}
+};
+
+export default Page;

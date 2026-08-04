@@ -7,6 +7,8 @@ export const metadata: Metadata = {
     'Learn about our cookie policy and how we use cookies on SimPictures.',
 };
 
-export default async function Page() {
+const Page = async () => {
   return <DisplayCookiesMarkdown />;
-}
+};
+
+export default Page;

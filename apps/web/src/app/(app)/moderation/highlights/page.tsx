@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: 'Highlights',
 };
 
-export default async function Page() {
+const Page = async () => {
   const user = await getSessionUser();
   if (!sessionUserIsStaff(user)) {
     // if no user and no username in url
@@ -19,4 +19,6 @@ export default async function Page() {
   const totalStaff = await selectStaffCount();
 
   return <Highlights totalStaff={totalStaff} />;
-}
+};
+
+export default Page;

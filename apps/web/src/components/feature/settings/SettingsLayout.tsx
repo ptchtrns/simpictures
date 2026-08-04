@@ -14,18 +14,11 @@ import {
   faTicket,
   faUser,
 } from '@fortawesome/free-solid-svg-icons';
-import { usePathname } from 'next/navigation';
 import { ReactNode, useState } from 'react';
 import HelpModal from './HelpModal';
 
 const SettingsLayout = ({ children }: { children: ReactNode }) => {
   const [modal, setModal] = useState(false);
-  const pathname = usePathname();
-  const pageTitles: Record<string, string> = {
-    '/settings/profile': 'Profile',
-    '/settings/notifications': 'Notifications & Newsletter',
-    '/settings/account': 'Account',
-  };
   return (
     <>
       <SidebarLayout>

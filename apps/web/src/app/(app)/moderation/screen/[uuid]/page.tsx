@@ -13,11 +13,7 @@ export const metadata: Metadata = {
   title: 'Screening',
 };
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ uuid: string }>;
-}) {
+const Page = async ({ params }: { params: Promise<{ uuid: string }> }) => {
   const { uuid } = await params;
   const user = await getSessionUser();
   if (!sessionUserIsScreener(user)) {
@@ -39,4 +35,6 @@ export default async function Page({
     redirect('/moderation/screen');
 
   return <SubmissionPictureCard id={data.id} data={data} />;
-}
+};
+
+export default Page;

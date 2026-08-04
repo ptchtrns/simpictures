@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Log in',
 };
 
-export default async function SignInPage() {
+const SignInPage = async () => {
   const user = await getSessionUser();
 
   if (user) {
@@ -15,4 +15,6 @@ export default async function SignInPage() {
   }
 
   return <SignInForm />;
-}
+};
+
+export default SignInPage;

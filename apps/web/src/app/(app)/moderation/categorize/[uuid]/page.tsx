@@ -11,11 +11,7 @@ export const metadata: Metadata = {
   title: 'Categorize',
 };
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ uuid: string }>;
-}) {
+const Page = async ({ params }: { params: Promise<{ uuid: string }> }) => {
   const { uuid } = await params;
   const user = await getSessionUser();
   if (!sessionUserIsStaff(user)) {
@@ -34,4 +30,6 @@ export default async function Page({
     redirect('/moderation/categorize');
 
   return <CategorizePictureCard id={data.id} data={data} />;
-}
+};
+
+export default Page;

@@ -23,7 +23,7 @@ interface PageProps {
   searchParams: Promise<{ reason?: string }>;
 }
 
-export default async function DiscordErrorPage({ searchParams }: PageProps) {
+const DiscordErrorPage = async ({ searchParams }: PageProps) => {
   const { reason } = await searchParams;
   const message =
     (reason && REASON_MESSAGES[reason]) ??
@@ -47,4 +47,6 @@ export default async function DiscordErrorPage({ searchParams }: PageProps) {
       />
     </>
   );
-}
+};
+
+export default DiscordErrorPage;

@@ -8,6 +8,8 @@ export const metadata: Metadata = {
 
 // force-dynamic was disabled here for nextjs 16 update
 
-export default async function Page() {
+const Page = async () => {
   return <BlogPage />;
-}
+};
+
+export default Page;

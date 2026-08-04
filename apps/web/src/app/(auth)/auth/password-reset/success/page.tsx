@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'E-mail sent',
 };
 
-export default async function EmailSent() {
+const EmailSent = async () => {
   return (
     <>
       <AuthBackButton href="/auth/" />
@@ -22,4 +22,6 @@ export default async function EmailSent() {
       />
     </>
   );
-}
+};
+
+export default EmailSent;

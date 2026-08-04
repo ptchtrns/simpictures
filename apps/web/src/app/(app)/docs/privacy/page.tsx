@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description: 'Understand how your data is collected and used on SimPictures.',
 };
 
-export default async function Page() {
+const Page = async () => {
   return <DisplayPrivacyMarkdown />;
-}
+};
+
+export default Page;

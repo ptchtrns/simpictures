@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Password reset',
 };
 
-export default async function Page() {
+const Page = async () => {
   const user = await getSessionUser();
 
   if (user) {
@@ -15,4 +15,6 @@ export default async function Page() {
   }
 
   return <ResetLinkForm />;
-}
+};
+
+export default Page;

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: 'Screening',
 };
 
-export default async function Page() {
+const Page = async () => {
   const user = await getSessionUser();
   if (!sessionUserIsScreener(user)) {
     // if no user and no username in url
@@ -34,4 +34,6 @@ export default async function Page() {
       escalatedCount={counts?.escalated ?? 0}
     />
   );
-}
+};
+
+export default Page;

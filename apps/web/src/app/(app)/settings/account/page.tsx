@@ -9,7 +9,7 @@ import Connections from '@/components/feature/settings/account/Connections';
 import { selectUserSharingAndEmail } from '@/db/queries/users';
 import { selectUserConnections } from '@/db/queries/userConnections';
 
-export default async function Page() {
+const Page = async () => {
   const user = await getSessionUser();
   if (!user) redirect('/auth/');
 
@@ -30,4 +30,6 @@ export default async function Page() {
       <Actions />
     </BlockElement>
   );
-}
+};
+
+export default Page;

@@ -12,21 +12,11 @@ import {
   faQuestion,
   faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons';
-import { usePathname } from 'next/navigation';
 import { SidebarLink } from '@/components/feature/sidebar/SidebarButtons';
 import { faTrello } from '@fortawesome/free-brands-svg-icons';
 import Separator from '@/components/common/Separator';
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
-  const pathname = usePathname();
-  const pageTitles: Record<string, string> = {
-    '/docs/about': 'About',
-    '/docs/faq': 'FAQ',
-    '/docs/guidelines': 'Guidelines',
-    '/docs/privacy': 'Privacy Policy',
-    '/docs/terms': 'Terms of Service',
-    '/docs/cookies': 'Cookies',
-  };
   return (
     <div className="items-center">
       <SidebarLayout>

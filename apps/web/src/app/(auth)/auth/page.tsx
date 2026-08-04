@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import InitialForm from '@/components/feature/auth/InitialForm';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 
-export default async function Page() {
+const Page = async () => {
   const user = await getSessionUser();
 
   if (user) {
@@ -10,4 +10,6 @@ export default async function Page() {
   }
 
   return <InitialForm />;
-}
+};
+
+export default Page;

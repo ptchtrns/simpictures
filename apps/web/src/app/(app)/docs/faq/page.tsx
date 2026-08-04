@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description: 'Frequently asked questions.',
 };
 
-export default async function Page() {
+const Page = async () => {
   return <FAQ />;
-}
+};
+
+export default Page;

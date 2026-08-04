@@ -14,7 +14,7 @@ interface HomeProps {
   }>;
 }
 
-export default async function Page({ searchParams }: HomeProps) {
+const Page = async ({ searchParams }: HomeProps) => {
   const user = await getSessionUser();
 
   if (user) {
@@ -30,4 +30,6 @@ export default async function Page({ searchParams }: HomeProps) {
   }
 
   return <NewPasswordForm email={email} resetKey={resetKey} />;
-}
+};
+
+export default Page;

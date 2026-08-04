@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'Policies',
 };
 
-export default async function Developers() {
+const Developers = async () => {
   return (
     <div>
       <h1 className="text-2xl font-black mt-2 md:mt-10 mb-4">Docs</h1>
@@ -41,4 +41,6 @@ export default async function Developers() {
       </div>
     </div>
   );
-}
+};
+
+export default Developers;

@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function Page() {
+const Page = async () => {
   const user = await getSessionUser();
   if (user) {
     // if there is user and no username in url, redirect the user
@@ -17,4 +17,6 @@ export default async function Page() {
   } else {
     return <NotFound />;
   }
-}
+};
+
+export default Page;

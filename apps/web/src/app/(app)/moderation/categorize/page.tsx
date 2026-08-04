@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: 'Categorize',
 };
 
-export default async function Page() {
+const Page = async () => {
   const user = await getSessionUser();
   if (!sessionUserIsStaff(user)) {
     // if no user and no username in url
@@ -29,4 +29,6 @@ export default async function Page() {
       claimedCount={counts?.claimed ?? 0}
     />
   );
-}
+};
+
+export default Page;

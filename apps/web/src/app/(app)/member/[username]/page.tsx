@@ -67,11 +67,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ username: string }>;
-}) {
+const Page = async ({ params }: { params: Promise<{ username: string }> }) => {
   const { username } = await params;
 
   let sameUserMode: boolean;
@@ -102,4 +98,6 @@ export default async function Page({
   }
 
   return <MemberPage userObject={userObject} sameUserMode={sameUserMode} />;
-}
+};
+
+export default Page;

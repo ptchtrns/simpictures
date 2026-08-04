@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Moderation Panel',
 };
 
-export default async function Page() {
+const Page = async () => {
   const user = await getSessionUser();
   if (!sessionUserIsStaff(user)) {
     // if no user and no username in url
@@ -20,4 +20,6 @@ export default async function Page() {
       <p className="mb-4 mt-3 block">Welcome to the moderation panel.</p>
     </div>
   );
-}
+};
+
+export default Page;
