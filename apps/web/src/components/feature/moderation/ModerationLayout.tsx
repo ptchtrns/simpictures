@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  faHome,
   faListCheck,
   faBook,
   faClockRotateLeft,
@@ -11,17 +12,17 @@ import {
   faTags,
 } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { StyledVerticalMenuButtonLink } from '@/components/feature/sidebar/NavigationBar';
-import MenuViewWrapper from '@/components/feature/sidebar/MenuViewWrapper';
-import MenuViewList from '@/components/feature/sidebar/MenuViewList';
-import MenuViewContent from '@/components/feature/sidebar/MenuViewContent';
-import { usePathname } from 'next/navigation';
+import { SidebarLink } from '@/components/feature/sidebar/SidebarButtons';
+import SidebarLayout from '@/components/feature/sidebar/SidebarLayout';
+import SidebarMenu from '@/components/feature/sidebar/SidebarMenu';
+import SidebarContent from '@/components/feature/sidebar/SidebarContent';
 import { useContext } from 'react';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import {
   sessionUserIsAdmin,
   sessionUserIsScreener,
 } from '@/lib/utils/authPredicates';
+import Separator from '@/components/common/Separator';
 
 type ModerationLink = {
   href: string;
@@ -30,9 +31,18 @@ type ModerationLink = {
   isExternal: boolean;
   /* Omitted for links every staff member may open. */
   visibleTo?: 'screener' | 'admin';
+  exact?: boolean;
 };
 
 const toolLinks: ModerationLink[] = [
+  {
+    icon: faHome,
+    href: '/moderation',
+    text: 'Home',
+    isExternal: false,
+    visibleTo: 'screener',
+    exact: true,
+  },
   {
     icon: faListCheck,
     href: '/moderation/screen',
@@ -94,17 +104,11 @@ const externalResourceLinks: ModerationLink[] = [
   },
 ];
 
-const pageTitles: Record<string, string> = Object.fromEntries(
-  toolLinks.map((link) => [link.href, link.text]),
-);
-
 export default function ModerationLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const currentPage = pageTitles[pathname] ?? 'Menu';
   const { user } = useContext(AuthContext);
 
   const visibleToolLinks = toolLinks.filter((link) => {
@@ -114,24 +118,23 @@ export default function ModerationLayout({
   });
 
   return (
-    <MenuViewWrapper>
-      <MenuViewList currentPage={currentPage} ariaLabel="Moderation navigation">
-        <div className="mb-2 font-bold">Tools</div>
+    <SidebarLayout>
+      <SidebarMenu ariaLabel="Moderation navigation">
         {visibleToolLinks.map((link) => (
-          <StyledVerticalMenuButtonLink key={link.href} {...link} />
+          <SidebarLink key={link.href} {...link} />
         ))}
-        <div className="mt-4 mb-2 font-bold">External services</div>
+        <Separator className="my-2" />
         {externalServiceLinks.map((link) => (
-          <StyledVerticalMenuButtonLink key={link.href} {...link} />
+          <SidebarLink key={link.href} {...link} />
         ))}
-        <div className="mt-4 mb-2 font-bold">External resources</div>
+        <Separator className="my-2" />
         {externalResourceLinks.map((link) => (
-          <StyledVerticalMenuButtonLink key={link.href} {...link} />
+          <SidebarLink key={link.href} {...link} />
         ))}
-      </MenuViewList>
-      <MenuViewContent>
+      </SidebarMenu>
+      <SidebarContent>
         <div className="w-full">{children}</div>
-      </MenuViewContent>
-    </MenuViewWrapper>
+      </SidebarContent>
+    </SidebarLayout>
   );
 }

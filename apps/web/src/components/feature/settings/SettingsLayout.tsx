@@ -1,12 +1,12 @@
 'use client';
 
-import MenuViewContent from '@/components/feature/sidebar/MenuViewContent';
-import MenuViewList from '@/components/feature/sidebar/MenuViewList';
-import MenuViewWrapper from '@/components/feature/sidebar/MenuViewWrapper';
+import SidebarContent from '@/components/feature/sidebar/SidebarContent';
+import SidebarMenu from '@/components/feature/sidebar/SidebarMenu';
+import SidebarLayout from '@/components/feature/sidebar/SidebarLayout';
 import {
-  StyledVerticalMenuButton,
-  StyledVerticalMenuButtonLink,
-} from '@/components/feature/sidebar/NavigationBar';
+  SidebarButton,
+  SidebarLink,
+} from '@/components/feature/sidebar/SidebarButtons';
 import {
   faBell,
   faCircleInfo,
@@ -29,40 +29,40 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
   const currentPage = pageTitles[pathname] ?? 'Menu';
   return (
     <>
-      <MenuViewWrapper>
-        <MenuViewList currentPage={currentPage} ariaLabel="Settings navigation">
-          <StyledVerticalMenuButtonLink
+      <SidebarLayout>
+        <SidebarMenu ariaLabel="Settings navigation">
+          <SidebarLink
             icon={faUser}
             href="/settings/profile"
             text="Profile"
             isExternal={false}
           />
-          <StyledVerticalMenuButtonLink
+          <SidebarLink
             icon={faBell}
             href="/settings/notifications"
-            text="Notifications & Newsletter"
+            text="Notifications"
             isExternal={false}
           />
-          <StyledVerticalMenuButtonLink
+          <SidebarLink
             icon={faGear}
             href="/settings/account"
             text="Account"
             isExternal={false}
           />
-          <StyledVerticalMenuButton
+          <SidebarButton
             icon={faTicket}
             onClick={() => setModal(true)}
             text="Support"
           />
-          <StyledVerticalMenuButtonLink
+          <SidebarLink
             icon={faCircleInfo}
             href="/docs"
             text="Info"
             isExternal={false}
           />
-        </MenuViewList>
-        <MenuViewContent>{children}</MenuViewContent>
-      </MenuViewWrapper>
+        </SidebarMenu>
+        <SidebarContent>{children}</SidebarContent>
+      </SidebarLayout>
       <HelpModal open={modal} setOpen={setModal} />
     </>
   );

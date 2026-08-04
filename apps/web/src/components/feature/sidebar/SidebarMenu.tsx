@@ -1,19 +1,20 @@
 ﻿'use client';
 
-import { faBars } from '@fortawesome/free-solid-svg-icons';
+import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ReactNode, useEffect, useState } from 'react';
+import { cn } from '@/lib/utils/cn';
+import { usePathname } from 'next/navigation';
 
-const MenuViewList = ({
+const SidebarMenu = ({
   children,
-  currentPage,
   ariaLabel,
 }: {
   children: ReactNode;
-  currentPage: string;
   ariaLabel: string;
 }) => {
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const path = usePathname();
 
   useEffect(() => {
     // Function to check the window width and update scrollWidth
@@ -32,28 +33,35 @@ const MenuViewList = ({
 
     // Cleanup the event listener on unmount
     return () => window.removeEventListener('resize', updateScrollWidth);
-  }, [currentPage]);
+  }, [path]);
 
   return (
-    <>
+    <div className="lg:w-64 shrink-0 lg:pr-6 lg:sticky lg:top-20 lg:self-start">
       <button
-        className="block lg:hidden w-full text-sp-gray-500 dark:text-sp-gray-400 text-left pt-3 pb-6"
+        className="w-full block px-3 py-2 mb-1 relative rounded-xl text-left active:bg-sp-gray-200 dark:active:bg-sp-gray-500 text-sp-gray-500 hover:text-sp-gray-700 dark:text-sp-gray-400 dark:hover:text-sp-gray-300"
         aria-expanded={menuOpen}
         aria-controls="sidebar-menu"
         onClick={() => setMenuOpen((prev) => !prev)}
       >
-        <FontAwesomeIcon aria-hidden="true" icon={faBars} className="text-sm" />
-        &nbsp;&nbsp;&nbsp;{currentPage}
+        <FontAwesomeIcon
+          aria-hidden="true"
+          icon={menuOpen ? faChevronUp : faChevronDown}
+          className="text-sm"
+        />{' '}
+        <span className="absolute left-10">Menu</span>
       </button>
       <aside
         id="sidebar-menu"
         aria-label={ariaLabel}
-        className={`${menuOpen ? 'block' : 'hidden lg:block'} lg:fixed w-64 shrink-0 lg:pl-0 lg:pr-6 pb-6 lg:mt-12`}
+        className={cn(
+          menuOpen ? 'block' : 'hidden',
+          'pb-6 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto',
+        )}
       >
         {children}
       </aside>
-    </>
+    </div>
   );
 };
 
-export default MenuViewList;
+export default SidebarMenu;

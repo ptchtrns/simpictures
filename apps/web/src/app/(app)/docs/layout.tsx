@@ -1,9 +1,9 @@
 'use client';
 
-import MenuViewContent from '@/components/feature/sidebar/MenuViewContent';
-import MenuViewList from '@/components/feature/sidebar/MenuViewList';
-import MenuViewWrapper from '@/components/feature/sidebar/MenuViewWrapper';
-import { StyledVerticalMenuButtonLink } from '@/components/feature/sidebar/NavigationBar';
+import SidebarContent from '@/components/feature/sidebar/SidebarContent';
+import SidebarMenu from '@/components/feature/sidebar/SidebarMenu';
+import SidebarLayout from '@/components/feature/sidebar/SidebarLayout';
+import { SidebarLink } from '@/components/feature/sidebar/SidebarButtons';
 import {
   faBook,
   faCloud,
@@ -31,50 +31,50 @@ export default function RootLayout({
   const currentPage = pageTitles[pathname] ?? 'Menu';
   return (
     <div className="items-center">
-      <MenuViewWrapper>
-        <MenuViewList
+      <SidebarLayout>
+        <SidebarMenu
           currentPage={currentPage}
           ariaLabel="Documentation navigation"
         >
-          <StyledVerticalMenuButtonLink
+          <SidebarLink
             icon={faCloud}
             href="/docs/about"
             text="About"
             isExternal={false}
           />
-          <StyledVerticalMenuButtonLink
+          <SidebarLink
             icon={faQuestion}
             href="/docs/faq"
             text="FAQ"
             isExternal={false}
           />
-          <StyledVerticalMenuButtonLink
+          <SidebarLink
             icon={faBook}
             href="/docs/guidelines"
             text="Guidelines"
             isExternal={false}
           />
-          <StyledVerticalMenuButtonLink
+          <SidebarLink
             icon={faFileLines}
             href="/docs/terms"
             text="Terms of Service"
             isExternal={false}
           />
-          <StyledVerticalMenuButtonLink
+          <SidebarLink
             icon={faShieldHalved}
             href="/docs/privacy"
             text="Privacy Policy"
             isExternal={false}
           />
-          <StyledVerticalMenuButtonLink
+          <SidebarLink
             icon={faCookie}
             href="/docs/cookies"
             text="Cookies"
             isExternal={false}
           />
-        </MenuViewList>
-        <MenuViewContent>{children}</MenuViewContent>
-      </MenuViewWrapper>
+        </SidebarMenu>
+        <SidebarContent>{children}</SidebarContent>
+      </SidebarLayout>
     </div>
   );
 }
