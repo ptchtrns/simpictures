@@ -12,7 +12,7 @@ export const LabelDiv = ({
   return (
     <div
       className={cn(
-        'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm',
+        'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm truncate max-w-full',
         className,
       )}
       {...rest}
@@ -33,7 +33,7 @@ export const LabelButton = ({
   return (
     <button
       className={cn(
-        'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm',
+        'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm truncate max-w-full',
         className,
       )}
       {...rest}
@@ -56,7 +56,7 @@ export const LabelLink = ({
   return (
     <Link
       className={cn(
-        'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm',
+        'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm truncate max-w-full',
         className,
       )}
       href={href}
