@@ -7,10 +7,6 @@ import { fetchPictures } from './pictures/getPictures.service';
 import { getBlogPosts } from './blog/blog.service';
 import { getConfig } from '@/lib/config';
 
-// Functions to fetch data for home page in a combined request
-
-// TODO: Check if use cache behavior works correctly here
-
 export const fetchIvaoEvents = async () => {
   'use cache';
   cacheLife('integration');

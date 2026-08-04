@@ -1,7 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
 
-// TODO: Make this feature-agnostic
-
 type SelectOption = { value: string; label: string };
 type LoadOptionsCallback = (options: SelectOption[]) => void;
 

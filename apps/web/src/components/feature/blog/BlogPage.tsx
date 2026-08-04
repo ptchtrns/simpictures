@@ -8,7 +8,7 @@ import SkeletonElement from '@/components/common/SkeletonElement';
 import { LabelDiv } from '@/components/common/Label';
 import { cn } from '@/lib/utils/cn';
 
-const BlogPost = () => {
+const BlogPage = () => {
   const [articles, setArticles] = useState<PartialPostRow[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -141,4 +141,4 @@ const BlogPost = () => {
   );
 };
 
-export default BlogPost;
+export default BlogPage;
