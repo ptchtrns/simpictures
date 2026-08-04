@@ -19,28 +19,28 @@ export default function SocialMedia() {
         <FontAwesomeIcon aria-hidden="true" icon={faDiscord} />
       </Link>
       <Link
-        href="https://www.instagram.com/simpictures_official/"
+        href={process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? ''}
         className="hover:text-sp-blue-400"
         aria-label="Instagram"
       >
         <FontAwesomeIcon aria-hidden="true" icon={faInstagram} />
       </Link>
       <Link
-        href="https://www.facebook.com/profile.php?id=61557986474228"
+        href={process.env.NEXT_PUBLIC_FACEBOOK_URL ?? ''}
         className="hover:text-sp-blue-400"
         aria-label="Facebook"
       >
         <FontAwesomeIcon aria-hidden="true" icon={faFacebookF} />
       </Link>
       <Link
-        href="https://bsky.app/profile/simpictures.com"
+        href={process.env.NEXT_PUBLIC_BLUESKY_URL ?? ''}
         className="hover:text-sp-blue-400"
         aria-label="Bluesky"
       >
         <FontAwesomeIcon aria-hidden="true" icon={faBluesky} />
       </Link>
       <Link
-        href="https://www.youtube.com/channel/UCaxodXxPg5wg5XFN1C2lrRg"
+        href={process.env.NEXT_PUBLIC_YOUTUBE_URL ?? ''}
         className="hover:text-sp-blue-400"
         aria-label="YouTube"
       >

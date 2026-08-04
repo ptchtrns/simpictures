@@ -24,6 +24,11 @@ export const configSchema = z.object({
   NEXT_PUBLIC_BASE_URL: z.string().min(1),
   NEXT_PUBLIC_DISCORD_INVITE_URL: z.string().min(1),
   NEXT_PUBLIC_DISCORD_CLIENT_ID: z.string().min(1),
+  NEXT_PUBLIC_INSTAGRAM_URL: z.string().min(1),
+  NEXT_PUBLIC_FACEBOOK_URL: z.string().min(1),
+  NEXT_PUBLIC_BLUESKY_URL: z.string().min(1),
+  NEXT_PUBLIC_YOUTUBE_URL: z.string().min(1),
+  NEXT_PUBLIC_TRELLO_ROADMAP_URL: z.string().min(1),
 });
 
 export type Config = z.infer<typeof configSchema>;

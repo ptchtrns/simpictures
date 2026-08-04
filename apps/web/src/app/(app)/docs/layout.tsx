@@ -3,7 +3,6 @@
 import SidebarContent from '@/components/feature/sidebar/SidebarContent';
 import SidebarMenu from '@/components/feature/sidebar/SidebarMenu';
 import SidebarLayout from '@/components/feature/sidebar/SidebarLayout';
-import { SidebarLink } from '@/components/feature/sidebar/SidebarButtons';
 import {
   faBook,
   faCloud,
@@ -13,6 +12,8 @@ import {
   faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons';
 import { usePathname } from 'next/navigation';
+import { SidebarLink } from '@/components/feature/sidebar/SidebarButtons';
+import { faTrello } from '@fortawesome/free-brands-svg-icons';
 
 export default function RootLayout({
   children,
@@ -32,15 +33,18 @@ export default function RootLayout({
   return (
     <div className="items-center">
       <SidebarLayout>
-        <SidebarMenu
-          currentPage={currentPage}
-          ariaLabel="Documentation navigation"
-        >
+        <SidebarMenu ariaLabel="Documentation navigation">
           <SidebarLink
             icon={faCloud}
             href="/docs/about"
             text="About"
             isExternal={false}
+          />
+          <SidebarLink
+            icon={faTrello}
+            href={process.env.NEXT_PUBLIC_TRELLO_ROADMAP_URL ?? ''}
+            text="Roadmap"
+            isExternal={true}
           />
           <SidebarLink
             icon={faQuestion}

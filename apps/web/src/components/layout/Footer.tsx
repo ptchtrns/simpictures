@@ -51,6 +51,14 @@ export default function Footer() {
             <Link href="/blog" className="py-0.75 hover:text-sp-blue-400">
               Blog
             </Link>
+            <Link
+              href={process.env.NEXT_PUBLIC_TRELLO_ROADMAP_URL ?? ''}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-0.75 hover:text-sp-blue-400"
+            >
+              Roadmap
+            </Link>
           </div>
         </div>
         <div className="flex flex-col flex-1 text-right items-end text-md md:text-lg">
