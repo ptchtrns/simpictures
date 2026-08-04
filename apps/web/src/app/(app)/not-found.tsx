@@ -1,5 +1,7 @@
 import NotFoundCommonComponent from '@/components/common/NotFound';
 
-export default function NotFound() {
+const NotFound = () => {
   return <NotFoundCommonComponent />;
-}
+};
+
+export default NotFound;

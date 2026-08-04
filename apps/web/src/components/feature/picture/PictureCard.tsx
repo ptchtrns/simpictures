@@ -61,13 +61,13 @@ import PictureLikesModal from './PictureLikesModal';
 import PictureSubmitHighlightModal from '../moderation/PictureSubmitHighlightModal';
 import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 
-export default function PictureCard({
+const PictureCard = ({
   data,
   disableBlockElementStyles = false,
 }: {
   data: PictureEntryData;
   disableBlockElementStyles?: boolean;
-}) {
+}) => {
   const { user } = useContext(AuthContext);
   const pictureListCtx = useContext(PictureListContext);
   const { ref, isVisible } = useInView<HTMLDivElement>();
@@ -533,4 +533,6 @@ export default function PictureCard({
       </BlockElement>
     </>
   );
-}
+};
+
+export default PictureCard;

@@ -17,7 +17,7 @@ import BlockElement from '@/components/common/BlockElement';
 import SkeletonElement from '@/components/common/SkeletonElement';
 import NoPictureList from '../picture/NoPictureList';
 
-export function NotificationImage({ image }: { image: string }) {
+export const NotificationImage = ({ image }: { image: string }) => {
   const createFallbackImage = (
     color: string,
     width: number,
@@ -48,7 +48,7 @@ export function NotificationImage({ image }: { image: string }) {
       className="rounded-xl shrink-0"
     />
   );
-}
+};
 
 const NotificationsPage = () => {
   NoPictureList();

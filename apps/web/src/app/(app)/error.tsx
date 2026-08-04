@@ -2,11 +2,7 @@
 
 import { useEffect } from 'react';
 
-export default function Error({
-  error,
-}: {
-  error: Error & { digest?: string };
-}) {
+const Error = ({ error }: { error: Error & { digest?: string } }) => {
   useEffect(() => {
     // Log the error to an error reporting service
     console.error(error);
@@ -19,4 +15,6 @@ export default function Error({
       </h1>
     </div>
   );
-}
+};
+
+export default Error;

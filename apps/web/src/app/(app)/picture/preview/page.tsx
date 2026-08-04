@@ -1,5 +1,7 @@
 import NotFound from '../../not-found';
 
-export default function Page() {
+const Page = () => {
   return <NotFound />;
-}
+};
+
+export default Page;

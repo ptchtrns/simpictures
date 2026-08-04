@@ -1,5 +1,5 @@
 import SkeletonElement from '@/components/common/SkeletonElement';
-export default function PictureSkeleton() {
+const PictureSkeleton = () => {
   return (
     <>
       <SkeletonElement className="w-full aspect-video rounded-[11px]" />
@@ -12,4 +12,6 @@ export default function PictureSkeleton() {
       </div>
     </>
   );
-}
+};
+
+export default PictureSkeleton;

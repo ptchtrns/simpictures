@@ -1,7 +1,6 @@
 import 'server-only';
 
 import auditLogger from '@/services/auditLogger.service';
-import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { addEvent } from '@/services/securityEvents.service';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';

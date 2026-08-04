@@ -33,7 +33,7 @@ const contrastClasses =
 const normalClasses =
   'bg-sp-gray-100 hover:bg-sp-gray-100 dark:bg-sp-gray-800 dark:hover:bg-sp-gray-800';
 
-export function RoundedButtonLink({
+export const RoundedButtonLink = ({
   href,
   icon,
   size = 'md',
@@ -51,7 +51,7 @@ export function RoundedButtonLink({
   isExternal?: boolean;
   onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
   'aria-label'?: string;
-}) {
+}) => {
   return (
     <Link
       href={href}
@@ -75,9 +75,9 @@ export function RoundedButtonLink({
       />
     </Link>
   );
-}
+};
 
-export function RoundedButtonDiv({
+export const RoundedButtonDiv = ({
   icon,
   size = 'md',
   className,
@@ -87,7 +87,7 @@ export function RoundedButtonDiv({
   size?: RoundedButtonSize;
   className?: string;
   contrast?: boolean;
-}) {
+}) => {
   return (
     <div
       className={cn(
@@ -107,7 +107,7 @@ export function RoundedButtonDiv({
       />
     </div>
   );
-}
+};
 
 export const RoundedButton = ({
   icon,

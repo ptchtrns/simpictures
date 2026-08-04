@@ -4,6 +4,8 @@ import PicturePreviewModalPage from '@/components/feature/picture/PicturePreview
 // nothing, so it can't be validated for instant navigation.
 export const instant = false;
 
-export default function Page() {
+const Page = () => {
   return <PicturePreviewModalPage />;
-}
+};
+
+export default Page;

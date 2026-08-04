@@ -8,7 +8,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 
-export default function SocialMedia() {
+const SocialMedia = () => {
   return (
     <div className="flex space-x-3 text-sp-gray-500 dark:text-sp-gray-400 text-lg">
       <Link
@@ -48,4 +48,6 @@ export default function SocialMedia() {
       </Link>
     </div>
   );
-}
+};
+
+export default SocialMedia;

@@ -28,11 +28,7 @@ export const viewport: Viewport = {
   themeColor: '#1DA4DE',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const RootLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <html lang="en" className={`${mulish.variable}`} suppressHydrationWarning>
       <head>
@@ -65,4 +61,6 @@ export default function RootLayout({
       </body>
     </html>
   );
-}
+};
+
+export default RootLayout;

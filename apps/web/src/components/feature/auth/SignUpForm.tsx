@@ -25,7 +25,7 @@ type SignUpFormInputs = {
   newsletter: boolean;
 };
 
-export default function SignUpForm() {
+const SignUpForm = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const username = searchParams.get('username') ?? '';
@@ -177,4 +177,6 @@ export default function SignUpForm() {
       </form>
     </div>
   );
-}
+};
+
+export default SignUpForm;

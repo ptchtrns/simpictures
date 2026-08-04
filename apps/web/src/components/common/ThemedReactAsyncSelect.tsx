@@ -18,7 +18,7 @@ interface OptionType {
   label: string;
 }
 
-export default function ThemedReactAsyncSelect({
+const ThemedReactAsyncSelect = ({
   isMulti,
   id,
   cacheOptions,
@@ -52,7 +52,7 @@ export default function ThemedReactAsyncSelect({
   required?: boolean;
   className?: string;
   isClearable?: boolean;
-}) {
+}) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const selectInputRef = useRef<any>(null);
 
@@ -130,4 +130,6 @@ export default function ThemedReactAsyncSelect({
       <FormMessage id={id ? `${id}-error` : undefined}>{message}</FormMessage>
     </div>
   );
-}
+};
+
+export default ThemedReactAsyncSelect;

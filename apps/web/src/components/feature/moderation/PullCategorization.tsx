@@ -20,7 +20,7 @@ const pullPicture = async (): Promise<ApiResponse<{ previewUuid: string }>> => {
   return data;
 };
 
-export default function PullCategorization({
+const PullCategorization = ({
   pulledUuid,
   remainingCount,
   claimedCount,
@@ -28,7 +28,7 @@ export default function PullCategorization({
   pulledUuid: string | null;
   remainingCount: number;
   claimedCount: number;
-}) {
+}) => {
   const router = useRouter();
   const mutation = useMutation({
     mutationFn: pullPicture,
@@ -79,4 +79,6 @@ export default function PullCategorization({
       {mutation.isError && <FormMessage>{mutation.error.message}</FormMessage>}
     </BlockElement>
   );
-}
+};
+
+export default PullCategorization;

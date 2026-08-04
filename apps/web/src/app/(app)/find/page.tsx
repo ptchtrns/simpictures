@@ -2,6 +2,8 @@
 
 import Find from '@/components/feature/find/Find';
 
-export default function Page() {
+const Page = () => {
   return <Find />;
-}
+};
+
+export default Page;

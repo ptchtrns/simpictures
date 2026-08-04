@@ -36,7 +36,7 @@ import BlockElement from '@/components/common/BlockElement';
 This component contains bottom navigation menu displayed on mobile
  */
 
-export default function MobileNavigation() {
+const MobileNavigation = () => {
   const router = useRouter();
   const [mobileMenu, setMobileMenu] = useState(false);
   const pathname = usePathname();
@@ -488,4 +488,6 @@ export default function MobileNavigation() {
       </nav>
     </>
   );
-}
+};
+
+export default MobileNavigation;

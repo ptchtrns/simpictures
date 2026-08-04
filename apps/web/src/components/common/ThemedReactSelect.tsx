@@ -18,7 +18,7 @@ interface OptionType {
   label: string;
 }
 
-export default function ThemedReactSelect({
+const ThemedReactSelect = ({
   isMulti,
   id,
   options,
@@ -48,7 +48,7 @@ export default function ThemedReactSelect({
   required?: boolean;
   className?: string;
   isClearable?: boolean;
-}) {
+}) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const selectInputRef = useRef<any>(null);
 
@@ -123,4 +123,6 @@ export default function ThemedReactSelect({
       <FormMessage id={`${id}-error`}>{message}</FormMessage>
     </div>
   );
-}
+};
+
+export default ThemedReactSelect;

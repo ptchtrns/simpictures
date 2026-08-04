@@ -3,7 +3,7 @@ import { faCircleQuestion } from '@fortawesome/free-solid-svg-icons';
 import FormMessage from './FormMessage';
 import Tooltip from './Tooltip';
 
-export default function Radio({
+const Radio = ({
   id,
   name,
   text,
@@ -27,7 +27,7 @@ export default function Radio({
   required?: boolean;
   disabled?: boolean;
   hint?: string;
-}) {
+}) => {
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     onChange(event.target.checked);
   };
@@ -82,4 +82,6 @@ export default function Radio({
       </FormMessage>
     </div>
   );
-}
+};
+
+export default Radio;

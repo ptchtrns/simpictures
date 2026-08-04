@@ -12,7 +12,7 @@ import FormMessage from './FormMessage';
 import Tooltip from './Tooltip';
 import { cn } from '@/lib/utils/cn';
 
-export default function Select({
+const Select = ({
   children,
   name,
   value,
@@ -38,7 +38,7 @@ export default function Select({
   defaultValue?: string;
   message?: string;
   ref?: Ref<HTMLSelectElement>;
-}) {
+}) => {
   const handleSelectChange = (e: ChangeEvent<HTMLSelectElement>) => {
     if (onChange) onChange(e);
   };
@@ -105,4 +105,6 @@ export default function Select({
       )}
     </div>
   );
-}
+};
+
+export default Select;

@@ -1,4 +1,4 @@
-export default function HeaderSkeleton() {
+const HeaderSkeleton = () => {
   return (
     <header className="hidden md:flex fixed top-0 left-0 right-0 z-20 items-center py-3 px-12 xl:px-48 2xl:px-56 backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92">
       <div className="flex items-center w-full max-w-[1300px] mx-auto">
@@ -18,4 +18,6 @@ export default function HeaderSkeleton() {
       </div>
     </header>
   );
-}
+};
+
+export default HeaderSkeleton;

@@ -47,7 +47,7 @@ const sizeClasses: Record<'normal' | 'small', string> = {
   small: 'py-0.5 text-sm',
 };
 
-export function Button({
+export const Button = ({
   icon,
   onClick,
   href,
@@ -73,7 +73,7 @@ export function Button({
   value?: string;
   name?: string;
   isExternal?: boolean;
-}) {
+}) => {
   const classes = cn(
     'inline-flex relative rounded-xl',
     variantClasses[variant],
@@ -114,4 +114,4 @@ export function Button({
       )}
     </div>
   );
-}
+};

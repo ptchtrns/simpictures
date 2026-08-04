@@ -35,7 +35,7 @@ const pullEscalatedPicture = async (): Promise<
   return data;
 };
 
-export default function Pull({
+const Pull = ({
   pulledUuid,
   queuedCount,
   processingCount,
@@ -49,7 +49,7 @@ export default function Pull({
   acceptedCount: number;
   rejectedCount: number;
   escalatedCount: number;
-}) {
+}) => {
   const router = useRouter();
   const { user } = useContext(AuthContext);
   const isAdmin = sessionUserIsAdmin(user);
@@ -118,4 +118,6 @@ export default function Pull({
       )}
     </BlockElement>
   );
-}
+};
+
+export default Pull;

@@ -11,7 +11,7 @@ import { ChangeEvent, useState } from 'react';
 import { z } from 'zod';
 import AuthBackButton from '@/components/feature/auth/AuthBackButton';
 
-export default function InitialForm() {
+const InitialForm = () => {
   const [userInput, setUserInput] = useState('');
 
   const isEmail = z.email().safeParse(userInput).success;
@@ -61,4 +61,6 @@ export default function InitialForm() {
       </div>
     </div>
   );
-}
+};
+
+export default InitialForm;

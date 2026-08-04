@@ -101,13 +101,13 @@ type Airline = {
   callsign: string;
 };
 
-export default function SubmissionPictureCard({
+const SubmissionPictureCard = ({
   id,
   data,
 }: {
   id: number;
   data: PictureRow;
-}) {
+}) => {
   NoPictureList();
   const { user } = useContext(AuthContext);
   const isAdmin = sessionUserIsAdmin(user);
@@ -1254,4 +1254,6 @@ export default function SubmissionPictureCard({
       </BlockElement>
     </>
   );
-}
+};
+
+export default SubmissionPictureCard;

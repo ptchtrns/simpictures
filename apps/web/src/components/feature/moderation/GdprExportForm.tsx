@@ -12,7 +12,7 @@ type GdprExportFormInputs = {
   passphrase: string;
 };
 
-export default function GdprExportForm() {
+const GdprExportForm = () => {
   const [triggeredFor, setTriggeredFor] = useState<string | null>(null);
   const {
     register,
@@ -102,4 +102,6 @@ export default function GdprExportForm() {
       </form>
     </div>
   );
-}
+};
+
+export default GdprExportForm;

@@ -31,7 +31,7 @@ import { useCommentLikes } from './useCommentLikes';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import CommentLikesModal from './CommentLikesModal';
 
-export default function CommentDisplay({ comment }: { comment: CommentRow }) {
+const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
   const { user } = useContext(AuthContext);
 
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
@@ -227,4 +227,6 @@ export default function CommentDisplay({ comment }: { comment: CommentRow }) {
       />
     </article>
   );
-}
+};
+
+export default CommentDisplay;

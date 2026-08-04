@@ -14,13 +14,13 @@ type NewPasswordFormInputs = {
   newPasswordConfirm: string;
 };
 
-export default function NewPasswordForm({
+const NewPasswordForm = ({
   resetKey,
   email,
 }: {
   resetKey: string;
   email: string;
-}) {
+}) => {
   const router = useRouter();
   const {
     register,
@@ -119,4 +119,6 @@ export default function NewPasswordForm({
       </form>
     </div>
   );
-}
+};
+
+export default NewPasswordForm;

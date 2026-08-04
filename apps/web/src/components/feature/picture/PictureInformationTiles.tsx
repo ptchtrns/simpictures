@@ -5,11 +5,7 @@ import BlockElement from '@/components/common/BlockElement';
 import convertZuluToFullTime from '@/lib/utils/convertMinutesToReadableTime';
 import type { PictureRow } from '@/db/queries/pictures';
 
-export default function PictureInformationTiles({
-  data,
-}: {
-  data: PictureRow;
-}) {
+const PictureInformationTiles = ({ data }: { data: PictureRow }) => {
   const hasAircraftTile = Boolean(
     data.aircraftName || data.aircraftRegistration || data.aircraftCode,
   );
@@ -130,4 +126,6 @@ export default function PictureInformationTiles({
       )}
     </div>
   );
-}
+};
+
+export default PictureInformationTiles;

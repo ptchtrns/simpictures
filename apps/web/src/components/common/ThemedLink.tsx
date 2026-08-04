@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 import { ReactNode } from 'react';
 
-export function ThemedLink({
+export const ThemedLink = ({
   children,
   href,
   className,
@@ -23,7 +23,7 @@ export function ThemedLink({
   tabIndex?: number;
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
   ariaLabel?: string;
-}) {
+}) => {
   return (
     <>
       <Link
@@ -50,4 +50,4 @@ export function ThemedLink({
       </Link>
     </>
   );
-}
+};

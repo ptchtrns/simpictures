@@ -9,7 +9,7 @@ import { useRef } from 'react';
 import { cn } from '@/lib/utils/cn';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 
-export default function PictureDisplay({
+const PictureDisplay = ({
   image,
   alt,
   aspectRatio,
@@ -43,7 +43,7 @@ export default function PictureDisplay({
   showHeart?: boolean;
   showGrid?: boolean;
   className?: string;
-}) {
+}) => {
   const src = generatePictureUrl(storageVersion, image, size);
   const cssAspectRatio = aspectRatio ?? undefined;
 
@@ -125,4 +125,6 @@ export default function PictureDisplay({
       />
     </div>
   );
-}
+};
+
+export default PictureDisplay;

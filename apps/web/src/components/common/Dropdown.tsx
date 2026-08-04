@@ -102,7 +102,7 @@ export const StyledDropwdownMenu = ({
   );
 };
 
-export function StyledDropdownMenuLinkOption({
+export const StyledDropdownMenuLinkOption = ({
   showMenu,
   setShowMenu,
   href,
@@ -122,7 +122,7 @@ export function StyledDropdownMenuLinkOption({
   className?: string;
   download?: boolean;
   onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
-}) {
+}) => {
   return (
     <>
       <Link
@@ -145,9 +145,9 @@ export function StyledDropdownMenuLinkOption({
       </Link>
     </>
   );
-}
+};
 
-export function StyledDropdownMenuButtonOption({
+export const StyledDropdownMenuButtonOption = ({
   showMenu,
   setShowMenu,
   onClick,
@@ -161,7 +161,7 @@ export function StyledDropdownMenuButtonOption({
   icon: IconDefinition;
   text: string;
   className?: string;
-}) {
+}) => {
   return (
     <>
       <button
@@ -181,4 +181,4 @@ export function StyledDropdownMenuButtonOption({
       </button>
     </>
   );
-}
+};

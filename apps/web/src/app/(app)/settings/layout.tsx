@@ -5,6 +5,8 @@ export const metadata: Metadata = {
   title: 'Settings',
 };
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+const Layout = ({ children }: { children: React.ReactNode }) => {
   return <SettingsLayout>{children}</SettingsLayout>;
-}
+};
+
+export default Layout;

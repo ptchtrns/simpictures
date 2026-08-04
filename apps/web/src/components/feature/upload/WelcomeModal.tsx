@@ -5,13 +5,13 @@ import Modal from '@/components/common/Modal';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { Button } from '@/components/common/Button';
 
-export default function WelcomeModal({
+const WelcomeModal = ({
   isOpen,
   onClose,
 }: {
   isOpen: boolean;
   onClose: () => void;
-}) {
+}) => {
   return (
     <Modal
       isOpen={isOpen}
@@ -73,4 +73,6 @@ export default function WelcomeModal({
       </div>
     </Modal>
   );
-}
+};
+
+export default WelcomeModal;

@@ -6,11 +6,7 @@ import { ThemedLink } from '../../common/ThemedLink';
 import { useEffect, useState } from 'react';
 import BlockElement from '../../common/BlockElement';
 
-export default function CookieMessage({
-  bottomMenu,
-}: {
-  bottomMenu?: boolean;
-}) {
+const CookieMessage = ({ bottomMenu }: { bottomMenu?: boolean }) => {
   const [consent, setConsent] = useState(true);
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -52,4 +48,6 @@ export default function CookieMessage({
       </div>
     );
   }
-}
+};
+
+export default CookieMessage;

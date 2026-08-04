@@ -15,7 +15,7 @@ const AccordionContext = createContext<AccordionContextType | undefined>(
   undefined,
 );
 
-export function Accordion({
+export const Accordion = ({
   type = 'single',
   collapsible = false,
   children,
@@ -25,7 +25,7 @@ export function Accordion({
   collapsible?: boolean;
   children: ReactNode;
   className?: string;
-}) {
+}) => {
   const [openItems, setOpenItems] = useState<string[]>([]);
 
   const toggleItem = (value: string) => {
@@ -50,29 +50,29 @@ export function Accordion({
       </div>
     </AccordionContext.Provider>
   );
-}
+};
 
-export function AccordionItem({
+export const AccordionItem = ({
   value,
   children,
 }: {
   value: string;
   children: ReactNode;
-}) {
+}) => {
   return (
     <BlockElement data-accordion-item={value} className="w-full px-4">
       {children}
     </BlockElement>
   );
-}
+};
 
-export function AccordionTrigger({
+export const AccordionTrigger = ({
   value,
   children,
 }: {
   value: string;
   children: ReactNode;
-}) {
+}) => {
   const context = useContext(AccordionContext);
   if (!context) {
     throw new Error('AccordionTrigger must be used within Accordion');
@@ -122,15 +122,15 @@ export function AccordionTrigger({
       />
     </button>
   );
-}
+};
 
-export function AccordionContent({
+export const AccordionContent = ({
   value,
   children,
 }: {
   value: string;
   children: ReactNode;
-}) {
+}) => {
   const context = useContext(AccordionContext);
   if (!context) {
     throw new Error('AccordionTrigger must be used within Accordion');
@@ -150,4 +150,4 @@ export function AccordionContent({
       <div className="pb-4">{children}</div>
     </div>
   );
-}
+};

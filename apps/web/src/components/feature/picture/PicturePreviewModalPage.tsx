@@ -4,7 +4,7 @@ import PictureCard from '@/components/feature/picture/PictureCard';
 import { usePictureModal } from '@/components/feature/picture/usePictureModal';
 import WarningBlock from '@/components/common/WarningBlock';
 
-export default function PicturePreviewModalPage() {
+const PicturePreviewModalPage = () => {
   const { current } = usePictureModal();
   if (!current) return null;
   if (!current.data) {
@@ -21,4 +21,6 @@ export default function PicturePreviewModalPage() {
       disableBlockElementStyles={true}
     />
   );
-}
+};
+
+export default PicturePreviewModalPage;

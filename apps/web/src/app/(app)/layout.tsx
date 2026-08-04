@@ -25,13 +25,13 @@ export const viewport: Viewport = {
   themeColor: '#1DA4DE',
 };
 
-export default function RootLayout({
+const RootLayout = ({
   children,
   pictureModal,
 }: {
   children: ReactNode;
   pictureModal: ReactNode;
-}) {
+}) => {
   const userPromise = getSessionUser();
 
   return (
@@ -67,4 +67,6 @@ export default function RootLayout({
       </body>
     </html>
   );
-}
+};
+
+export default RootLayout;

@@ -227,6 +227,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
       return body;
     },
     onSuccess: () => {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = `/picture/preview/${data.previewUuid}`;
     },
   });

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Already connected',
 };
 
-export default function DiscordAlreadyConnectedPage() {
+const DiscordAlreadyConnectedPage = () => {
   return (
     <>
       <h1 className="text-3xl font-extrabold block mb-2">Already connected</h1>
@@ -30,4 +30,6 @@ export default function DiscordAlreadyConnectedPage() {
       />
     </>
   );
-}
+};
+
+export default DiscordAlreadyConnectedPage;

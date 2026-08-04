@@ -20,10 +20,10 @@ const SIZE_MAP = {
   },
 };
 
-export function LoadingAnimationCircle({
+export const LoadingAnimationCircle = ({
   size = 'md',
   className,
-}: LoadingAnimationCircleProps) {
+}: LoadingAnimationCircleProps) => {
   const { size: sizeClasses, thickness } = SIZE_MAP[size];
 
   return (
@@ -46,4 +46,4 @@ export function LoadingAnimationCircle({
       <span className="sr-only">Loading...</span>
     </div>
   );
-}
+};

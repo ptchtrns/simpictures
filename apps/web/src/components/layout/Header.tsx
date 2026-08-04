@@ -58,7 +58,7 @@ import BlockElement from '@/components/common/BlockElement';
 This component contains header displayed on desktop
  */
 
-export default function Header() {
+const Header = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -484,4 +484,6 @@ export default function Header() {
       )}
     </>
   );
-}
+};
+
+export default Header;

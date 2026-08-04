@@ -7,7 +7,7 @@ import FormMessage from './FormMessage';
 import Tooltip from './Tooltip';
 import { cn } from '@/lib/utils/cn';
 
-export default function StyledCheckbox({
+const StyledCheckbox = ({
   children,
   checked = false,
   id,
@@ -31,7 +31,7 @@ export default function StyledCheckbox({
   disabled?: boolean;
   hint?: string;
   ref?: Ref<HTMLInputElement>;
-}) {
+}) => {
   const [isChecked, setIsChecked] = useState<boolean>(checked);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -111,4 +111,6 @@ export default function StyledCheckbox({
       </FormMessage>
     </div>
   );
-}
+};
+
+export default StyledCheckbox;

@@ -1,6 +1,6 @@
 import SkeletonElement from '@/components/common/SkeletonElement';
 
-export default function CommentSkeleton() {
+const CommentSkeleton = () => {
   return (
     <div className="px-2 sm:px-2 py-2">
       <div className="flex flex-row">
@@ -19,4 +19,6 @@ export default function CommentSkeleton() {
       </div>
     </div>
   );
-}
+};
+
+export default CommentSkeleton;

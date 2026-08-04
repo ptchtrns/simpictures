@@ -220,7 +220,7 @@ const faqGroups: FaqGroup[] = [
   { title: 'Legal & Support', entries: legalAndSupportFaqEntries },
 ];
 
-export default function FAQ() {
+const FAQ = () => {
   return (
     <div>
       <h1 className="mb-6 mt-6 block">Frequently Asked Questions</h1>
@@ -248,4 +248,6 @@ export default function FAQ() {
       ))}
     </div>
   );
-}
+};
+
+export default FAQ;

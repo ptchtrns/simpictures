@@ -3,10 +3,12 @@
 import Terms from '@/markdown/docs/tos.mdx';
 import { CustomMDXComponentsWrapper } from '@/components/feature/mdx/CustomMDXComponentsWrapper';
 
-export default function DisplayTermsMarkdown() {
+const DisplayTermsMarkdown = () => {
   return (
     <CustomMDXComponentsWrapper>
       <Terms />
     </CustomMDXComponentsWrapper>
   );
-}
+};
+
+export default DisplayTermsMarkdown;

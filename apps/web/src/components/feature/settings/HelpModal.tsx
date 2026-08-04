@@ -6,13 +6,13 @@ import Modal from '@/components/common/Modal';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { Button } from '@/components/common/Button';
 
-export default function HelpModal({
+const HelpModal = ({
   open,
   setOpen,
 }: {
   open: boolean;
   setOpen: Dispatch<SetStateAction<boolean>>;
-}) {
+}) => {
   return (
     <Modal
       isOpen={open}
@@ -37,4 +37,6 @@ export default function HelpModal({
       />
     </Modal>
   );
-}
+};
+
+export default HelpModal;

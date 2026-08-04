@@ -3,10 +3,12 @@
 import Cookies from '@/markdown/docs/cookies.mdx';
 import { CustomMDXComponentsWrapper } from '@/components/feature/mdx/CustomMDXComponentsWrapper';
 
-export default function DisplayCookiesMarkdown() {
+const DisplayCookiesMarkdown = () => {
   return (
     <CustomMDXComponentsWrapper>
       <Cookies />
     </CustomMDXComponentsWrapper>
   );
-}
+};
+
+export default DisplayCookiesMarkdown;

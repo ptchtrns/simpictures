@@ -92,13 +92,13 @@ function guessFromLocationPrefix(locationPrefix: string | null): {
   };
 }
 
-export default function CategorizePictureCard({
+const CategorizePictureCard = ({
   id,
   data,
 }: {
   id: number;
   data: PictureRow;
-}) {
+}) => {
   const router = useRouter();
   const {
     handleSubmit,
@@ -354,4 +354,6 @@ export default function CategorizePictureCard({
       </BlockElement>
     </>
   );
-}
+};
+
+export default CategorizePictureCard;

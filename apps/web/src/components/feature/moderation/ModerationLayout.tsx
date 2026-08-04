@@ -104,11 +104,7 @@ const externalResourceLinks: ModerationLink[] = [
   },
 ];
 
-export default function ModerationLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const ModerationLayout = ({ children }: { children: React.ReactNode }) => {
   const { user } = useContext(AuthContext);
 
   const visibleToolLinks = toolLinks.filter((link) => {
@@ -137,4 +133,6 @@ export default function ModerationLayout({
       </SidebarContent>
     </SidebarLayout>
   );
-}
+};
+
+export default ModerationLayout;

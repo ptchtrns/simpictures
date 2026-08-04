@@ -84,7 +84,7 @@ const normalize = (str: string) =>
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
     .trim();
 
-export default function ProfileForm({ userObject }: { userObject: MemberRow }) {
+const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
   const {
     register,
     handleSubmit,
@@ -825,4 +825,6 @@ export default function ProfileForm({ userObject }: { userObject: MemberRow }) {
       </div>
     </form>
   );
-}
+};
+
+export default ProfileForm;

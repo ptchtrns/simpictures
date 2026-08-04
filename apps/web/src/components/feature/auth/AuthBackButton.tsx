@@ -2,7 +2,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 
-export default function AuthBackButton({ href }: { href: string }) {
+const AuthBackButton = ({ href }: { href: string }) => {
   return (
     <Link href={href} aria-label="Go back" className="self-start">
       <FontAwesomeIcon
@@ -12,4 +12,6 @@ export default function AuthBackButton({ href }: { href: string }) {
       />
     </Link>
   );
-}
+};
+
+export default AuthBackButton;

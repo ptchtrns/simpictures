@@ -7,7 +7,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import BlockElement from '@/components/common/BlockElement';
 
-export default function MobileNavigationSkeleton() {
+const MobileNavigationSkeleton = () => {
   return (
     <BlockElement
       bgVariant="glass"
@@ -43,4 +43,6 @@ export default function MobileNavigationSkeleton() {
       </div>
     </BlockElement>
   );
-}
+};
+
+export default MobileNavigationSkeleton;

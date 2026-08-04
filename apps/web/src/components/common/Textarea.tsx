@@ -10,7 +10,7 @@ import Tooltip from './Tooltip';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { cn } from '@/lib/utils/cn';
 
-export default function Textarea({
+const Textarea = ({
   icon,
   className,
   placeholder,
@@ -46,7 +46,7 @@ export default function Textarea({
   required?: boolean;
   withCount?: boolean;
   ref?: Ref<HTMLTextAreaElement>;
-}) {
+}) => {
   const [inputValue, setInputValue] = useState(defaultValue);
 
   const handleTextAreaChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
@@ -123,4 +123,6 @@ export default function Textarea({
       <FormMessage id={`${id}-error`}>{message}</FormMessage>
     </div>
   );
-}
+};
+
+export default Textarea;

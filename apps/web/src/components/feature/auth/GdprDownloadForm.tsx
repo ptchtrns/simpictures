@@ -11,11 +11,7 @@ type GdprDownloadFormInputs = {
   password: string;
 };
 
-export default function GdprDownloadForm({
-  requestKey,
-}: {
-  requestKey: string;
-}) {
+const GdprDownloadForm = ({ requestKey }: { requestKey: string }) => {
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const {
     register,
@@ -124,4 +120,6 @@ export default function GdprDownloadForm({
       </form>
     </div>
   );
-}
+};
+
+export default GdprDownloadForm;

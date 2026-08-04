@@ -1,6 +1,6 @@
 import NextTopLoader from 'nextjs-toploader';
 
-export default function TopLoadingBar() {
+const TopLoadingBar = () => {
   return (
     <NextTopLoader
       color="#1DA4DE"
@@ -14,4 +14,6 @@ export default function TopLoadingBar() {
       shadow="0 0 10px #2299DD,0 0 5px #2299DD"
     />
   );
-}
+};
+
+export default TopLoadingBar;

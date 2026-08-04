@@ -19,7 +19,7 @@ type SignInFormInputs = {
   password: string;
 };
 
-export default function SignInForm() {
+const SignInForm = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const username = searchParams.get('username') ?? '';
@@ -129,4 +129,6 @@ export default function SignInForm() {
       </form>
     </div>
   );
-}
+};
+
+export default SignInForm;

@@ -72,7 +72,7 @@ function targetHref(entry: AuditLogEntry): string | null {
   }
 }
 
-function AuditLogRow({ entry }: { entry: AuditLogEntry }) {
+const AuditLogRow = ({ entry }: { entry: AuditLogEntry }) => {
   const href = targetHref(entry);
   const details = useMemo(() => {
     const metadata = entry.metadata;
@@ -130,9 +130,9 @@ function AuditLogRow({ entry }: { entry: AuditLogEntry }) {
       </div>
     </li>
   );
-}
+};
 
-export default function AuditLog() {
+const AuditLog = () => {
   NoPictureList();
 
   const [action, setAction] = useState('');
@@ -227,4 +227,6 @@ export default function AuditLog() {
       )}
     </div>
   );
-}
+};
+
+export default AuditLog;

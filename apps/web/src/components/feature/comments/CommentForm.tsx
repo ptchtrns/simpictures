@@ -29,7 +29,7 @@ type CommentFormInputs = {
   comment: string;
 };
 
-export default function CommentForm({ pictureId }: { pictureId: number }) {
+const CommentForm = ({ pictureId }: { pictureId: number }) => {
   const { user } = useContext(AuthContext);
   const commentFormContext = useContext(CommentContext);
   const { themeState } = useContext(ThemeContext);
@@ -250,4 +250,6 @@ export default function CommentForm({ pictureId }: { pictureId: number }) {
       </div>
     </form>
   );
-}
+};
+
+export default CommentForm;

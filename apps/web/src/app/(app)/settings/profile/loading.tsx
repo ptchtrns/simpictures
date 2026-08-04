@@ -1,5 +1,7 @@
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 
-export default function Loading() {
+const Loading = () => {
   return <LoadingAnimationCircle className="my-32" />;
-}
+};
+
+export default Loading;

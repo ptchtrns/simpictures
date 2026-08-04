@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Discord connected',
 };
 
-export default function DiscordSuccessPage() {
+const DiscordSuccessPage = () => {
   return (
     <>
       <h1 className="text-3xl font-extrabold block mb-2">Discord connected!</h1>
@@ -29,4 +29,6 @@ export default function DiscordSuccessPage() {
       />
     </>
   );
-}
+};
+
+export default DiscordSuccessPage;

@@ -25,7 +25,7 @@ const fetchComments = async ({
   return fetch(`/api/v1/comments?${params}`).then((r) => r.json());
 };
 
-export default function CommentList({
+const CommentList = ({
   pictureId,
   commentId,
   commentsNumber,
@@ -37,7 +37,7 @@ export default function CommentList({
   commentsNumber: number;
   isVisible: boolean;
   className?: string;
-}) {
+}) => {
   const queryClient = useQueryClient();
   const { addedReply, setAddedReply } = useContext(CommentContext);
 
@@ -107,4 +107,6 @@ export default function CommentList({
       )}
     </ul>
   );
-}
+};
+
+export default CommentList;

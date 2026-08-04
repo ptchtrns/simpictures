@@ -1,6 +1,6 @@
 'use client';
 
-export default function SkipToContent() {
+const SkipToContent = () => {
   return (
     <a
       href="#main-content"
@@ -15,4 +15,6 @@ export default function SkipToContent() {
       Skip to content
     </a>
   );
-}
+};
+
+export default SkipToContent;

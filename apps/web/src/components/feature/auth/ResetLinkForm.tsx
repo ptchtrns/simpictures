@@ -12,7 +12,7 @@ type ResetLinkFormInputs = {
   email: string;
 };
 
-export default function ResetLinkForm() {
+const ResetLinkForm = () => {
   const router = useRouter();
   const {
     register,
@@ -84,4 +84,6 @@ export default function ResetLinkForm() {
       </form>
     </div>
   );
-}
+};
+
+export default ResetLinkForm;

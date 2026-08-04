@@ -17,11 +17,7 @@ import { SidebarLink } from '@/components/feature/sidebar/SidebarButtons';
 import { faTrello } from '@fortawesome/free-brands-svg-icons';
 import Separator from '@/components/common/Separator';
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const RootLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const pageTitles: Record<string, string> = {
     '/docs/about': 'About',
@@ -31,7 +27,6 @@ export default function RootLayout({
     '/docs/terms': 'Terms of Service',
     '/docs/cookies': 'Cookies',
   };
-  const currentPage = pageTitles[pathname] ?? 'Menu';
   return (
     <div className="items-center">
       <SidebarLayout>
@@ -90,4 +85,6 @@ export default function RootLayout({
       </SidebarLayout>
     </div>
   );
-}
+};
+
+export default RootLayout;

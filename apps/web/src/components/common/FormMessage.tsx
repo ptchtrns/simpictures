@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils/cn';
 
-export default function FormMessage({
+const FormMessage = ({
   children,
   className,
   type = 'error',
@@ -10,7 +10,7 @@ export default function FormMessage({
   className?: string;
   type?: 'error' | 'success';
   id?: string;
-}) {
+}) => {
   const color = type == 'error' ? 'text-sp-red-400' : 'text-sp-green-400';
   return (
     <p
@@ -22,4 +22,6 @@ export default function FormMessage({
       {children}
     </p>
   );
-}
+};
+
+export default FormMessage;

@@ -18,7 +18,7 @@ import { usePathname } from 'next/navigation';
 import { ReactNode, useState } from 'react';
 import HelpModal from './HelpModal';
 
-export default function SettingsLayout({ children }: { children: ReactNode }) {
+const SettingsLayout = ({ children }: { children: ReactNode }) => {
   const [modal, setModal] = useState(false);
   const pathname = usePathname();
   const pageTitles: Record<string, string> = {
@@ -26,7 +26,6 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
     '/settings/notifications': 'Notifications & Newsletter',
     '/settings/account': 'Account',
   };
-  const currentPage = pageTitles[pathname] ?? 'Menu';
   return (
     <>
       <SidebarLayout>
@@ -66,4 +65,6 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
       <HelpModal open={modal} setOpen={setModal} />
     </>
   );
-}
+};
+
+export default SettingsLayout;
