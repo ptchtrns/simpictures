@@ -143,6 +143,10 @@
   color-scheme: light only;
 }
 
+[id] {
+  scroll-margin-top: 80px;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: light only;
