@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/services/auth/getSessionUser';
+import type { SessionUserRow } from '@/db/queries/sessions';
 import { ReactNode, Suspense } from 'react';
 import AuthWrapper from './AuthWrapper';
 import NotificationWrapper from '../feature/notifications/NotificationWrapper';
@@ -6,7 +6,6 @@ import ModalWrapper from './ModalWrapper';
 import GlobalLoadingWrapper from './GlobalLoadingWrapper';
 import { PictureListProvider } from '../feature/picture/PictureListProvider';
 import SkipToContent from './SkipToContent';
-import HeaderSkeleton from './HeaderSkeleton';
 import TopLoadingBar from './TopLoadingBar';
 import Header from './Header';
 import MobileNavigation from './MobileNavigation';
@@ -15,17 +14,17 @@ import UnverifiedMessage from './UnverifiedMessage';
 import Footer from './Footer';
 import CookieMessage from '../feature/cookie/CookieMessage';
 
-export const AppShell = async ({
+export const AppShell = ({
   children,
   pictureModal,
+  userPromise,
 }: {
   children: ReactNode;
   pictureModal: ReactNode;
+  userPromise: Promise<SessionUserRow | null>;
 }) => {
-  const user = await getSessionUser();
-
   return (
-    <AuthWrapper initialUser={user}>
+    <AuthWrapper userPromise={userPromise}>
       <NotificationWrapper>
         <ModalWrapper>
           <GlobalLoadingWrapper>
@@ -34,12 +33,12 @@ export const AppShell = async ({
                 className={`bg-sp-gray-100 dark:bg-sp-gray-900 text-sp-gray-700 dark:text-sp-gray-200 relative`}
               >
                 <SkipToContent />
-                <Suspense fallback={<HeaderSkeleton />}>
-                  <TopLoadingBar />
+                <TopLoadingBar />
+                <Suspense fallback={null}>
                   <Header />
-                  <MobileNavigation />
-                  <ChangelogModal />
                 </Suspense>
+                <MobileNavigation />
+                <ChangelogModal />
                 <main
                   id="main-content"
                   tabIndex={-1}

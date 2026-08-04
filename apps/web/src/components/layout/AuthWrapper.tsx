@@ -6,6 +6,7 @@ import {
   Dispatch,
   ReactNode,
   SetStateAction,
+  useEffect,
   useState,
 } from 'react';
 
@@ -13,20 +14,30 @@ export const AuthContext = createContext<{
   user: SessionUserRow | null | undefined;
   setUser: Dispatch<SetStateAction<SessionUserRow | null | undefined>>;
 }>({
-  user: null,
+  user: undefined,
   setUser: () => {},
 });
 
 const AuthWrapper = ({
   children,
-  initialUser,
+  userPromise,
 }: {
   children: ReactNode;
-  initialUser: SessionUserRow | null;
+  userPromise: Promise<SessionUserRow | null>;
 }) => {
   const [user, setUser] = useState<SessionUserRow | null | undefined>(
-    initialUser,
+    undefined,
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    userPromise.then((resolvedUser) => {
+      if (!cancelled) setUser(resolvedUser);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userPromise]);
 
   return (
     <AuthContext.Provider value={{ user, setUser }}>

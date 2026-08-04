@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import '../globals.css';
-import { ReactNode, Suspense } from 'react';
+import { ReactNode } from 'react';
 import { mulish } from '../fonts';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
@@ -9,9 +9,9 @@ import { config } from '@fortawesome/fontawesome-svg-core';
 config.autoAddCss = false;
 
 import ThemeWrapper from '../../components/layout/ThemeWrapper';
-import HeaderSkeleton from '@/components/layout/HeaderSkeleton';
 import QueryClientWrapper from '@/components/layout/QueryClientWrapper';
 import { AppShell } from '@/components/layout/AppShell';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 
 export const metadata: Metadata = {
   title: {
@@ -33,6 +33,8 @@ export default function RootLayout({
   children: ReactNode;
   pictureModal: ReactNode;
 }) {
+  const userPromise = getSessionUser();
+
   return (
     <html lang="en" className={`${mulish.variable}`} suppressHydrationWarning>
       <head>
@@ -55,9 +57,9 @@ export default function RootLayout({
       <body>
         <ThemeWrapper>
           <QueryClientWrapper>
-            <Suspense fallback={<HeaderSkeleton />}>
-              <AppShell pictureModal={pictureModal}>{children}</AppShell>
-            </Suspense>
+            <AppShell pictureModal={pictureModal} userPromise={userPromise}>
+              {children}
+            </AppShell>
           </QueryClientWrapper>
         </ThemeWrapper>
       </body>
