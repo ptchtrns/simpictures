@@ -29,6 +29,7 @@ export const configSchema = z.object({
   NEXT_PUBLIC_BLUESKY_URL: z.string().min(1),
   NEXT_PUBLIC_YOUTUBE_URL: z.string().min(1),
   NEXT_PUBLIC_TRELLO_ROADMAP_URL: z.string().min(1),
+  NEXT_PUBLIC_FEEDBACK_FORM_URL: z.string().min(1),
 });
 
 export type Config = z.infer<typeof configSchema>;

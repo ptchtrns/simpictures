@@ -59,6 +59,14 @@ export default function Footer() {
             >
               Roadmap
             </Link>
+            <Link
+              href={process.env.NEXT_PUBLIC_FEEDBACK_FORM_URL ?? ''}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-0.75 hover:text-sp-blue-400"
+            >
+              Feedback
+            </Link>
           </div>
         </div>
         <div className="flex flex-col flex-1 text-right items-end text-md md:text-lg">

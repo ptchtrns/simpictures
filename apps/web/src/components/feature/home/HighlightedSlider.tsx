@@ -237,10 +237,7 @@ export const HighlightedSlider = ({ data }: { data: PictureRow[] }) => {
                             className="text-md line-clamp-1 [&>p]:inline *:inline"
                           />
                         ) : (
-                          <div
-                            className="whitespace-nowrap overflow-hidden text-ellipsis text-md"
-                            style={{ display: 'inline-flex', width: '100%' }}
-                          >
+                          <div className="text-md line-clamp-1 w-full">
                             {(() => {
                               if (!hasTitleData(fullHighlightedPicture))
                                 return 'No Title Available';

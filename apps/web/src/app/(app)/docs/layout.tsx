@@ -6,6 +6,7 @@ import SidebarLayout from '@/components/feature/sidebar/SidebarLayout';
 import {
   faBook,
   faCloud,
+  faCommentDots,
   faCookie,
   faFileLines,
   faQuestion,
@@ -44,6 +45,12 @@ export default function RootLayout({
             icon={faTrello}
             href={process.env.NEXT_PUBLIC_TRELLO_ROADMAP_URL ?? ''}
             text="Roadmap"
+            isExternal={true}
+          />
+          <SidebarLink
+            icon={faCommentDots}
+            href={process.env.NEXT_PUBLIC_FEEDBACK_FORM_URL ?? ''}
+            text="Feedback"
             isExternal={true}
           />
           <SidebarLink
