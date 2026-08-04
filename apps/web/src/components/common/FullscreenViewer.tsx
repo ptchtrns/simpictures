@@ -63,15 +63,18 @@ const FullscreenViewer = ({
   children: ReactNode;
 }) => {
   const { incrementModals, decrementModals } = useContext(ModalContext);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
   const [initialScale, setInitialScale] = useState(0.8);
 
   const [isDragging, setIsDragging] = useState(false);
   const dragStart = useRef({ x: 0, y: 0 });
   const isMouseDown = useRef(false);
+  const didDrag = useRef(false);
 
   const handleMouseDown = (e: MouseEvent<HTMLDivElement>) => {
     isMouseDown.current = true;
+    didDrag.current = false;
     dragStart.current = { x: e.clientX, y: e.clientY };
   };
 
@@ -81,12 +84,25 @@ const FullscreenViewer = ({
     const dy = Math.abs(e.clientY - dragStart.current.y);
     if (dx > 5 || dy > 5) {
       setIsDragging(true);
+      didDrag.current = true;
     }
   };
 
   const handleMouseUp = () => {
     isMouseDown.current = false;
     setIsDragging(false);
+  };
+
+  const handleBackdropClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (didDrag.current) return;
+    const rect = imageRef.current?.getBoundingClientRect();
+    const clickedInsideImage =
+      rect &&
+      e.clientX >= rect.left &&
+      e.clientX <= rect.right &&
+      e.clientY >= rect.top &&
+      e.clientY <= rect.bottom;
+    if (!clickedInsideImage) setFullscreen(false);
   };
 
   useEffect(() => {
@@ -118,11 +134,19 @@ const FullscreenViewer = ({
   }, [fullscreen, incrementModals, decrementModals]);
 
   useEffect(() => {
-    const escTrigger = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setFullscreen(false);
+    const dialog = dialogRef.current;
+    if (fullscreen) dialog?.showModal();
+    else dialog?.close();
+  }, [fullscreen]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setFullscreen(false);
     };
-    window.addEventListener('keydown', escTrigger);
-    return () => window.removeEventListener('keydown', escTrigger);
+    dialog?.addEventListener('cancel', handler);
+    return () => dialog?.removeEventListener('cancel', handler);
   }, [setFullscreen]);
 
   useEffect(() => {
@@ -131,7 +155,11 @@ const FullscreenViewer = ({
   }, [fullscreen]);
 
   return (
-    <>
+    <dialog
+      ref={dialogRef}
+      aria-label="Fullscreen image viewer"
+      className="w-screen h-screen max-w-none max-h-none m-0 p-0 border-0 bg-transparent overflow-hidden"
+    >
       {fullscreen && (
         <TransformWrapper minScale={initialScale} initialScale={initialScale}>
           <div className="simpictures-modal fixed top-4 right-4 flex items-center gap-2 z-30">
@@ -143,6 +171,7 @@ const FullscreenViewer = ({
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
+            onClick={handleBackdropClick}
           >
             <TransformComponent>
               <div
@@ -155,7 +184,7 @@ const FullscreenViewer = ({
           </div>
         </TransformWrapper>
       )}
-    </>
+    </dialog>
   );
 };
 
