@@ -17,7 +17,11 @@ import { useSwipeable } from 'react-swipeable';
 import BlockElement from '@/components/common/BlockElement';
 import SkeletonElement from '@/components/common/SkeletonElement';
 import { usePictureList } from '../picture/PictureListProvider';
-import { getPictureTitle } from '@simpictures/shared';
+import {
+  getPictureTitle,
+  getPictureTitleTemplate,
+  hasTitleData,
+} from '@simpictures/shared';
 
 export const HighlightedSlider = ({ data }: { data: PictureRow[] }) => {
   const [highlightedIndex, setHighlightedIndex] = useState(0);
@@ -233,30 +237,52 @@ export const HighlightedSlider = ({ data }: { data: PictureRow[] }) => {
                             className="text-md line-clamp-1 [&>p]:inline *:inline"
                           />
                         ) : (
-                          <span className="text-md block line-clamp-1">
-                            {getPictureTitle({
-                              category: fullHighlightedPicture.category,
-                              subcategory: fullHighlightedPicture.subcategory,
-                              aircraftName: fullHighlightedPicture.aircraftName,
-                              locationAirportIcao:
-                                fullHighlightedPicture.locationAirportIcao,
-                              locationString:
-                                fullHighlightedPicture.locationString,
-                            })}
-                            {fullHighlightedPicture.locationAirportIcao ? (
-                              <>
-                                &nbsp;
-                                <span>
-                                  {fullHighlightedPicture.locationAirportIcao}
-                                </span>
-                              </>
-                            ) : (
-                              <span>
-                                &nbsp;
-                                {fullHighlightedPicture.locationString}
-                              </span>
-                            )}
-                          </span>
+                          <div
+                            className="whitespace-nowrap overflow-hidden text-ellipsis text-md"
+                            style={{ display: 'inline-flex', width: '100%' }}
+                          >
+                            {(() => {
+                              if (!hasTitleData(fullHighlightedPicture))
+                                return 'No Title Available';
+                              const template = getPictureTitleTemplate(
+                                fullHighlightedPicture,
+                              );
+                              const location =
+                                fullHighlightedPicture.locationAirportIcao ||
+                                fullHighlightedPicture.locationString;
+                              // Split into segments (rather than using the plain
+                              // getPictureTitle() string) since aircraft, location,
+                              // flight sim are expected to become individual links.
+                              const segments = template
+                                .split(/(\{aircraft\}|\{location\})/)
+                                .map((segment, i) => {
+                                  if (segment === '{aircraft}') {
+                                    return fullHighlightedPicture.aircraftName ? (
+                                      <span key={i}>
+                                        {fullHighlightedPicture.aircraftName}
+                                      </span>
+                                    ) : null;
+                                  }
+                                  if (segment === '{location}') {
+                                    return location ? (
+                                      <span key={i}>{location}</span>
+                                    ) : null;
+                                  }
+                                  return <span key={i}>{segment}</span>;
+                                });
+                              return (
+                                <>
+                                  {segments}
+                                  {fullHighlightedPicture.flightsimName && (
+                                    <>
+                                      {' '}
+                                      - {fullHighlightedPicture.flightsimName}
+                                    </>
+                                  )}
+                                </>
+                              );
+                            })()}
+                          </div>
                         )}
                         <Link
                           href={`/member/${fullHighlightedPicture.userUsername}`}
