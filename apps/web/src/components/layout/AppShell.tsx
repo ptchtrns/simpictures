@@ -37,7 +37,9 @@ export const AppShell = ({
                 <Suspense fallback={null}>
                   <Header />
                 </Suspense>
-                <MobileNavigation />
+                <Suspense fallback={null}>
+                  <MobileNavigation />
+                </Suspense>
                 <ChangelogModal />
                 <main
                   id="main-content"
