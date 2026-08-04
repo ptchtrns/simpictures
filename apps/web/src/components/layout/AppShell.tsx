@@ -8,7 +8,9 @@ import { PictureListProvider } from '../feature/picture/PictureListProvider';
 import SkipToContent from './SkipToContent';
 import TopLoadingBar from './TopLoadingBar';
 import Header from './Header';
+import HeaderSkeleton from './HeaderSkeleton';
 import MobileNavigation from './MobileNavigation';
+import MobileNavigationSkeleton from './MobileNavigationSkeleton';
 import ChangelogModal from '../feature/changelog/ChangelogModal';
 import UnverifiedMessage from './UnverifiedMessage';
 import Footer from './Footer';
@@ -34,10 +36,10 @@ export const AppShell = ({
               >
                 <SkipToContent />
                 <TopLoadingBar />
-                <Suspense fallback={null}>
+                <Suspense fallback={<HeaderSkeleton />}>
                   <Header />
                 </Suspense>
-                <Suspense fallback={null}>
+                <Suspense fallback={<MobileNavigationSkeleton />}>
                   <MobileNavigation />
                 </Suspense>
                 <ChangelogModal />

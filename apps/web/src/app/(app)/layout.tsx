@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
 import '../globals.css';
 import { ReactNode } from 'react';
 import { mulish } from '../fonts';
@@ -38,8 +37,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${mulish.variable}`} suppressHydrationWarning>
       <head>
-        <Script id="set-theme" strategy="beforeInteractive">
-          {`
+        <script
+          id="set-theme"
+          dangerouslySetInnerHTML={{
+            __html: `
             (() => {
               try {
                 const theme = localStorage.getItem("theme");
@@ -51,8 +52,9 @@ export default function RootLayout({
                 }
               } catch(_) {}
             })();
-          `}
-        </Script>
+          `,
+          }}
+        />
       </head>
       <body>
         <ThemeWrapper>
