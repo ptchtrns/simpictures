@@ -4,8 +4,12 @@ import { ChangeEvent, ReactNode, Ref } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { faAngleDown } from '@fortawesome/free-solid-svg-icons'; // for select input
+import {
+  faAngleDown,
+  faCircleQuestion,
+} from '@fortawesome/free-solid-svg-icons'; // for select input
 import FormMessage from './FormMessage';
+import Tooltip from './Tooltip';
 import { cn } from '@/lib/utils/cn';
 
 export default function Select({
@@ -15,6 +19,7 @@ export default function Select({
   onChange,
   className,
   label,
+  hint,
   required = false,
   id,
   defaultValue,
@@ -27,6 +32,7 @@ export default function Select({
   onChange?: (e: ChangeEvent<HTMLSelectElement>) => void;
   className?: string;
   label?: string;
+  hint?: string;
   required?: boolean;
   id?: string;
   defaultValue?: string;
@@ -47,6 +53,20 @@ export default function Select({
               &nbsp;
               <span className="dark:text-sp-red-400 text-sp-red-400">*</span>
             </>
+          )}
+          {hint && (
+            <Tooltip content={hint}>
+              <FontAwesomeIcon
+                icon={faCircleQuestion}
+                className="ml-1.5 cursor-help"
+                tabIndex={0}
+                aria-label={hint}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              />
+            </Tooltip>
           )}
         </label>
       )}

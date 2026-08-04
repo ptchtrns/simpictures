@@ -5,7 +5,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import ReactSelect from 'react-select';
 import FormMessage from './FormMessage';
-import { faXmark, IconDefinition } from '@fortawesome/free-solid-svg-icons';
+import Tooltip from './Tooltip';
+import {
+  faCircleQuestion,
+  faXmark,
+  IconDefinition,
+} from '@fortawesome/free-solid-svg-icons';
 import createReactSelectClassNames from './ThemedReactSelectClassNames';
 
 interface OptionType {
@@ -24,6 +29,7 @@ export default function ThemedReactSelect({
   message,
   value,
   label,
+  hint,
   required,
   className,
   isClearable = false,
@@ -38,6 +44,7 @@ export default function ThemedReactSelect({
   message?: string;
   value?: OptionType[] | OptionType | null;
   label?: string;
+  hint?: string;
   required?: boolean;
   className?: string;
   isClearable?: boolean;
@@ -58,6 +65,20 @@ export default function ThemedReactSelect({
               &nbsp;
               <span className="dark:text-sp-red-400 text-sp-red-400">*</span>
             </>
+          )}
+          {hint && (
+            <Tooltip content={hint}>
+              <FontAwesomeIcon
+                icon={faCircleQuestion}
+                className="ml-1.5 cursor-help"
+                tabIndex={0}
+                aria-label={hint}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              />
+            </Tooltip>
           )}
         </label>
       )}

@@ -1,4 +1,7 @@
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCircleQuestion } from '@fortawesome/free-solid-svg-icons';
 import FormMessage from './FormMessage';
+import Tooltip from './Tooltip';
 
 export default function Radio({
   id,
@@ -11,6 +14,7 @@ export default function Radio({
   message,
   required,
   disabled,
+  hint,
 }: {
   id?: string;
   name: string;
@@ -22,6 +26,7 @@ export default function Radio({
   message?: string;
   required?: boolean;
   disabled?: boolean;
+  hint?: string;
 }) {
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     onChange(event.target.checked);
@@ -57,6 +62,20 @@ export default function Radio({
           )}
         </span>
         <span>{text}</span>
+        {hint && (
+          <Tooltip content={hint}>
+            <FontAwesomeIcon
+              icon={faCircleQuestion}
+              className="ml-1.5 cursor-help"
+              tabIndex={0}
+              aria-label={hint}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+            />
+          </Tooltip>
+        )}
       </label>
       <FormMessage id={message && id ? `${id}-error` : undefined}>
         {message}

@@ -4,7 +4,9 @@ import { ChangeEvent, Ref } from 'react';
 
 import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCircleQuestion } from '@fortawesome/free-solid-svg-icons';
 import FormMessage from './FormMessage';
+import Tooltip from './Tooltip';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { cn } from '@/lib/utils/cn';
 
@@ -22,6 +24,7 @@ export default function Textarea({
   autoComplete,
   message,
   label,
+  hint,
   required,
   withCount = false,
   ref,
@@ -39,6 +42,7 @@ export default function Textarea({
   autoComplete?: string;
   message?: string;
   label?: string;
+  hint?: string;
   required?: boolean;
   withCount?: boolean;
   ref?: Ref<HTMLTextAreaElement>;
@@ -61,6 +65,20 @@ export default function Textarea({
               &nbsp;
               <span className="dark:text-sp-red-400 text-sp-red-400">*</span>
             </>
+          )}
+          {hint && (
+            <Tooltip content={hint}>
+              <FontAwesomeIcon
+                icon={faCircleQuestion}
+                className="ml-1.5 cursor-help"
+                tabIndex={0}
+                aria-label={hint}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              />
+            </Tooltip>
           )}
         </label>
       )}

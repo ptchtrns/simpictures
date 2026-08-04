@@ -421,6 +421,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                       onChange={(option) => field.onChange(option)}
                       placeholder="Aircraft"
                       message={errors?.category?.message}
+                      hint="Choose the category that best fits your picture. Note that some categories have stricter requirements than others."
                     />
                   )}
                 />
@@ -450,6 +451,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                       onChange={(option) => field.onChange(option)}
                       placeholder="Cruising above"
                       message={errors?.subcategory?.message}
+                      hint="Options depend on selected category"
                     />
                   )}
                 />
@@ -514,6 +516,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                           value={field.value}
                           onChange={(option) => field.onChange(option)}
                           message={errors?.locationAirport?.message}
+                          hint="Where picture taken"
                         />
                       )}
                     />
@@ -544,6 +547,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                       required={!!locationRequired && locationType == 'custom'}
                       maxLength={100}
                       message={errors?.customLocation?.message}
+                      hint="Where picture taken"
                     />
                   </div>
                 </Activity>
@@ -629,6 +633,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                         }}
                         maxLength={10}
                         message={errors?.aircraftReg?.message}
+                        hint="Registration or tail number of aircraft, e.g. OH-LZG"
                       />
                     )}
                   />
@@ -651,6 +656,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     message={errors?.addons?.message}
                     value={field.value}
                     onChange={(options) => field.onChange(options)}
+                    hint="Only list addons that are visible in or affect the screenshot. Aircraft addons should be specified separately in the Aircraft field above."
                     onCreateOption={(selected: string) => {
                       const currentValue = Array.isArray(field.value)
                         ? field.value
@@ -774,6 +780,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                                   .padStart(4, '0'),
                           );
                         }}
+                        hint="Flight time, measured from gate to gate"
                       />
                     )}
                   />
@@ -799,6 +806,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                         }}
                         maxLength={8}
                         message={errors?.flightNumber?.message}
+                        hint="Commercial flight number, e.g. AY545"
                       />
                     )}
                   />
@@ -824,6 +832,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                         id="callsign"
                         maxLength={10}
                         message={errors?.callsign?.message}
+                        hint="ATC callsign, e.g. FIN1ZR"
                       />
                     )}
                   />
@@ -849,6 +858,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                 })}
                 message={errors?.license?.message}
                 required
+                hint="Controls how others may use your picture after publish"
               >
                 <option disabled value="">
                   Select a license

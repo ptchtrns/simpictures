@@ -3,9 +3,10 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import AsyncCreatableSelect from 'react-select/async-creatable';
 import FormMessage from './FormMessage';
+import Tooltip from './Tooltip';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import createReactSelectClassNames from './ThemedReactSelectClassNames';
-import { faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faCircleQuestion, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useRef } from 'react';
 
 interface OptionType {
@@ -27,6 +28,7 @@ export default function ThemedReactAsyncCreatableSelect({
   value,
   onCreateOption,
   label,
+  hint,
   required,
   className,
   isClearable = false,
@@ -44,6 +46,7 @@ export default function ThemedReactAsyncCreatableSelect({
   value?: OptionType[] | OptionType | null;
   onCreateOption?: ((inputValue: string) => void) | undefined;
   label?: string;
+  hint?: string;
   required?: boolean;
   className?: string;
   isClearable?: boolean;
@@ -64,6 +67,20 @@ export default function ThemedReactAsyncCreatableSelect({
               &nbsp;
               <span className="dark:text-sp-red-400 text-sp-red-400">*</span>
             </>
+          )}
+          {hint && (
+            <Tooltip content={hint}>
+              <FontAwesomeIcon
+                icon={faCircleQuestion}
+                className="ml-1.5 cursor-help"
+                tabIndex={0}
+                aria-label={hint}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              />
+            </Tooltip>
           )}
         </label>
       )}

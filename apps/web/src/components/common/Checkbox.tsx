@@ -1,7 +1,10 @@
 'use client';
 
 import { ReactNode, Ref, useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCircleQuestion } from '@fortawesome/free-solid-svg-icons';
 import FormMessage from './FormMessage';
+import Tooltip from './Tooltip';
 import { cn } from '@/lib/utils/cn';
 
 export default function StyledCheckbox({
@@ -14,6 +17,7 @@ export default function StyledCheckbox({
   className,
   required = false,
   disabled,
+  hint,
   ref,
 }: {
   children: ReactNode;
@@ -25,6 +29,7 @@ export default function StyledCheckbox({
   className?: string;
   required?: boolean;
   disabled?: boolean;
+  hint?: string;
   ref?: Ref<HTMLInputElement>;
 }) {
   const [isChecked, setIsChecked] = useState<boolean>(checked);
@@ -84,6 +89,20 @@ export default function StyledCheckbox({
               &nbsp;
               <span className="text-sp-red-400 dark:text-sp-red-400">*</span>
             </>
+          )}
+          {hint && (
+            <Tooltip content={hint}>
+              <FontAwesomeIcon
+                icon={faCircleQuestion}
+                className="ml-1.5 cursor-help"
+                tabIndex={0}
+                aria-label={hint}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              />
+            </Tooltip>
           )}
         </span>
       </label>
