@@ -71,6 +71,19 @@ export const CustomMDXComponents: MDXComponents = {
     </ThemedLink>
   ),
   img: (props: ImageProps) => <MDXImage {...props} />,
+  table: ({ children }) => (
+    <div className="mb-4 mt-2 overflow-x-auto">
+      <table className="w-full border-collapse text-left">{children}</table>
+    </div>
+  ),
+  thead: ({ children }) => (
+    <thead className="border-b-2 border-sp-gray-300">{children}</thead>
+  ),
+  tr: ({ children }) => (
+    <tr className="border-b border-sp-gray-300">{children}</tr>
+  ),
+  th: ({ children }) => <th className="px-3 py-2 font-semibold">{children}</th>,
+  td: ({ children }) => <td className="px-3 py-2 align-top">{children}</td>,
 };
 
 export const CustomMDComponents: Components = {

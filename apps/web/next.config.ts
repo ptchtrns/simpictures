@@ -102,6 +102,7 @@ const withMDX = createMDX({
   // Add markdown plugins here, as desired
   // components: useMDXComponents(),
   options: {
+    remarkPlugins: ['remark-gfm'],
     rehypePlugins: ['rehype-slug'],
   },
 });
