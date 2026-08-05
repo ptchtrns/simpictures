@@ -363,6 +363,10 @@ export const sessions = pgTable.withRLS(
       .onUpdate('restrict')
       .onDelete('cascade'),
     unique('sessions_public_uuid_key').on(table.publicUuid),
+    // Looked up on every authenticated request.
+    unique('sessions_uuid_key').on(table.uuid),
+    // Scanned by the hourly cleanup of idle sessions.
+    index('sessions_last_active_idx').on(table.lastActive),
   ],
 );
 
@@ -1184,6 +1188,20 @@ export const securityEvents = pgTable.withRLS(
     })
       .onUpdate('cascade')
       .onDelete('cascade'),
+    /*
+     * The rate limiter counts recent failures bucketed by ip, identifier or
+     * user, so each bucket is indexed together with the time window it is
+     * always filtered on.
+     */
+    index('security_events_ip_created_at_idx').on(table.ip, table.createdAt),
+    index('security_events_identifier_hash_created_at_idx').on(
+      table.identifierHash,
+      table.createdAt,
+    ),
+    index('security_events_user_id_created_at_idx').on(
+      table.userId,
+      table.createdAt,
+    ),
   ],
 );
 

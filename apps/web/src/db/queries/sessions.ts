@@ -89,7 +89,7 @@ export async function selectSessionWithUser(uuid: string) {
     })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))
-    .where(eq(sessions.uuid, uuid))
+    .where(and(eq(sessions.uuid, uuid), sql`${sessions.until} > NOW()`))
     .limit(1);
   return result[0] ?? null;
 }

@@ -19,6 +19,7 @@ export async function POST(req: NextRequest) {
     const blocked = await hasTooManyAttempts({
       ip,
       identifier: typeof key === 'string' ? key : undefined,
+      types: ['gdpr_download'],
       limit: 10,
       hours: 2,
     });

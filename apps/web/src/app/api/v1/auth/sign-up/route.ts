@@ -63,6 +63,7 @@ export async function POST(request: NextRequest) {
     const tooManyAttempts = await hasTooManyAttempts({
       ip,
       identifier: username,
+      types: ['sign_up'],
       limit: 10,
       hours: 2,
     });

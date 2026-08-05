@@ -4,20 +4,24 @@ import {
   insertSecurityEvent,
   selectSecurityEventCountExceeds,
 } from '@/db/queries/security';
+import { UNKNOWN_IP } from '@/lib/utils/requestInfo';
+
+export type SecurityEventType =
+  | 'sign_in'
+  | 'sign_up'
+  | 'password_reset_request'
+  | 'password_reset'
+  | 'set_password'
+  | 'nsfw_detected'
+  | 'sign_out'
+  | 'send_reset_link'
+  | 'sign_out_all'
+  | 'newsletter_preference_update'
+  | 'gdpr_export_trigger'
+  | 'gdpr_download';
 
 type SecurityEventInput = {
-  type:
-    | 'sign_in'
-    | 'sign_up'
-    | 'password_reset_request'
-    | 'set_password'
-    | 'nsfw_detected'
-    | 'sign_out'
-    | 'send_reset_link'
-    | 'sign_out_all'
-    | 'newsletter_preference_update'
-    | 'gdpr_export_trigger'
-    | 'gdpr_download';
+  type: SecurityEventType;
   successful: boolean;
   ip: string;
   location: string;
@@ -71,12 +75,15 @@ export const hasTooManyAttempts = async ({
   userId,
   ip,
   identifier,
+  types,
   limit = 10,
   hours = 2,
 }: {
   userId?: number;
   ip?: string;
   identifier?: string;
+  /** The flows whose failures count towards this limit. */
+  types: SecurityEventType[];
   limit?: number;
   hours?: number;
 }): Promise<boolean> => {
@@ -86,10 +93,15 @@ export const hasTooManyAttempts = async ({
     );
   }
 
+  const bucketIp = ip === UNKNOWN_IP ? undefined : ip;
+
+  if (!userId && !bucketIp && !identifier) return false;
+
   return selectSecurityEventCountExceeds({
     userId,
-    ip,
+    ip: bucketIp,
     identifier,
+    types,
     limit,
     hours,
   });

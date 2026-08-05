@@ -152,12 +152,24 @@ function selectPictureRows({
     .from(pictureScreenings)
     .as('screenings_sq');
 
-  // Rejected pictures are visible to moderators and to their author only.
+  const ownPicture = userId != null ? eq(pictures.userId, userId) : undefined;
+
   const visibilityClause = !isModerator
     ? or(
-        userId != null ? eq(pictures.userId, userId) : undefined,
-        sql`${pictures.status} IS DISTINCT FROM 'rejected'`,
+        ownPicture,
+        eq(pictures.isPublished, true),
+        inArray(pictures.status, ['queued', 'escalated']),
       )
+    : undefined;
+
+  /*
+   * Preview uuids are unguessable and handed out deliberately — they are the
+   * author's share link for work that is not published yet — so they act as a
+   * capability and reach the earlier states the id lookup above refuses. A
+   * rejected picture is still staff and author only.
+   */
+  const previewVisibilityClause = !isModerator
+    ? or(ownPicture, sql`${pictures.status} IS DISTINCT FROM 'rejected'`)
     : undefined;
 
   const canSeeHidden = userId && (filter?.userId === userId || isModerator);
@@ -401,14 +413,16 @@ function selectPictureRows({
       .where(
         page
           ? inArray(pictures.id, page)
-          : and(
-              or(
-                ids.length > 0 ? inArray(pictures.id, ids) : sql`false`,
-                uuids.length > 0
-                  ? inArray(pictures.previewUuid, uuids)
-                  : sql`false`,
-              ),
-              visibilityClause,
+          : or(
+              ids.length > 0
+                ? and(inArray(pictures.id, ids), visibilityClause)
+                : sql`false`,
+              uuids.length > 0
+                ? and(
+                    inArray(pictures.previewUuid, uuids),
+                    previewVisibilityClause,
+                  )
+                : sql`false`,
             ),
       )
       .groupBy(
@@ -718,20 +732,6 @@ export async function selectSubmissionQueueCounts() {
     rejected: rejected?.count ?? 0,
     escalated: escalated?.count ?? 0,
   };
-}
-
-export async function selectPictureByPreviewUuid(uuid: string) {
-  const result = await db
-    .select({
-      id: pictures.id,
-      status: pictures.status,
-      isPublished: pictures.isPublished,
-      userId: pictures.userId,
-    })
-    .from(pictures)
-    .where(eq(pictures.previewUuid, uuid))
-    .limit(1);
-  return result[0] ?? null;
 }
 
 export async function selectPictureById(id: number) {

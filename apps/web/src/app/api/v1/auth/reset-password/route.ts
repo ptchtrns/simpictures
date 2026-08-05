@@ -19,6 +19,7 @@ export async function POST(request: NextRequest) {
     const blockedPreUser = await hasTooManyAttempts({
       ip,
       identifier: email,
+      types: ['password_reset'],
       limit: 10,
       hours: 2,
     });
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
     if (blockedPreUser) {
       const supportUuid = await addEvent(
         {
-          type: 'sign_in',
+          type: 'password_reset',
           successful: false,
           ip,
           location,
@@ -38,7 +39,7 @@ export async function POST(request: NextRequest) {
       );
       return NextResponse.json(
         {
-          message: `Too many login attempts. ${supportUuid}`,
+          message: `Too many attempts. ${supportUuid}`,
         } satisfies ApiResponse,
         { status: 429 },
       );
@@ -63,14 +64,28 @@ export async function POST(request: NextRequest) {
 
     const [error] = await resetPassword(email, resetKey, newPassword);
 
+    /* Failures here are what the rate limit above counts. */
+    const failEvent = (resultCode: 'user_not_found' | 'expired') =>
+      addEvent({
+        type: 'password_reset',
+        successful: false,
+        ip,
+        location,
+        platform,
+        identifier: email,
+        resultCode,
+      });
+
     if (error) {
       switch (error.reason) {
         case 'UserNotFound':
+          await failEvent('user_not_found');
           return NextResponse.json(
             { message: 'E-mail and key incorrect' } satisfies ApiResponse,
             { status: 400 },
           );
         case 'KeyExpired':
+          await failEvent('expired');
           return NextResponse.json(
             {
               message:
@@ -95,6 +110,16 @@ export async function POST(request: NextRequest) {
           );
       }
     }
+
+    await addEvent({
+      type: 'password_reset',
+      successful: true,
+      ip,
+      location,
+      platform,
+      identifier: email,
+      resultCode: 'password_set',
+    });
 
     return NextResponse.json({} satisfies ApiResponse);
   } catch {

@@ -2,7 +2,7 @@ import 'server-only';
 
 import { createHash } from 'node:crypto';
 
-import { and, eq, or, SQL, sql } from 'drizzle-orm';
+import { and, eq, inArray, or, SQL, sql } from 'drizzle-orm';
 
 import { db } from '../index';
 import { securityEvents } from '../schema';
@@ -49,12 +49,14 @@ export async function selectSecurityEventCountExceeds({
   userId,
   ip,
   identifier,
+  types,
   limit = 10,
   hours = 2,
 }: {
   userId?: number;
   ip?: string;
   identifier?: string;
+  types: string[];
   limit?: number;
   hours?: number;
 }): Promise<boolean> {
@@ -66,12 +68,16 @@ export async function selectSecurityEventCountExceeds({
       eq(securityEvents.identifierHash, getIdentifierHash(identifier)),
     );
 
+  if (orConditions.length === 0 || types.length === 0) return false;
+
   const result = await db
     .select({ attempts: sql<number>`COUNT(*)` })
     .from(securityEvents)
     .where(
       and(
         or(...orConditions),
+        inArray(securityEvents.type, types),
+        eq(securityEvents.successful, false),
         sql`${securityEvents.createdAt} >= NOW() - (${hours} * INTERVAL '1 hour')`,
       ),
     );

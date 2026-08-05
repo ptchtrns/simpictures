@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
     const blockedPreUser = await hasTooManyAttempts({
       ip,
       identifier: username,
+      types: ['sign_in'],
       limit: 10,
       hours: 2,
     });
@@ -129,6 +130,7 @@ export async function POST(request: NextRequest) {
             ip,
             userId: authError.userId,
             identifier: username,
+            types: ['sign_in'],
             limit: 10,
             hours: 2,
           });

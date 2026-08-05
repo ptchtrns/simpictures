@@ -4,8 +4,7 @@ import {
   getRatioInfo,
   RatioString,
 } from '@simpictures/shared';
-import type { PictureRow } from '@/db/queries/pictures';
-import { fetchPictures } from '@/services/pictures/getPictures.service';
+import { fetchPictureById } from '@/services/pictures/getPictures.service';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { notFound } from 'next/navigation';
 import PictureCard from '@/components/feature/picture/PictureCard';
@@ -21,8 +20,11 @@ export async function generateMetadata({
       title: `Picture not found`,
     };
   }
-  const picture: PictureRow = (await fetchPictures({ ids: [idNumber] }))
-    .rows[0];
+  /*
+   * Deliberately anonymous: the head of a public page must not vary by viewer,
+   * and reading the session here would make it dynamic.
+   */
+  const picture = await fetchPictureById(idNumber, null);
   if (!picture || picture.isPublished === false)
     return {
       title: `Picture not found`,
@@ -111,12 +113,10 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
     notFound();
   }
   const user = await getSessionUser();
-  const { rows } = await fetchPictures({ ids: [idNumber], user });
-  if (rows[0] && rows[0].isPublished) {
-    return <PictureCard data={rows[0]} />;
-  } else {
-    notFound();
-  }
+  const picture = await fetchPictureById(idNumber, user);
+  if (!picture || !picture.isPublished) notFound();
+
+  return <PictureCard data={picture} />;
 };
 
 export default Page;

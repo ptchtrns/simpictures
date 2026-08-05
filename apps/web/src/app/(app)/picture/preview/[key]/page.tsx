@@ -7,10 +7,8 @@ import {
 import { notFound, redirect } from 'next/navigation';
 import { validate as isValidUUID } from 'uuid';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { fetchPictures } from '@/services/pictures/getPictures.service';
+import { fetchPictureByPreviewUuid } from '@/services/pictures/getPictures.service';
 import PictureCard from '@/components/feature/picture/PictureCard';
-import { selectPictureByPreviewUuid } from '@/db/queries/pictures';
-import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 
 export async function generateMetadata({
   params,
@@ -22,19 +20,14 @@ export async function generateMetadata({
     return {
       title: `Picture not found`,
     };
-  const picture = await selectPictureByPreviewUuid(key);
-  if (picture && picture.isPublished) redirect('/picture/' + picture.id);
   const user = await getSessionUser();
-  const isStaff = sessionUserIsStaff(user);
-  const isOwner = user?.id === picture?.userId;
-  const isRejected = picture?.status === 'rejected';
-
-  if (!picture || (isRejected && !isStaff && !isOwner)) {
+  const pictureRes = await fetchPictureByPreviewUuid(key, user);
+  if (!pictureRes)
     return {
       title: `Picture not found`,
     };
-  }
-  const pictureRes = (await fetchPictures({ ids: [picture.id], user })).rows[0];
+  if (pictureRes.isPublished) redirect('/picture/' + pictureRes.id);
+
   return {
     title: `Picture by ${pictureRes.userUsername} (Preview)`,
     description: pictureRes.description,
@@ -77,18 +70,12 @@ export async function generateMetadata({
 const Page = async ({ params }: { params: Promise<{ key: string }> }) => {
   const key = (await params).key;
   if (!isValidUUID(key)) return notFound();
-  const picture = await selectPictureByPreviewUuid(key);
-  if (picture && picture.isPublished) redirect('/picture/' + picture.id);
+
   const user = await getSessionUser();
-  const isStaff = sessionUserIsStaff(user);
-  const isOwner = user?.id === picture?.userId;
-  const isRejected = picture?.status === 'rejected';
+  const data = await fetchPictureByPreviewUuid(key, user);
+  if (!data) return notFound();
+  if (data.isPublished) redirect('/picture/' + data.id);
 
-  if (!picture || (isRejected && !isStaff && !isOwner)) {
-    return notFound();
-  }
-
-  const data = (await fetchPictures({ ids: [picture.id], user })).rows[0];
   return <PictureCard data={data} />;
 };
 

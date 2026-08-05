@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { cache } from 'react';
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import { PicturesFilter, selectPictures, SortBy } from '@/db/queries/pictures';
@@ -33,3 +34,28 @@ export async function fetchPictures({
     isModerator: sessionUserIsStaff(user),
   });
 }
+
+/*
+ * A single picture, for the pages that render one.
+ *
+ * Null covers both "no such picture" and "not this caller's to see" — the
+ * visibility rules live in the query, so a picture the caller may not open
+ * simply comes back as no row.
+ *
+ * Both are cached because Next renders generateMetadata and the page in the
+ * same request and each needs the picture; the cache collapses that to one
+ * query per distinct viewer.
+ */
+export const fetchPictureByPreviewUuid = cache(
+  async (key: string, user: SessionUserRow | null) => {
+    const { rows } = await fetchPictures({ uuids: [key], user });
+    return rows[0] ?? null;
+  },
+);
+
+export const fetchPictureById = cache(
+  async (id: number, user: SessionUserRow | null) => {
+    const { rows } = await fetchPictures({ ids: [id], user });
+    return rows[0] ?? null;
+  },
+);
