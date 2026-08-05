@@ -43,8 +43,8 @@ export async function fetchPictures({
  * simply comes back as no row.
  *
  * Both are cached because Next renders generateMetadata and the page in the
- * same request and each needs the picture; the cache collapses that to one
- * query per distinct viewer.
+ * same request and each needs the picture. Pass the same viewer from both and
+ * the pair collapses to a single query.
  */
 export const fetchPictureByPreviewUuid = cache(
   async (key: string, user: SessionUserRow | null) => {

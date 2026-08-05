@@ -20,11 +20,8 @@ export async function generateMetadata({
       title: `Picture not found`,
     };
   }
-  /*
-   * Deliberately anonymous: the head of a public page must not vary by viewer,
-   * and reading the session here would make it dynamic.
-   */
-  const picture = await fetchPictureById(idNumber, null);
+  const user = await getSessionUser();
+  const picture = await fetchPictureById(idNumber, user);
   if (!picture || picture.isPublished === false)
     return {
       title: `Picture not found`,
@@ -104,8 +101,6 @@ export async function generateMetadata({
     },
   };
 }
-
-// Because of Cache Components, dynamic generateViewport had to be removed
 
 const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const idNumber = Number((await params).id);
