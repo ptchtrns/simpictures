@@ -8,7 +8,7 @@ const PictureListSkeleton = () => {
           <div className="w-full bg-white dark:bg-sp-gray-700 rounded-xl overflow-hidden border border-sp-gray-200 dark:border-sp-gray-600">
             <SkeletonElement className="w-full aspect-16/9 rounded-none" />
             <div className="flex items-center gap-2 px-3 p-1">
-              <SkeletonElement className="h-4 w-20 rounded" />
+              <SkeletonElement className="h-4 w-20 rounded-full" />
             </div>
           </div>
         </li>
