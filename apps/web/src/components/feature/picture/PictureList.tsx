@@ -85,7 +85,7 @@ const PictureList = ({
   };
   return (
     <>
-      {listStyle == 'masonry' ? (
+      {listStyle == 'grid' ? (
         <ul
           ref={listRef}
           className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 list-none"

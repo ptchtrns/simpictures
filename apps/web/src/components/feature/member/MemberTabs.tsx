@@ -86,9 +86,9 @@ const MemberTabs = ({ sameUserMode }: { sameUserMode: boolean }) => {
         </Tabs>
         <Toolbar gap={6}>
           <ToolbarButton
-            onClick={() => setListStyle('masonry')}
-            active={listStyle === 'masonry'}
-            aria-label="Masonry view"
+            onClick={() => setListStyle('grid')}
+            active={listStyle === 'grid'}
+            aria-label="Grid view"
           >
             <FontAwesomeIcon
               aria-hidden="true"

@@ -24,7 +24,7 @@ import {
 
 export type { PictureEntry, PictureById };
 
-export type ListStyle = 'list' | 'masonry' | 'highlightVote';
+export type ListStyle = 'list' | 'grid' | 'highlightVote';
 
 type PictureListContextType = {
   pictureById: PictureById;
@@ -96,9 +96,9 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
   const [disableNavigationInModal, setDisableNavigationInModal] =
     useState<boolean>(false);
   const [listStyle, setListStyle] = useState<ListStyle>(() => {
-    if (typeof window === 'undefined') return 'masonry';
+    if (typeof window === 'undefined') return 'grid';
     const stored = window.localStorage.getItem('pictureListStyle');
-    return stored === 'list' || stored === 'masonry' ? stored : 'masonry';
+    return stored === 'list' || stored === 'grid' ? stored : 'grid';
   });
 
   // Persist list-style preference in the local storage.

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last Updated: September 3rd, 2025
+Last Updated: August 8th, 2026
 
 ### Introduction
 
@@ -12,11 +12,15 @@ This Policy is regularly reviewed and updated to reflect changes in practices or
 
 If you have any questions or concerns about this Policy or data practices, please contact Support at [legal@simpictures.com](mailto:legal@simpictures.com).
 
+### Who We Are
+
+SimPictures is operated by Nikolai Zakharov, a private individual based in Finland, who acts as the data controller for the personal data described in this Policy. For anything related to your personal data, you can contact the controller directly at [legal@simpictures.com](mailto:legal@simpictures.com).
+
 ### What Information Is Collected?
 
 SimPictures collects the following types of data from users:
 
-**Account Information**: This includes your username, email address, and password. This information is essential for creating and managing your account.
+**Account Information**: This includes your username, email address, and password. This information is essential for creating and managing your account. Passwords are stored in hashed form, not as plain text.
 
 **Profile Information**: We gather details that you choose to share on your profile, such as:
 
@@ -26,17 +30,16 @@ SimPictures collects the following types of data from users:
 - Detailed bio
 - Home airport
 
-**Pictures**: When you upload images, we collect the images along with all associated metadata (e.g., upload date, location data, etc.).
+**Pictures**: When you upload images, we collect the images along with the details you enter about them (e.g., simulator, aircraft, in-sim location, description) and the upload date. Embedded file metadata (such as EXIF data) is removed during processing, and the original uploaded file is deleted afterwards.
 
 **Usage Data**: We track information related to your interaction with our platform, including:
 
 - Your public IP address
-- Approximate geographic location, which includes country and city
+- Approximate geographic location (country and city), estimated from your IP address; this estimate is not always accurate
 - Browser type and version
 - Likes you leave on pictures and comments
 - Comments you leave on pictures
-
-**Activity Logs**: We maintain logs of your actions on SimPictures for purposes such as improving the service and ensuring user security.
+- Miscellaneous audit log data about actions you take on the Service
 
 **Support Requests**: If you contact us for support, we collect the details of your request and any information you provide in your email.
 
@@ -55,32 +58,46 @@ SimPictures collects and processes your data in the following situations:
 
 SimPictures collects your data to:
 
-- Enable you to create, manage, and update your account information
-- Allow you to publish your pictures and associate metadata with them
-- Save and display your likes, comments, and other interactions
-- Send you email notifications related to your account or activities, unless you have opted out
-- Send you promotional notifications, but only with your explicit consent
-- Allow moderators to monitor user actions and enforce the Terms of Service
-- Prevent spamming and bot activity through security measures (e.g., CAPTCHA)
+- Enable you to create, manage, and update your account information (legal basis: performance of a contract, meaning providing the Service you signed up for, GDPR Art. 6(1)(b))
+- Allow you to publish your pictures and associate metadata with them (legal basis: performance of a contract, Art. 6(1)(b))
+- Save and display your likes, comments, and other interactions (legal basis: performance of a contract, Art. 6(1)(b))
+- Send you email notifications related to your account or activities, unless you have opted out (legal basis: performance of a contract and legitimate interest in keeping you informed about your account, Art. 6(1)(b) and 6(1)(f))
+- Send you promotional notifications, but only with your explicit consent (legal basis: consent, Art. 6(1)(a); you can withdraw it at any time)
+- Allow moderators to monitor user actions and enforce the Terms of Service (legal basis: legitimate interest in keeping the Service safe and lawful, Art. 6(1)(f))
+- Prevent spamming and bot activity through security measures (legal basis: legitimate interest in protecting the Service from abuse, Art. 6(1)(f))
 
-Here are the Privacy Policies of Third-Party services SimPictures uses for operation:
+SimPictures uses the following third-party services for operation. Here is what each service is used for, along with a link to its privacy policy:
 
-- **hCaptcha** [https://www.hcaptcha.com/privacy](https://www.hcaptcha.com/privacy)
-- **ZeptoMail** [https://www.zoho.com/privacy.html](https://www.zoho.com/privacy.html)
-- **Jira Service Management** [https://www.atlassian.com/legal/privacy-policy](https://www.atlassian.com/legal/privacy-policy)
-- **Retool** [https://docs.retool.com/legal/privacy-policy](https://docs.retool.com/legal/privacy-policy)
-- **Amazon Web Services** [https://aws.amazon.com/privacy/](https://aws.amazon.com/privacy/)
-- **Supabase** [https://supabase.com/privacy](https://supabase.com/privacy)
-- **MongoDB Atlas** [https://www.mongodb.com/legal/privacy/privacy-policy](https://www.mongodb.com/legal/privacy/privacy-policy)
-- **Discord** [https://discord.com/privacy](https://discord.com/privacy)
+- **Vercel**: Hosts the SimPictures website. As the hosting provider, Vercel processes the requests your browser makes to the site, including your IP address. [https://vercel.com/legal/privacy-policy](https://vercel.com/legal/privacy-policy)
+- **Supabase**: Hosts the main database where account, profile, picture, and interaction data is stored. [https://supabase.com/privacy](https://supabase.com/privacy)
+- **Amazon Web Services**: Stores uploaded images and runs image processing. [https://aws.amazon.com/privacy/](https://aws.amazon.com/privacy/)
+- **ZeptoMail**: Sends transactional emails, such as account and activity notifications. [https://www.zoho.com/privacy.html](https://www.zoho.com/privacy.html)
+- **Brevo**: Sends promotional emails. If you have subscribed to them, your email address is stored with Brevo. [https://www.brevo.com/legal/privacypolicy/](https://www.brevo.com/legal/privacypolicy/)
+- **PurelyMail**: Hosts the SimPictures email inboxes. Emails you send to SimPictures addresses are stored there. [https://purelymail.com/privacy](https://purelymail.com/privacy)
+- **Jira Service Management**: Handles support requests. Emails sent to Support are forwarded to Jira as tickets. [https://www.atlassian.com/legal/privacy-policy](https://www.atlassian.com/legal/privacy-policy)
+- **Appsmith**: Powers internal tools used by the moderation team. [https://app.appsmith.com/privacy-policy.html](https://app.appsmith.com/privacy-policy.html)
+- **Discord**: Used to post queued pictures to the SimPictures Discord server and create discussion threads for them (this duplicates information already public on the site), and for the optional Discord account connection. [https://discord.com/privacy](https://discord.com/privacy)
 
 ### How is your data stored?
 
-SimPictures securely stores your data using Supabase, MongoDB Atlas and Amazon Web Services, all of which are cloud-based platforms.
+SimPictures securely stores your data using Supabase and Amazon Web Services, both of which are cloud-based platforms.
 
 - **Supabase**: Data stored in Supabase is hosted on secure servers managed by Amazon Web Services (AWS) in Frankfurt, Germany. AWS maintains rigorous security standards, including encryption at rest and in transit, compliance with industry standards like ISO 27001, and regular security audits.
-- **MongoDB Atlas**: The database is managed through MongoDB Atlas, a cloud-hosted database service that provides advanced security features such as end-to-end encryption, automated backups, and multi-factor authentication. Data is stored on secure servers in Stockholm, Sweden, and Atlas is compliant with several industry-recognized security standards, including SOC 2 Type II and GDPR.
 - **AWS S3:** S3 is a file storage used for storing all kinds of images, s3 bucket is located in Stockholm, Sweden. Please note that all images you upload are publicly available.
+- **Brevo**: If you have subscribed to promotional emails, your email address is stored with Brevo on servers located within the European Union.
+
+### International Data Transfers
+
+Your main data (account, profile, pictures, interactions) is stored within the European Union, as described above. However, some of the third-party services listed in this Policy are based outside the EU, and limited data (such as your email address in support tickets or transactional emails, or moderation-related information) may be transferred to them. Where that happens, the following safeguards apply:
+
+- **Vercel**: Vercel's Data Processing Addendum incorporates the EU Standard Contractual Clauses, and Vercel is certified under the EU-U.S. Data Privacy Framework.
+- **ZeptoMail (Zoho)**: SimPictures uses Zoho's EU data center, so email data is stored within the EU. For any remaining transfers, Zoho offers a Data Processing Addendum incorporating the Standard Contractual Clauses approved by the European Commission.
+- **Jira Service Management (Atlassian)**: Atlassian's Data Processing Addendum incorporates the EU Standard Contractual Clauses, and Atlassian is certified under the EU-U.S. Data Privacy Framework.
+- **Discord**: Discord's data transfers rely on the EU Standard Contractual Clauses, and Discord is certified under the EU-U.S. Data Privacy Framework.
+- **Appsmith**: Appsmith is based in the United States; transfers are governed by its privacy policy linked above.
+- **PurelyMail**: PurelyMail is based in the United States; transfers are governed by its privacy policy linked above.
+
+Brevo and Supabase store data within the European Union, so no international transfer takes place for them.
 
 ### Your Data Protection Rights
 

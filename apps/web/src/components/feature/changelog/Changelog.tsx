@@ -30,9 +30,8 @@ const Changelog = ({ closeModal }: { closeModal: () => void }) => {
           post.
         </li>
         <li>
-          <strong>Masonry Grid:</strong> Browse pictures in a dynamic grid
-          layout that fits more images at once. Switch back to list view
-          anytime.
+          <strong>Grid:</strong> Browse pictures in a dynamic grid layout that
+          fits more images at once. Switch back to list view anytime.
         </li>
         <li>
           <strong>Highlighted Shots:</strong> Moderators can now feature your
