@@ -31,6 +31,6 @@ export async function createNewSession(userId: number, platform: string) {
     path: '/',
     secure: true,
     sameSite: 'lax',
-    expires: new Date(Date.now() + 60 * 60 * 24 * 30 * 1000),
+    expires: sixtyDaysFromNow,
   });
 }

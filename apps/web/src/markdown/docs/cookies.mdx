@@ -12,13 +12,16 @@ SimPictures only uses cookies and local storage that are strictly necessary for 
 
 ### Types of Cookies Used
 
-SimPictures primarily uses the following types of cookies:
+SimPictures uses the following cookies:
 
-**Authentication Cookies**: These cookies are essential for keeping users signed in. They store a user token that allows access to the user account without needing to log in repeatedly.
+| Cookie                | Purpose                                                                                                                     | Duration                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `session`             | Keeps you signed in by storing a session token, so you do not need to log in repeatedly                                     | 60 days                                      |
+| `discord_oauth_state` | Protects the Discord account connection flow against cross-site request forgery; set only when you start connecting Discord | 10 minutes (deleted when the flow completes) |
 
 ### Local Storage
 
-SimPictures primarily uses Local storage for the following functionality:
+SimPictures uses local storage only to remember your own preferences on your device. Currently this includes:
 
 **Cookie Notice**: Local storage is utilized to remember that you have dismissed the cookie notice, so it is not shown again.
 
