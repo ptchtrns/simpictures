@@ -430,39 +430,41 @@ const SubmissionPictureCard = ({
             showGrid={showGrid}
             noRounded
           />
-          <div className="px-6 pt-6">
-            <div className="flex flex-col sm:flex-row">
-              <Link
-                href={`/member/${data.userUsername}`}
-                className="flex flex-row group"
-              >
-                <div className="mr-4">
-                  <div className="relative w-12.5 h-12.5 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full">
-                    <Image
-                      {...generatePfpWithPreview(
-                        data.userPfp,
-                        data.userPfpPreviewHash,
-                        data.userPfpStorageVersion,
-                        'small',
-                      )}
-                      fill
-                      alt={`${data.userUsername}'s profile picture`}
-                      quality={100}
-                      className="rounded-full"
-                    />
+          {data.status === 'escalated' && (
+            <div className="px-6 pt-6">
+              <div className="flex flex-col sm:flex-row">
+                <Link
+                  href={`/member/${data.userUsername}`}
+                  className="flex flex-row group"
+                >
+                  <div className="mr-4">
+                    <div className="relative w-12.5 h-12.5 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full">
+                      <Image
+                        {...generatePfpWithPreview(
+                          data.userPfp,
+                          data.userPfpPreviewHash,
+                          data.userPfpStorageVersion,
+                          'small',
+                        )}
+                        fill
+                        alt={`${data.userUsername}'s profile picture`}
+                        quality={100}
+                        className="rounded-full"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <span className="font-bold text-xl block whitespace-nowrap">
-                    {data.userUsername}
-                  </span>
-                  <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
-                    {displayDate(new Date(data.createdAt))}
-                  </span>
-                </div>
-              </Link>
+                  <div>
+                    <span className="font-bold text-xl block whitespace-nowrap">
+                      {data.userUsername}
+                    </span>
+                    <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
+                      {displayDate(new Date(data.createdAt))}
+                    </span>
+                  </div>
+                </Link>
+              </div>
             </div>
-          </div>
+          )}
           <div className="p-6">
             <div className="flex flex-col flex-1 gap-4">
               <div className="flex flex-row w-full justify-end gap-4">
