@@ -23,5 +23,6 @@ export const generatePfpUrl = (
   size: 'small' | 'full',
 ) => {
   const key = pfp ?? 'default';
-  return `https://cdn.simpictures.com/avatars/v${storageVersion}/${key}/${sizeFile(size)}`;
+  const version = pfp === null ? 2 : storageVersion;
+  return `https://cdn.simpictures.com/avatars/v${version}/${key}/${sizeFile(size)}`;
 };
