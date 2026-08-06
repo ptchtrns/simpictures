@@ -28,7 +28,13 @@ const ChangelogModal = () => {
   }, []);
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} label="What's new">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      label="What's new"
+      isNarrow
+      withCloseButton
+    >
       <Changelog closeModal={handleClose} />
       <Button
         text="Awesome!"

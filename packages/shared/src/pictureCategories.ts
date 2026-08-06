@@ -118,7 +118,7 @@ export const pictureCategories = [
       },
       {
         value: 'other_exterior' as const,
-        label: 'Other',
+        label: 'Other Exterior Detail',
         locationPreposition: null,
         titleTemplate: 'Exterior Detail of {aircraft}',
       },
