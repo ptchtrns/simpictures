@@ -80,4 +80,4 @@ jobs:
           task-definition: ${{ steps.task-def.outputs.task-definition }}
           cluster: simpictures
           service: discord-bot-${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }}
-          wait-for-service-stability: false
+          wait-for-service-stability: true
