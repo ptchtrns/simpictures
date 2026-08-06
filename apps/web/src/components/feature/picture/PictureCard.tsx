@@ -271,7 +271,9 @@ const PictureCard = ({
                         </span>
                       </Link>
                     )}
-                    {(data.status === 'draft' || data.status === 'queued') && (
+                    {(data.status === 'draft' ||
+                      data.status === 'queued' ||
+                      data.status === 'rejected') && (
                       <div
                         className="flex items-center cursor-pointer group gap-1 shrink-0"
                         onClick={() =>
