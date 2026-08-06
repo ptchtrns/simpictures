@@ -7,7 +7,7 @@ const Max = () => {
     <div className="flex flex-col sm:flex-row gsp-2 sm:gap-8">
       <div className="basis-3/10">
         <Image
-          src="https://dsnlhrsdkgpnq.cloudfront.net/about_max.jpg"
+          src="https://cdn.simpictures.com/docs/about_max.jpg"
           alt="Max"
           width={500}
           height={500}

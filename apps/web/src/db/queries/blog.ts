@@ -5,7 +5,7 @@ import { and, eq, ne, sql } from 'drizzle-orm';
 import { db } from '../index';
 import { blogPosts, users } from '../schema';
 
-const CDN_BASE = sql.raw("'https://dsnlhrsdkgpnq.cloudfront.net/'");
+const BLOG_CDN_BASE = sql.raw("'https://cdn.simpictures.com/blog/'");
 
 export type BlogCategory = {
   name: string;
@@ -30,7 +30,7 @@ export async function selectBlogPost(slug: string) {
       slug: blogPosts.slug,
       createdAt: blogPosts.createdAt,
       keywords: blogPosts.keywords,
-      imageUrl: sql<string>`CONCAT(${CDN_BASE}, ${blogPosts.imageUrl})`,
+      imageUrl: sql<string>`CONCAT(${BLOG_CDN_BASE}, ${blogPosts.imageUrl})`,
       summary: blogPosts.summary,
       content: blogPosts.content,
       authorUsername: users.username,
@@ -57,7 +57,7 @@ export async function selectBlogPosts(excludedUuid?: string) {
       slug: blogPosts.slug,
       createdAt: blogPosts.createdAt,
       keywords: blogPosts.keywords,
-      imageUrl: sql<string>`CONCAT(${CDN_BASE}, ${blogPosts.imageUrl})`,
+      imageUrl: sql<string>`CONCAT(${BLOG_CDN_BASE}, ${blogPosts.imageUrl})`,
       summary: blogPosts.summary,
       authorUsername: users.username,
       authorPfp: users.pfp,

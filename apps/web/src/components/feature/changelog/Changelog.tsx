@@ -5,7 +5,7 @@ const Changelog = ({ closeModal }: { closeModal: () => void }) => {
   return (
     <div>
       <Image
-        src="https://dsnlhrsdkgpnq.cloudfront.net/simpictures-1-2-is-here/1.2.jpg"
+        src="https://cdn.simpictures.com/blog/update-later.jpg"
         alt="SimPictures 1.2 update"
         width={1200}
         height={630}
