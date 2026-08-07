@@ -9,6 +9,8 @@ allowBuilds:
   unrs-resolver: true
   esbuild: true
 minimumReleaseAgeExclude:
+  - caniuse-lite
+  - update-browserslist-db
   - '@next/env@16.2.11 || 16.3.0'
   - '@next/eslint-plugin-next@16.2.11 || 16.3.0'
   - '@next/mdx@16.2.11 || 16.3.0'
