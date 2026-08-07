@@ -1,5 +1,5 @@
 import { PassThrough, Readable } from 'stream';
-import archiver from 'archiver';
+import { Archiver, EntryData, ZipArchive } from 'archiver';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
 import type { ExportedData } from './queries';
@@ -23,12 +23,12 @@ interface ImageSource {
  * how many pictures the user has.
  */
 function appendAndWait(
-  archive: archiver.Archiver,
+  archive: Archiver,
   source: Buffer | Readable,
   name: string,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
-    const onEntry = (entry: archiver.EntryData) => {
+    const onEntry = (entry: EntryData) => {
       if (entry.name !== name) return;
       archive.off('entry', onEntry);
       archive.off('error', onError);
@@ -49,10 +49,10 @@ export async function buildArchive(
   destinationBucket: string,
   destinationKey: string,
 ): Promise<void> {
-  const archive = archiver('zip', { zlib: { level: 6 } });
+  const archive = new ZipArchive({ zlib: { level: 6 } });
   const archiveStream = new PassThrough();
   archive.pipe(archiveStream);
-  archive.on('error', (err) => archiveStream.destroy(err));
+  archive.on('error', (err: Error) => archiveStream.destroy(err));
 
   const upload = new Upload({
     client: s3,
