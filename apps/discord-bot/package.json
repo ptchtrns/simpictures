@@ -14,7 +14,7 @@
   "dependencies": {
     "@aws-sdk/client-sqs": "^3.1045.0",
     "@simpictures/shared": "workspace:*",
-    "discord.js": "^14.25.1",
+    "discord.js": "^14.27.0",
     "dotenv": "^17.3.1"
   },
   "devDependencies": {
