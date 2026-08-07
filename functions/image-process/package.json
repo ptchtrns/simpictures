@@ -10,15 +10,15 @@
     "@simpictures/shared": "workspace:*",
     "@aws-sdk/client-cloudfront": "^3.1068.0",
     "@aws-sdk/client-rekognition": "^3.1068.0",
-    "@aws-sdk/client-s3": "^3.1068.0",
+    "@aws-sdk/client-s3": "^3.1101.0",
     "@aws-sdk/client-ssm": "^3.1068.0",
-    "sharp": "^0.35.3",
+    "sharp": "^0.35.0",
     "blurhash": "^2.0.5"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.162",
     "@types/node": "^20.0.0",
-    "@types/pg": "^8.18.0",
+    "@types/pg": "^8.20.3",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   }

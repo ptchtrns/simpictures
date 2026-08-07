@@ -1,9 +1,9 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: 'npm'
+    directory: '/'
     schedule:
-      interval: "weekly"
+      interval: 'weekly'
     cooldown:
       default-days: 3
       semver-patch-days: 3
@@ -12,9 +12,9 @@ updates:
     groups:
       browserslist-data:
         patterns:
-          - "caniuse-lite"
-          - "update-browserslist-db"
-          - "browserslist"
+          - 'caniuse-lite'
+          - 'update-browserslist-db'
+          - 'browserslist'
         update-types:
-          - "minor"
-          - "patch"
+          - 'minor'
+          - 'patch'
