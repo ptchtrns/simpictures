@@ -1,0 +1,1 @@
+ALTER TABLE "highlight_votes" ADD COLUMN "message" text;

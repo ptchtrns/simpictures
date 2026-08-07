@@ -1,0 +1,1219 @@
+import 'server-only';
+
+import { alias } from 'drizzle-orm/pg-core';
+import {
+  and,
+  asc,
+  between,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  InferInsertModel,
+  isNull,
+  lt,
+  ne,
+  or,
+  sql,
+  SQL,
+} from 'drizzle-orm';
+
+import { db } from '../index';
+import {
+  addonsPicturesRelations,
+  addons,
+  aircraft as aircraftTable,
+  airlines,
+  airports,
+  comments,
+  flightsims,
+  highlightVotes,
+  pictureLikes,
+  pictures,
+  pictureScreenings,
+  users,
+  pictureCategoryEnum,
+  pictureSubcategoryEnum,
+  screenerActionEnum,
+} from '../schema';
+
+export const allowedSorts = {
+  createdAt: pictures.createdAt,
+} as const;
+export type SortBy = keyof typeof allowedSorts;
+
+export type PictureStatus =
+  | 'published'
+  | 'drafted'
+  | 'highlighted'
+  | 'all'
+  | 'queued'
+  | 'submitted_highlight'
+  | 'rejected';
+export type PicturesFilter = {
+  userId?: number;
+  status?: PictureStatus;
+};
+
+export type SelectPicturesParams = {
+  /** Lookup mode: full data for these picture ids / preview uuids. */
+  ids?: number[];
+  uuids?: string[];
+  /** List mode: a page of the feed. Passing a filter selects this mode. */
+  filter?: PicturesFilter;
+  cursor?: number | null;
+  inverted?: boolean;
+  sortBy?: SortBy;
+  userId?: number | null;
+  isModerator?: boolean;
+};
+
+export const PICTURE_PAGE_SIZE = 18;
+
+// Never called — exists only so ScreeningRow below can be inferred from the schema.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function selectScreeningRowShape() {
+  return db
+    .select({
+      id: pictureScreenings.id,
+      createdAt: pictureScreenings.createdAt,
+      action: pictureScreenings.action,
+      note: pictureScreenings.note,
+      final: pictureScreenings.final,
+    })
+    .from(pictureScreenings);
+}
+
+type ScreeningRow = Awaited<ReturnType<typeof selectScreeningRowShape>>[number];
+
+/**
+ * Full picture data, either for a page of the feed (pass `filter`) or for
+ * specific pictures (pass `ids` / `uuids`).
+ *
+ * In list mode the page of ids is resolved in a subquery, so the aggregates
+ * and correlated subqueries below only ever run over one page of rows instead
+ * of over the whole table.
+ */
+function selectPictureRows({
+  ids = [],
+  uuids = [],
+  filter,
+  cursor = null,
+  inverted = false,
+  sortBy = 'createdAt',
+  userId = null,
+  isModerator = false,
+}: SelectPicturesParams) {
+  const usr = alias(users, 'usr');
+  const locationAirport = alias(airports, 'location');
+  const departureAirport = alias(airports, 'departure');
+  const arrivalAirport = alias(airports, 'arrival');
+  const moderatorUser = alias(users, 'moderator');
+
+  const commentCountsSq = db
+    .select({
+      pictureId: comments.pictureId,
+      commentCount: sql<number>`COUNT(*)`.as('comment_count'),
+    })
+    .from(comments)
+    .groupBy(comments.pictureId)
+    .as('comment_counts');
+
+  const likeCountsSq = db
+    .select({
+      pictureId: pictureLikes.pictureId,
+      likeCount: sql<number>`COUNT(*)`.as('like_count'),
+    })
+    .from(pictureLikes)
+    .groupBy(pictureLikes.pictureId)
+    .as('like_counts');
+
+  const addonsSq = db
+    .select({
+      pictureId: addonsPicturesRelations.pictureId,
+      id: addons.id,
+      name: addons.name,
+      addonString: addonsPicturesRelations.addonString,
+    })
+    .from(addonsPicturesRelations)
+    .leftJoin(addons, eq(addonsPicturesRelations.addonId, addons.id))
+    .as('addons_sq');
+
+  const screeningsSq = db
+    .select({
+      pictureId: pictureScreenings.pictureId,
+      id: pictureScreenings.id,
+      createdAt: pictureScreenings.createdAt,
+      action: pictureScreenings.action,
+      note: pictureScreenings.note,
+      final: pictureScreenings.final,
+    })
+    .from(pictureScreenings)
+    .as('screenings_sq');
+
+  const ownPicture = userId != null ? eq(pictures.userId, userId) : undefined;
+
+  const visibilityClause = !isModerator
+    ? or(
+        ownPicture,
+        eq(pictures.isPublished, true),
+        inArray(pictures.status, ['queued', 'escalated']),
+      )
+    : undefined;
+
+  /*
+   * Preview uuids are unguessable and handed out deliberately — they are the
+   * author's share link for work that is not published yet — so they act as a
+   * capability and reach the earlier states the id lookup above refuses. A
+   * rejected picture is still staff and author only.
+   */
+  const previewVisibilityClause = !isModerator
+    ? or(ownPicture, sql`${pictures.status} IS DISTINCT FROM 'rejected'`)
+    : undefined;
+
+  const canSeeHidden = userId && (filter?.userId === userId || isModerator);
+  const pageConditions: SQL[] = [];
+
+  if (filter) {
+    if (cursor !== null) {
+      pageConditions.push(
+        inverted ? gt(pictures.id, cursor) : lt(pictures.id, cursor),
+      );
+    }
+    if (filter.userId) {
+      pageConditions.push(eq(pictures.userId, filter.userId));
+    }
+
+    switch (filter.status) {
+      case 'drafted':
+        if (canSeeHidden) {
+          pageConditions.push(
+            eq(pictures.isPublished, false),
+            inArray(pictures.status, ['processing', 'draft']),
+          );
+          break;
+        }
+      case 'queued':
+        if (canSeeHidden) {
+          pageConditions.push(
+            eq(pictures.isPublished, false),
+            inArray(pictures.status, ['processing', 'queued', 'escalated']),
+          );
+          break;
+        }
+      // falls through when not authorized
+      case 'submitted_highlight':
+        if (canSeeHidden) {
+          pageConditions.push(
+            inArray(pictures.highlightStatus, [
+              'submitted',
+              'declined',
+              'highlighted',
+            ]),
+          );
+          break;
+        }
+      // falls through when not authorized
+      case 'rejected':
+        if (canSeeHidden) {
+          pageConditions.push(
+            eq(pictures.isPublished, false),
+            eq(pictures.status, 'rejected'),
+          );
+          break;
+        }
+      // falls through when not authorized
+      case 'all':
+        if (!canSeeHidden) pageConditions.push(eq(pictures.isPublished, true));
+        break;
+      case 'highlighted':
+        pageConditions.push(
+          eq(pictures.isPublished, true),
+          eq(pictures.highlightStatus, 'highlighted'),
+        );
+        break;
+      default:
+      case 'published':
+        pageConditions.push(eq(pictures.isPublished, true));
+        break;
+    }
+  }
+
+  const pageOrder = [
+    inverted ? asc(allowedSorts[sortBy]) : desc(allowedSorts[sortBy]),
+    inverted ? asc(pictures.id) : desc(pictures.id),
+  ];
+
+  // One row over the page size, so we know whether another page follows.
+  const page = filter
+    ? db
+        .select({ id: pictures.id })
+        .from(pictures)
+        .where(and(...pageConditions, visibilityClause))
+        .orderBy(...pageOrder)
+        .limit(PICTURE_PAGE_SIZE + 1)
+    : null;
+
+  return (
+    db
+      .select({
+        id: pictures.id,
+        createdAt: pictures.createdAt,
+        image: pictures.image,
+        userId: usr.id,
+        userUsername: usr.username,
+        userPfp: usr.pfp,
+        userPfpPreviewHash: usr.pfpPreviewHash,
+        userPfpStorageVersion: sql<1 | 2>`${usr.pfpStorageVersion}`,
+        aspectRatio: pictures.aspectRatio,
+        flightsimId: flightsims.id,
+        flightsimName: flightsims.name,
+        flightsimShortName: flightsims.shortName,
+        category: pictures.category,
+        subcategory: pictures.subcategory,
+        previewHash: pictures.previewHash,
+        usageOutside: pictures.usageOutside,
+        isPublished: pictures.isPublished,
+        callsign: pictures.callsign,
+        locationPrefix: pictures.locationPrefix,
+        locationString: pictures.locationString,
+        locationAirportId: locationAirport.id,
+        locationAirportIcao: locationAirport.gpsCode,
+        locationAirportName: locationAirport.name,
+        airlineId: airlines.id,
+        airlineName: sql<string>`COALESCE(${airlines.name}, ${pictures.airlineString})`,
+        airlineCallsign: airlines.callsign,
+        airlineIcao: airlines.icao,
+        airlineIata: airlines.iata,
+        aircraftId: aircraftTable.id,
+        aircraftName: sql<string>`COALESCE(${aircraftTable.name}, ${pictures.aircraftString})`,
+        aircraftCode: aircraftTable.code,
+        aircraftRegistration: pictures.aircraftRegistration,
+        flightTime: pictures.flightTime,
+        flightDistance: pictures.flightDistance,
+        flightNumber: pictures.flightNumber,
+        departureAirportId: departureAirport.id,
+        departureAirportIcao: departureAirport.gpsCode,
+        departureAirportName: departureAirport.name,
+        departureAirportMunicipality: departureAirport.municipality,
+        arrivalAirportId: arrivalAirport.id,
+        arrivalAirportIcao: arrivalAirport.gpsCode,
+        arrivalAirportName: arrivalAirport.name,
+        arrivalAirportMunicipality: arrivalAirport.municipality,
+        description: pictures.description,
+        accentColor: pictures.accentColor,
+        previewUuid: pictures.previewUuid,
+        allowAppeals: pictures.allowAppeals,
+        storageVersion: sql<1 | 2>`${pictures.storageVersion}`,
+        commentCount: sql<number>`COALESCE(${commentCountsSq.commentCount}, 0)`,
+        likeCount: sql<number>`COALESCE(${likeCountsSq.likeCount}, 0)`,
+        addons: sql<{ id: number | null; name: string }[]>`COALESCE(
+        jsonb_agg(
+          jsonb_build_object('id', ${addonsSq.id}, 'name', COALESCE(${addonsSq.name}, ${addonsSq.addonString}))
+        ) FILTER (WHERE COALESCE(${addonsSq.name}, ${addonsSq.addonString}) IS NOT NULL),
+        '[]'::jsonb
+      )`,
+        status: pictures.status,
+        screeningMessage: pictures.screeningMessage,
+        screeningResponsible: isModerator
+          ? pictures.screeningResponsible
+          : sql<null>`NULL`,
+        watermark: pictures.watermark,
+        isLiked: sql<boolean>`EXISTS (
+        SELECT 1 FROM ${pictureLikes}
+        WHERE ${pictureLikes.pictureId} = ${pictures.id}
+        AND ${pictureLikes.userId} = ${userId ?? null}
+      )`,
+        highlightStatus: pictures.highlightStatus,
+        highlightVotesFor: isModerator
+          ? sql<number>`(
+            SELECT COUNT(*) FROM ${highlightVotes}
+            WHERE ${highlightVotes.pictureId} = ${pictures.id}
+            AND ${highlightVotes.vote} = 'for'
+          )`
+          : sql<number>`0`,
+        highlightVotesAgainst: isModerator
+          ? sql<number>`(
+            SELECT COUNT(*) FROM ${highlightVotes}
+            WHERE ${highlightVotes.pictureId} = ${pictures.id}
+            AND ${highlightVotes.vote} = 'against'
+          )`
+          : sql<number>`0`,
+        highlightVoteMessages: isModerator
+          ? sql<string[]>`(
+            SELECT COALESCE(jsonb_agg(${highlightVotes.message} ORDER BY ${highlightVotes.createdAt}), '[]'::jsonb)
+            FROM ${highlightVotes}
+            WHERE ${highlightVotes.pictureId} = ${pictures.id}
+            AND ${highlightVotes.message} IS NOT NULL
+          )`
+          : sql<string[]>`'[]'::jsonb`,
+        currentModeratorHighlightVote: isModerator
+          ? sql<'for' | 'against' | null>`(
+            SELECT ${highlightVotes.vote} FROM ${highlightVotes}
+            WHERE ${highlightVotes.pictureId} = ${pictures.id}
+            AND ${highlightVotes.userId} = ${userId ?? null}
+            LIMIT 1
+          )`
+          : sql<null>`NULL`,
+        moderatorUsername: isModerator
+          ? moderatorUser.username
+          : sql<null>`NULL`,
+        moderatorPfp: isModerator ? moderatorUser.pfp : sql<null>`NULL`,
+        moderatorPfpPreviewHash: isModerator
+          ? moderatorUser.pfpPreviewHash
+          : sql<null>`NULL`,
+        moderatorPfpStorageVersion: isModerator
+          ? sql<1 | 2 | null>`${moderatorUser.pfpStorageVersion}`
+          : sql<null>`NULL`,
+        discordQueueThreadUrl: pictures.discordQueueThreadUrl,
+        discordHighlightThreadUrl: pictures.discordHighlightThreadUrl,
+        notes: pictures.notes,
+        screenings: isModerator
+          ? sql<ScreeningRow[]>`COALESCE(
+        jsonb_agg(
+          jsonb_build_object(
+            'id', ${screeningsSq.id},
+            'createdAt', ${screeningsSq.createdAt},
+            'action', ${screeningsSq.action},
+            'note', ${screeningsSq.note},
+            'final', ${screeningsSq.final}
+          ) ORDER BY ${screeningsSq.createdAt} DESC
+        ) FILTER (WHERE ${screeningsSq.id} IS NOT NULL),
+        '[]'::jsonb
+      )`
+          : sql<ScreeningRow[]>`'[]'::jsonb`,
+        license: pictures.license,
+      })
+      .from(pictures)
+      .leftJoin(usr, eq(pictures.userId, usr.id))
+      .leftJoin(flightsims, eq(pictures.flightsimId, flightsims.id))
+      .leftJoin(
+        locationAirport,
+        eq(pictures.locationAirportId, locationAirport.id),
+      )
+      .leftJoin(airlines, eq(pictures.airlineId, airlines.id))
+      .leftJoin(aircraftTable, eq(pictures.aircraftId, aircraftTable.id))
+      .leftJoin(
+        departureAirport,
+        eq(pictures.departureAirportId, departureAirport.id),
+      )
+      .leftJoin(
+        arrivalAirport,
+        eq(pictures.arrivalAirportId, arrivalAirport.id),
+      )
+      .leftJoin(commentCountsSq, eq(pictures.id, commentCountsSq.pictureId))
+      .leftJoin(likeCountsSq, eq(pictures.id, likeCountsSq.pictureId))
+      .leftJoin(addonsSq, eq(pictures.id, addonsSq.pictureId))
+      .leftJoin(screeningsSq, eq(pictures.id, screeningsSq.pictureId))
+      .leftJoin(
+        moderatorUser,
+        eq(pictures.screeningResponsible, moderatorUser.id),
+      )
+      .where(
+        page
+          ? inArray(pictures.id, page)
+          : or(
+              ids.length > 0
+                ? and(inArray(pictures.id, ids), visibilityClause)
+                : sql`false`,
+              uuids.length > 0
+                ? and(
+                    inArray(pictures.previewUuid, uuids),
+                    previewVisibilityClause,
+                  )
+                : sql`false`,
+            ),
+      )
+      .groupBy(
+        pictures.id,
+        usr.id,
+        flightsims.id,
+        flightsims.name,
+        flightsims.shortName,
+        locationAirport.id,
+        locationAirport.gpsCode,
+        locationAirport.name,
+        airlines.id,
+        airlines.name,
+        aircraftTable.id,
+        aircraftTable.name,
+        departureAirport.id,
+        departureAirport.gpsCode,
+        departureAirport.name,
+        arrivalAirport.id,
+        arrivalAirport.gpsCode,
+        arrivalAirport.name,
+        commentCountsSq.commentCount,
+        likeCountsSq.likeCount,
+        moderatorUser.id,
+      )
+      // List mode keeps the feed order; lookup mode returns the pictures in the
+      // order they were asked for.
+      .orderBy(
+        ...(page
+          ? pageOrder
+          : [
+              sql`COALESCE(
+      array_position(${
+        ids.length > 0
+          ? sql`ARRAY[${sql.join(
+              ids.map((v) => sql`${v}`),
+              sql.raw(', '),
+            )}]::bigint[]`
+          : sql`ARRAY[]::bigint[]`
+      }, ${pictures.id}),
+      array_position(${
+        uuids.length > 0
+          ? sql`ARRAY[${sql.join(
+              uuids.map((v) => sql`${v}`),
+              sql.raw(', '),
+            )}]::uuid[]`
+          : sql`ARRAY[]::uuid[]`
+      }, ${pictures.previewUuid})
+    )`,
+            ]),
+      )
+  );
+}
+
+export type PictureRow = Awaited<ReturnType<typeof selectPictureRows>>[number];
+
+export async function selectPictures(params: SelectPicturesParams): Promise<{
+  rows: PictureRow[];
+  hasMore: boolean;
+  nextCursor?: number;
+}> {
+  const rows = await selectPictureRows(params);
+
+  const hasMore = !!params.filter && rows.length > PICTURE_PAGE_SIZE;
+  if (hasMore) rows.pop();
+
+  return {
+    rows,
+    hasMore,
+    nextCursor: params.filter ? rows[rows.length - 1]?.id : undefined,
+  };
+}
+
+export async function selectClaimedPictureForScreener(userId: number) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      previewUuid: pictures.previewUuid,
+    })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'queued'),
+        eq(pictures.screeningResponsible, userId),
+      ),
+    )
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function selectAndClaimOldestQueuedPicture(userId: number) {
+  const isDevelopment = process.env.APP_ENV === 'development';
+
+  const oldestUnclaimed = db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'queued'),
+        isNull(pictures.screeningResponsible),
+        isDevelopment ? undefined : ne(pictures.userId, userId),
+        sql`NOT EXISTS (
+          SELECT 1 FROM ${pictureScreenings}
+          WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+          AND ${pictureScreenings.screenerId} = ${userId}
+        )`,
+      ),
+    )
+    .orderBy(asc(pictures.createdAt), asc(pictures.id))
+    .limit(1)
+    .for('update', { skipLocked: true });
+
+  const result = await db
+    .update(pictures)
+    .set({ screeningResponsible: userId })
+    .where(inArray(pictures.id, oldestUnclaimed))
+    .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
+
+  return result[0] ?? null;
+}
+
+export async function selectClaimedEscalatedPictureForScreener(userId: number) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      previewUuid: pictures.previewUuid,
+    })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'escalated'),
+        eq(pictures.screeningResponsible, userId),
+      ),
+    )
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function selectAndClaimOldestEscalatedPicture(userId: number) {
+  const oldestUnclaimed = db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'escalated'),
+        isNull(pictures.screeningResponsible),
+        sql`NOT EXISTS (
+          SELECT 1 FROM ${pictureScreenings}
+          WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+          AND ${pictureScreenings.screenerId} = ${userId}
+        )`,
+      ),
+    )
+    .orderBy(asc(pictures.createdAt), asc(pictures.id))
+    .limit(1)
+    .for('update', { skipLocked: true });
+
+  const result = await db
+    .update(pictures)
+    .set({ screeningResponsible: userId })
+    .where(inArray(pictures.id, oldestUnclaimed))
+    .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
+
+  return result[0] ?? null;
+}
+
+/*
+ * Categorization backfill queries. Pictures published before categories
+ * existed have no category/subcategory, so staff fill them in one at a time
+ * through the categorization tool. Temporary — these go away with the tool.
+ *
+ * "Uncategorized" means published and missing either half of the pair: an
+ * unpaired half is unusable, since subcategory labels are only resolvable
+ * through their category.
+ */
+function uncategorizedPictureFilter() {
+  return and(
+    eq(pictures.isPublished, true),
+    or(isNull(pictures.category), isNull(pictures.subcategory)),
+  );
+}
+
+export async function selectClaimedPictureForCategorization(userId: number) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      previewUuid: pictures.previewUuid,
+    })
+    .from(pictures)
+    .where(
+      and(
+        uncategorizedPictureFilter(),
+        eq(pictures.categorizationResponsible, userId),
+      ),
+    )
+    .limit(1);
+  return result[0] ?? null;
+}
+
+/*
+ * Random rather than oldest-first: unlike the screening queue, where authors
+ * wait on a decision, the backfill backlog has no ordering that matters.
+ */
+export async function selectAndClaimUncategorizedPicture(userId: number) {
+  const unclaimed = db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(
+      and(
+        uncategorizedPictureFilter(),
+        isNull(pictures.categorizationResponsible),
+      ),
+    )
+    .orderBy(sql`random()`)
+    .limit(1)
+    .for('update', { skipLocked: true });
+
+  const result = await db
+    .update(pictures)
+    .set({ categorizationResponsible: userId })
+    .where(inArray(pictures.id, unclaimed))
+    .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
+
+  return result[0] ?? null;
+}
+
+export async function selectUncategorizedPictureCounts() {
+  const result = await db
+    .select({
+      total: count(),
+      claimed: sql<number>`COUNT(${pictures.categorizationResponsible})`,
+    })
+    .from(pictures)
+    .where(uncategorizedPictureFilter());
+
+  return {
+    remaining: Number(result[0]?.total ?? 0),
+    claimed: Number(result[0]?.claimed ?? 0),
+  };
+}
+
+export async function selectPictureForCategorization(id: number) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      userId: pictures.userId,
+      previewUuid: pictures.previewUuid,
+      isPublished: pictures.isPublished,
+      category: pictures.category,
+      subcategory: pictures.subcategory,
+      categorizationResponsible: pictures.categorizationResponsible,
+    })
+    .from(pictures)
+    .where(eq(pictures.id, id))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function updatePictureCategory(
+  id: number,
+  values: {
+    category: (typeof pictureCategoryEnum.enumValues)[number];
+    subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];
+    categorizationResponsible: number;
+  },
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({
+      ...values,
+      // Mirrors the screener edit form, which keeps the legacy column in step
+      // with the subcategory it replaced.
+      locationPrefix: values.subcategory,
+      categorizationResponsible: values.categorizationResponsible,
+    })
+    .where(eq(pictures.id, id));
+}
+
+export async function selectSubmissionQueueCounts() {
+  const result = await db
+    .select({
+      status: pictures.status,
+      count: count(),
+    })
+    .from(pictures)
+    .where(
+      or(
+        eq(pictures.status, 'queued'),
+        eq(pictures.status, 'processing'),
+        eq(pictures.status, 'accepted'),
+        eq(pictures.status, 'rejected'),
+        eq(pictures.status, 'escalated'),
+      ),
+    )
+    .groupBy(pictures.status);
+
+  const queued = result.find((r) => r.status === 'queued');
+  const processing = result.find((r) => r.status === 'processing');
+  const accepted = result.find((r) => r.status === 'accepted');
+  const rejected = result.find((r) => r.status === 'rejected');
+  const escalated = result.find((r) => r.status === 'escalated');
+
+  return {
+    queued: queued?.count ?? 0,
+    processing: processing?.count ?? 0,
+    accepted: accepted?.count ?? 0,
+    rejected: rejected?.count ?? 0,
+    escalated: escalated?.count ?? 0,
+  };
+}
+
+export async function selectPictureById(id: number) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      image: pictures.image,
+      userId: pictures.userId,
+      previewUuid: pictures.previewUuid,
+      status: pictures.status,
+      storageVersion: pictures.storageVersion,
+      watermark: pictures.watermark,
+      discordHighlightThreadUrl: pictures.discordHighlightThreadUrl,
+      createdAt: pictures.createdAt,
+    })
+    .from(pictures)
+    .where(eq(pictures.id, id))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function selectPictureForIngest(imageKey: string) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      previewUuid: pictures.previewUuid,
+      userId: pictures.userId,
+    })
+    .from(pictures)
+    .where(eq(pictures.image, imageKey))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function selectPictureWithAuthor(id: number) {
+  const result = await db
+    .select({
+      image: pictures.image,
+      userId: pictures.userId,
+      authorUsername: users.username,
+      discordQueueMessageId: pictures.discordQueueMessageId,
+    })
+    .from(pictures)
+    .innerJoin(users, eq(users.id, pictures.userId))
+    .where(eq(pictures.id, id))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export type InsertPictureValues = Pick<
+  InferInsertModel<typeof pictures>,
+  | 'userId'
+  | 'image'
+  | 'storageVersion'
+  | 'status'
+  | 'aspectRatio'
+  | 'usageOutside'
+  | 'description'
+>;
+
+export async function insertPicture(values: InsertPictureValues) {
+  const result = await db
+    .insert(pictures)
+    .values(values)
+    .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
+  return result[0];
+}
+
+export async function insertAddonPictureString(
+  pictureId: number,
+  addonString: string,
+): Promise<void> {
+  await db.insert(addonsPicturesRelations).values({ pictureId, addonString });
+}
+
+export async function insertAddonPictureId(
+  pictureId: number,
+  addonId: number,
+): Promise<void> {
+  await db.insert(addonsPicturesRelations).values({ pictureId, addonId });
+}
+
+export async function deleteAddonPictureRelations(
+  pictureId: number,
+): Promise<void> {
+  await db
+    .delete(addonsPicturesRelations)
+    .where(eq(addonsPicturesRelations.pictureId, pictureId));
+}
+
+export async function updatePictureOnProcessingFailed(
+  imageKey: string,
+  message: string,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ status: 'rejected', screeningMessage: message })
+    .where(eq(pictures.image, imageKey));
+}
+
+export async function updatePictureOnIngest(
+  imageKey: string,
+  inappropriateDetected: boolean,
+  accentColor: string,
+  previewHash: string,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({
+      status: 'draft',
+      inappropriateDetected,
+      accentColor,
+      previewHash,
+    })
+    .where(eq(pictures.image, imageKey));
+}
+
+export type AcceptPictureValues = Pick<
+  InferInsertModel<typeof pictures>,
+  | 'callsign'
+  | 'flightNumber'
+  | 'locationString'
+  | 'locationAirportId'
+  | 'flightTime'
+  | 'airlineId'
+  | 'departureAirportId'
+  | 'arrivalAirportId'
+  | 'aircraftId'
+  | 'aircraftRegistration'
+> & {
+  screeningResponsible: number;
+  description: string;
+  category: (typeof pictureCategoryEnum.enumValues)[number];
+  subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];
+  airlineString?: null;
+  aircraftString?: null;
+  flightDistance: number;
+  notes: string;
+};
+
+export async function updatePictureAccepted(
+  id: number,
+  values: AcceptPictureValues,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({
+      isPublished: true,
+      status: 'accepted',
+      screeningMessage: null,
+      ...values,
+    })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureRejected(
+  id: number,
+  reason: string,
+  moderatorId: number,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({
+      status: 'rejected',
+      screeningMessage: reason,
+      allowAppeals: true,
+      screeningResponsible: moderatorId,
+    })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureEscalated(id: number): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ status: 'escalated', screeningResponsible: null })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureSkipped(id: number): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ screeningResponsible: null })
+    .where(eq(pictures.id, id));
+}
+
+export type EditSubmissionValues = {
+  description: string;
+  callsign: string | null;
+  flightNumber: string | null;
+  locationPrefix: string;
+  locationString: string | null;
+  locationAirportId: number | null;
+  flightTime: number | null;
+  airlineId: number | null;
+  airlineString?: null;
+  departureAirportId: number | null;
+  arrivalAirportId: number | null;
+  aircraftId: number | null;
+  aircraftString?: null;
+  aircraftRegistration: string | null;
+  notes: string;
+};
+
+export async function updatePictureEditSubmission(
+  id: number,
+  values: EditSubmissionValues,
+): Promise<void> {
+  await db.update(pictures).set(values).where(eq(pictures.id, id));
+}
+
+export type UpdatePictureMetadataValues = Partial<
+  Pick<
+    InferInsertModel<typeof pictures>,
+    | 'flightsimId'
+    | 'category'
+    | 'subcategory'
+    | 'callsign'
+    | 'locationString'
+    | 'locationAirportId'
+    | 'airlineId'
+    | 'airlineString'
+    | 'aircraftId'
+    | 'aircraftString'
+    | 'aircraftRegistration'
+    | 'flightTime'
+    | 'flightDistance'
+    | 'flightNumber'
+    | 'departureAirportId'
+    | 'arrivalAirportId'
+    | 'description'
+    | 'usageOutside'
+    | 'license'
+    | 'status'
+  >
+>;
+
+export async function updatePictureMetadata(
+  id: number,
+  values: UpdatePictureMetadataValues,
+): Promise<void> {
+  await db.update(pictures).set(values).where(eq(pictures.id, id));
+}
+
+export async function updatePictureWatermark(
+  id: number,
+  watermark: Record<string, unknown>,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ watermark, status: 'processing' })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureOnWatermarkIngest(
+  imageKey: string,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ status: 'draft' })
+    .where(eq(pictures.image, imageKey));
+}
+
+export async function updatePictureHighlightStatus(
+  pictureId: number,
+  highlightStatus: 'highlighted' | 'declined',
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ highlightStatus })
+    .where(eq(pictures.id, pictureId));
+}
+
+export async function selectPictureIsHighlighted(
+  pictureId: number,
+): Promise<boolean> {
+  const result = await db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.id, pictureId),
+        eq(pictures.highlightStatus, 'highlighted'),
+      ),
+    )
+    .limit(1);
+  return result.length > 0;
+}
+
+export async function deletePictureById(id: number): Promise<void> {
+  await db.delete(pictures).where(eq(pictures.id, id));
+}
+
+export async function selectPictureCount(): Promise<number> {
+  const result = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(pictures);
+  return Number(result[0]?.count ?? 0);
+}
+
+export async function selectPicturesInRange(start: number, end: number) {
+  return await db
+    .select({ id: pictures.id, lastModified: pictures.lastModified })
+    .from(pictures)
+    .where(between(pictures.id, start, end));
+}
+
+export async function selectPictureLikedUsers(pictureId: number) {
+  return await db
+    .select({
+      id: users.id,
+      username: users.username,
+      pfp: users.pfp,
+      pfpPreviewHash: users.pfpPreviewHash,
+      pfpStorageVersion: users.pfpStorageVersion,
+    })
+    .from(pictureLikes)
+    .innerJoin(users, eq(users.id, pictureLikes.userId))
+    .where(eq(pictureLikes.pictureId, pictureId))
+    .orderBy(desc(pictureLikes.createdAt));
+}
+
+export async function selectPictureLikeExists(
+  pictureId: number,
+  userId: number,
+): Promise<boolean> {
+  const result = await db
+    .select({ id: pictureLikes.id })
+    .from(pictureLikes)
+    .where(
+      and(
+        eq(pictureLikes.pictureId, pictureId),
+        eq(pictureLikes.userId, userId),
+      ),
+    )
+    .limit(1);
+  return result.length > 0;
+}
+
+export async function insertPictureLike(
+  pictureId: number,
+  userId: number,
+): Promise<void> {
+  await db.insert(pictureLikes).values({ pictureId, userId });
+}
+
+export async function insertPictureScreening(
+  pictureId: number,
+  screenerId: number | null,
+  action: (typeof screenerActionEnum.enumValues)[number],
+  reasons: string[] | null,
+  note: string,
+  final: boolean,
+): Promise<void> {
+  await db
+    .insert(pictureScreenings)
+    .values({ pictureId, screenerId, action, reasons, note, final });
+}
+
+export async function selectPriorAcceptRejectScreenings(pictureId: number) {
+  return await db
+    .select({
+      id: pictureScreenings.id,
+      action: pictureScreenings.action,
+      reasons: pictureScreenings.reasons,
+    })
+    .from(pictureScreenings)
+    .where(
+      and(
+        eq(pictureScreenings.pictureId, pictureId),
+        inArray(pictureScreenings.action, ['accept', 'reject']),
+      ),
+    )
+    .orderBy(asc(pictureScreenings.createdAt));
+}
+
+export async function deletePictureLike(
+  pictureId: number,
+  userId: number,
+): Promise<void> {
+  await db
+    .delete(pictureLikes)
+    .where(
+      and(
+        eq(pictureLikes.pictureId, pictureId),
+        eq(pictureLikes.userId, userId),
+      ),
+    );
+}
+
+export async function selectPictureLikeCount(
+  pictureId: number,
+): Promise<number> {
+  const result = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(pictureLikes)
+    .where(eq(pictureLikes.pictureId, pictureId));
+  return Number(result[0]?.count ?? 0);
+}
+
+export async function selectPictureForDiscordBot(id: number) {
+  const moderatorUser = alias(users, 'moderator');
+  const locationAirport = alias(airports, 'location');
+
+  const result = await db
+    .select({
+      id: pictures.id,
+      image: pictures.image,
+      description: pictures.description,
+      accentColor: pictures.accentColor,
+      createdAt: pictures.createdAt,
+      previewUuid: pictures.previewUuid,
+      isPublished: pictures.isPublished,
+      discordQueueMessageId: pictures.discordQueueMessageId,
+      discordHighlightMessageId: pictures.discordHighlightMessageId,
+      storageVersion: pictures.storageVersion,
+      category: pictures.category,
+      subcategory: pictures.subcategory,
+      locationPrefix: pictures.locationPrefix,
+      locationString: pictures.locationString,
+      locationAirportIcao: locationAirport.gpsCode,
+      aircraftName: sql<string>`COALESCE(${aircraftTable.name}, ${pictures.aircraftString})`,
+      flightsimName: flightsims.name,
+      username: users.username,
+      pfp: users.pfp,
+      pfpStorageVersion: users.pfpStorageVersion,
+      moderatorUsername: moderatorUser.username,
+      screeningMessage: pictures.screeningMessage,
+    })
+    .from(pictures)
+    .innerJoin(users, eq(users.id, pictures.userId))
+    .leftJoin(
+      locationAirport,
+      eq(locationAirport.id, pictures.locationAirportId),
+    )
+    .leftJoin(aircraftTable, eq(aircraftTable.id, pictures.aircraftId))
+    .leftJoin(flightsims, eq(flightsims.id, pictures.flightsimId))
+    .leftJoin(
+      moderatorUser,
+      eq(moderatorUser.id, pictures.screeningResponsible),
+    )
+    .where(eq(pictures.id, id))
+    .limit(1);
+
+  return result[0] ?? null;
+}
+
+export async function updatePictureDiscordQueueMessageId(
+  id: number,
+  discordQueueMessageId: string | null,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ discordQueueMessageId })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureDiscordQueueThreadUrl(
+  id: number,
+  discordQueueThreadUrl: string | null,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ discordQueueThreadUrl })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureDiscordHighlightThreadUrl(
+  id: number,
+  discordHighlightThreadUrl: string | null,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ discordHighlightThreadUrl })
+    .where(eq(pictures.id, id));
+}
+
+export async function updatePictureDiscordHighlightMessageId(
+  id: number,
+  discordHighlightMessageId: string | null,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ discordHighlightMessageId })
+    .where(eq(pictures.id, id));
+}

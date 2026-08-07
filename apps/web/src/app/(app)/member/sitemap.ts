@@ -1,0 +1,30 @@
+import { MetadataRoute } from 'next';
+import { selectUserCount, selectUsersInRange } from '@/db/queries/users';
+import { getConfig } from '@/lib/config';
+
+const BATCH_SIZE = 50000;
+
+export async function generateSitemaps() {
+  const totalUsers = await selectUserCount();
+  const numSitemaps = Math.ceil(totalUsers / BATCH_SIZE);
+  return Array.from({ length: numSitemaps }, (_, index) => ({ id: index }));
+}
+
+export default async function sitemap({
+  id,
+}: {
+  id: number;
+}): Promise<MetadataRoute.Sitemap> {
+  const start = id * BATCH_SIZE;
+  const end = start + BATCH_SIZE;
+
+  const [configError, config] = getConfig();
+  if (configError) throw new Error('Missing config');
+
+  const users = await selectUsersInRange(start, end);
+
+  return users.map((user) => ({
+    url: `${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}`,
+    lastModified: user.lastModified,
+  }));
+}

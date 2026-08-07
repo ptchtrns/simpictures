@@ -1,0 +1,97 @@
+import 'server-only';
+
+import auditLogger from '@/services/auditLogger.service';
+import { getConfig } from '@/lib/config';
+import { ok, err } from '@/lib/utils/result';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import type { EditSubmissionPayload } from '@/schemas/pictureScreener.schema';
+import type { SessionUserRow } from '@/db/queries/sessions';
+import {
+  selectPictureById,
+  updatePictureEditSubmission,
+  deleteAddonPictureRelations,
+  insertAddonPictureId,
+  insertPictureScreening,
+} from '@/db/queries/pictures';
+import { selectMember } from '@/db/queries/users';
+
+export default async function editSubmission(
+  payload: EditSubmissionPayload,
+  user: SessionUserRow,
+) {
+  const [configError] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
+  const {
+    picture,
+    aircraft,
+    aircraftReg,
+    airline,
+    departure,
+    arrival,
+    flightNumber,
+    callsign,
+    blockTime,
+    subcategory,
+    locationAirport,
+    customLocation,
+    addons,
+    description,
+    screenerNotes,
+  } = payload;
+
+  const pictureObject = await selectPictureById(picture);
+  if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
+  // A screener can reach an escalated picture by id without going through the
+  // admin-only pull, so the route guard alone is not enough.
+  if (pictureObject.status === 'escalated' && !sessionUserIsAdmin(user))
+    return err({ reason: 'EscalatedAdminOnly' as const });
+
+  const authorObject = await selectMember({ id: pictureObject.userId });
+
+  await insertPictureScreening(
+    picture,
+    user.id,
+    'edit',
+    null,
+    screenerNotes ?? '',
+    false,
+  );
+
+  await updatePictureEditSubmission(picture, {
+    description: description ?? '',
+    callsign: callsign ?? null,
+    flightNumber: flightNumber ?? null,
+    locationPrefix: subcategory,
+    locationString: customLocation ?? null,
+    locationAirportId: locationAirport ?? null,
+    flightTime: blockTime ? parseInt(blockTime as string, 10) : null,
+    airlineId: airline ?? null,
+    ...(airline == null && { airlineString: null }),
+    departureAirportId: departure ?? null,
+    arrivalAirportId: arrival ?? null,
+    aircraftId: aircraft ?? null,
+    ...(aircraft == null && { aircraftString: null }),
+    aircraftRegistration: aircraftReg ?? null,
+    notes: screenerNotes ?? '',
+  });
+
+  await deleteAddonPictureRelations(picture);
+  for (const addon of addons) {
+    await insertAddonPictureId(picture, Number(addon));
+  }
+
+  await auditLogger({
+    action: 'picture.edit',
+    targetType: 'picture',
+    targetId: picture,
+    actorId: user.id,
+    metadata: {
+      authorId: pictureObject.userId,
+      authorUsername: authorObject?.username,
+      previewUuid: pictureObject.previewUuid,
+    },
+  });
+
+  return ok(undefined);
+}

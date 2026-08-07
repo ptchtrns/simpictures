@@ -1,0 +1,117 @@
+import 'server-only';
+
+import { and, eq, ne, sql } from 'drizzle-orm';
+
+import type { UserRole } from '@simpictures/shared';
+
+import { db } from '../index';
+import { sessions, userRoles, users } from '../schema';
+
+export async function insertSession(
+  userId: number,
+  uuid: string,
+  ip: string,
+  location: string | null,
+  platform: string,
+  until: Date,
+): Promise<void> {
+  await db.insert(sessions).values({
+    userId,
+    uuid,
+    ip,
+    location,
+    platform,
+    until: until.toISOString(),
+  });
+}
+
+export async function deleteSessionByUuid(uuid: string): Promise<void> {
+  await db.delete(sessions).where(eq(sessions.uuid, uuid));
+}
+
+export async function deleteSessionsByUserId(userId: number): Promise<void> {
+  await db.delete(sessions).where(eq(sessions.userId, userId));
+}
+
+/* Revokes every session of the user except the one making the change. */
+export async function deleteOtherSessionsByUserId(
+  userId: number,
+  keepUuid: string,
+): Promise<void> {
+  await db
+    .delete(sessions)
+    .where(and(eq(sessions.userId, userId), ne(sessions.uuid, keepUuid)));
+}
+
+export async function deleteSessionByPublicUuid(
+  publicUuid: string,
+  userId: number,
+): Promise<void> {
+  await db
+    .delete(sessions)
+    .where(
+      and(eq(sessions.publicUuid, publicUuid), eq(sessions.userId, userId)),
+    );
+}
+
+export async function selectSessionsForUser(
+  userId: number,
+  currentPublicUuid: string,
+) {
+  return await db
+    .select({
+      publicUuid: sessions.publicUuid,
+      ip: sessions.ip,
+      platform: sessions.platform,
+      location: sessions.location,
+      isCurrent: sql<boolean>`${sessions.publicUuid} = ${currentPublicUuid}`,
+    })
+    .from(sessions)
+    .where(eq(sessions.userId, userId));
+}
+
+export type SessionRow = Awaited<
+  ReturnType<typeof selectSessionsForUser>
+>[number];
+
+export async function selectSessionWithUser(uuid: string) {
+  const result = await db
+    .select({
+      id: users.id,
+      username: users.username,
+      quickBio: users.quickBio,
+      email: users.email,
+      createdAt: users.createdAt,
+      pfp: users.pfp,
+      pfpPreviewHash: users.pfpPreviewHash,
+      pfpStorageVersion: sql<1 | 2>`${users.pfpStorageVersion}`,
+      banner: users.banner,
+      bannerPreviewHash: users.bannerPreviewHash,
+      bannerStorageVersion: sql<1 | 2>`${users.bannerStorageVersion}`,
+      roles: sql<UserRole[]>`COALESCE((
+        SELECT ARRAY_AGG(${userRoles.role})
+        FROM ${userRoles}
+        WHERE ${userRoles.userId} = ${users.id}
+      ), '{}')`,
+      changelogViewed: users.changelogViewed,
+      publicSessionUuid: sessions.publicUuid,
+      lastActive: sessions.lastActive,
+    })
+    .from(sessions)
+    .innerJoin(users, eq(sessions.userId, users.id))
+    .where(and(eq(sessions.uuid, uuid), sql`${sessions.until} > NOW()`))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export type SessionUserRow = Omit<
+  NonNullable<Awaited<ReturnType<typeof selectSessionWithUser>>>,
+  'lastActive'
+>;
+
+export async function updateSessionLastActive(uuid: string): Promise<void> {
+  await db
+    .update(sessions)
+    .set({ lastActive: sql`NOW()` })
+    .where(eq(sessions.uuid, uuid));
+}

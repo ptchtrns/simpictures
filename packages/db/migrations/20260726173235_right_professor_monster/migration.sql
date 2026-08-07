@@ -1,0 +1,1 @@
+ALTER TYPE "picture_subcategory" ADD VALUE 'weapon_bay' BEFORE 'other_exterior';

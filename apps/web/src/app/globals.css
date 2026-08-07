@@ -1,0 +1,190 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-mulish);
+
+  --spacing-standard: calc(max((100vw - 1300px) / 2, 14rem));
+
+  --color-sp-gray-100: #f9f9f9;
+  --color-sp-gray-200: #ececec;
+  --color-sp-gray-300: #b5b5b5;
+  --color-sp-gray-400: #9d9d9d;
+  --color-sp-gray-500: #414141;
+  --color-sp-gray-600: #303030;
+  --color-sp-gray-700: #222222;
+  --color-sp-gray-800: #1d1d1d;
+  --color-sp-gray-900: #131313;
+  --color-sp-blue-100: #c6e9f9;
+  --color-sp-blue-200: #8bd2f0;
+  --color-sp-blue-300: #47b5e4;
+  --color-sp-blue-400: #1da4de;
+  --color-sp-blue-500: #0b99d6;
+  --color-sp-blue-600: #0a8bc2;
+  --color-sp-red-300: #ed1f1f;
+  --color-sp-red-400: #de1d1d;
+  --color-sp-red-500: #d21b1b;
+  --color-sp-red-600: #c31616;
+  --color-sp-green-300: #46d039;
+  --color-sp-green-400: #3eb833;
+  --color-sp-green-500: #37a32e;
+  --color-sp-green-600: #309027;
+  --color-sp-gold: #e0d101;
+  --color-sp-gold-300: #efde01;
+  --color-sp-gold-400: #e0d101;
+  --color-sp-gold-500: #d3c401;
+  --color-sp-gold-600: #c4b701;
+  --color-sp-discord-300: #8c95f5;
+  --color-sp-discord-400: #5865f2;
+  --color-sp-discord-500: #4752c4;
+
+  --animate-fade-in-up: fadeInUp 0.2s ease-out forwards;
+  --animate-fade-in-down: fadeInDown 0.2s ease-out forwards;
+  --animate-heart: heartPop 0.8s ease forwards;
+  --animate-loading-spinner: loading-spinner 0.8s linear infinite;
+
+  @keyframes fadeInUp {
+    0% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fadeInDown {
+    0% {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes heartPop {
+    0% {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+    }
+    30% {
+      transform: translate(-50%, -50%) scale(1.5);
+      opacity: 1;
+    }
+    85% {
+      transform: translate(-50%, -50%) scale(1.4);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0;
+    }
+  }
+  @keyframes loading-spinner {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-sp-blue-400 ring-offset-2 ring-offset-sp-gray-100 dark:ring-offset-sp-gray-900;
+  }
+
+  h1 {
+    @apply text-3xl font-black;
+  }
+
+  h2 {
+    @apply text-2xl font-extrabold;
+  }
+
+  h3 {
+    @apply text-xl font-bold;
+  }
+
+  h4 {
+    @apply text-lg font-bold;
+  }
+
+  h5 {
+    @apply text-lg font-medium;
+  }
+
+  h6 {
+    @apply text-lg font-medium;
+  }
+
+  body {
+    @apply dark:bg-sp-gray-900 bg-sp-gray-100;
+  }
+}
+
+:root {
+  color-scheme: light only;
+}
+
+[id] {
+  scroll-margin-top: 80px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: light only;
+  }
+}
+
+p {
+}
+
+ul {
+  @apply list-disc list-inside;
+}
+
+.react-select__input-container input:focus-visible {
+  @apply ring-0 outline-none;
+}
+
+input[type='text']::placeholder,
+input[type='search']::placeholder,
+input[type='password']::placeholder,
+textarea::placeholder {
+  @apply text-sp-gray-400;
+}
+
+/* The next two styles remove the yellow autofill background and maintain the normal input style while allowing the field to still be autofilled */
+input:-webkit-autofill,
+input:-webkit-autofill:focus {
+  transition:
+    background-color 600000s 0s,
+    color 600000s 0s;
+}
+input[data-autocompleted] {
+  background-color: transparent !important;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  @apply bg-sp-blue-400 rounded-full cursor-pointer w-4 h-4 appearance-none border-none;
+}
+input[type='range']::-moz-range-thumb {
+  @apply bg-sp-blue-400 rounded-full cursor-pointer w-4 h-4 appearance-none border-none;
+}

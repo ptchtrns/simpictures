@@ -1,0 +1,96 @@
+/*
+ * Catalogue of everything the audit log records. Shared because the GDPR
+ * export lambda has to classify every metadata key as exportable or not, and
+ * a key added here must break that classification until it is judged.
+ */
+
+export const AUDIT_ACTIONS = [
+  'picture.upload',
+  'picture.submit',
+  'picture.processed',
+  'picture.processing_failed',
+  'picture.nsfw_detected',
+  'picture.accept',
+  'picture.accept_pending_second_opinion',
+  'picture.reject',
+  'picture.reject_pending_second_opinion',
+  'picture.escalate',
+  'picture.skip',
+  'picture.edit',
+  'picture.categorize',
+  'picture.remove',
+  'picture.highlight_vote',
+  'picture.highlight_decision',
+  'comment.create',
+  'comment.edit',
+  'comment.delete',
+  'user.sign_up',
+  'user.profile_update',
+  'user.pfp_update',
+  'user.banner_update',
+  'user.image_processed',
+  'user.image_processing_failed',
+  'user.image_nsfw_detected',
+] as const;
+
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
+export type AuditTargetType = 'picture' | 'comment' | 'user';
+
+/*
+ * Deliberately narrow: no free-form staff commentary (screener notes,
+ * highlight vote messages) ever goes in here, because the log is read back
+ * both by moderators and — filtered — by GDPR data subjects.
+ */
+export type AuditMetadata = {
+  /** Author of the picture the action was taken on. */
+  authorId?: number;
+  authorUsername?: string;
+  /** Internal preview link used by the moderation panel. */
+  previewUuid?: string;
+  /** Picture a comment-scoped action happened under. */
+  pictureId?: number;
+  /** Human-readable rejection reason labels shown to the author. */
+  rejectionReasons?: string[];
+  /** Why a lambda-side image job failed. */
+  failureReason?: string;
+  /** 'avatar' | 'banner' for profile image actions. */
+  imageType?: string;
+  /** S3 key of the image being processed. */
+  imageKey?: string;
+  vote?: 'for' | 'against';
+  decision?: 'highlighted' | 'declined';
+  /** Username of the target user, for user-scoped actions. */
+  username?: string;
+};
+
+export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
+  'picture.upload': 'Picture uploaded',
+  'picture.submit': 'Picture submitted to queue',
+  'picture.processed': 'Submission processed',
+  'picture.processing_failed': 'Image processing failed',
+  'picture.nsfw_detected': 'NSFW detected',
+  'picture.accept': 'Picture accepted',
+  'picture.accept_pending_second_opinion':
+    'Picture accepted (awaiting second opinion)',
+  'picture.reject': 'Picture rejected',
+  'picture.reject_pending_second_opinion':
+    'Picture rejected (awaiting second opinion)',
+  'picture.escalate': 'Picture escalated',
+  'picture.skip': 'Picture skipped',
+  'picture.edit': 'Picture edited',
+  'picture.categorize': 'Picture categorized',
+  'picture.remove': 'Submission removed',
+  'picture.highlight_vote': 'Highlight vote cast',
+  'picture.highlight_decision': 'Highlight decided',
+  'comment.create': 'Comment created',
+  'comment.edit': 'Comment edited',
+  'comment.delete': 'Comment deleted',
+  'user.sign_up': 'User signed up',
+  'user.profile_update': 'Profile updated',
+  'user.pfp_update': 'Profile picture updated',
+  'user.banner_update': 'Profile banner updated',
+  'user.image_processed': 'Profile image updated',
+  'user.image_processing_failed': 'Profile image processing failed',
+  'user.image_nsfw_detected': 'NSFW detected on profile image',
+};

@@ -1,0 +1,3 @@
+CREATE TYPE "picture_subcategory" AS ENUM('group_flight', 'formation_flying', 'airshow', 'aerial_refueling', 'multiplayer_event', 'cockpit', 'passenger_cabin', 'cargo_hold', 'wing_view', 'engine', 'landing_gear', 'winglet', 'nose', 'wing_control_surfaces', 'livery_detail', 'other_exterior', 'ramp', 'pushback', 'taxi', 'takeOff', 'landing', 'goAround', 'approach', 'climb', 'descend', 'cruise', 'airport_overview', 'terminal', 'control_tower', 'runway', 'ground_operations', 'landscape', 'cityscape', 'weather', 'sunset_sunrise', 'other_environment');--> statement-breakpoint
+ALTER TABLE "pictures" ADD COLUMN "subcategory" "picture_subcategory";--> statement-breakpoint
+ALTER TABLE "pictures" ALTER COLUMN "location_prefix" DROP NOT NULL;

@@ -1,0 +1,164 @@
+import { useQueryClient } from '@tanstack/react-query';
+
+type SelectOption = { value: string; label: string };
+type LoadOptionsCallback = (options: SelectOption[]) => void;
+
+// Query key factories
+const queryKeys = {
+  airports: (q: string) => ['airports', q] as const,
+  aircraft: (q: string, flightsimId?: number) =>
+    ['aircraft', q, flightsimId] as const,
+  airlines: (q: string) => ['airlines', q] as const,
+  addons: (q: string, flightsimId?: number) =>
+    ['addons', q, flightsimId] as const,
+};
+
+// Fetchers
+const fetchAirports = async (q: string): Promise<SelectOption[]> => {
+  const data = await fetch(
+    `/api/v1/data/airports?${new URLSearchParams({ q })}`,
+  )
+    .then((r) => r.json())
+    .then((res) => res.data);
+  return data.map((airport: { id: string; gpsCode: string; name: string }) => ({
+    value: airport.id,
+    label: `${airport.gpsCode} - ${airport.name}`,
+  }));
+};
+
+const fetchAircraft = async (
+  q: string,
+  flightsimId?: number,
+): Promise<SelectOption[]> => {
+  const params = new URLSearchParams({ q });
+  if (flightsimId !== undefined)
+    params.set('flightsim_id', String(flightsimId));
+  const data = await fetch(`/api/v1/data/aircraft?${params}`)
+    .then((r) => r.json())
+    .then((res) => res.data);
+  return data.map(
+    ({ id: value, name: label }: { id: string; name: string }) => ({
+      value,
+      label,
+    }),
+  );
+};
+
+const fetchAirlines = async (q: string): Promise<SelectOption[]> => {
+  const data = await fetch(
+    `/api/v1/data/airlines?${new URLSearchParams({ q })}`,
+  )
+    .then((r) => r.json())
+    .then((res) => res.data);
+  return data.map(
+    ({ id: value, name: label }: { id: string; name: string }) => ({
+      value,
+      label,
+    }),
+  );
+};
+
+const fetchAddons = async (
+  q: string,
+  flightsimId?: number,
+): Promise<SelectOption[]> => {
+  const params = new URLSearchParams({ q });
+  if (flightsimId !== undefined)
+    params.set('flightsim_id', String(flightsimId));
+  const data = await fetch(`/api/v1/data/addons?${params}`)
+    .then((r) => r.json())
+    .then((res) => res.data);
+  return data.map(
+    ({ id: value, name: label }: { id: string; name: string }) => ({
+      value,
+      label,
+    }),
+  );
+};
+
+// Hook
+export const useAsyncSelectLoaders = (flightsimId?: number) => {
+  const queryClient = useQueryClient();
+
+  return {
+    loadAirportOptions: async (
+      inputValue: string,
+      callback: LoadOptionsCallback,
+    ) => {
+      try {
+        if (inputValue == '') {
+          callback([]);
+          return;
+        }
+        const options = await queryClient.fetchQuery({
+          queryKey: queryKeys.airports(inputValue),
+          queryFn: () => fetchAirports(inputValue),
+          staleTime: 1000 * 60 * 5,
+        });
+        callback(options);
+      } catch {
+        callback([]);
+      }
+    },
+
+    loadAircraftOptions: async (
+      inputValue: string,
+      callback: LoadOptionsCallback,
+    ) => {
+      try {
+        if (inputValue == '') {
+          callback([]);
+          return;
+        }
+        const options = await queryClient.fetchQuery({
+          queryKey: queryKeys.aircraft(inputValue, flightsimId),
+          queryFn: () => fetchAircraft(inputValue, flightsimId),
+          staleTime: 1000 * 60 * 5,
+        });
+        callback(options);
+      } catch {
+        callback([]);
+      }
+    },
+
+    loadAirlineOptions: async (
+      inputValue: string,
+      callback: LoadOptionsCallback,
+    ) => {
+      try {
+        if (inputValue == '') {
+          callback([]);
+          return;
+        }
+        const options = await queryClient.fetchQuery({
+          queryKey: queryKeys.airlines(inputValue),
+          queryFn: () => fetchAirlines(inputValue),
+          staleTime: 1000 * 60 * 5,
+        });
+        callback(options);
+      } catch {
+        callback([]);
+      }
+    },
+
+    loadAddonsOptions: async (
+      inputValue: string,
+      callback: LoadOptionsCallback,
+    ) => {
+      try {
+        if (inputValue == '') {
+          callback([]);
+          return;
+        }
+        const options = await queryClient.fetchQuery({
+          queryKey: queryKeys.addons(inputValue, flightsimId),
+          queryFn: () => fetchAddons(inputValue, flightsimId),
+          staleTime: 1000 * 60 * 5,
+        });
+        callback(options);
+      } catch {
+        callback([]);
+      }
+    },
+  };
+};

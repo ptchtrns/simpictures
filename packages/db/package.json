@@ -1,0 +1,34 @@
+{
+  "name": "@simpictures/db",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "airports:download": "npx tsx scripts/01-airports-download.ts",
+    "airports:patch": "npx tsx scripts/02-airports-patch.ts",
+    "airports:upsert": "npx tsx scripts/03-airports-upsert.ts"
+  },
+  "peerDependencies": {
+    "drizzle-orm": "1.0.0-rc.4",
+    "pg": "^8.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.3",
+    "@types/pg": "^8.11.6",
+    "csv-parse": "^7.0.0",
+    "csv-stringify": "^6.8.0",
+    "dotenv": "^17.3.1",
+    "drizzle-kit": "1.0.0-rc.4",
+    "drizzle-orm": "1.0.0-rc.4",
+    "tsx": "^4.22.4",
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,1 @@
+ALTER TYPE "picture_subcategory" ADD VALUE 'spotting_location' BEFORE 'terminal';

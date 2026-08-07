@@ -1,0 +1,55 @@
+name: db-migrate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - packages/db/migrations/**
+      - packages/db/drizzle.config.ts
+      - .github/workflows/db-migrate.yml
+
+jobs:
+  migrate:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::975050029876:role/simpictures-deploy
+          aws-region: eu-north-1
+
+      - name: Trigger database backup
+        run: |
+          aws lambda invoke \
+            --function-name simpictures-db-backup \
+            --payload '{}' \
+            --cli-binary-format raw-in-base64-out \
+            response.json
+          cat response.json
+          if grep -q '"errorMessage"' response.json; then
+            echo "Backup lambda returned an error"
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run database migration
+        working-directory: packages/db
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: pnpm db:migrate

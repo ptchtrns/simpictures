@@ -1,0 +1,24 @@
+import './config'; // Validates env vars early — throws on missing required vars
+import { discordBot } from './bot/discord-bot.service';
+import { sqsConsumer } from './services/sqs.service';
+
+async function main(): Promise<void> {
+  await discordBot.start();
+
+  const shutdown = async (signal: string) => {
+    console.log(`Received ${signal}, shutting down...`);
+    sqsConsumer.stop();
+    await discordBot.stop();
+    process.exit(0);
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+
+  await sqsConsumer.start();
+}
+
+main().catch((err) => {
+  console.error('Failed to start:', err);
+  process.exit(1);
+});

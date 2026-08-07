@@ -1,40 +1,76 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
+# Dependencies
+node_modules/
+.pnp
 .pnp.js
-.yarn/install-state.gz
 
-# testing
-/coverage
+# pnpm
+.pnpm-store/
+.pnpm-debug.log
 
-# vscode
-/.vscode
+# Turborepo
+.turbo/
 
-# next.js
-/.next/
-/out/
+# Next.js
+apps/web/.next/
+apps/web/out/
+apps/web/next-env.d.ts
 
-# production
-/build
+# Build outputs
+dist/
+build/
+out/
+.output/
 
-# misc
-.DS_Store
-*.pem
+# Lambda functions
+functions/**/.build/
+functions/**/dist/
+*.zip
 
-# debug
+# Environment variables
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+.env*.local
+
+# Logs
+logs/
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 
-# env files
-.env.local
-.env
+# Testing
+coverage/
+.nyc_output/
 
-# vercel
-.vercel
-
-# typescript
+# TypeScript
 *.tsbuildinfo
-next-env.d.ts
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor
+.vscode/
+.idea/
+.zed/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Vercel
+.vercel/
+
+# Misc
+*.pem
+.yarn/install-state.gz
+
+# Scripts data
+packages/db/scripts/data/airports-original.csv
+packages/db/scripts/data/airports-patched.csv

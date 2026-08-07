@@ -1,0 +1,61 @@
+import 'server-only';
+
+import { cache } from 'react';
+import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
+import type { SessionUserRow } from '@/db/queries/sessions';
+import { PicturesFilter, selectPictures, SortBy } from '@/db/queries/pictures';
+
+export { allowedSorts, PICTURE_PAGE_SIZE } from '@/db/queries/pictures';
+export type {
+  PictureStatus,
+  PicturesFilter,
+  SortBy,
+} from '@/db/queries/pictures';
+
+type FetchPicturesParams = {
+  /** Lookup mode: full data for these picture ids / preview uuids. */
+  ids?: number[];
+  uuids?: string[];
+  /** List mode: a page of the feed. Passing a filter selects this mode. */
+  filter?: PicturesFilter;
+  cursor?: number | null;
+  inverted?: boolean;
+  sortBy?: SortBy;
+  user?: SessionUserRow | null;
+};
+
+export async function fetchPictures({
+  user = null,
+  ...params
+}: FetchPicturesParams) {
+  return selectPictures({
+    ...params,
+    userId: user?.id ?? null,
+    isModerator: sessionUserIsStaff(user),
+  });
+}
+
+/*
+ * A single picture, for the pages that render one.
+ *
+ * Null covers both "no such picture" and "not this caller's to see" — the
+ * visibility rules live in the query, so a picture the caller may not open
+ * simply comes back as no row.
+ *
+ * Both are cached because Next renders generateMetadata and the page in the
+ * same request and each needs the picture. Pass the same viewer from both and
+ * the pair collapses to a single query.
+ */
+export const fetchPictureByPreviewUuid = cache(
+  async (key: string, user: SessionUserRow | null) => {
+    const { rows } = await fetchPictures({ uuids: [key], user });
+    return rows[0] ?? null;
+  },
+);
+
+export const fetchPictureById = cache(
+  async (id: number, user: SessionUserRow | null) => {
+    const { rows } = await fetchPictures({ ids: [id], user });
+    return rows[0] ?? null;
+  },
+);

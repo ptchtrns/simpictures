@@ -1,0 +1,141 @@
+'use client';
+
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
+import {
+  MouseEvent,
+  ReactNode,
+  HTMLAttributes,
+  useContext,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
+import { ModalContext } from '../layout/ModalWrapper';
+import { RoundedButton } from './RoundedButton';
+import BlockElement from './BlockElement';
+import { cn } from '@/lib/utils/cn';
+import { createPortal } from 'react-dom';
+
+interface ModalProps {
+  children: ReactNode;
+  isOpen: boolean;
+  label: string;
+  fullHeight?: boolean;
+  closeOnBackgroundClick?: boolean;
+  isNarrow?: boolean;
+  withCloseButton?: boolean;
+  isPicture?: boolean;
+  onClose?: () => void;
+  swipeHandlers?: HTMLAttributes<HTMLElement>;
+}
+
+const ModalInner = ({
+  children,
+  isOpen = false,
+  label,
+  fullHeight = false,
+  isNarrow = false,
+  withCloseButton = false,
+  isPicture = false,
+  closeOnBackgroundClick = true,
+  onClose = () => {},
+  swipeHandlers,
+}: ModalProps) => {
+  const { incrementModals, decrementModals, subscribe } =
+    useContext(ModalContext);
+  const modalRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const modal = modalRef.current;
+
+    if (isOpen) {
+      incrementModals();
+      modal?.showModal();
+    } else {
+      modal?.close();
+    }
+    return () => {
+      if (isOpen) decrementModals();
+      if (modal?.open) modal.close();
+    };
+  }, [isOpen, incrementModals, decrementModals]);
+
+  useEffect(() => {
+    const el = modalRef.current;
+    const handler = (e: Event) => {
+      e.preventDefault();
+      onClose();
+    };
+    el?.addEventListener('cancel', handler);
+    return () => el?.removeEventListener('cancel', handler);
+  }, [onClose]);
+
+  useEffect(() => {
+    return subscribe(onClose);
+  }, [subscribe, onClose]);
+
+  return createPortal(
+    <dialog
+      ref={modalRef}
+      className={cn(
+        'w-screen h-screen max-w-none max-h-none m-0 p-0 border-0 bg-transparent overflow-y-scroll [scrollbar-gutter:stable_both-edges] open:flex justify-center items-center backdrop:bg-black/70 backdrop:backdrop-blur-lg text-sp-gray-700 dark:text-sp-gray-200',
+        !fullHeight && 'pt-8 pb-20',
+      )}
+      onClick={(e) => {
+        if (closeOnBackgroundClick && e.target === e.currentTarget) onClose();
+      }}
+      aria-modal="true"
+      aria-label={label}
+    >
+      <BlockElement
+        bgVariant={isPicture ? 'default' : 'overlay'}
+        className={cn(
+          'relative my-auto overflow-hidden w-full flex flex-col mx-3 sm:mx-14',
+          {
+            'p-6': !isPicture,
+            'md:w-140 md:mx-auto': isNarrow,
+            'h-3/4 md:h-1/2': fullHeight,
+          },
+          !isNarrow &&
+            cn(
+              'md:mx-32 xl:mx-52',
+              isPicture ? '2xl:w-325 2xl:mx-auto' : '2xl:w-295 2xl:mx-auto',
+            ),
+        )}
+        onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
+        {...swipeHandlers}
+      >
+        {withCloseButton && (
+          <div className="block absolute top-3 right-3 z-20">
+            <RoundedButton
+              icon={faXmark}
+              onClick={() => onClose()}
+              aria-label="Close"
+            />
+          </div>
+        )}
+        {children}
+      </BlockElement>
+    </dialog>,
+    document.body,
+  );
+};
+
+const emptySubscribe = () => () => {};
+
+const useMounted = () =>
+  useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+
+const Modal = (props: ModalProps) => {
+  const mounted = useMounted();
+
+  if (!mounted) return null;
+
+  return <ModalInner {...props} />;
+};
+
+export default Modal;

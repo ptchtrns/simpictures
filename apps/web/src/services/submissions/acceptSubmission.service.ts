@@ -1,0 +1,190 @@
+import 'server-only';
+
+import getDistanceBetweenAirports from '@/lib/utils/distance';
+import sendNotification from '@/services/notification.service';
+import auditLogger from '@/services/auditLogger.service';
+import { sendDiscordMessage } from '@/services/discordSqs.service';
+import { generatePictureUrl } from '@simpictures/shared';
+import { ok, err } from '@/lib/utils/result';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import { getConfig } from '@/lib/config';
+import type { AcceptSubmissionPayload } from '@/schemas/pictureScreener.schema';
+import type { SessionUserRow } from '@/db/queries/sessions';
+import {
+  selectPictureById,
+  updatePictureAccepted,
+  updatePictureEscalated,
+  updatePictureSkipped,
+  insertPictureScreening,
+  selectPriorAcceptRejectScreenings,
+} from '@/db/queries/pictures';
+import { selectMember } from '@/db/queries/users';
+
+export default async function acceptSubmission(
+  payload: AcceptSubmissionPayload,
+  user: SessionUserRow,
+) {
+  const [configError, config] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
+  const {
+    picture,
+    aircraft,
+    aircraftReg,
+    airline,
+    departure,
+    arrival,
+    flightNumber,
+    callsign,
+    blockTime,
+    subcategory,
+    category,
+    locationAirport,
+    customLocation,
+    description,
+    screenerNotes,
+  } = payload;
+
+  const pictureObject = await selectPictureById(picture);
+  if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
+  if (
+    pictureObject.status === 'rejected' ||
+    pictureObject.status === 'accepted'
+  )
+    return err({ reason: 'DecisionAlreadyTaken' as const });
+  // A screener can reach an escalated picture by id without going through the
+  // admin-only pull, so the route guard alone is not enough.
+  if (pictureObject.status === 'escalated' && !sessionUserIsAdmin(user))
+    return err({ reason: 'EscalatedAdminOnly' as const });
+
+  const authorObject = await selectMember({ id: pictureObject.userId });
+
+  // Escalated pictures already went through a disagreement — a single
+  // decision on them is final, no second opinion required.
+  if (pictureObject.status !== 'escalated') {
+    const priorDecisions = await selectPriorAcceptRejectScreenings(picture);
+    const lastDecision = priorDecisions[priorDecisions.length - 1];
+
+    if (!lastDecision) {
+      await insertPictureScreening(
+        picture,
+        user.id,
+        'accept',
+        null,
+        screenerNotes ?? '',
+        false,
+      );
+      await updatePictureSkipped(picture);
+      await auditLogger({
+        action: 'picture.accept_pending_second_opinion',
+        targetType: 'picture',
+        targetId: picture,
+        actorId: user.id,
+        metadata: {
+          authorId: pictureObject.userId,
+          authorUsername: authorObject?.username,
+          previewUuid: pictureObject.previewUuid,
+        },
+      });
+      return ok(undefined);
+    }
+
+    if (lastDecision.action !== 'accept') {
+      await insertPictureScreening(
+        picture,
+        user.id,
+        'accept',
+        null,
+        screenerNotes ?? '',
+        false,
+      );
+      await updatePictureEscalated(picture);
+      await auditLogger({
+        action: 'picture.escalate',
+        targetType: 'picture',
+        targetId: picture,
+        actorId: user.id,
+        metadata: {
+          authorId: pictureObject.userId,
+          authorUsername: authorObject?.username,
+          previewUuid: pictureObject.previewUuid,
+        },
+      });
+      return ok(undefined);
+    }
+  }
+
+  const distance: number =
+    departure && arrival
+      ? await getDistanceBetweenAirports(departure, arrival)
+      : 0;
+
+  await insertPictureScreening(
+    picture,
+    user.id,
+    'accept',
+    null,
+    screenerNotes ?? '',
+    true,
+  );
+
+  await updatePictureAccepted(picture, {
+    screeningResponsible: user.id,
+    description: description ?? '',
+    callsign: callsign ?? null,
+    flightNumber: flightNumber ?? null,
+    category: category,
+    subcategory: subcategory,
+    locationString: customLocation ?? null,
+    locationAirportId: locationAirport ?? null,
+    flightTime: blockTime ? parseInt(blockTime as string, 10) : null,
+    airlineId: airline ?? null,
+    ...(airline == null && { airlineString: null }),
+    departureAirportId: departure ?? null,
+    arrivalAirportId: arrival ?? null,
+    aircraftId: aircraft ?? null,
+    ...(aircraft == null && { aircraftString: null }),
+    aircraftRegistration: aircraftReg ?? null,
+    flightDistance: distance,
+    notes: screenerNotes ?? '',
+  });
+
+  await sendDiscordMessage({
+    type: 'queue_update',
+    pictureId: picture,
+    status: 'accepted',
+  });
+  await sendDiscordMessage({ type: 'feed', pictureId: picture });
+
+  await auditLogger({
+    action: 'picture.accept',
+    targetType: 'picture',
+    targetId: picture,
+    actorId: user.id,
+    metadata: {
+      authorId: pictureObject.userId,
+      authorUsername: authorObject?.username,
+      previewUuid: pictureObject.previewUuid,
+    },
+  });
+
+  await sendNotification({
+    userId: pictureObject.userId,
+    codename: 'picture_accepted',
+    instance: picture,
+    data: {
+      panel: {
+        text: 'Your picture is live on SimPictures!',
+        link: `/picture/${picture}`,
+        imageUrl: generatePictureUrl(2, pictureObject.image, 'full'),
+      },
+      email: {
+        imageUrl: generatePictureUrl(2, pictureObject.image, 'small'),
+        pictureUrl: `https://simpictures.com/picture/${picture}`,
+        discordInviteUrl: config.NEXT_PUBLIC_DISCORD_INVITE_URL,
+      },
+    },
+  });
+
+  return ok(undefined);
+}

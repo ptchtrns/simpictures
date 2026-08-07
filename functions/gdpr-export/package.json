@@ -1,0 +1,28 @@
+{
+  "name": "@simpictures/gdpr-export",
+  "description": "AWS Lambda function for building GDPR data export archives",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/index.js --external:pg-native",
+    "invoke": "tsx --env-file .env scripts/invoke.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1068.0",
+    "@aws-sdk/client-ssm": "^3.1068.0",
+    "@aws-sdk/lib-storage": "^3.1068.0",
+    "@simpictures/db": "workspace:*",
+    "@simpictures/shared": "workspace:*",
+    "archiver": "^7.0.1",
+    "drizzle-orm": "1.0.0-rc.4",
+    "pg": "^8.21.0"
+  },
+  "devDependencies": {
+    "@types/archiver": "^6.0.3",
+    "@types/aws-lambda": "^8.10.162",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.11.6",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

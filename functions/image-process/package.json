@@ -1,0 +1,25 @@
+{
+  "name": "@simpictures/image-process",
+  "description": "AWS Lambda function for image cropping and optimization",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "invoke": "tsx --env-file .env scripts/invoke.ts"
+  },
+  "dependencies": {
+    "@simpictures/shared": "workspace:*",
+    "@aws-sdk/client-cloudfront": "^3.1068.0",
+    "@aws-sdk/client-rekognition": "^3.1068.0",
+    "@aws-sdk/client-s3": "^3.1068.0",
+    "@aws-sdk/client-ssm": "^3.1068.0",
+    "sharp": "^0.35.3",
+    "blurhash": "^2.0.5"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.162",
+    "@types/node": "^20.0.0",
+    "@types/pg": "^8.18.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
