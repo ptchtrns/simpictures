@@ -70,6 +70,7 @@ const MobileNavigation = () => {
 
   useEffect(() => {
     if (mobileMenu || themeMenuMobile) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setMobileTab('menu');
     } else if (pathname.startsWith('/find')) {
       setMobileTab('find');

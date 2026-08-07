@@ -12,17 +12,17 @@
     "@aws-sdk/lib-storage": "^3.1104.0",
     "@simpictures/db": "workspace:*",
     "@simpictures/shared": "workspace:*",
-    "archiver": "^7.0.1",
+    "archiver": "^8.0.0",
     "drizzle-orm": "1.0.0-rc.4",
     "pg": "^8.22.0"
   },
   "devDependencies": {
-    "@types/archiver": "^6.0.3",
+    "@types/archiver": "^8.0.0",
     "@types/aws-lambda": "^8.10.162",
-    "@types/node": "^24.0.0",
-    "@types/pg": "^8.20.3",
+    "@types/node": "^26.1.2",
+    "@types/pg": "^8.20.4",
     "esbuild": "^0.28.1",
-    "tsx": "^4.21.0",
+    "tsx": "^4.23.9",
     "typescript": "^5.9.3"
   }
 }

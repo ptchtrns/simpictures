@@ -43,6 +43,7 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCommentObject(comment);
   }, [comment]);
 
