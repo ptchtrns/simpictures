@@ -7,13 +7,13 @@
     "invoke": "tsx --env-file .env scripts/invoke.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-cloudfront": "^3.1104.0",
+    "@aws-sdk/client-rekognition": "^3.1104.0",
+    "@aws-sdk/client-s3": "^3.1104.0",
+    "@aws-sdk/client-ssm": "^3.1104.0",
     "@simpictures/shared": "workspace:*",
-    "@aws-sdk/client-cloudfront": "^3.1068.0",
-    "@aws-sdk/client-rekognition": "^3.1068.0",
-    "@aws-sdk/client-s3": "^3.1101.0",
-    "@aws-sdk/client-ssm": "^3.1068.0",
-    "sharp": "^0.35.0",
-    "blurhash": "^2.0.5"
+    "blurhash": "^2.0.5",
+    "sharp": "^0.35.0"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.162",
