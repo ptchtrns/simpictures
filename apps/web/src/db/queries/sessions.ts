@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, ne, sql } from 'drizzle-orm';
 
 import type { UserRole } from '@simpictures/shared';
 
@@ -31,6 +31,16 @@ export async function deleteSessionByUuid(uuid: string): Promise<void> {
 
 export async function deleteSessionsByUserId(userId: number): Promise<void> {
   await db.delete(sessions).where(eq(sessions.userId, userId));
+}
+
+/* Revokes every session of the user except the one making the change. */
+export async function deleteOtherSessionsByUserId(
+  userId: number,
+  keepUuid: string,
+): Promise<void> {
+  await db
+    .delete(sessions)
+    .where(and(eq(sessions.userId, userId), ne(sessions.uuid, keepUuid)));
 }
 
 export async function deleteSessionByPublicUuid(

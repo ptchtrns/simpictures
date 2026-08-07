@@ -3,6 +3,7 @@ import 'server-only';
 import bcrypt from 'bcryptjs';
 import setPassword from '@/services/auth/setPassword';
 import { ok, err } from '@/lib/utils/result';
+import { deleteSessionsByUserId } from '@/db/queries/sessions';
 import { selectUserForPasswordReset } from '@/db/queries/users';
 
 export async function resetPassword(
@@ -25,6 +26,12 @@ export async function resetPassword(
   if (passwordMatches) return err({ reason: 'SamePassword' as const });
 
   await setPassword(user.id, newPassword);
+
+  /*
+   * A reset means the old credentials can no longer be trusted; whoever holds
+   * an existing session must sign in again with the new password.
+   */
+  await deleteSessionsByUserId(user.id);
 
   return ok(undefined);
 }

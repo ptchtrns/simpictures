@@ -8,6 +8,7 @@ import {
 } from '@/db/queries/sessions';
 import { cache } from 'react';
 import { connection } from 'next/server';
+import { hashSessionToken } from '@/lib/utils/sessionToken';
 
 function filterAuthCheck<T extends SessionUserRow>(obj: T): SessionUserRow {
   return {
@@ -37,7 +38,8 @@ export const getSessionUser = cache(
     if (!userSessionCookie) return null;
 
     try {
-      const activeSession = await selectSessionWithUser(userSessionCookie);
+      const tokenHash = hashSessionToken(userSessionCookie);
+      const activeSession = await selectSessionWithUser(tokenHash);
       if (!activeSession) {
         cookieStore.delete('session');
         return null;
@@ -48,7 +50,7 @@ export const getSessionUser = cache(
         !activeSession.lastActive ||
         new Date(activeSession.lastActive) < threeHoursAgo
       ) {
-        await updateSessionLastActive(userSessionCookie);
+        await updateSessionLastActive(tokenHash);
       }
 
       return filterAuthCheck(activeSession);

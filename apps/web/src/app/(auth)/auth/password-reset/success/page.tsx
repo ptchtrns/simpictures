@@ -13,7 +13,8 @@ const EmailSent = async () => {
       <AuthBackButton href="/auth/" />
       <h1 className="text-3xl font-extrabold block mb-2">E-mail sent!</h1>
       <span className="text-base font-normal block mb-12">
-        Please check your inbox and follow the link provided for password reset.
+        If an account exists with this e-mail, you will receive a link to reset
+        your password. Please check your inbox.
       </span>
       <FontAwesomeIcon
         aria-hidden="true"

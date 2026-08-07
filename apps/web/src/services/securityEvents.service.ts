@@ -11,6 +11,7 @@ export type SecurityEventType =
   | 'sign_up'
   | 'password_reset_request'
   | 'password_reset'
+  | 'password_change'
   | 'set_password'
   | 'nsfw_detected'
   | 'sign_out'
@@ -78,6 +79,7 @@ export const hasTooManyAttempts = async ({
   types,
   limit = 10,
   hours = 2,
+  includeSuccessful = false,
 }: {
   userId?: number;
   ip?: string;
@@ -86,6 +88,11 @@ export const hasTooManyAttempts = async ({
   types: SecurityEventType[];
   limit?: number;
   hours?: number;
+  /**
+   * Count successful events too — for flows where the success itself is the
+   * cost being limited (e.g. each reset link sent is an email).
+   */
+  includeSuccessful?: boolean;
 }): Promise<boolean> => {
   if (!userId && !ip && !identifier) {
     throw new Error(
@@ -104,5 +111,6 @@ export const hasTooManyAttempts = async ({
     types,
     limit,
     hours,
+    includeSuccessful,
   });
 };

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getConfig } from '@/lib/config';
+import { safeCompare } from '@/lib/utils/safeCompare';
 import { gdprIngestSchema } from '@/schemas/gdpr.schema';
 import { handleGdprExportReady } from '@/services/gdpr/exportReady.service';
 
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
     }
 
     const apiKey = req.headers.get('x-api-key');
-    if (!apiKey || apiKey !== config.INGEST_KEY) {
+    if (!apiKey || !safeCompare(apiKey, config.INGEST_KEY)) {
       return NextResponse.json(
         { message: 'Unauthorized' } satisfies ApiResponse,
         { status: 401 },

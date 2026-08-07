@@ -3,6 +3,7 @@ import 'server-only';
 import { v4 as uuidv4 } from 'uuid';
 import { cookies, headers } from 'next/headers';
 import { requestInfo } from '../../lib/utils/requestInfo';
+import { hashSessionToken } from '@/lib/utils/sessionToken';
 import { insertSession } from '@/db/queries/sessions';
 
 export async function createNewSession(userId: number, platform: string) {
@@ -15,7 +16,7 @@ export async function createNewSession(userId: number, platform: string) {
 
   await insertSession(
     userId,
-    newUuid,
+    hashSessionToken(newUuid),
     ip,
     location,
     platform,

@@ -25,13 +25,15 @@ export async function sendResetLink(email: string) {
 
   const resetKey = uuidv4();
 
+  /* Key is stored first so an emailed link can never point at a key the
+   * database failed to record. */
+  await updateUserPasswordResetKey(user.id, resetKey);
+
   await sendResetLinkEmail({
     recipientEmail: email,
     recipientUsername: user.username,
     resetKey,
   });
-
-  await updateUserPasswordResetKey(user.id, resetKey);
 
   return ok({ userId: user.id, username: user.username });
 }

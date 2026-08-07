@@ -169,19 +169,58 @@ export async function POST(request: NextRequest) {
 
     const emailKey = uuidv4();
 
-    await sendConfirmEmailLink({
-      emailKey,
-      recipientEmail: lowerCaseEmail,
-      recipientUsername: username,
-    });
-
-    const [, newUser] = await createUser(
+    /* Insert first: the unique constraints settle races the eligibility check
+     * above cannot, and no confirm email goes out for a losing insert. */
+    const [createError, newUser] = await createUser(
       username,
       lowerCaseEmail,
       emailKey,
       newsletter,
       agree,
     );
+
+    if (createError) {
+      switch (createError.reason) {
+        case 'UsernameUnavailable':
+          await addEvent({
+            type: 'sign_up',
+            successful: false,
+            ip,
+            location,
+            platform,
+            identifier: username,
+            resultCode: 'invalid_username',
+          });
+          return NextResponse.json(
+            {
+              fieldErrors: { username: 'This username is unavailable' },
+            } satisfies ApiResponse,
+            { status: 400 },
+          );
+        case 'EmailUnavailable':
+          await addEvent({
+            type: 'sign_up',
+            successful: false,
+            ip,
+            location,
+            platform,
+            identifier: username,
+            resultCode: 'invalid_email',
+          });
+          return NextResponse.json(
+            {
+              fieldErrors: { email: 'This e-mail is unavailable' },
+            } satisfies ApiResponse,
+            { status: 400 },
+          );
+      }
+    }
+
+    await sendConfirmEmailLink({
+      emailKey,
+      recipientEmail: lowerCaseEmail,
+      recipientUsername: username,
+    });
 
     await setPassword(newUser!.id, password);
     await createNewSession(newUser!.id, platform);

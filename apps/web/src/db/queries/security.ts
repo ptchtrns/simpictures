@@ -52,6 +52,7 @@ export async function selectSecurityEventCountExceeds({
   types,
   limit = 10,
   hours = 2,
+  includeSuccessful = false,
 }: {
   userId?: number;
   ip?: string;
@@ -59,6 +60,7 @@ export async function selectSecurityEventCountExceeds({
   types: string[];
   limit?: number;
   hours?: number;
+  includeSuccessful?: boolean;
 }): Promise<boolean> {
   const orConditions: SQL[] = [];
   if (userId) orConditions.push(eq(securityEvents.userId, userId));
@@ -77,7 +79,7 @@ export async function selectSecurityEventCountExceeds({
       and(
         or(...orConditions),
         inArray(securityEvents.type, types),
-        eq(securityEvents.successful, false),
+        includeSuccessful ? undefined : eq(securityEvents.successful, false),
         sql`${securityEvents.createdAt} >= NOW() - (${hours} * INTERVAL '1 hour')`,
       ),
     );

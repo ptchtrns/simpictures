@@ -343,7 +343,8 @@ export const sessions = pgTable.withRLS(
     }),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     userId: bigint('user_id', { mode: 'number' }).notNull(),
-    uuid: uuid().notNull(),
+    // SHA-256 hex of the session token; the raw token lives only in the cookie.
+    uuid: varchar({ length: 64 }).notNull(),
     ip: varchar().notNull(),
     platform: varchar().notNull(),
     until: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
@@ -462,6 +463,7 @@ export const users = pgTable.withRLS(
       .onUpdate('restrict')
       .onDelete('restrict'),
     unique('users_username_key').on(table.username),
+    unique('users_email_key').on(table.email),
   ],
 );
 

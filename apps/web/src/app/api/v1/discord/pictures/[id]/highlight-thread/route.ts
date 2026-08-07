@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getConfig } from '@/lib/config';
+import { safeCompare } from '@/lib/utils/safeCompare';
 import { discordHighlightThreadSchema } from '@/schemas/discordBot.schema';
 import { setPictureDiscordHighlightThreadUrl } from '@/services/discordBot/pictures.service';
 
@@ -18,7 +19,7 @@ export async function POST(
     }
 
     const apiKey = req.headers.get('x-api-key');
-    if (!apiKey || apiKey !== config.DISCORD_BOT_API_KEY) {
+    if (!apiKey || !safeCompare(apiKey, config.DISCORD_BOT_API_KEY)) {
       return NextResponse.json(
         { message: 'Unauthorized' } satisfies ApiResponse,
         { status: 401 },

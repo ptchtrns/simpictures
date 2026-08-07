@@ -31,12 +31,31 @@ export async function createUser(
   newsletter: boolean,
   agree: boolean,
 ) {
-  const newUser = await insertUser(
-    username,
-    email,
-    emailKey,
-    newsletter,
-    agree,
-  );
-  return ok({ id: newUser.id });
+  try {
+    const newUser = await insertUser(
+      username,
+      email,
+      emailKey,
+      newsletter,
+      agree,
+    );
+    return ok({ id: newUser.id });
+  } catch (error) {
+    /*
+     * The eligibility check races with concurrent sign-ups; the unique
+     * constraints are the source of truth, so a violation here maps to the
+     * same errors the check would have returned.
+     */
+    if (
+      error instanceof Error &&
+      'code' in error &&
+      (error as { code?: string }).code === '23505'
+    ) {
+      const constraint = (error as { constraint?: string }).constraint ?? '';
+      return constraint.includes('email')
+        ? err({ reason: 'EmailUnavailable' as const })
+        : err({ reason: 'UsernameUnavailable' as const });
+    }
+    throw error;
+  }
 }

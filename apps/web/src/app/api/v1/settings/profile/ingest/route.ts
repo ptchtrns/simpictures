@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { ingestProfileImage } from '@/services/settings/profileIngest.service';
 import { getConfig } from '@/lib/config';
+import { safeCompare } from '@/lib/utils/safeCompare';
 
 export async function POST(req: NextRequest) {
   try {
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
     }
 
     const apiKey = req.headers.get('x-api-key');
-    if (!apiKey || apiKey !== config.INGEST_KEY) {
+    if (!apiKey || !safeCompare(apiKey, config.INGEST_KEY)) {
       return NextResponse.json(
         { message: 'Unauthorized' } satisfies ApiResponse,
         { status: 401 },
