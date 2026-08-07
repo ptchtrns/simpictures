@@ -63,7 +63,7 @@ jobs:
       - name: Download current task definition
         run: |
           aws ecs describe-task-definition \
-            --task-definition simpictures-discord-bot-${{ steps.env.outputs.name }} \
+            --task-definition simpictures-discord-bot-${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }} \
             --query taskDefinition \
             > task-definition.json
 
