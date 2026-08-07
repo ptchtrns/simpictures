@@ -60,7 +60,7 @@ export async function selectCommentCountToday(
   startOfDay: Date,
 ): Promise<number> {
   const result = await db
-    .select({ count: sql<number>`COUNT(*)` })
+    .select({ count: sql<number>`COUNT(*)::int` })
     .from(comments)
     .where(
       and(
@@ -240,7 +240,7 @@ export async function selectCommentLikeCount(
   commentId: number,
 ): Promise<number> {
   const result = await db
-    .select({ count: sql<number>`COUNT(*)` })
+    .select({ count: sql<number>`COUNT(*)::int` })
     .from(commentLikes)
     .where(eq(commentLikes.commentId, commentId));
   return Number(result[0]?.count ?? 0);
@@ -280,7 +280,7 @@ function selectCommentRows(
   const likeCountsSq = db
     .select({
       commentId: commentLikes.commentId,
-      likeCount: sql<number>`COUNT(*)`.as('like_count'),
+      likeCount: sql<number>`COUNT(*)::int`.as('like_count'),
     })
     .from(commentLikes)
     .groupBy(commentLikes.commentId)
@@ -289,7 +289,7 @@ function selectCommentRows(
   const replyCountsSq = db
     .select({
       originalReplyTo: comments.originalReplyTo,
-      replyCount: sql<number>`COUNT(*)`.as('reply_count'),
+      replyCount: sql<number>`COUNT(*)::int`.as('reply_count'),
     })
     .from(comments)
     .groupBy(comments.originalReplyTo)
@@ -298,7 +298,7 @@ function selectCommentRows(
   const replyLikeCountsSq = db
     .select({
       commentId: commentLikes.commentId,
-      likeCount: sql<number>`COUNT(*)`.as('reply_like_count'),
+      likeCount: sql<number>`COUNT(*)::int`.as('reply_like_count'),
     })
     .from(commentLikes)
     .groupBy(commentLikes.commentId)

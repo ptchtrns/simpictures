@@ -114,7 +114,7 @@ function selectPictureRows({
   const commentCountsSq = db
     .select({
       pictureId: comments.pictureId,
-      commentCount: sql<number>`COUNT(*)`.as('comment_count'),
+      commentCount: sql<number>`COUNT(*)::int`.as('comment_count'),
     })
     .from(comments)
     .groupBy(comments.pictureId)
@@ -123,7 +123,7 @@ function selectPictureRows({
   const likeCountsSq = db
     .select({
       pictureId: pictureLikes.pictureId,
-      likeCount: sql<number>`COUNT(*)`.as('like_count'),
+      likeCount: sql<number>`COUNT(*)::int`.as('like_count'),
     })
     .from(pictureLikes)
     .groupBy(pictureLikes.pictureId)
