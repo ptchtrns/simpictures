@@ -1026,6 +1026,8 @@ const SubmissionPictureCard = ({
                       >
                         <p>
                           {screening.action}
+                          {screening.screenerUsername &&
+                            ` by ${screening.screenerUsername}`}
                           {' — '}
                           {displayDate(new Date(screening.createdAt))}
                           status{' '}

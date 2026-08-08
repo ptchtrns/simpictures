@@ -56,6 +56,8 @@ const PictureScreenerInfoModal = ({
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-medium capitalize">
                   {screening.action}
+                  {screening.screenerUsername &&
+                    ` — ${screening.screenerUsername}`}
                 </span>
                 <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 shrink-0">
                   {displayDate(new Date(screening.createdAt), true)}

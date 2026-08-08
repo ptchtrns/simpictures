@@ -74,6 +74,7 @@ export const PICTURE_PAGE_SIZE = 18;
 // Never called — exists only so ScreeningRow below can be inferred from the schema.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function selectScreeningRowShape() {
+  const screenerUser = alias(users, 'screener');
   return db
     .select({
       id: pictureScreenings.id,
@@ -81,8 +82,10 @@ function selectScreeningRowShape() {
       action: pictureScreenings.action,
       note: pictureScreenings.note,
       final: pictureScreenings.final,
+      screenerUsername: screenerUser.username,
     })
-    .from(pictureScreenings);
+    .from(pictureScreenings)
+    .leftJoin(screenerUser, eq(pictureScreenings.screenerId, screenerUser.id));
 }
 
 type ScreeningRow = Awaited<ReturnType<typeof selectScreeningRowShape>>[number];
@@ -110,6 +113,7 @@ function selectPictureRows({
   const departureAirport = alias(airports, 'departure');
   const arrivalAirport = alias(airports, 'arrival');
   const moderatorUser = alias(users, 'moderator');
+  const screenerUser = alias(users, 'screener');
 
   const commentCountsSq = db
     .select({
@@ -148,8 +152,10 @@ function selectPictureRows({
       action: pictureScreenings.action,
       note: pictureScreenings.note,
       final: pictureScreenings.final,
+      screenerUsername: screenerUser.username,
     })
     .from(pictureScreenings)
+    .leftJoin(screenerUser, eq(pictureScreenings.screenerId, screenerUser.id))
     .as('screenings_sq');
 
   const ownPicture = userId != null ? eq(pictures.userId, userId) : undefined;
@@ -377,7 +383,8 @@ function selectPictureRows({
             'createdAt', ${screeningsSq.createdAt},
             'action', ${screeningsSq.action},
             'note', ${screeningsSq.note},
-            'final', ${screeningsSq.final}
+            'final', ${screeningsSq.final},
+            'screenerUsername', ${screeningsSq.screenerUsername}
           ) ORDER BY ${screeningsSq.createdAt} DESC
         ) FILTER (WHERE ${screeningsSq.id} IS NOT NULL),
         '[]'::jsonb
