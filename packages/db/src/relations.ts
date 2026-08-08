@@ -21,10 +21,8 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     comments: r.many.comments(),
     commentLikes: r.many.commentLikes(),
-    highlightWeekAssignments: r.many.highlightWeekAssignments(),
     loginAttempts: r.many.loginAttempts(),
     blogPosts: r.many.blogPosts(),
-    highlightedPictures: r.many.highlightedPictures(),
     highlightVotes: r.many.highlightVotes(),
     uploadLogs: r.many.uploadLog(),
     securityEvents: r.many.securityEvents(),
@@ -154,7 +152,6 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     user_userId: r.one.users({ from: r.pictures.userId, to: r.users.id }),
     comments: r.many.comments(),
-    highlightedPictures: r.many.highlightedPictures(),
     highlightVotes: r.many.highlightVotes(),
   },
 
@@ -252,26 +249,8 @@ export const relations = defineRelations(schema, (r) => ({
     user: r.one.users({ from: r.blogPosts.userId, to: r.users.id }),
   },
 
-  highlightWeekAssignments: {
-    user: r.one.users({
-      from: r.highlightWeekAssignments.userId,
-      to: r.users.id,
-    }),
-  },
-
   loginAttempts: {
     user: r.one.users({ from: r.loginAttempts.userId, to: r.users.id }),
-  },
-
-  highlightedPictures: {
-    user: r.one.users({
-      from: r.highlightedPictures.highlightedBy,
-      to: r.users.id,
-    }),
-    picture: r.one.pictures({
-      from: r.highlightedPictures.pictureId,
-      to: r.pictures.id,
-    }),
   },
 
   highlightVotes: {

@@ -18,7 +18,6 @@ import {
   comments,
   createDb,
   highlightVotes,
-  highlightWeekAssignments,
   loginAttempts,
   notifications,
   pictureLikes,
@@ -115,7 +114,6 @@ const pictureColumns = {
   previewUuid: false,
   screeningResponsible: false,
   allowAppeals: true,
-  notes: false,
   accentColor: false,
   discordQueueMessageId: false,
   storageVersion: false,
@@ -249,14 +247,6 @@ const highlightVoteColumns = {
   vote: true,
   message: true,
 } satisfies ColumnPlan<typeof highlightVotes>;
-
-const highlightWeekAssignmentColumns = {
-  id: true,
-  createdAt: true,
-  year: true,
-  weekNumber: true,
-  userId: false,
-} satisfies ColumnPlan<typeof highlightWeekAssignments>;
 
 /*
  * The audit log is exported twice: the actions the subject took (actor_id is
@@ -396,12 +386,6 @@ const datasets: DatasetSpec[] = [
     table: highlightVotes,
     userColumn: highlightVotes.userId,
     plan: highlightVoteColumns,
-  },
-  {
-    name: 'highlightWeekAssignments',
-    table: highlightWeekAssignments,
-    userColumn: highlightWeekAssignments.userId,
-    plan: highlightWeekAssignmentColumns,
   },
 ];
 
