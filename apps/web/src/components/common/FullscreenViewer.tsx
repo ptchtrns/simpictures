@@ -161,7 +161,12 @@ const FullscreenViewer = ({
       className="w-screen h-screen max-w-none max-h-none m-0 p-0 border-0 bg-transparent overflow-hidden"
     >
       {fullscreen && (
-        <TransformWrapper minScale={initialScale} initialScale={initialScale}>
+        <TransformWrapper
+          minScale={initialScale}
+          initialScale={initialScale}
+          centerOnInit
+          wheel={{ step: 0.001 }}
+        >
           <div className="simpictures-modal fixed top-4 right-4 flex items-center gap-2 z-30">
             <FullscreenViewerButtons setFullscreen={setFullscreen} />
           </div>
