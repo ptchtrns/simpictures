@@ -485,7 +485,6 @@ export const pictures = pgTable.withRLS(
     userId: bigint('user_id', { mode: 'number' }).notNull(),
     aspectRatio: text('aspect_ratio'),
     previewHash: text('preview_hash'),
-    usageOutside: boolean('usage_outside').notNull(),
     isPublished: boolean('is_published').default(false).notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     flightsimId: bigint('flightsim_id', { mode: 'number' }),
