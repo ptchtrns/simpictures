@@ -66,7 +66,8 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ data } satisfies ApiResponse, { status: 201 });
-  } catch {
+  } catch (e) {
+    console.log('Upload error', e);
     return NextResponse.json(
       { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },
