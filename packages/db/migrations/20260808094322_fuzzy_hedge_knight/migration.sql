@@ -1,0 +1,1 @@
+DROP TABLE "highlight_week_assignments";
