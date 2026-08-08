@@ -46,38 +46,13 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    unoptimized: true,
     deviceSizes: [640, 1080, 1920, 3840],
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'd857qi8ux23to.cloudfront.net', // pfp (to be deprecated)
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'd1whumh1lk94b9.cloudfront.net', // banner (to be deprecated)
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'd1ikoftgz8tdc3.cloudfront.net', // media (to be deprecated)
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'dsnlhrsdkgpnq.cloudfront.net', // blog (to be deprecated)
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
         hostname: 'cdn.simpictures.com', // cdn
         port: '',
-        pathname: '/**',
+        pathname: '/blog/**',
       },
       {
         protocol: 'https',
