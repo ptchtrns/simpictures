@@ -279,7 +279,6 @@ function selectPictureRows({
         category: pictures.category,
         subcategory: pictures.subcategory,
         previewHash: pictures.previewHash,
-        usageOutside: pictures.usageOutside,
         isPublished: pictures.isPublished,
         callsign: pictures.callsign,
         locationPrefix: pictures.locationPrefix,
@@ -795,7 +794,7 @@ export type InsertPictureValues = Pick<
   | 'storageVersion'
   | 'status'
   | 'aspectRatio'
-  | 'usageOutside'
+  | 'license'
   | 'description'
 >;
 
@@ -969,7 +968,6 @@ export type UpdatePictureMetadataValues = Partial<
     | 'departureAirportId'
     | 'arrivalAirportId'
     | 'description'
-    | 'usageOutside'
     | 'license'
     | 'status'
   >

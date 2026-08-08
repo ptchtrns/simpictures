@@ -90,9 +90,7 @@ export async function generateMetadata({
       ],
       siteName: 'SimPictures',
       locale: 'en_US',
-      license: picture.usageOutside
-        ? 'https://creativecommons.org/licenses/by-nd/4.0/'
-        : 'All Rights Reserved',
+      license: picture.license,
       type: 'article',
     },
     article: {

@@ -54,7 +54,6 @@ async function toMetadataValues(
     departureAirportId: payload.departure ?? null,
     arrivalAirportId: payload.arrival ?? null,
     description: payload.description ?? '',
-    usageOutside: payload.license === 'CC BY-ND 4.0',
     license: payload.license ?? null,
   };
 }

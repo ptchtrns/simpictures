@@ -50,7 +50,7 @@ const PictureAttributionModal = ({
         />
       </div>
       <h3 className="mb-2 mt-5">License information</h3>
-      {data.usageOutside && (
+      {data.license === 'CC BY-ND 4.0' && (
         <>
           <p className="my-1">
             The image may be copied and distributed for any purpose, including
@@ -83,7 +83,7 @@ const PictureAttributionModal = ({
           </p>
         </>
       )}
-      {!data.usageOutside && (
+      {data.license !== 'CC BY-ND 4.0' && (
         <>
           <p className="my-1">
             This image cannot be copied or redistributed without the
@@ -92,7 +92,7 @@ const PictureAttributionModal = ({
           </p>
         </>
       )}
-      {data.usageOutside && (
+      {data.license === 'CC BY-ND 4.0' && (
         <>
           <h3 className="mb-2 mt-5">Download</h3>
           <Button

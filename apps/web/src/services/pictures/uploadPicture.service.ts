@@ -46,7 +46,7 @@ export async function uploadPicture(
     status: 'processing',
     aspectRatio: aspectRatio ?? null,
     description: '',
-    usageOutside: false,
+    license: 'All Rights Reserved',
   });
 
   await auditLogger({

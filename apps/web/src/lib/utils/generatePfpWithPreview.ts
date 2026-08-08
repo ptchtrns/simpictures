@@ -6,12 +6,18 @@ export function generatePfpWithPreview(
   previewHash: string | null,
   storageVersion: 1 | 2,
   size: 'small' | 'full',
-): { src: string; placeholder?: 'blur'; blurDataURL?: string } {
+): {
+  src: string;
+  placeholder?: 'blur';
+  blurDataURL?: string;
+  unoptimized: boolean;
+} {
   return {
     src: generatePfpUrl(pfp, storageVersion, size),
     placeholder: 'blur',
     blurDataURL: blurHashToDataURL(
       previewHash ?? 'U6Op*|t700%MxuRjayxu00ay~qayayxuofIU',
     ),
+    unoptimized: true,
   };
 }

@@ -55,10 +55,7 @@ export async function generateMetadata({
       ],
       siteName: 'SimPictures',
       locale: 'en_US',
-      license: pictureRes.usageOutside
-        ? 'https://creativecommons.org/licenses/by-nd/4.0/'
-        : 'All Rights Reserved',
-      type: 'article',
+      license: pictureRes.license,
     },
     article: {
       publishedTime: pictureRes.createdAt,
