@@ -13,7 +13,7 @@ const handleValidationError = (
       const field = issue.path[0];
       if (typeof field === 'string' && allowedFields.includes(field)) {
         result.fieldErrors![field] = issue.message;
-      } else if (issue.path.length === 0) {
+      } else {
         result.root = issue.message;
       }
     }

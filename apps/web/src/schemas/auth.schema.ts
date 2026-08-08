@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const signInSchema = z.object({
-  platform: z.string().max(100),
+  platform: z.string().max(500),
   username: z
     .string()
     .min(2, { message: 'Login should be at least two characters long' })
@@ -13,7 +13,7 @@ export const signInSchema = z.object({
 });
 
 export const signUpSchema = z.object({
-  platform: z.string().max(100),
+  platform: z.string().max(500),
   username: z
     .string()
     .min(3, { message: 'Username should be at least three characters long' })

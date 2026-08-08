@@ -19,7 +19,7 @@ export const gdprDownloadSchema = z.object({
     .string()
     .min(2, { message: 'Password should be at least two characters long' })
     .max(100, { message: 'Password must be 100 or less characters long' }),
-  platform: z.string().max(100),
+  platform: z.string().max(500),
 });
 
 export const gdprIngestSchema = z.object({
