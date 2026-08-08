@@ -53,8 +53,6 @@ const userColumns = {
   id: true,
   createdAt: true,
   username: true,
-  // superseded by user_roles, exported as the userRoles dataset instead
-  status: false,
   password: false,
   email: true,
   pfp: true,

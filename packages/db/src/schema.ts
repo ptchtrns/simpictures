@@ -411,10 +411,6 @@ export const users = pgTable.withRLS(
       .defaultNow()
       .notNull(),
     username: varchar({ length: 255 }).notNull(),
-    // Replaced by user_roles. Retained only so older versions still running
-    // against this database keep working; new code neither reads nor writes
-    // it.
-    status: varchar().default('unverified').notNull(),
     password: varchar().notNull(),
     email: varchar({ length: 255 }).notNull(),
     pfp: varchar(),
