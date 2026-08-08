@@ -216,7 +216,7 @@ const PictureCard = ({
               </Link>
             </div>
             <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
-              {data.isPublished ? (
+              {data.status === 'accepted' ? (
                 <>
                   {user ? (
                     <div className="flex items-center cursor-pointer gap-1">
@@ -321,7 +321,7 @@ const PictureCard = ({
                     setShowMenu={setDropDownMenu}
                     ref={menuRef}
                   >
-                    {data.isPublished &&
+                    {data.status === 'accepted' &&
                       highlightStatus === null &&
                       sessionUserIsStaff(user) &&
                       user.id !== data.userId && (
@@ -444,7 +444,7 @@ const PictureCard = ({
             </>
           )}
           {!removed &&
-            (data.isPublished ? (
+            (data.status === 'accepted' ? (
               <CommentsProvider>
                 <CommentList
                   pictureId={Number(data.id)}

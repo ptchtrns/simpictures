@@ -25,18 +25,20 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
     onSwipedLeft: () => {
       if (disableNavigationInModal) return;
       if (current?.next && isInPictureRoute) {
-        const href = current.next.isPublished
-          ? `/picture/${current.next.id}`
-          : `/picture/preview/${current.next.previewUuid}`;
+        const href =
+          current.next.status === 'accepted'
+            ? `/picture/${current.next.id}`
+            : `/picture/preview/${current.next.previewUuid}`;
         router.push(href);
       }
     },
     onSwipedRight: () => {
       if (disableNavigationInModal) return;
       if (current?.prev && isInPictureRoute) {
-        const href = current.prev.isPublished
-          ? `/picture/${current.prev.id}`
-          : `/picture/preview/${current.prev.previewUuid}`;
+        const href =
+          current.prev.status === 'accepted'
+            ? `/picture/${current.prev.id}`
+            : `/picture/preview/${current.prev.previewUuid}`;
         router.push(href);
       }
     },
@@ -48,14 +50,16 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (disableNavigationInModal) return;
       if (e.key === 'ArrowLeft' && current?.prev && isInPictureRoute) {
-        const href = current.prev.isPublished
-          ? `/picture/${current.prev.id}`
-          : `/picture/preview/${current.prev.previewUuid}`;
+        const href =
+          current.prev.status === 'accepted'
+            ? `/picture/${current.prev.id}`
+            : `/picture/preview/${current.prev.previewUuid}`;
         router.push(href);
       } else if (e.key === 'ArrowRight' && current?.next && isInPictureRoute) {
-        const href = current.next.isPublished
-          ? `/picture/${current.next.id}`
-          : `/picture/preview/${current.next.previewUuid}`;
+        const href =
+          current.next.status === 'accepted'
+            ? `/picture/${current.next.id}`
+            : `/picture/preview/${current.next.previewUuid}`;
         router.push(href);
       }
     };
@@ -83,7 +87,7 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
           {!disableNavigationInModal && current.prev && (
             <Link
               href={
-                current.prev.isPublished
+                current.prev.status === 'accepted'
                   ? `/picture/${current.prev.id}`
                   : `/picture/preview/${current.prev.previewUuid}`
               }
@@ -96,7 +100,7 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
           {!disableNavigationInModal && current.next && (
             <Link
               href={
-                current.next.isPublished
+                current.next.status === 'accepted'
                   ? `/picture/${current.next.id}`
                   : `/picture/preview/${current.next.previewUuid}`
               }

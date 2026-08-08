@@ -7,7 +7,6 @@ import {
   exists,
   ilike,
   inArray,
-  isNull,
   not,
   or,
   sql,
@@ -302,8 +301,7 @@ export async function selectUserSubmissionQuota(userId: number) {
       pictures,
       and(
         eq(pictures.userId, users.id),
-        eq(pictures.isPublished, false),
-        isNull(pictures.status),
+        not(inArray(pictures.status, ['accepted', 'rejected'])),
       ),
     )
     .where(eq(users.id, userId))
@@ -321,7 +319,7 @@ export async function selectUserUploadLimit(userId: number) {
           .select({ id: sql`1` })
           .from(pictures)
           .where(
-            and(eq(pictures.userId, users.id), eq(pictures.isPublished, true)),
+            and(eq(pictures.userId, users.id), eq(pictures.status, 'accepted')),
           ),
       )}`,
     })

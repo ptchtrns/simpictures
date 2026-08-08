@@ -163,7 +163,7 @@ function selectPictureRows({
   const visibilityClause = !isModerator
     ? or(
         ownPicture,
-        eq(pictures.isPublished, true),
+        eq(pictures.status, 'accepted'),
         inArray(pictures.status, ['queued', 'escalated']),
       )
     : undefined;
@@ -195,7 +195,6 @@ function selectPictureRows({
       case 'drafted':
         if (canSeeHidden) {
           pageConditions.push(
-            eq(pictures.isPublished, false),
             inArray(pictures.status, ['processing', 'draft']),
           );
           break;
@@ -203,7 +202,6 @@ function selectPictureRows({
       case 'queued':
         if (canSeeHidden) {
           pageConditions.push(
-            eq(pictures.isPublished, false),
             inArray(pictures.status, ['processing', 'queued', 'escalated']),
           );
           break;
@@ -223,25 +221,22 @@ function selectPictureRows({
       // falls through when not authorized
       case 'rejected':
         if (canSeeHidden) {
-          pageConditions.push(
-            eq(pictures.isPublished, false),
-            eq(pictures.status, 'rejected'),
-          );
+          pageConditions.push(eq(pictures.status, 'rejected'));
           break;
         }
       // falls through when not authorized
       case 'all':
-        if (!canSeeHidden) pageConditions.push(eq(pictures.isPublished, true));
+        if (!canSeeHidden) pageConditions.push(eq(pictures.status, 'accepted'));
         break;
       case 'highlighted':
         pageConditions.push(
-          eq(pictures.isPublished, true),
+          eq(pictures.status, 'accepted'),
           eq(pictures.highlightStatus, 'highlighted'),
         );
         break;
       default:
       case 'published':
-        pageConditions.push(eq(pictures.isPublished, true));
+        pageConditions.push(eq(pictures.status, 'accepted'));
         break;
     }
   }
@@ -279,7 +274,6 @@ function selectPictureRows({
         category: pictures.category,
         subcategory: pictures.subcategory,
         previewHash: pictures.previewHash,
-        isPublished: pictures.isPublished,
         callsign: pictures.callsign,
         locationPrefix: pictures.locationPrefix,
         locationString: pictures.locationString,
@@ -606,7 +600,7 @@ export async function selectAndClaimOldestEscalatedPicture(userId: number) {
  */
 function uncategorizedPictureFilter() {
   return and(
-    eq(pictures.isPublished, true),
+    eq(pictures.status, 'accepted'),
     or(isNull(pictures.category), isNull(pictures.subcategory)),
   );
 }
@@ -676,7 +670,6 @@ export async function selectPictureForCategorization(id: number) {
       id: pictures.id,
       userId: pictures.userId,
       previewUuid: pictures.previewUuid,
-      isPublished: pictures.isPublished,
       category: pictures.category,
       subcategory: pictures.subcategory,
       categorizationResponsible: pictures.categorizationResponsible,
@@ -885,7 +878,6 @@ export async function updatePictureAccepted(
   await db
     .update(pictures)
     .set({
-      isPublished: true,
       status: 'accepted',
       screeningMessage: null,
       ...values,
@@ -1148,7 +1140,7 @@ export async function selectPictureForDiscordBot(id: number) {
       accentColor: pictures.accentColor,
       createdAt: pictures.createdAt,
       previewUuid: pictures.previewUuid,
-      isPublished: pictures.isPublished,
+      status: pictures.status,
       discordQueueMessageId: pictures.discordQueueMessageId,
       discordHighlightMessageId: pictures.discordHighlightMessageId,
       storageVersion: pictures.storageVersion,

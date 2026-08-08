@@ -42,7 +42,7 @@ const PictureAttributionModal = ({
         <ShareLinkComponent
           id={data.id.toString()}
           url={
-            data.isPublished
+            data.status === 'accepted'
               ? `https://simpictures.com/picture/${data.id}`
               : `https://simpictures.com/picture/preview/${data.previewUuid}`
           }

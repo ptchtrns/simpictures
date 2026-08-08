@@ -47,7 +47,7 @@ export async function getPictureDetailsForDiscordBot(id: number) {
     authorPfp: generatePfpUrl(row.pfp, row.pfpStorageVersion as 1 | 2, 'small'),
     moderatorUsername: row.moderatorUsername,
     screeningMessage: row.screeningMessage,
-    isPublished: row.isPublished,
+    isPublished: row.status === 'accepted',
     discordMessageId: row.discordQueueMessageId,
     discordHighlightMessageId: row.discordHighlightMessageId,
   });

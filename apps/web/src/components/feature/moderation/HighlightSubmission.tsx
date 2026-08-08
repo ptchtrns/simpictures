@@ -48,9 +48,10 @@ const HighlightSubmission = ({
   const thresholdMet = forPercent > 50;
   const isAuthor = user?.id === data.userId;
 
-  const pictureHref = data.isPublished
-    ? `/picture/${data.id}`
-    : `/picture/preview/${data.previewUuid}`;
+  const pictureHref =
+    data.status === 'accepted'
+      ? `/picture/${data.id}`
+      : `/picture/preview/${data.previewUuid}`;
 
   const openVoteModal = (vote: 'for' | 'against') => {
     setVoteDirection(vote);

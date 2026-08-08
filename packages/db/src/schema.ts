@@ -37,6 +37,15 @@ export const highlightStatusEnum = pgEnum('highlight_status', [
   'declined',
 ]);
 
+export const pictureStatusEnum = pgEnum('picture_status', [
+  'processing',
+  'draft',
+  'queued',
+  'escalated',
+  'accepted',
+  'rejected',
+]);
+
 export const pictureCategoryEnum = pgEnum('picture_category', [
   'formation_events',
   'aircraft_detail',
@@ -485,7 +494,6 @@ export const pictures = pgTable.withRLS(
     userId: bigint('user_id', { mode: 'number' }).notNull(),
     aspectRatio: text('aspect_ratio'),
     previewHash: text('preview_hash'),
-    isPublished: boolean('is_published').default(false).notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     flightsimId: bigint('flightsim_id', { mode: 'number' }),
     category: pictureCategoryEnum('category'),
@@ -513,7 +521,7 @@ export const pictures = pgTable.withRLS(
     locationAirportIcao: text('location_airport_icao'),
     departureAirportIcao: text('departure_airport_icao'),
     arrivalAirportIcao: text('arrival_airport_icao'),
-    status: text('status'),
+    status: pictureStatusEnum('status'),
     screeningMessage: text('screening_message'),
     description: text().default('').notNull(),
     lastModified: timestamp('last_modified', {

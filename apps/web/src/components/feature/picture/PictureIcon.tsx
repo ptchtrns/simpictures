@@ -15,7 +15,7 @@ const PictureIcon = ({ data }: { data: PictureEntryData }) => {
   return (
     <Link
       href={
-        data.isPublished
+        data.status === 'accepted'
           ? `/picture/${data.id}`
           : `/picture/preview/${data.previewUuid}`
       }

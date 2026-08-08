@@ -26,7 +26,7 @@ export async function generateMetadata({
     return {
       title: `Picture not found`,
     };
-  if (pictureRes.isPublished) redirect('/picture/' + pictureRes.id);
+  if (pictureRes.status === 'accepted') redirect('/picture/' + pictureRes.id);
 
   return {
     title: `Picture by ${pictureRes.userUsername} (Preview)`,
@@ -71,7 +71,7 @@ const Page = async ({ params }: { params: Promise<{ key: string }> }) => {
   const user = await getSessionUser();
   const data = await fetchPictureByPreviewUuid(key, user);
   if (!data) return notFound();
-  if (data.isPublished) redirect('/picture/' + data.id);
+  if (data.status === 'accepted') redirect('/picture/' + data.id);
 
   return <PictureCard data={data} />;
 };

@@ -17,7 +17,7 @@ export type PictureById = Record<number | string, PictureEntry>;
 type PicturePatch = Partial<PictureEntryData>;
 
 const pictureKey = (pic: PictureEntryData): number | string =>
-  pic.isPublished ? pic.id : pic.previewUuid;
+  pic.status === 'accepted' ? pic.id : pic.previewUuid;
 
 /**
  * Applies local mutations (likes, removals, highlight votes...) on top of

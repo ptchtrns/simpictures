@@ -22,7 +22,7 @@ export async function generateMetadata({
   }
   const user = await getSessionUser();
   const picture = await fetchPictureById(idNumber, user);
-  if (!picture || picture.isPublished === false)
+  if (!picture || picture.status !== 'accepted')
     return {
       title: `Picture not found`,
     };
@@ -107,7 +107,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   }
   const user = await getSessionUser();
   const picture = await fetchPictureById(idNumber, user);
-  if (!picture || !picture.isPublished) notFound();
+  if (!picture || picture.status !== 'accepted') notFound();
 
   return <PictureCard data={picture} />;
 };

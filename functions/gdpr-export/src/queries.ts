@@ -86,7 +86,6 @@ const pictureColumns = {
   userId: false,
   aspectRatio: true,
   previewHash: false,
-  isPublished: true,
   flightsimId: true,
   category: true,
   subcategory: true,
