@@ -545,7 +545,6 @@ export const pictures = pgTable.withRLS(
       mode: 'number',
     }),
     allowAppeals: boolean('allow_appeals').default(false).notNull(),
-    notes: text().default('').notNull(),
     accentColor: text('accent_color').default('1DA4DE').notNull(),
     discordQueueMessageId: numeric('discord_queue_message_id'),
     storageVersion: smallint('storage_version')

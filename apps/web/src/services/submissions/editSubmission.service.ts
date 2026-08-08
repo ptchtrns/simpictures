@@ -73,7 +73,6 @@ export default async function editSubmission(
     aircraftId: aircraft ?? null,
     ...(aircraft == null && { aircraftString: null }),
     aircraftRegistration: aircraftReg ?? null,
-    notes: screenerNotes ?? '',
   });
 
   await deleteAddonPictureRelations(picture);

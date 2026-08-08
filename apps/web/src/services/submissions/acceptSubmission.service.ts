@@ -146,7 +146,6 @@ export default async function acceptSubmission(
     ...(aircraft == null && { aircraftString: null }),
     aircraftRegistration: aircraftReg ?? null,
     flightDistance: distance,
-    notes: screenerNotes ?? '',
   });
 
   await sendDiscordMessage({

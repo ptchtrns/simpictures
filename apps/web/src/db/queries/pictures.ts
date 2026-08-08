@@ -367,7 +367,6 @@ function selectPictureRows({
           : sql<null>`NULL`,
         discordQueueThreadUrl: pictures.discordQueueThreadUrl,
         discordHighlightThreadUrl: pictures.discordHighlightThreadUrl,
-        notes: pictures.notes,
         screenings: isModerator
           ? sql<ScreeningRow[]>`COALESCE(
         jsonb_agg(
@@ -868,7 +867,6 @@ export type AcceptPictureValues = Pick<
   airlineString?: null;
   aircraftString?: null;
   flightDistance: number;
-  notes: string;
 };
 
 export async function updatePictureAccepted(
@@ -930,7 +928,6 @@ export type EditSubmissionValues = {
   aircraftId: number | null;
   aircraftString?: null;
   aircraftRegistration: string | null;
-  notes: string;
 };
 
 export async function updatePictureEditSubmission(

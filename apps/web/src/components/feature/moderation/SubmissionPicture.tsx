@@ -328,7 +328,7 @@ const SubmissionPictureCard = ({
         : null,
       callsign: data.callsign ?? '',
       flightNumber: data.flightNumber ?? '',
-      screenerNotes: data.notes ?? '',
+      screenerNotes: '',
       category: data.category
         ? (pictureCategories.find((c) => c.value === data.category) ?? null)
         : null,
@@ -1050,7 +1050,6 @@ const SubmissionPictureCard = ({
                   {...register('screenerNotes')}
                   maxLength={1000}
                   message={errors.screenerNotes?.message}
-                  defaultValue={data.notes}
                 ></Textarea>
                 {(!isSubmitSuccessful || action == 'edit') && (
                   <Select

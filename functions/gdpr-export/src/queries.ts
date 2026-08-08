@@ -115,7 +115,6 @@ const pictureColumns = {
   previewUuid: false,
   screeningResponsible: false,
   allowAppeals: true,
-  notes: false,
   accentColor: false,
   discordQueueMessageId: false,
   storageVersion: false,
