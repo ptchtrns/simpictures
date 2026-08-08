@@ -46,6 +46,7 @@ export const NotificationImage = ({ image }: { image: string }) => {
       height={90}
       onError={() => setImageSrc(createFallbackImage('#9D9D9D', 140, 90))}
       className="rounded-xl shrink-0"
+      unoptimized
     />
   );
 };
