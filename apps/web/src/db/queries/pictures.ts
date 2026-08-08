@@ -533,6 +533,7 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
           SELECT 1 FROM ${pictureScreenings}
           WHERE ${pictureScreenings.pictureId} = ${pictures.id}
           AND ${pictureScreenings.screenerId} = ${userId}
+          AND ${ne(pictureScreenings.action, 'skip')}
         )`,
       ),
     )
@@ -578,6 +579,7 @@ export async function selectAndClaimOldestEscalatedPicture(userId: number) {
           SELECT 1 FROM ${pictureScreenings}
           WHERE ${pictureScreenings.pictureId} = ${pictures.id}
           AND ${pictureScreenings.screenerId} = ${userId}
+          AND ${ne(pictureScreenings.action, 'skip')}
         )`,
       ),
     )
