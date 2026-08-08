@@ -1003,44 +1003,6 @@ export const blogPosts = pgTable.withRLS(
   ],
 );
 
-export const highlightedPictures = pgTable.withRLS(
-  'highlighted_pictures',
-  {
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
-      name: 'highlighted_pictures_id_seq',
-      startWith: 1,
-      increment: 1,
-      minValue: 1,
-      cache: 1,
-    }),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
-      .defaultNow()
-      .notNull(),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    pictureId: bigint('picture_id', { mode: 'number' }),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    highlightedBy: bigint('highlighted_by', { mode: 'number' }),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.highlightedBy],
-      foreignColumns: [users.id],
-      name: 'highlighted_pictures_highlighted_by_fkey',
-    })
-      .onUpdate('cascade')
-      .onDelete('cascade'),
-    foreignKey({
-      columns: [table.pictureId],
-      foreignColumns: [pictures.id],
-      name: 'highlighted_pictures_picture_id_fkey',
-    })
-      .onUpdate('cascade')
-      .onDelete('cascade'),
-    unique('highlighted_pictures_picture_id_key').on(table.pictureId),
-  ],
-);
-
 export const highlightVoteEnum = pgEnum('highlight_vote', ['for', 'against']);
 
 export const highlightVotes = pgTable.withRLS(

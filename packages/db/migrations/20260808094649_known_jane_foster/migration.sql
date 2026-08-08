@@ -1,0 +1,1 @@
+DROP TABLE "highlighted_pictures";
