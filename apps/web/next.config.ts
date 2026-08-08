@@ -50,7 +50,13 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'cdn.simpictures.com', // cdn
+        hostname: 'cdn.simpictures.com', // cdn, blog
+        port: '',
+        pathname: '/blog/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn.simpictures.com', // cdn, docs
         port: '',
         pathname: '/blog/**',
       },
