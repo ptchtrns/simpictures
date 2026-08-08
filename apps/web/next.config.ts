@@ -47,6 +47,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     deviceSizes: [640, 1080, 1920, 3840],
+    qualities: [20, 75, 90, 100],
     remotePatterns: [
       {
         protocol: 'https',
@@ -58,7 +59,7 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'cdn.simpictures.com', // cdn, docs
         port: '',
-        pathname: '/blog/**',
+        pathname: '/docs/**',
       },
       {
         protocol: 'https',

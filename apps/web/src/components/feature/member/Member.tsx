@@ -84,6 +84,7 @@ const Member = ({
               {!isHexColor(userObject.banner) && (
                 <Image
                   fill
+                  unoptimized
                   src={generateBannerUrl(
                     userObject.banner,
                     userObject.bannerStorageVersion,

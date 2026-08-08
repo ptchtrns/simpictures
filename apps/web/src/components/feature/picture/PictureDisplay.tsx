@@ -122,6 +122,7 @@ const PictureDisplay = ({
         blurDataURL={previewHash || undefined}
         priority={priority}
         draggable={draggable}
+        unoptimized
       />
     </div>
   );

@@ -653,6 +653,7 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
                     alt="User's banner image"
                     style={{ objectFit: 'cover' }}
                     className="h-full w-full rounded-xl"
+                    unoptimized
                   />
                 ) : (
                   <div
@@ -740,6 +741,7 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
                         alt="User's profile image"
                         style={{ objectFit: 'cover' }}
                         className="group-hover:cursor-pointer group-hover:opacity-70 w-full h-full rounded-full"
+                        unoptimized
                       />
                     </div>
                   )}
