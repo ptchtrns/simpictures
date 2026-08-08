@@ -3,7 +3,7 @@ name: db-migrate
 on:
   workflow_dispatch:
   push:
-    branches: [dev]
+    branches: [main]
     paths:
       - packages/db/migrations/**
       - packages/db/drizzle.config.ts
