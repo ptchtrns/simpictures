@@ -2,7 +2,7 @@ import {
   and,
   asc,
   eq,
-  getTableColumns,
+  getColumns,
   inArray,
   isNull,
   ne,
@@ -410,7 +410,7 @@ function pickColumns(
   plan: Record<string, boolean>,
 ): Record<string, PgColumn> {
   return Object.fromEntries(
-    Object.entries(getTableColumns(table)).filter(([name]) => plan[name]),
+    Object.entries(getColumns(table)).filter(([name]) => plan[name]),
   );
 }
 
@@ -484,7 +484,7 @@ export async function queryUserData(
 ): Promise<ExportedData> {
   const result: Record<string, unknown[]> = {};
   for (const dataset of datasets) {
-    const orderColumn = getTableColumns(dataset.table).id as PgColumn;
+    const orderColumn = getColumns(dataset.table).id as PgColumn;
     result[dataset.name] = await db
       .select(pickColumns(dataset.table, dataset.plan))
       .from(dataset.table)
