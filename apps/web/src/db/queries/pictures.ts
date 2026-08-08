@@ -133,29 +133,46 @@ function selectPictureRows({
     .groupBy(pictureLikes.pictureId)
     .as('like_counts');
 
+  // Pre-aggregated to one row per picture (like commentCountsSq/likeCountsSq
+  // below) before joining. Joining the raw per-addon/per-screening rows
+  // directly to `pictures` and aggregating after the join would fan out:
+  // with N addons and M screenings on a picture, the join produces N*M rows,
+  // duplicating each addon M times and each screening N times.
   const addonsSq = db
     .select({
       pictureId: addonsPicturesRelations.pictureId,
-      id: addons.id,
-      name: addons.name,
-      addonString: addonsPicturesRelations.addonString,
+      addons: sql<{ id: number | null; name: string }[]>`COALESCE(
+        jsonb_agg(
+          jsonb_build_object('id', ${addons.id}, 'name', COALESCE(${addons.name}, ${addonsPicturesRelations.addonString}))
+        ) FILTER (WHERE COALESCE(${addons.name}, ${addonsPicturesRelations.addonString}) IS NOT NULL),
+        '[]'::jsonb
+      )`.as('addons'),
     })
     .from(addonsPicturesRelations)
     .leftJoin(addons, eq(addonsPicturesRelations.addonId, addons.id))
+    .groupBy(addonsPicturesRelations.pictureId)
     .as('addons_sq');
 
   const screeningsSq = db
     .select({
       pictureId: pictureScreenings.pictureId,
-      id: pictureScreenings.id,
-      createdAt: pictureScreenings.createdAt,
-      action: pictureScreenings.action,
-      note: pictureScreenings.note,
-      final: pictureScreenings.final,
-      screenerUsername: screenerUser.username,
+      screenings: sql<ScreeningRow[]>`COALESCE(
+        jsonb_agg(
+          jsonb_build_object(
+            'id', ${pictureScreenings.id},
+            'createdAt', ${pictureScreenings.createdAt},
+            'action', ${pictureScreenings.action},
+            'note', ${pictureScreenings.note},
+            'final', ${pictureScreenings.final},
+            'screenerUsername', ${screenerUser.username}
+          ) ORDER BY ${pictureScreenings.createdAt} DESC
+        ) FILTER (WHERE ${pictureScreenings.id} IS NOT NULL),
+        '[]'::jsonb
+      )`.as('screenings'),
     })
     .from(pictureScreenings)
     .leftJoin(screenerUser, eq(pictureScreenings.screenerId, screenerUser.id))
+    .groupBy(pictureScreenings.pictureId)
     .as('screenings_sq');
 
   const ownPicture = userId != null ? eq(pictures.userId, userId) : undefined;
@@ -307,12 +324,9 @@ function selectPictureRows({
         storageVersion: sql<1 | 2>`${pictures.storageVersion}`,
         commentCount: sql<number>`COALESCE(${commentCountsSq.commentCount}, 0)`,
         likeCount: sql<number>`COALESCE(${likeCountsSq.likeCount}, 0)`,
-        addons: sql<{ id: number | null; name: string }[]>`COALESCE(
-        jsonb_agg(
-          jsonb_build_object('id', ${addonsSq.id}, 'name', COALESCE(${addonsSq.name}, ${addonsSq.addonString}))
-        ) FILTER (WHERE COALESCE(${addonsSq.name}, ${addonsSq.addonString}) IS NOT NULL),
-        '[]'::jsonb
-      )`,
+        addons: sql<
+          { id: number | null; name: string }[]
+        >`COALESCE(${addonsSq.addons}, '[]'::jsonb)`,
         status: pictures.status,
         screeningMessage: pictures.screeningMessage,
         screeningResponsible: isModerator
@@ -368,19 +382,9 @@ function selectPictureRows({
         discordQueueThreadUrl: pictures.discordQueueThreadUrl,
         discordHighlightThreadUrl: pictures.discordHighlightThreadUrl,
         screenings: isModerator
-          ? sql<ScreeningRow[]>`COALESCE(
-        jsonb_agg(
-          jsonb_build_object(
-            'id', ${screeningsSq.id},
-            'createdAt', ${screeningsSq.createdAt},
-            'action', ${screeningsSq.action},
-            'note', ${screeningsSq.note},
-            'final', ${screeningsSq.final},
-            'screenerUsername', ${screeningsSq.screenerUsername}
-          ) ORDER BY ${screeningsSq.createdAt} DESC
-        ) FILTER (WHERE ${screeningsSq.id} IS NOT NULL),
-        '[]'::jsonb
-      )`
+          ? sql<
+              ScreeningRow[]
+            >`COALESCE(${screeningsSq.screenings}, '[]'::jsonb)`
           : sql<ScreeningRow[]>`'[]'::jsonb`,
         license: pictures.license,
       })
@@ -445,6 +449,8 @@ function selectPictureRows({
         arrivalAirport.name,
         commentCountsSq.commentCount,
         likeCountsSq.likeCount,
+        addonsSq.addons,
+        screeningsSq.screenings,
         moderatorUser.id,
       )
       // List mode keeps the feed order; lookup mode returns the pictures in the
