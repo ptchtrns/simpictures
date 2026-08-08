@@ -56,11 +56,6 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
         .setTitle(picture.title || null)
         .setDescription(picture.description || null)
         .setColor(COLOR_PENDING)
-        .setAuthor({
-          name: picture.authorUsername,
-          iconURL: picture.authorPfp,
-          url: picture.authorUrl,
-        })
         .setImage(picture.image)
         .setURL(picture.previewUrl)
         .setTimestamp(picture.submittedAt)
@@ -117,11 +112,6 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
         .setTitle(picture.title || null)
         .setDescription(picture.description || null)
         .setColor(color)
-        .setAuthor({
-          name: picture.authorUsername,
-          iconURL: picture.authorPfp,
-          url: picture.authorUrl,
-        })
         .setImage(imageUrl)
         .setURL(embedUrl)
         .setTimestamp(picture.submittedAt)
