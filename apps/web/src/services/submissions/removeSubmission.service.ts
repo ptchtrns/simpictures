@@ -34,7 +34,6 @@ export default async function removePicture(id: string, user: SessionUserRow) {
   const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
-  await s3Delete('simpictures-media', `${picture.image}.jpg`);
   await s3Delete('simpictures-processed', `pictures/v2/${picture.image}.jpg`);
   await s3Delete('simpictures-cdn', `pictures/v2/${picture.image}/full.jpg`);
   await s3Delete('simpictures-cdn', `pictures/v2/${picture.image}/small.webp`);

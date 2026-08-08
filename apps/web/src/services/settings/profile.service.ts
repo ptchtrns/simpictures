@@ -56,7 +56,6 @@ export async function updateProfile(
 
     pfpPresignData = presign;
 
-    await s3Delete('simpictures-pfp', `${user.pfp}.jpg`);
     await s3Delete('simpictures-processed', `avatars/v2/${user.pfp}.jpg`);
     await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/full.jpg`);
     await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/small.webp`);
@@ -72,7 +71,6 @@ export async function updateProfile(
   }
 
   if (removePfp) {
-    await s3Delete('simpictures-pfp', `${user.pfp}.jpg`);
     await s3Delete('simpictures-processed', `avatars/v2/${user.pfp}.jpg`);
     await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/full.jpg`);
     await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/small.webp`);
@@ -95,7 +93,6 @@ export async function updateProfile(
 
     bannerPresignData = presignData;
 
-    await s3Delete('simpictures-banner', `${user.banner}.jpg`);
     await s3Delete('simpictures-processed', `banners/v2/${user.banner}.jpg`);
     await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/full.jpg`);
     await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);
@@ -109,7 +106,6 @@ export async function updateProfile(
       metadata: { username: user.username },
     });
   } else if (bannerMode === 'color' && bannerColor !== user.banner) {
-    await s3Delete('simpictures-banner', `${user.banner}.jpg`);
     await s3Delete('simpictures-processed', `banners/v2/${user.banner}.jpg`);
     await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/full.jpg`);
     await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);

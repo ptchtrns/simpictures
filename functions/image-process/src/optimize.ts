@@ -113,12 +113,6 @@ async function uploadProcessedImages(
     banner: `banners/v2/${imageKey}.jpg`,
   };
 
-  const legacyBuckets: Record<ImageType, string> = {
-    picture: 'simpictures-media',
-    avatar: 'simpictures-pfp',
-    banner: 'simpictures-banner',
-  };
-
   await Promise.all([
     s3Upload(
       'simpictures-processed',
@@ -142,12 +136,6 @@ async function uploadProcessedImages(
       cdnPaths[imageType].small,
       lowWebp,
       'image/webp',
-    ),
-    s3Upload(
-      legacyBuckets[imageType],
-      `${imageKey}.jpg`,
-      fullJpeg,
-      'image/jpeg',
     ),
     s3Delete(sourceBucket, sourceKey),
   ]);

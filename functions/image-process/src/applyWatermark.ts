@@ -112,7 +112,6 @@ export async function applyWatermarkToImage(
 
   await Promise.all([
     s3Upload('simpictures-cdn', cdnKey, watermarked, 'image/jpeg'),
-    s3Upload('simpictures-media', `${image}.jpg`, watermarked, 'image/jpeg'),
   ]);
 
   const config = await getConfig();

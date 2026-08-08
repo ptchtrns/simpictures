@@ -4,7 +4,7 @@ import { getUserData } from '@/app/api/v1/member/getUserData';
 import { notFound, redirect } from 'next/navigation';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import MemberPage from '@/components/feature/member/MemberPage';
-import { USER_ROLE } from '@simpictures/shared';
+import { USER_ROLE, generatePfpUrl } from '@simpictures/shared';
 
 export async function generateMetadata({
   params,
@@ -48,7 +48,11 @@ export async function generateMetadata({
         ...(userObject.pfp
           ? [
               {
-                url: `https://d857qi8ux23to.cloudfront.net/${userObject.pfp}.jpg`,
+                url: generatePfpUrl(
+                  userObject.pfp,
+                  userObject.pfpStorageVersion,
+                  'full',
+                ),
                 type: 'image/jpeg',
                 width: 300,
                 height: 300,
