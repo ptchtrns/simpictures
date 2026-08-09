@@ -2,10 +2,14 @@ import {
   RekognitionClient,
   DetectModerationLabelsCommand,
 } from '@aws-sdk/client-rekognition';
+import sharp from 'sharp';
 
 const client = new RekognitionClient({
   region: 'eu-central-1',
 });
+
+// Rekognition rejects inline `Image.Bytes` over 5 MiB.
+const MAX_REKOGNITION_BYTES = 5 * 1024 * 1024;
 
 /**
  * Returns true if Rekognition detects moderation labels above the confidence threshold.
@@ -14,8 +18,16 @@ const client = new RekognitionClient({
 export async function analyzeImageForModeration(
   imageBuffer: Buffer,
 ): Promise<boolean> {
+  const bytes =
+    imageBuffer.length > MAX_REKOGNITION_BYTES
+      ? await sharp(imageBuffer)
+          .resize({ width: 1920, withoutEnlargement: true })
+          .jpeg({ quality: 80 })
+          .toBuffer()
+      : imageBuffer;
+
   const command = new DetectModerationLabelsCommand({
-    Image: { Bytes: imageBuffer },
+    Image: { Bytes: bytes },
     MinConfidence: 70,
   });
   const response = await client.send(command);
