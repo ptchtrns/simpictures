@@ -3,7 +3,7 @@ name: deploy-gdpr-export
 on:
   workflow_dispatch:
   push:
-    branches: [dev, main]
+    branches: [main]
     paths:
       - functions/gdpr-export/**
       - packages/db/**
@@ -38,7 +38,7 @@ jobs:
         id: build-image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          ECR_REPOSITORY: simpictures/gdpr-export-${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }}
+          ECR_REPOSITORY: simpictures/gdpr-export-prod
           IMAGE_TAG: ${{ github.sha }}
         run: |
           docker build \
@@ -52,10 +52,10 @@ jobs:
       - name: Deploy to Lambda
         run: |
           aws lambda update-function-code \
-            --function-name simpictures-gdpr-export-${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }} \
+            --function-name simpictures-gdpr-export-prod \
             --image-uri ${{ steps.build-image.outputs.image }}
 
       - name: Wait for update to complete
         run: |
           aws lambda wait function-updated \
-            --function-name simpictures-gdpr-export-${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }}
+            --function-name simpictures-gdpr-export-prod

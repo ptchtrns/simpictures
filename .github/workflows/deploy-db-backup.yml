@@ -3,7 +3,7 @@ name: deploy-db-backup
 on:
   workflow_dispatch:
   push:
-    branches: [dev]
+    branches: [main]
     paths:
       - functions/db-backup/**
       - pnpm-lock.yaml

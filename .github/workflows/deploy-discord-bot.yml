@@ -3,7 +3,7 @@ name: deploy-discord-bot
 on:
   workflow_dispatch:
   push:
-    branches: [dev, main]
+    branches: [main]
     paths:
       - apps/discord-bot/**
       - packages/shared/**
@@ -19,15 +19,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-
-      - name: Derive environment from branch
-        id: env
-        run: |
-          if [ "${{ github.ref_name }}" = "main" ]; then
-            echo "name=production" >> $GITHUB_OUTPUT
-          else
-            echo "name=staging" >> $GITHUB_OUTPUT
-          fi
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -46,24 +37,21 @@ jobs:
         id: build-image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          ECR_REPOSITORY: simpictures/discord-bot-${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }}
+          ECR_REPOSITORY: simpictures/discord-bot-prod
           IMAGE_TAG: ${{ github.sha }}
-          ENV_TAG: ${{ steps.env.outputs.name }}
         run: |
           docker build \
             --platform linux/arm64 \
             -f apps/discord-bot/Dockerfile \
             -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
-            -t $ECR_REGISTRY/$ECR_REPOSITORY:$ENV_TAG \
             .
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$ENV_TAG
           echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
 
       - name: Download current task definition
         run: |
           aws ecs describe-task-definition \
-            --task-definition simpictures-discord-bot-${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }} \
+            --task-definition simpictures-discord-bot-prod \
             --query taskDefinition \
             > task-definition.json
 
@@ -72,7 +60,7 @@ jobs:
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
           task-definition: task-definition.json
-          container-name: simpictures-discord-bot-${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }}
+          container-name: simpictures-discord-bot-prod
           image: ${{ steps.build-image.outputs.image }}
 
       - name: Deploy to ECS
@@ -80,5 +68,5 @@ jobs:
         with:
           task-definition: ${{ steps.task-def.outputs.task-definition }}
           cluster: simpictures
-          service: discord-bot-${{ github.ref == 'refs/heads/main' && 'prod' || 'staging' }}
+          service: discord-bot-prod
           wait-for-service-stability: true
