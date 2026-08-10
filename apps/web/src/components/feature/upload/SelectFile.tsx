@@ -57,6 +57,28 @@ const SelectFile = () => {
     };
   }, [onDrop]);
 
+  // Handle paste
+  useEffect(() => {
+    const handlePaste = (event: ClipboardEvent) => {
+      const items = event.clipboardData?.items;
+      if (!items) return;
+
+      const files = Array.from(items)
+        .filter((item) => item.kind === 'file')
+        .map((item) => item.getAsFile())
+        .filter((file): file is File => file !== null);
+
+      if (files.length) {
+        event.preventDefault();
+        onDrop(files);
+      }
+    };
+
+    document.addEventListener('paste', handlePaste);
+
+    return () => document.removeEventListener('paste', handlePaste);
+  }, [onDrop]);
+
   return (
     <>
       <input
