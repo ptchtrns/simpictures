@@ -110,6 +110,11 @@ const SubmissionPictureCard = ({
   NoPictureList();
   const { user } = useContext(AuthContext);
   const isAdmin = sessionUserIsAdmin(user);
+  const previouslySkippedByMe = data.screenings.some(
+    (screening) =>
+      screening.action === 'skip' &&
+      screening.screenerUsername === user?.username,
+  );
   const {
     register,
     trigger,
@@ -403,6 +408,13 @@ const SubmissionPictureCard = ({
             showGrid={showGrid}
             noRounded
           />
+          {previouslySkippedByMe && (
+            <div className="px-6 pt-6">
+              <WarningBlock variation="info">
+                You previously skipped this submission.
+              </WarningBlock>
+            </div>
+          )}
           {data.status === 'escalated' && (
             <div className="px-6 pt-6">
               <div className="flex flex-col sm:flex-row">

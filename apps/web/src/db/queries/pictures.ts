@@ -537,7 +537,18 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
         )`,
       ),
     )
-    .orderBy(asc(pictures.createdAt), asc(pictures.id))
+    .orderBy(
+      // Pictures this screener already skipped are only served again once
+      // nothing fresh is left in the queue.
+      sql`EXISTS (
+        SELECT 1 FROM ${pictureScreenings}
+        WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+        AND ${pictureScreenings.screenerId} = ${userId}
+        AND ${eq(pictureScreenings.action, 'skip')}
+      )`,
+      asc(pictures.createdAt),
+      asc(pictures.id),
+    )
     .limit(1)
     .for('update', { skipLocked: true });
 
@@ -583,7 +594,18 @@ export async function selectAndClaimOldestEscalatedPicture(userId: number) {
         )`,
       ),
     )
-    .orderBy(asc(pictures.createdAt), asc(pictures.id))
+    .orderBy(
+      // Pictures this screener already skipped are only served again once
+      // nothing fresh is left in the queue.
+      sql`EXISTS (
+        SELECT 1 FROM ${pictureScreenings}
+        WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+        AND ${pictureScreenings.screenerId} = ${userId}
+        AND ${eq(pictureScreenings.action, 'skip')}
+      )`,
+      asc(pictures.createdAt),
+      asc(pictures.id),
+    )
     .limit(1)
     .for('update', { skipLocked: true });
 
