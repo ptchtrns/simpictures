@@ -67,17 +67,17 @@ export default async function editSubmission(
     locationAirportId: locationAirport ?? null,
     flightTime: blockTime ? parseInt(blockTime as string, 10) : null,
     airlineId: airline ?? null,
-    ...(airline == null && { airlineString: null }),
+    airlineString: null,
     departureAirportId: departure ?? null,
     arrivalAirportId: arrival ?? null,
     aircraftId: aircraft ?? null,
-    ...(aircraft == null && { aircraftString: null }),
+    aircraftString: null,
     aircraftRegistration: aircraftReg ?? null,
   });
 
   await deleteAddonPictureRelations(picture);
   for (const addon of addons) {
-    await insertAddonPictureId(picture, Number(addon));
+    await insertAddonPictureId(picture, addon);
   }
 
   await auditLogger({

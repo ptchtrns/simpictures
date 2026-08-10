@@ -46,7 +46,7 @@ const ThemedReactAsyncSelect = ({
   onChange?: (newValue: any) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   placeholder?: string;
   message?: string;
-  value?: OptionType | null;
+  value?: OptionType[] | OptionType | null;
   label?: string;
   hint?: string;
   required?: boolean;

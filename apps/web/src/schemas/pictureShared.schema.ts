@@ -6,27 +6,17 @@ export function numericId<T extends z.ZodTypeAny>(schema: T) {
 }
 
 /**
- * A field that's either a picked entity id or a free-text "Custom: ..." name.
- * Used by both `aircraft` and `airline`, which only differ in length limits,
- * required-ness, and whether the id side carries a custom message.
+ * Free-text fallback name for an entity field that's normally picked by id
+ * (e.g. `aircraftCustom` alongside `aircraft`). Kept separate from the id
+ * field so the two are never ambiguous on the wire or in the DB.
  */
-export function customOrIdField(label: string, idMessage?: string) {
-  return z.preprocess(
-    (v) => (typeof v === 'string' && !v.startsWith('Custom: ') ? Number(v) : v),
-    z.union([
-      z
-        .string()
-        .min(2, {
-          message: `${label} should be at least two characters long`,
-        })
-        .max(100, {
-          message: `${label} must be 100 or less characters long`,
-        }),
-      idMessage
-        ? z.number().int().positive({ message: idMessage })
-        : z.number().int().positive(),
-    ]),
-  );
+export function customNameField(label: string) {
+  return z
+    .string()
+    .min(2, { message: `${label} should be at least two characters long` })
+    .max(100, { message: `${label} must be 100 or less characters long` })
+    .optional()
+    .nullable();
 }
 
 export const screenerNotesSchema = z.string().max(800, {

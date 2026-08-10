@@ -13,7 +13,6 @@ import {
   faPlane,
   faWalkieTalkie,
   faPuzzlePiece,
-  faXmark,
   faPlaneDeparture,
   faPlaneArrival,
   faBuilding,
@@ -56,7 +55,7 @@ import Select from '@/components/common/Select';
 import FormMessage from '@/components/common/FormMessage';
 import PictureFullscreen from '../picture/PictureFullscreen';
 import BlockElement from '@/components/common/BlockElement';
-import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import FormGroup from '@/components/common/FormGroup';
 import type { PictureRow } from '@/db/queries/pictures';
 import PictureAttributionModal from '../picture/PictureAttributionModal';
@@ -156,11 +155,6 @@ const SubmissionPictureCard = ({
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: 'addons',
-  });
-
   const onSubmit = async (data: SubmissionFormInputs) => {
     const urls = {
       accept: '/api/v1/moderation/submission/accept',
@@ -184,7 +178,7 @@ const SubmissionPictureCard = ({
       locationAirport: data.locationAirport?.value,
       customLocation: data.customLocation,
       description: data.description,
-      addons: data.addons.map((addon) => addon.value),
+      addons: data.addons.map((addon) => Number(addon.value)),
       screenerNotes: data.screenerNotes,
       category: data.category?.value,
     };
@@ -275,12 +269,7 @@ const SubmissionPictureCard = ({
       description: data.description,
       aircraft:
         data.aircraftId && data.aircraftName
-          ? {
-              value: data.aircraftId
-                ? data.aircraftId.toString()
-                : data.aircraftName,
-              label: data.aircraftName,
-            }
+          ? { value: data.aircraftId.toString(), label: data.aircraftName }
           : null,
       aircraftReg: data.aircraftRegistration ?? '',
       subcategory: data.subcategory
@@ -299,10 +288,9 @@ const SubmissionPictureCard = ({
           }
         : null,
       customLocation: data.locationString ?? '',
-      addons: data.addons.map((a) => ({
-        value: a.id ? a.id.toString() : a.name,
-        label: a.name,
-      })),
+      addons: data.addons
+        .filter((a) => a.id)
+        .map((a) => ({ value: a.id!.toString(), label: a.name })),
       departure: data.departureAirportId
         ? {
             value: data.departureAirportId.toString(),
@@ -318,14 +306,13 @@ const SubmissionPictureCard = ({
       blockTime: data.flightTime
         ? data.flightTime.toString().padStart(4, '0')
         : '',
-      airline: data.airlineName
-        ? {
-            value: data.airlineId
-              ? data.airlineId.toString()
-              : data.airlineName,
-            label: data.airlineName,
-          }
-        : null,
+      airline:
+        data.airlineId && data.airlineName
+          ? {
+              value: data.airlineId.toString(),
+              label: data.airlineName,
+            }
+          : null,
       callsign: data.callsign ?? '',
       flightNumber: data.flightNumber ?? '',
       screenerNotes: '',
@@ -334,27 +321,13 @@ const SubmissionPictureCard = ({
         : null,
       locationType: data.locationAirportId ? 'airport' : 'custom',
     });
-    if (!data.aircraftId && data.aircraftName) {
-      setError('aircraft', {
-        type: 'manual',
-        message: data.aircraftName,
-      });
-    }
-    if (!data.airlineId && data.airlineName) {
-      setError('airline', {
-        type: 'manual',
-        message: data.airlineName,
-      });
-    }
-    data.addons.map((addon, index) => {
-      if (!addon.id) {
-        setError(`addons.${index}`, {
-          type: 'manual',
-          message: addon.name,
-        });
-      }
-    });
-  }, [data, reset, setError]);
+  }, [data, reset]);
+
+  const suggestedAircraft =
+    !data.aircraftId && data.aircraftName ? data.aircraftName : null;
+  const suggestedAirline =
+    !data.airlineId && data.airlineName ? data.airlineName : null;
+  const suggestedAddons = data.addons.filter((addon) => !addon.id);
 
   const selectedAirlineId = useWatch({
     control,
@@ -691,6 +664,13 @@ const SubmissionPictureCard = ({
                     </div>
                   </Activity>
                 </div>
+                {suggestedAircraft && (
+                  <WarningBlock variation="info">
+                    Uploader suggested a new aircraft: &ldquo;
+                    <strong>{suggestedAircraft}</strong>&rdquo;. Pick an
+                    existing one or leave blank.
+                  </WarningBlock>
+                )}
                 <div className="flex flex-col sm:flex-row gap-4">
                   <div className="flex-2 min-w-0">
                     <Controller
@@ -769,48 +749,41 @@ const SubmissionPictureCard = ({
                     />
                   </div>
                 </div>
-                {fields.map((field, index) => (
-                  <div className="flex gap-4" key={field.id}>
-                    <div className="grow">
-                      <Controller
-                        control={control}
-                        name={`addons.${index}`}
-                        render={({ field }) => (
-                          <ThemedReactAsyncSelect
-                            {...field}
-                            label="Addons"
-                            cacheOptions
-                            loadOptions={loadAddonsOptions}
-                            defaultOptions
-                            icon={faPuzzlePiece}
-                            placeholder="addon"
-                            message={errors.addons?.[index]?.message}
-                            onChange={(option) => {
-                              field.onChange(option);
-                              clearErrors(`addons.${index}`);
-                            }}
-                          />
-                        )}
-                      />
-                    </div>
-                    <RoundedButton
-                      icon={faXmark}
-                      onClick={() => remove(index)}
-                      aria-label="Remove addon"
-                      className="mt-8"
+                {suggestedAddons.length > 0 && (
+                  <WarningBlock variation="info">
+                    Uploader suggested{' '}
+                    {suggestedAddons.length === 1
+                      ? 'a new addon'
+                      : 'new addons'}
+                    :{' '}
+                    {suggestedAddons.map((addon, index) => (
+                      <span key={addon.name}>
+                        &ldquo;<strong>{addon.name}</strong>&rdquo;
+                        {index < suggestedAddons.length - 1 ? ', ' : ''}
+                      </span>
+                    ))}
+                    . Pick an existing entry for each or leave blank.
+                  </WarningBlock>
+                )}
+                <Controller
+                  name="addons"
+                  control={control}
+                  render={({ field }) => (
+                    <ThemedReactAsyncSelect
+                      label="Addons"
+                      id="addonsSelect"
+                      cacheOptions
+                      loadOptions={loadAddonsOptions}
+                      defaultOptions
+                      icon={faPuzzlePiece}
+                      name="addons"
+                      isMulti={true}
+                      placeholder="Addons"
+                      message={errors?.addons?.message}
+                      value={field.value}
+                      onChange={(options) => field.onChange(options)}
                     />
-                  </div>
-                ))}
-                <ThemedReactAsyncSelect
-                  cacheOptions
-                  loadOptions={loadAddonsOptions}
-                  defaultOptions
-                  icon={faPuzzlePiece}
-                  placeholder="New addon"
-                  onChange={(selected) => {
-                    if (!selected) return;
-                    append(selected);
-                  }}
+                  )}
                 />
               </FormGroup>
               <Textarea
@@ -825,6 +798,13 @@ const SubmissionPictureCard = ({
                 maxLength={1000}
               ></Textarea>
               <FormGroup title="Flight" className="flex flex-col gap-4 p-4">
+                {suggestedAirline && (
+                  <WarningBlock variation="info">
+                    Uploader suggested a new airline: &ldquo;
+                    <strong>{suggestedAirline}</strong>&rdquo;. Pick an existing
+                    one or leave blank.
+                  </WarningBlock>
+                )}
                 <div className="flex flex-col lg:flex-row gap-4">
                   <div className="flex-1 min-w-0">
                     <Controller

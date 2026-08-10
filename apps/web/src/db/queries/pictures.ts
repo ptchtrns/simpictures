@@ -868,7 +868,7 @@ export type AcceptPictureValues = Pick<
   | 'aircraftId'
   | 'aircraftRegistration'
 > & {
-  screeningResponsible: number;
+  screeningResponsible: number | null;
   description: string;
   category: (typeof pictureCategoryEnum.enumValues)[number];
   subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];

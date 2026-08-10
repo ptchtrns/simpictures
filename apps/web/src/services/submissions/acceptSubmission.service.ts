@@ -129,7 +129,7 @@ export default async function acceptSubmission(
   );
 
   await updatePictureAccepted(picture, {
-    screeningResponsible: user.id,
+    screeningResponsible: null,
     description: description ?? '',
     callsign: callsign ?? null,
     flightNumber: flightNumber ?? null,
@@ -139,11 +139,11 @@ export default async function acceptSubmission(
     locationAirportId: locationAirport ?? null,
     flightTime: blockTime ? parseInt(blockTime as string, 10) : null,
     airlineId: airline ?? null,
-    ...(airline == null && { airlineString: null }),
+    airlineString: null,
     departureAirportId: departure ?? null,
     arrivalAirportId: arrival ?? null,
     aircraftId: aircraft ?? null,
-    ...(aircraft == null && { aircraftString: null }),
+    aircraftString: null,
     aircraftRegistration: aircraftReg ?? null,
     flightDistance: distance,
   });
