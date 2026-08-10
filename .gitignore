@@ -1,3 +1,6 @@
+# Scratch notes / analysis, not for PR history
+.notes/
+
 # Dependencies
 node_modules/
 .pnp
