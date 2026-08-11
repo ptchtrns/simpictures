@@ -3,6 +3,7 @@
 import { Activity, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
+import Markdown from 'react-markdown';
 import ThemedReactAsyncCreatableSelect from '@/components/common/ThemedReactAsyncCreatableSelect';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
@@ -469,6 +470,25 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                 />
               </div>
             </div>
+            <Activity mode={categoryValue ? 'visible' : 'hidden'}>
+              <WarningBlock variation="info">
+                <Markdown
+                  components={{
+                    p: ({ children }) => <p>{children}</p>,
+                    ul: ({ children }) => (
+                      <ul className="list-disc pl-5 mt-1">{children}</ul>
+                    ),
+                    strong: ({ children }) => (
+                      <strong className="font-semibold">{children}</strong>
+                    ),
+                  }}
+                >
+                  {pictureCategories.find(
+                    (cat) => cat.value === categoryValue?.value,
+                  )?.description ?? ''}
+                </Markdown>
+              </WarningBlock>
+            </Activity>
             <Activity
               mode={flightsimValue && categoryValue ? 'visible' : 'hidden'}
             >

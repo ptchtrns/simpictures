@@ -9,6 +9,8 @@ export const pictureCategories = [
   {
     value: 'formation_events' as const,
     label: 'Formation & Events',
+    description:
+      'Multiple aircraft engaged in a coordinated aerial or multiplayer activity, such as formation flying, airshows, aerial refueling, or multiplayer events (e.g. VATSIM, IVAO). Can be offline or online. The aircraft must be airborne and the activity must be the primary subject.',
     aircraftRequired: false,
     locationRequired: true,
     subcategories: [
@@ -53,6 +55,8 @@ export const pictureCategories = [
   {
     value: 'aircraft_detail' as const,
     label: 'Aircraft Detail',
+    description:
+      "Close-up or partial views focused on a specific component or interior, rather than the whole airframe. Pilot's perspective, cockpit, avionics, passenger cabin, cargo hold, engines, landing gear, wing view etc.",
     aircraftRequired: true,
     locationRequired: false,
     subcategories: [
@@ -133,6 +137,8 @@ export const pictureCategories = [
   {
     value: 'aircraft' as const,
     label: 'Aircraft',
+    description:
+      "Exterior shots where the aircraft is the main subject and clear, either in flight or on the ground. Serves as documentation of aircraft addons, airframes and liveries. This category has the strictest requirements and the least room for flexibility.\n\n- Aircraft should be vertically centered in the shot **by the center of the fuselage**\n- Should have equal spacing from both sides from the aircraft\n- Not too much and not too little space from the sides of the aircraft\n- Should not be obstructed by objects (ground handling goes into Airport -> Ground Operations subcategory)\n- Aircraft should be clear, have good lighting and contrast in the image\n- Small parts of the aircraft shouldn't be cropped out (e.g. winglets, stabilizers etc.). In some cases, part of the aircraft in the screenshot is accepted, unless there is an applicable subcategory in Aircraft Detail category.",
     aircraftRequired: true,
     locationRequired: true,
     subcategories: [
@@ -208,6 +214,8 @@ export const pictureCategories = [
   {
     value: 'airport' as const,
     label: 'Airport',
+    description:
+      'Views of airport environments, including terminals, control towers, runways, taxiways, aprons, ground operations, and overall airport layouts.',
     aircraftRequired: false,
     locationRequired: true,
     subcategories: [
@@ -258,6 +266,8 @@ export const pictureCategories = [
   {
     value: 'environment_scenery_atmosphere' as const,
     label: 'Environment, Scenery & Atmosphere',
+    description:
+      'Landscapes, terrain, cities, scenery add-ons, or atmospheric and mood-driven conditions where the environment is a significant part of the composition. Aircraft may be present but is not required to be the primary subject. Dramatic or unconventional lighting, including backlit conditions, is acceptable and often intentional here.',
     aircraftRequired: false,
     locationRequired: true,
     subcategories: [
