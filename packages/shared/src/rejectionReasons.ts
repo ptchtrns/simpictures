@@ -246,6 +246,13 @@ export const rejectionReasonGroups = [
           'Screenshot has insufficient contrast, making the subject difficult to distinguish from the background.',
         active: true,
       },
+      {
+        id: 'oversaturated',
+        label: 'Oversaturated',
+        description:
+          'Colors are unnaturally intense or saturated, giving the screenshot an artificial look.',
+        active: true,
+      },
     ],
   },
   {
