@@ -1102,6 +1102,9 @@ const SubmissionPictureCard = ({
                       },
                     })}
                   >
+                    <option value="" disabled hidden>
+                      Select action
+                    </option>
                     {hasCustomFields && <option value="edit">Save</option>}
                     <option value="reject">Reject</option>
                     {!hasCustomFields && (
