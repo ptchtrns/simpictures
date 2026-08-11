@@ -42,6 +42,8 @@ const Pull = ({
   acceptedCount,
   rejectedCount,
   escalatedCount,
+  awaitingSecondOpinionCount,
+  availableForScreenerCount,
 }: {
   pulledUuid: string | null;
   queuedCount: number;
@@ -49,6 +51,8 @@ const Pull = ({
   acceptedCount: number;
   rejectedCount: number;
   escalatedCount: number;
+  awaitingSecondOpinionCount: number;
+  availableForScreenerCount: number;
 }) => {
   const router = useRouter();
   const { user } = useContext(AuthContext);
@@ -69,14 +73,35 @@ const Pull = ({
   return (
     <BlockElement className="flex flex-col gap-4 p-4">
       <h1 className="text-xl font-bold">Screen</h1>
-      <ul>
-        <li>{processingCount} processing</li>
-        <li>{queuedCount} in queue</li>
-        <li>{escalatedCount} escalated</li>
-        <li>{acceptedCount + rejectedCount} screened total</li>
-        <li>{acceptedCount} accepted</li>
-        <li>{rejectedCount} rejected</li>
-      </ul>
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+        {[
+          { value: processingCount, label: 'Processing' },
+          { value: queuedCount, label: 'In queue' },
+          { value: escalatedCount, label: 'Escalated' },
+          { value: acceptedCount + rejectedCount, label: 'Screened total' },
+          { value: acceptedCount, label: 'Accepted' },
+          { value: rejectedCount, label: 'Rejected' },
+          {
+            value: awaitingSecondOpinionCount,
+            label: 'Awaiting second opinion',
+          },
+          {
+            value: availableForScreenerCount,
+            label: 'Available for you to screen',
+          },
+        ].map(({ value, label }) => (
+          <BlockElement
+            key={label}
+            bgVariant="alternative"
+            className="flex flex-col items-center gap-1 p-4"
+          >
+            <span className="text-3xl font-bold">{value}</span>
+            <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
+              {label}
+            </span>
+          </BlockElement>
+        ))}
+      </div>
       {pulledUuid ? (
         <>
           <p>You already have a submission being screened.</p>

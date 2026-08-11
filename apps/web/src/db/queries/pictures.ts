@@ -762,6 +762,49 @@ export async function selectSubmissionQueueCounts() {
   };
 }
 
+export async function selectAwaitingSecondOpinionCount(): Promise<number> {
+  const result = await db
+    .select({ count: count() })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'queued'),
+        sql`EXISTS (
+          SELECT 1 FROM ${pictureScreenings}
+          WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+          AND ${pictureScreenings.action} = 'reject'
+        )`,
+      ),
+    );
+
+  return result[0]?.count ?? 0;
+}
+
+export async function selectAvailableForScreenerCount(
+  userId: number,
+): Promise<number> {
+  const isDevelopment = process.env.APP_ENV === 'development';
+
+  const result = await db
+    .select({ count: count() })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'queued'),
+        isNull(pictures.screeningResponsible),
+        isDevelopment ? undefined : ne(pictures.userId, userId),
+        sql`NOT EXISTS (
+          SELECT 1 FROM ${pictureScreenings}
+          WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+          AND ${pictureScreenings.screenerId} = ${userId}
+          AND ${ne(pictureScreenings.action, 'skip')}
+        )`,
+      ),
+    );
+
+  return result[0]?.count ?? 0;
+}
+
 export async function selectPictureById(id: number) {
   const result = await db
     .select({

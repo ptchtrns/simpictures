@@ -8,6 +8,8 @@ import {
   selectClaimedEscalatedPictureForScreener,
   selectAndClaimOldestEscalatedPicture,
   selectSubmissionQueueCounts,
+  selectAwaitingSecondOpinionCount,
+  selectAvailableForScreenerCount,
 } from '@/db/queries/pictures';
 
 export async function pullSubmission(user: SessionUserRow) {
@@ -40,6 +42,13 @@ export async function getPulledEscalatedSubmission(user: SessionUserRow) {
   return ok(existing ? { previewUuid: existing.previewUuid } : null);
 }
 
-export async function getSubmissionQueueCounts() {
-  return ok(await selectSubmissionQueueCounts());
+export async function getSubmissionQueueCounts(user: SessionUserRow) {
+  const [counts, awaitingSecondOpinion, availableForScreener] =
+    await Promise.all([
+      selectSubmissionQueueCounts(),
+      selectAwaitingSecondOpinionCount(),
+      selectAvailableForScreenerCount(user.id),
+    ]);
+
+  return ok({ ...counts, awaitingSecondOpinion, availableForScreener });
 }

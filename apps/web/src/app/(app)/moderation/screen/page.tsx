@@ -22,7 +22,7 @@ const Page = async () => {
 
   const [, pulled] = await getPulledSubmission(user);
   const [, pulledEscalated] = await getPulledEscalatedSubmission(user);
-  const [, counts] = await getSubmissionQueueCounts();
+  const [, counts] = await getSubmissionQueueCounts(user);
 
   return (
     <Pull
@@ -32,6 +32,8 @@ const Page = async () => {
       acceptedCount={counts?.accepted ?? 0}
       rejectedCount={counts?.rejected ?? 0}
       escalatedCount={counts?.escalated ?? 0}
+      awaitingSecondOpinionCount={counts?.awaitingSecondOpinion ?? 0}
+      availableForScreenerCount={counts?.availableForScreener ?? 0}
     />
   );
 };
