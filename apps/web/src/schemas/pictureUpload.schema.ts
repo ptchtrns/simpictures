@@ -2,6 +2,7 @@ import { getRatioInfo } from '@simpictures/shared';
 import { z } from 'zod';
 import {
   aircraftRefine,
+  idOrCustomRefine,
   locationAndDepartureRefine,
   pictureUploadBaseSchema,
 } from './pictureBase.schema';
@@ -9,6 +10,7 @@ import {
 export const pictureSubmitSchema = pictureUploadBaseSchema
   .superRefine(aircraftRefine)
   .superRefine(locationAndDepartureRefine)
+  .superRefine(idOrCustomRefine)
   .transform((data) => {
     const aspectRatio = getRatioInfo(data.crop.width / data.crop.height).ratio;
 
@@ -49,7 +51,8 @@ export const pictureDraftSchema = pictureUploadBaseSchema
     subcategory: pictureUploadBaseSchema.shape.subcategory.nullish(),
     blockTime: optionalBlockTimeSchema,
     license: pictureUploadBaseSchema.shape.license.nullish(),
-  });
+  })
+  .superRefine(idOrCustomRefine);
 
 export type PictureDraftPayload = z.infer<typeof pictureDraftSchema>;
 
@@ -63,6 +66,7 @@ export const pictureQueueSchema = pictureUploadBaseSchema
     blockTime: optionalBlockTimeSchema,
   })
   .superRefine(aircraftRefine)
-  .superRefine(locationAndDepartureRefine);
+  .superRefine(locationAndDepartureRefine)
+  .superRefine(idOrCustomRefine);
 
 export type PictureQueuePayload = z.infer<typeof pictureQueueSchema>;

@@ -23,7 +23,7 @@ const WarningBlock = ({
         'border px-4 py-2.5 rounded-xl flex gap-4 items-center',
         variation === 'error' && 'bg-sp-red-400/20 border-sp-red-400/60',
         variation === 'warning' && 'bg-sp-gold-600/20 border-sp-gold-600/60',
-        variation === 'info' && 'border-sp-gray-200 dark:border-sp-gray-500',
+        variation === 'info' && 'bg-sp-blue-400/20 border-sp-blue-400/60',
         className,
       )}
     >

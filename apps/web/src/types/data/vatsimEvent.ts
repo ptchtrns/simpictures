@@ -1,7 +1,5 @@
 export type VatsimEventType =
-  | 'Event'
-  | 'Controller Examination'
-  | 'VASOPS Event';
+  'Event' | 'Controller Examination' | 'VASOPS Event';
 
 export type VatsimOrganiser = {
   region: string | null;

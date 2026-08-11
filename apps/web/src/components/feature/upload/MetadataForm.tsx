@@ -3,6 +3,7 @@
 import { Activity, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
+import Markdown from 'react-markdown';
 import ThemedReactAsyncCreatableSelect from '@/components/common/ThemedReactAsyncCreatableSelect';
 import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
@@ -49,6 +50,10 @@ import { Button } from '@/components/common/Button';
 import PictureWatermarkModal from '@/components/feature/picture/PictureWatermarkModal';
 import PictureWatermarkSuccessModal from '@/components/feature/picture/PictureWatermarkSuccessModal';
 import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
+import {
+  CUSTOM_ADDON_PREFIX,
+  toAddonPayloadValue,
+} from '@/lib/utils/addonPayload';
 
 type SelectOption = { value: string; label: string };
 
@@ -60,9 +65,11 @@ type MetadataFormInputs = {
   locationAirport: SelectOption | null;
   customLocation: string;
   aircraft: SelectOption | null;
+  aircraftCustom: string | null;
   aircraftReg: string;
   addons: SelectOption[];
   airline: SelectOption | null;
+  airlineCustom: string | null;
   departure: SelectOption | null;
   arrival: SelectOption | null;
   blockTime: string;
@@ -107,14 +114,14 @@ function buildDefaultValues(data: PictureRow): MetadataFormInputs {
     customLocation: data.locationString ?? '',
     aircraft: data.aircraftId
       ? toOption(data.aircraftId, data.aircraftName)
-      : toOption(data.aircraftName, data.aircraftName),
+      : null,
+    aircraftCustom: !data.aircraftId ? (data.aircraftName ?? null) : null,
     aircraftReg: data.aircraftRegistration ?? '',
-    addons: data.addons.map(
-      (addon) => toOption(addon.id ?? addon.name, addon.name)!,
+    addons: data.addons.map((addon) =>
+      toOption(addon.id ?? addon.name, addon.name)!,
     ),
-    airline: data.airlineId
-      ? toOption(data.airlineId, data.airlineName)
-      : toOption(data.airlineName, data.airlineName),
+    airline: data.airlineId ? toOption(data.airlineId, data.airlineName) : null,
+    airlineCustom: !data.airlineId ? (data.airlineName ?? null) : null,
     departure: data.departureAirportId
       ? toOption(
           data.departureAirportId,
@@ -142,8 +149,10 @@ function buildMetadataPayload(values: MetadataFormInputs) {
     category: values.category?.value,
     subcategory: values.subcategory?.value,
     aircraft: values.aircraft?.value,
+    aircraftCustom: values.aircraftCustom || undefined,
     aircraftReg: values.aircraftReg,
     airline: values.airline?.value,
+    airlineCustom: values.airlineCustom || undefined,
     departure: values.departure?.value,
     arrival: values.arrival?.value,
     flightNumber: values.flightNumber,
@@ -155,7 +164,7 @@ function buildMetadataPayload(values: MetadataFormInputs) {
         : undefined,
     customLocation:
       values.locationType === 'custom' ? values.customLocation : undefined,
-    addons: values.addons.map((addon) => addon.value),
+    addons: values.addons.map((addon) => toAddonPayloadValue(addon.value)),
     description: values.description,
     license: values.license || undefined,
   };
@@ -289,11 +298,14 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
   const subcategoryValue = useWatch({ control, name: 'subcategory' });
   const license = useWatch({ control, name: 'license' });
   const locationType = useWatch({ control, name: 'locationType' });
+  const aircraftCustomValue = useWatch({ control, name: 'aircraftCustom' });
+  const airlineCustomValue = useWatch({ control, name: 'airlineCustom' });
 
   const previousFlightsimValue = useRef(flightsimValue);
   useEffect(() => {
     if (previousFlightsimValue.current?.value !== flightsimValue?.value) {
       setValue('aircraft', null);
+      setValue('aircraftCustom', null);
       setValue('addons', []);
     }
     previousFlightsimValue.current = flightsimValue;
@@ -458,6 +470,25 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                 />
               </div>
             </div>
+            <Activity mode={categoryValue ? 'visible' : 'hidden'}>
+              <WarningBlock variation="info">
+                <Markdown
+                  components={{
+                    p: ({ children }) => <p>{children}</p>,
+                    ul: ({ children }) => (
+                      <ul className="list-disc pl-5 mt-1">{children}</ul>
+                    ),
+                    strong: ({ children }) => (
+                      <strong className="font-semibold">{children}</strong>
+                    ),
+                  }}
+                >
+                  {pictureCategories.find(
+                    (cat) => cat.value === categoryValue?.value,
+                  )?.description ?? ''}
+                </Markdown>
+              </WarningBlock>
+            </Activity>
             <Activity
               mode={flightsimValue && categoryValue ? 'visible' : 'hidden'}
             >
@@ -563,10 +594,12 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     control={control}
                     rules={{
                       validate: (value) => {
-                        if (aircraftRequired && !value?.value) {
+                        const hasAircraft =
+                          !!value?.value || !!aircraftCustomValue;
+                        if (aircraftRequired && !hasAircraft) {
                           return 'Aircraft is required';
                         }
-                        if (!value?.value && getValues('aircraftReg')) {
+                        if (!hasAircraft && getValues('aircraftReg')) {
                           return 'Aircraft is required when aircraft registration is set';
                         }
                         return true;
@@ -583,16 +616,23 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                         defaultOptions
                         icon={faPlane}
                         name="aircraft"
-                        value={field.value}
+                        value={
+                          field.value ??
+                          (aircraftCustomValue
+                            ? {
+                                value: aircraftCustomValue,
+                                label: `Custom: ${aircraftCustomValue}`,
+                              }
+                            : null)
+                        }
                         onChange={(option) => {
+                          setValue('aircraftCustom', null);
                           field.onChange(option);
                           setTimeout(() => trigger('aircraftReg'), 0);
                         }}
                         onCreateOption={(value: string) => {
-                          field.onChange({
-                            value: `Custom: ${value}`,
-                            label: `Custom: ${value}`,
-                          });
+                          field.onChange(null);
+                          setValue('aircraftCustom', value);
                           setTimeout(() => trigger('aircraftReg'), 0);
                         }}
                         placeholder="Toliss A321"
@@ -609,7 +649,11 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                       validate: (value) => {
                         if (aircraftRequired && !value)
                           return 'Aircraft registration is required';
-                        if (!value && getValues('aircraft')?.value) {
+                        if (
+                          !value &&
+                          (getValues('aircraft')?.value ||
+                            getValues('aircraftCustom'))
+                        ) {
                           return 'Aircraft registration is required when aircraft is set';
                         }
                         return true;
@@ -665,8 +709,8 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                       field.onChange([
                         ...currentValue,
                         {
-                          label: `Custom: ${selected}`,
-                          value: `Custom: ${selected}`,
+                          label: `${CUSTOM_ADDON_PREFIX}${selected}`,
+                          value: `${CUSTOM_ADDON_PREFIX}${selected}`,
                         },
                       ]);
                     }}
@@ -693,14 +737,23 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                         defaultOptions
                         icon={faBuilding}
                         name="airline"
-                        value={field.value}
-                        onChange={(option) => field.onChange(option)}
-                        onCreateOption={(value: string) =>
-                          field.onChange({
-                            value: `Custom: ${value}`,
-                            label: `Custom: ${value}`,
-                          })
+                        value={
+                          field.value ??
+                          (airlineCustomValue
+                            ? {
+                                value: airlineCustomValue,
+                                label: `Custom: ${airlineCustomValue}`,
+                              }
+                            : null)
                         }
+                        onChange={(option) => {
+                          setValue('airlineCustom', null);
+                          field.onChange(option);
+                        }}
+                        onCreateOption={(value: string) => {
+                          field.onChange(null);
+                          setValue('airlineCustom', value);
+                        }}
                         placeholder="Finnair"
                         message={errors?.airline?.message}
                         isClearable

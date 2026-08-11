@@ -56,6 +56,10 @@ export default async function acceptSubmission(
   // admin-only pull, so the route guard alone is not enough.
   if (pictureObject.status === 'escalated' && !sessionUserIsAdmin(user))
     return err({ reason: 'EscalatedAdminOnly' as const });
+  // Uploader-typed aircraft/airline must be resolved (Save) via the
+  // custom-fields queue before a decision can be taken.
+  if (pictureObject.aircraftString || pictureObject.airlineString)
+    return err({ reason: 'CustomFieldsUnresolved' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 
@@ -129,7 +133,7 @@ export default async function acceptSubmission(
   );
 
   await updatePictureAccepted(picture, {
-    screeningResponsible: user.id,
+    screeningResponsible: null,
     description: description ?? '',
     callsign: callsign ?? null,
     flightNumber: flightNumber ?? null,
@@ -139,11 +143,11 @@ export default async function acceptSubmission(
     locationAirportId: locationAirport ?? null,
     flightTime: blockTime ? parseInt(blockTime as string, 10) : null,
     airlineId: airline ?? null,
-    ...(airline == null && { airlineString: null }),
+    airlineString: null,
     departureAirportId: departure ?? null,
     arrivalAirportId: arrival ?? null,
     aircraftId: aircraft ?? null,
-    ...(aircraft == null && { aircraftString: null }),
+    aircraftString: null,
     aircraftRegistration: aircraftReg ?? null,
     flightDistance: distance,
   });

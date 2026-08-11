@@ -5,7 +5,20 @@ import {
   pictureCategoryValues,
 } from '@/lib/utils/pictureCategoryFields';
 import { z } from 'zod';
-import { customOrIdField, numericId } from './pictureShared.schema';
+import { customNameField, numericId } from './pictureShared.schema';
+
+/**
+ * A single addon: either a picked entity id or a free-text custom name. The
+ * client sends these as their real JSON type (number vs string) — see
+ * `toAddonPayloadValue` — so no guessing is needed here.
+ */
+export const addonFieldSchema = z.union([
+  z
+    .string()
+    .min(2, { message: 'Addon name must be 2 or more characters long' })
+    .max(100, { message: 'Addon name must be 100 or less characters long' }),
+  z.number().int().positive(),
+]);
 
 export const pictureUploadBaseSchema = z.object({
   flightsim: numericId(
@@ -18,9 +31,8 @@ export const pictureUploadBaseSchema = z.object({
     ),
     { message: 'Subcategory is incorrect' },
   ),
-  aircraft: customOrIdField('Aircraft', 'Aircraft is required')
-    .optional()
-    .nullable(),
+  aircraft: numericId(z.number().int().positive()).optional().nullable(),
+  aircraftCustom: customNameField('Aircraft'),
   aircraftReg: z
     .string()
     .max(10, {
@@ -28,7 +40,8 @@ export const pictureUploadBaseSchema = z.object({
         'Aircraft registration number must be 10 or less characters long',
     })
     .optional(),
-  airline: customOrIdField('Airline').optional(),
+  airline: numericId(z.number().int().positive()).optional().nullable(),
+  airlineCustom: customNameField('Airline'),
   departure: numericId(z.number().int().positive().optional()),
   arrival: numericId(z.number().int().positive().optional()),
   flightNumber: z.string().max(8, {
@@ -45,26 +58,7 @@ export const pictureUploadBaseSchema = z.object({
     .string()
     .max(100, { message: 'Location must be 100 or less characters long' })
     .nullish(),
-  addons: z.array(
-    z.preprocess(
-      (v) => {
-        if (typeof v !== 'string') return v;
-        const n = Number(v);
-        return Number.isNaN(n) ? v : n;
-      },
-      z.union([
-        z
-          .string()
-          .min(2, {
-            message: 'Addon name must be 2 or more characters long',
-          })
-          .max(100, {
-            message: 'Addon name must be 100 or less characters long',
-          }),
-        z.number().int().positive(),
-      ]),
-    ),
-  ),
+  addons: z.array(addonFieldSchema),
   description: z.string().max(1000, {
     message: 'Description must be 1000 or less characters long',
   }),
@@ -91,11 +85,18 @@ export const pictureUploadBaseSchema = z.object({
 });
 
 export function aircraftRefine(
-  data: { category: string; aircraft?: unknown; aircraftReg?: string | null },
+  data: {
+    category: string;
+    aircraft?: unknown;
+    aircraftCustom?: unknown;
+    aircraftReg?: string | null;
+  },
   ctx: z.RefinementCtx,
 ) {
+  const hasAircraft = !!data.aircraft || !!data.aircraftCustom;
+
   if (isAircraftRequired(data.category as PictureCategoryValue)) {
-    if (!data.aircraft) {
+    if (!hasAircraft) {
       ctx.addIssue({
         code: 'custom',
         message: 'Aircraft is required',
@@ -112,19 +113,45 @@ export function aircraftRefine(
     return;
   }
 
-  if (data.aircraft && !data.aircraftReg) {
+  if (hasAircraft && !data.aircraftReg) {
     ctx.addIssue({
       code: 'custom',
       message: 'Aircraft registration is required when aircraft is set',
       path: ['aircraftReg'],
     });
   }
-  if (!data.aircraft && data.aircraftReg) {
+  if (!hasAircraft && data.aircraftReg) {
     ctx.addIssue({
       code: 'custom',
       message: 'Aircraft is required when aircraft registration is set',
       path: ['aircraft'],
     });
+  }
+}
+
+/**
+ * An entity field picked by id and its free-text fallback are mutually
+ * exclusive — never both set at once, so a DB row can't end up with a real
+ * FK and a stale custom string simultaneously.
+ */
+export function idOrCustomRefine(
+  data: {
+    aircraft?: unknown;
+    aircraftCustom?: unknown;
+    airline?: unknown;
+    airlineCustom?: unknown;
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (data.aircraft != null && data.aircraftCustom != null) {
+    const message = "Aircraft can't be both picked and a custom name";
+    ctx.addIssue({ code: 'custom', message, path: ['aircraft'] });
+    ctx.addIssue({ code: 'custom', message, path: ['aircraftCustom'] });
+  }
+  if (data.airline != null && data.airlineCustom != null) {
+    const message = "Airline can't be both picked and a custom name";
+    ctx.addIssue({ code: 'custom', message, path: ['airline'] });
+    ctx.addIssue({ code: 'custom', message, path: ['airlineCustom'] });
   }
 }
 

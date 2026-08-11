@@ -21,6 +21,7 @@ import PictureHighlightDecisionModal from './PictureHighlightDecisionModal';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { cn } from '@/lib/utils/cn';
 import NoPictureList from '../picture/NoPictureList';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 
 const HighlightSubmission = ({
   data,
@@ -200,7 +201,8 @@ const HighlightSubmission = ({
             </>
           )}
 
-          {data.currentModeratorHighlightVote &&
+          {sessionUserIsAdmin(user) &&
+            data.currentModeratorHighlightVote &&
             data.highlightStatus != 'highlighted' &&
             data.highlightStatus != 'declined' && (
               <div className="flex flex-col gap-1">

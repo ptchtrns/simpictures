@@ -18,13 +18,11 @@ import {
   comments,
   createDb,
   highlightVotes,
-  loginAttempts,
   notifications,
   pictureLikes,
   pictures,
   securityEvents,
   sessions,
-  uploadLog,
   userConnections,
   userRoles,
   users,
@@ -175,16 +173,6 @@ const sessionColumns = {
   lastActive: true,
 } satisfies ColumnPlan<typeof sessions>;
 
-const loginAttemptColumns = {
-  id: true,
-  createdAt: true,
-  ip: true,
-  location: true,
-  platform: true,
-  userId: false,
-  successful: true,
-} satisfies ColumnPlan<typeof loginAttempts>;
-
 const securityEventColumns = {
   id: true,
   createdAt: true,
@@ -216,12 +204,6 @@ const userRoleColumns = {
   grantedAt: true,
   grantedBy: false,
 } satisfies ColumnPlan<typeof userRoles>;
-
-const uploadLogColumns = {
-  id: true,
-  createdAt: true,
-  userId: false,
-} satisfies ColumnPlan<typeof uploadLog>;
 
 const blogPostColumns = {
   id: true,
@@ -344,12 +326,6 @@ const datasets: DatasetSpec[] = [
     plan: sessionColumns,
   },
   {
-    name: 'loginAttempts',
-    table: loginAttempts,
-    userColumn: loginAttempts.userId,
-    plan: loginAttemptColumns,
-  },
-  {
     name: 'securityEvents',
     table: securityEvents,
     userColumn: securityEvents.userId,
@@ -366,12 +342,6 @@ const datasets: DatasetSpec[] = [
     table: userRoles,
     userColumn: userRoles.userId,
     plan: userRoleColumns,
-  },
-  {
-    name: 'uploadLog',
-    table: uploadLog,
-    userColumn: uploadLog.userId,
-    plan: uploadLogColumns,
   },
   {
     name: 'blogPosts',

@@ -5,6 +5,7 @@ import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { updateProfileSchema } from '@/schemas/settings.schema';
 import { updateProfile } from '@/services/settings/profile.service';
+import { requestInfo } from '@/lib/utils/requestInfo';
 
 const allowedFields = ['images', 'quickBio', 'bio', 'homeAirport'] as const;
 
@@ -55,6 +56,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const { ip, location } = requestInfo(request.headers);
     const [error, data] = await updateProfile(
       {
         ...validation.data,
@@ -63,10 +65,18 @@ export async function POST(request: NextRequest) {
         bannerColor,
       },
       user,
+      { ip, location },
     );
 
     if (error) {
       switch (error.reason) {
+        case 'UploadQuota':
+          return NextResponse.json(
+            {
+              message: `Too many uploads today. ${error.supportUuid}`,
+            } satisfies ApiResponse,
+            { status: 429 },
+          );
         case 'PresignedUrl':
           return NextResponse.json(
             { message: 'Error uploading picture' } satisfies ApiResponse,

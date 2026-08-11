@@ -33,6 +33,13 @@ const Page = async ({ params }: { params: Promise<{ uuid: string }> }) => {
   // every action of which would be refused.
   if (data.status === 'escalated' && !sessionUserIsAdmin(user))
     redirect('/moderation/screen');
+  // Uploader-typed (unresolved) aircraft/airline is admin-only — see
+  // pullSubmission.service.ts's pullCustomFieldSubmission.
+  const hasCustomFields =
+    (!data.aircraftId && !!data.aircraftName) ||
+    (!data.airlineId && !!data.airlineName);
+  if (hasCustomFields && !sessionUserIsAdmin(user))
+    redirect('/moderation/screen');
 
   return <SubmissionPictureCard id={data.id} data={data} />;
 };

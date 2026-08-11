@@ -57,7 +57,7 @@ export const rejectionReasonGroups = [
         id: 'bad-watermark',
         label: 'Bad watermark setting',
         description:
-          "Watermark is too prominent or distracting. Adjust the watermark's size or transparency in settings.",
+          "Watermark is too prominent or distracting.\n\n- A. Watermark obstructs the aircraft or other key subject of the photo.\n- B. Watermark covers important details in the image.\n- C. Watermark draws too much attention, pulling focus away from the photo itself.\n\nAdjust the watermark's size, position, or transparency in settings.",
         active: true,
       },
       {
@@ -125,9 +125,22 @@ export const rejectionReasonGroups = [
     reasons: [
       {
         id: 'bad-composition',
-        label: 'Bad composition or centering',
+        label: 'Bad composition',
         description:
-          'Not centered, or spacing around the aircraft is unequal or excessive.',
+          'Spacing around the aircraft is unequal or excessive, or the framing choice does not suit the subject.',
+        active: true,
+      },
+      {
+        id: 'bad-centering',
+        label: 'Bad centering',
+        description: 'Aircraft is not centered in the frame.',
+        active: true,
+      },
+      {
+        id: 'bad-cropping',
+        label: 'Bad cropping',
+        description:
+          'Image is cropped in a way that wastes space or removes useful context around the aircraft, without cutting off the subject itself.',
         active: true,
       },
       {
@@ -231,6 +244,13 @@ export const rejectionReasonGroups = [
         label: 'Bad contrast',
         description:
           'Screenshot has insufficient contrast, making the subject difficult to distinguish from the background.',
+        active: true,
+      },
+      {
+        id: 'oversaturated',
+        label: 'Oversaturated',
+        description:
+          'Colors are unnaturally intense or saturated, giving the screenshot an artificial look.',
         active: true,
       },
     ],

@@ -11,7 +11,10 @@ import type { ImageType } from '@simpictures/shared';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
-import { selectUploadCountToday, insertUploadLog } from '@/db/queries/uploads';
+import {
+  addEvent,
+  hasTooManyAttempts,
+} from '@/services/securityEvents.service';
 
 type PresignedUrlResult = {
   uuid: string;
@@ -24,19 +27,44 @@ type RequestPresignedUrlPayload = {
   crop: Area;
   imageType: ImageType;
   user: SessionUserRow;
+  ip: string;
+  location: string;
 };
 
 export async function requestPresignedUrl(payload: RequestPresignedUrlPayload) {
-  const { imageMimeType, user } = payload;
+  const { imageMimeType, user, ip, location } = payload;
 
-  const startOfDay = new Date();
-  startOfDay.setHours(0, 0, 0, 0);
+  const blocked = await hasTooManyAttempts({
+    userId: user.id,
+    types: ['image_upload'],
+    limit: 20,
+    hours: 24,
+    includeSuccessful: true,
+  });
 
-  const current = await selectUploadCountToday(user.id, startOfDay);
+  if (blocked) {
+    const supportUuid = await addEvent(
+      {
+        type: 'image_upload',
+        successful: false,
+        ip,
+        location,
+        userId: user.id,
+        resultCode: 'rate_limited',
+      },
+      true,
+    );
+    return err({ reason: 'UploadQuota' as const, supportUuid });
+  }
 
-  if (current > 20) return err({ reason: 'UploadQuota' });
-
-  await insertUploadLog(user.id);
+  await addEvent({
+    type: 'image_upload',
+    successful: true,
+    ip,
+    location,
+    userId: user.id,
+    resultCode: 'uploaded',
+  });
 
   const [configErr, config] = getConfig();
   if (configErr) return err(configErr);
@@ -62,7 +90,7 @@ export async function requestPresignedUrl(payload: RequestPresignedUrlPayload) {
     crop: payload.crop,
   });
 
-  if (!validateCrop.success) return err({ reason: 'InvalidCrop' });
+  if (!validateCrop.success) return err({ reason: 'InvalidCrop' as const });
 
   const s3client: S3Client = getS3Client();
 

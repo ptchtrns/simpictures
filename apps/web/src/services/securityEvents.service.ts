@@ -19,7 +19,8 @@ export type SecurityEventType =
   | 'sign_out_all'
   | 'newsletter_preference_update'
   | 'gdpr_export_trigger'
-  | 'gdpr_download';
+  | 'gdpr_download'
+  | 'image_upload';
 
 type SecurityEventInput = {
   type: SecurityEventType;
@@ -52,7 +53,8 @@ type SecurityEventInput = {
     | 'not_ready'
     | 'expired'
     | 'already_downloaded'
-    | 'downloaded';
+    | 'downloaded'
+    | 'uploaded';
 };
 
 import { randomUUID } from 'node:crypto';

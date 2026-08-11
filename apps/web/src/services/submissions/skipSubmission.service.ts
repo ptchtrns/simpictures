@@ -33,6 +33,10 @@ export default async function skipSubmission(
   // admin-only pull, so the route guard alone is not enough.
   if (pictureObject.status === 'escalated' && !sessionUserIsAdmin(user))
     return err({ reason: 'EscalatedAdminOnly' as const });
+  // Uploader-typed aircraft/airline must be resolved (Save) via the
+  // custom-fields queue before a decision can be taken.
+  if (pictureObject.aircraftString || pictureObject.airlineString)
+    return err({ reason: 'CustomFieldsUnresolved' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 

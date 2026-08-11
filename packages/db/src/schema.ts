@@ -60,6 +60,7 @@ export const pictureSubcategoryEnum = pgEnum('picture_subcategory', [
   'airshow',
   'aerial_refueling',
   'multiplayer_event',
+  'traffic',
   'cockpit',
   'passenger_cabin',
   'cargo_hold',
@@ -929,38 +930,6 @@ export const airports = pgTable.withRLS('airports', {
   keywords: text(),
 });
 
-export const loginAttempts = pgTable.withRLS(
-  'login_attempts',
-  {
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
-      name: 'login_attempts_id_seq',
-      startWith: 1,
-      increment: 1,
-      minValue: 1,
-      cache: 1,
-    }),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
-      .defaultNow()
-      .notNull(),
-    ip: text().notNull(),
-    location: text().notNull(),
-    platform: text().notNull(),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    userId: bigint('user_id', { mode: 'number' }).notNull(),
-    successful: boolean().notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.userId],
-      foreignColumns: [users.id],
-      name: 'login_attempts_user_id_fkey',
-    })
-      .onUpdate('restrict')
-      .onDelete('cascade'),
-  ],
-);
-
 export const blogPosts = pgTable.withRLS(
   'blog_posts',
   {
@@ -1061,34 +1030,6 @@ export const blogPostCategories = pgTable.withRLS(
     name: text().notNull(),
   },
   (table) => [unique('blog_post_categories_name_key').on(table.name)],
-);
-
-export const uploadLog = pgTable.withRLS(
-  'upload_log',
-  {
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
-      name: 'upload_logs_id_seq',
-      startWith: 1,
-      increment: 1,
-      minValue: 1,
-      cache: 1,
-    }),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
-      .defaultNow()
-      .notNull(),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    userId: bigint('user_id', { mode: 'number' }).notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.userId],
-      foreignColumns: [users.id],
-      name: 'upload_log_user_id_fkey',
-    })
-      .onUpdate('restrict')
-      .onDelete('cascade'),
-  ],
 );
 
 export const securityEvents = pgTable.withRLS(

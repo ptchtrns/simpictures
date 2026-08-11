@@ -69,6 +69,14 @@ export async function POST(req: NextRequest) {
             } satisfies ApiResponse,
             { status: 403 },
           );
+        case 'CustomFieldsUnresolved':
+          return NextResponse.json(
+            {
+              message:
+                'Resolve the custom aircraft/airline (Save) before making a decision',
+            } satisfies ApiResponse,
+            { status: 403 },
+          );
       }
     }
 

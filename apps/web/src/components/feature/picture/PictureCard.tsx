@@ -374,10 +374,7 @@ const PictureCard = ({
                       Highlighted
                     </span>
                   )}
-                  <div
-                    className="whitespace-nowrap overflow-hidden text-ellipsis flex items-center text-lg"
-                    style={{ display: 'inline-flex', width: '100%' }}
-                  >
+                  <div className="w-full text-lg leading-relaxed">
                     <span>
                       {(() => {
                         if (!hasTitleData(data)) return 'No Title Available';

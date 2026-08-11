@@ -11,6 +11,7 @@ import {
   gt,
   inArray,
   InferInsertModel,
+  isNotNull,
   isNull,
   lt,
   ne,
@@ -83,6 +84,7 @@ function selectScreeningRowShape() {
       note: pictureScreenings.note,
       final: pictureScreenings.final,
       screenerUsername: screenerUser.username,
+      reasons: pictureScreenings.reasons,
     })
     .from(pictureScreenings)
     .leftJoin(screenerUser, eq(pictureScreenings.screenerId, screenerUser.id));
@@ -164,7 +166,8 @@ function selectPictureRows({
             'action', ${pictureScreenings.action},
             'note', ${pictureScreenings.note},
             'final', ${pictureScreenings.final},
-            'screenerUsername', ${screenerUser.username}
+            'screenerUsername', ${screenerUser.username},
+            'reasons', to_jsonb(${pictureScreenings.reasons})
           ) ORDER BY ${pictureScreenings.createdAt} DESC
         ) FILTER (WHERE ${pictureScreenings.id} IS NOT NULL),
         '[]'::jsonb
@@ -529,12 +532,77 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
         eq(pictures.status, 'queued'),
         isNull(pictures.screeningResponsible),
         isDevelopment ? undefined : ne(pictures.userId, userId),
+        // Submissions with an uploader-typed (unresolved) aircraft/airline
+        // are admin-only — see selectAndClaimOldestCustomFieldPicture.
+        isNull(pictures.aircraftString),
+        isNull(pictures.airlineString),
         sql`NOT EXISTS (
           SELECT 1 FROM ${pictureScreenings}
           WHERE ${pictureScreenings.pictureId} = ${pictures.id}
           AND ${pictureScreenings.screenerId} = ${userId}
           AND ${ne(pictureScreenings.action, 'skip')}
         )`,
+      ),
+    )
+    .orderBy(
+      // Pictures this screener already skipped are only served again once
+      // nothing fresh is left in the queue.
+      sql`EXISTS (
+        SELECT 1 FROM ${pictureScreenings}
+        WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+        AND ${pictureScreenings.screenerId} = ${userId}
+        AND ${eq(pictureScreenings.action, 'skip')}
+      )`,
+      asc(pictures.createdAt),
+      asc(pictures.id),
+    )
+    .limit(1)
+    .for('update', { skipLocked: true });
+
+  const result = await db
+    .update(pictures)
+    .set({ screeningResponsible: userId })
+    .where(inArray(pictures.id, oldestUnclaimed))
+    .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
+
+  return result[0] ?? null;
+}
+
+export async function selectClaimedCustomFieldPictureForScreener(
+  userId: number,
+) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      previewUuid: pictures.previewUuid,
+    })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'queued'),
+        eq(pictures.screeningResponsible, userId),
+        or(
+          isNotNull(pictures.aircraftString),
+          isNotNull(pictures.airlineString),
+        ),
+      ),
+    )
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function selectAndClaimOldestCustomFieldPicture(userId: number) {
+  const oldestUnclaimed = db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'queued'),
+        isNull(pictures.screeningResponsible),
+        or(
+          isNotNull(pictures.aircraftString),
+          isNotNull(pictures.airlineString),
+        ),
       ),
     )
     .orderBy(asc(pictures.createdAt), asc(pictures.id))
@@ -548,6 +616,23 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
     .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
 
   return result[0] ?? null;
+}
+
+export async function selectCustomFieldQueueCount(): Promise<number> {
+  const result = await db
+    .select({ count: count() })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'queued'),
+        or(
+          isNotNull(pictures.aircraftString),
+          isNotNull(pictures.airlineString),
+        ),
+      ),
+    );
+
+  return result[0]?.count ?? 0;
 }
 
 export async function selectClaimedEscalatedPictureForScreener(userId: number) {
@@ -583,7 +668,18 @@ export async function selectAndClaimOldestEscalatedPicture(userId: number) {
         )`,
       ),
     )
-    .orderBy(asc(pictures.createdAt), asc(pictures.id))
+    .orderBy(
+      // Pictures this screener already skipped are only served again once
+      // nothing fresh is left in the queue.
+      sql`EXISTS (
+        SELECT 1 FROM ${pictureScreenings}
+        WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+        AND ${pictureScreenings.screenerId} = ${userId}
+        AND ${eq(pictureScreenings.action, 'skip')}
+      )`,
+      asc(pictures.createdAt),
+      asc(pictures.id),
+    )
     .limit(1)
     .for('update', { skipLocked: true });
 
@@ -740,6 +836,49 @@ export async function selectSubmissionQueueCounts() {
   };
 }
 
+export async function selectAwaitingSecondOpinionCount(): Promise<number> {
+  const result = await db
+    .select({ count: count() })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'queued'),
+        sql`EXISTS (
+          SELECT 1 FROM ${pictureScreenings}
+          WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+          AND ${pictureScreenings.action} = 'reject'
+        )`,
+      ),
+    );
+
+  return result[0]?.count ?? 0;
+}
+
+export async function selectAvailableForScreenerCount(
+  userId: number,
+): Promise<number> {
+  const isDevelopment = process.env.APP_ENV === 'development';
+
+  const result = await db
+    .select({ count: count() })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'queued'),
+        isNull(pictures.screeningResponsible),
+        isDevelopment ? undefined : ne(pictures.userId, userId),
+        sql`NOT EXISTS (
+          SELECT 1 FROM ${pictureScreenings}
+          WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+          AND ${pictureScreenings.screenerId} = ${userId}
+          AND ${ne(pictureScreenings.action, 'skip')}
+        )`,
+      ),
+    );
+
+  return result[0]?.count ?? 0;
+}
+
 export async function selectPictureById(id: number) {
   const result = await db
     .select({
@@ -752,6 +891,8 @@ export async function selectPictureById(id: number) {
       watermark: pictures.watermark,
       discordHighlightThreadUrl: pictures.discordHighlightThreadUrl,
       createdAt: pictures.createdAt,
+      aircraftString: pictures.aircraftString,
+      airlineString: pictures.airlineString,
     })
     .from(pictures)
     .where(eq(pictures.id, id))
@@ -868,7 +1009,7 @@ export type AcceptPictureValues = Pick<
   | 'aircraftId'
   | 'aircraftRegistration'
 > & {
-  screeningResponsible: number;
+  screeningResponsible: number | null;
   description: string;
   category: (typeof pictureCategoryEnum.enumValues)[number];
   subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];

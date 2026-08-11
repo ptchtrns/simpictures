@@ -2,6 +2,7 @@ import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import ModerationHome from '@/components/feature/moderation/ModerationHome';
 
 export const metadata: Metadata = {
   title: 'Moderation Panel',
@@ -14,12 +15,7 @@ const Page = async () => {
     redirect('/auth/');
   }
 
-  return (
-    <div>
-      <h1 className="mb-6 mt-6 block">Hey, {user.username}!</h1>
-      <p className="mb-4 mt-3 block">Welcome to the moderation panel.</p>
-    </div>
-  );
+  return <ModerationHome user={user} />;
 };
 
 export default Page;

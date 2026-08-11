@@ -5,6 +5,7 @@ import Modal from '@/components/common/Modal';
 import { Dispatch, SetStateAction } from 'react';
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { displayDate } from '@/lib/utils/displayDate';
+import { getRejectionReasonLabel } from '@simpictures/shared';
 
 const PictureScreenerInfoModal = ({
   isOpen,
@@ -54,15 +55,21 @@ const PictureScreenerInfoModal = ({
               className="p-3"
             >
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-medium capitalize">
+                <span className="font-medium">
                   {screening.action}
                   {screening.screenerUsername &&
-                    ` — ${screening.screenerUsername}`}
+                    ` by ${screening.screenerUsername}`}
                 </span>
                 <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 shrink-0">
                   {displayDate(new Date(screening.createdAt), true)}
                 </span>
               </div>
+              {screening.reasons && screening.reasons.length > 0 && (
+                <p className="mt-1 text-sm">
+                  Reasons:{' '}
+                  {screening.reasons.map(getRejectionReasonLabel).join(', ')}
+                </p>
+              )}
               {screening.note && (
                 <p className="mt-1 whitespace-pre-wrap">{screening.note}</p>
               )}

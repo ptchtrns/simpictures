@@ -16,7 +16,14 @@ const screenerExtension = {
 };
 
 export const editSchema = pictureUploadBaseSchema
-  .omit({ flightsim: true, license: true, crop: true, imageMimeType: true })
+  .omit({
+    flightsim: true,
+    license: true,
+    crop: true,
+    imageMimeType: true,
+    aircraftCustom: true,
+    airlineCustom: true,
+  })
   .extend(screenerExtension)
   .superRefine(aircraftRefine)
   .superRefine(locationAndDepartureRefine);
@@ -30,6 +37,8 @@ export const acceptSchema = pictureUploadBaseSchema
     crop: true,
     imageMimeType: true,
     addons: true,
+    aircraftCustom: true,
+    airlineCustom: true,
   })
   .extend(screenerExtension)
   .superRefine(aircraftRefine)

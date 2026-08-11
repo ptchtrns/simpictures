@@ -13,7 +13,6 @@ import {
   faPlane,
   faWalkieTalkie,
   faPuzzlePiece,
-  faXmark,
   faPlaneDeparture,
   faPlaneArrival,
   faBuilding,
@@ -27,11 +26,13 @@ import {
   faWandMagicSparkles,
   faTriangleExclamation,
   faCircleQuestion,
+  faPen,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import {
   getPictureTitle,
+  getRejectionReasonLabel,
   pictureCategories,
   PictureCategoryValue,
   rejectionReasonGroups,
@@ -56,7 +57,7 @@ import Select from '@/components/common/Select';
 import FormMessage from '@/components/common/FormMessage';
 import PictureFullscreen from '../picture/PictureFullscreen';
 import BlockElement from '@/components/common/BlockElement';
-import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import FormGroup from '@/components/common/FormGroup';
 import type { PictureRow } from '@/db/queries/pictures';
 import PictureAttributionModal from '../picture/PictureAttributionModal';
@@ -111,6 +112,11 @@ const SubmissionPictureCard = ({
   NoPictureList();
   const { user } = useContext(AuthContext);
   const isAdmin = sessionUserIsAdmin(user);
+  const previouslySkippedByMe = data.screenings.some(
+    (screening) =>
+      screening.action === 'skip' &&
+      screening.screenerUsername === user?.username,
+  );
   const {
     register,
     trigger,
@@ -156,9 +162,19 @@ const SubmissionPictureCard = ({
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: 'addons',
+  const pullCustomFieldMutation = useMutation({
+    mutationFn: async (): Promise<ApiResponse<{ previewUuid: string }>> => {
+      const res = await fetch(
+        '/api/v1/moderation/submission/pull-custom-fields',
+        { method: 'POST' },
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? 'Unexpected error');
+      return data;
+    },
+    onSuccess: (data) => {
+      if (data.data) router.push(`/moderation/screen/${data.data.previewUuid}`);
+    },
   });
 
   const onSubmit = async (data: SubmissionFormInputs) => {
@@ -184,7 +200,7 @@ const SubmissionPictureCard = ({
       locationAirport: data.locationAirport?.value,
       customLocation: data.customLocation,
       description: data.description,
-      addons: data.addons.map((addon) => addon.value),
+      addons: data.addons.map((addon) => Number(addon.value)),
       screenerNotes: data.screenerNotes,
       category: data.category?.value,
     };
@@ -275,12 +291,7 @@ const SubmissionPictureCard = ({
       description: data.description,
       aircraft:
         data.aircraftId && data.aircraftName
-          ? {
-              value: data.aircraftId
-                ? data.aircraftId.toString()
-                : data.aircraftName,
-              label: data.aircraftName,
-            }
+          ? { value: data.aircraftId.toString(), label: data.aircraftName }
           : null,
       aircraftReg: data.aircraftRegistration ?? '',
       subcategory: data.subcategory
@@ -299,10 +310,9 @@ const SubmissionPictureCard = ({
           }
         : null,
       customLocation: data.locationString ?? '',
-      addons: data.addons.map((a) => ({
-        value: a.id ? a.id.toString() : a.name,
-        label: a.name,
-      })),
+      addons: data.addons
+        .filter((a) => a.id)
+        .map((a) => ({ value: a.id!.toString(), label: a.name })),
       departure: data.departureAirportId
         ? {
             value: data.departureAirportId.toString(),
@@ -318,14 +328,13 @@ const SubmissionPictureCard = ({
       blockTime: data.flightTime
         ? data.flightTime.toString().padStart(4, '0')
         : '',
-      airline: data.airlineName
-        ? {
-            value: data.airlineId
-              ? data.airlineId.toString()
-              : data.airlineName,
-            label: data.airlineName,
-          }
-        : null,
+      airline:
+        data.airlineId && data.airlineName
+          ? {
+              value: data.airlineId.toString(),
+              label: data.airlineName,
+            }
+          : null,
       callsign: data.callsign ?? '',
       flightNumber: data.flightNumber ?? '',
       screenerNotes: '',
@@ -334,27 +343,16 @@ const SubmissionPictureCard = ({
         : null,
       locationType: data.locationAirportId ? 'airport' : 'custom',
     });
-    if (!data.aircraftId && data.aircraftName) {
-      setError('aircraft', {
-        type: 'manual',
-        message: data.aircraftName,
-      });
-    }
-    if (!data.airlineId && data.airlineName) {
-      setError('airline', {
-        type: 'manual',
-        message: data.airlineName,
-      });
-    }
-    data.addons.map((addon, index) => {
-      if (!addon.id) {
-        setError(`addons.${index}`, {
-          type: 'manual',
-          message: addon.name,
-        });
-      }
-    });
-  }, [data, reset, setError]);
+  }, [data, reset]);
+
+  const suggestedAircraft =
+    !data.aircraftId && data.aircraftName ? data.aircraftName : null;
+  const suggestedAirline =
+    !data.airlineId && data.airlineName ? data.airlineName : null;
+  const suggestedAddons = data.addons.filter((addon) => !addon.id);
+  // Unresolved aircraft/airline is admin-only and decision-free — see
+  // pullSubmission.service.ts's pullCustomFieldSubmission.
+  const hasCustomFields = !!suggestedAircraft || !!suggestedAirline;
 
   const selectedAirlineId = useWatch({
     control,
@@ -364,9 +362,9 @@ const SubmissionPictureCard = ({
   const { data: airlineInfo } = useQuery<Airline>({
     queryKey: ['airline', selectedAirlineId?.value],
     queryFn: async () => {
-      return fetch(`/api/v1/data/airline/${selectedAirlineId?.value}`).then(
-        (r) => r.json() as Promise<Airline>,
-      );
+      return fetch(`/api/v1/data/airline/${selectedAirlineId?.value}`)
+        .then((r) => r.json() as Promise<ApiResponse<Airline>>)
+        .then((res) => res.data as Airline);
     },
     enabled:
       !!selectedAirlineId?.value &&
@@ -430,6 +428,13 @@ const SubmissionPictureCard = ({
             showGrid={showGrid}
             noRounded
           />
+          {previouslySkippedByMe && (
+            <div className="px-6 pt-6">
+              <WarningBlock variation="info">
+                You previously skipped this submission.
+              </WarningBlock>
+            </div>
+          )}
           {data.status === 'escalated' && (
             <div className="px-6 pt-6">
               <div className="flex flex-col sm:flex-row">
@@ -691,6 +696,13 @@ const SubmissionPictureCard = ({
                     </div>
                   </Activity>
                 </div>
+                {suggestedAircraft && (
+                  <WarningBlock variation="info">
+                    Uploader suggested a new aircraft: &ldquo;
+                    <strong>{suggestedAircraft}</strong>&rdquo;. Pick an
+                    existing one or leave blank.
+                  </WarningBlock>
+                )}
                 <div className="flex flex-col sm:flex-row gap-4">
                   <div className="flex-2 min-w-0">
                     <Controller
@@ -769,48 +781,41 @@ const SubmissionPictureCard = ({
                     />
                   </div>
                 </div>
-                {fields.map((field, index) => (
-                  <div className="flex gap-4" key={field.id}>
-                    <div className="grow">
-                      <Controller
-                        control={control}
-                        name={`addons.${index}`}
-                        render={({ field }) => (
-                          <ThemedReactAsyncSelect
-                            {...field}
-                            label="Addons"
-                            cacheOptions
-                            loadOptions={loadAddonsOptions}
-                            defaultOptions
-                            icon={faPuzzlePiece}
-                            placeholder="addon"
-                            message={errors.addons?.[index]?.message}
-                            onChange={(option) => {
-                              field.onChange(option);
-                              clearErrors(`addons.${index}`);
-                            }}
-                          />
-                        )}
-                      />
-                    </div>
-                    <RoundedButton
-                      icon={faXmark}
-                      onClick={() => remove(index)}
-                      aria-label="Remove addon"
-                      className="mt-8"
+                {suggestedAddons.length > 0 && (
+                  <WarningBlock variation="info">
+                    Uploader suggested{' '}
+                    {suggestedAddons.length === 1
+                      ? 'a new addon'
+                      : 'new addons'}
+                    :{' '}
+                    {suggestedAddons.map((addon, index) => (
+                      <span key={addon.name}>
+                        &ldquo;<strong>{addon.name}</strong>&rdquo;
+                        {index < suggestedAddons.length - 1 ? ', ' : ''}
+                      </span>
+                    ))}
+                    . Pick an existing entry for each or leave blank.
+                  </WarningBlock>
+                )}
+                <Controller
+                  name="addons"
+                  control={control}
+                  render={({ field }) => (
+                    <ThemedReactAsyncSelect
+                      label="Addons"
+                      id="addonsSelect"
+                      cacheOptions
+                      loadOptions={loadAddonsOptions}
+                      defaultOptions
+                      icon={faPuzzlePiece}
+                      name="addons"
+                      isMulti={true}
+                      placeholder="Addons"
+                      message={errors?.addons?.message}
+                      value={field.value}
+                      onChange={(options) => field.onChange(options)}
                     />
-                  </div>
-                ))}
-                <ThemedReactAsyncSelect
-                  cacheOptions
-                  loadOptions={loadAddonsOptions}
-                  defaultOptions
-                  icon={faPuzzlePiece}
-                  placeholder="New addon"
-                  onChange={(selected) => {
-                    if (!selected) return;
-                    append(selected);
-                  }}
+                  )}
                 />
               </FormGroup>
               <Textarea
@@ -825,6 +830,13 @@ const SubmissionPictureCard = ({
                 maxLength={1000}
               ></Textarea>
               <FormGroup title="Flight" className="flex flex-col gap-4 p-4">
+                {suggestedAirline && (
+                  <WarningBlock variation="info">
+                    Uploader suggested a new airline: &ldquo;
+                    <strong>{suggestedAirline}</strong>&rdquo;. Pick an existing
+                    one or leave blank.
+                  </WarningBlock>
+                )}
                 <div className="flex flex-col lg:flex-row gap-4">
                   <div className="flex-1 min-w-0">
                     <Controller
@@ -852,7 +864,9 @@ const SubmissionPictureCard = ({
                                     `/api/v1/data/airline/${option.value}`,
                                   );
                                   if (!res.ok) throw new Error(res.statusText);
-                                  return res.json() as Promise<Airline>;
+                                  const body =
+                                    (await res.json()) as ApiResponse<Airline>;
+                                  return body.data as Airline;
                                 },
                               });
                             } else {
@@ -1032,6 +1046,14 @@ const SubmissionPictureCard = ({
                           {displayDate(new Date(screening.createdAt))}
                           status{' '}
                         </p>
+                        {screening.reasons && screening.reasons.length > 0 && (
+                          <p>
+                            Reasons:{' '}
+                            {screening.reasons
+                              .map(getRejectionReasonLabel)
+                              .join(', ')}
+                          </p>
+                        )}
                         {screening.note && (
                           <p className="whitespace-pre-wrap">
                             {screening.note}
@@ -1077,10 +1099,14 @@ const SubmissionPictureCard = ({
                     })}
                   >
                     <option value="edit">Save</option>
-                    <option value="reject">Reject</option>
-                    <option value="accept">Save &amp; Accept</option>
-                    <option value="escalate">Escalate</option>
-                    <option value="skip">Skip</option>
+                    {!hasCustomFields && (
+                      <>
+                        <option value="reject">Reject</option>
+                        <option value="accept">Save &amp; Accept</option>
+                        <option value="escalate">Escalate</option>
+                        <option value="skip">Skip</option>
+                      </>
+                    )}
                   </Select>
                 )}
                 <Controller
@@ -1238,6 +1264,15 @@ const SubmissionPictureCard = ({
                           disabled={pullEscalatedMutation.isPending}
                         />
                       )}
+                      {isAdmin && (
+                        <Button
+                          icon={faPen}
+                          text="Pull custom-field picture"
+                          variant="blue"
+                          onClick={() => pullCustomFieldMutation.mutate()}
+                          disabled={pullCustomFieldMutation.isPending}
+                        />
+                      )}
                     </div>
                     {pullMutation.isError && (
                       <FormMessage>{pullMutation.error.message}</FormMessage>
@@ -1245,6 +1280,30 @@ const SubmissionPictureCard = ({
                     {pullEscalatedMutation.isError && (
                       <FormMessage>
                         {pullEscalatedMutation.error.message}
+                      </FormMessage>
+                    )}
+                    {pullCustomFieldMutation.isError && (
+                      <FormMessage>
+                        {pullCustomFieldMutation.error.message}
+                      </FormMessage>
+                    )}
+                  </div>
+                )}
+                {isSubmitSuccessful && action === 'edit' && hasCustomFields && (
+                  <div>
+                    <p>Saved. Pull next custom-field picture?</p>
+                    <div className="flex gap-4">
+                      <Button
+                        icon={faPen}
+                        text="Pull custom-field picture"
+                        variant="blue"
+                        onClick={() => pullCustomFieldMutation.mutate()}
+                        disabled={pullCustomFieldMutation.isPending}
+                      />
+                    </div>
+                    {pullCustomFieldMutation.isError && (
+                      <FormMessage>
+                        {pullCustomFieldMutation.error.message}
                       </FormMessage>
                     )}
                   </div>
