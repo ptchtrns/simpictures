@@ -66,7 +66,7 @@ const PictureWatermarkModal = ({
     reset,
     formState: { isSubmitting },
   } = useForm<FormValues>({
-    defaultValues: { variant: 'white', opacity: 80 },
+    defaultValues: { variant: 'white', opacity: 50 },
   });
 
   const variant = useWatch({ control, name: 'variant' });
@@ -300,7 +300,11 @@ const PictureWatermarkModal = ({
                 name="opacity"
                 control={control}
                 render={({ field }) => (
-                  <Slider value={field.value} onChange={field.onChange} />
+                  <Slider
+                    value={field.value}
+                    onChange={field.onChange}
+                    max={50}
+                  />
                 )}
               />
             </div>

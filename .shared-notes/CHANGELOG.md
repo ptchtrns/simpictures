@@ -28,3 +28,4 @@
 - Improved: Blog listing page now fetches posts server-side instead of client-side, removing the loading skeleton flash
 - Improved: Blog post/listing lookups now cached (`'use cache'`, 1-day profile) instead of hitting the database on every page view
 - Removed: 8 unused API endpoints and their dead backing code — `GET /api/v1/blog`, `GET /api/v1/blog/[slug]`, `GET /api/v1/data/aircraft/[id]`, `GET /api/v1/data/addon/[id]`, `GET /api/v1/data/airport/[id]`, `GET /api/v1/data/flightsim/[id]`, `GET /api/v1/member`, `GET /api/v1/me` — none had any caller left in the app, discord bot, or ingest lambdas
+- Changed: Watermark opacity capped at 50% (was unbounded, defaulted to 80%) — pairs with the new "bad watermark" rejection reason guidance about watermarks being too prominent

@@ -57,7 +57,7 @@ export const rejectionReasonGroups = [
         id: 'bad-watermark',
         label: 'Bad watermark setting',
         description:
-          "Watermark is too prominent or distracting. Adjust the watermark's size or transparency in settings.",
+          "Watermark is too prominent or distracting.\n\n- A. Watermark obstructs the aircraft or other key subject of the photo.\n- B. Watermark covers important details in the image.\n- C. Watermark draws too much attention, pulling focus away from the photo itself.\n\nAdjust the watermark's size, position, or transparency in settings.",
         active: true,
       },
       {
