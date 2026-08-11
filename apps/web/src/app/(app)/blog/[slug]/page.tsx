@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { selectBlogPost, type PostRow } from '@/db/queries/blog';
+import { getBlogPost } from '@/services/blog/blog.service';
 import BlogPostPage from '@/components/feature/blog/BlogPostPage';
 
 export async function generateMetadata({
@@ -7,8 +7,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const article: PostRow | null = await selectBlogPost((await params).slug);
-  if (!article) return notFound();
+  const [error, article] = await getBlogPost((await params).slug);
+  if (error) return notFound();
   return {
     title: article.title,
     description: article.summary,
@@ -31,8 +31,8 @@ export async function generateMetadata({
 }
 
 const Page = async ({ params }: { params: Promise<{ slug: string }> }) => {
-  const article = await selectBlogPost((await params).slug);
-  if (!article) return notFound();
+  const [error, article] = await getBlogPost((await params).slug);
+  if (error) return notFound();
   return <BlogPostPage article={article} />;
 };
 

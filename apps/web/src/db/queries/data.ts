@@ -39,19 +39,6 @@ export async function searchAirports(q: string) {
     .limit(15);
 }
 
-export async function selectAirportById(id: number) {
-  const result = await db
-    .select({
-      id: airports.id,
-      name: airports.name,
-      gpsCode: airports.gpsCode,
-    })
-    .from(airports)
-    .where(eq(airports.id, id))
-    .limit(1);
-  return result[0] ?? null;
-}
-
 export async function selectAirportCoordsById(id: number) {
   const result = await db
     .select({
@@ -113,19 +100,6 @@ export async function searchAircraft(q: string, flightsimId: number) {
     .limit(15);
 }
 
-export async function selectAircraftById(id: number) {
-  const result = await db
-    .select({
-      id: aircraftTable.id,
-      name: aircraftTable.name,
-      code: aircraftTable.code,
-    })
-    .from(aircraftTable)
-    .where(eq(aircraftTable.id, id))
-    .limit(1);
-  return result[0] ?? null;
-}
-
 export async function searchAddons(q: string, flightsimId: number) {
   return await db
     .selectDistinct({ id: addons.id, name: addons.name })
@@ -148,15 +122,6 @@ export async function searchAddons(q: string, flightsimId: number) {
     .limit(15);
 }
 
-export async function selectAddonById(id: number) {
-  const result = await db
-    .select({ id: addons.id, name: addons.name })
-    .from(addons)
-    .where(eq(addons.id, id))
-    .limit(1);
-  return result[0] ?? null;
-}
-
 export async function searchFlightsims(q: string) {
   return await db
     .select({
@@ -175,13 +140,4 @@ export async function searchFlightsims(q: string) {
     .groupBy(flightsims.id, flightsims.name)
     .orderBy(sql`COUNT(${pictures.id}) DESC`)
     .limit(15);
-}
-
-export async function selectFlightsimById(id: number) {
-  const result = await db
-    .select({ id: flightsims.id, name: flightsims.name })
-    .from(flightsims)
-    .where(eq(flightsims.id, id))
-    .limit(1);
-  return result[0] ?? null;
 }
