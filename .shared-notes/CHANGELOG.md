@@ -16,3 +16,4 @@
 - New: Rejection reasons — "Bad composition" and "Bad centering" split into separate options, and a new "Bad cropping" reason added
 - New: "Traffic" subcategory added under Formation & Events (multiple aircraft in shot, not necessarily formation flying)
 - Improved: Picture category descriptions in guidelines docs now sourced from `pictureCategories` (single source of truth), matching how Rejection Reasons already worked, instead of separately maintained prose
+- New: Upload form now shows the category's description in an info block once a category is selected
