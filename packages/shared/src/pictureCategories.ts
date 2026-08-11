@@ -295,7 +295,7 @@ export const pictureCategories = [
         value: 'other_environment' as const,
         label: 'Other',
         locationPreposition: { airport: 'at', custom: 'over' },
-        titleTemplate: 'Scenery {preposition} {location}',
+        titleTemplate: 'Scenery/environment {preposition} {location}',
       },
     ] satisfies PictureSubcategoryDefinition[],
   },
