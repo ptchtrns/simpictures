@@ -11,6 +11,7 @@ import {
   gt,
   inArray,
   InferInsertModel,
+  isNotNull,
   isNull,
   lt,
   ne,
@@ -529,6 +530,10 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
         eq(pictures.status, 'queued'),
         isNull(pictures.screeningResponsible),
         isDevelopment ? undefined : ne(pictures.userId, userId),
+        // Submissions with an uploader-typed (unresolved) aircraft/airline
+        // are admin-only — see selectAndClaimOldestCustomFieldPicture.
+        isNull(pictures.aircraftString),
+        isNull(pictures.airlineString),
         sql`NOT EXISTS (
           SELECT 1 FROM ${pictureScreenings}
           WHERE ${pictureScreenings.pictureId} = ${pictures.id}
@@ -559,6 +564,73 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
     .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
 
   return result[0] ?? null;
+}
+
+export async function selectClaimedCustomFieldPictureForScreener(
+  userId: number,
+) {
+  const result = await db
+    .select({
+      id: pictures.id,
+      previewUuid: pictures.previewUuid,
+    })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'queued'),
+        eq(pictures.screeningResponsible, userId),
+        or(
+          isNotNull(pictures.aircraftString),
+          isNotNull(pictures.airlineString),
+        ),
+      ),
+    )
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function selectAndClaimOldestCustomFieldPicture(userId: number) {
+  const oldestUnclaimed = db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'queued'),
+        isNull(pictures.screeningResponsible),
+        or(
+          isNotNull(pictures.aircraftString),
+          isNotNull(pictures.airlineString),
+        ),
+      ),
+    )
+    .orderBy(asc(pictures.createdAt), asc(pictures.id))
+    .limit(1)
+    .for('update', { skipLocked: true });
+
+  const result = await db
+    .update(pictures)
+    .set({ screeningResponsible: userId })
+    .where(inArray(pictures.id, oldestUnclaimed))
+    .returning({ id: pictures.id, previewUuid: pictures.previewUuid });
+
+  return result[0] ?? null;
+}
+
+export async function selectCustomFieldQueueCount(): Promise<number> {
+  const result = await db
+    .select({ count: count() })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.status, 'queued'),
+        or(
+          isNotNull(pictures.aircraftString),
+          isNotNull(pictures.airlineString),
+        ),
+      ),
+    );
+
+  return result[0]?.count ?? 0;
 }
 
 export async function selectClaimedEscalatedPictureForScreener(userId: number) {
@@ -817,6 +889,8 @@ export async function selectPictureById(id: number) {
       watermark: pictures.watermark,
       discordHighlightThreadUrl: pictures.discordHighlightThreadUrl,
       createdAt: pictures.createdAt,
+      aircraftString: pictures.aircraftString,
+      airlineString: pictures.airlineString,
     })
     .from(pictures)
     .where(eq(pictures.id, id))

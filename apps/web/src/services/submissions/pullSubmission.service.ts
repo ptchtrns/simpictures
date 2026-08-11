@@ -7,9 +7,12 @@ import {
   selectAndClaimOldestQueuedPicture,
   selectClaimedEscalatedPictureForScreener,
   selectAndClaimOldestEscalatedPicture,
+  selectClaimedCustomFieldPictureForScreener,
+  selectAndClaimOldestCustomFieldPicture,
   selectSubmissionQueueCounts,
   selectAwaitingSecondOpinionCount,
   selectAvailableForScreenerCount,
+  selectCustomFieldQueueCount,
 } from '@/db/queries/pictures';
 
 export async function pullSubmission(user: SessionUserRow) {
@@ -42,13 +45,38 @@ export async function getPulledEscalatedSubmission(user: SessionUserRow) {
   return ok(existing ? { previewUuid: existing.previewUuid } : null);
 }
 
+// Submissions where the uploader typed a free-text aircraft/airline instead
+// of picking an existing entry. Only admins may pull these, and only to
+// resolve the field (Save) — see the CustomFieldsUnresolved guard in the
+// accept/reject/escalate/skip services.
+export async function pullCustomFieldSubmission(user: SessionUserRow) {
+  const existing = await selectClaimedCustomFieldPictureForScreener(user.id);
+  if (existing) return ok({ previewUuid: existing.previewUuid });
+
+  const claimed = await selectAndClaimOldestCustomFieldPicture(user.id);
+  if (!claimed) return err({ reason: 'NoSubmissionsAvailable' as const });
+
+  return ok({ previewUuid: claimed.previewUuid });
+}
+
+export async function getPulledCustomFieldSubmission(user: SessionUserRow) {
+  const existing = await selectClaimedCustomFieldPictureForScreener(user.id);
+  return ok(existing ? { previewUuid: existing.previewUuid } : null);
+}
+
 export async function getSubmissionQueueCounts(user: SessionUserRow) {
-  const [counts, awaitingSecondOpinion, availableForScreener] =
+  const [counts, awaitingSecondOpinion, availableForScreener, customFields] =
     await Promise.all([
       selectSubmissionQueueCounts(),
       selectAwaitingSecondOpinionCount(),
       selectAvailableForScreenerCount(user.id),
+      selectCustomFieldQueueCount(),
     ]);
 
-  return ok({ ...counts, awaitingSecondOpinion, availableForScreener });
+  return ok({
+    ...counts,
+    awaitingSecondOpinion,
+    availableForScreener,
+    customFields,
+  });
 }

@@ -7,6 +7,7 @@ import {
   faWandMagicSparkles,
   faArrowRight,
   faTriangleExclamation,
+  faPen,
 } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
 import BlockElement from '@/components/common/BlockElement';
@@ -35,6 +36,17 @@ const pullEscalatedPicture = async (): Promise<
   return data;
 };
 
+const pullCustomFieldPicture = async (): Promise<
+  ApiResponse<{ previewUuid: string }>
+> => {
+  const res = await fetch('/api/v1/moderation/submission/pull-custom-fields', {
+    method: 'POST',
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message ?? 'Unexpected error');
+  return data;
+};
+
 const Pull = ({
   pulledUuid,
   queuedCount,
@@ -44,6 +56,7 @@ const Pull = ({
   escalatedCount,
   awaitingSecondOpinionCount,
   availableForScreenerCount,
+  customFieldQueueCount,
 }: {
   pulledUuid: string | null;
   queuedCount: number;
@@ -53,6 +66,7 @@ const Pull = ({
   escalatedCount: number;
   awaitingSecondOpinionCount: number;
   availableForScreenerCount: number;
+  customFieldQueueCount: number;
 }) => {
   const router = useRouter();
   const { user } = useContext(AuthContext);
@@ -65,6 +79,12 @@ const Pull = ({
   });
   const escalatedMutation = useMutation({
     mutationFn: pullEscalatedPicture,
+    onSuccess: (data) => {
+      if (data.data) router.push(`/moderation/screen/${data.data.previewUuid}`);
+    },
+  });
+  const customFieldMutation = useMutation({
+    mutationFn: pullCustomFieldPicture,
     onSuccess: (data) => {
       if (data.data) router.push(`/moderation/screen/${data.data.previewUuid}`);
     },
@@ -88,6 +108,10 @@ const Pull = ({
           {
             value: availableForScreenerCount,
             label: 'Available for you to screen',
+          },
+          {
+            value: customFieldQueueCount,
+            label: 'Custom fields queue',
           },
         ].map(({ value, label }) => (
           <BlockElement
@@ -134,12 +158,24 @@ const Pull = ({
                 disabled={escalatedMutation.isPending}
               />
             )}
+            {isAdmin && (
+              <Button
+                icon={faPen}
+                text="Pull custom-field picture"
+                variant="blue"
+                onClick={() => customFieldMutation.mutate()}
+                disabled={customFieldMutation.isPending}
+              />
+            )}
           </div>
         </>
       )}
       {mutation.isError && <FormMessage>{mutation.error.message}</FormMessage>}
       {escalatedMutation.isError && (
         <FormMessage>{escalatedMutation.error.message}</FormMessage>
+      )}
+      {customFieldMutation.isError && (
+        <FormMessage>{customFieldMutation.error.message}</FormMessage>
       )}
     </BlockElement>
   );

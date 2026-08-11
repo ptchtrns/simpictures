@@ -17,3 +17,6 @@
 - New: "Traffic" subcategory added under Formation & Events (multiple aircraft in shot, not necessarily formation flying)
 - Improved: Picture category descriptions in guidelines docs now sourced from `pictureCategories` (single source of truth), matching how Rejection Reasons already worked, instead of separately maintained prose
 - New: Upload form now shows the category's description in an info block once a category is selected
+- New: Screen page has stat tiles for "Awaiting second opinion" and "Available for you to screen", plus, for admins, "Custom fields queue"
+- New: Admin-only queue for submissions with an uploader-typed (unresolved) aircraft/airline. Regular screeners no longer pull these; admins can only save the resolved field, not accept/reject/escalate/skip until it's resolved
+- Improved: Moderation home page now shows the sidebar's links as tiles instead of blank filler text

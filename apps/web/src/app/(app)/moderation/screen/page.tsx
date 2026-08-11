@@ -5,6 +5,7 @@ import { sessionUserIsScreener } from '@/lib/utils/authPredicates';
 import {
   getPulledSubmission,
   getPulledEscalatedSubmission,
+  getPulledCustomFieldSubmission,
   getSubmissionQueueCounts,
 } from '@/services/submissions/pullSubmission.service';
 import Pull from '@/components/feature/moderation/Pull';
@@ -22,11 +23,17 @@ const Page = async () => {
 
   const [, pulled] = await getPulledSubmission(user);
   const [, pulledEscalated] = await getPulledEscalatedSubmission(user);
+  const [, pulledCustomFields] = await getPulledCustomFieldSubmission(user);
   const [, counts] = await getSubmissionQueueCounts(user);
 
   return (
     <Pull
-      pulledUuid={pulled?.previewUuid ?? pulledEscalated?.previewUuid ?? null}
+      pulledUuid={
+        pulled?.previewUuid ??
+        pulledEscalated?.previewUuid ??
+        pulledCustomFields?.previewUuid ??
+        null
+      }
       queuedCount={counts?.queued ?? 0}
       processingCount={counts?.processing ?? 0}
       acceptedCount={counts?.accepted ?? 0}
@@ -34,6 +41,7 @@ const Page = async () => {
       escalatedCount={counts?.escalated ?? 0}
       awaitingSecondOpinionCount={counts?.awaitingSecondOpinion ?? 0}
       availableForScreenerCount={counts?.availableForScreener ?? 0}
+      customFieldQueueCount={counts?.customFields ?? 0}
     />
   );
 };

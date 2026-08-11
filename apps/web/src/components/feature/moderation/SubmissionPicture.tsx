@@ -26,6 +26,7 @@ import {
   faWandMagicSparkles,
   faTriangleExclamation,
   faCircleQuestion,
+  faPen,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -151,6 +152,21 @@ const SubmissionPictureCard = ({
       const res = await fetch('/api/v1/moderation/submission/pull-escalated', {
         method: 'POST',
       });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? 'Unexpected error');
+      return data;
+    },
+    onSuccess: (data) => {
+      if (data.data) router.push(`/moderation/screen/${data.data.previewUuid}`);
+    },
+  });
+
+  const pullCustomFieldMutation = useMutation({
+    mutationFn: async (): Promise<ApiResponse<{ previewUuid: string }>> => {
+      const res = await fetch(
+        '/api/v1/moderation/submission/pull-custom-fields',
+        { method: 'POST' },
+      );
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? 'Unexpected error');
       return data;
@@ -333,6 +349,9 @@ const SubmissionPictureCard = ({
   const suggestedAirline =
     !data.airlineId && data.airlineName ? data.airlineName : null;
   const suggestedAddons = data.addons.filter((addon) => !addon.id);
+  // Unresolved aircraft/airline is admin-only and decision-free — see
+  // pullSubmission.service.ts's pullCustomFieldSubmission.
+  const hasCustomFields = !!suggestedAircraft || !!suggestedAirline;
 
   const selectedAirlineId = useWatch({
     control,
@@ -1069,10 +1088,14 @@ const SubmissionPictureCard = ({
                     })}
                   >
                     <option value="edit">Save</option>
-                    <option value="reject">Reject</option>
-                    <option value="accept">Save &amp; Accept</option>
-                    <option value="escalate">Escalate</option>
-                    <option value="skip">Skip</option>
+                    {!hasCustomFields && (
+                      <>
+                        <option value="reject">Reject</option>
+                        <option value="accept">Save &amp; Accept</option>
+                        <option value="escalate">Escalate</option>
+                        <option value="skip">Skip</option>
+                      </>
+                    )}
                   </Select>
                 )}
                 <Controller
@@ -1230,6 +1253,15 @@ const SubmissionPictureCard = ({
                           disabled={pullEscalatedMutation.isPending}
                         />
                       )}
+                      {isAdmin && (
+                        <Button
+                          icon={faPen}
+                          text="Pull custom-field picture"
+                          variant="blue"
+                          onClick={() => pullCustomFieldMutation.mutate()}
+                          disabled={pullCustomFieldMutation.isPending}
+                        />
+                      )}
                     </div>
                     {pullMutation.isError && (
                       <FormMessage>{pullMutation.error.message}</FormMessage>
@@ -1237,6 +1269,30 @@ const SubmissionPictureCard = ({
                     {pullEscalatedMutation.isError && (
                       <FormMessage>
                         {pullEscalatedMutation.error.message}
+                      </FormMessage>
+                    )}
+                    {pullCustomFieldMutation.isError && (
+                      <FormMessage>
+                        {pullCustomFieldMutation.error.message}
+                      </FormMessage>
+                    )}
+                  </div>
+                )}
+                {isSubmitSuccessful && action === 'edit' && hasCustomFields && (
+                  <div>
+                    <p>Saved. Pull next custom-field picture?</p>
+                    <div className="flex gap-4">
+                      <Button
+                        icon={faPen}
+                        text="Pull custom-field picture"
+                        variant="blue"
+                        onClick={() => pullCustomFieldMutation.mutate()}
+                        disabled={pullCustomFieldMutation.isPending}
+                      />
+                    </div>
+                    {pullCustomFieldMutation.isError && (
+                      <FormMessage>
+                        {pullCustomFieldMutation.error.message}
                       </FormMessage>
                     )}
                   </div>
