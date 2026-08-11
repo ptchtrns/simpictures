@@ -1106,6 +1106,7 @@ export async function updatePictureSkipped(id: number): Promise<void> {
 }
 
 export type EditSubmissionValues = {
+  screeningResponsible?: null;
   description: string;
   callsign: string | null;
   flightNumber: string | null;

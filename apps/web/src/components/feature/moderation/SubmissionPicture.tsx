@@ -1102,7 +1102,7 @@ const SubmissionPictureCard = ({
                       },
                     })}
                   >
-                    <option value="edit">Save</option>
+                    {hasCustomFields && <option value="edit">Save</option>}
                     <option value="reject">Reject</option>
                     {!hasCustomFields && (
                       <>

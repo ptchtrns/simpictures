@@ -64,6 +64,14 @@ export async function POST(req: NextRequest) {
             } satisfies ApiResponse,
             { status: 403 },
           );
+        case 'NotCustomFieldQueue':
+          return NextResponse.json(
+            {
+              message:
+                'Save is only available for pictures with unresolved custom fields',
+            } satisfies ApiResponse,
+            { status: 403 },
+          );
       }
     }
 

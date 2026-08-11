@@ -43,6 +43,10 @@ export default async function editSubmission(
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
+  // Save only exists to resolve uploader-typed aircraft/airline text — normal
+  // and escalated screening go through accept/reject/escalate/skip instead.
+  if (!pictureObject.aircraftString && !pictureObject.airlineString)
+    return err({ reason: 'NotCustomFieldQueue' as const });
   // A screener can reach an escalated picture by id without going through the
   // admin-only pull, so the route guard alone is not enough.
   if ((await selectIsEscalated(picture)) && !sessionUserIsAdmin(user))
@@ -60,6 +64,7 @@ export default async function editSubmission(
   );
 
   await updatePictureEditSubmission(picture, {
+    screeningResponsible: null,
     description: description ?? '',
     callsign: callsign ?? null,
     flightNumber: flightNumber ?? null,
