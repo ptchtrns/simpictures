@@ -264,25 +264,25 @@ export const pictureCategories = [
       {
         value: 'landscape' as const,
         label: 'Landscape & Terrain',
-        locationPreposition: { airport: 'at', custom: 'at' },
+        locationPreposition: { airport: 'at', custom: 'over' },
         titleTemplate: 'Landscape {preposition} {location}',
       },
       {
         value: 'cityscape' as const,
         label: 'Cityscape',
-        locationPreposition: { airport: 'at', custom: 'at' },
+        locationPreposition: { airport: 'at', custom: 'in' },
         titleTemplate: 'Cityscape {preposition} {location}',
       },
       {
         value: 'weather' as const,
         label: 'Weather & Clouds',
-        locationPreposition: { airport: 'at', custom: 'at' },
+        locationPreposition: { airport: 'at', custom: 'over' },
         titleTemplate: 'Weather {preposition} {location}',
       },
       {
         value: 'sunset_sunrise' as const,
         label: 'Sunset / Sunrise',
-        locationPreposition: { airport: 'at', custom: 'at' },
+        locationPreposition: { airport: 'at', custom: 'over' },
         titleTemplate: 'Sunset / Sunrise {preposition} {location}',
       },
       {
