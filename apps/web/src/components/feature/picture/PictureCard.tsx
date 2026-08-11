@@ -511,7 +511,7 @@ const PictureCard = ({
                   </p>
                 </WarningBlock>
               ) : (
-                (data.status === 'queued' || data.status === 'escalated') && (
+                data.status === 'queued' && (
                   <WarningBlock className="mt-2" variation="warning">
                     <p>
                       Your submission is in the queue and will be reviewed by

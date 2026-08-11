@@ -41,7 +41,6 @@ export const pictureStatusEnum = pgEnum('picture_status', [
   'processing',
   'draft',
   'queued',
-  'escalated',
   'accepted',
   'rejected',
 ]);

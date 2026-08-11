@@ -10,6 +10,7 @@ import {
   selectPictureById,
   updatePictureSkipped,
   insertPictureScreening,
+  selectIsEscalated,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -31,7 +32,7 @@ export default async function skipSubmission(
     return err({ reason: 'DecisionAlreadyTaken' as const });
   // A screener can reach an escalated picture by id without going through the
   // admin-only pull, so the route guard alone is not enough.
-  if (pictureObject.status === 'escalated' && !sessionUserIsAdmin(user))
+  if ((await selectIsEscalated(picture)) && !sessionUserIsAdmin(user))
     return err({ reason: 'EscalatedAdminOnly' as const });
   // Uploader-typed aircraft/airline must be resolved (Save) via the
   // custom-fields queue before a decision can be taken.

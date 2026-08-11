@@ -8,6 +8,7 @@ import {
 } from '@/lib/utils/authPredicates';
 import { fetchPictures } from '@/services/pictures/getPictures.service';
 import SubmissionPictureCard from '@/components/feature/moderation/SubmissionPicture';
+import { isPictureEscalated } from '@/lib/utils/isPictureEscalated';
 
 export const metadata: Metadata = {
   title: 'Screening',
@@ -24,14 +25,11 @@ const Page = async ({ params }: { params: Promise<{ uuid: string }> }) => {
 
   const data = (await fetchPictures({ uuids: [uuid], user })).rows[0];
   if (!data) return notFound();
-  if (
-    !['queued', 'escalated'].includes(data.status ?? '') ||
-    data.screeningResponsible != user.id
-  )
+  if (data.status !== 'queued' || data.screeningResponsible != user.id)
     redirect('/moderation/screen');
   // Escalated pictures are the admins' call, so don't hand a screener a form
   // every action of which would be refused.
-  if (data.status === 'escalated' && !sessionUserIsAdmin(user))
+  if (isPictureEscalated(data.screenings) && !sessionUserIsAdmin(user))
     redirect('/moderation/screen');
   // Uploader-typed (unresolved) aircraft/airline is admin-only — see
   // pullSubmission.service.ts's pullCustomFieldSubmission.

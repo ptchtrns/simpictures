@@ -13,10 +13,10 @@ import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,
   updatePictureAccepted,
-  updatePictureEscalated,
   updatePictureSkipped,
   insertPictureScreening,
   selectPriorAcceptRejectScreenings,
+  selectIsEscalated,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -54,7 +54,8 @@ export default async function acceptSubmission(
     return err({ reason: 'DecisionAlreadyTaken' as const });
   // A screener can reach an escalated picture by id without going through the
   // admin-only pull, so the route guard alone is not enough.
-  if (pictureObject.status === 'escalated' && !sessionUserIsAdmin(user))
+  const isEscalated = await selectIsEscalated(picture);
+  if (isEscalated && !sessionUserIsAdmin(user))
     return err({ reason: 'EscalatedAdminOnly' as const });
   // Uploader-typed aircraft/airline must be resolved (Save) via the
   // custom-fields queue before a decision can be taken.
@@ -65,7 +66,7 @@ export default async function acceptSubmission(
 
   // Escalated pictures already went through a disagreement — a single
   // decision on them is final, no second opinion required.
-  if (pictureObject.status !== 'escalated') {
+  if (!isEscalated) {
     const priorDecisions = await selectPriorAcceptRejectScreenings(picture);
     const lastDecision = priorDecisions[priorDecisions.length - 1];
 
@@ -102,7 +103,7 @@ export default async function acceptSubmission(
         screenerNotes ?? '',
         false,
       );
-      await updatePictureEscalated(picture);
+      await updatePictureSkipped(picture);
       await auditLogger({
         action: 'picture.escalate',
         targetType: 'picture',

@@ -11,7 +11,6 @@ const statusLabels: Partial<Record<string, string>> = {
   draft: 'Draft',
   processing: 'Processing',
   queued: 'Queued',
-  escalated: 'Escalated',
   rejected: 'Rejected',
   accepted: 'Accepted',
 };

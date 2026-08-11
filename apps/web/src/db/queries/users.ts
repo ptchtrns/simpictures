@@ -328,12 +328,7 @@ export async function selectUserUploadLimit(userId: number) {
       pictures,
       and(
         eq(pictures.userId, users.id),
-        inArray(pictures.status, [
-          'queued',
-          'processing',
-          'draft',
-          'escalated',
-        ]),
+        inArray(pictures.status, ['queued', 'processing', 'draft']),
       ),
     )
     .where(eq(users.id, userId))

@@ -184,7 +184,7 @@ function selectPictureRows({
     ? or(
         ownPicture,
         eq(pictures.status, 'accepted'),
-        inArray(pictures.status, ['queued', 'escalated']),
+        eq(pictures.status, 'queued'),
       )
     : undefined;
 
@@ -222,7 +222,7 @@ function selectPictureRows({
       case 'queued':
         if (canSeeHidden) {
           pageConditions.push(
-            inArray(pictures.status, ['processing', 'queued', 'escalated']),
+            inArray(pictures.status, ['processing', 'queued']),
           );
           break;
         }
@@ -536,6 +536,9 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
         // are admin-only — see selectAndClaimOldestCustomFieldPicture.
         isNull(pictures.aircraftString),
         isNull(pictures.airlineString),
+        // Escalated submissions are admin-only — see
+        // selectAndClaimOldestEscalatedPicture.
+        sql`NOT (${escalatedCondition()})`,
         sql`NOT EXISTS (
           SELECT 1 FROM ${pictureScreenings}
           WHERE ${pictureScreenings.pictureId} = ${pictures.id}
@@ -635,6 +638,45 @@ export async function selectCustomFieldQueueCount(): Promise<number> {
   return result[0]?.count ?? 0;
 }
 
+/*
+ * There is no 'escalated' picture status — an escalated picture is still
+ * 'queued'. Escalation is instead read back off the screening history: either
+ * a screener explicitly escalated it (action = 'escalate'), or two screeners
+ * disagreed (both an 'accept' and a 'reject' row exist). A queued picture can
+ * only carry non-final accept/reject rows — a final one would have moved it
+ * out of 'queued' — so the mere presence of both actions means disagreement.
+ */
+function escalatedCondition() {
+  return sql`(
+    EXISTS (
+      SELECT 1 FROM ${pictureScreenings}
+      WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+      AND ${pictureScreenings.action} = 'escalate'
+    )
+    OR (
+      EXISTS (
+        SELECT 1 FROM ${pictureScreenings}
+        WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+        AND ${pictureScreenings.action} = 'accept'
+      )
+      AND EXISTS (
+        SELECT 1 FROM ${pictureScreenings}
+        WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+        AND ${pictureScreenings.action} = 'reject'
+      )
+    )
+  )`;
+}
+
+export async function selectIsEscalated(pictureId: number): Promise<boolean> {
+  const result = await db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(and(eq(pictures.id, pictureId), escalatedCondition()))
+    .limit(1);
+  return result.length > 0;
+}
+
 export async function selectClaimedEscalatedPictureForScreener(userId: number) {
   const result = await db
     .select({
@@ -644,7 +686,8 @@ export async function selectClaimedEscalatedPictureForScreener(userId: number) {
     .from(pictures)
     .where(
       and(
-        eq(pictures.status, 'escalated'),
+        eq(pictures.status, 'queued'),
+        escalatedCondition(),
         eq(pictures.screeningResponsible, userId),
       ),
     )
@@ -658,7 +701,8 @@ export async function selectAndClaimOldestEscalatedPicture(userId: number) {
     .from(pictures)
     .where(
       and(
-        eq(pictures.status, 'escalated'),
+        eq(pictures.status, 'queued'),
+        escalatedCondition(),
         isNull(pictures.screeningResponsible),
         sql`NOT EXISTS (
           SELECT 1 FROM ${pictureScreenings}
@@ -804,35 +848,41 @@ export async function updatePictureCategory(
 }
 
 export async function selectSubmissionQueueCounts() {
-  const result = await db
-    .select({
-      status: pictures.status,
-      count: count(),
-    })
-    .from(pictures)
-    .where(
-      or(
-        eq(pictures.status, 'queued'),
-        eq(pictures.status, 'processing'),
-        eq(pictures.status, 'accepted'),
-        eq(pictures.status, 'rejected'),
-        eq(pictures.status, 'escalated'),
-      ),
-    )
-    .groupBy(pictures.status);
+  const [statusCounts, escalatedResult] = await Promise.all([
+    db
+      .select({
+        status: pictures.status,
+        count: count(),
+      })
+      .from(pictures)
+      .where(
+        or(
+          eq(pictures.status, 'queued'),
+          eq(pictures.status, 'processing'),
+          eq(pictures.status, 'accepted'),
+          eq(pictures.status, 'rejected'),
+        ),
+      )
+      .groupBy(pictures.status),
+    db
+      .select({ count: count() })
+      .from(pictures)
+      .where(and(eq(pictures.status, 'queued'), escalatedCondition())),
+  ]);
 
-  const queued = result.find((r) => r.status === 'queued');
-  const processing = result.find((r) => r.status === 'processing');
-  const accepted = result.find((r) => r.status === 'accepted');
-  const rejected = result.find((r) => r.status === 'rejected');
-  const escalated = result.find((r) => r.status === 'escalated');
+  const queued = statusCounts.find((r) => r.status === 'queued');
+  const processing = statusCounts.find((r) => r.status === 'processing');
+  const accepted = statusCounts.find((r) => r.status === 'accepted');
+  const rejected = statusCounts.find((r) => r.status === 'rejected');
+  const escalated = escalatedResult[0]?.count ?? 0;
 
   return {
-    queued: queued?.count ?? 0,
+    // Escalated pictures are also 'queued' but are broken out separately.
+    queued: (queued?.count ?? 0) - escalated,
     processing: processing?.count ?? 0,
     accepted: accepted?.count ?? 0,
     rejected: rejected?.count ?? 0,
-    escalated: escalated?.count ?? 0,
+    escalated,
   };
 }
 
@@ -1045,13 +1095,6 @@ export async function updatePictureRejected(
       allowAppeals: true,
       screeningResponsible: moderatorId,
     })
-    .where(eq(pictures.id, id));
-}
-
-export async function updatePictureEscalated(id: number): Promise<void> {
-  await db
-    .update(pictures)
-    .set({ status: 'escalated', screeningResponsible: null })
     .where(eq(pictures.id, id));
 }
 

@@ -68,6 +68,7 @@ import Tooltip from '@/components/common/Tooltip';
 import { faMessage } from '@fortawesome/free-regular-svg-icons';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import { isPictureEscalated } from '@/lib/utils/isPictureEscalated';
 import NoPictureList from '../picture/NoPictureList';
 
 type SelectOption = { value: string; label: string };
@@ -117,6 +118,7 @@ const SubmissionPictureCard = ({
       screening.action === 'skip' &&
       screening.screenerUsername === user?.username,
   );
+  const isEscalated = isPictureEscalated(data.screenings);
   const {
     register,
     trigger,
@@ -437,7 +439,7 @@ const SubmissionPictureCard = ({
               </WarningBlock>
             </div>
           )}
-          {data.status === 'escalated' && (
+          {isEscalated && (
             <div className="px-6 pt-6">
               <div className="flex flex-col sm:flex-row">
                 <Link
@@ -1029,7 +1031,7 @@ const SubmissionPictureCard = ({
                 </div>
               </FormGroup>
               <FormGroup title="Moderation" className="flex flex-col gap-4 p-4">
-                {data.status === 'escalated' && data.screenings.length > 0 && (
+                {isEscalated && data.screenings.length > 0 && (
                   <div className="flex flex-col gap-2">
                     <span className="font-bold">Screening history</span>
                     <span className="text-sp-gray-300">

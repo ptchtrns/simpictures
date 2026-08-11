@@ -8,8 +8,9 @@ import type { EscalateSubmissionPayload } from '@/schemas/pictureScreener.schema
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,
-  updatePictureEscalated,
+  updatePictureSkipped,
   insertPictureScreening,
+  selectIsEscalated,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -31,7 +32,7 @@ export default async function escalateSubmission(
     return err({ reason: 'DecisionAlreadyTaken' as const });
   // Already escalated: only an admin may act on it, and escalating it again
   // would be a no-op anyway.
-  if (pictureObject.status === 'escalated' && !sessionUserIsAdmin(user))
+  if ((await selectIsEscalated(picture)) && !sessionUserIsAdmin(user))
     return err({ reason: 'EscalatedAdminOnly' as const });
   // Uploader-typed aircraft/airline must be resolved (Save) via the
   // custom-fields queue before a decision can be taken.
@@ -49,7 +50,7 @@ export default async function escalateSubmission(
     false,
   );
 
-  await updatePictureEscalated(picture);
+  await updatePictureSkipped(picture);
 
   await auditLogger({
     action: 'picture.escalate',
