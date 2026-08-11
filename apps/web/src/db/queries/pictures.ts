@@ -84,6 +84,7 @@ function selectScreeningRowShape() {
       note: pictureScreenings.note,
       final: pictureScreenings.final,
       screenerUsername: screenerUser.username,
+      reasons: pictureScreenings.reasons,
     })
     .from(pictureScreenings)
     .leftJoin(screenerUser, eq(pictureScreenings.screenerId, screenerUser.id));
@@ -165,7 +166,8 @@ function selectPictureRows({
             'action', ${pictureScreenings.action},
             'note', ${pictureScreenings.note},
             'final', ${pictureScreenings.final},
-            'screenerUsername', ${screenerUser.username}
+            'screenerUsername', ${screenerUser.username},
+            'reasons', to_jsonb(${pictureScreenings.reasons})
           ) ORDER BY ${pictureScreenings.createdAt} DESC
         ) FILTER (WHERE ${pictureScreenings.id} IS NOT NULL),
         '[]'::jsonb

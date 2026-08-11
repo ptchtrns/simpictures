@@ -20,3 +20,5 @@
 - New: Screen page has stat tiles for "Awaiting second opinion" and "Available for you to screen", plus, for admins, "Custom fields queue"
 - New: Admin-only queue for submissions with an uploader-typed (unresolved) aircraft/airline. Regular screeners no longer pull these; admins can only save the resolved field, not accept/reject/escalate/skip until it's resolved
 - Improved: Moderation home page now shows the sidebar's links as tiles instead of blank filler text
+- New: Escalated pictures now show prior screeners' rejection reasons in the screening history, not just their action/notes
+- Improved: Screener info modal (screening history on picture cards) — action no longer capitalized, "by {screener}" instead of an em dash, and rejection reasons now shown too, matching the escalated-screening history view

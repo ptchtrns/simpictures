@@ -32,6 +32,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import {
   getPictureTitle,
+  getRejectionReasonLabel,
   pictureCategories,
   PictureCategoryValue,
   rejectionReasonGroups,
@@ -1043,6 +1044,14 @@ const SubmissionPictureCard = ({
                           {displayDate(new Date(screening.createdAt))}
                           status{' '}
                         </p>
+                        {screening.reasons && screening.reasons.length > 0 && (
+                          <p>
+                            Reasons:{' '}
+                            {screening.reasons
+                              .map(getRejectionReasonLabel)
+                              .join(', ')}
+                          </p>
+                        )}
                         {screening.note && (
                           <p className="whitespace-pre-wrap">
                             {screening.note}
