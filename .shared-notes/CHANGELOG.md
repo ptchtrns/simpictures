@@ -13,3 +13,4 @@
 - Improved: Screener addons UI simplified to a single creatable multi-select, matching the upload page
 - Improved: Highlight/Decline buttons hidden from non-admins, matching existing backend restriction
 - Improved: `WarningBlock` info variation is now blue-tinted instead of gray
+- New: Rejection reasons — "Bad composition" and "Bad centering" split into separate options, and a new "Bad cropping" reason added

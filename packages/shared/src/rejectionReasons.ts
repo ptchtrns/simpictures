@@ -125,9 +125,22 @@ export const rejectionReasonGroups = [
     reasons: [
       {
         id: 'bad-composition',
-        label: 'Bad composition or centering',
+        label: 'Bad composition',
         description:
-          'Not centered, or spacing around the aircraft is unequal or excessive.',
+          'Spacing around the aircraft is unequal or excessive, or the framing choice does not suit the subject.',
+        active: true,
+      },
+      {
+        id: 'bad-centering',
+        label: 'Bad centering',
+        description: 'Aircraft is not centered in the frame.',
+        active: true,
+      },
+      {
+        id: 'bad-cropping',
+        label: 'Bad cropping',
+        description:
+          'Image is cropped in a way that wastes space or removes useful context around the aircraft, without cutting off the subject itself.',
         active: true,
       },
       {
