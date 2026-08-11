@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Improved: Custom-fields queue now allows rejecting a picture outright, without first resolving the uploader-typed aircraft/airline — accept/escalate/skip still require resolving via Save
 - Fixed: `screeningResponsible` now cleared on accept, matching reject/skip/escalate
 - Fixed: "Custom: X" no longer stuck/displayed after accepting an uploader-typed aircraft or airline
 - Fixed: Paste (Ctrl+V) now works on the upload form
