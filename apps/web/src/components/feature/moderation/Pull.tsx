@@ -104,107 +104,120 @@ const Pull = ({
   ];
 
   return (
-    <BlockElement className="flex flex-col gap-4 p-4">
-      <h1 className="text-xl font-bold">Screen</h1>
-      <BlockElement
-        bordered={false}
-        className="flex items-center justify-between gap-4 p-4 bg-sp-blue-400/15"
-      >
-        <span className="font-medium">Available for you to screen</span>
-        <span className="text-3xl font-bold text-sp-blue-500">
-          {availableForScreenerCount}
-        </span>
+    <div className="flex flex-col gap-4">
+      <BlockElement className="flex flex-col gap-4 p-4">
+        <h1 className="text-xl font-bold">Screen</h1>
+        <div>
+          <h2 className="text-sm font-normal text-sp-gray-500 dark:text-sp-gray-400 mb-2">
+            Queue
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            {queueStats.map(({ value, label }) => (
+              <BlockElement
+                key={label}
+                bgVariant="alternative"
+                className="flex flex-col items-center gap-1 p-4"
+              >
+                <span className="text-3xl font-bold">{value}</span>
+                <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 text-center">
+                  {label}
+                </span>
+              </BlockElement>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h2 className="text-sm font-normal text-sp-gray-500 dark:text-sp-gray-400 mb-2">
+            Screened
+          </h2>
+          <div className="grid grid-cols-3 gap-4">
+            {screenedStats.map(({ value, label }) => (
+              <BlockElement
+                key={label}
+                bgVariant="alternative"
+                className="flex flex-col items-center gap-1 p-4"
+              >
+                <span className="text-3xl font-bold">{value}</span>
+                <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 text-center">
+                  {label}
+                </span>
+              </BlockElement>
+            ))}
+          </div>
+        </div>
+        {pulledUuid ? (
+          <>
+            <p>You already have a submission being screened.</p>
+            <div className="flex items-center gap-4">
+              <Button
+                icon={faArrowRight}
+                text="Continue screening"
+                variant="blue"
+                href={`/moderation/screen/${pulledUuid}`}
+              />
+              <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
+                {availableForScreenerCount} available to screen
+              </span>
+            </div>
+          </>
+        ) : (
+          <>
+            <p>Pull a picture to screen.</p>
+            <div className="flex items-center gap-4">
+              <Button
+                icon={faWandMagicSparkles}
+                text="Pull picture"
+                variant="blue"
+                onClick={() => mutation.mutate()}
+                disabled={mutation.isPending}
+              />
+              <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
+                {availableForScreenerCount} available to screen
+              </span>
+            </div>
+          </>
+        )}
+        {mutation.isError && (
+          <FormMessage>{mutation.error.message}</FormMessage>
+        )}
+        {escalatedMutation.isError && (
+          <FormMessage>{escalatedMutation.error.message}</FormMessage>
+        )}
+        {customFieldMutation.isError && (
+          <FormMessage>{customFieldMutation.error.message}</FormMessage>
+        )}
       </BlockElement>
-      <div>
-        <h2 className="text-sm font-normal text-sp-gray-500 dark:text-sp-gray-400 mb-2">
-          Queue
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-          {queueStats.map(({ value, label }) => (
-            <BlockElement
-              key={label}
-              bgVariant="alternative"
-              className="flex flex-col items-center gap-1 p-4"
-            >
-              <span className="text-3xl font-bold">{value}</span>
-              <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 text-center">
-                {label}
-              </span>
-            </BlockElement>
-          ))}
-        </div>
-      </div>
-      <div>
-        <h2 className="text-sm font-normal text-sp-gray-500 dark:text-sp-gray-400 mb-2">
-          Screened
-        </h2>
-        <div className="grid grid-cols-3 gap-4">
-          {screenedStats.map(({ value, label }) => (
-            <BlockElement
-              key={label}
-              bgVariant="alternative"
-              className="flex flex-col items-center gap-1 p-4"
-            >
-              <span className="text-3xl font-bold">{value}</span>
-              <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 text-center">
-                {label}
-              </span>
-            </BlockElement>
-          ))}
-        </div>
-      </div>
-      {pulledUuid ? (
-        <>
-          <p>You already have a submission being screened.</p>
+      {isAdmin && !pulledUuid && (
+        <BlockElement className="flex flex-col gap-4 p-4">
+          <h1 className="text-xl font-bold">Custom fields</h1>
+          <p>Pull a picture from the custom-field queue.</p>
           <div>
             <Button
-              icon={faArrowRight}
-              text="Continue screening"
+              icon={faPen}
+              text="Pull custom-field picture"
               variant="blue"
-              href={`/moderation/screen/${pulledUuid}`}
+              onClick={() => customFieldMutation.mutate()}
+              disabled={customFieldMutation.isPending}
             />
           </div>
-        </>
-      ) : (
-        <>
-          <p>Pull a picture to screen.</p>
-          <div className="flex gap-4">
+        </BlockElement>
+      )}
+      {isAdmin && !pulledUuid && (
+        <BlockElement className="flex flex-col gap-4 p-4">
+          <h1 className="text-xl font-bold">Escalated</h1>
+          <p>Pull a picture that was escalated for a second opinion.</p>
+          <div>
             <Button
-              icon={faWandMagicSparkles}
-              text="Pull picture"
+              icon={faTriangleExclamation}
+              text="Pull escalated picture"
               variant="blue"
-              onClick={() => mutation.mutate()}
-              disabled={mutation.isPending}
+              onClick={() => escalatedMutation.mutate()}
+              disabled={escalatedMutation.isPending}
             />
-            {isAdmin && (
-              <Button
-                icon={faTriangleExclamation}
-                text="Pull escalated picture"
-                variant="blue"
-                onClick={() => escalatedMutation.mutate()}
-                disabled={escalatedMutation.isPending}
-              />
-            )}
-            {isAdmin && (
-              <Button
-                icon={faPen}
-                text="Pull custom-field picture"
-                variant="blue"
-                onClick={() => customFieldMutation.mutate()}
-                disabled={customFieldMutation.isPending}
-              />
-            )}
           </div>
-        </>
+        </BlockElement>
       )}
-      {mutation.isError && <FormMessage>{mutation.error.message}</FormMessage>}
-      {escalatedMutation.isError && (
-        <FormMessage>{escalatedMutation.error.message}</FormMessage>
-      )}
-      {customFieldMutation.isError && (
-        <FormMessage>{customFieldMutation.error.message}</FormMessage>
-      )}
-    </BlockElement>
+    </div>
   );
 };
 
