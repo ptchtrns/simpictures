@@ -16,6 +16,7 @@ import {
 export async function updateProfile(
   payload: UpdateProfilePayload,
   user: SessionUserRow,
+  requestMeta: { ip: string; location: string },
 ) {
   const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
@@ -46,8 +47,13 @@ export async function updateProfile(
       crop: pfpCrop,
       imageType: 'avatar',
       user,
+      ip: requestMeta.ip,
+      location: requestMeta.location,
     });
-    if (presignErr) return err({ reason: 'PresignedUrl' as const });
+    if (presignErr) {
+      if (presignErr.reason === 'UploadQuota') return err(presignErr);
+      return err({ reason: 'PresignedUrl' as const });
+    }
 
     console.log(
       'An avatar is being uploaded. To invoke image optimization lambda function, you can use the following command:',
@@ -83,8 +89,13 @@ export async function updateProfile(
       crop: bannerCrop,
       imageType: 'banner',
       user,
+      ip: requestMeta.ip,
+      location: requestMeta.location,
     });
-    if (presignErr) return err({ reason: 'PresignedUrl' as const });
+    if (presignErr) {
+      if (presignErr.reason === 'UploadQuota') return err(presignErr);
+      return err({ reason: 'PresignedUrl' as const });
+    }
 
     console.log(
       'A banner is being uploaded. To invoke image optimization lambda function, you can use the following command:',

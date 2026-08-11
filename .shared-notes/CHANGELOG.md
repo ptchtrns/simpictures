@@ -23,3 +23,5 @@
 - New: Escalated pictures now show prior screeners' rejection reasons in the screening history, not just their action/notes
 - Improved: Screener info modal (screening history on picture cards) — action no longer capitalized, "by {screener}" instead of an em dash, and rejection reasons now shown too, matching the escalated-screening history view
 - Removed: `login_attempts` table dropped — superseded by `security_events` since the auth-hardening pass; also removed from GDPR export
+- Fixed: Hitting the daily upload limit (20/day, pictures+avatar+banner combined) now shows "Too many uploads today" with a support reference code and a 429, instead of a generic "Error preparing upload" 500
+- Removed: `upload_log` table dropped — the daily upload quota now counts `security_events` rows instead, matching every other rate limit in the app

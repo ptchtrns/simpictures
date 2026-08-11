@@ -13,6 +13,7 @@ import { pictureUploadSchema } from '@/schemas/pictureUpload.schema';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import { requestInfo } from '@/lib/utils/requestInfo';
 
 const allowedFields = ['imageMimeType', 'crop'] as const;
 
@@ -43,13 +44,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const [error, data] = await uploadPicture(validation.data, user);
+    const { ip, location } = requestInfo(req.headers);
+    const [error, data] = await uploadPicture(validation.data, user, {
+      ip,
+      location,
+    });
 
     if (error) {
       switch (error.reason) {
         case 'Quota':
           return NextResponse.json(
             { message: 'Submission limit exceeded' } satisfies ApiResponse,
+            { status: 429 },
+          );
+        case 'UploadQuota':
+          return NextResponse.json(
+            {
+              message: `Too many uploads today. ${error.supportUuid}`,
+            } satisfies ApiResponse,
             { status: 429 },
           );
         case 'PresignedUrl':

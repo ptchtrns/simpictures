@@ -12,6 +12,7 @@ import { selectUserSubmissionQuota } from '@/db/queries/users';
 export async function uploadPicture(
   payload: PictureUploadPayload,
   user: SessionUserRow,
+  requestMeta: { ip: string; location: string },
 ) {
   const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
@@ -20,7 +21,7 @@ export async function uploadPicture(
 
   const quota = await selectUserSubmissionQuota(user.id);
   if (!quota || quota.current >= quota.limit) {
-    return err({ reason: 'Quota' });
+    return err({ reason: 'Quota' as const });
   }
 
   const [presignedError, presignedData] = await requestPresignedUrl({
@@ -28,9 +29,14 @@ export async function uploadPicture(
     crop,
     imageType: 'picture',
     user,
+    ip: requestMeta.ip,
+    location: requestMeta.location,
   });
 
-  if (presignedError) return err({ reason: 'PresignedUrl' });
+  if (presignedError) {
+    if (presignedError.reason === 'UploadQuota') return err(presignedError);
+    return err({ reason: 'PresignedUrl' as const });
+  }
 
   const { uuid: imageUuid, presignedUrl, fields } = presignedData;
 

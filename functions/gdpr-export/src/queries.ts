@@ -23,7 +23,6 @@ import {
   pictures,
   securityEvents,
   sessions,
-  uploadLog,
   userConnections,
   userRoles,
   users,
@@ -206,12 +205,6 @@ const userRoleColumns = {
   grantedBy: false,
 } satisfies ColumnPlan<typeof userRoles>;
 
-const uploadLogColumns = {
-  id: true,
-  createdAt: true,
-  userId: false,
-} satisfies ColumnPlan<typeof uploadLog>;
-
 const blogPostColumns = {
   id: true,
   createdAt: true,
@@ -349,12 +342,6 @@ const datasets: DatasetSpec[] = [
     table: userRoles,
     userColumn: userRoles.userId,
     plan: userRoleColumns,
-  },
-  {
-    name: 'uploadLog',
-    table: uploadLog,
-    userColumn: uploadLog.userId,
-    plan: uploadLogColumns,
   },
   {
     name: 'blogPosts',

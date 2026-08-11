@@ -23,7 +23,6 @@ export const relations = defineRelations(schema, (r) => ({
     commentLikes: r.many.commentLikes(),
     blogPosts: r.many.blogPosts(),
     highlightVotes: r.many.highlightVotes(),
-    uploadLogs: r.many.uploadLog(),
     securityEvents: r.many.securityEvents(),
     userConnections: r.many.userConnections(),
     gdprExportRequests_userId: r.many.gdprExportRequests({
@@ -257,10 +256,6 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.highlightVotes.pictureId,
       to: r.pictures.id,
     }),
-  },
-
-  uploadLog: {
-    user: r.one.users({ from: r.uploadLog.userId, to: r.users.id }),
   },
 
   securityEvents: {
