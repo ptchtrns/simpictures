@@ -3,7 +3,6 @@ import {
   faListCheck,
   faBook,
   faClockRotateLeft,
-  faToolbox,
   faMedal,
   faUserShield,
   faScroll,
@@ -68,12 +67,6 @@ export const toolLinks: ModerationLink[] = [
 ];
 
 export const externalServiceLinks: ModerationLink[] = [
-  {
-    href: 'https://app.appsmith.com/app/simpictures/dashboard-67a18669944aad43d16e89c5',
-    text: 'Appsmith',
-    icon: faToolbox,
-    isExternal: true,
-  },
   {
     href: 'https://www.notion.so/cf5aa01ccd91468e85533b37fd46f8a4',
     text: 'Notion',

@@ -362,9 +362,9 @@ const SubmissionPictureCard = ({
   const { data: airlineInfo } = useQuery<Airline>({
     queryKey: ['airline', selectedAirlineId?.value],
     queryFn: async () => {
-      return fetch(`/api/v1/data/airline/${selectedAirlineId?.value}`).then(
-        (r) => r.json() as Promise<Airline>,
-      );
+      return fetch(`/api/v1/data/airline/${selectedAirlineId?.value}`)
+        .then((r) => r.json() as Promise<ApiResponse<Airline>>)
+        .then((res) => res.data as Airline);
     },
     enabled:
       !!selectedAirlineId?.value &&
@@ -864,7 +864,9 @@ const SubmissionPictureCard = ({
                                     `/api/v1/data/airline/${option.value}`,
                                   );
                                   if (!res.ok) throw new Error(res.statusText);
-                                  return res.json() as Promise<Airline>;
+                                  const body =
+                                    (await res.json()) as ApiResponse<Airline>;
+                                  return body.data as Airline;
                                 },
                               });
                             } else {
