@@ -349,10 +349,9 @@ function selectCommentRows(
   const cursorClause =
     cursor === null
       ? undefined
-      : or(
-          commentId === null ? lt(comments.id, cursor) : sql`false`,
-          gt(comments.id, cursor),
-        );
+      : commentId === null
+        ? lt(comments.id, cursor)
+        : gt(comments.id, cursor);
 
   return db
     .select({
@@ -402,10 +401,7 @@ function selectCommentRows(
     )
     .leftJoinLateral(replyPreviewSq, eq(comments.isReply, false))
     .where(and(eq(comments.pictureId, pictureId), scopeClause, cursorClause))
-    .orderBy(
-      desc(comments.isDeleted),
-      commentId === null ? desc(comments.id) : asc(comments.id),
-    )
+    .orderBy(commentId === null ? desc(comments.id) : asc(comments.id))
     .limit(limit);
 }
 
