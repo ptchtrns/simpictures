@@ -18,7 +18,6 @@ import {
   comments,
   createDb,
   highlightVotes,
-  loginAttempts,
   notifications,
   pictureLikes,
   pictures,
@@ -174,16 +173,6 @@ const sessionColumns = {
   publicUuid: false,
   lastActive: true,
 } satisfies ColumnPlan<typeof sessions>;
-
-const loginAttemptColumns = {
-  id: true,
-  createdAt: true,
-  ip: true,
-  location: true,
-  platform: true,
-  userId: false,
-  successful: true,
-} satisfies ColumnPlan<typeof loginAttempts>;
 
 const securityEventColumns = {
   id: true,
@@ -342,12 +331,6 @@ const datasets: DatasetSpec[] = [
     table: sessions,
     userColumn: sessions.userId,
     plan: sessionColumns,
-  },
-  {
-    name: 'loginAttempts',
-    table: loginAttempts,
-    userColumn: loginAttempts.userId,
-    plan: loginAttemptColumns,
   },
   {
     name: 'securityEvents',

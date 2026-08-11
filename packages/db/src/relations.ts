@@ -21,7 +21,6 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     comments: r.many.comments(),
     commentLikes: r.many.commentLikes(),
-    loginAttempts: r.many.loginAttempts(),
     blogPosts: r.many.blogPosts(),
     highlightVotes: r.many.highlightVotes(),
     uploadLogs: r.many.uploadLog(),
@@ -247,10 +246,6 @@ export const relations = defineRelations(schema, (r) => ({
   blogPosts: {
     blogPostCategoriesRelations: r.many.blogPostCategoriesRelations(),
     user: r.one.users({ from: r.blogPosts.userId, to: r.users.id }),
-  },
-
-  loginAttempts: {
-    user: r.one.users({ from: r.loginAttempts.userId, to: r.users.id }),
   },
 
   highlightVotes: {
