@@ -60,6 +60,7 @@ export const pictureSubcategoryEnum = pgEnum('picture_subcategory', [
   'airshow',
   'aerial_refueling',
   'multiplayer_event',
+  'traffic',
   'cockpit',
   'passenger_cabin',
   'cargo_hold',

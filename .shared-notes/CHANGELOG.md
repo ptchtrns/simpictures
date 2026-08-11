@@ -14,3 +14,4 @@
 - Improved: Highlight/Decline buttons hidden from non-admins, matching existing backend restriction
 - Improved: `WarningBlock` info variation is now blue-tinted instead of gray
 - New: Rejection reasons — "Bad composition" and "Bad centering" split into separate options, and a new "Bad cropping" reason added
+- New: "Traffic" subcategory added under Formation & Events (multiple aircraft in shot, not necessarily formation flying)
