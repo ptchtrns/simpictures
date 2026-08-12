@@ -20,10 +20,12 @@ const fetchAirports = async (q: string): Promise<SelectOption[]> => {
   )
     .then((r) => r.json())
     .then((res) => res.data);
-  return data.map((airport: { id: string; gpsCode: string; name: string }) => ({
-    value: airport.id,
-    label: `${airport.gpsCode} - ${airport.name}`,
-  }));
+  return data.map(
+    (airport: { id: string | number; gpsCode: string; name: string }) => ({
+      value: String(airport.id),
+      label: `${airport.gpsCode} - ${airport.name}`,
+    }),
+  );
 };
 
 const fetchAircraft = async (
@@ -37,8 +39,8 @@ const fetchAircraft = async (
     .then((r) => r.json())
     .then((res) => res.data);
   return data.map(
-    ({ id: value, name: label }: { id: string; name: string }) => ({
-      value,
+    ({ id, name: label }: { id: string | number; name: string }) => ({
+      value: String(id),
       label,
     }),
   );
@@ -51,8 +53,8 @@ const fetchAirlines = async (q: string): Promise<SelectOption[]> => {
     .then((r) => r.json())
     .then((res) => res.data);
   return data.map(
-    ({ id: value, name: label }: { id: string; name: string }) => ({
-      value,
+    ({ id, name: label }: { id: string | number; name: string }) => ({
+      value: String(id),
       label,
     }),
   );
@@ -69,8 +71,8 @@ const fetchAddons = async (
     .then((r) => r.json())
     .then((res) => res.data);
   return data.map(
-    ({ id: value, name: label }: { id: string; name: string }) => ({
-      value,
+    ({ id, name: label }: { id: string | number; name: string }) => ({
+      value: String(id),
       label,
     }),
   );
