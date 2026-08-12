@@ -1,3 +1,4 @@
+import type { PictureQueueStatus } from '@simpictures/shared';
 import { apiGet, apiPost } from '../api/client';
 
 export interface PictureDetails {
@@ -15,6 +16,7 @@ export interface PictureDetails {
   moderatorUsername: string | null;
   screeningMessage: string | null;
   isPublished: boolean;
+  queueStatus: PictureQueueStatus;
   discordMessageId: string | null;
   discordHighlightMessageId: string | null;
 }

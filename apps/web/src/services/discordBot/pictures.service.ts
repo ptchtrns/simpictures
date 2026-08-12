@@ -4,16 +4,49 @@ import {
   generatePfpUrl,
   generatePictureUrl,
   getPictureTitle,
+  type PictureQueueStatus,
 } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
 import {
   selectPictureForDiscordBot,
+  selectIsEscalated,
+  selectHasUnresolvedCustomFields,
+  selectPriorAcceptRejectScreenings,
   updatePictureDiscordQueueMessageId,
   updatePictureDiscordQueueThreadUrl,
   updatePictureDiscordHighlightThreadUrl,
   updatePictureDiscordHighlightMessageId,
 } from '@/db/queries/pictures';
+
+type PictureForDiscordBot = NonNullable<
+  Awaited<ReturnType<typeof selectPictureForDiscordBot>>
+>;
+
+/*
+ * Which screening step the picture is waiting on. Derived here rather than sent
+ * with the SQS message so the queue embed always reflects the current state,
+ * whichever service triggered the update.
+ */
+async function getQueueStatus(
+  row: PictureForDiscordBot,
+): Promise<PictureQueueStatus> {
+  if (row.status === 'accepted') return 'accepted';
+  if (row.status === 'rejected') return 'rejected';
+
+  // An admin has to resolve these before anyone can decide.
+  if (await selectHasUnresolvedCustomFields(row.id))
+    return 'awaiting_custom_field_screening';
+
+  if (await selectIsEscalated(row.id)) return 'awaiting_escalated_screening';
+
+  // A queued picture holds only non-final decisions, so any accept/reject row
+  // means one screener already had their say.
+  const priorDecisions = await selectPriorAcceptRejectScreenings(row.id);
+  if (priorDecisions.length > 0) return 'awaiting_second_opinion';
+
+  return 'awaiting_screening';
+}
 
 export async function getPictureDetailsForDiscordBot(id: number) {
   const [configError, config] = getConfig();
@@ -39,7 +72,7 @@ export async function getPictureDetailsForDiscordBot(id: number) {
     description: row.description,
     image: generatePictureUrl(row.storageVersion as 1 | 2, row.image, 'full'),
     accentColor: row.accentColor,
-    submittedAt: row.createdAt,
+    submittedAt: row.queuedAt ?? row.createdAt,
     previewUrl: `${config.NEXT_PUBLIC_BASE_URL}/picture/preview/${row.previewUuid}`,
     pictureUrl: `${config.NEXT_PUBLIC_BASE_URL}/picture/${row.id}`,
     authorUsername: row.username,
@@ -48,6 +81,7 @@ export async function getPictureDetailsForDiscordBot(id: number) {
     moderatorUsername: row.moderatorUsername,
     screeningMessage: row.screeningMessage,
     isPublished: row.status === 'accepted',
+    queueStatus: await getQueueStatus(row),
     discordMessageId: row.discordQueueMessageId,
     discordHighlightMessageId: row.discordHighlightMessageId,
   });

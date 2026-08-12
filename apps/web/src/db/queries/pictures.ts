@@ -11,10 +11,10 @@ import {
   gt,
   inArray,
   InferInsertModel,
-  isNotNull,
   isNull,
   lt,
   ne,
+  notInArray,
   or,
   sql,
   SQL,
@@ -504,6 +504,36 @@ export async function selectPictures(params: SelectPicturesParams): Promise<{
   };
 }
 
+// Oldest submission first. `created_at` only covers pre-`queued_at` rows.
+function queueOrder() {
+  return sql`COALESCE(${pictures.queuedAt}, ${pictures.createdAt}) ASC`;
+}
+
+// Aircraft, airline or addon the uploader typed instead of picking. Resolving
+// these needs research, so they are admin-only.
+function customFieldsCondition() {
+  return sql`(
+    ${pictures.aircraftString} IS NOT NULL
+    OR ${pictures.airlineString} IS NOT NULL
+    OR EXISTS (
+      SELECT 1 FROM ${addonsPicturesRelations}
+      WHERE ${addonsPicturesRelations.pictureId} = ${pictures.id}
+      AND ${addonsPicturesRelations.addonString} IS NOT NULL
+    )
+  )`;
+}
+
+export async function selectHasUnresolvedCustomFields(
+  pictureId: number,
+): Promise<boolean> {
+  const result = await db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(and(eq(pictures.id, pictureId), customFieldsCondition()))
+    .limit(1);
+  return result.length > 0;
+}
+
 export async function selectClaimedPictureForScreener(userId: number) {
   const result = await db
     .select({
@@ -532,18 +562,18 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
         eq(pictures.status, 'queued'),
         isNull(pictures.screeningResponsible),
         isDevelopment ? undefined : ne(pictures.userId, userId),
-        // Submissions with an uploader-typed (unresolved) aircraft/airline
-        // are admin-only — see selectAndClaimOldestCustomFieldPicture.
-        isNull(pictures.aircraftString),
-        isNull(pictures.airlineString),
+        // Admin-only, see selectAndClaimOldestCustomFieldPicture.
+        sql`NOT (${customFieldsCondition()})`,
         // Escalated submissions are admin-only — see
         // selectAndClaimOldestEscalatedPicture.
         sql`NOT (${escalatedCondition()})`,
+        // 'skip' and 'edit' are not opinions on the picture, so neither
+        // should cost it a screener.
         sql`NOT EXISTS (
           SELECT 1 FROM ${pictureScreenings}
           WHERE ${pictureScreenings.pictureId} = ${pictures.id}
           AND ${pictureScreenings.screenerId} = ${userId}
-          AND ${ne(pictureScreenings.action, 'skip')}
+          AND ${notInArray(pictureScreenings.action, ['skip', 'edit'])}
         )`,
       ),
     )
@@ -556,7 +586,7 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
         AND ${pictureScreenings.screenerId} = ${userId}
         AND ${eq(pictureScreenings.action, 'skip')}
       )`,
-      asc(pictures.createdAt),
+      queueOrder(),
       asc(pictures.id),
     )
     .limit(1)
@@ -584,10 +614,7 @@ export async function selectClaimedCustomFieldPictureForScreener(
       and(
         eq(pictures.status, 'queued'),
         eq(pictures.screeningResponsible, userId),
-        or(
-          isNotNull(pictures.aircraftString),
-          isNotNull(pictures.airlineString),
-        ),
+        customFieldsCondition(),
       ),
     )
     .limit(1);
@@ -602,13 +629,10 @@ export async function selectAndClaimOldestCustomFieldPicture(userId: number) {
       and(
         eq(pictures.status, 'queued'),
         isNull(pictures.screeningResponsible),
-        or(
-          isNotNull(pictures.aircraftString),
-          isNotNull(pictures.airlineString),
-        ),
+        customFieldsCondition(),
       ),
     )
-    .orderBy(asc(pictures.createdAt), asc(pictures.id))
+    .orderBy(queueOrder(), asc(pictures.id))
     .limit(1)
     .for('update', { skipLocked: true });
 
@@ -625,15 +649,7 @@ export async function selectCustomFieldQueueCount(): Promise<number> {
   const result = await db
     .select({ count: count() })
     .from(pictures)
-    .where(
-      and(
-        eq(pictures.status, 'queued'),
-        or(
-          isNotNull(pictures.aircraftString),
-          isNotNull(pictures.airlineString),
-        ),
-      ),
-    );
+    .where(and(eq(pictures.status, 'queued'), customFieldsCondition()));
 
   return result[0]?.count ?? 0;
 }
@@ -704,11 +720,13 @@ export async function selectAndClaimOldestEscalatedPicture(userId: number) {
         eq(pictures.status, 'queued'),
         escalatedCondition(),
         isNull(pictures.screeningResponsible),
+        // 'skip' and 'edit' are not opinions on the picture, so neither
+        // should block the escalated decision.
         sql`NOT EXISTS (
           SELECT 1 FROM ${pictureScreenings}
           WHERE ${pictureScreenings.pictureId} = ${pictures.id}
           AND ${pictureScreenings.screenerId} = ${userId}
-          AND ${ne(pictureScreenings.action, 'skip')}
+          AND ${notInArray(pictureScreenings.action, ['skip', 'edit'])}
         )`,
       ),
     )
@@ -721,7 +739,7 @@ export async function selectAndClaimOldestEscalatedPicture(userId: number) {
         AND ${pictureScreenings.screenerId} = ${userId}
         AND ${eq(pictureScreenings.action, 'skip')}
       )`,
-      asc(pictures.createdAt),
+      queueOrder(),
       asc(pictures.id),
     )
     .limit(1)
@@ -917,11 +935,15 @@ export async function selectAvailableForScreenerCount(
         eq(pictures.status, 'queued'),
         isNull(pictures.screeningResponsible),
         isDevelopment ? undefined : ne(pictures.userId, userId),
+        // Must match selectAndClaimOldestQueuedPicture, or the count
+        // promises work the pull refuses.
+        sql`NOT (${customFieldsCondition()})`,
+        sql`NOT (${escalatedCondition()})`,
         sql`NOT EXISTS (
           SELECT 1 FROM ${pictureScreenings}
           WHERE ${pictureScreenings.pictureId} = ${pictures.id}
           AND ${pictureScreenings.screenerId} = ${userId}
-          AND ${ne(pictureScreenings.action, 'skip')}
+          AND ${notInArray(pictureScreenings.action, ['skip', 'edit'])}
         )`,
       ),
     );
@@ -1078,6 +1100,8 @@ export async function updatePictureAccepted(
       status: 'accepted',
       screeningMessage: null,
       ...values,
+      // Keeps the legacy column in step with the subcategory it replaced.
+      locationPrefix: values.subcategory,
     })
     .where(eq(pictures.id, id));
 }
@@ -1110,7 +1134,8 @@ export type EditSubmissionValues = {
   description: string;
   callsign: string | null;
   flightNumber: string | null;
-  locationPrefix: string;
+  category: (typeof pictureCategoryEnum.enumValues)[number];
+  subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];
   locationString: string | null;
   locationAirportId: number | null;
   flightTime: number | null;
@@ -1127,7 +1152,14 @@ export async function updatePictureEditSubmission(
   id: number,
   values: EditSubmissionValues,
 ): Promise<void> {
-  await db.update(pictures).set(values).where(eq(pictures.id, id));
+  await db
+    .update(pictures)
+    .set({
+      ...values,
+      // Keeps the legacy column in step with the subcategory it replaced.
+      locationPrefix: values.subcategory,
+    })
+    .where(eq(pictures.id, id));
 }
 
 export type UpdatePictureMetadataValues = Partial<
@@ -1152,6 +1184,7 @@ export type UpdatePictureMetadataValues = Partial<
     | 'description'
     | 'license'
     | 'status'
+    | 'queuedAt'
   >
 >;
 
@@ -1177,7 +1210,7 @@ export async function updatePictureOnWatermarkIngest(
 ): Promise<void> {
   await db
     .update(pictures)
-    .set({ status: 'draft' })
+    .set({ status: 'draft', lastModified: sql`now()` })
     .where(eq(pictures.image, imageKey));
 }
 
@@ -1329,8 +1362,11 @@ export async function selectPictureForDiscordBot(id: number) {
       description: pictures.description,
       accentColor: pictures.accentColor,
       createdAt: pictures.createdAt,
+      queuedAt: pictures.queuedAt,
       previewUuid: pictures.previewUuid,
       status: pictures.status,
+      aircraftString: pictures.aircraftString,
+      airlineString: pictures.airlineString,
       discordQueueMessageId: pictures.discordQueueMessageId,
       discordHighlightMessageId: pictures.discordHighlightMessageId,
       storageVersion: pictures.storageVersion,

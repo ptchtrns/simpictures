@@ -19,6 +19,7 @@ import {
   insertPictureScreening,
   selectPriorAcceptRejectScreenings,
   selectIsEscalated,
+  selectHasUnresolvedCustomFields,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -51,8 +52,7 @@ export default async function rejectSubmission(
   // Escalated pictures already went through a disagreement, and custom-field
   // pictures don't need a second opinion to reject — a bad picture is bad
   // regardless of whether its aircraft/airline text is resolved.
-  const isCustomFieldQueue =
-    !!pictureObject.aircraftString || !!pictureObject.airlineString;
+  const isCustomFieldQueue = await selectHasUnresolvedCustomFields(picture);
   if (!isEscalated && !isCustomFieldQueue) {
     const lastDecision = priorDecisions[priorDecisions.length - 1];
 
@@ -66,6 +66,7 @@ export default async function rejectSubmission(
         false,
       );
       await updatePictureSkipped(picture);
+      await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
       await auditLogger({
         action: 'picture.reject_pending_second_opinion',
         targetType: 'picture',
@@ -91,6 +92,7 @@ export default async function rejectSubmission(
         false,
       );
       await updatePictureSkipped(picture);
+      await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
       await auditLogger({
         action: 'picture.escalate',
         targetType: 'picture',
@@ -125,11 +127,7 @@ export default async function rejectSubmission(
 
   await updatePictureRejected(picture, reasonLabels.join('\n'), user.id);
 
-  await sendDiscordMessage({
-    type: 'queue_update',
-    pictureId: picture,
-    status: 'rejected',
-  });
+  await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
 
   await auditLogger({
     action: 'picture.reject',

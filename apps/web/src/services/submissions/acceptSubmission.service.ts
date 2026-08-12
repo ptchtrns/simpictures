@@ -17,6 +17,9 @@ import {
   insertPictureScreening,
   selectPriorAcceptRejectScreenings,
   selectIsEscalated,
+  deleteAddonPictureRelations,
+  insertAddonPictureId,
+  selectHasUnresolvedCustomFields,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -42,6 +45,7 @@ export default async function acceptSubmission(
     locationAirport,
     customLocation,
     description,
+    addons,
     screenerNotes,
   } = payload;
 
@@ -57,9 +61,9 @@ export default async function acceptSubmission(
   const isEscalated = await selectIsEscalated(picture);
   if (isEscalated && !sessionUserIsAdmin(user))
     return err({ reason: 'EscalatedAdminOnly' as const });
-  // Uploader-typed aircraft/airline must be resolved (Save) via the
+  // Uploader-typed aircraft/airline/addons must be resolved (Save) via the
   // custom-fields queue before a decision can be taken.
-  if (pictureObject.aircraftString || pictureObject.airlineString)
+  if (await selectHasUnresolvedCustomFields(picture))
     return err({ reason: 'CustomFieldsUnresolved' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
@@ -80,6 +84,7 @@ export default async function acceptSubmission(
         false,
       );
       await updatePictureSkipped(picture);
+      await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
       await auditLogger({
         action: 'picture.accept_pending_second_opinion',
         targetType: 'picture',
@@ -104,6 +109,7 @@ export default async function acceptSubmission(
         false,
       );
       await updatePictureSkipped(picture);
+      await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
       await auditLogger({
         action: 'picture.escalate',
         targetType: 'picture',
@@ -153,11 +159,13 @@ export default async function acceptSubmission(
     flightDistance: distance,
   });
 
-  await sendDiscordMessage({
-    type: 'queue_update',
-    pictureId: picture,
-    status: 'accepted',
-  });
+  // Addons are a separate relation, so the update above does not cover them.
+  await deleteAddonPictureRelations(picture);
+  for (const addon of addons) {
+    await insertAddonPictureId(picture, addon);
+  }
+
+  await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
   await sendDiscordMessage({ type: 'feed', pictureId: picture });
 
   await auditLogger({

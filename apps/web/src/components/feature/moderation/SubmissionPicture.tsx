@@ -352,11 +352,10 @@ const SubmissionPictureCard = ({
   const suggestedAirline =
     !data.airlineId && data.airlineName ? data.airlineName : null;
   const suggestedAddons = data.addons.filter((addon) => !addon.id);
-  // Unresolved aircraft/airline is admin-only — see pullSubmission.service.ts's
-  // pullCustomFieldSubmission. Reject is still allowed (a bad picture doesn't
-  // need its fields resolved first); accept/escalate/skip require resolving
-  // via Save.
-  const hasCustomFields = !!suggestedAircraft || !!suggestedAirline;
+  // Admin-only, see pullCustomFieldSubmission. Reject stays available; a bad
+  // picture needs no resolved fields. Accept/escalate/skip need Save first.
+  const hasCustomFields =
+    !!suggestedAircraft || !!suggestedAirline || suggestedAddons.length > 0;
 
   const selectedAirlineId = useWatch({
     control,
@@ -1081,6 +1080,9 @@ const SubmissionPictureCard = ({
                   <Select
                     label="Action"
                     id="action"
+                    required
+                    defaultValue=""
+                    message={errors?.action?.message}
                     {...register('action', {
                       required: 'Action is required',
                       onChange: (e) => {
@@ -1102,7 +1104,7 @@ const SubmissionPictureCard = ({
                       },
                     })}
                   >
-                    <option value="" disabled hidden selected>
+                    <option value="" disabled hidden>
                       Select action
                     </option>
                     {hasCustomFields && <option value="edit">Save</option>}

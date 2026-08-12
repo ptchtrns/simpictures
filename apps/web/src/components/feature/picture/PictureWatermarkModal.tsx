@@ -5,6 +5,7 @@ import { Button } from '@/components/common/Button';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import Modal from '@/components/common/Modal';
 import Slider from '@/components/common/Slider';
+import WarningBlock from '@/components/common/WarningBlock';
 import {
   generatePictureUrl,
   WatermarkConfig,
@@ -66,7 +67,7 @@ const PictureWatermarkModal = ({
     reset,
     formState: { isSubmitting },
   } = useForm<FormValues>({
-    defaultValues: { variant: 'white', opacity: 50 },
+    defaultValues: { variant: 'white', opacity: 25 },
   });
 
   const variant = useWatch({ control, name: 'variant' });
@@ -191,7 +192,7 @@ const PictureWatermarkModal = ({
     >
       <h2 className="text-lg font-bold mb-4">Place Watermark</h2>
 
-      <form onSubmit={handleFormSubmit} className="relative">
+      <form onSubmit={handleFormSubmit} className="relative mb-4">
         {isSubmitting && (
           <div className="rounded-xl absolute left-0 top-0 right-0 bottom-0 bg-sp-gray-200/75 dark:bg-sp-gray-600/75 z-10 flex flex-col gap-4 items-center justify-center">
             <LoadingAnimationCircle />
@@ -200,7 +201,7 @@ const PictureWatermarkModal = ({
         )}
         {/* Canvas */}
         <div
-          className="relative w-full"
+          className="relative w-full mb-4"
           style={{ aspectRatio: data.aspectRatio ?? undefined }}
         >
           <div className="absolute inset-0 rounded-[11px] overflow-hidden">
@@ -275,6 +276,23 @@ const PictureWatermarkModal = ({
             )}
           </div>
         </div>
+
+        <WarningBlock>
+          <ul className="list-disc pl-4 flex flex-col gap-1">
+            <li>
+              Drag the watermark to move it, use the corners to resize it.
+            </li>
+            <li>
+              Keep it clear of the aircraft and other key details. A watermark
+              that obstructs or distracts from the subject is a rejection
+              reason.
+            </li>
+            <li>
+              Applying is permanent: the watermark is burned into the image and
+              cannot be moved or removed afterwards.
+            </li>
+          </ul>
+        </WarningBlock>
 
         {/* Controls */}
         <div className="flex flex-col md:flex-row md:justify-between gap-4 mt-6">

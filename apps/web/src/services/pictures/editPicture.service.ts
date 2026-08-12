@@ -92,6 +92,9 @@ export async function submitPictureToQueue(
   await updatePictureMetadata(id, {
     ...(await toMetadataValues(payload)),
     status: 'queued',
+    // Queue order is by submission time, not draft upload time — see
+    // pictures.queuedAt.
+    queuedAt: new Date().toISOString(),
   });
   await syncAddons(id, payload.addons);
 

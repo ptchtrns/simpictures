@@ -380,7 +380,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
       />
       <div className="p-6 flex flex-col gap-6">
         <h2>Enter metadata</h2>
-        {!hasWatermark && (
+        {!hasWatermark && data.status === 'draft' && (
           <Button
             className="self-start"
             icon={faStamp}
@@ -978,7 +978,14 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                 text={submitMutation.isPending ? 'Submitting...' : 'Submit'}
                 variant="green"
                 onClick={handleSubmitToQueue}
-                disabled={saveMutation.isPending || submitMutation.isPending}
+                // Watermark ingest puts the picture back to 'draft' when it
+                // finishes, so submitting mid-processing would pull it straight
+                // back out of the queue.
+                disabled={
+                  saveMutation.isPending ||
+                  submitMutation.isPending ||
+                  data.status === 'processing'
+                }
               />
               <Button
                 icon={faTrashCan}
@@ -992,6 +999,15 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                 }
               />
             </div>
+            {data.status === 'processing' && (
+              <p
+                aria-live="polite"
+                className="text-sp-gray-500 dark:text-sp-gray-400"
+              >
+                The picture is being processed. You can submit it once
+                processing is done.
+              </p>
+            )}
             {saveMutation.isSuccess && (
               <FormMessage type="success">Draft saved.</FormMessage>
             )}

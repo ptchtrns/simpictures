@@ -1,6 +1,7 @@
 import 'server-only';
 
 import auditLogger from '@/services/auditLogger.service';
+import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
@@ -11,6 +12,7 @@ import {
   updatePictureSkipped,
   insertPictureScreening,
   selectIsEscalated,
+  selectHasUnresolvedCustomFields,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -34,9 +36,9 @@ export default async function escalateSubmission(
   // would be a no-op anyway.
   if ((await selectIsEscalated(picture)) && !sessionUserIsAdmin(user))
     return err({ reason: 'EscalatedAdminOnly' as const });
-  // Uploader-typed aircraft/airline must be resolved (Save) via the
+  // Uploader-typed aircraft/airline/addons must be resolved (Save) via the
   // custom-fields queue before a decision can be taken.
-  if (pictureObject.aircraftString || pictureObject.airlineString)
+  if (await selectHasUnresolvedCustomFields(picture))
     return err({ reason: 'CustomFieldsUnresolved' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
@@ -51,6 +53,8 @@ export default async function escalateSubmission(
   );
 
   await updatePictureSkipped(picture);
+
+  await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
 
   await auditLogger({
     action: 'picture.escalate',

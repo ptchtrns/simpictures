@@ -22,6 +22,11 @@ export async function applyWatermark(
   if (!picture) return err({ reason: 'PictureNotFound' as const });
   if (picture.userId !== user.id) return err({ reason: 'Forbidden' as const });
   if (picture.watermark!) return err({ reason: 'AlreadyWatermarked' as const });
+  // Watermarking moves the picture through 'processing' and the ingest leaves
+  // it as a draft, so allowing it on anything else would silently pull a
+  // queued picture out of screening, or unpublish an accepted one.
+  if (picture.status !== 'draft')
+    return err({ reason: 'NotEditable' as const });
 
   await updatePictureWatermark(id, { x, y, scale, opacity, variant });
 

@@ -57,6 +57,13 @@ export async function POST(
             } satisfies ApiResponse,
             { status: 409 },
           );
+        case 'NotEditable':
+          return NextResponse.json(
+            {
+              message: 'Only a draft can be watermarked.',
+            } satisfies ApiResponse,
+            { status: 409 },
+          );
         case 'Config':
           return NextResponse.json(
             { message: 'Service misconfigured.' } satisfies ApiResponse,

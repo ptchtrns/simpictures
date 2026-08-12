@@ -13,12 +13,65 @@ import {
   updateDiscordQueueThreadUrl,
   updateDiscordHighlightThreadUrl,
   updateDiscordHighlightMessageId,
+  type PictureDetails,
 } from './picture.service';
 import { hexToColor } from '../helpers/color.helper';
 
 const COLOR_PENDING = 0x1da4de;
 const COLOR_ACCEPTED = 0x3eb833;
 const COLOR_REJECTED = 0xde1d1d;
+
+/*
+ * How the queue embed presents each screening step. The status comes from the
+ * web app, so an embed edited at any point shows where the picture actually
+ * stands rather than what the triggering event happened to know.
+ */
+function queueEmbedPresentation(picture: PictureDetails): {
+  color: number;
+  footerText: string;
+  embedUrl: string;
+} {
+  const moderatorName = picture.moderatorUsername ?? 'Unknown';
+
+  switch (picture.queueStatus) {
+    case 'accepted':
+      return {
+        color: COLOR_ACCEPTED,
+        footerText: `✅ Accepted by ${moderatorName}`,
+        embedUrl: picture.pictureUrl,
+      };
+    case 'rejected':
+      return {
+        color: COLOR_REJECTED,
+        footerText: `❌ Rejected by ${moderatorName}`,
+        embedUrl: picture.previewUrl,
+      };
+    case 'awaiting_custom_field_screening':
+      return {
+        color: COLOR_PENDING,
+        footerText: '🖊️ Awaiting custom-field screening',
+        embedUrl: picture.previewUrl,
+      };
+    case 'awaiting_second_opinion':
+      return {
+        color: COLOR_PENDING,
+        footerText: '👀 Awaiting second opinion',
+        embedUrl: picture.previewUrl,
+      };
+    case 'awaiting_escalated_screening':
+      return {
+        color: COLOR_PENDING,
+        footerText: '⚠️ Awaiting escalated screening',
+        embedUrl: picture.previewUrl,
+      };
+    default:
+      return {
+        color: COLOR_PENDING,
+        footerText: '⏳ Awaiting screening',
+        embedUrl: picture.previewUrl,
+      };
+  }
+}
 
 const client = new SQSClient({
   region: process.env.AWS_REGION,
@@ -52,14 +105,15 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
     case 'queue_create': {
       const picture = await getPictureDetails(body.pictureId);
       if (!picture) return;
+      const { color, footerText, embedUrl } = queueEmbedPresentation(picture);
       const embed = new EmbedBuilder()
         .setTitle(picture.title || null)
         .setDescription(picture.description || null)
-        .setColor(COLOR_PENDING)
+        .setColor(color)
         .setImage(picture.image)
-        .setURL(picture.previewUrl)
+        .setURL(embedUrl)
         .setTimestamp(picture.submittedAt)
-        .setFooter({ text: '⏳ Pending' });
+        .setFooter({ text: footerText });
       const messageId = await discordBot.sendEmbed(
         config.discord.channels.queue,
         embed,
@@ -84,35 +138,12 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
     case 'queue_update': {
       const picture = await getPictureDetails(body.pictureId);
       if (!picture || !picture.discordMessageId) return;
-      const moderatorName = picture.moderatorUsername ?? 'Unknown';
-      let color: number;
-      let footerText: string;
-      let imageUrl: string;
-      let embedUrl: string;
-      switch (body.status) {
-        case 'accepted':
-          color = COLOR_ACCEPTED;
-          footerText = `✅ Accepted by ${moderatorName}`;
-          imageUrl = picture.image;
-          embedUrl = picture.pictureUrl;
-          break;
-        case 'rejected':
-          color = COLOR_REJECTED;
-          footerText = `❌ Rejected by ${moderatorName}`;
-          imageUrl = picture.image;
-          embedUrl = picture.previewUrl;
-          break;
-        default:
-          color = COLOR_PENDING;
-          footerText = '⏳ Pending';
-          imageUrl = picture.image;
-          embedUrl = picture.previewUrl;
-      }
+      const { color, footerText, embedUrl } = queueEmbedPresentation(picture);
       const embed = new EmbedBuilder()
         .setTitle(picture.title || null)
         .setDescription(picture.description || null)
         .setColor(color)
-        .setImage(imageUrl)
+        .setImage(picture.image)
         .setURL(embedUrl)
         .setTimestamp(picture.submittedAt)
         .setFooter({ text: footerText });

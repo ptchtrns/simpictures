@@ -1,6 +1,7 @@
 import 'server-only';
 
 import auditLogger from '@/services/auditLogger.service';
+import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
@@ -13,6 +14,7 @@ import {
   insertAddonPictureId,
   insertPictureScreening,
   selectIsEscalated,
+  selectHasUnresolvedCustomFields,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -33,6 +35,7 @@ export default async function editSubmission(
     flightNumber,
     callsign,
     blockTime,
+    category,
     subcategory,
     locationAirport,
     customLocation,
@@ -43,9 +46,9 @@ export default async function editSubmission(
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
-  // Save only exists to resolve uploader-typed aircraft/airline text — normal
-  // and escalated screening go through accept/reject/escalate/skip instead.
-  if (!pictureObject.aircraftString && !pictureObject.airlineString)
+  // Save only exists to resolve uploader-typed aircraft/airline/addon text —
+  // normal and escalated screening go through accept/reject/escalate/skip.
+  if (!(await selectHasUnresolvedCustomFields(picture)))
     return err({ reason: 'NotCustomFieldQueue' as const });
   // A screener can reach an escalated picture by id without going through the
   // admin-only pull, so the route guard alone is not enough.
@@ -68,7 +71,8 @@ export default async function editSubmission(
     description: description ?? '',
     callsign: callsign ?? null,
     flightNumber: flightNumber ?? null,
-    locationPrefix: subcategory,
+    category: category,
+    subcategory: subcategory,
     locationString: customLocation ?? null,
     locationAirportId: locationAirport ?? null,
     flightTime: blockTime ? parseInt(blockTime as string, 10) : null,
@@ -85,6 +89,10 @@ export default async function editSubmission(
   for (const addon of addons) {
     await insertAddonPictureId(picture, addon);
   }
+
+  // Resolving the custom fields moves the picture out of the custom-field
+  // queue, so the queue embed needs to catch up.
+  await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
 
   await auditLogger({
     action: 'picture.edit',

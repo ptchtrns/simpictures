@@ -486,6 +486,13 @@ export const pictures = pgTable.withRLS(
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),
+    /*
+     * When the picture entered the screening queue. Distinct from `created_at`,
+     * which is when the draft was uploaded — a draft can sit around for months
+     * before being submitted, and ordering the queue by `created_at` would give
+     * it priority over pictures submitted long before it.
+     */
+    queuedAt: timestamp('queued_at', { withTimezone: true, mode: 'string' }),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     userId: bigint('user_id', { mode: 'number' }).notNull(),
     aspectRatio: text('aspect_ratio'),

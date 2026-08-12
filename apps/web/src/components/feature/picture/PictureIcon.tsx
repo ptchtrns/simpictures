@@ -40,14 +40,14 @@ const PictureIcon = ({ data }: { data: PictureEntryData }) => {
         />
       </div>
       <div className="flex items-center gap-2 px-3 p-1">
-        <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 grow">
+        <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 grow min-w-0 line-clamp-1 break-all">
           by {data.userUsername}
         </span>
         {data.highlightStatus === 'highlighted' && (
           <FontAwesomeIcon
             aria-hidden="true"
             icon={faMedal}
-            className="text-sp-gold"
+            className="text-sp-gold shrink-0"
           />
         )}
       </div>

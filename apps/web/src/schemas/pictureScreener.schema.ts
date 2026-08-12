@@ -36,7 +36,6 @@ export const acceptSchema = pictureUploadBaseSchema
     license: true,
     crop: true,
     imageMimeType: true,
-    addons: true,
     aircraftCustom: true,
     airlineCustom: true,
   })

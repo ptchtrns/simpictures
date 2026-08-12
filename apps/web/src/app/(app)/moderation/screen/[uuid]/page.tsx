@@ -31,11 +31,12 @@ const Page = async ({ params }: { params: Promise<{ uuid: string }> }) => {
   // every action of which would be refused.
   if (isPictureEscalated(data.screenings) && !sessionUserIsAdmin(user))
     redirect('/moderation/screen');
-  // Uploader-typed (unresolved) aircraft/airline is admin-only — see
-  // pullSubmission.service.ts's pullCustomFieldSubmission.
+  // Unresolved uploader-typed values are admin-only, see
+  // pullCustomFieldSubmission.
   const hasCustomFields =
     (!data.aircraftId && !!data.aircraftName) ||
-    (!data.airlineId && !!data.airlineName);
+    (!data.airlineId && !!data.airlineName) ||
+    data.addons.some((addon) => !addon.id);
   if (hasCustomFields && !sessionUserIsAdmin(user))
     redirect('/moderation/screen');
 
