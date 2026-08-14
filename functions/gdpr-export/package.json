@@ -14,13 +14,13 @@
     "@simpictures/shared": "workspace:*",
     "archiver": "^8.0.0",
     "drizzle-orm": "1.0.0-rc.4",
-    "pg": "^8.22.0"
+    "pg": "^8.23.0"
   },
   "devDependencies": {
     "@types/archiver": "^8.0.0",
     "@types/aws-lambda": "^8.10.162",
     "@types/node": "^26.1.2",
-    "@types/pg": "^8.20.4",
+    "@types/pg": "^8.21.0",
     "esbuild": "^0.28.1",
     "tsx": "^4.23.9",
     "typescript": "^5.9.3"
