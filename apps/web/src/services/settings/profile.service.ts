@@ -2,14 +2,17 @@ import 'server-only';
 
 import auditLogger from '@/services/auditLogger.service';
 import { requestPresignedUrl } from '@/services/presignedUrl.service';
-import { s3Delete } from '@/services/s3.service';
+import { deleteProfileImageObjects } from '@/services/settings/profileImageObjects';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
+import { isHexColor } from '@/lib/utils/isHexColor';
 import type { UpdateProfilePayload } from '@/schemas/settings.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   updateUserPfpCleared,
   updateUserBanner,
+  updateUserImagePending,
+  updateUserImagePendingCleared,
   updateUserProfile,
 } from '@/db/queries/users';
 
@@ -29,10 +32,25 @@ export async function updateProfile(
     bannerCrop,
     bannerColor,
     bannerMimeType,
+    cancelPfpUpload,
+    cancelBannerUpload,
     quickBio,
     bio,
     homeAirport,
   } = payload;
+
+  /*
+   * Dropping the pending key is enough to cancel: the upload it belongs to is
+   * rejected as superseded whenever it turns up, and the live image was never
+   * touched in the first place. Skipped when the same request also starts a new
+   * upload of that type, which supersedes it anyway.
+   */
+  if (cancelPfpUpload && !pfpCrop) {
+    await updateUserImagePendingCleared(user.id, 'avatar', 'ready');
+  }
+  if (cancelBannerUpload && !bannerCrop) {
+    await updateUserImagePendingCleared(user.id, 'banner', 'ready');
+  }
 
   let pfpPresignData:
     | { uuid: string; presignedUrl: string; fields: Record<string, string> }
@@ -62,10 +80,9 @@ export async function updateProfile(
 
     pfpPresignData = presign;
 
-    await s3Delete('simpictures-processed', `avatars/v2/${user.pfp}.jpg`);
-    await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/full.jpg`);
-    await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/small.webp`);
-    await updateUserPfpCleared(user.id);
+    // The current avatar stays live and stays in S3. The ingest swaps it for
+    // this key and deletes the old objects only once the new ones exist.
+    await updateUserImagePending(user.id, 'avatar', presign.uuid);
 
     await auditLogger({
       action: 'user.pfp_update',
@@ -77,9 +94,13 @@ export async function updateProfile(
   }
 
   if (removePfp) {
-    await s3Delete('simpictures-processed', `avatars/v2/${user.pfp}.jpg`);
-    await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/full.jpg`);
-    await s3Delete('simpictures-cdn', `avatars/v2/${user.pfp}/small.webp`);
+    if (user.pfp) {
+      await deleteProfileImageObjects(
+        'avatar',
+        user.pfp,
+        user.pfpStorageVersion,
+      );
+    }
     await updateUserPfpCleared(user.id);
   }
 
@@ -104,10 +125,9 @@ export async function updateProfile(
 
     bannerPresignData = presignData;
 
-    await s3Delete('simpictures-processed', `banners/v2/${user.banner}.jpg`);
-    await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/full.jpg`);
-    await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);
-    await updateUserBanner(user.id, bannerColor ?? user.banner);
+    // As with the avatar, the banner in use is left untouched until the
+    // processed replacement is actually there.
+    await updateUserImagePending(user.id, 'banner', presignData.uuid);
 
     await auditLogger({
       action: 'user.banner_update',
@@ -117,9 +137,13 @@ export async function updateProfile(
       metadata: { username: user.username },
     });
   } else if (bannerMode === 'color' && bannerColor !== user.banner) {
-    await s3Delete('simpictures-processed', `banners/v2/${user.banner}.jpg`);
-    await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/full.jpg`);
-    await s3Delete('simpictures-cdn', `banners/v2/${user.banner}/small.webp`);
+    if (!isHexColor(user.banner)) {
+      await deleteProfileImageObjects(
+        'banner',
+        user.banner,
+        user.bannerStorageVersion,
+      );
+    }
     await updateUserBanner(user.id, bannerColor ?? user.banner);
   }
 

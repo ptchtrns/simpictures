@@ -14,7 +14,15 @@ import {
 import { USER_ROLE, type UserRole } from '@simpictures/shared';
 
 import { db } from '../index';
-import { airports, pictures, userRoles, users } from '../schema';
+import {
+  airports,
+  pictures,
+  userImageStatusEnum,
+  userRoles,
+  users,
+} from '../schema';
+
+export type UserImageStatus = (typeof userImageStatusEnum.enumValues)[number];
 
 /*
  * Roles of the user row being selected, as a plain array. Kept as one
@@ -160,7 +168,12 @@ export async function updateUserPasswordResetKey(
 export async function updateUserPfpCleared(id: number): Promise<void> {
   await db
     .update(users)
-    .set({ pfp: null, pfpPreviewHash: null })
+    .set({
+      pfp: null,
+      pfpPreviewHash: null,
+      pfpStatus: 'ready',
+      pfpPending: null,
+    })
     .where(eq(users.id, id));
 }
 
@@ -170,8 +183,67 @@ export async function updateUserBanner(
 ): Promise<void> {
   await db
     .update(users)
-    .set({ banner, bannerPreviewHash: null })
+    .set({
+      banner,
+      bannerPreviewHash: null,
+      bannerStatus: 'ready',
+      bannerPending: null,
+    })
     .where(eq(users.id, id));
+}
+
+/*
+ * Records the key an upload is expected to land under. The live image is left
+ * alone: it stays served until the lambda reports this exact key back.
+ */
+export async function updateUserImagePending(
+  id: number,
+  imageType: 'avatar' | 'banner',
+  key: string,
+): Promise<void> {
+  await db
+    .update(users)
+    .set(
+      imageType === 'avatar'
+        ? { pfpPending: key, pfpStatus: 'processing' }
+        : { bannerPending: key, bannerStatus: 'processing' },
+    )
+    .where(eq(users.id, id));
+}
+
+/*
+ * Ends a processing run without touching the live image, so an upload that
+ * failed, was screened out or was cancelled leaves the profile as it was.
+ */
+export async function updateUserImagePendingCleared(
+  id: number,
+  imageType: 'avatar' | 'banner',
+  status: Extract<UserImageStatus, 'ready' | 'failed' | 'rejected'>,
+): Promise<void> {
+  await db
+    .update(users)
+    .set(
+      imageType === 'avatar'
+        ? { pfpStatus: status, pfpPending: null }
+        : { bannerStatus: status, bannerPending: null },
+    )
+    .where(eq(users.id, id));
+}
+
+export async function selectUserImageState(id: number) {
+  const result = await db
+    .select({
+      pfp: users.pfp,
+      pfpPending: users.pfpPending,
+      pfpStorageVersion: users.pfpStorageVersion,
+      banner: users.banner,
+      bannerPending: users.bannerPending,
+      bannerStorageVersion: users.bannerStorageVersion,
+    })
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+  return result[0] ?? null;
 }
 
 export async function updateUserProfile(
@@ -208,7 +280,13 @@ export async function updateUserPfpIngested(
 ): Promise<void> {
   await db
     .update(users)
-    .set({ pfp: key, pfpPreviewHash: hash, pfpStorageVersion: version })
+    .set({
+      pfp: key,
+      pfpPreviewHash: hash,
+      pfpStorageVersion: version,
+      pfpStatus: 'ready',
+      pfpPending: null,
+    })
     .where(eq(users.id, id));
 }
 
@@ -224,6 +302,8 @@ export async function updateUserBannerIngested(
       banner: key,
       bannerPreviewHash: hash,
       bannerStorageVersion: version,
+      bannerStatus: 'ready',
+      bannerPending: null,
     })
     .where(eq(users.id, id));
 }
@@ -244,6 +324,7 @@ function selectMemberRows({
       banner: users.banner,
       bannerPreviewHash: users.bannerPreviewHash,
       bannerStorageVersion: sql<1 | 2>`${users.bannerStorageVersion}`,
+      bannerStatus: users.bannerStatus,
       quickBio: users.quickBio,
       bio: users.bio,
       homeAirportId: users.homeAirportId,
@@ -252,6 +333,7 @@ function selectMemberRows({
       pfp: users.pfp,
       pfpPreviewHash: users.pfpPreviewHash,
       pfpStorageVersion: sql<1 | 2>`${users.pfpStorageVersion}`,
+      pfpStatus: users.pfpStatus,
     })
     .from(users)
     .leftJoin(airports, eq(users.homeAirportId, airports.id))

@@ -1,3 +1,7 @@
+// Fallback banner when a user has no banner image. Mirrors the users.banner
+// column default.
+export const DEFAULT_BANNER_COLOR = '#1da4de';
+
 const sizeFile = (size: 'full' | 'small') =>
   size === 'full' ? 'full.jpg' : 'small.webp';
 

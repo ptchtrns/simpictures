@@ -57,6 +57,10 @@ export const updateProfileSchema = z
         message: 'Only JPG and PNG files are allowed',
       })
       .nullish(),
+    // Discards an upload that is still being processed and puts the image that
+    // is live back in charge.
+    cancelPfpUpload: z.boolean().nullish(),
+    cancelBannerUpload: z.boolean().nullish(),
   })
   .superRefine((data, ctx) => {
     if (!!data.bannerCrop !== !!data.bannerMimeType) {

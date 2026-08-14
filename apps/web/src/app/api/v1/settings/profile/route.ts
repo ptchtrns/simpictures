@@ -30,6 +30,8 @@ export async function POST(request: NextRequest) {
       bannerCrop,
       bannerColor,
       bannerMimeType,
+      cancelPfpUpload,
+      cancelBannerUpload,
       quickBio,
       bio,
       homeAirportId,
@@ -43,6 +45,8 @@ export async function POST(request: NextRequest) {
       pfpMimeType,
       bannerCrop,
       bannerMimeType,
+      cancelPfpUpload,
+      cancelBannerUpload,
     });
 
     if (!validation.success) {

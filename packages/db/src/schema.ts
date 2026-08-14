@@ -37,6 +37,15 @@ export const highlightStatusEnum = pgEnum('highlight_status', [
   'declined',
 ]);
 
+// Tracks the image-process lambda run for a user's avatar/banner. 'ready' also
+// covers "no image", so a user who never uploaded one is not stuck 'processing'.
+export const userImageStatusEnum = pgEnum('user_image_status', [
+  'ready',
+  'processing',
+  'failed',
+  'rejected',
+]);
+
 export const pictureStatusEnum = pgEnum('picture_status', [
   'processing',
   'draft',
@@ -458,6 +467,15 @@ export const users = pgTable.withRLS(
     bannerStorageVersion: smallint('banner_storage_version')
       .default(sql`'1'`)
       .notNull(),
+    pfpStatus: userImageStatusEnum('pfp_status').default('ready').notNull(),
+    bannerStatus: userImageStatusEnum('banner_status')
+      .default('ready')
+      .notNull(),
+    // Key an upload in flight will land under. The live image in pfp/banner is
+    // kept until the lambda reports this key back, so a run that fails or is
+    // superseded leaves the profile as it was.
+    pfpPending: varchar('pfp_pending'),
+    bannerPending: varchar('banner_pending'),
   },
   (table) => [
     foreignKey({

@@ -21,8 +21,10 @@ export async function getUserData({
       user.username = 'banned';
       user.pfp = null;
       user.pfpPreviewHash = null;
+      user.pfpStatus = 'ready';
       user.banner = '#000000';
       user.bannerPreviewHash = null;
+      user.bannerStatus = 'ready';
     }
     return user;
   } catch (error) {
