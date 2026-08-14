@@ -37,7 +37,7 @@
     "canvas": "^3.2.3",
     "clsx": "^2.1.1",
     "dompurify": "^3.4.13",
-    "drizzle-orm": "1.0.0-rc.4",
+    "drizzle-orm": "1.0.0-rc.5-ab785fc",
     "ejs": "^6.0.1",
     "emoji-picker-react": "^4.19.1",
     "i18n-iso-countries": "^7.14.0",
