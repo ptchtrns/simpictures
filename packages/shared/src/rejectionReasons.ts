@@ -33,6 +33,13 @@ export const rejectionReasonGroups = [
         active: true,
       },
       {
+        id: 'inaccurate-livery',
+        label: 'Inaccurate livery',
+        description:
+          'The livery on the aircraft does not match the airline, registration or era stated in the metadata, or is a fictional livery presented as a real one.',
+        active: true,
+      },
+      {
         id: 'intentionally-bad',
         label: 'Intentionally bad',
         description:
