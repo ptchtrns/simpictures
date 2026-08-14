@@ -31,6 +31,7 @@ export const AUDIT_ACTIONS = [
   'user.image_processed',
   'user.image_processing_failed',
   'user.image_nsfw_detected',
+  'user.image_ingest_superseded',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -58,6 +59,8 @@ export type AuditMetadata = {
   imageType?: string;
   /** S3 key of the image being processed. */
   imageKey?: string;
+  /** Key the profile was waiting for when a stale ingest arrived. */
+  pendingKey?: string;
   vote?: 'for' | 'against';
   decision?: 'highlighted' | 'declined';
   /** Username of the target user, for user-scoped actions. */
@@ -93,4 +96,5 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   'user.image_processed': 'Profile image updated',
   'user.image_processing_failed': 'Profile image processing failed',
   'user.image_nsfw_detected': 'NSFW detected on profile image',
+  'user.image_ingest_superseded': 'Profile image replaced before processing',
 };

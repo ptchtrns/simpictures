@@ -1,6 +1,7 @@
 ﻿'use client';
 
-import { useState, ChangeEvent, useRef, useMemo } from 'react';
+import { useState, ChangeEvent, useRef, useMemo, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import Cropper, { Area } from 'react-easy-crop';
 import Image from 'next/image';
@@ -26,9 +27,15 @@ import { Button } from '@/components/common/Button';
 import type { MemberRow } from '@/db/queries/users';
 import Modal from '@/components/common/Modal';
 import BlockElement from '@/components/common/BlockElement';
-import { generateBannerUrl, generatePfpUrl } from '@simpictures/shared';
+import {
+  DEFAULT_BANNER_COLOR,
+  generateBannerUrl,
+  generatePfpUrl,
+} from '@simpictures/shared';
 import { RoundedButton } from '@/components/common/RoundedButton';
+import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import useClickOutside from '@/lib/hooks/useClickOutside';
+import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 import FormMessage from '@/components/common/FormMessage';
 import { ApiResponse } from '@/types/response';
 import { isHexColor } from '@/lib/utils/isHexColor';
@@ -69,11 +76,11 @@ type UpdateProfilePayload = Pick<
   | 'removePfp'
   | 'bannerMode'
   | 'bannerColor'
+  | 'cancelPfpUpload'
+  | 'cancelBannerUpload'
 > & {
   pfpMimeType?: string;
   bannerMimeType?: string;
-  pfpUuid?: string;
-  bannerUuid?: string;
   homeAirportId: number | null;
 };
 
@@ -85,6 +92,9 @@ const normalize = (str: string) =>
     .trim();
 
 const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
+  const router = useRouter();
+  const [isRefreshing, startRefresh] = useTransition();
+  const [isCancelling, setIsCancelling] = useState(false);
   const {
     register,
     handleSubmit,
@@ -107,22 +117,14 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
 
   const [showColorPicker, setShowColorPicker] = useState(false);
 
-  // Banner State
-  const [bannerMode, setBannerMode] = useState<'color' | 'image'>(
-    !isHexColor(userObject.banner) ? 'image' : 'color',
-  );
-  const [bannerImage, setBannerImage] = useState<string | null>(
-    !isHexColor(userObject.banner)
-      ? generateBannerUrl(
-          userObject.banner,
-          userObject.bannerStorageVersion,
-          'full',
-        )
-      : null,
-  );
-  const [color, setColor] = useState(
-    isHexColor(userObject.banner) ? userObject.banner : '#1da4de',
-  );
+  // Banner State. The mode/image/color a user picks are overrides on top of
+  // what the server reports, so a router.refresh() during processing feeds
+  // straight through without any of it having to be copied across.
+  const [bannerModeOverride, setBannerModeOverride] = useState<
+    'color' | 'image' | null
+  >(null);
+  const [bannerPreview, setBannerPreview] = useState<string | null>(null);
+  const [colorOverride, setColorOverride] = useState<string | null>(null);
   const [bannerCroppedAreaPixels, setBannerCroppedAreaPixels] =
     useState<Area | null>(null);
   const [cropBannerSrc, setCropBannerSrc] = useState('');
@@ -135,9 +137,7 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
   const colorPickerRef = useRef(null);
 
   // Profile Picture State
-  const [pfpSrc, setPfpSrc] = useState(
-    generatePfpUrl(userObject.pfp, userObject.pfpStorageVersion, 'full'),
-  );
+  const [pfpPreview, setPfpPreview] = useState<string | null>(null);
   const [removePfp, setRemovePfp] = useState(false);
   const [pfpCroppedAreaPixels, setPfpCroppedAreaPixels] = useState<Area | null>(
     null,
@@ -155,37 +155,72 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
     [showColorPickerButtonRef, colorPickerRef],
   );
 
-  // Change tracking
-  const [imageDefaults, setImageDefaults] = useState({
-    pfp: userObject.pfp || null,
-    pfpStorageVersion: userObject.pfpStorageVersion,
-    banner: userObject.banner,
-    bannerStorageVersion: userObject.bannerStorageVersion,
-  });
+  // Read straight off the row every render. The client keeps no idea of its
+  // own about what is in flight, so it cannot disagree with the server about
+  // when a run started, ended or was cancelled.
+  const pfpProcessing = userObject.pfpStatus === 'processing';
+  const bannerProcessing = userObject.bannerStatus === 'processing';
+
+  // Same trick the upload page uses: poll the server component until the
+  // lambda has reported the processed image back.
+  useProcessingRefresh(pfpProcessing || bannerProcessing);
+
+  // What the form would show with every local edit dropped. An upload being
+  // processed does not change this: the image it replaces stays live until the
+  // lambda has reported the new one back.
+  const pfpDefault = useMemo(
+    () => ({
+      key: userObject.pfp,
+      src: generatePfpUrl(userObject.pfp, userObject.pfpStorageVersion, 'full'),
+    }),
+    [userObject.pfp, userObject.pfpStorageVersion],
+  );
+
+  const bannerDefault = useMemo(() => {
+    if (isHexColor(userObject.banner)) {
+      return { mode: 'color' as const, image: null, color: userObject.banner };
+    }
+    return {
+      mode: 'image' as const,
+      image: generateBannerUrl(
+        userObject.banner,
+        userObject.bannerStorageVersion,
+        'full',
+      ),
+      color: DEFAULT_BANNER_COLOR,
+    };
+  }, [userObject.banner, userObject.bannerStorageVersion]);
+
+  const bannerMode = bannerModeOverride ?? bannerDefault.mode;
+  const bannerImage = bannerPreview ?? bannerDefault.image;
+  const color = colorOverride ?? bannerDefault.color;
+  const pfpSrc = removePfp
+    ? generatePfpUrl(null, 2, 'full')
+    : (pfpPreview ?? pfpDefault.src);
+
+  const imageProcessingLabel =
+    pfpProcessing && bannerProcessing
+      ? 'The profile picture and the banner image are'
+      : pfpProcessing
+        ? 'The profile picture is'
+        : 'The banner image is';
+
+  const pfpFailure =
+    userObject.pfpStatus === 'failed' || userObject.pfpStatus === 'rejected'
+      ? userObject.pfpStatus
+      : null;
+  const bannerFailure =
+    userObject.bannerStatus === 'failed' ||
+    userObject.bannerStatus === 'rejected'
+      ? userObject.bannerStatus
+      : null;
 
   const pfpChanged = removePfp || !!currentPfpFile;
-  const bannerChanged = useMemo(() => {
-    const isDefaultColor = isHexColor(imageDefaults.banner);
-    const defaultState = {
-      mode: isDefaultColor ? 'color' : 'image',
-      image: isDefaultColor
-        ? null
-        : generateBannerUrl(
-            imageDefaults.banner,
-            imageDefaults.bannerStorageVersion,
-            'full',
-          ),
-      color: isDefaultColor ? imageDefaults.banner : '#1da4de',
-    };
-
-    if (bannerMode !== defaultState.mode) return true;
-
-    if (bannerMode === 'image') {
-      return !!currentBannerFile || bannerImage !== defaultState.image;
-    }
-
-    return color !== defaultState.color;
-  }, [bannerMode, bannerImage, color, currentBannerFile, imageDefaults]);
+  const bannerChanged =
+    bannerMode !== bannerDefault.mode ||
+    (bannerMode === 'image'
+      ? !!currentBannerFile || bannerImage !== bannerDefault.image
+      : color !== bannerDefault.color);
   const isUnchanged = !isDirty && !bannerChanged && !pfpChanged;
 
   const onSubmit = async (data: UpdateProfileFormInputs) => {
@@ -222,11 +257,6 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
           message: responseData.message ?? 'Unexpected error',
         });
       }
-      return;
-    }
-
-    if (!res.ok) {
-      setError('root', { type: 'server', message: responseData.message });
       return;
     }
 
@@ -279,26 +309,61 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
     });
     setCurrentPfpFile(null);
     setCurrentBannerFile(null);
+    setRemovePfp(false);
 
-    if (payload.removePfp) {
-      setPfpSrc(generatePfpUrl(null, 2, 'full'));
-      setRemovePfp(false);
-    } else if (payload.pfpUuid) {
-      setPfpSrc(generatePfpUrl(payload.pfpUuid, 2, 'full'));
+    // Local previews are dropped so the saved images render from the defaults
+    // again. The colour override is kept: it already matches what was saved,
+    // and dropping it would flash the old colour until the refresh lands.
+    setPfpPreview(null);
+    setPfpCroppedAreaPixels(null);
+
+    if (currentBannerFile) {
+      setBannerPreview(null);
+      setBannerModeOverride(null);
+      setBannerCroppedAreaPixels(null);
     }
 
-    if (payload.bannerUuid) {
-      setBannerImage(generateBannerUrl(payload.bannerUuid, 2, 'full'));
+    // Wrapped in a transition so the button keeps saying "Saving changes..."
+    // until the new row lands. Without that the form would sit idle for a beat
+    // showing neither the old state nor the processing one.
+    startRefresh(() => router.refresh());
+  };
+
+  /*
+   * Discards an upload the lambda has not reported back yet. Deliberately not
+   * routed through onSubmit: this must cancel and nothing else, so it carries
+   * the stored profile values rather than whatever is staged in the form.
+   */
+  const cancelUpload = async (imageType: 'avatar' | 'banner') => {
+    setIsCancelling(true);
+    try {
+      const payload: UpdateProfilePayload = {
+        quickBio: userObject.quickBio,
+        bio: userObject.bio,
+        homeAirportId: userObject.homeAirportId,
+        cancelPfpUpload: imageType === 'avatar',
+        cancelBannerUpload: imageType === 'banner',
+      };
+
+      const res = await fetch('/api/v1/settings/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const responseData: ApiResponse = await res.json();
+        setError('images', {
+          type: 'server',
+          message: responseData.message ?? 'Could not cancel the upload',
+        });
+        return;
+      }
+
+      startRefresh(() => router.refresh());
+    } finally {
+      setIsCancelling(false);
     }
-    setImageDefaults((prev) => ({
-      ...prev,
-      ...(payload.pfpUuid
-        ? { pfp: payload.pfpUuid, pfpStorageVersion: 2 as const }
-        : payload.removePfp && { pfp: null }),
-      ...(payload.bannerUuid
-        ? { banner: payload.bannerUuid, bannerStorageVersion: 2 as const }
-        : payload.bannerColor && { banner: payload.bannerColor }),
-    }));
   };
 
   const loadAirportOptions = (
@@ -358,13 +423,7 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
 
   const handlePfpCancel = () => {
     setPfpCropWindow(false);
-    setPfpSrc(
-      generatePfpUrl(
-        imageDefaults.pfp,
-        imageDefaults.pfpStorageVersion,
-        'full',
-      ),
-    );
+    setPfpPreview(null);
     setPfpCroppedAreaPixels(null);
     setRemovePfp(false);
     if (pfpFileInputRef.current) pfpFileInputRef.current.value = '';
@@ -374,7 +433,7 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
 
   const handleRemovePfp = () => {
     setRemovePfp(true);
-    setPfpSrc(generatePfpUrl(null, 2, 'full'));
+    setPfpPreview(null);
   };
 
   const pfpCropComplete = () => {
@@ -401,7 +460,7 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
         canvas.height,
       );
 
-      setPfpSrc(canvas.toDataURL('image/jpeg'));
+      setPfpPreview(canvas.toDataURL('image/jpeg'));
     };
     image.src = cropPfpSrc;
     setRemovePfp(false);
@@ -453,23 +512,13 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
 
   const handleBannerCancel = () => {
     setBannerCropWindow(false);
-    setBannerImage(
-      !isHexColor(imageDefaults.banner)
-        ? generateBannerUrl(
-            imageDefaults.banner,
-            imageDefaults.bannerStorageVersion,
-            'full',
-          )
-        : null,
-    );
+    setBannerPreview(null);
     setBannerCroppedAreaPixels(null);
-    setColor(
-      isHexColor(imageDefaults.banner) ? imageDefaults.banner : '#1da4de',
-    );
+    setColorOverride(null);
+    setBannerModeOverride(null);
     if (bannerFileInputRef.current) bannerFileInputRef.current.value = '';
     setCurrentBannerFile(null);
     setCropBannerSrc('');
-    setBannerMode(!isHexColor(imageDefaults.banner) ? 'image' : 'color');
   };
 
   const bannerCropComplete = () => {
@@ -496,10 +545,10 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
         canvas.height,
       );
 
-      setBannerImage(canvas.toDataURL('image/jpeg'));
+      setBannerPreview(canvas.toDataURL('image/jpeg'));
     };
     image.src = cropBannerSrc;
-    setBannerMode('image');
+    setBannerModeOverride('image');
   };
 
   return (
@@ -606,7 +655,19 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
               }}
             />
           )}
-          {!removePfp && !currentPfpFile && imageDefaults.pfp && (
+          {pfpProcessing && (
+            <Button
+              icon={faXmark}
+              text="Cancel upload in progress"
+              variant="neutral"
+              disabled={isSubmitting || isRefreshing || isCancelling}
+              onClick={() => {
+                setShowPfpActionModal(false);
+                cancelUpload('avatar');
+              }}
+            />
+          )}
+          {!removePfp && !currentPfpFile && pfpDefault.key && (
             <Button
               icon={faTrashCan}
               text="Remove profile picture"
@@ -661,6 +722,11 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
                     style={{ backgroundColor: color }}
                   />
                 )}
+                {bannerProcessing && (
+                  <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/50">
+                    <LoadingAnimationCircle size="sm" />
+                  </div>
+                )}
               </BlockElement>
               <div className="absolute top-4 right-4 flex flex-row gap-2">
                 <div className="relative">
@@ -681,8 +747,8 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
                       <HexColorPicker
                         color={color}
                         onChange={(value) => {
-                          setBannerMode('color');
-                          setColor(value);
+                          setBannerModeOverride('color');
+                          setColorOverride(value);
                         }}
                         className="mb-2"
                         style={{ width: 'auto' }}
@@ -690,7 +756,7 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
                       <div className="block relative">
                         <HexColorInput
                           color={color}
-                          onChange={setColor}
+                          onChange={setColorOverride}
                           className={
                             'pl-10 pr-3 py-1.75 w-full rounded-xl outline-hidden border bg-sp-gray-100 dark:bg-sp-gray-800 border-sp-gray-200 dark:border-sp-gray-600 focus:border-sp-gray-300 dark:focus:border-sp-gray-400'
                           }
@@ -706,27 +772,25 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
                 </div>
                 <RoundedButton
                   size="md"
-                  icon={
-                    !isHexColor(imageDefaults.banner) && bannerMode !== 'color'
-                      ? faPen
-                      : faImage
-                  }
+                  icon={bannerMode === 'image' && bannerImage ? faPen : faImage}
                   aria-label="Edit banner image"
                   onClick={() => bannerFileInputRef.current?.click()}
                 />
-                {(!!currentBannerFile ||
-                  (bannerMode == 'image' &&
-                    generateBannerUrl(
-                      imageDefaults.banner,
-                      imageDefaults.bannerStorageVersion,
-                      'full',
-                    ) != bannerImage) ||
-                  (bannerMode == 'color' && imageDefaults.banner != color)) && (
+                {bannerChanged && (
                   <RoundedButton
                     size="md"
                     icon={faRotateLeft}
                     aria-label="Reset banner"
                     onClick={handleBannerCancel}
+                  />
+                )}
+                {bannerProcessing && (
+                  <RoundedButton
+                    size="md"
+                    icon={faXmark}
+                    aria-label="Cancel banner upload"
+                    disabled={isSubmitting || isRefreshing || isCancelling}
+                    onClick={() => cancelUpload('banner')}
                   />
                 )}
               </div>
@@ -743,6 +807,11 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
                         className="group-hover:cursor-pointer group-hover:opacity-70 w-full h-full rounded-full"
                         unoptimized
                       />
+                      {pfpProcessing && (
+                        <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50">
+                          <LoadingAnimationCircle size="sm" />
+                        </div>
+                      )}
                     </div>
                   )}
                   <div className="absolute top-1 right-1 flex gap-1">
@@ -759,6 +828,30 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
           </div>
           {errors.images && (
             <FormMessage type="error">{errors.images.message}</FormMessage>
+          )}
+          {(pfpProcessing || bannerProcessing) && (
+            <p
+              aria-live="polite"
+              className="text-sp-gray-500 dark:text-sp-gray-400"
+            >
+              {imageProcessingLabel} being processed. The current one stays in
+              use until that is done, and the upload can be cancelled until
+              then.
+            </p>
+          )}
+          {pfpFailure && (
+            <FormMessage type="error">
+              {pfpFailure === 'rejected'
+                ? 'The new profile picture did not pass automatic image screening. The previous one is still in use.'
+                : 'The new profile picture could not be processed. The previous one is still in use, so upload it again.'}
+            </FormMessage>
+          )}
+          {bannerFailure && (
+            <FormMessage type="error">
+              {bannerFailure === 'rejected'
+                ? 'The new banner image did not pass automatic image screening. The previous one is still in use.'
+                : 'The new banner image could not be processed. The previous one is still in use, so upload it again.'}
+            </FormMessage>
           )}
         </div>
 
@@ -816,9 +909,13 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
         <Button
           submit
           icon={faFloppyDisk}
-          text={isSubmitting ? 'Saving changes...' : 'Save changes'}
+          text={
+            isSubmitting || isRefreshing || isCancelling
+              ? 'Saving changes...'
+              : 'Save changes'
+          }
           variant="blue"
-          disabled={isSubmitting || isUnchanged}
+          disabled={isSubmitting || isRefreshing || isCancelling || isUnchanged}
         />
 
         {errors.root && (

@@ -116,6 +116,7 @@ export const RoundedButton = ({
   className,
   submit,
   contrast,
+  disabled,
   ref,
   'aria-label': ariaLabel,
   'aria-haspopup': ariaHaspopup,
@@ -128,6 +129,7 @@ export const RoundedButton = ({
   className?: string;
   submit?: boolean;
   contrast?: boolean;
+  disabled?: boolean;
   ref?: Ref<HTMLButtonElement>;
   'aria-label'?: string;
   'aria-haspopup'?:
@@ -151,10 +153,12 @@ export const RoundedButton = ({
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
       type={submit ? 'submit' : 'button'}
+      disabled={disabled}
       className={cn(
         baseClasses,
         sizeClasses[size],
         contrast ? contrastClasses : normalClasses,
+        disabled && 'opacity-50 cursor-not-allowed',
         className,
       )}
     >
