@@ -139,18 +139,27 @@
   }
 }
 
+/*
+ * The theme is a class on <html> written before first paint, so the native UI
+ * — scrollbars, form controls, the canvas behind overscroll — follows the
+ * theme actually in effect rather than the OS preference on its own. With no
+ * class (scripting off) neither rule matches and the light default below
+ * stands, which is what renders in that case.
+ */
 :root {
+  color-scheme: light only;
+}
+
+.dark {
+  color-scheme: dark only;
+}
+
+.light {
   color-scheme: light only;
 }
 
 [id] {
   scroll-margin-top: 80px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: light only;
-  }
 }
 
 p {
