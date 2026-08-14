@@ -4,7 +4,7 @@ import PictureDisplay from '../picture/PictureDisplay';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Activity, useContext, useEffect, useState } from 'react';
+import { Activity, Fragment, useContext, useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { ApiResponse } from '@/types/response';
 
@@ -1152,38 +1152,71 @@ const SubmissionPictureCard = ({
                                 {group.reasons
                                   .filter((reason) => reason.active)
                                   .map((reason) => (
-                                    <StyledCheckbox
-                                      key={`rr-${reason.id}`}
-                                      id={`rr-${reason.id}`}
-                                      checked={
-                                        field.value?.includes(reason.id) ??
-                                        false
-                                      }
-                                      onChange={(e) => {
-                                        const next = e.target.checked
-                                          ? [...(field.value ?? []), reason.id]
-                                          : (field.value ?? []).filter(
-                                              (id) => id !== reason.id,
-                                            );
-                                        field.onChange(next);
-                                        if (next.length > 0)
-                                          clearErrors('rejectionReasons');
-                                      }}
-                                    >
-                                      {reason.label}
-                                      <Tooltip content={reason.description}>
-                                        <FontAwesomeIcon
-                                          icon={faCircleQuestion}
-                                          className="ml-1.5 cursor-help"
-                                          tabIndex={0}
-                                          aria-label={reason.description}
-                                          onClick={(e) => {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                          }}
-                                        />
-                                      </Tooltip>
-                                    </StyledCheckbox>
+                                    <Fragment key={`rr-${reason.id}`}>
+                                      <StyledCheckbox
+                                        id={`rr-${reason.id}`}
+                                        checked={
+                                          field.value?.includes(reason.id) ??
+                                          false
+                                        }
+                                        onChange={(e) => {
+                                          const next = e.target.checked
+                                            ? [
+                                                ...(field.value ?? []),
+                                                reason.id,
+                                              ]
+                                            : (field.value ?? []).filter(
+                                                (id) => id !== reason.id,
+                                              );
+                                          field.onChange(next);
+                                          if (next.length > 0)
+                                            clearErrors('rejectionReasons');
+                                        }}
+                                      >
+                                        {reason.label}
+                                        <Tooltip content={reason.description}>
+                                          <FontAwesomeIcon
+                                            icon={faCircleQuestion}
+                                            className="ml-1.5 cursor-help"
+                                            tabIndex={0}
+                                            aria-label={reason.description}
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              e.stopPropagation();
+                                            }}
+                                          />
+                                        </Tooltip>
+                                      </StyledCheckbox>
+                                      {reason.id ===
+                                        CUSTOM_REJECTION_REASON_ID &&
+                                        field.value?.includes(
+                                          CUSTOM_REJECTION_REASON_ID,
+                                        ) && (
+                                          <Textarea
+                                            label="Custom rejection reason"
+                                            icon={faPen}
+                                            placeholder="The author reads this as written"
+                                            rows={2}
+                                            id="customReason"
+                                            maxLength={
+                                              CUSTOM_REJECTION_REASON_MAX_LENGTH
+                                            }
+                                            {...register('customReason', {
+                                              validate: (value) =>
+                                                !getValues(
+                                                  'rejectionReasons',
+                                                )?.includes(
+                                                  CUSTOM_REJECTION_REASON_ID,
+                                                ) ||
+                                                value.trim().length > 0 ||
+                                                'Write the custom rejection reason',
+                                            })}
+                                            message={
+                                              errors.customReason?.message
+                                            }
+                                          />
+                                        )}
+                                    </Fragment>
                                   ))}
                               </div>
                             ))}
@@ -1202,62 +1235,47 @@ const SubmissionPictureCard = ({
                                 {group.reasons
                                   .filter((reason) => reason.active)
                                   .map((reason) => (
-                                    <StyledCheckbox
-                                      key={`rr-${reason.id}`}
-                                      id={`rr-${reason.id}`}
-                                      checked={
-                                        field.value?.includes(reason.id) ??
-                                        false
-                                      }
-                                      onChange={(e) => {
-                                        const next = e.target.checked
-                                          ? [...(field.value ?? []), reason.id]
-                                          : (field.value ?? []).filter(
-                                              (id) => id !== reason.id,
-                                            );
-                                        field.onChange(next);
-                                        if (next.length > 0)
-                                          clearErrors('rejectionReasons');
-                                      }}
-                                    >
-                                      {reason.label}
-                                      <Tooltip content={reason.description}>
-                                        <FontAwesomeIcon
-                                          icon={faCircleQuestion}
-                                          className="ml-1.5 cursor-help"
-                                          tabIndex={0}
-                                          aria-label={reason.description}
-                                          onClick={(e) => {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                          }}
-                                        />
-                                      </Tooltip>
-                                    </StyledCheckbox>
+                                    <Fragment key={`rr-${reason.id}`}>
+                                      <StyledCheckbox
+                                        id={`rr-${reason.id}`}
+                                        checked={
+                                          field.value?.includes(reason.id) ??
+                                          false
+                                        }
+                                        onChange={(e) => {
+                                          const next = e.target.checked
+                                            ? [
+                                                ...(field.value ?? []),
+                                                reason.id,
+                                              ]
+                                            : (field.value ?? []).filter(
+                                                (id) => id !== reason.id,
+                                              );
+                                          field.onChange(next);
+                                          if (next.length > 0)
+                                            clearErrors('rejectionReasons');
+                                        }}
+                                      >
+                                        {reason.label}
+                                        <Tooltip content={reason.description}>
+                                          <FontAwesomeIcon
+                                            icon={faCircleQuestion}
+                                            className="ml-1.5 cursor-help"
+                                            tabIndex={0}
+                                            aria-label={reason.description}
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              e.stopPropagation();
+                                            }}
+                                          />
+                                        </Tooltip>
+                                      </StyledCheckbox>
+                                    </Fragment>
                                   ))}
                               </div>
                             ))}
                         </div>
                       </div>
-                      {field.value?.includes(CUSTOM_REJECTION_REASON_ID) && (
-                        <Textarea
-                          label="Custom rejection reason"
-                          icon={faPen}
-                          placeholder="The author reads this as written"
-                          rows={2}
-                          id="customReason"
-                          maxLength={CUSTOM_REJECTION_REASON_MAX_LENGTH}
-                          {...register('customReason', {
-                            validate: (value) =>
-                              !getValues('rejectionReasons')?.includes(
-                                CUSTOM_REJECTION_REASON_ID,
-                              ) ||
-                              value.trim().length > 0 ||
-                              'Write the custom rejection reason',
-                          })}
-                          message={errors.customReason?.message}
-                        />
-                      )}
                       {errors.rejectionReasons && (
                         <FormMessage>
                           {errors.rejectionReasons.message}
