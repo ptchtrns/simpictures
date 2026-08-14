@@ -73,6 +73,10 @@ const userColumns = {
   changelogViewed: true,
   pfpStorageVersion: false,
   bannerStorageVersion: false,
+  pfpStatus: false,
+  bannerStatus: false,
+  pfpPending: false,
+  bannerPending: false,
 } satisfies ColumnPlan<typeof users>;
 
 const pictureColumns = {
@@ -260,6 +264,7 @@ const auditMetadataColumns = {
   failureReason: true,
   imageType: true,
   imageKey: true,
+  pendingKey: true,
   vote: true,
   decision: true,
   // always the subject's own username, already in user.json
