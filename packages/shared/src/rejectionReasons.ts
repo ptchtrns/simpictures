@@ -112,15 +112,14 @@ export const rejectionReasonGroups = [
       {
         id: 'no-category',
         label: 'No applicable category',
-        description:
-          'The screenshot does not fit any available category and cannot be accepted as submitted.',
+        description: 'The screenshot does not fit any available category.',
         active: true,
       },
       {
         id: 'addon-not-supported',
         label: 'Aircraft/addon not supported',
         description:
-          'Specified addon cannot be added to the database. This can be due to bad addon quality, copyright or other reasons.',
+          'Specified addon cannot be added to the database. This can be due to addon quality, copyright or other reasons.',
         active: true,
       },
       {
@@ -141,7 +140,7 @@ export const rejectionReasonGroups = [
         id: 'bad-composition',
         label: 'Bad composition',
         description:
-          'Spacing around the aircraft is unequal or excessive, or the framing choice does not suit the subject.',
+          'Spacing around the aircraft is unequal, or the framing choice does not suit the subject.',
         active: true,
       },
       {
@@ -154,7 +153,7 @@ export const rejectionReasonGroups = [
         id: 'bad-cropping',
         label: 'Bad cropping',
         description:
-          'Image is cropped in a way that wastes space or removes useful context around the aircraft, without cutting off the subject itself.',
+          'Image is cropped in a way that leaves unused space or removes useful context around the aircraft, without cutting off the subject itself.',
         active: true,
       },
       {
@@ -167,7 +166,7 @@ export const rejectionReasonGroups = [
         id: 'too-far',
         label: 'Too far',
         description:
-          'Aircraft is too small or distant in the frame, making it difficult to appreciate as the subject.',
+          'Aircraft occupies a small part of the frame, with a large empty area around it.',
         active: true,
       },
       {
@@ -188,14 +187,14 @@ export const rejectionReasonGroups = [
         id: 'obstruction',
         label: 'Obstruction',
         description:
-          'Subject is partially or fully obstructed by another object, making the screenshot unsuitable.',
+          'Subject is partially or fully obstructed by another object.',
         active: true,
       },
       {
         id: 'bad-angle',
         label: 'Bad angle',
         description:
-          'Camera angle is unflattering or fails to showcase the aircraft well, such as an extreme top-down or bottom-up perspective.',
+          'Camera angle does not show the aircraft from a perspective normally used in aviation photography.',
         active: true,
       },
     ],
@@ -235,8 +234,7 @@ export const rejectionReasonGroups = [
       {
         id: 'bad-lighting',
         label: 'Bad lighting',
-        description:
-          'Lighting conditions make the subject unclear or the shot unacceptable.',
+        description: 'Lighting makes the subject hard to make out.',
         active: true,
       },
       {
@@ -285,14 +283,14 @@ export const rejectionReasonGroups = [
         id: 'low-graphics',
         label: 'Low graphics settings',
         description:
-          'Screenshot was taken with low simulator graphics settings, resulting in visibly poor texture quality, shadows, or level of detail.',
+          'Screenshot was taken with low simulator graphics settings, resulting in visibly reduced texture quality, shadows, or level of detail.',
         active: true,
       },
       {
         id: 'low-quality-scenery',
         label: 'Low quality scenery',
         description:
-          'Scenery or airport addon quality is too low, with visibly poor textures or models that detract from the screenshot.',
+          'Scenery or airport addon renders with low-detail textures or models, or differs noticeably from the real-world location.',
         active: true,
       },
     ],
