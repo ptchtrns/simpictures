@@ -17,18 +17,18 @@
     "airports:upsert": "npx tsx scripts/03-airports-upsert.ts"
   },
   "peerDependencies": {
-    "drizzle-orm": "1.0.0-rc.4",
+    "drizzle-orm": "1.0.0-rc.5-ab785fc",
     "pg": "^8.21.0"
   },
   "devDependencies": {
-    "@types/node": "^26.1.2",
-    "@types/pg": "^8.20.4",
+    "@types/node": "^24.13.3",
+    "@types/pg": "^8.21.0",
     "csv-parse": "^7.0.2",
     "csv-stringify": "^6.8.3",
     "dotenv": "^17.4.2",
-    "drizzle-kit": "1.0.0-rc.4",
-    "drizzle-orm": "1.0.0-rc.4",
-    "tsx": "^4.23.9",
+    "drizzle-kit": "1.0.0-rc.5-ab785fc",
+    "drizzle-orm": "1.0.0-rc.5-ab785fc",
+    "tsx": "^4.23.12",
     "typescript": "^5.9.3"
   }
 }
