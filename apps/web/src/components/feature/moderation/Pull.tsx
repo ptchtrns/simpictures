@@ -93,9 +93,9 @@ const Pull = ({
   const queueStats = [
     { value: processingCount, label: 'Processing' },
     { value: queuedCount, label: 'In queue' },
-    { value: escalatedCount, label: 'Escalated' },
     { value: customFieldQueueCount, label: 'Custom fields queue' },
     { value: awaitingSecondOpinionCount, label: 'Awaiting second opinion' },
+    { value: escalatedCount, label: 'Escalated' },
   ];
   const screenedStats = [
     { value: acceptedCount + rejectedCount, label: 'Screened total' },
@@ -180,12 +180,6 @@ const Pull = ({
         {mutation.isError && (
           <FormMessage>{mutation.error.message}</FormMessage>
         )}
-        {escalatedMutation.isError && (
-          <FormMessage>{escalatedMutation.error.message}</FormMessage>
-        )}
-        {customFieldMutation.isError && (
-          <FormMessage>{customFieldMutation.error.message}</FormMessage>
-        )}
       </BlockElement>
       {isAdmin && !pulledUuid && (
         <BlockElement className="flex flex-col gap-4 p-4">
@@ -200,6 +194,9 @@ const Pull = ({
               disabled={customFieldMutation.isPending}
             />
           </div>
+          {customFieldMutation.isError && (
+            <FormMessage>{customFieldMutation.error.message}</FormMessage>
+          )}
         </BlockElement>
       )}
       {isAdmin && !pulledUuid && (
@@ -215,6 +212,9 @@ const Pull = ({
               disabled={escalatedMutation.isPending}
             />
           </div>
+          {escalatedMutation.isError && (
+            <FormMessage>{escalatedMutation.error.message}</FormMessage>
+          )}
         </BlockElement>
       )}
     </div>
