@@ -140,7 +140,9 @@ export default async function acceptSubmission(
   );
 
   await updatePictureAccepted(picture, {
-    screeningResponsible: null,
+    // Who decided, not who holds the claim — the queue only ever looks at
+    // this column on 'queued' rows, and the Discord embed credits it.
+    screeningResponsible: user.id,
     description: description ?? '',
     callsign: callsign ?? null,
     flightNumber: flightNumber ?? null,
