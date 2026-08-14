@@ -1,7 +1,10 @@
 import 'server-only';
 
 import { cache } from 'react';
-import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
+import {
+  sessionUserIsAdmin,
+  sessionUserIsStaff,
+} from '@/lib/utils/authPredicates';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import { PicturesFilter, selectPictures, SortBy } from '@/db/queries/pictures';
 
@@ -32,6 +35,7 @@ export async function fetchPictures({
     ...params,
     userId: user?.id ?? null,
     isModerator: sessionUserIsStaff(user),
+    isAdmin: sessionUserIsAdmin(user),
   });
 }
 

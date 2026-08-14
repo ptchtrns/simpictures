@@ -31,6 +31,8 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import {
+  CUSTOM_REJECTION_REASON_ID,
+  CUSTOM_REJECTION_REASON_MAX_LENGTH,
   getPictureTitle,
   getRejectionReasonLabel,
   pictureCategories,
@@ -68,7 +70,6 @@ import Tooltip from '@/components/common/Tooltip';
 import { faMessage } from '@fortawesome/free-regular-svg-icons';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
-import { isPictureEscalated } from '@/lib/utils/isPictureEscalated';
 import NoPictureList from '../picture/NoPictureList';
 
 type SelectOption = { value: string; label: string };
@@ -92,6 +93,7 @@ type SubmissionFormInputs = {
   addons: SelectOption[];
   screenerNotes: string;
   rejectionReasons: string[];
+  customReason: string;
   category: CategoryOption | null;
   action: 'accept' | 'reject' | 'edit' | 'escalate' | 'skip';
 };
@@ -118,7 +120,7 @@ const SubmissionPictureCard = ({
       screening.action === 'skip' &&
       screening.screenerUsername === user?.username,
   );
-  const isEscalated = isPictureEscalated(data.screenings);
+  const isEscalated = data.isEscalated;
   const {
     register,
     trigger,
@@ -211,6 +213,9 @@ const SubmissionPictureCard = ({
       picture: id,
       screenerNotes: data.screenerNotes,
       rejectionReasons: data.rejectionReasons,
+      customReason: data.rejectionReasons?.includes(CUSTOM_REJECTION_REASON_ID)
+        ? data.customReason
+        : undefined,
     };
 
     const notePayload = {
@@ -279,7 +284,9 @@ const SubmissionPictureCard = ({
   // On reject/escalate/skip, bypass other fields' validation errors and clear them
   const onInvalid = async (invalidErrors: typeof errors) => {
     if (
-      (action === 'reject' && !invalidErrors.rejectionReasons) ||
+      (action === 'reject' &&
+        !invalidErrors.rejectionReasons &&
+        !invalidErrors.customReason) ||
       action === 'escalate' ||
       action === 'skip'
     ) {
@@ -340,6 +347,7 @@ const SubmissionPictureCard = ({
       callsign: data.callsign ?? '',
       flightNumber: data.flightNumber ?? '',
       screenerNotes: '',
+      customReason: '',
       category: data.category
         ? (pictureCategories.find((c) => c.value === data.category) ?? null)
         : null,
@@ -1057,6 +1065,11 @@ const SubmissionPictureCard = ({
                               .join(', ')}
                           </p>
                         )}
+                        {screening.customReason && (
+                          <p className="whitespace-pre-wrap">
+                            Custom reason: {screening.customReason}
+                          </p>
+                        )}
                         {screening.note && (
                           <p className="whitespace-pre-wrap">
                             {screening.note}
@@ -1099,7 +1112,7 @@ const SubmissionPictureCard = ({
                             });
                           }
                         } else {
-                          clearErrors('rejectionReasons');
+                          clearErrors(['rejectionReasons', 'customReason']);
                         }
                       },
                     })}
@@ -1226,6 +1239,25 @@ const SubmissionPictureCard = ({
                             ))}
                         </div>
                       </div>
+                      {field.value?.includes(CUSTOM_REJECTION_REASON_ID) && (
+                        <Textarea
+                          label="Custom rejection reason"
+                          icon={faPen}
+                          placeholder="The author reads this as written"
+                          rows={2}
+                          id="customReason"
+                          maxLength={CUSTOM_REJECTION_REASON_MAX_LENGTH}
+                          {...register('customReason', {
+                            validate: (value) =>
+                              !getValues('rejectionReasons')?.includes(
+                                CUSTOM_REJECTION_REASON_ID,
+                              ) ||
+                              value.trim().length > 0 ||
+                              'Write the custom rejection reason',
+                          })}
+                          message={errors.customReason?.message}
+                        />
+                      )}
                       {errors.rejectionReasons && (
                         <FormMessage>
                           {errors.rejectionReasons.message}
@@ -1244,11 +1276,13 @@ const SubmissionPictureCard = ({
                     disabled={
                       isSubmitting ||
                       (action === 'reject'
-                        ? !!errors.rejectionReasons
+                        ? !!errors.rejectionReasons || !!errors.customReason
                         : action === 'escalate' || action === 'skip'
                           ? false
                           : Object.keys(errors).filter(
-                              (key) => key !== 'rejectionReasons',
+                              (key) =>
+                                key !== 'rejectionReasons' &&
+                                key !== 'customReason',
                             ).length > 0)
                     }
                   />

@@ -68,6 +68,7 @@ export type SelectPicturesParams = {
   sortBy?: SortBy;
   userId?: number | null;
   isModerator?: boolean;
+  isAdmin?: boolean;
 };
 
 export const PICTURE_PAGE_SIZE = 18;
@@ -82,6 +83,7 @@ function selectScreeningRowShape() {
       createdAt: pictureScreenings.createdAt,
       action: pictureScreenings.action,
       note: pictureScreenings.note,
+      customReason: pictureScreenings.customReason,
       final: pictureScreenings.final,
       screenerUsername: screenerUser.username,
       reasons: pictureScreenings.reasons,
@@ -109,6 +111,7 @@ function selectPictureRows({
   sortBy = 'createdAt',
   userId = null,
   isModerator = false,
+  isAdmin = false,
 }: SelectPicturesParams) {
   const usr = alias(users, 'usr');
   const locationAirport = alias(airports, 'location');
@@ -155,6 +158,21 @@ function selectPictureRows({
     .groupBy(addonsPicturesRelations.pictureId)
     .as('addons_sq');
 
+  /*
+   * A second opinion is only worth something if it is formed blind, so a
+   * screener never receives another screener's row while the picture is still
+   * undecided — not even hidden behind a UI condition, because the row would
+   * still sit in the payload. Own rows are always visible, everyone else's open
+   * up once the picture has a final decision, and admins see all of them
+   * because they adjudicate escalations.
+   */
+  const screeningPicture = alias(pictures, 'screening_picture');
+  const ownScreening =
+    userId != null ? eq(pictureScreenings.screenerId, userId) : sql`FALSE`;
+  const screeningVisible = isAdmin
+    ? sql`TRUE`
+    : sql`(${ownScreening} OR ${inArray(screeningPicture.status, ['accepted', 'rejected'])})`;
+
   const screeningsSq = db
     .select({
       pictureId: pictureScreenings.pictureId,
@@ -165,15 +183,20 @@ function selectPictureRows({
             'createdAt', ${pictureScreenings.createdAt},
             'action', ${pictureScreenings.action},
             'note', ${pictureScreenings.note},
+            'customReason', ${pictureScreenings.customReason},
             'final', ${pictureScreenings.final},
             'screenerUsername', ${screenerUser.username},
             'reasons', to_jsonb(${pictureScreenings.reasons})
           ) ORDER BY ${pictureScreenings.createdAt} DESC
-        ) FILTER (WHERE ${pictureScreenings.id} IS NOT NULL),
+        ) FILTER (WHERE ${pictureScreenings.id} IS NOT NULL AND ${screeningVisible}),
         '[]'::jsonb
       )`.as('screenings'),
     })
     .from(pictureScreenings)
+    .innerJoin(
+      screeningPicture,
+      eq(pictureScreenings.pictureId, screeningPicture.id),
+    )
     .leftJoin(screenerUser, eq(pictureScreenings.screenerId, screenerUser.id))
     .groupBy(pictureScreenings.pictureId)
     .as('screenings_sq');
@@ -389,6 +412,12 @@ function selectPictureRows({
               ScreeningRow[]
             >`COALESCE(${screeningsSq.screenings}, '[]'::jsonb)`
           : sql<ScreeningRow[]>`'[]'::jsonb`,
+        // Escalation used to be derived from `screenings`, which a plain
+        // screener no longer receives in full — so it is answered here instead
+        // of on the client.
+        isEscalated: isModerator
+          ? sql<boolean>`${escalatedCondition()}`
+          : sql<boolean>`FALSE`,
         license: pictures.license,
       })
       .from(pictures)
@@ -1304,18 +1333,31 @@ export async function insertPictureScreening(
   reasons: string[] | null,
   note: string,
   final: boolean,
+  customReason: string | null = null,
 ): Promise<void> {
-  await db
-    .insert(pictureScreenings)
-    .values({ pictureId, screenerId, action, reasons, note, final });
+  await db.insert(pictureScreenings).values({
+    pictureId,
+    screenerId,
+    action,
+    reasons,
+    note,
+    final,
+    customReason,
+  });
 }
 
+/*
+ * The prior screeners' free text is read here and nowhere else: it is merged
+ * into the author-facing reasons at the moment the rejection becomes final, so
+ * it never reaches a screener who is still forming an opinion.
+ */
 export async function selectPriorAcceptRejectScreenings(pictureId: number) {
   return await db
     .select({
       id: pictureScreenings.id,
       action: pictureScreenings.action,
       reasons: pictureScreenings.reasons,
+      customReason: pictureScreenings.customReason,
     })
     .from(pictureScreenings)
     .where(

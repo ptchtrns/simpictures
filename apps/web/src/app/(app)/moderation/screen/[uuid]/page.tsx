@@ -8,7 +8,6 @@ import {
 } from '@/lib/utils/authPredicates';
 import { fetchPictures } from '@/services/pictures/getPictures.service';
 import SubmissionPictureCard from '@/components/feature/moderation/SubmissionPicture';
-import { isPictureEscalated } from '@/lib/utils/isPictureEscalated';
 
 export const metadata: Metadata = {
   title: 'Screening',
@@ -29,7 +28,7 @@ const Page = async ({ params }: { params: Promise<{ uuid: string }> }) => {
     redirect('/moderation/screen');
   // Escalated pictures are the admins' call, so don't hand a screener a form
   // every action of which would be refused.
-  if (isPictureEscalated(data.screenings) && !sessionUserIsAdmin(user))
+  if (data.isEscalated && !sessionUserIsAdmin(user))
     redirect('/moderation/screen');
   // Unresolved uploader-typed values are admin-only, see
   // pullCustomFieldSubmission.

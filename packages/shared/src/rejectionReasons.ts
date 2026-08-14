@@ -116,6 +116,13 @@ export const rejectionReasonGroups = [
           'Specified addon cannot be added to the database. This can be due to bad addon quality, copyright or other reasons.',
         active: true,
       },
+      {
+        id: 'custom',
+        label: 'Custom reason',
+        description:
+          'None of the listed reasons fit. Write the reason in your own words — the author reads the text as written, so keep it about the picture.',
+        active: true,
+      },
     ],
   },
   {
@@ -299,6 +306,41 @@ export function getRejectionReasonLabel(id: string): string {
     if (reason) return reason.label;
   }
   return id;
+}
+
+/*
+ * Not a reason of its own — a marker that this screener wrote the reason by
+ * hand, in `picture_screenings.custom_reason`.
+ */
+export const CUSTOM_REJECTION_REASON_ID = 'custom';
+
+export const CUSTOM_REJECTION_REASON_MAX_LENGTH = 500;
+
+/**
+ * The rejection lines the author is shown, built from every screener who
+ * rejected the picture.
+ *
+ * The 'custom' id is dropped: it is a marker, and its label ('Custom reason')
+ * would tell the author nothing. The free texts take its place, whitespace
+ * collapsed because the author reads them as one bullet each, and deduplicated
+ * case-insensitively because two screeners rejecting for the same unlisted
+ * reason tend to write the same sentence.
+ */
+export function buildRejectionLines(
+  reasonIds: string[],
+  customReasons: (string | null | undefined)[],
+): string[] {
+  const labels = reasonIds
+    .filter((id) => id !== CUSTOM_REJECTION_REASON_ID)
+    .map(getRejectionReasonLabel);
+
+  const customLines = new Map<string, string>();
+  for (const text of customReasons) {
+    const collapsed = text?.replace(/\s+/g, ' ').trim();
+    if (collapsed) customLines.set(collapsed.toLowerCase(), collapsed);
+  }
+
+  return [...labels, ...customLines.values()];
 }
 
 export function getRejectionReasonDescription(

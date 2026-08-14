@@ -459,11 +459,13 @@ const PictureCard = ({
                     <>
                       <p>Reason(s):</p>
                       <ul className="list-disc pl-5">
-                        {data.screeningMessage.split('\n').map((reason) => {
+                        {data.screeningMessage.split('\n').map((reason, i) => {
+                          // A line is either a canned reason's label or a
+                          // screener's own words, which have no description.
                           const description =
                             getRejectionReasonDescription(reason);
                           return (
-                            <li key={reason}>
+                            <li key={`${i}-${reason}`}>
                               {reason}
                               {description && (
                                 <Tooltip content={description}>

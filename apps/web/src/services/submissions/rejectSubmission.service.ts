@@ -4,8 +4,9 @@ import sendNotification from '@/services/notification.service';
 import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import {
+  buildRejectionLines,
+  CUSTOM_REJECTION_REASON_ID,
   generatePictureUrl,
-  getRejectionReasonLabel,
 } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
@@ -31,6 +32,11 @@ export default async function rejectSubmission(
   if (configError) return err({ reason: 'Config' as const });
 
   const { picture, rejectionReasons, screenerNotes } = payload;
+  // The text only means anything next to its marker, so a leftover from a
+  // screener who ticked 'custom' and then unticked it is dropped here.
+  const customReason = rejectionReasons.includes(CUSTOM_REJECTION_REASON_ID)
+    ? (payload.customReason?.trim() ?? null)
+    : null;
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
@@ -64,6 +70,7 @@ export default async function rejectSubmission(
         rejectionReasons,
         screenerNotes ?? '',
         false,
+        customReason,
       );
       await updatePictureSkipped(picture);
       await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
@@ -76,7 +83,9 @@ export default async function rejectSubmission(
           authorId: pictureObject.userId,
           authorUsername: authorObject?.username,
           previewUuid: pictureObject.previewUuid,
-          rejectionReasons: rejectionReasons.map(getRejectionReasonLabel),
+          rejectionReasons: buildRejectionLines(rejectionReasons, [
+            customReason,
+          ]),
         },
       });
       return ok(undefined);
@@ -90,6 +99,7 @@ export default async function rejectSubmission(
         rejectionReasons,
         screenerNotes ?? '',
         false,
+        customReason,
       );
       await updatePictureSkipped(picture);
       await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
@@ -115,15 +125,24 @@ export default async function rejectSubmission(
     rejectionReasons,
     screenerNotes ?? '',
     true,
+    customReason,
   );
 
-  const priorReasonIds = priorDecisions
-    .filter((decision) => decision.action === 'reject')
-    .flatMap((decision) => decision.reasons ?? []);
-  const allReasonIds = Array.from(
-    new Set([...priorReasonIds, ...rejectionReasons]),
+  // Both screeners rejected, so both sets of grounds hold — the author is
+  // shown the union of them, with no hint of who wrote what.
+  const priorRejects = priorDecisions.filter(
+    (decision) => decision.action === 'reject',
   );
-  const reasonLabels = allReasonIds.map(getRejectionReasonLabel);
+  const allReasonIds = Array.from(
+    new Set([
+      ...priorRejects.flatMap((decision) => decision.reasons ?? []),
+      ...rejectionReasons,
+    ]),
+  );
+  const reasonLabels = buildRejectionLines(allReasonIds, [
+    ...priorRejects.map((decision) => decision.customReason),
+    customReason,
+  ]);
 
   await updatePictureRejected(picture, reasonLabels.join('\n'), user.id);
 

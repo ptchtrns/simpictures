@@ -1,11 +1,18 @@
-import { rejectionReasonIds } from '@simpictures/shared';
+import {
+  CUSTOM_REJECTION_REASON_ID,
+  rejectionReasonIds,
+} from '@simpictures/shared';
 import { z } from 'zod';
 import {
   aircraftRefine,
   locationAndDepartureRefine,
   pictureUploadBaseSchema,
 } from './pictureBase.schema';
-import { numericId, screenerNotesSchema } from './pictureShared.schema';
+import {
+  customRejectionReasonSchema,
+  numericId,
+  screenerNotesSchema,
+} from './pictureShared.schema';
 
 const screenerExtension = {
   picture: numericId(z.number().int().positive()),
@@ -45,13 +52,29 @@ export const acceptSchema = pictureUploadBaseSchema
 
 export type AcceptSubmissionPayload = z.infer<typeof acceptSchema>;
 
-export const rejectSchema = z.object({
-  picture: numericId(z.number().int().positive()),
-  screenerNotes: screenerNotesSchema,
-  rejectionReasons: z
-    .array(z.enum(rejectionReasonIds))
-    .min(1, { message: 'Select at least one rejection reason' }),
-});
+export const rejectSchema = z
+  .object({
+    picture: numericId(z.number().int().positive()),
+    screenerNotes: screenerNotesSchema,
+    rejectionReasons: z
+      .array(z.enum(rejectionReasonIds))
+      .min(1, { message: 'Select at least one rejection reason' }),
+    customReason: customRejectionReasonSchema.optional(),
+  })
+  // The 'custom' reason is only a marker for the text that goes with it, so
+  // one without the other is never a complete rejection.
+  .superRefine((data, ctx) => {
+    const wantsCustom = data.rejectionReasons.includes(
+      CUSTOM_REJECTION_REASON_ID,
+    );
+    if (wantsCustom && !data.customReason) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['customReason'],
+        message: 'Write the custom rejection reason',
+      });
+    }
+  });
 
 export type RejectSubmissionPayload = z.infer<typeof rejectSchema>;
 

@@ -70,6 +70,11 @@ const PictureScreenerInfoModal = ({
                   {screening.reasons.map(getRejectionReasonLabel).join(', ')}
                 </p>
               )}
+              {screening.customReason && (
+                <p className="mt-1 text-sm whitespace-pre-wrap">
+                  Custom reason: {screening.customReason}
+                </p>
+              )}
               {screening.note && (
                 <p className="mt-1 whitespace-pre-wrap">{screening.note}</p>
               )}

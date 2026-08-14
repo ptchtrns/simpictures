@@ -644,6 +644,9 @@ export const pictureScreenings = pgTable.withRLS(
     screenerId: bigint('screener_id', { mode: 'number' }),
     action: screenerActionEnum().notNull(),
     reasons: text().array(),
+    // Free-text rejection reason written by this screener, shown to the author
+    // once the picture is rejected. `note` stays staff-only.
+    customReason: text('custom_reason'),
     note: text().default('').notNull(),
     final: boolean().notNull(),
   },

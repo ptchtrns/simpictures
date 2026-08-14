@@ -1,0 +1,1 @@
+ALTER TABLE "picture_screenings" ADD COLUMN "custom_reason" text;

@@ -6,7 +6,12 @@ import { rejectSchema } from '@/schemas/pictureScreener.schema';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsScreener } from '@/lib/utils/authPredicates';
 
-const allowedFields = ['picture', 'screenerNotes', 'rejectionReasons'] as const;
+const allowedFields = [
+  'picture',
+  'screenerNotes',
+  'rejectionReasons',
+  'customReason',
+] as const;
 
 export async function POST(req: NextRequest) {
   try {
