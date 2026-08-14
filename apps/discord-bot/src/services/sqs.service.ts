@@ -73,8 +73,13 @@ function queueEmbedPresentation(picture: PictureDetails): {
   }
 }
 
+// AWS_ENDPOINT_URL points the bot at MiniStack in local development; unset in
+// prod, where the SDK resolves the real regional endpoint.
 const client = new SQSClient({
   region: process.env.AWS_REGION,
+  ...(process.env.AWS_ENDPOINT_URL
+    ? { endpoint: process.env.AWS_ENDPOINT_URL }
+    : {}),
 });
 
 async function processMessage(body: DiscordSqsMessage): Promise<void> {

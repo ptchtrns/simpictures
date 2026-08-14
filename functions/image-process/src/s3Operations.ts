@@ -6,7 +6,14 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 
-const s3 = new S3Client({ region: process.env.AWS_REGION ?? 'us-east-1' });
+// AWS_ENDPOINT_URL is set only when running against a local emulator, which
+// needs path-style addressing.
+const s3 = new S3Client({
+  region: process.env.AWS_REGION ?? 'us-east-1',
+  ...(process.env.AWS_ENDPOINT_URL
+    ? { endpoint: process.env.AWS_ENDPOINT_URL, forcePathStyle: true }
+    : {}),
+});
 
 export async function s3Upload(
   bucket: string,
