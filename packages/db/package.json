@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.1.2",
-    "@types/pg": "^8.20.4",
+    "@types/pg": "^8.21.0",
     "csv-parse": "^7.0.2",
     "csv-stringify": "^6.8.3",
     "dotenv": "^17.4.2",
