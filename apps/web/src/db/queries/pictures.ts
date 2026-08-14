@@ -34,6 +34,7 @@ import {
   pictures,
   pictureScreenings,
   users,
+  userRoles,
   pictureCategoryEnum,
   pictureSubcategoryEnum,
   screenerActionEnum,
@@ -377,6 +378,24 @@ function selectPictureRows({
             SELECT COUNT(*) FROM ${highlightVotes}
             WHERE ${highlightVotes.pictureId} = ${pictures.id}
             AND ${highlightVotes.vote} = 'against'
+          )`
+          : sql<number>`0`,
+        // Denominator of the highlight vote threshold — see selectStaffCount,
+        // which this mirrors. Carried on the picture so the vote UI reads the
+        // same numbers wherever it is rendered.
+        totalStaff: isModerator
+          ? sql<number>`(
+            SELECT COUNT(*)::int FROM ${users}
+            WHERE NOT EXISTS (
+              SELECT 1 FROM ${userRoles}
+              WHERE ${userRoles.userId} = ${users.id}
+              AND ${userRoles.role} = 'banned'
+            )
+            AND EXISTS (
+              SELECT 1 FROM ${userRoles}
+              WHERE ${userRoles.userId} = ${users.id}
+              AND ${userRoles.role} IN ('screener', 'admin')
+            )
           )`
           : sql<number>`0`,
         highlightVoteMessages: isModerator

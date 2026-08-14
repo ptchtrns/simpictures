@@ -1,7 +1,7 @@
 import BlockElement from '@/components/common/BlockElement';
 import PictureList from '../picture/PictureList';
 
-const Highlights = ({ totalStaff }: { totalStaff: number }) => {
+const Highlights = () => {
   return (
     <div className="flex flex-col gap-4">
       <BlockElement className="flex flex-col gap-4 p-4">
@@ -27,7 +27,6 @@ const Highlights = ({ totalStaff }: { totalStaff: number }) => {
         originUrl="/moderation/highlights"
         filter={{ status: 'submitted_highlight' }}
         overrrideListStyle="highlightVote"
-        totalStaff={totalStaff}
         disableNavigationInModal
       />
     </div>

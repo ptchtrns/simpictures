@@ -25,10 +25,11 @@ import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 
 const HighlightSubmission = ({
   data,
-  totalStaff,
+  showPicture = true,
 }: {
   data: PictureRow;
-  totalStaff: number;
+  /** Off where the surrounding view already shows the picture. */
+  showPicture?: boolean;
 }) => {
   NoPictureList();
   const { user } = useContext(AuthContext);
@@ -42,6 +43,7 @@ const HighlightSubmission = ({
 
   const votesFor = data.highlightVotesFor;
   const votesAgainst = data.highlightVotesAgainst;
+  const totalStaff = data.totalStaff;
   const forPercent = totalStaff === 0 ? 0 : (votesFor / totalStaff) * 100;
   const againstPercent =
     totalStaff === 0 ? 0 : (votesAgainst / totalStaff) * 100;
@@ -88,31 +90,35 @@ const HighlightSubmission = ({
             data.highlightStatus === 'declined',
         })}
       >
-        <Link
-          href={pictureHref}
-          scroll={false}
-          prefetch={false}
-          className="shrink-0 w-full sm:w-56"
-        >
-          <PictureDisplay
-            image={data.image}
-            alt={getPictureTitle(data)}
-            aspectRatio={data.aspectRatio}
-            previewHash={data.previewHash}
-            storageVersion={data.storageVersion}
-            size="small"
-            draggable={false}
-          />
-        </Link>
-
-        <div className="flex flex-col gap-2 min-w-0 grow">
+        {showPicture && (
           <Link
             href={pictureHref}
             scroll={false}
-            className="font-bold truncate hover:underline"
+            prefetch={false}
+            className="shrink-0 w-full sm:w-56"
           >
-            {getPictureTitle(data)}
+            <PictureDisplay
+              image={data.image}
+              alt={getPictureTitle(data)}
+              aspectRatio={data.aspectRatio}
+              previewHash={data.previewHash}
+              storageVersion={data.storageVersion}
+              size="small"
+              draggable={false}
+            />
           </Link>
+        )}
+
+        <div className="flex flex-col gap-2 min-w-0 grow">
+          {showPicture && (
+            <Link
+              href={pictureHref}
+              scroll={false}
+              className="font-bold truncate hover:underline"
+            >
+              {getPictureTitle(data)}
+            </Link>
+          )}
 
           <div className="flex h-2 rounded-full overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-600">
             <div

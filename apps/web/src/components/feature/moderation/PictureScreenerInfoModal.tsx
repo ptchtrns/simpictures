@@ -4,8 +4,10 @@ import BlockElement from '@/components/common/BlockElement';
 import Modal from '@/components/common/Modal';
 import { Dispatch, SetStateAction } from 'react';
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
+import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 import { displayDate } from '@/lib/utils/displayDate';
 import { getRejectionReasonLabel } from '@simpictures/shared';
+import HighlightSubmission from './HighlightSubmission';
 
 const PictureScreenerInfoModal = ({
   isOpen,
@@ -23,26 +25,25 @@ const PictureScreenerInfoModal = ({
       label="Screener info"
     >
       <h2>Info for screeners</h2>
-      {(data.highlightVotesFor > 0 ||
-        data.highlightVotesAgainst > 0 ||
-        data.highlightVoteMessages.length > 0) && (
+      {/* The queue thread is where this picture was discussed, and it is not
+          reachable from the preview page otherwise. Staff-only, like the rest
+          of this modal — the thread lives in a staff channel. */}
+      {data.discordQueueThreadUrl && (
+        <Button
+          icon={faDiscord}
+          variant="discord"
+          text="View discussion"
+          href={data.discordQueueThreadUrl}
+          isExternal
+          className="mt-3"
+        />
+      )}
+      {data.highlightStatus && (
         <div className="flex flex-col gap-2 mt-3">
           <h3 className="mb-2">Highlight vote</h3>
-          <BlockElement bgVariant="alternative" className="p-3">
-            <p className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
-              {data.highlightVotesFor} in favour · {data.highlightVotesAgainst}{' '}
-              against
-            </p>
-            {data.highlightVoteMessages.length > 0 && (
-              <ul className="flex flex-col gap-1 mt-2">
-                {data.highlightVoteMessages.map((message, index) => (
-                  <li key={index} className="whitespace-pre-wrap">
-                    Screener {index + 1}: {message}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </BlockElement>
+          {/* Same votes, notes and actions as the highlights list — the modal
+              shows the picture already, so its thumbnail is left out. */}
+          <HighlightSubmission data={data} showPicture={false} />
         </div>
       )}
       {data.screenings.length > 0 && (

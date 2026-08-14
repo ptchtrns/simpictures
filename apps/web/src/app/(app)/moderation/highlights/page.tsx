@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
-import { selectStaffCount } from '@/db/queries/users';
 import Highlights from '@/components/feature/moderation/Highlights';
 
 export const metadata: Metadata = {
@@ -16,9 +15,7 @@ const Page = async () => {
     redirect('/auth/');
   }
 
-  const totalStaff = await selectStaffCount();
-
-  return <Highlights totalStaff={totalStaff} />;
+  return <Highlights />;
 };
 
 export default Page;

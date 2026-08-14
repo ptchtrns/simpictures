@@ -21,14 +21,12 @@ const PictureList = ({
   filter,
   overrrideListStyle,
   disableNavigationInModal = false,
-  totalStaff,
   initialData,
 }: {
   originUrl: string;
   filter: PicturesFilter;
   overrrideListStyle?: ListStyle;
   disableNavigationInModal?: boolean;
-  totalStaff?: number;
   initialData?: PictureListResponse;
 }) => {
   const {
@@ -108,7 +106,7 @@ const PictureList = ({
         listStyle == 'highlightVote' &&
         pictures.map((picture, index) => (
           <li key={`picture-full-${index}`} className="list-none">
-            <HighlightSubmission data={picture} totalStaff={totalStaff ?? 0} />
+            <HighlightSubmission data={picture} />
           </li>
         ))
       )}
