@@ -78,6 +78,7 @@ const userColumns = {
 const pictureColumns = {
   id: true,
   createdAt: true,
+  queuedAt: true,
   userId: false,
   aspectRatio: true,
   previewHash: false,
