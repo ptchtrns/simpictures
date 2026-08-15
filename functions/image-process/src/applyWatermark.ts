@@ -127,15 +127,6 @@ export async function applyWatermarkToImage(
         },
       }),
     );
-    await cf.send(
-      new CreateInvalidationCommand({
-        DistributionId: 'E2NLHXE0AT83D2',
-        InvalidationBatch: {
-          CallerReference: `watermark-${image}-${Date.now()}-legacy`,
-          Paths: { Quantity: 1, Items: [`/${image}.jpg`] },
-        },
-      }),
-    );
   }
 
   await notifyWatermarkIngest(image);
