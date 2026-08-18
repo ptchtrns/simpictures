@@ -14,6 +14,7 @@ import {
   faShare,
   faMedal,
   faPen,
+  faTag,
   faTrashCan,
   faStar,
   faUserShield,
@@ -36,10 +37,12 @@ import {
   getPictureTitleTemplate,
   hasTitleData,
   getRejectionReasonDescription,
+  pictureCategories,
 } from '@simpictures/shared';
 import type { PictureEntryData } from './usePictureDetails';
 import { displayDate } from '@/lib/utils/displayDate';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
+import { getSubcategoryLabel } from '@/lib/utils/pictureCategoryFields';
 import ReadMore from '@/components/common/ReadMore';
 import useClickOutside from '@/lib/hooks/useClickOutside';
 import SanitizeContent from '@/components/common/SanitizeContent';
@@ -364,6 +367,23 @@ const PictureCard = ({
             <>
               <div>
                 <div className="my-3" style={{ whiteSpace: 'pre-wrap' }}>
+                  {data.category && data.subcategory && (
+                    <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-1.5">
+                      <FontAwesomeIcon
+                        aria-hidden="true"
+                        className="mr-1 text-sp-blue-500 dark:text-sp-blue-400"
+                        icon={faTag}
+                      />
+                      <span className="sr-only">Category: </span>
+                      <span className="font-bold">
+                        {pictureCategories.find(
+                          (cat) => cat.value === data.category,
+                        )?.label ?? data.category}
+                        :
+                      </span>{' '}
+                      {getSubcategoryLabel(data.category, data.subcategory)}
+                    </span>
+                  )}
                   {highlightStatus === 'highlighted' && (
                     <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-1.5">
                       <FontAwesomeIcon

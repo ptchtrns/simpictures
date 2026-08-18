@@ -28,8 +28,9 @@ const UploadLimitIndicator = () => {
         "
       ></progress>
       <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
-        {current}&#47;{limit} pictures in the queue
-        {isFull && ' — queue full, wait for screening before uploading more'}
+        {current}&#47;{limit} pictures in the queue or saved as drafts
+        {isFull &&
+          ' — limit reached, submit your drafts or wait for screening before uploading more'}
       </span>
     </div>
   );

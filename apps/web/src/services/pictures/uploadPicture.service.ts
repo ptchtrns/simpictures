@@ -52,7 +52,10 @@ export async function uploadPicture(
     status: 'processing',
     aspectRatio: aspectRatio ?? null,
     description: '',
-    license: 'All Rights Reserved',
+    // No default: the author picks a license in the metadata form, and queue
+    // submission won't validate until they do. Seeding one here would make
+    // 'All Rights Reserved' a silent opt-in nobody chose.
+    license: null,
   });
 
   await auditLogger({

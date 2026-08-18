@@ -956,16 +956,7 @@ export async function selectAwaitingSecondOpinionCount(): Promise<number> {
   const result = await db
     .select({ count: count() })
     .from(pictures)
-    .where(
-      and(
-        eq(pictures.status, 'queued'),
-        sql`EXISTS (
-          SELECT 1 FROM ${pictureScreenings}
-          WHERE ${pictureScreenings.pictureId} = ${pictures.id}
-          AND ${pictureScreenings.action} = 'reject'
-        )`,
-      ),
-    );
+    .where(and(eq(pictures.status, 'queued')));
 
   return result[0]?.count ?? 0;
 }

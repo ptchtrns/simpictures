@@ -5,7 +5,12 @@ import ReadMore from '@/components/common/ReadMore';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import Image from 'next/image';
 import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
-import { faEllipsis, faPen, faShare } from '@fortawesome/free-solid-svg-icons';
+import {
+  faCopy,
+  faEllipsis,
+  faPen,
+  faShare,
+} from '@fortawesome/free-solid-svg-icons';
 import {
   RoundedButton,
   RoundedButtonDiv,
@@ -125,7 +130,7 @@ const Member = ({
             {sameUserMode && (
               <Link
                 href="/settings"
-                className="hidden md:flex items-center cursor-pointer group gap-1"
+                className="hidden lg:flex items-center cursor-pointer group gap-1"
               >
                 <RoundedButtonDiv icon={faPen} />
                 <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
@@ -134,7 +139,18 @@ const Member = ({
               </Link>
             )}
             <div
-              className="hidden md:flex items-center cursor-pointer group gap-1"
+              className="hidden lg:flex items-center cursor-pointer group gap-1"
+              onClick={() => {
+                navigator.clipboard.writeText(userObject.id.toString());
+              }}
+            >
+              <RoundedButton icon={faCopy} aria-label="Copy user ID" />
+              <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                Copy ID
+              </span>
+            </div>
+            <div
+              className="hidden lg:flex items-center cursor-pointer group gap-1"
               onClick={() => {
                 setShareModal(true);
               }}
@@ -144,7 +160,7 @@ const Member = ({
                 Share
               </span>
             </div>
-            <div className="block md:hidden">
+            <div className="block lg:hidden">
               <div
                 className="flex items-center cursor-pointer group gap-1"
                 onClick={() => {
@@ -176,6 +192,15 @@ const Member = ({
                     text="Edit"
                   />
                 )}
+                <StyledDropdownMenuButtonOption
+                  showMenu={displayMoreDropdown}
+                  setShowMenu={setDisplayMoreDropdown}
+                  icon={faCopy}
+                  text="Copy user ID"
+                  onClick={() => {
+                    navigator.clipboard.writeText(userObject.id.toString());
+                  }}
+                />
                 <StyledDropdownMenuButtonOption
                   showMenu={displayMoreDropdown}
                   setShowMenu={setDisplayMoreDropdown}
