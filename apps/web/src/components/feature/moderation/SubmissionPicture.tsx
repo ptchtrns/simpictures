@@ -54,6 +54,7 @@ import Textarea from '@/components/common/Textarea';
 import { Button } from '@/components/common/Button';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { displayDate } from '@/lib/utils/displayDate';
+import { displayTimestamp } from '@/lib/utils/displayTimestamp';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import WarningBlock from '@/components/common/WarningBlock';
 import Select from '@/components/common/Select';
@@ -1083,15 +1084,13 @@ const SubmissionPictureCard = ({
                     {data.screenings.map((screening) => (
                       <div
                         key={screening.id}
-                        className="border-b border-sp-gray-200 dark:border-sp-gray-600 pb-2 text-sm"
+                        className="border-b border-sp-gray-200 dark:border-sp-gray-600 pb-2"
                       >
                         <p>
                           {screening.action}
                           {screening.screenerUsername &&
                             ` by ${screening.screenerUsername}`}
-                          {' — '}
-                          {displayDate(new Date(screening.createdAt))}
-                          status{' '}
+                          , {displayTimestamp(new Date(screening.createdAt))}
                         </p>
                         {screening.reasons && screening.reasons.length > 0 && (
                           <p>

@@ -26,6 +26,7 @@ import FormMessage from '@/components/common/FormMessage';
 import ThemedReactSelect from '@/components/common/ThemedReactSelect';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { Button } from '@/components/common/Button';
+import { displayDate } from '@/lib/utils/displayDate';
 
 type ModeratedUser = {
   id: number;
@@ -79,7 +80,7 @@ const Section = ({
   <section className="flex flex-col gap-3">
     <div>
       <h3 className="font-bold">{title}</h3>
-      <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
+      <span className="text-sp-gray-500 dark:text-sp-gray-400">
         {description}
       </span>
     </div>
@@ -276,9 +277,9 @@ const UserModerationModal = ({
       {!data && !isError && <LoadingAnimationCircle className="my-16" />}
       {data && (
         <>
-          <span className="block text-sm text-sp-gray-500 dark:text-sp-gray-400 mb-6">
-            {data.username} &middot; #{data.id} &middot; joined{' '}
-            {new Date(data.createdAt).toLocaleDateString()}
+          <span className="block text-sp-gray-500 dark:text-sp-gray-400 mb-6">
+            {data.username}, ID {data.id}, joined{' '}
+            {displayDate(new Date(data.createdAt))}
           </span>
 
           <div className="flex flex-col gap-6">
@@ -315,7 +316,7 @@ const UserModerationModal = ({
 
             <Section
               title="Username and e-mail"
-              description="A moderator-set e-mail counts as verified — the account holder is never asked to confirm it."
+              description="A moderator-set e-mail counts as verified, the account holder is never asked to confirm it."
               state={identityState}
             >
               <Input
@@ -395,8 +396,8 @@ const UserModerationModal = ({
                   ))}
                 </div>
               ) : (
-                <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
-                  No session IPs to block — this account holds no sessions.
+                <span className="text-sp-gray-500 dark:text-sp-gray-400">
+                  No session IPs to block, this account holds no sessions.
                 </span>
               )}
               <div>

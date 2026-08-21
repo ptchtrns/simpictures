@@ -155,7 +155,7 @@ const Pull = ({
                 variant="blue"
                 href={`/moderation/screen/${pulledUuid}`}
               />
-              <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
+              <span className="text-sp-gray-500 dark:text-sp-gray-400">
                 {availableForScreenerCount} available to screen
               </span>
             </div>
@@ -171,7 +171,7 @@ const Pull = ({
                 onClick={() => mutation.mutate()}
                 disabled={mutation.isPending}
               />
-              <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
+              <span className="text-sp-gray-500 dark:text-sp-gray-400">
                 {availableForScreenerCount} available to screen
               </span>
             </div>

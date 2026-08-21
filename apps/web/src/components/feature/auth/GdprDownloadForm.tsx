@@ -72,7 +72,7 @@ const GdprDownloadForm = ({ requestKey }: { requestKey: string }) => {
           </h1>
           <span className="text-base font-normal block">
             The download link below is valid for one hour. Your export contains
-            personal data — store it somewhere safe.
+            personal data, so store it somewhere safe.
           </span>
         </div>
         <Button

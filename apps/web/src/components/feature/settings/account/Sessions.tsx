@@ -74,8 +74,8 @@ const Sessions = () => {
           <div className="flex items-center gap-2 mt-1 text-sp-gray-500 dark:text-sp-gray-400">
             <span>
               {visibleIps.has(session.publicUuid) ? session.ip : '••••••••'}
+              {session.location ? `, ${session.location}` : ''}
             </span>
-            {session.location ? <span>· {session.location}</span> : null}
             <button
               onClick={() => toggleIp(session.publicUuid)}
               aria-label={

@@ -15,6 +15,7 @@ import SkeletonElement from '@/components/common/SkeletonElement';
 import Select from '@/components/common/Select';
 import Input from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
+import { displayTimestamp } from '@/lib/utils/displayTimestamp';
 import NoPictureList from '../picture/NoPictureList';
 
 type AuditLogEntry = {
@@ -107,13 +108,13 @@ const AuditLogRow = ({ entry }: { entry: AuditLogEntry }) => {
           )}
         </span>
         <span className="text-sm ml-auto text-sp-gray-500 dark:text-sp-gray-300">
-          {new Date(entry.createdAt).toLocaleString()}
+          {displayTimestamp(new Date(entry.createdAt))}
         </span>
       </div>
-      <div className="flex flex-wrap items-baseline gap-x-2 text-sm">
+      <div className="flex flex-col gap-1">
         <span>
           {entry.targetType}
-          {entry.targetId !== null && ' #'}
+          {entry.targetId !== null && ' ID '}
           {href ? (
             <Link href={href} className="underline underline-offset-2">
               {entry.targetId}
@@ -124,7 +125,7 @@ const AuditLogRow = ({ entry }: { entry: AuditLogEntry }) => {
         </span>
         {details.length > 0 && (
           <span className="text-sp-gray-500 dark:text-sp-gray-300">
-            — {details.join(' · ')}
+            {details.join(', ')}
           </span>
         )}
       </div>
