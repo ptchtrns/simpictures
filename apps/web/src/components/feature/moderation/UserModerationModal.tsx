@@ -3,11 +3,17 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
+  Controller,
+  useForm,
+  type FieldValues,
+  type Path,
+  type UseFormSetError,
+} from 'react-hook-form';
+import {
   faAt,
   faBan,
   faCheck,
   faFileExport,
-  faKey,
   faRightFromBracket,
   faUser,
   faUserShield,
@@ -38,15 +44,24 @@ type ModeratedUser = {
   sessionCount: number;
 };
 
-type SectionState = {
-  busy: boolean;
-  error: string | null;
-  success: string | null;
+type RoleOption = { value: UserRole; label: string };
+
+type RolesFormInputs = { roles: RoleOption[] };
+type IdentityFormInputs = { username: string; email: string };
+type BlocklistFormInputs = {
+  ips: string[];
+  username: boolean;
+  email: boolean;
+  note: string;
 };
 
-const idleSection: SectionState = { busy: false, error: null, success: null };
+type ApiBody = {
+  message?: string;
+  fieldErrors?: Record<string, string>;
+  data?: Record<string, number>;
+};
 
-const roleOptions = USER_ROLES.map((role) => ({
+const roleOptions: RoleOption[] = USER_ROLES.map((role) => ({
   value: role,
   label: USER_ROLE_LABELS[role],
 }));
@@ -59,25 +74,41 @@ function messageOf(body: ApiBody, fallback: string): string {
   return fieldError ?? body.message ?? fallback;
 }
 
-type ApiBody = {
-  message?: string;
-  fieldErrors?: Record<string, string>;
-  data?: Record<string, number>;
-};
+/*
+ * Field errors land on the input that caused them, everything else on the
+ * root, which is where each section prints it.
+ */
+function applyServerErrors<T extends FieldValues>(
+  body: ApiBody,
+  setError: UseFormSetError<T>,
+  fallback: string,
+) {
+  if (body.fieldErrors) {
+    Object.entries(body.fieldErrors).forEach(([field, message]) => {
+      setError(field as Path<T>, { type: 'server', message });
+    });
+    return;
+  }
+  setError('root', { type: 'server', message: body.message ?? fallback });
+}
 
-/* Each section reports its own outcome, so one failure never hides another. */
+/* Each section submits on its own, so one failure never hides another. */
 const Section = ({
   title,
   description,
-  state,
+  onSubmit,
+  error,
+  success,
   children,
 }: {
   title: string;
   description: string;
-  state: SectionState;
+  onSubmit: React.FormEventHandler<HTMLFormElement>;
+  error?: string;
+  success: string | null;
   children: React.ReactNode;
 }) => (
-  <section className="flex flex-col gap-3">
+  <form onSubmit={onSubmit} className="flex flex-col gap-3">
     <div>
       <h3 className="font-bold">{title}</h3>
       <span className="text-sp-gray-500 dark:text-sp-gray-400">
@@ -85,9 +116,9 @@ const Section = ({
       </span>
     </div>
     {children}
-    {state.error && <FormMessage>{state.error}</FormMessage>}
-    {state.success && <FormMessage type="success">{state.success}</FormMessage>}
-  </section>
+    {error && <FormMessage>{error}</FormMessage>}
+    {success && <FormMessage type="success">{success}</FormMessage>}
+  </form>
 );
 
 const UserModerationModal = ({
@@ -111,157 +142,149 @@ const UserModerationModal = ({
   });
 
   /*
-   * The editable fields are drafts layered over the loaded row rather than
-   * copies of it, so nothing has to be pushed into state when the row
-   * arrives or is refetched. A saved section clears its draft and falls back
-   * to whatever the server now reports.
+   * The loaded row feeds the forms through `values`, so a refetch flows
+   * straight into the inputs. Edits that have not been saved yet survive it.
    */
-  const [rolesDraft, setRolesDraft] = useState<UserRole[] | null>(null);
-  const [usernameDraft, setUsernameDraft] = useState<string | null>(null);
-  const [emailDraft, setEmailDraft] = useState<string | null>(null);
+  const rolesForm = useForm<RolesFormInputs>({
+    values: {
+      roles: (data?.roles ?? []).map((role) => ({
+        value: role,
+        label: USER_ROLE_LABELS[role],
+      })),
+    },
+    resetOptions: { keepDirtyValues: true },
+  });
+  const identityForm = useForm<IdentityFormInputs>({
+    values: { username: data?.username ?? '', email: data?.email ?? '' },
+    resetOptions: { keepDirtyValues: true },
+  });
+  const sessionsForm = useForm();
+  const blocklistForm = useForm<BlocklistFormInputs>({
+    defaultValues: { ips: [], username: false, email: false, note: '' },
+  });
+  const gdprForm = useForm();
 
-  const roles = rolesDraft ?? data?.roles ?? [];
-  const username = usernameDraft ?? data?.username ?? '';
-  const email = emailDraft ?? data?.email ?? '';
+  const [rolesSuccess, setRolesSuccess] = useState<string | null>(null);
+  const [identitySuccess, setIdentitySuccess] = useState<string | null>(null);
+  const [sessionsSuccess, setSessionsSuccess] = useState<string | null>(null);
+  const [blockSuccess, setBlockSuccess] = useState<string | null>(null);
+  const [gdprSuccess, setGdprSuccess] = useState<string | null>(null);
 
-  const [rolesState, setRolesState] = useState(idleSection);
-  const [identityState, setIdentityState] = useState(idleSection);
-  const [sessionsState, setSessionsState] = useState(idleSection);
-  const [blockState, setBlockState] = useState(idleSection);
-  const [gdprState, setGdprState] = useState(idleSection);
-
-  const [blockIps, setBlockIps] = useState<string[]>([]);
-  const [blockUsername, setBlockUsername] = useState(false);
-  const [blockEmail, setBlockEmail] = useState(false);
-  const [blockNote, setBlockNote] = useState('');
-  const [passphrase, setPassphrase] = useState('');
-
-  const saveRoles = async () => {
-    setRolesState({ busy: true, error: null, success: null });
+  const saveRoles = async ({ roles }: RolesFormInputs) => {
+    setRolesSuccess(null);
     const res = await fetch(`/api/v1/moderation/user/${userId}/roles`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ roles }),
+      body: JSON.stringify({ roles: roles.map((option) => option.value) }),
     });
     const body = await res.json();
     if (!res.ok) {
-      setRolesState({
-        busy: false,
-        error: messageOf(body, 'Could not save the roles'),
-        success: null,
-      });
+      applyServerErrors(body, rolesForm.setError, 'Could not save the roles');
       return;
     }
-    setRolesDraft(null);
-    await refetch();
-    setRolesState({ busy: false, error: null, success: 'Roles saved.' });
+    /* Reset off the saved row, so the fields stop counting as edited. */
+    const { data: saved } = await refetch();
+    rolesForm.reset(
+      saved && {
+        roles: saved.roles.map((role) => ({
+          value: role,
+          label: USER_ROLE_LABELS[role],
+        })),
+      },
+    );
+    setRolesSuccess('Roles saved.');
   };
 
-  const saveIdentity = async () => {
-    setIdentityState({ busy: true, error: null, success: null });
+  const saveIdentity = async (values: IdentityFormInputs) => {
+    setIdentitySuccess(null);
     const res = await fetch(`/api/v1/moderation/user/${userId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, email }),
+      body: JSON.stringify(values),
     });
     const body = await res.json();
     if (!res.ok) {
-      setIdentityState({
-        busy: false,
-        error: messageOf(body, 'Could not save the changes'),
-        success: null,
-      });
+      applyServerErrors(
+        body,
+        identityForm.setError,
+        'Could not save the changes',
+      );
       return;
     }
-    setUsernameDraft(null);
-    setEmailDraft(null);
-    await refetch();
-    setIdentityState({
-      busy: false,
-      error: null,
-      success: 'Username and e-mail saved.',
-    });
+    const { data: saved } = await refetch();
+    identityForm.reset(
+      saved && { username: saved.username, email: saved.email },
+    );
+    setIdentitySuccess('Username and e-mail saved.');
   };
 
   const revokeSessions = async () => {
-    setSessionsState({ busy: true, error: null, success: null });
+    setSessionsSuccess(null);
     const res = await fetch(`/api/v1/moderation/user/${userId}/sessions`, {
       method: 'DELETE',
     });
     const body = await res.json();
     if (!res.ok) {
-      setSessionsState({
-        busy: false,
-        error: messageOf(body, 'Could not delete the sessions'),
-        success: null,
-      });
+      applyServerErrors(
+        body,
+        sessionsForm.setError,
+        'Could not delete the sessions',
+      );
       return;
     }
-    setBlockIps([]);
+    /* The IPs those sessions carried are gone with them. */
+    blocklistForm.setValue('ips', []);
     await refetch();
-    setSessionsState({
-      busy: false,
-      error: null,
-      success: `Deleted ${body.data.revoked} session(s).`,
-    });
+    setSessionsSuccess(`Deleted ${body.data.revoked} session(s).`);
   };
 
-  const addToBlocklist = async () => {
-    setBlockState({ busy: true, error: null, success: null });
+  const addToBlocklist = async ({ note, ...values }: BlocklistFormInputs) => {
+    setBlockSuccess(null);
     const res = await fetch(`/api/v1/moderation/user/${userId}/blocklist`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        ips: blockIps,
-        username: blockUsername,
-        email: blockEmail,
-        ...(blockNote.trim() && { note: blockNote.trim() }),
+        ...values,
+        ...(note.trim() && { note: note.trim() }),
       }),
     });
     const body = await res.json();
     if (!res.ok) {
-      setBlockState({
-        busy: false,
-        error: messageOf(body, 'Could not update the blocklist'),
-        success: null,
-      });
+      applyServerErrors(
+        body,
+        blocklistForm.setError,
+        'Could not update the blocklist',
+      );
       return;
     }
     const { requested, added } = body.data;
-    setBlockState({
-      busy: false,
-      error: null,
-      success:
-        added === requested
-          ? `Blocked ${added} value(s).`
-          : `Blocked ${added} value(s); ${requested - added} already on the list.`,
-    });
+    setBlockSuccess(
+      added === requested
+        ? `Blocked ${added} value(s).`
+        : `Blocked ${added} value(s); ${requested - added} already on the list.`,
+    );
   };
 
   const requestGdprExport = async () => {
     if (!data) return;
-    setGdprState({ busy: true, error: null, success: null });
+    setGdprSuccess(null);
     const res = await fetch('/api/v1/moderation/gdpr-export', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: data.username, passphrase }),
+      body: JSON.stringify({ username: data.username }),
     });
     const body = await res.json();
     if (!res.ok) {
-      setGdprState({
-        busy: false,
-        error: messageOf(body, 'Could not trigger the export'),
-        success: null,
-      });
+      applyServerErrors(
+        body,
+        gdprForm.setError,
+        'Could not trigger the export',
+      );
       return;
     }
-    setPassphrase('');
-    setGdprState({
-      busy: false,
-      error: null,
-      success:
-        'Export triggered. The user gets an e-mail once the archive is ready.',
-    });
+    setGdprSuccess(
+      'Export triggered. The user gets an e-mail once the archive is ready.',
+    );
   };
 
   return (
@@ -286,29 +309,37 @@ const UserModerationModal = ({
             <Section
               title="Roles"
               description="Roles are independent: holding one never implies another. 'Banned' overrides all of them."
-              state={rolesState}
+              onSubmit={rolesForm.handleSubmit(saveRoles)}
+              error={rolesForm.formState.errors.root?.message}
+              success={rolesSuccess}
             >
-              <ThemedReactSelect
-                id="moderationRoles"
+              <Controller
                 name="roles"
-                icon={faUserShield}
-                isMulti
-                options={roleOptions}
-                placeholder="No roles"
-                value={roles.map((role) => ({
-                  value: role,
-                  label: USER_ROLE_LABELS[role],
-                }))}
-                onChange={(selected: { value: UserRole }[]) =>
-                  setRolesDraft(selected.map((option) => option.value))
-                }
+                control={rolesForm.control}
+                render={({ field }) => (
+                  <ThemedReactSelect
+                    id="moderationRoles"
+                    name={field.name}
+                    icon={faUserShield}
+                    isMulti
+                    options={roleOptions}
+                    placeholder="No roles"
+                    value={field.value}
+                    onChange={(selected: RoleOption[]) =>
+                      field.onChange(selected)
+                    }
+                    message={rolesForm.formState.errors.roles?.message}
+                  />
+                )}
               />
               <Button
                 icon={faCheck}
-                text={rolesState.busy ? 'Saving...' : 'Save roles'}
+                submit
+                text={
+                  rolesForm.formState.isSubmitting ? 'Saving...' : 'Save roles'
+                }
                 variant="blue"
-                disabled={rolesState.busy}
-                onClick={saveRoles}
+                disabled={rolesForm.formState.isSubmitting}
               />
             </Section>
 
@@ -317,7 +348,9 @@ const UserModerationModal = ({
             <Section
               title="Username and e-mail"
               description="A moderator-set e-mail counts as verified, the account holder is never asked to confirm it."
-              state={identityState}
+              onSubmit={identityForm.handleSubmit(saveIdentity)}
+              error={identityForm.formState.errors.root?.message}
+              success={identitySuccess}
             >
               <Input
                 icon={faUser}
@@ -326,8 +359,10 @@ const UserModerationModal = ({
                 label="Username"
                 placeholder="Username"
                 maxLength={20}
-                value={username}
-                onChange={(e) => setUsernameDraft(e.target.value)}
+                message={identityForm.formState.errors.username?.message}
+                {...identityForm.register('username', {
+                  required: 'Username is required',
+                })}
               />
               <Input
                 icon={faAt}
@@ -336,17 +371,21 @@ const UserModerationModal = ({
                 label="E-mail"
                 placeholder="E-mail"
                 maxLength={75}
-                value={email}
-                onChange={(e) => setEmailDraft(e.target.value)}
+                message={identityForm.formState.errors.email?.message}
+                {...identityForm.register('email', {
+                  required: 'E-mail is required',
+                })}
               />
               <Button
                 icon={faCheck}
+                submit
                 text={
-                  identityState.busy ? 'Saving...' : 'Save username and e-mail'
+                  identityForm.formState.isSubmitting
+                    ? 'Saving...'
+                    : 'Save username and e-mail'
                 }
                 variant="blue"
-                disabled={identityState.busy}
-                onClick={saveIdentity}
+                disabled={identityForm.formState.isSubmitting}
               />
             </Section>
 
@@ -355,16 +394,22 @@ const UserModerationModal = ({
             <Section
               title="Sessions"
               description={`This account currently holds ${data.sessionCount} session(s). Deleting them signs the user out everywhere.`}
-              state={sessionsState}
+              onSubmit={sessionsForm.handleSubmit(revokeSessions)}
+              error={sessionsForm.formState.errors.root?.message}
+              success={sessionsSuccess}
             >
               <Button
                 icon={faRightFromBracket}
+                submit
                 text={
-                  sessionsState.busy ? 'Deleting...' : 'Delete all sessions'
+                  sessionsForm.formState.isSubmitting
+                    ? 'Deleting...'
+                    : 'Delete all sessions'
                 }
                 variant="red"
-                disabled={sessionsState.busy || data.sessionCount === 0}
-                onClick={revokeSessions}
+                disabled={
+                  sessionsForm.formState.isSubmitting || data.sessionCount === 0
+                }
               />
             </Section>
 
@@ -373,27 +418,37 @@ const UserModerationModal = ({
             <Section
               title="Blocklist"
               description="Blocked usernames and e-mails cannot be used to sign up again. Check for shared addresses before blocking an IP."
-              state={blockState}
+              onSubmit={blocklistForm.handleSubmit(addToBlocklist)}
+              error={blocklistForm.formState.errors.root?.message}
+              success={blockSuccess}
             >
               {data.sessionIps.length > 0 ? (
                 <div>
                   <span className="block mb-2">Session IPs</span>
-                  {data.sessionIps.map((ip) => (
-                    <Checkbox
-                      key={ip}
-                      id={`blockIp-${ip}`}
-                      checked={blockIps.includes(ip)}
-                      onChange={(e) =>
-                        setBlockIps((prev) =>
-                          e.target.checked
-                            ? [...prev, ip]
-                            : prev.filter((value) => value !== ip),
-                        )
-                      }
-                    >
-                      {ip}
-                    </Checkbox>
-                  ))}
+                  <Controller
+                    name="ips"
+                    control={blocklistForm.control}
+                    render={({ field }) => (
+                      <>
+                        {data.sessionIps.map((ip) => (
+                          <Checkbox
+                            key={ip}
+                            id={`blockIp-${ip}`}
+                            checked={field.value.includes(ip)}
+                            onChange={(e) =>
+                              field.onChange(
+                                e.target.checked
+                                  ? [...field.value, ip]
+                                  : field.value.filter((value) => value !== ip),
+                              )
+                            }
+                          >
+                            {ip}
+                          </Checkbox>
+                        ))}
+                      </>
+                    )}
+                  />
                 </div>
               ) : (
                 <span className="text-sp-gray-500 dark:text-sp-gray-400">
@@ -401,20 +456,32 @@ const UserModerationModal = ({
                 </span>
               )}
               <div>
-                <Checkbox
-                  id="blockUsername"
-                  checked={blockUsername}
-                  onChange={(e) => setBlockUsername(e.target.checked)}
-                >
-                  Username ({data.username})
-                </Checkbox>
-                <Checkbox
-                  id="blockEmail"
-                  checked={blockEmail}
-                  onChange={(e) => setBlockEmail(e.target.checked)}
-                >
-                  E-mail ({data.email})
-                </Checkbox>
+                <Controller
+                  name="username"
+                  control={blocklistForm.control}
+                  render={({ field }) => (
+                    <Checkbox
+                      id="blockUsername"
+                      checked={field.value}
+                      onChange={(e) => field.onChange(e.target.checked)}
+                    >
+                      Username ({data.username})
+                    </Checkbox>
+                  )}
+                />
+                <Controller
+                  name="email"
+                  control={blocklistForm.control}
+                  render={({ field }) => (
+                    <Checkbox
+                      id="blockEmail"
+                      checked={field.value}
+                      onChange={(e) => field.onChange(e.target.checked)}
+                    >
+                      E-mail ({data.email})
+                    </Checkbox>
+                  )}
+                />
               </div>
               <Input
                 icon={faBan}
@@ -423,15 +490,19 @@ const UserModerationModal = ({
                 label="Note"
                 placeholder="Why this is being blocked"
                 maxLength={500}
-                value={blockNote}
-                onChange={(e) => setBlockNote(e.target.value)}
+                message={blocklistForm.formState.errors.note?.message}
+                {...blocklistForm.register('note')}
               />
               <Button
                 icon={faBan}
-                text={blockState.busy ? 'Blocking...' : 'Add to blocklist'}
+                submit
+                text={
+                  blocklistForm.formState.isSubmitting
+                    ? 'Blocking...'
+                    : 'Add to blocklist'
+                }
                 variant="red"
-                disabled={blockState.busy}
-                onClick={addToBlocklist}
+                disabled={blocklistForm.formState.isSubmitting}
               />
             </Section>
 
@@ -439,25 +510,21 @@ const UserModerationModal = ({
 
             <Section
               title="GDPR data export"
-              description="Triggers a full personal data export. The user receives a download link that needs their account password. Use only for verified GDPR requests from Jira."
-              state={gdprState}
+              description="Triggers a full personal data export. The user receives a download link that needs their account password. Use only for verified GDPR requests from Jira, every request is logged and no more than five are accepted in two hours."
+              onSubmit={gdprForm.handleSubmit(requestGdprExport)}
+              error={gdprForm.formState.errors.root?.message}
+              success={gdprSuccess}
             >
-              <Input
-                icon={faKey}
-                type="password"
-                id="gdprPassphrase"
-                label="Export passphrase"
-                placeholder="Passphrase"
-                maxLength={200}
-                value={passphrase}
-                onChange={(e) => setPassphrase(e.target.value)}
-              />
               <Button
                 icon={faFileExport}
-                text={gdprState.busy ? 'Loading...' : 'Request GDPR export'}
+                submit
+                text={
+                  gdprForm.formState.isSubmitting
+                    ? 'Loading...'
+                    : 'Request GDPR export'
+                }
                 variant="blue"
-                disabled={gdprState.busy || passphrase.length === 0}
-                onClick={requestGdprExport}
+                disabled={gdprForm.formState.isSubmitting}
               />
             </Section>
           </div>

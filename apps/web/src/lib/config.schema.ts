@@ -6,7 +6,6 @@ export const configSchema = z.object({
   AWS_SECRET_ACCESS_KEY: z.string().min(1),
   IMAGE_PROCESS_LAMBDA_ARN: z.string().min(1),
   GDPR_EXPORT_LAMBDA_ARN: z.string().min(1),
-  GDPR_EXPORT_PASSPHRASE: z.string().min(1),
   DATABASE_URL: z.string().min(1),
   EDGE_CONFIG: z.string().min(1),
   ZEPTOMAIL_URL: z.string().min(1),

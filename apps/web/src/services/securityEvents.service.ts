@@ -48,7 +48,6 @@ type SecurityEventInput = {
     | 'nsfw_detected'
     | 'image_processing_failed'
     | 'triggered'
-    | 'invalid_passphrase'
     | 'request_not_found'
     | 'not_ready'
     | 'expired'
