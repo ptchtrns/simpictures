@@ -542,6 +542,13 @@ const PictureCard = ({
                         <> It is number {data.queuePosition} in line.</>
                       )}
                     </p>
+                    {data.queuePosition != null && (
+                      <p>
+                        The number in line does not guarantee that the picture
+                        will be screened in that exact order, it may be screened
+                        earlier or later.
+                      </p>
+                    )}
                   </WarningBlock>
                 )
               )
