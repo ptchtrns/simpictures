@@ -480,6 +480,9 @@ function selectPictureRows({
           : sql<boolean>`FALSE`,
         license: pictures.license,
         queuePosition,
+        ignoreRejectReasons: isModerator
+          ? pictures.ignoreRejectReasons
+          : sql<false>`FALSE`,
       })
       .from(pictures)
       .leftJoin(usr, eq(pictures.userId, usr.id))
@@ -1056,11 +1059,22 @@ export async function selectPictureById(id: number) {
       createdAt: pictures.createdAt,
       aircraftString: pictures.aircraftString,
       airlineString: pictures.airlineString,
+      ignoreRejectReasons: pictures.ignoreRejectReasons,
     })
     .from(pictures)
     .where(eq(pictures.id, id))
     .limit(1);
   return result[0] ?? null;
+}
+
+export async function updatePictureIgnoreRejectReasons(
+  id: number,
+  ignore: boolean,
+): Promise<void> {
+  await db
+    .update(pictures)
+    .set({ ignoreRejectReasons: ignore })
+    .where(eq(pictures.id, id));
 }
 
 export async function selectPictureForIngest(imageKey: string) {

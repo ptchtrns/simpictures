@@ -91,3 +91,12 @@ export const skipSchema = z.object({
 });
 
 export type SkipSubmissionPayload = z.infer<typeof skipSchema>;
+
+export const ignoreRejectReasonsSchema = z.object({
+  picture: numericId(z.number().int().positive()),
+  ignore: z.boolean(),
+});
+
+export type IgnoreRejectReasonsPayload = z.infer<
+  typeof ignoreRejectReasonsSchema
+>;

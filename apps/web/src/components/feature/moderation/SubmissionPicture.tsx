@@ -18,6 +18,7 @@ import {
   faBuilding,
   faClock,
   faHashtag,
+  faBan,
   faCheck,
   faNoteSticky,
   faShare,
@@ -121,6 +122,34 @@ const SubmissionPictureCard = ({
       screening.screenerUsername === user?.username,
   );
   const isEscalated = data.isEscalated;
+  const [ignoreRejectReasons, setIgnoreRejectReasons] = useState(
+    data.ignoreRejectReasons,
+  );
+  const [ignoreRejectReasonsBusy, setIgnoreRejectReasonsBusy] = useState(false);
+  const [ignoreRejectReasonsError, setIgnoreRejectReasonsError] = useState<
+    string | null
+  >(null);
+
+  const toggleIgnoreRejectReasons = async () => {
+    setIgnoreRejectReasonsBusy(true);
+    setIgnoreRejectReasonsError(null);
+    const res = await fetch(
+      '/api/v1/moderation/submission/ignore-reject-reasons',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ picture: id, ignore: !ignoreRejectReasons }),
+      },
+    );
+    const body = await res.json();
+    setIgnoreRejectReasonsBusy(false);
+    if (!res.ok) {
+      setIgnoreRejectReasonsError(body.message ?? 'Could not save that');
+      return;
+    }
+    setIgnoreRejectReasons(body.data.ignore);
+  };
+
   const {
     register,
     trigger,
@@ -1084,6 +1113,33 @@ const SubmissionPictureCard = ({
                         )}
                       </div>
                     ))}
+                  </div>
+                )}
+                {isEscalated && isAdmin && (
+                  <div className="flex flex-col gap-2">
+                    <span className="font-bold">Rejection reasons</span>
+                    <span className="text-sp-gray-300">
+                      A rejection normally shows the author every
+                      screener&apos;s grounds. Override this if the earlier ones
+                      do not hold, and only the reasons you give will reach
+                      them.
+                    </span>
+                    <Button
+                      icon={ignoreRejectReasons ? faBan : faCheck}
+                      text={
+                        ignoreRejectReasonsBusy
+                          ? 'Saving...'
+                          : ignoreRejectReasons
+                            ? "Ignoring the other screeners' reasons"
+                            : "Ignore the other screeners' reasons"
+                      }
+                      variant={ignoreRejectReasons ? 'red' : 'neutral'}
+                      disabled={ignoreRejectReasonsBusy}
+                      onClick={toggleIgnoreRejectReasons}
+                    />
+                    {ignoreRejectReasonsError && (
+                      <FormMessage>{ignoreRejectReasonsError}</FormMessage>
+                    )}
                   </div>
                 )}
                 <Textarea

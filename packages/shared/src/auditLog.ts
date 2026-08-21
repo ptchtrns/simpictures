@@ -18,6 +18,7 @@ export const AUDIT_ACTIONS = [
   'picture.reject_pending_second_opinion',
   'picture.escalate',
   'picture.skip',
+  'picture.ignore_reject_reasons',
   'picture.edit',
   'picture.categorize',
   'picture.remove',
@@ -61,6 +62,8 @@ export type AuditMetadata = {
   pictureId?: number;
   /** Human-readable rejection reason labels shown to the author. */
   rejectionReasons?: string[];
+  /** Whether the escalation override on rejection reasons was set or lifted. */
+  ignoreRejectReasons?: boolean;
   /** Why a lambda-side image job failed. */
   failureReason?: string;
   /** 'avatar' | 'banner' for profile image actions. */
@@ -101,6 +104,8 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
     'Picture rejected (awaiting second opinion)',
   'picture.escalate': 'Picture escalated',
   'picture.skip': 'Picture skipped',
+  'picture.ignore_reject_reasons':
+    "Other screeners' rejection reasons overridden",
   'picture.edit': 'Picture edited',
   'picture.categorize': 'Picture categorized',
   'picture.remove': 'Submission removed',

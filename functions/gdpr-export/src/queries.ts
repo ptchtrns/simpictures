@@ -115,6 +115,8 @@ const pictureColumns = {
   previewUuid: false,
   screeningResponsible: false,
   allowAppeals: true,
+  // internal moderation flag, never surfaced to the author
+  ignoreRejectReasons: false,
   accentColor: false,
   discordQueueMessageId: false,
   storageVersion: false,
@@ -280,6 +282,8 @@ const auditMetadataColumns = {
   sessionsRevoked: true,
   // internal moderation handle
   blocklistTypes: false,
+  // internal moderation flag, never surfaced to the author
+  ignoreRejectReasons: false,
 } satisfies Record<keyof AuditMetadata, boolean>;
 
 const exportedMetadataKeys = Object.entries(auditMetadataColumns)
