@@ -13,18 +13,16 @@ export async function generateSitemaps() {
   return Array.from({ length: numSitemaps }, (_, index) => ({ id: index }));
 }
 
-export default async function sitemap({
-  id,
-}: {
-  id: number;
+export default async function sitemap(props: {
+  id: Promise<string>;
 }): Promise<MetadataRoute.Sitemap> {
-  const start = id * BATCH_SIZE;
-  const end = start + BATCH_SIZE;
+  const id = await props.id;
+  const offset = Number(id) * BATCH_SIZE;
 
   const [configError, config] = getConfig();
   if (configError) throw new Error('Missing config');
 
-  const pictures = await selectPicturesInRange(start, end);
+  const pictures = await selectPicturesInRange(offset, BATCH_SIZE);
 
   return pictures.map((picture) => ({
     url: `${config.NEXT_PUBLIC_BASE_URL}/picture/${picture.id}`,

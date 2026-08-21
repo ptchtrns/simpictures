@@ -10,18 +10,16 @@ export async function generateSitemaps() {
   return Array.from({ length: numSitemaps }, (_, index) => ({ id: index }));
 }
 
-export default async function sitemap({
-  id,
-}: {
-  id: number;
+export default async function sitemap(props: {
+  id: Promise<string>;
 }): Promise<MetadataRoute.Sitemap> {
-  const start = id * BATCH_SIZE;
-  const end = start + BATCH_SIZE;
+  const id = await props.id;
+  const offset = Number(id) * BATCH_SIZE;
 
   const [configError, config] = getConfig();
   if (configError) throw new Error('Missing config');
 
-  const users = await selectUsersInRange(start, end);
+  const users = await selectUsersInRange(offset, BATCH_SIZE);
 
   return users.map((user) => ({
     url: `${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}`,

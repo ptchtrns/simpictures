@@ -2,7 +2,7 @@ import 'server-only';
 
 import {
   and,
-  between,
+  asc,
   eq,
   exists,
   ilike,
@@ -422,14 +422,16 @@ export async function selectUserUploadLimit(userId: number) {
   return result[0] ?? null;
 }
 
-export async function selectUsersInRange(start: number, end: number) {
+export async function selectUsersInRange(offset: number, limit: number) {
   return await db
     .select({
       username: users.username,
       lastModified: users.lastModified,
     })
     .from(users)
-    .where(between(users.id, start, end));
+    .orderBy(asc(users.id))
+    .limit(limit)
+    .offset(offset);
 }
 
 export async function selectUserCount(): Promise<number> {

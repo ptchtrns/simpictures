@@ -4,7 +4,6 @@ import { alias } from 'drizzle-orm/pg-core';
 import {
   and,
   asc,
-  between,
   count,
   desc,
   eq,
@@ -1356,11 +1355,13 @@ export async function selectPictureCount(): Promise<number> {
   return Number(result[0]?.count ?? 0);
 }
 
-export async function selectPicturesInRange(start: number, end: number) {
+export async function selectPicturesInRange(offset: number, limit: number) {
   return await db
     .select({ id: pictures.id, lastModified: pictures.lastModified })
     .from(pictures)
-    .where(between(pictures.id, start, end));
+    .orderBy(asc(pictures.id))
+    .limit(limit)
+    .offset(offset);
 }
 
 export async function selectPictureLikedUsers(pictureId: number) {
