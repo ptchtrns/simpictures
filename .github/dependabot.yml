@@ -56,6 +56,12 @@ updates:
           - 'next-mdx-remote-client'
         update-types:
           - 'major'
+      npm-minor-patch:
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
 
   - package-ecosystem: 'github-actions'
     directory: '/'
