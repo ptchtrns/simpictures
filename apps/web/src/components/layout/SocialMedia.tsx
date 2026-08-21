@@ -3,6 +3,7 @@
   faDiscord,
   faFacebookF,
   faInstagram,
+  faPatreon,
   faYoutube,
 } from '@fortawesome/free-brands-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -45,6 +46,13 @@ const SocialMedia = () => {
         aria-label="YouTube"
       >
         <FontAwesomeIcon aria-hidden="true" icon={faYoutube} />
+      </Link>
+      <Link
+        href={process.env.NEXT_PUBLIC_PATREON_URL ?? ''}
+        className="hover:text-sp-blue-400"
+        aria-label="Patreon"
+      >
+        <FontAwesomeIcon aria-hidden="true" icon={faPatreon} />
       </Link>
     </div>
   );
