@@ -4,7 +4,6 @@ import {
   faBook,
   faClockRotateLeft,
   faMedal,
-  faUserShield,
   faScroll,
   faTags,
 } from '@fortawesome/free-solid-svg-icons';
@@ -54,13 +53,6 @@ export const toolLinks: ModerationLink[] = [
     icon: faScroll,
     href: '/moderation/audit',
     text: 'Audit log',
-    isExternal: false,
-    visibleTo: 'admin',
-  },
-  {
-    icon: faUserShield,
-    href: '/moderation/gdpr',
-    text: 'GDPR export',
     isExternal: false,
     visibleTo: 'admin',
   },

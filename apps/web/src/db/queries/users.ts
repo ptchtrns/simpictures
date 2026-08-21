@@ -514,3 +514,78 @@ export async function selectUserSharingAndEmail(id: number) {
     .limit(1);
   return result[0] ?? null;
 }
+
+/*
+ * The account as the moderation panel needs to see it: identifiers a
+ * moderator may edit plus the roles they may grant. Kept apart from
+ * selectMember, which feeds the public profile and must not carry the e-mail.
+ */
+export async function selectUserForModeration(id: number) {
+  const result = await db
+    .select({
+      id: users.id,
+      username: users.username,
+      email: users.email,
+      createdAt: users.createdAt,
+      roles: rolesOf,
+    })
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export type ModeratedUserRow = NonNullable<
+  Awaited<ReturnType<typeof selectUserForModeration>>
+>;
+
+/*
+ * Finds a user by whichever identifier a moderator typed. The id branch only
+ * runs for an all-digits input, so a numeric username still resolves as a
+ * username.
+ */
+export async function selectUserIdByAnyIdentifier(
+  identifier: string,
+): Promise<number | null> {
+  const asId = /^\d+$/.test(identifier) ? Number(identifier) : null;
+
+  const result = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(
+      or(
+        asId !== null && Number.isSafeInteger(asId)
+          ? eq(users.id, asId)
+          : sql`false`,
+        sql`LOWER(${users.username}) = LOWER(${identifier})`,
+        sql`LOWER(${users.email}) = LOWER(${identifier})`,
+      ),
+    )
+    .limit(1);
+  return result[0]?.id ?? null;
+}
+
+export async function updateUserUsername(
+  id: number,
+  username: string,
+): Promise<void> {
+  await db
+    .update(users)
+    .set({ username, lastModified: sql`now()` })
+    .where(eq(users.id, id));
+}
+
+/*
+ * A moderator-set address is treated as verified: it was not the account
+ * holder who typed it, so sending them a confirmation link would be asking
+ * them to approve a change they did not make.
+ */
+export async function updateUserEmail(
+  id: number,
+  email: string,
+): Promise<void> {
+  await db
+    .update(users)
+    .set({ email, emailVerifyKey: null, lastModified: sql`now()` })
+    .where(eq(users.id, id));
+}

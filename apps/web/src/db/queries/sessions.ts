@@ -115,3 +115,27 @@ export async function updateSessionLastActive(uuid: string): Promise<void> {
     .set({ lastActive: sql`NOW()` })
     .where(eq(sessions.uuid, uuid));
 }
+
+/*
+ * Distinct IPs a user currently holds sessions from. Feeds the moderation
+ * panel's blocklist step, which offers them for blocking.
+ */
+export async function selectSessionIpsForUser(
+  userId: number,
+): Promise<string[]> {
+  const result = await db
+    .selectDistinct({ ip: sessions.ip })
+    .from(sessions)
+    .where(eq(sessions.userId, userId));
+  return result.map((row) => row.ip);
+}
+
+export async function selectSessionCountForUser(
+  userId: number,
+): Promise<number> {
+  const result = await db
+    .select({ count: sql<number>`COUNT(*)::int` })
+    .from(sessions)
+    .where(eq(sessions.userId, userId));
+  return result[0]?.count ?? 0;
+}

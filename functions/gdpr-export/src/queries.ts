@@ -269,6 +269,17 @@ const auditMetadataColumns = {
   decision: true,
   // always the subject's own username, already in user.json
   username: false,
+  // the subject's own roles, mirroring the exported user_roles rows
+  rolesAdded: true,
+  rolesRemoved: true,
+  // the subject's own former identifiers, which user.json no longer carries
+  previousUsername: true,
+  previousEmail: true,
+  newEmail: true,
+  // counts the subject's own sessions
+  sessionsRevoked: true,
+  // internal moderation handle
+  blocklistTypes: false,
 } satisfies Record<keyof AuditMetadata, boolean>;
 
 const exportedMetadataKeys = Object.entries(auditMetadataColumns)

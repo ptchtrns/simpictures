@@ -27,3 +27,10 @@ export const USER_ROLE = {
 export function isUserRole(value: string): value is UserRole {
   return (USER_ROLES as readonly string[]).includes(value);
 }
+
+export const USER_ROLE_LABELS: Record<UserRole, string> = {
+  email_verified: 'E-mail verified',
+  screener: 'Screener',
+  admin: 'Admin',
+  banned: 'Banned',
+};

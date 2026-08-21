@@ -10,6 +10,7 @@ import {
   faEllipsis,
   faPen,
   faShare,
+  faUserShield,
 } from '@fortawesome/free-solid-svg-icons';
 import {
   RoundedButton,
@@ -18,7 +19,7 @@ import {
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
 import Modal from '@/components/common/Modal';
-import { useRef, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import type { MemberRow } from '@/db/queries/users';
 import ShareLinkComponent from '@/components/common/ShareLinkComponent';
 import Link from 'next/link';
@@ -32,6 +33,9 @@ import BlockElement from '@/components/common/BlockElement';
 import { isHexColor } from '@/lib/utils/isHexColor';
 import { generateBannerUrl } from '@simpictures/shared';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
+import { AuthContext } from '@/components/layout/AuthWrapper';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import UserModerationModal from '@/components/feature/moderation/UserModerationModal';
 
 const Member = ({
   userObject,
@@ -41,7 +45,10 @@ const Member = ({
   sameUserMode: boolean;
 }) => {
   const [shareModal, setShareModal] = useState(false);
+  const [moderationModal, setModerationModal] = useState(false);
   const [displayMoreDropdown, setDisplayMoreDropdown] = useState(false);
+  const { user } = useContext(AuthContext);
+  const isAdmin = sessionUserIsAdmin(user);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   useClickOutside(
@@ -72,6 +79,13 @@ const Member = ({
           className="mt-4"
         />
       </Modal>
+      {isAdmin && (
+        <UserModerationModal
+          isOpen={moderationModal}
+          onClose={() => setModerationModal(false)}
+          userId={userObject.id}
+        />
+      )}
       <BlockElement className="mb-2">
         <div className="relative z-0">
           <div className="relative">
@@ -149,6 +163,22 @@ const Member = ({
                 Copy ID
               </span>
             </div>
+            {isAdmin && (
+              <div
+                className="hidden lg:flex items-center cursor-pointer group gap-1"
+                onClick={() => {
+                  setModerationModal(true);
+                }}
+              >
+                <RoundedButton
+                  icon={faUserShield}
+                  aria-label="Open the moderation panel"
+                />
+                <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                  Moderate
+                </span>
+              </div>
+            )}
             <div
               className="hidden lg:flex items-center cursor-pointer group gap-1"
               onClick={() => {
@@ -210,6 +240,17 @@ const Member = ({
                     setShareModal(true);
                   }}
                 />
+                {isAdmin && (
+                  <StyledDropdownMenuButtonOption
+                    showMenu={displayMoreDropdown}
+                    setShowMenu={setDisplayMoreDropdown}
+                    icon={faUserShield}
+                    text="Moderation panel"
+                    onClick={() => {
+                      setModerationModal(true);
+                    }}
+                  />
+                )}
               </StyledDropwdownMenu>
             </div>
           </div>
