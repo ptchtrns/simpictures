@@ -6,6 +6,7 @@ import {
   faMedal,
   faScroll,
   faTags,
+  faMagnifyingGlass,
 } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
@@ -48,6 +49,13 @@ export const toolLinks: ModerationLink[] = [
     href: '/moderation/categorize',
     text: 'Categorize',
     isExternal: false,
+  },
+  {
+    icon: faMagnifyingGlass,
+    href: '/moderation/user',
+    text: 'Find user',
+    isExternal: false,
+    visibleTo: 'admin',
   },
   {
     icon: faScroll,

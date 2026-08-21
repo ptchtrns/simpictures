@@ -544,13 +544,11 @@ export type ModeratedUserRow = NonNullable<
  * runs for an all-digits input, so a numeric username still resolves as a
  * username.
  */
-export async function selectUserIdByAnyIdentifier(
-  identifier: string,
-): Promise<number | null> {
+export async function selectUserByAnyIdentifier(identifier: string) {
   const asId = /^\d+$/.test(identifier) ? Number(identifier) : null;
 
   const result = await db
-    .select({ id: users.id })
+    .select({ id: users.id, username: users.username })
     .from(users)
     .where(
       or(
@@ -562,7 +560,7 @@ export async function selectUserIdByAnyIdentifier(
       ),
     )
     .limit(1);
-  return result[0]?.id ?? null;
+  return result[0] ?? null;
 }
 
 export async function updateUserUsername(
