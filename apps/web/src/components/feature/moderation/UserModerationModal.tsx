@@ -7,7 +7,6 @@ import {
   faBan,
   faCheck,
   faFileExport,
-  faKey,
   faRightFromBracket,
   faUser,
   faUserShield,
@@ -134,7 +133,6 @@ const UserModerationModal = ({
   const [blockUsername, setBlockUsername] = useState(false);
   const [blockEmail, setBlockEmail] = useState(false);
   const [blockNote, setBlockNote] = useState('');
-  const [passphrase, setPassphrase] = useState('');
 
   const saveRoles = async () => {
     setRolesState({ busy: true, error: null, success: null });
@@ -244,7 +242,7 @@ const UserModerationModal = ({
     const res = await fetch('/api/v1/moderation/gdpr-export', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: data.username, passphrase }),
+      body: JSON.stringify({ username: data.username }),
     });
     const body = await res.json();
     if (!res.ok) {
@@ -255,7 +253,6 @@ const UserModerationModal = ({
       });
       return;
     }
-    setPassphrase('');
     setGdprState({
       busy: false,
       error: null,
@@ -439,24 +436,14 @@ const UserModerationModal = ({
 
             <Section
               title="GDPR data export"
-              description="Triggers a full personal data export. The user receives a download link that needs their account password. Use only for verified GDPR requests from Jira."
+              description="Triggers a full personal data export. The user receives a download link that needs their account password. Use only for verified GDPR requests from Jira, every request is logged and no more than five are accepted in two hours."
               state={gdprState}
             >
-              <Input
-                icon={faKey}
-                type="password"
-                id="gdprPassphrase"
-                label="Export passphrase"
-                placeholder="Passphrase"
-                maxLength={200}
-                value={passphrase}
-                onChange={(e) => setPassphrase(e.target.value)}
-              />
               <Button
                 icon={faFileExport}
                 text={gdprState.busy ? 'Loading...' : 'Request GDPR export'}
                 variant="blue"
-                disabled={gdprState.busy || passphrase.length === 0}
+                disabled={gdprState.busy}
                 onClick={requestGdprExport}
               />
             </Section>

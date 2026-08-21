@@ -5,11 +5,13 @@ import { triggerGdprExportSchema } from '@/schemas/gdpr.schema';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import { triggerGdprExport } from '@/services/gdpr/triggerExport.service';
-import { addEvent } from '@/services/securityEvents.service';
+import {
+  addEvent,
+  hasTooManyAttempts,
+} from '@/services/securityEvents.service';
 import { requestInfo } from '@/lib/utils/requestInfo';
-import { getConfig } from '@/lib/config';
 
-const allowedFields = ['username', 'passphrase'] as const;
+const allowedFields = ['username'] as const;
 
 export async function POST(req: NextRequest) {
   try {
@@ -23,11 +25,38 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const [configError, config] = getConfig();
-    if (configError) {
+    const { ip, location } = requestInfo(req.headers);
+
+    /*
+     * Bucketed by the admin and counting successes too: every export writes an
+     * archive of someone's personal data, so the volume one account can order
+     * is the thing being limited, not failed attempts.
+     */
+    const blocked = await hasTooManyAttempts({
+      userId: user.id,
+      types: ['gdpr_export_trigger'],
+      limit: 5,
+      hours: 2,
+      includeSuccessful: true,
+    });
+
+    if (blocked) {
+      const supportUuid = await addEvent(
+        {
+          type: 'gdpr_export_trigger',
+          successful: false,
+          ip,
+          location,
+          userId: user.id,
+          resultCode: 'rate_limited',
+        },
+        true,
+      );
       return NextResponse.json(
-        { message: 'Service misconfigured' } satisfies ApiResponse,
-        { status: 503 },
+        {
+          message: `Too many exports requested. ${supportUuid}`,
+        } satisfies ApiResponse,
+        { status: 429 },
       );
     }
 
@@ -44,30 +73,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { ip, location } = requestInfo(req.headers);
-
-    if (validation.data.passphrase !== config.GDPR_EXPORT_PASSPHRASE) {
-      await addEvent({
-        type: 'gdpr_export_trigger',
-        successful: false,
-        ip,
-        location,
-        userId: user.id,
-        identifier: validation.data.username,
-        resultCode: 'invalid_passphrase',
-      });
-      return NextResponse.json(
-        {
-          fieldErrors: { passphrase: 'Incorrect passphrase' },
-        } satisfies ApiResponse,
-        { status: 403 },
-      );
-    }
-
     const [error] = await triggerGdprExport(validation.data.username, user);
     if (error) {
       switch (error.reason) {
         case 'UserNotFound':
+          await addEvent({
+            type: 'gdpr_export_trigger',
+            successful: false,
+            ip,
+            location,
+            userId: user.id,
+            identifier: validation.data.username,
+            resultCode: 'user_not_found',
+          });
           return NextResponse.json(
             {
               fieldErrors: { username: 'User not found' },
