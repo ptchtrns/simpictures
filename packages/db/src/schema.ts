@@ -59,6 +59,7 @@ export const pictureCategoryEnum = pgEnum('picture_category', [
   'aircraft_detail',
   'aircraft',
   'airport',
+  'special_operations',
   'environment_scenery_atmosphere',
 ]);
 
@@ -98,6 +99,12 @@ export const pictureSubcategoryEnum = pgEnum('picture_subcategory', [
   'control_tower',
   'runway',
   'ground_operations',
+  'air_ambulance',
+  'search_rescue',
+  'firefighting',
+  'law_enforcement',
+  'offshore_utility',
+  'military_operations',
   'landscape',
   'cityscape',
   'weather',
