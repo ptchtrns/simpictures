@@ -204,6 +204,47 @@ function selectPictureRows({
 
   const ownPicture = userId != null ? eq(pictures.userId, userId) : undefined;
 
+  /*
+   * Where this picture sits in the screening queue, 1-based, or null when it
+   * is not queued. Counts the queued pictures ahead of it in the same order
+   * the pull claims them (see queueOrder), itself included, so the picture a
+   * screener would be handed next reports 1.
+   *
+   * Only the author and staff are told: a queued picture is reachable by
+   * anyone holding its preview link, and its place in the queue is not
+   * theirs to see.
+   */
+  const queuePositionVisible = isModerator
+    ? sql`TRUE`
+    : userId != null
+      ? eq(pictures.userId, userId)
+      : sql`FALSE`;
+
+  /*
+   * The alias only gives the inner columns their `ahead.` qualifier — the
+   * FROM clause has to name it itself, since drizzle would otherwise render
+   * an aliased table as the bare alias.
+   */
+  const AHEAD_ALIAS = 'ahead';
+  const ahead = alias(pictures, AHEAD_ALIAS);
+
+  const queuePosition = sql<number | null>`CASE
+    WHEN ${pictures.status} = 'queued' AND ${queuePositionVisible} THEN (
+      SELECT COUNT(*)::int FROM ${pictures} ${sql.raw(AHEAD_ALIAS)}
+      WHERE ${ahead.status} = 'queued'
+      AND (
+        COALESCE(${ahead.queuedAt}, ${ahead.createdAt})
+          < COALESCE(${pictures.queuedAt}, ${pictures.createdAt})
+        OR (
+          COALESCE(${ahead.queuedAt}, ${ahead.createdAt})
+            = COALESCE(${pictures.queuedAt}, ${pictures.createdAt})
+          AND ${ahead.id} <= ${pictures.id}
+        )
+      )
+    )
+    ELSE NULL
+  END`;
+
   const visibilityClause = !isModerator
     ? or(
         ownPicture,
@@ -438,6 +479,7 @@ function selectPictureRows({
           ? sql<boolean>`${escalatedCondition()}`
           : sql<boolean>`FALSE`,
         license: pictures.license,
+        queuePosition,
       })
       .from(pictures)
       .leftJoin(usr, eq(pictures.userId, usr.id))

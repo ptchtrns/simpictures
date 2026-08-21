@@ -538,6 +538,9 @@ const PictureCard = ({
                     <p>
                       Your submission is in the queue and will be reviewed by
                       screeners soon.
+                      {data.queuePosition != null && (
+                        <> It is number {data.queuePosition} in line.</>
+                      )}
                     </p>
                   </WarningBlock>
                 )
