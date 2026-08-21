@@ -1,14 +1,14 @@
 import { MetadataRoute } from 'next';
 import {
-  selectPictureCount,
-  selectPicturesInRange,
+  selectAcceptedPictureCount,
+  selectAcceptedPicturesInRange,
 } from '@/db/queries/pictures';
 import { getConfig } from '@/lib/config';
 
 const BATCH_SIZE = 50000;
 
 export async function generateSitemaps() {
-  const totalPictures = await selectPictureCount();
+  const totalPictures = await selectAcceptedPictureCount();
   const numSitemaps = Math.ceil(totalPictures / BATCH_SIZE);
   return Array.from({ length: numSitemaps }, (_, index) => ({ id: index }));
 }
@@ -22,10 +22,10 @@ export default async function sitemap(props: {
   const [configError, config] = getConfig();
   if (configError) throw new Error('Missing config');
 
-  const pictures = await selectPicturesInRange(offset, BATCH_SIZE);
+  const pictures = await selectAcceptedPicturesInRange(offset, BATCH_SIZE);
 
   return pictures.map((picture) => ({
     url: `${config.NEXT_PUBLIC_BASE_URL}/picture/${picture.id}`,
-    lastModified: picture.lastModified,
+    lastModified: new Date(picture.lastModified),
   }));
 }

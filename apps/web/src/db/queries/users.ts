@@ -422,20 +422,31 @@ export async function selectUserUploadLimit(userId: number) {
   return result[0] ?? null;
 }
 
-export async function selectUsersInRange(offset: number, limit: number) {
+/*
+ * Sitemap sources. Banned members 404 on their profile, so listing them would
+ * be submitted to crawlers as a soft 404.
+ */
+export async function selectUnbannedUsersInRange(
+  offset: number,
+  limit: number,
+) {
   return await db
     .select({
       username: users.username,
       lastModified: users.lastModified,
     })
     .from(users)
+    .where(not(isBanned))
     .orderBy(asc(users.id))
     .limit(limit)
     .offset(offset);
 }
 
-export async function selectUserCount(): Promise<number> {
-  const result = await db.select({ count: sql<number>`COUNT(*)` }).from(users);
+export async function selectUnbannedUserCount(): Promise<number> {
+  const result = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(users)
+    .where(not(isBanned));
   return Number(result[0]?.count ?? 0);
 }
 

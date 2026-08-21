@@ -1,11 +1,14 @@
 import { MetadataRoute } from 'next';
-import { selectUserCount, selectUsersInRange } from '@/db/queries/users';
+import {
+  selectUnbannedUserCount,
+  selectUnbannedUsersInRange,
+} from '@/db/queries/users';
 import { getConfig } from '@/lib/config';
 
 const BATCH_SIZE = 50000;
 
 export async function generateSitemaps() {
-  const totalUsers = await selectUserCount();
+  const totalUsers = await selectUnbannedUserCount();
   const numSitemaps = Math.ceil(totalUsers / BATCH_SIZE);
   return Array.from({ length: numSitemaps }, (_, index) => ({ id: index }));
 }
@@ -19,10 +22,10 @@ export default async function sitemap(props: {
   const [configError, config] = getConfig();
   if (configError) throw new Error('Missing config');
 
-  const users = await selectUsersInRange(offset, BATCH_SIZE);
+  const users = await selectUnbannedUsersInRange(offset, BATCH_SIZE);
 
   return users.map((user) => ({
     url: `${config.NEXT_PUBLIC_BASE_URL}/member/${user.username}`,
-    lastModified: user.lastModified,
+    lastModified: new Date(user.lastModified),
   }));
 }

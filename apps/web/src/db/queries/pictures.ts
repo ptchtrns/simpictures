@@ -1206,6 +1206,7 @@ export async function updatePictureAccepted(
       ...values,
       // Keeps the legacy column in step with the subcategory it replaced.
       locationPrefix: values.subcategory,
+      lastModified: sql`now()`,
     })
     .where(eq(pictures.id, id));
 }
@@ -1262,6 +1263,7 @@ export async function updatePictureEditSubmission(
       ...values,
       // Keeps the legacy column in step with the subcategory it replaced.
       locationPrefix: values.subcategory,
+      lastModified: sql`now()`,
     })
     .where(eq(pictures.id, id));
 }
@@ -1296,7 +1298,10 @@ export async function updatePictureMetadata(
   id: number,
   values: UpdatePictureMetadataValues,
 ): Promise<void> {
-  await db.update(pictures).set(values).where(eq(pictures.id, id));
+  await db
+    .update(pictures)
+    .set({ ...values, lastModified: sql`now()` })
+    .where(eq(pictures.id, id));
 }
 
 export async function updatePictureWatermark(
@@ -1348,17 +1353,26 @@ export async function deletePictureById(id: number): Promise<void> {
   await db.delete(pictures).where(eq(pictures.id, id));
 }
 
-export async function selectPictureCount(): Promise<number> {
+/*
+ * Sitemap sources. Only accepted pictures render a page, every other status
+ * 404s, so anything else here would be submitted to crawlers as a soft 404.
+ */
+export async function selectAcceptedPictureCount(): Promise<number> {
   const result = await db
     .select({ count: sql<number>`COUNT(*)` })
-    .from(pictures);
+    .from(pictures)
+    .where(eq(pictures.status, 'accepted'));
   return Number(result[0]?.count ?? 0);
 }
 
-export async function selectPicturesInRange(offset: number, limit: number) {
+export async function selectAcceptedPicturesInRange(
+  offset: number,
+  limit: number,
+) {
   return await db
     .select({ id: pictures.id, lastModified: pictures.lastModified })
     .from(pictures)
+    .where(eq(pictures.status, 'accepted'))
     .orderBy(asc(pictures.id))
     .limit(limit)
     .offset(offset);
