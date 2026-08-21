@@ -1,0 +1,1 @@
+ALTER TYPE "picture_subcategory" ADD VALUE 'emergency_services' BEFORE 'landscape';

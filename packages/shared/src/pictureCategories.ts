@@ -8,9 +8,9 @@ interface PictureSubcategoryDefinition {
 export const pictureCategories = [
   {
     value: 'formation_events' as const,
-    label: 'Formation & Events',
+    label: 'Events & Operations',
     description:
-      'Multiple aircraft engaged in a coordinated aerial or multiplayer activity, such as formation flying, airshows, aerial refueling, or multiplayer events (e.g. VATSIM, IVAO). Can be offline or online. The aircraft must be airborne and the activity must be the primary subject.',
+      'A coordinated activity or a specialized mission, where the activity itself is the primary subject rather than the airframe. Formation flying, airshows, aerial refueling, multiplayer events (e.g. VATSIM, IVAO), emergency services and military operations. Can be offline or online, airborne or on the ground, and mission shots may include landing sites, ground crew or vehicles in frame.',
     aircraftRequired: false,
     locationRequired: true,
     subcategories: [
@@ -49,6 +49,18 @@ export const pictureCategories = [
         label: 'Traffic',
         locationPreposition: { airport: 'at', custom: 'over' },
         titleTemplate: 'Traffic {preposition} {location}',
+      },
+      {
+        value: 'emergency_services' as const,
+        label: 'Emergency Services',
+        locationPreposition: { airport: 'at', custom: 'near' },
+        titleTemplate: 'Emergency Services {preposition} {location}',
+      },
+      {
+        value: 'military_operations' as const,
+        label: 'Military Operations',
+        locationPreposition: { airport: 'at', custom: 'over' },
+        titleTemplate: 'Military Operations {preposition} {location}',
       },
     ] satisfies PictureSubcategoryDefinition[],
   },
@@ -264,58 +276,6 @@ export const pictureCategories = [
     ] satisfies PictureSubcategoryDefinition[],
   },
   {
-    value: 'special_operations' as const,
-    label: 'Operations & Missions',
-    description:
-      'Aircraft performing a specialized civil or military mission where the operation itself is the primary subject, such as air ambulance, search and rescue, firefighting, law enforcement, offshore or utility work. Often off-airport, with landing sites, ground crew or vehicles in frame.',
-    aircraftRequired: true,
-    locationRequired: true,
-    subcategories: [
-      {
-        value: 'air_ambulance' as const,
-        label: 'Air Ambulance & HEMS',
-        locationPreposition: { airport: 'at', custom: 'near' },
-        titleTemplate:
-          '{aircraft} on Air Ambulance Operations {preposition} {location}',
-      },
-      {
-        value: 'search_rescue' as const,
-        label: 'Search & Rescue',
-        locationPreposition: { airport: 'at', custom: 'near' },
-        titleTemplate:
-          '{aircraft} on Search & Rescue Operations {preposition} {location}',
-      },
-      {
-        value: 'firefighting' as const,
-        label: 'Aerial Firefighting',
-        locationPreposition: { airport: 'at', custom: 'over' },
-        titleTemplate:
-          '{aircraft} on Firefighting Operations {preposition} {location}',
-      },
-      {
-        value: 'law_enforcement' as const,
-        label: 'Law Enforcement',
-        locationPreposition: { airport: 'at', custom: 'over' },
-        titleTemplate:
-          '{aircraft} on Law Enforcement Operations {preposition} {location}',
-      },
-      {
-        value: 'offshore_utility' as const,
-        label: 'Offshore & Utility',
-        locationPreposition: { airport: 'at', custom: 'near' },
-        titleTemplate:
-          '{aircraft} on Offshore & Utility Operations {preposition} {location}',
-      },
-      {
-        value: 'military_operations' as const,
-        label: 'Military Operations',
-        locationPreposition: { airport: 'at', custom: 'over' },
-        titleTemplate:
-          '{aircraft} on Military Operations {preposition} {location}',
-      },
-    ] satisfies PictureSubcategoryDefinition[],
-  },
-  {
     value: 'environment_scenery_atmosphere' as const,
     label: 'Environment, Scenery & Atmosphere',
     description:
@@ -363,7 +323,24 @@ export const pictureCategories = [
   },
 ];
 
+/*
+ * The mission categories folded into 'formation_events'. No longer offered
+ * when categorizing, but the database enums still hold them, so the value
+ * types stay wide enough to read older rows back.
+ */
+export const retiredPictureCategoryValues = ['special_operations'] as const;
+export const retiredPictureSubcategoryValues = [
+  'air_ambulance',
+  'search_rescue',
+  'firefighting',
+  'law_enforcement',
+  'offshore_utility',
+] as const;
+
 export type PictureCategory = (typeof pictureCategories)[number];
-export type PictureCategoryValue = PictureCategory['value'];
+export type PictureCategoryValue =
+  PictureCategory['value'] | (typeof retiredPictureCategoryValues)[number];
 export type PictureSubcategoryData = PictureCategory['subcategories'][number];
-export type PictureSubcategoryValue = PictureSubcategoryData['value'];
+export type PictureSubcategoryValue =
+  | PictureSubcategoryData['value']
+  | (typeof retiredPictureSubcategoryValues)[number];
