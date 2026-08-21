@@ -264,6 +264,58 @@ export const pictureCategories = [
     ] satisfies PictureSubcategoryDefinition[],
   },
   {
+    value: 'special_operations' as const,
+    label: 'Operations & Missions',
+    description:
+      'Aircraft performing a specialized civil or military mission where the operation itself is the primary subject, such as air ambulance, search and rescue, firefighting, law enforcement, offshore or utility work. Often off-airport, with landing sites, ground crew or vehicles in frame.',
+    aircraftRequired: true,
+    locationRequired: true,
+    subcategories: [
+      {
+        value: 'air_ambulance' as const,
+        label: 'Air Ambulance & HEMS',
+        locationPreposition: { airport: 'at', custom: 'near' },
+        titleTemplate:
+          '{aircraft} on Air Ambulance Operations {preposition} {location}',
+      },
+      {
+        value: 'search_rescue' as const,
+        label: 'Search & Rescue',
+        locationPreposition: { airport: 'at', custom: 'near' },
+        titleTemplate:
+          '{aircraft} on Search & Rescue Operations {preposition} {location}',
+      },
+      {
+        value: 'firefighting' as const,
+        label: 'Aerial Firefighting',
+        locationPreposition: { airport: 'at', custom: 'over' },
+        titleTemplate:
+          '{aircraft} on Firefighting Operations {preposition} {location}',
+      },
+      {
+        value: 'law_enforcement' as const,
+        label: 'Law Enforcement',
+        locationPreposition: { airport: 'at', custom: 'over' },
+        titleTemplate:
+          '{aircraft} on Law Enforcement Operations {preposition} {location}',
+      },
+      {
+        value: 'offshore_utility' as const,
+        label: 'Offshore & Utility',
+        locationPreposition: { airport: 'at', custom: 'near' },
+        titleTemplate:
+          '{aircraft} on Offshore & Utility Operations {preposition} {location}',
+      },
+      {
+        value: 'military_operations' as const,
+        label: 'Military Operations',
+        locationPreposition: { airport: 'at', custom: 'over' },
+        titleTemplate:
+          '{aircraft} on Military Operations {preposition} {location}',
+      },
+    ] satisfies PictureSubcategoryDefinition[],
+  },
+  {
     value: 'environment_scenery_atmosphere' as const,
     label: 'Environment, Scenery & Atmosphere',
     description:
