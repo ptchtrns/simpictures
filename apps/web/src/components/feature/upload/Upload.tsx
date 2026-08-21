@@ -27,10 +27,10 @@ const UploadLimitIndicator = () => {
           [&::-moz-progress-bar]:bg-sp-blue-400
         "
       ></progress>
-      <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400">
+      <span className="text-sp-gray-500 dark:text-sp-gray-400">
         {current}&#47;{limit} pictures in the queue or saved as drafts
         {isFull &&
-          ' — limit reached, submit your drafts or wait for screening before uploading more'}
+          ', limit reached, submit your drafts or wait for screening before uploading more'}
       </span>
     </div>
   );

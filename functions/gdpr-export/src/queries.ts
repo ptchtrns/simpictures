@@ -115,6 +115,8 @@ const pictureColumns = {
   previewUuid: false,
   screeningResponsible: false,
   allowAppeals: true,
+  // internal moderation flag, never surfaced to the author
+  ignoreRejectReasons: false,
   accentColor: false,
   discordQueueMessageId: false,
   storageVersion: false,
@@ -269,6 +271,19 @@ const auditMetadataColumns = {
   decision: true,
   // always the subject's own username, already in user.json
   username: false,
+  // the subject's own roles, mirroring the exported user_roles rows
+  rolesAdded: true,
+  rolesRemoved: true,
+  // the subject's own former identifiers, which user.json no longer carries
+  previousUsername: true,
+  previousEmail: true,
+  newEmail: true,
+  // counts the subject's own sessions
+  sessionsRevoked: true,
+  // internal moderation handle
+  blocklistTypes: false,
+  // internal moderation flag, never surfaced to the author
+  ignoreRejectReasons: false,
 } satisfies Record<keyof AuditMetadata, boolean>;
 
 const exportedMetadataKeys = Object.entries(auditMetadataColumns)

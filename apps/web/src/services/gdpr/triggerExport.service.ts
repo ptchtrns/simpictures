@@ -5,6 +5,7 @@ import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
 import { selectUserByIdentifier } from '@/db/queries/users';
 import { insertGdprExportRequest } from '@/db/queries/gdprExportRequests';
+import auditLogger from '@/services/auditLogger.service';
 import type { SessionUserRow } from '@/db/queries/sessions';
 
 const EXPORT_REQUEST_TTL_DAYS = 30;
@@ -24,6 +25,14 @@ export async function triggerGdprExport(
     moderator.id,
     expiresAt,
   );
+
+  await auditLogger({
+    action: 'user.gdpr_export_request',
+    targetType: 'user',
+    targetId: targetUser.id,
+    actorId: moderator.id,
+    metadata: { username: targetUser.username },
+  });
 
   const [configError, env] = getConfig();
   if (configError) return err({ reason: 'Config' as const });

@@ -4,9 +4,9 @@ import {
   faBook,
   faClockRotateLeft,
   faMedal,
-  faUserShield,
   faScroll,
   faTags,
+  faMagnifyingGlass,
 } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
@@ -51,16 +51,16 @@ export const toolLinks: ModerationLink[] = [
     isExternal: false,
   },
   {
-    icon: faScroll,
-    href: '/moderation/audit',
-    text: 'Audit log',
+    icon: faMagnifyingGlass,
+    href: '/moderation/user',
+    text: 'Find user',
     isExternal: false,
     visibleTo: 'admin',
   },
   {
-    icon: faUserShield,
-    href: '/moderation/gdpr',
-    text: 'GDPR export',
+    icon: faScroll,
+    href: '/moderation/audit',
+    text: 'Audit log',
     isExternal: false,
     visibleTo: 'admin',
   },

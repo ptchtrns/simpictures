@@ -128,11 +128,17 @@ export default async function rejectSubmission(
     customReason,
   );
 
-  // Both screeners rejected, so both sets of grounds hold — the author is
-  // shown the union of them, with no hint of who wrote what.
-  const priorRejects = priorDecisions.filter(
-    (decision) => decision.action === 'reject',
-  );
+  /*
+   * Both screeners rejected, so both sets of grounds hold — the author is
+   * shown the union of them, with no hint of who wrote what.
+   *
+   * Unless an admin resolving the escalation judged the earlier grounds
+   * wrong and set `ignore_reject_reasons`, in which case only the reasons
+   * given here reach the author.
+   */
+  const priorRejects = pictureObject.ignoreRejectReasons
+    ? []
+    : priorDecisions.filter((decision) => decision.action === 'reject');
   const allReasonIds = Array.from(
     new Set([
       ...priorRejects.flatMap((decision) => decision.reasons ?? []),

@@ -4,6 +4,8 @@
  * a key added here must break that classification until it is judged.
  */
 
+import type { UserRole } from './roles';
+
 export const AUDIT_ACTIONS = [
   'picture.upload',
   'picture.submit',
@@ -16,6 +18,7 @@ export const AUDIT_ACTIONS = [
   'picture.reject_pending_second_opinion',
   'picture.escalate',
   'picture.skip',
+  'picture.ignore_reject_reasons',
   'picture.edit',
   'picture.categorize',
   'picture.remove',
@@ -32,6 +35,12 @@ export const AUDIT_ACTIONS = [
   'user.image_processing_failed',
   'user.image_nsfw_detected',
   'user.image_ingest_superseded',
+  'user.roles_update',
+  'user.username_change',
+  'user.email_change',
+  'user.sessions_revoke',
+  'user.blocklist_add',
+  'user.gdpr_export_request',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -53,6 +62,8 @@ export type AuditMetadata = {
   pictureId?: number;
   /** Human-readable rejection reason labels shown to the author. */
   rejectionReasons?: string[];
+  /** Whether the escalation override on rejection reasons was set or lifted. */
+  ignoreRejectReasons?: boolean;
   /** Why a lambda-side image job failed. */
   failureReason?: string;
   /** 'avatar' | 'banner' for profile image actions. */
@@ -65,6 +76,18 @@ export type AuditMetadata = {
   decision?: 'highlighted' | 'declined';
   /** Username of the target user, for user-scoped actions. */
   username?: string;
+  /** Roles granted and revoked by a moderation panel role change. */
+  rolesAdded?: UserRole[];
+  rolesRemoved?: UserRole[];
+  /** Username the account carried before a moderator renamed it. */
+  previousUsername?: string;
+  /** E-mail addresses either side of a moderator-made change. */
+  previousEmail?: string;
+  newEmail?: string;
+  /** How many sessions a moderator revoked in one go. */
+  sessionsRevoked?: number;
+  /** Which kinds of value a moderator added to the blocklist ('ip', ...). */
+  blocklistTypes?: string[];
 };
 
 export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
@@ -81,6 +104,8 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
     'Picture rejected (awaiting second opinion)',
   'picture.escalate': 'Picture escalated',
   'picture.skip': 'Picture skipped',
+  'picture.ignore_reject_reasons':
+    "Other screeners' rejection reasons overridden",
   'picture.edit': 'Picture edited',
   'picture.categorize': 'Picture categorized',
   'picture.remove': 'Submission removed',
@@ -97,4 +122,10 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   'user.image_processing_failed': 'Profile image processing failed',
   'user.image_nsfw_detected': 'NSFW detected on profile image',
   'user.image_ingest_superseded': 'Profile image replaced before processing',
+  'user.roles_update': 'Roles changed',
+  'user.username_change': 'Username changed by moderator',
+  'user.email_change': 'E-mail changed by moderator',
+  'user.sessions_revoke': 'Sessions revoked by moderator',
+  'user.blocklist_add': 'Added to the blocklist',
+  'user.gdpr_export_request': 'GDPR export requested',
 };

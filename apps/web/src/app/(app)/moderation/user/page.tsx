@@ -2,10 +2,10 @@ import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
-import GdprExportForm from '@/components/feature/moderation/GdprExportForm';
+import FindUserForm from '@/components/feature/moderation/FindUserForm';
 
 export const metadata: Metadata = {
-  title: 'GDPR export',
+  title: 'Find a user',
 };
 
 const Page = async () => {
@@ -14,7 +14,7 @@ const Page = async () => {
     redirect('/auth/');
   }
 
-  return <GdprExportForm />;
+  return <FindUserForm />;
 };
 
 export default Page;

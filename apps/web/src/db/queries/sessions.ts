@@ -88,8 +88,9 @@ export async function selectSessionWithUser(uuid: string) {
       banner: users.banner,
       bannerPreviewHash: users.bannerPreviewHash,
       bannerStorageVersion: sql<1 | 2>`${users.bannerStorageVersion}`,
+      // Cast to text[] so node-postgres parses it — see rolesOf in users.ts.
       roles: sql<UserRole[]>`COALESCE((
-        SELECT ARRAY_AGG(${userRoles.role})
+        SELECT ARRAY_AGG(${userRoles.role})::text[]
         FROM ${userRoles}
         WHERE ${userRoles.userId} = ${users.id}
       ), '{}')`,
@@ -114,4 +115,28 @@ export async function updateSessionLastActive(uuid: string): Promise<void> {
     .update(sessions)
     .set({ lastActive: sql`NOW()` })
     .where(eq(sessions.uuid, uuid));
+}
+
+/*
+ * Distinct IPs a user currently holds sessions from. Feeds the moderation
+ * panel's blocklist step, which offers them for blocking.
+ */
+export async function selectSessionIpsForUser(
+  userId: number,
+): Promise<string[]> {
+  const result = await db
+    .selectDistinct({ ip: sessions.ip })
+    .from(sessions)
+    .where(eq(sessions.userId, userId));
+  return result.map((row) => row.ip);
+}
+
+export async function selectSessionCountForUser(
+  userId: number,
+): Promise<number> {
+  const result = await db
+    .select({ count: sql<number>`COUNT(*)::int` })
+    .from(sessions)
+    .where(eq(sessions.userId, userId));
+  return result[0]?.count ?? 0;
 }

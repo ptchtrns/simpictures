@@ -5,7 +5,7 @@ import Modal from '@/components/common/Modal';
 import { Dispatch, SetStateAction } from 'react';
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
-import { displayDate } from '@/lib/utils/displayDate';
+import { displayTimestamp } from '@/lib/utils/displayTimestamp';
 import { getRejectionReasonLabel } from '@simpictures/shared';
 import HighlightSubmission from './HighlightSubmission';
 
@@ -62,17 +62,17 @@ const PictureScreenerInfoModal = ({
                     ` by ${screening.screenerUsername}`}
                 </span>
                 <span className="text-sm text-sp-gray-500 dark:text-sp-gray-400 shrink-0">
-                  {displayDate(new Date(screening.createdAt), true)}
+                  {displayTimestamp(new Date(screening.createdAt))}
                 </span>
               </div>
               {screening.reasons && screening.reasons.length > 0 && (
-                <p className="mt-1 text-sm">
+                <p className="mt-1">
                   Reasons:{' '}
                   {screening.reasons.map(getRejectionReasonLabel).join(', ')}
                 </p>
               )}
               {screening.customReason && (
-                <p className="mt-1 text-sm whitespace-pre-wrap">
+                <p className="mt-1 whitespace-pre-wrap">
                   Custom reason: {screening.customReason}
                 </p>
               )}

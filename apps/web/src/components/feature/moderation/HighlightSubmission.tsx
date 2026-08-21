@@ -130,7 +130,7 @@ const HighlightSubmission = ({
               style={{ width: `${againstPercent}%` }}
             />
           </div>
-          <p className="text-sm">
+          <p>
             {votesFor} in favour, {votesAgainst} against, {votesAbsent} absent
           </p>
 
@@ -170,9 +170,7 @@ const HighlightSubmission = ({
                   : 'against'}
               </span>
             ) : isAuthor ? (
-              <span className="text-sm">
-                You cannot vote on your own picture.
-              </span>
+              <span>You cannot vote on your own picture.</span>
             ) : (
               data.highlightStatus != 'highlighted' &&
               data.highlightStatus != 'declined' && (
@@ -228,7 +226,7 @@ const HighlightSubmission = ({
                   />
                 </div>
                 {!thresholdMet && (
-                  <p className="">
+                  <p>
                     More than 50% of staff must vote in favour before this can
                     be highlighted.
                   </p>

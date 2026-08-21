@@ -53,7 +53,7 @@ const Connections = ({ connections }: ConnectionsProps) => {
             <div className="flex flex-col">
               <span>{config.label}</span>
               {connection && (
-                <span className="text-xs text-sp-gray-500 dark:text-sp-gray-400">
+                <span className="text-sp-gray-500 dark:text-sp-gray-400">
                   {connection.username}
                 </span>
               )}

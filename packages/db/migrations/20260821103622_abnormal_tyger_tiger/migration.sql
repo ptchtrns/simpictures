@@ -1,0 +1,1 @@
+ALTER TABLE "pictures" ADD COLUMN "ignore_reject_reasons" boolean DEFAULT false NOT NULL;

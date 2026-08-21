@@ -1,0 +1,217 @@
+import 'server-only';
+
+import { USER_ROLES, type UserRole } from '@simpictures/shared';
+
+import { ok, err } from '@/lib/utils/result';
+import auditLogger from '@/services/auditLogger.service';
+import type { SessionUserRow } from '@/db/queries/sessions';
+import {
+  deleteSessionsByUserId,
+  selectSessionCountForUser,
+  selectSessionIpsForUser,
+} from '@/db/queries/sessions';
+import {
+  insertBlocklistEntries,
+  type BlocklistEntry,
+} from '@/db/queries/blocklist';
+import {
+  deleteUserRole,
+  insertUserRole,
+  selectUserForModeration,
+  updateUserEmail,
+  updateUserUsername,
+} from '@/db/queries/users';
+
+/*
+ * Everything the moderation panel on a user's profile can do. Each action
+ * writes an audit_log row, because every one of them changes what an account
+ * may do or how it is reached, and none is visible to the account holder as
+ * an explanation of what happened.
+ */
+
+/* Everything the panel needs to render, in one round trip. */
+export async function getModeratedUser(userId: number) {
+  const user = await selectUserForModeration(userId);
+  if (!user) return err({ reason: 'UserNotFound' as const });
+
+  const [sessionIps, sessionCount] = await Promise.all([
+    selectSessionIpsForUser(userId),
+    selectSessionCountForUser(userId),
+  ]);
+
+  return ok({ ...user, sessionIps, sessionCount });
+}
+
+export async function updateUserRoles(
+  userId: number,
+  roles: UserRole[],
+  moderator: SessionUserRow,
+) {
+  /*
+   * Revoking your own 'admin' locks you out of the tool you are standing in,
+   * and self-banning does the same more thoroughly. Another admin can always
+   * make the change instead.
+   */
+  if (userId === moderator.id) return err({ reason: 'SelfTarget' as const });
+
+  const user = await selectUserForModeration(userId);
+  if (!user) return err({ reason: 'UserNotFound' as const });
+
+  const requested = new Set(roles);
+  const current = new Set(user.roles);
+  const added = USER_ROLES.filter(
+    (role) => requested.has(role) && !current.has(role),
+  );
+  const removed = USER_ROLES.filter(
+    (role) => current.has(role) && !requested.has(role),
+  );
+
+  if (added.length === 0 && removed.length === 0)
+    return ok({ roles: user.roles, added, removed });
+
+  for (const role of added) await insertUserRole(userId, role, moderator.id);
+  for (const role of removed) await deleteUserRole(userId, role);
+
+  await auditLogger({
+    action: 'user.roles_update',
+    targetType: 'user',
+    targetId: userId,
+    actorId: moderator.id,
+    metadata: {
+      username: user.username,
+      ...(added.length > 0 && { rolesAdded: added }),
+      ...(removed.length > 0 && { rolesRemoved: removed }),
+    },
+  });
+
+  return ok({ roles: [...requested], added, removed });
+}
+
+export async function blocklistUser(
+  userId: number,
+  input: { ips: string[]; username: boolean; email: boolean; note?: string },
+  moderator: SessionUserRow,
+) {
+  const user = await selectUserForModeration(userId);
+  if (!user) return err({ reason: 'UserNotFound' as const });
+
+  /*
+   * Only IPs the account actually holds a session from may be blocked, so a
+   * tampered request cannot use the panel to blocklist an arbitrary address.
+   */
+  const knownIps = new Set(await selectSessionIpsForUser(userId));
+  const ips = input.ips.filter((ip) => knownIps.has(ip));
+
+  const note = input.note?.trim()
+    ? input.note.trim()
+    : `Added from the moderation panel for user #${userId}`;
+
+  const entries: BlocklistEntry[] = [
+    ...ips.map((ip) => ({ type: 'ip', value: ip, note })),
+    ...(input.username
+      ? [{ type: 'username', value: user.username, note }]
+      : []),
+    ...(input.email ? [{ type: 'email', value: user.email, note }] : []),
+  ];
+
+  if (entries.length === 0) return err({ reason: 'NothingSelected' as const });
+
+  const added = await insertBlocklistEntries(entries);
+
+  await auditLogger({
+    action: 'user.blocklist_add',
+    targetType: 'user',
+    targetId: userId,
+    actorId: moderator.id,
+    metadata: {
+      username: user.username,
+      blocklistTypes: [...new Set(entries.map((entry) => entry.type))],
+    },
+  });
+
+  return ok({ requested: entries.length, added });
+}
+
+export async function revokeUserSessions(
+  userId: number,
+  moderator: SessionUserRow,
+) {
+  const user = await selectUserForModeration(userId);
+  if (!user) return err({ reason: 'UserNotFound' as const });
+
+  const revoked = await selectSessionCountForUser(userId);
+  await deleteSessionsByUserId(userId);
+
+  await auditLogger({
+    action: 'user.sessions_revoke',
+    targetType: 'user',
+    targetId: userId,
+    actorId: moderator.id,
+    metadata: { username: user.username, sessionsRevoked: revoked },
+  });
+
+  return ok({ revoked });
+}
+
+export async function updateUserIdentity(
+  userId: number,
+  input: { username: string; email: string },
+  moderator: SessionUserRow,
+) {
+  const user = await selectUserForModeration(userId);
+  if (!user) return err({ reason: 'UserNotFound' as const });
+
+  const usernameChanged = input.username !== user.username;
+  const emailChanged = input.email !== user.email;
+  if (!usernameChanged && !emailChanged) return ok({ changed: false });
+
+  try {
+    if (usernameChanged) await updateUserUsername(userId, input.username);
+    if (emailChanged) await updateUserEmail(userId, input.email);
+  } catch (error) {
+    /*
+     * The unique constraints are the source of truth here — an availability
+     * check would only race with concurrent sign-ups.
+     */
+    if (
+      error instanceof Error &&
+      'code' in error &&
+      (error as { code?: string }).code === '23505'
+    ) {
+      const constraint = (error as { constraint?: string }).constraint ?? '';
+      return constraint.includes('email')
+        ? err({ reason: 'EmailTaken' as const })
+        : err({ reason: 'UsernameTaken' as const });
+    }
+    throw error;
+  }
+
+  if (usernameChanged) {
+    await auditLogger({
+      action: 'user.username_change',
+      targetType: 'user',
+      targetId: userId,
+      actorId: moderator.id,
+      metadata: {
+        username: input.username,
+        previousUsername: user.username,
+      },
+    });
+  }
+
+  if (emailChanged) {
+    await auditLogger({
+      action: 'user.email_change',
+      targetType: 'user',
+      targetId: userId,
+      actorId: moderator.id,
+      metadata: {
+        username: input.username,
+        previousEmail: user.email,
+        newEmail: input.email,
+      },
+    });
+  }
+
+  return ok({ changed: true, username: input.username, email: input.email });
+}
