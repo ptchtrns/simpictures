@@ -469,13 +469,6 @@ const SubmissionPictureCard = ({
             showGrid={showGrid}
             noRounded
           />
-          {data.queuePosition != null && (
-            <div className="px-6 pt-6">
-              <WarningBlock variation="info">
-                Number {data.queuePosition} in the screening queue.
-              </WarningBlock>
-            </div>
-          )}
           {previouslySkippedByMe && (
             <div className="px-6 pt-6">
               <WarningBlock variation="info">
@@ -1434,6 +1427,11 @@ const SubmissionPictureCard = ({
               </FormGroup>
             </div>
             {errors.root && <FormMessage>{errors.root.message}</FormMessage>}
+            {data.queuePosition != null && (
+              <WarningBlock variation="info" className="mt-4">
+                Number {data.queuePosition} in the screening queue.
+              </WarningBlock>
+            )}
           </div>
         </form>
       </BlockElement>
