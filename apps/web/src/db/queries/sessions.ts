@@ -88,8 +88,9 @@ export async function selectSessionWithUser(uuid: string) {
       banner: users.banner,
       bannerPreviewHash: users.bannerPreviewHash,
       bannerStorageVersion: sql<1 | 2>`${users.bannerStorageVersion}`,
+      // Cast to text[] so node-postgres parses it — see rolesOf in users.ts.
       roles: sql<UserRole[]>`COALESCE((
-        SELECT ARRAY_AGG(${userRoles.role})
+        SELECT ARRAY_AGG(${userRoles.role})::text[]
         FROM ${userRoles}
         WHERE ${userRoles.userId} = ${users.id}
       ), '{}')`,

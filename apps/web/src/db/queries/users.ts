@@ -27,9 +27,13 @@ export type UserImageStatus = (typeof userImageStatusEnum.enumValues)[number];
 /*
  * Roles of the user row being selected, as a plain array. Kept as one
  * aggregate subquery so no caller has to join and regroup.
+ *
+ * Cast to text[]: node-postgres has no parser for the `user_role[]` OID and
+ * would hand back the array literal as a string, which every caller then
+ * treats as an array.
  */
 const rolesOf = sql<UserRole[]>`COALESCE((
-  SELECT ARRAY_AGG(${userRoles.role})
+  SELECT ARRAY_AGG(${userRoles.role})::text[]
   FROM ${userRoles}
   WHERE ${userRoles.userId} = ${users.id}
 ), '{}')`;
