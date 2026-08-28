@@ -61,6 +61,7 @@ Desktop.ini
 .vscode/
 .idea/
 .zed/
+.claude/
 *.suo
 *.ntvs*
 *.njsproj
