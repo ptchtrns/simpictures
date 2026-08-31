@@ -5,9 +5,15 @@ import { generatePictureUrl } from '@simpictures/shared';
 import { faHeart } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Image from 'next/image';
-import { useRef } from 'react';
+import {
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { cn } from '@/lib/utils/cn';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 const PictureDisplay = ({
   image,
@@ -25,6 +31,7 @@ const PictureDisplay = ({
   onDoubleClick,
   showHeart = false,
   showGrid = false,
+  showLevelLines = false,
   className,
 }: {
   image: string;
@@ -42,12 +49,49 @@ const PictureDisplay = ({
   onDoubleClick?: (e: MouseEvent | TouchEvent) => void;
   showHeart?: boolean;
   showGrid?: boolean;
+  showLevelLines?: boolean;
   className?: string;
 }) => {
   const src = generatePictureUrl(storageVersion, image, size);
   const cssAspectRatio = aspectRatio ?? undefined;
 
   const pictureDisplayRef = useRef<HTMLDivElement | null>(null);
+  const [levelLines, setLevelLines] = useState({ x: 0.5, y: 0.5 });
+
+  const handleLevelLinePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handleLevelLinePointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const handleVerticalLinePointerMove = (
+    e: ReactPointerEvent<HTMLDivElement>,
+  ) => {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const bounds = pictureDisplayRef.current?.getBoundingClientRect();
+    if (!bounds || bounds.width === 0) return;
+    setLevelLines((prev) => ({
+      ...prev,
+      x: clamp01((e.clientX - bounds.left) / bounds.width),
+    }));
+  };
+
+  const handleHorizontalLinePointerMove = (
+    e: ReactPointerEvent<HTMLDivElement>,
+  ) => {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const bounds = pictureDisplayRef.current?.getBoundingClientRect();
+    if (!bounds || bounds.height === 0) return;
+    setLevelLines((prev) => ({
+      ...prev,
+      y: clamp01((e.clientY - bounds.top) / bounds.height),
+    }));
+  };
 
   useDoubleClick({
     ref: pictureDisplayRef,
@@ -111,6 +155,30 @@ const PictureDisplay = ({
           <div className="absolute left-0 right-0 top-[66.666%] h-px bg-white/40" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 h-px w-[33.3%] bg-white/50" />
           <div className="absolute top-1/2 left-1/2 -translate-y-1/2 w-px h-[33.3%] bg-white/50" />
+        </div>
+      )}
+      {showLevelLines && (
+        <div className="absolute inset-0 z-20">
+          <div
+            className="absolute top-0 bottom-0 w-4 -ml-2 flex justify-center cursor-ew-resize touch-none"
+            style={{ left: `${levelLines.x * 100}%` }}
+            onPointerDown={handleLevelLinePointerDown}
+            onPointerMove={handleVerticalLinePointerMove}
+            onPointerUp={handleLevelLinePointerUp}
+            onClickCapture={(e) => e.stopPropagation()}
+          >
+            <div className="w-0.5 h-full bg-sp-red-400/50" />
+          </div>
+          <div
+            className="absolute left-0 right-0 h-4 -mt-2 flex items-center cursor-ns-resize touch-none"
+            style={{ top: `${levelLines.y * 100}%` }}
+            onPointerDown={handleLevelLinePointerDown}
+            onPointerMove={handleHorizontalLinePointerMove}
+            onPointerUp={handleLevelLinePointerUp}
+            onClickCapture={(e) => e.stopPropagation()}
+          >
+            <div className="h-0.5 w-full bg-sp-red-400/50" />
+          </div>
         </div>
       )}
       <Image

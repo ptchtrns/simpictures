@@ -293,6 +293,7 @@ const SubmissionPictureCard = ({
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [histogramModal, setHistogramModal] = useState<boolean>(false);
   const [showGrid, setShowGrid] = useState(false);
+  const [showLevelLines, setShowLevelLines] = useState(false);
 
   const categoryValue = watch?.('category');
 
@@ -475,6 +476,7 @@ const SubmissionPictureCard = ({
             previewHash={data.previewHash}
             onClick={() => setFullscreen(true)}
             showGrid={showGrid}
+            showLevelLines={showLevelLines}
             noRounded
           />
           {previouslySkippedByMe && (
@@ -575,13 +577,20 @@ const SubmissionPictureCard = ({
                   </span>
                 </div>
               </div>
-              <div>
+              <div className="flex flex-col gap-2">
                 <StyledCheckbox
                   id="grid"
                   checked={showGrid}
                   onChange={(e) => setShowGrid(e.target.checked)}
                 >
                   Show grid
+                </StyledCheckbox>
+                <StyledCheckbox
+                  id="levelLines"
+                  checked={showLevelLines}
+                  onChange={(e) => setShowLevelLines(e.target.checked)}
+                >
+                  Show level lines
                 </StyledCheckbox>
               </div>
               <FormGroup
