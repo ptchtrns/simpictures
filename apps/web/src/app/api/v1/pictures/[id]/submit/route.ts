@@ -79,7 +79,7 @@ export async function POST(
         case 'NotEditable':
           return NextResponse.json(
             {
-              message: 'This picture can no longer be edited.',
+              message: 'Please wait for processing to finish.',
             } satisfies ApiResponse,
             { status: 409 },
           );

@@ -4,7 +4,14 @@ import PictureDisplay from '../picture/PictureDisplay';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Activity, Fragment, useContext, useEffect, useState } from 'react';
+import {
+  Activity,
+  Fragment,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { ApiResponse } from '@/types/response';
 
@@ -23,11 +30,17 @@ import {
   faNoteSticky,
   faShare,
   faCopy,
+  faChartSimple,
   faTag,
   faWandMagicSparkles,
   faTriangleExclamation,
   faCircleQuestion,
   faPen,
+  faMagnifyingGlass,
+  faCamera,
+  faPlaneCircleCheck,
+  faDatabase,
+  faLocationCrosshairs,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -57,6 +70,11 @@ import { displayDate } from '@/lib/utils/displayDate';
 import { displayTimestamp } from '@/lib/utils/displayTimestamp';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import WarningBlock from '@/components/common/WarningBlock';
+import {
+  StyledDropwdownMenu,
+  StyledDropdownMenuLinkOption,
+} from '@/components/common/Dropdown';
+import useClickOutside from '@/lib/hooks/useClickOutside';
 import Select from '@/components/common/Select';
 import FormMessage from '@/components/common/FormMessage';
 import PictureFullscreen from '../picture/PictureFullscreen';
@@ -65,6 +83,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import FormGroup from '@/components/common/FormGroup';
 import type { PictureRow } from '@/db/queries/pictures';
 import PictureAttributionModal from '../picture/PictureAttributionModal';
+import PictureHistogramModal from '../picture/PictureHistogramModal';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StyledCheckbox from '@/components/common/Checkbox';
@@ -289,9 +308,28 @@ const SubmissionPictureCard = ({
 
   const [fullscreen, setFullscreen] = useState(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
+  const [histogramModal, setHistogramModal] = useState<boolean>(false);
   const [showGrid, setShowGrid] = useState(false);
+  const [showLevelLines, setShowLevelLines] = useState(false);
+  const [aircraftRegMenu, setAircraftRegMenu] = useState(false);
+  const aircraftRegMenuButtonRef = useRef(null);
+  const aircraftRegMenuRef = useRef(null);
+  useClickOutside(
+    () => setAircraftRegMenu(false),
+    [aircraftRegMenuButtonRef, aircraftRegMenuRef],
+  );
+  const [flightMenu, setFlightMenu] = useState(false);
+  const flightMenuButtonRef = useRef(null);
+  const flightMenuRef = useRef(null);
+  useClickOutside(
+    () => setFlightMenu(false),
+    [flightMenuButtonRef, flightMenuRef],
+  );
 
   const categoryValue = watch?.('category');
+  const aircraftRegValue = watch?.('aircraftReg');
+  const flightNumberValue = watch?.('flightNumber');
+  const callsignValue = watch?.('callsign');
 
   const locationRequired =
     categoryValue &&
@@ -423,6 +461,19 @@ const SubmissionPictureCard = ({
         }
       : null);
 
+  const flightNumberIataMismatch =
+    !!displayedAirline?.iata &&
+    !!flightNumberValue &&
+    !flightNumberValue
+      .toUpperCase()
+      .startsWith(displayedAirline.iata.toUpperCase());
+  const callsignIcaoMismatch =
+    !!displayedAirline?.icao &&
+    !!callsignValue &&
+    !callsignValue
+      .toUpperCase()
+      .startsWith(displayedAirline.icao.toUpperCase());
+
   const {
     loadAirportOptions,
     loadAircraftOptions,
@@ -440,6 +491,11 @@ const SubmissionPictureCard = ({
       <PictureAttributionModal
         isOpen={attributionModal}
         setIsOpen={setAttributionModal}
+        data={data}
+      />
+      <PictureHistogramModal
+        isOpen={histogramModal}
+        setIsOpen={setHistogramModal}
         data={data}
       />
       <PictureFullscreen
@@ -467,6 +523,7 @@ const SubmissionPictureCard = ({
             previewHash={data.previewHash}
             onClick={() => setFullscreen(true)}
             showGrid={showGrid}
+            showLevelLines={showLevelLines}
             noRounded
           />
           {previouslySkippedByMe && (
@@ -544,6 +601,20 @@ const SubmissionPictureCard = ({
                 <div
                   className="flex items-center cursor-pointer group gap-1"
                   onClick={() => {
+                    setHistogramModal(true);
+                  }}
+                >
+                  <RoundedButton
+                    icon={faChartSimple}
+                    aria-label="Open histogram"
+                  />
+                  <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                    Histogram
+                  </span>
+                </div>
+                <div
+                  className="flex items-center cursor-pointer group gap-1"
+                  onClick={() => {
                     setAttributionModal(true);
                   }}
                 >
@@ -553,13 +624,20 @@ const SubmissionPictureCard = ({
                   </span>
                 </div>
               </div>
-              <div>
+              <div className="flex flex-col gap-2">
                 <StyledCheckbox
                   id="grid"
                   checked={showGrid}
                   onChange={(e) => setShowGrid(e.target.checked)}
                 >
                   Show grid
+                </StyledCheckbox>
+                <StyledCheckbox
+                  id="levelLines"
+                  checked={showLevelLines}
+                  onChange={(e) => setShowLevelLines(e.target.checked)}
+                >
+                  Show level lines
                 </StyledCheckbox>
               </div>
               <FormGroup
@@ -821,6 +899,58 @@ const SubmissionPictureCard = ({
                       )}
                     />
                   </div>
+                  <div className="flex flex-col justify-end relative">
+                    <RoundedButton
+                      icon={faMagnifyingGlass}
+                      aria-label="Look up aircraft reg"
+                      aria-haspopup="menu"
+                      aria-expanded={aircraftRegMenu}
+                      aria-controls="aircraft-reg-menu"
+                      disabled={!aircraftRegValue}
+                      onClick={() => setAircraftRegMenu(!aircraftRegMenu)}
+                      ref={aircraftRegMenuButtonRef}
+                    />
+                    <StyledDropwdownMenu
+                      showMenu={aircraftRegMenu}
+                      setShowMenu={setAircraftRegMenu}
+                      ref={aircraftRegMenuRef}
+                      id="aircraft-reg-menu"
+                      triggerRef={aircraftRegMenuButtonRef}
+                    >
+                      <StyledDropdownMenuLinkOption
+                        showMenu={aircraftRegMenu}
+                        setShowMenu={setAircraftRegMenu}
+                        icon={faCamera}
+                        text="JetPhotos"
+                        href={`https://www.jetphotos.com/photo/keyword/${encodeURIComponent(aircraftRegValue ?? '')}`}
+                        external
+                      />
+                      <StyledDropdownMenuLinkOption
+                        showMenu={aircraftRegMenu}
+                        setShowMenu={setAircraftRegMenu}
+                        icon={faPlaneCircleCheck}
+                        text="Planespotters"
+                        href={`https://www.planespotters.net/search?q=${encodeURIComponent(aircraftRegValue ?? '')}`}
+                        external
+                      />
+                      <StyledDropdownMenuLinkOption
+                        showMenu={aircraftRegMenu}
+                        setShowMenu={setAircraftRegMenu}
+                        icon={faDatabase}
+                        text="Airfleets"
+                        href={`https://www.airfleets.net/recherche/?key=${encodeURIComponent(aircraftRegValue ?? '')}&x=0&y=0`}
+                        external
+                      />
+                      <StyledDropdownMenuLinkOption
+                        showMenu={aircraftRegMenu}
+                        setShowMenu={setAircraftRegMenu}
+                        icon={faMagnifyingGlass}
+                        text="Google"
+                        href={`https://www.google.com/search?q=${encodeURIComponent(aircraftRegValue ?? '')}`}
+                        external
+                      />
+                    </StyledDropwdownMenu>
+                  </div>
                 </div>
                 {suggestedAddons.length > 0 && (
                   <WarningBlock variation="info">
@@ -1065,7 +1195,71 @@ const SubmissionPictureCard = ({
                       )}
                     />
                   </div>
+                  <div className="flex flex-col justify-end relative">
+                    <RoundedButton
+                      icon={faLocationCrosshairs}
+                      aria-label="Look up flight"
+                      aria-haspopup="menu"
+                      aria-expanded={flightMenu}
+                      aria-controls="flight-menu"
+                      disabled={!flightNumberValue && !callsignValue}
+                      onClick={() => setFlightMenu(!flightMenu)}
+                      ref={flightMenuButtonRef}
+                    />
+                    <StyledDropwdownMenu
+                      showMenu={flightMenu}
+                      setShowMenu={setFlightMenu}
+                      ref={flightMenuRef}
+                      id="flight-menu"
+                      triggerRef={flightMenuButtonRef}
+                    >
+                      <StyledDropdownMenuLinkOption
+                        showMenu={flightMenu}
+                        setShowMenu={setFlightMenu}
+                        icon={faHashtag}
+                        text="Flightradar24"
+                        href={`https://www.flightradar24.com/data/flights/${encodeURIComponent((flightNumberValue || callsignValue || '').toLowerCase())}`}
+                        external
+                      />
+                      <StyledDropdownMenuLinkOption
+                        showMenu={flightMenu}
+                        setShowMenu={setFlightMenu}
+                        icon={faWalkieTalkie}
+                        text="FlightAware"
+                        href={`https://www.flightaware.com/live/flight/${encodeURIComponent((callsignValue || flightNumberValue || '').toUpperCase())}`}
+                        external
+                      />
+                      <StyledDropdownMenuLinkOption
+                        showMenu={flightMenu}
+                        setShowMenu={setFlightMenu}
+                        icon={faMagnifyingGlass}
+                        text="Google"
+                        href={`https://www.google.com/search?q=${encodeURIComponent([flightNumberValue, callsignValue].filter(Boolean).join(' '))}`}
+                        external
+                      />
+                    </StyledDropwdownMenu>
+                  </div>
                 </div>
+                {(flightNumberIataMismatch || callsignIcaoMismatch) && (
+                  <WarningBlock variation="warning">
+                    {flightNumberIataMismatch && (
+                      <p>
+                        Flight number doesn&apos;t start with{' '}
+                        {displayedAirline?.name}&apos;s IATA code (
+                        {displayedAirline?.iata}). Not necessarily wrong, worth
+                        a check.
+                      </p>
+                    )}
+                    {callsignIcaoMismatch && (
+                      <p>
+                        Callsign doesn&apos;t start with{' '}
+                        {displayedAirline?.name}&apos;s ICAO code (
+                        {displayedAirline?.icao}). Not necessarily wrong, worth
+                        a check.
+                      </p>
+                    )}
+                  </WarningBlock>
+                )}
               </FormGroup>
               <FormGroup title="Moderation" className="flex flex-col gap-4 p-4">
                 {isEscalated && data.screenings.length > 0 && (
