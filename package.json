@@ -22,8 +22,8 @@
     "*.{js,jsx,ts,tsx,css,json,md,mdx}": "prettier --write"
   },
   "engines": {
-    "node": ">=26",
-    "pnpm": ">=11"
+    "node": ">=18",
+    "pnpm": ">=10"
   },
   "devDependencies": {
     "husky": "^9.1.7",

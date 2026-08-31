@@ -1,4 +1,4 @@
-FROM node:26 AS builder
+FROM node:24 AS builder
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable
@@ -23,7 +23,7 @@ RUN pnpm --filter @simpictures/shared build && \
     pnpm --filter @simpictures/discord-bot build && \
     pnpm deploy --filter @simpictures/discord-bot --prod /prod
 
-FROM node:26 AS runner
+FROM node:24 AS runner
 WORKDIR /app
 COPY --from=builder /prod/dist ./dist
 COPY --from=builder /prod/node_modules ./node_modules
