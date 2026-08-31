@@ -23,6 +23,7 @@ import {
   faNoteSticky,
   faShare,
   faCopy,
+  faChartSimple,
   faTag,
   faWandMagicSparkles,
   faTriangleExclamation,
@@ -65,6 +66,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import FormGroup from '@/components/common/FormGroup';
 import type { PictureRow } from '@/db/queries/pictures';
 import PictureAttributionModal from '../picture/PictureAttributionModal';
+import PictureHistogramModal from '../picture/PictureHistogramModal';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StyledCheckbox from '@/components/common/Checkbox';
@@ -289,6 +291,7 @@ const SubmissionPictureCard = ({
 
   const [fullscreen, setFullscreen] = useState(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
+  const [histogramModal, setHistogramModal] = useState<boolean>(false);
   const [showGrid, setShowGrid] = useState(false);
 
   const categoryValue = watch?.('category');
@@ -442,6 +445,11 @@ const SubmissionPictureCard = ({
         setIsOpen={setAttributionModal}
         data={data}
       />
+      <PictureHistogramModal
+        isOpen={histogramModal}
+        setIsOpen={setHistogramModal}
+        data={data}
+      />
       <PictureFullscreen
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
@@ -539,6 +547,20 @@ const SubmissionPictureCard = ({
                   <RoundedButton icon={faCopy} aria-label="Copy ID" />
                   <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
                     Copy ID
+                  </span>
+                </div>
+                <div
+                  className="flex items-center cursor-pointer group gap-1"
+                  onClick={() => {
+                    setHistogramModal(true);
+                  }}
+                >
+                  <RoundedButton
+                    icon={faChartSimple}
+                    aria-label="Open histogram"
+                  />
+                  <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                    Histogram
                   </span>
                 </div>
                 <div
