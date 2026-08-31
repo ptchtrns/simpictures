@@ -3,7 +3,7 @@
   "description": "AWS Lambda function for building GDPR data export archives",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/index.js --external:pg-native",
+    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --target=node26 --format=cjs --outfile=dist/index.js --external:pg-native",
     "invoke": "tsx --env-file .env scripts/invoke.ts"
   },
   "dependencies": {
