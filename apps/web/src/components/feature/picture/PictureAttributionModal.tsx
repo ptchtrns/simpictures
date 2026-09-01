@@ -92,26 +92,6 @@ const PictureAttributionModal = ({
           </p>
         </>
       )}
-      {data.license === 'CC BY-ND 4.0' && (
-        <>
-          <h3 className="mb-2 mt-5">Download</h3>
-          <Button
-            onClick={() =>
-              downloadFile(
-                generatePictureUrl(data.storageVersion, data.image, 'full'),
-                `Picture by ${data.userUsername}.jpg`,
-              )
-            }
-            icon={faDownload}
-            text="Download"
-            variant="green"
-            className="my-2"
-          />
-          <p className="my-1">
-            Please read license information before downloading this image.
-          </p>
-        </>
-      )}
       <Button
         text="Ok"
         icon={faCheck}
