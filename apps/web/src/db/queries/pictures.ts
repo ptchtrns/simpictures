@@ -967,40 +967,49 @@ export async function updatePictureCategory(
 }
 
 export async function selectSubmissionQueueCounts() {
-  const [statusCounts, escalatedResult] = await Promise.all([
-    db
-      .select({
-        status: pictures.status,
-        count: count(),
-      })
-      .from(pictures)
-      .where(
-        or(
-          eq(pictures.status, 'queued'),
-          eq(pictures.status, 'processing'),
-          eq(pictures.status, 'accepted'),
-          eq(pictures.status, 'rejected'),
-        ),
-      )
-      .groupBy(pictures.status),
-    db
-      .select({ count: count() })
-      .from(pictures)
-      .where(and(eq(pictures.status, 'queued'), escalatedCondition())),
-  ]);
+  const [statusCounts, escalatedResult, photosCountsResult] = await Promise.all(
+    [
+      db
+        .select({
+          status: pictures.status,
+          count: count(),
+        })
+        .from(pictures)
+        .where(
+          or(eq(pictures.status, 'queued'), eq(pictures.status, 'processing')),
+        )
+        .groupBy(pictures.status),
+      db
+        .select({ count: count() })
+        .from(pictures)
+        .where(and(eq(pictures.status, 'queued'), escalatedCondition())),
+      // Accepted/rejected totals come from the users table's denormalized
+      // per-user counters rather than scanning pictures by status.
+      db
+        .select({
+          accepted:
+            sql<number>`coalesce(sum(${users.acceptedPhotosCount}), 0)`.mapWith(
+              Number,
+            ),
+          rejected:
+            sql<number>`coalesce(sum(${users.rejectedPhotosCount}), 0)`.mapWith(
+              Number,
+            ),
+        })
+        .from(users),
+    ],
+  );
 
   const queued = statusCounts.find((r) => r.status === 'queued');
   const processing = statusCounts.find((r) => r.status === 'processing');
-  const accepted = statusCounts.find((r) => r.status === 'accepted');
-  const rejected = statusCounts.find((r) => r.status === 'rejected');
   const escalated = escalatedResult[0]?.count ?? 0;
 
   return {
     // Escalated pictures are also 'queued' but are broken out separately.
     queued: (queued?.count ?? 0) - escalated,
     processing: processing?.count ?? 0,
-    accepted: accepted?.count ?? 0,
-    rejected: rejected?.count ?? 0,
+    accepted: photosCountsResult[0]?.accepted ?? 0,
+    rejected: photosCountsResult[0]?.rejected ?? 0,
     escalated,
   };
 }
