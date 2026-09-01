@@ -1,6 +1,8 @@
 // Histogram computation over raw image pixels. Mirrors what photo editors show:
 // one bin per 0-255 level for each colour channel, a combined RGB tally, a
 // weighted luminance channel, and the usual distribution statistics.
+//
+// Thanks to https://github.com/zackee12/photo-histogram for the approach.
 
 export const HISTOGRAM_LEVELS = 256;
 
