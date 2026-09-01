@@ -13,6 +13,10 @@ export const USER_ROLES = [
   'screener',
   'admin',
   'banned',
+  'good_uploader',
+  'patreon_supporter',
+  'patreon_super_supporter',
+  'patreon_sponsor',
 ] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
@@ -22,6 +26,10 @@ export const USER_ROLE = {
   SCREENER: 'screener',
   ADMIN: 'admin',
   BANNED: 'banned',
+  GOOD_UPLOADER: 'good_uploader',
+  PATREON_SUPPORTER: 'patreon_supporter',
+  PATREON_SUPER_SUPPORTER: 'patreon_super_supporter',
+  PATREON_SPONSOR: 'patreon_sponsor',
 } as const satisfies Record<string, UserRole>;
 
 export function isUserRole(value: string): value is UserRole {
@@ -33,4 +41,18 @@ export const USER_ROLE_LABELS: Record<UserRole, string> = {
   screener: 'Screener',
   admin: 'Admin',
   banned: 'Banned',
+  good_uploader: 'Good Uploader',
+  patreon_supporter: 'Supporter',
+  patreon_super_supporter: 'Super Supporter',
+  patreon_sponsor: 'Sponsor',
 };
+
+/*
+ * All 3 Patreon tiers in ascending order — used to pick "the highest tier"
+ * when more than one is entitled, and to derive upload-limit boosts.
+ */
+export const PATREON_TIER_ROLES = [
+  USER_ROLE.PATREON_SUPPORTER,
+  USER_ROLE.PATREON_SUPER_SUPPORTER,
+  USER_ROLE.PATREON_SPONSOR,
+] as const satisfies readonly UserRole[];

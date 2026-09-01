@@ -29,6 +29,10 @@ export const userRoleEnum = pgEnum('user_role', [
   'screener',
   'admin',
   'banned',
+  'good_uploader',
+  'patreon_supporter',
+  'patreon_super_supporter',
+  'patreon_sponsor',
 ]);
 
 export const highlightStatusEnum = pgEnum('highlight_status', [
@@ -451,9 +455,9 @@ export const users = pgTable.withRLS(
     }),
     bannerPreviewHash: text('banner_preview_hash'),
     pfpPreviewHash: text('pfp_preview_hash'),
-    submissionsLimit: smallint('submissions_limit')
-      .default(sql`'5'`)
-      .notNull(),
+    // Null means "derive from roles" (see selectUserUploadLimit) — only set
+    // when an explicit per-user override is needed.
+    submissionsLimit: smallint('submissions_limit'),
     lastModified: timestamp('last_modified', {
       withTimezone: true,
       mode: 'string',
@@ -492,6 +496,9 @@ export const users = pgTable.withRLS(
     bannerPending: varchar('banner_pending'),
     acceptedPhotosCount: smallint('accepted_photos_count').default(0).notNull(),
     rejectedPhotosCount: smallint('rejected_photos_count').default(0).notNull(),
+    // The Patreon *member* id (distinct from the Patreon user id), used to
+    // resolve incoming webhooks to a local account without an API round trip.
+    patreonMemberId: text('patreon_member_id'),
   },
   (table) => [
     foreignKey({
@@ -503,6 +510,7 @@ export const users = pgTable.withRLS(
       .onDelete('restrict'),
     unique('users_username_key').on(table.username),
     unique('users_email_key').on(table.email),
+    unique('users_patreon_member_id_key').on(table.patreonMemberId),
   ],
 );
 
@@ -1244,6 +1252,9 @@ export const userRoles = pgTable.withRLS(
     // verification) rather than by a signed-in user
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     grantedBy: bigint('granted_by', { mode: 'number' }),
+    // Admin-only override: hides the badge this role would otherwise grant,
+    // without affecting the role itself or any other role's badge.
+    badgeHidden: boolean('badge_hidden').default(false).notNull(),
   },
   (table) => [
     foreignKey({

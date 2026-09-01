@@ -61,6 +61,16 @@ export type DiscordSqsDiscordDisconnectMessage = {
   discordUserId: string;
 };
 
+export type DiscordSqsPatreonSupporterGrantMessage = {
+  type: 'patreon_supporter_grant';
+  discordUserId: string;
+};
+
+export type DiscordSqsPatreonSupporterRevokeMessage = {
+  type: 'patreon_supporter_revoke';
+  discordUserId: string;
+};
+
 export type DiscordSqsMessage =
   | DiscordSqsLogMessage
   | DiscordSqsFeedMessage
@@ -70,4 +80,6 @@ export type DiscordSqsMessage =
   | DiscordSqsHighlightCreateMessage
   | DiscordSqsHighlightUpdateMessage
   | DiscordSqsDiscordConnectMessage
-  | DiscordSqsDiscordDisconnectMessage;
+  | DiscordSqsDiscordDisconnectMessage
+  | DiscordSqsPatreonSupporterGrantMessage
+  | DiscordSqsPatreonSupporterRevokeMessage;

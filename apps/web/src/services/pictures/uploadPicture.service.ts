@@ -20,7 +20,7 @@ export async function uploadPicture(
   const { imageMimeType, aspectRatio, crop } = payload;
 
   const quota = await selectUserSubmissionQuota(user.id);
-  if (!quota || quota.current >= quota.limit) {
+  if (!quota || quota.limit == null || quota.current >= quota.limit) {
     return err({ reason: 'Quota' as const });
   }
 

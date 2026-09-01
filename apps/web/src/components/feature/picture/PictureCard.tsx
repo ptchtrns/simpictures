@@ -64,6 +64,7 @@ import PictureLikesModal from './PictureLikesModal';
 import PictureSubmitHighlightModal from '../moderation/PictureSubmitHighlightModal';
 import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 import SubmissionRemoveModal from './SubmissionRemoveModal';
+import UserBadges from '@/components/feature/badges/UserBadges';
 
 const PictureCard = ({
   data,
@@ -233,8 +234,12 @@ const PictureCard = ({
                   </div>
                 </div>
                 <div>
-                  <span className="font-bold block whitespace-nowrap">
+                  <span className="font-bold flex items-center gap-2 whitespace-nowrap">
                     {data.userUsername}
+                    <UserBadges
+                      roles={data.userRoles}
+                      hiddenRoles={data.userHiddenBadgeRoles ?? []}
+                    />
                   </span>
                   <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
                     {displayDate(new Date(data.createdAt))}

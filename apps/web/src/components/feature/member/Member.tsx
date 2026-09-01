@@ -36,6 +36,7 @@ import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import UserModerationModal from '@/components/feature/moderation/UserModerationModal';
+import UserBadges from '@/components/feature/badges/UserBadges';
 
 const Member = ({
   userObject,
@@ -135,7 +136,13 @@ const Member = ({
                 />
               </div>
               <div className="lg:flex hidden flex-col gap-1">
-                <h1 className="text-3xl font-bold">{userObject.username}</h1>
+                <h1 className="text-3xl font-bold flex items-center gap-2">
+                  {userObject.username}
+                  <UserBadges
+                    roles={userObject.roles}
+                    hiddenRoles={userObject.hiddenBadgeRoles}
+                  />
+                </h1>
                 <span className="block">{userObject.quickBio}</span>
               </div>
             </div>
@@ -258,8 +265,12 @@ const Member = ({
             <div className="inline-block align-top w-full">
               {/* Mobile version divs */}
               <div className="flex flex-col items-center lg:hidden pb-3">
-                <h1 className="text-3xl font-bold mb-1">
+                <h1 className="text-3xl font-bold mb-1 flex items-center gap-2">
                   {userObject.username}
+                  <UserBadges
+                    roles={userObject.roles}
+                    hiddenRoles={userObject.hiddenBadgeRoles}
+                  />
                 </h1>
                 <span className="block">{userObject.quickBio}</span>
               </div>

@@ -3,7 +3,7 @@
 import { Button } from '@/components/common/Button';
 import FormGroup from '@/components/common/FormGroup';
 import type { UserConnectionRow } from '@/db/queries/userConnections';
-import { faDiscord } from '@fortawesome/free-brands-svg-icons';
+import { faDiscord, faPatreon } from '@fortawesome/free-brands-svg-icons';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -14,7 +14,7 @@ interface ConnectionsProps {
 interface ProviderConfig {
   label: string;
   icon: typeof faDiscord;
-  variant: 'discord';
+  variant: 'discord' | 'patreon';
   getOAuthUrl: () => string;
 }
 
@@ -24,6 +24,12 @@ const PROVIDERS: Record<string, ProviderConfig> = {
     icon: faDiscord,
     variant: 'discord',
     getOAuthUrl: () => '/auth/connect/discord/initiate?returnTo=settings',
+  },
+  patreon: {
+    label: 'Patreon',
+    icon: faPatreon,
+    variant: 'patreon',
+    getOAuthUrl: () => '/auth/connect/patreon/initiate',
   },
 };
 

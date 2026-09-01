@@ -3,6 +3,7 @@ import 'server-only';
 import { USER_ROLES, type UserRole } from '@simpictures/shared';
 
 import { ok, err } from '@/lib/utils/result';
+import { BADGE_CONFIG } from '@/lib/badges';
 import auditLogger from '@/services/auditLogger.service';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
@@ -18,6 +19,7 @@ import {
   deleteUserRole,
   insertUserRole,
   selectUserForModeration,
+  updateRoleBadgeHidden,
   updateUserEmail,
   updateUserUsername,
 } from '@/db/queries/users';
@@ -45,6 +47,7 @@ export async function getModeratedUser(userId: number) {
 export async function updateUserRoles(
   userId: number,
   roles: UserRole[],
+  hiddenBadgeRoles: UserRole[],
   moderator: SessionUserRow,
 ) {
   /*
@@ -52,7 +55,6 @@ export async function updateUserRoles(
    * and self-banning does the same more thoroughly. Another admin can always
    * make the change instead.
    */
-  if (userId === moderator.id) return err({ reason: 'SelfTarget' as const });
 
   const user = await selectUserForModeration(userId);
   if (!user) return err({ reason: 'UserNotFound' as const });
@@ -66,11 +68,46 @@ export async function updateUserRoles(
     (role) => current.has(role) && !requested.has(role),
   );
 
-  if (added.length === 0 && removed.length === 0)
-    return ok({ roles: user.roles, added, removed });
+  /*
+   * Hiding a badge only makes sense for a badge-eligible role the account
+   * still holds afterwards, so anything else in the request is dropped
+   * rather than stored.
+   */
+  const requestedHidden = new Set(
+    hiddenBadgeRoles.filter(
+      (role) => BADGE_CONFIG[role] && requested.has(role),
+    ),
+  );
+  const currentHidden = new Set(user.hiddenBadgeRoles);
+  const badgeHiddenAdded = USER_ROLES.filter(
+    (role) => requestedHidden.has(role) && !currentHidden.has(role),
+  );
+  const badgeHiddenRemoved = USER_ROLES.filter(
+    (role) =>
+      currentHidden.has(role) &&
+      !requestedHidden.has(role) &&
+      requested.has(role),
+  );
+
+  if (
+    added.length === 0 &&
+    removed.length === 0 &&
+    badgeHiddenAdded.length === 0 &&
+    badgeHiddenRemoved.length === 0
+  )
+    return ok({
+      roles: user.roles,
+      hiddenBadgeRoles: user.hiddenBadgeRoles,
+      added,
+      removed,
+    });
 
   for (const role of added) await insertUserRole(userId, role, moderator.id);
   for (const role of removed) await deleteUserRole(userId, role);
+  for (const role of badgeHiddenAdded)
+    await updateRoleBadgeHidden(userId, role, true);
+  for (const role of badgeHiddenRemoved)
+    await updateRoleBadgeHidden(userId, role, false);
 
   await auditLogger({
     action: 'user.roles_update',
@@ -81,10 +118,17 @@ export async function updateUserRoles(
       username: user.username,
       ...(added.length > 0 && { rolesAdded: added }),
       ...(removed.length > 0 && { rolesRemoved: removed }),
+      ...(badgeHiddenAdded.length > 0 && { badgeHiddenAdded }),
+      ...(badgeHiddenRemoved.length > 0 && { badgeHiddenRemoved }),
     },
   });
 
-  return ok({ roles: [...requested], added, removed });
+  return ok({
+    roles: [...requested],
+    hiddenBadgeRoles: [...requestedHidden],
+    added,
+    removed,
+  });
 }
 
 export async function blocklistUser(

@@ -125,49 +125,55 @@ class DiscordBotService {
     console.log('Slash commands registered');
   }
 
-  async addMemberRole(discordUserId: string): Promise<void> {
+  async addRole(discordUserId: string, roleId: string): Promise<void> {
     try {
       await this.client.rest.put(
-        Routes.guildMemberRole(
-          config.discord.guildId,
-          discordUserId,
-          config.discord.memberRoleId,
-        ),
+        Routes.guildMemberRole(config.discord.guildId, discordUserId, roleId),
       );
-      const username = await getConnectedUsername(discordUserId);
-      if (username) {
-        await this.client.rest.patch(
-          Routes.guildMember(config.discord.guildId, discordUserId),
-          {
-            body: { nick: username },
-          },
-        );
-      }
     } catch (err) {
-      console.error(`Failed to add member role to ${discordUserId}:`, err);
+      console.error(`Failed to add role ${roleId} to ${discordUserId}:`, err);
     }
   }
 
-  async removeMemberRole(discordUserId: string): Promise<void> {
+  async removeRole(discordUserId: string, roleId: string): Promise<void> {
     try {
       await this.client.rest.delete(
-        Routes.guildMemberRole(
-          config.discord.guildId,
-          discordUserId,
-          config.discord.memberRoleId,
-        ),
-      );
-      await this.client.rest.patch(
-        Routes.guildMember(config.discord.guildId, discordUserId),
-        {
-          body: { nick: null },
-        },
+        Routes.guildMemberRole(config.discord.guildId, discordUserId, roleId),
       );
     } catch (err) {
       // 10007 = Unknown Member: user is not in the server, nothing to do
       if (err instanceof DiscordAPIError && err.code === 10007) return;
-      console.error(`Failed to remove member role from ${discordUserId}:`, err);
+      console.error(
+        `Failed to remove role ${roleId} from ${discordUserId}:`,
+        err,
+      );
     }
+  }
+
+  async addMemberRole(discordUserId: string): Promise<void> {
+    await this.addRole(discordUserId, config.discord.memberRoleId);
+    const username = await getConnectedUsername(discordUserId);
+    if (username) {
+      await this.client.rest
+        .patch(Routes.guildMember(config.discord.guildId, discordUserId), {
+          body: { nick: username },
+        })
+        .catch((err) =>
+          console.error(`Failed to set nickname for ${discordUserId}:`, err),
+        );
+    }
+  }
+
+  async removeMemberRole(discordUserId: string): Promise<void> {
+    await this.removeRole(discordUserId, config.discord.memberRoleId);
+    await this.client.rest
+      .patch(Routes.guildMember(config.discord.guildId, discordUserId), {
+        body: { nick: null },
+      })
+      .catch((err) => {
+        if (err instanceof DiscordAPIError && err.code === 10007) return;
+        console.error(`Failed to clear nickname for ${discordUserId}:`, err);
+      });
   }
 
   async stop(): Promise<void> {

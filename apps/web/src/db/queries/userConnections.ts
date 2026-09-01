@@ -73,6 +73,22 @@ export async function selectUsernameByDiscordId(
   return result[0]?.username ?? null;
 }
 
+export async function selectUserIdByPatreonId(
+  patreonUserId: string,
+): Promise<number | null> {
+  const result = await db
+    .select({ userId: userConnections.userId })
+    .from(userConnections)
+    .where(
+      and(
+        eq(userConnections.provider, 'patreon'),
+        eq(userConnections.providerUserId, patreonUserId),
+      ),
+    )
+    .limit(1);
+  return result[0]?.userId ?? null;
+}
+
 export async function deleteUserConnection(
   userId: number,
   provider: string,

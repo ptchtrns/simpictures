@@ -6,7 +6,7 @@ import handleValidationError from '@/lib/utils/handleValidationError';
 import { updateUserRolesSchema } from '@/schemas/moderation.schema';
 import { updateUserRoles } from '@/services/moderation/userModeration.service';
 
-const allowedFields = ['roles'] as const;
+const allowedFields = ['roles', 'hiddenBadgeRoles'] as const;
 
 export async function PUT(
   request: NextRequest,
@@ -46,6 +46,7 @@ export async function PUT(
     const [error, data] = await updateUserRoles(
       userId,
       validation.data.roles,
+      validation.data.hiddenBadgeRoles,
       user,
     );
 
@@ -55,13 +56,6 @@ export async function PUT(
           return NextResponse.json(
             { message: 'User not found' } satisfies ApiResponse,
             { status: 404 },
-          );
-        case 'SelfTarget':
-          return NextResponse.json(
-            {
-              message: 'Ask another admin to change your own roles',
-            } satisfies ApiResponse,
-            { status: 403 },
           );
         default:
           return NextResponse.json(

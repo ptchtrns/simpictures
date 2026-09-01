@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   Controller,
   useForm,
+  useWatch,
   type FieldValues,
   type Path,
   type UseFormSetError,
@@ -33,6 +34,7 @@ import ThemedReactSelect from '@/components/common/ThemedReactSelect';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { Button } from '@/components/common/Button';
 import { displayDate } from '@/lib/utils/displayDate';
+import { BADGE_CONFIG } from '@/lib/badges';
 
 type ModeratedUser = {
   id: number;
@@ -40,13 +42,14 @@ type ModeratedUser = {
   email: string;
   createdAt: string;
   roles: UserRole[];
+  hiddenBadgeRoles: UserRole[];
   sessionIps: string[];
   sessionCount: number;
 };
 
 type RoleOption = { value: UserRole; label: string };
 
-type RolesFormInputs = { roles: RoleOption[] };
+type RolesFormInputs = { roles: RoleOption[]; hiddenBadgeRoles: UserRole[] };
 type IdentityFormInputs = { username: string; email: string };
 type BlocklistFormInputs = {
   ips: string[];
@@ -151,9 +154,15 @@ const UserModerationModal = ({
         value: role,
         label: USER_ROLE_LABELS[role],
       })),
+      hiddenBadgeRoles: data?.hiddenBadgeRoles ?? [],
     },
     resetOptions: { keepDirtyValues: true },
   });
+  const selectedRoles = useWatch({ control: rolesForm.control, name: 'roles' });
+  const badgeRoleOptions = selectedRoles.filter((role) =>
+    Boolean(BADGE_CONFIG[role.value]),
+  );
+
   const identityForm = useForm<IdentityFormInputs>({
     values: { username: data?.username ?? '', email: data?.email ?? '' },
     resetOptions: { keepDirtyValues: true },
@@ -170,12 +179,15 @@ const UserModerationModal = ({
   const [blockSuccess, setBlockSuccess] = useState<string | null>(null);
   const [gdprSuccess, setGdprSuccess] = useState<string | null>(null);
 
-  const saveRoles = async ({ roles }: RolesFormInputs) => {
+  const saveRoles = async ({ roles, hiddenBadgeRoles }: RolesFormInputs) => {
     setRolesSuccess(null);
     const res = await fetch(`/api/v1/moderation/user/${userId}/roles`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ roles: roles.map((option) => option.value) }),
+      body: JSON.stringify({
+        roles: roles.map((option) => option.value),
+        hiddenBadgeRoles,
+      }),
     });
     const body = await res.json();
     if (!res.ok) {
@@ -190,6 +202,7 @@ const UserModerationModal = ({
           value: role,
           label: USER_ROLE_LABELS[role],
         })),
+        hiddenBadgeRoles: saved.hiddenBadgeRoles,
       },
     );
     setRolesSuccess('Roles saved.');
@@ -332,6 +345,37 @@ const UserModerationModal = ({
                   />
                 )}
               />
+              {badgeRoleOptions.length > 0 && (
+                <div>
+                  <span className="block mb-2">Hide badges</span>
+                  <Controller
+                    name="hiddenBadgeRoles"
+                    control={rolesForm.control}
+                    render={({ field }) => (
+                      <>
+                        {badgeRoleOptions.map((role) => (
+                          <Checkbox
+                            key={role.value}
+                            id={`moderationHideBadge-${role.value}`}
+                            checked={field.value.includes(role.value)}
+                            onChange={(e) =>
+                              field.onChange(
+                                e.target.checked
+                                  ? [...field.value, role.value]
+                                  : field.value.filter(
+                                      (value) => value !== role.value,
+                                    ),
+                              )
+                            }
+                          >
+                            {role.label}
+                          </Checkbox>
+                        ))}
+                      </>
+                    )}
+                  />
+                </div>
+              )}
               <Button
                 icon={faCheck}
                 submit

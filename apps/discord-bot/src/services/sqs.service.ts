@@ -239,6 +239,22 @@ async function processMessage(body: DiscordSqsMessage): Promise<void> {
       await discordBot.removeMemberRole(body.discordUserId);
       break;
     }
+
+    case 'patreon_supporter_grant': {
+      await discordBot.addRole(
+        body.discordUserId,
+        config.discord.supporterRoleId,
+      );
+      break;
+    }
+
+    case 'patreon_supporter_revoke': {
+      await discordBot.removeRole(
+        body.discordUserId,
+        config.discord.supporterRoleId,
+      );
+      break;
+    }
   }
 }
 

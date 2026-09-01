@@ -38,6 +38,9 @@
   --color-sp-discord-300: #8c95f5;
   --color-sp-discord-400: #5865f2;
   --color-sp-discord-500: #4752c4;
+  --color-sp-patreon-300: #ff6b73;
+  --color-sp-patreon-400: #ff424d;
+  --color-sp-patreon-500: #e63a44;
 
   --animate-fade-in-up: fadeInUp 0.2s ease-out forwards;
   --animate-fade-in-down: fadeInDown 0.2s ease-out forwards;
