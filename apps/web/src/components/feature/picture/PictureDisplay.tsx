@@ -158,7 +158,7 @@ const PictureDisplay = ({
         </div>
       )}
       {showLevelLines && (
-        <div className="absolute inset-0 z-20">
+        <div className="absolute inset-0 z-10">
           <div
             className="absolute top-0 bottom-0 w-4 -ml-2 flex justify-center cursor-ew-resize touch-none"
             style={{ left: `${levelLines.x * 100}%` }}
