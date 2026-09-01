@@ -28,7 +28,7 @@ const DisplaySupport = ({
           href={process.env.NEXT_PUBLIC_PATREON_URL ?? ''}
           isExternal
           variant="patreon"
-          text="Support us on Patreon"
+          text="Support SimPictures on Patreon"
           className="inline-flex"
         />
       </div>

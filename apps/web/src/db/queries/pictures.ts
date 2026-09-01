@@ -497,8 +497,15 @@ function selectPictureRows({
         )`,
         license: pictures.license,
         queuePosition,
+        // Derived: an admin resolving an escalation flagged the earlier
+        // screeners' rejection grounds on their own screening rows.
         ignoreRejectReasons: isModerator
-          ? pictures.ignoreRejectReasons
+          ? sql<boolean>`EXISTS (
+              SELECT 1 FROM ${pictureScreenings}
+              WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+              AND ${pictureScreenings.action} = 'reject'
+              AND ${pictureScreenings.reasonsIgnored}
+            )`
           : sql<false>`FALSE`,
       })
       .from(pictures)
@@ -973,7 +980,6 @@ export async function selectPictureById(id: number) {
       createdAt: pictures.createdAt,
       aircraftString: pictures.aircraftString,
       airlineString: pictures.airlineString,
-      ignoreRejectReasons: pictures.ignoreRejectReasons,
     })
     .from(pictures)
     .where(eq(pictures.id, id))
@@ -981,14 +987,38 @@ export async function selectPictureById(id: number) {
   return result[0] ?? null;
 }
 
-export async function updatePictureIgnoreRejectReasons(
-  id: number,
+// True when an admin has already marked the earlier screeners' rejection
+// grounds as ignored for this picture — see setIgnoreRejectReasons.
+export async function selectRejectReasonsIgnored(
+  pictureId: number,
+): Promise<boolean> {
+  const result = await db
+    .select({ id: pictureScreenings.id })
+    .from(pictureScreenings)
+    .where(
+      and(
+        eq(pictureScreenings.pictureId, pictureId),
+        eq(pictureScreenings.action, 'reject'),
+        eq(pictureScreenings.reasonsIgnored, true),
+      ),
+    )
+    .limit(1);
+  return result.length > 0;
+}
+
+export async function updateRejectScreeningsIgnored(
+  pictureId: number,
   ignore: boolean,
 ): Promise<void> {
   await db
-    .update(pictures)
-    .set({ ignoreRejectReasons: ignore })
-    .where(eq(pictures.id, id));
+    .update(pictureScreenings)
+    .set({ reasonsIgnored: ignore })
+    .where(
+      and(
+        eq(pictureScreenings.pictureId, pictureId),
+        eq(pictureScreenings.action, 'reject'),
+      ),
+    );
 }
 
 export async function selectPictureHistogram(id: number) {
@@ -1416,6 +1446,7 @@ export async function selectPriorAcceptRejectScreenings(pictureId: number) {
       action: pictureScreenings.action,
       reasons: pictureScreenings.reasons,
       customReason: pictureScreenings.customReason,
+      reasonsIgnored: pictureScreenings.reasonsIgnored,
     })
     .from(pictureScreenings)
     .where(

@@ -574,15 +574,6 @@ export const pictures = pgTable.withRLS(
     previewUuid: uuid('preview_uuid').defaultRandom().notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     screeningResponsible: bigint('screening_responsible', { mode: 'number' }),
-    /*
-     * Set by an admin resolving an escalation who disagrees with the grounds
-     * the earlier screeners gave. When set, a final rejection shows the
-     * author only the resolving admin's reasons instead of the union of
-     * everyone's — see rejectSubmission.
-     */
-    ignoreRejectReasons: boolean('ignore_reject_reasons')
-      .default(false)
-      .notNull(),
     accentColor: text('accent_color').default('1DA4DE').notNull(),
     discordQueueMessageId: numeric('discord_queue_message_id'),
     storageVersion: smallint('storage_version')
@@ -685,6 +676,12 @@ export const pictureScreenings = pgTable.withRLS(
     customReason: text('custom_reason'),
     note: text().default('').notNull(),
     final: boolean().notNull(),
+    /*
+     * Set by an admin resolving an escalation who judged this screener's
+     * rejection grounds wrong. When true, a later final rejection leaves this
+     * row's reasons out of what the author is shown — see rejectSubmission.
+     */
+    reasonsIgnored: boolean('reasons_ignored').default(false).notNull(),
   },
   (table) => [
     foreignKey({

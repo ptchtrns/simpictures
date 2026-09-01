@@ -115,8 +115,6 @@ const pictureColumns = {
   inappropriateDetected: false,
   previewUuid: false,
   screeningResponsible: false,
-  // internal moderation flag, never surfaced to the author
-  ignoreRejectReasons: false,
   accentColor: false,
   discordQueueMessageId: false,
   storageVersion: false,

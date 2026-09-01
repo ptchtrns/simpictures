@@ -7,13 +7,15 @@ import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectIsEscalated,
   selectPictureById,
-  updatePictureIgnoreRejectReasons,
+  selectRejectReasonsIgnored,
+  updateRejectScreeningsIgnored,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
 /*
- * Drops the earlier screeners' rejection grounds from what the author will be
- * shown, leaving only the reasons given by whoever finally rejects.
+ * Marks the earlier screeners' reject screenings as ignored, so a later final
+ * rejection drops their grounds and shows the author only the reasons given by
+ * whoever finally rejects.
  *
  * Escalations exist because screeners disagreed, and part of resolving one is
  * deciding whether the grounds already on the picture hold at all. Admin-only
@@ -34,9 +36,10 @@ export async function setIgnoreRejectReasons(
   if (!(await selectIsEscalated(pictureId)))
     return err({ reason: 'NotEscalated' as const });
 
-  if (picture.ignoreRejectReasons === ignore) return ok({ ignore });
+  if ((await selectRejectReasonsIgnored(pictureId)) === ignore)
+    return ok({ ignore });
 
-  await updatePictureIgnoreRejectReasons(pictureId, ignore);
+  await updateRejectScreeningsIgnored(pictureId, ignore);
 
   const author = await selectMember({ id: picture.userId });
   await auditLogger({
