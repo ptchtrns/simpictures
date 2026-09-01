@@ -276,6 +276,24 @@ export async function updateUserChangelogViewed(id: number): Promise<void> {
   await db.update(users).set({ changelogViewed: true }).where(eq(users.id, id));
 }
 
+export async function incrementUserAcceptedPhotosCount(
+  id: number,
+): Promise<void> {
+  await db
+    .update(users)
+    .set({ acceptedPhotosCount: sql`${users.acceptedPhotosCount} + 1` })
+    .where(eq(users.id, id));
+}
+
+export async function incrementUserRejectedPhotosCount(
+  id: number,
+): Promise<void> {
+  await db
+    .update(users)
+    .set({ rejectedPhotosCount: sql`${users.rejectedPhotosCount} + 1` })
+    .where(eq(users.id, id));
+}
+
 export async function updateUserPfpIngested(
   id: number,
   key: string,
@@ -338,6 +356,8 @@ function selectMemberRows({
       pfpPreviewHash: users.pfpPreviewHash,
       pfpStorageVersion: sql<1 | 2>`${users.pfpStorageVersion}`,
       pfpStatus: users.pfpStatus,
+      acceptedPhotosCount: users.acceptedPhotosCount,
+      rejectedPhotosCount: users.rejectedPhotosCount,
     })
     .from(users)
     .leftJoin(airports, eq(users.homeAirportId, airports.id))

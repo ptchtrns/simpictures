@@ -21,7 +21,10 @@ import {
   insertAddonPictureId,
   selectHasUnresolvedCustomFields,
 } from '@/db/queries/pictures';
-import { selectMember } from '@/db/queries/users';
+import {
+  selectMember,
+  incrementUserAcceptedPhotosCount,
+} from '@/db/queries/users';
 
 export default async function acceptSubmission(
   payload: AcceptSubmissionPayload,
@@ -160,6 +163,8 @@ export default async function acceptSubmission(
     aircraftRegistration: aircraftReg ?? null,
     flightDistance: distance,
   });
+
+  await incrementUserAcceptedPhotosCount(pictureObject.userId);
 
   // Addons are a separate relation, so the update above does not cover them.
   await deleteAddonPictureRelations(picture);

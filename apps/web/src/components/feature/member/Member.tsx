@@ -295,6 +295,36 @@ const Member = ({
                   <span className="block">{userObject.homeAirportIcao}</span>
                 </div>
               )}
+              <div className="pb-2 pr-6 inline-block">
+                <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                  Accepted photos
+                </span>
+                <span className="block">{userObject.acceptedPhotosCount}</span>
+              </div>
+              <div className="pb-2 pr-6 inline-block">
+                <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                  Rejected photos
+                </span>
+                <span className="block">{userObject.rejectedPhotosCount}</span>
+              </div>
+              <div className="pb-2 pr-6 inline-block">
+                <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                  Accept ratio
+                </span>
+                <span className="block">
+                  {userObject.acceptedPhotosCount +
+                    userObject.rejectedPhotosCount ===
+                  0
+                    ? 0
+                    : Math.round(
+                        (userObject.acceptedPhotosCount /
+                          (userObject.acceptedPhotosCount +
+                            userObject.rejectedPhotosCount)) *
+                          100,
+                      )}
+                  %
+                </span>
+              </div>
             </div>
           </div>
         </div>
