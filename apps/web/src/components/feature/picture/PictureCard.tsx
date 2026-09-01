@@ -95,9 +95,13 @@ const PictureCard = ({
   const [showHeart, setShowHeart] = useState(false);
   const [removed, setRemoved] = useState<boolean>(!!data.isRemoved);
   const [removeModal, setRemoveModal] = useState<boolean>(false);
+  // Local override so a dequeue reflects immediately even outside a
+  // PictureListProvider (e.g. the standalone /picture/preview/[key] route),
+  // where there is no list context to patch.
+  const [status, setStatus] = useState(data.status);
   // Only a queued submission can be taken off the queue — drafts and
   // rejected pictures have nothing to dequeue, so they always fully remove.
-  const canDequeue = data.status === 'queued' && !data.hasActiveScreening;
+  const canDequeue = status === 'queued' && !data.hasActiveScreening;
 
   const handleDoubleClick = () => {
     if (!user) return;
@@ -122,7 +126,7 @@ const PictureCard = ({
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
 
-  useProcessingRefresh(data.status === 'processing');
+  useProcessingRefresh(status === 'processing');
 
   if (!data) return null;
 
@@ -158,6 +162,7 @@ const PictureCard = ({
         fromQueueOnly={canDequeue}
         onSuccess={() => {
           if (canDequeue) {
+            setStatus('draft');
             pictureListCtx?.dequeuePicture(data.previewUuid);
           } else {
             setRemoved(true);
@@ -183,7 +188,7 @@ const PictureCard = ({
         aspectRatio={data.aspectRatio}
         previewHash={data.previewHash}
         storageVersion={data.storageVersion}
-        isProcessing={data.status === 'processing'}
+        isProcessing={status === 'processing'}
       />
       <BlockElement
         id={`picture-${data.id.toString()}`}
@@ -195,7 +200,7 @@ const PictureCard = ({
           image={data.image}
           alt={getPictureTitle(data, { seo: true })}
           aspectRatio={data.aspectRatio}
-          isProcessing={data.status === 'processing'}
+          isProcessing={status === 'processing'}
           removed={removed}
           storageVersion={data.storageVersion}
           size="full"
@@ -238,7 +243,7 @@ const PictureCard = ({
               </Link>
             </div>
             <div className="flex flex-row w-full mt-4 sm:my-0 justify-between sm:justify-end gap-4">
-              {data.status === 'accepted' ? (
+              {status === 'accepted' ? (
                 <>
                   {user ? (
                     <div className="flex items-center cursor-pointer gap-1">
@@ -282,7 +287,7 @@ const PictureCard = ({
               ) : (
                 !removed && (
                   <>
-                    {data.status === 'draft' && (
+                    {status === 'draft' && (
                       <Link
                         href={`/upload/${data.previewUuid}`}
                         className="flex items-center cursor-pointer group gap-1 shrink-0"
@@ -293,9 +298,9 @@ const PictureCard = ({
                         </span>
                       </Link>
                     )}
-                    {(data.status === 'draft' ||
-                      data.status === 'queued' ||
-                      data.status === 'rejected') && (
+                    {(status === 'draft' ||
+                      status === 'queued' ||
+                      status === 'rejected') && (
                       <div
                         className="flex items-center cursor-pointer group gap-1 shrink-0"
                         onClick={() => setRemoveModal(true)}
@@ -340,7 +345,7 @@ const PictureCard = ({
                     setShowMenu={setDropDownMenu}
                     ref={menuRef}
                   >
-                    {data.status === 'accepted' &&
+                    {status === 'accepted' &&
                       highlightStatus === null &&
                       sessionUserIsStaff(user) &&
                       user.id !== data.userId && (
@@ -477,7 +482,7 @@ const PictureCard = ({
             </>
           )}
           {!removed &&
-            (data.status === 'accepted' ? (
+            (status === 'accepted' ? (
               <CommentsProvider>
                 <CommentList
                   pictureId={Number(data.id)}
@@ -488,7 +493,7 @@ const PictureCard = ({
               </CommentsProvider>
             ) : user?.username == data.userUsername ||
               sessionUserIsStaff(user) ? (
-              data.status === 'rejected' ? (
+              status === 'rejected' ? (
                 <WarningBlock className="mt-2" variation="error">
                   <p>Unfortunately, your picture has been rejected.</p>
                   {data.screeningMessage && (
@@ -540,7 +545,7 @@ const PictureCard = ({
                     </p>
                   )}
                 </WarningBlock>
-              ) : data.status === 'processing' ? (
+              ) : status === 'processing' ? (
                 <WarningBlock className="mt-2" variation="warning">
                   <p>
                     The image is currently being processed. This usually takes
@@ -549,7 +554,7 @@ const PictureCard = ({
                   </p>
                 </WarningBlock>
               ) : (
-                data.status === 'queued' && (
+                status === 'queued' && (
                   <WarningBlock className="mt-2" variation="warning">
                     <p>
                       Your submission is in the queue and will be reviewed by
