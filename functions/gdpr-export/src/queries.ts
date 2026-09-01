@@ -131,6 +131,9 @@ const pictureColumns = {
   license: true,
   highlightStatus: true,
   categorizationResponsible: false,
+  // derived tonal data computed by the image-process lambda, adds nothing
+  // beyond the exported picture image
+  histogram: false,
 } satisfies ColumnPlan<typeof pictures>;
 
 const commentColumns = {
