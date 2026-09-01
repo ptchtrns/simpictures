@@ -95,6 +95,7 @@ import { faMessage } from '@fortawesome/free-regular-svg-icons';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import NoPictureList from '../picture/NoPictureList';
+import LlmPromptMenu from './LlmPromptMenu';
 
 type SelectOption = { value: string; label: string };
 type CategoryOption = { value: PictureCategoryValue; label: string };
@@ -796,8 +797,14 @@ const SubmissionPictureCard = ({
                 {suggestedAircraft && (
                   <WarningBlock variation="info">
                     Uploader suggested a new aircraft: &ldquo;
-                    <strong>{suggestedAircraft}</strong>&rdquo;. Pick an
-                    existing one or leave blank.
+                    <strong>{suggestedAircraft}</strong>&rdquo;{' '}
+                    <LlmPromptMenu
+                      kind="addon"
+                      name={suggestedAircraft}
+                      sim={data.flightsimName ?? ''}
+                      menuId="aircraft-prompt-menu"
+                    />
+                    . Pick an existing one or leave blank.
                   </WarningBlock>
                 )}
                 <div className="flex flex-col sm:flex-row gap-4">
@@ -939,7 +946,13 @@ const SubmissionPictureCard = ({
                     :{' '}
                     {suggestedAddons.map((addon, index) => (
                       <span key={addon.name}>
-                        &ldquo;<strong>{addon.name}</strong>&rdquo;
+                        &ldquo;<strong>{addon.name}</strong>&rdquo;{' '}
+                        <LlmPromptMenu
+                          kind="addon"
+                          name={addon.name}
+                          sim={data.flightsimName ?? ''}
+                          menuId={`addon-prompt-menu-${index}`}
+                        />
                         {index < suggestedAddons.length - 1 ? ', ' : ''}
                       </span>
                     ))}
@@ -982,8 +995,13 @@ const SubmissionPictureCard = ({
                 {suggestedAirline && (
                   <WarningBlock variation="info">
                     Uploader suggested a new airline: &ldquo;
-                    <strong>{suggestedAirline}</strong>&rdquo;. Pick an existing
-                    one or leave blank.
+                    <strong>{suggestedAirline}</strong>&rdquo;{' '}
+                    <LlmPromptMenu
+                      kind="airline"
+                      name={suggestedAirline}
+                      menuId="airline-prompt-menu"
+                    />
+                    . Pick an existing one or leave blank.
                   </WarningBlock>
                 )}
                 <div className="flex flex-col lg:flex-row gap-4">
