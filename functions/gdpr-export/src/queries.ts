@@ -79,6 +79,8 @@ const userColumns = {
   bannerPending: false,
   acceptedPhotosCount: true,
   rejectedPhotosCount: true,
+  // the subject's own Patreon member id, mirroring exported user_connections
+  patreonMemberId: true,
 } satisfies ColumnPlan<typeof users>;
 
 const pictureColumns = {
@@ -212,6 +214,8 @@ const userRoleColumns = {
   role: true,
   grantedAt: true,
   grantedBy: false,
+  // internal admin-only badge override, never surfaced to the user
+  badgeHidden: false,
 } satisfies ColumnPlan<typeof userRoles>;
 
 const blogPostColumns = {
@@ -276,6 +280,9 @@ const auditMetadataColumns = {
   // the subject's own roles, mirroring the exported user_roles rows
   rolesAdded: true,
   rolesRemoved: true,
+  // internal admin-only badge override, mirrors userRoles.badgeHidden
+  badgeHiddenAdded: false,
+  badgeHiddenRemoved: false,
   // the subject's own former identifiers, which user.json no longer carries
   previousUsername: true,
   previousEmail: true,
