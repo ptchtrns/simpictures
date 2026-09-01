@@ -7,7 +7,6 @@ import {
   upsertUserConnection,
   selectUserConnectionExists,
 } from '@/db/queries/userConnections';
-import { updateUserPatreonMemberId } from '@/db/queries/users';
 import { syncPatreonRoles } from '@/services/patreon/patreonRoleSync.service';
 import { getConfig } from '@/lib/config';
 
@@ -112,8 +111,13 @@ export async function GET(req: NextRequest) {
         (tier) => tier.id,
       ) ?? [];
 
-    await upsertUserConnection(user.id, 'patreon', patreonUserId, fullName);
-    if (member) await updateUserPatreonMemberId(user.id, member.id);
+    await upsertUserConnection(
+      user.id,
+      'patreon',
+      patreonUserId,
+      fullName,
+      member?.id,
+    );
 
     await syncPatreonRoles(patreonUserId, tierIds);
   } catch {

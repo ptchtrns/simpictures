@@ -645,13 +645,6 @@ export async function deleteUserRole(
     .where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
 }
 
-export async function updateUserPatreonMemberId(
-  id: number,
-  patreonMemberId: string,
-): Promise<void> {
-  await db.update(users).set({ patreonMemberId }).where(eq(users.id, id));
-}
-
 export async function selectUserSharingAndEmail(id: number) {
   const result = await db
     .select({ sharing: users.sharing, email: users.email })

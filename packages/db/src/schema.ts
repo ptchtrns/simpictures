@@ -496,9 +496,6 @@ export const users = pgTable.withRLS(
     bannerPending: varchar('banner_pending'),
     acceptedPhotosCount: smallint('accepted_photos_count').default(0).notNull(),
     rejectedPhotosCount: smallint('rejected_photos_count').default(0).notNull(),
-    // The Patreon *member* id (distinct from the Patreon user id), used to
-    // resolve incoming webhooks to a local account without an API round trip.
-    patreonMemberId: text('patreon_member_id'),
   },
   (table) => [
     foreignKey({
@@ -510,7 +507,6 @@ export const users = pgTable.withRLS(
       .onDelete('restrict'),
     unique('users_username_key').on(table.username),
     unique('users_email_key').on(table.email),
-    unique('users_patreon_member_id_key').on(table.patreonMemberId),
   ],
 );
 
@@ -1304,6 +1300,10 @@ export const userConnections = pgTable.withRLS(
     providerUserId: bigint('provider_user_id', { mode: 'string' }),
     username: text(),
     provider: text().notNull(),
+    // The Patreon *member* id (distinct from provider_user_id, the Patreon user
+    // id), used to resolve incoming webhooks to a local account without an API
+    // round trip. Only set for the 'patreon' provider.
+    providerMemberId: text('provider_member_id'),
   },
   (table) => [
     foreignKey({
@@ -1315,5 +1315,6 @@ export const userConnections = pgTable.withRLS(
       .onDelete('cascade'),
     unique('uq_user_provider').on(table.userId, table.provider),
     unique('uq_provider_user').on(table.providerUserId, table.provider),
+    unique('uq_provider_member').on(table.providerMemberId, table.provider),
   ],
 );
