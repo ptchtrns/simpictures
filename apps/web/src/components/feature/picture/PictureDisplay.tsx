@@ -167,7 +167,7 @@ const PictureDisplay = ({
             onPointerUp={handleLevelLinePointerUp}
             onClickCapture={(e) => e.stopPropagation()}
           >
-            <div className="w-0.5 h-full bg-sp-red-400/50" />
+            <div className="w-1.5 h-full bg-sp-red-400/40" />
           </div>
           <div
             className="absolute left-0 right-0 h-4 -mt-2 flex items-center cursor-ns-resize touch-none"
@@ -177,7 +177,7 @@ const PictureDisplay = ({
             onPointerUp={handleLevelLinePointerUp}
             onClickCapture={(e) => e.stopPropagation()}
           >
-            <div className="h-0.5 w-full bg-sp-red-400/50" />
+            <div className="h-1.5 w-full bg-sp-red-400/40" />
           </div>
         </div>
       )}
