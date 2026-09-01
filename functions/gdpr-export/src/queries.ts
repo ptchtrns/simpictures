@@ -77,6 +77,8 @@ const userColumns = {
   bannerStatus: false,
   pfpPending: false,
   bannerPending: false,
+  acceptedPhotosCount: true,
+  rejectedPhotosCount: true,
 } satisfies ColumnPlan<typeof users>;
 
 const pictureColumns = {
