@@ -100,6 +100,19 @@ export function usePictureDetails(pictures: PictureRow[]) {
     [patchPicture],
   );
 
+  const dequeuePicture = useCallback(
+    (key: number | string) =>
+      patchPicture(
+        (pic) => pictureKey(pic) === key,
+        () => ({
+          status: 'draft',
+          queuePosition: null,
+          screeningResponsible: null,
+        }),
+      ),
+    [patchPicture],
+  );
+
   const updateHighlightVote = useCallback(
     (id: number, vote: 'for' | 'against') =>
       patchPicture(
@@ -139,6 +152,7 @@ export function usePictureDetails(pictures: PictureRow[]) {
     reset,
     updateLikes,
     removePicture,
+    dequeuePicture,
     updateHighlightVote,
     updateHighlightDecision,
   };

@@ -63,6 +63,7 @@ import PictureScreenerInfoModal from '../moderation/PictureScreenerInfoModal';
 import PictureLikesModal from './PictureLikesModal';
 import PictureSubmitHighlightModal from '../moderation/PictureSubmitHighlightModal';
 import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
+import SubmissionRemoveModal from './SubmissionRemoveModal';
 
 const PictureCard = ({
   data,
@@ -93,6 +94,10 @@ const PictureCard = ({
 
   const [showHeart, setShowHeart] = useState(false);
   const [removed, setRemoved] = useState<boolean>(!!data.isRemoved);
+  const [removeModal, setRemoveModal] = useState<boolean>(false);
+  // Only a queued submission can be taken off the queue — drafts and
+  // rejected pictures have nothing to dequeue, so they always fully remove.
+  const canDequeue = data.status === 'queued' && !data.hasActiveScreening;
 
   const handleDoubleClick = () => {
     if (!user) return;
@@ -144,6 +149,20 @@ const PictureCard = ({
         onSuccess={() => {
           setHighlightStatus((prev) => prev ?? 'submitted');
           pictureListCtx?.updateHighlightVote(data.id, 'for');
+        }}
+      />
+      <SubmissionRemoveModal
+        isOpen={removeModal}
+        setIsOpen={setRemoveModal}
+        data={data}
+        fromQueueOnly={canDequeue}
+        onSuccess={() => {
+          if (canDequeue) {
+            pictureListCtx?.dequeuePicture(data.previewUuid);
+          } else {
+            setRemoved(true);
+            pictureListCtx?.removePicture(data.previewUuid);
+          }
         }}
       />
       <PictureLikesModal
@@ -279,21 +298,18 @@ const PictureCard = ({
                       data.status === 'rejected') && (
                       <div
                         className="flex items-center cursor-pointer group gap-1 shrink-0"
-                        onClick={() =>
-                          fetch(`/api/v1/pictures/${data.id}/remove`, {
-                            method: 'DELETE',
-                          }).then(() => {
-                            setRemoved(true);
-                            pictureListCtx?.removePicture(data.previewUuid);
-                          })
-                        }
+                        onClick={() => setRemoveModal(true)}
                       >
                         <RoundedButton
                           icon={faTrashCan}
-                          aria-label="Remove submission"
+                          aria-label={
+                            canDequeue
+                              ? 'Remove from queue'
+                              : 'Remove submission'
+                          }
                         />
                         <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                          Remove
+                          {canDequeue ? 'Remove from queue' : 'Remove'}
                         </span>
                       </div>
                     )}

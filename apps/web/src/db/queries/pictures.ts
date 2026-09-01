@@ -477,6 +477,15 @@ function selectPictureRows({
         isEscalated: isModerator
           ? sql<boolean>`${escalatedCondition()}`
           : sql<boolean>`FALSE`,
+        // Unlike `screenings`, exposed to every viewer — the author needs to
+        // know whether their queued submission still qualifies for a
+        // no-history dequeue, without seeing who screened it or why.
+        hasActiveScreening: sql<boolean>`EXISTS (
+          SELECT 1 FROM ${pictureScreenings}
+          WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+          AND ${pictureScreenings.action} != 'skip'
+          AND ${pictureScreenings.action} != 'edit'
+        )`,
         license: pictures.license,
         queuePosition,
         ignoreRejectReasons: isModerator
@@ -1350,6 +1359,49 @@ export async function selectPictureIsHighlighted(
 
 export async function deletePictureById(id: number): Promise<void> {
   await db.delete(pictures).where(eq(pictures.id, id));
+}
+
+export async function selectPictureForQueueRemoval(id: number) {
+  const result = await db
+    .select({
+      status: pictures.status,
+      userId: pictures.userId,
+      authorUsername: users.username,
+      discordQueueMessageId: pictures.discordQueueMessageId,
+      hasActiveScreening: sql<boolean>`EXISTS (
+        SELECT 1 FROM ${pictureScreenings}
+        WHERE ${pictureScreenings.pictureId} = ${pictures.id}
+        AND ${pictureScreenings.action} != 'skip'
+        AND ${pictureScreenings.action} != 'edit'
+      )`,
+    })
+    .from(pictures)
+    .innerJoin(users, eq(users.id, pictures.userId))
+    .where(eq(pictures.id, id))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function deletePictureScreeningsByPictureId(
+  pictureId: number,
+): Promise<void> {
+  await db
+    .delete(pictureScreenings)
+    .where(eq(pictureScreenings.pictureId, pictureId));
+}
+
+export async function updatePictureRemovedFromQueue(id: number): Promise<void> {
+  await db
+    .update(pictures)
+    .set({
+      status: 'draft',
+      queuedAt: null,
+      discordQueueMessageId: null,
+      discordQueueThreadUrl: null,
+      screeningResponsible: null,
+      lastModified: sql`now()`,
+    })
+    .where(eq(pictures.id, id));
 }
 
 /*

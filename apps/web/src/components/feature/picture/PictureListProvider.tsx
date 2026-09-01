@@ -35,6 +35,7 @@ type PictureListContextType = {
   resetList: () => void;
   updateLikes: (id: number, isLiked: boolean) => void;
   removePicture: (key: number | string) => void;
+  dequeuePicture: (key: number | string) => void;
   updateHighlightVote: (id: number, vote: 'for' | 'against') => void;
   updateHighlightDecision: (
     id: number,
@@ -133,6 +134,7 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
     reset: resetDetails,
     updateLikes,
     removePicture,
+    dequeuePicture,
     updateHighlightVote,
     updateHighlightDecision,
   } = usePictureDetails(fetchedPictures);
@@ -170,6 +172,7 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
       resetList,
       updateLikes,
       removePicture,
+      dequeuePicture,
       updateHighlightVote,
       updateHighlightDecision,
       listStyle,
@@ -191,6 +194,7 @@ export const PictureListProvider = ({ children }: { children: ReactNode }) => {
       resetList,
       updateLikes,
       removePicture,
+      dequeuePicture,
       updateHighlightVote,
       updateHighlightDecision,
       listStyle,
