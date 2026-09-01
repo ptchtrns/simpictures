@@ -1,10 +1,9 @@
 'use client';
 
-import { PointerEvent, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import BlockElement from '@/components/common/BlockElement';
 import Select from '@/components/common/Select';
 import {
-  countLevels,
   histogramChannels,
   histogramFromBins,
   HistogramBins,
@@ -68,8 +67,6 @@ const SINGLE_FILL: Record<HistogramDataChannel, string> = {
   rgb: LAYER_FILL.redGreenBlue,
 };
 
-const formatCount = (value: number) => value.toLocaleString('en-GB');
-
 /** Turn bin heights into a closed area path along the baseline. */
 const buildAreaPath = (heights: number[]) => {
   const line = heights
@@ -125,27 +122,18 @@ const buildSinglePath = (
   data: HistogramData,
   channel: HistogramDataChannel,
 ) => {
-  const max = data.max[channel] * HEADROOM || 1;
-  const scale = VIEW_HEIGHT / max;
+  const scale = VIEW_HEIGHT / (data.max[channel] * HEADROOM || 1);
   const bins = data.bins[channel];
   return buildAreaPath(
     Array.from({ length: VIEW_WIDTH }, (_, level) => bins[level] * scale),
   );
 };
 
-const HistogramPlot = ({
-  data,
-  channel,
-  selection,
-  onSelect,
-}: {
-  data: HistogramData;
-  channel: HistogramChannel;
-  selection: { from: number; to: number } | null;
-  onSelect: (selection: { from: number; to: number } | null) => void;
-}) => {
-  const svgRef = useRef<SVGSVGElement>(null);
-  const anchorRef = useRef<number | null>(null);
+/** Minimal tonal plot, no axes, labels or figures. */
+const PictureHistogram = ({ bins }: { bins: HistogramBins }) => {
+  const [channel, setChannel] = useState<HistogramChannel>('colors');
+
+  const data: HistogramData = useMemo(() => histogramFromBins(bins), [bins]);
 
   const paths = useMemo(() => {
     if (channel === 'colors') {
@@ -165,187 +153,14 @@ const HistogramPlot = ({
     ];
   }, [data, channel]);
 
-  const levelAt = (clientX: number) => {
-    const bounds = svgRef.current?.getBoundingClientRect();
-    if (!bounds || bounds.width === 0) return 0;
-    const level = Math.round(
-      ((clientX - bounds.left) / bounds.width) * VIEW_WIDTH,
-    );
-    return Math.min(HISTOGRAM_LEVELS - 1, Math.max(0, level));
-  };
-
-  const handlePointerDown = (e: PointerEvent<SVGSVGElement>) => {
-    if (e.button !== 0) return;
-    const level = levelAt(e.clientX);
-    anchorRef.current = level;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    onSelect({ from: level, to: level });
-  };
-
-  const handlePointerMove = (e: PointerEvent<SVGSVGElement>) => {
-    const anchor = anchorRef.current;
-    if (anchor === null) return;
-    const level = levelAt(e.clientX);
-    onSelect({
-      from: Math.min(anchor, level),
-      to: Math.max(anchor, level),
-    });
-  };
-
-  const endDrag = (e: PointerEvent<SVGSVGElement>) => {
-    if (anchorRef.current === null) return;
-    anchorRef.current = null;
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-  };
-
-  // 20 columns with a heavier line every fifth, matching the level ruler below.
-  const thinStep = VIEW_WIDTH / 20;
-  const thickStep = VIEW_WIDTH / 5;
-
   return (
-    <BlockElement
-      bgVariant="alternative"
-      className="overflow-hidden select-none"
-    >
-      <svg
-        ref={svgRef}
-        viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-        preserveAspectRatio="none"
-        className="block w-full h-56 sm:h-64 cursor-crosshair touch-none"
-        role="img"
-        aria-label={`Levels from 0 to 255 for the ${channel} channel`}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onDoubleClick={() => onSelect(null)}
-      >
-        <g className="stroke-sp-gray-300 dark:stroke-sp-gray-600">
-          {Array.from({ length: 19 }, (_, i) => (i + 1) * thinStep).map((x) => (
-            <line
-              key={`v${x}`}
-              x1={x}
-              y1={0}
-              x2={x}
-              y2={VIEW_HEIGHT}
-              strokeWidth={0.2}
-            />
-          ))}
-          {Array.from({ length: 7 }, (_, i) => (i + 1) * thinStep).map((y) => (
-            <line
-              key={`h${y}`}
-              x1={0}
-              y1={y}
-              x2={VIEW_WIDTH}
-              y2={y}
-              strokeWidth={0.2}
-            />
-          ))}
-          {Array.from({ length: 4 }, (_, i) => (i + 1) * thickStep).map((x) => (
-            <line
-              key={`t${x}`}
-              x1={x}
-              y1={0}
-              x2={x}
-              y2={VIEW_HEIGHT}
-              strokeWidth={0.4}
-            />
-          ))}
-        </g>
-        {paths.map(({ key, fill, d }) => (
-          <path
-            key={key}
-            d={d}
-            fill={fill}
-            className="stroke-black/35"
-            strokeWidth={0.5}
-          />
-        ))}
-        {selection && (
-          <rect
-            x={selection.from}
-            y={0}
-            width={Math.max(selection.to - selection.from, 0.5)}
-            height={VIEW_HEIGHT}
-            className="fill-black/40 stroke-black/70 dark:fill-white/25 dark:stroke-white/60"
-            strokeWidth={0.5}
-          />
-        )}
-      </svg>
-    </BlockElement>
-  );
-};
-
-const HistogramStats = ({
-  data,
-  channel,
-  selection,
-}: {
-  data: HistogramData;
-  channel: HistogramChannel;
-  selection: { from: number; to: number } | null;
-}) => {
-  // The overlaid colours view reports the same figures as the combined RGB one.
-  const statChannel: HistogramDataChannel =
-    channel === 'colors' ? 'rgb' : channel;
-
-  const from = selection?.from ?? 0;
-  const to = selection?.to ?? HISTOGRAM_LEVELS - 1;
-  const total = data.count[statChannel];
-  const count = selection
-    ? countLevels(data.bins[statChannel], from, to)
-    : total;
-  const percentile = total === 0 ? 0 : (100 * count) / total;
-
-  const stats = [
-    { label: 'Mean', value: data.mean[statChannel].toFixed(2) },
-    { label: 'Median', value: data.median[statChannel].toString() },
-    { label: 'Mode', value: data.mode[statChannel].toString() },
-    { label: 'Std dev', value: data.stddev[statChannel].toFixed(2) },
-    { label: 'Pixels', value: formatCount(data.count.red) },
-    { label: 'Level', value: from === to ? `${from}` : `${from}–${to}` },
-    { label: 'Count', value: formatCount(count) },
-    { label: 'Percentile', value: `${percentile.toFixed(2)}%` },
-  ];
-
-  return (
-    <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-      {stats.map(({ label, value }) => (
-        <BlockElement
-          key={label}
-          bgVariant="alternative"
-          className="flex flex-col gap-1 p-4"
-        >
-          <dt className="text-sp-gray-500 dark:text-sp-gray-400">{label}</dt>
-          <dd className="font-bold tabular-nums">{value}</dd>
-        </BlockElement>
-      ))}
-    </dl>
-  );
-};
-
-const PictureHistogram = ({ bins }: { bins: HistogramBins }) => {
-  const [channel, setChannel] = useState<HistogramChannel>('colors');
-  const [selection, setSelection] = useState<{
-    from: number;
-    to: number;
-  } | null>(null);
-
-  const data: HistogramData = useMemo(() => histogramFromBins(bins), [bins]);
-
-  return (
-    <div className="flex flex-col gap-4">
+    <BlockElement className="flex flex-col gap-3 p-4">
       <div className="sm:w-56">
         <Select
           label="Channel"
           id="histogram-channel"
           value={channel}
-          onChange={(e) => {
-            setChannel(e.target.value as HistogramChannel);
-            setSelection(null);
-          }}
+          onChange={(e) => setChannel(e.target.value as HistogramChannel)}
         >
           {histogramChannels.map(({ value, label }) => (
             <option key={value} value={value}>
@@ -354,18 +169,20 @@ const PictureHistogram = ({ bins }: { bins: HistogramBins }) => {
           ))}
         </Select>
       </div>
-      <HistogramPlot
-        data={data}
-        channel={channel}
-        selection={selection}
-        onSelect={setSelection}
-      />
-      <p className="text-sp-gray-500 dark:text-sp-gray-400">
-        Drag across the plot to measure a range of levels, double-click to clear
-        it.
-      </p>
-      <HistogramStats data={data} channel={channel} selection={selection} />
-    </div>
+      <BlockElement bgVariant="alternative" className="overflow-hidden">
+        <svg
+          viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+          preserveAspectRatio="none"
+          className="block w-full h-40 sm:h-52"
+          role="img"
+          aria-label={`Tonal distribution of the picture, ${channel} channel`}
+        >
+          {paths.map(({ key, fill, d }) => (
+            <path key={key} d={d} fill={fill} />
+          ))}
+        </svg>
+      </BlockElement>
+    </BlockElement>
   );
 };
 

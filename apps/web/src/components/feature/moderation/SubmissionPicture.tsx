@@ -85,7 +85,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import FormGroup from '@/components/common/FormGroup';
 import type { PictureRow } from '@/db/queries/pictures';
 import PictureAttributionModal from '../picture/PictureAttributionModal';
-import PictureHistogramModal from '../picture/PictureHistogramModal';
+import PictureHistogramPanel from '../picture/PictureHistogramPanel';
 import PictureToolbar, { PictureToolbarItem } from '../picture/PictureToolbar';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -311,7 +311,7 @@ const SubmissionPictureCard = ({
 
   const [fullscreen, setFullscreen] = useState(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
-  const [histogramModal, setHistogramModal] = useState<boolean>(false);
+  const [showHistogram, setShowHistogram] = useState<boolean>(false);
   const [showGrid, setShowGrid] = useState(false);
   const [showLevelLines, setShowLevelLines] = useState(false);
 
@@ -337,7 +337,8 @@ const SubmissionPictureCard = ({
       key: 'histogram',
       icon: faChartSimple,
       label: 'Histogram',
-      onClick: () => setHistogramModal(true),
+      onClick: () => setShowHistogram((prev) => !prev),
+      active: showHistogram,
     },
     {
       key: 'share',
@@ -543,11 +544,6 @@ const SubmissionPictureCard = ({
         setIsOpen={setAttributionModal}
         data={data}
       />
-      <PictureHistogramModal
-        isOpen={histogramModal}
-        setIsOpen={setHistogramModal}
-        data={data}
-      />
       <PictureFullscreen
         fullscreen={fullscreen}
         setFullscreen={setFullscreen}
@@ -621,6 +617,7 @@ const SubmissionPictureCard = ({
           <div className="p-6">
             <div className="flex flex-col flex-1 gap-4">
               <PictureToolbar items={toolbarItems} />
+              {showHistogram && <PictureHistogramPanel pictureId={data.id} />}
               <FormGroup
                 title="Picture Setup"
                 className="flex flex-col gap-4 p-4"
