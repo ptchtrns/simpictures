@@ -7,6 +7,7 @@ import {
 import { BADGE_CONFIG } from '@/lib/badges';
 import Tooltip from '@/components/common/Tooltip';
 import { cn } from '@/lib/utils/cn';
+import clsx from 'clsx';
 
 /*
  * The 3 Patreon tier roles collapse to a single crown badge — a member only
@@ -49,7 +50,7 @@ const UserBadges = ({
             <FontAwesomeIcon
               aria-label={badge.description}
               icon={badge.icon}
-              className="text-sp-gray-400 text-sm"
+              className={clsx('text-xs', badge.style)}
             />
           </Tooltip>
         );

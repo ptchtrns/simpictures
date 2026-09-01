@@ -136,13 +136,7 @@ const Member = ({
                 />
               </div>
               <div className="lg:flex hidden flex-col gap-1">
-                <h1 className="text-3xl font-bold flex items-center gap-2">
-                  {userObject.username}
-                  <UserBadges
-                    roles={userObject.roles}
-                    hiddenRoles={userObject.hiddenBadgeRoles}
-                  />
-                </h1>
+                <h1 className="text-3xl font-bold">{userObject.username}</h1>
                 <span className="block">{userObject.quickBio}</span>
               </div>
             </div>
@@ -265,12 +259,8 @@ const Member = ({
             <div className="inline-block align-top w-full">
               {/* Mobile version divs */}
               <div className="flex flex-col items-center lg:hidden pb-3">
-                <h1 className="text-3xl font-bold mb-1 flex items-center gap-2">
+                <h1 className="text-3xl font-bold mb-1">
                   {userObject.username}
-                  <UserBadges
-                    roles={userObject.roles}
-                    hiddenRoles={userObject.hiddenBadgeRoles}
-                  />
                 </h1>
                 <span className="block">{userObject.quickBio}</span>
               </div>
@@ -322,6 +312,16 @@ const Member = ({
                   <span className="block">{userObject.homeAirportIcao}</span>
                 </div>
               )}
+              <div className="pb-2 pr-6 inline-block">
+                <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                  Roles
+                </span>
+                <UserBadges
+                  roles={userObject.roles}
+                  hiddenRoles={userObject.hiddenBadgeRoles}
+                  className="block"
+                />
+              </div>
               <div className="pb-2 pr-6 inline-block">
                 <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
                   Member since
