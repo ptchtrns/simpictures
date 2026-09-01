@@ -79,8 +79,6 @@ const userColumns = {
   bannerPending: false,
   acceptedPhotosCount: true,
   rejectedPhotosCount: true,
-  // the subject's own Patreon member id, mirroring exported user_connections
-  patreonMemberId: true,
 } satisfies ColumnPlan<typeof users>;
 
 const pictureColumns = {
@@ -208,6 +206,8 @@ const userConnectionColumns = {
   providerUserId: true,
   username: true,
   provider: true,
+  // the subject's own Patreon member id
+  providerMemberId: true,
 } satisfies ColumnPlan<typeof userConnections>;
 
 /* granted_by names the staff member who granted the role — Art. 15(4). */

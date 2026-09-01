@@ -43,15 +43,18 @@ export async function upsertUserConnection(
   provider: string,
   providerUserId: string,
   username: string,
+  providerMemberId?: string,
 ): Promise<void> {
   await db
     .insert(userConnections)
-    .values({ userId, provider, providerUserId, username })
+    .values({ userId, provider, providerUserId, username, providerMemberId })
     .onConflictDoUpdate({
       target: [userConnections.userId, userConnections.provider],
       set: {
         providerUserId: sql`EXCLUDED.provider_user_id`,
         username: sql`EXCLUDED.username`,
+        // Keep a known member id if this re-link came through without one.
+        providerMemberId: sql`COALESCE(EXCLUDED.provider_member_id, "user_connections"."provider_member_id")`,
       },
     });
 }
