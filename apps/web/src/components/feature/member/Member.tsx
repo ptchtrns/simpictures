@@ -279,14 +279,6 @@ const Member = ({
                   </div>
                 </div>
               )}
-              <div className="pb-2 pr-6 inline-block">
-                <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
-                  Member since
-                </span>
-                <span className="block">
-                  {displayDate(new Date(userObject.createdAt))}
-                </span>
-              </div>
               {userObject.homeAirportIcao && (
                 <div className="pb-2 pr-6 inline-block">
                   <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
@@ -323,6 +315,14 @@ const Member = ({
                           100,
                       )}
                   %
+                </span>
+              </div>
+              <div className="pb-2 pr-6 inline-block">
+                <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                  Member since
+                </span>
+                <span className="block">
+                  {displayDate(new Date(userObject.createdAt))}
                 </span>
               </div>
             </div>
