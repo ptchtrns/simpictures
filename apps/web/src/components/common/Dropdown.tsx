@@ -154,6 +154,7 @@ export const StyledDropdownMenuButtonOption = ({
   icon,
   text,
   className,
+  active,
 }: {
   showMenu: boolean;
   setShowMenu?: Dispatch<SetStateAction<boolean>>;
@@ -161,24 +162,28 @@ export const StyledDropdownMenuButtonOption = ({
   icon: IconDefinition;
   text: string;
   className?: string;
+  /** Highlights the option blue, e.g. for a toggle that's currently on. */
+  active?: boolean;
 }) => {
   return (
-    <>
-      <button
-        role="menuitem"
-        tabIndex={-1}
-        onClick={(e) => {
-          if (setShowMenu) setShowMenu(!showMenu);
-          if (onClick) onClick(e);
-        }}
-        className={
-          'w-full block px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400 text-left ' +
-          className
-        }
-      >
-        <FontAwesomeIcon aria-hidden="true" icon={icon} className="text-sm" />{' '}
-        <span className="absolute left-10">{text}</span>
-      </button>
-    </>
+    <button
+      type="button"
+      role="menuitem"
+      tabIndex={-1}
+      onClick={(e) => {
+        if (setShowMenu) setShowMenu(!showMenu);
+        if (onClick) onClick(e);
+      }}
+      className={cn(
+        'w-full block px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-left',
+        active
+          ? 'text-sp-blue-500 dark:text-sp-blue-400'
+          : 'text-sp-gray-500 dark:text-sp-gray-400',
+        className,
+      )}
+    >
+      <FontAwesomeIcon aria-hidden="true" icon={icon} className="text-sm" />{' '}
+      <span className="absolute left-10">{text}</span>
+    </button>
   );
 };

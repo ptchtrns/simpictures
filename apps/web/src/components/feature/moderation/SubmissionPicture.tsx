@@ -41,6 +41,8 @@ import {
   faPlaneCircleCheck,
   faDatabase,
   faLocationCrosshairs,
+  faTableCells,
+  faCrosshairs,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -84,6 +86,7 @@ import FormGroup from '@/components/common/FormGroup';
 import type { PictureRow } from '@/db/queries/pictures';
 import PictureAttributionModal from '../picture/PictureAttributionModal';
 import PictureHistogramModal from '../picture/PictureHistogramModal';
+import PictureToolbar, { PictureToolbarItem } from '../picture/PictureToolbar';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StyledCheckbox from '@/components/common/Checkbox';
@@ -311,6 +314,53 @@ const SubmissionPictureCard = ({
   const [histogramModal, setHistogramModal] = useState<boolean>(false);
   const [showGrid, setShowGrid] = useState(false);
   const [showLevelLines, setShowLevelLines] = useState(false);
+
+  const toolbarItems: PictureToolbarItem[] = [
+    ...(data.discordQueueThreadUrl
+      ? [
+          {
+            key: 'discussion',
+            icon: faMessage,
+            label: 'Discussion',
+            onClick: () =>
+              openDiscordThread(data.discordQueueThreadUrl as string),
+          },
+        ]
+      : []),
+    {
+      key: 'copyId',
+      icon: faCopy,
+      label: 'Copy ID',
+      onClick: () => navigator.clipboard.writeText(data.id.toString()),
+    },
+    {
+      key: 'histogram',
+      icon: faChartSimple,
+      label: 'Histogram',
+      onClick: () => setHistogramModal(true),
+    },
+    {
+      key: 'share',
+      icon: faShare,
+      label: 'Share',
+      onClick: () => setAttributionModal(true),
+    },
+    {
+      key: 'grid',
+      icon: faTableCells,
+      label: 'Grid',
+      onClick: () => setShowGrid((prev) => !prev),
+      active: showGrid,
+    },
+    {
+      key: 'levelLines',
+      icon: faCrosshairs,
+      label: 'Level lines',
+      onClick: () => setShowLevelLines((prev) => !prev),
+      active: showLevelLines,
+    },
+  ];
+
   const [aircraftRegMenu, setAircraftRegMenu] = useState(false);
   const aircraftRegMenuButtonRef = useRef(null);
   const aircraftRegMenuRef = useRef(null);
@@ -570,76 +620,7 @@ const SubmissionPictureCard = ({
           )}
           <div className="p-6">
             <div className="flex flex-col flex-1 gap-4">
-              <div className="flex flex-row w-full justify-end gap-4">
-                {data.discordQueueThreadUrl && (
-                  <div
-                    className="flex items-center cursor-pointer group gap-1"
-                    onClick={() =>
-                      openDiscordThread(data.discordQueueThreadUrl as string)
-                    }
-                  >
-                    <RoundedButton
-                      icon={faMessage}
-                      aria-label="Open discussion"
-                    />
-                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                      Discussion
-                    </span>
-                  </div>
-                )}
-                <div
-                  className="flex items-center cursor-pointer group gap-1"
-                  onClick={() => {
-                    navigator.clipboard.writeText(data.id.toString());
-                  }}
-                >
-                  <RoundedButton icon={faCopy} aria-label="Copy ID" />
-                  <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                    Copy ID
-                  </span>
-                </div>
-                <div
-                  className="flex items-center cursor-pointer group gap-1"
-                  onClick={() => {
-                    setHistogramModal(true);
-                  }}
-                >
-                  <RoundedButton
-                    icon={faChartSimple}
-                    aria-label="Open histogram"
-                  />
-                  <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                    Histogram
-                  </span>
-                </div>
-                <div
-                  className="flex items-center cursor-pointer group gap-1"
-                  onClick={() => {
-                    setAttributionModal(true);
-                  }}
-                >
-                  <RoundedButton icon={faShare} aria-label="Share" />
-                  <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                    Share
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-col gap-2">
-                <StyledCheckbox
-                  id="grid"
-                  checked={showGrid}
-                  onChange={(e) => setShowGrid(e.target.checked)}
-                >
-                  Show grid
-                </StyledCheckbox>
-                <StyledCheckbox
-                  id="levelLines"
-                  checked={showLevelLines}
-                  onChange={(e) => setShowLevelLines(e.target.checked)}
-                >
-                  Show level lines
-                </StyledCheckbox>
-              </div>
+              <PictureToolbar items={toolbarItems} />
               <FormGroup
                 title="Picture Setup"
                 className="flex flex-col gap-4 p-4"

@@ -3,8 +3,13 @@ import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import { getPictureDownloadUrl } from '@/services/pictures/download.service';
-import { addEvent } from '@/services/securityEvents.service';
+import {
+  addEvent,
+  hasTooManyAttempts,
+} from '@/services/securityEvents.service';
 import { requestInfo } from '@/lib/utils/requestInfo';
+
+const DOWNLOAD_URL_DAILY_LIMIT = 50;
 
 export async function GET(
   req: NextRequest,
@@ -27,10 +32,33 @@ export async function GET(
       );
     }
 
+    const { ip, location } = requestInfo(req.headers);
+
+    const blocked = await hasTooManyAttempts({
+      userId: user.id,
+      types: ['picture_download'],
+      limit: DOWNLOAD_URL_DAILY_LIMIT,
+      hours: 24,
+      includeSuccessful: true,
+    });
+    if (blocked) {
+      await addEvent({
+        type: 'picture_download',
+        successful: false,
+        ip,
+        location,
+        userId: user.id,
+        resultCode: 'rate_limited',
+      });
+      return NextResponse.json(
+        { message: 'Too many downloads today.' } satisfies ApiResponse,
+        { status: 429 },
+      );
+    }
+
     const [error, data] = await getPictureDownloadUrl(id, user);
     if (error) {
       if (error.reason === 'Forbidden') {
-        const { ip, location } = requestInfo(req.headers);
         await addEvent({
           type: 'picture_download',
           successful: false,
@@ -49,6 +77,15 @@ export async function GET(
         { status: 404 },
       );
     }
+
+    await addEvent({
+      type: 'picture_download',
+      successful: true,
+      ip,
+      location,
+      userId: user.id,
+      resultCode: 'downloaded',
+    });
 
     return NextResponse.json({ data } satisfies ApiResponse);
   } catch {

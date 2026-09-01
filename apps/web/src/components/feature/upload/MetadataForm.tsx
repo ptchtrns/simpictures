@@ -27,6 +27,8 @@ import {
   faPaperPlane,
   faTrashCan,
   faChartSimple,
+  faTableCells,
+  faCrosshairs,
 } from '@fortawesome/free-solid-svg-icons';
 import { pictureCategories, PictureCategoryValue } from '@simpictures/shared';
 import {
@@ -51,8 +53,9 @@ import { Button } from '@/components/common/Button';
 import PictureWatermarkModal from '@/components/feature/picture/PictureWatermarkModal';
 import PictureWatermarkSuccessModal from '@/components/feature/picture/PictureWatermarkSuccessModal';
 import PictureHistogramModal from '@/components/feature/picture/PictureHistogramModal';
-import { RoundedButton } from '@/components/common/RoundedButton';
-import StyledCheckbox from '@/components/common/Checkbox';
+import PictureToolbar, {
+  PictureToolbarItem,
+} from '@/components/feature/picture/PictureToolbar';
 import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 import {
   CUSTOM_ADDON_PREFIX,
@@ -285,6 +288,39 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
   const [showGrid, setShowGrid] = useState(false);
   const [showLevelLines, setShowLevelLines] = useState(false);
 
+  const toolbarItems: PictureToolbarItem[] = [
+    ...(!hasWatermark && data.status === 'draft'
+      ? [
+          {
+            key: 'watermark',
+            icon: faStamp,
+            label: 'Add watermark',
+            onClick: () => setWatermarkModal(true),
+          },
+        ]
+      : []),
+    {
+      key: 'histogram',
+      icon: faChartSimple,
+      label: 'Histogram',
+      onClick: () => setHistogramModal(true),
+    },
+    {
+      key: 'grid',
+      icon: faTableCells,
+      label: 'Grid',
+      onClick: () => setShowGrid((prev) => !prev),
+      active: showGrid,
+    },
+    {
+      key: 'levelLines',
+      icon: faCrosshairs,
+      label: 'Level lines',
+      onClick: () => setShowLevelLines((prev) => !prev),
+      active: showLevelLines,
+    },
+  ];
+
   const { data: flightsims = [] } = useQuery({
     queryKey: ['flightsims'],
     queryFn: async () => {
@@ -394,41 +430,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
       />
       <div className="p-6 flex flex-col gap-6">
         <h2>Enter metadata</h2>
-        <div className="flex flex-wrap items-center gap-4">
-          {!hasWatermark && data.status === 'draft' && (
-            <Button
-              icon={faStamp}
-              text="Add watermark"
-              variant="blue"
-              onClick={() => setWatermarkModal(true)}
-            />
-          )}
-          <div
-            className="flex items-center cursor-pointer group gap-1"
-            onClick={() => setHistogramModal(true)}
-          >
-            <RoundedButton icon={faChartSimple} aria-label="Open histogram" />
-            <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-              Histogram
-            </span>
-          </div>
-        </div>
-        <div className="flex flex-col gap-2">
-          <StyledCheckbox
-            id="grid"
-            checked={showGrid}
-            onChange={(e) => setShowGrid(e.target.checked)}
-          >
-            Show grid
-          </StyledCheckbox>
-          <StyledCheckbox
-            id="levelLines"
-            checked={showLevelLines}
-            onChange={(e) => setShowLevelLines(e.target.checked)}
-          >
-            Show level lines
-          </StyledCheckbox>
-        </div>
+        <PictureToolbar items={toolbarItems} />
         <div className="flex flex-col gap-6">
           <FormGroup title="Picture Setup" className="flex flex-col gap-4 p-4">
             <div className="flex flex-col lg:flex-row gap-4 w-full">
