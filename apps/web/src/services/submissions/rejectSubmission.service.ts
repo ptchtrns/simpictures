@@ -22,7 +22,10 @@ import {
   selectIsEscalated,
   selectHasUnresolvedCustomFields,
 } from '@/db/queries/pictures';
-import { selectMember } from '@/db/queries/users';
+import {
+  selectMember,
+  incrementUserRejectedPhotosCount,
+} from '@/db/queries/users';
 
 export default async function rejectSubmission(
   payload: RejectSubmissionPayload,
@@ -151,6 +154,7 @@ export default async function rejectSubmission(
   ]);
 
   await updatePictureRejected(picture, reasonLabels.join('\n'), user.id);
+  await incrementUserRejectedPhotosCount(pictureObject.userId);
 
   await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
 

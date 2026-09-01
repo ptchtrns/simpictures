@@ -490,6 +490,8 @@ export const users = pgTable.withRLS(
     // superseded leaves the profile as it was.
     pfpPending: varchar('pfp_pending'),
     bannerPending: varchar('banner_pending'),
+    acceptedPhotosCount: smallint('accepted_photos_count').default(0).notNull(),
+    rejectedPhotosCount: smallint('rejected_photos_count').default(0).notNull(),
   },
   (table) => [
     foreignKey({
