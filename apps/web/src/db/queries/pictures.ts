@@ -1036,7 +1036,6 @@ export async function selectAvailableForScreenerCount(
           SELECT 1 FROM ${pictureScreenings}
           WHERE ${pictureScreenings.pictureId} = ${pictures.id}
           AND ${pictureScreenings.screenerId} = ${userId}
-          AND ${notInArray(pictureScreenings.action, ['skip', 'edit'])}
         )`,
       ),
     );
