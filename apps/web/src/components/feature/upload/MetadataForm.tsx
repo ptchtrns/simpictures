@@ -52,7 +52,7 @@ import BlockElement from '@/components/common/BlockElement';
 import { Button } from '@/components/common/Button';
 import PictureWatermarkModal from '@/components/feature/picture/PictureWatermarkModal';
 import PictureWatermarkSuccessModal from '@/components/feature/picture/PictureWatermarkSuccessModal';
-import PictureHistogramModal from '@/components/feature/picture/PictureHistogramModal';
+import PictureHistogramPanel from '@/components/feature/picture/PictureHistogramPanel';
 import PictureToolbar, {
   PictureToolbarItem,
 } from '@/components/feature/picture/PictureToolbar';
@@ -284,7 +284,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
   const [watermarkModal, setWatermarkModal] = useState(false);
   const [watermarkSuccessModal, setWatermarkSuccessModal] = useState(false);
   const [hasWatermark, setHasWatermark] = useState(!!data.watermark);
-  const [histogramModal, setHistogramModal] = useState(false);
+  const [showHistogram, setShowHistogram] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
   const [showLevelLines, setShowLevelLines] = useState(false);
 
@@ -303,7 +303,8 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
       key: 'histogram',
       icon: faChartSimple,
       label: 'Histogram',
-      onClick: () => setHistogramModal(true),
+      onClick: () => setShowHistogram((prev) => !prev),
+      active: showHistogram,
     },
     {
       key: 'grid',
@@ -412,11 +413,6 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
         isOpen={watermarkSuccessModal}
         setIsOpen={setWatermarkSuccessModal}
       />
-      <PictureHistogramModal
-        isOpen={histogramModal}
-        setIsOpen={setHistogramModal}
-        data={data}
-      />
       <PictureDisplay
         image={data.image}
         alt="Image preview"
@@ -431,6 +427,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
       <div className="p-6 flex flex-col gap-6">
         <h2>Enter metadata</h2>
         <PictureToolbar items={toolbarItems} />
+        {showHistogram && <PictureHistogramPanel pictureId={data.id} />}
         <div className="flex flex-col gap-6">
           <FormGroup title="Picture Setup" className="flex flex-col gap-4 p-4">
             <div className="flex flex-col lg:flex-row gap-4 w-full">

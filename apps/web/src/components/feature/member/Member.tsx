@@ -312,12 +312,14 @@ const Member = ({
                   <span className="block">{userObject.homeAirportIcao}</span>
                 </div>
               )}
-              <div className="pb-2 pr-6 inline-block">
-                <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
-                  Roles
-                </span>
-                <UserBadges roles={userObject.roles} className="block" />
-              </div>
+              {userObject.roles.length > 0 && (
+                <div className="pb-2 pr-6 inline-block">
+                  <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                    Roles
+                  </span>
+                  <UserBadges roles={userObject.roles} className="block" />
+                </div>
+              )}
               <div className="pb-2 pr-6 inline-block">
                 <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
                   Member since

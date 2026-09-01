@@ -2,6 +2,7 @@ import 'server-only';
 
 import auditLogger from '@/services/auditLogger.service';
 import { addEvent } from '@/services/securityEvents.service';
+import type { HistogramBins } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
 import {
@@ -15,6 +16,7 @@ type IngestPicturePayload = {
   blurhash: string;
   inappropriate_detected: boolean;
   accent_color: string;
+  histogram: HistogramBins;
   processing_failed: boolean;
   failure_reason?: string;
 };
@@ -28,6 +30,7 @@ export async function ingestPicture(payload: IngestPicturePayload) {
     blurhash,
     inappropriate_detected,
     accent_color,
+    histogram,
     processing_failed,
     failure_reason,
   } = payload;
@@ -83,6 +86,7 @@ export async function ingestPicture(payload: IngestPicturePayload) {
     inappropriate_detected,
     accent_color,
     blurhash,
+    histogram,
   );
 
   await auditLogger({

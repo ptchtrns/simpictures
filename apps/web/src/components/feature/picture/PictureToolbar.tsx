@@ -24,8 +24,12 @@ export type PictureToolbarItem = {
 const GAP_PX = 16;
 const MORE_BUTTON_PX = 39;
 
+// Override RoundedButton's grey hover/group-hover so an active button keeps its
+// blue tint when pointed at.
 const activeClasses =
-  'text-sp-blue-500 dark:text-sp-blue-400 border-sp-blue-500';
+  'text-sp-blue-500 dark:text-sp-blue-400 border-sp-blue-500 ' +
+  'hover:text-sp-blue-500 dark:hover:text-sp-blue-400 ' +
+  'group-hover:text-sp-blue-500 dark:group-hover:text-sp-blue-400';
 
 const ToolbarButton = ({ item }: { item: PictureToolbarItem }) => (
   <div

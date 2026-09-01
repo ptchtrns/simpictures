@@ -610,6 +610,14 @@ export const pictures = pgTable.withRLS(
     discordHighlightMessageId: numeric('discord_highlight_message_id'),
     license: text(),
     highlightStatus: highlightStatusEnum('highlight_status'),
+    // Tonal histogram written by the image-process lambda: one count per 0-255
+    // level for red, green, blue and Rec. 709 luminance. Null until processed.
+    histogram: jsonb().$type<{
+      red: number[];
+      green: number[];
+      blue: number[];
+      luminance: number[];
+    }>(),
   },
   (table) => [
     foreignKey({

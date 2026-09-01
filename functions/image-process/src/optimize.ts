@@ -12,6 +12,7 @@ import type {
 import { s3Delete, s3Get, s3Upload } from './s3Operations';
 import { analyzeImageForModeration } from './rekognition';
 import getAccentColor from './getAccentColor';
+import { getHistogram } from './getHistogram';
 import { validateMagicBytes } from './validateMagicBytes';
 import { getConfig, getBaseApiUrl } from './config';
 
@@ -234,6 +235,7 @@ export async function optimize(
 
   if (imageType === 'picture') {
     const accentColor = getAccentColor(rawPixels);
+    const histogram = await getHistogram(fullJpeg);
     await notifyIngest(
       {
         image_key: imageKey,
@@ -241,6 +243,7 @@ export async function optimize(
         blurhash,
         inappropriate_detected: inappropriateDetected,
         accent_color: accentColor,
+        histogram,
       },
       environment,
     );
