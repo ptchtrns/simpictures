@@ -1,5 +1,5 @@
+import DisplayAboutMarkdown from '@/components/feature/about/DisplayAboutMarkdown';
 import { Metadata } from 'next';
-import DisplayAboutMarkdown from './DisplayAboutMarkdown';
 
 export const metadata: Metadata = {
   title: 'About',

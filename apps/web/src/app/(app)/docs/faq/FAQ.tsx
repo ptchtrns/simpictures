@@ -96,6 +96,21 @@ const submissionsFaqEntries: FaqEntry[] = [
     ),
   },
   {
+    id: 'upload-limit',
+    question: 'Why is there an upload limit and how do I raise it?',
+    answer: (
+      <>
+        The limit counts how many of your pictures are waiting in the queue or
+        saved as drafts, not how many you can upload in total. It keeps the
+        queue manageable for our volunteer screeners and stops a single member
+        from flooding it. A verified account starts with 5 slots, while staff
+        and the higher Patreon tiers get 10. Slots free up as your submissions
+        are accepted or rejected, so submitting your drafts and waiting for
+        screening is usually enough.
+      </>
+    ),
+  },
+  {
     id: 'editing-allowed',
     question: 'Is post-processing or editing my screenshots allowed?',
     answer: (

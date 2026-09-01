@@ -5,6 +5,7 @@ import { USER_ROLE_LABELS } from '@simpictures/shared';
 import type { PatreonSupporterRow } from '@/db/queries/users';
 import { Button } from '@/components/common/Button';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
+import SimPicturesLogo from '@/components/layout/Logo';
 
 const DisplaySupport = ({
   supporters,
@@ -14,12 +15,13 @@ const DisplaySupport = ({
   return (
     <div className="items-center">
       <div className="text-center mt-6 mb-16">
+        <SimPicturesLogo className="inline-block mb-8 size-12" />
         <h1 className="mb-4">Support SimPictures</h1>
         <p className="text-lg text-sp-gray-500 dark:text-sp-gray-400 max-w-150 mx-auto mb-8">
-          SimPictures is run by a small team and covered entirely by its
-          community. Pledging on Patreon helps cover hosting, infrastructure and
-          development costs, and comes with a badge, a shout-out and an
-          increased upload limit on higher tiers.
+          SimPictures is developed by me alone and funded entirely by its
+          community. Supporting me on Patreon helps cover hosting,
+          infrastructure, and development costs, and comes with a badge, a
+          shout-out, and increased upload limits on higher tiers.
         </p>
         <Button
           icon={faPatreon}
