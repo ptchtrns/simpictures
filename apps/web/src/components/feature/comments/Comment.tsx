@@ -91,10 +91,7 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
               >
                 {commentObject.userUsername}
                 {!commentObject.userBanned && (
-                  <UserBadges
-                    roles={commentObject.userRoles}
-                    hiddenRoles={commentObject.userHiddenBadgeRoles ?? []}
-                  />
+                  <UserBadges roles={commentObject.userRoles} />
                 )}
               </span>
               <span className="text-sp-gray-500 dark:text-sp-gray-400 text-xs block">

@@ -236,10 +236,7 @@ const PictureCard = ({
                 <div>
                   <span className="font-bold flex items-center gap-2 whitespace-nowrap">
                     {data.userUsername}
-                    <UserBadges
-                      roles={data.userRoles}
-                      hiddenRoles={data.userHiddenBadgeRoles ?? []}
-                    />
+                    <UserBadges roles={data.userRoles} />
                   </span>
                   <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm block whitespace-nowrap">
                     {displayDate(new Date(data.createdAt))}

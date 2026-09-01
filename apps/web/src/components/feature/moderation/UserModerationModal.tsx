@@ -23,6 +23,7 @@ import {
   USER_ROLES,
   USER_ROLE_LABELS,
   type UserRole,
+  type UserRoleObject,
 } from '@simpictures/shared';
 
 import Modal from '@/components/common/Modal';
@@ -41,8 +42,7 @@ type ModeratedUser = {
   username: string;
   email: string;
   createdAt: string;
-  roles: UserRole[];
-  hiddenBadgeRoles: UserRole[];
+  roles: UserRoleObject[];
   sessionIps: string[];
   sessionCount: number;
 };
@@ -151,10 +151,12 @@ const UserModerationModal = ({
   const rolesForm = useForm<RolesFormInputs>({
     values: {
       roles: (data?.roles ?? []).map((role) => ({
-        value: role,
-        label: USER_ROLE_LABELS[role],
+        value: role.name,
+        label: USER_ROLE_LABELS[role.name],
       })),
-      hiddenBadgeRoles: data?.hiddenBadgeRoles ?? [],
+      hiddenBadgeRoles: (data?.roles ?? [])
+        .filter((role) => role.hidden)
+        .map((role) => role.name),
     },
     resetOptions: { keepDirtyValues: true },
   });
@@ -199,10 +201,12 @@ const UserModerationModal = ({
     rolesForm.reset(
       saved && {
         roles: saved.roles.map((role) => ({
-          value: role,
-          label: USER_ROLE_LABELS[role],
+          value: role.name,
+          label: USER_ROLE_LABELS[role.name],
         })),
-        hiddenBadgeRoles: saved.hiddenBadgeRoles,
+        hiddenBadgeRoles: saved.roles
+          .filter((role) => role.hidden)
+          .map((role) => role.name),
       },
     );
     setRolesSuccess('Roles saved.');

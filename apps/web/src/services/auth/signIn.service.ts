@@ -30,7 +30,7 @@ export async function authenticateUser(identifier: string, password: string) {
    * Checked only after the password is verified: the ban notice confirms the
    * account exists, so it may only be shown to someone holding the password.
    */
-  if (user.roles.includes(USER_ROLE.BANNED)) {
+  if (user.roles.some((role) => role.name === USER_ROLE.BANNED)) {
     return err({ reason: 'Banned' as const, userId: user.id });
   }
 

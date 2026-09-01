@@ -17,7 +17,7 @@ export async function getUserData({
     });
     if (!user) return null;
 
-    if (user.roles.includes(USER_ROLE.BANNED)) {
+    if (user.roles.some((role) => role.name === USER_ROLE.BANNED)) {
       user.username = 'banned';
       user.pfp = null;
       user.pfpPreviewHash = null;

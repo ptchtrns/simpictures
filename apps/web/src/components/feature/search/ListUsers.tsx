@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { UserCard } from './UserCard';
 import SkeletonElement from '@/components/common/SkeletonElement';
-import type { UserRole } from '@simpictures/shared';
+import type { UserRoleObject } from '@simpictures/shared';
 
 const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
   const [userResult, setUserResult] = useState<
@@ -14,8 +14,7 @@ const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
         pfpStorageVersion: 1 | 2;
         quickBio: string;
         createdAt: Date;
-        roles: UserRole[];
-        hiddenBadgeRoles: UserRole[];
+        roles: UserRoleObject[];
       }[]
     | null
   >(null);
@@ -43,7 +42,6 @@ const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
               shortBio={user.quickBio}
               joined={user.createdAt}
               roles={user.roles}
-              hiddenBadgeRoles={user.hiddenBadgeRoles}
             />
           </Fragment>
         ))}

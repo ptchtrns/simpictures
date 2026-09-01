@@ -26,7 +26,10 @@ export async function generateMetadata({
     // if there is a username however, get a user
     userObject = await getUserData({ username });
   }
-  if (!userObject || userObject.roles.includes(USER_ROLE.BANNED)) {
+  if (
+    !userObject ||
+    userObject.roles.some((role) => role.name === USER_ROLE.BANNED)
+  ) {
     // if there is not such user or user is banned, show no user
     return {
       title: 'User not found',
@@ -87,7 +90,10 @@ const Page = async ({ params }: { params: Promise<{ username: string }> }) => {
   }
   const userObject = await getUserData({ username });
 
-  if (!userObject || userObject.roles.includes(USER_ROLE.BANNED)) {
+  if (
+    !userObject ||
+    userObject.roles.some((role) => role.name === USER_ROLE.BANNED)
+  ) {
     // if there is not such user or user is banned, show no user
     notFound();
   }

@@ -11,7 +11,7 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
-import { USER_ROLE, type UserRole } from '@simpictures/shared';
+import { USER_ROLE, UserRoleObject, type UserRole } from '@simpictures/shared';
 
 import { db } from '../index';
 import {
@@ -33,19 +33,18 @@ export type UserImageStatus = (typeof userImageStatusEnum.enumValues)[number];
  * would hand back the array literal as a string, which every caller then
  * treats as an array.
  */
-const rolesOf = sql<UserRole[]>`COALESCE((
-  SELECT ARRAY_AGG(${userRoles.role})::text[]
-  FROM ${userRoles}
-  WHERE ${userRoles.userId} = ${users.id}
-), '{}')`;
-
-/* Roles of the user being selected whose badge is hidden. */
-const hiddenBadgeRolesOf = sql<UserRole[]>`COALESCE((
-  SELECT ARRAY_AGG(${userRoles.role})::text[]
-  FROM ${userRoles}
-  WHERE ${userRoles.userId} = ${users.id}
-    AND ${userRoles.badgeHidden}
-), '{}')`;
+const rolesOf = sql<UserRoleObject[]>`
+   COALESCE((
+     SELECT JSONB_AGG(
+       JSONB_BUILD_OBJECT(
+         'name', ${userRoles.role},
+         'hidden', ${userRoles.badgeHidden}
+       )
+     )
+     FROM ${userRoles}
+     WHERE ${userRoles.userId} = ${users.id}
+   ), '[]'::jsonb)
+ `;
 
 const isBanned = sql`EXISTS (
   SELECT 1 FROM ${userRoles}
@@ -409,7 +408,6 @@ function selectMemberRows({
       pfpStatus: users.pfpStatus,
       acceptedPhotosCount: users.acceptedPhotosCount,
       rejectedPhotosCount: users.rejectedPhotosCount,
-      hiddenBadgeRoles: hiddenBadgeRolesOf,
     })
     .from(users)
     .leftJoin(airports, eq(users.homeAirportId, airports.id))
@@ -442,7 +440,6 @@ export async function searchMembers(q: string, limit: number) {
       quickBio: users.quickBio,
       createdAt: users.createdAt,
       roles: rolesOf,
-      hiddenBadgeRoles: hiddenBadgeRolesOf,
     })
     .from(users)
     .where(and(ilike(users.username, `%${q}%`), not(isBanned)))
@@ -677,7 +674,6 @@ export async function selectUserForModeration(id: number) {
       email: users.email,
       createdAt: users.createdAt,
       roles: rolesOf,
-      hiddenBadgeRoles: hiddenBadgeRolesOf,
     })
     .from(users)
     .where(eq(users.id, id))

@@ -5,7 +5,7 @@ import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Image from 'next/image';
 import Link from 'next/link';
-import type { UserRole } from '@simpictures/shared';
+import type { UserRoleObject } from '@simpictures/shared';
 import UserBadges from '@/components/feature/badges/UserBadges';
 
 export const UserCard = ({
@@ -16,7 +16,6 @@ export const UserCard = ({
   shortBio,
   joined,
   roles,
-  hiddenBadgeRoles,
   className,
 }: {
   username: string;
@@ -25,8 +24,7 @@ export const UserCard = ({
   storageVersion: 1 | 2;
   shortBio: string;
   joined: Date;
-  roles: UserRole[];
-  hiddenBadgeRoles: UserRole[];
+  roles: UserRoleObject[];
   className?: string;
 }) => {
   return (
@@ -51,7 +49,7 @@ export const UserCard = ({
           <div className="grow">
             <span className="flex items-center gap-2 text-xl font-bold">
               {username}
-              <UserBadges roles={roles} hiddenRoles={hiddenBadgeRoles} />
+              <UserBadges roles={roles} />
             </span>
             <span className="block text-sp-gray-500 dark:text-sp-gray-400 text-sm">
               Joined {displayDate(new Date(joined))}

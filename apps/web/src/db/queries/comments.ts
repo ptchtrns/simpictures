@@ -2,7 +2,7 @@ import 'server-only';
 
 import { alias } from 'drizzle-orm/pg-core';
 import { and, asc, desc, eq, gt, lt, or, sql } from 'drizzle-orm';
-import { USER_ROLE, type UserRole } from '@simpictures/shared';
+import { USER_ROLE, type UserRoleObject } from '@simpictures/shared';
 
 import { db } from '../index';
 import { commentLikes, comments, userRoles, users } from '../schema';
@@ -368,17 +368,16 @@ function selectCommentRows(
         WHERE ${userRoles.userId} = ${commentUser.id}
           AND ${userRoles.role} = ${USER_ROLE.BANNED}
       )`,
-      userRoles: sql<UserRole[]>`COALESCE((
-        SELECT ARRAY_AGG(${userRoles.role})::text[]
+      userRoles: sql<UserRoleObject[]>`COALESCE((
+        SELECT JSONB_AGG(
+          JSONB_BUILD_OBJECT(
+            'name', ${userRoles.role},
+            'hidden', ${userRoles.badgeHidden}
+          )
+        )
         FROM ${userRoles}
         WHERE ${userRoles.userId} = ${commentUser.id}
-      ), '{}')`,
-      userHiddenBadgeRoles: sql<UserRole[]>`COALESCE((
-        SELECT ARRAY_AGG(${userRoles.role})::text[]
-        FROM ${userRoles}
-        WHERE ${userRoles.userId} = ${commentUser.id}
-          AND ${userRoles.badgeHidden}
-      ), '{}')`,
+      ), '[]'::jsonb)`,
       isReply: comments.isReply,
       content: comments.content,
       isDeleted: comments.isDeleted,
@@ -430,7 +429,6 @@ function toCommentRow(row: RawCommentRow) {
     userPfpStorageVersion: row.userPfpStorageVersion,
     userBanned: row.userBanned,
     userRoles: row.userRoles,
-    userHiddenBadgeRoles: row.userHiddenBadgeRoles,
     isReply: row.isReply,
     content: row.content,
     isDeleted: row.isDeleted,

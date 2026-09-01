@@ -21,6 +21,11 @@ export const USER_ROLES = [
 
 export type UserRole = (typeof USER_ROLES)[number];
 
+export type UserRoleObject = {
+  name: UserRole;
+  hidden: boolean;
+};
+
 export const USER_ROLE = {
   EMAIL_VERIFIED: 'email_verified',
   SCREENER: 'screener',

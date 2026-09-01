@@ -60,7 +60,7 @@ export async function updateUserRoles(
   if (!user) return err({ reason: 'UserNotFound' as const });
 
   const requested = new Set(roles);
-  const current = new Set(user.roles);
+  const current = new Set(user.roles.map((role) => role.name));
   const added = USER_ROLES.filter(
     (role) => requested.has(role) && !current.has(role),
   );
@@ -78,7 +78,9 @@ export async function updateUserRoles(
       (role) => BADGE_CONFIG[role] && requested.has(role),
     ),
   );
-  const currentHidden = new Set(user.hiddenBadgeRoles);
+  const currentHidden = new Set(
+    user.roles.filter((role) => role.hidden).map((role) => role.name),
+  );
   const badgeHiddenAdded = USER_ROLES.filter(
     (role) => requestedHidden.has(role) && !currentHidden.has(role),
   );
@@ -95,12 +97,7 @@ export async function updateUserRoles(
     badgeHiddenAdded.length === 0 &&
     badgeHiddenRemoved.length === 0
   )
-    return ok({
-      roles: user.roles,
-      hiddenBadgeRoles: user.hiddenBadgeRoles,
-      added,
-      removed,
-    });
+    return ok({ roles: user.roles, added, removed });
 
   for (const role of added) await insertUserRole(userId, role, moderator.id);
   for (const role of removed) await deleteUserRole(userId, role);
@@ -124,8 +121,10 @@ export async function updateUserRoles(
   });
 
   return ok({
-    roles: [...requested],
-    hiddenBadgeRoles: [...requestedHidden],
+    roles: [...requested].map((name) => ({
+      name,
+      hidden: requestedHidden.has(name),
+    })),
     added,
     removed,
   });

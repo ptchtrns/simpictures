@@ -18,7 +18,7 @@ export async function sendResetLink(email: string) {
     (user.passwordChangeAt &&
       Date.now() - new Date(user.passwordChangeAt).getTime() <
         2 * 60 * 60 * 1000) ||
-    user.roles.includes(USER_ROLE.BANNED)
+    user.roles.some((role) => role.name === USER_ROLE.BANNED)
   ) {
     return err({ reason: 'RateLimited' as const });
   }
