@@ -7,6 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMedal } from '@fortawesome/free-solid-svg-icons';
 import type { PictureEntryData } from './usePictureDetails';
 import { getPictureTitle } from '@simpictures/shared';
+import clsx from 'clsx';
 
 const PictureIcon = ({ data }: { data: PictureEntryData }) => {
   const previewHash = data.previewHash;
@@ -20,7 +21,12 @@ const PictureIcon = ({ data }: { data: PictureEntryData }) => {
           : `/picture/preview/${data.previewUuid}`
       }
       prefetch={false}
-      className={`block w-full bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible outline-hidden border ${data.status === 'rejected' ? 'border-sp-red-400' : 'border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500'} group focus-visible:ring-4`}
+      className={clsx(
+        `block w-full bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible outline-hidden border focus-visible:ring-3`,
+        data.status === 'rejected'
+          ? 'border-sp-red-400'
+          : 'border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500',
+      )}
       scroll={false}
     >
       <div className="overflow-hidden rounded-[11px]">
@@ -36,7 +42,7 @@ const PictureIcon = ({ data }: { data: PictureEntryData }) => {
           storageVersion={data.storageVersion}
           previewHash={dataURL}
           size="small"
-          className="group-hover:scale-[101%] transition-all duration-400 ease-out aspect-video"
+          className="aspect-video"
         />
       </div>
       <div className="flex items-center gap-2 px-3 p-1">
