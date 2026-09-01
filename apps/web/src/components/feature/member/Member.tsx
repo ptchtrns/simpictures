@@ -281,15 +281,9 @@ const Member = ({
               )}
               <div className="pb-2 pr-6 inline-block">
                 <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
-                  Accepted
+                  Pictures
                 </span>
                 <span className="block">{userObject.acceptedPhotosCount}</span>
-              </div>
-              <div className="pb-2 pr-6 inline-block">
-                <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
-                  Rejected
-                </span>
-                <span className="block">{userObject.rejectedPhotosCount}</span>
               </div>
               <div className="pb-2 pr-6 inline-block">
                 <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
