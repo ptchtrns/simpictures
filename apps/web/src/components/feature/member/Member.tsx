@@ -279,23 +279,15 @@ const Member = ({
                   </div>
                 </div>
               )}
-              {userObject.homeAirportIcao && (
-                <div className="pb-2 pr-6 inline-block">
-                  <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
-                    Based in
-                  </span>
-                  <span className="block">{userObject.homeAirportIcao}</span>
-                </div>
-              )}
               <div className="pb-2 pr-6 inline-block">
                 <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
-                  Accepted photos
+                  Accepted
                 </span>
                 <span className="block">{userObject.acceptedPhotosCount}</span>
               </div>
               <div className="pb-2 pr-6 inline-block">
                 <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
-                  Rejected photos
+                  Rejected
                 </span>
                 <span className="block">{userObject.rejectedPhotosCount}</span>
               </div>
@@ -317,6 +309,14 @@ const Member = ({
                   %
                 </span>
               </div>
+              {userObject.homeAirportIcao && (
+                <div className="pb-2 pr-6 inline-block">
+                  <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                    Based in
+                  </span>
+                  <span className="block">{userObject.homeAirportIcao}</span>
+                </div>
+              )}
               <div className="pb-2 pr-6 inline-block">
                 <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
                   Member since
