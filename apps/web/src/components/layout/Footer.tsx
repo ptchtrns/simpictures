@@ -51,6 +51,9 @@ const Footer = () => {
             <Link href="/blog" className="py-0.75 hover:text-sp-blue-400">
               Blog
             </Link>
+            <Link href="/support" className="py-0.75 hover:text-sp-blue-400">
+              Support the project
+            </Link>
             <Link
               href={process.env.NEXT_PUBLIC_TRELLO_ROADMAP_URL ?? ''}
               target="_blank"

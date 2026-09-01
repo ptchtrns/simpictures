@@ -30,6 +30,7 @@ import { CommentContext } from './CommentProvider';
 import { useCommentLikes } from './useCommentLikes';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import CommentLikesModal from './CommentLikesModal';
+import UserBadges from '@/components/feature/badges/UserBadges';
 
 const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
   const { user } = useContext(AuthContext);
@@ -86,9 +87,15 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
             </div>
             <div className="flex flex-col">
               <span
-                className={`font-bold block text-sm ${commentObject.userBanned && 'text-sp-gray-500 dark:text-sp-gray-400'}`}
+                className={`font-bold flex items-center gap-1.5 text-sm ${commentObject.userBanned && 'text-sp-gray-500 dark:text-sp-gray-400'}`}
               >
                 {commentObject.userUsername}
+                {!commentObject.userBanned && (
+                  <UserBadges
+                    roles={commentObject.userRoles}
+                    hiddenRoles={commentObject.userHiddenBadgeRoles ?? []}
+                  />
+                )}
               </span>
               <span className="text-sp-gray-500 dark:text-sp-gray-400 text-xs block">
                 {displayDate(new Date(commentObject.createdAt))}{' '}

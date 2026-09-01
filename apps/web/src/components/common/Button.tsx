@@ -8,7 +8,7 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { cn } from '@/lib/utils/cn';
 
 const variantClasses: Record<
-  'neutral' | 'blue' | 'green' | 'red' | 'discord',
+  'neutral' | 'blue' | 'green' | 'red' | 'discord' | 'patreon',
   string
 > = {
   neutral: 'bg-sp-gray-600 text-sp-gray-200 hover:bg-sp-gray-500 rounded-xl', // base neutral style
@@ -40,6 +40,13 @@ const variantClasses: Record<
     has-[:disabled]:bg-sp-discord-300
     rounded-xl
   `,
+  patreon: `
+    bg-sp-patreon-400 text-white
+    hover:bg-sp-patreon-500
+    active:bg-sp-patreon-500
+    has-[:disabled]:bg-sp-patreon-300
+    rounded-xl
+  `,
 };
 
 const sizeClasses: Record<'normal' | 'small', string> = {
@@ -66,7 +73,7 @@ export const Button = ({
   href?: string;
   text: string;
   className?: string;
-  variant?: 'neutral' | 'blue' | 'green' | 'red' | 'discord';
+  variant?: 'neutral' | 'blue' | 'green' | 'red' | 'discord' | 'patreon';
   size?: 'normal' | 'small';
   disabled?: boolean;
   submit?: boolean;

@@ -80,6 +80,9 @@ export type AuditMetadata = {
   /** Roles granted and revoked by a moderation panel role change. */
   rolesAdded?: UserRole[];
   rolesRemoved?: UserRole[];
+  /** Roles whose badge was hidden or unhidden by a moderator, when changed. */
+  badgeHiddenAdded?: UserRole[];
+  badgeHiddenRemoved?: UserRole[];
   /** Username the account carried before a moderator renamed it. */
   previousUsername?: string;
   /** E-mail addresses either side of a moderator-made change. */

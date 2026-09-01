@@ -18,6 +18,7 @@ import {
   sql,
   SQL,
 } from 'drizzle-orm';
+import type { UserRole } from '@simpictures/shared';
 
 import { db } from '../index';
 import {
@@ -351,6 +352,17 @@ function selectPictureRows({
         userPfp: usr.pfp,
         userPfpPreviewHash: usr.pfpPreviewHash,
         userPfpStorageVersion: sql<1 | 2>`${usr.pfpStorageVersion}`,
+        userRoles: sql<UserRole[]>`COALESCE((
+          SELECT ARRAY_AGG(${userRoles.role})::text[]
+          FROM ${userRoles}
+          WHERE ${userRoles.userId} = ${usr.id}
+        ), '{}')`,
+        userHiddenBadgeRoles: sql<UserRole[]>`COALESCE((
+          SELECT ARRAY_AGG(${userRoles.role})::text[]
+          FROM ${userRoles}
+          WHERE ${userRoles.userId} = ${usr.id}
+            AND ${userRoles.badgeHidden}
+        ), '{}')`,
         aspectRatio: pictures.aspectRatio,
         flightsimId: flightsims.id,
         flightsimName: flightsims.name,

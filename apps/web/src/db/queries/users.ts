@@ -39,11 +39,47 @@ const rolesOf = sql<UserRole[]>`COALESCE((
   WHERE ${userRoles.userId} = ${users.id}
 ), '{}')`;
 
+/* Roles of the user being selected whose badge is hidden. */
+const hiddenBadgeRolesOf = sql<UserRole[]>`COALESCE((
+  SELECT ARRAY_AGG(${userRoles.role})::text[]
+  FROM ${userRoles}
+  WHERE ${userRoles.userId} = ${users.id}
+    AND ${userRoles.badgeHidden}
+), '{}')`;
+
 const isBanned = sql`EXISTS (
   SELECT 1 FROM ${userRoles}
   WHERE ${userRoles.userId} = ${users.id}
     AND ${userRoles.role} = ${USER_ROLE.BANNED}
 )`;
+
+/*
+ * Upload limit when no explicit per-user override is set: 10 for staff and
+ * boosted Patreon tiers, 5 for a plain verified account or the base Patreon
+ * tier, null (no uploads) otherwise.
+ */
+const derivedUploadLimit = sql<number | null>`(
+  CASE
+    WHEN EXISTS (
+      SELECT 1 FROM ${userRoles}
+      WHERE ${userRoles.userId} = ${users.id}
+        AND ${userRoles.role} IN (
+          ${USER_ROLE.ADMIN}, ${USER_ROLE.SCREENER},
+          ${USER_ROLE.PATREON_SUPER_SUPPORTER}, ${USER_ROLE.PATREON_SPONSOR}
+        )
+    ) THEN 10
+    WHEN EXISTS (
+      SELECT 1 FROM ${userRoles}
+      WHERE ${userRoles.userId} = ${users.id}
+        AND ${userRoles.role} IN (${USER_ROLE.EMAIL_VERIFIED}, ${USER_ROLE.PATREON_SUPPORTER})
+    ) THEN 5
+    ELSE NULL
+  END
+)`;
+
+const effectiveUploadLimit = sql<
+  number | null
+>`COALESCE(${users.submissionsLimit}, ${derivedUploadLimit})`;
 
 export async function selectUserByIdentifier(identifier: string) {
   const result = await db
@@ -277,6 +313,20 @@ export async function updateUserChangelogViewed(id: number): Promise<void> {
   await db.update(users).set({ changelogViewed: true }).where(eq(users.id, id));
 }
 
+export async function selectUserAcceptRatio(
+  id: number,
+): Promise<{ accepted: number; rejected: number }> {
+  const result = await db
+    .select({
+      accepted: users.acceptedPhotosCount,
+      rejected: users.rejectedPhotosCount,
+    })
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+  return result[0] ?? { accepted: 0, rejected: 0 };
+}
+
 export async function incrementUserAcceptedPhotosCount(
   id: number,
 ): Promise<void> {
@@ -359,6 +409,7 @@ function selectMemberRows({
       pfpStatus: users.pfpStatus,
       acceptedPhotosCount: users.acceptedPhotosCount,
       rejectedPhotosCount: users.rejectedPhotosCount,
+      hiddenBadgeRoles: hiddenBadgeRolesOf,
     })
     .from(users)
     .leftJoin(airports, eq(users.homeAirportId, airports.id))
@@ -390,6 +441,8 @@ export async function searchMembers(q: string, limit: number) {
       pfpStorageVersion: users.pfpStorageVersion,
       quickBio: users.quickBio,
       createdAt: users.createdAt,
+      roles: rolesOf,
+      hiddenBadgeRoles: hiddenBadgeRolesOf,
     })
     .from(users)
     .where(and(ilike(users.username, `%${q}%`), not(isBanned)))
@@ -401,7 +454,7 @@ export async function selectUserSubmissionQuota(userId: number) {
   const result = await db
     .select({
       current: sql<number>`COUNT(${pictures.id})`,
-      limit: users.submissionsLimit,
+      limit: effectiveUploadLimit,
     })
     .from(users)
     .leftJoin(
@@ -412,7 +465,7 @@ export async function selectUserSubmissionQuota(userId: number) {
       ),
     )
     .where(eq(users.id, userId))
-    .groupBy(users.submissionsLimit);
+    .groupBy(users.submissionsLimit, users.id);
   return result[0] ?? null;
 }
 
@@ -420,7 +473,7 @@ export async function selectUserUploadLimit(userId: number) {
   const result = await db
     .select({
       current: sql<number>`COUNT(${pictures.id})`,
-      limit: users.submissionsLimit,
+      limit: effectiveUploadLimit,
       hasAcceptedPicture: sql<boolean>`${exists(
         db
           .select({ id: sql`1` })
@@ -442,6 +495,46 @@ export async function selectUserUploadLimit(userId: number) {
     .groupBy(users.submissionsLimit, users.id);
   return result[0] ?? null;
 }
+
+/*
+ * Everyone with an active Patreon tier, highest tier first then by grant
+ * date — the order the support page lists them in.
+ */
+export async function selectPatreonSupporters() {
+  return await db
+    .select({
+      username: users.username,
+      pfp: users.pfp,
+      pfpPreviewHash: users.pfpPreviewHash,
+      pfpStorageVersion: sql<1 | 2>`${users.pfpStorageVersion}`,
+      tier: userRoles.role,
+      grantedAt: userRoles.grantedAt,
+    })
+    .from(userRoles)
+    .innerJoin(users, eq(users.id, userRoles.userId))
+    .where(
+      and(
+        inArray(userRoles.role, [
+          USER_ROLE.PATREON_SPONSOR,
+          USER_ROLE.PATREON_SUPER_SUPPORTER,
+          USER_ROLE.PATREON_SUPPORTER,
+        ]),
+        not(isBanned),
+      ),
+    )
+    .orderBy(
+      sql`CASE ${userRoles.role}
+        WHEN ${USER_ROLE.PATREON_SPONSOR} THEN 0
+        WHEN ${USER_ROLE.PATREON_SUPER_SUPPORTER} THEN 1
+        ELSE 2
+      END`,
+      asc(userRoles.grantedAt),
+    );
+}
+
+export type PatreonSupporterRow = Awaited<
+  ReturnType<typeof selectPatreonSupporters>
+>[number];
 
 /*
  * Sitemap sources. Banned members 404 on their profile, so listing them would
@@ -535,6 +628,17 @@ export async function insertUserRole(
     .onConflictDoNothing();
 }
 
+export async function updateRoleBadgeHidden(
+  userId: number,
+  role: UserRole,
+  badgeHidden: boolean,
+): Promise<void> {
+  await db
+    .update(userRoles)
+    .set({ badgeHidden })
+    .where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
+}
+
 export async function deleteUserRole(
   userId: number,
   role: UserRole,
@@ -542,6 +646,13 @@ export async function deleteUserRole(
   await db
     .delete(userRoles)
     .where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
+}
+
+export async function updateUserPatreonMemberId(
+  id: number,
+  patreonMemberId: string,
+): Promise<void> {
+  await db.update(users).set({ patreonMemberId }).where(eq(users.id, id));
 }
 
 export async function selectUserSharingAndEmail(id: number) {
@@ -566,6 +677,7 @@ export async function selectUserForModeration(id: number) {
       email: users.email,
       createdAt: users.createdAt,
       roles: rolesOf,
+      hiddenBadgeRoles: hiddenBadgeRolesOf,
     })
     .from(users)
     .where(eq(users.id, id))

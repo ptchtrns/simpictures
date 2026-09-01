@@ -36,6 +36,7 @@ import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import UserModerationModal from '@/components/feature/moderation/UserModerationModal';
+import UserBadges from '@/components/feature/badges/UserBadges';
 
 const Member = ({
   userObject,
@@ -311,6 +312,16 @@ const Member = ({
                   <span className="block">{userObject.homeAirportIcao}</span>
                 </div>
               )}
+              <div className="pb-2 pr-6 inline-block">
+                <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
+                  Roles
+                </span>
+                <UserBadges
+                  roles={userObject.roles}
+                  hiddenRoles={userObject.hiddenBadgeRoles}
+                  className="block"
+                />
+              </div>
               <div className="pb-2 pr-6 inline-block">
                 <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
                   Member since

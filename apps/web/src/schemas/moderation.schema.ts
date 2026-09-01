@@ -3,6 +3,7 @@ import { USER_ROLES } from '@simpictures/shared';
 
 export const updateUserRolesSchema = z.object({
   roles: z.array(z.enum(USER_ROLES)).max(USER_ROLES.length),
+  hiddenBadgeRoles: z.array(z.enum(USER_ROLES)).max(USER_ROLES.length),
 });
 
 export type UpdateUserRolesInput = z.infer<typeof updateUserRolesSchema>;

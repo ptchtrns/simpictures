@@ -15,6 +15,7 @@ export const config = {
     token: requireEnv('DISCORD_TOKEN'),
     guildId: requireEnv('DISCORD_GUILD_ID'),
     memberRoleId: requireEnv('DISCORD_MEMBER_ROLE_ID'),
+    supporterRoleId: requireEnv('DISCORD_SUPPORTER_ROLE_ID'),
     emojis: {
       simpictures: requireEnv('DISCORD_EMOJI_SIMPICTURES'),
     },
