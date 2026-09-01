@@ -2,6 +2,7 @@
 
 import type { PictureRow } from '@/db/queries/pictures';
 import type { ApiResponse } from '@/types/response';
+import type { HistogramBins } from '@/lib/utils/histogram';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
@@ -10,9 +11,9 @@ import Modal from '@/components/common/Modal';
 import WarningBlock from '@/components/common/WarningBlock';
 import PictureHistogram from './PictureHistogram';
 
-type DownloadUrlResult = {
+type HistogramResult = {
   id: number;
-} & ({ url: string } | { error: string });
+} & ({ bins: HistogramBins } | { error: string });
 
 const PictureHistogramModal = ({
   isOpen,
@@ -23,23 +24,24 @@ const PictureHistogramModal = ({
   setIsOpen: Dispatch<SetStateAction<boolean>>;
   data: PictureRow;
 }) => {
-  const [result, setResult] = useState<DownloadUrlResult | null>(null);
+  const [result, setResult] = useState<HistogramResult | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     let cancelled = false;
 
-    fetch(`/api/v1/pictures/${data.id}/download-url`)
+    fetch(`/api/v1/pictures/${data.id}/histogram`)
       .then(async (res) => {
-        const body: ApiResponse<{ url: string }> = await res.json();
+        const body: ApiResponse<{ histogram: HistogramBins }> =
+          await res.json();
         if (cancelled) return;
         if (!res.ok || !body.data) {
           setResult({
             id: data.id,
-            error: body.message ?? 'Failed to load the picture.',
+            error: body.message ?? 'Failed to load the histogram.',
           });
         } else {
-          setResult({ id: data.id, url: body.data.url });
+          setResult({ id: data.id, bins: body.data.histogram });
         }
       })
       .catch(() => {
@@ -61,7 +63,6 @@ const PictureHistogramModal = ({
       <p className="mt-2 mb-6">
         Tonal distribution of the picture, measured from the full-size file.
       </p>
-      {/* Mounted only while open so the full-size file is fetched on demand */}
       {isOpen && current === null && (
         <div className="flex justify-center py-16">
           <LoadingAnimationCircle />
@@ -70,8 +71,8 @@ const PictureHistogramModal = ({
       {isOpen && current && 'error' in current && (
         <WarningBlock variation="error">{current.error}</WarningBlock>
       )}
-      {isOpen && current && 'url' in current && (
-        <PictureHistogram src={current.url} />
+      {isOpen && current && 'bins' in current && (
+        <PictureHistogram bins={current.bins} />
       )}
       <Button
         text="Ok"

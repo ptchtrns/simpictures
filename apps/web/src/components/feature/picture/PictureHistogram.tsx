@@ -1,14 +1,13 @@
 'use client';
 
-import { PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { PointerEvent, useMemo, useRef, useState } from 'react';
 import BlockElement from '@/components/common/BlockElement';
-import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import Select from '@/components/common/Select';
-import WarningBlock from '@/components/common/WarningBlock';
 import {
-  computeHistogram,
   countLevels,
   histogramChannels,
+  histogramFromBins,
+  HistogramBins,
   HistogramChannel,
   HistogramData,
   HistogramDataChannel,
@@ -26,10 +25,6 @@ const OFFSCREEN = 10;
 
 // Tallest bin sits this far below the top edge.
 const HEADROOM = 1.1;
-
-// Full-size pictures can be far larger than the plot needs. Downscaling keeps
-// the read and the tally quick without visibly changing the distribution.
-const MAX_ANALYSIS_PIXELS = 4_000_000;
 
 const COLOR_CHANNELS = ['red', 'green', 'blue'] as const;
 
@@ -74,35 +69,6 @@ const SINGLE_FILL: Record<HistogramDataChannel, string> = {
 };
 
 const formatCount = (value: number) => value.toLocaleString('en-GB');
-
-/**
- * Decode a picture and read its pixels. The image is requested anonymously so
- * the CDN's CORS headers keep the canvas readable.
- */
-const loadImageData = async (src: string) => {
-  const image = new window.Image();
-  image.crossOrigin = 'anonymous';
-  image.decoding = 'async';
-  image.src = src;
-  await image.decode();
-
-  const { naturalWidth, naturalHeight } = image;
-  const scale = Math.min(
-    1,
-    Math.sqrt(MAX_ANALYSIS_PIXELS / (naturalWidth * naturalHeight)),
-  );
-  const width = Math.max(1, Math.round(naturalWidth * scale));
-  const height = Math.max(1, Math.round(naturalHeight * scale));
-
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('Canvas is unavailable in this browser.');
-
-  context.drawImage(image, 0, 0, width, height);
-  return context.getImageData(0, 0, width, height);
-};
 
 /** Turn bin heights into a closed area path along the baseline. */
 const buildAreaPath = (heights: number[]) => {
@@ -360,59 +326,14 @@ const HistogramStats = ({
   );
 };
 
-type HistogramResult = {
-  src: string;
-  data: HistogramData | null;
-  error: string | null;
-};
-
-const PictureHistogram = ({ src }: { src: string }) => {
-  const [result, setResult] = useState<HistogramResult | null>(null);
+const PictureHistogram = ({ bins }: { bins: HistogramBins }) => {
   const [channel, setChannel] = useState<HistogramChannel>('colors');
   const [selection, setSelection] = useState<{
     from: number;
     to: number;
   } | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    loadImageData(src)
-      .then((imageData) => {
-        if (!cancelled)
-          setResult({ src, data: computeHistogram(imageData), error: null });
-      })
-      .catch(() => {
-        if (!cancelled)
-          setResult({
-            src,
-            data: null,
-            error: 'The picture could not be read.',
-          });
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [src]);
-
-  // A result carries the picture it came from, so an earlier one is never
-  // shown while the next picture is still loading.
-  const current = result?.src === src ? result : null;
-
-  if (current?.error) {
-    return <WarningBlock variation="error">{current.error}</WarningBlock>;
-  }
-
-  const data = current?.data;
-
-  if (!data) {
-    return (
-      <div className="flex justify-center py-16">
-        <LoadingAnimationCircle />
-      </div>
-    );
-  }
+  const data: HistogramData = useMemo(() => histogramFromBins(bins), [bins]);
 
   return (
     <div className="flex flex-col gap-4">

@@ -20,8 +20,7 @@ export type SecurityEventType =
   | 'newsletter_preference_update'
   | 'gdpr_export_trigger'
   | 'gdpr_download'
-  | 'image_upload'
-  | 'picture_download';
+  | 'image_upload';
 
 type SecurityEventInput = {
   type: SecurityEventType;

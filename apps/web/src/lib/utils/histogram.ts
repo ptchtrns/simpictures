@@ -1,13 +1,14 @@
-// Histogram computation over raw image pixels. Mirrors what photo editors show:
-// one bin per 0-255 level for each colour channel, a combined RGB tally, a
-// weighted luminance channel, and the usual distribution statistics.
+// Distribution statistics derived from a picture's stored tonal histogram.
+// The image-process lambda tallies one bin per 0-255 level for red, green, blue
+// and Rec. 709 luminance (see @simpictures/shared); here the combined RGB tally
+// and the usual statistics photo editors show are derived from those bins.
 //
 // Thanks to https://github.com/zackee12/photo-histogram for the approach.
 
-export const HISTOGRAM_LEVELS = 256;
+import { HISTOGRAM_LEVELS, type HistogramBins } from '@simpictures/shared';
 
-// Rec. 709 luminance weights.
-export const LUMINANCE_WEIGHTS = [0.2126, 0.7152, 0.0722] as const;
+export { HISTOGRAM_LEVELS };
+export type { HistogramBins };
 
 /** Channels that hold their own bins. */
 export type HistogramDataChannel =
@@ -28,11 +29,11 @@ export const histogramChannels: {
   { value: 'rgb', label: 'RGB' },
 ];
 
-export type HistogramBins = Record<HistogramDataChannel, Uint32Array>;
+export type HistogramDataBins = Record<HistogramDataChannel, Uint32Array>;
 export type HistogramStat = Record<HistogramDataChannel, number>;
 
 export interface HistogramData {
-  bins: HistogramBins;
+  bins: HistogramDataBins;
   /** Number of samples tallied. RGB counts every pixel three times. */
   count: HistogramStat;
   /** Tallest bin, used to scale the plot. */
@@ -97,7 +98,7 @@ const stddev = (bins: Uint32Array) => {
 };
 
 const mapChannels = (
-  bins: HistogramBins,
+  bins: HistogramDataBins,
   fn: (bins: Uint32Array) => number,
 ): HistogramStat => ({
   red: fn(bins.red),
@@ -107,42 +108,29 @@ const mapChannels = (
   rgb: fn(bins.rgb),
 });
 
+/** Coerce a stored bin array to the fixed-length typed array the stats use. */
+const toBinArray = (values: number[] | undefined): Uint32Array => {
+  const out = new Uint32Array(HISTOGRAM_LEVELS);
+  if (values) out.set(values.slice(0, HISTOGRAM_LEVELS));
+  return out;
+};
+
 /**
- * Tally pixel data into per-channel bins and derive statistics from them.
- * Alpha is ignored, matching how photo editors histogram a flattened image.
+ * Build the plot data from a picture's stored histogram. The combined RGB tally
+ * is the level-wise sum of the three colour channels.
  */
-export const computeHistogram = (
-  imageData: ImageData,
-  luminanceWeights: readonly [number, number, number] = LUMINANCE_WEIGHTS,
-): HistogramData => {
-  const bins: HistogramBins = {
-    red: new Uint32Array(HISTOGRAM_LEVELS),
-    green: new Uint32Array(HISTOGRAM_LEVELS),
-    blue: new Uint32Array(HISTOGRAM_LEVELS),
-    luminance: new Uint32Array(HISTOGRAM_LEVELS),
-    rgb: new Uint32Array(HISTOGRAM_LEVELS),
-  };
-
-  const [redWeight, greenWeight, blueWeight] = luminanceWeights;
-  const pixels = imageData.data;
-
-  for (let i = 0; i < pixels.length; i += 4) {
-    const red = pixels[i];
-    const green = pixels[i + 1];
-    const blue = pixels[i + 2];
-    const luminance =
-      (redWeight * red + greenWeight * green + blueWeight * blue) | 0;
-
-    bins.red[red]++;
-    bins.green[green]++;
-    bins.blue[blue]++;
-    bins.luminance[luminance]++;
-    bins.rgb[red]++;
-    bins.rgb[green]++;
-    bins.rgb[blue]++;
+export const histogramFromBins = (stored: HistogramBins): HistogramData => {
+  const red = toBinArray(stored.red);
+  const green = toBinArray(stored.green);
+  const blue = toBinArray(stored.blue);
+  const luminance = toBinArray(stored.luminance);
+  const rgb = new Uint32Array(HISTOGRAM_LEVELS);
+  for (let level = 0; level < HISTOGRAM_LEVELS; level++) {
+    rgb[level] = red[level] + green[level] + blue[level];
   }
 
-  const pixelCount = pixels.length / 4;
+  const bins: HistogramDataBins = { red, green, blue, luminance, rgb };
+  const pixelCount = sumBins(red);
 
   return {
     bins,

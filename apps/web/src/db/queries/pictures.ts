@@ -18,7 +18,7 @@ import {
   sql,
   SQL,
 } from 'drizzle-orm';
-import type { UserRoleObject } from '@simpictures/shared';
+import type { HistogramBins, UserRoleObject } from '@simpictures/shared';
 
 import { db } from '../index';
 import {
@@ -1104,6 +1104,18 @@ export async function updatePictureIgnoreRejectReasons(
     .where(eq(pictures.id, id));
 }
 
+export async function selectPictureHistogram(id: number) {
+  const result = await db
+    .select({
+      userId: pictures.userId,
+      histogram: pictures.histogram,
+    })
+    .from(pictures)
+    .where(eq(pictures.id, id))
+    .limit(1);
+  return result[0] ?? null;
+}
+
 export async function selectPictureForIngest(imageKey: string) {
   const result = await db
     .select({
@@ -1188,6 +1200,7 @@ export async function updatePictureOnIngest(
   inappropriateDetected: boolean,
   accentColor: string,
   previewHash: string,
+  histogram: HistogramBins,
 ): Promise<void> {
   await db
     .update(pictures)
@@ -1196,6 +1209,7 @@ export async function updatePictureOnIngest(
       inappropriateDetected,
       accentColor,
       previewHash,
+      histogram,
     })
     .where(eq(pictures.image, imageKey));
 }

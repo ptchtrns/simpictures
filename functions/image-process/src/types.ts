@@ -1,4 +1,8 @@
-import { WatermarkVariant, ImageType } from '@simpictures/shared';
+import {
+  WatermarkVariant,
+  ImageType,
+  HistogramBins,
+} from '@simpictures/shared';
 
 export type CropArea = {
   width: number;
@@ -39,6 +43,7 @@ export type IngestPayload =
       blurhash: string;
       inappropriate_detected: boolean;
       accent_color: string | null;
+      histogram: HistogramBins;
       processing_failed?: false;
     }
   | {
