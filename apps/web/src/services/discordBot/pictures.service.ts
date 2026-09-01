@@ -58,7 +58,6 @@ export async function getPictureDetailsForDiscordBot(id: number) {
   const title = getPictureTitle({
     category: row.category,
     subcategory: row.subcategory,
-    locationPrefix: row.locationPrefix,
     aircraftName: row.aircraftName,
     locationAirportIcao: row.locationAirportIcao,
     locationString: row.locationString,

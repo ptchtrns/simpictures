@@ -429,7 +429,7 @@ const SubmissionPictureCard = ({
             label:
               data.category && data.subcategory
                 ? getSubcategoryLabel(data.category, data.subcategory)
-                : findSubcategoryLabel(data.locationPrefix ?? ''),
+                : findSubcategoryLabel(data.subcategory),
           }
         : undefined,
       locationAirport: data.locationAirportId

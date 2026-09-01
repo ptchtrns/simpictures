@@ -543,7 +543,6 @@ export const pictures = pgTable.withRLS(
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     locationAirportId: bigint('location_airport_id', { mode: 'number' }),
     locationString: varchar('location_string'),
-    locationPrefix: varchar('location_prefix'),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     airlineId: bigint('airline_id', { mode: 'number' }),
     airlineString: text('airline_string'),
@@ -575,17 +574,6 @@ export const pictures = pgTable.withRLS(
     previewUuid: uuid('preview_uuid').defaultRandom().notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     screeningResponsible: bigint('screening_responsible', { mode: 'number' }),
-    /*
-     * Staff member currently holding this picture in the categorization
-     * backfill tool. Temporary: pictures uploaded before categories existed
-     * have no category/subcategory, and this column goes away with the tool
-     * once the backlog is empty.
-     */
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    categorizationResponsible: bigint('categorization_responsible', {
-      mode: 'number',
-    }),
-    allowAppeals: boolean('allow_appeals').default(false).notNull(),
     /*
      * Set by an admin resolving an escalation who disagrees with the grounds
      * the earlier screeners gave. When set, a final rejection shows the
@@ -662,13 +650,6 @@ export const pictures = pgTable.withRLS(
       columns: [table.screeningResponsible],
       foreignColumns: [users.id],
       name: 'pictures_screening_responsible_fkey',
-    })
-      .onUpdate('restrict')
-      .onDelete('set null'),
-    foreignKey({
-      columns: [table.categorizationResponsible],
-      foreignColumns: [users.id],
-      name: 'pictures_categorization_responsible_fkey',
     })
       .onUpdate('restrict')
       .onDelete('set null'),

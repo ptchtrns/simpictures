@@ -8,7 +8,6 @@ import {
 export interface PictureTitleData {
   category?: PictureCategoryValue | null;
   subcategory?: PictureSubcategoryValue | null;
-  locationPrefix?: string | null;
   aircraftName?: string | null;
   locationAirportIcao?: string | null;
   locationString?: string | null;
@@ -16,15 +15,10 @@ export interface PictureTitleData {
   username?: string | null;
 }
 
-/**
- * Old pictures have no category, just a bare `locationPrefix` — always from
- * "aircraft", the only category that used it.
- */
-// TODO: Update when category migration is done
 function resolveSubcategoryData(
-  data: Pick<PictureTitleData, 'category' | 'subcategory' | 'locationPrefix'>,
+  data: Pick<PictureTitleData, 'category' | 'subcategory'>,
 ): PictureSubcategoryData | null {
-  const { category, subcategory, locationPrefix } = data;
+  const { category, subcategory } = data;
   const categoryData = category
     ? (pictureCategories.find((c) => c.value === category) ?? null)
     : null;
@@ -32,17 +26,6 @@ function resolveSubcategoryData(
   if (categoryData && subcategory) {
     return (
       categoryData.subcategories.find((s) => s.value === subcategory) ?? null
-    );
-  }
-
-  // So, just remove this when migration is done
-  if (locationPrefix) {
-    const aircraftCategoryData =
-      pictureCategories.find((c) => c.value === 'aircraft') ?? null;
-    return (
-      aircraftCategoryData?.subcategories.find(
-        (s) => s.value === locationPrefix,
-      ) ?? null
     );
   }
 
@@ -56,7 +39,7 @@ function resolveSubcategoryData(
 export function getPictureTitleTemplate(
   data: Pick<
     PictureTitleData,
-    'category' | 'subcategory' | 'locationPrefix' | 'locationAirportIcao'
+    'category' | 'subcategory' | 'locationAirportIcao'
   >,
 ): string {
   const subcategoryData = resolveSubcategoryData(data);
@@ -83,7 +66,6 @@ export function hasTitleData(
     PictureTitleData,
     | 'category'
     | 'subcategory'
-    | 'locationPrefix'
     | 'locationAirportIcao'
     | 'locationString'
     | 'aircraftName'

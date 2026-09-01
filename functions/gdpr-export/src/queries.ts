@@ -94,7 +94,6 @@ const pictureColumns = {
   callsign: true,
   locationAirportId: true,
   locationString: true,
-  locationPrefix: true,
   airlineId: true,
   airlineString: true,
   aircraftId: true,
@@ -116,7 +115,6 @@ const pictureColumns = {
   inappropriateDetected: false,
   previewUuid: false,
   screeningResponsible: false,
-  allowAppeals: true,
   // internal moderation flag, never surfaced to the author
   ignoreRejectReasons: false,
   accentColor: false,
@@ -128,7 +126,6 @@ const pictureColumns = {
   discordHighlightMessageId: false,
   license: true,
   highlightStatus: true,
-  categorizationResponsible: false,
   // derived tonal data computed by the image-process lambda, adds nothing
   // beyond the exported picture image
   histogram: false,

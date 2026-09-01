@@ -20,6 +20,7 @@ export const AUDIT_ACTIONS = [
   'picture.skip',
   'picture.ignore_reject_reasons',
   'picture.edit',
+  // Retired with the category backfill tool; kept so existing log rows resolve.
   'picture.categorize',
   'picture.remove',
   'picture.dequeue',

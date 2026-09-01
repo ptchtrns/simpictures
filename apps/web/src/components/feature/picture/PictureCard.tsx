@@ -526,26 +526,24 @@ const PictureCard = ({
                       </ul>
                     </>
                   )}
-                  {data.allowAppeals && (
-                    <p>
-                      You can appeal by sending an email to{' '}
-                      <Link
-                        href="mailto:appeal@simpictures.com"
-                        className="font-bold"
-                      >
-                        appeal@simpictures.com
-                      </Link>{' '}
-                      or by creating a ticket on our{' '}
-                      <Link
-                        href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ''}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-bold"
-                      >
-                        Discord server
-                      </Link>
-                    </p>
-                  )}
+                  <p>
+                    You can appeal by sending an email to{' '}
+                    <Link
+                      href="mailto:appeal@simpictures.com"
+                      className="font-bold"
+                    >
+                      appeal@simpictures.com
+                    </Link>{' '}
+                    or by creating a ticket on our{' '}
+                    <Link
+                      href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ''}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold"
+                    >
+                      Discord server
+                    </Link>
+                  </p>
                 </WarningBlock>
               ) : status === 'processing' ? (
                 <WarningBlock className="mt-2" variation="warning">

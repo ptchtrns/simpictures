@@ -1,30 +1,4 @@
-import { getSubcategoryOptions } from '@/lib/utils/pictureCategoryFields';
 import { z } from 'zod';
-import { pictureUploadBaseSchema } from './pictureBase.schema';
-import { numericId } from './pictureShared.schema';
-
-/*
- * Categorization backfill: only the category/subcategory pair, since the
- * pictures it runs over are already published and screened. Temporary, along
- * with the rest of the tool.
- */
-export const categorizeSchema = pictureUploadBaseSchema
-  .pick({ category: true, subcategory: true })
-  .extend({
-    picture: numericId(z.number().int().positive()),
-  })
-  .superRefine((data, ctx) => {
-    const subcategories = getSubcategoryOptions(data.category);
-    if (!subcategories.some((sub) => sub.value === data.subcategory)) {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'Subcategory does not belong to the selected category',
-        path: ['subcategory'],
-      });
-    }
-  });
-
-export type CategorizePicturePayload = z.infer<typeof categorizeSchema>;
 
 export const highlightVoteSchema = z.object({
   vote: z.enum(['for', 'against']),
