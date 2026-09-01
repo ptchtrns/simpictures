@@ -52,20 +52,21 @@ const FindUserForm = () => {
       <h1 className="text-3xl font-extrabold block mb-2">Find a user</h1>
       <span className="text-base font-normal block mb-6">
         Opens a member&apos;s profile, where the moderation panel for that
-        account lives. Matches a username, a user ID or an e-mail address.
+        account lives. Matches a username, a user ID, an e-mail address, or a
+        Discord user ID.
       </span>
       <form onSubmit={handleSubmit(onSubmit)}>
         <Input
           icon={faUser}
           type="text"
-          placeholder="Username, ID or e-mail"
+          placeholder="Username, ID, e-mail or Discord ID"
           id="findUserIdentifier"
           {...register('identifier', {
-            required: 'Enter a username, ID or e-mail',
+            required: 'Enter a username, ID, e-mail or Discord ID',
           })}
           maxLength={255}
           message={errors.identifier?.message}
-          label="Username, ID or e-mail"
+          label="Username, ID, e-mail or Discord ID"
         />
         <Button
           icon={faMagnifyingGlass}

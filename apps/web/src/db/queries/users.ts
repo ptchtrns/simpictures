@@ -17,6 +17,7 @@ import { db } from '../index';
 import {
   airports,
   pictures,
+  userConnections,
   userImageStatusEnum,
   userRoles,
   users,
@@ -579,7 +580,8 @@ export type ModeratedUserRow = NonNullable<
 /*
  * Finds a user by whichever identifier a moderator typed. The id branch only
  * runs for an all-digits input, so a numeric username still resolves as a
- * username.
+ * username. Discord IDs are also all-digits, so that branch is tried too;
+ * an internal id match wins since it's checked first in the OR.
  */
 export async function selectUserByAnyIdentifier(identifier: string) {
   const asId = /^\d+$/.test(identifier) ? Number(identifier) : null;
@@ -594,6 +596,18 @@ export async function selectUserByAnyIdentifier(identifier: string) {
           : sql`false`,
         sql`LOWER(${users.username}) = LOWER(${identifier})`,
         sql`LOWER(${users.email}) = LOWER(${identifier})`,
+        exists(
+          db
+            .select({ id: userConnections.id })
+            .from(userConnections)
+            .where(
+              and(
+                eq(userConnections.userId, users.id),
+                eq(userConnections.provider, 'discord'),
+                eq(userConnections.providerUserId, identifier),
+              ),
+            ),
+        ),
       ),
     )
     .limit(1);
