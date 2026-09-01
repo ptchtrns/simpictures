@@ -37,6 +37,7 @@ import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import UserModerationModal from '@/components/feature/moderation/UserModerationModal';
 import UserBadges from '@/components/feature/badges/UserBadges';
+import { hasVisibleBadge } from '@/lib/badges';
 
 const Member = ({
   userObject,
@@ -312,7 +313,7 @@ const Member = ({
                   <span className="block">{userObject.homeAirportIcao}</span>
                 </div>
               )}
-              {userObject.roles.length > 0 && (
+              {hasVisibleBadge(userObject.roles) && (
                 <div className="pb-2 pr-6 inline-block">
                   <span className="text-sp-gray-500 dark:text-sp-gray-400 text-sm">
                     Roles

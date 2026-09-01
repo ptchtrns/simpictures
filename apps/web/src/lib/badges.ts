@@ -5,7 +5,11 @@ import {
   faEye,
 } from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { USER_ROLE, type UserRole } from '@simpictures/shared';
+import {
+  USER_ROLE,
+  type UserRole,
+  type UserRoleObject,
+} from '@simpictures/shared';
 
 /*
  * Not every role is a badge — 'email_verified' and 'banned' are permissions,
@@ -46,3 +50,7 @@ export const BADGE_CONFIG: Partial<
     style: 'text-sp-blue-400',
   },
 };
+
+// A role only counts as a badge if it's visible and mapped in BADGE_CONFIG.
+export const hasVisibleBadge = (roles: UserRoleObject[]) =>
+  roles.some((role) => !role.hidden && BADGE_CONFIG[role.name]);
