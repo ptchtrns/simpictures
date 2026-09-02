@@ -21,6 +21,7 @@ export async function searchAirports(q: string) {
       id: airports.id,
       name: airports.name,
       gpsCode: airports.gpsCode,
+      type: airports.type,
     })
     .from(airports)
     .where(
@@ -28,8 +29,10 @@ export async function searchAirports(q: string) {
         or(
           ilike(airports.name, `%${q}%`),
           sql`${airports.gpsCode} = UPPER(${q})`,
+          sql`${airports.ident} = UPPER(${q})`,
         ),
-        sql`length(${airports.gpsCode}) = 4`,
+        // Real airports carry a 4 letter ICAO; DCS carriers use short pennant codes
+        or(sql`length(${airports.gpsCode}) = 4`, eq(airports.type, 'carrier')),
       ),
     )
     .orderBy(
