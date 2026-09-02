@@ -312,20 +312,6 @@ export async function updateUserChangelogViewed(id: number): Promise<void> {
   await db.update(users).set({ changelogViewed: true }).where(eq(users.id, id));
 }
 
-export async function selectUserAcceptRatio(
-  id: number,
-): Promise<{ accepted: number; rejected: number }> {
-  const result = await db
-    .select({
-      accepted: users.acceptedPhotosCount,
-      rejected: users.rejectedPhotosCount,
-    })
-    .from(users)
-    .where(eq(users.id, id))
-    .limit(1);
-  return result[0] ?? { accepted: 0, rejected: 0 };
-}
-
 export async function incrementUserAcceptedPhotosCount(
   id: number,
 ): Promise<void> {

@@ -1,5 +1,4 @@
 import {
-  faStar,
   faCrown,
   faShieldHalved,
   faEye,
@@ -19,11 +18,6 @@ import {
 export const BADGE_CONFIG: Partial<
   Record<UserRole, { icon: IconDefinition; description: string; style: string }>
 > = {
-  [USER_ROLE.GOOD_UPLOADER]: {
-    icon: faStar,
-    description: 'Good Uploader — 30+ accepted submissions, 80%+ accept rate',
-    style: 'text-sp-gray-400',
-  },
   [USER_ROLE.PATREON_SUPPORTER]: {
     icon: faCrown,
     description: 'Patreon Supporter',

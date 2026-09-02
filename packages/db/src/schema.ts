@@ -29,7 +29,6 @@ export const userRoleEnum = pgEnum('user_role', [
   'screener',
   'admin',
   'banned',
-  'good_uploader',
   'patreon_supporter',
   'patreon_super_supporter',
   'patreon_sponsor',

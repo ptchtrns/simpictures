@@ -25,7 +25,6 @@ import {
   selectMember,
   incrementUserAcceptedPhotosCount,
 } from '@/db/queries/users';
-import { syncGoodUploaderRole } from '@/services/moderation/goodUploaderRole.service';
 
 export default async function acceptSubmission(
   payload: AcceptSubmissionPayload,
@@ -166,7 +165,6 @@ export default async function acceptSubmission(
   });
 
   await incrementUserAcceptedPhotosCount(pictureObject.userId);
-  await syncGoodUploaderRole(pictureObject.userId);
 
   // Addons are a separate relation, so the update above does not cover them.
   await deleteAddonPictureRelations(picture);

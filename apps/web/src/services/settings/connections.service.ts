@@ -17,8 +17,7 @@ export async function deleteConnection(provider: string, user: SessionUserRow) {
     });
   }
 
-  // Unlinking Patreon drops whatever it was funding — 'good_uploader' is
-  // unrelated and stays untouched.
+  // Unlinking Patreon drops the tier roles it was funding; other roles stay.
   if (provider === 'patreon') {
     for (const role of PATREON_TIER_ROLES) await deleteUserRole(user.id, role);
   }

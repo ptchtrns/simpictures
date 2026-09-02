@@ -26,7 +26,6 @@ import {
   selectMember,
   incrementUserRejectedPhotosCount,
 } from '@/db/queries/users';
-import { syncGoodUploaderRole } from '@/services/moderation/goodUploaderRole.service';
 
 export default async function rejectSubmission(
   payload: RejectSubmissionPayload,
@@ -156,7 +155,6 @@ export default async function rejectSubmission(
 
   await updatePictureRejected(picture, reasonLabels.join('\n'), user.id);
   await incrementUserRejectedPhotosCount(pictureObject.userId);
-  await syncGoodUploaderRole(pictureObject.userId);
 
   await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
 
