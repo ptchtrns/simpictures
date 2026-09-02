@@ -955,6 +955,8 @@ export const airports = pgTable.withRLS('airports', {
   }),
   name: text().notNull(),
   ident: text().notNull(),
+  // OurAirports type (small_airport, heliport, ...) plus "carrier" for DCS naval ops
+  type: text(),
   latitudeDeg: doublePrecision('latitude_deg').notNull(),
   longitudeDeg: doublePrecision('longitude_deg').notNull(),
   elevationFt: numeric('elevation_ft'),

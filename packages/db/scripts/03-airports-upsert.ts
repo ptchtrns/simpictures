@@ -20,6 +20,7 @@ function toRow(row: CsvRow) {
     id: Number(row.id),
     name: row.name,
     ident: row.ident,
+    type: row.type || null,
     latitudeDeg: Number(row.latitude_deg),
     longitudeDeg: Number(row.longitude_deg),
     elevationFt: row.elevation_ft || null,
@@ -81,6 +82,7 @@ async function main() {
         set: {
           name: sql`excluded.name`,
           ident: sql`excluded.ident`,
+          type: sql`excluded.type`,
           latitudeDeg: sql`excluded.latitude_deg`,
           longitudeDeg: sql`excluded.longitude_deg`,
           elevationFt: sql`excluded.elevation_ft`,

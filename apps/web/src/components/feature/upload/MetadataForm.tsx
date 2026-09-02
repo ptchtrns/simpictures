@@ -111,7 +111,9 @@ function buildDefaultValues(data: PictureRow): MetadataFormInputs {
     flightsim: toOption(data.flightsimId, data.flightsimName),
     category: toOption(data.category, categoryLabel),
     subcategory: toOption(data.subcategory, subcategoryLabel),
-    locationType: data.locationAirportId ? 'airport' : 'custom',
+    // Default to the airport/carrier picker unless a custom location was saved
+    locationType:
+      data.locationString && !data.locationAirportId ? 'custom' : 'airport',
     locationAirport: data.locationAirportId
       ? toOption(
           data.locationAirportId,
@@ -545,7 +547,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     })}
                     required={!!locationRequired}
                   >
-                    <option value="airport">Airport</option>
+                    <option value="airport">Airport/Carrier</option>
                     {categoryValue && categoryValue.value != 'airport' && (
                       <option value="custom">Somewhere else</option>
                     )}
