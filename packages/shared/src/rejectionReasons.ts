@@ -194,7 +194,7 @@ export const rejectionReasonGroups = [
         id: 'bad-angle',
         label: 'Bad angle',
         description:
-          'Camera angle does not show the aircraft from a perspective normally used in aviation photography.',
+          'Viewpoint does not present the aircraft clearly, for example a steep overhead or tail-on view with little detail visible.',
         active: true,
       },
     ],
