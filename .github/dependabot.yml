@@ -23,6 +23,7 @@ updates:
         patterns:
           - '@aws-sdk/*'
           - '@smithy/*'
+          - '@types/aws-lambda'
         update-types:
           - 'minor'
           - 'patch'
@@ -30,6 +31,7 @@ updates:
         patterns:
           - '@aws-sdk/*'
           - '@smithy/*'
+          - '@types/aws-lambda'
         update-types:
           - 'major'
       next-react-minor-patch:
@@ -41,6 +43,7 @@ updates:
           - 'react-dom'
           - '@types/react'
           - '@types/react-dom'
+          - 'next-mdx-remote-client'
         update-types:
           - 'minor'
           - 'patch'
