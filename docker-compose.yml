@@ -15,23 +15,24 @@ services:
       timeout: 5s
       retries: 5
 
-  # Local stand-in for the AWS services the app talks to: S3, SQS, SSM and
-  # container Lambdas. Nothing here reaches real AWS.
+  # Local stand-in for the AWS services the app talks to: S3, SQS, SSM, Lambda
+  # and CloudFront. Nothing here reaches real AWS. Resources are created by
+  # terraform/local, Lambda invocations are proxied to dev servers on the host
+  # (see terraform/README.md), so no Docker socket is needed.
   ministack:
-    image: ministackorg/ministack:1.4.17
+    image: ministackorg/ministack:1.5.13
     ports:
       - '4566:4566'
     environment:
       MINISTACK_REGION: eu-north-1
       MINISTACK_ACCOUNT_ID: '000000000000'
       PERSIST_STATE: '1'
-      DOCKER_NETWORK: simpictures_default
     volumes:
       - ministack_data:/root/.ministack
-      # Required only for container-backed services (Lambda images run via the
-      # Lambda RIE). Drop this line if you only need S3/SQS/SSM — it grants the
-      # container full control of the host Docker daemon.
-      - /var/run/docker.sock:/var/run/docker.sock
+    # Lets the container reach the host's Lambda dev servers on engines other
+    # than Docker Desktop, where host.docker.internal is not predefined.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     healthcheck:
       test:
         [

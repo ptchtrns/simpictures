@@ -1,21 +1,8 @@
-locals {
-  log_groups = {
-    image_process = "/aws/lambda/simpictures-image-process-prod"
-    gdpr_export   = "/aws/lambda/simpictures-gdpr-export-prod"
-    db_backup     = "/aws/lambda/simpictures-db-backup"
-    discord_bot   = "/ecs/simpictures-discord-bot-prod"
-  }
-}
-
-# Every group in the account currently has retention=never. Setting retention is
-# a real (cheap, useful) change, not a pure import.
+# Lambda and the awslogs driver create these on first write, without any
+# retention. 30 days is the one deliberate change on import.
 resource "aws_cloudwatch_log_group" "this" {
   for_each = local.log_groups
 
   name              = each.value
-  retention_in_days = 30
+  retention_in_days = local.log_retention_days
 }
-
-# NOT managed here, deliberately:
-#   /aws/lambda/simpictures-image-process   <- stale, no such function exists
-#   /aws/lambda/*-staging, /ecs/*-staging   <- staging is out of scope this pass

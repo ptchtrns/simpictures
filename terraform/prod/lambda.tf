@@ -1,15 +1,11 @@
-locals {
-  ecr_base = "${var.account_id}.dkr.ecr.${var.region}.amazonaws.com"
-}
-
-# --- roles -------------------------------------------------------------------
-# The live roles were created by the Lambda console, hence the generated
-# suffixes. Names must match exactly for an import to land. Rename only after
-# state is green — a rename is a destroy+create.
+# All three functions are arm64 container images. CI (deploy-*.yml) pushes a
+# new image and calls update-function-code, so image_uri is ignored here:
+# Terraform owns the function's shape, GitHub Actions owns the code.
 
 data "aws_iam_policy_document" "lambda_assume" {
   statement {
     actions = ["sts:AssumeRole"]
+
     principals {
       type        = "Service"
       identifiers = ["lambda.amazonaws.com"]
@@ -17,40 +13,107 @@ data "aws_iam_policy_document" "lambda_assume" {
   }
 }
 
-locals {
-  lambda_roles = {
-    image_process = "simpictures-image-process-prod-role-jk14p1co"
-    gdpr_export   = "simpictures-gdpr-export-prod-role-7ejexmdb"
-    db_backup     = "simpictures-db-backup-role-h0qs8d9h"
+# --- shared policies -----------------------------------------------------------
+
+# Every function reads its config from SSM at runtime instead of env vars.
+data "aws_iam_policy_document" "ssm_parameter_read" {
+  statement {
+    actions   = ["ssm:GetParameter"]
+    resources = ["arn:aws:ssm:${local.region}:${local.account_id}:parameter/*"]
+  }
+
+  statement {
+    actions   = ["kms:Decrypt"]
+    resources = ["arn:aws:kms:${local.region}:${local.account_id}:key/*"]
   }
 }
 
-resource "aws_iam_role" "lambda" {
-  for_each = local.lambda_roles
+resource "aws_iam_policy" "ssm_parameter_read" {
+  name   = "allow-ssm-parameter-read"
+  policy = data.aws_iam_policy_document.ssm_parameter_read.json
+}
 
-  name               = each.value
+# Console-generated per-function logging policies. Names are AWS's, kept so
+# the import is a no-op.
+locals {
+  lambda_log_policies = {
+    image_process = "AWSLambdaBasicExecutionRole-439bf207-4417-463a-b2b7-30af6db263dd"
+    gdpr_export   = "AWSLambdaBasicExecutionRole-ab9f9e38-eabd-45c1-8406-43c960624929"
+    db_backup     = "AWSLambdaBasicExecutionRole-f14c475d-5594-4810-82f0-448630679874"
+  }
+}
+
+data "aws_iam_policy_document" "lambda_logs" {
+  for_each = local.lambda_log_policies
+
+  statement {
+    actions   = ["logs:CreateLogGroup"]
+    resources = ["arn:aws:logs:${local.region}:${local.account_id}:*"]
+  }
+
+  statement {
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["${aws_cloudwatch_log_group.this[each.key].arn}:*"]
+  }
+}
+
+resource "aws_iam_policy" "lambda_logs" {
+  for_each = local.lambda_log_policies
+
+  name   = each.value
+  path   = "/service-role/"
+  policy = data.aws_iam_policy_document.lambda_logs[each.key].json
+}
+
+# --- image-process -------------------------------------------------------------
+
+data "aws_iam_policy_document" "image_process" {
+  statement {
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    resources = ["arn:aws:s3:::simpictures-*/*"]
+  }
+
+  statement {
+    actions   = ["rekognition:DetectModerationLabels"]
+    resources = ["*"]
+  }
+
+  statement {
+    actions   = ["cloudfront:CreateInvalidation"]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_policy" "image_process" {
+  name   = "image-process"
+  policy = data.aws_iam_policy_document.image_process.json
+}
+
+resource "aws_iam_role" "image_process" {
+  name               = "simpictures-image-process-prod-role-jk14p1co"
   path               = "/service-role/"
   assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
 }
 
-# TODO: each of these roles has inline and/or attached policies that this draft
-# does not reproduce. Dump them before applying:
-#   aws iam list-role-policies --role-name <name>
-#   aws iam list-attached-role-policies --role-name <name>
-# Applying without them would strip the functions' permissions.
+resource "aws_iam_role_policy_attachment" "image_process" {
+  for_each = {
+    logs  = aws_iam_policy.lambda_logs["image_process"].arn
+    ssm   = aws_iam_policy.ssm_parameter_read.arn
+    image = aws_iam_policy.image_process.arn
+  }
 
-# --- functions ---------------------------------------------------------------
+  role       = aws_iam_role.image_process.name
+  policy_arn = each.value
+}
 
 resource "aws_lambda_function" "image_process" {
   function_name = "simpictures-image-process-prod"
-  role          = aws_iam_role.lambda["image_process"].arn
-
+  role          = aws_iam_role.image_process.arn
   package_type  = "Image"
-  image_uri     = "${local.ecr_base}/simpictures/image-process-prod:${var.placeholder_image_tag}"
+  image_uri     = "${aws_ecr_repository.this["image_process"].repository_url}@${data.aws_ecr_image.latest["image_process"].image_digest}"
   architectures = ["arm64"]
-
-  memory_size = 512
-  timeout     = 25
+  memory_size   = 512
+  timeout       = 25
 
   environment {
     variables = {
@@ -58,57 +121,140 @@ resource "aws_lambda_function" "image_process" {
     }
   }
 
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.this["image_process"].name
+  }
+
   lifecycle {
-    # GitHub Actions (deploy-image-process.yml) owns the image tag.
     ignore_changes = [image_uri]
   }
+
+  depends_on = [aws_iam_role_policy_attachment.image_process]
+}
+
+resource "aws_lambda_permission" "image_process_s3" {
+  statement_id   = "lambda-fc196155-6056-4500-9cf3-ee6cab6c95d6"
+  action         = "lambda:InvokeFunction"
+  function_name  = aws_lambda_function.image_process.function_name
+  principal      = "s3.amazonaws.com"
+  source_arn     = aws_s3_bucket.this["uploads"].arn
+  source_account = local.account_id
+}
+
+# --- gdpr-export ---------------------------------------------------------------
+
+data "aws_iam_policy_document" "gdpr_export" {
+  statement {
+    actions   = ["s3:PutObject"]
+    resources = ["${aws_s3_bucket.this["gdpr_exports"].arn}/*"]
+  }
+
+  # simpictures-media, -pfp and -banner no longer exist; kept verbatim so the
+  # import is a no-op. Drop them in a follow-up.
+  statement {
+    sid     = "ReadSourceBuckets"
+    actions = ["s3:GetObject"]
+    resources = [
+      "arn:aws:s3:::simpictures-media/*",
+      "arn:aws:s3:::simpictures-pfp/*",
+      "arn:aws:s3:::simpictures-banner/*",
+      "${aws_s3_bucket.this["processed"].arn}/*",
+    ]
+  }
+}
+
+resource "aws_iam_policy" "gdpr_export" {
+  name   = "gdpr-s3"
+  policy = data.aws_iam_policy_document.gdpr_export.json
+}
+
+resource "aws_iam_role" "gdpr_export" {
+  name               = "simpictures-gdpr-export-prod-role-7ejexmdb"
+  path               = "/service-role/"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
+}
+
+resource "aws_iam_role_policy_attachment" "gdpr_export" {
+  for_each = {
+    logs = aws_iam_policy.lambda_logs["gdpr_export"].arn
+    ssm  = aws_iam_policy.ssm_parameter_read.arn
+    s3   = aws_iam_policy.gdpr_export.arn
+  }
+
+  role       = aws_iam_role.gdpr_export.name
+  policy_arn = each.value
 }
 
 resource "aws_lambda_function" "gdpr_export" {
   function_name = "simpictures-gdpr-export-prod"
-  role          = aws_iam_role.lambda["gdpr_export"].arn
-
+  role          = aws_iam_role.gdpr_export.arn
   package_type  = "Image"
-  image_uri     = "${local.ecr_base}/simpictures/gdpr-export-prod:${var.placeholder_image_tag}"
+  image_uri     = "${aws_ecr_repository.this["gdpr_export"].repository_url}@${data.aws_ecr_image.latest["gdpr_export"].image_digest}"
   architectures = ["arm64"]
+  memory_size   = 1024
+  timeout       = 360
 
-  memory_size = 1024
-  timeout     = 360
-
-  # No env vars in AWS today — config is read from SSM at runtime
-  # (functions/gdpr-export/src/config.ts).
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.this["gdpr_export"].name
+  }
 
   lifecycle {
     ignore_changes = [image_uri]
   }
+
+  depends_on = [aws_iam_role_policy_attachment.gdpr_export]
+}
+
+# --- db-backup -----------------------------------------------------------------
+
+resource "aws_iam_role" "db_backup" {
+  name               = "simpictures-db-backup-role-h0qs8d9h"
+  path               = "/service-role/"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
+}
+
+data "aws_iam_policy_document" "db_backup_s3" {
+  statement {
+    actions   = ["s3:PutObject"]
+    resources = ["${aws_s3_bucket.this["db_backups"].arn}/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "db_backup_s3" {
+  name   = "allow-db-backup-s3-put"
+  role   = aws_iam_role.db_backup.name
+  policy = data.aws_iam_policy_document.db_backup_s3.json
+}
+
+resource "aws_iam_role_policy_attachment" "db_backup" {
+  for_each = {
+    logs = aws_iam_policy.lambda_logs["db_backup"].arn
+    ssm  = aws_iam_policy.ssm_parameter_read.arn
+  }
+
+  role       = aws_iam_role.db_backup.name
+  policy_arn = each.value
 }
 
 resource "aws_lambda_function" "db_backup" {
   function_name = "simpictures-db-backup"
-  role          = aws_iam_role.lambda["db_backup"].arn
-
+  role          = aws_iam_role.db_backup.arn
   package_type  = "Image"
-  image_uri     = "${local.ecr_base}/simpictures/db-backup:${var.placeholder_image_tag}"
+  image_uri     = "${aws_ecr_repository.this["db_backup"].repository_url}@${data.aws_ecr_image.latest["db_backup"].image_digest}"
   architectures = ["arm64"]
+  memory_size   = 256
+  timeout       = 60
 
-  memory_size = 256
-  timeout     = 60
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.this["db_backup"].name
+  }
 
   lifecycle {
     ignore_changes = [image_uri]
   }
-}
 
-# --- invoke permissions ------------------------------------------------------
-# Only image-process has a resource policy today (S3 invokes it). gdpr-export
-# and the watermark path are invoked with SDK credentials from the web app, so
-# they need no resource policy — the caller's IAM policy governs that.
-
-resource "aws_lambda_permission" "image_process_s3" {
-  statement_id  = "AllowExecutionFromS3Bucket" # TODO: match the live statement id
-  action        = "lambda:InvokeFunction"
-  function_name = aws_lambda_function.image_process.function_name
-  principal     = "s3.amazonaws.com"
-  source_arn    = "arn:aws:s3:::${local.buckets.uploads}"
-  source_account = var.account_id
+  depends_on = [aws_iam_role_policy_attachment.db_backup]
 }

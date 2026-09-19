@@ -1,57 +1,67 @@
-locals {
-  ecr_repos = [
-    "simpictures/image-process-prod",
-    "simpictures/gdpr-export-prod",
-    "simpictures/discord-bot-prod",
-    "simpictures/db-backup", # not env-suffixed in AWS; shared, lives in the prod root
-  ]
-}
-
 resource "aws_ecr_repository" "this" {
-  for_each = toset(local.ecr_repos)
+  for_each = local.ecr_repos
 
   name                 = each.value
   image_tag_mutability = "MUTABLE"
 
-  encryption_configuration {
-    encryption_type = "AES256"
-  }
-
   image_scanning_configuration {
-    scan_on_push = false # TODO: current state is off; turning it on is a real change
+    scan_on_push = false
   }
 }
 
-# NEW — no lifecycle policies exist in AWS today, so every SHA-tagged image ever
-# pushed is still stored. This is an intentional addition, not an import.
-resource "aws_ecr_lifecycle_policy" "expire_untagged" {
-  for_each = aws_ecr_repository.this
+# Deliberate addition: every push tags a new SHA and nothing ever expired, so
+# the repos hold 40-70 images each. Ten is plenty for rollbacks.
+resource "aws_ecr_lifecycle_policy" "this" {
+  for_each = local.ecr_repos
 
-  repository = each.value.name
+  repository = aws_ecr_repository.this[each.key].name
 
   policy = jsonencode({
     rules = [
       {
         rulePriority = 1
-        description  = "Expire untagged images after 14 days"
-        selection = {
-          tagStatus   = "untagged"
-          countType   = "sinceImagePushed"
-          countUnit   = "days"
-          countNumber = 14
-        }
-        action = { type = "expire" }
-      },
-      {
-        rulePriority = 2
-        description  = "Keep the 30 most recent images"
+        description  = "Keep the 10 most recent images"
         selection = {
           tagStatus   = "any"
           countType   = "imageCountMoreThan"
-          countNumber = 30
+          countNumber = 10
         }
         action = { type = "expire" }
       },
     ]
   })
+}
+
+# Lambda pulls its image through the service principal, not the function role.
+data "aws_iam_policy_document" "lambda_ecr_pull" {
+  version = "2008-10-17"
+
+  statement {
+    sid = "LambdaECRImageRetrievalPolicy"
+    actions = [
+      "ecr:BatchGetImage",
+      "ecr:GetDownloadUrlForLayer",
+      "ecr:SetRepositoryPolicy",
+      "ecr:DeleteRepositoryPolicy",
+      "ecr:GetRepositoryPolicy",
+    ]
+
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringLike"
+      variable = "aws:sourceArn"
+      values   = ["arn:aws:lambda:${local.region}:${local.account_id}:function:*"]
+    }
+  }
+}
+
+resource "aws_ecr_repository_policy" "lambda_pull" {
+  for_each = toset(["image_process", "gdpr_export", "db_backup"])
+
+  repository = aws_ecr_repository.this[each.key].name
+  policy     = data.aws_iam_policy_document.lambda_ecr_pull.json
 }

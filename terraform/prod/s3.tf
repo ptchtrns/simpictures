@@ -1,77 +1,115 @@
-locals {
-  # Bucket names are hardcoded in application source (see
-  # apps/web/src/services/presignedUrl.service.ts and profile.service.ts), so
-  # these names are load-bearing — renaming means a code change.
-  buckets = {
-    uploads      = "simpictures-uploads-prod"
-    processed    = "simpictures-processed"
-    cdn          = "simpictures-cdn"
-    gdpr_exports = "simpictures-gdpr-exports"
-    db_backups   = "simpictures-db-backups"
-  }
-}
-
 resource "aws_s3_bucket" "this" {
   for_each = local.buckets
 
   bucket = each.value
-
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
-# TODO: fill these from the real buckets during the plan loop. Left minimal on
-# purpose — writing a guessed public access block or bucket policy is the one
-# way this draft could actually break something on a first apply.
-#
-# Needed per bucket before applying anything:
-#   - aws_s3_bucket_public_access_block
-#   - aws_s3_bucket_policy         (cdn/processed are read by CloudFront)
-#   - aws_s3_bucket_cors_configuration  (uploads: browser presigned POST)
-#   - aws_s3_bucket_server_side_encryption_configuration
+resource "aws_s3_bucket_public_access_block" "this" {
+  for_each = local.buckets
 
-# NEW — no lifecycle rules exist today. Backups and GDPR exports accumulate
-# forever.
-resource "aws_s3_bucket_lifecycle_configuration" "db_backups" {
-  bucket = aws_s3_bucket.this["db_backups"].id
+  bucket = aws_s3_bucket.this[each.key].id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_ownership_controls" "this" {
+  for_each = local.buckets
+
+  bucket = aws_s3_bucket.this[each.key].id
 
   rule {
-    id     = "expire-old-backups"
-    status = "Enabled"
-
-    filter {}
-
-    expiration {
-      days = 90 # TODO: confirm against whatever retention the ToS/Privacy docs promise
-    }
+    object_ownership = "BucketOwnerEnforced"
   }
 }
 
-resource "aws_s3_bucket_lifecycle_configuration" "gdpr_exports" {
-  bucket = aws_s3_bucket.this["gdpr_exports"].id
+resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
+  for_each = local.buckets
+
+  bucket = aws_s3_bucket.this[each.key].id
 
   rule {
-    id     = "expire-exports"
-    status = "Enabled"
-
-    filter {}
-
-    expiration {
-      days = 7 # export links are short-lived; confirm against the GDPR flow
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
     }
+    bucket_key_enabled = true
   }
 }
 
-# image-process is triggered by uploads landing in the bucket — not by an event
-# source mapping. This notification is the only wiring between them.
+# Versioning on the state bucket is the only safety net against a corrupted
+# or accidentally overwritten state file.
+resource "aws_s3_bucket_versioning" "tfstate" {
+  bucket = aws_s3_bucket.this["tfstate"].id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+# The browser uploads straight to this bucket with a presigned POST.
+resource "aws_s3_bucket_cors_configuration" "uploads" {
+  bucket = aws_s3_bucket.this["uploads"].id
+
+  cors_rule {
+    allowed_headers = ["*"]
+    allowed_methods = ["POST"]
+    allowed_origins = [local.site_origin]
+  }
+}
+
+resource "aws_s3_bucket_cors_configuration" "processed" {
+  bucket = aws_s3_bucket.this["processed"].id
+
+  cors_rule {
+    allowed_methods = ["GET"]
+    allowed_origins = [
+      "https://simpictures.com",
+      local.site_origin,
+      "http://localhost:3000",
+    ]
+    max_age_seconds = 3000
+  }
+}
+
+# Every finished upload triggers image-process directly, there is no queue in
+# between. Only the POST event: PutObject from the Lambda itself must not loop.
 resource "aws_s3_bucket_notification" "uploads" {
   bucket = aws_s3_bucket.this["uploads"].id
 
   lambda_function {
+    id                  = "08d2b5da-0af7-4be6-93f2-9d9587e3341d"
     lambda_function_arn = aws_lambda_function.image_process.arn
     events              = ["s3:ObjectCreated:Post"]
   }
 
   depends_on = [aws_lambda_permission.image_process_s3]
+}
+
+data "aws_iam_policy_document" "cdn_bucket" {
+  version   = "2008-10-17"
+  policy_id = "PolicyForCloudFrontPrivateContent"
+
+  statement {
+    sid       = "AllowCloudFrontServicePrincipal"
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.this["cdn"].arn}/*"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["cloudfront.amazonaws.com"]
+    }
+
+    condition {
+      test     = "ArnLike"
+      variable = "AWS:SourceArn"
+      values   = [aws_cloudfront_distribution.cdn.arn]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "cdn" {
+  bucket = aws_s3_bucket.this["cdn"].id
+  policy = data.aws_iam_policy_document.cdn_bucket.json
 }

@@ -1,8 +1,7 @@
 data "aws_caller_identity" "current" {}
 
-# The whole stack runs in the default VPC today. Terraform reads it, never owns
-# it — importing a default VPC means a stray `terraform destroy` could try to
-# delete the account's default networking.
+# Fargate runs on the account's default VPC. Read it, never own it: a
+# destroyed default VPC is not recreatable through Terraform.
 data "aws_vpc" "default" {
   default = true
 }
@@ -12,6 +11,10 @@ data "aws_subnets" "default" {
     name   = "vpc-id"
     values = [data.aws_vpc.default.id]
   }
+  filter {
+    name   = "default-for-az"
+    values = ["true"]
+  }
 }
 
 data "aws_security_group" "default" {
@@ -19,8 +22,27 @@ data "aws_security_group" "default" {
   name   = "default"
 }
 
-# Shared across accounts/services and created by AWS on first ECS use — read,
-# don't manage.
-data "aws_iam_role" "ecs_task_execution" {
-  name = "ecsTaskExecutionRole"
+data "aws_cloudfront_cache_policy" "caching_optimized" {
+  name = "Managed-CachingOptimized"
+}
+
+data "aws_cloudfront_origin_request_policy" "cors_s3" {
+  name = "Managed-CORS-S3Origin"
+}
+
+data "aws_cloudfront_response_headers_policy" "simple_cors" {
+  name = "Managed-SimpleCORS"
+}
+
+data "aws_iam_policy" "ecs_task_execution" {
+  arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
+# CI pushes images tagged with the commit SHA. Terraform never deploys code;
+# it only needs a valid image reference so a from-scratch create would work.
+data "aws_ecr_image" "latest" {
+  for_each = local.ecr_repos
+
+  repository_name = each.value
+  most_recent     = true
 }

@@ -1,25 +1,13 @@
 provider "aws" {
-  region = var.region
+  region = local.region
 
-  default_tags {
-    tags = {
-      Project     = "simpictures"
-      Environment = "prod"
-      ManagedBy   = "terraform"
-    }
-  }
+  allowed_account_ids = [local.account_id]
 }
 
-# CloudFront ACM certificates must live in us-east-1.
+# CloudFront only accepts ACM certificates and WAF web ACLs from us-east-1.
 provider "aws" {
   alias  = "us_east_1"
   region = "us-east-1"
 
-  default_tags {
-    tags = {
-      Project     = "simpictures"
-      Environment = "prod"
-      ManagedBy   = "terraform"
-    }
-  }
+  allowed_account_ids = [local.account_id]
 }

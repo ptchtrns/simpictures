@@ -1,33 +1,40 @@
-# Only the live distribution is modelled: E26Q97HTEBOI4M, cdn.simpictures.com,
-# origin simpictures-cdn.
-#
-# The other five distributions in the account (E1RCGLP0E9XVQX, E2NLHXE0AT83D2,
-# E3H3TFPPGUVUZ, E5WMZ1VRPSJP7, E3NAPLG0YZ945T) point at buckets that no longer
-# exist and are left unmanaged by decision — delete them by hand.
+# cdn.simpictures.com -> simpictures-cdn, private bucket behind an OAC. One
+# default behaviour: pictures/* and avatars/* are served identically. CORS
+# headers come from the managed response headers policy, not from S3.
+
+resource "aws_cloudfront_origin_access_control" "cdn" {
+  name                              = "oac-simpictures-cdn.s3.eu-north-1.amazonaws.com-mmvzwf1p35k"
+  description                       = "Created by CloudFront"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
+}
 
 resource "aws_cloudfront_distribution" "cdn" {
-  enabled = true
-  aliases = [var.cdn_domain]
+  enabled         = true
+  aliases         = [local.cdn_domain]
+  comment         = ""
+  price_class     = "PriceClass_All"
+  http_version    = "http2"
+  is_ipv6_enabled = true
+  web_acl_id      = aws_wafv2_web_acl.cdn.arn
 
   origin {
-    domain_name = "${local.buckets.cdn}.s3.${var.region}.amazonaws.com"
-    origin_id   = "s3-${local.buckets.cdn}"
-
-    # TODO: the live distribution's origin access config is unknown to this
-    # draft — it is either a legacy OAI or an OAC. Read it off the real
-    # distribution before applying; guessing here would break the CDN.
-    #
-    # origin_access_control_id = aws_cloudfront_origin_access_control.cdn.id
+    origin_id                = "simpictures-cdn.s3.eu-north-1.amazonaws.com-mmvzvpjb45i"
+    domain_name              = aws_s3_bucket.this["cdn"].bucket_regional_domain_name
+    origin_access_control_id = aws_cloudfront_origin_access_control.cdn.id
   }
 
   default_cache_behavior {
-    target_origin_id       = "s3-${local.buckets.cdn}"
+    target_origin_id       = "simpictures-cdn.s3.eu-north-1.amazonaws.com-mmvzvpjb45i"
     viewer_protocol_policy = "redirect-to-https"
     allowed_methods        = ["GET", "HEAD"]
     cached_methods         = ["GET", "HEAD"]
+    compress               = true
 
-    # TODO: read the real cache policy / TTLs off the distribution.
-    cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6" # Managed-CachingOptimized
+    cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
+    origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.cors_s3.id
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.simple_cors.id
   }
 
   restrictions {
@@ -37,14 +44,78 @@ resource "aws_cloudfront_distribution" "cdn" {
   }
 
   viewer_certificate {
-    # TODO: the real ACM cert ARN (us-east-1) for cdn.simpictures.com.
-    # cloudfront_default_certificate = true would drop the custom domain.
-    acm_certificate_arn      = "TODO"
+    acm_certificate_arn      = aws_acm_certificate.cdn.arn
     ssl_support_method       = "sni-only"
     minimum_protocol_version = "TLSv1.2_2021"
   }
 
+  tags = {
+    Name = "SimPictures CDN"
+  }
+}
+
+resource "aws_acm_certificate" "cdn" {
+  provider = aws.us_east_1
+
+  domain_name       = local.cdn_domain
+  validation_method = "DNS"
+
   lifecycle {
-    prevent_destroy = true
+    create_before_destroy = true
+  }
+}
+
+resource "aws_acm_certificate_validation" "cdn" {
+  provider = aws.us_east_1
+
+  certificate_arn         = aws_acm_certificate.cdn.arn
+  validation_record_fqdns = [for r in aws_route53_record.cdn_cert_validation : r.fqdn]
+}
+
+# Console-created web ACL with the three AWS managed rule groups, count-free.
+resource "aws_wafv2_web_acl" "cdn" {
+  provider = aws.us_east_1
+
+  name  = "CreatedByCloudFront-2b368861"
+  scope = "CLOUDFRONT"
+
+  default_action {
+    allow {}
+  }
+
+  dynamic "rule" {
+    for_each = {
+      0 = "AWSManagedRulesAmazonIpReputationList"
+      1 = "AWSManagedRulesCommonRuleSet"
+      2 = "AWSManagedRulesKnownBadInputsRuleSet"
+    }
+
+    content {
+      name     = "AWS-${rule.value}"
+      priority = tonumber(rule.key)
+
+      override_action {
+        none {}
+      }
+
+      statement {
+        managed_rule_group_statement {
+          vendor_name = "AWS"
+          name        = rule.value
+        }
+      }
+
+      visibility_config {
+        cloudwatch_metrics_enabled = true
+        metric_name                = "AWS-${rule.value}"
+        sampled_requests_enabled   = true
+      }
+    }
+  }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = true
+    metric_name                = "CreatedByCloudFront-2b368861"
+    sampled_requests_enabled   = true
   }
 }
