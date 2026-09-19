@@ -17,3 +17,11 @@ locals {
     gdpr_export   = "simpictures-gdpr-export-dev"
   }
 }
+
+locals {
+  content_types = {
+    jpg  = "image/jpeg"
+    webp = "image/webp"
+    png  = "image/png"
+  }
+}

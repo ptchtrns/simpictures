@@ -171,3 +171,18 @@ resource "aws_cloudfront_distribution" "cdn" {
     cloudfront_default_certificate = true
   }
 }
+
+# --- Seed objects --------------------------------------------------------------
+
+# Static files the app expects on the CDN regardless of what was uploaded
+# locally (the default avatar, for now). Add files under assets/ mirroring
+# their CDN path and they are uploaded on the next apply.
+resource "aws_s3_object" "cdn_seed" {
+  for_each = fileset("${path.module}/assets", "**")
+
+  bucket       = aws_s3_bucket.this["cdn"].id
+  key          = each.value
+  source       = "${path.module}/assets/${each.value}"
+  etag         = filemd5("${path.module}/assets/${each.value}")
+  content_type = lookup(local.content_types, regex("[^.]+$", each.value), "application/octet-stream")
+}

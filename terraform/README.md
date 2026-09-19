@@ -146,6 +146,9 @@ pnpm ministack:bootstrap   # terraform init + apply in terraform/local
 terraform -chdir=terraform/local output env   # values for apps/web/.env
 ```
 
+Files under `terraform/local/assets/` are uploaded to the cdn bucket at their
+relative path (currently the default avatar).
+
 `pnpm ministack:reset` wipes MiniStack and re-applies. State is local and gitignored;
 losing it costs nothing.
 
@@ -199,28 +202,29 @@ REKOGNITION_STUB=true                       # no emulator for Rekognition
 `INGEST_KEY`, `DATABASE_URL`, `CLOUDFRONT_CDN_DISTRIBUTION_ID` and the other
 base URLs come from MiniStack SSM, created by this root.
 
-### Still to do in the app
+### Running it
 
-Not part of this pass. Each is a small change.
+```bash
+pnpm dev        # web, discord-bot and both Lambda dev servers (ports 9001, 9002)
+```
 
-1. **Dev servers.** `functions/image-process/scripts/serve.ts` and
-   `functions/gdpr-export/scripts/serve.ts` (ports 9001, 9002), plus `serve`
-   scripts in their `package.json`. The existing `invoke.ts` scripts stay
-   useful for one-shot runs.
-2. **Invoke through the emulator.** `watermark.service.ts` and
-   `triggerExport.service.ts` skip the Lambda call unless `APP_ENV` is
-   production/staging and their `LambdaClient` does not spread
-   `localAwsConfig()`. Make them invoke whenever `AWS_ENDPOINT_URL` is set.
-3. **CDN URLs.** `packages/shared/src/urls.ts` hardcodes
-   `https://cdn.simpictures.com`, so locally processed pictures are stored in
-   the `simpictures-cdn` bucket but never displayed. A `NEXT_PUBLIC_CDN_BASE_URL`
-   defaulting to the real CDN, set to
-   `http://localhost:4566/simpictures-cdn` locally, fixes that. `next.config.ts`
-   `remotePatterns` needs the localhost entry as well.
-4. **Rekognition** stays stubbed. `functions/image-process/src/rekognition.ts`
-   pins `eu-central-1` and MiniStack has no Rekognition.
-5. **db-backup** is not registered locally: it shells out to `pg_dump` against
-   the prod database URL and has no local use.
+Each function has a `scripts/serve.ts`: an HTTP server that parses the
+event, calls `handler(event)` and answers `200` with the result or `500` with
+`{ errorType, errorMessage }`. It runs under `tsx watch`, so handler edits
+reload without touching MiniStack. Env comes from `functions/*/.env`, see the
+`.env.example` next to each.
+
+The web app invokes the Lambdas whenever `AWS_ENDPOINT_URL` is set
+(`lambdaAvailable()` in `apps/web/src/lib/awsLocal.ts`); without it, it logs
+the manual `invoke` command as before.
+
+Not covered locally:
+
+- **Rekognition**: no emulator, `REKOGNITION_STUB=true` skips moderation.
+- **db-backup**: shells out to `pg_dump` against the prod database, no local use.
+- **Lambda runtime limits** (memory, timeout, `/tmp`, cold start): test those in
+  staging or by running the real image through MiniStack (`PackageType: Image`
+  with the Docker socket mounted).
 
 ### Verified against MiniStack 1.5.13 source, not yet run
 
