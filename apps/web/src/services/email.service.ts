@@ -22,6 +22,9 @@ import {
   WithRecipient,
 } from '@/types/Notification';
 
+const FROM_ADDRESS = 'notifications@notify.simpictures.com';
+const FROM_NAME = 'SimPictures';
+
 async function sendEmail(
   recipientEmail: string,
   recipientUsername: string,
@@ -34,6 +37,26 @@ async function sendEmail(
     return;
   }
 
+  if (config.MAILPIT_URL) {
+    fetch(new URL('/api/v1/send', config.MAILPIT_URL), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        From: { Email: FROM_ADDRESS, Name: FROM_NAME },
+        To: [{ Email: recipientEmail, Name: recipientUsername }],
+        Subject: subject,
+        HTML: htmlbody,
+      }),
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+      })
+      .catch((error: Error) =>
+        console.log('E-mail send error (Mailpit): ' + error.message),
+      );
+    return;
+  }
+
   const client = new SendMailClient({
     url: config.ZEPTOMAIL_URL,
     token: config.ZEPTOMAIL_TOKEN,
@@ -42,8 +65,8 @@ async function sendEmail(
   client
     .sendMail({
       from: {
-        address: 'notifications@notify.simpictures.com',
-        name: 'SimPictures',
+        address: FROM_ADDRESS,
+        name: FROM_NAME,
       },
       to: [
         {

@@ -43,6 +43,18 @@ services:
       timeout: 5s
       retries: 10
 
+  # Catches outgoing e-mail in development. Inbox at http://localhost:8025,
+  # the app sends through its HTTP API when MAILPIT_URL is set.
+  mailpit:
+    image: axllent/mailpit:v1.31.2
+    ports:
+      - '8025:8025'
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_data:
   ministack_data:

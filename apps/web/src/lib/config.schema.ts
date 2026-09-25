@@ -10,6 +10,7 @@ const baseSchema = z.object({
   EDGE_CONFIG: z.string().min(1),
   ZEPTOMAIL_URL: z.string().min(1),
   ZEPTOMAIL_TOKEN: z.string().min(1),
+  MAILPIT_URL: z.string().optional(),
   MAINTENANCE: z.string().min(1),
   IVAO_CLIENT_ID: z.string().min(1),
   IVAO_CLIENT_SECRET: z.string().min(1),

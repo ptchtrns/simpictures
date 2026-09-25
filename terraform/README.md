@@ -141,7 +141,7 @@ CloudFront distribution for `CreateInvalidation` to hit, and the two Lambdas
 with the uploads -> image-process notification.
 
 ```bash
-pnpm local:up           # postgres + ministack
+pnpm local:up           # postgres + ministack + mailpit (inbox at localhost:8025)
 pnpm ministack:bootstrap   # terraform init + apply in terraform/local
 terraform -chdir=terraform/local output env   # values for apps/web/.env
 pnpm db:seed            # users in every role + pictures mirrored into the cdn bucket
