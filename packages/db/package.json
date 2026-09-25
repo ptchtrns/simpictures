@@ -15,15 +15,18 @@
     "airports:download": "npx tsx scripts/01-airports-download.ts",
     "airports:patch": "npx tsx scripts/02-airports-patch.ts",
     "airports:upsert": "npx tsx scripts/03-airports-upsert.ts",
-    "carriers:upsert": "npx tsx scripts/04-carriers-upsert.ts"
+    "carriers:upsert": "npx tsx scripts/04-carriers-upsert.ts",
+    "seed": "npx tsx scripts/dev-seed.ts"
   },
   "peerDependencies": {
     "drizzle-orm": "1.0.0-rc.5-5935859",
     "pg": "^8.21.0"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1135.0",
     "@types/node": "^24.13.3",
     "@types/pg": "^8.23.1",
+    "bcryptjs": "^3.0.3",
     "csv-parse": "^7.0.3",
     "csv-stringify": "^6.9.0",
     "dotenv": "^18.0.4",

@@ -144,6 +144,7 @@ with the uploads -> image-process notification.
 pnpm local:up           # postgres + ministack
 pnpm ministack:bootstrap   # terraform init + apply in terraform/local
 terraform -chdir=terraform/local output env   # values for apps/web/.env
+pnpm db:seed            # users in every role + pictures mirrored into the cdn bucket
 ```
 
 Files under `terraform/local/assets/` are uploaded to the cdn bucket at their
