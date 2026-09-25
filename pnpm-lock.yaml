@@ -407,7 +407,7 @@ importers:
     devDependencies:
       '@aws-sdk/client-s3':
         specifier: ^3.1135.0
-        version: 3.1135.0
+        version: 3.1136.0
       '@types/node':
         specifier: ^24.13.3
         version: 24.13.3
