@@ -1,7 +1,11 @@
-// Reference data for dev-seed.ts: flightsims, aircraft, addons, airlines and
-// the developers and manufacturers behind them. Rows are matched by natural key
-// (name, short name, ICAO) and only inserted when missing, so rows created by
-// hand locally are reused and re-runs add nothing.
+// Reference data for dev-seed.ts from data/seed/catalog.json: flightsims,
+// aircraft, addons, airlines and the developers and manufacturers behind them.
+// Rows are matched by natural key (name, short name, ICAO) and only inserted
+// when missing, so rows created by hand locally are reused and re-runs add
+// nothing.
+import { readFileSync } from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { and, eq, inArray, type InferInsertModel, type SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { createDb } from '../src/index';
@@ -22,261 +26,48 @@ export type Tx = Parameters<
   Parameters<ReturnType<typeof createDb>['transaction']>[0]
 >[0];
 
-type SimKey = (typeof FLIGHTSIMS)[number]['shortName'];
+const CATALOG_JSON = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  'data',
+  'seed',
+  'catalog.json',
+);
 
-const DEVELOPERS = [
-  'Microsoft',
-  'Laminar Research',
-  'Lockheed Martin',
-  'Asobo Studio',
-  'Fenix Simulations',
-  'PMDG',
-  'iniBuilds',
-  'ToLiss',
-  'FlightFactor',
-  'X-Crafts',
-  'Aerosoft',
-  'Orbx',
-  'FSLTL',
-  'HiFi Simulation',
-  'REX Simulations',
-];
+// Addons with airports are scenery. Flightsims are referenced by short name,
+// developers and manufacturers by name, airports by ident.
+export type CatalogData = {
+  developers: string[];
+  manufacturers: string[];
+  flightsims: { shortName: string; name: string; developer: string }[];
+  aircraft: {
+    name: string;
+    code: string;
+    developer: string;
+    manufacturer: string;
+    flightsims: string[];
+  }[];
+  addons: {
+    name: string;
+    developer: string;
+    flightsims: string[];
+    airports: string[];
+  }[];
+  airlines: { icao: string; iata: string; callsign: string; name: string }[];
+};
 
-const MANUFACTURERS = ['Airbus', 'Boeing', 'Embraer', 'ATR'];
+export function loadCatalog(): CatalogData {
+  return JSON.parse(readFileSync(CATALOG_JSON, 'utf8')) as CatalogData;
+}
 
-const FLIGHTSIMS = [
-  {
-    shortName: 'msfs2024',
-    name: 'Microsoft Flight Simulator 2024',
-    developer: 'Microsoft',
-  },
-  {
-    shortName: 'msfs2020',
-    name: 'Microsoft Flight Simulator (2020)',
-    developer: 'Microsoft',
-  },
-  { shortName: 'xp12', name: 'X-Plane 12', developer: 'Laminar Research' },
-  { shortName: 'xp11', name: 'X-Plane 11', developer: 'Laminar Research' },
-  { shortName: 'p3d', name: 'Prepar3D', developer: 'Lockheed Martin' },
-] as const;
-
-const MSFS: SimKey[] = ['msfs2020', 'msfs2024'];
-const XPLANE: SimKey[] = ['xp11', 'xp12'];
-
-const AIRCRAFT: {
-  name: string;
-  code: string;
-  developer: string;
-  manufacturer: string;
-  flightsims: SimKey[];
-}[] = [
-  {
-    name: 'A320neo',
-    code: 'A20N',
-    developer: 'Asobo Studio',
-    manufacturer: 'Airbus',
-    flightsims: MSFS,
-  },
-  {
-    name: 'A319',
-    code: 'A319',
-    developer: 'Fenix Simulations',
-    manufacturer: 'Airbus',
-    flightsims: MSFS,
-  },
-  {
-    name: 'A320',
-    code: 'A320',
-    developer: 'Fenix Simulations',
-    manufacturer: 'Airbus',
-    flightsims: MSFS,
-  },
-  {
-    name: 'A321',
-    code: 'A321',
-    developer: 'Fenix Simulations',
-    manufacturer: 'Airbus',
-    flightsims: MSFS,
-  },
-  {
-    name: 'A350-900',
-    code: 'A359',
-    developer: 'iniBuilds',
-    manufacturer: 'Airbus',
-    flightsims: ['msfs2024'],
-  },
-  {
-    name: 'ATR 72-600',
-    code: 'AT76',
-    developer: 'Asobo Studio',
-    manufacturer: 'ATR',
-    flightsims: MSFS,
-  },
-  {
-    name: '737-800',
-    code: 'B738',
-    developer: 'PMDG',
-    manufacturer: 'Boeing',
-    flightsims: [...MSFS, 'p3d'],
-  },
-  {
-    name: '777-200ER',
-    code: 'B772',
-    developer: 'PMDG',
-    manufacturer: 'Boeing',
-    flightsims: [...MSFS, 'p3d'],
-  },
-  {
-    name: '737-800',
-    code: 'B738',
-    developer: 'Laminar Research',
-    manufacturer: 'Boeing',
-    flightsims: XPLANE,
-  },
-  {
-    name: '777-200ER',
-    code: 'B772',
-    developer: 'FlightFactor',
-    manufacturer: 'Boeing',
-    flightsims: XPLANE,
-  },
-  {
-    name: 'A319',
-    code: 'A319',
-    developer: 'ToLiss',
-    manufacturer: 'Airbus',
-    flightsims: XPLANE,
-  },
-  {
-    name: 'A321',
-    code: 'A321',
-    developer: 'ToLiss',
-    manufacturer: 'Airbus',
-    flightsims: XPLANE,
-  },
-  {
-    name: 'E190',
-    code: 'E190',
-    developer: 'X-Crafts',
-    manufacturer: 'Embraer',
-    flightsims: XPLANE,
-  },
-];
-
-// Addons with airports are scenery and get attached to pictures taken at, or
-// flying from or to, one of them. The rest are attached at random.
-const ADDONS: {
-  name: string;
-  developer: string;
-  flightsims: SimKey[];
-  airports?: string[];
-}[] = [
-  {
-    name: 'Helsinki-Vantaa',
-    developer: 'Aerosoft',
-    flightsims: [...MSFS, 'xp12'],
-    airports: ['EFHK'],
-  },
-  {
-    name: 'Nuuk',
-    developer: 'Orbx',
-    flightsims: MSFS,
-    airports: ['BGGH'],
-  },
-  {
-    name: 'Riga International',
-    developer: 'Aerosoft',
-    flightsims: MSFS,
-    airports: ['EVRA'],
-  },
-  {
-    name: 'Paris Charles de Gaulle',
-    developer: 'Aerosoft',
-    flightsims: [...MSFS, 'xp12'],
-    airports: ['LFPG'],
-  },
-  {
-    name: 'Budapest Liszt Ferenc',
-    developer: 'iniBuilds',
-    flightsims: MSFS,
-    airports: ['LHBP'],
-  },
-  {
-    name: 'Baltic Capitals',
-    developer: 'Orbx',
-    flightsims: [...MSFS, ...XPLANE],
-    airports: ['EYVI', 'EVRA'],
-  },
-  { name: 'FSLTL Traffic', developer: 'FSLTL', flightsims: MSFS },
-  {
-    name: 'Active Sky',
-    developer: 'HiFi Simulation',
-    flightsims: [...MSFS, 'p3d'],
-  },
-  {
-    name: 'Weather Force',
-    developer: 'REX Simulations',
-    flightsims: ['msfs2020', 'p3d'],
-  },
-  {
-    name: 'Global Buildings',
-    developer: 'Orbx',
-    flightsims: [...XPLANE, 'p3d'],
-  },
-];
-
-// Keyed by ICAO so pictures can be matched through their callsign prefix.
-const AIRLINES = [
-  { icao: 'FIN', iata: 'AY', callsign: 'FINNAIR', name: 'Finnair' },
-  { icao: 'KLM', iata: 'KL', callsign: 'KLM', name: 'KLM' },
-  { icao: 'BAW', iata: 'BA', callsign: 'SPEEDBIRD', name: 'British Airways' },
-  { icao: 'RYR', iata: 'FR', callsign: 'RYANAIR', name: 'Ryanair' },
-  { icao: 'WZZ', iata: 'W6', callsign: 'WIZZ AIR', name: 'Wizz Air' },
-  { icao: 'AFR', iata: 'AF', callsign: 'AIRFRANS', name: 'Air France' },
-  { icao: 'GRL', iata: 'GL', callsign: 'GREENLAND', name: 'Air Greenland' },
-  { icao: 'UAL', iata: 'UA', callsign: 'UNITED', name: 'United Airlines' },
-  { icao: 'EZY', iata: 'U2', callsign: 'EASY', name: 'easyJet' },
-  { icao: 'BTI', iata: 'BT', callsign: 'AIRBALTIC', name: 'airBaltic' },
-  { icao: 'DLH', iata: 'LH', callsign: 'LUFTHANSA', name: 'Lufthansa' },
-  {
-    icao: 'ANA',
-    iata: 'NH',
-    callsign: 'ALL NIPPON',
-    name: 'All Nippon Airways',
-  },
-  { icao: 'LOT', iata: 'LO', callsign: 'POLLOT', name: 'LOT Polish Airlines' },
-  { icao: 'JAL', iata: 'JL', callsign: 'JAPANAIR', name: 'Japan Airlines' },
-  { icao: 'EVA', iata: 'BR', callsign: 'EVA', name: 'EVA Air' },
-  { icao: 'DAL', iata: 'DL', callsign: 'DELTA', name: 'Delta Air Lines' },
-  { icao: 'AAL', iata: 'AA', callsign: 'AMERICAN', name: 'American Airlines' },
-  {
-    icao: 'ETH',
-    iata: 'ET',
-    callsign: 'ETHIOPIAN',
-    name: 'Ethiopian Airlines',
-  },
-  { icao: 'GFA', iata: 'GF', callsign: 'GULF AIR', name: 'Gulf Air' },
-  {
-    icao: 'MEA',
-    iata: 'ME',
-    callsign: 'CEDAR JET',
-    name: 'Middle East Airlines',
-  },
-  { icao: 'ASL', iata: 'JU', callsign: 'AIR SERBIA', name: 'Air Serbia' },
-  { icao: 'CMP', iata: 'CM', callsign: 'COPA', name: 'Copa Airlines' },
-  {
-    icao: 'UIA',
-    iata: 'PS',
-    callsign: 'UKRAINE INTERNATIONAL',
-    name: 'Ukraine International Airlines',
-  },
-];
+// Aircraft share names across developers, so they are keyed by both.
+export const aircraftKey = (name: string, developer: string) =>
+  `${name} (${developer})`;
 
 export type Catalog = {
-  flightsimIds: number[];
-  aircraft: { id: number; flightsimIds: number[] }[];
-  addons: { id: number; flightsimIds: number[]; airportIds: number[] }[];
-  airlineIdByIcao: Map<string, number>;
+  flightsimIds: Map<string, number>;
+  aircraftIds: Map<string, number>;
+  addonIds: Map<string, number>;
+  airlineIds: Map<string, number>;
 };
 
 async function ensureRow<T extends PgTable & { id: PgColumn }>(
@@ -299,9 +90,9 @@ async function ensureRow<T extends PgTable & { id: PgColumn }>(
   return created.id as number;
 }
 
-export async function seedCatalog(tx: Tx): Promise<Catalog> {
+export async function seedCatalog(tx: Tx, data: CatalogData): Promise<Catalog> {
   const developerIds = new Map<string, number>();
-  for (const name of DEVELOPERS) {
+  for (const name of data.developers) {
     developerIds.set(
       name,
       await ensureRow(tx, developers, eq(developers.name, name), {
@@ -312,7 +103,7 @@ export async function seedCatalog(tx: Tx): Promise<Catalog> {
   }
 
   const manufacturerIds = new Map<string, number>();
-  for (const name of MANUFACTURERS) {
+  for (const name of data.manufacturers) {
     manufacturerIds.set(
       name,
       await ensureRow(
@@ -324,8 +115,8 @@ export async function seedCatalog(tx: Tx): Promise<Catalog> {
     );
   }
 
-  const flightsimIds = new Map<SimKey, number>();
-  for (const sim of FLIGHTSIMS) {
+  const flightsimIds = new Map<string, number>();
+  for (const sim of data.flightsims) {
     flightsimIds.set(
       sim.shortName,
       await ensureRow(tx, flightsims, eq(flightsims.shortName, sim.shortName), {
@@ -344,14 +135,14 @@ export async function seedCatalog(tx: Tx): Promise<Catalog> {
         .where(
           inArray(
             airports.ident,
-            ADDONS.flatMap(({ airports }) => airports ?? []),
+            data.addons.flatMap(({ airports }) => airports),
           ),
         )
     ).map(({ id, ident }) => [ident, id]),
   );
 
-  const catalogAircraft: Catalog['aircraft'] = [];
-  for (const entry of AIRCRAFT) {
+  const aircraftIds = new Map<string, number>();
+  for (const entry of data.aircraft) {
     const developerId = developerIds.get(entry.developer)!;
     const id = await ensureRow(
       tx,
@@ -377,11 +168,11 @@ export async function seedCatalog(tx: Tx): Promise<Catalog> {
         { aircraftId: id, flightsimId },
       );
     }
-    catalogAircraft.push({ id, flightsimIds: simIds });
+    aircraftIds.set(aircraftKey(entry.name, entry.developer), id);
   }
 
-  const catalogAddons: Catalog['addons'] = [];
-  for (const entry of ADDONS) {
+  const addonIds = new Map<string, number>();
+  for (const entry of data.addons) {
     const developerId = developerIds.get(entry.developer)!;
     const id = await ensureRow(
       tx,
@@ -402,7 +193,7 @@ export async function seedCatalog(tx: Tx): Promise<Catalog> {
       );
     }
     // Airports are only present after the airports:* scripts have run.
-    const airportIds = (entry.airports ?? [])
+    const airportIds = entry.airports
       .map((ident) => airportIdByIdent.get(ident))
       .filter((airportId) => airportId !== undefined);
     for (const airportId of airportIds) {
@@ -416,12 +207,12 @@ export async function seedCatalog(tx: Tx): Promise<Catalog> {
         { addonId: id, airportId },
       );
     }
-    catalogAddons.push({ id, flightsimIds: simIds, airportIds });
+    addonIds.set(entry.name, id);
   }
 
-  const airlineIdByIcao = new Map<string, number>();
-  for (const airline of AIRLINES) {
-    airlineIdByIcao.set(
+  const airlineIds = new Map<string, number>();
+  for (const airline of data.airlines) {
+    airlineIds.set(
       airline.icao,
       await ensureRow(tx, airlines, eq(airlines.icao, airline.icao), {
         ...airline,
@@ -431,13 +222,8 @@ export async function seedCatalog(tx: Tx): Promise<Catalog> {
   }
 
   console.log(
-    `Catalog: ${FLIGHTSIMS.length} flightsims, ${AIRCRAFT.length} aircraft, ${ADDONS.length} addons, ${AIRLINES.length} airlines.`,
+    `Catalog: ${data.flightsims.length} flightsims, ${data.aircraft.length} aircraft, ${data.addons.length} addons, ${data.airlines.length} airlines.`,
   );
 
-  return {
-    flightsimIds: [...flightsimIds.values()],
-    aircraft: catalogAircraft,
-    addons: catalogAddons,
-    airlineIdByIcao,
-  };
+  return { flightsimIds, aircraftIds, addonIds, airlineIds };
 }

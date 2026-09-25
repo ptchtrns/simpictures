@@ -1,0 +1,32 @@
+{
+  "users": [
+    {
+      "username": "SeedAdmin",
+      "email": "admin@seed.simpictures.local",
+      "password": "simpictures",
+      "quickBio": "Seeded admin account",
+      "roles": ["email_verified", "screener", "admin"]
+    },
+    {
+      "username": "SeedScreener",
+      "email": "screener@seed.simpictures.local",
+      "password": "simpictures",
+      "quickBio": "Seeded screener account",
+      "roles": ["email_verified", "screener"]
+    },
+    {
+      "username": "SeedPilot",
+      "email": "pilot@seed.simpictures.local",
+      "password": "simpictures",
+      "quickBio": "Seeded pilot account",
+      "roles": ["email_verified", "patreon_supporter"]
+    },
+    {
+      "username": "SeedSpotter",
+      "email": "spotter@seed.simpictures.local",
+      "password": "simpictures",
+      "quickBio": "Seeded spotter account",
+      "roles": ["email_verified"]
+    }
+  ]
+}
