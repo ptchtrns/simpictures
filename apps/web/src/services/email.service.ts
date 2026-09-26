@@ -25,6 +25,15 @@ import {
 const FROM_ADDRESS = 'notifications@notify.simpictures.com';
 const FROM_NAME = 'SimPictures';
 
+// Templates build links from baseUrl, so local mail points at the dev server.
+function renderTemplate(template: string, data: object) {
+  const [, config] = getConfig();
+  return ejs.render(template, {
+    ...data,
+    baseUrl: config?.NEXT_PUBLIC_BASE_URL,
+  });
+}
+
 async function sendEmail(
   recipientEmail: string,
   recipientUsername: string,
@@ -85,7 +94,7 @@ async function sendEmail(
 }
 
 export async function sendConfirmEmailLink(payload: ConfirmLinkEmailPayload) {
-  const htmlContent = ejs.render(emailConfirmTemplate, payload);
+  const htmlContent = renderTemplate(emailConfirmTemplate, payload);
   await sendEmail(
     payload.recipientEmail,
     payload.recipientUsername,
@@ -95,7 +104,7 @@ export async function sendConfirmEmailLink(payload: ConfirmLinkEmailPayload) {
 }
 
 export async function sendResetLinkEmail(payload: ResetLinkEmailPayload) {
-  const htmlContent = ejs.render(passwordResetTemplate, payload);
+  const htmlContent = renderTemplate(passwordResetTemplate, payload);
   await sendEmail(
     payload.recipientEmail,
     payload.recipientUsername,
@@ -107,7 +116,7 @@ export async function sendResetLinkEmail(payload: ResetLinkEmailPayload) {
 export async function sendSubmissionAcceptEmail(
   payload: WithRecipient<ExtractEmailPayload<'picture_accepted'>>,
 ) {
-  const htmlContent = ejs.render(pictureAcceptedTemplate, payload);
+  const htmlContent = renderTemplate(pictureAcceptedTemplate, payload);
   await sendEmail(
     payload.recipientEmail,
     payload.recipientUsername,
@@ -119,7 +128,7 @@ export async function sendSubmissionAcceptEmail(
 export async function sendSubmissionRejectionEmail(
   payload: WithRecipient<ExtractEmailPayload<'picture_rejected'>>,
 ) {
-  const htmlContent = ejs.render(pictureRejectedTemplate, payload);
+  const htmlContent = renderTemplate(pictureRejectedTemplate, payload);
   await sendEmail(
     payload.recipientEmail,
     payload.recipientUsername,
@@ -131,7 +140,7 @@ export async function sendSubmissionRejectionEmail(
 export async function sendPictureHighlightedEmail(
   payload: WithRecipient<ExtractEmailPayload<'picture_highlighted'>>,
 ) {
-  const htmlContent = ejs.render(pictureHighlightedTemplate, payload);
+  const htmlContent = renderTemplate(pictureHighlightedTemplate, payload);
   await sendEmail(
     payload.recipientEmail,
     payload.recipientUsername,
@@ -143,7 +152,7 @@ export async function sendPictureHighlightedEmail(
 export async function sendCommentEmail(
   payload: WithRecipient<ExtractEmailPayload<'comment'>>,
 ) {
-  const htmlContent = ejs.render(commentTemplate, payload);
+  const htmlContent = renderTemplate(commentTemplate, payload);
   await sendEmail(
     payload.recipientEmail,
     payload.recipientUsername,
@@ -155,7 +164,7 @@ export async function sendCommentEmail(
 export async function sendReplyEmail(
   payload: WithRecipient<ExtractEmailPayload<'reply'>>,
 ) {
-  const htmlContent = ejs.render(replyTemplate, payload);
+  const htmlContent = renderTemplate(replyTemplate, payload);
   await sendEmail(
     payload.recipientEmail,
     payload.recipientUsername,
@@ -169,7 +178,7 @@ export async function sendPictureLikeEmail(
     ExtractEmailPayload<'picture_like_5' | 'picture_like_15'>
   >,
 ) {
-  const htmlContent = ejs.render(pictureLikesTemplate, payload);
+  const htmlContent = renderTemplate(pictureLikesTemplate, payload);
   await sendEmail(
     payload.recipientEmail,
     payload.recipientUsername,
@@ -183,7 +192,7 @@ export async function sendGdprExportEmail(payload: {
   recipientUsername: string;
   requestKey: string;
 }) {
-  const htmlContent = ejs.render(gdprExportTemplate, payload);
+  const htmlContent = renderTemplate(gdprExportTemplate, payload);
   await sendEmail(
     payload.recipientEmail,
     payload.recipientUsername,
@@ -195,7 +204,7 @@ export async function sendGdprExportEmail(payload: {
 export async function sendCommentLikeEmail(
   payload: WithRecipient<ExtractEmailPayload<'comment_like'>>,
 ) {
-  const htmlContent = ejs.render(commentLikeTemplate, payload);
+  const htmlContent = renderTemplate(commentLikeTemplate, payload);
   await sendEmail(
     payload.recipientEmail,
     payload.recipientUsername,
