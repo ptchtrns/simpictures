@@ -20,14 +20,14 @@ with `for_each`). On Arch: `sudo pacman -S terraform`. OpenTofu works too.
 
 | file | resources |
 |---|---|
-| `s3.tf` | 6 buckets with public-access block, ownership controls, SSE, CORS on uploads and processed, the uploads -> image-process notification, the CloudFront read policy on cdn |
+| `s3.tf` | 6 buckets with public-access block, ownership controls, SSE, CORS on uploads and processed, the uploads -> image-process notification, the CloudFront read policy on cdn, expiry on db-backups and gdpr-exports |
 | `sqs.tf` | discord-bot queue + DLQ, redrive, queue policies |
-| `lambda.tf` | image-process, gdpr-export, db-backup, their roles and policies, the S3 invoke permission |
+| `lambda.tf` | image-process, gdpr-export, maintenance (DB backups + hourly clean-up), their roles and policies, the S3 invoke permission |
 | `ecr.tf` | 4 repos, Lambda pull policies, lifecycle policies |
 | `ecs.tf` | cluster, capacity providers, execution + task roles, discord-bot task definition and service |
 | `cloudfront.tf` | cdn distribution, OAC, ACM certificate, WAF web ACL |
 | `dns.tf` | the simpictures.com hosted zone and every record in it |
-| `scheduler.tf` | db-backup schedule and its role |
+| `scheduler.tf` | backup and hourly schedules for maintenance, their role |
 | `ssm.tf` | all String parameters |
 | `iam.tf` | GitHub OIDC provider, `simpictures-deploy` role, `simpictures-prod-app` user |
 | `logs.tf` | 4 log groups |
@@ -58,13 +58,48 @@ Changes made on that first apply, on purpose:
 
 ```bash
 cd terraform/prod
-terraform plan            # read-only, always first
-terraform apply           # prompts, shows the plan again
+terraform init                  # once per checkout, points at the S3 state
+terraform plan -out=prod.tfplan # read-only, always first
+terraform apply prod.tfplan     # applies exactly what was reviewed
+rm prod.tfplan
 ```
 
 Read the summary line before confirming. `0 to destroy` or stop. A `must be
 replaced` on an IAM role, Lambda, the ECS service or the distribution means
 delete + create: downtime or broken deploys. Never `terraform destroy`.
+
+### Adding a Lambda
+
+`aws_lambda_function` needs an image to exist, and `data.aws_ecr_image.latest`
+fails the whole plan for a repo that is missing or empty. The deploy role only
+gets push rights once the function exists, so the first image is pushed by hand
+with admin credentials:
+
+```bash
+terraform apply -target='aws_ecr_repository.this["<name>"]'
+
+# from the repo root
+aws ecr get-login-password --region eu-north-1 | docker login --username AWS --password-stdin 975050029876.dkr.ecr.eu-north-1.amazonaws.com
+docker buildx build --platform linux/arm64 --provenance=false -f functions/<name>/Dockerfile -t 975050029876.dkr.ecr.eu-north-1.amazonaws.com/simpictures/<name>:bootstrap --push .
+
+terraform apply
+```
+
+`--provenance=false` matters: buildx otherwise pushes an image index with an
+attestation, which Lambda rejects. On an x86_64 machine the arm64 build runs
+under emulation and takes a few minutes. After that the deploy workflow takes
+over.
+
+### Changes since the import
+
+| date | change |
+|---|---|
+| 2026-09-26 | db-backup merged into `simpictures-maintenance`. Both schedules invoke it with `{"job":"backup"}` / `{"job":"hourly"}`, and so does `db-migrate.yml` before migrating. The db-backup function, role, policies, log group and console scheduler role were destroyed |
+| 2026-09-26 | expiry on `simpictures-db-backups` (30 days) and `simpictures-gdpr-exports` (31 days, export links live 30) |
+
+The old `simpictures/db-backup` ECR repo was dropped from state but still
+exists. Delete it once the merge is on main:
+`aws ecr delete-repository --force --repository-name simpictures/db-backup --region eu-north-1`.
 
 ### Coexistence with GitHub Actions
 
@@ -79,6 +114,36 @@ CI owns code, Terraform owns shape.
   change to the task shape in Terraform (env, secrets, cpu) registers a new
   revision that the next CI deploy inherits, because the workflow renders from
   `describe-task-definition` of the family.
+
+### Where config lives
+
+Each deployable reads its config from a different place. Locally every one of
+them uses the `.env` next to it (`pnpm env:init` creates them).
+
+| process | production source |
+|---|---|
+| `apps/web` | Vercel environment variables, validated by `apps/web/src/lib/config.schema.ts` at build and boot |
+| `apps/discord-bot` | ECS task definition (`ecs.tf`): `PORT` and the queue URL inline, everything else from SSM as task secrets (`local.discord_bot_ssm_secrets`) |
+| `functions/*` | SSM `/simpictures/*`, read at runtime; no env vars besides `NODE_ENV` |
+| `packages/db` migrations | GitHub Actions secret `DATABASE_URL` (`db-migrate.yml`) |
+
+SSM parameters per Lambda:
+
+| function | parameters |
+|---|---|
+| image-process | `INGEST_KEY`, `CLOUDFRONT_CDN_DISTRIBUTION_ID`, `WEBSITE_BASE_URL_PROD`, `WEBSITE_BASE_URL_STAGING` |
+| gdpr-export | `INGEST_KEY`, `DATABASE_URL`, `WEBSITE_BASE_URL_PROD`, `WEBSITE_BASE_URL_STAGING` |
+| maintenance | `DATABASE_URL`, `DB_BACKUP_BUCKET` |
+
+Values that live in two places and must match:
+
+| value | copies |
+|---|---|
+| ingest key | SSM `INGEST_KEY` (Lambdas send it) and Vercel `INGEST_KEY` (web checks it) |
+| bot API key | SSM `DISCORD_BOT_API_KEY` (bot's `WEBSITE_API_KEY`) and Vercel `DISCORD_BOT_API_KEY` |
+| database URL | SSM `DATABASE_URL`, Vercel `DATABASE_URL`, GitHub secret `DATABASE_URL` |
+
+Rotating one of these means updating every copy.
 
 ### Deliberately not managed
 
@@ -115,8 +180,8 @@ Not touched by this config. Each is a separate decision.
   `simpictures-discord-bot-dev` queue, IAM users `simpictures-dev`,
   `simpictures-dev-app`, `simpictures-dev-discord-bot` (last key use June/July
   2026) and their policies. Redundant once `terraform/local` is in use.
-- **Stale IAM**: `simpictures-prod-deploy-role` (trusts the old
-  `simpictures-backend` repo, last used 2026-02-21) and its policy;
+- **Stale IAM**: `simpictures-prod-deploy-policy` (its role, which trusted the
+  old `simpictures-backend` repo, was deleted 2026-09-26);
   `simpictures-image-process-role-y90dhmdx` (function gone); user
   `simpictures-prod-discord-bot` (no keys, only referenced by the SQS queue
   policy); `simpictures-discord-bot-production-rolePolicy` and five
@@ -137,15 +202,13 @@ Not touched by this config. Each is a separate decision.
 
 `terraform/local` creates in MiniStack what the app expects to find: the five
 buckets, the discord-bot queue + DLQ, the SSM parameters the Lambdas read, a
-CloudFront distribution for `CreateInvalidation` to hit, and the two Lambdas
+CloudFront distribution for `CreateInvalidation` to hit, and the three Lambdas
 with the uploads -> image-process notification.
 
-```bash
-pnpm local:up           # postgres + ministack + mailpit (inbox at localhost:8025)
-pnpm ministack:bootstrap   # terraform init + apply in terraform/local
-terraform -chdir=terraform/local output env   # values for apps/web/.env
-pnpm db:seed            # users in every role + pictures mirrored into the cdn bucket
-```
+Setup steps, seed accounts and ports are in the
+[root README](../README.md#local-development). `pnpm ministack:bootstrap` runs
+`terraform init` + `apply` here, and `terraform -chdir=terraform/local output
+env` prints the values for `apps/web/.env`.
 
 Files under `terraform/local/assets/` are uploaded to the cdn bucket at their
 relative path (currently the default avatar).
@@ -206,7 +269,7 @@ base URLs come from MiniStack SSM, created by this root.
 ### Running it
 
 ```bash
-pnpm dev        # web, discord-bot and both Lambda dev servers (ports 9001, 9002)
+pnpm dev        # web, discord-bot and the Lambda dev servers (ports 9001-9003)
 ```
 
 Each function has a `scripts/serve.ts`: an HTTP server that parses the
@@ -222,7 +285,9 @@ the manual `invoke` command as before.
 Not covered locally:
 
 - **Rekognition**: no emulator, `REKOGNITION_STUB=true` skips moderation.
-- **db-backup**: shells out to `pg_dump` against the prod database, no local use.
+- **maintenance schedules**: there is no scheduler locally, run a job with
+  `pnpm --filter @simpictures/maintenance invoke -- --job hourly`. The
+  `backup` job needs `pg_dump` on the host.
 - **Lambda runtime limits** (memory, timeout, `/tmp`, cold start): test those in
   staging or by running the real image through MiniStack (`PackageType: Image`
   with the Docker socket mounted).

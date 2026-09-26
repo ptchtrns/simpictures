@@ -10,6 +10,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
+    "env:init": "node scripts/env-init.mjs",
     "local:up": "docker compose up -d",
     "local:down": "docker compose down",
     "local:reset": "docker compose down -v && docker compose up -d",
@@ -20,6 +21,7 @@
     "db:generate": "pnpm --filter @simpictures/db db:generate",
     "db:migrate": "pnpm --filter @simpictures/db db:migrate",
     "db:seed": "pnpm --filter @simpictures/db seed",
+    "db:airports": "pnpm --filter @simpictures/db airports:download && pnpm --filter @simpictures/db airports:patch && pnpm --filter @simpictures/db airports:upsert && pnpm --filter @simpictures/db carriers:upsert",
     "shared:build": "pnpm --filter @simpictures/shared build"
   },
   "lint-staged": {
