@@ -1,6 +1,10 @@
 # discord-bot runs as a single Fargate task on the default VPC with a public
 # IP (no NAT, no load balancer). The cluster and service were created by the
-# ECS console, which left two CloudFormation stacks behind; see README.
+# ECS console, which still manages them through two CloudFormation stacks
+# (Infra-ECS-Cluster-simpictures-469b92bd,
+# ECS-Console-V2-Service-discord-bot-prod-simpictures-dcaecd6f). Deleting
+# either stack deletes the cluster or service. To retire a stack, first set
+# DeletionPolicy: Retain on its resource.
 
 resource "aws_ecs_cluster" "this" {
   name = "simpictures"

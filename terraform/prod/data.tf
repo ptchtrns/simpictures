@@ -40,6 +40,13 @@ data "aws_iam_policy" "ecs_task_execution" {
 
 # CI pushes images tagged with the commit SHA. Terraform never deploys code;
 # it only needs a valid image reference so a from-scratch create would work.
+#
+# This fails the whole plan for a missing or empty repo, and the deploy role
+# gets push rights only once the function exists. A new Lambda therefore
+# starts with `terraform apply -target='aws_ecr_repository.this["<name>"]'`,
+# one image pushed by hand with admin credentials (same commands as the deploy
+# workflow; with buildx add --provenance=false, Lambda rejects attestation
+# indexes), then a full apply.
 data "aws_ecr_image" "latest" {
   for_each = local.ecr_repos
 
