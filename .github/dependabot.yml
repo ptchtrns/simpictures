@@ -105,7 +105,7 @@ updates:
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: 'docker'
-    directory: '/functions/db-backup'
+    directory: '/functions/maintenance'
     schedule:
       interval: 'weekly'
     open-pull-requests-limit: 5

@@ -60,7 +60,7 @@ data "aws_iam_policy_document" "lambda_ecr_pull" {
 }
 
 resource "aws_ecr_repository_policy" "lambda_pull" {
-  for_each = toset(["image_process", "gdpr_export", "db_backup"])
+  for_each = toset(["image_process", "gdpr_export", "maintenance"])
 
   repository = aws_ecr_repository.this[each.key].name
   policy     = data.aws_iam_policy_document.lambda_ecr_pull.json

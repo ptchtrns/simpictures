@@ -48,6 +48,48 @@ resource "aws_s3_bucket_versioning" "tfstate" {
   }
 }
 
+# Backups past a month are no use for recovery and would keep deleted
+# personal data longer than the Privacy Policy states.
+resource "aws_s3_bucket_lifecycle_configuration" "db_backups" {
+  bucket = aws_s3_bucket.this["db_backups"].id
+
+  rule {
+    id     = "expire-backups"
+    status = "Enabled"
+
+    filter {}
+
+    expiration {
+      days = 30
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 1
+    }
+  }
+}
+
+# Export requests stay downloadable for 30 days (EXPORT_REQUEST_TTL_DAYS in
+# apps/web), one day of slack on top.
+resource "aws_s3_bucket_lifecycle_configuration" "gdpr_exports" {
+  bucket = aws_s3_bucket.this["gdpr_exports"].id
+
+  rule {
+    id     = "expire-exports"
+    status = "Enabled"
+
+    filter {}
+
+    expiration {
+      days = 31
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 1
+    }
+  }
+}
+
 # The browser uploads straight to this bucket with a presigned POST.
 resource "aws_s3_bucket_cors_configuration" "uploads" {
   bucket = aws_s3_bucket.this["uploads"].id

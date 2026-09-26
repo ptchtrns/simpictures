@@ -33,13 +33,13 @@ resource "aws_iam_policy" "ssm_parameter_read" {
   policy = data.aws_iam_policy_document.ssm_parameter_read.json
 }
 
-# Console-generated per-function logging policies. Names are AWS's, kept so
-# the import is a no-op.
+# Per-function logging policies. The console-generated names are AWS's, kept
+# so the import is a no-op.
 locals {
   lambda_log_policies = {
     image_process = "AWSLambdaBasicExecutionRole-439bf207-4417-463a-b2b7-30af6db263dd"
     gdpr_export   = "AWSLambdaBasicExecutionRole-ab9f9e38-eabd-45c1-8406-43c960624929"
-    db_backup     = "AWSLambdaBasicExecutionRole-f14c475d-5594-4810-82f0-448630679874"
+    maintenance   = "simpictures-maintenance-logs"
   }
 }
 
@@ -207,54 +207,69 @@ resource "aws_lambda_function" "gdpr_export" {
   depends_on = [aws_iam_role_policy_attachment.gdpr_export]
 }
 
-# --- db-backup -----------------------------------------------------------------
+# --- maintenance ---------------------------------------------------------------
 
-resource "aws_iam_role" "db_backup" {
-  name               = "simpictures-db-backup-role-h0qs8d9h"
-  path               = "/service-role/"
-  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
-}
-
-data "aws_iam_policy_document" "db_backup_s3" {
+# Scheduled jobs (functions/maintenance): DB backups and the hourly clean-up.
+# S3 access is limited to writing dumps and deleting picture files of purged
+# rejected submissions.
+data "aws_iam_policy_document" "maintenance_s3" {
   statement {
     actions   = ["s3:PutObject"]
     resources = ["${aws_s3_bucket.this["db_backups"].arn}/*"]
   }
+
+  statement {
+    actions = ["s3:DeleteObject"]
+    resources = [
+      "${aws_s3_bucket.this["processed"].arn}/pictures/*",
+      "${aws_s3_bucket.this["cdn"].arn}/pictures/*",
+    ]
+  }
 }
 
-resource "aws_iam_role_policy" "db_backup_s3" {
-  name   = "allow-db-backup-s3-put"
-  role   = aws_iam_role.db_backup.name
-  policy = data.aws_iam_policy_document.db_backup_s3.json
+resource "aws_iam_role" "maintenance" {
+  name               = "simpictures-maintenance-role"
+  path               = "/service-role/"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
 }
 
-resource "aws_iam_role_policy_attachment" "db_backup" {
+resource "aws_iam_role_policy" "maintenance_s3" {
+  name   = "maintenance-s3"
+  role   = aws_iam_role.maintenance.name
+  policy = data.aws_iam_policy_document.maintenance_s3.json
+}
+
+resource "aws_iam_role_policy_attachment" "maintenance" {
   for_each = {
-    logs = aws_iam_policy.lambda_logs["db_backup"].arn
+    logs = aws_iam_policy.lambda_logs["maintenance"].arn
     ssm  = aws_iam_policy.ssm_parameter_read.arn
   }
 
-  role       = aws_iam_role.db_backup.name
+  role       = aws_iam_role.maintenance.name
   policy_arn = each.value
 }
 
-resource "aws_lambda_function" "db_backup" {
-  function_name = "simpictures-db-backup"
-  role          = aws_iam_role.db_backup.arn
+resource "aws_lambda_function" "maintenance" {
+  function_name = "simpictures-maintenance"
+  role          = aws_iam_role.maintenance.arn
   package_type  = "Image"
-  image_uri     = "${aws_ecr_repository.this["db_backup"].repository_url}@${data.aws_ecr_image.latest["db_backup"].image_digest}"
+  image_uri     = "${aws_ecr_repository.this["maintenance"].repository_url}@${data.aws_ecr_image.latest["maintenance"].image_digest}"
   architectures = ["arm64"]
   memory_size   = 256
-  timeout       = 60
+  # pg_dump of the whole database, the hourly job needs a fraction of this.
+  timeout = 300
 
   logging_config {
     log_format = "Text"
-    log_group  = aws_cloudwatch_log_group.this["db_backup"].name
+    log_group  = aws_cloudwatch_log_group.this["maintenance"].name
   }
 
   lifecycle {
     ignore_changes = [image_uri]
   }
 
-  depends_on = [aws_iam_role_policy_attachment.db_backup]
+  depends_on = [
+    aws_iam_role_policy_attachment.maintenance,
+    aws_iam_role_policy.maintenance_s3,
+  ]
 }

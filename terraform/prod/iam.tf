@@ -50,14 +50,14 @@ data "aws_iam_policy_document" "deploy" {
       "arn:aws:lambda:${local.region}:${local.account_id}:function:simpictures-image-process-staging",
       "arn:aws:lambda:${local.region}:${local.account_id}:function:simpictures-gdpr-export-staging",
       aws_lambda_function.gdpr_export.arn,
-      aws_lambda_function.db_backup.arn,
+      aws_lambda_function.maintenance.arn,
     ]
   }
 
   statement {
-    sid       = "DbBackupInvoke"
+    sid       = "MaintenanceInvoke"
     actions   = ["lambda:InvokeFunction"]
-    resources = [aws_lambda_function.db_backup.arn]
+    resources = [aws_lambda_function.maintenance.arn]
   }
 
   statement {
@@ -84,7 +84,7 @@ data "aws_iam_policy_document" "deploy" {
       aws_ecr_repository.this["image_process"].arn,
       "arn:aws:ecr:${local.region}:${local.account_id}:repository/simpictures/gdpr-export-staging",
       aws_ecr_repository.this["gdpr_export"].arn,
-      aws_ecr_repository.this["db_backup"].arn,
+      aws_ecr_repository.this["maintenance"].arn,
     ]
   }
 

@@ -19,6 +19,7 @@ variable "lambda_proxy_urls" {
   default = {
     image_process = "http://host.docker.internal:9001/invoke"
     gdpr_export   = "http://host.docker.internal:9002/invoke"
+    maintenance   = "http://host.docker.internal:9003/invoke"
   }
 }
 

@@ -15,6 +15,7 @@ locals {
   lambdas = {
     image_process = "simpictures-image-process-dev"
     gdpr_export   = "simpictures-gdpr-export-dev"
+    maintenance   = "simpictures-maintenance-dev"
   }
 }
 

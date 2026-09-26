@@ -19,14 +19,14 @@ locals {
   ecr_repos = {
     image_process = "simpictures/image-process-prod"
     gdpr_export   = "simpictures/gdpr-export-prod"
-    db_backup     = "simpictures/db-backup"
+    maintenance   = "simpictures/maintenance"
     discord_bot   = "simpictures/discord-bot-prod"
   }
 
   log_groups = {
     image_process = "/aws/lambda/simpictures-image-process-prod"
     gdpr_export   = "/aws/lambda/simpictures-gdpr-export-prod"
-    db_backup     = "/aws/lambda/simpictures-db-backup"
+    maintenance   = "/aws/lambda/simpictures-maintenance"
     discord_bot   = "/ecs/simpictures-discord-bot-prod"
   }
 

@@ -14,6 +14,10 @@ output "gdpr_export_lambda_arn" {
   value = aws_lambda_function.gdpr_export.arn
 }
 
+output "maintenance_lambda_arn" {
+  value = aws_lambda_function.maintenance.arn
+}
+
 output "deploy_role_arn" {
   value = aws_iam_role.deploy.arn
 }

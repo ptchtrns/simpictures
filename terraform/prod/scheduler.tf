@@ -1,5 +1,5 @@
-# db-backup fires twice a day through EventBridge Scheduler (not an
-# EventBridge rule). The role and policy are the console's auto-generated ones.
+# Both schedules invoke the maintenance Lambda through EventBridge Scheduler
+# (not an EventBridge rule), each with the job it should run.
 
 data "aws_iam_policy_document" "scheduler_assume" {
   statement {
@@ -18,33 +18,29 @@ data "aws_iam_policy_document" "scheduler_assume" {
   }
 }
 
-resource "aws_iam_role" "scheduler_db_backup" {
-  name               = "Amazon_EventBridge_Scheduler_LAMBDA_e6aa1db85e"
-  path               = "/service-role/"
-  assume_role_policy = data.aws_iam_policy_document.scheduler_assume.json
-}
-
-data "aws_iam_policy_document" "scheduler_db_backup" {
+data "aws_iam_policy_document" "scheduler_maintenance" {
   statement {
     actions = ["lambda:InvokeFunction"]
     resources = [
-      "${aws_lambda_function.db_backup.arn}:*",
-      aws_lambda_function.db_backup.arn,
+      "${aws_lambda_function.maintenance.arn}:*",
+      aws_lambda_function.maintenance.arn,
     ]
   }
 }
 
-resource "aws_iam_policy" "scheduler_db_backup" {
-  name   = "Amazon-EventBridge-Scheduler-Execution-Policy-a87b1d7b-4370-45c7-875c-f389e37b9a33"
-  path   = "/service-role/"
-  policy = data.aws_iam_policy_document.scheduler_db_backup.json
+resource "aws_iam_role" "scheduler_maintenance" {
+  name               = "simpictures-scheduler-maintenance"
+  path               = "/service-role/"
+  assume_role_policy = data.aws_iam_policy_document.scheduler_assume.json
 }
 
-resource "aws_iam_role_policy_attachment" "scheduler_db_backup" {
-  role       = aws_iam_role.scheduler_db_backup.name
-  policy_arn = aws_iam_policy.scheduler_db_backup.arn
+resource "aws_iam_role_policy" "scheduler_maintenance" {
+  name   = "invoke-maintenance"
+  role   = aws_iam_role.scheduler_maintenance.name
+  policy = data.aws_iam_policy_document.scheduler_maintenance.json
 }
 
+# Imported as the db-backup schedule; the name is kept so it updates in place.
 resource "aws_scheduler_schedule" "db_backup" {
   name        = "SimpicturesDbBackup"
   group_name  = "default"
@@ -59,11 +55,38 @@ resource "aws_scheduler_schedule" "db_backup" {
   }
 
   target {
-    arn      = aws_lambda_function.db_backup.arn
-    role_arn = aws_iam_role.scheduler_db_backup.arn
+    arn      = aws_lambda_function.maintenance.arn
+    role_arn = aws_iam_role.scheduler_maintenance.arn
+    input    = jsonencode({ job = "backup" })
 
     retry_policy {
       maximum_event_age_in_seconds = 86400
+      maximum_retry_attempts       = 0
+    }
+  }
+}
+
+# Every hourly task catches up on the next run, so a missed hour is not
+# retried.
+resource "aws_scheduler_schedule" "maintenance" {
+  name       = "SimpicturesMaintenance"
+  group_name = "default"
+  state      = "ENABLED"
+
+  schedule_expression          = "cron(0 * * * ? *)"
+  schedule_expression_timezone = "UTC"
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = aws_lambda_function.maintenance.arn
+    role_arn = aws_iam_role.scheduler_maintenance.arn
+    input    = jsonencode({ job = "hourly" })
+
+    retry_policy {
+      maximum_event_age_in_seconds = 3600
       maximum_retry_attempts       = 0
     }
   }
