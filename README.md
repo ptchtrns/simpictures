@@ -69,7 +69,7 @@ pnpm turbo dev --filter='!@simpictures/discord-bot'
 - **Scheduled jobs**, run them by hand, e.g.
   `pnpm --filter @simpictures/maintenance invoke -- --job hourly`.
 - **Screening queue**: with `APP_ENV=development`, screeners can also pull
-  their own submissions, so one account can upload and screen.
+  their own submissions.
 
 ### Useful commands
 
@@ -80,5 +80,5 @@ pnpm db:generate       # new migration after a schema change
 pnpm format            # Prettier
 ```
 
-How the local AWS setup works, and why Lambdas run as host dev servers, is
-described in [terraform/README.md](terraform/README.md#local).
+What MiniStack contains, and why Lambdas run as host dev servers, is commented
+in [terraform/local/main.tf](terraform/local/main.tf).

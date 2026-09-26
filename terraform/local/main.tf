@@ -97,6 +97,12 @@ resource "aws_iam_role" "lambda" {
   assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
 }
 
+# Registered in proxy mode (MINISTACK_LAMBDA_PROXY_URL): MiniStack forwards
+# every invocation as an HTTP POST to the function's scripts/serve.ts on the
+# host, which runs the handler from source under tsx watch. Chosen over the
+# real images because those are arm64 (qemu on x86_64), need a build per
+# change and a Docker socket mounted into MiniStack.
+#
 # MiniStack needs a deployment package even in proxy mode. It never runs.
 data "archive_file" "stub" {
   type        = "zip"

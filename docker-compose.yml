@@ -18,7 +18,7 @@ services:
   # Local stand-in for the AWS services the app talks to: S3, SQS, SSM, Lambda
   # and CloudFront. Nothing here reaches real AWS. Resources are created by
   # terraform/local, Lambda invocations are proxied to dev servers on the host
-  # (see terraform/README.md), so no Docker socket is needed.
+  # (see terraform/local/main.tf), so no Docker socket is needed.
   ministack:
     image: ministackorg/ministack:1.5.13
     ports:
