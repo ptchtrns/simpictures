@@ -116,10 +116,6 @@ locals {
       ttl     = 300
       records = ["cluster89.zeptomail.eu"]
     }
-    "testapp.simpictures.com/CNAME" = {
-      ttl     = 300
-      records = ["ae3ef07081f9a397.vercel-dns-016.com."]
-    }
     "www.simpictures.com/CNAME" = {
       ttl     = 60
       records = ["ae3ef07081f9a397.vercel-dns-016.com."]

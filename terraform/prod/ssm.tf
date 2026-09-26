@@ -19,8 +19,8 @@ locals {
     DISCORD_SUPPORTER_ROLE_ID_PRODUCTION     = "1544345886480539689"
     DISCORD_VERIFY_CHANNEL_ID_PRODUCTION     = "1535012843001479344"
 
-    # image-process resolves all three base URLs at startup, so the prod
-    # Lambda fails without this one even though nothing staging runs.
+    # Staging is gone, but image-process and gdpr-export still resolve this at
+    # startup. Remove it only after their code stops reading it.
     WEBSITE_BASE_URL_STAGING = "https://testapp.simpictures.com"
   }
 }

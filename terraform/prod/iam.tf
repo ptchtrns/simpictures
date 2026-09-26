@@ -35,8 +35,7 @@ resource "aws_iam_role" "deploy" {
 }
 
 # Exactly what the deploy-*.yml workflows need: push an image, swap the Lambda
-# code, register a task definition and roll the service. The staging ARNs are
-# listed because the policy already grants them; they are not managed here.
+# code, register a task definition and roll the service.
 data "aws_iam_policy_document" "deploy" {
   statement {
     sid = "Lambda"
@@ -47,8 +46,6 @@ data "aws_iam_policy_document" "deploy" {
     ]
     resources = [
       aws_lambda_function.image_process.arn,
-      "arn:aws:lambda:${local.region}:${local.account_id}:function:simpictures-image-process-staging",
-      "arn:aws:lambda:${local.region}:${local.account_id}:function:simpictures-gdpr-export-staging",
       aws_lambda_function.gdpr_export.arn,
       aws_lambda_function.maintenance.arn,
     ]
@@ -78,11 +75,8 @@ data "aws_iam_policy_document" "deploy" {
       "ecr:CompleteLayerUpload",
     ]
     resources = [
-      "arn:aws:ecr:${local.region}:${local.account_id}:repository/simpictures/discord-bot-staging",
       aws_ecr_repository.this["discord_bot"].arn,
-      "arn:aws:ecr:${local.region}:${local.account_id}:repository/simpictures/image-process-staging",
       aws_ecr_repository.this["image_process"].arn,
-      "arn:aws:ecr:${local.region}:${local.account_id}:repository/simpictures/gdpr-export-staging",
       aws_ecr_repository.this["gdpr_export"].arn,
       aws_ecr_repository.this["maintenance"].arn,
     ]
