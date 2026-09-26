@@ -28,8 +28,8 @@ jobs:
       - name: Trigger database backup
         run: |
           aws lambda invoke \
-            --function-name simpictures-db-backup \
-            --payload '{}' \
+            --function-name simpictures-maintenance \
+            --payload '{"job":"backup"}' \
             --cli-binary-format raw-in-base64-out \
             response.json
           cat response.json
