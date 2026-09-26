@@ -14,7 +14,7 @@ import pictureLikesTemplate from '@/lib/emailTemplates/pictureLikes.html';
 import commentLikeTemplate from '@/lib/emailTemplates/commentLike.html';
 import gdprExportTemplate from '@/lib/emailTemplates/gdprExport.html';
 
-import { getConfig } from '@/lib/config';
+import { getConfig, getIntegration } from '@/lib/config';
 import {
   ConfirmLinkEmailPayload,
   ResetLinkEmailPayload,
@@ -66,9 +66,17 @@ async function sendEmail(
     return;
   }
 
+  const [zeptomailError, zeptomail] = getIntegration('zeptomail');
+  if (zeptomailError) {
+    console.warn(
+      `E-mail "${subject}" to ${recipientEmail} not sent: neither MAILPIT_URL nor ZeptoMail is configured.`,
+    );
+    return;
+  }
+
   const client = new SendMailClient({
-    url: config.ZEPTOMAIL_URL,
-    token: config.ZEPTOMAIL_TOKEN,
+    url: zeptomail.ZEPTOMAIL_URL,
+    token: zeptomail.ZEPTOMAIL_TOKEN,
   });
 
   client

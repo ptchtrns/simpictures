@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { PATREON_TIER_ROLES } from '@simpictures/shared';
-import { getConfig } from '@/lib/config';
+import { getIntegration } from '@/lib/config';
 import { resolvePatreonTierRole } from '@/lib/patreon/tiers';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import {
@@ -27,13 +27,13 @@ export async function syncPatreonRoles(
   patreonUserId: string,
   tierIds: string[],
 ): Promise<void> {
-  const [configError, config] = getConfig();
+  const [configError, patreon] = getIntegration('patreon');
   if (configError) return;
 
   const userId = await selectUserIdByPatreonId(patreonUserId);
   if (!userId) return;
 
-  const desiredRole = resolvePatreonTierRole(tierIds, config);
+  const desiredRole = resolvePatreonTierRole(tierIds, patreon);
   const currentRoles = await selectUserRoles(userId);
   const currentTierRole = PATREON_TIER_ROLES.find((role) =>
     currentRoles.includes(role),

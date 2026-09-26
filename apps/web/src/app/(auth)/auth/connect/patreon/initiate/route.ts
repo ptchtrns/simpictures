@@ -4,12 +4,18 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 import { randomBytes } from 'crypto';
 import { selectUserConnectionExists } from '@/db/queries/userConnections';
-import { getConfig } from '@/lib/config';
+import { getConfig, getIntegration } from '@/lib/config';
 
 export async function GET(req: NextRequest) {
   const [configError, config] = getConfig();
   if (configError)
     return NextResponse.redirect(new URL('/auth/sign-in', req.url));
+
+  const [integrationError, patreon] = getIntegration('patreon');
+  if (integrationError)
+    return NextResponse.redirect(
+      new URL('/auth/connect/patreon/error?reason=config_error', req.url),
+    );
 
   const user = await getSessionUser();
   if (!user || !sessionUserIsActive(user))
@@ -35,7 +41,7 @@ export async function GET(req: NextRequest) {
   });
 
   const params = new URLSearchParams({
-    client_id: config.NEXT_PUBLIC_PATREON_CLIENT_ID,
+    client_id: patreon.NEXT_PUBLIC_PATREON_CLIENT_ID,
     redirect_uri: `${config.NEXT_PUBLIC_BASE_URL}/auth/connect/patreon`,
     response_type: 'code',
     scope: 'identity identity.memberships',

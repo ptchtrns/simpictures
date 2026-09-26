@@ -1,6 +1,15 @@
 import { PATREON_TIER_ROLES, type UserRole } from '@simpictures/shared';
 import type { Config } from '@/lib/config';
 
+type PatreonTierIds = Required<
+  Pick<
+    Config,
+    | 'PATREON_TIER_SPONSOR_ID'
+    | 'PATREON_TIER_SUPER_SUPPORTER_ID'
+    | 'PATREON_TIER_SUPPORTER_ID'
+  >
+>;
+
 /*
  * Resolves a set of Patreon tier ids (as reported by the identity endpoint or
  * a webhook payload) to the single highest local tier role they entitle. A
@@ -9,7 +18,7 @@ import type { Config } from '@/lib/config';
  */
 export function resolvePatreonTierRole(
   tierIds: string[],
-  config: Config,
+  config: PatreonTierIds,
 ): UserRole | null {
   const idToRole = new Map<string, UserRole>([
     [config.PATREON_TIER_SPONSOR_ID, 'patreon_sponsor'],

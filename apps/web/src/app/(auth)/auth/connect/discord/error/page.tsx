@@ -14,6 +14,7 @@ const REASON_MESSAGES: Record<string, string> = {
   missing_state: 'OAuth state missing. Please try connecting again.',
   malformed_state: 'OAuth state was malformed. Please try connecting again.',
   state_mismatch: 'OAuth state mismatch. Please try connecting again.',
+  config_error: 'Discord connections are not configured right now.',
   token_exchange_failed: 'Failed to exchange authorization code with Discord.',
   user_fetch_failed: 'Failed to retrieve Discord user info.',
   unexpected_error: 'An unexpected error occurred while connecting Discord.',

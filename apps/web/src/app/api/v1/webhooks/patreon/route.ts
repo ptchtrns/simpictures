@@ -1,6 +1,6 @@
 import { createHmac } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { getConfig } from '@/lib/config';
+import { getIntegration } from '@/lib/config';
 import { safeCompare } from '@/lib/utils/safeCompare';
 import { syncPatreonRoles } from '@/services/patreon/patreonRoleSync.service';
 
@@ -20,7 +20,7 @@ type PatreonMemberWebhookPayload = {
  * conventions, so this is intentionally the one place MD5 is used.
  */
 export async function POST(req: NextRequest) {
-  const [configError, config] = getConfig();
+  const [configError, patreon] = getIntegration('patreon');
   if (configError) return NextResponse.json({}, { status: 500 });
 
   const signature = req.headers.get('x-patreon-signature');
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   // Must read the raw body before any JSON parsing — the signature covers
   // the exact bytes Patreon sent, not a reserialized version of them.
   const rawBody = await req.text();
-  const expectedSignature = createHmac('md5', config.PATREON_WEBHOOK_SECRET)
+  const expectedSignature = createHmac('md5', patreon.PATREON_WEBHOOK_SECRET)
     .update(rawBody)
     .digest('hex');
 
