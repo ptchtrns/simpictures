@@ -59,6 +59,10 @@ updates:
           - 'next-mdx-remote-client'
         update-types:
           - 'major'
+      drizzle:
+        patterns:
+          - 'drizzle-*'
+          - '@drizzle-team/*'
       npm-minor-patch:
         patterns:
           - '*'
