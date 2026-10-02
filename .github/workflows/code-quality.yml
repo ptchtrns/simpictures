@@ -22,6 +22,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Duplicate versions break shared types, e.g. two @smithy/* copies of S3Client
+      - name: Dedupe
+        run: pnpm dedupe --check
+
       - name: Prettier
         run: pnpm format:check
 
