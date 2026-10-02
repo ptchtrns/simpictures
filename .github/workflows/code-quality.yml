@@ -27,3 +27,27 @@ jobs:
 
       - name: Lint (web)
         run: pnpm --filter web lint
+
+  terraform:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ~1.15
+
+      - name: Format
+        run: terraform fmt -check -recursive terraform
+
+      # No backend and no AWS credentials, validate only checks the config itself
+      - name: Validate (prod)
+        run: |
+          terraform -chdir=terraform/prod init -backend=false -lockfile=readonly
+          terraform -chdir=terraform/prod validate
+
+      - name: Validate (local)
+        run: |
+          terraform -chdir=terraform/local init -backend=false -lockfile=readonly
+          terraform -chdir=terraform/local validate
