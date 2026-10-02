@@ -5,9 +5,8 @@ import { Dispatch, SetStateAction } from 'react';
 import PictureDisplay from './PictureDisplay';
 import ShareLinkComponent from '@/components/common/ShareLinkComponent';
 import { ThemedLink } from '@/components/common/ThemedLink';
-import downloadFile from '@/lib/utils/downloadFile';
-import { faCheck, faDownload } from '@fortawesome/free-solid-svg-icons';
-import { generatePictureUrl, getPictureTitle } from '@simpictures/shared';
+import { faCheck } from '@fortawesome/free-solid-svg-icons';
+import { getPictureTitle } from '@simpictures/shared';
 
 const PictureAttributionModal = ({
   isOpen,

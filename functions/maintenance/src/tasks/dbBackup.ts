@@ -1,34 +1,22 @@
 import { spawn } from 'child_process';
 import { createGzip } from 'zlib';
-import { S3Client } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
-import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
-import type { ScheduledEvent } from 'aws-lambda';
+import { s3 } from '../s3';
+import type { Task } from '../types';
 
-const s3 = new S3Client({});
-const ssm = new SSMClient({});
-
-async function getParam(name: string, withDecryption = false): Promise<string> {
-  const res = await ssm.send(
-    new GetParameterCommand({ Name: name, WithDecryption: withDecryption }),
-  );
-  const value = res.Parameter?.Value;
-  if (!value) throw new Error(`SSM parameter not found: ${name}`);
-  return value;
-}
-
-export const handler = async (_event: ScheduledEvent): Promise<void> => {
-  const [databaseUrl, bucket] = await Promise.all([
-    getParam('/simpictures/DATABASE_URL', true),
-    getParam('/simpictures/DB_BACKUP_BUCKET'),
-  ]);
-
+/*
+ * Streams a gzipped pg_dump to the backup bucket. pg_dump comes from the
+ * postgresql16 package in the image, so this only runs in Lambda or where
+ * the host has pg_dump. Old dumps are expired by the bucket's lifecycle rule.
+ */
+export const backupDatabase: Task = async ({ config }) => {
+  const bucket = config.dbBackupBucket;
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   const key = `db-backup-${timestamp}.sql.gz`;
 
-  console.log(`Starting backup → s3://${bucket}/${key}`);
+  console.log(`Starting backup to s3://${bucket}/${key}`);
 
-  const pgDump = spawn('pg_dump', ['--no-password', databaseUrl], {
+  const pgDump = spawn('pg_dump', ['--no-password', config.databaseUrl], {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 

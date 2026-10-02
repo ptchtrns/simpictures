@@ -2,6 +2,7 @@ import 'server-only';
 
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { getConfig } from '@/lib/config';
+import { lambdaAvailable, localAwsConfig } from '@/lib/awsLocal';
 import { ok, err } from '@/lib/utils/result';
 import type { WatermarkConfig } from '@/schemas/watermark.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
@@ -33,7 +34,7 @@ export async function applyWatermark(
   const [configError, env] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
-  if (env.APP_ENV !== 'production' && env.APP_ENV !== 'staging') {
+  if (!lambdaAvailable(env.APP_ENV)) {
     console.log(
       'A watermark is being applied. To manually invoke image processing function, you can use the following command:',
       `pnpm --filter @simpictures/image-process invoke -- --watermark --image ${picture.image} --x ${x} --y ${y} --scale ${scale} --opacity ${opacity} --variant ${variant}`,
@@ -47,6 +48,7 @@ export async function applyWatermark(
       accessKeyId: env.AWS_ACCESS_KEY_ID,
       secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
     },
+    ...localAwsConfig(),
   });
 
   const command = new InvokeCommand({

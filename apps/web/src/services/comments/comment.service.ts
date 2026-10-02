@@ -108,7 +108,7 @@ export async function createComment(
               picture?.image ?? '',
               'full',
             ),
-            pictureUrl: `https://simpictures.com/picture/${pictureId}`,
+            picturePath: `/picture/${pictureId}`,
             replyContent: comment,
             replyAuthorUsername: user.username,
             replyAuthorPfpUrl: generatePfpUrl(
@@ -142,7 +142,7 @@ export async function createComment(
               picture.image,
               'small',
             ),
-            pictureUrl: `https://simpictures.com/picture/${pictureId}`,
+            picturePath: `/picture/${pictureId}`,
             commentContent: comment,
             commentAuthorUsername: user.username,
             commentAuthorPfpUrl: generatePfpUrl(
@@ -232,7 +232,7 @@ export async function toggleCommentLike(
               picture.image,
               'small',
             ),
-            pictureUrl: `https://simpictures.com/picture/${comment.pictureId}`,
+            picturePath: `/picture/${comment.pictureId}`,
             commentAuthorUsername: comment.username,
             commentAuthorPfpUrl: comment.pfp ?? '',
             commentContent: comment.content,

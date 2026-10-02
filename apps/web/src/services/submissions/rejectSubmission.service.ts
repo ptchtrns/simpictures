@@ -184,7 +184,7 @@ export default async function rejectSubmission(
       email: {
         rejectionReasons: reasonLabels,
         imageUrl: generatePictureUrl(2, pictureObject.image, 'full'),
-        pictureUrl: `https://simpictures.com/picture/preview/${pictureObject.previewUuid}`,
+        picturePath: `/picture/preview/${pictureObject.previewUuid}`,
         discordInviteUrl: config.NEXT_PUBLIC_DISCORD_INVITE_URL,
       },
     },

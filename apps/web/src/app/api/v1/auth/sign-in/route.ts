@@ -5,7 +5,7 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import { authenticateUser } from '@/services/auth/signIn.service';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { signInSchema } from '@/schemas/auth.schema';
-import { get } from '@vercel/edge-config';
+import { isKillSwitchOn } from '@/lib/killSwitches';
 import {
   addEvent,
   hasTooManyAttempts,
@@ -16,10 +16,7 @@ const allowedFields = ['username', 'password'] as const;
 
 export async function POST(request: NextRequest) {
   try {
-    const sign_in_temporarily_disabled = (await get(
-      'sign_in_temporarily_disabled',
-    )) as boolean;
-    if (sign_in_temporarily_disabled) {
+    if (await isKillSwitchOn('sign_in_temporarily_disabled')) {
       return NextResponse.json(
         { message: 'Please try again later.' } satisfies ApiResponse,
         { status: 400 },

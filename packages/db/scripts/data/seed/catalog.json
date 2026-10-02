@@ -1,0 +1,303 @@
+{
+  "developers": [
+    "Microsoft",
+    "Laminar Research",
+    "Lockheed Martin",
+    "Asobo Studio",
+    "Fenix Simulations",
+    "PMDG",
+    "iniBuilds",
+    "ToLiss",
+    "FlightFactor",
+    "X-Crafts",
+    "Aerosoft",
+    "Orbx",
+    "FSLTL",
+    "HiFi Simulation",
+    "REX Simulations"
+  ],
+  "manufacturers": ["Airbus", "Boeing", "Embraer", "ATR"],
+  "flightsims": [
+    {
+      "shortName": "msfs2024",
+      "name": "Microsoft Flight Simulator 2024",
+      "developer": "Microsoft"
+    },
+    {
+      "shortName": "msfs2020",
+      "name": "Microsoft Flight Simulator (2020)",
+      "developer": "Microsoft"
+    },
+    {
+      "shortName": "xp12",
+      "name": "X-Plane 12",
+      "developer": "Laminar Research"
+    },
+    {
+      "shortName": "xp11",
+      "name": "X-Plane 11",
+      "developer": "Laminar Research"
+    },
+    { "shortName": "p3d", "name": "Prepar3D", "developer": "Lockheed Martin" }
+  ],
+  "aircraft": [
+    {
+      "name": "A320neo",
+      "code": "A20N",
+      "developer": "Asobo Studio",
+      "manufacturer": "Airbus",
+      "flightsims": ["msfs2020", "msfs2024"]
+    },
+    {
+      "name": "A319",
+      "code": "A319",
+      "developer": "Fenix Simulations",
+      "manufacturer": "Airbus",
+      "flightsims": ["msfs2020", "msfs2024"]
+    },
+    {
+      "name": "A320",
+      "code": "A320",
+      "developer": "Fenix Simulations",
+      "manufacturer": "Airbus",
+      "flightsims": ["msfs2020", "msfs2024"]
+    },
+    {
+      "name": "A321",
+      "code": "A321",
+      "developer": "Fenix Simulations",
+      "manufacturer": "Airbus",
+      "flightsims": ["msfs2020", "msfs2024"]
+    },
+    {
+      "name": "A350-900",
+      "code": "A359",
+      "developer": "iniBuilds",
+      "manufacturer": "Airbus",
+      "flightsims": ["msfs2024"]
+    },
+    {
+      "name": "ATR 72-600",
+      "code": "AT76",
+      "developer": "Asobo Studio",
+      "manufacturer": "ATR",
+      "flightsims": ["msfs2020", "msfs2024"]
+    },
+    {
+      "name": "737-800",
+      "code": "B738",
+      "developer": "PMDG",
+      "manufacturer": "Boeing",
+      "flightsims": ["msfs2020", "msfs2024", "p3d"]
+    },
+    {
+      "name": "777-200ER",
+      "code": "B772",
+      "developer": "PMDG",
+      "manufacturer": "Boeing",
+      "flightsims": ["msfs2020", "msfs2024", "p3d"]
+    },
+    {
+      "name": "737-800",
+      "code": "B738",
+      "developer": "Laminar Research",
+      "manufacturer": "Boeing",
+      "flightsims": ["xp11", "xp12"]
+    },
+    {
+      "name": "777-200ER",
+      "code": "B772",
+      "developer": "FlightFactor",
+      "manufacturer": "Boeing",
+      "flightsims": ["xp11", "xp12"]
+    },
+    {
+      "name": "A319",
+      "code": "A319",
+      "developer": "ToLiss",
+      "manufacturer": "Airbus",
+      "flightsims": ["xp11", "xp12"]
+    },
+    {
+      "name": "A321",
+      "code": "A321",
+      "developer": "ToLiss",
+      "manufacturer": "Airbus",
+      "flightsims": ["xp11", "xp12"]
+    },
+    {
+      "name": "E190",
+      "code": "E190",
+      "developer": "X-Crafts",
+      "manufacturer": "Embraer",
+      "flightsims": ["xp11", "xp12"]
+    }
+  ],
+  "addons": [
+    {
+      "name": "Helsinki-Vantaa",
+      "developer": "Aerosoft",
+      "flightsims": ["msfs2020", "msfs2024", "xp12"],
+      "airports": ["EFHK"]
+    },
+    {
+      "name": "Nuuk",
+      "developer": "Orbx",
+      "flightsims": ["msfs2020", "msfs2024"],
+      "airports": ["BGGH"]
+    },
+    {
+      "name": "Riga International",
+      "developer": "Aerosoft",
+      "flightsims": ["msfs2020", "msfs2024"],
+      "airports": ["EVRA"]
+    },
+    {
+      "name": "Paris Charles de Gaulle",
+      "developer": "Aerosoft",
+      "flightsims": ["msfs2020", "msfs2024", "xp12"],
+      "airports": ["LFPG"]
+    },
+    {
+      "name": "Budapest Liszt Ferenc",
+      "developer": "iniBuilds",
+      "flightsims": ["msfs2020", "msfs2024"],
+      "airports": ["LHBP"]
+    },
+    {
+      "name": "Baltic Capitals",
+      "developer": "Orbx",
+      "flightsims": ["msfs2020", "msfs2024", "xp11", "xp12"],
+      "airports": ["EYVI", "EVRA"]
+    },
+    {
+      "name": "FSLTL Traffic",
+      "developer": "FSLTL",
+      "flightsims": ["msfs2020", "msfs2024"],
+      "airports": []
+    },
+    {
+      "name": "Active Sky",
+      "developer": "HiFi Simulation",
+      "flightsims": ["msfs2020", "msfs2024", "p3d"],
+      "airports": []
+    },
+    {
+      "name": "Weather Force",
+      "developer": "REX Simulations",
+      "flightsims": ["msfs2020", "p3d"],
+      "airports": []
+    },
+    {
+      "name": "Global Buildings",
+      "developer": "Orbx",
+      "flightsims": ["xp11", "xp12", "p3d"],
+      "airports": []
+    }
+  ],
+  "airlines": [
+    { "icao": "FIN", "iata": "AY", "callsign": "FINNAIR", "name": "Finnair" },
+    { "icao": "KLM", "iata": "KL", "callsign": "KLM", "name": "KLM" },
+    {
+      "icao": "BAW",
+      "iata": "BA",
+      "callsign": "SPEEDBIRD",
+      "name": "British Airways"
+    },
+    { "icao": "RYR", "iata": "FR", "callsign": "RYANAIR", "name": "Ryanair" },
+    { "icao": "WZZ", "iata": "W6", "callsign": "WIZZ AIR", "name": "Wizz Air" },
+    {
+      "icao": "AFR",
+      "iata": "AF",
+      "callsign": "AIRFRANS",
+      "name": "Air France"
+    },
+    {
+      "icao": "GRL",
+      "iata": "GL",
+      "callsign": "GREENLAND",
+      "name": "Air Greenland"
+    },
+    {
+      "icao": "UAL",
+      "iata": "UA",
+      "callsign": "UNITED",
+      "name": "United Airlines"
+    },
+    { "icao": "EZY", "iata": "U2", "callsign": "EASY", "name": "easyJet" },
+    {
+      "icao": "BTI",
+      "iata": "BT",
+      "callsign": "AIRBALTIC",
+      "name": "airBaltic"
+    },
+    {
+      "icao": "DLH",
+      "iata": "LH",
+      "callsign": "LUFTHANSA",
+      "name": "Lufthansa"
+    },
+    {
+      "icao": "ANA",
+      "iata": "NH",
+      "callsign": "ALL NIPPON",
+      "name": "All Nippon Airways"
+    },
+    {
+      "icao": "LOT",
+      "iata": "LO",
+      "callsign": "POLLOT",
+      "name": "LOT Polish Airlines"
+    },
+    {
+      "icao": "JAL",
+      "iata": "JL",
+      "callsign": "JAPANAIR",
+      "name": "Japan Airlines"
+    },
+    { "icao": "EVA", "iata": "BR", "callsign": "EVA", "name": "EVA Air" },
+    {
+      "icao": "DAL",
+      "iata": "DL",
+      "callsign": "DELTA",
+      "name": "Delta Air Lines"
+    },
+    {
+      "icao": "AAL",
+      "iata": "AA",
+      "callsign": "AMERICAN",
+      "name": "American Airlines"
+    },
+    {
+      "icao": "ETH",
+      "iata": "ET",
+      "callsign": "ETHIOPIAN",
+      "name": "Ethiopian Airlines"
+    },
+    { "icao": "GFA", "iata": "GF", "callsign": "GULF AIR", "name": "Gulf Air" },
+    {
+      "icao": "MEA",
+      "iata": "ME",
+      "callsign": "CEDAR JET",
+      "name": "Middle East Airlines"
+    },
+    {
+      "icao": "ASL",
+      "iata": "JU",
+      "callsign": "AIR SERBIA",
+      "name": "Air Serbia"
+    },
+    {
+      "icao": "CMP",
+      "iata": "CM",
+      "callsign": "COPA",
+      "name": "Copa Airlines"
+    },
+    {
+      "icao": "UIA",
+      "iata": "PS",
+      "callsign": "UKRAINE INTERNATIONAL",
+      "name": "Ukraine International Airlines"
+    }
+  ]
+}
