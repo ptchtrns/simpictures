@@ -3,6 +3,7 @@ import 'server-only';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
+import { lambdaAvailable, localAwsConfig } from '@/lib/awsLocal';
 import { selectUserByIdentifier } from '@/db/queries/users';
 import { insertGdprExportRequest } from '@/db/queries/gdprExportRequests';
 import auditLogger from '@/services/auditLogger.service';
@@ -37,7 +38,7 @@ export async function triggerGdprExport(
   const [configError, env] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
-  if (env.APP_ENV !== 'production' && env.APP_ENV !== 'staging') {
+  if (!lambdaAvailable(env.APP_ENV)) {
     console.log(
       'A GDPR export was requested. To manually invoke the export function, you can use the following command:',
       `pnpm --filter @simpictures/gdpr-export invoke -- --request-id ${requestId}`,
@@ -51,6 +52,7 @@ export async function triggerGdprExport(
       accessKeyId: env.AWS_ACCESS_KEY_ID,
       secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
     },
+    ...localAwsConfig(),
   });
 
   await lambda.send(

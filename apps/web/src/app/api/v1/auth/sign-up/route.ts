@@ -17,7 +17,7 @@ import {
   addEvent,
   hasTooManyAttempts,
 } from '@/services/securityEvents.service';
-import { get } from '@vercel/edge-config';
+import { isKillSwitchOn } from '@/lib/killSwitches';
 import { getConfig } from '@/lib/config';
 
 const allowedFields = [
@@ -38,10 +38,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const sign_up_temporarily_disabled = (await get(
-      'sign_up_temporarily_disabled',
-    )) as boolean;
-    if (sign_up_temporarily_disabled) {
+    if (await isKillSwitchOn('sign_up_temporarily_disabled')) {
       return NextResponse.json(
         { message: 'Please try again later.' } satisfies ApiResponse,
         { status: 400 },

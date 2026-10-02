@@ -3,6 +3,7 @@ import type { DiscordSqsMessage } from '@simpictures/shared';
 import 'server-only';
 
 import { getConfig } from '@/lib/config';
+import { localAwsConfig } from '@/lib/awsLocal';
 
 export const sendDiscordMessage = async (
   message: DiscordSqsMessage,
@@ -19,6 +20,7 @@ export const sendDiscordMessage = async (
       accessKeyId: config.AWS_ACCESS_KEY_ID,
       secretAccessKey: config.AWS_SECRET_ACCESS_KEY,
     },
+    ...localAwsConfig(),
   });
 
   await sqs

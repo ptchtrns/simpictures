@@ -59,7 +59,7 @@ export async function decideHighlight(
             info.image,
             'small',
           ),
-          pictureUrl: `https://simpictures.com/picture/${id}`,
+          picturePath: `/picture/${id}`,
         },
       },
     });

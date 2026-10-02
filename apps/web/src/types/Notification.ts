@@ -53,7 +53,7 @@ export type ResetLinkEmailPayload = BaseEmailPayload & {
 // Notification email payloads — no recipient info, that is fetched inside sendNotification
 type PictureEmailPayload = {
   imageUrl: string;
-  pictureUrl: string;
+  picturePath: string;
 };
 
 type PictureAcceptedPayload = PictureEmailPayload & {

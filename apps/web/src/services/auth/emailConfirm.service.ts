@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { ok, err } from '@/lib/utils/result';
-import { getConfig } from '@/lib/config';
+import { getIntegration } from '@/lib/config';
 import {
   selectUserByEmailAndKey,
   updateUserEmailVerified,
@@ -11,13 +11,14 @@ export async function confirmEmail(email: string, emailKey: string) {
   const user = await selectUserByEmailAndKey(email, emailKey);
   if (!user) return err({ reason: 'InvalidData' as const });
 
-  const [configError, config] = getConfig();
-  if (!configError && user.newsletter) {
+  // Without Brevo (development) the newsletter contact is not created.
+  const [brevoError, brevo] = getIntegration('brevo');
+  if (!brevoError && user.newsletter) {
     await fetch('https://api.brevo.com/v3/contacts', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'api-key': config.SECRET_BREVO_API_KEY,
+        'api-key': brevo.SECRET_BREVO_API_KEY,
       },
       body: JSON.stringify({ email, listIds: [2] }),
     });

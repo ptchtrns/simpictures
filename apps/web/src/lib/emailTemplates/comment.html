@@ -17,10 +17,10 @@
               <td style="padding: 24px; word-wrap: break-word; overflow-wrap: break-word;">
                 <h1 style="font-weight: 800; margin-top: 0;">Hey <%=recipientUsername%>,</h1>
                 <p>
-                  <a href="https://simpictures.com/member/<%=commentAuthorUsername%>" style="color: #0b99d6; font-weight: 700; text-decoration: none;"><%=commentAuthorUsername%></a>
-                  left a comment on your <a href="<%=pictureUrl%>" style="color: #0b99d6; font-weight: 700; text-decoration: none;">picture</a>:
+                  <a href="<%=baseUrl%>/member/<%=commentAuthorUsername%>" style="color: #0b99d6; font-weight: 700; text-decoration: none;"><%=commentAuthorUsername%></a>
+                  left a comment on your <a href="<%=baseUrl%><%=picturePath%>" style="color: #0b99d6; font-weight: 700; text-decoration: none;">picture</a>:
                 </p>
-                <a href="<%=pictureUrl%>">
+                <a href="<%=baseUrl%><%=picturePath%>">
                   <img src="<%=imageUrl%>" alt="Your picture" style="border-radius: 8px; width: 100%; display: block;" />
                 </a>
                 <!-- Comment card -->
@@ -33,7 +33,7 @@
                             <img src="<%=commentAuthorPfpUrl%>" width="40" height="40" alt="<%=commentAuthorUsername%>'s profile picture" style="border-radius: 50%; display: block;" />
                           </td>
                           <td style="vertical-align: top;">
-                            <p style="margin: 0 0 6px 0;"><a href="https://simpictures.com/member/<%=commentAuthorUsername%>" style="color: #222222; font-weight: 700; text-decoration: none;"><%=commentAuthorUsername%></a></p>
+                            <p style="margin: 0 0 6px 0;"><a href="<%=baseUrl%>/member/<%=commentAuthorUsername%>" style="color: #222222; font-weight: 700; text-decoration: none;"><%=commentAuthorUsername%></a></p>
                             <p style="margin: 0; color: #444444;"><%=commentContent%></p>
                           </td>
                         </tr>
@@ -44,7 +44,7 @@
                 <p>
                   If you prefer not to receive these notifications,
                   you can update your preferences in your
-                  <a href="https://simpictures.com/settings/notifications" style="color: #0b99d6; font-weight: 700; text-decoration: none;">notifications settings</a>.
+                  <a href="<%=baseUrl%>/settings/notifications" style="color: #0b99d6; font-weight: 700; text-decoration: none;">notifications settings</a>.
                 </p>
                 <p>Best regards,<br />SimPictures</p>
               </td>

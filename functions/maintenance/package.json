@@ -1,0 +1,27 @@
+{
+  "name": "@simpictures/maintenance",
+  "description": "AWS Lambda function for scheduled backups and clean-up",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/index.js --external:pg-native",
+    "invoke": "tsx --env-file .env scripts/invoke.ts",
+    "dev": "tsx watch --env-file-if-exists=.env scripts/serve.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1136.0",
+    "@aws-sdk/client-ssm": "^3.1136.0",
+    "@aws-sdk/lib-storage": "^3.1136.0",
+    "@simpictures/db": "workspace:*",
+    "@simpictures/shared": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.5-ab785fc",
+    "pg": "^8.23.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.163",
+    "@types/node": "^24.13.3",
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

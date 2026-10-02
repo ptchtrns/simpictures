@@ -8,6 +8,7 @@ import {
 import 'server-only';
 import { Readable } from 'stream';
 import { getConfig } from '@/lib/config';
+import { localS3Config } from '@/lib/awsLocal';
 
 export function getS3Client(): S3Client {
   const [configError, config] = getConfig();
@@ -20,6 +21,7 @@ export function getS3Client(): S3Client {
       accessKeyId: config.AWS_ACCESS_KEY_ID,
       secretAccessKey: config.AWS_SECRET_ACCESS_KEY,
     },
+    ...localS3Config(),
   });
 }
 

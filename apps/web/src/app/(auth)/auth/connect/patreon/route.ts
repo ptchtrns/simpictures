@@ -8,7 +8,7 @@ import {
   selectUserConnectionExists,
 } from '@/db/queries/userConnections';
 import { syncPatreonRoles } from '@/services/patreon/patreonRoleSync.service';
-import { getConfig } from '@/lib/config';
+import { getConfig, getIntegration } from '@/lib/config';
 
 const paramsSchema = z.object({
   code: z.string().min(1).max(512),
@@ -66,15 +66,17 @@ export async function GET(req: NextRequest) {
     return errorRedirect(req, 'state_mismatch');
 
   const [configError, config] = getConfig();
-  if (configError) return errorRedirect(req, 'config_error');
+  const [integrationError, patreon] = getIntegration('patreon');
+  if (configError || integrationError)
+    return errorRedirect(req, 'config_error');
 
   try {
     const tokenRes = await fetch('https://www.patreon.com/api/oauth2/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
-        client_id: config.NEXT_PUBLIC_PATREON_CLIENT_ID,
-        client_secret: config.PATREON_CLIENT_SECRET,
+        client_id: patreon.NEXT_PUBLIC_PATREON_CLIENT_ID,
+        client_secret: patreon.PATREON_CLIENT_SECRET,
         grant_type: 'authorization_code',
         code: parsed.data.code,
         redirect_uri: `${config.NEXT_PUBLIC_BASE_URL}/auth/connect/patreon`,

@@ -18,6 +18,13 @@ const MAX_REKOGNITION_BYTES = 5 * 1024 * 1024;
 export async function analyzeImageForModeration(
   imageBuffer: Buffer,
 ): Promise<boolean> {
+  /*
+   * No local emulator implements Rekognition, so local development skips
+   * moderation entirely rather than failing the upload. Never set this outside
+   * a developer machine — it disables the content check.
+   */
+  if (process.env.REKOGNITION_STUB === 'true') return false;
+
   const bytes =
     imageBuffer.length > MAX_REKOGNITION_BYTES
       ? await sharp(imageBuffer)

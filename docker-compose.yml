@@ -15,5 +15,46 @@ services:
       timeout: 5s
       retries: 5
 
+  # Local stand-in for the AWS services the app talks to: S3, SQS, SSM, Lambda
+  # and CloudFront. Nothing here reaches real AWS. Resources are created by
+  # terraform/local, Lambda invocations are proxied to dev servers on the host
+  # (see terraform/local/main.tf), so no Docker socket is needed.
+  ministack:
+    image: ministackorg/ministack:1.5.13
+    ports:
+      - '4566:4566'
+    environment:
+      MINISTACK_REGION: eu-north-1
+      MINISTACK_ACCOUNT_ID: '000000000000'
+      PERSIST_STATE: '1'
+    volumes:
+      - ministack_data:/root/.ministack
+    # Lets the container reach the host's Lambda dev servers on engines other
+    # than Docker Desktop, where host.docker.internal is not predefined.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'curl -sf http://localhost:4566/_ministack/health || exit 1',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Catches outgoing e-mail in development. Inbox at http://localhost:8025,
+  # the app sends through its HTTP API when MAILPIT_URL is set.
+  mailpit:
+    image: axllent/mailpit:v1.31.2
+    ports:
+      - '8025:8025'
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_data:
+  ministack_data:

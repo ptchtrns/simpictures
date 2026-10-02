@@ -199,7 +199,7 @@ export default async function acceptSubmission(
       },
       email: {
         imageUrl: generatePictureUrl(2, pictureObject.image, 'small'),
-        pictureUrl: `https://simpictures.com/picture/${picture}`,
+        picturePath: `/picture/${picture}`,
         discordInviteUrl: config.NEXT_PUBLIC_DISCORD_INVITE_URL,
       },
     },

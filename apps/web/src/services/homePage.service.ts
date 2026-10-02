@@ -5,7 +5,7 @@ import { where2flyExampleConditions } from '@/lib/constants/where2flyExampleCond
 import { cacheLife } from 'next/cache';
 import { fetchPictures } from './pictures/getPictures.service';
 import { getBlogPosts } from './blog/blog.service';
-import { getConfig } from '@/lib/config';
+import { getConfig, getIntegration } from '@/lib/config';
 
 export const fetchIvaoEvents = async () => {
   'use cache';
@@ -14,8 +14,10 @@ export const fetchIvaoEvents = async () => {
   const [configError, config] = getConfig();
   if (configError) throw new Error('Missing config');
 
-  // Return example data if the EXAMPLE_EVENTS env var is set to TRUE (useful for development/testing)
-  if (config.EXAMPLE_EVENTS === 'TRUE') {
+  // Return example data if the EXAMPLE_EVENTS env var is set to TRUE (useful
+  // for development/testing) or IVAO is not configured.
+  const [ivaoError, ivao] = getIntegration('ivao');
+  if (config.EXAMPLE_EVENTS === 'TRUE' || ivaoError) {
     return ivaoExampleEvents;
   }
 
@@ -27,8 +29,8 @@ export const fetchIvaoEvents = async () => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       grant_type: 'client_credentials',
-      client_id: config.IVAO_CLIENT_ID,
-      client_secret: config.IVAO_CLIENT_SECRET,
+      client_id: ivao.IVAO_CLIENT_ID,
+      client_secret: ivao.IVAO_CLIENT_SECRET,
       scope: '',
     }),
   })
