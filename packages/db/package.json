@@ -18,7 +18,7 @@
     "carriers:upsert": "npx tsx scripts/04-carriers-upsert.ts"
   },
   "peerDependencies": {
-    "drizzle-orm": "1.0.0-rc.5-ab785fc",
+    "drizzle-orm": "1.0.0-rc.5-5935859",
     "pg": "^8.21.0"
   },
   "devDependencies": {
@@ -28,7 +28,7 @@
     "csv-stringify": "^6.9.0",
     "dotenv": "^18.0.4",
     "drizzle-kit": "1.0.0-rc.5-ab785fc",
-    "drizzle-orm": "1.0.0-rc.5-ab785fc",
+    "drizzle-orm": "1.0.0-rc.5-5935859",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }
