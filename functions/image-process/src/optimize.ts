@@ -67,12 +67,12 @@ async function transcodeImage(
       cropped
         .clone()
         .resize(sizes.full.width, sizes.full.height, resizeOptions)
-        .jpeg({ quality: 100, chromaSubsampling: '4:4:4' })
+        .jpeg({ quality: 95, chromaSubsampling: '4:4:4' })
         .toBuffer(),
       cropped
         .clone()
         .resize(sizes.low.width, sizes.low.height, resizeOptions)
-        .webp({ quality: 100 })
+        .webp({ quality: 85, effort: 6 })
         .toBuffer(),
       cropped
         .clone()
