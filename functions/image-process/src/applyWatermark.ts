@@ -84,7 +84,7 @@ export async function applyWatermark(
 
   return sharp(imageBuffer)
     .composite([{ input: watermarkPng, left, top }])
-    .jpeg({ quality: 100, chromaSubsampling: '4:4:4' })
+    .jpeg({ quality: 95, chromaSubsampling: '4:4:4' })
     .toBuffer();
 }
 
