@@ -1,4 +1,4 @@
-import NoahBio from '@/markdown/docs/noahBio.mdx';
+import NoahBio from '@/markdown/docs/team/noahBio.mdx';
 
 const Noah = () => {
   return <NoahBio />;
