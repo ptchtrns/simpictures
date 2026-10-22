@@ -64,7 +64,7 @@
     "reading-time-estimator": "^2.15.0",
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
-    "sanitize-html": "^2.17.7",
+    "sanitize-html": "^2.18.1",
     "server-only": "^0.0.1",
     "sharp": "^0.35.5",
     "tabbable": "^6.5.0",
