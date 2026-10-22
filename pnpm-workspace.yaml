@@ -8,21 +8,11 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   esbuild: true
+# Browser data packages publish daily and would otherwise always fail minimumReleaseAge.
+# Add versioned entries (pkg@x.y.z) only for urgent security fixes, remove them once older than a day.
 minimumReleaseAgeExclude:
-  - caniuse-lite
-  - update-browserslist-db
-  - electron-to-chromium
   - baseline-browser-mapping
-  - '@next/env@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6'
-  - '@next/eslint-plugin-next@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6'
-  - '@next/mdx@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6'
-  - '@next/swc-darwin-arm64@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6'
-  - '@next/swc-darwin-x64@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6'
-  - '@next/swc-linux-arm64-gnu@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6'
-  - '@next/swc-linux-arm64-musl@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6'
-  - '@next/swc-linux-x64-gnu@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6'
-  - '@next/swc-linux-x64-musl@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6'
-  - '@next/swc-win32-arm64-msvc@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6'
-  - '@next/swc-win32-x64-msvc@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6'
-  - eslint-config-next@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6
-  - next@16.2.11 || 16.3.0 || 16.3.3 || 16.3.6
+  - caniuse-lite
+  - electron-to-chromium
+  - node-releases
+  - update-browserslist-db
