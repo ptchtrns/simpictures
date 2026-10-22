@@ -1,24 +1,1336 @@
 {
-  "id": "00000000-0000-0000-0000-000000000000",
-  "prevIds": [""],
-  "version": "8",
+  "type": "base",
+  "version": "9",
   "dialect": "postgres",
+  "id": "33aaf1d2-39f3-4986-82a8-56d42d7a1786",
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "notifications"],
+      "writes": [
+        "s|tbl|public.notifications",
+        "n|tbl|public.notifications",
+        "e|tbl|public.notifications",
+        "n|rel|public.notifications",
+        "n|type|public.notifications",
+        "n|rel|public.notifications_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "blocklist"],
+      "writes": [
+        "s|tbl|public.blocklist",
+        "n|tbl|public.blocklist",
+        "e|tbl|public.blocklist",
+        "n|rel|public.blocklist",
+        "n|type|public.blocklist",
+        "n|rel|public.blocklist_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "aircraft_flightsims_relations"],
+      "writes": [
+        "s|tbl|public.aircraft_flightsims_relations",
+        "n|tbl|public.aircraft_flightsims_relations",
+        "e|tbl|public.aircraft_flightsims_relations",
+        "n|rel|public.aircraft_flightsims_relations",
+        "n|type|public.aircraft_flightsims_relations",
+        "n|rel|public.aircraft_flightsims_relations_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "addons_flightsims_relations"],
+      "writes": [
+        "s|tbl|public.addons_flightsims_relations",
+        "n|tbl|public.addons_flightsims_relations",
+        "e|tbl|public.addons_flightsims_relations",
+        "n|rel|public.addons_flightsims_relations",
+        "n|type|public.addons_flightsims_relations",
+        "n|rel|public.addons_flightsims_relations_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "airlines"],
+      "writes": [
+        "s|tbl|public.airlines",
+        "n|tbl|public.airlines",
+        "e|tbl|public.airlines",
+        "n|rel|public.airlines",
+        "n|type|public.airlines",
+        "n|rel|public.airlines_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "addons"],
+      "writes": [
+        "s|tbl|public.addons",
+        "n|tbl|public.addons",
+        "e|tbl|public.addons",
+        "n|rel|public.addons",
+        "n|type|public.addons",
+        "n|rel|public.addons_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "addons_pictures_relations"],
+      "writes": [
+        "s|tbl|public.addons_pictures_relations",
+        "n|tbl|public.addons_pictures_relations",
+        "e|tbl|public.addons_pictures_relations",
+        "n|rel|public.addons_pictures_relations",
+        "n|type|public.addons_pictures_relations",
+        "n|rel|public.addons_pictures_relations_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "picture_likes"],
+      "writes": [
+        "s|tbl|public.picture_likes",
+        "n|tbl|public.picture_likes",
+        "e|tbl|public.picture_likes",
+        "n|rel|public.picture_likes",
+        "n|type|public.picture_likes",
+        "n|rel|public.picture_likes_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "sessions"],
+      "writes": [
+        "s|tbl|public.sessions",
+        "n|tbl|public.sessions",
+        "e|tbl|public.sessions",
+        "n|rel|public.sessions",
+        "n|type|public.sessions",
+        "n|rel|public.sessions_pkey",
+        "n|rel|public.sessions_public_uuid_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "developers"],
+      "writes": [
+        "s|tbl|public.developers",
+        "n|tbl|public.developers",
+        "e|tbl|public.developers",
+        "n|rel|public.developers",
+        "n|type|public.developers",
+        "n|rel|public.developers_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "users"],
+      "writes": [
+        "s|tbl|public.users",
+        "n|tbl|public.users",
+        "e|tbl|public.users",
+        "n|rel|public.users",
+        "n|type|public.users",
+        "n|rel|public.users_pkey",
+        "n|rel|public.users_username_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "pictures"],
+      "writes": [
+        "s|tbl|public.pictures",
+        "n|tbl|public.pictures",
+        "e|tbl|public.pictures",
+        "n|rel|public.pictures",
+        "n|type|public.pictures",
+        "n|rel|public.pictures_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "flightsims"],
+      "writes": [
+        "s|tbl|public.flightsims",
+        "n|tbl|public.flightsims",
+        "e|tbl|public.flightsims",
+        "n|rel|public.flightsims",
+        "n|type|public.flightsims",
+        "n|rel|public.flightsims_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "comments"],
+      "writes": [
+        "s|tbl|public.comments",
+        "n|tbl|public.comments",
+        "e|tbl|public.comments",
+        "n|rel|public.comments",
+        "n|type|public.comments",
+        "n|rel|public.comments_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "comment_likes"],
+      "writes": [
+        "s|tbl|public.comment_likes",
+        "n|tbl|public.comment_likes",
+        "e|tbl|public.comment_likes",
+        "n|rel|public.comment_likes",
+        "n|type|public.comment_likes",
+        "n|rel|public.comment_likes_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "aircraft_manufacturers"],
+      "writes": [
+        "s|tbl|public.aircraft_manufacturers",
+        "n|tbl|public.aircraft_manufacturers",
+        "e|tbl|public.aircraft_manufacturers",
+        "n|rel|public.aircraft_manufacturers",
+        "n|type|public.aircraft_manufacturers",
+        "n|rel|public.aircraft_manufacturers_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "aircraft"],
+      "writes": [
+        "s|tbl|public.aircraft",
+        "n|tbl|public.aircraft",
+        "e|tbl|public.aircraft",
+        "n|rel|public.aircraft",
+        "n|type|public.aircraft",
+        "n|rel|public.aircraft_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "addons_airports_relations"],
+      "writes": [
+        "s|tbl|public.addons_airports_relations",
+        "n|tbl|public.addons_airports_relations",
+        "e|tbl|public.addons_airports_relations",
+        "n|rel|public.addons_airports_relations",
+        "n|type|public.addons_airports_relations",
+        "n|rel|public.addons_airports_relations_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "blog_post_categories_relations"],
+      "writes": [
+        "s|tbl|public.blog_post_categories_relations",
+        "n|tbl|public.blog_post_categories_relations",
+        "e|tbl|public.blog_post_categories_relations",
+        "n|rel|public.blog_post_categories_relations",
+        "n|type|public.blog_post_categories_relations",
+        "n|rel|public.blog_post_categories_relations_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "airports"],
+      "writes": [
+        "s|tbl|public.airports",
+        "n|tbl|public.airports",
+        "e|tbl|public.airports",
+        "n|rel|public.airports",
+        "n|type|public.airports",
+        "n|rel|public.airports_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "temp_airports"],
+      "writes": [
+        "s|tbl|public.temp_airports",
+        "n|tbl|public.temp_airports",
+        "e|tbl|public.temp_airports",
+        "n|rel|public.temp_airports",
+        "n|type|public.temp_airports",
+        "n|rel|public.temp_airports_pkey",
+        "n|rel|public.temp_airports_id_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "highlight_week_assignments"],
+      "writes": [
+        "s|tbl|public.highlight_week_assignments",
+        "n|tbl|public.highlight_week_assignments",
+        "e|tbl|public.highlight_week_assignments",
+        "n|rel|public.highlight_week_assignments",
+        "n|type|public.highlight_week_assignments",
+        "n|rel|public.highlight_week_assignments_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "login_attempts"],
+      "writes": [
+        "s|tbl|public.login_attempts",
+        "n|tbl|public.login_attempts",
+        "e|tbl|public.login_attempts",
+        "n|rel|public.login_attempts",
+        "n|type|public.login_attempts",
+        "n|rel|public.login_attempts_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "blog_posts"],
+      "writes": [
+        "s|tbl|public.blog_posts",
+        "n|tbl|public.blog_posts",
+        "e|tbl|public.blog_posts",
+        "n|rel|public.blog_posts",
+        "n|type|public.blog_posts",
+        "n|rel|public.blog_posts_pkey",
+        "n|rel|public.blog_posts_uuid_key",
+        "n|rel|public.blog_posts_slug_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "highlighted_pictures"],
+      "writes": [
+        "s|tbl|public.highlighted_pictures",
+        "n|tbl|public.highlighted_pictures",
+        "e|tbl|public.highlighted_pictures",
+        "n|rel|public.highlighted_pictures",
+        "n|type|public.highlighted_pictures",
+        "n|rel|public.highlighted_pictures_pkey",
+        "n|rel|public.highlighted_pictures_picture_id_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "blog_post_categories"],
+      "writes": [
+        "s|tbl|public.blog_post_categories",
+        "n|tbl|public.blog_post_categories",
+        "e|tbl|public.blog_post_categories",
+        "n|rel|public.blog_post_categories",
+        "n|type|public.blog_post_categories",
+        "n|rel|public.blog_post_categories_pkey",
+        "n|rel|public.blog_post_categories_name_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "upload_log"],
+      "writes": [
+        "s|tbl|public.upload_log",
+        "n|tbl|public.upload_log",
+        "e|tbl|public.upload_log",
+        "n|rel|public.upload_log",
+        "n|type|public.upload_log",
+        "n|rel|public.upload_log_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "security_events"],
+      "writes": [
+        "s|tbl|public.security_events",
+        "n|tbl|public.security_events",
+        "e|tbl|public.security_events",
+        "n|rel|public.security_events",
+        "n|type|public.security_events",
+        "n|rel|public.security_events_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "user_connections"],
+      "writes": [
+        "s|tbl|public.user_connections",
+        "n|tbl|public.user_connections",
+        "e|tbl|public.user_connections",
+        "n|rel|public.user_connections",
+        "n|type|public.user_connections",
+        "n|rel|public.user_connections_pkey",
+        "n|rel|public.uq_user_provider",
+        "n|rel|public.uq_provider_user"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "notifications"],
+      "writes": [
+        "s|fk|public.notifications.notifications_user_id_fkey",
+        "n|fk|public.notifications.notifications_user_id_fkey",
+        "e|fk|public.notifications.notifications_user_id_fkey",
+        "n|con|public.notifications.notifications_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.notifications.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "aircraft_flightsims_relations"],
+      "writes": [
+        "s|fk|public.aircraft_flightsims_relations.aircraft_flightsims_relations_aircraft_id_fkey",
+        "n|fk|public.aircraft_flightsims_relations.aircraft_flightsims_relations_aircraft_id_fkey",
+        "e|fk|public.aircraft_flightsims_relations.aircraft_flightsims_relations_aircraft_id_fkey",
+        "n|con|public.aircraft_flightsims_relations.aircraft_flightsims_relations_aircraft_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.aircraft_flightsims_relations",
+        "n|sch|public",
+        "n|tbl|public.aircraft",
+        "n|sch|public",
+        "n|col|public.aircraft_flightsims_relations.aircraft_id",
+        "n|col|public.aircraft.id",
+        "e|uniqueness|public.aircraft.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "aircraft_flightsims_relations"],
+      "writes": [
+        "s|fk|public.aircraft_flightsims_relations.aircraft_flightsims_relations_flightsim_id_fkey",
+        "n|fk|public.aircraft_flightsims_relations.aircraft_flightsims_relations_flightsim_id_fkey",
+        "e|fk|public.aircraft_flightsims_relations.aircraft_flightsims_relations_flightsim_id_fkey",
+        "n|con|public.aircraft_flightsims_relations.aircraft_flightsims_relations_flightsim_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.aircraft_flightsims_relations",
+        "n|sch|public",
+        "n|tbl|public.flightsims",
+        "n|sch|public",
+        "n|col|public.aircraft_flightsims_relations.flightsim_id",
+        "n|col|public.flightsims.id",
+        "e|uniqueness|public.flightsims.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addons_flightsims_relations"],
+      "writes": [
+        "s|fk|public.addons_flightsims_relations.addons_flightsims_relations_addon_id_fkey",
+        "n|fk|public.addons_flightsims_relations.addons_flightsims_relations_addon_id_fkey",
+        "e|fk|public.addons_flightsims_relations.addons_flightsims_relations_addon_id_fkey",
+        "n|con|public.addons_flightsims_relations.addons_flightsims_relations_addon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addons_flightsims_relations",
+        "n|sch|public",
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.addons_flightsims_relations.addon_id",
+        "n|col|public.addons.id",
+        "e|uniqueness|public.addons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addons_flightsims_relations"],
+      "writes": [
+        "s|fk|public.addons_flightsims_relations.addons_flightsims_relations_flightsim_id_fkey",
+        "n|fk|public.addons_flightsims_relations.addons_flightsims_relations_flightsim_id_fkey",
+        "e|fk|public.addons_flightsims_relations.addons_flightsims_relations_flightsim_id_fkey",
+        "n|con|public.addons_flightsims_relations.addons_flightsims_relations_flightsim_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addons_flightsims_relations",
+        "n|sch|public",
+        "n|tbl|public.flightsims",
+        "n|sch|public",
+        "n|col|public.addons_flightsims_relations.flightsim_id",
+        "n|col|public.flightsims.id",
+        "e|uniqueness|public.flightsims.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addons"],
+      "writes": [
+        "s|fk|public.addons.addons_developer_id_fkey",
+        "n|fk|public.addons.addons_developer_id_fkey",
+        "e|fk|public.addons.addons_developer_id_fkey",
+        "n|con|public.addons.addons_developer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|tbl|public.developers",
+        "n|sch|public",
+        "n|col|public.addons.developer_id",
+        "n|col|public.developers.id",
+        "e|uniqueness|public.developers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addons_pictures_relations"],
+      "writes": [
+        "s|fk|public.addons_pictures_relations.addons_pictures_relations_addon_id_fkey",
+        "n|fk|public.addons_pictures_relations.addons_pictures_relations_addon_id_fkey",
+        "e|fk|public.addons_pictures_relations.addons_pictures_relations_addon_id_fkey",
+        "n|con|public.addons_pictures_relations.addons_pictures_relations_addon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addons_pictures_relations",
+        "n|sch|public",
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.addons_pictures_relations.addon_id",
+        "n|col|public.addons.id",
+        "e|uniqueness|public.addons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addons_pictures_relations"],
+      "writes": [
+        "s|fk|public.addons_pictures_relations.addons_pictures_relations_picture_id_fkey",
+        "n|fk|public.addons_pictures_relations.addons_pictures_relations_picture_id_fkey",
+        "e|fk|public.addons_pictures_relations.addons_pictures_relations_picture_id_fkey",
+        "n|con|public.addons_pictures_relations.addons_pictures_relations_picture_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addons_pictures_relations",
+        "n|sch|public",
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|col|public.addons_pictures_relations.picture_id",
+        "n|col|public.pictures.id",
+        "e|uniqueness|public.pictures.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "picture_likes"],
+      "writes": [
+        "s|fk|public.picture_likes.picture_likes_picture_id_fkey",
+        "n|fk|public.picture_likes.picture_likes_picture_id_fkey",
+        "e|fk|public.picture_likes.picture_likes_picture_id_fkey",
+        "n|con|public.picture_likes.picture_likes_picture_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.picture_likes",
+        "n|sch|public",
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|col|public.picture_likes.picture_id",
+        "n|col|public.pictures.id",
+        "e|uniqueness|public.pictures.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "picture_likes"],
+      "writes": [
+        "s|fk|public.picture_likes.picture_likes_user_id_fkey",
+        "n|fk|public.picture_likes.picture_likes_user_id_fkey",
+        "e|fk|public.picture_likes.picture_likes_user_id_fkey",
+        "n|con|public.picture_likes.picture_likes_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.picture_likes",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.picture_likes.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "sessions"],
+      "writes": [
+        "s|fk|public.sessions.sessions_user_id_fkey",
+        "n|fk|public.sessions.sessions_user_id_fkey",
+        "e|fk|public.sessions.sessions_user_id_fkey",
+        "n|con|public.sessions.sessions_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sessions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.sessions.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "users"],
+      "writes": [
+        "s|fk|public.users.users_home_airport_id_fkey",
+        "n|fk|public.users.users_home_airport_id_fkey",
+        "e|fk|public.users.users_home_airport_id_fkey",
+        "n|con|public.users.users_home_airport_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|tbl|public.airports",
+        "n|sch|public",
+        "n|col|public.users.home_airport_id",
+        "n|col|public.airports.id",
+        "e|uniqueness|public.airports.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "pictures"],
+      "writes": [
+        "s|fk|public.pictures.pictures_aircraft_id_fkey",
+        "n|fk|public.pictures.pictures_aircraft_id_fkey",
+        "e|fk|public.pictures.pictures_aircraft_id_fkey",
+        "n|con|public.pictures.pictures_aircraft_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|tbl|public.aircraft",
+        "n|sch|public",
+        "n|col|public.pictures.aircraft_id",
+        "n|col|public.aircraft.id",
+        "e|uniqueness|public.aircraft.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "pictures"],
+      "writes": [
+        "s|fk|public.pictures.pictures_airline_id_fkey",
+        "n|fk|public.pictures.pictures_airline_id_fkey",
+        "e|fk|public.pictures.pictures_airline_id_fkey",
+        "n|con|public.pictures.pictures_airline_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "n|col|public.pictures.airline_id",
+        "n|col|public.airlines.id",
+        "e|uniqueness|public.airlines.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "pictures"],
+      "writes": [
+        "s|fk|public.pictures.pictures_arrival_airport_id_fkey",
+        "n|fk|public.pictures.pictures_arrival_airport_id_fkey",
+        "e|fk|public.pictures.pictures_arrival_airport_id_fkey",
+        "n|con|public.pictures.pictures_arrival_airport_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|tbl|public.airports",
+        "n|sch|public",
+        "n|col|public.pictures.arrival_airport_id",
+        "n|col|public.airports.id",
+        "e|uniqueness|public.airports.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "pictures"],
+      "writes": [
+        "s|fk|public.pictures.pictures_departure_airport_id_fkey",
+        "n|fk|public.pictures.pictures_departure_airport_id_fkey",
+        "e|fk|public.pictures.pictures_departure_airport_id_fkey",
+        "n|con|public.pictures.pictures_departure_airport_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|tbl|public.airports",
+        "n|sch|public",
+        "n|col|public.pictures.departure_airport_id",
+        "n|col|public.airports.id",
+        "e|uniqueness|public.airports.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "pictures"],
+      "writes": [
+        "s|fk|public.pictures.pictures_flightsim_id_fkey",
+        "n|fk|public.pictures.pictures_flightsim_id_fkey",
+        "e|fk|public.pictures.pictures_flightsim_id_fkey",
+        "n|con|public.pictures.pictures_flightsim_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|tbl|public.flightsims",
+        "n|sch|public",
+        "n|col|public.pictures.flightsim_id",
+        "n|col|public.flightsims.id",
+        "e|uniqueness|public.flightsims.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "pictures"],
+      "writes": [
+        "s|fk|public.pictures.pictures_location_airport_id_fkey",
+        "n|fk|public.pictures.pictures_location_airport_id_fkey",
+        "e|fk|public.pictures.pictures_location_airport_id_fkey",
+        "n|con|public.pictures.pictures_location_airport_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|tbl|public.airports",
+        "n|sch|public",
+        "n|col|public.pictures.location_airport_id",
+        "n|col|public.airports.id",
+        "e|uniqueness|public.airports.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "pictures"],
+      "writes": [
+        "s|fk|public.pictures.pictures_moderation_responsible_fkey",
+        "n|fk|public.pictures.pictures_moderation_responsible_fkey",
+        "e|fk|public.pictures.pictures_moderation_responsible_fkey",
+        "n|con|public.pictures.pictures_moderation_responsible_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.pictures.moderation_responsible",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "pictures"],
+      "writes": [
+        "s|fk|public.pictures.pictures_user_id_fkey",
+        "n|fk|public.pictures.pictures_user_id_fkey",
+        "e|fk|public.pictures.pictures_user_id_fkey",
+        "n|con|public.pictures.pictures_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.pictures.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "flightsims"],
+      "writes": [
+        "s|fk|public.flightsims.flightsims_developer_id_fkey",
+        "n|fk|public.flightsims.flightsims_developer_id_fkey",
+        "e|fk|public.flightsims.flightsims_developer_id_fkey",
+        "n|con|public.flightsims.flightsims_developer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.flightsims",
+        "n|sch|public",
+        "n|tbl|public.developers",
+        "n|sch|public",
+        "n|col|public.flightsims.developer_id",
+        "n|col|public.developers.id",
+        "e|uniqueness|public.developers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "comments"],
+      "writes": [
+        "s|fk|public.comments.comments_original_reply_to_fkey",
+        "n|fk|public.comments.comments_original_reply_to_fkey",
+        "e|fk|public.comments.comments_original_reply_to_fkey",
+        "n|con|public.comments.comments_original_reply_to_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|col|public.comments.original_reply_to",
+        "n|col|public.comments.id",
+        "e|uniqueness|public.comments.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "comments"],
+      "writes": [
+        "s|fk|public.comments.comments_picture_id_fkey",
+        "n|fk|public.comments.comments_picture_id_fkey",
+        "e|fk|public.comments.comments_picture_id_fkey",
+        "n|con|public.comments.comments_picture_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|col|public.comments.picture_id",
+        "n|col|public.pictures.id",
+        "e|uniqueness|public.pictures.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "comments"],
+      "writes": [
+        "s|fk|public.comments.comments_reply_to_fkey",
+        "n|fk|public.comments.comments_reply_to_fkey",
+        "e|fk|public.comments.comments_reply_to_fkey",
+        "n|con|public.comments.comments_reply_to_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|col|public.comments.reply_to",
+        "n|col|public.comments.id",
+        "e|uniqueness|public.comments.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "comments"],
+      "writes": [
+        "s|fk|public.comments.comments_user_id_fkey",
+        "n|fk|public.comments.comments_user_id_fkey",
+        "e|fk|public.comments.comments_user_id_fkey",
+        "n|con|public.comments.comments_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.comments.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "comment_likes"],
+      "writes": [
+        "s|fk|public.comment_likes.comment_likes_comment_id_fkey",
+        "n|fk|public.comment_likes.comment_likes_comment_id_fkey",
+        "e|fk|public.comment_likes.comment_likes_comment_id_fkey",
+        "n|con|public.comment_likes.comment_likes_comment_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comment_likes",
+        "n|sch|public",
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|col|public.comment_likes.comment_id",
+        "n|col|public.comments.id",
+        "e|uniqueness|public.comments.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "comment_likes"],
+      "writes": [
+        "s|fk|public.comment_likes.comment_likes_user_id_fkey",
+        "n|fk|public.comment_likes.comment_likes_user_id_fkey",
+        "e|fk|public.comment_likes.comment_likes_user_id_fkey",
+        "n|con|public.comment_likes.comment_likes_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comment_likes",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.comment_likes.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "aircraft"],
+      "writes": [
+        "s|fk|public.aircraft.aircraft_developer_id_fkey",
+        "n|fk|public.aircraft.aircraft_developer_id_fkey",
+        "e|fk|public.aircraft.aircraft_developer_id_fkey",
+        "n|con|public.aircraft.aircraft_developer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.aircraft",
+        "n|sch|public",
+        "n|tbl|public.developers",
+        "n|sch|public",
+        "n|col|public.aircraft.developer_id",
+        "n|col|public.developers.id",
+        "e|uniqueness|public.developers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addons_airports_relations"],
+      "writes": [
+        "s|fk|public.addons_airports_relations.addons_airports_relations_addon_id_fkey",
+        "n|fk|public.addons_airports_relations.addons_airports_relations_addon_id_fkey",
+        "e|fk|public.addons_airports_relations.addons_airports_relations_addon_id_fkey",
+        "n|con|public.addons_airports_relations.addons_airports_relations_addon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addons_airports_relations",
+        "n|sch|public",
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.addons_airports_relations.addon_id",
+        "n|col|public.addons.id",
+        "e|uniqueness|public.addons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addons_airports_relations"],
+      "writes": [
+        "s|fk|public.addons_airports_relations.addons_airports_relations_airport_id_fkey",
+        "n|fk|public.addons_airports_relations.addons_airports_relations_airport_id_fkey",
+        "e|fk|public.addons_airports_relations.addons_airports_relations_airport_id_fkey",
+        "n|con|public.addons_airports_relations.addons_airports_relations_airport_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addons_airports_relations",
+        "n|sch|public",
+        "n|tbl|public.airports",
+        "n|sch|public",
+        "n|col|public.addons_airports_relations.airport_id",
+        "n|col|public.airports.id",
+        "e|uniqueness|public.airports.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "blog_post_categories_relations"],
+      "writes": [
+        "s|fk|public.blog_post_categories_relations.blog_post_categories_relations_category_id_fkey",
+        "n|fk|public.blog_post_categories_relations.blog_post_categories_relations_category_id_fkey",
+        "e|fk|public.blog_post_categories_relations.blog_post_categories_relations_category_id_fkey",
+        "n|con|public.blog_post_categories_relations.blog_post_categories_relations_category_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.blog_post_categories_relations",
+        "n|sch|public",
+        "n|tbl|public.blog_post_categories",
+        "n|sch|public",
+        "n|col|public.blog_post_categories_relations.category_id",
+        "n|col|public.blog_post_categories.id",
+        "e|uniqueness|public.blog_post_categories.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "blog_post_categories_relations"],
+      "writes": [
+        "s|fk|public.blog_post_categories_relations.blog_post_categories_relations_post_id_fkey",
+        "n|fk|public.blog_post_categories_relations.blog_post_categories_relations_post_id_fkey",
+        "e|fk|public.blog_post_categories_relations.blog_post_categories_relations_post_id_fkey",
+        "n|con|public.blog_post_categories_relations.blog_post_categories_relations_post_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.blog_post_categories_relations",
+        "n|sch|public",
+        "n|tbl|public.blog_posts",
+        "n|sch|public",
+        "n|col|public.blog_post_categories_relations.post_id",
+        "n|col|public.blog_posts.id",
+        "e|uniqueness|public.blog_posts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "highlight_week_assignments"],
+      "writes": [
+        "s|fk|public.highlight_week_assignments.highlight_week_assignments_user_id_fkey",
+        "n|fk|public.highlight_week_assignments.highlight_week_assignments_user_id_fkey",
+        "e|fk|public.highlight_week_assignments.highlight_week_assignments_user_id_fkey",
+        "n|con|public.highlight_week_assignments.highlight_week_assignments_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.highlight_week_assignments",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.highlight_week_assignments.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "login_attempts"],
+      "writes": [
+        "s|fk|public.login_attempts.login_attempts_user_id_fkey",
+        "n|fk|public.login_attempts.login_attempts_user_id_fkey",
+        "e|fk|public.login_attempts.login_attempts_user_id_fkey",
+        "n|con|public.login_attempts.login_attempts_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.login_attempts",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.login_attempts.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "blog_posts"],
+      "writes": [
+        "s|fk|public.blog_posts.blog_posts_user_id_fkey",
+        "n|fk|public.blog_posts.blog_posts_user_id_fkey",
+        "e|fk|public.blog_posts.blog_posts_user_id_fkey",
+        "n|con|public.blog_posts.blog_posts_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.blog_posts",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.blog_posts.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "highlighted_pictures"],
+      "writes": [
+        "s|fk|public.highlighted_pictures.highlighted_pictures_highlighted_by_fkey",
+        "n|fk|public.highlighted_pictures.highlighted_pictures_highlighted_by_fkey",
+        "e|fk|public.highlighted_pictures.highlighted_pictures_highlighted_by_fkey",
+        "n|con|public.highlighted_pictures.highlighted_pictures_highlighted_by_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.highlighted_pictures",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.highlighted_pictures.highlighted_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "highlighted_pictures"],
+      "writes": [
+        "s|fk|public.highlighted_pictures.highlighted_pictures_picture_id_fkey",
+        "n|fk|public.highlighted_pictures.highlighted_pictures_picture_id_fkey",
+        "e|fk|public.highlighted_pictures.highlighted_pictures_picture_id_fkey",
+        "n|con|public.highlighted_pictures.highlighted_pictures_picture_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.highlighted_pictures",
+        "n|sch|public",
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|col|public.highlighted_pictures.picture_id",
+        "n|col|public.pictures.id",
+        "e|uniqueness|public.pictures.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "upload_log"],
+      "writes": [
+        "s|fk|public.upload_log.upload_log_user_id_fkey",
+        "n|fk|public.upload_log.upload_log_user_id_fkey",
+        "e|fk|public.upload_log.upload_log_user_id_fkey",
+        "n|con|public.upload_log.upload_log_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.upload_log",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.upload_log.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "security_events"],
+      "writes": [
+        "s|fk|public.security_events.security_events_user_id_fkey",
+        "n|fk|public.security_events.security_events_user_id_fkey",
+        "e|fk|public.security_events.security_events_user_id_fkey",
+        "n|con|public.security_events.security_events_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.security_events",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.security_events.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "user_connections"],
+      "writes": [
+        "s|fk|public.user_connections.user_connections_user_id_fkey",
+        "n|fk|public.user_connections.user_connections_user_id_fkey",
+        "e|fk|public.user_connections.user_connections_user_id_fkey",
+        "n|con|public.user_connections.user_connections_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_connections",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.user_connections.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
   "ddl": [
     {
-      "isRlsEnabled": true,
-      "name": "notifications",
       "schema": "public",
+      "name": "notifications",
+      "isRlsEnabled": true,
       "entityType": "tables"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "notifications_pkey",
       "schema": "public",
-      "table": "notifications",
-      "entityType": "pks"
+      "name": "blocklist",
+      "isRlsEnabled": true,
+      "entityType": "tables"
     },
     {
+      "schema": "public",
+      "name": "aircraft_flightsims_relations",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "addons_flightsims_relations",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "airlines",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "addons",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "addons_pictures_relations",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "picture_likes",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "sessions",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "developers",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "users",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "pictures",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "flightsims",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "comments",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "comment_likes",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "aircraft_manufacturers",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "aircraft",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "addons_airports_relations",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "blog_post_categories_relations",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "airports",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "temp_airports",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "highlight_week_assignments",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "login_attempts",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "blog_posts",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "highlighted_pictures",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "blog_post_categories",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "upload_log",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "security_events",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "user_connections",
+      "isRlsEnabled": true,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "table": "notifications",
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -35,12 +1347,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "notifications",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "notifications",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -48,12 +1360,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "notifications",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "notifications",
+      "name": "user_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -61,25 +1373,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "user_id",
-      "schema": "public",
-      "table": "notifications",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "notifications",
       "name": "link",
-      "schema": "public",
-      "table": "notifications",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -87,12 +1386,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "notifications",
       "name": "content",
-      "schema": "public",
-      "table": "notifications",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -100,12 +1399,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "codename",
-      "schema": "public",
-      "table": "notifications",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "notifications",
+      "name": "codename",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "notifications",
+      "name": "image",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -113,12 +1425,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "image",
-      "schema": "public",
-      "table": "notifications",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "notifications",
+      "name": "seen",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -126,12 +1438,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "seen",
-      "schema": "public",
-      "table": "notifications",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "notifications",
+      "name": "instance",
       "type": "smallint",
       "typeSchema": null,
       "notNull": false,
@@ -139,39 +1451,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "instance",
-      "schema": "public",
-      "table": "notifications",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["user_id"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "notifications_user_id_fkey",
-      "schema": "public",
-      "table": "notifications",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "blocklist",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "blocklist_pkey",
       "schema": "public",
       "table": "blocklist",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -188,12 +1473,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "blocklist",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "blocklist",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -201,25 +1486,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "blocklist",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "blocklist",
       "name": "type",
-      "schema": "public",
-      "table": "blocklist",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -227,12 +1499,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "value",
-      "schema": "public",
-      "table": "blocklist",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "blocklist",
+      "name": "value",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "blocklist",
+      "name": "note",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -240,26 +1525,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "note",
-      "schema": "public",
-      "table": "blocklist",
       "entityType": "columns"
     },
     {
-      "isRlsEnabled": true,
-      "name": "aircraft_flightsims_relations",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "aircraft_flightsims_relations_pkey",
       "schema": "public",
       "table": "aircraft_flightsims_relations",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -276,25 +1547,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "aircraft_flightsims_relations",
       "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "aircraft_flightsims_relations",
       "name": "flightsim_id",
-      "schema": "public",
-      "table": "aircraft_flightsims_relations",
-      "entityType": "columns"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -302,52 +1560,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "aircraft_id",
-      "schema": "public",
-      "table": "aircraft_flightsims_relations",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["aircraft_id"],
-      "schemaTo": "public",
-      "tableTo": "aircraft",
-      "columnsTo": ["id"],
-      "onUpdate": "CASCADE",
-      "onDelete": "CASCADE",
-      "name": "aircraft_flightsims_relations_aircraft_id_fkey",
       "schema": "public",
       "table": "aircraft_flightsims_relations",
-      "entityType": "fks"
+      "name": "aircraft_id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["flightsim_id"],
-      "schemaTo": "public",
-      "tableTo": "flightsims",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "aircraft_flightsims_relations_flightsim_id_fkey",
-      "schema": "public",
-      "table": "aircraft_flightsims_relations",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "addons_flightsims_relations",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "addons_flightsims_relations_pkey",
       "schema": "public",
       "table": "addons_flightsims_relations",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -364,25 +1595,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "addons_flightsims_relations",
       "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "addons_flightsims_relations",
       "name": "flightsim_id",
-      "schema": "public",
-      "table": "addons_flightsims_relations",
-      "entityType": "columns"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -390,52 +1608,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "addon_id",
-      "schema": "public",
-      "table": "addons_flightsims_relations",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["addon_id"],
-      "schemaTo": "public",
-      "tableTo": "addons",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "addons_flightsims_relations_addon_id_fkey",
       "schema": "public",
       "table": "addons_flightsims_relations",
-      "entityType": "fks"
+      "name": "addon_id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["flightsim_id"],
-      "schemaTo": "public",
-      "tableTo": "flightsims",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "addons_flightsims_relations_flightsim_id_fkey",
-      "schema": "public",
-      "table": "addons_flightsims_relations",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "airlines",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "airlines_pkey",
       "schema": "public",
       "table": "airlines",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -452,12 +1643,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "airlines",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "airlines",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -465,25 +1656,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "airlines",
       "entityType": "columns"
     },
     {
-      "type": "varchar(255)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "airlines",
       "name": "icao",
-      "schema": "public",
-      "table": "airlines",
-      "entityType": "columns"
-    },
-    {
       "type": "varchar(255)",
       "typeSchema": null,
       "notNull": true,
@@ -491,12 +1669,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "iata",
-      "schema": "public",
-      "table": "airlines",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "airlines",
+      "name": "iata",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "airlines",
+      "name": "callsign",
       "type": "varchar",
       "typeSchema": null,
       "notNull": true,
@@ -504,12 +1695,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "callsign",
-      "schema": "public",
-      "table": "airlines",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "airlines",
+      "name": "name",
       "type": "varchar(255)",
       "typeSchema": null,
       "notNull": true,
@@ -517,12 +1708,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "schema": "public",
-      "table": "airlines",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "airlines",
+      "name": "added_by",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -530,26 +1721,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "added_by",
-      "schema": "public",
-      "table": "airlines",
       "entityType": "columns"
     },
     {
-      "isRlsEnabled": true,
-      "name": "addons",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "addons_pkey",
       "schema": "public",
       "table": "addons",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -566,12 +1743,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "addons",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "addons",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -579,12 +1756,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "addons",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "addons",
+      "name": "name",
       "type": "varchar",
       "typeSchema": null,
       "notNull": true,
@@ -592,12 +1769,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "schema": "public",
-      "table": "addons",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "addons",
+      "name": "developer_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -605,12 +1782,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "developer_id",
-      "schema": "public",
-      "table": "addons",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "addons",
+      "name": "added_by",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -618,39 +1795,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "added_by",
-      "schema": "public",
-      "table": "addons",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["developer_id"],
-      "schemaTo": "public",
-      "tableTo": "developers",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "addons_developer_id_fkey",
-      "schema": "public",
-      "table": "addons",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "addons_pictures_relations",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "addons_pictures_relations_pkey",
       "schema": "public",
       "table": "addons_pictures_relations",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -667,12 +1817,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "addons_pictures_relations",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "addons_pictures_relations",
+      "name": "picture_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -680,12 +1830,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "picture_id",
-      "schema": "public",
-      "table": "addons_pictures_relations",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "addons_pictures_relations",
+      "name": "addon_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -693,12 +1843,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "addon_id",
-      "schema": "public",
-      "table": "addons_pictures_relations",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "addons_pictures_relations",
+      "name": "addon_string",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -706,52 +1856,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "addon_string",
-      "schema": "public",
-      "table": "addons_pictures_relations",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["addon_id"],
-      "schemaTo": "public",
-      "tableTo": "addons",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "addons_pictures_relations_addon_id_fkey",
-      "schema": "public",
-      "table": "addons_pictures_relations",
-      "entityType": "fks"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["picture_id"],
-      "schemaTo": "public",
-      "tableTo": "pictures",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "addons_pictures_relations_picture_id_fkey",
-      "schema": "public",
-      "table": "addons_pictures_relations",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "picture_likes",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "picture_likes_pkey",
       "schema": "public",
       "table": "picture_likes",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -768,12 +1878,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "picture_likes",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "picture_likes",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -781,25 +1891,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "picture_likes",
       "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "picture_likes",
       "name": "user_id",
-      "schema": "public",
-      "table": "picture_likes",
-      "entityType": "columns"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -807,52 +1904,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "picture_id",
-      "schema": "public",
-      "table": "picture_likes",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["picture_id"],
-      "schemaTo": "public",
-      "tableTo": "pictures",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "picture_likes_picture_id_fkey",
       "schema": "public",
       "table": "picture_likes",
-      "entityType": "fks"
+      "name": "picture_id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["user_id"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "picture_likes_user_id_fkey",
-      "schema": "public",
-      "table": "picture_likes",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "sessions",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "sessions_pkey",
       "schema": "public",
       "table": "sessions",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -869,12 +1939,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "sessions",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "sessions",
+      "name": "user_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -882,12 +1952,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "user_id",
-      "schema": "public",
-      "table": "sessions",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "sessions",
+      "name": "uuid",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -895,25 +1965,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "uuid",
-      "schema": "public",
-      "table": "sessions",
       "entityType": "columns"
     },
     {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "sessions",
       "name": "ip",
-      "schema": "public",
-      "table": "sessions",
-      "entityType": "columns"
-    },
-    {
       "type": "varchar",
       "typeSchema": null,
       "notNull": true,
@@ -921,12 +1978,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "platform",
-      "schema": "public",
-      "table": "sessions",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "sessions",
+      "name": "platform",
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "sessions",
+      "name": "until",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -934,12 +2004,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "until",
-      "schema": "public",
-      "table": "sessions",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "sessions",
+      "name": "location",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -947,12 +2017,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "location",
-      "schema": "public",
-      "table": "sessions",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "sessions",
+      "name": "public_uuid",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -960,12 +2030,12 @@
       "default": "gen_random_uuid()",
       "generated": null,
       "identity": null,
-      "name": "public_uuid",
-      "schema": "public",
-      "table": "sessions",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "sessions",
+      "name": "last_active",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -973,48 +2043,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "last_active",
-      "schema": "public",
-      "table": "sessions",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["public_uuid"],
-      "nullsNotDistinct": false,
-      "name": "sessions_public_uuid_key",
-      "schema": "public",
-      "table": "sessions",
-      "entityType": "uniques"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["user_id"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "sessions_user_id_fkey",
-      "schema": "public",
-      "table": "sessions",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "developers",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "developers_pkey",
       "schema": "public",
       "table": "developers",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -1031,12 +2065,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "developers",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "developers",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -1044,12 +2078,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "developers",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "developers",
+      "name": "name",
       "type": "varchar",
       "typeSchema": null,
       "notNull": true,
@@ -1057,12 +2091,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "schema": "public",
-      "table": "developers",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "developers",
+      "name": "added_by",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1070,26 +2104,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "added_by",
-      "schema": "public",
-      "table": "developers",
       "entityType": "columns"
     },
     {
-      "isRlsEnabled": true,
-      "name": "users",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "users_pkey",
       "schema": "public",
       "table": "users",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -1106,12 +2126,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -1119,51 +2139,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
-      "type": "varchar(255)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "users",
       "name": "username",
-      "schema": "public",
-      "table": "users",
-      "entityType": "columns"
-    },
-    {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "status",
-      "schema": "public",
-      "table": "users",
-      "entityType": "columns"
-    },
-    {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "password",
-      "schema": "public",
-      "table": "users",
-      "entityType": "columns"
-    },
-    {
       "type": "varchar(255)",
       "typeSchema": null,
       "notNull": true,
@@ -1171,12 +2152,51 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "email",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "status",
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "password",
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "email",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "pfp",
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1184,12 +2204,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "pfp",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "banner",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1197,12 +2217,12 @@
       "default": "'#1da4de'",
       "generated": null,
       "identity": null,
-      "name": "banner",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "quick_bio",
       "type": "varchar",
       "typeSchema": null,
       "notNull": true,
@@ -1210,12 +2230,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "quick_bio",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "bio",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1223,12 +2243,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "bio",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "newsletter",
       "type": "boolean",
       "typeSchema": null,
       "notNull": false,
@@ -1236,12 +2256,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "newsletter",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "home_airport_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -1249,12 +2269,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "home_airport_id",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "email_verify_key",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1262,12 +2282,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "email_verify_key",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "password_change_key",
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1275,12 +2295,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "password_change_key",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "password_change_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1288,25 +2308,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "password_change_at",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "users",
       "name": "banner_preview_hash",
-      "schema": "public",
-      "table": "users",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1314,12 +2321,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "pfp_preview_hash",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "pfp_preview_hash",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "submissions_limit",
       "type": "smallint",
       "typeSchema": null,
       "notNull": true,
@@ -1327,12 +2347,12 @@
       "default": "'5'",
       "generated": null,
       "identity": null,
-      "name": "submissions_limit",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "last_modified",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -1340,12 +2360,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "last_modified",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "agree",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -1353,12 +2373,12 @@
       "default": "false",
       "generated": null,
       "identity": null,
-      "name": "agree",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "notification_options",
       "type": "jsonb",
       "typeSchema": null,
       "notNull": true,
@@ -1366,12 +2386,12 @@
       "default": "'{\"replies\":\"all\",\"comments\":\"all\",\"comment_likes\":\"all\",\"picture_likes\":\"all\",\"picture_highlighted\":\"all\",\"submission_accepted\":\"all\",\"submission_rejected\":\"all\"}'",
       "generated": null,
       "identity": null,
-      "name": "notification_options",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "rekognition_ignore",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -1379,12 +2399,12 @@
       "default": "false",
       "generated": null,
       "identity": null,
-      "name": "rekognition_ignore",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "sharing",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -1392,12 +2412,12 @@
       "default": "true",
       "generated": null,
       "identity": null,
-      "name": "sharing",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "changelog_viewed",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -1405,25 +2425,12 @@
       "default": "false",
       "generated": null,
       "identity": null,
-      "name": "changelog_viewed",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
-      "type": "smallint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'1'",
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "users",
       "name": "pfp_storage_version",
-      "schema": "public",
-      "table": "users",
-      "entityType": "columns"
-    },
-    {
       "type": "smallint",
       "typeSchema": null,
       "notNull": true,
@@ -1431,48 +2438,25 @@
       "default": "'1'",
       "generated": null,
       "identity": null,
-      "name": "banner_storage_version",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["username"],
-      "nullsNotDistinct": false,
-      "name": "users_username_key",
       "schema": "public",
       "table": "users",
-      "entityType": "uniques"
+      "name": "banner_storage_version",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'1'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["home_airport_id"],
-      "schemaTo": "public",
-      "tableTo": "airports",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "users_home_airport_id_fkey",
-      "schema": "public",
-      "table": "users",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "pictures",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "pictures_pkey",
       "schema": "public",
       "table": "pictures",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -1489,12 +2473,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -1502,12 +2486,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "user_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -1515,25 +2499,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "user_id",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "pictures",
       "name": "aspect_ratio",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1541,12 +2512,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "preview_hash",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "preview_hash",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "usage_outside",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -1554,12 +2538,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "usage_outside",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "is_published",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -1567,103 +2551,77 @@
       "default": "false",
       "generated": null,
       "identity": null,
-      "name": "is_published",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "pictures",
       "name": "flightsim_id",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
-      "type": "varchar",
+      "type": "bigint",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
       "name": "callsign",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
-      "type": "bigint",
+      "type": "varchar",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
       "name": "location_airport_id",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
-      "type": "varchar",
+      "type": "bigint",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
       "name": "location_string",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
       "type": "varchar",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
       "name": "location_prefix",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
-      "type": "bigint",
+      "type": "varchar",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
       "name": "airline_id",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "airline_string",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -1671,12 +2629,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "aircraft_id",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "airline_string",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1684,12 +2642,38 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "aircraft_string",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "aircraft_id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "aircraft_string",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "aircraft_registration",
       "type": "varchar(255)",
       "typeSchema": null,
       "notNull": false,
@@ -1697,25 +2681,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "aircraft_registration",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "pictures",
       "name": "departure_airport_id",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -1723,25 +2694,25 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
       "name": "arrival_airport_id",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
-      "type": "smallint",
+      "type": "bigint",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
       "name": "flight_time",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
       "type": "smallint",
       "typeSchema": null,
       "notNull": false,
@@ -1749,12 +2720,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "flight_distance",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "flight_distance",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "flight_number",
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1762,12 +2746,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "flight_number",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "image",
       "type": "varchar(255)",
       "typeSchema": null,
       "notNull": true,
@@ -1775,25 +2759,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "image",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "pictures",
       "name": "location_airport_icao",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1801,12 +2772,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
       "name": "departure_airport_icao",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1814,12 +2785,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
       "name": "arrival_airport_icao",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1827,12 +2798,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
       "name": "moderation_status",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1840,12 +2811,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "moderation_message",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "moderation_message",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "description",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1853,12 +2837,12 @@
       "default": "''",
       "generated": null,
       "identity": null,
-      "name": "description",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "last_modified",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -1866,12 +2850,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "last_modified",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "inappropriate_detected",
       "type": "boolean",
       "typeSchema": null,
       "notNull": false,
@@ -1879,12 +2863,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "inappropriate_detected",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "preview_uuid",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1892,12 +2876,12 @@
       "default": "gen_random_uuid()",
       "generated": null,
       "identity": null,
-      "name": "preview_uuid",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "moderation_responsible",
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -1905,12 +2889,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "moderation_responsible",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "allow_appeals",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -1918,12 +2902,12 @@
       "default": "false",
       "generated": null,
       "identity": null,
-      "name": "allow_appeals",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "notes",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1931,12 +2915,12 @@
       "default": "''",
       "generated": null,
       "identity": null,
-      "name": "notes",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "accent_color",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1944,12 +2928,12 @@
       "default": "'1DA4DE'",
       "generated": null,
       "identity": null,
-      "name": "accent_color",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "discord_queue_message_id",
       "type": "numeric",
       "typeSchema": null,
       "notNull": false,
@@ -1957,12 +2941,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "discord_queue_message_id",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "storage_version",
       "type": "smallint",
       "typeSchema": null,
       "notNull": true,
@@ -1970,12 +2954,12 @@
       "default": "'1'",
       "generated": null,
       "identity": null,
-      "name": "storage_version",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "pictures",
+      "name": "watermark",
       "type": "jsonb",
       "typeSchema": null,
       "notNull": false,
@@ -1983,25 +2967,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "watermark",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "pictures",
       "name": "discord_queue_thread_url",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -2009,12 +2980,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
       "name": "discord_highlight_thread_url",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -2022,130 +2993,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "license",
-      "schema": "public",
-      "table": "pictures",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["aircraft_id"],
-      "schemaTo": "public",
-      "tableTo": "aircraft",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "pictures_aircraft_id_fkey",
       "schema": "public",
       "table": "pictures",
-      "entityType": "fks"
+      "name": "license",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["airline_id"],
-      "schemaTo": "public",
-      "tableTo": "airlines",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "pictures_airline_id_fkey",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "fks"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["arrival_airport_id"],
-      "schemaTo": "public",
-      "tableTo": "airports",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "pictures_arrival_airport_id_fkey",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "fks"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["departure_airport_id"],
-      "schemaTo": "public",
-      "tableTo": "airports",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "pictures_departure_airport_id_fkey",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "fks"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["flightsim_id"],
-      "schemaTo": "public",
-      "tableTo": "flightsims",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "pictures_flightsim_id_fkey",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "fks"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["location_airport_id"],
-      "schemaTo": "public",
-      "tableTo": "airports",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "pictures_location_airport_id_fkey",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "fks"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["moderation_responsible"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "SET NULL",
-      "name": "pictures_moderation_responsible_fkey",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "fks"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["user_id"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "pictures_user_id_fkey",
-      "schema": "public",
-      "table": "pictures",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "flightsims",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "flightsims_pkey",
       "schema": "public",
       "table": "flightsims",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2162,25 +3028,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "flightsims",
       "entityType": "columns"
     },
     {
-      "type": "varchar(255)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "flightsims",
       "name": "short_name",
-      "schema": "public",
-      "table": "flightsims",
-      "entityType": "columns"
-    },
-    {
       "type": "varchar(255)",
       "typeSchema": null,
       "notNull": true,
@@ -2188,12 +3041,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "schema": "public",
-      "table": "flightsims",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "flightsims",
+      "name": "name",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flightsims",
+      "name": "developer_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2201,39 +3067,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "developer_id",
-      "schema": "public",
-      "table": "flightsims",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["developer_id"],
-      "schemaTo": "public",
-      "tableTo": "developers",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "flightsims_developer_id_fkey",
-      "schema": "public",
-      "table": "flightsims",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "comments",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "comments_pkey",
       "schema": "public",
       "table": "comments",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2250,12 +3089,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "comments",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "comments",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -2263,25 +3102,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "comments",
       "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "comments",
       "name": "user_id",
-      "schema": "public",
-      "table": "comments",
-      "entityType": "columns"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2289,12 +3115,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "picture_id",
-      "schema": "public",
-      "table": "comments",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "comments",
+      "name": "picture_id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "comments",
+      "name": "is_reply",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -2302,12 +3141,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "is_reply",
-      "schema": "public",
-      "table": "comments",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "comments",
+      "name": "content",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -2315,12 +3154,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "content",
-      "schema": "public",
-      "table": "comments",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "comments",
+      "name": "updated_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -2328,12 +3167,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "schema": "public",
-      "table": "comments",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "comments",
+      "name": "is_deleted",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -2341,25 +3180,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "is_deleted",
-      "schema": "public",
-      "table": "comments",
       "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "comments",
       "name": "reply_to",
-      "schema": "public",
-      "table": "comments",
-      "entityType": "columns"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -2367,78 +3193,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "original_reply_to",
-      "schema": "public",
-      "table": "comments",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["original_reply_to"],
-      "schemaTo": "public",
-      "tableTo": "comments",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "comments_original_reply_to_fkey",
       "schema": "public",
       "table": "comments",
-      "entityType": "fks"
+      "name": "original_reply_to",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["picture_id"],
-      "schemaTo": "public",
-      "tableTo": "pictures",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "comments_picture_id_fkey",
-      "schema": "public",
-      "table": "comments",
-      "entityType": "fks"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["reply_to"],
-      "schemaTo": "public",
-      "tableTo": "comments",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "comments_reply_to_fkey",
-      "schema": "public",
-      "table": "comments",
-      "entityType": "fks"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["user_id"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "comments_user_id_fkey",
-      "schema": "public",
-      "table": "comments",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "comment_likes",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "comment_likes_pkey",
       "schema": "public",
       "table": "comment_likes",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2455,12 +3228,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "comment_likes",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "comment_likes",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -2468,25 +3241,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "comment_likes",
       "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "comment_likes",
       "name": "user_id",
-      "schema": "public",
-      "table": "comment_likes",
-      "entityType": "columns"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2494,52 +3254,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "comment_id",
-      "schema": "public",
-      "table": "comment_likes",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["comment_id"],
-      "schemaTo": "public",
-      "tableTo": "comments",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "comment_likes_comment_id_fkey",
       "schema": "public",
       "table": "comment_likes",
-      "entityType": "fks"
+      "name": "comment_id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["user_id"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "comment_likes_user_id_fkey",
-      "schema": "public",
-      "table": "comment_likes",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "aircraft_manufacturers",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "aircraft_manufacturers_pkey",
       "schema": "public",
       "table": "aircraft_manufacturers",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2556,12 +3289,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "aircraft_manufacturers",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "aircraft_manufacturers",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -2569,12 +3302,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "aircraft_manufacturers",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "aircraft_manufacturers",
+      "name": "name",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -2582,26 +3315,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "schema": "public",
-      "table": "aircraft_manufacturers",
       "entityType": "columns"
     },
     {
-      "isRlsEnabled": true,
-      "name": "aircraft",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "aircraft_pkey",
       "schema": "public",
       "table": "aircraft",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2618,12 +3337,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "aircraft",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "aircraft",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -2631,25 +3350,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "aircraft",
       "entityType": "columns"
     },
     {
-      "type": "varchar(255)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "aircraft",
       "name": "name",
-      "schema": "public",
-      "table": "aircraft",
-      "entityType": "columns"
-    },
-    {
       "type": "varchar(255)",
       "typeSchema": null,
       "notNull": true,
@@ -2657,12 +3363,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "code",
-      "schema": "public",
-      "table": "aircraft",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "aircraft",
+      "name": "code",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "aircraft",
+      "name": "developer_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2670,12 +3389,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "developer_id",
-      "schema": "public",
-      "table": "aircraft",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "aircraft",
+      "name": "aircraft_manufacturer_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -2683,12 +3402,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "aircraft_manufacturer_id",
-      "schema": "public",
-      "table": "aircraft",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "aircraft",
+      "name": "added_by",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -2696,39 +3415,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "added_by",
-      "schema": "public",
-      "table": "aircraft",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["developer_id"],
-      "schemaTo": "public",
-      "tableTo": "developers",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "aircraft_developer_id_fkey",
-      "schema": "public",
-      "table": "aircraft",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "addons_airports_relations",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "addons_airports_relations_pkey",
       "schema": "public",
       "table": "addons_airports_relations",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2745,25 +3437,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "addons_airports_relations",
       "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "addons_airports_relations",
       "name": "addon_id",
-      "schema": "public",
-      "table": "addons_airports_relations",
-      "entityType": "columns"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2771,52 +3450,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "airport_id",
-      "schema": "public",
-      "table": "addons_airports_relations",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["addon_id"],
-      "schemaTo": "public",
-      "tableTo": "addons",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "addons_airports_relations_addon_id_fkey",
       "schema": "public",
       "table": "addons_airports_relations",
-      "entityType": "fks"
+      "name": "airport_id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["airport_id"],
-      "schemaTo": "public",
-      "tableTo": "airports",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "RESTRICT",
-      "name": "addons_airports_relations_airport_id_fkey",
-      "schema": "public",
-      "table": "addons_airports_relations",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "blog_post_categories_relations",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "blog_post_categories_relations_pkey",
       "schema": "public",
       "table": "blog_post_categories_relations",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2833,12 +3485,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "blog_post_categories_relations",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "blog_post_categories_relations",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -2846,25 +3498,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "blog_post_categories_relations",
       "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "blog_post_categories_relations",
       "name": "post_id",
-      "schema": "public",
-      "table": "blog_post_categories_relations",
-      "entityType": "columns"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2872,52 +3511,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "category_id",
-      "schema": "public",
-      "table": "blog_post_categories_relations",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["category_id"],
-      "schemaTo": "public",
-      "tableTo": "blog_post_categories",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "blog_post_categories_relations_category_id_fkey",
       "schema": "public",
       "table": "blog_post_categories_relations",
-      "entityType": "fks"
+      "name": "category_id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["post_id"],
-      "schemaTo": "public",
-      "tableTo": "blog_posts",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "blog_post_categories_relations_post_id_fkey",
-      "schema": "public",
-      "table": "blog_post_categories_relations",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "airports",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "airports_pkey",
       "schema": "public",
       "table": "airports",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2934,25 +3546,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "airports",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "airports",
       "name": "name",
-      "schema": "public",
-      "table": "airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -2960,25 +3559,25 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "airports",
       "name": "ident",
-      "schema": "public",
-      "table": "airports",
-      "entityType": "columns"
-    },
-    {
-      "type": "double precision",
+      "type": "text",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "airports",
       "name": "latitude_deg",
-      "schema": "public",
-      "table": "airports",
-      "entityType": "columns"
-    },
-    {
       "type": "double precision",
       "typeSchema": null,
       "notNull": true,
@@ -2986,12 +3585,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "longitude_deg",
-      "schema": "public",
-      "table": "airports",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "airports",
+      "name": "longitude_deg",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "airports",
+      "name": "elevation_ft",
       "type": "numeric",
       "typeSchema": null,
       "notNull": false,
@@ -2999,25 +3611,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "elevation_ft",
-      "schema": "public",
-      "table": "airports",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "airports",
       "name": "continent",
-      "schema": "public",
-      "table": "airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3025,12 +3624,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "airports",
       "name": "iso_country",
-      "schema": "public",
-      "table": "airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3038,12 +3637,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "airports",
       "name": "iso_region",
-      "schema": "public",
-      "table": "airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3051,12 +3650,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "municipality",
-      "schema": "public",
-      "table": "airports",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "airports",
+      "name": "municipality",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "airports",
+      "name": "scheduled_service",
       "type": "boolean",
       "typeSchema": null,
       "notNull": false,
@@ -3064,25 +3676,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "scheduled_service",
-      "schema": "public",
-      "table": "airports",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "airports",
       "name": "gps_code",
-      "schema": "public",
-      "table": "airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3090,12 +3689,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "airports",
       "name": "iata_code",
-      "schema": "public",
-      "table": "airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3103,12 +3702,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "airports",
       "name": "local_code",
-      "schema": "public",
-      "table": "airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3116,12 +3715,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "airports",
       "name": "home_link",
-      "schema": "public",
-      "table": "airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3129,12 +3728,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "airports",
       "name": "wikipedia_link",
-      "schema": "public",
-      "table": "airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3142,26 +3741,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "keywords",
-      "schema": "public",
-      "table": "airports",
       "entityType": "columns"
     },
     {
-      "isRlsEnabled": true,
-      "name": "temp_airports",
       "schema": "public",
-      "entityType": "tables"
+      "table": "airports",
+      "name": "keywords",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "temp_airports_pkey",
       "schema": "public",
       "table": "temp_airports",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -3169,25 +3767,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "id",
-      "schema": "public",
-      "table": "temp_airports",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "temp_airports",
       "name": "ident",
-      "schema": "public",
-      "table": "temp_airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3195,12 +3780,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
       "name": "type",
-      "schema": "public",
-      "table": "temp_airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3208,25 +3793,25 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
       "name": "name",
-      "schema": "public",
-      "table": "temp_airports",
-      "entityType": "columns"
-    },
-    {
-      "type": "double precision",
+      "type": "text",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
       "name": "latitude_deg",
-      "schema": "public",
-      "table": "temp_airports",
-      "entityType": "columns"
-    },
-    {
       "type": "double precision",
       "typeSchema": null,
       "notNull": false,
@@ -3234,12 +3819,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "longitude_deg",
-      "schema": "public",
-      "table": "temp_airports",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "temp_airports",
+      "name": "longitude_deg",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
+      "name": "elevation_ft",
       "type": "numeric(10,2)",
       "typeSchema": null,
       "notNull": false,
@@ -3247,25 +3845,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "elevation_ft",
-      "schema": "public",
-      "table": "temp_airports",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "temp_airports",
       "name": "continent",
-      "schema": "public",
-      "table": "temp_airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3273,12 +3858,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
       "name": "iso_country",
-      "schema": "public",
-      "table": "temp_airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3286,12 +3871,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
       "name": "iso_region",
-      "schema": "public",
-      "table": "temp_airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3299,12 +3884,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "municipality",
-      "schema": "public",
-      "table": "temp_airports",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "temp_airports",
+      "name": "municipality",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
+      "name": "scheduled_service",
       "type": "boolean",
       "typeSchema": null,
       "notNull": false,
@@ -3312,25 +3910,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "scheduled_service",
-      "schema": "public",
-      "table": "temp_airports",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "temp_airports",
       "name": "gps_code",
-      "schema": "public",
-      "table": "temp_airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3338,12 +3923,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
       "name": "iata_code",
-      "schema": "public",
-      "table": "temp_airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3351,12 +3936,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
       "name": "local_code",
-      "schema": "public",
-      "table": "temp_airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3364,12 +3949,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
       "name": "home_link",
-      "schema": "public",
-      "table": "temp_airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3377,12 +3962,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
       "name": "wikipedia_link",
-      "schema": "public",
-      "table": "temp_airports",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -3390,35 +3975,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "keywords",
-      "schema": "public",
-      "table": "temp_airports",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["id"],
-      "nullsNotDistinct": false,
-      "name": "temp_airports_id_key",
       "schema": "public",
       "table": "temp_airports",
-      "entityType": "uniques"
+      "name": "keywords",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "isRlsEnabled": true,
-      "name": "highlight_week_assignments",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "highlight_week_assignments_pkey",
       "schema": "public",
       "table": "highlight_week_assignments",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -3435,12 +4010,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "highlight_week_assignments",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "highlight_week_assignments",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -3448,25 +4023,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "highlight_week_assignments",
       "entityType": "columns"
     },
     {
-      "type": "smallint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "highlight_week_assignments",
       "name": "year",
-      "schema": "public",
-      "table": "highlight_week_assignments",
-      "entityType": "columns"
-    },
-    {
       "type": "smallint",
       "typeSchema": null,
       "notNull": true,
@@ -3474,12 +4036,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "week_number",
-      "schema": "public",
-      "table": "highlight_week_assignments",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "highlight_week_assignments",
+      "name": "week_number",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "highlight_week_assignments",
+      "name": "user_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -3487,39 +4062,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "user_id",
-      "schema": "public",
-      "table": "highlight_week_assignments",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["user_id"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "highlight_week_assignments_user_id_fkey",
-      "schema": "public",
-      "table": "highlight_week_assignments",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "login_attempts",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "login_attempts_pkey",
       "schema": "public",
       "table": "login_attempts",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -3536,12 +4084,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "login_attempts",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "login_attempts",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -3549,25 +4097,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "login_attempts",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "login_attempts",
       "name": "ip",
-      "schema": "public",
-      "table": "login_attempts",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -3575,12 +4110,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "login_attempts",
       "name": "location",
-      "schema": "public",
-      "table": "login_attempts",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -3588,12 +4123,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "platform",
-      "schema": "public",
-      "table": "login_attempts",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "login_attempts",
+      "name": "platform",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "login_attempts",
+      "name": "user_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -3601,12 +4149,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "user_id",
-      "schema": "public",
-      "table": "login_attempts",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "login_attempts",
+      "name": "successful",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -3614,39 +4162,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "successful",
-      "schema": "public",
-      "table": "login_attempts",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["user_id"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "login_attempts_user_id_fkey",
-      "schema": "public",
-      "table": "login_attempts",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "blog_posts",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "blog_posts_pkey",
       "schema": "public",
       "table": "blog_posts",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -3663,12 +4184,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "blog_posts",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "blog_posts",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -3676,12 +4197,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "blog_posts",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "blog_posts",
+      "name": "user_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -3689,12 +4210,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "user_id",
-      "schema": "public",
-      "table": "blog_posts",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "blog_posts",
+      "name": "uuid",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -3702,25 +4223,12 @@
       "default": "gen_random_uuid()",
       "generated": null,
       "identity": null,
-      "name": "uuid",
-      "schema": "public",
-      "table": "blog_posts",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "blog_posts",
       "name": "slug",
-      "schema": "public",
-      "table": "blog_posts",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -3728,12 +4236,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "blog_posts",
       "name": "title",
-      "schema": "public",
-      "table": "blog_posts",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -3741,12 +4249,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "blog_posts",
       "name": "summary",
-      "schema": "public",
-      "table": "blog_posts",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -3754,12 +4262,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "blog_posts",
       "name": "content",
-      "schema": "public",
-      "table": "blog_posts",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -3767,12 +4275,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "image_url",
-      "schema": "public",
-      "table": "blog_posts",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "blog_posts",
+      "name": "image_url",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "blog_posts",
+      "name": "visibility",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -3780,12 +4301,12 @@
       "default": "'link'",
       "generated": null,
       "identity": null,
-      "name": "visibility",
-      "schema": "public",
-      "table": "blog_posts",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "blog_posts",
+      "name": "keywords",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -3793,57 +4314,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "keywords",
-      "schema": "public",
-      "table": "blog_posts",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["uuid"],
-      "nullsNotDistinct": false,
-      "name": "blog_posts_uuid_key",
-      "schema": "public",
-      "table": "blog_posts",
-      "entityType": "uniques"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["slug"],
-      "nullsNotDistinct": false,
-      "name": "blog_posts_slug_key",
-      "schema": "public",
-      "table": "blog_posts",
-      "entityType": "uniques"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["user_id"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "blog_posts_user_id_fkey",
-      "schema": "public",
-      "table": "blog_posts",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "highlighted_pictures",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "highlighted_pictures_pkey",
       "schema": "public",
       "table": "highlighted_pictures",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -3860,12 +4336,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "highlighted_pictures",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "highlighted_pictures",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -3873,25 +4349,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "highlighted_pictures",
       "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "highlighted_pictures",
       "name": "picture_id",
-      "schema": "public",
-      "table": "highlighted_pictures",
-      "entityType": "columns"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -3899,61 +4362,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "highlighted_by",
-      "schema": "public",
-      "table": "highlighted_pictures",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["picture_id"],
-      "nullsNotDistinct": false,
-      "name": "highlighted_pictures_picture_id_key",
       "schema": "public",
       "table": "highlighted_pictures",
-      "entityType": "uniques"
+      "name": "highlighted_by",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["highlighted_by"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "CASCADE",
-      "onDelete": "CASCADE",
-      "name": "highlighted_pictures_highlighted_by_fkey",
-      "schema": "public",
-      "table": "highlighted_pictures",
-      "entityType": "fks"
-    },
-    {
-      "nameExplicit": true,
-      "columns": ["picture_id"],
-      "schemaTo": "public",
-      "tableTo": "pictures",
-      "columnsTo": ["id"],
-      "onUpdate": "CASCADE",
-      "onDelete": "CASCADE",
-      "name": "highlighted_pictures_picture_id_fkey",
-      "schema": "public",
-      "table": "highlighted_pictures",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "blog_post_categories",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "blog_post_categories_pkey",
       "schema": "public",
       "table": "blog_post_categories",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -3970,12 +4397,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "blog_post_categories",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "blog_post_categories",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -3983,25 +4410,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "blog_post_categories",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "blog_post_categories",
       "name": "display_name",
-      "schema": "public",
-      "table": "blog_post_categories",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -4009,35 +4423,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "schema": "public",
-      "table": "blog_post_categories",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["name"],
-      "nullsNotDistinct": false,
-      "name": "blog_post_categories_name_key",
       "schema": "public",
       "table": "blog_post_categories",
-      "entityType": "uniques"
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
-      "isRlsEnabled": true,
-      "name": "upload_log",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "upload_log_pkey",
       "schema": "public",
       "table": "upload_log",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -4054,12 +4458,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "upload_log",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "upload_log",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -4067,12 +4471,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "upload_log",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "upload_log",
+      "name": "user_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -4080,39 +4484,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "user_id",
-      "schema": "public",
-      "table": "upload_log",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["user_id"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "RESTRICT",
-      "onDelete": "CASCADE",
-      "name": "upload_log_user_id_fkey",
-      "schema": "public",
-      "table": "upload_log",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "security_events",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "security_events_pkey",
       "schema": "public",
       "table": "security_events",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -4129,12 +4506,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "security_events",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "security_events",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -4142,12 +4519,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "security_events",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "security_events",
+      "name": "user_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -4155,25 +4532,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "user_id",
-      "schema": "public",
-      "table": "security_events",
       "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "security_events",
       "name": "ip",
-      "schema": "public",
-      "table": "security_events",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -4181,12 +4545,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "security_events",
       "name": "location",
-      "schema": "public",
-      "table": "security_events",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -4194,25 +4558,25 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "security_events",
       "name": "type",
-      "schema": "public",
-      "table": "security_events",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "security_events",
       "name": "platform",
-      "schema": "public",
-      "table": "security_events",
-      "entityType": "columns"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -4220,12 +4584,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "identifier_hash",
-      "schema": "public",
-      "table": "security_events",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "security_events",
+      "name": "identifier_hash",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "security_events",
+      "name": "successful",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -4233,12 +4610,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "successful",
-      "schema": "public",
-      "table": "security_events",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "security_events",
+      "name": "result_code",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -4246,12 +4623,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "result_code",
-      "schema": "public",
-      "table": "security_events",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "security_events",
+      "name": "support_uuid",
       "type": "uuid",
       "typeSchema": null,
       "notNull": false,
@@ -4259,39 +4636,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "support_uuid",
-      "schema": "public",
-      "table": "security_events",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["user_id"],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": ["id"],
-      "onUpdate": "CASCADE",
-      "onDelete": "CASCADE",
-      "name": "security_events_user_id_fkey",
-      "schema": "public",
-      "table": "security_events",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "user_connections",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "user_connections_pkey",
       "schema": "public",
       "table": "user_connections",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -4308,12 +4658,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "user_connections",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "user_connections",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -4321,25 +4671,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "schema": "public",
-      "table": "user_connections",
       "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "user_connections",
       "name": "user_id",
-      "schema": "public",
-      "table": "user_connections",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "user_connections",
+      "name": "provider_user_id",
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -4347,12 +4697,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "provider_user_id",
-      "schema": "public",
-      "table": "user_connections",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "user_connections",
+      "name": "username",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -4360,12 +4710,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "username",
-      "schema": "public",
-      "table": "user_connections",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "user_connections",
+      "name": "provider",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -4373,30 +4723,506 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "provider",
-      "schema": "public",
-      "table": "user_connections",
       "entityType": "columns"
     },
     {
-      "nameExplicit": true,
-      "columns": ["user_id", "provider"],
-      "nullsNotDistinct": false,
-      "name": "uq_user_provider",
       "schema": "public",
-      "table": "user_connections",
-      "entityType": "uniques"
+      "table": "notifications",
+      "name": "notifications_user_id_fkey",
+      "nameExplicit": true,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
     },
     {
-      "nameExplicit": true,
-      "columns": ["provider_user_id", "provider"],
-      "nullsNotDistinct": false,
-      "name": "uq_provider_user",
       "schema": "public",
-      "table": "user_connections",
-      "entityType": "uniques"
+      "table": "aircraft_flightsims_relations",
+      "name": "aircraft_flightsims_relations_aircraft_id_fkey",
+      "nameExplicit": true,
+      "columns": ["aircraft_id"],
+      "schemaTo": "public",
+      "tableTo": "aircraft",
+      "columnsTo": ["id"],
+      "onUpdate": "CASCADE",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "aircraft_flightsims_relations",
+      "name": "aircraft_flightsims_relations_flightsim_id_fkey",
+      "nameExplicit": true,
+      "columns": ["flightsim_id"],
+      "schemaTo": "public",
+      "tableTo": "flightsims",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "addons_flightsims_relations",
+      "name": "addons_flightsims_relations_addon_id_fkey",
+      "nameExplicit": true,
+      "columns": ["addon_id"],
+      "schemaTo": "public",
+      "tableTo": "addons",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "addons_flightsims_relations",
+      "name": "addons_flightsims_relations_flightsim_id_fkey",
+      "nameExplicit": true,
+      "columns": ["flightsim_id"],
+      "schemaTo": "public",
+      "tableTo": "flightsims",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "addons",
+      "name": "addons_developer_id_fkey",
+      "nameExplicit": true,
+      "columns": ["developer_id"],
+      "schemaTo": "public",
+      "tableTo": "developers",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "addons_pictures_relations",
+      "name": "addons_pictures_relations_addon_id_fkey",
+      "nameExplicit": true,
+      "columns": ["addon_id"],
+      "schemaTo": "public",
+      "tableTo": "addons",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "addons_pictures_relations",
+      "name": "addons_pictures_relations_picture_id_fkey",
+      "nameExplicit": true,
+      "columns": ["picture_id"],
+      "schemaTo": "public",
+      "tableTo": "pictures",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "picture_likes",
+      "name": "picture_likes_picture_id_fkey",
+      "nameExplicit": true,
+      "columns": ["picture_id"],
+      "schemaTo": "public",
+      "tableTo": "pictures",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "picture_likes",
+      "name": "picture_likes_user_id_fkey",
+      "nameExplicit": true,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "sessions",
+      "name": "sessions_user_id_fkey",
+      "nameExplicit": true,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "users_home_airport_id_fkey",
+      "nameExplicit": true,
+      "columns": ["home_airport_id"],
+      "schemaTo": "public",
+      "tableTo": "airports",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "pictures_aircraft_id_fkey",
+      "nameExplicit": true,
+      "columns": ["aircraft_id"],
+      "schemaTo": "public",
+      "tableTo": "aircraft",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "pictures_airline_id_fkey",
+      "nameExplicit": true,
+      "columns": ["airline_id"],
+      "schemaTo": "public",
+      "tableTo": "airlines",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "pictures_arrival_airport_id_fkey",
+      "nameExplicit": true,
+      "columns": ["arrival_airport_id"],
+      "schemaTo": "public",
+      "tableTo": "airports",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "pictures_departure_airport_id_fkey",
+      "nameExplicit": true,
+      "columns": ["departure_airport_id"],
+      "schemaTo": "public",
+      "tableTo": "airports",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "pictures_flightsim_id_fkey",
+      "nameExplicit": true,
+      "columns": ["flightsim_id"],
+      "schemaTo": "public",
+      "tableTo": "flightsims",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "pictures_location_airport_id_fkey",
+      "nameExplicit": true,
+      "columns": ["location_airport_id"],
+      "schemaTo": "public",
+      "tableTo": "airports",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "pictures_moderation_responsible_fkey",
+      "nameExplicit": true,
+      "columns": ["moderation_responsible"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "pictures_user_id_fkey",
+      "nameExplicit": true,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "flightsims",
+      "name": "flightsims_developer_id_fkey",
+      "nameExplicit": true,
+      "columns": ["developer_id"],
+      "schemaTo": "public",
+      "tableTo": "developers",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "comments",
+      "name": "comments_original_reply_to_fkey",
+      "nameExplicit": true,
+      "columns": ["original_reply_to"],
+      "schemaTo": "public",
+      "tableTo": "comments",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "comments",
+      "name": "comments_picture_id_fkey",
+      "nameExplicit": true,
+      "columns": ["picture_id"],
+      "schemaTo": "public",
+      "tableTo": "pictures",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "comments",
+      "name": "comments_reply_to_fkey",
+      "nameExplicit": true,
+      "columns": ["reply_to"],
+      "schemaTo": "public",
+      "tableTo": "comments",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "comments",
+      "name": "comments_user_id_fkey",
+      "nameExplicit": true,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "comment_likes",
+      "name": "comment_likes_comment_id_fkey",
+      "nameExplicit": true,
+      "columns": ["comment_id"],
+      "schemaTo": "public",
+      "tableTo": "comments",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "comment_likes",
+      "name": "comment_likes_user_id_fkey",
+      "nameExplicit": true,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "aircraft",
+      "name": "aircraft_developer_id_fkey",
+      "nameExplicit": true,
+      "columns": ["developer_id"],
+      "schemaTo": "public",
+      "tableTo": "developers",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "addons_airports_relations",
+      "name": "addons_airports_relations_addon_id_fkey",
+      "nameExplicit": true,
+      "columns": ["addon_id"],
+      "schemaTo": "public",
+      "tableTo": "addons",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "addons_airports_relations",
+      "name": "addons_airports_relations_airport_id_fkey",
+      "nameExplicit": true,
+      "columns": ["airport_id"],
+      "schemaTo": "public",
+      "tableTo": "airports",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "blog_post_categories_relations",
+      "name": "blog_post_categories_relations_category_id_fkey",
+      "nameExplicit": true,
+      "columns": ["category_id"],
+      "schemaTo": "public",
+      "tableTo": "blog_post_categories",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "blog_post_categories_relations",
+      "name": "blog_post_categories_relations_post_id_fkey",
+      "nameExplicit": true,
+      "columns": ["post_id"],
+      "schemaTo": "public",
+      "tableTo": "blog_posts",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "highlight_week_assignments",
+      "name": "highlight_week_assignments_user_id_fkey",
+      "nameExplicit": true,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "login_attempts",
+      "name": "login_attempts_user_id_fkey",
+      "nameExplicit": true,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "blog_posts",
+      "name": "blog_posts_user_id_fkey",
+      "nameExplicit": true,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "highlighted_pictures",
+      "name": "highlighted_pictures_highlighted_by_fkey",
+      "nameExplicit": true,
+      "columns": ["highlighted_by"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "CASCADE",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "highlighted_pictures",
+      "name": "highlighted_pictures_picture_id_fkey",
+      "nameExplicit": true,
+      "columns": ["picture_id"],
+      "schemaTo": "public",
+      "tableTo": "pictures",
+      "columnsTo": ["id"],
+      "onUpdate": "CASCADE",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "upload_log",
+      "name": "upload_log_user_id_fkey",
+      "nameExplicit": true,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "RESTRICT",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "security_events",
+      "name": "security_events_user_id_fkey",
       "nameExplicit": true,
       "columns": ["user_id"],
       "schemaTo": "public",
@@ -4404,11 +5230,333 @@
       "columnsTo": ["id"],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "user_connections_user_id_fkey",
+      "entityType": "fks"
+    },
+    {
       "schema": "public",
       "table": "user_connections",
+      "name": "user_connections_user_id_fkey",
+      "nameExplicit": true,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": ["id"],
+      "onUpdate": "CASCADE",
+      "onDelete": "CASCADE",
       "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "notifications",
+      "name": "notifications_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "blocklist",
+      "name": "blocklist_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "aircraft_flightsims_relations",
+      "name": "aircraft_flightsims_relations_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "addons_flightsims_relations",
+      "name": "addons_flightsims_relations_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "airlines",
+      "name": "airlines_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "addons",
+      "name": "addons_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "addons_pictures_relations",
+      "name": "addons_pictures_relations_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "picture_likes",
+      "name": "picture_likes_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "sessions",
+      "name": "sessions_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "developers",
+      "name": "developers_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "users_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "pictures",
+      "name": "pictures_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "flightsims",
+      "name": "flightsims_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "comments",
+      "name": "comments_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "comment_likes",
+      "name": "comment_likes_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "aircraft_manufacturers",
+      "name": "aircraft_manufacturers_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "aircraft",
+      "name": "aircraft_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "addons_airports_relations",
+      "name": "addons_airports_relations_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "blog_post_categories_relations",
+      "name": "blog_post_categories_relations_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "airports",
+      "name": "airports_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
+      "name": "temp_airports_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "highlight_week_assignments",
+      "name": "highlight_week_assignments_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "login_attempts",
+      "name": "login_attempts_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "blog_posts",
+      "name": "blog_posts_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "highlighted_pictures",
+      "name": "highlighted_pictures_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "blog_post_categories",
+      "name": "blog_post_categories_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "upload_log",
+      "name": "upload_log_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "security_events",
+      "name": "security_events_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "user_connections",
+      "name": "user_connections_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "sessions",
+      "name": "sessions_public_uuid_key",
+      "nameExplicit": true,
+      "columns": ["public_uuid"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "users_username_key",
+      "nameExplicit": true,
+      "columns": ["username"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "temp_airports",
+      "name": "temp_airports_id_key",
+      "nameExplicit": true,
+      "columns": ["id"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "blog_posts",
+      "name": "blog_posts_uuid_key",
+      "nameExplicit": true,
+      "columns": ["uuid"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "blog_posts",
+      "name": "blog_posts_slug_key",
+      "nameExplicit": true,
+      "columns": ["slug"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "highlighted_pictures",
+      "name": "highlighted_pictures_picture_id_key",
+      "nameExplicit": true,
+      "columns": ["picture_id"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "blog_post_categories",
+      "name": "blog_post_categories_name_key",
+      "nameExplicit": true,
+      "columns": ["name"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "user_connections",
+      "name": "uq_user_provider",
+      "nameExplicit": true,
+      "columns": ["user_id", "provider"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "user_connections",
+      "name": "uq_provider_user",
+      "nameExplicit": true,
+      "columns": ["provider_user_id", "provider"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
     }
-  ],
-  "renames": []
+  ]
 }

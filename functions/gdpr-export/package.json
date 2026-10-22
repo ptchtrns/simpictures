@@ -14,7 +14,7 @@
     "@simpictures/db": "workspace:*",
     "@simpictures/shared": "workspace:*",
     "archiver": "^8.0.0",
-    "drizzle-orm": "1.0.0-rc.5-5935859",
+    "drizzle-orm": "1.0.0-rc.5",
     "pg": "^8.23.0"
   },
   "devDependencies": {
