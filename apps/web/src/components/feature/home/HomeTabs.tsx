@@ -1,17 +1,21 @@
 ﻿'use client';
 
 import { useCallback, useContext, useEffect } from 'react';
-import { Tab, Tabs, Toolbar, ToolbarButton } from '../../common/Tabs';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faGrip, faGripLines } from '@fortawesome/free-solid-svg-icons';
+import { Tab, Tabs } from '../../common/Tabs';
 import useSticky from '@/lib/hooks/useSticky';
 import { cn } from '@/lib/utils/cn';
 import { ThemeContext } from '../../layout/ThemeWrapper';
-import { usePictureList } from '@/components/feature/picture/PictureListProvider';
+import ListStyleToolbar from '@/components/feature/picture/ListStyleToolbar';
+import type { PictureStatus } from '@/db/queries/pictures';
 
-const HomeTabs = () => {
+const HomeTabs = ({
+  status,
+  onStatusChange,
+}: {
+  status: PictureStatus;
+  onStatusChange: (status: PictureStatus) => void;
+}) => {
   const { setExpandHeaderHeight } = useContext(ThemeContext);
-  const { listStyle, setListStyle, filter, setFilter } = usePictureList();
   const { ref, isSticky } = useSticky(58);
   useEffect(() => {
     setExpandHeaderHeight(isSticky);
@@ -35,48 +39,19 @@ const HomeTabs = () => {
       >
         <Tabs className="flex-1 min-w-0" gap={6}>
           <Tab
-            active={filter.status === 'published'}
-            onClick={() => {
-              if (filter.status === 'published') return;
-              setFilter((prev) => ({ ...prev, status: 'published' }));
-            }}
+            active={status === 'published'}
+            onClick={() => onStatusChange('published')}
           >
             Newest
           </Tab>
           <Tab
-            active={filter.status === 'highlighted'}
-            onClick={() => {
-              if (filter.status === 'highlighted') return;
-              setFilter((prev) => ({ ...prev, status: 'highlighted' }));
-            }}
+            active={status === 'highlighted'}
+            onClick={() => onStatusChange('highlighted')}
           >
             Highlighted
           </Tab>
         </Tabs>
-        <Toolbar gap={6}>
-          <ToolbarButton
-            onClick={() => setListStyle('grid')}
-            active={listStyle === 'grid'}
-            aria-label="Grid view"
-          >
-            <FontAwesomeIcon
-              aria-hidden="true"
-              className="text-lg pt-1"
-              icon={faGrip}
-            />
-          </ToolbarButton>
-          <ToolbarButton
-            onClick={() => setListStyle('list')}
-            active={listStyle === 'list'}
-            aria-label="List view"
-          >
-            <FontAwesomeIcon
-              aria-hidden="true"
-              className="text-lg pt-1"
-              icon={faGripLines}
-            />
-          </ToolbarButton>
-        </Toolbar>
+        <ListStyleToolbar />
       </div>
     </>
   );

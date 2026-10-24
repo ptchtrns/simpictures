@@ -1,4 +1,5 @@
 import type { SessionUserRow } from '@/db/queries/sessions';
+import type { PreferredListStyle } from '@/lib/utils/listStyle';
 import { ReactNode, Suspense } from 'react';
 import AuthWrapper from './AuthWrapper';
 import NotificationWrapper from '../feature/notifications/NotificationWrapper';
@@ -20,17 +21,19 @@ export const AppShell = ({
   children,
   pictureModal,
   userPromise,
+  listStylePromise,
 }: {
   children: ReactNode;
   pictureModal: ReactNode;
   userPromise: Promise<SessionUserRow | null>;
+  listStylePromise: Promise<PreferredListStyle>;
 }) => {
   return (
     <AuthWrapper userPromise={userPromise}>
       <NotificationWrapper>
         <ModalWrapper>
           <GlobalLoadingWrapper>
-            <PictureListProvider>
+            <PictureListProvider listStylePromise={listStylePromise}>
               <div
                 className={`bg-sp-gray-100 dark:bg-sp-gray-900 text-sp-gray-700 dark:text-sp-gray-200 relative`}
               >

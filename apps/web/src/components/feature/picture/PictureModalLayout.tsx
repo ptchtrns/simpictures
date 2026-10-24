@@ -6,6 +6,8 @@ import {
   RoundedButtonDiv,
 } from '@/components/common/RoundedButton';
 import { usePictureModal } from '@/components/feature/picture/usePictureModal';
+import { pictureHref } from '@/components/feature/picture/pictureQueries';
+import { cn } from '@/lib/utils/cn';
 import {
   faArrowLeft,
   faArrowRight,
@@ -16,31 +18,27 @@ import { useRouter } from 'next/navigation';
 import { ReactNode, useEffect } from 'react';
 import { useSwipeable } from 'react-swipeable';
 
+const arrowClasses =
+  'hidden md:flex fixed top-1/2 -translate-y-1/2 h-1/2 w-18 z-20 items-center justify-center group';
+const prevArrowClasses =
+  'left-14 xl:left-34 2xl:left-[calc((100vw-90.25rem)/2)] rounded-l-lg';
+const nextArrowClasses =
+  'right-14 xl:right-34 2xl:right-[calc((100vw-90.25rem)/2)] rounded-r-lg';
+
+// Only mounted while a picture route is active, the slot is cleared otherwise.
 const PictureModalLayout = ({ children }: { children: ReactNode }) => {
-  const { isInPictureRoute, current, goToOrigin, disableNavigationInModal } =
-    usePictureModal();
+  const { prev, next, goToOrigin } = usePictureModal();
   const router = useRouter();
+
+  const prevHref = prev && pictureHref(prev);
+  const nextHref = next && next !== 'loading' ? pictureHref(next) : null;
 
   const swipeHandlers = useSwipeable({
     onSwipedLeft: () => {
-      if (disableNavigationInModal) return;
-      if (current?.next && isInPictureRoute) {
-        const href =
-          current.next.status === 'accepted'
-            ? `/picture/${current.next.id}`
-            : `/picture/preview/${current.next.previewUuid}`;
-        router.push(href);
-      }
+      if (nextHref) router.push(nextHref);
     },
     onSwipedRight: () => {
-      if (disableNavigationInModal) return;
-      if (current?.prev && isInPictureRoute) {
-        const href =
-          current.prev.status === 'accepted'
-            ? `/picture/${current.prev.id}`
-            : `/picture/preview/${current.prev.previewUuid}`;
-        router.push(href);
-      }
+      if (prevHref) router.push(prevHref);
     },
     trackMouse: false,
     preventScrollOnSwipe: true,
@@ -48,71 +46,70 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (disableNavigationInModal) return;
-      if (e.key === 'ArrowLeft' && current?.prev && isInPictureRoute) {
-        const href =
-          current.prev.status === 'accepted'
-            ? `/picture/${current.prev.id}`
-            : `/picture/preview/${current.prev.previewUuid}`;
-        router.push(href);
-      } else if (e.key === 'ArrowRight' && current?.next && isInPictureRoute) {
-        const href =
-          current.next.status === 'accepted'
-            ? `/picture/${current.next.id}`
-            : `/picture/preview/${current.next.previewUuid}`;
-        router.push(href);
-      }
+      // Arrow keys move the caret in the comment form instead
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest('input, textarea, [contenteditable="true"]')
+      )
+        return;
+      if (e.key === 'ArrowLeft' && prevHref) router.push(prevHref);
+      else if (e.key === 'ArrowRight' && nextHref) router.push(nextHref);
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [current, router, isInPictureRoute, disableNavigationInModal]);
+  }, [router, prevHref, nextHref]);
 
   return (
     <Modal
-      isOpen={isInPictureRoute}
+      isOpen
       onClose={goToOrigin}
       isPicture
       label="Picture viewer"
       swipeHandlers={swipeHandlers}
     >
-      {current && (
-        <>
-          <RoundedButton
-            onClick={goToOrigin}
-            icon={faClose}
-            aria-label="Close"
-            className="fixed top-3 z-20 right-[calc(1rem+var(--scrollbar-width,0px))]"
-          />
-          {!disableNavigationInModal && current.prev && (
-            <Link
-              href={
-                current.prev.status === 'accepted'
-                  ? `/picture/${current.prev.id}`
-                  : `/picture/preview/${current.prev.previewUuid}`
-              }
-              aria-label="Previous picture"
-              className="hidden md:flex fixed top-1/2 -translate-y-1/2 h-1/2 left-14 xl:left-34 2xl:left-[calc((100vw-90.25rem)/2)] w-18 hover:bg-sp-gray-600/25 z-20 items-center justify-center rounded-l-lg group"
-            >
-              <RoundedButtonDiv icon={faArrowLeft} />
-            </Link>
+      <RoundedButton
+        onClick={goToOrigin}
+        icon={faClose}
+        aria-label="Close"
+        className="fixed top-3 z-20 right-[calc(1rem+var(--scrollbar-width,0px))]"
+      />
+      {prevHref && (
+        <Link
+          href={prevHref}
+          aria-label="Previous picture"
+          className={cn(
+            arrowClasses,
+            prevArrowClasses,
+            'hover:bg-sp-gray-600/25',
           )}
-          {!disableNavigationInModal && current.next && (
-            <Link
-              href={
-                current.next.status === 'accepted'
-                  ? `/picture/${current.next.id}`
-                  : `/picture/preview/${current.next.previewUuid}`
-              }
-              aria-label="Next picture"
-              className="hidden md:flex fixed top-1/2 -translate-y-1/2 h-1/2 right-14 xl:right-34 2xl:right-[calc((100vw-90.25rem)/2)] w-18 hover:bg-sp-gray-600/25 z-20 items-center justify-center rounded-r-lg group"
-            >
-              <RoundedButtonDiv icon={faArrowRight} />
-            </Link>
-          )}
-          {children}
-        </>
+        >
+          <RoundedButtonDiv icon={faArrowLeft} />
+        </Link>
       )}
+      {nextHref && (
+        <Link
+          href={nextHref}
+          aria-label="Next picture"
+          className={cn(
+            arrowClasses,
+            nextArrowClasses,
+            'hover:bg-sp-gray-600/25',
+          )}
+        >
+          <RoundedButtonDiv icon={faArrowRight} />
+        </Link>
+      )}
+      {/* Keeps the arrow in place while the next page loads */}
+      {next === 'loading' && (
+        <div
+          aria-hidden="true"
+          className={cn(arrowClasses, nextArrowClasses, 'opacity-50')}
+        >
+          <RoundedButtonDiv icon={faArrowRight} />
+        </div>
+      )}
+      {children}
     </Modal>
   );
 };

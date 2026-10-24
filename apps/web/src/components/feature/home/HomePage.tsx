@@ -1,8 +1,6 @@
-import { Suspense } from 'react';
-import HomeTabs from './HomeTabs';
 import HomePageOverview from './HomePageOverview';
-import { PictureListData } from '@/components/feature/picture/PictureListData';
-import PictureListSkeleton from '@/components/feature/picture/PictureListSkeleton';
+import PictureFeed from '@/components/feature/picture/PictureFeed';
+import { fetchPictureListPage } from '@/services/pictures/getPictures.service';
 
 const HomePage = () => {
   return (
@@ -10,10 +8,11 @@ const HomePage = () => {
       <h1 className="sr-only">SimPictures</h1>
       <HomePageOverview />
       <div className="mt-4">
-        <HomeTabs />
-        <Suspense fallback={<PictureListSkeleton />}>
-          <PictureListData filter={{ status: 'published' }} originUrl="/" />
-        </Suspense>
+        <PictureFeed
+          variant="home"
+          initialFilter={{ status: 'published' }}
+          initialData={fetchPictureListPage({ status: 'published' })}
+        />
       </div>
     </div>
   );

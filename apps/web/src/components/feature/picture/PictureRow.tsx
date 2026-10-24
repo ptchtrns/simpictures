@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import BlockElement from '@/components/common/BlockElement';
-import { PictureEntryData } from './usePictureDetails';
+import type { PictureEntryData } from './pictureQueries';
 import PictureDisplay from './PictureDisplay';
 import { getPictureTitle } from '@simpictures/shared';
 import { displayDate } from '@/lib/utils/displayDate';

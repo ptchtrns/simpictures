@@ -2,12 +2,17 @@
 
 import WarningBlock from '@/components/common/WarningBlock';
 import PictureCard from '@/components/feature/picture/PictureCard';
-import { usePictureModal } from '@/components/feature/picture/usePictureModal';
+import PictureSkeleton from '@/components/feature/picture/PictureSkeleton';
+import {
+  usePicture,
+  usePictureRouteKey,
+} from '@/components/feature/picture/usePictureModal';
+import { pictureKey } from './pictureQueries';
 
 const PictureModalPage = () => {
-  const { current } = usePictureModal();
-  if (!current) return null;
-  if (!current.data) {
+  const { data, isPending } = usePicture(usePictureRouteKey());
+  if (isPending) return <PictureSkeleton />;
+  if (!data) {
     return (
       <WarningBlock variation="error" className="m-4">
         Picture not found.
@@ -16,8 +21,8 @@ const PictureModalPage = () => {
   }
   return (
     <PictureCard
-      key={current.data.id}
-      data={current.data}
+      key={pictureKey(data)}
+      data={data}
       disableBlockElementStyles={true}
     />
   );

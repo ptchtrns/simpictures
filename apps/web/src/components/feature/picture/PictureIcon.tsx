@@ -5,7 +5,7 @@ import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMedal } from '@fortawesome/free-solid-svg-icons';
-import type { PictureEntryData } from './usePictureDetails';
+import { pictureHref, type PictureEntryData } from './pictureQueries';
 import { getPictureTitle } from '@simpictures/shared';
 import clsx from 'clsx';
 
@@ -15,11 +15,7 @@ const PictureIcon = ({ data }: { data: PictureEntryData }) => {
 
   return (
     <Link
-      href={
-        data.status === 'accepted'
-          ? `/picture/${data.id}`
-          : `/picture/preview/${data.previewUuid}`
-      }
+      href={pictureHref(data)}
       prefetch={false}
       className={clsx(
         `block w-full bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible outline-hidden border focus-visible:ring-3`,

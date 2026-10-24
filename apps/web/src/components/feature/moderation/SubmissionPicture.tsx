@@ -94,7 +94,6 @@ import Tooltip from '@/components/common/Tooltip';
 import { faMessage } from '@fortawesome/free-regular-svg-icons';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
-import NoPictureList from '../picture/NoPictureList';
 import LlmPromptMenu from './LlmPromptMenu';
 
 type SelectOption = { value: string; label: string };
@@ -137,7 +136,6 @@ const SubmissionPictureCard = ({
   id: number;
   data: PictureRow;
 }) => {
-  NoPictureList();
   const { user } = useContext(AuthContext);
   const isAdmin = sessionUserIsAdmin(user);
   const previouslySkippedByMe = data.screenings.some(

@@ -11,6 +11,7 @@ import ThemeWrapper from '../../components/layout/ThemeWrapper';
 import QueryClientWrapper from '@/components/layout/QueryClientWrapper';
 import { AppShell } from '@/components/layout/AppShell';
 import { getSessionUser } from '@/services/auth/getSessionUser';
+import { getListStyle } from '@/services/pictures/listStyle.service';
 
 export const metadata: Metadata = {
   title: {
@@ -33,6 +34,7 @@ const RootLayout = ({
   pictureModal: ReactNode;
 }) => {
   const userPromise = getSessionUser();
+  const listStylePromise = getListStyle();
 
   return (
     <html lang="en" className={`${mulish.variable}`} suppressHydrationWarning>
@@ -59,7 +61,11 @@ const RootLayout = ({
       <body>
         <ThemeWrapper>
           <QueryClientWrapper>
-            <AppShell pictureModal={pictureModal} userPromise={userPromise}>
+            <AppShell
+              pictureModal={pictureModal}
+              userPromise={userPromise}
+              listStylePromise={listStylePromise}
+            >
               {children}
             </AppShell>
           </QueryClientWrapper>

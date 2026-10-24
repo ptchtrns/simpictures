@@ -4,7 +4,7 @@ import Modal from '@/components/common/Modal';
 import FormMessage from '@/components/common/FormMessage';
 import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Dispatch, SetStateAction, useState } from 'react';
-import type { PictureEntryData } from './usePictureDetails';
+import type { PictureEntryData } from './pictureQueries';
 
 const SubmissionRemoveModal = ({
   isOpen,

@@ -68,6 +68,17 @@ export const usePictureLikes = (
 
   const [likesNumber, setLikesNumber] = useState<number>(initialLikeCount);
   const [isLiked, setIsLiked] = useState<boolean>(initialIsLiked);
+
+  // Follow the cached picture when another copy of it gets liked or refetched.
+  const [synced, setSynced] = useState({ initialLikeCount, initialIsLiked });
+  if (
+    synced.initialLikeCount !== initialLikeCount ||
+    synced.initialIsLiked !== initialIsLiked
+  ) {
+    setSynced({ initialLikeCount, initialIsLiked });
+    setLikesNumber(initialLikeCount);
+    setIsLiked(initialIsLiked);
+  }
   const isLikedRef = useRef(isLiked);
 
   useEffect(() => {
