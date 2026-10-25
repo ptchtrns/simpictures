@@ -1,6 +1,5 @@
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import {
   useInfiniteQuery,
@@ -15,17 +14,14 @@ import {
   type PictureEntryData,
   type PictureKey,
 } from './pictureQueries';
+import {
+  closePicture,
+  usePictureModalKey,
+  useRenderedPathname,
+} from './pictureHistory';
 
 // Next page is requested this many pictures before the end of the list.
 const PREFETCH_DISTANCE = 3;
-
-/** Key of the picture in the current /picture/... route. */
-export function usePictureRouteKey(): PictureKey | null {
-  const params = useParams();
-  if (params.id) return Number(params.id);
-  if (params.preview_uuid) return String(params.preview_uuid);
-  return null;
-}
 
 export function usePicture(key: PictureKey | null) {
   const queryClient = useQueryClient();
@@ -41,8 +37,8 @@ export function usePicture(key: PictureKey | null) {
  * `isInList` is false when the picture was not opened from a loaded list.
  */
 export function usePictureModal() {
-  const router = useRouter();
-  const key = usePictureRouteKey();
+  const key = usePictureModalKey();
+  const renderedPathname = useRenderedPathname();
   const { activeList, originUrl } = usePictureList();
   const isListActive = !!activeList && activeList.originUrl === originUrl;
 
@@ -71,10 +67,7 @@ export function usePictureModal() {
     else if (hasNextPage) next = 'loading';
   }
 
-  const goToOrigin = () => {
-    if (originUrl) router.push(originUrl);
-    else router.back();
-  };
+  const goToOrigin = () => closePicture(renderedPathname);
 
-  return { prev, next, isInList: index !== -1, goToOrigin };
+  return { key, prev, next, isInList: index !== -1, goToOrigin };
 }

@@ -6,6 +6,7 @@ import NotificationWrapper from '../feature/notifications/NotificationWrapper';
 import ModalWrapper from './ModalWrapper';
 import GlobalLoadingWrapper from './GlobalLoadingWrapper';
 import { PictureListProvider } from '../feature/picture/PictureListProvider';
+import PictureModal from '../feature/picture/PictureModal';
 import SkipToContent from './SkipToContent';
 import TopLoadingBar from './TopLoadingBar';
 import Header from './Header';
@@ -19,12 +20,10 @@ import CookieMessage from '../feature/cookie/CookieMessage';
 
 export const AppShell = ({
   children,
-  pictureModal,
   userPromise,
   listStylePromise,
 }: {
   children: ReactNode;
-  pictureModal: ReactNode;
   userPromise: Promise<SessionUserRow | null>;
   listStylePromise: Promise<PreferredListStyle>;
 }) => {
@@ -55,7 +54,9 @@ export const AppShell = ({
                   {/* Padding top is calculated from two tailwind sizes, 20 and 6. So pt-6.5rem = pt-20 + pt-6 */}
                   <div className="max-w-325 mx-auto">
                     <UnverifiedMessage />
-                    {pictureModal}
+                    <Suspense fallback={null}>
+                      <PictureModal />
+                    </Suspense>
                     {children}
                     <CookieMessage bottomMenu />
                   </div>

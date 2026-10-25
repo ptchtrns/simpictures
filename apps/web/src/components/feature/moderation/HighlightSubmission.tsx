@@ -1,7 +1,7 @@
 'use client';
 
 import type { PictureRow } from '@/db/queries/pictures';
-import Link from 'next/link';
+import PictureLink from '@/components/feature/picture/PictureLink';
 import { getPictureTitle } from '@simpictures/shared';
 import BlockElement from '@/components/common/BlockElement';
 import PictureDisplay from '@/components/feature/picture/PictureDisplay';
@@ -93,12 +93,7 @@ const HighlightSubmission = ({
         })}
       >
         {showPicture && (
-          <Link
-            href={pictureHref}
-            scroll={false}
-            prefetch={false}
-            className="shrink-0 w-full sm:w-56"
-          >
+          <PictureLink href={pictureHref} className="shrink-0 w-full sm:w-56">
             <PictureDisplay
               image={data.image}
               alt={getPictureTitle(data)}
@@ -108,18 +103,17 @@ const HighlightSubmission = ({
               size="small"
               draggable={false}
             />
-          </Link>
+          </PictureLink>
         )}
 
         <div className="flex flex-col gap-2 min-w-0 grow">
           {showPicture && (
-            <Link
+            <PictureLink
               href={pictureHref}
-              scroll={false}
               className="font-bold truncate hover:underline"
             >
               {getPictureTitle(data)}
-            </Link>
+            </PictureLink>
           )}
 
           <div className="flex h-2 rounded-full overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-600">

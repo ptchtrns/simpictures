@@ -26,13 +26,7 @@ export const viewport: Viewport = {
   themeColor: '#1DA4DE',
 };
 
-const RootLayout = ({
-  children,
-  pictureModal,
-}: {
-  children: ReactNode;
-  pictureModal: ReactNode;
-}) => {
+const RootLayout = ({ children }: { children: ReactNode }) => {
   const userPromise = getSessionUser();
   const listStylePromise = getListStyle();
 
@@ -62,7 +56,6 @@ const RootLayout = ({
         <ThemeWrapper>
           <QueryClientWrapper>
             <AppShell
-              pictureModal={pictureModal}
               userPromise={userPromise}
               listStylePromise={listStylePromise}
             >

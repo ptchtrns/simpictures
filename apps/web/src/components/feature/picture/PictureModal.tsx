@@ -7,16 +7,17 @@ import {
 } from '@/components/common/RoundedButton';
 import { usePictureModal } from '@/components/feature/picture/usePictureModal';
 import { pictureHref } from '@/components/feature/picture/pictureQueries';
+import { openPicture } from '@/components/feature/picture/pictureHistory';
+import PictureLink from '@/components/feature/picture/PictureLink';
+import PictureModalPage from '@/components/feature/picture/PictureModalPage';
 import { cn } from '@/lib/utils/cn';
 import {
   faArrowLeft,
   faArrowRight,
   faClose,
 } from '@fortawesome/free-solid-svg-icons';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { ReactNode, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useSwipeable } from 'react-swipeable';
 
 const arrowClasses =
@@ -39,13 +40,13 @@ const PictureArrow = ({
   className: string;
 }) =>
   href ? (
-    <Link
+    <PictureLink
       href={href}
       aria-label={label}
       className={cn(arrowClasses, className, 'group hover:bg-sp-gray-600/25')}
     >
       <RoundedButtonDiv icon={icon} />
-    </Link>
+    </PictureLink>
   ) : (
     <div
       role="link"
@@ -60,20 +61,19 @@ const PictureArrow = ({
     </div>
   );
 
-// Only mounted while a picture route is active, the slot is cleared otherwise.
-const PictureModalLayout = ({ children }: { children: ReactNode }) => {
-  const { prev, next, isInList, goToOrigin } = usePictureModal();
-  const router = useRouter();
+// Rendered over the page while the URL points to a picture the router did not render.
+const PictureModal = () => {
+  const { key, prev, next, isInList, goToOrigin } = usePictureModal();
 
   const prevHref = prev && pictureHref(prev);
   const nextHref = next && next !== 'loading' ? pictureHref(next) : null;
 
   const swipeHandlers = useSwipeable({
     onSwipedLeft: () => {
-      if (nextHref) router.push(nextHref);
+      if (nextHref) openPicture(nextHref);
     },
     onSwipedRight: () => {
-      if (prevHref) router.push(prevHref);
+      if (prevHref) openPicture(prevHref);
     },
     trackMouse: false,
     preventScrollOnSwipe: true,
@@ -87,13 +87,16 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
         e.target.closest('input, textarea, [contenteditable="true"]')
       )
         return;
-      if (e.key === 'ArrowLeft' && prevHref) router.push(prevHref);
-      else if (e.key === 'ArrowRight' && nextHref) router.push(nextHref);
+      if (key === null) return;
+      if (e.key === 'ArrowLeft' && prevHref) openPicture(prevHref);
+      else if (e.key === 'ArrowRight' && nextHref) openPicture(nextHref);
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [router, prevHref, nextHref]);
+  }, [key, prevHref, nextHref]);
+
+  if (key === null) return null;
 
   return (
     <Modal
@@ -125,9 +128,9 @@ const PictureModalLayout = ({ children }: { children: ReactNode }) => {
           />
         </>
       )}
-      {children}
+      <PictureModalPage pictureKey={key} />
     </Modal>
   );
 };
 
-export default PictureModalLayout;
+export default PictureModal;
