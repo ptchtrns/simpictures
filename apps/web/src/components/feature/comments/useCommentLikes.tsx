@@ -26,8 +26,10 @@ const toggleCommentLike = async (commentId: number) => {
     method: 'POST',
   });
   if (!res.ok) throw new Error('Failed to update like');
-  const { action } = (await res.json()) as { action: 'removed' | 'added' };
-  return action === 'added';
+  const { data } = (await res.json()) as ApiResponse<{
+    action: 'removed' | 'added';
+  }>;
+  return data?.action === 'added';
 };
 
 /**
