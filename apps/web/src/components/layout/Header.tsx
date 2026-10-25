@@ -25,13 +25,16 @@ import {
   faLightbulb,
   faEye,
   faChevronDown,
-  faCircleInfo,
-  faCircleQuestion,
-  faBookOpen,
-  faMap,
+  faCloud,
+  faQuestion,
+  faBook,
+  faFileLines,
+  faShieldHalved,
+  faCookie,
   faCommentDots,
 } from '@fortawesome/free-solid-svg-icons';
 import { faBell as faRegularBell } from '@fortawesome/free-regular-svg-icons';
+import { faTrello } from '@fortawesome/free-brands-svg-icons';
 import {
   RoundedButton,
   RoundedButtonLink,
@@ -43,6 +46,7 @@ import {
   DropdownMenuLinkItem,
   DropdownMenuLinkOption,
   DropdownMenuButtonOption,
+  DropdownMenuSeparator,
 } from '@/components/common/Dropdown';
 
 import SearchBar from './SearchBar';
@@ -71,21 +75,28 @@ const navLinkClassName =
   'text-md ml-5 hover:text-sp-gray-700 dark:hover:text-white';
 const navLinkActiveClassName = 'text-sp-gray-700 dark:text-white';
 
+// Mirrors AboutLayout sidebar, Support has its own nav link
+const aboutMenuDocsLinks = [
+  { href: '/docs/about', icon: faCloud, text: 'About' },
+  { href: '/docs/faq', icon: faQuestion, text: 'FAQ' },
+  { href: '/docs/guidelines', icon: faBook, text: 'Guidelines' },
+  { href: '/docs/terms', icon: faFileLines, text: 'Terms of Service' },
+  { href: '/docs/privacy', icon: faShieldHalved, text: 'Privacy Policy' },
+  { href: '/docs/cookies', icon: faCookie, text: 'Cookies' },
+];
+
 // Entries with an unset URL env var are left out
-const aboutMenuLinks = [
-  { href: '/docs/about', icon: faCircleInfo, text: 'About SimPictures' },
-  { href: '/docs/faq', icon: faCircleQuestion, text: 'FAQ' },
-  { href: '/docs/guidelines', icon: faBookOpen, text: 'Community guidelines' },
+const aboutMenuExternalLinks = [
   {
     href: process.env.NEXT_PUBLIC_TRELLO_ROADMAP_URL ?? '',
-    icon: faMap,
+    icon: faTrello,
     text: 'Roadmap',
     external: true,
   },
   {
     href: process.env.NEXT_PUBLIC_FEEDBACK_FORM_URL ?? '',
     icon: faCommentDots,
-    text: 'Give feedback',
+    text: 'Feedback',
     external: true,
   },
 ].filter((link) => link.href);
@@ -250,7 +261,11 @@ const Header = () => {
                 sideOffset={aboutMenuOffset}
                 positionMethod="fixed"
               >
-                {aboutMenuLinks.map((link) => (
+                {aboutMenuDocsLinks.map((link) => (
+                  <DropdownMenuLinkOption key={link.href} {...link} />
+                ))}
+                {aboutMenuExternalLinks.length > 0 && <DropdownMenuSeparator />}
+                {aboutMenuExternalLinks.map((link) => (
                   <DropdownMenuLinkOption key={link.href} {...link} />
                 ))}
               </DropdownMenuContent>
