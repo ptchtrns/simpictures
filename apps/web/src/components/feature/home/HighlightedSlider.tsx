@@ -7,6 +7,7 @@ import {
   faChevronRight,
 } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
+import PictureLink from '../picture/PictureLink';
 import PictureDisplay from '../picture/PictureDisplay';
 import type { PictureRow } from '@/db/queries/pictures';
 import SanitizeContent from '@/components/common/SanitizeContent';
@@ -195,7 +196,7 @@ export const HighlightedSlider = ({ data }: { data: PictureRow[] }) => {
                   className="shrink-0 w-full snap-center"
                 >
                   <BlockElement>
-                    <Link
+                    <PictureLink
                       href={`/picture/${highlightedPicture.id}`}
                       tabIndex={index === highlightedIndex ? 0 : -1}
                       ref={(el) => {
@@ -223,7 +224,7 @@ export const HighlightedSlider = ({ data }: { data: PictureRow[] }) => {
                         size="full"
                         previewHash={highlightedPicture.previewHash}
                       />
-                    </Link>
+                    </PictureLink>
                     {fullHighlightedPicture ? (
                       <div className="p-4">
                         {fullHighlightedPicture.description ? (

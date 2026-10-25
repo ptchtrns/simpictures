@@ -2,7 +2,7 @@
 
 import PictureDisplay from './PictureDisplay';
 import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
-import Link from 'next/link';
+import PictureLink from './PictureLink';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMedal } from '@fortawesome/free-solid-svg-icons';
 import { pictureHref, type PictureEntryData } from './pictureQueries';
@@ -14,16 +14,14 @@ const PictureIcon = ({ data }: { data: PictureEntryData }) => {
   const dataURL = blurHashToDataURL(previewHash ?? undefined) || '';
 
   return (
-    <Link
+    <PictureLink
       href={pictureHref(data)}
-      prefetch={false}
       className={clsx(
         `block w-full bg-white dark:bg-sp-gray-700 rounded-xl overflow-visible outline-hidden border focus-visible:ring-3`,
         data.status === 'rejected'
           ? 'border-sp-red-400'
           : 'border-sp-gray-200 hover:border-sp-gray-300 dark:border-sp-gray-600 dark:hover:border-sp-gray-500',
       )}
-      scroll={false}
     >
       <div className="overflow-hidden rounded-[11px]">
         <PictureDisplay
@@ -53,7 +51,7 @@ const PictureIcon = ({ data }: { data: PictureEntryData }) => {
           />
         )}
       </div>
-    </Link>
+    </PictureLink>
   );
 };
 
