@@ -37,9 +37,12 @@ import {
   RoundedButtonLink,
 } from '@/components/common/RoundedButton';
 import {
-  StyledDropwdownMenu,
-  StyledDropdownMenuLinkOption,
-  StyledDropdownMenuButtonOption,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuLinkItem,
+  DropdownMenuLinkOption,
+  DropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
 
 import SearchBar from './SearchBar';
@@ -91,8 +94,6 @@ const Header = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const menuButtonRef = useRef(null);
-  const menuRef = useRef(null);
   const notificationMenuButtonRef = useRef(null);
   const notificationMenuRef = useRef(null);
   const [notificationsMenu, setNotificationsMenu] = useState(false);
@@ -107,23 +108,20 @@ const Header = () => {
   const isActive = (base: string) =>
     pathname === base || pathname.startsWith(base + '/');
   const [showAboutMenu, setShowAboutMenu] = useState(false);
-  // Rendered outside the header, as a nested backdrop-blur can't blur the page
-  const [aboutMenuLeft, setAboutMenuLeft] = useState(0);
   const aboutMenuButtonRef = useRef<HTMLButtonElement>(null);
-  const aboutMenuRef = useRef(null);
-  useClickOutside(
-    () => setShowAboutMenu(false),
-    [aboutMenuButtonRef, aboutMenuRef],
-  );
-  const toggleAboutMenu = () => {
-    const button = aboutMenuButtonRef.current;
-    if (button) {
-      // Bounding rect excludes the button's ml-6, so it lines up with the text
-      setAboutMenuLeft(button.getBoundingClientRect().left);
-    }
-    setShowAboutMenu((prev) => !prev);
+  const userMenuButtonRef = useRef<HTMLButtonElement>(null);
+  // Opens the About menu level with the user menu, 8px below the avatar
+  const aboutMenuOffset = () => {
+    const about = aboutMenuButtonRef.current?.getBoundingClientRect();
+    const avatar = userMenuButtonRef.current?.getBoundingClientRect();
+    if (!about || !avatar) return 8;
+    return avatar.bottom + 8 - about.bottom;
   };
   const [themeMenu, setThemeMenu] = useState(false);
+  const onUserMenuOpenChange = (open: boolean) => {
+    setShowUserMenu(open);
+    if (!open) setThemeMenu(false);
+  };
   const {
     notifications,
     setNotifications,
@@ -135,11 +133,6 @@ const Header = () => {
   const { user } = useContext(AuthContext);
   const [notificationsReadPending, setNotificationsReadPending] =
     useState(false);
-  useClickOutside(() => {
-    setShowUserMenu(false);
-    setThemeMenu(false);
-  }, [menuButtonRef, menuRef]);
-
   const { setGlobalLoadingWrapper } = useContext(GlobalLoadingContext);
 
   const readNotificationsHandler = async () => {
@@ -163,6 +156,7 @@ const Header = () => {
   useEffect(() => {
     const handleResize = () => {
       setShowAboutMenu(false);
+      setShowUserMenu(false);
       if (window.innerWidth < 768) {
         setNotificationsMenu(false);
       }
@@ -231,29 +225,36 @@ const Header = () => {
             >
               Blog
             </Link>
-            <button
-              type="button"
-              onClick={toggleAboutMenu}
-              aria-haspopup="menu"
-              aria-expanded={showAboutMenu}
-              aria-controls="about-menu"
-              ref={aboutMenuButtonRef}
-              className={cn(
-                navLinkClassName,
-                'flex items-center gap-1.5',
-                isActive('/docs') && navLinkActiveClassName,
-              )}
-            >
-              About
-              <FontAwesomeIcon
-                aria-hidden="true"
-                icon={faChevronDown}
+            <DropdownMenu open={showAboutMenu} onOpenChange={setShowAboutMenu}>
+              <DropdownMenuTrigger
+                ref={aboutMenuButtonRef}
                 className={cn(
-                  'text-xs transition-transform',
-                  showAboutMenu && 'rotate-180',
+                  navLinkClassName,
+                  'flex items-center gap-1.5',
+                  isActive('/docs') && navLinkActiveClassName,
                 )}
-              />
-            </button>
+              >
+                About
+                <FontAwesomeIcon
+                  aria-hidden="true"
+                  icon={faChevronDown}
+                  className={cn(
+                    'text-xs transition-transform',
+                    showAboutMenu && 'rotate-180',
+                  )}
+                />
+              </DropdownMenuTrigger>
+              {/* Fixed like the header, so the menu doesn't jitter on scroll */}
+              <DropdownMenuContent
+                align="start"
+                sideOffset={aboutMenuOffset}
+                positionMethod="fixed"
+              >
+                {aboutMenuLinks.map((link) => (
+                  <DropdownMenuLinkOption key={link.href} {...link} />
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Link
               href="/support"
               aria-current={isActive('/support') ? 'page' : undefined}
@@ -291,30 +292,117 @@ const Header = () => {
                     </div>
                   )}
                 </div>
-                <button
-                  onClick={() => setShowUserMenu((prev) => !prev)}
-                  id="userMenuButton"
-                  aria-label="Open user menu"
-                  aria-haspopup="menu"
-                  aria-expanded={showUserMenu}
-                  aria-controls="user-menu"
-                  className="ml-3 rounded-full"
-                  ref={menuButtonRef}
+                <DropdownMenu
+                  open={showUserMenu}
+                  onOpenChange={onUserMenuOpenChange}
                 >
-                  <div className="size-9.75 relative inline-block align-top rounded-full cursor-pointer">
-                    <Image
-                      {...generatePfpWithPreview(
-                        user.pfp,
-                        user.pfpPreviewHash,
-                        user.pfpStorageVersion,
-                        'small',
-                      )}
-                      fill
-                      alt={`${user.username}'s profile picture`}
-                      className="rounded-full"
-                    />
-                  </div>
-                </button>
+                  <DropdownMenuTrigger
+                    ref={userMenuButtonRef}
+                    id="userMenuButton"
+                    aria-label="Open user menu"
+                    className="ml-3 rounded-full"
+                  >
+                    <div className="size-9.75 relative inline-block align-top rounded-full cursor-pointer">
+                      <Image
+                        {...generatePfpWithPreview(
+                          user.pfp,
+                          user.pfpPreviewHash,
+                          user.pfpStorageVersion,
+                          'small',
+                        )}
+                        fill
+                        alt={`${user.username}'s profile picture`}
+                        className="rounded-full"
+                      />
+                    </div>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent positionMethod="fixed">
+                    {!themeMenu && (
+                      <>
+                        <DropdownMenuLinkItem
+                          render={<Link href={'/member/' + user.username} />}
+                          className="flex gap-3 items-center text-inherit dark:text-inherit"
+                        >
+                          <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
+                            <Image
+                              {...generatePfpWithPreview(
+                                user.pfp,
+                                user.pfpPreviewHash,
+                                user.pfpStorageVersion,
+                                'small',
+                              )}
+                              fill
+                              alt={`${user.username}'s profile picture`}
+                              className="rounded-full"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <span className="block font-bold">
+                              {user.username}
+                            </span>
+                            <span className="block text-sp-gray-500 dark:text-sp-gray-400 text-sm truncate">
+                              {user.quickBio}
+                            </span>
+                          </div>
+                        </DropdownMenuLinkItem>
+                        <DropdownMenuLinkOption
+                          href="/settings/profile"
+                          icon={faGear}
+                          text={'Settings'}
+                        />
+                        <DropdownMenuButtonOption
+                          onClick={() => setThemeMenu(true)}
+                          closeOnClick={false}
+                          icon={faMoon}
+                          text={'Theme'}
+                        />
+                        {sessionUserIsStaff(user) && (
+                          <DropdownMenuLinkOption
+                            href="/moderation"
+                            icon={faHammer}
+                            text={'Moderation'}
+                          />
+                        )}
+                        <DropdownMenuButtonOption
+                          onClick={signOutWrapper}
+                          icon={faRightFromBracket}
+                          text={'Sign out'}
+                        />
+                      </>
+                    )}
+                    {themeMenu && (
+                      <>
+                        <DropdownMenuButtonOption
+                          onClick={() => setThemeMenu(false)}
+                          closeOnClick={false}
+                          icon={faChevronLeft}
+                          text={'Back'}
+                        />
+                        <DropdownMenuButtonOption
+                          onClick={() => setThemeState(null)}
+                          closeOnClick={false}
+                          icon={faCircleHalfStroke}
+                          text={'System preference'}
+                          className={`${themeState === null && 'text-sp-blue-600!'}`}
+                        />
+                        <DropdownMenuButtonOption
+                          onClick={() => setThemeState('light')}
+                          closeOnClick={false}
+                          icon={faLightbulb}
+                          text={'Light'}
+                          className={`${themeState === 'light' && 'text-sp-blue-600!'}`}
+                        />
+                        <DropdownMenuButtonOption
+                          onClick={() => setThemeState('dark')}
+                          closeOnClick={false}
+                          icon={faMoon}
+                          text={'Dark'}
+                          className={`${themeState === 'dark' && 'text-sp-blue-600!'}`}
+                        />
+                      </>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </>
             ) : user === null ? (
               <Button
@@ -427,138 +515,6 @@ const Header = () => {
           </div>
         </BlockElement>
       </Activity>
-      <div
-        className="hidden md:block fixed z-20"
-        style={{ top: '8px', left: aboutMenuLeft }}
-      >
-        <div className="relative mt-12 z-20">
-          <StyledDropwdownMenu
-            showMenu={showAboutMenu}
-            setShowMenu={setShowAboutMenu}
-            ref={aboutMenuRef}
-            id="about-menu"
-            triggerRef={aboutMenuButtonRef}
-            align="left"
-          >
-            {aboutMenuLinks.map((link) => (
-              <StyledDropdownMenuLinkOption
-                key={link.href}
-                showMenu={showAboutMenu}
-                setShowMenu={setShowAboutMenu}
-                {...link}
-              />
-            ))}
-          </StyledDropwdownMenu>
-        </div>
-      </div>
-      {user && (
-        <div
-          className="hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-20"
-          style={{ top: '8px' }}
-        >
-          <div className="relative mt-12 z-20">
-            <StyledDropwdownMenu
-              showMenu={showUserMenu}
-              setShowMenu={setShowUserMenu}
-              ref={menuRef}
-              id="user-menu"
-              triggerRef={menuButtonRef}
-            >
-              {!themeMenu && (
-                <>
-                  <Link
-                    role="menuitem"
-                    tabIndex={-1}
-                    href={'/member/' + user.username}
-                    onClick={() => setShowUserMenu(false)}
-                    className="w-full flex gap-3 items-center px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-left"
-                  >
-                    <div className="w-10 h-10 relative inline-block align-top rounded-full shrink-0">
-                      <Image
-                        {...generatePfpWithPreview(
-                          user.pfp,
-                          user.pfpPreviewHash,
-                          user.pfpStorageVersion,
-                          'small',
-                        )}
-                        fill
-                        alt={`${user.username}'s profile picture`}
-                        className="rounded-full"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="block font-bold">{user.username}</span>
-                      <span className="block text-sp-gray-500 dark:text-sp-gray-400 text-sm truncate">
-                        {user.quickBio}
-                      </span>
-                    </div>
-                  </Link>
-                  <StyledDropdownMenuLinkOption
-                    showMenu={showUserMenu}
-                    setShowMenu={setShowUserMenu}
-                    href="/settings/profile"
-                    icon={faGear}
-                    text={'Settings'}
-                  />
-                  <StyledDropdownMenuButtonOption
-                    showMenu={showUserMenu}
-                    onClick={() => setThemeMenu(true)}
-                    icon={faMoon}
-                    text={'Theme'}
-                  />
-                  {sessionUserIsStaff(user) && (
-                    <StyledDropdownMenuLinkOption
-                      showMenu={showUserMenu}
-                      setShowMenu={setShowUserMenu}
-                      href="/moderation"
-                      icon={faHammer}
-                      text={'Moderation'}
-                    />
-                  )}
-                  <StyledDropdownMenuButtonOption
-                    showMenu={showUserMenu}
-                    setShowMenu={setShowUserMenu}
-                    onClick={signOutWrapper}
-                    icon={faRightFromBracket}
-                    text={'Sign out'}
-                  />
-                </>
-              )}
-              {themeMenu && (
-                <>
-                  <StyledDropdownMenuButtonOption
-                    showMenu={showUserMenu}
-                    onClick={() => setThemeMenu(false)}
-                    icon={faChevronLeft}
-                    text={'Back'}
-                  />
-                  <StyledDropdownMenuButtonOption
-                    showMenu={showUserMenu}
-                    onClick={() => setThemeState(null)}
-                    icon={faCircleHalfStroke}
-                    text={'System preference'}
-                    className={`${themeState === null && 'text-sp-blue-600!'}`}
-                  />
-                  <StyledDropdownMenuButtonOption
-                    showMenu={showUserMenu}
-                    onClick={() => setThemeState('light')}
-                    icon={faLightbulb}
-                    text={'Light'}
-                    className={`${themeState === 'light' && 'text-sp-blue-600!'}`}
-                  />
-                  <StyledDropdownMenuButtonOption
-                    showMenu={showUserMenu}
-                    onClick={() => setThemeState('dark')}
-                    icon={faMoon}
-                    text={'Dark'}
-                    className={`${themeState === 'dark' && 'text-sp-blue-600!'}`}
-                  />
-                </>
-              )}
-            </StyledDropwdownMenu>
-          </div>
-        </div>
-      )}
     </>
   );
 };

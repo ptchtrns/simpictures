@@ -2,12 +2,15 @@
 
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import {
+  createContext,
   MouseEvent,
   ReactNode,
   HTMLAttributes,
+  useCallback,
   useContext,
   useEffect,
   useRef,
+  useState,
   useSyncExternalStore,
 } from 'react';
 import { ModalContext } from '../layout/ModalWrapper';
@@ -15,6 +18,13 @@ import { RoundedButton } from './RoundedButton';
 import BlockElement from './BlockElement';
 import { cn } from '@/lib/utils/cn';
 import { createPortal } from 'react-dom';
+
+// A modal <dialog> sits in the browser's top layer, above anything portalled
+// into document.body. Popups inside a modal portal into its dialog instead.
+export const PortalContainerContext = createContext<HTMLElement | null>(null);
+
+export const usePortalContainer = () =>
+  useContext(PortalContainerContext) ?? undefined;
 
 interface ModalProps {
   children: ReactNode;
@@ -44,6 +54,11 @@ const ModalInner = ({
   const { incrementModals, decrementModals, subscribe } =
     useContext(ModalContext);
   const modalRef = useRef<HTMLDialogElement>(null);
+  const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
+  const setModalRef = useCallback((node: HTMLDialogElement | null) => {
+    modalRef.current = node;
+    setDialog(node);
+  }, []);
 
   useEffect(() => {
     const modal = modalRef.current;
@@ -76,7 +91,7 @@ const ModalInner = ({
 
   return createPortal(
     <dialog
-      ref={modalRef}
+      ref={setModalRef}
       className={cn(
         'w-screen h-screen max-w-none max-h-none m-0 p-0 border-0 bg-transparent overflow-y-scroll [scrollbar-gutter:stable_both-edges] open:flex justify-center items-center backdrop:bg-black/70 backdrop:backdrop-blur-lg text-sp-gray-700 dark:text-sp-gray-200',
         !fullHeight && 'pt-8 pb-20',
@@ -114,7 +129,9 @@ const ModalInner = ({
             />
           </div>
         )}
-        {children}
+        <PortalContainerContext value={dialog}>
+          {children}
+        </PortalContainerContext>
       </BlockElement>
     </dialog>,
     document.body,

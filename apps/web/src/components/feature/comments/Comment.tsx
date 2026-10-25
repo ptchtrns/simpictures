@@ -16,14 +16,15 @@ import {
   RoundedButtonLink,
 } from '@/components/common/RoundedButton';
 import {
-  StyledDropwdownMenu,
-  StyledDropdownMenuButtonOption,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
-import { useContext, useRef, useState } from 'react';
+import { useContext, useState } from 'react';
 import type { CommentRow } from '@/db/queries/comments';
 import { displayDate } from '@/lib/utils/displayDate';
 import ReadMore from '@/components/common/ReadMore';
-import useClickOutside from '@/lib/hooks/useClickOutside';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import { AuthContext } from '../../layout/AuthWrapper';
 import { CommentContext } from './CommentProvider';
@@ -36,12 +37,7 @@ import UserBadges from '@/components/feature/badges/UserBadges';
 const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
   const { user } = useContext(AuthContext);
 
-  const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [likesModal, setLikesModal] = useState<boolean>(false);
-
-  const menuButtonRef = useRef(null);
-  const menuRef = useRef(null);
-  useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
 
   const commentFormContext = useContext(CommentContext);
 
@@ -137,60 +133,49 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
               )}
 
               <div className="flex flex-col relative">
-                <RoundedButton
-                  icon={faEllipsis}
-                  size="sm"
-                  aria-label="More options"
-                  aria-haspopup="menu"
-                  aria-expanded={dropDownMenu}
-                  aria-controls="comment-menu"
-                  onClick={() => setDropDownMenu(!dropDownMenu)}
-                  ref={menuButtonRef}
-                />
-                <StyledDropwdownMenu
-                  showMenu={dropDownMenu}
-                  setShowMenu={setDropDownMenu}
-                  ref={menuRef}
-                  id="comment-menu"
-                  triggerRef={menuButtonRef}
-                >
-                  {user && user.username === comment.userUsername && (
-                    <>
-                      <StyledDropdownMenuButtonOption
-                        showMenu={dropDownMenu}
-                        setShowMenu={setDropDownMenu}
-                        icon={faPen}
-                        onClick={() => {
-                          commentFormContext.setEditId(comment.id);
-                          commentFormContext.setEditText(comment.content);
-                        }}
-                        text="Edit"
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <RoundedButton
+                        icon={faEllipsis}
+                        size="sm"
+                        aria-label="More options"
                       />
-                      <StyledDropdownMenuButtonOption
-                        showMenu={dropDownMenu}
-                        setShowMenu={setDropDownMenu}
-                        icon={faTrashCan}
-                        onClick={async () => {
-                          const res = await fetch(
-                            `/api/v1/comments/${comment.id}`,
-                            { method: 'DELETE' },
-                          );
-                          if (res.ok) deleteComment(comment.id);
-                        }}
-                        text="Delete"
-                      />
-                    </>
-                  )}
-                  <StyledDropdownMenuButtonOption
-                    showMenu={dropDownMenu}
-                    setShowMenu={setDropDownMenu}
-                    icon={faCopy}
-                    text="Copy comment ID"
-                    onClick={() => {
-                      navigator.clipboard.writeText(comment.id.toString());
-                    }}
+                    }
                   />
-                </StyledDropwdownMenu>
+                  <DropdownMenuContent>
+                    {user && user.username === comment.userUsername && (
+                      <>
+                        <DropdownMenuButtonOption
+                          icon={faPen}
+                          onClick={() => {
+                            commentFormContext.setEditId(comment.id);
+                            commentFormContext.setEditText(comment.content);
+                          }}
+                          text="Edit"
+                        />
+                        <DropdownMenuButtonOption
+                          icon={faTrashCan}
+                          onClick={async () => {
+                            const res = await fetch(
+                              `/api/v1/comments/${comment.id}`,
+                              { method: 'DELETE' },
+                            );
+                            if (res.ok) deleteComment(comment.id);
+                          }}
+                          text="Delete"
+                        />
+                      </>
+                    )}
+                    <DropdownMenuButtonOption
+                      icon={faCopy}
+                      text="Copy comment ID"
+                      onClick={() => {
+                        navigator.clipboard.writeText(comment.id.toString());
+                      }}
+                    />
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </>
           )}

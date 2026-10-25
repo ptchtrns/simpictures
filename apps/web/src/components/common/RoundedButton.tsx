@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { MouseEvent, Ref } from 'react';
+import { ButtonHTMLAttributes, MouseEvent, Ref } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
@@ -112,46 +112,24 @@ export const RoundedButtonDiv = ({
 export const RoundedButton = ({
   icon,
   size = 'md',
-  onClick,
   className,
   submit,
   contrast,
   disabled,
   ref,
-  'aria-label': ariaLabel,
-  'aria-haspopup': ariaHaspopup,
-  'aria-expanded': ariaExpanded,
-  'aria-controls': ariaControls,
-}: {
+  ...rest
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {
   icon: IconDefinition;
   size?: RoundedButtonSize;
-  onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
-  className?: string;
   submit?: boolean;
   contrast?: boolean;
-  disabled?: boolean;
   ref?: Ref<HTMLButtonElement>;
-  'aria-label'?: string;
-  'aria-haspopup'?:
-    | boolean
-    | 'menu'
-    | 'listbox'
-    | 'tree'
-    | 'grid'
-    | 'dialog'
-    | 'false'
-    | 'true';
-  'aria-expanded'?: boolean;
-  'aria-controls'?: string;
 }) => {
   return (
     <button
+      // Rest props let menu and tooltip triggers wire up their handlers
+      {...rest}
       ref={ref}
-      onClick={onClick}
-      aria-label={ariaLabel}
-      aria-haspopup={ariaHaspopup}
-      aria-expanded={ariaExpanded}
-      aria-controls={ariaControls}
       type={submit ? 'submit' : 'button'}
       disabled={disabled}
       className={cn(

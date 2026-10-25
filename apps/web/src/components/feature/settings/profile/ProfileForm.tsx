@@ -22,7 +22,6 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import Textarea from '@/components/common/Textarea';
 import Input from '@/components/common/Input';
-import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import { Button } from '@/components/common/Button';
 import type { MemberRow } from '@/db/queries/users';
 import Modal from '@/components/common/Modal';
@@ -37,6 +36,7 @@ import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import useClickOutside from '@/lib/hooks/useClickOutside';
 import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 import FormMessage from '@/components/common/FormMessage';
+import SearchableSelect from '@/components/common/SearchableSelect';
 import { ApiResponse } from '@/types/response';
 import { isHexColor } from '@/lib/utils/isHexColor';
 import type { UpdateProfilePayload as ValidatedProfileFields } from '@/schemas/settings.schema';
@@ -890,12 +890,10 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
           name="homeAirport"
           control={control}
           render={({ field }) => (
-            <ThemedReactAsyncSelect
+            <SearchableSelect
               label="Home airport"
               id="homeAirport"
-              cacheOptions
               loadOptions={loadAirportOptions}
-              defaultOptions
               icon={faLocationDot}
               placeholder="EFHK - Helsinki Vantaa Airport"
               value={field.value}

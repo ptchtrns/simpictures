@@ -1,115 +1,104 @@
 ﻿'use client';
 
-import {
-  Dispatch,
-  KeyboardEvent,
-  MouseEvent,
-  MutableRefObject,
-  ReactNode,
-  Ref,
-  RefObject,
-  SetStateAction,
-  useEffect,
-  useRef,
-} from 'react';
-
+import { MouseEvent } from 'react';
+import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
-import BlockElement from './BlockElement';
+import { usePortalContainer } from './Modal';
 import { cn } from '@/lib/utils/cn';
 
-export const StyledDropwdownMenu = ({
-  children,
-  showMenu,
-  setShowMenu,
-  ref,
-  triggerRef,
-  id,
-  align = 'right',
-}: {
-  children: ReactNode;
-  showMenu: boolean;
-  setShowMenu: Dispatch<SetStateAction<boolean>>;
-  ref: Ref<HTMLDivElement>;
-  triggerRef?: RefObject<HTMLElement | null>;
-  id?: string;
-  /** Edge of the trigger the menu lines up with. */
-  align?: 'left' | 'right';
-}) => {
-  const innerRef = useRef<HTMLDivElement | null>(null);
+// Non-modal by default so the page keeps scrolling while a menu is open.
+export function DropdownMenu({
+  modal = false,
+  ...props
+}: MenuPrimitive.Root.Props) {
+  return (
+    <MenuPrimitive.Root data-slot="dropdown-menu" modal={modal} {...props} />
+  );
+}
 
-  const mergedRef = (node: HTMLDivElement | null) => {
-    innerRef.current = node;
-    if (!ref) return;
-    if (typeof ref === 'function') {
-      ref(node);
-    } else {
-      (ref as MutableRefObject<HTMLDivElement | null>).current = node;
-    }
-  };
+export function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
+  return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
+}
 
-  useEffect(() => {
-    if (showMenu) {
-      const first =
-        innerRef.current?.querySelector<HTMLElement>('[role="menuitem"]');
-      first?.focus();
-    }
-  }, [showMenu]);
-
-  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const items = Array.from(
-      e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-    );
-    const idx = items.indexOf(document.activeElement as HTMLElement);
-
-    switch (e.key) {
-      case 'ArrowDown':
-        e.preventDefault();
-        items[(idx + 1) % items.length]?.focus();
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        items[(idx - 1 + items.length) % items.length]?.focus();
-        break;
-      case 'Home':
-        e.preventDefault();
-        items[0]?.focus();
-        break;
-      case 'End':
-        e.preventDefault();
-        items[items.length - 1]?.focus();
-        break;
-      case 'Escape':
-        e.preventDefault();
-        setShowMenu(false);
-        triggerRef?.current?.focus();
-        break;
-    }
-  };
+export function DropdownMenuContent({
+  align = 'end',
+  alignOffset = 0,
+  side = 'bottom',
+  sideOffset = 8,
+  positionMethod,
+  className,
+  ...props
+}: MenuPrimitive.Popup.Props &
+  Pick<
+    MenuPrimitive.Positioner.Props,
+    'align' | 'alignOffset' | 'side' | 'sideOffset' | 'positionMethod'
+  >) {
+  const container = usePortalContainer();
 
   return (
-    <BlockElement
-      ref={mergedRef}
-      {...(id && { id })}
-      role="menu"
-      onKeyDown={handleKeyDown}
-      bgVariant="glass"
-      className={cn(
-        'drop-shadow-xl absolute top-[calc(100%+0.5rem)] w-64 overflow-hidden p-1.5 z-20',
-        align === 'left' ? 'left-0' : 'right-0',
-        showMenu ? 'animate-fade-in-down' : 'hidden',
-      )}
-    >
-      {children}
-    </BlockElement>
+    <MenuPrimitive.Portal container={container}>
+      <MenuPrimitive.Positioner
+        className="isolate z-50 outline-none"
+        align={align}
+        alignOffset={alignOffset}
+        side={side}
+        sideOffset={sideOffset}
+        positionMethod={positionMethod}
+      >
+        <MenuPrimitive.Popup
+          data-slot="dropdown-menu-content"
+          className={cn(
+            'max-h-(--available-height) overflow-y-auto rounded-xl border outline-hidden',
+            'border-sp-gray-200 dark:border-sp-gray-600',
+            'backdrop-blur-3xl bg-sp-gray-100/92 dark:bg-sp-gray-900/92',
+            'drop-shadow-xl w-64 p-1.5 animate-fade-in-down',
+            className,
+          )}
+          {...props}
+        />
+      </MenuPrimitive.Positioner>
+    </MenuPrimitive.Portal>
   );
-};
+}
 
-export const StyledDropdownMenuLinkOption = ({
-  showMenu,
-  setShowMenu,
+const itemClassName =
+  'w-full block px-3 py-2 relative rounded-xl text-left outline-hidden cursor-pointer select-none ' +
+  'text-sp-gray-500 dark:text-sp-gray-400 ' +
+  'active:bg-sp-gray-200 dark:active:bg-sp-gray-500 ' +
+  'data-disabled:pointer-events-none data-disabled:opacity-50';
+
+export function DropdownMenuItem({
+  className,
+  ...props
+}: MenuPrimitive.Item.Props) {
+  return (
+    <MenuPrimitive.Item
+      data-slot="dropdown-menu-item"
+      className={cn(itemClassName, className)}
+      {...props}
+    />
+  );
+}
+
+export function DropdownMenuLinkItem({
+  className,
+  closeOnClick = true,
+  ...props
+}: MenuPrimitive.LinkItem.Props) {
+  return (
+    <MenuPrimitive.LinkItem
+      data-slot="dropdown-menu-link-item"
+      className={cn(itemClassName, className)}
+      closeOnClick={closeOnClick}
+      {...props}
+    />
+  );
+}
+
+export const DropdownMenuLinkOption = ({
   href,
   external,
   icon,
@@ -118,8 +107,6 @@ export const StyledDropdownMenuLinkOption = ({
   download,
   onClick,
 }: {
-  showMenu: boolean;
-  setShowMenu: Dispatch<SetStateAction<boolean>>;
   href: string;
   external?: boolean;
   icon: IconDefinition;
@@ -129,73 +116,58 @@ export const StyledDropdownMenuLinkOption = ({
   onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
 }) => {
   return (
-    <>
-      <Link
-        role="menuitem"
-        tabIndex={-1}
-        onClick={(e) => {
-          setShowMenu(!showMenu);
-          if (onClick) onClick(e);
-        }}
-        href={href}
-        {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
-        className={
-          'w-full block px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400 text-left ' +
-          className
-        }
-        download={download}
-      >
-        <FontAwesomeIcon aria-hidden="true" icon={icon} className="text-sm" />{' '}
-        <span className="absolute left-10">{text}</span>
-        {external && (
-          <FontAwesomeIcon
-            aria-hidden="true"
-            icon={faArrowUpRightFromSquare}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs"
-          />
-        )}
-      </Link>
-    </>
+    <DropdownMenuLinkItem
+      render={
+        <Link
+          href={href}
+          {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
+          download={download}
+          onClick={onClick}
+        />
+      }
+      className={className}
+    >
+      <FontAwesomeIcon aria-hidden="true" icon={icon} className="text-sm" />{' '}
+      <span className="absolute left-10">{text}</span>
+      {external && (
+        <FontAwesomeIcon
+          aria-hidden="true"
+          icon={faArrowUpRightFromSquare}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs"
+        />
+      )}
+    </DropdownMenuLinkItem>
   );
 };
 
-export const StyledDropdownMenuButtonOption = ({
-  showMenu,
-  setShowMenu,
+export const DropdownMenuButtonOption = ({
   onClick,
   icon,
   text,
   className,
   active,
+  closeOnClick = true,
 }: {
-  showMenu: boolean;
-  setShowMenu?: Dispatch<SetStateAction<boolean>>;
-  onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
+  onClick?: () => void;
   icon: IconDefinition;
   text: string;
   className?: string;
   /** Highlights the option blue, e.g. for a toggle that's currently on. */
   active?: boolean;
+  /** Keep the menu open, e.g. when the option swaps the menu's contents. */
+  closeOnClick?: boolean;
 }) => {
   return (
-    <button
-      type="button"
-      role="menuitem"
-      tabIndex={-1}
-      onClick={(e) => {
-        if (setShowMenu) setShowMenu(!showMenu);
-        if (onClick) onClick(e);
-      }}
+    <DropdownMenuItem
+      onClick={onClick}
+      closeOnClick={closeOnClick}
       className={cn(
-        'w-full block px-3 py-2 relative active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-left',
-        active
-          ? 'text-sp-blue-500 dark:text-sp-blue-400'
-          : 'text-sp-gray-500 dark:text-sp-gray-400',
+        active && 'text-sp-blue-500 dark:text-sp-blue-400',
         className,
       )}
     >
       <FontAwesomeIcon aria-hidden="true" icon={icon} className="text-sm" />{' '}
       <span className="absolute left-10">{text}</span>
-    </button>
+    </DropdownMenuItem>
   );
 };

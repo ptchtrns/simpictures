@@ -5,10 +5,11 @@ import { faEllipsis } from '@fortawesome/free-solid-svg-icons';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import {
-  StyledDropwdownMenu,
-  StyledDropdownMenuButtonOption,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
-import useClickOutside from '@/lib/hooks/useClickOutside';
 
 export type PictureToolbarItem = {
   key: string;
@@ -56,9 +57,6 @@ const PictureToolbar = ({ items }: { items: PictureToolbarItem[] }) => {
   const measureRef = useRef<HTMLDivElement>(null);
   const [visibleCount, setVisibleCount] = useState(items.length);
   const [menuOpen, setMenuOpen] = useState(false);
-  const moreButtonRef = useRef(null);
-  const menuRef = useRef(null);
-  useClickOutside(() => setMenuOpen(false), [moreButtonRef, menuRef]);
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -113,33 +111,25 @@ const PictureToolbar = ({ items }: { items: PictureToolbarItem[] }) => {
         <ToolbarButton key={item.key} item={item} />
       ))}
       {overflow.length > 0 && (
-        <div className="relative shrink-0">
-          <RoundedButton
-            ref={moreButtonRef}
-            icon={faEllipsis}
-            aria-label="More tools"
-            aria-haspopup="menu"
-            aria-expanded={menuVisible}
-            onClick={() => setMenuOpen((prev) => !prev)}
-          />
-          <StyledDropwdownMenu
-            showMenu={menuVisible}
-            setShowMenu={setMenuOpen}
-            ref={menuRef}
-            triggerRef={moreButtonRef}
-          >
-            {overflow.map((item) => (
-              <StyledDropdownMenuButtonOption
-                key={item.key}
-                showMenu={menuVisible}
-                setShowMenu={setMenuOpen}
-                icon={item.icon}
-                text={item.label}
-                onClick={item.onClick}
-                active={item.active}
-              />
-            ))}
-          </StyledDropwdownMenu>
+        <div className="shrink-0">
+          <DropdownMenu open={menuVisible} onOpenChange={setMenuOpen}>
+            <DropdownMenuTrigger
+              render={
+                <RoundedButton icon={faEllipsis} aria-label="More tools" />
+              }
+            />
+            <DropdownMenuContent>
+              {overflow.map((item) => (
+                <DropdownMenuButtonOption
+                  key={item.key}
+                  icon={item.icon}
+                  text={item.label}
+                  onClick={item.onClick}
+                  active={item.active}
+                />
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       )}
     </div>
