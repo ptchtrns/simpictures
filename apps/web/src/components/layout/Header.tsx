@@ -24,6 +24,12 @@ import {
   faCircleHalfStroke,
   faLightbulb,
   faEye,
+  faChevronDown,
+  faCircleInfo,
+  faCircleQuestion,
+  faBookOpen,
+  faMap,
+  faCommentDots,
 } from '@fortawesome/free-solid-svg-icons';
 import { faBell as faRegularBell } from '@fortawesome/free-regular-svg-icons';
 import {
@@ -58,6 +64,29 @@ import BlockElement from '@/components/common/BlockElement';
 This component contains header displayed on desktop
  */
 
+const navLinkClassName =
+  'text-md ml-5 hover:text-sp-gray-700 dark:hover:text-white';
+const navLinkActiveClassName = 'text-sp-gray-700 dark:text-white';
+
+// Entries with an unset URL env var are left out
+const aboutMenuLinks = [
+  { href: '/docs/about', icon: faCircleInfo, text: 'About SimPictures' },
+  { href: '/docs/faq', icon: faCircleQuestion, text: 'FAQ' },
+  { href: '/docs/guidelines', icon: faBookOpen, text: 'Community guidelines' },
+  {
+    href: process.env.NEXT_PUBLIC_TRELLO_ROADMAP_URL ?? '',
+    icon: faMap,
+    text: 'Roadmap',
+    external: true,
+  },
+  {
+    href: process.env.NEXT_PUBLIC_FEEDBACK_FORM_URL ?? '',
+    icon: faCommentDots,
+    text: 'Give feedback',
+    external: true,
+  },
+].filter((link) => link.href);
+
 const Header = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -74,8 +103,26 @@ const Header = () => {
   const [inputValue, setInputValue] = useState<string>(
     (searchParams.get('q') as string) || '',
   );
-  const [menu, setMenu] = useState<boolean>(false);
   const pathname = usePathname();
+  const isActive = (base: string) =>
+    pathname === base || pathname.startsWith(base + '/');
+  const [showAboutMenu, setShowAboutMenu] = useState(false);
+  // Rendered outside the header, as a nested backdrop-blur can't blur the page
+  const [aboutMenuLeft, setAboutMenuLeft] = useState(0);
+  const aboutMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const aboutMenuRef = useRef(null);
+  useClickOutside(
+    () => setShowAboutMenu(false),
+    [aboutMenuButtonRef, aboutMenuRef],
+  );
+  const toggleAboutMenu = () => {
+    const button = aboutMenuButtonRef.current;
+    if (button) {
+      // Bounding rect excludes the button's ml-6, so it lines up with the text
+      setAboutMenuLeft(button.getBoundingClientRect().left);
+    }
+    setShowAboutMenu((prev) => !prev);
+  };
   const [themeMenu, setThemeMenu] = useState(false);
   const {
     notifications,
@@ -115,8 +162,8 @@ const Header = () => {
 
   useEffect(() => {
     const handleResize = () => {
+      setShowAboutMenu(false);
       if (window.innerWidth < 768) {
-        setMenu(false);
         setNotificationsMenu(false);
       }
     };
@@ -172,21 +219,50 @@ const Header = () => {
           </div>
           <nav
             aria-label="Main navigation"
-            className="relative hidden md:flex text-sp-gray-500 dark:text-sp-gray-400 mr-auto"
+            className="relative hidden md:flex items-center mr-auto pr-6 text-sp-gray-500 dark:text-sp-gray-400"
           >
             <Link
-              href="/blog/"
-              aria-current={pathname === '/blog/' ? 'page' : undefined}
-              className="text-md ml-6 hover:text-sp-gray-700 dark:hover:text-white"
+              href="/blog"
+              aria-current={isActive('/blog') ? 'page' : undefined}
+              className={cn(
+                navLinkClassName,
+                isActive('/blog') && navLinkActiveClassName,
+              )}
             >
               Blog
             </Link>
-            <Link
-              href="/docs/"
-              aria-current={pathname === '/docs/' ? 'page' : undefined}
-              className="text-md ml-6 mr-6 hover:text-sp-gray-700 dark:hover:text-white"
+            <button
+              type="button"
+              onClick={toggleAboutMenu}
+              aria-haspopup="menu"
+              aria-expanded={showAboutMenu}
+              aria-controls="about-menu"
+              ref={aboutMenuButtonRef}
+              className={cn(
+                navLinkClassName,
+                'flex items-center gap-1.5',
+                isActive('/docs') && navLinkActiveClassName,
+              )}
             >
               About
+              <FontAwesomeIcon
+                aria-hidden="true"
+                icon={faChevronDown}
+                className={cn(
+                  'text-xs transition-transform',
+                  showAboutMenu && 'rotate-180',
+                )}
+              />
+            </button>
+            <Link
+              href="/support"
+              aria-current={isActive('/support') ? 'page' : undefined}
+              className={cn(
+                navLinkClassName,
+                isActive('/support') && navLinkActiveClassName,
+              )}
+            >
+              Support
             </Link>
           </nav>
           <div className="ml-auto md:ml-0 flex items-center relative">
@@ -252,29 +328,6 @@ const Header = () => {
             )}
           </div>
         </div>
-        {menu && (
-          <nav
-            aria-label="Main navigation"
-            className="block lg:hidden w-full pt-2 text-sp-gray-500 dark:text-sp-gray-400"
-            onClick={() => setMenu(false)}
-            ref={menuButtonRef}
-          >
-            <Link
-              href="/blog/"
-              aria-current={pathname === '/blog/' ? 'page' : undefined}
-              className="text-md py-2 block hover:text-sp-gray-700 dark:hover:text-white"
-            >
-              Blog
-            </Link>
-            <Link
-              href="/docs/"
-              aria-current={pathname === '/docs/' ? 'page' : undefined}
-              className="text-md py-2 block hover:text-sp-gray-700 dark:hover:text-white"
-            >
-              About
-            </Link>
-          </nav>
-        )}
       </header>
       <Activity mode={user && notificationsMenu ? 'visible' : 'hidden'}>
         <BlockElement
@@ -374,12 +427,36 @@ const Header = () => {
           </div>
         </BlockElement>
       </Activity>
+      <div
+        className="hidden md:block fixed z-20"
+        style={{ top: '8px', left: aboutMenuLeft }}
+      >
+        <div className="relative mt-12 z-20">
+          <StyledDropwdownMenu
+            showMenu={showAboutMenu}
+            setShowMenu={setShowAboutMenu}
+            ref={aboutMenuRef}
+            id="about-menu"
+            triggerRef={aboutMenuButtonRef}
+            align="left"
+          >
+            {aboutMenuLinks.map((link) => (
+              <StyledDropdownMenuLinkOption
+                key={link.href}
+                showMenu={showAboutMenu}
+                setShowMenu={setShowAboutMenu}
+                {...link}
+              />
+            ))}
+          </StyledDropwdownMenu>
+        </div>
+      </div>
       {user && (
         <div
           className="hidden md:block fixed right-12 xl:right-48 2xl:right-standard z-20"
           style={{ top: '8px' }}
         >
-          <div className="relative mt-14 z-20">
+          <div className="relative mt-12 z-20">
             <StyledDropwdownMenu
               showMenu={showUserMenu}
               setShowMenu={setShowUserMenu}
