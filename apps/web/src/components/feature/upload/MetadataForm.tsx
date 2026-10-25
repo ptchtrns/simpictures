@@ -45,6 +45,7 @@ import { Controller } from 'react-hook-form';
 import FormGroup from '@/components/common/FormGroup';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { usePictureCache } from '@/components/feature/picture/usePictureCache';
 import { PictureRow } from '@/db/queries/pictures';
 import { ApiResponse } from '@/types/response';
 import PictureDisplay from '@/components/feature/picture/PictureDisplay';
@@ -195,6 +196,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
   });
 
   const router = useRouter();
+  const { invalidatePictures } = usePictureCache();
   const isEditable = data.status === 'draft' || data.status === 'processing';
 
   const saveMutation = useMutation({
@@ -220,6 +222,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
     },
     onSuccess: () => {
       router.refresh();
+      invalidatePictures();
     },
   });
 
@@ -261,6 +264,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
     },
     onSuccess: () => {
       router.refresh();
+      invalidatePictures();
       router.push('/upload');
     },
   });

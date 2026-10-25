@@ -31,7 +31,8 @@ const HighlightSubmission = ({
   showPicture?: boolean;
 }) => {
   const { user } = useContext(AuthContext);
-  const { updateHighlightVote, updateHighlightDecision } = usePictureCache();
+  const { updateHighlightVote, updateHighlightDecision, invalidatePictures } =
+    usePictureCache();
   const [voteModalOpen, setVoteModalOpen] = useState(false);
   const [voteDirection, setVoteDirection] = useState<'for' | 'against'>('for');
   const [decisionModalOpen, setDecisionModalOpen] = useState(false);
@@ -78,7 +79,10 @@ const HighlightSubmission = ({
         setIsOpen={setDecisionModalOpen}
         data={data}
         decision={decision}
-        onSuccess={() => updateHighlightDecision(data.id, decision)}
+        onSuccess={() => {
+          updateHighlightDecision(data.id, decision);
+          invalidatePictures();
+        }}
       />
       <BlockElement
         className={cn('flex flex-col sm:flex-row gap-4 p-4', {

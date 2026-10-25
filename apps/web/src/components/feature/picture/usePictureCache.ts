@@ -52,6 +52,16 @@ export function usePictureCache() {
     };
 
     return {
+      /**
+       * Refetches feeds and pictures after a change that can move pictures
+       * between feeds (uploads, edits, screening, highlight decisions).
+       */
+      invalidatePictures: () =>
+        Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['pictures'] }),
+          queryClient.invalidateQueries({ queryKey: ['picture'] }),
+        ]),
+
       /** Replaces every copy with the server's, e.g. while it is processing. */
       refreshPicture: async (key: PictureKey) => {
         const fresh = await fetchPicture(key);

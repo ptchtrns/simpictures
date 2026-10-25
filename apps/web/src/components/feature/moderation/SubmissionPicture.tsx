@@ -13,6 +13,7 @@ import {
   useState,
 } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { usePictureCache } from '@/components/feature/picture/usePictureCache';
 import { ApiResponse } from '@/types/response';
 
 import {
@@ -188,6 +189,7 @@ const SubmissionPictureCard = ({
 
   const queryClient = useQueryClient();
   const router = useRouter();
+  const { invalidatePictures } = usePictureCache();
 
   const pullMutation = useMutation({
     mutationFn: async (): Promise<ApiResponse<{ previewUuid: string }>> => {
@@ -305,6 +307,7 @@ const SubmissionPictureCard = ({
       return false;
     }
 
+    invalidatePictures();
     return true;
   };
 
