@@ -140,7 +140,7 @@ export const HighlightedSlider = ({ data }: { data: PictureRow[] }) => {
     return () => window.removeEventListener('resize', checkSizes);
   }, [setHighlightedPictureHeight, highlightedIndex]);
 
-  const { setFilter } = usePictureList();
+  const { activateList } = usePictureList();
 
   return (
     <>
@@ -202,12 +202,7 @@ export const HighlightedSlider = ({ data }: { data: PictureRow[] }) => {
                         highlightedPictureLinkRefs.current[index] = el;
                       }}
                       className="block aspect-video"
-                      onClick={() => {
-                        setFilter((prev) => ({
-                          ...prev,
-                          status: 'highlighted',
-                        }));
-                      }}
+                      onClick={() => activateList({ status: 'highlighted' })}
                     >
                       <PictureDisplay
                         priority={true}

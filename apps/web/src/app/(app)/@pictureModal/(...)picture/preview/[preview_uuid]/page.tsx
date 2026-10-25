@@ -1,11 +1,10 @@
-import PicturePreviewModalPage from '@/components/feature/picture/PicturePreviewModalPage';
+import PictureModalPage from '@/components/feature/picture/PictureModalPage';
 
-// Content is entirely client/query-derived and can legitimately render
-// nothing, so it can't be validated for instant navigation.
+// The modal renders on the client only, so there is no server UI to validate.
 export const instant = false;
 
 const Page = () => {
-  return <PicturePreviewModalPage />;
+  return <PictureModalPage />;
 };
 
 export default Page;

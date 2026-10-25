@@ -1,8 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function useProcessingRefresh(isProcessing: boolean, interval = 2000) {
+/**
+ * Polls while something is processing. `refresh` defaults to re-rendering the
+ * server components, pass one when the data lives in the query cache instead.
+ */
+export function useProcessingRefresh(
+  isProcessing: boolean,
+  refresh?: () => void,
+  interval = 2000,
+) {
   const router = useRouter();
+  const refreshRef = useRef(refresh);
+
+  useEffect(() => {
+    refreshRef.current = refresh;
+  });
 
   useEffect(() => {
     if (!isProcessing) return;
@@ -11,7 +24,10 @@ export function useProcessingRefresh(isProcessing: boolean, interval = 2000) {
 
     const start = () => {
       if (id !== null) return;
-      id = setInterval(() => router.refresh(), interval);
+      id = setInterval(() => {
+        if (refreshRef.current) refreshRef.current();
+        else router.refresh();
+      }, interval);
     };
 
     const stop = () => {

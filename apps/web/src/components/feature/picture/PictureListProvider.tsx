@@ -1,67 +1,39 @@
 'use client';
 
-import type { PictureRow } from '@/db/queries/pictures';
-import { useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
+import type { PicturesFilter } from '@/db/queries/pictures';
+import {
+  LIST_STYLE_COOKIE,
+  type PreferredListStyle,
+} from '@/lib/utils/listStyle';
+import { usePathname } from 'next/navigation';
 import {
   createContext,
-  Dispatch,
   ReactNode,
-  SetStateAction,
+  Suspense,
+  use,
   useCallback,
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
-import { PicturesFilter } from '@/db/queries/pictures';
-import {
-  usePictureDetails,
-  type PictureEntry,
-  type PictureById,
-  type PictureEntryData,
-} from './usePictureDetails';
 
-export type { PictureEntry, PictureById };
-
-export type ListStyle = 'list' | 'grid' | 'highlightVote';
+export type ActiveList = {
+  filter: PicturesFilter;
+  /** Page the list was opened from, the modal only navigates it from there. */
+  originUrl: string;
+};
 
 type PictureListContextType = {
-  pictureById: PictureById;
-  pictures: PictureEntryData[];
-  fetchNextPage: () => void;
-  hasNextPage: boolean;
-  isFetchingNextPage: boolean;
-  resetList: () => void;
-  updateLikes: (id: number, isLiked: boolean) => void;
-  removePicture: (key: number | string) => void;
-  dequeuePicture: (key: number | string) => void;
-  updateHighlightVote: (id: number, vote: 'for' | 'against') => void;
-  updateHighlightDecision: (
-    id: number,
-    decision: 'highlighted' | 'declined',
-  ) => void;
-  listStyle: ListStyle;
-  setListStyle: Dispatch<SetStateAction<ListStyle>>;
-  filter: PicturesFilter;
-  setFilter: Dispatch<SetStateAction<PicturesFilter>>;
-  originUrl: string;
-  setOriginUrl: Dispatch<SetStateAction<string>>;
-  disableNavigationInModal: boolean;
-  setDisableNavigationInModal: Dispatch<SetStateAction<boolean>>;
-  seedInitialData: (filter: PicturesFilter, data: PictureListResponse) => void;
+  listStylePromise: Promise<PreferredListStyle>;
+  pickedListStyle: PreferredListStyle | null;
+  setListStyle: (style: PreferredListStyle) => void;
+  originUrl: string | null;
+  activeList: ActiveList | null;
+  activateList: (filter: PicturesFilter) => void;
 };
 
-export type PictureListResponse = {
-  data: PictureRow[];
-  cursor: string | null;
-};
-
-// Context
-
-export const PictureListContext = createContext<PictureListContextType | null>(
-  null,
-);
+const PictureListContext = createContext<PictureListContextType | null>(null);
 
 export const usePictureList = () => {
   const ctx = useContext(PictureListContext);
@@ -70,147 +42,73 @@ export const usePictureList = () => {
   return ctx;
 };
 
-// API helpers
-
-const fetchPictureList = async ({
-  cursor,
-  filter,
-}: {
-  cursor?: string;
-  filter: PicturesFilter;
-}): Promise<PictureListResponse> => {
-  const params = new URLSearchParams({ sort_by: 'createdAt' });
-  if (cursor) params.set('cursor', cursor);
-  if (filter.status) params.set('status', filter.status);
-  if (filter.userId !== undefined) params.set('user_id', String(filter.userId));
-  return fetch(`/api/v1/pictures?${params}`).then((r) =>
-    r.json(),
-  ) as Promise<PictureListResponse>;
+/** Suspends until the cookie value is known, wrap callers in Suspense. */
+export const useListStyle = () => {
+  const { listStylePromise, pickedListStyle, setListStyle } = usePictureList();
+  const storedListStyle = use(listStylePromise);
+  return [pickedListStyle ?? storedListStyle, setListStyle] as const;
 };
 
-// Provider
+const isPictureRoute = (pathname: string) => pathname.startsWith('/picture/');
 
-export const PictureListProvider = ({ children }: { children: ReactNode }) => {
-  const queryClient = useQueryClient();
-  const [filter, setFilter] = useState<PicturesFilter>({});
-  const [originUrl, setOriginUrl] = useState<string>('');
-  const [disableNavigationInModal, setDisableNavigationInModal] =
-    useState<boolean>(false);
-  const [listStyle, setListStyle] = useState<ListStyle>(() => {
-    if (typeof window === 'undefined') return 'grid';
-    const stored = window.localStorage.getItem('pictureListStyle');
-    return stored === 'list' || stored === 'grid' ? stored : 'grid';
-  });
-
-  // Persist list-style preference in the local storage.
-  const isFirstRender = useRef(true);
+// Remembers the last page that is not a picture, which is the page under the
+// modal. Kept in its own Suspense since usePathname can suspend on prerender.
+const OriginTracker = ({ onChange }: { onChange: (url: string) => void }) => {
+  const pathname = usePathname();
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-    localStorage.setItem('pictureListStyle', listStyle);
-  }, [listStyle]);
+    if (!isPictureRoute(pathname)) onChange(pathname);
+  }, [pathname, onChange]);
+  return null;
+};
 
-  // Paginated preview list.
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useInfiniteQuery({
-      queryKey: ['pictures', filter],
-      queryFn: ({ pageParam }: { pageParam?: string }) =>
-        fetchPictureList({ cursor: pageParam, filter }),
-      initialPageParam: undefined,
-      getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
-    });
+export const PictureListProvider = ({
+  children,
+  listStylePromise,
+}: {
+  children: ReactNode;
+  listStylePromise: Promise<PreferredListStyle>;
+}) => {
+  const [pickedListStyle, setPickedListStyle] =
+    useState<PreferredListStyle | null>(null);
+  const [originUrl, setOriginUrl] = useState<string | null>(null);
+  const [activeList, setActiveList] = useState<ActiveList | null>(null);
 
-  const fetchedPictures = useMemo(
-    () => data?.pages.flatMap((page) => page.data) ?? [],
-    [data],
-  );
+  const setListStyle = useCallback((style: PreferredListStyle) => {
+    setPickedListStyle(style);
+    document.cookie = `${LIST_STYLE_COOKIE}=${style}; path=/; max-age=31536000; samesite=lax`;
+  }, []);
 
-  // Local mutations + prev/next graph.
-  const {
-    pictureById,
-    orderedPictures: pictures,
-    reset: resetDetails,
-    updateLikes,
-    removePicture,
-    dequeuePicture,
-    updateHighlightVote,
-    updateHighlightDecision,
-  } = usePictureDetails(fetchedPictures);
-
-  // Seed the query cache with server-fetched data so the first page doesn't refetch on mount.
-  const seedInitialData = useCallback(
-    (filter: PicturesFilter, initialData: PictureListResponse) => {
-      queryClient.setQueryData(['pictures', filter], {
-        pages: [initialData],
-        pageParams: [undefined],
-      });
+  const activateList = useCallback(
+    (filter: PicturesFilter) => {
+      if (originUrl !== null) setActiveList({ filter, originUrl });
     },
-    [queryClient],
+    [originUrl],
   );
-
-  // Reset everything — local mutations and the query cache.
-  const resetList = useCallback(() => {
-    resetDetails();
-    queryClient.resetQueries({ queryKey: ['pictures'] });
-  }, [resetDetails, queryClient]);
-
-  // When the filter changes, clear stale detail state so we don't mix results.
-  useEffect(() => {
-    resetDetails();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter]);
 
   const value = useMemo(
     () => ({
-      pictureById,
-      pictures,
-      fetchNextPage,
-      hasNextPage: !!hasNextPage,
-      isFetchingNextPage,
-      resetList,
-      updateLikes,
-      removePicture,
-      dequeuePicture,
-      updateHighlightVote,
-      updateHighlightDecision,
-      listStyle,
+      listStylePromise,
+      pickedListStyle,
       setListStyle,
-      filter,
-      setFilter,
       originUrl,
-      setOriginUrl,
-      disableNavigationInModal,
-      setDisableNavigationInModal,
-      seedInitialData,
+      activeList,
+      activateList,
     }),
     [
-      pictureById,
-      pictures,
-      fetchNextPage,
-      hasNextPage,
-      isFetchingNextPage,
-      resetList,
-      updateLikes,
-      removePicture,
-      dequeuePicture,
-      updateHighlightVote,
-      updateHighlightDecision,
-      listStyle,
+      listStylePromise,
+      pickedListStyle,
       setListStyle,
-      filter,
-      setFilter,
       originUrl,
-      setOriginUrl,
-      disableNavigationInModal,
-      setDisableNavigationInModal,
-      seedInitialData,
+      activeList,
+      activateList,
     ],
   );
 
   return (
     <PictureListContext.Provider value={value}>
+      <Suspense fallback={null}>
+        <OriginTracker onChange={setOriginUrl} />
+      </Suspense>
       {children}
     </PictureListContext.Provider>
   );

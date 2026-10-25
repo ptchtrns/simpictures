@@ -19,6 +19,7 @@ import { useImagePreparation } from './ImagePreparationProvider';
 import BlockElement from '@/components/common/BlockElement';
 import FormMessage from '@/components/common/FormMessage';
 import { ApiResponse } from '@/types/response';
+import { usePictureCache } from '@/components/feature/picture/usePictureCache';
 import { getRatioInfo, RatioString } from '@simpictures/shared';
 
 const RATIOS: RatioString[] = ['3/2', '16/10', '16/9'];
@@ -46,6 +47,7 @@ const Crop = () => {
   } = useImagePreparation();
 
   const router = useRouter();
+  const { invalidatePictures } = usePictureCache();
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -111,6 +113,7 @@ const Crop = () => {
       }
 
       router.refresh();
+      invalidatePictures();
       setAcceptedFile(null);
       if (inputRef?.current) inputRef.current.value = '';
     } catch {

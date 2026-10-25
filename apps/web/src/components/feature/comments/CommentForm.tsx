@@ -24,6 +24,7 @@ import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { CommentContext } from './CommentProvider';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { cn } from '@/lib/utils/cn';
+import { usePictureCache } from '../picture/usePictureCache';
 
 type CommentFormInputs = {
   comment: string;
@@ -44,6 +45,7 @@ const CommentForm = ({ pictureId }: { pictureId: number }) => {
     setError,
     formState: { isSubmitting, errors },
   } = useForm<CommentFormInputs>();
+  const { addComment } = usePictureCache();
 
   const onSubmit = async (data: CommentFormInputs) => {
     try {
@@ -71,6 +73,7 @@ const CommentForm = ({ pictureId }: { pictureId: number }) => {
       }
 
       const createdComment = response.data;
+      if (!payload.editId) addComment(pictureId);
 
       // If it's a reply, set it in context so ListReplies can handle it
       if (createdComment?.replyTo) {

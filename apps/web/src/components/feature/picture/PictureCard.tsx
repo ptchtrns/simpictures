@@ -39,7 +39,7 @@ import {
   getRejectionReasonDescription,
   pictureCategories,
 } from '@simpictures/shared';
-import type { PictureEntryData } from './usePictureDetails';
+import { pictureKey, type PictureEntryData } from './pictureQueries';
 import { displayDate } from '@/lib/utils/displayDate';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { getSubcategoryLabel } from '@/lib/utils/pictureCategoryFields';
@@ -49,7 +49,7 @@ import SanitizeContent from '@/components/common/SanitizeContent';
 import Tooltip from '@/components/common/Tooltip';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
-import { PictureListContext } from './PictureListProvider';
+import { usePictureCache } from './usePictureCache';
 import BlockElement from '@/components/common/BlockElement';
 import { LabelDiv } from '@/components/common/Label';
 import { usePictureLikes } from './usePictureLikes';
@@ -74,40 +74,28 @@ const PictureCard = ({
   disableBlockElementStyles?: boolean;
 }) => {
   const { user } = useContext(AuthContext);
-  const pictureListCtx = useContext(PictureListContext);
+  const pictureCache = usePictureCache();
   const { ref, isVisible } = useInView<HTMLDivElement>();
 
   const [likesModal, setLikesModal] = useState<boolean>(false);
-  const {
-    likedUsers,
-    likesNumber,
-    isLiked,
-    handleLikeClick,
-    isLoading,
-    error,
-  } = usePictureLikes(
-    data.id,
-    data.likeCount,
-    data.isLiked,
+  const { likedUsers, isLoading, error, toggleLike } = usePictureLikes(
+    data,
     likesModal,
-    pictureListCtx?.updateLikes,
   );
 
+  // Picture state comes from the cache through `data`, see usePictureCache.
+  const { status, highlightStatus, isLiked } = data;
+  const removed = !!data.isRemoved;
+
   const [showHeart, setShowHeart] = useState(false);
-  const [removed, setRemoved] = useState<boolean>(!!data.isRemoved);
   const [removeModal, setRemoveModal] = useState<boolean>(false);
-  // Local override so a dequeue reflects immediately even outside a
-  // PictureListProvider (e.g. the standalone /picture/preview/[key] route),
-  // where there is no list context to patch.
-  const [status, setStatus] = useState(data.status);
   // Only a queued submission can be taken off the queue — drafts and
   // rejected pictures have nothing to dequeue, so they always fully remove.
   const canDequeue = status === 'queued' && !data.hasActiveScreening;
 
   const handleDoubleClick = () => {
     if (!user) return;
-    // Trigger the like mutation
-    if (!isLiked) handleLikeClick(); // from usePictureLikes hook
+    if (!isLiked) toggleLike();
     // Show heart animation
     setShowHeart(true);
     // Hide heart after animation
@@ -121,15 +109,14 @@ const PictureCard = ({
 
   const [submitHighlightModal, setSubmitHighlightModal] =
     useState<boolean>(false);
-  const [highlightStatus, setHighlightStatus] = useState(data.highlightStatus);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
 
-  useProcessingRefresh(status === 'processing');
-
-  if (!data) return null;
+  useProcessingRefresh(status === 'processing', () =>
+    pictureCache.refreshPicture(pictureKey(data)),
+  );
 
   return (
     <>
@@ -151,10 +138,7 @@ const PictureCard = ({
         title="Submit Highlight"
         description="Suggest this picture for highlighting."
         requireMessage
-        onSuccess={() => {
-          setHighlightStatus((prev) => prev ?? 'submitted');
-          pictureListCtx?.updateHighlightVote(data.id, 'for');
-        }}
+        onSuccess={() => pictureCache.updateHighlightVote(data.id, 'for')}
       />
       <SubmissionRemoveModal
         isOpen={removeModal}
@@ -162,13 +146,8 @@ const PictureCard = ({
         data={data}
         fromQueueOnly={canDequeue}
         onSuccess={() => {
-          if (canDequeue) {
-            setStatus('draft');
-            pictureListCtx?.dequeuePicture(data.previewUuid);
-          } else {
-            setRemoved(true);
-            pictureListCtx?.removePicture(data.previewUuid);
-          }
+          if (canDequeue) pictureCache.dequeuePicture(data.previewUuid);
+          else pictureCache.removePicture(data.previewUuid);
         }}
       />
       <PictureLikesModal
@@ -253,14 +232,14 @@ const PictureCard = ({
                         icon={!isLiked ? regularFaHeart : faHeart}
                         className={`${isLiked ? 'text-sp-red-400!' : 'hover:text-sp-red-400!'}`}
                         aria-label={isLiked ? 'Unlike' : 'Like'}
-                        onClick={handleLikeClick}
+                        onClick={toggleLike}
                       />
                       <button
                         type="button"
                         className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none line-clamp-1 focus-visible:ring-3 cursor-pointer bg-transparent border-none p-0"
                         onClick={() => setLikesModal(true)}
                       >
-                        {likesNumber} Likes
+                        {data.likeCount} Likes
                       </button>
                     </div>
                   ) : (
@@ -270,7 +249,7 @@ const PictureCard = ({
                     >
                       <RoundedButtonDiv icon={regularFaHeart} />
                       <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 px-1 text-sm select-none">
-                        {likesNumber} Likes
+                        {data.likeCount} Likes
                       </span>
                     </Link>
                   )}

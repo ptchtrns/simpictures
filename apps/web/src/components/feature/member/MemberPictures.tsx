@@ -1,8 +1,6 @@
-import { Suspense } from 'react';
-import MemberTabs from './MemberTabs';
 import type { MemberRow } from '@/db/queries/users';
-import PictureListSkeleton from '../picture/PictureListSkeleton';
-import { PictureListData } from '../picture/PictureListData';
+import PictureFeed from '../picture/PictureFeed';
+import { fetchPictureListPage } from '@/services/pictures/getPictures.service';
 
 const MemberPictures = ({
   userObject,
@@ -11,16 +9,17 @@ const MemberPictures = ({
   userObject: MemberRow;
   sameUserMode: boolean;
 }) => {
+  const initialFilter = {
+    status: 'published' as const,
+    userId: userObject.id,
+  };
   return (
-    <>
-      <MemberTabs sameUserMode={sameUserMode} />
-      <Suspense fallback={<PictureListSkeleton />}>
-        <PictureListData
-          filter={{ status: 'published', userId: userObject.id }}
-          originUrl={`/member/${userObject.username}`}
-        />
-      </Suspense>
-    </>
+    <PictureFeed
+      variant="member"
+      sameUserMode={sameUserMode}
+      initialFilter={initialFilter}
+      initialData={fetchPictureListPage(initialFilter)}
+    />
   );
 };
 

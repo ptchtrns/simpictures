@@ -44,6 +44,15 @@ pictures from the JSON files in `packages/db/scripts/data/seed/`. Run
 `pnpm db:airports` before it, otherwise seeded pictures lose their airport
 links. Both are re-runnable.
 
+All seeded accounts use the password `simpictures`.
+
+| username     | email                           | roles                              |
+| ------------ | ------------------------------- | ---------------------------------- |
+| SeedAdmin    | admin@seed.simpictures.local    | email_verified, screener, admin    |
+| SeedScreener | screener@seed.simpictures.local | email_verified, screener           |
+| SeedPilot    | pilot@seed.simpictures.local    | email_verified, patreon_supporter  |
+| SeedSpotter  | spotter@seed.simpictures.local  | email_verified                     |
+
 ### Ports
 
 | port      | service                                                      |
