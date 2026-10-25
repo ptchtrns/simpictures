@@ -31,7 +31,7 @@ import { SupportStats, SupportStatsSkeleton } from './SupportStats';
 import SupportSupporters from './SupportSupporters';
 
 const assurances = [
-  'No ads or sponsored posts',
+  'Run by volunteers, funded by supporters',
   'Every upload screened by volunteers',
   'Perks sync from Patreon automatically',
 ];
@@ -285,7 +285,7 @@ const DisplaySupport = () => {
               </ul>
               <Button
                 icon={faPatreon}
-                href={patreonUrl}
+                href={`${patreonUrl}/membership`}
                 isExternal
                 variant={tier.highlight ? 'patreon' : 'neutral'}
                 text={`Join as ${tier.name}`}
