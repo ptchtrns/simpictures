@@ -8,7 +8,7 @@ import { notFound, redirect } from 'next/navigation';
 import { validate as isValidUUID } from 'uuid';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { fetchPictureByPreviewUuid } from '@/services/pictures/getPictures.service';
-import PictureCard from '@/components/feature/picture/PictureCard';
+import PicturePage from '@/components/feature/picture/PicturePage';
 
 export async function generateMetadata({
   params,
@@ -73,7 +73,7 @@ const Page = async ({ params }: { params: Promise<{ key: string }> }) => {
   if (!data) return notFound();
   if (data.status === 'accepted') redirect('/picture/' + data.id);
 
-  return <PictureCard data={data} />;
+  return <PicturePage initialData={data} />;
 };
 
 export default Page;

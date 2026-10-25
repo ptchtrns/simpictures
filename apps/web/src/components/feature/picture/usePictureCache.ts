@@ -2,13 +2,20 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import type { PictureEntryData, PictureListData } from './pictureQueries';
+import {
+  fetchPicture,
+  pictureKey,
+  type PictureEntryData,
+  type PictureKey,
+  type PictureListData,
+} from './pictureQueries';
 
 type PicturePatch = Partial<PictureEntryData>;
 
 /**
  * Applies local mutations (likes, removals, highlight votes...) to every
- * cached copy of a picture, so feeds and the modal stay in sync.
+ * cached copy of a picture. The cache is the only source of picture state, so
+ * feeds, the modal and picture pages all follow it.
  *
  * Each update reads the copy it patches and returns null when there is
  * nothing to change, which also keeps repeated calls from stacking up.
@@ -45,6 +52,22 @@ export function usePictureCache() {
     };
 
     return {
+      /** Replaces every copy with the server's, e.g. while it is processing. */
+      refreshPicture: async (key: PictureKey) => {
+        const fresh = await fetchPicture(key);
+        if (fresh)
+          patchPicture(
+            (pic) => pictureKey(pic) === key,
+            () => fresh,
+          );
+      },
+
+      addComment: (id: number) =>
+        patchPicture(
+          (pic) => pic.id === id,
+          (pic) => ({ commentCount: pic.commentCount + 1 }),
+        ),
+
       updateLikes: (id: number, isLiked: boolean) =>
         patchPicture(
           (pic) => pic.id === id,

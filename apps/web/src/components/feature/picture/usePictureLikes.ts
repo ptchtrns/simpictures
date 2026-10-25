@@ -1,12 +1,9 @@
-import {
-  useQuery,
-  useMutation,
-  QueryFunctionContext,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiResponse } from '@/types/response';
-import { useContext, useState, useRef, useEffect } from 'react';
+import { useContext } from 'react';
 import { AuthContext } from '../../layout/AuthWrapper';
+import { usePictureCache } from './usePictureCache';
+import type { PictureEntryData } from './pictureQueries';
 
 export type LikedUser = {
   id: number;
@@ -16,133 +13,58 @@ export type LikedUser = {
   pfpStorageVersion: 1 | 2;
 };
 
-const fetchLikedUsers = async ({
-  queryKey,
-}: QueryFunctionContext): Promise<LikedUser[]> => {
-  const [, pictureId] = queryKey as [string, number];
-  const res = await fetch(`/api/v1/pictures/${pictureId}/likes`).then(
+const likesUrl = (pictureId: number) => `/api/v1/pictures/${pictureId}/likes`;
+
+const fetchLikedUsers = async (pictureId: number): Promise<LikedUser[]> => {
+  const res = await fetch(likesUrl(pictureId)).then(
     (r) => r.json() as Promise<ApiResponse<LikedUser[]>>,
   );
   return res?.data ?? [];
 };
 
-// Toggle like function that returns what action was performed
-const toggleLike = async (
-  pictureId: number,
-  currentlyLiked: boolean,
-): Promise<'added' | 'removed'> => {
-  if (currentlyLiked) {
-    await fetch(`/api/v1/pictures/${pictureId}/likes`, { method: 'DELETE' });
-    return 'removed';
-  } else {
-    await fetch(`/api/v1/pictures/${pictureId}/likes`, { method: 'POST' });
-    return 'added';
-  }
+const setLiked = async (pictureId: number, liked: boolean) => {
+  const res = await fetch(likesUrl(pictureId), {
+    method: liked ? 'POST' : 'DELETE',
+  });
+  if (!res.ok) throw new Error('Failed to update like');
 };
 
+/**
+ * Like state is read from the picture itself (`isLiked`, `likeCount`), so
+ * every copy follows the cache. Toggling updates the cache right away and
+ * rolls back if the request fails. Requests for one picture run in order.
+ */
 export const usePictureLikes = (
-  pictureId: number,
-  initialLikeCount: number,
-  initialIsLiked: boolean,
-  modalOpened: boolean,
-  onLikeToggled?: (id: number, isLiked: boolean) => void,
+  picture: PictureEntryData,
+  likedUsersOpen: boolean,
 ) => {
   const { user } = useContext(AuthContext);
-
   const queryClient = useQueryClient();
+  const { updateLikes } = usePictureCache();
 
-  const {
-    data: likedUsers = null,
-    isLoading,
-    error,
-  } = useQuery<LikedUser[]>({
-    queryKey: ['likedUsers', pictureId],
-    queryFn: fetchLikedUsers,
-    enabled: modalOpened && !!user,
-    staleTime: Infinity,
-    gcTime: Infinity,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
+  const likedUsersQuery = useQuery({
+    queryKey: ['likedUsers', picture.id],
+    queryFn: () => fetchLikedUsers(picture.id),
+    enabled: likedUsersOpen && !!user,
   });
 
-  const [likesNumber, setLikesNumber] = useState<number>(initialLikeCount);
-  const [isLiked, setIsLiked] = useState<boolean>(initialIsLiked);
-
-  // Follow the cached picture when another copy of it gets liked or refetched.
-  const [synced, setSynced] = useState({ initialLikeCount, initialIsLiked });
-  if (
-    synced.initialLikeCount !== initialLikeCount ||
-    synced.initialIsLiked !== initialIsLiked
-  ) {
-    setSynced({ initialLikeCount, initialIsLiked });
-    setLikesNumber(initialLikeCount);
-    setIsLiked(initialIsLiked);
-  }
-  const isLikedRef = useRef(isLiked);
-
-  useEffect(() => {
-    isLikedRef.current = isLiked;
-  }, [isLiked]);
-
-  // Mutation for toggling like
   const mutation = useMutation({
-    mutationFn: ({
-      pictureId,
-      currentlyLiked,
-    }: {
-      pictureId: number;
-      currentlyLiked: boolean;
-    }) => toggleLike(pictureId, currentlyLiked),
-    onMutate: async () => {
-      if (!user) return;
-      const previousLikesNumber = likesNumber;
-      const previousIsLiked = isLiked;
-      const previousLikedUsers = likedUsers;
-      setLikesNumber((prev) => (previousIsLiked ? prev - 1 : prev + 1));
-      setIsLiked((prev) => !prev);
-      onLikeToggled?.(pictureId, !previousIsLiked);
-      if (previousLikedUsers && user) {
-        queryClient.setQueryData<LikedUser[]>(
-          ['likedUsers', pictureId],
-          (old) =>
-            previousIsLiked
-              ? old!.filter((u) => u.id !== user.id)
-              : [...old!.filter((u) => u.id !== user.id), user],
-        );
-      }
-      return {
-        previousLikesNumber,
-        previousIsLiked,
-        previousLikedUsers,
-      };
-    },
-    onError: (err, variables, context) => {
-      if (context) {
-        setIsLiked(context.previousIsLiked);
-        setLikesNumber(context.previousLikesNumber);
-        onLikeToggled?.(pictureId, context.previousIsLiked);
-        if (context.previousLikedUsers) {
-          queryClient.setQueryData<LikedUser[]>(
-            ['likedUsers', variables.pictureId],
-            context.previousLikedUsers,
-          );
-        }
-      }
-    },
+    scope: { id: `picture-like-${picture.id}` },
+    mutationFn: (liked: boolean) => setLiked(picture.id, liked),
+    onMutate: (liked) => updateLikes(picture.id, liked),
+    onError: (_error, liked) => updateLikes(picture.id, !liked),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: ['likedUsers', picture.id] }),
   });
 
-  const handleLikeClick = () => {
-    if (!user) return;
-    mutation.mutate({ pictureId, currentlyLiked: isLikedRef.current });
+  const toggleLike = () => {
+    if (user) mutation.mutate(!picture.isLiked);
   };
 
   return {
-    likedUsers,
-    likesNumber,
-    isLiked,
-    handleLikeClick,
-    isLoading,
-    error,
+    likedUsers: likedUsersQuery.data ?? null,
+    isLoading: likedUsersQuery.isLoading,
+    error: likedUsersQuery.error,
+    toggleLike,
   };
 };
