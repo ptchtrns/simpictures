@@ -16,7 +16,6 @@ import Select from '@/components/common/Select';
 import Input from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
 import { displayTimestamp } from '@/lib/utils/displayTimestamp';
-import NoPictureList from '../picture/NoPictureList';
 
 type AuditLogEntry = {
   id: number;
@@ -134,8 +133,6 @@ const AuditLogRow = ({ entry }: { entry: AuditLogEntry }) => {
 };
 
 const AuditLog = () => {
-  NoPictureList();
-
   const [action, setAction] = useState('');
   const [actorInput, setActorInput] = useState('');
   const [actor, setActor] = useState('');

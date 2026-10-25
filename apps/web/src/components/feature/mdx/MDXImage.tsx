@@ -36,7 +36,7 @@ const MDXImage = ({ alt, ...rest }: MDXImageProps) => {
               height={1080}
               quality={100}
               draggable={false}
-              className="max-w-full max-h-screen object-contain"
+              className="w-auto h-auto max-w-[calc(100vw-2*var(--fullscreen-gap))] max-h-[calc(100dvh-2*var(--fullscreen-gap))]"
             />
           </FullscreenViewer>,
           document.body,

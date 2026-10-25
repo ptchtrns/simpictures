@@ -19,7 +19,7 @@ import {
   StyledDropwdownMenu,
   StyledDropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import type { CommentRow } from '@/db/queries/comments';
 import { displayDate } from '@/lib/utils/displayDate';
 import ReadMore from '@/components/common/ReadMore';
@@ -28,6 +28,7 @@ import SanitizeContent from '@/components/common/SanitizeContent';
 import { AuthContext } from '../../layout/AuthWrapper';
 import { CommentContext } from './CommentProvider';
 import { useCommentLikes } from './useCommentLikes';
+import { useCommentCache } from './useCommentCache';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import CommentLikesModal from './CommentLikesModal';
 import UserBadges from '@/components/feature/badges/UserBadges';
@@ -36,80 +37,69 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
   const { user } = useContext(AuthContext);
 
   const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
-  const [commentObject, setCommentObject] = useState<CommentRow>(comment);
   const [likesModal, setLikesModal] = useState<boolean>(false);
 
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCommentObject(comment);
-  }, [comment]);
-
   const commentFormContext = useContext(CommentContext);
 
-  const {
-    likesNumber,
-    isLiked,
-    handleLikeClick,
-    likedUsers,
-    isLoading,
-    error,
-  } = useCommentLikes(
+  const { likedUsers, isLoading, error, toggleLike } = useCommentLikes(
     comment,
-    comment.likeCount ? Number(comment.likeCount) : 0,
-    comment.isLiked,
     likesModal,
   );
+  const { deleteComment } = useCommentCache();
+  // Comment state comes from the cache through `comment`, see useCommentCache.
+  const { isLiked } = comment;
+  const likeCount = Number(comment.likeCount ?? 0);
   return (
     <article className="sm:px-2 py-2">
       <div className="flex flex-row">
         <div className="flex flex-row grow">
           <Link
-            href={`/member/${commentObject.userUsername}`}
+            href={`/member/${comment.userUsername}`}
             className="flex flex-row items-start group"
           >
             <div className="relative w-8 h-8 mt-0.5 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-2">
               <Image
                 {...generatePfpWithPreview(
-                  commentObject.userPfp,
-                  commentObject.userPfpPreviewHash,
-                  commentObject.userPfpStorageVersion,
+                  comment.userPfp,
+                  comment.userPfpPreviewHash,
+                  comment.userPfpStorageVersion,
                   'small',
                 )}
                 fill
-                alt={`${commentObject.userUsername}'s profile picture`}
+                alt={`${comment.userUsername}'s profile picture`}
                 quality={100}
                 className="rounded-full"
               />
             </div>
             <div className="flex flex-col">
               <span
-                className={`font-bold flex items-center gap-1.5 text-sm ${commentObject.userBanned && 'text-sp-gray-500 dark:text-sp-gray-400'}`}
+                className={`font-bold flex items-center gap-1.5 text-sm ${comment.userBanned && 'text-sp-gray-500 dark:text-sp-gray-400'}`}
               >
-                {commentObject.userUsername}
-                {!commentObject.userBanned && (
-                  <UserBadges roles={commentObject.userRoles} />
+                {comment.userUsername}
+                {!comment.userBanned && (
+                  <UserBadges roles={comment.userRoles} />
                 )}
               </span>
               <span className="text-sp-gray-500 dark:text-sp-gray-400 text-xs block">
-                {displayDate(new Date(commentObject.createdAt))}{' '}
-                {commentObject.updatedAt && '(edited)'}
+                {displayDate(new Date(comment.createdAt))}{' '}
+                {comment.updatedAt && '(edited)'}
               </span>
             </div>
           </Link>
         </div>
         <div className="flex items-start gap-1 relative">
-          {!commentObject.isDeleted && (
+          {!comment.isDeleted && (
             <>
               <div className="flex flex-col">
                 {user ? (
                   <RoundedButton
                     icon={!isLiked ? regularFaHeart : faHeart}
                     size="sm"
-                    onClick={handleLikeClick}
+                    onClick={toggleLike}
                     aria-label={isLiked ? 'Unlike comment' : 'Like comment'}
                     className={
                       isLiked ? 'text-sp-red-400!' : 'hover:text-sp-red-400!'
@@ -127,10 +117,10 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
                 <button
                   className="block text-xs text-center text-sp-gray-500 dark:text-sp-gray-400"
                   onClick={() => setLikesModal(true)}
-                  disabled={likesNumber === 0}
+                  disabled={likeCount === 0}
                   aria-label="View likes"
                 >
-                  {likesNumber}
+                  {likeCount}
                 </button>
               </div>
               {user && (
@@ -140,7 +130,7 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
                     size="sm"
                     aria-label="Reply"
                     onClick={() => {
-                      commentFormContext.setReplyTo(commentObject);
+                      commentFormContext.setReplyTo(comment);
                     }}
                   />
                 </div>
@@ -164,15 +154,15 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
                   id="comment-menu"
                   triggerRef={menuButtonRef}
                 >
-                  {user && user.username === commentObject.userUsername && (
+                  {user && user.username === comment.userUsername && (
                     <>
                       <StyledDropdownMenuButtonOption
                         showMenu={dropDownMenu}
                         setShowMenu={setDropDownMenu}
                         icon={faPen}
                         onClick={() => {
-                          commentFormContext.setEditId(commentObject.id);
-                          commentFormContext.setEditText(commentObject.content);
+                          commentFormContext.setEditId(comment.id);
+                          commentFormContext.setEditText(comment.content);
                         }}
                         text="Edit"
                       />
@@ -181,15 +171,11 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
                         setShowMenu={setDropDownMenu}
                         icon={faTrashCan}
                         onClick={async () => {
-                          fetch(`/api/v1/comments/${commentObject.id}`, {
-                            method: 'DELETE',
-                          });
-                          setCommentObject((prev) => ({
-                            ...prev,
-                            updatedAt: null,
-                            isDeleted: true,
-                            content: '',
-                          }));
+                          const res = await fetch(
+                            `/api/v1/comments/${comment.id}`,
+                            { method: 'DELETE' },
+                          );
+                          if (res.ok) deleteComment(comment.id);
                         }}
                         text="Delete"
                       />
@@ -201,9 +187,7 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
                     icon={faCopy}
                     text="Copy comment ID"
                     onClick={() => {
-                      navigator.clipboard.writeText(
-                        commentObject.id.toString(),
-                      );
+                      navigator.clipboard.writeText(comment.id.toString());
                     }}
                   />
                 </StyledDropwdownMenu>
@@ -213,9 +197,9 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
         </div>
       </div>
       <div style={{ whiteSpace: 'pre-wrap' }} className="mt-1">
-        {!commentObject.isDeleted ? (
+        {!comment.isDeleted ? (
           <ReadMore maxLines={2}>
-            <SanitizeContent data={commentObject.content} className="text-md" />
+            <SanitizeContent data={comment.content} className="text-md" />
           </ReadMore>
         ) : (
           <span className="italic text-sp-gray-500 dark:text-sp-gray-400 block mt-1">

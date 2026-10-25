@@ -24,9 +24,8 @@ const Highlights = () => {
         </p>
       </BlockElement>
       <PictureList
-        originUrl="/moderation/highlights"
         filter={{ status: 'submitted_highlight' }}
-        overrrideListStyle="highlightVote"
+        overrideListStyle="highlightVote"
         disableNavigationInModal
       />
     </div>

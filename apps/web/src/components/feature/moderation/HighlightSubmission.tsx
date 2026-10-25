@@ -15,12 +15,11 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 import { useContext, useState } from 'react';
-import { usePictureList } from '@/components/feature/picture/PictureListProvider';
+import { usePictureCache } from '@/components/feature/picture/usePictureCache';
 import PictureSubmitHighlightModal from '@/components/feature/moderation/PictureSubmitHighlightModal';
 import PictureHighlightDecisionModal from './PictureHighlightDecisionModal';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { cn } from '@/lib/utils/cn';
-import NoPictureList from '../picture/NoPictureList';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 
 const HighlightSubmission = ({
@@ -31,9 +30,9 @@ const HighlightSubmission = ({
   /** Off where the surrounding view already shows the picture. */
   showPicture?: boolean;
 }) => {
-  NoPictureList();
   const { user } = useContext(AuthContext);
-  const { updateHighlightVote, updateHighlightDecision } = usePictureList();
+  const { updateHighlightVote, updateHighlightDecision, invalidatePictures } =
+    usePictureCache();
   const [voteModalOpen, setVoteModalOpen] = useState(false);
   const [voteDirection, setVoteDirection] = useState<'for' | 'against'>('for');
   const [decisionModalOpen, setDecisionModalOpen] = useState(false);
@@ -80,7 +79,10 @@ const HighlightSubmission = ({
         setIsOpen={setDecisionModalOpen}
         data={data}
         decision={decision}
-        onSuccess={() => updateHighlightDecision(data.id, decision)}
+        onSuccess={() => {
+          updateHighlightDecision(data.id, decision);
+          invalidatePictures();
+        }}
       />
       <BlockElement
         className={cn('flex flex-col sm:flex-row gap-4 p-4', {

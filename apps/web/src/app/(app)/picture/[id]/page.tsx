@@ -7,7 +7,7 @@ import {
 import { fetchPictureById } from '@/services/pictures/getPictures.service';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { notFound } from 'next/navigation';
-import PictureCard from '@/components/feature/picture/PictureCard';
+import PicturePage from '@/components/feature/picture/PicturePage';
 
 export async function generateMetadata({
   params,
@@ -109,7 +109,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const picture = await fetchPictureById(idNumber, user);
   if (!picture || picture.status !== 'accepted') notFound();
 
-  return <PictureCard data={picture} />;
+  return <PicturePage initialData={picture} />;
 };
 
 export default Page;

@@ -6,6 +6,7 @@ import {
   sessionUserIsStaff,
 } from '@/lib/utils/authPredicates';
 import type { SessionUserRow } from '@/db/queries/sessions';
+import { getSessionUser } from '@/services/auth/getSessionUser';
 import { PicturesFilter, selectPictures, SortBy } from '@/db/queries/pictures';
 
 export { allowedSorts, PICTURE_PAGE_SIZE } from '@/db/queries/pictures';
@@ -63,3 +64,13 @@ export const fetchPictureById = cache(
     return rows[0] ?? null;
   },
 );
+
+/** First page of a feed, in the same shape as the list API response. */
+export async function fetchPictureListPage(filter: PicturesFilter) {
+  const user = await getSessionUser();
+  const { rows, nextCursor, hasMore } = await fetchPictures({ filter, user });
+  return {
+    data: rows,
+    cursor: hasMore && nextCursor != null ? String(nextCursor) : null,
+  };
+}

@@ -23,7 +23,11 @@ const PictureFullscreen = ({
   noRounded?: boolean;
   isProcessing?: boolean;
 }) => (
-  <FullscreenViewer fullscreen={fullscreen} setFullscreen={setFullscreen}>
+  <FullscreenViewer
+    fullscreen={fullscreen}
+    setFullscreen={setFullscreen}
+    aspectRatio={aspectRatio}
+  >
     <ImageDisplay
       image={image}
       alt={alt}

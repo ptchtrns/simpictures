@@ -1,17 +1,23 @@
 ﻿'use client';
 
 import { useCallback, useContext, useEffect } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faGrip, faGripLines } from '@fortawesome/free-solid-svg-icons';
-import { Tab, Tabs, Toolbar, ToolbarButton } from '@/components/common/Tabs';
+import { Tab, Tabs } from '@/components/common/Tabs';
 import useSticky from '@/lib/hooks/useSticky';
 import { cn } from '@/lib/utils/cn';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
-import { usePictureList } from '../picture/PictureListProvider';
+import ListStyleToolbar from '../picture/ListStyleToolbar';
+import type { PictureStatus } from '@/db/queries/pictures';
 
-const MemberTabs = ({ sameUserMode }: { sameUserMode: boolean }) => {
+const MemberTabs = ({
+  sameUserMode,
+  status,
+  onStatusChange,
+}: {
+  sameUserMode: boolean;
+  status: PictureStatus;
+  onStatusChange: (status: PictureStatus) => void;
+}) => {
   const { setExpandHeaderHeight } = useContext(ThemeContext);
-  const { listStyle, setListStyle, filter, setFilter } = usePictureList();
   const { ref, isSticky } = useSticky(58);
   useEffect(() => {
     setExpandHeaderHeight(isSticky);
@@ -35,79 +41,41 @@ const MemberTabs = ({ sameUserMode }: { sameUserMode: boolean }) => {
       >
         <Tabs className="flex-1 min-w-0" gap={6}>
           <Tab
-            active={filter.status === 'published'}
-            onClick={() => {
-              if (filter.status === 'published') return;
-              setFilter((prev) => ({ ...prev, status: 'published' }));
-            }}
+            active={status === 'published'}
+            onClick={() => onStatusChange('published')}
           >
             Newest
           </Tab>
           <Tab
-            active={filter.status === 'highlighted'}
-            onClick={() => {
-              if (filter.status === 'highlighted') return;
-              setFilter((prev) => ({ ...prev, status: 'highlighted' }));
-            }}
+            active={status === 'highlighted'}
+            onClick={() => onStatusChange('highlighted')}
           >
             Highlighted
           </Tab>
           {sameUserMode && (
             <>
               <Tab
-                active={filter.status === 'drafted'}
-                onClick={() => {
-                  if (filter.status === 'drafted') return;
-                  setFilter((prev) => ({ ...prev, status: 'drafted' }));
-                }}
+                active={status === 'drafted'}
+                onClick={() => onStatusChange('drafted')}
               >
                 Drafts
               </Tab>
               <Tab
-                active={filter.status === 'queued'}
-                onClick={() => {
-                  if (filter.status === 'queued') return;
-                  setFilter((prev) => ({ ...prev, status: 'queued' }));
-                }}
+                active={status === 'queued'}
+                onClick={() => onStatusChange('queued')}
               >
                 Queued
               </Tab>
               <Tab
-                active={filter.status === 'rejected'}
-                onClick={() => {
-                  if (filter.status === 'rejected') return;
-                  setFilter((prev) => ({ ...prev, status: 'rejected' }));
-                }}
+                active={status === 'rejected'}
+                onClick={() => onStatusChange('rejected')}
               >
                 Rejected
               </Tab>
             </>
           )}
         </Tabs>
-        <Toolbar gap={6}>
-          <ToolbarButton
-            onClick={() => setListStyle('grid')}
-            active={listStyle === 'grid'}
-            aria-label="Grid view"
-          >
-            <FontAwesomeIcon
-              aria-hidden="true"
-              className="text-lg pt-1"
-              icon={faGrip}
-            />
-          </ToolbarButton>
-          <ToolbarButton
-            onClick={() => setListStyle('list')}
-            active={listStyle === 'list'}
-            aria-label="List view"
-          >
-            <FontAwesomeIcon
-              aria-hidden="true"
-              className="text-lg pt-1"
-              icon={faGripLines}
-            />
-          </ToolbarButton>
-        </Toolbar>
+        <ListStyleToolbar />
       </div>
     </>
   );

@@ -1,76 +1,63 @@
 'use client';
 
+import { usePictureList, useListStyle } from './PictureListProvider';
 import {
-  ListStyle,
-  PictureListResponse,
-  usePictureList,
-} from './PictureListProvider';
+  pictureKey,
+  picturesQueryOptions,
+  type PictureListResponse,
+} from './pictureQueries';
+import type { ListStyle } from '@/lib/utils/listStyle';
 
 import PictureIcon from './PictureIcon';
 import { useInfiniteScroll } from '@/lib/hooks/useInfiniteScroll';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import PictureCard from './PictureCard';
-import { useEffect, useMemo, useRef } from 'react';
+import PictureListSkeleton from './PictureListSkeleton';
+import { use, useRef } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { PicturesFilter } from '@/db/queries/pictures';
 import { Button } from '@/components/common/Button';
 import { faPlay } from '@fortawesome/free-solid-svg-icons';
 import HighlightSubmission from '../moderation/HighlightSubmission';
 
 const PictureList = ({
-  originUrl,
   filter,
-  overrrideListStyle,
+  overrideListStyle,
   disableNavigationInModal = false,
   initialData,
 }: {
-  originUrl: string;
   filter: PicturesFilter;
-  overrrideListStyle?: ListStyle;
+  overrideListStyle?: ListStyle;
   disableNavigationInModal?: boolean;
-  initialData?: PictureListResponse;
+  /** Server-fetched first page for this filter, streamed in as a promise. */
+  initialData?: Promise<PictureListResponse>;
 }) => {
-  const {
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    pictures,
-    listStyle: contextListStyle,
-    setFilter,
-    setOriginUrl,
-    setDisableNavigationInModal,
-    seedInitialData,
-  } = usePictureList();
+  const { activateList } = usePictureList();
+  const [preferredListStyle] = useListStyle();
+  const initialPage = initialData ? use(initialData) : undefined;
 
-  // Keep a stable filter reference across renders where the value is the
-  // same but the caller passed a fresh object literal — avoids re-triggering
-  // the effect below (and the context re-renders it causes) on every render.
-  const filterKey = JSON.stringify(filter);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const stableFilter = useMemo(() => filter, [filterKey]);
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isPending } =
+    useInfiniteQuery({
+      ...picturesQueryOptions(filter),
+      initialData: initialPage && {
+        pages: [initialPage],
+        pageParams: [undefined],
+      },
+    });
+  const pictures = data?.pages.flatMap((page) => page.data) ?? [];
 
-  useEffect(() => {
-    if (initialData) seedInitialData(stableFilter, initialData);
-    setOriginUrl(originUrl);
-    setFilter(stableFilter);
-    setDisableNavigationInModal(disableNavigationInModal);
-    // initialData is only meant to seed the very first render of this filter.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    originUrl,
-    stableFilter,
-    setFilter,
-    setOriginUrl,
-    setDisableNavigationInModal,
-    disableNavigationInModal,
-    seedInitialData,
-  ]);
   const { sentinelRef, isPaused, resume } = useInfiniteScroll(
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
   );
   const listRef = useRef<HTMLUListElement>(null);
-  const listStyle = overrrideListStyle ?? contextListStyle;
+  const listStyle = overrideListStyle ?? preferredListStyle;
+
+  // Opening a picture from this list lets the modal navigate through it.
+  const handleClickCapture = disableNavigationInModal
+    ? undefined
+    : () => activateList(filter);
 
   const handleFetchMore = () => {
     const items = listRef.current?.querySelectorAll<HTMLElement>(
@@ -81,31 +68,45 @@ const PictureList = ({
     }
     resume();
   };
+
+  if (isPending) {
+    return listStyle === 'highlightVote' ? (
+      <LoadingAnimationCircle className="my-32" />
+    ) : (
+      <PictureListSkeleton />
+    );
+  }
+
   return (
     <>
       {listStyle == 'grid' ? (
         <ul
           ref={listRef}
           className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 list-none"
+          onClickCapture={handleClickCapture}
         >
-          {pictures.map((picture, index) => (
-            <li key={picture.id.toString() + '-' + index} className="list-none">
+          {pictures.map((picture) => (
+            <li key={pictureKey(picture)} className="list-none">
               <PictureIcon data={picture} />
             </li>
           ))}
         </ul>
       ) : listStyle == 'list' ? (
-        <ul ref={listRef} className="flex flex-col gap-4 list-none">
-          {pictures.map((picture, index) => (
-            <li key={`picture-full-${index}`} className="list-none">
+        <ul
+          ref={listRef}
+          className="flex flex-col gap-4 list-none"
+          onClickCapture={handleClickCapture}
+        >
+          {pictures.map((picture) => (
+            <li key={pictureKey(picture)} className="list-none">
               <PictureCard data={picture} />
             </li>
           ))}
         </ul>
       ) : (
         listStyle == 'highlightVote' &&
-        pictures.map((picture, index) => (
-          <li key={`picture-full-${index}`} className="list-none">
+        pictures.map((picture) => (
+          <li key={pictureKey(picture)} className="list-none">
             <HighlightSubmission data={picture} />
           </li>
         ))
