@@ -46,9 +46,9 @@ export async function getPulledEscalatedSubmission(user: SessionUserRow) {
 }
 
 // Submissions where the uploader typed a free-text aircraft/airline instead
-// of picking an existing entry. Only admins may pull these, and only to
-// resolve the field (Save) — see the CustomFieldsUnresolved guard in the
-// accept/reject/escalate/skip services.
+// of picking an existing entry. Only database managers may pull these, to
+// resolve the field (Save) or reject — see the CustomFieldsUnresolved guard
+// in the accept/escalate/skip services.
 export async function pullCustomFieldSubmission(user: SessionUserRow) {
   const existing = await selectClaimedCustomFieldPictureForScreener(user.id);
   if (existing) return ok({ previewUuid: existing.previewUuid });

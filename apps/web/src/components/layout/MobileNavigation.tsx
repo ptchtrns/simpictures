@@ -28,7 +28,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
 import { AuthContext } from './AuthWrapper';
-import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
+import { sessionUserCanOpenModeration } from '@/lib/utils/authPredicates';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from './Logo';
 import BlockElement from '@/components/common/BlockElement';
@@ -206,7 +206,7 @@ const MobileNavigation = () => {
                   <span>Theme</span>
                 </button>
               )}
-              {sessionUserIsStaff(user) && (
+              {sessionUserCanOpenModeration(user) && (
                 <Link
                   href="/moderation/"
                   onClick={() => setMobileMenu(false)}

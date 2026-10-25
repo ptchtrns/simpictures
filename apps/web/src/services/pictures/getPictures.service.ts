@@ -2,7 +2,8 @@ import 'server-only';
 
 import { cache } from 'react';
 import {
-  sessionUserIsAdmin,
+  sessionUserCanScreen,
+  sessionUserIsSeniorScreener,
   sessionUserIsStaff,
 } from '@/lib/utils/authPredicates';
 import type { SessionUserRow } from '@/db/queries/sessions';
@@ -36,8 +37,9 @@ export async function fetchPictures({
   return selectPictures({
     ...params,
     userId: user?.id ?? null,
-    isModerator: sessionUserIsStaff(user),
-    isAdmin: sessionUserIsAdmin(user),
+    // Screening any queue means seeing queued submissions and their history.
+    isModerator: sessionUserIsStaff(user) || sessionUserCanScreen(user),
+    seesAllScreenings: sessionUserIsSeniorScreener(user),
   });
 }
 

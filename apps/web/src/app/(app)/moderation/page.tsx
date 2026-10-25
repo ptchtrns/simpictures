@@ -1,4 +1,4 @@
-import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
+import { sessionUserCanOpenModeration } from '@/lib/utils/authPredicates';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const Page = async () => {
   const user = await getSessionUser();
-  if (!sessionUserIsStaff(user)) {
+  if (!sessionUserCanOpenModeration(user)) {
     // if no user and no username in url
     redirect('/auth/');
   }

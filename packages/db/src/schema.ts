@@ -32,6 +32,8 @@ export const userRoleEnum = pgEnum('user_role', [
   'patreon_supporter',
   'patreon_super_supporter',
   'patreon_sponsor',
+  'database_manager',
+  'senior_screener',
 ]);
 
 export const highlightStatusEnum = pgEnum('highlight_status', [

@@ -9,7 +9,7 @@ import {
   generatePictureUrl,
 } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
-import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import { checkQueueAccess } from '@/services/submissions/screeningAccess';
 import { getConfig } from '@/lib/config';
 import type { RejectSubmissionPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
@@ -19,8 +19,6 @@ import {
   updatePictureSkipped,
   insertPictureScreening,
   selectPriorAcceptRejectScreenings,
-  selectIsEscalated,
-  selectHasUnresolvedCustomFields,
 } from '@/db/queries/pictures';
 import {
   selectMember,
@@ -48,11 +46,9 @@ export default async function rejectSubmission(
     pictureObject.status === 'accepted'
   )
     return err({ reason: 'DecisionAlreadyTaken' as const });
-  // A screener can reach an escalated picture by id without going through the
-  // admin-only pull, so the route guard alone is not enough.
-  const isEscalated = await selectIsEscalated(picture);
-  if (isEscalated && !sessionUserIsAdmin(user))
-    return err({ reason: 'EscalatedAdminOnly' as const });
+  const [accessError, queue] = await checkQueueAccess(picture, user);
+  if (accessError) return err(accessError);
+  const { isEscalated } = queue;
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 
@@ -61,8 +57,7 @@ export default async function rejectSubmission(
   // Escalated pictures already went through a disagreement, and custom-field
   // pictures don't need a second opinion to reject — a bad picture is bad
   // regardless of whether its aircraft/airline text is resolved.
-  const isCustomFieldQueue = await selectHasUnresolvedCustomFields(picture);
-  if (!isEscalated && !isCustomFieldQueue) {
+  if (!isEscalated && !queue.hasCustomFields) {
     const lastDecision = priorDecisions[priorDecisions.length - 1];
 
     if (!lastDecision) {
@@ -135,9 +130,9 @@ export default async function rejectSubmission(
    * Both screeners rejected, so both sets of grounds hold — the author is
    * shown the union of them, with no hint of who wrote what.
    *
-   * Except reject screenings an admin resolving the escalation flagged as
-   * `reasons_ignored`, whose grounds are left out so only the reasons given
-   * here reach the author.
+   * Except reject screenings a senior screener resolving the escalation
+   * flagged as `reasons_ignored`, whose grounds are left out so only the
+   * reasons given here reach the author.
    */
   const priorRejects = priorDecisions.filter(
     (decision) => decision.action === 'reject' && !decision.reasonsIgnored,

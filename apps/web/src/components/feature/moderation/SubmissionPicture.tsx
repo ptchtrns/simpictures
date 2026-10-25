@@ -34,6 +34,7 @@ import {
   faCamera,
   faPlaneCircleCheck,
   faDatabase,
+  faClockRotateLeft,
   faLocationCrosshairs,
   faTableCells,
   faCrosshairs,
@@ -87,7 +88,11 @@ import Tooltip from '@/components/common/Tooltip';
 import SearchableSelect from '@/components/common/SearchableSelect';
 import { faMessage } from '@fortawesome/free-regular-svg-icons';
 import { AuthContext } from '@/components/layout/AuthWrapper';
-import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import {
+  sessionUserIsDatabaseManager,
+  sessionUserIsScreener,
+  sessionUserIsSeniorScreener,
+} from '@/lib/utils/authPredicates';
 import LlmPromptMenu from './LlmPromptMenu';
 
 type SelectOption = { value: string; label: string };
@@ -131,7 +136,9 @@ const SubmissionPictureCard = ({
   data: PictureRow;
 }) => {
   const { user } = useContext(AuthContext);
-  const isAdmin = sessionUserIsAdmin(user);
+  const isScreener = sessionUserIsScreener(user);
+  const isSeniorScreener = sessionUserIsSeniorScreener(user);
+  const isDatabaseManager = sessionUserIsDatabaseManager(user);
   const previouslySkippedByMe = data.screenings.some(
     (screening) =>
       screening.action === 'skip' &&
@@ -459,8 +466,9 @@ const SubmissionPictureCard = ({
   const suggestedAirline =
     !data.airlineId && data.airlineName ? data.airlineName : null;
   const suggestedAddons = data.addons.filter((addon) => !addon.id);
-  // Admin-only, see pullCustomFieldSubmission. Reject stays available; a bad
-  // picture needs no resolved fields. Accept/escalate/skip need Save first.
+  // Database managers only, see pullCustomFieldSubmission. Reject stays
+  // available; a bad picture needs no resolved fields. Accept/escalate/skip
+  // need Save first.
   const hasCustomFields =
     !!suggestedAircraft || !!suggestedAirline || suggestedAddons.length > 0;
 
@@ -1164,6 +1172,12 @@ const SubmissionPictureCard = ({
                           external
                         />
                         <DropdownMenuLinkOption
+                          icon={faClockRotateLeft}
+                          text="Airfleets Flightlog"
+                          href="https://www.airfleets.net/flightlog/search.htm"
+                          external
+                        />
+                        <DropdownMenuLinkOption
                           icon={faMagnifyingGlass}
                           text="Google"
                           href={`https://www.google.com/search?q=${encodeURIComponent([flightNumberValue, callsignValue].filter(Boolean).join(' '))}`}
@@ -1234,7 +1248,7 @@ const SubmissionPictureCard = ({
                     ))}
                   </div>
                 )}
-                {isEscalated && isAdmin && (
+                {isEscalated && isSeniorScreener && (
                   <div className="flex flex-col gap-2">
                     <span className="font-bold">Rejection reasons</span>
                     <span className="text-sp-gray-300">
@@ -1491,14 +1505,16 @@ const SubmissionPictureCard = ({
                   <div>
                     <p>Pull next picture to screen.</p>
                     <div className="flex gap-4">
-                      <Button
-                        icon={faWandMagicSparkles}
-                        text="Pull picture"
-                        variant="blue"
-                        onClick={() => pullMutation.mutate()}
-                        disabled={pullMutation.isPending}
-                      />
-                      {isAdmin && (
+                      {isScreener && (
+                        <Button
+                          icon={faWandMagicSparkles}
+                          text="Pull picture"
+                          variant="blue"
+                          onClick={() => pullMutation.mutate()}
+                          disabled={pullMutation.isPending}
+                        />
+                      )}
+                      {isSeniorScreener && (
                         <Button
                           icon={faTriangleExclamation}
                           text="Pull escalated picture"
@@ -1507,7 +1523,7 @@ const SubmissionPictureCard = ({
                           disabled={pullEscalatedMutation.isPending}
                         />
                       )}
-                      {isAdmin && (
+                      {isDatabaseManager && (
                         <Button
                           icon={faPen}
                           text="Pull custom-field picture"

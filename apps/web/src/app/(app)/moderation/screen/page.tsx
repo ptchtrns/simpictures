@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsScreener } from '@/lib/utils/authPredicates';
+import { sessionUserCanScreen } from '@/lib/utils/authPredicates';
 import {
   getPulledSubmission,
   getPulledEscalatedSubmission,
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 const Page = async () => {
   const user = await getSessionUser();
-  if (!sessionUserIsScreener(user)) {
+  if (!sessionUserCanScreen(user)) {
     // if no user and no username in url
     redirect('/auth/');
   }

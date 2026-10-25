@@ -44,11 +44,22 @@ export const AUDIT_ACTIONS = [
   'user.sessions_revoke',
   'user.blocklist_add',
   'user.gdpr_export_request',
+  'airline.create',
+  'developer.create',
+  'addon.create',
+  'aircraft.create',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
-export type AuditTargetType = 'picture' | 'comment' | 'user';
+export type AuditTargetType =
+  | 'picture'
+  | 'comment'
+  | 'user'
+  | 'airline'
+  | 'developer'
+  | 'addon'
+  | 'aircraft';
 
 /*
  * Deliberately narrow: no free-form staff commentary (screener notes,
@@ -94,6 +105,8 @@ export type AuditMetadata = {
   sessionsRevoked?: number;
   /** Which kinds of value a moderator added to the blocklist ('ip', ...). */
   blocklistTypes?: string[];
+  /** Name of the airline, developer, addon or aircraft a catalog action is about. */
+  catalogName?: string;
 };
 
 export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
@@ -136,4 +149,8 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   'user.sessions_revoke': 'Sessions revoked by moderator',
   'user.blocklist_add': 'Added to the blocklist',
   'user.gdpr_export_request': 'GDPR export requested',
+  'airline.create': 'Airline added',
+  'developer.create': 'Developer added',
+  'addon.create': 'Addon added',
+  'aircraft.create': 'Aircraft added',
 };

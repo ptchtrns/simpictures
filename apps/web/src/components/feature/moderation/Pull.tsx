@@ -14,7 +14,11 @@ import BlockElement from '@/components/common/BlockElement';
 import FormMessage from '@/components/common/FormMessage';
 import { ApiResponse } from '@/types/response';
 import { AuthContext } from '@/components/layout/AuthWrapper';
-import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import {
+  sessionUserIsDatabaseManager,
+  sessionUserIsScreener,
+  sessionUserIsSeniorScreener,
+} from '@/lib/utils/authPredicates';
 
 const pullPicture = async (): Promise<ApiResponse<{ previewUuid: string }>> => {
   const res = await fetch('/api/v1/moderation/submission/pull', {
@@ -70,7 +74,9 @@ const Pull = ({
 }) => {
   const router = useRouter();
   const { user } = useContext(AuthContext);
-  const isAdmin = sessionUserIsAdmin(user);
+  const isScreener = sessionUserIsScreener(user);
+  const isSeniorScreener = sessionUserIsSeniorScreener(user);
+  const isDatabaseManager = sessionUserIsDatabaseManager(user);
   const mutation = useMutation({
     mutationFn: pullPicture,
     onSuccess: (data) => {
@@ -161,27 +167,29 @@ const Pull = ({
             </div>
           </>
         ) : (
-          <>
-            <p>Pull a picture to screen.</p>
-            <div className="flex items-center gap-4">
-              <Button
-                icon={faWandMagicSparkles}
-                text="Pull picture"
-                variant="blue"
-                onClick={() => mutation.mutate()}
-                disabled={mutation.isPending}
-              />
-              <span className="text-sp-gray-500 dark:text-sp-gray-400">
-                {availableForScreenerCount} available to screen
-              </span>
-            </div>
-          </>
+          isScreener && (
+            <>
+              <p>Pull a picture to screen.</p>
+              <div className="flex items-center gap-4">
+                <Button
+                  icon={faWandMagicSparkles}
+                  text="Pull picture"
+                  variant="blue"
+                  onClick={() => mutation.mutate()}
+                  disabled={mutation.isPending}
+                />
+                <span className="text-sp-gray-500 dark:text-sp-gray-400">
+                  {availableForScreenerCount} available to screen
+                </span>
+              </div>
+            </>
+          )
         )}
         {mutation.isError && (
           <FormMessage>{mutation.error.message}</FormMessage>
         )}
       </BlockElement>
-      {isAdmin && !pulledUuid && (
+      {isDatabaseManager && !pulledUuid && (
         <BlockElement className="flex flex-col gap-4 p-4">
           <h1 className="text-xl font-bold">Custom fields</h1>
           <p>Pull a picture from the custom-field queue.</p>
@@ -199,7 +207,7 @@ const Pull = ({
           )}
         </BlockElement>
       )}
-      {isAdmin && !pulledUuid && (
+      {isSeniorScreener && !pulledUuid && (
         <BlockElement className="flex flex-col gap-4 p-4">
           <h1 className="text-xl font-bold">Escalated</h1>
           <p>Pull a picture that was escalated for a second opinion.</p>

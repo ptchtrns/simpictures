@@ -78,6 +78,7 @@ const AuditLogRow = ({ entry }: { entry: AuditLogEntry }) => {
     const metadata = entry.metadata;
     if (!metadata) return [];
     const parts: string[] = [];
+    if (metadata.catalogName) parts.push(`name: ${metadata.catalogName}`);
     if (metadata.authorUsername)
       parts.push(`author: ${metadata.authorUsername}`);
     if (metadata.rejectionReasons?.length)

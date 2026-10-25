@@ -55,7 +55,7 @@ import { displayDate } from '@/lib/utils/displayDate';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
 import { AuthContext } from './AuthWrapper';
 import { cn } from '@/lib/utils/cn';
-import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
+import { sessionUserCanOpenModeration } from '@/lib/utils/authPredicates';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { NotificationImage } from '@/components/feature/notifications/NotificationsPage';
 import { Notification } from '@/types/Notification';
@@ -356,7 +356,7 @@ const Header = () => {
                           icon={faMoon}
                           text={'Theme'}
                         />
-                        {sessionUserIsStaff(user) && (
+                        {sessionUserCanOpenModeration(user) && (
                           <DropdownMenuLinkOption
                             href="/moderation"
                             icon={faHammer}

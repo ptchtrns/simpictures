@@ -40,23 +40,61 @@ export function sessionUserIsActive(
   return can(user, USER_ROLE.EMAIL_VERIFIED);
 }
 
-/* Screens the submission queue and votes on highlights. */
+/* Screens the regular submission queue and votes on highlights. */
 export function sessionUserIsScreener(
   user: SessionUserRow | null | undefined,
 ): user is SessionUserRow {
   return can(user, USER_ROLE.SCREENER);
 }
 
-/* Handles escalations, highlight decisions, the audit log and GDPR exports. */
+/* Screens escalated submissions and sees every screening on them. */
+export function sessionUserIsSeniorScreener(
+  user: SessionUserRow | null | undefined,
+): user is SessionUserRow {
+  return can(user, USER_ROLE.SENIOR_SCREENER);
+}
+
+/*
+ * Adds airlines, developers, addons and aircraft to the catalog, and screens
+ * submissions with uploader-typed values that need resolving into it.
+ */
+export function sessionUserIsDatabaseManager(
+  user: SessionUserRow | null | undefined,
+): user is SessionUserRow {
+  return can(user, USER_ROLE.DATABASE_MANAGER);
+}
+
+/* Handles users, highlight decisions, the audit log and GDPR exports. */
 export function sessionUserIsAdmin(
   user: SessionUserRow | null | undefined,
 ): user is SessionUserRow {
   return can(user, USER_ROLE.ADMIN);
 }
 
-/* May open the moderation area at all — the union of the staff roles. */
+/*
+ * Works at least one screening queue. Which queue a submission is in decides
+ * the role needed to act on it, see screeningAccess.
+ */
+export function sessionUserCanScreen(
+  user: SessionUserRow | null | undefined,
+): user is SessionUserRow {
+  return (
+    sessionUserIsScreener(user) ||
+    sessionUserIsSeniorScreener(user) ||
+    sessionUserIsDatabaseManager(user)
+  );
+}
+
+/* Votes on highlights and sees moderation details on pictures. */
 export function sessionUserIsStaff(
   user: SessionUserRow | null | undefined,
 ): user is SessionUserRow {
   return sessionUserIsScreener(user) || sessionUserIsAdmin(user);
+}
+
+/* May open the moderation area at all. */
+export function sessionUserCanOpenModeration(
+  user: SessionUserRow | null | undefined,
+): user is SessionUserRow {
+  return sessionUserIsStaff(user) || sessionUserCanScreen(user);
 }

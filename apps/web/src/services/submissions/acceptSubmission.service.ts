@@ -6,7 +6,7 @@ import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
-import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import { checkQueueAccess } from '@/services/submissions/screeningAccess';
 import { getConfig } from '@/lib/config';
 import type { AcceptSubmissionPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
@@ -16,10 +16,8 @@ import {
   updatePictureSkipped,
   insertPictureScreening,
   selectPriorAcceptRejectScreenings,
-  selectIsEscalated,
   deleteAddonPictureRelations,
   insertAddonPictureId,
-  selectHasUnresolvedCustomFields,
 } from '@/db/queries/pictures';
 import {
   selectMember,
@@ -59,14 +57,12 @@ export default async function acceptSubmission(
     pictureObject.status === 'accepted'
   )
     return err({ reason: 'DecisionAlreadyTaken' as const });
-  // A screener can reach an escalated picture by id without going through the
-  // admin-only pull, so the route guard alone is not enough.
-  const isEscalated = await selectIsEscalated(picture);
-  if (isEscalated && !sessionUserIsAdmin(user))
-    return err({ reason: 'EscalatedAdminOnly' as const });
+  const [accessError, queue] = await checkQueueAccess(picture, user);
+  if (accessError) return err(accessError);
+  const { isEscalated } = queue;
   // Uploader-typed aircraft/airline/addons must be resolved (Save) via the
   // custom-fields queue before a decision can be taken.
-  if (await selectHasUnresolvedCustomFields(picture))
+  if (queue.hasCustomFields)
     return err({ reason: 'CustomFieldsUnresolved' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });

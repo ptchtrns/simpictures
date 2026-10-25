@@ -1,7 +1,8 @@
 /*
  * Roles are additive and independent: a user holds any combination of them,
  * and holding one never implies another. There is no hierarchy — an admin who
- * also screens submissions holds both 'admin' and 'screener'.
+ * also screens submissions holds both 'admin' and 'screener', and a senior
+ * screener who also works the regular queue needs 'screener' too.
  *
  * 'banned' is a role like the others, but it is a denial: every permission
  * helper refuses a banned user before looking at anything else.
@@ -16,6 +17,8 @@ export const USER_ROLES = [
   'patreon_supporter',
   'patreon_super_supporter',
   'patreon_sponsor',
+  'database_manager',
+  'senior_screener',
 ] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
@@ -33,6 +36,8 @@ export const USER_ROLE = {
   PATREON_SUPPORTER: 'patreon_supporter',
   PATREON_SUPER_SUPPORTER: 'patreon_super_supporter',
   PATREON_SPONSOR: 'patreon_sponsor',
+  DATABASE_MANAGER: 'database_manager',
+  SENIOR_SCREENER: 'senior_screener',
 } as const satisfies Record<string, UserRole>;
 
 export function isUserRole(value: string): value is UserRole {
@@ -47,6 +52,8 @@ export const USER_ROLE_LABELS: Record<UserRole, string> = {
   patreon_supporter: 'Supporter',
   patreon_super_supporter: 'Super Supporter',
   patreon_sponsor: 'Sponsor',
+  database_manager: 'Database manager',
+  senior_screener: 'Senior screener',
 };
 
 /*

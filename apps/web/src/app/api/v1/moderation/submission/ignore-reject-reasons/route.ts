@@ -3,7 +3,7 @@ import { ApiResponse } from '@/types/response';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { ignoreRejectReasonsSchema } from '@/schemas/pictureScreener.schema';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsScreener } from '@/lib/utils/authPredicates';
+import { sessionUserCanScreen } from '@/lib/utils/authPredicates';
 import { setIgnoreRejectReasons } from '@/services/submissions/ignoreRejectReasons.service';
 
 const allowedFields = ['picture', 'ignore'] as const;
@@ -11,7 +11,7 @@ const allowedFields = ['picture', 'ignore'] as const;
 export async function POST(req: NextRequest) {
   try {
     const user = await getSessionUser();
-    if (!sessionUserIsScreener(user)) {
+    if (!sessionUserCanScreen(user)) {
       return NextResponse.json(
         {
           message: 'Unauthorized to perform this action',
@@ -57,10 +57,10 @@ export async function POST(req: NextRequest) {
             } satisfies ApiResponse,
             { status: 409 },
           );
-        case 'AdminOnly':
+        case 'EscalatedSeniorScreenerOnly':
           return NextResponse.json(
             {
-              message: 'Only admins can act on escalated pictures',
+              message: 'Only senior screeners can act on escalated pictures',
             } satisfies ApiResponse,
             { status: 403 },
           );

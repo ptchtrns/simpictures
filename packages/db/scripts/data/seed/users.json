@@ -27,6 +27,20 @@
       "password": "simpictures",
       "quickBio": "Seeded spotter account",
       "roles": ["email_verified"]
+    },
+    {
+      "username": "SeedDatabaseManager",
+      "email": "database@seed.simpictures.local",
+      "password": "simpictures",
+      "quickBio": "Seeded database manager account",
+      "roles": ["email_verified", "database_manager"]
+    },
+    {
+      "username": "SeedSeniorScreener",
+      "email": "senior@seed.simpictures.local",
+      "password": "simpictures",
+      "quickBio": "Seeded senior screener account",
+      "roles": ["email_verified", "screener", "senior_screener"]
     }
   ]
 }

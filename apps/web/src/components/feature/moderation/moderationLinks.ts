@@ -2,22 +2,53 @@ import {
   faHome,
   faListCheck,
   faBook,
-  faClockRotateLeft,
   faMedal,
   faScroll,
   faMagnifyingGlass,
+  faBuilding,
+  faCode,
+  faPuzzlePiece,
+  faPlane,
 } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+  sessionUserIsAdmin,
+  sessionUserIsDatabaseManager,
+  sessionUserIsScreener,
+  sessionUserIsSeniorScreener,
+} from '@/lib/utils/authPredicates';
+import type { SessionUserRow } from '@/db/queries/sessions';
+
+type ModerationRole =
+  'screener' | 'senior_screener' | 'database_manager' | 'admin';
 
 export type ModerationLink = {
   href: string;
   text: string;
   icon: IconDefinition;
   isExternal: boolean;
-  /* Omitted for links every staff member may open. */
-  visibleTo?: 'screener' | 'admin';
+  /*
+   * Holding any one of these roles is enough. Omitted for links everyone in
+   * the panel may open.
+   */
+  visibleTo?: ModerationRole[];
   exact?: boolean;
 };
+
+const roleChecks: Record<
+  ModerationRole,
+  (user: SessionUserRow | null | undefined) => boolean
+> = {
+  screener: sessionUserIsScreener,
+  senior_screener: sessionUserIsSeniorScreener,
+  database_manager: sessionUserIsDatabaseManager,
+  admin: sessionUserIsAdmin,
+};
+
+export const canSeeLink = (
+  link: ModerationLink,
+  user: SessionUserRow | null | undefined,
+) => !link.visibleTo || link.visibleTo.some((role) => roleChecks[role](user));
 
 export const toolLinks: ModerationLink[] = [
   {
@@ -25,7 +56,7 @@ export const toolLinks: ModerationLink[] = [
     href: '/moderation',
     text: 'Home',
     isExternal: false,
-    visibleTo: 'screener',
+    visibleTo: ['screener', 'senior_screener', 'database_manager'],
     exact: true,
   },
   {
@@ -33,27 +64,59 @@ export const toolLinks: ModerationLink[] = [
     href: '/moderation/screen',
     text: 'Screen',
     isExternal: false,
-    visibleTo: 'screener',
+    visibleTo: ['screener', 'senior_screener', 'database_manager'],
   },
   {
     icon: faMedal,
     href: '/moderation/highlights',
     text: 'Highlights',
     isExternal: false,
+    visibleTo: ['screener', 'admin'],
   },
   {
     icon: faMagnifyingGlass,
     href: '/moderation/user',
     text: 'Find user',
     isExternal: false,
-    visibleTo: 'admin',
+    visibleTo: ['admin'],
   },
   {
     icon: faScroll,
     href: '/moderation/audit',
     text: 'Audit log',
     isExternal: false,
-    visibleTo: 'admin',
+    visibleTo: ['admin'],
+  },
+];
+
+export const databaseLinks: ModerationLink[] = [
+  {
+    icon: faBuilding,
+    href: '/moderation/database/airlines',
+    text: 'Airlines',
+    isExternal: false,
+    visibleTo: ['database_manager'],
+  },
+  {
+    icon: faCode,
+    href: '/moderation/database/developers',
+    text: 'Developers',
+    isExternal: false,
+    visibleTo: ['database_manager'],
+  },
+  {
+    icon: faPuzzlePiece,
+    href: '/moderation/database/addons',
+    text: 'Addons',
+    isExternal: false,
+    visibleTo: ['database_manager'],
+  },
+  {
+    icon: faPlane,
+    href: '/moderation/database/aircraft',
+    text: 'Aircraft',
+    isExternal: false,
+    visibleTo: ['database_manager'],
   },
 ];
 
@@ -62,15 +125,6 @@ export const externalServiceLinks: ModerationLink[] = [
     href: 'https://www.notion.so/cf5aa01ccd91468e85533b37fd46f8a4',
     text: 'Notion',
     icon: faBook,
-    isExternal: true,
-  },
-];
-
-export const externalResourceLinks: ModerationLink[] = [
-  {
-    href: 'https://www.airfleets.net/flightlog/search.htm',
-    text: 'Airfleets Flightlog',
-    icon: faClockRotateLeft,
     isExternal: true,
   },
 ];
