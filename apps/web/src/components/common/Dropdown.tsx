@@ -98,6 +98,22 @@ export function DropdownMenuLinkItem({
   );
 }
 
+export function DropdownMenuSeparator({
+  className,
+  ...props
+}: MenuPrimitive.Separator.Props) {
+  return (
+    <MenuPrimitive.Separator
+      data-slot="dropdown-menu-separator"
+      className={cn(
+        'my-1.5 border-t border-sp-gray-200 dark:border-sp-gray-600',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 export const DropdownMenuLinkOption = ({
   href,
   external,
