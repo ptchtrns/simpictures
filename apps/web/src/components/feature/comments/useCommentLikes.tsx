@@ -1,13 +1,9 @@
-import {
-  useQuery,
-  useMutation,
-  QueryFunctionContext,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiResponse } from '@/types/response';
-import { useContext, useState, useRef, useEffect } from 'react';
+import { useContext } from 'react';
 import { AuthContext } from '../../layout/AuthWrapper';
 import type { CommentRow } from '@/db/queries/comments';
+import { useCommentCache } from './useCommentCache';
 
 export type LikedUser = {
   id: number;
@@ -17,109 +13,62 @@ export type LikedUser = {
   pfpStorageVersion: 1 | 2;
 };
 
-const fetchLikedUsers = async ({
-  queryKey,
-}: QueryFunctionContext): Promise<LikedUser[]> => {
-  const [, commentId] = queryKey as [string, number];
+const fetchLikedUsers = async (commentId: number): Promise<LikedUser[]> => {
   const res = await fetch(`/api/v1/comments/${commentId}/likes`).then(
     (r) => r.json() as Promise<ApiResponse<LikedUser[]>>,
   );
   return res?.data ?? [];
 };
 
-const toggleCommentLike = async (
-  commentId: number,
-): Promise<'added' | 'removed'> => {
-  const result = await fetch(`/api/v1/comments/${commentId}/like`, {
+// The endpoint toggles, the response tells which way it went.
+const toggleCommentLike = async (commentId: number) => {
+  const res = await fetch(`/api/v1/comments/${commentId}/like`, {
     method: 'POST',
-  }).then((r) => r.json() as Promise<{ action: 'removed' | 'added' }>);
-  return result.action;
+  });
+  if (!res.ok) throw new Error('Failed to update like');
+  const { action } = (await res.json()) as { action: 'removed' | 'added' };
+  return action === 'added';
 };
 
+/**
+ * Like state is read from the comment itself (`isLiked`, `likeCount`), so
+ * every copy follows the cache. Toggling updates the cache right away and
+ * settles on the server's answer. Requests for one comment run in order.
+ */
 export const useCommentLikes = (
   comment: CommentRow,
-  initialLikeCount: number,
-  initialIsLiked: boolean,
-  modalOpened: boolean,
+  likedUsersOpen: boolean,
 ) => {
   const { user } = useContext(AuthContext);
-
   const queryClient = useQueryClient();
+  const { setCommentLiked } = useCommentCache();
 
-  const {
-    data: likedUsers = null,
-    isLoading,
-    error,
-  } = useQuery<LikedUser[]>({
+  const likedUsersQuery = useQuery({
     queryKey: ['commentLikedUsers', comment.id],
-    queryFn: fetchLikedUsers,
-    enabled: modalOpened && !!user,
-    staleTime: Infinity,
-    gcTime: Infinity,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
+    queryFn: () => fetchLikedUsers(comment.id),
+    enabled: likedUsersOpen && !!user,
   });
-
-  const [likesNumber, setLikesNumber] = useState<number>(initialLikeCount);
-  const [isLiked, setIsLiked] = useState<boolean>(initialIsLiked);
-  const isLikedRef = useRef(isLiked);
-
-  useEffect(() => {
-    isLikedRef.current = isLiked;
-  }, [isLiked]);
 
   const mutation = useMutation({
-    mutationFn: ({ commentId }: { commentId: number }) =>
-      toggleCommentLike(commentId),
-    onMutate: async () => {
-      if (!user) return;
-      const previousLikesNumber = likesNumber;
-      const previousIsLiked = isLiked;
-      const previousLikedUsers = likedUsers;
-      setLikesNumber((prev) => (previousIsLiked ? prev - 1 : prev + 1));
-      setIsLiked((prev) => !prev);
-      if (previousLikedUsers && user) {
-        queryClient.setQueryData<LikedUser[]>(
-          ['commentLikedUsers', comment.id],
-          (old) =>
-            previousIsLiked
-              ? old!.filter((u) => u.id !== user.id)
-              : [...old!.filter((u) => u.id !== user.id), user],
-        );
-      }
-      return {
-        previousLikesNumber,
-        previousIsLiked,
-        previousLikedUsers,
-      };
-    },
-    onError: (err, variables, context) => {
-      if (context) {
-        setIsLiked(context.previousIsLiked);
-        setLikesNumber(context.previousLikesNumber);
-        if (context.previousLikedUsers) {
-          queryClient.setQueryData<LikedUser[]>(
-            ['commentLikedUsers', comment.id],
-            context.previousLikedUsers,
-          );
-        }
-      }
-    },
+    scope: { id: `comment-like-${comment.id}` },
+    mutationFn: (_liked: boolean) => toggleCommentLike(comment.id),
+    onMutate: (liked) => setCommentLiked(comment.id, liked),
+    onSuccess: (isLiked) => setCommentLiked(comment.id, isLiked),
+    onError: (_error, liked) => setCommentLiked(comment.id, !liked),
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: ['commentLikedUsers', comment.id],
+      }),
   });
 
-  const handleLikeClick = () => {
-    if (!user || mutation.isPending) return;
-    mutation.mutate({ commentId: comment.id });
+  const toggleLike = () => {
+    if (user) mutation.mutate(!comment.isLiked);
   };
 
   return {
-    likedUsers,
-    likesNumber,
-    isLiked,
-    handleLikeClick,
-    isLoading,
-    error,
-    isPending: mutation.isPending,
+    likedUsers: likedUsersQuery.data ?? null,
+    isLoading: likedUsersQuery.isLoading,
+    error: likedUsersQuery.error,
+    toggleLike,
   };
 };
