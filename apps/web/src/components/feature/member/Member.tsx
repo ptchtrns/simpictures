@@ -19,16 +19,17 @@ import {
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
 import Modal from '@/components/common/Modal';
-import { useContext, useRef, useState } from 'react';
+import { useContext, useState } from 'react';
 import type { MemberRow } from '@/db/queries/users';
 import ShareLinkComponent from '@/components/common/ShareLinkComponent';
 import Link from 'next/link';
 import {
-  StyledDropdownMenuButtonOption,
-  StyledDropdownMenuLinkOption,
-  StyledDropwdownMenu,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuButtonOption,
+  DropdownMenuLinkOption,
+  DropdownMenuContent,
 } from '@/components/common/Dropdown';
-import useClickOutside from '@/lib/hooks/useClickOutside';
 import BlockElement from '@/components/common/BlockElement';
 import { isHexColor } from '@/lib/utils/isHexColor';
 import { generateBannerUrl } from '@simpictures/shared';
@@ -48,15 +49,8 @@ const Member = ({
 }) => {
   const [shareModal, setShareModal] = useState(false);
   const [moderationModal, setModerationModal] = useState(false);
-  const [displayMoreDropdown, setDisplayMoreDropdown] = useState(false);
   const { user } = useContext(AuthContext);
   const isAdmin = sessionUserIsAdmin(user);
-  const menuButtonRef = useRef(null);
-  const menuRef = useRef(null);
-  useClickOutside(
-    () => setDisplayMoreDropdown(false),
-    [menuButtonRef, menuRef],
-  );
 
   return (
     <>
@@ -193,67 +187,49 @@ const Member = ({
               </span>
             </div>
             <div className="block lg:hidden">
-              <div
-                className="flex items-center cursor-pointer group gap-1"
-                onClick={() => {
-                  setDisplayMoreDropdown((prev) => !prev);
-                }}
-                ref={menuButtonRef}
-              >
-                <RoundedButton
-                  icon={faEllipsis}
+              <DropdownMenu>
+                <DropdownMenuTrigger
                   aria-label="More options"
-                  aria-haspopup="menu"
-                  aria-expanded={displayMoreDropdown}
-                />
-                <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
-                  More
-                </span>
-              </div>
-              <StyledDropwdownMenu
-                showMenu={displayMoreDropdown}
-                setShowMenu={setDisplayMoreDropdown}
-                ref={menuRef}
-              >
-                {sameUserMode && (
-                  <StyledDropdownMenuLinkOption
-                    showMenu={displayMoreDropdown}
-                    setShowMenu={setDisplayMoreDropdown}
-                    href="/settings"
-                    icon={faPen}
-                    text="Edit"
-                  />
-                )}
-                <StyledDropdownMenuButtonOption
-                  showMenu={displayMoreDropdown}
-                  setShowMenu={setDisplayMoreDropdown}
-                  icon={faCopy}
-                  text="Copy user ID"
-                  onClick={() => {
-                    navigator.clipboard.writeText(userObject.id.toString());
-                  }}
-                />
-                <StyledDropdownMenuButtonOption
-                  showMenu={displayMoreDropdown}
-                  setShowMenu={setDisplayMoreDropdown}
-                  icon={faShare}
-                  text="Share"
-                  onClick={() => {
-                    setShareModal(true);
-                  }}
-                />
-                {isAdmin && (
-                  <StyledDropdownMenuButtonOption
-                    showMenu={displayMoreDropdown}
-                    setShowMenu={setDisplayMoreDropdown}
-                    icon={faUserShield}
-                    text="Moderation panel"
+                  className="flex items-center cursor-pointer group gap-1"
+                >
+                  <RoundedButtonDiv icon={faEllipsis} />
+                  <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                    More
+                  </span>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  {sameUserMode && (
+                    <DropdownMenuLinkOption
+                      href="/settings"
+                      icon={faPen}
+                      text="Edit"
+                    />
+                  )}
+                  <DropdownMenuButtonOption
+                    icon={faCopy}
+                    text="Copy user ID"
                     onClick={() => {
-                      setModerationModal(true);
+                      navigator.clipboard.writeText(userObject.id.toString());
                     }}
                   />
-                )}
-              </StyledDropwdownMenu>
+                  <DropdownMenuButtonOption
+                    icon={faShare}
+                    text="Share"
+                    onClick={() => {
+                      setShareModal(true);
+                    }}
+                  />
+                  {isAdmin && (
+                    <DropdownMenuButtonOption
+                      icon={faUserShield}
+                      text="Moderation panel"
+                      onClick={() => {
+                        setModerationModal(true);
+                      }}
+                    />
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
           <div className="px-6 sm:px-12 pb-4 xl:pr-[15%]">

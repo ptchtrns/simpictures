@@ -1,6 +1,5 @@
 'use client';
 
-import { useRef, useState } from 'react';
 import {
   faRobot,
   faCopy,
@@ -8,11 +7,12 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import {
-  StyledDropwdownMenu,
-  StyledDropdownMenuLinkOption,
-  StyledDropdownMenuButtonOption,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuLinkOption,
+  DropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
-import useClickOutside from '@/lib/hooks/useClickOutside';
 import {
   customFieldPrompts,
   llmPromptLinks,
@@ -26,59 +26,43 @@ const LlmPromptMenu = ({
   kind,
   name,
   sim,
-  menuId,
 }: {
   kind: CustomFieldPromptKind;
   name: string;
   // Uploader-picked flight simulator, added to the addon prompt for context.
   sim?: string;
-  menuId: string;
 }) => {
-  const [showMenu, setShowMenu] = useState(false);
-  const buttonRef = useRef(null);
-  const menuRef = useRef(null);
-  useClickOutside(() => setShowMenu(false), [buttonRef, menuRef]);
-
   const prompt = customFieldPrompts[kind]({ name, sim });
 
   return (
-    <span className="relative inline-flex flex-col align-middle">
-      <RoundedButton
-        size="sm"
-        icon={faRobot}
-        aria-label={`Look up "${name}" with an assistant`}
-        aria-haspopup="menu"
-        aria-expanded={showMenu}
-        aria-controls={menuId}
-        onClick={() => setShowMenu(!showMenu)}
-        ref={buttonRef}
-      />
-      <StyledDropwdownMenu
-        showMenu={showMenu}
-        setShowMenu={setShowMenu}
-        ref={menuRef}
-        id={menuId}
-        triggerRef={buttonRef}
-      >
-        <StyledDropdownMenuButtonOption
-          showMenu={showMenu}
-          setShowMenu={setShowMenu}
-          icon={faCopy}
-          text="Copy prompt"
-          onClick={() => navigator.clipboard.writeText(prompt)}
+    <span className="inline-flex flex-col align-middle">
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <RoundedButton
+              size="sm"
+              icon={faRobot}
+              aria-label={`Look up "${name}" with an assistant`}
+            />
+          }
         />
-        {llmPromptLinks(prompt).map(({ label, href }) => (
-          <StyledDropdownMenuLinkOption
-            key={label}
-            showMenu={showMenu}
-            setShowMenu={setShowMenu}
-            icon={faArrowUpRightFromSquare}
-            text={label}
-            href={href}
-            external
+        <DropdownMenuContent>
+          <DropdownMenuButtonOption
+            icon={faCopy}
+            text="Copy prompt"
+            onClick={() => navigator.clipboard.writeText(prompt)}
           />
-        ))}
-      </StyledDropwdownMenu>
+          {llmPromptLinks(prompt).map(({ label, href }) => (
+            <DropdownMenuLinkOption
+              key={label}
+              icon={faArrowUpRightFromSquare}
+              text={label}
+              href={href}
+              external
+            />
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </span>
   );
 };

@@ -4,14 +4,7 @@ import PictureDisplay from '../picture/PictureDisplay';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  Activity,
-  Fragment,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { Activity, Fragment, useContext, useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { usePictureCache } from '@/components/feature/picture/usePictureCache';
 import { ApiResponse } from '@/types/response';
@@ -63,9 +56,7 @@ import {
   isLocationRequired,
   isAircraftRequired,
 } from '@/lib/utils/pictureCategoryFields';
-import ThemedReactSelect from '@/components/common/ThemedReactSelect';
 import Input from '@/components/common/Input';
-import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
 import Textarea from '@/components/common/Textarea';
 import { Button } from '@/components/common/Button';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
@@ -74,10 +65,11 @@ import { displayTimestamp } from '@/lib/utils/displayTimestamp';
 import { RoundedButton } from '@/components/common/RoundedButton';
 import WarningBlock from '@/components/common/WarningBlock';
 import {
-  StyledDropwdownMenu,
-  StyledDropdownMenuLinkOption,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuLinkOption,
 } from '@/components/common/Dropdown';
-import useClickOutside from '@/lib/hooks/useClickOutside';
 import Select from '@/components/common/Select';
 import FormMessage from '@/components/common/FormMessage';
 import PictureFullscreen from '../picture/PictureFullscreen';
@@ -92,6 +84,7 @@ import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StyledCheckbox from '@/components/common/Checkbox';
 import Tooltip from '@/components/common/Tooltip';
+import SearchableSelect from '@/components/common/SearchableSelect';
 import { faMessage } from '@fortawesome/free-regular-svg-icons';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
@@ -364,21 +357,6 @@ const SubmissionPictureCard = ({
     },
   ];
 
-  const [aircraftRegMenu, setAircraftRegMenu] = useState(false);
-  const aircraftRegMenuButtonRef = useRef(null);
-  const aircraftRegMenuRef = useRef(null);
-  useClickOutside(
-    () => setAircraftRegMenu(false),
-    [aircraftRegMenuButtonRef, aircraftRegMenuRef],
-  );
-  const [flightMenu, setFlightMenu] = useState(false);
-  const flightMenuButtonRef = useRef(null);
-  const flightMenuRef = useRef(null);
-  useClickOutside(
-    () => setFlightMenu(false),
-    [flightMenuButtonRef, flightMenuRef],
-  );
-
   const categoryValue = watch?.('category');
   const aircraftRegValue = watch?.('aircraftReg');
   const flightNumberValue = watch?.('flightNumber');
@@ -642,7 +620,7 @@ const SubmissionPictureCard = ({
                       control={control}
                       rules={{ required: 'Category is required' }}
                       render={({ field }) => (
-                        <ThemedReactSelect
+                        <SearchableSelect
                           label="Category"
                           required
                           id="category"
@@ -677,7 +655,7 @@ const SubmissionPictureCard = ({
                         required: 'Subcategory is required',
                       }}
                       render={({ field }) => (
-                        <ThemedReactSelect
+                        <SearchableSelect
                           label="Subcategory"
                           required
                           id="subcategory"
@@ -743,16 +721,14 @@ const SubmissionPictureCard = ({
                           },
                         }}
                         render={({ field }) => (
-                          <ThemedReactAsyncSelect
+                          <SearchableSelect
                             label="Location ICAO"
                             required={
                               !!locationRequired && locationType == 'airport'
                             }
                             isClearable={!locationRequired}
                             id="locationAirportselect"
-                            cacheOptions
                             loadOptions={loadAirportOptions}
-                            defaultOptions
                             icon={faLocationDot}
                             name="locationAirport"
                             placeholder="EFHK - Helsinki Vantaa Airport"
@@ -803,7 +779,6 @@ const SubmissionPictureCard = ({
                       kind="addon"
                       name={suggestedAircraft}
                       sim={data.flightsimName ?? ''}
-                      menuId="aircraft-prompt-menu"
                     />
                     . Pick an existing one or leave blank.
                   </WarningBlock>
@@ -825,14 +800,12 @@ const SubmissionPictureCard = ({
                         },
                       }}
                       render={({ field }) => (
-                        <ThemedReactAsyncSelect
+                        <SearchableSelect
                           label="Aircraft"
                           required={!!aircraftRequired}
                           isClearable={!aircraftRequired}
                           id="aircraftSelect"
-                          cacheOptions
                           loadOptions={loadAircraftOptions}
-                          defaultOptions
                           icon={faPlane}
                           name="aircraft"
                           value={field.value}
@@ -886,56 +859,43 @@ const SubmissionPictureCard = ({
                     />
                   </div>
                   <div className="flex flex-col justify-end relative">
-                    <RoundedButton
-                      icon={faMagnifyingGlass}
-                      aria-label="Look up aircraft reg"
-                      aria-haspopup="menu"
-                      aria-expanded={aircraftRegMenu}
-                      aria-controls="aircraft-reg-menu"
-                      disabled={!aircraftRegValue}
-                      onClick={() => setAircraftRegMenu(!aircraftRegMenu)}
-                      ref={aircraftRegMenuButtonRef}
-                    />
-                    <StyledDropwdownMenu
-                      showMenu={aircraftRegMenu}
-                      setShowMenu={setAircraftRegMenu}
-                      ref={aircraftRegMenuRef}
-                      id="aircraft-reg-menu"
-                      triggerRef={aircraftRegMenuButtonRef}
-                    >
-                      <StyledDropdownMenuLinkOption
-                        showMenu={aircraftRegMenu}
-                        setShowMenu={setAircraftRegMenu}
-                        icon={faCamera}
-                        text="JetPhotos"
-                        href={`https://www.jetphotos.com/photo/keyword/${encodeURIComponent(aircraftRegValue ?? '')}`}
-                        external
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        disabled={!aircraftRegValue}
+                        render={
+                          <RoundedButton
+                            icon={faMagnifyingGlass}
+                            aria-label="Look up aircraft reg"
+                          />
+                        }
                       />
-                      <StyledDropdownMenuLinkOption
-                        showMenu={aircraftRegMenu}
-                        setShowMenu={setAircraftRegMenu}
-                        icon={faPlaneCircleCheck}
-                        text="Planespotters"
-                        href={`https://www.planespotters.net/search?q=${encodeURIComponent(aircraftRegValue ?? '')}`}
-                        external
-                      />
-                      <StyledDropdownMenuLinkOption
-                        showMenu={aircraftRegMenu}
-                        setShowMenu={setAircraftRegMenu}
-                        icon={faDatabase}
-                        text="Airfleets"
-                        href={`https://www.airfleets.net/recherche/?key=${encodeURIComponent(aircraftRegValue ?? '')}&x=0&y=0`}
-                        external
-                      />
-                      <StyledDropdownMenuLinkOption
-                        showMenu={aircraftRegMenu}
-                        setShowMenu={setAircraftRegMenu}
-                        icon={faMagnifyingGlass}
-                        text="Google"
-                        href={`https://www.google.com/search?q=${encodeURIComponent(aircraftRegValue ?? '')}`}
-                        external
-                      />
-                    </StyledDropwdownMenu>
+                      <DropdownMenuContent>
+                        <DropdownMenuLinkOption
+                          icon={faCamera}
+                          text="JetPhotos"
+                          href={`https://www.jetphotos.com/photo/keyword/${encodeURIComponent(aircraftRegValue ?? '')}`}
+                          external
+                        />
+                        <DropdownMenuLinkOption
+                          icon={faPlaneCircleCheck}
+                          text="Planespotters"
+                          href={`https://www.planespotters.net/search?q=${encodeURIComponent(aircraftRegValue ?? '')}`}
+                          external
+                        />
+                        <DropdownMenuLinkOption
+                          icon={faDatabase}
+                          text="Airfleets"
+                          href={`https://www.airfleets.net/recherche/?key=${encodeURIComponent(aircraftRegValue ?? '')}&x=0&y=0`}
+                          external
+                        />
+                        <DropdownMenuLinkOption
+                          icon={faMagnifyingGlass}
+                          text="Google"
+                          href={`https://www.google.com/search?q=${encodeURIComponent(aircraftRegValue ?? '')}`}
+                          external
+                        />
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
                 {suggestedAddons.length > 0 && (
@@ -952,7 +912,6 @@ const SubmissionPictureCard = ({
                           kind="addon"
                           name={addon.name}
                           sim={data.flightsimName ?? ''}
-                          menuId={`addon-prompt-menu-${index}`}
                         />
                         {index < suggestedAddons.length - 1 ? ', ' : ''}
                       </span>
@@ -964,12 +923,10 @@ const SubmissionPictureCard = ({
                   name="addons"
                   control={control}
                   render={({ field }) => (
-                    <ThemedReactAsyncSelect
+                    <SearchableSelect
                       label="Addons"
                       id="addonsSelect"
-                      cacheOptions
                       loadOptions={loadAddonsOptions}
-                      defaultOptions
                       icon={faPuzzlePiece}
                       name="addons"
                       isMulti={true}
@@ -997,12 +954,8 @@ const SubmissionPictureCard = ({
                   <WarningBlock variation="info">
                     Uploader suggested a new airline: &ldquo;
                     <strong>{suggestedAirline}</strong>&rdquo;{' '}
-                    <LlmPromptMenu
-                      kind="airline"
-                      name={suggestedAirline}
-                      menuId="airline-prompt-menu"
-                    />
-                    . Pick an existing one or leave blank.
+                    <LlmPromptMenu kind="airline" name={suggestedAirline} />.
+                    Pick an existing one or leave blank.
                   </WarningBlock>
                 )}
                 <div className="flex flex-col lg:flex-row gap-4">
@@ -1011,12 +964,10 @@ const SubmissionPictureCard = ({
                       name="airline"
                       control={control}
                       render={({ field }) => (
-                        <ThemedReactAsyncSelect
+                        <SearchableSelect
                           label="Airline"
                           id="airlineSelect"
-                          cacheOptions
                           loadOptions={loadAirlineOptions}
-                          defaultOptions
                           icon={faBuilding}
                           name="airline"
                           value={field.value}
@@ -1055,12 +1006,10 @@ const SubmissionPictureCard = ({
                       name="departure"
                       control={control}
                       render={({ field }) => (
-                        <ThemedReactAsyncSelect
+                        <SearchableSelect
                           label="Departure"
                           id="departureSelect"
-                          cacheOptions
                           loadOptions={loadAirportOptions}
-                          defaultOptions
                           icon={faPlaneDeparture}
                           name="departure"
                           value={field.value}
@@ -1077,12 +1026,10 @@ const SubmissionPictureCard = ({
                       name="arrival"
                       control={control}
                       render={({ field }) => (
-                        <ThemedReactAsyncSelect
+                        <SearchableSelect
                           label="Arrival"
                           id="arrivalSelect"
-                          cacheOptions
                           loadOptions={loadAirportOptions}
-                          defaultOptions
                           icon={faPlaneArrival}
                           name="arrival"
                           value={field.value}
@@ -1193,48 +1140,37 @@ const SubmissionPictureCard = ({
                     />
                   </div>
                   <div className="flex flex-col justify-end relative">
-                    <RoundedButton
-                      icon={faLocationCrosshairs}
-                      aria-label="Look up flight"
-                      aria-haspopup="menu"
-                      aria-expanded={flightMenu}
-                      aria-controls="flight-menu"
-                      disabled={!flightNumberValue && !callsignValue}
-                      onClick={() => setFlightMenu(!flightMenu)}
-                      ref={flightMenuButtonRef}
-                    />
-                    <StyledDropwdownMenu
-                      showMenu={flightMenu}
-                      setShowMenu={setFlightMenu}
-                      ref={flightMenuRef}
-                      id="flight-menu"
-                      triggerRef={flightMenuButtonRef}
-                    >
-                      <StyledDropdownMenuLinkOption
-                        showMenu={flightMenu}
-                        setShowMenu={setFlightMenu}
-                        icon={faHashtag}
-                        text="Flightradar24"
-                        href={`https://www.flightradar24.com/data/flights/${encodeURIComponent((flightNumberValue || callsignValue || '').toLowerCase())}`}
-                        external
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        disabled={!flightNumberValue && !callsignValue}
+                        render={
+                          <RoundedButton
+                            icon={faLocationCrosshairs}
+                            aria-label="Look up flight"
+                          />
+                        }
                       />
-                      <StyledDropdownMenuLinkOption
-                        showMenu={flightMenu}
-                        setShowMenu={setFlightMenu}
-                        icon={faWalkieTalkie}
-                        text="FlightAware"
-                        href={`https://www.flightaware.com/live/flight/${encodeURIComponent((callsignValue || flightNumberValue || '').toUpperCase())}`}
-                        external
-                      />
-                      <StyledDropdownMenuLinkOption
-                        showMenu={flightMenu}
-                        setShowMenu={setFlightMenu}
-                        icon={faMagnifyingGlass}
-                        text="Google"
-                        href={`https://www.google.com/search?q=${encodeURIComponent([flightNumberValue, callsignValue].filter(Boolean).join(' '))}`}
-                        external
-                      />
-                    </StyledDropwdownMenu>
+                      <DropdownMenuContent>
+                        <DropdownMenuLinkOption
+                          icon={faHashtag}
+                          text="Flightradar24"
+                          href={`https://www.flightradar24.com/data/flights/${encodeURIComponent((flightNumberValue || callsignValue || '').toLowerCase())}`}
+                          external
+                        />
+                        <DropdownMenuLinkOption
+                          icon={faWalkieTalkie}
+                          text="FlightAware"
+                          href={`https://www.flightaware.com/live/flight/${encodeURIComponent((callsignValue || flightNumberValue || '').toUpperCase())}`}
+                          external
+                        />
+                        <DropdownMenuLinkOption
+                          icon={faMagnifyingGlass}
+                          text="Google"
+                          href={`https://www.google.com/search?q=${encodeURIComponent([flightNumberValue, callsignValue].filter(Boolean).join(' '))}`}
+                          external
+                        />
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
                 {(flightNumberIataMismatch || callsignIcaoMismatch) && (

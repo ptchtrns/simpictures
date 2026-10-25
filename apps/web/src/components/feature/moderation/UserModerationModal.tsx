@@ -31,9 +31,9 @@ import Input from '@/components/common/Input';
 import Checkbox from '@/components/common/Checkbox';
 import Separator from '@/components/common/Separator';
 import FormMessage from '@/components/common/FormMessage';
-import ThemedReactSelect from '@/components/common/ThemedReactSelect';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { Button } from '@/components/common/Button';
+import SearchableSelect from '@/components/common/SearchableSelect';
 import { displayDate } from '@/lib/utils/displayDate';
 import { BADGE_CONFIG } from '@/lib/badges';
 
@@ -334,7 +334,7 @@ const UserModerationModal = ({
                 name="roles"
                 control={rolesForm.control}
                 render={({ field }) => (
-                  <ThemedReactSelect
+                  <SearchableSelect
                     id="moderationRoles"
                     name={field.name}
                     icon={faUserShield}

@@ -4,9 +4,6 @@ import { Activity, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import Markdown from 'react-markdown';
-import ThemedReactAsyncCreatableSelect from '@/components/common/ThemedReactAsyncCreatableSelect';
-import ThemedReactAsyncSelect from '@/components/common/ThemedReactAsyncSelect';
-import ThemedReactSelect from '@/components/common/ThemedReactSelect';
 import Textarea from '@/components/common/Textarea';
 import Input from '@/components/common/Input';
 import {
@@ -51,6 +48,7 @@ import { ApiResponse } from '@/types/response';
 import PictureDisplay from '@/components/feature/picture/PictureDisplay';
 import BlockElement from '@/components/common/BlockElement';
 import { Button } from '@/components/common/Button';
+import SearchableSelect from '@/components/common/SearchableSelect';
 import PictureWatermarkModal from '@/components/feature/picture/PictureWatermarkModal';
 import PictureWatermarkSuccessModal from '@/components/feature/picture/PictureWatermarkSuccessModal';
 import PictureHistogramPanel from '@/components/feature/picture/PictureHistogramPanel';
@@ -445,7 +443,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     required: 'Flight simulator is required',
                   }}
                   render={({ field }) => (
-                    <ThemedReactSelect
+                    <SearchableSelect
                       label="Flight simulator"
                       required
                       id="flightsimSelect"
@@ -468,7 +466,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     required: 'Category is required',
                   }}
                   render={({ field }) => (
-                    <ThemedReactSelect
+                    <SearchableSelect
                       label="Category"
                       required
                       id="categorySelect"
@@ -492,7 +490,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     required: 'Subcategory is required',
                   }}
                   render={({ field }) => (
-                    <ThemedReactSelect
+                    <SearchableSelect
                       label="Subcategory"
                       required
                       id="subcategory"
@@ -577,16 +575,14 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                         },
                       }}
                       render={({ field }) => (
-                        <ThemedReactAsyncSelect
+                        <SearchableSelect
                           label="Location ICAO"
                           required={
                             !!locationRequired && locationType == 'airport'
                           }
                           isClearable={!locationRequired}
                           id="locationAirportselect"
-                          cacheOptions
                           loadOptions={loadAirportOptions}
-                          defaultOptions
                           icon={faLocationDot}
                           name="locationAirport"
                           placeholder="EFHK - Helsinki Vantaa Airport"
@@ -651,14 +647,12 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                       },
                     }}
                     render={({ field }) => (
-                      <ThemedReactAsyncCreatableSelect
+                      <SearchableSelect
                         label="Aircraft"
                         required={!!aircraftRequired}
                         isClearable={!aircraftRequired}
                         id="aircraftSelect"
-                        cacheOptions={flightsimValue}
                         loadOptions={loadAircraftOptions}
-                        defaultOptions
                         icon={faPlane}
                         name="aircraft"
                         value={
@@ -733,12 +727,10 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                 name="addons"
                 control={control}
                 render={({ field }) => (
-                  <ThemedReactAsyncCreatableSelect
+                  <SearchableSelect
                     label="Addons"
                     id="addonsSelect"
-                    cacheOptions={flightsimValue}
                     loadOptions={loadAddonsOptions}
-                    defaultOptions
                     icon={faPuzzlePiece}
                     name="addons"
                     isMulti={true}
@@ -774,12 +766,10 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     name="airline"
                     control={control}
                     render={({ field }) => (
-                      <ThemedReactAsyncCreatableSelect
+                      <SearchableSelect
                         label="Airline"
                         id="airlineSelect"
-                        cacheOptions
                         loadOptions={loadAirlineOptions}
-                        defaultOptions
                         icon={faBuilding}
                         name="airline"
                         value={
@@ -811,12 +801,10 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     name="departure"
                     control={control}
                     render={({ field }) => (
-                      <ThemedReactAsyncSelect
+                      <SearchableSelect
                         label="Departure"
                         id="departureSelect"
-                        cacheOptions
                         loadOptions={loadAirportOptions}
-                        defaultOptions
                         icon={faPlaneDeparture}
                         name="departure"
                         value={field.value}
@@ -833,12 +821,10 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     name="arrival"
                     control={control}
                     render={({ field }) => (
-                      <ThemedReactAsyncSelect
+                      <SearchableSelect
                         label="Arrival"
                         id="arrivalSelect"
-                        cacheOptions
                         loadOptions={loadAirportOptions}
-                        defaultOptions
                         icon={faPlaneArrival}
                         name="arrival"
                         value={field.value}

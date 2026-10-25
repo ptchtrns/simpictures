@@ -4,7 +4,7 @@ import PictureDisplay from './PictureDisplay';
 import PictureInformationTiles from './PictureInformationTiles';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useContext, useRef, useState } from 'react';
+import { useContext, useState } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -28,8 +28,10 @@ import {
   RoundedButtonDiv,
 } from '@/components/common/RoundedButton';
 import {
-  StyledDropwdownMenu,
-  StyledDropdownMenuButtonOption,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuButtonOption,
 } from '@/components/common/Dropdown';
 
 import {
@@ -44,7 +46,6 @@ import { displayDate } from '@/lib/utils/displayDate';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { getSubcategoryLabel } from '@/lib/utils/pictureCategoryFields';
 import ReadMore from '@/components/common/ReadMore';
-import useClickOutside from '@/lib/hooks/useClickOutside';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import Tooltip from '@/components/common/Tooltip';
 import { AuthContext } from '@/components/layout/AuthWrapper';
@@ -102,17 +103,12 @@ const PictureCard = ({
     setTimeout(() => setShowHeart(false), 800); // match CSS animation duration
   };
 
-  const [dropDownMenu, setDropDownMenu] = useState<boolean>(false);
   const [attributionModal, setAttributionModal] = useState<boolean>(false);
   const [screenerInfoModal, setScreenerInfoModal] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState(false);
 
   const [submitHighlightModal, setSubmitHighlightModal] =
     useState<boolean>(false);
-
-  const menuButtonRef = useRef(null);
-  const menuRef = useRef(null);
-  useClickOutside(() => setDropDownMenu(false), [menuButtonRef, menuRef]);
 
   useProcessingRefresh(status === 'processing', () =>
     pictureCache.refreshPicture(pictureKey(data)),
@@ -304,59 +300,43 @@ const PictureCard = ({
               )}
               {!removed && (
                 <div className="text-center flex relative">
-                  <div
-                    className="flex items-center cursor-pointer group gap-1"
-                    onClick={() =>
-                      setDropDownMenu((dropDownMenu) => !dropDownMenu)
-                    }
-                    ref={menuButtonRef}
-                  >
-                    <RoundedButton
-                      icon={faEllipsis}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
                       aria-label="More options"
-                      aria-haspopup="menu"
-                      aria-expanded={dropDownMenu}
-                    />
-                    <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm ">
-                      More
-                    </span>
-                  </div>
-                  <StyledDropwdownMenu
-                    showMenu={dropDownMenu}
-                    setShowMenu={setDropDownMenu}
-                    ref={menuRef}
-                  >
-                    {status === 'accepted' &&
-                      highlightStatus === null &&
-                      sessionUserIsStaff(user) &&
-                      user.id !== data.userId && (
-                        <StyledDropdownMenuButtonOption
-                          showMenu={dropDownMenu}
-                          setShowMenu={setDropDownMenu}
-                          icon={faStar}
-                          text="Submit highlight"
-                          onClick={() => setSubmitHighlightModal(true)}
+                      className="flex items-center cursor-pointer group gap-1"
+                    >
+                      <RoundedButtonDiv icon={faEllipsis} />
+                      <span className="leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                        More
+                      </span>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      {status === 'accepted' &&
+                        highlightStatus === null &&
+                        sessionUserIsStaff(user) &&
+                        user.id !== data.userId && (
+                          <DropdownMenuButtonOption
+                            icon={faStar}
+                            text="Submit highlight"
+                            onClick={() => setSubmitHighlightModal(true)}
+                          />
+                        )}
+                      <DropdownMenuButtonOption
+                        icon={faCopy}
+                        text="Copy ID"
+                        onClick={() => {
+                          navigator.clipboard.writeText(data.id.toString());
+                        }}
+                      />
+                      {sessionUserIsStaff(user) && (
+                        <DropdownMenuButtonOption
+                          icon={faUserShield}
+                          text="Screener info"
+                          onClick={() => setScreenerInfoModal(true)}
                         />
                       )}
-                    <StyledDropdownMenuButtonOption
-                      showMenu={dropDownMenu}
-                      setShowMenu={setDropDownMenu}
-                      icon={faCopy}
-                      text="Copy ID"
-                      onClick={() => {
-                        navigator.clipboard.writeText(data.id.toString());
-                      }}
-                    />
-                    {sessionUserIsStaff(user) && (
-                      <StyledDropdownMenuButtonOption
-                        showMenu={dropDownMenu}
-                        setShowMenu={setDropDownMenu}
-                        icon={faUserShield}
-                        text="Screener info"
-                        onClick={() => setScreenerInfoModal(true)}
-                      />
-                    )}
-                  </StyledDropwdownMenu>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               )}
             </div>

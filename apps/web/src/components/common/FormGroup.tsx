@@ -18,7 +18,7 @@ const FormGroup = ({
   return (
     <fieldset
       className={cn(
-        'relative border border-sp-gray-200 dark:border-sp-gray-500 rounded-xl mt-1',
+        'relative min-w-0 border border-sp-gray-200 dark:border-sp-gray-500 rounded-xl mt-1',
         className,
       )}
     >

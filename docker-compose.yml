@@ -26,7 +26,11 @@ services:
     environment:
       MINISTACK_REGION: eu-north-1
       MINISTACK_ACCOUNT_ID: '000000000000'
+      # State is written on clean shutdown only, S3 objects are kept separately
       PERSIST_STATE: '1'
+      STATE_DIR: /root/.ministack/state
+      S3_PERSIST: '1'
+      S3_DATA_DIR: /root/.ministack/s3
     volumes:
       - ministack_data:/root/.ministack
     # Lets the container reach the host's Lambda dev servers on engines other
