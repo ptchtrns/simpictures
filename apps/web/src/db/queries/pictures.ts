@@ -7,11 +7,9 @@ import {
   count,
   desc,
   eq,
-  gt,
   inArray,
   InferInsertModel,
   isNull,
-  lt,
   ne,
   notInArray,
   or,
@@ -268,8 +266,14 @@ function selectPictureRows({
 
   if (filter) {
     if (cursor !== null) {
+      // Keyset on the full sort order, the cursor being the last row's id.
+      const cursorRow = alias(pictures, 'cursor_row');
+      const cursorKey = db
+        .select({ sort: cursorRow[sortBy], id: cursorRow.id })
+        .from(cursorRow)
+        .where(eq(cursorRow.id, cursor));
       pageConditions.push(
-        inverted ? gt(pictures.id, cursor) : lt(pictures.id, cursor),
+        sql`(${allowedSorts[sortBy]}, ${pictures.id}) ${sql.raw(inverted ? '>' : '<')} (${cursorKey})`,
       );
     }
     if (filter.userId) {

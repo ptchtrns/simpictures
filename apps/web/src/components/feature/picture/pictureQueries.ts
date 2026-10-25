@@ -40,13 +40,19 @@ const fetchPictureList = async ({
   if (cursor) params.set('cursor', cursor);
   if (filter.status) params.set('status', filter.status);
   if (filter.userId !== undefined) params.set('user_id', String(filter.userId));
-  const { data, cursor: nextCursor } = (await fetch(
-    `/api/v1/pictures?${params}`,
-  ).then((r) => r.json())) as {
+  const {
+    data,
+    cursor: nextCursor,
+    more,
+  } = (await fetch(`/api/v1/pictures?${params}`).then((r) => r.json())) as {
     data: PictureRow[];
     cursor: number | string | null;
+    more: boolean;
   };
-  return { data, cursor: nextCursor != null ? String(nextCursor) : null };
+  return {
+    data,
+    cursor: more && nextCursor != null ? String(nextCursor) : null,
+  };
 };
 
 /** Shared by every observer of a feed, so lists and the modal read one cache entry. */

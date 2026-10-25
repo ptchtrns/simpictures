@@ -68,9 +68,9 @@ export const fetchPictureById = cache(
 /** First page of a feed, in the same shape as the list API response. */
 export async function fetchPictureListPage(filter: PicturesFilter) {
   const user = await getSessionUser();
-  const { rows, nextCursor } = await fetchPictures({ filter, user });
+  const { rows, nextCursor, hasMore } = await fetchPictures({ filter, user });
   return {
     data: rows,
-    cursor: nextCursor != null ? String(nextCursor) : null,
+    cursor: hasMore && nextCursor != null ? String(nextCursor) : null,
   };
 }
