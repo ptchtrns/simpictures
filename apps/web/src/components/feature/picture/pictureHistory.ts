@@ -1,12 +1,18 @@
 'use client';
 
 import { usePathname, useSelectedLayoutSegments } from 'next/navigation';
+import { useSyncExternalStore } from 'react';
+import type { PicturesFilter } from '@/db/queries/pictures';
 import type { PictureKey } from './pictureQueries';
 
 // The picture modal only writes its URL to the browser history. Next.js keeps
 // rendering the page under it, so opening a picture makes no server request.
+// Each entry keeps the list it was opened from, so going back restores it.
 
-type PictureHistoryState = { pictureOrigin?: string } | null;
+type PictureHistoryState = {
+  pictureOrigin?: string;
+  pictureList?: PicturesFilter;
+} | null;
 
 const historyState = () => window.history.state as PictureHistoryState;
 
@@ -33,12 +39,37 @@ export const usePictureModalKey = (): PictureKey | null => {
   return pictureKeyFromPath(pathname);
 };
 
-/** Opens a picture over the current page, or moves to another one in the modal. */
-export const openPicture = (href: string) => {
-  const pictureOrigin =
-    historyState()?.pictureOrigin ??
-    window.location.pathname + window.location.search;
-  window.history.pushState({ pictureOrigin }, '', href);
+const subscribeToHistory = (onChange: () => void) => {
+  window.addEventListener('popstate', onChange);
+  return () => window.removeEventListener('popstate', onChange);
+};
+
+/**
+ * List the open picture was opened from, null when it was not opened from a
+ * list. Follows going back and forth even between entries with the same URL.
+ */
+export const usePictureModalList = (): PicturesFilter | null => {
+  const key = usePictureModalKey();
+  const list = useSyncExternalStore(
+    subscribeToHistory,
+    () => historyState()?.pictureList ?? null,
+    () => null,
+  );
+  return key === null ? null : list;
+};
+
+/**
+ * Opens a picture over the current page, or moves to another one in the modal.
+ * Without a list, moving in the modal keeps the list of the current picture.
+ */
+export const openPicture = (href: string, list?: PicturesFilter | null) => {
+  const state = historyState();
+  const isModalOpen = !!state?.pictureOrigin;
+  const pictureOrigin = isModalOpen
+    ? state.pictureOrigin
+    : window.location.pathname + window.location.search;
+  const pictureList = list ?? (isModalOpen ? state.pictureList : undefined);
+  window.history.pushState({ pictureOrigin, pictureList }, '', href);
 };
 
 /** Returns to the page the modal was opened on. */

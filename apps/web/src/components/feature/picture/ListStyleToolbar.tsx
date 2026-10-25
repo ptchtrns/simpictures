@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGrip, faGripLines } from '@fortawesome/free-solid-svg-icons';
 import { Toolbar, ToolbarButton } from '@/components/common/Tabs';
 import type { PreferredListStyle } from '@/lib/utils/listStyle';
-import { useListStyle } from './PictureListProvider';
+import { useListStyle } from './ListStyleProvider';
 
 const ListStyleButtons = ({
   listStyle,

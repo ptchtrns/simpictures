@@ -3,6 +3,7 @@ import { ApiResponse } from '@/types/response';
 import {
   fetchPictures,
   allowedSorts,
+  PICTURE_PAGE_SIZE,
   PicturesFilter,
   PictureStatus,
   SortBy,
@@ -146,6 +147,17 @@ export async function GET(req: NextRequest) {
       cursor = parsed;
     }
 
+    const rawLimit = searchParams.get('limit');
+    const limit = rawLimit ? parseInt(rawLimit, 10) : PICTURE_PAGE_SIZE;
+    if (isNaN(limit) || limit < 1 || limit > PICTURE_PAGE_SIZE) {
+      return NextResponse.json(
+        {
+          message: `Invalid limit. Allowed values: 1-${PICTURE_PAGE_SIZE}`,
+        } satisfies ApiResponse,
+        { status: 400 },
+      );
+    }
+
     const filter: PicturesFilter = {
       userId: searchParams.has('user_id')
         ? parseInt(searchParams.get('user_id') as string, 10)
@@ -158,6 +170,7 @@ export async function GET(req: NextRequest) {
       filter,
       cursor,
       inverted,
+      limit,
       sortBy,
       user,
     });

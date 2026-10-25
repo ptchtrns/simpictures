@@ -64,6 +64,8 @@ export type SelectPicturesParams = {
   filter?: PicturesFilter;
   cursor?: number | null;
   inverted?: boolean;
+  /** Page size, at most PICTURE_PAGE_SIZE. */
+  limit?: number;
   sortBy?: SortBy;
   userId?: number | null;
   isModerator?: boolean;
@@ -107,6 +109,7 @@ function selectPictureRows({
   filter,
   cursor = null,
   inverted = false,
+  limit = PICTURE_PAGE_SIZE,
   sortBy = 'createdAt',
   userId = null,
   isModerator = false,
@@ -342,7 +345,7 @@ function selectPictureRows({
         .from(pictures)
         .where(and(...pageConditions, visibilityClause))
         .orderBy(...pageOrder)
-        .limit(PICTURE_PAGE_SIZE + 1)
+        .limit(limit + 1)
     : null;
 
   return (
@@ -615,7 +618,8 @@ export async function selectPictures(params: SelectPicturesParams): Promise<{
 }> {
   const rows = await selectPictureRows(params);
 
-  const hasMore = !!params.filter && rows.length > PICTURE_PAGE_SIZE;
+  const limit = params.limit ?? PICTURE_PAGE_SIZE;
+  const hasMore = !!params.filter && rows.length > limit;
   if (hasMore) rows.pop();
 
   return {

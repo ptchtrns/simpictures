@@ -1,27 +1,19 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  useInfiniteQuery,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
-import { usePictureList } from './PictureListProvider';
-import {
-  pictureKey,
+  pictureNeighboursQueryOptions,
   pictureQueryOptions,
-  picturesQueryOptions,
-  type PictureEntryData,
+  type PictureAddress,
   type PictureKey,
 } from './pictureQueries';
 import {
   closePicture,
   usePictureModalKey,
+  usePictureModalList,
   useRenderedPathname,
 } from './pictureHistory';
-
-// Next page is requested this many pictures before the end of the list.
-const PREFETCH_DISTANCE = 3;
 
 export function usePicture(key: PictureKey | null) {
   const queryClient = useQueryClient();
@@ -33,41 +25,39 @@ export function usePicture(key: PictureKey | null) {
 
 /**
  * Neighbours of the current picture in the list it was opened from. `next` is
- * 'loading' while the page after the last loaded picture is on its way.
- * `isInList` is false when the picture was not opened from a loaded list.
+ * 'loading' while they are on their way. `isInList` is false when the picture
+ * was not opened from a list.
  */
 export function usePictureModal() {
+  const queryClient = useQueryClient();
   const key = usePictureModalKey();
+  const list = usePictureModalList();
   const renderedPathname = useRenderedPathname();
-  const { activeList, originUrl } = usePictureList();
-  const isListActive = !!activeList && activeList.originUrl === originUrl;
+  const { data: picture } = usePicture(key);
+  const id = picture?.id ?? null;
+  const isInList = list !== null && id !== null;
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useInfiniteQuery({
-      ...picturesQueryOptions(activeList?.filter ?? {}),
-      enabled: isListActive,
-    });
+  const { data: neighbours } = useQuery({
+    ...pictureNeighboursQueryOptions(queryClient, list ?? {}, id ?? 0),
+    enabled: isInList,
+  });
 
-  const pictures = isListActive
-    ? (data?.pages.flatMap((page) => page.data) ?? [])
-    : [];
-  const index = pictures.findIndex((pic) => pictureKey(pic) === key);
-  const isNearEnd =
-    index !== -1 && index >= pictures.length - 1 - PREFETCH_DISTANCE;
-
+  // Neighbours of the next steps load ahead, so the arrows are ready on arrival.
   useEffect(() => {
-    if (isNearEnd && hasNextPage && !isFetchingNextPage) fetchNextPage();
-  }, [isNearEnd, hasNextPage, isFetchingNextPage, fetchNextPage]);
+    if (!list || !neighbours) return;
+    for (const pic of [neighbours.prev, neighbours.next]) {
+      if (pic)
+        queryClient.prefetchQuery(
+          pictureNeighboursQueryOptions(queryClient, list, pic.id),
+        );
+    }
+  }, [queryClient, list, neighbours]);
 
-  let prev: PictureEntryData | null = null;
-  let next: PictureEntryData | 'loading' | null = null;
-  if (index !== -1) {
-    if (index > 0) prev = pictures[index - 1];
-    if (index < pictures.length - 1) next = pictures[index + 1];
-    else if (hasNextPage) next = 'loading';
-  }
+  const prev: PictureAddress | null = (isInList && neighbours?.prev) || null;
+  let next: PictureAddress | 'loading' | null = null;
+  if (isInList) next = neighbours ? neighbours.next : 'loading';
 
   const goToOrigin = () => closePicture(renderedPathname);
 
-  return { key, prev, next, isInList: index !== -1, goToOrigin };
+  return { key, prev, next, isInList, goToOrigin };
 }

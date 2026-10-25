@@ -1,6 +1,7 @@
 'use client';
 
-import { usePictureList, useListStyle } from './PictureListProvider';
+import { useListStyle } from './ListStyleProvider';
+import { ModalListContext } from './PictureLink';
 import {
   pictureKey,
   picturesQueryOptions,
@@ -32,7 +33,6 @@ const PictureList = ({
   /** Server-fetched first page for this filter, streamed in as a promise. */
   initialData?: Promise<PictureListResponse>;
 }) => {
-  const { activateList } = usePictureList();
   const [preferredListStyle] = useListStyle();
   const initialPage = initialData ? use(initialData) : undefined;
 
@@ -54,10 +54,8 @@ const PictureList = ({
   const listRef = useRef<HTMLUListElement>(null);
   const listStyle = overrideListStyle ?? preferredListStyle;
 
-  // Opening a picture from this list lets the modal navigate through it.
-  const handleClickCapture = disableNavigationInModal
-    ? undefined
-    : () => activateList(filter);
+  // Pictures opened from this list let the modal navigate through it.
+  const modalList = disableNavigationInModal ? null : filter;
 
   const handleFetchMore = () => {
     const items = listRef.current?.querySelectorAll<HTMLElement>(
@@ -78,12 +76,11 @@ const PictureList = ({
   }
 
   return (
-    <>
+    <ModalListContext value={modalList}>
       {listStyle == 'grid' ? (
         <ul
           ref={listRef}
           className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 list-none"
-          onClickCapture={handleClickCapture}
         >
           {pictures.map((picture) => (
             <li key={pictureKey(picture)} className="list-none">
@@ -92,11 +89,7 @@ const PictureList = ({
           ))}
         </ul>
       ) : listStyle == 'list' ? (
-        <ul
-          ref={listRef}
-          className="flex flex-col gap-4 list-none"
-          onClickCapture={handleClickCapture}
-        >
+        <ul ref={listRef} className="flex flex-col gap-4 list-none">
           {pictures.map((picture) => (
             <li key={pictureKey(picture)} className="list-none">
               <PictureCard data={picture} />
@@ -123,7 +116,7 @@ const PictureList = ({
           />
         )}
       </div>
-    </>
+    </ModalListContext>
   );
 };
 

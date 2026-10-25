@@ -7,7 +7,7 @@ import {
   faChevronRight,
 } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
-import PictureLink from '../picture/PictureLink';
+import PictureLink, { ModalListContext } from '../picture/PictureLink';
 import PictureDisplay from '../picture/PictureDisplay';
 import type { PictureRow } from '@/db/queries/pictures';
 import SanitizeContent from '@/components/common/SanitizeContent';
@@ -17,12 +17,13 @@ import PaginationDots from '../../common/PaginationDots';
 import { useSwipeable } from 'react-swipeable';
 import BlockElement from '@/components/common/BlockElement';
 import SkeletonElement from '@/components/common/SkeletonElement';
-import { usePictureList } from '../picture/PictureListProvider';
 import {
   getPictureTitle,
   getPictureTitleTemplate,
   hasTitleData,
 } from '@simpictures/shared';
+
+const HIGHLIGHTED_LIST = { status: 'highlighted' } as const;
 
 export const HighlightedSlider = ({ data }: { data: PictureRow[] }) => {
   const [highlightedIndex, setHighlightedIndex] = useState(0);
@@ -141,8 +142,6 @@ export const HighlightedSlider = ({ data }: { data: PictureRow[] }) => {
     return () => window.removeEventListener('resize', checkSizes);
   }, [setHighlightedPictureHeight, highlightedIndex]);
 
-  const { activateList } = usePictureList();
-
   return (
     <>
       <div {...swipeHandlers}>
@@ -187,131 +186,133 @@ export const HighlightedSlider = ({ data }: { data: PictureRow[] }) => {
             id="highlighted-slider"
             className="overflow-y-hidden overflow-x-hidden flex items-start transition-all duration-300 gap-2 snap-x"
           >
-            {data.map((highlightedPicture: PictureRow, index: number) => {
-              const fullHighlightedPicture = data[index];
-              return (
-                <div
-                  id={`highlighted-picture-${index}`}
-                  key={`highlighted-picture-${index}`}
-                  className="shrink-0 w-full snap-center"
-                >
-                  <BlockElement>
-                    <PictureLink
-                      href={`/picture/${highlightedPicture.id}`}
-                      tabIndex={index === highlightedIndex ? 0 : -1}
-                      ref={(el) => {
-                        highlightedPictureLinkRefs.current[index] = el;
-                      }}
-                      className="block aspect-video"
-                      onClick={() => activateList({ status: 'highlighted' })}
-                    >
-                      <PictureDisplay
-                        priority={true}
-                        image={highlightedPicture.image}
-                        alt={
-                          fullHighlightedPicture
-                            ? getPictureTitle(
-                                {
-                                  ...fullHighlightedPicture,
-                                  username: fullHighlightedPicture.userUsername,
-                                },
-                                { seo: true },
-                              )
-                            : 'Loading'
-                        }
-                        aspectRatio={'16/9'}
-                        storageVersion={fullHighlightedPicture.storageVersion}
-                        size="full"
-                        previewHash={highlightedPicture.previewHash}
-                      />
-                    </PictureLink>
-                    {fullHighlightedPicture ? (
-                      <div className="p-4">
-                        {fullHighlightedPicture.description ? (
-                          <SanitizeContent
-                            data={`&ldquo;${fullHighlightedPicture.description as string}&rdquo;`}
-                            className="text-md line-clamp-1 [&>p]:inline *:inline"
-                          />
-                        ) : (
-                          <div className="text-md line-clamp-1 w-full">
-                            {(() => {
-                              if (!hasTitleData(fullHighlightedPicture))
-                                return 'No Title Available';
-                              const template = getPictureTitleTemplate(
-                                fullHighlightedPicture,
-                              );
-                              const location =
-                                fullHighlightedPicture.locationAirportIcao ||
-                                fullHighlightedPicture.locationString;
-                              // Split into segments (rather than using the plain
-                              // getPictureTitle() string) since aircraft, location,
-                              // flight sim are expected to become individual links.
-                              const segments = template
-                                .split(/(\{aircraft\}|\{location\})/)
-                                .map((segment, i) => {
-                                  if (segment === '{aircraft}') {
-                                    return fullHighlightedPicture.aircraftName ? (
-                                      <span key={i}>
-                                        {fullHighlightedPicture.aircraftName}
-                                      </span>
-                                    ) : null;
-                                  }
-                                  if (segment === '{location}') {
-                                    return location ? (
-                                      <span key={i}>{location}</span>
-                                    ) : null;
-                                  }
-                                  return <span key={i}>{segment}</span>;
-                                });
-                              return (
-                                <>
-                                  {segments}
-                                  {fullHighlightedPicture.flightsimName && (
-                                    <>
-                                      {' '}
-                                      - {fullHighlightedPicture.flightsimName}
-                                    </>
-                                  )}
-                                </>
-                              );
-                            })()}
-                          </div>
-                        )}
-                        <Link
-                          href={`/member/${fullHighlightedPicture.userUsername}`}
-                          className="inline-flex gap-2 mt-3"
-                          tabIndex={index === highlightedIndex ? 0 : -1}
-                        >
-                          <div className="relative size-6 rounded-full">
-                            <Image
-                              {...generatePfpWithPreview(
-                                fullHighlightedPicture.userPfp,
-                                fullHighlightedPicture.userPfpPreviewHash,
-                                fullHighlightedPicture.userPfpStorageVersion,
-                                'small',
-                              )}
-                              fill
-                              alt={
-                                fullHighlightedPicture.userUsername +
-                                ' profile picture'
-                              }
-                              quality={100}
-                              className="rounded-full"
+            <ModalListContext value={HIGHLIGHTED_LIST}>
+              {data.map((highlightedPicture: PictureRow, index: number) => {
+                const fullHighlightedPicture = data[index];
+                return (
+                  <div
+                    id={`highlighted-picture-${index}`}
+                    key={`highlighted-picture-${index}`}
+                    className="shrink-0 w-full snap-center"
+                  >
+                    <BlockElement>
+                      <PictureLink
+                        href={`/picture/${highlightedPicture.id}`}
+                        tabIndex={index === highlightedIndex ? 0 : -1}
+                        ref={(el) => {
+                          highlightedPictureLinkRefs.current[index] = el;
+                        }}
+                        className="block aspect-video"
+                      >
+                        <PictureDisplay
+                          priority={true}
+                          image={highlightedPicture.image}
+                          alt={
+                            fullHighlightedPicture
+                              ? getPictureTitle(
+                                  {
+                                    ...fullHighlightedPicture,
+                                    username:
+                                      fullHighlightedPicture.userUsername,
+                                  },
+                                  { seo: true },
+                                )
+                              : 'Loading'
+                          }
+                          aspectRatio={'16/9'}
+                          storageVersion={fullHighlightedPicture.storageVersion}
+                          size="full"
+                          previewHash={highlightedPicture.previewHash}
+                        />
+                      </PictureLink>
+                      {fullHighlightedPicture ? (
+                        <div className="p-4">
+                          {fullHighlightedPicture.description ? (
+                            <SanitizeContent
+                              data={`&ldquo;${fullHighlightedPicture.description as string}&rdquo;`}
+                              className="text-md line-clamp-1 [&>p]:inline *:inline"
                             />
-                          </div>
-                          <span>{fullHighlightedPicture.userUsername}</span>
-                        </Link>
-                      </div>
-                    ) : (
-                      <div className="p-4 flex flex-col gap-2">
-                        <SkeletonElement className="h-5 max-w-full w-36" />
-                        <SkeletonElement className="h-4 max-w-full w-56" />
-                      </div>
-                    )}
-                  </BlockElement>
-                </div>
-              );
-            })}
+                          ) : (
+                            <div className="text-md line-clamp-1 w-full">
+                              {(() => {
+                                if (!hasTitleData(fullHighlightedPicture))
+                                  return 'No Title Available';
+                                const template = getPictureTitleTemplate(
+                                  fullHighlightedPicture,
+                                );
+                                const location =
+                                  fullHighlightedPicture.locationAirportIcao ||
+                                  fullHighlightedPicture.locationString;
+                                // Split into segments (rather than using the plain
+                                // getPictureTitle() string) since aircraft, location,
+                                // flight sim are expected to become individual links.
+                                const segments = template
+                                  .split(/(\{aircraft\}|\{location\})/)
+                                  .map((segment, i) => {
+                                    if (segment === '{aircraft}') {
+                                      return fullHighlightedPicture.aircraftName ? (
+                                        <span key={i}>
+                                          {fullHighlightedPicture.aircraftName}
+                                        </span>
+                                      ) : null;
+                                    }
+                                    if (segment === '{location}') {
+                                      return location ? (
+                                        <span key={i}>{location}</span>
+                                      ) : null;
+                                    }
+                                    return <span key={i}>{segment}</span>;
+                                  });
+                                return (
+                                  <>
+                                    {segments}
+                                    {fullHighlightedPicture.flightsimName && (
+                                      <>
+                                        {' '}
+                                        - {fullHighlightedPicture.flightsimName}
+                                      </>
+                                    )}
+                                  </>
+                                );
+                              })()}
+                            </div>
+                          )}
+                          <Link
+                            href={`/member/${fullHighlightedPicture.userUsername}`}
+                            className="inline-flex gap-2 mt-3"
+                            tabIndex={index === highlightedIndex ? 0 : -1}
+                          >
+                            <div className="relative size-6 rounded-full">
+                              <Image
+                                {...generatePfpWithPreview(
+                                  fullHighlightedPicture.userPfp,
+                                  fullHighlightedPicture.userPfpPreviewHash,
+                                  fullHighlightedPicture.userPfpStorageVersion,
+                                  'small',
+                                )}
+                                fill
+                                alt={
+                                  fullHighlightedPicture.userUsername +
+                                  ' profile picture'
+                                }
+                                quality={100}
+                                className="rounded-full"
+                              />
+                            </div>
+                            <span>{fullHighlightedPicture.userUsername}</span>
+                          </Link>
+                        </div>
+                      ) : (
+                        <div className="p-4 flex flex-col gap-2">
+                          <SkeletonElement className="h-5 max-w-full w-36" />
+                          <SkeletonElement className="h-4 max-w-full w-56" />
+                        </div>
+                      )}
+                    </BlockElement>
+                  </div>
+                );
+              })}
+            </ModalListContext>
           </div>
         </div>
       </div>
