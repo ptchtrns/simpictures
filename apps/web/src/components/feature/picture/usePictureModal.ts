@@ -38,6 +38,7 @@ export function usePicture(key: PictureKey | null) {
 /**
  * Neighbours of the current picture in the list it was opened from. `next` is
  * 'loading' while the page after the last loaded picture is on its way.
+ * `isInList` is false when the picture was not opened from a loaded list.
  */
 export function usePictureModal() {
   const router = useRouter();
@@ -75,5 +76,5 @@ export function usePictureModal() {
     else router.back();
   };
 
-  return { prev, next, goToOrigin };
+  return { prev, next, isInList: index !== -1, goToOrigin };
 }
