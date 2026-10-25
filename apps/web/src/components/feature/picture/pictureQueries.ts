@@ -18,16 +18,29 @@ export type PictureListResponse = {
 
 export type PictureListData = InfiniteData<PictureListResponse, unknown>;
 
+/** The fields a picture is addressed by. */
+export type PictureAddress = Pick<
+  PictureEntryData,
+  'id' | 'status' | 'previewUuid'
+>;
+
 // Accepted pictures are addressed by ID, the rest only by their preview UUID.
-export const pictureKey = (pic: PictureEntryData): PictureKey =>
+export const pictureKey = (pic: PictureAddress): PictureKey =>
   pic.status === 'accepted' ? pic.id : pic.previewUuid;
 
-export const pictureHref = (pic: PictureEntryData) =>
+export const pictureHref = (pic: PictureAddress) =>
   pic.status === 'accepted'
     ? `/picture/${pic.id}`
     : `/picture/preview/${pic.previewUuid}`;
 
 const STALE_TIME = 60_000;
+
+const feedParams = (filter: PicturesFilter) => {
+  const params = new URLSearchParams({ sort_by: 'createdAt' });
+  if (filter.status) params.set('status', filter.status);
+  if (filter.userId !== undefined) params.set('user_id', String(filter.userId));
+  return params;
+};
 
 const fetchPictureList = async ({
   cursor,
@@ -36,10 +49,8 @@ const fetchPictureList = async ({
   cursor?: string;
   filter: PicturesFilter;
 }): Promise<PictureListResponse> => {
-  const params = new URLSearchParams({ sort_by: 'createdAt' });
+  const params = feedParams(filter);
   if (cursor) params.set('cursor', cursor);
-  if (filter.status) params.set('status', filter.status);
-  if (filter.userId !== undefined) params.set('user_id', String(filter.userId));
   const {
     data,
     cursor: nextCursor,
@@ -104,5 +115,93 @@ export const pictureQueryOptions = (
     queryFn: () => fetchPicture(key),
     initialData: () => findPictureInLists(queryClient, key)?.picture,
     initialDataUpdatedAt: () => findPictureInLists(queryClient, key)?.updatedAt,
+    staleTime: STALE_TIME,
+  });
+
+/** Pictures right before and after a picture in a feed, null at the ends. */
+export type PictureNeighbours = {
+  prev: PictureAddress | null;
+  next: PictureAddress | null;
+};
+
+const toAddress = ({
+  id,
+  status,
+  previewUuid,
+}: PictureEntryData): PictureAddress => ({
+  id,
+  status,
+  previewUuid,
+});
+
+// The feed is ordered newest first, so the previous picture is the first one
+// after the cursor in the inverted order.
+const fetchNeighbour = async (
+  queryClient: QueryClient,
+  filter: PicturesFilter,
+  id: number,
+  direction: 'prev' | 'next',
+) => {
+  const params = feedParams(filter);
+  params.set('cursor', String(id));
+  params.set('limit', '1');
+  if (direction === 'prev') params.set('inverted', 'true');
+  const { data } = (await fetch(`/api/v1/pictures?${params}`).then((r) =>
+    r.json(),
+  )) as { data: PictureRow[] };
+  const picture = data[0];
+  if (!picture) return null;
+  // Lets the picture open without another request.
+  const key = ['picture', pictureKey(picture)];
+  if (queryClient.getQueryData(key) === undefined)
+    queryClient.setQueryData(key, picture);
+  return toAddress(picture);
+};
+
+/** Neighbours from the loaded feed, unless the picture is last before an unloaded page. */
+const findNeighboursInList = (
+  queryClient: QueryClient,
+  filter: PicturesFilter,
+  id: number,
+) => {
+  const query = queryClient
+    .getQueryCache()
+    .find({ queryKey: picturesQueryOptions(filter).queryKey, exact: true });
+  const data = query?.state.data as PictureListData | undefined;
+  if (!query || !data) return null;
+  const pictures = data.pages.flatMap((page) => page.data);
+  const index = pictures.findIndex((pic) => pic.id === id);
+  if (index === -1) return null;
+  const prev = pictures[index - 1];
+  const next = pictures[index + 1];
+  if (!next && data.pages.at(-1)?.cursor) return null;
+  return {
+    neighbours: {
+      prev: prev ? toAddress(prev) : null,
+      next: next ? toAddress(next) : null,
+    },
+    updatedAt: query.state.dataUpdatedAt,
+  };
+};
+
+/** Neighbours of a picture in a feed, seeded from the feed when it is loaded. */
+export const pictureNeighboursQueryOptions = (
+  queryClient: QueryClient,
+  filter: PicturesFilter,
+  id: number,
+) =>
+  queryOptions({
+    queryKey: ['pictureNeighbours', filter, id],
+    queryFn: async (): Promise<PictureNeighbours> => {
+      const [prev, next] = await Promise.all([
+        fetchNeighbour(queryClient, filter, id, 'prev'),
+        fetchNeighbour(queryClient, filter, id, 'next'),
+      ]);
+      return { prev, next };
+    },
+    initialData: () =>
+      findNeighboursInList(queryClient, filter, id)?.neighbours,
+    initialDataUpdatedAt: () =>
+      findNeighboursInList(queryClient, filter, id)?.updatedAt,
     staleTime: STALE_TIME,
   });

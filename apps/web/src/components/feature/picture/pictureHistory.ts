@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname, useSelectedLayoutSegments } from 'next/navigation';
+import { useSyncExternalStore } from 'react';
 import type { PicturesFilter } from '@/db/queries/pictures';
 import type { PictureKey } from './pictureQueries';
 
@@ -38,11 +39,24 @@ export const usePictureModalKey = (): PictureKey | null => {
   return pictureKeyFromPath(pathname);
 };
 
+const subscribeToHistory = (onChange: () => void) => {
+  window.addEventListener('popstate', onChange);
+  return () => window.removeEventListener('popstate', onChange);
+};
+
 /**
- * List the open picture was opened from, call only while the modal is open.
- * Read during render, it stays current since every modal step changes the URL.
+ * List the open picture was opened from, null when it was not opened from a
+ * list. Follows going back and forth even between entries with the same URL.
  */
-export const pictureListFromHistory = () => historyState()?.pictureList ?? null;
+export const usePictureModalList = (): PicturesFilter | null => {
+  const key = usePictureModalKey();
+  const list = useSyncExternalStore(
+    subscribeToHistory,
+    () => historyState()?.pictureList ?? null,
+    () => null,
+  );
+  return key === null ? null : list;
+};
 
 /**
  * Opens a picture over the current page, or moves to another one in the modal.

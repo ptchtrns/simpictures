@@ -24,6 +24,7 @@ type FetchPicturesParams = {
   filter?: PicturesFilter;
   cursor?: number | null;
   inverted?: boolean;
+  limit?: number;
   sortBy?: SortBy;
   user?: SessionUserRow | null;
 };

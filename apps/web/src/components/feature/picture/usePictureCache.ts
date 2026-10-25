@@ -53,13 +53,15 @@ export function usePictureCache() {
 
     return {
       /**
-       * Refetches feeds and pictures after a change that can move pictures
-       * between feeds (uploads, edits, screening, highlight decisions).
+       * Refetches feeds, pictures and their neighbours after a change that
+       * can move pictures between feeds (uploads, edits, screening, highlight
+       * decisions).
        */
       invalidatePictures: () =>
         Promise.all([
           queryClient.invalidateQueries({ queryKey: ['pictures'] }),
           queryClient.invalidateQueries({ queryKey: ['picture'] }),
+          queryClient.invalidateQueries({ queryKey: ['pictureNeighbours'] }),
         ]),
 
       /** Replaces every copy with the server's, e.g. while it is processing. */
