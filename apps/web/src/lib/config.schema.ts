@@ -43,6 +43,8 @@ const baseSchema = z.object({
   NEXT_PUBLIC_PATREON_URL: z.string().min(1),
   NEXT_PUBLIC_TRELLO_ROADMAP_URL: z.string().min(1),
   NEXT_PUBLIC_FEEDBACK_FORM_URL: z.string().min(1),
+  // Unset until the repository is public, the support page then disables its link
+  NEXT_PUBLIC_GITHUB_URL: z.string().optional(),
 });
 
 type ConfigKey = keyof z.infer<typeof baseSchema>;

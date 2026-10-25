@@ -16,6 +16,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import BlockElement from './BlockElement';
 import { cn } from '@/lib/utils/cn';
 
@@ -26,6 +27,7 @@ export const StyledDropwdownMenu = ({
   ref,
   triggerRef,
   id,
+  align = 'right',
 }: {
   children: ReactNode;
   showMenu: boolean;
@@ -33,6 +35,8 @@ export const StyledDropwdownMenu = ({
   ref: Ref<HTMLDivElement>;
   triggerRef?: RefObject<HTMLElement | null>;
   id?: string;
+  /** Edge of the trigger the menu lines up with. */
+  align?: 'left' | 'right';
 }) => {
   const innerRef = useRef<HTMLDivElement | null>(null);
 
@@ -93,7 +97,8 @@ export const StyledDropwdownMenu = ({
       onKeyDown={handleKeyDown}
       bgVariant="glass"
       className={cn(
-        'drop-shadow-xl absolute top-[calc(100%+0.5rem)] right-0 w-64 overflow-hidden p-1.5 z-20',
+        'drop-shadow-xl absolute top-[calc(100%+0.5rem)] w-64 overflow-hidden p-1.5 z-20',
+        align === 'left' ? 'left-0' : 'right-0',
         showMenu ? 'animate-fade-in-down' : 'hidden',
       )}
     >
@@ -142,6 +147,13 @@ export const StyledDropdownMenuLinkOption = ({
       >
         <FontAwesomeIcon aria-hidden="true" icon={icon} className="text-sm" />{' '}
         <span className="absolute left-10">{text}</span>
+        {external && (
+          <FontAwesomeIcon
+            aria-hidden="true"
+            icon={faArrowUpRightFromSquare}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs"
+          />
+        )}
       </Link>
     </>
   );

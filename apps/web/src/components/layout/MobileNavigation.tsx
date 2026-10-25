@@ -20,6 +20,7 @@ import {
   faChevronRight,
   faNewspaper,
   faCircleQuestion,
+  faHeart,
   faUser,
 } from '@fortawesome/free-solid-svg-icons';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
@@ -242,6 +243,18 @@ const MobileNavigation = () => {
                   className="mx-3 w-6"
                 />
                 <span>About</span>
+              </Link>
+              <Link
+                href="/support"
+                onClick={() => setMobileMenu(false)}
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
+              >
+                <FontAwesomeIcon
+                  aria-hidden="true"
+                  icon={faHeart}
+                  className="mx-3 w-6"
+                />
+                <span>Support</span>
               </Link>
               {user && (
                 <button
