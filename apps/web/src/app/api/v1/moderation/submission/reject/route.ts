@@ -4,7 +4,7 @@ import rejectSubmission from '@/services/submissions/rejectSubmission.service';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { rejectSchema } from '@/schemas/pictureScreener.schema';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsScreener } from '@/lib/utils/authPredicates';
+import { sessionUserCanScreen } from '@/lib/utils/authPredicates';
 
 const allowedFields = [
   'picture',
@@ -16,7 +16,7 @@ const allowedFields = [
 export async function POST(req: NextRequest) {
   try {
     const user = await getSessionUser();
-    if (!sessionUserIsScreener(user)) {
+    if (!sessionUserCanScreen(user)) {
       return NextResponse.json(
         {
           message: 'Unauthorized to perform this action',
@@ -51,10 +51,25 @@ export async function POST(req: NextRequest) {
             { message: 'Decision already taken' } satisfies ApiResponse,
             { status: 409 },
           );
-        case 'EscalatedAdminOnly':
+        case 'EscalatedSeniorScreenerOnly':
           return NextResponse.json(
             {
-              message: 'Only admins can act on escalated pictures',
+              message: 'Only senior screeners can act on escalated pictures',
+            } satisfies ApiResponse,
+            { status: 403 },
+          );
+        case 'CustomFieldsDatabaseManagerOnly':
+          return NextResponse.json(
+            {
+              message:
+                'Only database managers can act on pictures with custom fields',
+            } satisfies ApiResponse,
+            { status: 403 },
+          );
+        case 'ScreenerOnly':
+          return NextResponse.json(
+            {
+              message: 'Only screeners can act on this picture',
             } satisfies ApiResponse,
             { status: 403 },
           );

@@ -4,15 +4,13 @@ import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
-import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import { checkQueueAccess } from '@/services/submissions/screeningAccess';
 import type { EscalateSubmissionPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,
   updatePictureSkipped,
   insertPictureScreening,
-  selectIsEscalated,
-  selectHasUnresolvedCustomFields,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
@@ -32,13 +30,13 @@ export default async function escalateSubmission(
     pictureObject.status === 'accepted'
   )
     return err({ reason: 'DecisionAlreadyTaken' as const });
-  // Already escalated: only an admin may act on it, and escalating it again
-  // would be a no-op anyway.
-  if ((await selectIsEscalated(picture)) && !sessionUserIsAdmin(user))
-    return err({ reason: 'EscalatedAdminOnly' as const });
+  // Already escalated pictures are senior screeners' to act on, and
+  // escalating one again would be a no-op anyway.
+  const [accessError, queue] = await checkQueueAccess(picture, user);
+  if (accessError) return err(accessError);
   // Uploader-typed aircraft/airline/addons must be resolved (Save) via the
   // custom-fields queue before a decision can be taken.
-  if (await selectHasUnresolvedCustomFields(picture))
+  if (queue.hasCustomFields)
     return err({ reason: 'CustomFieldsUnresolved' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });

@@ -291,6 +291,8 @@ const auditMetadataColumns = {
   blocklistTypes: false,
   // internal moderation flag, never surfaced to the author
   ignoreRejectReasons: false,
+  // public catalog entry the subject added
+  catalogName: true,
 } satisfies Record<keyof AuditMetadata, boolean>;
 
 const exportedMetadataKeys = Object.entries(auditMetadataColumns)

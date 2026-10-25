@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import { sessionUserIsSeniorScreener } from '@/lib/utils/authPredicates';
 import {
   pullEscalatedSubmission,
   getPulledEscalatedSubmission,
@@ -10,7 +10,7 @@ import {
 export async function POST() {
   try {
     const user = await getSessionUser();
-    if (!sessionUserIsAdmin(user)) {
+    if (!sessionUserIsSeniorScreener(user)) {
       return NextResponse.json(
         {
           message: 'Unauthorized to perform this action',
@@ -43,7 +43,7 @@ export async function POST() {
 export async function GET() {
   try {
     const user = await getSessionUser();
-    if (!sessionUserIsAdmin(user)) {
+    if (!sessionUserIsSeniorScreener(user)) {
       return NextResponse.json(
         {
           message: 'Unauthorized to perform this action',

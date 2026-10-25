@@ -1,0 +1,1 @@
+ALTER TYPE "user_role" ADD VALUE 'senior_screener';

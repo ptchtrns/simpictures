@@ -11,6 +11,7 @@ const queryKeys = {
   airlines: (q: string) => ['airlines', q] as const,
   addons: (q: string, flightsimId?: number) =>
     ['addons', q, flightsimId] as const,
+  developers: (q: string) => ['developers', q] as const,
 };
 
 // Fetchers
@@ -68,6 +69,21 @@ const fetchAddons = async (
   if (flightsimId !== undefined)
     params.set('flightsim_id', String(flightsimId));
   const data = await fetch(`/api/v1/data/addons?${params}`)
+    .then((r) => r.json())
+    .then((res) => res.data);
+  return data.map(
+    ({ id, name: label }: { id: string | number; name: string }) => ({
+      value: String(id),
+      label,
+    }),
+  );
+};
+
+// Database managers only, used by the moderation panel's database forms
+const fetchDevelopers = async (q: string): Promise<SelectOption[]> => {
+  const data = await fetch(
+    `/api/v1/moderation/database/developers?${new URLSearchParams({ q })}`,
+  )
     .then((r) => r.json())
     .then((res) => res.data);
   return data.map(
@@ -155,6 +171,26 @@ export const useAsyncSelectLoaders = (flightsimId?: number) => {
         const options = await queryClient.fetchQuery({
           queryKey: queryKeys.addons(inputValue, flightsimId),
           queryFn: () => fetchAddons(inputValue, flightsimId),
+          staleTime: 1000 * 60 * 5,
+        });
+        callback(options);
+      } catch {
+        callback([]);
+      }
+    },
+
+    loadDeveloperOptions: async (
+      inputValue: string,
+      callback: LoadOptionsCallback,
+    ) => {
+      try {
+        if (inputValue == '') {
+          callback([]);
+          return;
+        }
+        const options = await queryClient.fetchQuery({
+          queryKey: queryKeys.developers(inputValue),
+          queryFn: () => fetchDevelopers(inputValue),
           staleTime: 1000 * 60 * 5,
         });
         callback(options);

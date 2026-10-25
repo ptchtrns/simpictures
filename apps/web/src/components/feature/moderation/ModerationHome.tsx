@@ -1,15 +1,12 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 import BlockElement from '@/components/common/BlockElement';
-import {
-  sessionUserIsAdmin,
-  sessionUserIsScreener,
-} from '@/lib/utils/authPredicates';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   toolLinks,
+  databaseLinks,
   externalServiceLinks,
-  externalResourceLinks,
+  canSeeLink,
   ModerationLink,
 } from '@/components/feature/moderation/moderationLinks';
 
@@ -41,12 +38,12 @@ const LinkTiles = ({ links }: { links: ModerationLink[] }) => (
 );
 
 const ModerationHome = ({ user }: { user: SessionUserRow }) => {
-  const visibleToolLinks = toolLinks.filter((link) => {
-    if (link.href === '/moderation') return false;
-    if (link.visibleTo === 'screener') return sessionUserIsScreener(user);
-    if (link.visibleTo === 'admin') return sessionUserIsAdmin(user);
-    return true;
-  });
+  const visibleToolLinks = toolLinks.filter(
+    (link) => link.href !== '/moderation' && canSeeLink(link, user),
+  );
+  const visibleDatabaseLinks = databaseLinks.filter((link) =>
+    canSeeLink(link, user),
+  );
 
   return (
     <BlockElement className="flex flex-col gap-6 p-4">
@@ -54,23 +51,27 @@ const ModerationHome = ({ user }: { user: SessionUserRow }) => {
         <h1 className="text-xl font-bold">Hey, {user.username}!</h1>
         <p className="mt-1">Welcome to the moderation panel.</p>
       </div>
-      <div className="flex flex-col gap-3">
-        <h2 className="text-sm font-normal text-sp-gray-500 dark:text-sp-gray-400">
-          Tools
-        </h2>
-        <LinkTiles links={visibleToolLinks} />
-      </div>
+      {visibleToolLinks.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <h2 className="text-sm font-normal text-sp-gray-500 dark:text-sp-gray-400">
+            Tools
+          </h2>
+          <LinkTiles links={visibleToolLinks} />
+        </div>
+      )}
+      {visibleDatabaseLinks.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <h2 className="text-sm font-normal text-sp-gray-500 dark:text-sp-gray-400">
+            Database
+          </h2>
+          <LinkTiles links={visibleDatabaseLinks} />
+        </div>
+      )}
       <div className="flex flex-col gap-3">
         <h2 className="text-sm font-normal text-sp-gray-500 dark:text-sp-gray-400">
           Services
         </h2>
         <LinkTiles links={externalServiceLinks} />
-      </div>
-      <div className="flex flex-col gap-3">
-        <h2 className="text-sm font-normal text-sp-gray-500 dark:text-sp-gray-400">
-          Resources
-        </h2>
-        <LinkTiles links={externalResourceLinks} />
       </div>
     </BlockElement>
   );

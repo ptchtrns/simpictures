@@ -1,0 +1,195 @@
+import 'server-only';
+
+import {
+  and,
+  asc,
+  count,
+  eq,
+  ilike,
+  inArray,
+  sql,
+  type AnyColumn,
+} from 'drizzle-orm';
+
+import { db } from '../index';
+import {
+  addons,
+  addonsAirportsRelations,
+  addonsFlightsimsRelations,
+  aircraft as aircraftTable,
+  aircraftFlightsimsRelations,
+  airlines,
+  airports,
+  developers,
+  flightsims,
+} from '../schema';
+
+/*
+ * Writes behind the moderation panel's database pages. Name matches are
+ * case-insensitive, so "Fenix" and "fenix" count as the same entry.
+ */
+
+const sameName = (column: AnyColumn, name: string) =>
+  sql`lower(${column}) = lower(${name})`;
+
+export async function selectFlightsimOptions() {
+  return await db
+    .select({ id: flightsims.id, name: flightsims.name })
+    .from(flightsims)
+    .orderBy(asc(flightsims.id));
+}
+
+export async function searchDevelopers(q: string) {
+  return await db
+    .select({ id: developers.id, name: developers.name })
+    .from(developers)
+    .where(ilike(developers.name, `%${q}%`))
+    .orderBy(asc(developers.name))
+    .limit(15);
+}
+
+export async function developerExists(id: number) {
+  const [row] = await db
+    .select({ id: developers.id })
+    .from(developers)
+    .where(eq(developers.id, id))
+    .limit(1);
+  return !!row;
+}
+
+export async function developerNameExists(name: string) {
+  const [row] = await db
+    .select({ id: developers.id })
+    .from(developers)
+    .where(sameName(developers.name, name))
+    .limit(1);
+  return !!row;
+}
+
+export async function countFlightsimsByIds(ids: number[]) {
+  const [row] = await db
+    .select({ count: count() })
+    .from(flightsims)
+    .where(inArray(flightsims.id, ids));
+  return row?.count ?? 0;
+}
+
+export async function countAirportsByIds(ids: number[]) {
+  if (ids.length === 0) return 0;
+  const [row] = await db
+    .select({ count: count() })
+    .from(airports)
+    .where(inArray(airports.id, ids));
+  return row?.count ?? 0;
+}
+
+export async function airlineIcaoExists(icao: string) {
+  const [row] = await db
+    .select({ id: airlines.id })
+    .from(airlines)
+    .where(eq(airlines.icao, icao))
+    .limit(1);
+  return !!row;
+}
+
+export async function addonNameExists(name: string, developerId: number) {
+  const [row] = await db
+    .select({ id: addons.id })
+    .from(addons)
+    .where(
+      and(sameName(addons.name, name), eq(addons.developerId, developerId)),
+    )
+    .limit(1);
+  return !!row;
+}
+
+export async function aircraftNameExists(name: string, developerId: number) {
+  const [row] = await db
+    .select({ id: aircraftTable.id })
+    .from(aircraftTable)
+    .where(
+      and(
+        sameName(aircraftTable.name, name),
+        eq(aircraftTable.developerId, developerId),
+      ),
+    )
+    .limit(1);
+  return !!row;
+}
+
+export async function insertAirline(values: {
+  name: string;
+  iata: string;
+  icao: string;
+  callsign: string;
+  addedBy: string;
+}) {
+  const [row] = await db
+    .insert(airlines)
+    .values(values)
+    .returning({ id: airlines.id, name: airlines.name });
+  return row;
+}
+
+export async function insertDeveloper(values: {
+  name: string;
+  addedBy: string;
+}) {
+  const [row] = await db
+    .insert(developers)
+    .values(values)
+    .returning({ id: developers.id, name: developers.name });
+  return row;
+}
+
+export async function insertAddon(values: {
+  name: string;
+  developerId: number;
+  addedBy: string;
+  flightsimIds: number[];
+  airportIds: number[];
+}) {
+  const { flightsimIds, airportIds, ...addon } = values;
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(addons)
+      .values(addon)
+      .returning({ id: addons.id, name: addons.name });
+    await tx
+      .insert(addonsFlightsimsRelations)
+      .values(
+        flightsimIds.map((flightsimId) => ({ addonId: row.id, flightsimId })),
+      );
+    if (airportIds.length > 0) {
+      await tx
+        .insert(addonsAirportsRelations)
+        .values(
+          airportIds.map((airportId) => ({ addonId: row.id, airportId })),
+        );
+    }
+    return row;
+  });
+}
+
+export async function insertAircraft(values: {
+  name: string;
+  code: string;
+  developerId: number;
+  addedBy: string;
+  flightsimIds: number[];
+}) {
+  const { flightsimIds, ...aircraft } = values;
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(aircraftTable)
+      .values(aircraft)
+      .returning({ id: aircraftTable.id, name: aircraftTable.name });
+    await tx.insert(aircraftFlightsimsRelations).values(
+      flightsimIds.map((flightsimId) => ({
+        aircraftId: row.id,
+        flightsimId,
+      })),
+    );
+    return row;
+  });
+}

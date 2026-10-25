@@ -3,8 +3,10 @@ import { Metadata } from 'next';
 import { validate as isValidUUID } from 'uuid';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import {
-  sessionUserIsAdmin,
+  sessionUserCanScreen,
+  sessionUserIsDatabaseManager,
   sessionUserIsScreener,
+  sessionUserIsSeniorScreener,
 } from '@/lib/utils/authPredicates';
 import { fetchPictures } from '@/services/pictures/getPictures.service';
 import SubmissionPictureCard from '@/components/feature/moderation/SubmissionPicture';
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
 const Page = async ({ params }: { params: Promise<{ uuid: string }> }) => {
   const { uuid } = await params;
   const user = await getSessionUser();
-  if (!sessionUserIsScreener(user)) {
+  if (!sessionUserCanScreen(user)) {
     // if no user and no username in url
     redirect('/auth/');
   }
@@ -26,18 +28,18 @@ const Page = async ({ params }: { params: Promise<{ uuid: string }> }) => {
   if (!data) return notFound();
   if (data.status !== 'queued' || data.screeningResponsible != user.id)
     redirect('/moderation/screen');
-  // Escalated pictures are the admins' call, so don't hand a screener a form
-  // every action of which would be refused.
-  if (data.isEscalated && !sessionUserIsAdmin(user))
-    redirect('/moderation/screen');
-  // Unresolved uploader-typed values are admin-only, see
-  // pullCustomFieldSubmission.
+  // Each queue has its own role, see checkQueueAccess. Don't hand anyone a
+  // form every action of which would be refused.
   const hasCustomFields =
     (!data.aircraftId && !!data.aircraftName) ||
     (!data.airlineId && !!data.airlineName) ||
     data.addons.some((addon) => !addon.id);
-  if (hasCustomFields && !sessionUserIsAdmin(user))
-    redirect('/moderation/screen');
+  const canActOnQueue = data.isEscalated
+    ? sessionUserIsSeniorScreener(user)
+    : hasCustomFields
+      ? sessionUserIsDatabaseManager(user)
+      : sessionUserIsScreener(user);
+  if (!canActOnQueue) redirect('/moderation/screen');
 
   return <SubmissionPictureCard id={data.id} data={data} />;
 };

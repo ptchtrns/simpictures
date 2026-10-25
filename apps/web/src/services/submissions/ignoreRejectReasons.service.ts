@@ -2,7 +2,7 @@ import 'server-only';
 
 import { ok, err } from '@/lib/utils/result';
 import auditLogger from '@/services/auditLogger.service';
-import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import { sessionUserIsSeniorScreener } from '@/lib/utils/authPredicates';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectIsEscalated,
@@ -18,8 +18,8 @@ import { selectMember } from '@/db/queries/users';
  * whoever finally rejects.
  *
  * Escalations exist because screeners disagreed, and part of resolving one is
- * deciding whether the grounds already on the picture hold at all. Admin-only
- * and escalated-only: outside an escalation both rejections stand on their
+ * deciding whether the grounds already on the picture hold at all. Senior
+ * screeners and escalated pictures only: outside an escalation both rejections stand on their
  * own, and neither screener may overrule the other's reasoning.
  */
 export async function setIgnoreRejectReasons(
@@ -27,7 +27,8 @@ export async function setIgnoreRejectReasons(
   ignore: boolean,
   user: SessionUserRow,
 ) {
-  if (!sessionUserIsAdmin(user)) return err({ reason: 'AdminOnly' as const });
+  if (!sessionUserIsSeniorScreener(user))
+    return err({ reason: 'EscalatedSeniorScreenerOnly' as const });
 
   const picture = await selectPictureById(pictureId);
   if (!picture) return err({ reason: 'PictureNotFound' as const });

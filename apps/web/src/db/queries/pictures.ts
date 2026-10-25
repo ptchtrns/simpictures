@@ -69,7 +69,8 @@ export type SelectPicturesParams = {
   sortBy?: SortBy;
   userId?: number | null;
   isModerator?: boolean;
-  isAdmin?: boolean;
+  /** Sees every screening on undecided pictures, for escalations. */
+  seesAllScreenings?: boolean;
 };
 
 export const PICTURE_PAGE_SIZE = 18;
@@ -113,7 +114,7 @@ function selectPictureRows({
   sortBy = 'createdAt',
   userId = null,
   isModerator = false,
-  isAdmin = false,
+  seesAllScreenings = false,
 }: SelectPicturesParams) {
   const usr = alias(users, 'usr');
   const locationAirport = alias(airports, 'location');
@@ -165,13 +166,13 @@ function selectPictureRows({
    * screener never receives another screener's row while the picture is still
    * undecided — not even hidden behind a UI condition, because the row would
    * still sit in the payload. Own rows are always visible, everyone else's open
-   * up once the picture has a final decision, and admins see all of them
-   * because they adjudicate escalations.
+   * up once the picture has a final decision, and senior screeners see all of
+   * them because they adjudicate escalations.
    */
   const screeningPicture = alias(pictures, 'screening_picture');
   const ownScreening =
     userId != null ? eq(pictureScreenings.screenerId, userId) : sql`FALSE`;
-  const screeningVisible = isAdmin
+  const screeningVisible = seesAllScreenings
     ? sql`TRUE`
     : sql`(${ownScreening} OR ${inArray(screeningPicture.status, ['accepted', 'rejected'])})`;
 
@@ -504,8 +505,8 @@ function selectPictureRows({
         )`,
         license: pictures.license,
         queuePosition,
-        // Derived: an admin resolving an escalation flagged the earlier
-        // screeners' rejection grounds on their own screening rows.
+        // Derived: a senior screener resolving an escalation flagged the
+        // earlier screeners' rejection grounds on their own screening rows.
         ignoreRejectReasons: isModerator
           ? sql<boolean>`EXISTS (
               SELECT 1 FROM ${pictureScreenings}
@@ -635,7 +636,7 @@ function queueOrder() {
 }
 
 // Aircraft, airline or addon the uploader typed instead of picking. Resolving
-// these needs research, so they are admin-only.
+// these means adding to the catalog, so they go to database managers.
 function customFieldsCondition() {
   return sql`(
     ${pictures.aircraftString} IS NOT NULL
@@ -687,9 +688,9 @@ export async function selectAndClaimOldestQueuedPicture(userId: number) {
         eq(pictures.status, 'queued'),
         isNull(pictures.screeningResponsible),
         isDevelopment ? undefined : ne(pictures.userId, userId),
-        // Admin-only, see selectAndClaimOldestCustomFieldPicture.
+        // Database managers only, see selectAndClaimOldestCustomFieldPicture.
         sql`NOT (${customFieldsCondition()})`,
-        // Escalated submissions are admin-only — see
+        // Escalated submissions are for senior screeners, see
         // selectAndClaimOldestEscalatedPicture.
         sql`NOT (${escalatedCondition()})`,
         // 'skip' and 'edit' are not opinions on the picture, so neither
@@ -995,8 +996,8 @@ export async function selectPictureById(id: number) {
   return result[0] ?? null;
 }
 
-// True when an admin has already marked the earlier screeners' rejection
-// grounds as ignored for this picture — see setIgnoreRejectReasons.
+// True when a senior screener has already marked the earlier screeners'
+// rejection grounds as ignored for this picture — see setIgnoreRejectReasons.
 export async function selectRejectReasonsIgnored(
   pictureId: number,
 ): Promise<boolean> {
