@@ -5,7 +5,7 @@ import AuthWrapper from './AuthWrapper';
 import NotificationWrapper from '../feature/notifications/NotificationWrapper';
 import ModalWrapper from './ModalWrapper';
 import GlobalLoadingWrapper from './GlobalLoadingWrapper';
-import { PictureListProvider } from '../feature/picture/PictureListProvider';
+import { ListStyleProvider } from '../feature/picture/ListStyleProvider';
 import PictureModal from '../feature/picture/PictureModal';
 import SkipToContent from './SkipToContent';
 import TopLoadingBar from './TopLoadingBar';
@@ -32,7 +32,7 @@ export const AppShell = ({
       <NotificationWrapper>
         <ModalWrapper>
           <GlobalLoadingWrapper>
-            <PictureListProvider listStylePromise={listStylePromise}>
+            <ListStyleProvider listStylePromise={listStylePromise}>
               <div
                 className={`bg-sp-gray-100 dark:bg-sp-gray-900 text-sp-gray-700 dark:text-sp-gray-200 relative`}
               >
@@ -63,7 +63,7 @@ export const AppShell = ({
                 </main>
                 <Footer />
               </div>
-            </PictureListProvider>
+            </ListStyleProvider>
           </GlobalLoadingWrapper>
         </ModalWrapper>
       </NotificationWrapper>

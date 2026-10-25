@@ -6,7 +6,6 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { usePictureList } from './PictureListProvider';
 import {
   pictureKey,
   pictureQueryOptions,
@@ -16,6 +15,7 @@ import {
 } from './pictureQueries';
 import {
   closePicture,
+  pictureListFromHistory,
   usePictureModalKey,
   useRenderedPathname,
 } from './pictureHistory';
@@ -39,18 +39,15 @@ export function usePicture(key: PictureKey | null) {
 export function usePictureModal() {
   const key = usePictureModalKey();
   const renderedPathname = useRenderedPathname();
-  const { activeList, originUrl } = usePictureList();
-  const isListActive = !!activeList && activeList.originUrl === originUrl;
+  const list = key !== null ? pictureListFromHistory() : null;
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
-      ...picturesQueryOptions(activeList?.filter ?? {}),
-      enabled: isListActive,
+      ...picturesQueryOptions(list ?? {}),
+      enabled: list !== null,
     });
 
-  const pictures = isListActive
-    ? (data?.pages.flatMap((page) => page.data) ?? [])
-    : [];
+  const pictures = list ? (data?.pages.flatMap((page) => page.data) ?? []) : [];
   const index = pictures.findIndex((pic) => pictureKey(pic) === key);
   const isNearEnd =
     index !== -1 && index >= pictures.length - 1 - PREFETCH_DISTANCE;
