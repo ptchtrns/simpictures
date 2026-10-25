@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, eq, ilike, or, sql } from 'drizzle-orm';
+import { and, count, eq, ilike, or, sql } from 'drizzle-orm';
 
 import { db } from '../index';
 import {
@@ -143,4 +143,26 @@ export async function searchFlightsims(q: string) {
     .groupBy(flightsims.id, flightsims.name)
     .orderBy(sql`COUNT(${pictures.id}) DESC`)
     .limit(15);
+}
+
+/*
+ * Public totals for the support page. Addons and aircraft are counted
+ * together, as both are addons from the community's point of view.
+ */
+export async function selectSiteTotals() {
+  const [[pictureRow], [addonRow], [aircraftRow], [airlineRow]] =
+    await Promise.all([
+      db
+        .select({ count: count() })
+        .from(pictures)
+        .where(eq(pictures.status, 'accepted')),
+      db.select({ count: count() }).from(addons),
+      db.select({ count: count() }).from(aircraftTable),
+      db.select({ count: count() }).from(airlines),
+    ]);
+  return {
+    pictures: pictureRow?.count ?? 0,
+    addons: (addonRow?.count ?? 0) + (aircraftRow?.count ?? 0),
+    airlines: airlineRow?.count ?? 0,
+  };
 }
