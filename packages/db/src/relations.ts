@@ -81,21 +81,21 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.aircraftTypeModels.aircraftTypeId,
       to: r.aircraftTypes.id,
     }),
-    aircraftTypeManufacturer: r.one.aircraftTypeManufacturers({
-      from: r.aircraftTypeModels.aircraftTypeManufacturerId,
-      to: r.aircraftTypeManufacturers.id,
+    aircraftManufacturer: r.one.aircraftManufacturers({
+      from: r.aircraftTypeModels.aircraftManufacturerId,
+      to: r.aircraftManufacturers.id,
     }),
   },
 
-  aircraftTypeManufacturers: {
-    aircraftTypeManufacturerNames: r.many.aircraftTypeManufacturerNames(),
+  aircraftManufacturers: {
+    aircraftManufacturerNames: r.many.aircraftManufacturerNames(),
     aircraftTypeModels: r.many.aircraftTypeModels(),
   },
 
-  aircraftTypeManufacturerNames: {
-    aircraftTypeManufacturer: r.one.aircraftTypeManufacturers({
-      from: r.aircraftTypeManufacturerNames.aircraftTypeManufacturerId,
-      to: r.aircraftTypeManufacturers.id,
+  aircraftManufacturerNames: {
+    aircraftManufacturer: r.one.aircraftManufacturers({
+      from: r.aircraftManufacturerNames.aircraftManufacturerId,
+      to: r.aircraftManufacturers.id,
     }),
   },
 

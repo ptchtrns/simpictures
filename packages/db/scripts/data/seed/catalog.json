@@ -16,7 +16,7 @@
     "HiFi Simulation",
     "REX Simulations"
   ],
-  "manufacturers": ["Airbus", "Boeing", "Embraer", "ATR"],
+  "manufacturers": ["AIRBUS", "BOEING", "EMBRAER", "ATR"],
   "flightsims": [
     {
       "shortName": "msfs2024",
@@ -45,35 +45,35 @@
       "name": "A320neo",
       "code": "A20N",
       "developer": "Asobo Studio",
-      "manufacturer": "Airbus",
+      "manufacturer": "AIRBUS",
       "flightsims": ["msfs2020", "msfs2024"]
     },
     {
       "name": "A319",
       "code": "A319",
       "developer": "Fenix Simulations",
-      "manufacturer": "Airbus",
+      "manufacturer": "AIRBUS",
       "flightsims": ["msfs2020", "msfs2024"]
     },
     {
       "name": "A320",
       "code": "A320",
       "developer": "Fenix Simulations",
-      "manufacturer": "Airbus",
+      "manufacturer": "AIRBUS",
       "flightsims": ["msfs2020", "msfs2024"]
     },
     {
       "name": "A321",
       "code": "A321",
       "developer": "Fenix Simulations",
-      "manufacturer": "Airbus",
+      "manufacturer": "AIRBUS",
       "flightsims": ["msfs2020", "msfs2024"]
     },
     {
       "name": "A350-900",
       "code": "A359",
       "developer": "iniBuilds",
-      "manufacturer": "Airbus",
+      "manufacturer": "AIRBUS",
       "flightsims": ["msfs2024"]
     },
     {
@@ -87,49 +87,49 @@
       "name": "737-800",
       "code": "B738",
       "developer": "PMDG",
-      "manufacturer": "Boeing",
+      "manufacturer": "BOEING",
       "flightsims": ["msfs2020", "msfs2024", "p3d"]
     },
     {
       "name": "777-200ER",
       "code": "B772",
       "developer": "PMDG",
-      "manufacturer": "Boeing",
+      "manufacturer": "BOEING",
       "flightsims": ["msfs2020", "msfs2024", "p3d"]
     },
     {
       "name": "737-800",
       "code": "B738",
       "developer": "Laminar Research",
-      "manufacturer": "Boeing",
+      "manufacturer": "BOEING",
       "flightsims": ["xp11", "xp12"]
     },
     {
       "name": "777-200ER",
       "code": "B772",
       "developer": "FlightFactor",
-      "manufacturer": "Boeing",
+      "manufacturer": "BOEING",
       "flightsims": ["xp11", "xp12"]
     },
     {
       "name": "A319",
       "code": "A319",
       "developer": "ToLiss",
-      "manufacturer": "Airbus",
+      "manufacturer": "AIRBUS",
       "flightsims": ["xp11", "xp12"]
     },
     {
       "name": "A321",
       "code": "A321",
       "developer": "ToLiss",
-      "manufacturer": "Airbus",
+      "manufacturer": "AIRBUS",
       "flightsims": ["xp11", "xp12"]
     },
     {
       "name": "E190",
       "code": "E190",
       "developer": "X-Crafts",
-      "manufacturer": "Embraer",
+      "manufacturer": "EMBRAER",
       "flightsims": ["xp11", "xp12"]
     }
   ],

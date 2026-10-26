@@ -862,29 +862,14 @@ export const wakeTurbulenceCategoryEnum = pgEnum('wake_turbulence_category', [
   'light',
 ]);
 
-export const aircraftManufacturers = pgTable.withRLS('aircraft_manufacturers', {
-  // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-  id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
-    name: 'aircraft_manufacturer_id_seq',
-    startWith: 1,
-    increment: 1,
-    minValue: 1,
-    cache: 1,
-  }),
-  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
-    .defaultNow()
-    .notNull(),
-  name: text().notNull(),
-});
-
-// Manufacturers as named in the FAA order (Appendix D), separate from
-// aircraftManufacturers which sim aircraft use.
-export const aircraftTypeManufacturers = pgTable.withRLS(
-  'aircraft_type_manufacturers',
+// Manufacturers as named in the FAA order (Appendix D), see
+// scripts/06-aircraft-types-upsert.ts.
+export const aircraftManufacturers = pgTable.withRLS(
+  'aircraft_manufacturers',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
-      name: 'aircraft_type_manufacturers_id_seq',
+      name: 'aircraft_manufacturer_id_seq',
       startWith: 1,
       increment: 1,
       minValue: 1,
@@ -896,23 +881,23 @@ export const aircraftTypeManufacturers = pgTable.withRLS(
     // FAA common name, e.g. "FAIRCHILD (1)"
     name: text().notNull(),
   },
-  (table) => [unique('uq_aircraft_type_manufacturer_name').on(table.name)],
+  (table) => [unique('uq_aircraft_manufacturer_name').on(table.name)],
 );
 
 // Full company names behind a manufacturer common name.
-export const aircraftTypeManufacturerNames = pgTable.withRLS(
-  'aircraft_type_manufacturer_names',
+export const aircraftManufacturerNames = pgTable.withRLS(
+  'aircraft_manufacturer_names',
   {
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
-      name: 'aircraft_type_manufacturer_names_id_seq',
+      name: 'aircraft_manufacturer_names_id_seq',
       startWith: 1,
       increment: 1,
       minValue: 1,
       cache: 1,
     }),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    aircraftTypeManufacturerId: bigint('aircraft_type_manufacturer_id', {
+    aircraftManufacturerId: bigint('aircraft_manufacturer_id', {
       mode: 'number',
     }).notNull(),
     name: text().notNull(),
@@ -921,14 +906,14 @@ export const aircraftTypeManufacturerNames = pgTable.withRLS(
   },
   (table) => [
     foreignKey({
-      columns: [table.aircraftTypeManufacturerId],
-      foreignColumns: [aircraftTypeManufacturers.id],
-      name: 'aircraft_type_manufacturer_names_manufacturer_id_fkey',
+      columns: [table.aircraftManufacturerId],
+      foreignColumns: [aircraftManufacturers.id],
+      name: 'aircraft_manufacturer_names_aircraft_manufacturer_id_fkey',
     })
       .onUpdate('cascade')
       .onDelete('cascade'),
-    unique('uq_aircraft_type_manufacturer_full_name').on(
-      table.aircraftTypeManufacturerId,
+    unique('uq_aircraft_manufacturer_full_name').on(
+      table.aircraftManufacturerId,
       table.name,
     ),
   ],
@@ -999,7 +984,7 @@ export const aircraftTypeModels = pgTable.withRLS(
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     aircraftTypeId: bigint('aircraft_type_id', { mode: 'number' }).notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    aircraftTypeManufacturerId: bigint('aircraft_type_manufacturer_id', {
+    aircraftManufacturerId: bigint('aircraft_manufacturer_id', {
       mode: 'number',
     }).notNull(),
     model: text().notNull(),
@@ -1013,19 +998,19 @@ export const aircraftTypeModels = pgTable.withRLS(
       .onUpdate('cascade')
       .onDelete('cascade'),
     foreignKey({
-      columns: [table.aircraftTypeManufacturerId],
-      foreignColumns: [aircraftTypeManufacturers.id],
-      name: 'aircraft_type_models_aircraft_type_manufacturer_id_fkey',
+      columns: [table.aircraftManufacturerId],
+      foreignColumns: [aircraftManufacturers.id],
+      name: 'aircraft_type_models_aircraft_manufacturer_id_fkey',
     })
       .onUpdate('cascade')
       .onDelete('restrict'),
     unique('uq_aircraft_type_model').on(
       table.aircraftTypeId,
-      table.aircraftTypeManufacturerId,
+      table.aircraftManufacturerId,
       table.model,
     ),
-    index('aircraft_type_models_aircraft_type_manufacturer_id_idx').on(
-      table.aircraftTypeManufacturerId,
+    index('aircraft_type_models_aircraft_manufacturer_id_idx').on(
+      table.aircraftManufacturerId,
     ),
   ],
 );
