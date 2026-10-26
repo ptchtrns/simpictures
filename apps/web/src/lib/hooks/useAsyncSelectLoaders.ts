@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 
-type SelectOption = { value: string; label: string };
+type SelectOption = { value: string; label: string; details?: string[] };
 type LoadOptionsCallback = (options: SelectOption[]) => void;
 
 // Query key factories
@@ -54,10 +54,23 @@ const fetchAirlines = async (q: string): Promise<SelectOption[]> => {
     .then((r) => r.json())
     .then((res) => res.data);
   return data.map(
-    ({ id, name: label }: { id: string | number; name: string }) => ({
-      value: String(id),
-      label,
-    }),
+    (airline: {
+      id: number;
+      name: string;
+      iataCodes: string[];
+      designators: { icao: string }[];
+    }) => {
+      // IATA codes first, then ICAO, e.g. "BA / BAW / SHT"
+      const codes = [
+        ...airline.iataCodes,
+        ...airline.designators.map(({ icao }) => icao),
+      ];
+      return {
+        value: String(airline.id),
+        label: airline.name,
+        details: codes.length > 0 ? [codes.join(' / ')] : [],
+      };
+    },
   );
 };
 

@@ -14,26 +14,196 @@ const flightsimIds = z
   .min(1, { message: 'Select at least one flight simulator' })
   .max(50);
 
-export const createAirlineSchema = z.object({
-  name: catalogName('Airline'),
-  iata: z
+// Mirrors the airline_type enum in the database.
+export const AIRLINE_TYPES = [
+  { value: 'scheduled', label: 'Scheduled' },
+  { value: 'charter', label: 'Charter' },
+  { value: 'cargo', label: 'Cargo' },
+  { value: 'regional', label: 'Regional' },
+  { value: 'business', label: 'Business aviation' },
+  { value: 'military', label: 'Military' },
+  { value: 'government', label: 'Government' },
+  { value: 'virtual', label: 'Virtual airline' },
+  { value: 'fictional', label: 'Fictional' },
+] as const;
+
+// Mirrors the airline_relation_kind enum in the database. Successions point
+// from the predecessor to the successor.
+export const AIRLINE_RELATION_KINDS = [
+  { value: 'succeeded_by', label: 'Succeeded by' },
+  { value: 'merged_into', label: 'Merged into' },
+  { value: 'renamed_to', label: 'Renamed to' },
+  { value: 'brand_to', label: 'Brand moved to' },
+  { value: 'assets_to', label: 'Assets moved to' },
+  { value: 'operates_for', label: 'Operates for' },
+] as const;
+
+// Mirrors the airline_name_kind enum in the database.
+export const AIRLINE_NAME_KINDS = [
+  { value: 'brand', label: 'Brand name' },
+  { value: 'legal', label: 'Legal name' },
+] as const;
+
+const optionalText = (subject: string) =>
+  z
     .string()
     .trim()
-    .toUpperCase()
-    .regex(/^[A-Z0-9]{2}$/, {
-      message: 'IATA code must be 2 letters or digits',
-    }),
-  icao: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z]{3}$/, { message: 'ICAO code must be 3 letters' }),
-  callsign: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .max(255, { message: 'Callsign must be 255 or less characters long' }),
-});
+    .max(255, { message: `${subject} must be 255 or less characters long` })
+    .nullable()
+    .transform((value) => value || null);
+
+const optionalDate = z.iso
+  .date({ message: 'Date must be in YYYY-MM-DD format' })
+  .nullable();
+
+const year = z
+  .number()
+  .int()
+  .min(1900, { message: 'Year must be 1900 or later' })
+  .max(2100, { message: 'Year must be 2100 or earlier' })
+  .nullable();
+
+type DateRange = { validFrom: string | null; validTo: string | null };
+
+// Ranges are half-open, validTo is the first day no longer in use.
+const validRange = (value: DateRange) =>
+  !value.validFrom || !value.validTo || value.validFrom < value.validTo;
+
+export const dateRangesOverlap = (a: DateRange, b: DateRange) =>
+  (!a.validFrom || !b.validTo || a.validFrom < b.validTo) &&
+  (!b.validFrom || !a.validTo || b.validFrom < a.validTo);
+
+const rangeMessage = { message: 'End date must be after the start date' };
+
+// Whether the same code is listed twice for overlapping periods.
+const hasOverlappingCodes = <T extends DateRange>(
+  rows: T[],
+  code: (row: T) => string,
+) =>
+  rows.some((row, i) =>
+    rows
+      .slice(i + 1)
+      .some(
+        (other) => code(row) === code(other) && dateRangesOverlap(row, other),
+      ),
+  );
+
+const airlineDesignator = z
+  .object({
+    icao: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{3}$/, { message: 'ICAO code must be 3 letters' }),
+    callsign: optionalText('Callsign').transform(
+      (value) => value?.toUpperCase() ?? null,
+    ),
+    isPrimary: z.boolean(),
+    note: optionalText('Note'),
+    validFrom: optionalDate,
+    validTo: optionalDate,
+  })
+  .refine(validRange, rangeMessage);
+
+const airlineIataCode = z
+  .object({
+    iata: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9]{2}$/, {
+        message: 'IATA code must be 2 letters or digits',
+      }),
+    isPrimary: z.boolean(),
+    validFrom: optionalDate,
+    validTo: optionalDate,
+  })
+  .refine(validRange, rangeMessage);
+
+const airlineName = z
+  .object({
+    kind: z.enum(AIRLINE_NAME_KINDS.map(({ value }) => value)),
+    name: catalogName('Other'),
+    validFrom: optionalDate,
+    validTo: optionalDate,
+  })
+  .refine(validRange, rangeMessage);
+
+const airlineRelation = z
+  .object({
+    kind: z.enum(AIRLINE_RELATION_KINDS.map(({ value }) => value)),
+    relatedAirlineId: catalogId,
+    validFrom: optionalDate,
+    validTo: optionalDate,
+  })
+  .refine(validRange, rangeMessage);
+
+export const createAirlineSchema = z
+  .object({
+    name: catalogName('Airline'),
+    legalName: optionalText('Legal name'),
+    type: z.enum(AIRLINE_TYPES.map(({ value }) => value)).nullable(),
+    country: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{2}$/, { message: 'Country must be an ISO country code' })
+      .nullable(),
+    foundedYear: year,
+    // Set once the airline has stopped flying, NULL while active
+    ceasedYear: year,
+    parentId: catalogId.nullable(),
+    // Brands flown by other operators (United Express) have no codes
+    designators: z
+      .array(airlineDesignator)
+      .max(20, { message: 'An airline can list 20 designators at most' }),
+    iataCodes: z
+      .array(airlineIataCode)
+      .max(20, { message: 'An airline can list 20 IATA codes at most' }),
+    names: z
+      .array(airlineName)
+      .max(20, { message: 'An airline can list 20 other names at most' }),
+    relations: z
+      .array(airlineRelation)
+      .max(50, { message: 'An airline can list 50 relations at most' }),
+  })
+  .superRefine((data, ctx) => {
+    for (const field of ['designators', 'iataCodes'] as const) {
+      const rows = data[field];
+      if (rows.length > 0 && rows.filter((r) => r.isPrimary).length !== 1) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Mark exactly one code as primary',
+          path: [field],
+        });
+      }
+    }
+    if (hasOverlappingCodes(data.designators, (d) => d.icao)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'The same ICAO code is listed twice for overlapping dates',
+        path: ['designators'],
+      });
+    }
+    if (hasOverlappingCodes(data.iataCodes, (c) => c.iata)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'The same IATA code is listed twice for overlapping dates',
+        path: ['iataCodes'],
+      });
+    }
+    if (
+      data.foundedYear &&
+      data.ceasedYear &&
+      data.ceasedYear < data.foundedYear
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        message: "Ceased year can't be before the founded year",
+        path: ['ceasedYear'],
+      });
+    }
+  });
 
 export type CreateAirlineInput = z.infer<typeof createAirlineSchema>;
 

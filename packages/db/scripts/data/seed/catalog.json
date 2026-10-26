@@ -202,7 +202,23 @@
       "icao": "BAW",
       "iata": "BA",
       "callsign": "SPEEDBIRD",
-      "name": "British Airways"
+      "name": "British Airways",
+      "legalName": "British Airways plc",
+      "country": "GB",
+      "type": "scheduled",
+      "designators": [
+        { "icao": "SHT", "callsign": "SHUTTLE", "note": "UK domestic shuttle" }
+      ]
+    },
+    {
+      "icao": "CFE",
+      "iata": "BA",
+      "callsign": "FLYER",
+      "name": "BA CityFlyer",
+      "legalName": "BA Cityflyer Limited",
+      "country": "GB",
+      "type": "regional",
+      "parent": "BAW"
     },
     { "icao": "RYR", "iata": "FR", "callsign": "RYANAIR", "name": "Ryanair" },
     { "icao": "WZZ", "iata": "W6", "callsign": "WIZZ AIR", "name": "Wizz Air" },

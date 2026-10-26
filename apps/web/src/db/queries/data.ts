@@ -1,6 +1,15 @@
 import 'server-only';
 
-import { and, count, eq, ilike, or, sql } from 'drizzle-orm';
+import {
+  and,
+  count,
+  eq,
+  exists,
+  ilike,
+  or,
+  sql,
+  type AnyColumn,
+} from 'drizzle-orm';
 
 import { db } from '../index';
 import {
@@ -9,6 +18,9 @@ import {
   addonsFlightsimsRelations,
   aircraft as aircraftTable,
   aircraftFlightsimsRelations,
+  airlineDesignators,
+  airlineIataCodes,
+  airlineNames,
   airlines,
   airports,
   flightsims,
@@ -54,28 +66,115 @@ export async function selectAirportCoordsById(id: number) {
   return result[0] ?? null;
 }
 
+// Accent-insensitive, so "turk hava yollari" finds Türk Hava Yolları.
+const matchesUnaccented = (column: AnyColumn, pattern: string) =>
+  sql`unaccent(${column}) ILIKE unaccent(${pattern})`;
+
+// Matches brand and legal names and any current or former IATA code, ICAO
+// code, callsign or alternative name.
 export async function searchAirlines(q: string) {
+  const pattern = `%${q}%`;
   return await db
-    .select({ id: airlines.id, name: airlines.name })
+    .select({
+      id: airlines.id,
+      name: airlines.name,
+      iataCodes: currentAirlineIataCodes(airlines.id),
+      designators: currentAirlineDesignators(airlines.id),
+    })
     .from(airlines)
     .where(
       or(
-        ilike(airlines.name, `%${q}%`),
-        ilike(airlines.icao, `%${q}%`),
-        ilike(airlines.iata, `%${q}%`),
+        matchesUnaccented(airlines.name, pattern),
+        matchesUnaccented(airlines.legalName, pattern),
+        exists(
+          db
+            .select({ id: airlineIataCodes.id })
+            .from(airlineIataCodes)
+            .where(
+              and(
+                eq(airlineIataCodes.airlineId, airlines.id),
+                ilike(airlineIataCodes.iata, pattern),
+              ),
+            ),
+        ),
+        exists(
+          db
+            .select({ id: airlineDesignators.id })
+            .from(airlineDesignators)
+            .where(
+              and(
+                eq(airlineDesignators.airlineId, airlines.id),
+                or(
+                  ilike(airlineDesignators.icao, pattern),
+                  matchesUnaccented(airlineDesignators.callsign, pattern),
+                ),
+              ),
+            ),
+        ),
+        exists(
+          db
+            .select({ id: airlineNames.id })
+            .from(airlineNames)
+            .where(
+              and(
+                eq(airlineNames.airlineId, airlines.id),
+                matchesUnaccented(airlineNames.name, pattern),
+              ),
+            ),
+        ),
       ),
     )
     .limit(15);
 }
+
+// Whether a valid_from/valid_to row of the airline_* tables applies today.
+// Ranges are half-open, valid_to is the first day no longer in use.
+export const inUseToday = (validFrom: AnyColumn, validTo: AnyColumn) =>
+  sql<boolean>`((${validFrom} IS NULL OR ${validFrom} <= CURRENT_DATE)
+    AND (${validTo} IS NULL OR ${validTo} > CURRENT_DATE))`;
+
+export type AirlineDesignatorInfo = {
+  icao: string;
+  callsign: string | null;
+  note: string | null;
+};
+
+// Designators of an airline in use today as JSON, primary first.
+export const currentAirlineDesignators = (airlineId: AnyColumn) =>
+  sql<AirlineDesignatorInfo[]>`COALESCE((
+    SELECT JSONB_AGG(
+      JSONB_BUILD_OBJECT(
+        'icao', ${airlineDesignators.icao},
+        'callsign', ${airlineDesignators.callsign},
+        'note', ${airlineDesignators.note}
+      )
+      ORDER BY ${airlineDesignators.isPrimary} DESC, ${airlineDesignators.id}
+    )
+    FROM ${airlineDesignators}
+    WHERE ${airlineDesignators.airlineId} = ${airlineId}
+      AND ${inUseToday(airlineDesignators.validFrom, airlineDesignators.validTo)}
+  ), '[]'::jsonb)`;
+
+// IATA codes of an airline in use today, primary first.
+export const currentAirlineIataCodes = (airlineId: AnyColumn) =>
+  sql<string[]>`COALESCE((
+    SELECT JSONB_AGG(
+      ${airlineIataCodes.iata}
+      ORDER BY ${airlineIataCodes.isPrimary} DESC, ${airlineIataCodes.id}
+    )
+    FROM ${airlineIataCodes}
+    WHERE ${airlineIataCodes.airlineId} = ${airlineId}
+      AND ${inUseToday(airlineIataCodes.validFrom, airlineIataCodes.validTo)}
+  ), '[]'::jsonb)`;
 
 export async function selectAirlineById(id: number) {
   const result = await db
     .select({
       id: airlines.id,
       name: airlines.name,
-      icao: airlines.icao,
-      iata: airlines.iata,
-      callsign: airlines.callsign,
+      legalName: airlines.legalName,
+      iataCodes: currentAirlineIataCodes(airlines.id),
+      designators: currentAirlineDesignators(airlines.id),
     })
     .from(airlines)
     .where(eq(airlines.id, id))

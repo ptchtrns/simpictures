@@ -6,7 +6,14 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { and, eq, inArray, type InferInsertModel, type SQL } from 'drizzle-orm';
+import {
+  and,
+  eq,
+  inArray,
+  isNull,
+  type InferInsertModel,
+  type SQL,
+} from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { createDb } from '../src/index';
 import {
@@ -16,6 +23,9 @@ import {
   aircraft,
   aircraftFlightsimsRelations,
   aircraftManufacturers,
+  airlineDesignators,
+  airlineIataCodes,
+  airlineTypeEnum,
   airlines,
   airports,
   developers,
@@ -53,7 +63,19 @@ export type CatalogData = {
     flightsims: string[];
     airports: string[];
   }[];
-  airlines: { icao: string; iata: string; callsign: string; name: string }[];
+  // icao and callsign form the primary designator, designators lists the
+  // others. Airlines are referenced by primary ICAO code.
+  airlines: {
+    icao: string;
+    iata: string | null;
+    callsign: string;
+    name: string;
+    legalName?: string;
+    country?: string;
+    type?: (typeof airlineTypeEnum.enumValues)[number];
+    parent?: string;
+    designators?: { icao: string; callsign: string; note?: string }[];
+  }[];
 };
 
 export function loadCatalog(): CatalogData {
@@ -213,13 +235,64 @@ export async function seedCatalog(tx: Tx, data: CatalogData): Promise<Catalog> {
 
   const airlineIds = new Map<string, number>();
   for (const airline of data.airlines) {
-    airlineIds.set(
-      airline.icao,
-      await ensureRow(tx, airlines, eq(airlines.icao, airline.icao), {
-        ...airline,
+    const id = await ensureRow(
+      tx,
+      airlines,
+      inArray(
+        airlines.id,
+        tx
+          .select({ id: airlineDesignators.airlineId })
+          .from(airlineDesignators)
+          .where(eq(airlineDesignators.icao, airline.icao)),
+      ),
+      {
+        name: airline.name,
+        legalName: airline.legalName,
+        country: airline.country,
+        type: airline.type,
         addedBy: 'seed',
-      }),
+      },
     );
+    const designators = [
+      { icao: airline.icao, callsign: airline.callsign, isPrimary: true },
+      ...(airline.designators ?? []),
+    ];
+    for (const designator of designators) {
+      await ensureRow(
+        tx,
+        airlineDesignators,
+        and(
+          eq(airlineDesignators.airlineId, id),
+          eq(airlineDesignators.icao, designator.icao),
+        ),
+        { airlineId: id, ...designator },
+      );
+    }
+    if (airline.iata) {
+      await ensureRow(
+        tx,
+        airlineIataCodes,
+        and(
+          eq(airlineIataCodes.airlineId, id),
+          eq(airlineIataCodes.iata, airline.iata),
+        ),
+        { airlineId: id, iata: airline.iata, isPrimary: true },
+      );
+    }
+    airlineIds.set(airline.icao, id);
+  }
+  // Parents may come later in the file, so they are linked once all exist.
+  for (const airline of data.airlines) {
+    if (!airline.parent) continue;
+    await tx
+      .update(airlines)
+      .set({ parentId: airlineIds.get(airline.parent)! })
+      .where(
+        and(
+          eq(airlines.id, airlineIds.get(airline.icao)!),
+          isNull(airlines.parentId),
+        ),
+      );
   }
 
   console.log(

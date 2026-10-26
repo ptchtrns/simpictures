@@ -123,9 +123,13 @@ type SubmissionFormInputs = {
 
 type Airline = {
   name: string;
-  iata: string;
-  icao: string;
-  callsign: string;
+  legalName: string | null;
+  iataCodes: string[];
+  designators: {
+    icao: string;
+    callsign: string | null;
+    note: string | null;
+  }[];
 };
 
 const SubmissionPictureCard = ({
@@ -493,25 +497,28 @@ const SubmissionPictureCard = ({
     airlineInfo ??
     (data.airlineId
       ? {
-          callsign: data.airlineCallsign,
-          icao: data.airlineIcao,
-          iata: data.airlineIata,
           name: data.airlineName,
+          legalName: data.airlineLegalName,
+          iataCodes: data.airlineIataCodes,
+          designators: data.airlineDesignators,
         }
       : null);
+  const airlineIcaos =
+    displayedAirline?.designators.map(({ icao }) => icao) ?? [];
+
+  const airlineIatas = displayedAirline?.iataCodes ?? [];
 
   const flightNumberIataMismatch =
-    !!displayedAirline?.iata &&
+    airlineIatas.length > 0 &&
     !!flightNumberValue &&
-    !flightNumberValue
-      .toUpperCase()
-      .startsWith(displayedAirline.iata.toUpperCase());
+    !airlineIatas.some((iata) =>
+      flightNumberValue.toUpperCase().startsWith(iata),
+    );
+  // Any current designator counts, British Airways flies as BAW and SHT
   const callsignIcaoMismatch =
-    !!displayedAirline?.icao &&
+    airlineIcaos.length > 0 &&
     !!callsignValue &&
-    !callsignValue
-      .toUpperCase()
-      .startsWith(displayedAirline.icao.toUpperCase());
+    !airlineIcaos.some((icao) => callsignValue.toUpperCase().startsWith(icao));
 
   const {
     loadAirportOptions,
@@ -1053,15 +1060,23 @@ const SubmissionPictureCard = ({
                 {displayedAirline && selectedAirlineId?.value && (
                   <WarningBlock className="my-2">
                     <h3>Airline information:</h3>
+                    {displayedAirline.legalName && (
+                      <p>
+                        <b>Legal name:</b> {displayedAirline.legalName}
+                      </p>
+                    )}
                     <p>
-                      <b>Callsign:</b> {displayedAirline.callsign}
+                      <b>IATA:</b>{' '}
+                      {displayedAirline.iataCodes.join(', ') || 'None'}
                     </p>
-                    <p>
-                      <b>ICAO:</b> {displayedAirline.icao}
-                    </p>
-                    <p>
-                      <b>IATA:</b> {displayedAirline.iata}
-                    </p>
+                    {displayedAirline.designators.map((designator) => (
+                      <p key={designator.icao}>
+                        <b>ICAO:</b> {designator.icao}
+                        {designator.callsign &&
+                          `, callsign ${designator.callsign}`}
+                        {designator.note && ` (${designator.note})`}
+                      </p>
+                    ))}
                   </WarningBlock>
                 )}
                 <div className="flex flex-col lg:flex-row gap-4">
@@ -1192,16 +1207,18 @@ const SubmissionPictureCard = ({
                     {flightNumberIataMismatch && (
                       <p>
                         Flight number doesn&apos;t start with{' '}
-                        {displayedAirline?.name}&apos;s IATA code (
-                        {displayedAirline?.iata}). Not necessarily wrong, worth
+                        {displayedAirline?.name}&apos;s IATA{' '}
+                        {airlineIatas.length > 1 ? 'codes' : 'code'} (
+                        {airlineIatas.join(', ')}). Not necessarily wrong, worth
                         a check.
                       </p>
                     )}
                     {callsignIcaoMismatch && (
                       <p>
                         Callsign doesn&apos;t start with{' '}
-                        {displayedAirline?.name}&apos;s ICAO code (
-                        {displayedAirline?.icao}). Not necessarily wrong, worth
+                        {displayedAirline?.name}&apos;s ICAO{' '}
+                        {airlineIcaos.length > 1 ? 'codes' : 'code'} (
+                        {airlineIcaos.join(', ')}). Not necessarily wrong, worth
                         a check.
                       </p>
                     )}
