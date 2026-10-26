@@ -14,6 +14,8 @@ import {
   doublePrecision,
   pgEnum,
   index,
+  uniqueIndex,
+  date,
 } from 'drizzle-orm/pg-core';
 
 export const screenerActionEnum = pgEnum('screener_action', [
@@ -246,24 +248,237 @@ export const addonsFlightsimsRelations = pgTable.withRLS(
   ],
 );
 
-export const airlines = pgTable.withRLS('airlines', {
-  // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-  id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
-    name: 'airlines_id_seq',
-    startWith: 1,
-    increment: 1,
-    minValue: 1,
-    cache: 1,
-  }),
-  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
-    .defaultNow()
-    .notNull(),
-  icao: varchar({ length: 255 }).notNull(),
-  iata: varchar({ length: 255 }).notNull(),
-  callsign: varchar().notNull(),
-  name: varchar({ length: 255 }).notNull(),
-  addedBy: text('added_by'),
-});
+export const airlineTypeEnum = pgEnum('airline_type', [
+  'scheduled',
+  'charter',
+  'cargo',
+  'regional',
+  'business',
+  'military',
+  'government',
+  'virtual',
+  'fictional',
+]);
+
+export const airlineNameKindEnum = pgEnum('airline_name_kind', [
+  'brand',
+  'legal',
+]);
+
+// Successions point from the predecessor to the successor. succeeded_by is
+// for successions of unknown kind.
+export const airlineRelationKindEnum = pgEnum('airline_relation_kind', [
+  'succeeded_by',
+  'merged_into',
+  'renamed_to',
+  'brand_to',
+  'assets_to',
+  'operates_for',
+]);
+
+// Airlines, operators and brands shown on pictures. Codes live in
+// airline_designators and airline_iata_codes; brands flown by others (United
+// Express, Delta Connection) may have none.
+//
+// Date ranges in the airline_* tables are half-open: valid_from is the first
+// day in use and valid_to the first day no longer in use, NULL is unbounded.
+export const airlines = pgTable.withRLS(
+  'airlines',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'airlines_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // Brand name, e.g. "British Airways"
+    name: varchar({ length: 255 }).notNull(),
+    // Registered company name, e.g. "British Airways plc"
+    legalName: text('legal_name'),
+    type: airlineTypeEnum(),
+    // ISO 3166-1 alpha-2
+    country: varchar({ length: 2 }),
+    foundedYear: smallint('founded_year'),
+    ceasedYear: smallint('ceased_year'),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    parentId: bigint('parent_id', { mode: 'number' }),
+    addedBy: text('added_by'),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.parentId],
+      foreignColumns: [table.id],
+      name: 'airlines_parent_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    index('airlines_parent_id_idx').on(table.parentId),
+  ],
+);
+
+// ICAO designator and its radio callsign. An airline can hold several at once
+// (British Airways: BAW SPEEDBIRD, SHT SHUTTLE) and codes get reassigned over
+// time. The airline_designators_icao_excl exclusion constraint, written by
+// hand in the migration, keeps one holder per code per period.
+export const airlineDesignators = pgTable.withRLS(
+  'airline_designators',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'airline_designators_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    airlineId: bigint('airline_id', { mode: 'number' }).notNull(),
+    icao: varchar({ length: 3 }).notNull(),
+    callsign: text(),
+    isPrimary: boolean('is_primary').default(false).notNull(),
+    // What the designator is used for, e.g. "UK domestic shuttle"
+    note: text(),
+    validFrom: date('valid_from', { mode: 'string' }),
+    validTo: date('valid_to', { mode: 'string' }),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.airlineId],
+      foreignColumns: [airlines.id],
+      name: 'airline_designators_airline_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    index('airline_designators_airline_id_idx').on(table.airlineId),
+    uniqueIndex('uq_airline_designator_primary')
+      .on(table.airlineId)
+      .where(sql`${table.isPrimary}`),
+  ],
+);
+
+// IATA codes are not unique, subsidiaries fly under the parent's code and
+// IATA issues controlled duplicates to airlines in separate markets.
+export const airlineIataCodes = pgTable.withRLS(
+  'airline_iata_codes',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'airline_iata_codes_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    airlineId: bigint('airline_id', { mode: 'number' }).notNull(),
+    iata: varchar({ length: 2 }).notNull(),
+    isPrimary: boolean('is_primary').default(false).notNull(),
+    validFrom: date('valid_from', { mode: 'string' }),
+    validTo: date('valid_to', { mode: 'string' }),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.airlineId],
+      foreignColumns: [airlines.id],
+      name: 'airline_iata_codes_airline_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    index('airline_iata_codes_airline_id_idx').on(table.airlineId),
+    index('airline_iata_codes_iata_idx').on(table.iata),
+    uniqueIndex('uq_airline_iata_code_primary')
+      .on(table.airlineId)
+      .where(sql`${table.isPrimary}`),
+  ],
+);
+
+// Former and alternative brand or legal names, for search and history. A name
+// can come back (Saudia), so the start date is part of the key.
+export const airlineNames = pgTable.withRLS(
+  'airline_names',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'airline_names_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    airlineId: bigint('airline_id', { mode: 'number' }).notNull(),
+    kind: airlineNameKindEnum().notNull(),
+    name: text().notNull(),
+    validFrom: date('valid_from', { mode: 'string' }),
+    validTo: date('valid_to', { mode: 'string' }),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.airlineId],
+      foreignColumns: [airlines.id],
+      name: 'airline_names_airline_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    unique('uq_airline_name')
+      .on(table.airlineId, table.kind, table.name, table.validFrom)
+      .nullsNotDistinct(),
+  ],
+);
+
+// Dated links between airlines: successions (Varig: brand_to VRG, renamed_to
+// Nordeste) and operators flying for brands (SkyWest operates_for United
+// Express). Ownership stays in airlines.parent_id.
+export const airlineRelations = pgTable.withRLS(
+  'airline_relations',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'airline_relations_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    airlineId: bigint('airline_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    relatedAirlineId: bigint('related_airline_id', {
+      mode: 'number',
+    }).notNull(),
+    kind: airlineRelationKindEnum().notNull(),
+    // Successions only use valid_from, the day the change took effect
+    validFrom: date('valid_from', { mode: 'string' }),
+    validTo: date('valid_to', { mode: 'string' }),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.airlineId],
+      foreignColumns: [airlines.id],
+      name: 'airline_relations_airline_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.relatedAirlineId],
+      foreignColumns: [airlines.id],
+      name: 'airline_relations_related_airline_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    unique('uq_airline_relation')
+      .on(table.airlineId, table.relatedAirlineId, table.kind, table.validFrom)
+      .nullsNotDistinct(),
+    index('airline_relations_related_airline_id_idx').on(
+      table.relatedAirlineId,
+    ),
+  ],
+);
 
 export const addons = pgTable.withRLS(
   'addons',

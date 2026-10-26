@@ -6,7 +6,19 @@ import handleValidationError from '@/lib/utils/handleValidationError';
 import { createAirlineSchema } from '@/schemas/catalog.schema';
 import { createAirline } from '@/services/moderation/catalog.service';
 
-const allowedFields = ['name', 'iata', 'icao', 'callsign'] as const;
+const allowedFields = [
+  'name',
+  'legalName',
+  'type',
+  'country',
+  'foundedYear',
+  'ceasedYear',
+  'parentId',
+  'designators',
+  'iataCodes',
+  'names',
+  'relations',
+] as const;
 
 export async function POST(request: NextRequest) {
   try {
@@ -36,14 +48,21 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       switch (error.reason) {
-        case 'AirlineExists':
+        case 'DesignatorTaken':
           return NextResponse.json(
             {
               fieldErrors: {
-                icao: 'An airline with this ICAO code already exists',
+                designators: `ICAO code ${error.icao} is held by ${error.airlineName} for overlapping dates`,
               },
             } satisfies ApiResponse,
             { status: 409 },
+          );
+        case 'RelatedAirlineNotFound':
+          return NextResponse.json(
+            {
+              message: 'A related airline was not found',
+            } satisfies ApiResponse,
+            { status: 404 },
           );
         default:
           return NextResponse.json(

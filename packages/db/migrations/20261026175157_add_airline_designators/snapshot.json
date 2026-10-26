@@ -1,0 +1,907 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "f783ec33-4da0-458d-8539-23aef1a3632a",
+  "prevIds": ["7182c58b-ec38-4a70-9f9a-0e3a80066306"],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "airline_name_kind"],
+      "writes": [
+        "s|enum|public.airline_name_kind",
+        "n|enum|public.airline_name_kind",
+        "e|enum|public.airline_name_kind",
+        "n|type|public.airline_name_kind"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "airline_type"],
+      "writes": [
+        "s|enum|public.airline_type",
+        "n|enum|public.airline_type",
+        "e|enum|public.airline_type",
+        "n|type|public.airline_type"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "airline_designators"],
+      "writes": [
+        "s|tbl|public.airline_designators",
+        "n|tbl|public.airline_designators",
+        "e|tbl|public.airline_designators",
+        "n|rel|public.airline_designators",
+        "n|type|public.airline_designators",
+        "n|rel|public.airline_designators_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "airline_names"],
+      "writes": [
+        "s|tbl|public.airline_names",
+        "n|tbl|public.airline_names",
+        "e|tbl|public.airline_names",
+        "n|rel|public.airline_names",
+        "n|type|public.airline_names",
+        "n|rel|public.airline_names_pkey",
+        "n|rel|public.uq_airline_name"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.airline_name_kind"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "airlines", "legal_name"],
+      "writes": [
+        "s|col|public.airlines.legal_name",
+        "n|col|public.airlines.legal_name",
+        "e|col|public.airlines.legal_name"
+      ],
+      "reads": ["n|tbl|public.airlines", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "airlines", "type"],
+      "writes": [
+        "s|col|public.airlines.type",
+        "n|col|public.airlines.type",
+        "e|col|public.airlines.type"
+      ],
+      "reads": [
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "n|enum|public.airline_type"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "airlines", "country"],
+      "writes": [
+        "s|col|public.airlines.country",
+        "n|col|public.airlines.country",
+        "e|col|public.airlines.country"
+      ],
+      "reads": ["n|tbl|public.airlines", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "airlines", "founded_year"],
+      "writes": [
+        "s|col|public.airlines.founded_year",
+        "n|col|public.airlines.founded_year",
+        "e|col|public.airlines.founded_year"
+      ],
+      "reads": ["n|tbl|public.airlines", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "airlines", "ceased_year"],
+      "writes": [
+        "s|col|public.airlines.ceased_year",
+        "n|col|public.airlines.ceased_year",
+        "e|col|public.airlines.ceased_year"
+      ],
+      "reads": ["n|tbl|public.airlines", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "airlines", "parent_id"],
+      "writes": [
+        "s|col|public.airlines.parent_id",
+        "n|col|public.airlines.parent_id",
+        "e|col|public.airlines.parent_id"
+      ],
+      "reads": ["n|tbl|public.airlines", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "airlines", "successor_id"],
+      "writes": [
+        "s|col|public.airlines.successor_id",
+        "n|col|public.airlines.successor_id",
+        "e|col|public.airlines.successor_id"
+      ],
+      "reads": ["n|tbl|public.airlines", "n|sch|public"]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "airlines", "iata"],
+      "writes": [
+        "s|colprop|public.airlines.iata.notNull",
+        "s|colprop|public.airlines.iata.type",
+        "s|colprop|public.airlines.iata.default"
+      ],
+      "reads": [
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "n|col|public.airlines.iata"
+      ],
+      "sqlHash": "8367aca7eadb6d94"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "airline_designators",
+        "airline_designators_airline_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.airline_designators_airline_id_idx",
+        "n|idx|public.airline_designators_airline_id_idx",
+        "e|idx|public.airline_designators_airline_id_idx",
+        "n|rel|public.airline_designators_airline_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.airline_designators",
+        "n|sch|public",
+        "n|col|public.airline_designators.airline_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "airline_designators",
+        "uq_airline_designator_primary"
+      ],
+      "writes": [
+        "s|idx|public.uq_airline_designator_primary",
+        "n|idx|public.uq_airline_designator_primary",
+        "e|idx|public.uq_airline_designator_primary",
+        "n|rel|public.uq_airline_designator_primary"
+      ],
+      "reads": [
+        "n|tbl|public.airline_designators",
+        "n|sch|public",
+        "n|col|public.airline_designators.airline_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "airline_designators",
+        "uq_airline_designator_current_icao"
+      ],
+      "writes": [
+        "s|idx|public.uq_airline_designator_current_icao",
+        "n|idx|public.uq_airline_designator_current_icao",
+        "e|idx|public.uq_airline_designator_current_icao",
+        "n|rel|public.uq_airline_designator_current_icao"
+      ],
+      "reads": [
+        "n|tbl|public.airline_designators",
+        "n|sch|public",
+        "n|col|public.airline_designators.icao"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "airlines",
+        "airlines_parent_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.airlines_parent_id_idx",
+        "n|idx|public.airlines_parent_id_idx",
+        "e|idx|public.airlines_parent_id_idx",
+        "n|rel|public.airlines_parent_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "n|col|public.airlines.parent_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "airline_designators"],
+      "writes": [
+        "s|fk|public.airline_designators.airline_designators_airline_id_fkey",
+        "n|fk|public.airline_designators.airline_designators_airline_id_fkey",
+        "e|fk|public.airline_designators.airline_designators_airline_id_fkey",
+        "n|con|public.airline_designators.airline_designators_airline_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.airline_designators",
+        "n|sch|public",
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "n|col|public.airline_designators.airline_id",
+        "n|col|public.airlines.id",
+        "e|uniqueness|public.airlines.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "airline_names"],
+      "writes": [
+        "s|fk|public.airline_names.airline_names_airline_id_fkey",
+        "n|fk|public.airline_names.airline_names_airline_id_fkey",
+        "e|fk|public.airline_names.airline_names_airline_id_fkey",
+        "n|con|public.airline_names.airline_names_airline_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.airline_names",
+        "n|sch|public",
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "n|col|public.airline_names.airline_id",
+        "n|col|public.airlines.id",
+        "e|uniqueness|public.airlines.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "airlines"],
+      "writes": [
+        "s|fk|public.airlines.airlines_parent_id_fkey",
+        "n|fk|public.airlines.airlines_parent_id_fkey",
+        "e|fk|public.airlines.airlines_parent_id_fkey",
+        "n|con|public.airlines.airlines_parent_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "n|col|public.airlines.parent_id",
+        "n|col|public.airlines.id",
+        "e|uniqueness|public.airlines.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "airlines"],
+      "writes": [
+        "s|fk|public.airlines.airlines_successor_id_fkey",
+        "n|fk|public.airlines.airlines_successor_id_fkey",
+        "e|fk|public.airlines.airlines_successor_id_fkey",
+        "n|con|public.airlines.airlines_successor_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "n|col|public.airlines.successor_id",
+        "n|col|public.airlines.id",
+        "e|uniqueness|public.airlines.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "airline_designators",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "airline_names",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "airline_name_kind",
+        "values": ["brand", "legal"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "airline_type",
+        "values": [
+          "scheduled",
+          "charter",
+          "cargo",
+          "regional",
+          "business",
+          "military",
+          "government",
+          "virtual",
+          "fictional"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "airline_designators_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "airline_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "icao",
+        "type": "varchar(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "callsign",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "is_primary",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "valid_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "valid_to",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_names",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "airline_names_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_names",
+        "name": "airline_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_names",
+        "name": "kind",
+        "type": "airline_name_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_names",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_names",
+        "name": "valid_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_names",
+        "name": "valid_to",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airlines",
+        "name": "legal_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airlines",
+        "name": "type",
+        "type": "airline_type",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airlines",
+        "name": "country",
+        "type": "varchar(2)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airlines",
+        "name": "founded_year",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airlines",
+        "name": "ceased_year",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airlines",
+        "name": "parent_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airlines",
+        "name": "successor_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "airline_designators_airline_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "airline_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "uq_airline_designator_primary",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "airline_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"is_primary\"",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "uq_airline_designator_current_icao",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "icao",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"valid_to\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airlines",
+        "name": "airlines_parent_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "parent_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "airline_designators_airline_id_fkey",
+        "nameExplicit": true,
+        "columns": ["airline_id"],
+        "schemaTo": "public",
+        "tableTo": "airlines",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_names",
+        "name": "airline_names_airline_id_fkey",
+        "nameExplicit": true,
+        "columns": ["airline_id"],
+        "schemaTo": "public",
+        "tableTo": "airlines",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airlines",
+        "name": "airlines_parent_id_fkey",
+        "nameExplicit": true,
+        "columns": ["parent_id"],
+        "schemaTo": "public",
+        "tableTo": "airlines",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airlines",
+        "name": "airlines_successor_id_fkey",
+        "nameExplicit": true,
+        "columns": ["successor_id"],
+        "schemaTo": "public",
+        "tableTo": "airlines",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_designators",
+        "name": "airline_designators_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_names",
+        "name": "airline_names_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airline_names",
+        "name": "uq_airline_name",
+        "nameExplicit": true,
+        "columns": ["airline_id", "kind", "name"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"airlines\",\"iata\"]",
+      "set": {
+        "type": "varchar(2)",
+        "notNull": false
+      }
+    }
+  ]
+}

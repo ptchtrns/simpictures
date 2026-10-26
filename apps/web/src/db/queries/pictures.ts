@@ -20,9 +20,15 @@ import type { HistogramBins, UserRoleObject } from '@simpictures/shared';
 
 import { db } from '../index';
 import {
+  currentAirlineDesignators,
+  currentAirlineIataCodes,
+  inUseToday,
+} from './data';
+import {
   addonsPicturesRelations,
   addons,
   aircraft as aircraftTable,
+  airlineDesignators,
   airlines,
   airports,
   comments,
@@ -384,9 +390,22 @@ function selectPictureRows({
         locationAirportName: locationAirport.name,
         airlineId: airlines.id,
         airlineName: sql<string>`COALESCE(${airlines.name}, ${pictures.airlineString})`,
-        airlineCallsign: airlines.callsign,
-        airlineIcao: airlines.icao,
-        airlineIata: airlines.iata,
+        // Callsign of the designator the flight callsign starts with (SHT1A
+        // shows SHUTTLE, not SPEEDBIRD), falling back to the primary one
+        airlineCallsign: sql<string | null>`(
+          SELECT ${airlineDesignators.callsign}
+          FROM ${airlineDesignators}
+          WHERE ${airlineDesignators.airlineId} = ${airlines.id}
+          ORDER BY
+            UPPER(COALESCE(${pictures.callsign}, '')) LIKE ${airlineDesignators.icao} || '%' DESC,
+            ${inUseToday(airlineDesignators.validFrom, airlineDesignators.validTo)} DESC,
+            ${airlineDesignators.isPrimary} DESC,
+            ${airlineDesignators.id}
+          LIMIT 1
+        )`,
+        airlineDesignators: currentAirlineDesignators(airlines.id),
+        airlineLegalName: airlines.legalName,
+        airlineIataCodes: currentAirlineIataCodes(airlines.id),
         aircraftId: aircraftTable.id,
         aircraftName: sql<string>`COALESCE(${aircraftTable.name}, ${pictures.aircraftString})`,
         aircraftCode: aircraftTable.code,

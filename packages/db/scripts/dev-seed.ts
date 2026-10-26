@@ -157,6 +157,13 @@ function validate(
     ],
     ['catalog.json: addon', catalog.addons.map(({ name }) => name)],
     [
+      'catalog.json: airline designator',
+      catalog.airlines.flatMap(({ icao, designators = [] }) => [
+        icao,
+        ...designators.map((designator) => designator.icao),
+      ]),
+    ],
+    [
       'pictures.json: previewUuid',
       pictureData.map(({ previewUuid }) => previewUuid),
     ],
@@ -198,6 +205,12 @@ function validate(
     check(
       manufacturers.has(entry.manufacturer),
       `catalog.json: ${entry.name} has unknown manufacturer "${entry.manufacturer}"`,
+    );
+  }
+  for (const entry of catalog.airlines) {
+    check(
+      !entry.parent || airlines.has(entry.parent),
+      `catalog.json: ${entry.name} has unknown parent airline "${entry.parent}"`,
     );
   }
 

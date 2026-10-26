@@ -26,6 +26,8 @@ import { cn } from '@/lib/utils/cn';
 interface OptionType {
   value: string;
   label: string;
+  // Secondary lines under the label in the list, e.g. airline codes
+  details?: string[];
 }
 
 // Synthetic list entry offering to create the typed text as a new option.
@@ -267,8 +269,15 @@ const SearchableSelect = ({
           {!isLoading && <ComboboxEmpty>No options</ComboboxEmpty>}
           <ComboboxList>
             {(item: ListItem) => (
-              <ComboboxItem key={item.value} value={item}>
+              <ComboboxItem key={item.value} value={item} className="group">
                 {item.label}
+                {!!item.details?.length && (
+                  <span className="flex flex-wrap gap-x-3 text-sp-gray-500 dark:text-sp-gray-400 dark:group-data-highlighted:text-sp-gray-200">
+                    {item.details.map((detail) => (
+                      <span key={detail}>{detail}</span>
+                    ))}
+                  </span>
+                )}
               </ComboboxItem>
             )}
           </ComboboxList>

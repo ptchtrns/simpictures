@@ -1,0 +1,58 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "69fcdfde-1d3e-40d5-86db-b2a9558385cb",
+  "prevIds": ["c8b84053-bf27-40f4-87dd-a4e11a26da72"],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "airlines"],
+      "writes": [
+        "s|fk|public.airlines.airlines_successor_id_fkey",
+        "n|fk|public.airlines.airlines_successor_id_fkey",
+        "e|fk|public.airlines.airlines_successor_id_fkey",
+        "n|con|public.airlines.airlines_successor_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "e|col|public.airlines.successor_id"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "airlines", "iata"],
+      "writes": [
+        "s|col|public.airlines.iata",
+        "n|col|public.airlines.iata",
+        "e|col|public.airlines.iata"
+      ],
+      "reads": ["n|tbl|public.airlines", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "airlines", "successor_id"],
+      "writes": [
+        "s|col|public.airlines.successor_id",
+        "n|col|public.airlines.successor_id",
+        "e|col|public.airlines.successor_id"
+      ],
+      "reads": ["n|tbl|public.airlines", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"airlines\",\"iata\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"airlines\",\"successor_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"airlines\",\"airlines_successor_id_fkey\"]"
+    }
+  ]
+}

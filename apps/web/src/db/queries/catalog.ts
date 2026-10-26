@@ -7,10 +7,12 @@ import {
   eq,
   ilike,
   inArray,
+  or,
   sql,
   type AnyColumn,
 } from 'drizzle-orm';
 
+import type { CreateAirlineInput } from '@/schemas/catalog.schema';
 import { db } from '../index';
 import {
   addons,
@@ -18,6 +20,10 @@ import {
   addonsFlightsimsRelations,
   aircraft as aircraftTable,
   aircraftFlightsimsRelations,
+  airlineDesignators,
+  airlineIataCodes,
+  airlineNames,
+  airlineRelations,
   airlines,
   airports,
   developers,
@@ -83,13 +89,40 @@ export async function countAirportsByIds(ids: number[]) {
   return row?.count ?? 0;
 }
 
-export async function airlineIcaoExists(icao: string) {
+export async function countAirlinesByIds(ids: number[]) {
+  if (ids.length === 0) return 0;
   const [row] = await db
-    .select({ id: airlines.id })
+    .select({ count: count() })
     .from(airlines)
-    .where(eq(airlines.icao, icao))
-    .limit(1);
-  return !!row;
+    .where(inArray(airlines.id, ids));
+  return row?.count ?? 0;
+}
+
+// Designators already held by another airline for an overlapping period. The
+// airline_designators_icao_excl constraint enforces the same.
+export async function selectConflictingDesignators(
+  designators: {
+    icao: string;
+    validFrom: string | null;
+    validTo: string | null;
+  }[],
+) {
+  if (designators.length === 0) return [];
+  return await db
+    .select({ icao: airlineDesignators.icao, airlineName: airlines.name })
+    .from(airlineDesignators)
+    .innerJoin(airlines, eq(airlineDesignators.airlineId, airlines.id))
+    .where(
+      or(
+        ...designators.map((designator) =>
+          and(
+            eq(airlineDesignators.icao, designator.icao),
+            sql`daterange(${airlineDesignators.validFrom}, ${airlineDesignators.validTo}, '[)')
+              && daterange(${designator.validFrom}::date, ${designator.validTo}::date, '[)')`,
+          ),
+        ),
+      ),
+    );
 }
 
 export async function addonNameExists(name: string, developerId: number) {
@@ -117,18 +150,44 @@ export async function aircraftNameExists(name: string, developerId: number) {
   return !!row;
 }
 
-export async function insertAirline(values: {
-  name: string;
-  iata: string;
-  icao: string;
-  callsign: string;
-  addedBy: string;
-}) {
-  const [row] = await db
-    .insert(airlines)
-    .values(values)
-    .returning({ id: airlines.id, name: airlines.name });
-  return row;
+export async function insertAirline(
+  values: Omit<
+    CreateAirlineInput,
+    'designators' | 'iataCodes' | 'names' | 'relations'
+  > & { addedBy: string },
+  rows: Pick<
+    CreateAirlineInput,
+    'designators' | 'iataCodes' | 'names' | 'relations'
+  >,
+) {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(airlines)
+      .values(values)
+      .returning({ id: airlines.id, name: airlines.name });
+    const airlineId = row.id;
+    if (rows.designators.length > 0) {
+      await tx
+        .insert(airlineDesignators)
+        .values(rows.designators.map((d) => ({ ...d, airlineId })));
+    }
+    if (rows.iataCodes.length > 0) {
+      await tx
+        .insert(airlineIataCodes)
+        .values(rows.iataCodes.map((c) => ({ ...c, airlineId })));
+    }
+    if (rows.names.length > 0) {
+      await tx
+        .insert(airlineNames)
+        .values(rows.names.map((n) => ({ ...n, airlineId })));
+    }
+    if (rows.relations.length > 0) {
+      await tx
+        .insert(airlineRelations)
+        .values(rows.relations.map((r) => ({ ...r, airlineId })));
+    }
+    return row;
+  });
 }
 
 export async function insertDeveloper(values: {

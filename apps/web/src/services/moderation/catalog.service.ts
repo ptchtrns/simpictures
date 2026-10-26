@@ -6,7 +6,7 @@ import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   addonNameExists,
   aircraftNameExists,
-  airlineIcaoExists,
+  countAirlinesByIds,
   countAirportsByIds,
   countFlightsimsByIds,
   developerExists,
@@ -16,6 +16,7 @@ import {
   insertAirline,
   insertDeveloper,
   searchDevelopers as querySearchDevelopers,
+  selectConflictingDesignators,
   selectFlightsimOptions,
 } from '@/db/queries/catalog';
 import type {
@@ -63,13 +64,31 @@ export async function createAirline(
   input: CreateAirlineInput,
   manager: SessionUserRow,
 ) {
-  if (await airlineIcaoExists(input.icao))
-    return err({ reason: 'AirlineExists' as const });
+  const { designators, iataCodes, names, relations, ...airlineValues } = input;
 
-  const airline = await insertAirline({
-    ...input,
-    addedBy: String(manager.id),
-  });
+  const relatedIds = [
+    ...new Set(
+      [input.parentId, ...relations.map((r) => r.relatedAirlineId)].filter(
+        (id) => id !== null,
+      ),
+    ),
+  ];
+  const [relatedCount, takenDesignators] = await Promise.all([
+    countAirlinesByIds(relatedIds),
+    selectConflictingDesignators(designators),
+  ]);
+  if (relatedCount !== relatedIds.length)
+    return err({ reason: 'RelatedAirlineNotFound' as const });
+  if (takenDesignators.length > 0)
+    return err({
+      reason: 'DesignatorTaken' as const,
+      ...takenDesignators[0],
+    });
+
+  const airline = await insertAirline(
+    { ...airlineValues, addedBy: String(manager.id) },
+    { designators, iataCodes, names, relations },
+  );
 
   await auditLogger({
     action: 'airline.create',

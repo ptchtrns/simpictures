@@ -211,6 +211,57 @@ export const relations = defineRelations(schema, (r) => ({
 
   airlines: {
     pictures: r.many.pictures(),
+    airlineDesignators: r.many.airlineDesignators(),
+    airlineNames: r.many.airlineNames(),
+    airline_parentId: r.one.airlines({
+      from: r.airlines.parentId,
+      to: r.airlines.id,
+    }),
+    airlines_parentId: r.many.airlines({
+      from: r.airlines.id,
+      to: r.airlines.parentId,
+    }),
+    airlineIataCodes: r.many.airlineIataCodes(),
+    airlineRelations_airlineId: r.many.airlineRelations({
+      from: r.airlines.id,
+      to: r.airlineRelations.airlineId,
+    }),
+    airlineRelations_relatedAirlineId: r.many.airlineRelations({
+      from: r.airlines.id,
+      to: r.airlineRelations.relatedAirlineId,
+    }),
+  },
+
+  airlineIataCodes: {
+    airline: r.one.airlines({
+      from: r.airlineIataCodes.airlineId,
+      to: r.airlines.id,
+    }),
+  },
+
+  airlineRelations: {
+    airline_airlineId: r.one.airlines({
+      from: r.airlineRelations.airlineId,
+      to: r.airlines.id,
+    }),
+    airline_relatedAirlineId: r.one.airlines({
+      from: r.airlineRelations.relatedAirlineId,
+      to: r.airlines.id,
+    }),
+  },
+
+  airlineDesignators: {
+    airline: r.one.airlines({
+      from: r.airlineDesignators.airlineId,
+      to: r.airlines.id,
+    }),
+  },
+
+  airlineNames: {
+    airline: r.one.airlines({
+      from: r.airlineNames.airlineId,
+      to: r.airlines.id,
+    }),
   },
 
   comments: {
