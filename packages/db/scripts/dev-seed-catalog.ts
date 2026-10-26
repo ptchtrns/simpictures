@@ -34,7 +34,8 @@ const CATALOG_JSON = path.join(
 );
 
 // Addons with airports are scenery. Flightsims are referenced by short name,
-// developers and manufacturers by name, airports by ident.
+// developers and manufacturers by name, airports by ident. Manufacturers use
+// FAA common names so rows imported by 06-aircraft-types-upsert.ts are reused.
 export type CatalogData = {
   developers: string[];
   manufacturers: string[];

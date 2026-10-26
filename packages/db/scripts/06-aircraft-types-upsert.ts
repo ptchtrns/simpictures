@@ -10,8 +10,8 @@ import { fileURLToPath } from 'url';
 import { and, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import { createDb } from '../src/index';
 import {
-  aircraftTypeManufacturerNames,
-  aircraftTypeManufacturers,
+  aircraftManufacturerNames,
+  aircraftManufacturers,
   aircraftTypeModels,
   aircraftTypes,
 } from '../src/schema';
@@ -82,15 +82,15 @@ async function upsertManufacturers(tx: Tx, manufacturers: Manufacturer[]) {
   for (const batch of batches(manufacturers)) {
     // No-op update so existing rows are returned too.
     const rows = await tx
-      .insert(aircraftTypeManufacturers)
+      .insert(aircraftManufacturers)
       .values(batch.map((m) => ({ name: m.name })))
       .onConflictDoUpdate({
-        target: aircraftTypeManufacturers.name,
+        target: aircraftManufacturers.name,
         set: { name: sql`excluded.name` },
       })
       .returning({
-        id: aircraftTypeManufacturers.id,
-        name: aircraftTypeManufacturers.name,
+        id: aircraftManufacturers.id,
+        name: aircraftManufacturers.name,
       });
     rows.forEach((r) => ids.set(r.name, r.id));
   }
@@ -105,39 +105,38 @@ async function syncManufacturerNames(
 ) {
   const rows = manufacturers.flatMap((m) =>
     m.fullNames.map((f) => ({
-      aircraftTypeManufacturerId: manufacturerIds.get(m.name)!,
+      aircraftManufacturerId: manufacturerIds.get(m.name)!,
       name: f.name,
       country: f.country,
     })),
   );
-  const key = (r: { aircraftTypeManufacturerId: number; name: string }) =>
-    `${r.aircraftTypeManufacturerId}\n${r.name}`;
+  const key = (r: { aircraftManufacturerId: number; name: string }) =>
+    `${r.aircraftManufacturerId}\n${r.name}`;
   const keep = new Set(rows.map(key));
 
   const existing = await tx
     .select({
-      id: aircraftTypeManufacturerNames.id,
-      aircraftTypeManufacturerId:
-        aircraftTypeManufacturerNames.aircraftTypeManufacturerId,
-      name: aircraftTypeManufacturerNames.name,
+      id: aircraftManufacturerNames.id,
+      aircraftManufacturerId: aircraftManufacturerNames.aircraftManufacturerId,
+      name: aircraftManufacturerNames.name,
     })
-    .from(aircraftTypeManufacturerNames);
+    .from(aircraftManufacturerNames);
   const staleIds = existing.filter((r) => !keep.has(key(r))).map((r) => r.id);
 
   for (const batch of batches(staleIds)) {
     await tx
-      .delete(aircraftTypeManufacturerNames)
-      .where(inArray(aircraftTypeManufacturerNames.id, batch));
+      .delete(aircraftManufacturerNames)
+      .where(inArray(aircraftManufacturerNames.id, batch));
   }
 
   for (const batch of batches(rows)) {
     await tx
-      .insert(aircraftTypeManufacturerNames)
+      .insert(aircraftManufacturerNames)
       .values(batch)
       .onConflictDoUpdate({
         target: [
-          aircraftTypeManufacturerNames.aircraftTypeManufacturerId,
-          aircraftTypeManufacturerNames.name,
+          aircraftManufacturerNames.aircraftManufacturerId,
+          aircraftManufacturerNames.name,
         ],
         set: { country: sql`excluded.country` },
       });
@@ -210,22 +209,22 @@ async function syncModels(
   const rows = types.flatMap((t) =>
     t.models.map((m) => ({
       aircraftTypeId: typeIds.get(t.designator)!,
-      aircraftTypeManufacturerId: manufacturerIds.get(m.manufacturer!)!,
+      aircraftManufacturerId: manufacturerIds.get(m.manufacturer!)!,
       model: m.model,
     })),
   );
   const key = (r: {
     aircraftTypeId: number;
-    aircraftTypeManufacturerId: number;
+    aircraftManufacturerId: number;
     model: string;
-  }) => `${r.aircraftTypeId}\n${r.aircraftTypeManufacturerId}\n${r.model}`;
+  }) => `${r.aircraftTypeId}\n${r.aircraftManufacturerId}\n${r.model}`;
   const keep = new Set(rows.map(key));
 
   const existing = await tx
     .select({
       id: aircraftTypeModels.id,
       aircraftTypeId: aircraftTypeModels.aircraftTypeId,
-      aircraftTypeManufacturerId: aircraftTypeModels.aircraftTypeManufacturerId,
+      aircraftManufacturerId: aircraftTypeModels.aircraftManufacturerId,
       model: aircraftTypeModels.model,
     })
     .from(aircraftTypeModels)
