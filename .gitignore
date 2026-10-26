@@ -78,6 +78,8 @@ Desktop.ini
 # Scripts data
 packages/db/scripts/data/airports-original.csv
 packages/db/scripts/data/airports-patched.csv
+packages/db/scripts/data/aircraft-types.json
+packages/db/scripts/data/aircraft-manufacturers.json
 packages/db/scripts/data/seed-images/
 
 # Terraform

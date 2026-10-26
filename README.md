@@ -21,6 +21,7 @@ pnpm local:up              # Postgres, MiniStack, Mailpit
 pnpm ministack:bootstrap   # buckets, queues, SSM parameters and Lambdas in MiniStack
 pnpm db:migrate
 pnpm db:airports           # OurAirports data with patches and carriers
+pnpm db:aircraft-types     # aircraft types fetched and parsed from JO 7360.1
 pnpm db:seed               # seed users, catalog and pictures
 pnpm dev
 ```

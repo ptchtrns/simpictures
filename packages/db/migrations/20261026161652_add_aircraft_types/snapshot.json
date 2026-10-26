@@ -1,0 +1,931 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "31d24a97-29ae-49d5-a7da-4288c0ebcb95",
+  "prevIds": ["2d8d70d9-8cbe-4bd1-810f-2c87ab831ae2"],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "aircraft_class"],
+      "writes": [
+        "s|enum|public.aircraft_class",
+        "n|enum|public.aircraft_class",
+        "e|enum|public.aircraft_class",
+        "n|type|public.aircraft_class"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "engine_type"],
+      "writes": [
+        "s|enum|public.engine_type",
+        "n|enum|public.engine_type",
+        "e|enum|public.engine_type",
+        "n|type|public.engine_type"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "faa_weight_class"],
+      "writes": [
+        "s|enum|public.faa_weight_class",
+        "n|enum|public.faa_weight_class",
+        "e|enum|public.faa_weight_class",
+        "n|type|public.faa_weight_class"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "fixed_wing_type"],
+      "writes": [
+        "s|enum|public.fixed_wing_type",
+        "n|enum|public.fixed_wing_type",
+        "e|enum|public.fixed_wing_type",
+        "n|type|public.fixed_wing_type"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "wake_turbulence_category"],
+      "writes": [
+        "s|enum|public.wake_turbulence_category",
+        "n|enum|public.wake_turbulence_category",
+        "e|enum|public.wake_turbulence_category",
+        "n|type|public.wake_turbulence_category"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "aircraft_type_manufacturer_names"
+      ],
+      "writes": [
+        "s|tbl|public.aircraft_type_manufacturer_names",
+        "n|tbl|public.aircraft_type_manufacturer_names",
+        "e|tbl|public.aircraft_type_manufacturer_names",
+        "n|rel|public.aircraft_type_manufacturer_names",
+        "n|type|public.aircraft_type_manufacturer_names",
+        "n|rel|public.aircraft_type_manufacturer_names_pkey",
+        "n|rel|public.uq_aircraft_type_manufacturer_full_name"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "aircraft_type_manufacturers"],
+      "writes": [
+        "s|tbl|public.aircraft_type_manufacturers",
+        "n|tbl|public.aircraft_type_manufacturers",
+        "e|tbl|public.aircraft_type_manufacturers",
+        "n|rel|public.aircraft_type_manufacturers",
+        "n|type|public.aircraft_type_manufacturers",
+        "n|rel|public.aircraft_type_manufacturers_pkey",
+        "n|rel|public.uq_aircraft_type_manufacturer_name"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "aircraft_type_models"],
+      "writes": [
+        "s|tbl|public.aircraft_type_models",
+        "n|tbl|public.aircraft_type_models",
+        "e|tbl|public.aircraft_type_models",
+        "n|rel|public.aircraft_type_models",
+        "n|type|public.aircraft_type_models",
+        "n|rel|public.aircraft_type_models_pkey",
+        "n|rel|public.uq_aircraft_type_model"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "aircraft_types"],
+      "writes": [
+        "s|tbl|public.aircraft_types",
+        "n|tbl|public.aircraft_types",
+        "e|tbl|public.aircraft_types",
+        "n|rel|public.aircraft_types",
+        "n|type|public.aircraft_types",
+        "n|rel|public.aircraft_types_pkey",
+        "n|rel|public.uq_aircraft_type_designator"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.aircraft_class",
+        "n|enum|public.fixed_wing_type",
+        "n|enum|public.engine_type",
+        "n|enum|public.faa_weight_class",
+        "n|enum|public.wake_turbulence_category"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "aircraft_type_models",
+        "aircraft_type_models_aircraft_type_manufacturer_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.aircraft_type_models_aircraft_type_manufacturer_id_idx",
+        "n|idx|public.aircraft_type_models_aircraft_type_manufacturer_id_idx",
+        "e|idx|public.aircraft_type_models_aircraft_type_manufacturer_id_idx",
+        "n|rel|public.aircraft_type_models_aircraft_type_manufacturer_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.aircraft_type_models",
+        "n|sch|public",
+        "n|col|public.aircraft_type_models.aircraft_type_manufacturer_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "aircraft_type_manufacturer_names"
+      ],
+      "writes": [
+        "s|fk|public.aircraft_type_manufacturer_names.aircraft_type_manufacturer_names_manufacturer_id_fkey",
+        "n|fk|public.aircraft_type_manufacturer_names.aircraft_type_manufacturer_names_manufacturer_id_fkey",
+        "e|fk|public.aircraft_type_manufacturer_names.aircraft_type_manufacturer_names_manufacturer_id_fkey",
+        "n|con|public.aircraft_type_manufacturer_names.aircraft_type_manufacturer_names_manufacturer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.aircraft_type_manufacturer_names",
+        "n|sch|public",
+        "n|tbl|public.aircraft_type_manufacturers",
+        "n|sch|public",
+        "n|col|public.aircraft_type_manufacturer_names.aircraft_type_manufacturer_id",
+        "n|col|public.aircraft_type_manufacturers.id",
+        "e|uniqueness|public.aircraft_type_manufacturers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "aircraft_type_models"],
+      "writes": [
+        "s|fk|public.aircraft_type_models.aircraft_type_models_aircraft_type_id_fkey",
+        "n|fk|public.aircraft_type_models.aircraft_type_models_aircraft_type_id_fkey",
+        "e|fk|public.aircraft_type_models.aircraft_type_models_aircraft_type_id_fkey",
+        "n|con|public.aircraft_type_models.aircraft_type_models_aircraft_type_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.aircraft_type_models",
+        "n|sch|public",
+        "n|tbl|public.aircraft_types",
+        "n|sch|public",
+        "n|col|public.aircraft_type_models.aircraft_type_id",
+        "n|col|public.aircraft_types.id",
+        "e|uniqueness|public.aircraft_types.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "aircraft_type_models"],
+      "writes": [
+        "s|fk|public.aircraft_type_models.aircraft_type_models_aircraft_type_manufacturer_id_fkey",
+        "n|fk|public.aircraft_type_models.aircraft_type_models_aircraft_type_manufacturer_id_fkey",
+        "e|fk|public.aircraft_type_models.aircraft_type_models_aircraft_type_manufacturer_id_fkey",
+        "n|con|public.aircraft_type_models.aircraft_type_models_aircraft_type_manufacturer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.aircraft_type_models",
+        "n|sch|public",
+        "n|tbl|public.aircraft_type_manufacturers",
+        "n|sch|public",
+        "n|col|public.aircraft_type_models.aircraft_type_manufacturer_id",
+        "n|col|public.aircraft_type_manufacturers.id",
+        "e|uniqueness|public.aircraft_type_manufacturers.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "aircraft_type_manufacturer_names",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "aircraft_type_manufacturers",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "aircraft_type_models",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "aircraft_types",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "aircraft_class",
+        "values": ["fixed_wing", "gyroplane", "helicopter", "powered_lift"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "engine_type",
+        "values": ["electric", "jet", "piston", "rocket", "turboprop"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "faa_weight_class",
+        "values": ["super", "heavy", "large", "small"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "fixed_wing_type",
+        "values": ["landplane", "amphibian", "seaplane"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "wake_turbulence_category",
+        "values": ["super", "heavy", "medium", "light"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_manufacturer_names",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "aircraft_type_manufacturer_names_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_manufacturer_names",
+        "name": "aircraft_type_manufacturer_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_manufacturer_names",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_manufacturer_names",
+        "name": "country",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_manufacturers",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "aircraft_type_manufacturers_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_manufacturers",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_manufacturers",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_models",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "aircraft_type_models_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_models",
+        "name": "aircraft_type_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_models",
+        "name": "aircraft_type_manufacturer_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_models",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "aircraft_types_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "withdrawn_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "designator",
+        "type": "varchar(4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "single_pilot_military_jet",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "class",
+        "type": "aircraft_class",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "fixed_wing_type",
+        "type": "fixed_wing_type",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "engine_count",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "engines_coupled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "engine_type",
+        "type": "engine_type",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "weight_class",
+        "type": "faa_weight_class",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "weight_class_plus",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "wtc",
+        "type": "wake_turbulence_category",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "cwt",
+        "type": "varchar(1)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "srs",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "lahso",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_models",
+        "name": "aircraft_type_models_aircraft_type_manufacturer_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "aircraft_type_manufacturer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_manufacturer_names",
+        "name": "aircraft_type_manufacturer_names_manufacturer_id_fkey",
+        "nameExplicit": true,
+        "columns": ["aircraft_type_manufacturer_id"],
+        "schemaTo": "public",
+        "tableTo": "aircraft_type_manufacturers",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_models",
+        "name": "aircraft_type_models_aircraft_type_id_fkey",
+        "nameExplicit": true,
+        "columns": ["aircraft_type_id"],
+        "schemaTo": "public",
+        "tableTo": "aircraft_types",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_models",
+        "name": "aircraft_type_models_aircraft_type_manufacturer_id_fkey",
+        "nameExplicit": true,
+        "columns": ["aircraft_type_manufacturer_id"],
+        "schemaTo": "public",
+        "tableTo": "aircraft_type_manufacturers",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_manufacturer_names",
+        "name": "aircraft_type_manufacturer_names_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_manufacturers",
+        "name": "aircraft_type_manufacturers_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_models",
+        "name": "aircraft_type_models_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "aircraft_types_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_manufacturer_names",
+        "name": "uq_aircraft_type_manufacturer_full_name",
+        "nameExplicit": true,
+        "columns": ["aircraft_type_manufacturer_id", "name"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_manufacturers",
+        "name": "uq_aircraft_type_manufacturer_name",
+        "nameExplicit": true,
+        "columns": ["name"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_type_models",
+        "name": "uq_aircraft_type_model",
+        "nameExplicit": true,
+        "columns": [
+          "aircraft_type_id",
+          "aircraft_type_manufacturer_id",
+          "model"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "aircraft_types",
+        "name": "uq_aircraft_type_designator",
+        "nameExplicit": true,
+        "columns": ["designator"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

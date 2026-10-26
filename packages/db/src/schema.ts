@@ -825,6 +825,43 @@ export const commentLikes = pgTable.withRLS(
   ],
 );
 
+// Reference data from FAA Order JO 7360.1 (Aircraft Type Designators), see
+// scripts/05-aircraft-types-parse.ts. Enum values follow the order's codes.
+export const aircraftClassEnum = pgEnum('aircraft_class', [
+  'fixed_wing',
+  'gyroplane',
+  'helicopter',
+  'powered_lift',
+]);
+
+export const fixedWingTypeEnum = pgEnum('fixed_wing_type', [
+  'landplane',
+  'amphibian',
+  'seaplane',
+]);
+
+export const engineTypeEnum = pgEnum('engine_type', [
+  'electric',
+  'jet',
+  'piston',
+  'rocket',
+  'turboprop',
+]);
+
+export const faaWeightClassEnum = pgEnum('faa_weight_class', [
+  'super',
+  'heavy',
+  'large',
+  'small',
+]);
+
+export const wakeTurbulenceCategoryEnum = pgEnum('wake_turbulence_category', [
+  'super',
+  'heavy',
+  'medium',
+  'light',
+]);
+
 export const aircraftManufacturers = pgTable.withRLS('aircraft_manufacturers', {
   // You can use { mode: "bigint" } if numbers are exceeding js number limitations
   id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
@@ -839,6 +876,159 @@ export const aircraftManufacturers = pgTable.withRLS('aircraft_manufacturers', {
     .notNull(),
   name: text().notNull(),
 });
+
+// Manufacturers as named in the FAA order (Appendix D), separate from
+// aircraftManufacturers which sim aircraft use.
+export const aircraftTypeManufacturers = pgTable.withRLS(
+  'aircraft_type_manufacturers',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'aircraft_type_manufacturers_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // FAA common name, e.g. "FAIRCHILD (1)"
+    name: text().notNull(),
+  },
+  (table) => [unique('uq_aircraft_type_manufacturer_name').on(table.name)],
+);
+
+// Full company names behind a manufacturer common name.
+export const aircraftTypeManufacturerNames = pgTable.withRLS(
+  'aircraft_type_manufacturer_names',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'aircraft_type_manufacturer_names_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    aircraftTypeManufacturerId: bigint('aircraft_type_manufacturer_id', {
+      mode: 'number',
+    }).notNull(),
+    name: text().notNull(),
+    // As written in the order, may list several countries ("France/Italy")
+    country: text(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.aircraftTypeManufacturerId],
+      foreignColumns: [aircraftTypeManufacturers.id],
+      name: 'aircraft_type_manufacturer_names_manufacturer_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    unique('uq_aircraft_type_manufacturer_full_name').on(
+      table.aircraftTypeManufacturerId,
+      table.name,
+    ),
+  ],
+);
+
+// ICAO aircraft type designators approved for the NAS (FAA Order Appendix A).
+// Special designators (BALL, GLID, ZZZZ, etc.) have no class, engine or WTC.
+export const aircraftTypes = pgTable.withRLS(
+  'aircraft_types',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'aircraft_types_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // Set when a later order revision no longer lists the designator. Rows are
+    // kept since sim aircraft may still reference them.
+    withdrawnAt: timestamp('withdrawn_at', {
+      withTimezone: true,
+      mode: 'string',
+    }),
+    designator: varchar({ length: 4 }).notNull(),
+    // Asterisk in the order
+    singlePilotMilitaryJet: boolean('single_pilot_military_jet')
+      .default(false)
+      .notNull(),
+    class: aircraftClassEnum(),
+    fixedWingType: fixedWingTypeEnum('fixed_wing_type'),
+    engineCount: smallint('engine_count'),
+    // Two engines driving a single propeller ("C" in the order)
+    enginesCoupled: boolean('engines_coupled').default(false).notNull(),
+    engineType: engineTypeEnum('engine_type'),
+    // Not yet assigned for some recently added types
+    weightClass: faaWeightClassEnum('weight_class'),
+    // 12,500-41,000 pounds ("+" in the order)
+    weightClassPlus: boolean('weight_class_plus').default(false).notNull(),
+    // Two values when variants fall into different categories
+    wtc: wakeTurbulenceCategoryEnum().array().default([]).notNull(),
+    // Consolidated Wake Turbulence category, A-I
+    cwt: varchar({ length: 1 }),
+    // Same Runway Separation category, 1-3 (I-III in the order)
+    srs: smallint(),
+    // LAHSO group, 1-10
+    lahso: smallint(),
+  },
+  (table) => [unique('uq_aircraft_type_designator').on(table.designator)],
+);
+
+// Manufacturer and model names sharing a designator. One type can be built
+// under several manufacturers (license builds, renamed companies).
+export const aircraftTypeModels = pgTable.withRLS(
+  'aircraft_type_models',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'aircraft_type_models_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    aircraftTypeId: bigint('aircraft_type_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    aircraftTypeManufacturerId: bigint('aircraft_type_manufacturer_id', {
+      mode: 'number',
+    }).notNull(),
+    model: text().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.aircraftTypeId],
+      foreignColumns: [aircraftTypes.id],
+      name: 'aircraft_type_models_aircraft_type_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.aircraftTypeManufacturerId],
+      foreignColumns: [aircraftTypeManufacturers.id],
+      name: 'aircraft_type_models_aircraft_type_manufacturer_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('restrict'),
+    unique('uq_aircraft_type_model').on(
+      table.aircraftTypeId,
+      table.aircraftTypeManufacturerId,
+      table.model,
+    ),
+    index('aircraft_type_models_aircraft_type_manufacturer_id_idx').on(
+      table.aircraftTypeManufacturerId,
+    ),
+  ],
+);
 
 export const aircraft = pgTable.withRLS(
   'aircraft',
