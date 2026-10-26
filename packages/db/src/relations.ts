@@ -72,6 +72,33 @@ export const relations = defineRelations(schema, (r) => ({
     }),
   },
 
+  aircraftTypes: {
+    aircraftTypeModels: r.many.aircraftTypeModels(),
+  },
+
+  aircraftTypeModels: {
+    aircraftType: r.one.aircraftTypes({
+      from: r.aircraftTypeModels.aircraftTypeId,
+      to: r.aircraftTypes.id,
+    }),
+    aircraftTypeManufacturer: r.one.aircraftTypeManufacturers({
+      from: r.aircraftTypeModels.aircraftTypeManufacturerId,
+      to: r.aircraftTypeManufacturers.id,
+    }),
+  },
+
+  aircraftTypeManufacturers: {
+    aircraftTypeManufacturerNames: r.many.aircraftTypeManufacturerNames(),
+    aircraftTypeModels: r.many.aircraftTypeModels(),
+  },
+
+  aircraftTypeManufacturerNames: {
+    aircraftTypeManufacturer: r.one.aircraftTypeManufacturers({
+      from: r.aircraftTypeManufacturerNames.aircraftTypeManufacturerId,
+      to: r.aircraftTypeManufacturers.id,
+    }),
+  },
+
   flightsims: {
     aircraftFlightsimsRelations: r.many.aircraftFlightsimsRelations(),
     addonsFlightsimsRelations: r.many.addonsFlightsimsRelations(),
