@@ -28,19 +28,16 @@ export type NotificationOptions = {
 
 // Types for notificationService and emailService functions
 
-export type PanelNotificationPayload = {
-  text: string;
-  link: string;
-  imageUrl: string;
+// Picture the notification is about, sendNotification builds the image URLs from it
+export type NotificationPicture = {
+  storageVersion: 1 | 2;
+  image: string;
 };
 
 export type BaseEmailPayload = {
   recipientEmail: string;
   recipientUsername: string;
 };
-
-// Adds recipient info to any email payload — used in emailService function signatures
-export type WithRecipient<T> = BaseEmailPayload & T;
 
 export type ConfirmLinkEmailPayload = BaseEmailPayload & {
   emailKey: string;
@@ -50,57 +47,57 @@ export type ResetLinkEmailPayload = BaseEmailPayload & {
   resetKey: string;
 };
 
-// Notification email payloads — no recipient info, that is fetched inside sendNotification
-type PictureEmailPayload = {
-  imageUrl: string;
-  picturePath: string;
-};
-
-type PictureAcceptedPayload = PictureEmailPayload & {
+// Template data specific to each notification email
+type PictureAcceptedPayload = {
   discordInviteUrl: string;
 };
 
-type PictureRejectedPayload = PictureEmailPayload & {
+type PictureRejectedPayload = {
   rejectionReasons: string[];
   discordInviteUrl: string;
 };
 
-type PictureLikeEmailPayload = PictureEmailPayload & {
+type PictureLikeEmailPayload = {
   likesNumber: 5 | 15;
 };
 
-type CommentEmailPayload = PictureEmailPayload & {
+type CommentEmailPayload = {
   commentAuthorUsername: string;
   commentAuthorPfpUrl: string;
   commentContent: string;
 };
 
-type ReplyEmailPayload = PictureEmailPayload & {
+type ReplyEmailPayload = {
   replyAuthorUsername: string;
   replyAuthorPfpUrl: string;
   replyContent: string;
 };
 
-type BaseParams = {
+type MakeParams<TCodename extends NotificationCodename, TEmail> = {
   userId: number;
-  data: { panel: PanelNotificationPayload };
-};
-
-type MakeParams<TCodename extends NotificationCodename, TEmail> = BaseParams & {
   codename: TCodename;
   instance: number;
-  data: BaseParams['data'] & { email: TEmail };
+  // Panel text
+  text: string;
+  // Site path used by both the panel entry and the email
+  link: string;
+  picture: NotificationPicture;
+  email: TEmail;
 };
 
 export type NotificationPayload =
   | MakeParams<'picture_accepted', PictureAcceptedPayload>
   | MakeParams<'picture_rejected', PictureRejectedPayload>
-  | MakeParams<'picture_highlighted', PictureEmailPayload>
+  | MakeParams<'picture_highlighted', Record<never, never>>
   | MakeParams<'picture_like_5' | 'picture_like_15', PictureLikeEmailPayload>
   | MakeParams<'comment', CommentEmailPayload>
   | MakeParams<'comment_like', CommentEmailPayload>
   | MakeParams<'reply', ReplyEmailPayload>;
 
-// Email payload types derived from NotificationPayload
-export type ExtractEmailPayload<TCodename extends NotificationCodename> =
-  Extract<NotificationPayload, { codename: TCodename }>['data']['email'];
+// Full template data for a notification email, the shared fields are added by sendNotification
+export type NotificationEmailPayload<TCodename extends NotificationCodename> =
+  BaseEmailPayload &
+    Extract<NotificationPayload, { codename: TCodename }>['email'] & {
+      imageUrl: string;
+      picturePath: string;
+    };

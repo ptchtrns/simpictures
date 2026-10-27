@@ -1,19 +1,13 @@
 import 'server-only';
 
+import { generatePictureUrl } from '@simpictures/shared';
+
 import {
   NotificationCodename,
   NotificationOptions,
   NotificationPayload,
 } from '@/types/Notification';
-import {
-  sendCommentEmail,
-  sendCommentLikeEmail,
-  sendPictureHighlightedEmail,
-  sendPictureLikeEmail,
-  sendReplyEmail,
-  sendSubmissionAcceptEmail,
-  sendSubmissionRejectionEmail,
-} from '@/services/email.service';
+import { sendNotificationEmail } from '@/services/email.service';
 import {
   selectNotificationExists,
   selectUserForNotification,
@@ -50,55 +44,29 @@ const sendNotification = async (payload: NotificationPayload) => {
   const setting = notificationOptions[codenameToOption[payload.codename]];
   const doPanel = setting === 'panel' || setting === 'all';
   const doEmail = setting === 'email' || setting === 'all';
+  const { storageVersion, image } = payload.picture;
 
   if (doPanel) {
     await insertNotification(
       payload.userId,
-      payload.data.panel.link,
-      payload.data.panel.text,
+      payload.link,
+      payload.text,
       payload.codename,
-      payload.data.panel.imageUrl,
+      // Panel list shows 140x90 thumbnails
+      generatePictureUrl(storageVersion, image, 'small'),
       payload.instance,
     );
   }
 
   if (doEmail) {
-    const recipient = {
+    sendNotificationEmail(payload.codename, {
+      ...payload.email,
       recipientEmail: userRow.email,
       recipientUsername: userRow.username,
-    };
-
-    switch (payload.codename) {
-      case 'picture_accepted': {
-        sendSubmissionAcceptEmail({ ...recipient, ...payload.data.email });
-        break;
-      }
-      case 'picture_rejected': {
-        sendSubmissionRejectionEmail({ ...recipient, ...payload.data.email });
-        break;
-      }
-      case 'picture_highlighted': {
-        sendPictureHighlightedEmail({ ...recipient, ...payload.data.email });
-        break;
-      }
-      case 'picture_like_5':
-      case 'picture_like_15': {
-        sendPictureLikeEmail({ ...recipient, ...payload.data.email });
-        break;
-      }
-      case 'comment': {
-        sendCommentEmail({ ...recipient, ...payload.data.email });
-        break;
-      }
-      case 'comment_like': {
-        sendCommentLikeEmail({ ...recipient, ...payload.data.email });
-        break;
-      }
-      case 'reply': {
-        sendReplyEmail({ ...recipient, ...payload.data.email });
-        break;
-      }
-    }
+      // Emails show the picture full width, and Outlook doesn't render WebP
+      imageUrl: generatePictureUrl(storageVersion, image, 'full'),
+      picturePath: payload.link,
+    });
   }
 };
 

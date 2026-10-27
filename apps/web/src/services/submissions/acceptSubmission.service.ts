@@ -4,7 +4,6 @@ import getDistanceBetweenAirports from '@/lib/utils/distance';
 import sendNotification from '@/services/notification.service';
 import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
-import { generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { checkQueueAccess } from '@/services/submissions/screeningAccess';
 import { getConfig } from '@/lib/config';
@@ -187,17 +186,11 @@ export default async function acceptSubmission(
     userId: pictureObject.userId,
     codename: 'picture_accepted',
     instance: picture,
-    data: {
-      panel: {
-        text: 'Your picture is live on SimPictures!',
-        link: `/picture/${picture}`,
-        imageUrl: generatePictureUrl(2, pictureObject.image, 'full'),
-      },
-      email: {
-        imageUrl: generatePictureUrl(2, pictureObject.image, 'small'),
-        picturePath: `/picture/${picture}`,
-        discordInviteUrl: config.NEXT_PUBLIC_DISCORD_INVITE_URL,
-      },
+    text: 'Your picture is live on SimPictures!',
+    link: `/picture/${picture}`,
+    picture: { storageVersion: 2, image: pictureObject.image },
+    email: {
+      discordInviteUrl: config.NEXT_PUBLIC_DISCORD_INVITE_URL,
     },
   });
 

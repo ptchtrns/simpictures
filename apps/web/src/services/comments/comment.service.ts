@@ -2,7 +2,7 @@ import 'server-only';
 
 import auditLogger from '@/services/auditLogger.service';
 import sendNotification from '@/services/notification.service';
-import { generatePfpUrl, generatePictureUrl } from '@simpictures/shared';
+import { generatePfpUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
 import type { SessionUserRow } from '@/db/queries/sessions';
@@ -87,36 +87,25 @@ export async function createComment(
 
   if (replyId) {
     const reply = await selectCommentUserId(replyId);
-    if (reply && reply.userId !== user.id) {
+    if (picture && reply && reply.userId !== user.id) {
       await sendNotification({
         userId: reply.userId,
         codename: 'reply',
         instance: newComment?.id ?? 0,
-        data: {
-          panel: {
-            text: `${user.username} replied to your comment!`,
-            link: `/picture/${pictureId}`,
-            imageUrl: generatePictureUrl(
-              (picture?.storageVersion ?? 1) as 1 | 2,
-              picture?.image ?? '',
-              'small',
-            ),
-          },
-          email: {
-            imageUrl: generatePictureUrl(
-              (picture?.storageVersion ?? 1) as 1 | 2,
-              picture?.image ?? '',
-              'full',
-            ),
-            picturePath: `/picture/${pictureId}`,
-            replyContent: comment,
-            replyAuthorUsername: user.username,
-            replyAuthorPfpUrl: generatePfpUrl(
-              user.pfp,
-              user.pfpStorageVersion,
-              'small',
-            ),
-          },
+        text: `${user.username} replied to your comment!`,
+        link: `/picture/${pictureId}`,
+        picture: {
+          storageVersion: picture.storageVersion as 1 | 2,
+          image: picture.image,
+        },
+        email: {
+          replyContent: comment,
+          replyAuthorUsername: user.username,
+          replyAuthorPfpUrl: generatePfpUrl(
+            user.pfp,
+            user.pfpStorageVersion,
+            'small',
+          ),
         },
       });
     }
@@ -126,31 +115,20 @@ export async function createComment(
         userId: picture.userId,
         codename: 'comment',
         instance: newComment?.id ?? 0,
-        data: {
-          panel: {
-            text: `${user.username} left a comment under your picture!`,
-            link: `/picture/${pictureId}`,
-            imageUrl: generatePictureUrl(
-              picture.storageVersion as 1 | 2,
-              picture.image,
-              'full',
-            ),
-          },
-          email: {
-            imageUrl: generatePictureUrl(
-              picture.storageVersion as 1 | 2,
-              picture.image,
-              'small',
-            ),
-            picturePath: `/picture/${pictureId}`,
-            commentContent: comment,
-            commentAuthorUsername: user.username,
-            commentAuthorPfpUrl: generatePfpUrl(
-              user.pfp,
-              user.pfpStorageVersion,
-              'small',
-            ),
-          },
+        text: `${user.username} left a comment under your picture!`,
+        link: `/picture/${pictureId}`,
+        picture: {
+          storageVersion: picture.storageVersion as 1 | 2,
+          image: picture.image,
+        },
+        email: {
+          commentContent: comment,
+          commentAuthorUsername: user.username,
+          commentAuthorPfpUrl: generatePfpUrl(
+            user.pfp,
+            user.pfpStorageVersion,
+            'small',
+          ),
         },
       });
     }
@@ -216,31 +194,20 @@ export async function toggleCommentLike(
         userId: comment.userId,
         codename: 'comment_like',
         instance: commentId,
-        data: {
-          panel: {
-            text: 'Someone liked your comment!',
-            link: `/picture/${comment.pictureId}`,
-            imageUrl: generatePictureUrl(
-              picture.storageVersion as 1 | 2,
-              picture.image,
-              'full',
-            ),
-          },
-          email: {
-            imageUrl: generatePictureUrl(
-              picture.storageVersion as 1 | 2,
-              picture.image,
-              'small',
-            ),
-            picturePath: `/picture/${comment.pictureId}`,
-            commentAuthorUsername: comment.username,
-            commentAuthorPfpUrl: generatePfpUrl(
-              comment.pfp,
-              comment.pfpStorageVersion,
-              'small',
-            ),
-            commentContent: comment.content,
-          },
+        text: 'Someone liked your comment!',
+        link: `/picture/${comment.pictureId}`,
+        picture: {
+          storageVersion: picture.storageVersion as 1 | 2,
+          image: picture.image,
+        },
+        email: {
+          commentAuthorUsername: comment.username,
+          commentAuthorPfpUrl: generatePfpUrl(
+            comment.pfp,
+            comment.pfpStorageVersion,
+            'small',
+          ),
+          commentContent: comment.content,
         },
       });
     }

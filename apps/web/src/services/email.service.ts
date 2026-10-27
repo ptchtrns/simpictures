@@ -17,9 +17,9 @@ import gdprExportTemplate from '@/lib/emailTemplates/gdprExport.html';
 import { getConfig, getIntegration } from '@/lib/config';
 import {
   ConfirmLinkEmailPayload,
+  NotificationCodename,
+  NotificationEmailPayload,
   ResetLinkEmailPayload,
-  ExtractEmailPayload,
-  WithRecipient,
 } from '@/types/Notification';
 
 const FROM_ADDRESS = 'notifications@notify.simpictures.com';
@@ -121,80 +121,6 @@ export async function sendResetLinkEmail(payload: ResetLinkEmailPayload) {
   );
 }
 
-export async function sendSubmissionAcceptEmail(
-  payload: WithRecipient<ExtractEmailPayload<'picture_accepted'>>,
-) {
-  const htmlContent = renderTemplate(pictureAcceptedTemplate, payload);
-  await sendEmail(
-    payload.recipientEmail,
-    payload.recipientUsername,
-    'Your picture is live on SimPictures!',
-    htmlContent,
-  );
-}
-
-export async function sendSubmissionRejectionEmail(
-  payload: WithRecipient<ExtractEmailPayload<'picture_rejected'>>,
-) {
-  const htmlContent = renderTemplate(pictureRejectedTemplate, payload);
-  await sendEmail(
-    payload.recipientEmail,
-    payload.recipientUsername,
-    "Your picture wasn't approved — here's why",
-    htmlContent,
-  );
-}
-
-export async function sendPictureHighlightedEmail(
-  payload: WithRecipient<ExtractEmailPayload<'picture_highlighted'>>,
-) {
-  const htmlContent = renderTemplate(pictureHighlightedTemplate, payload);
-  await sendEmail(
-    payload.recipientEmail,
-    payload.recipientUsername,
-    'Your picture got highlighted',
-    htmlContent,
-  );
-}
-
-export async function sendCommentEmail(
-  payload: WithRecipient<ExtractEmailPayload<'comment'>>,
-) {
-  const htmlContent = renderTemplate(commentTemplate, payload);
-  await sendEmail(
-    payload.recipientEmail,
-    payload.recipientUsername,
-    'You received a comment!',
-    htmlContent,
-  );
-}
-
-export async function sendReplyEmail(
-  payload: WithRecipient<ExtractEmailPayload<'reply'>>,
-) {
-  const htmlContent = renderTemplate(replyTemplate, payload);
-  await sendEmail(
-    payload.recipientEmail,
-    payload.recipientUsername,
-    'Someone replied to your comment!',
-    htmlContent,
-  );
-}
-
-export async function sendPictureLikeEmail(
-  payload: WithRecipient<
-    ExtractEmailPayload<'picture_like_5' | 'picture_like_15'>
-  >,
-) {
-  const htmlContent = renderTemplate(pictureLikesTemplate, payload);
-  await sendEmail(
-    payload.recipientEmail,
-    payload.recipientUsername,
-    `You've got ${payload.likesNumber} likes on your picture!`,
-    htmlContent,
-  );
-}
-
 export async function sendGdprExportEmail(payload: {
   recipientEmail: string;
   recipientUsername: string;
@@ -209,14 +135,53 @@ export async function sendGdprExportEmail(payload: {
   );
 }
 
-export async function sendCommentLikeEmail(
-  payload: WithRecipient<ExtractEmailPayload<'comment_like'>>,
-) {
-  const htmlContent = renderTemplate(commentLikeTemplate, payload);
+const notificationEmails: Record<
+  NotificationCodename,
+  { template: string; subject: string }
+> = {
+  picture_accepted: {
+    template: pictureAcceptedTemplate,
+    subject: 'Your picture is live on SimPictures!',
+  },
+  picture_rejected: {
+    template: pictureRejectedTemplate,
+    subject: "Your picture wasn't approved — here's why",
+  },
+  picture_highlighted: {
+    template: pictureHighlightedTemplate,
+    subject: 'Your picture got highlighted',
+  },
+  picture_like_5: {
+    template: pictureLikesTemplate,
+    subject: "You've got 5 likes on your picture!",
+  },
+  picture_like_15: {
+    template: pictureLikesTemplate,
+    subject: "You've got 15 likes on your picture!",
+  },
+  comment: {
+    template: commentTemplate,
+    subject: 'You received a comment!',
+  },
+  comment_like: {
+    template: commentLikeTemplate,
+    subject: 'Someone liked your comment!',
+  },
+  reply: {
+    template: replyTemplate,
+    subject: 'Someone replied to your comment!',
+  },
+};
+
+export async function sendNotificationEmail<
+  TCodename extends NotificationCodename,
+>(codename: TCodename, payload: NotificationEmailPayload<TCodename>) {
+  const { template, subject } = notificationEmails[codename];
+  const htmlContent = renderTemplate(template, payload);
   await sendEmail(
     payload.recipientEmail,
     payload.recipientUsername,
-    'Someone liked your comment!',
+    subject,
     htmlContent,
   );
 }
