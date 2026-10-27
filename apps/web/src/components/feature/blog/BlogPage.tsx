@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { PartialPostRow } from '@/db/queries/blog';
 import { LabelDiv } from '@/components/common/Label';
 import { cn } from '@/lib/utils/cn';
+import { displayDate } from '@/lib/utils/displayDate';
 
 const BlogPage = ({ articles }: { articles: PartialPostRow[] }) => {
   return (
@@ -25,13 +26,7 @@ const BlogPage = ({ articles }: { articles: PartialPostRow[] }) => {
             </div>
             <h2 className="mt-6 md:mt-8">{articles[0].title}</h2>
             <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
-              {new Date(articles[0].createdAt).toLocaleString('en-gb', {
-                month: 'long',
-              })}{' '}
-              {new Date(articles[0].createdAt).toLocaleString('de-de', {
-                day: '2-digit',
-              })}
-              , {new Date(articles[0].createdAt).getFullYear()}
+              {displayDate(new Date(articles[0].createdAt))}
             </span>
             {articles[0].categories.map((category) => (
               <LabelDiv
@@ -62,13 +57,7 @@ const BlogPage = ({ articles }: { articles: PartialPostRow[] }) => {
                           {article.title}
                         </h2>
                         <span className="block mt-2 text-sp-gray-500 dark:text-sp-gray-400">
-                          {new Date(article.createdAt).toLocaleString('en-gb', {
-                            month: 'long',
-                          })}{' '}
-                          {new Date(article.createdAt).toLocaleString('de-de', {
-                            day: '2-digit',
-                          })}
-                          , {new Date(article.createdAt).getFullYear()}
+                          {displayDate(new Date(article.createdAt))}
                         </span>
                         {article.categories.map((category) => (
                           <LabelDiv
