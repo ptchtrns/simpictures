@@ -1,0 +1,2 @@
+ALTER TABLE "picture_screenings" ALTER COLUMN "picture_id" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "picture_screenings" DROP CONSTRAINT "picture_screenings_picture_id_fkey", ADD CONSTRAINT "picture_screenings_picture_id_fkey" FOREIGN KEY ("picture_id") REFERENCES "pictures"("id") ON DELETE SET NULL ON UPDATE RESTRICT;

@@ -883,7 +883,8 @@ export const pictureScreenings = pgTable.withRLS(
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),
-    pictureId: bigint('picture_id', { mode: 'number' }).notNull(),
+    // Null once the picture is deleted, the row stays for screener statistics
+    pictureId: bigint('picture_id', { mode: 'number' }),
     screenerId: bigint('screener_id', { mode: 'number' }),
     action: screenerActionEnum().notNull(),
     reasons: text().array(),
@@ -906,7 +907,7 @@ export const pictureScreenings = pgTable.withRLS(
       name: 'picture_screenings_picture_id_fkey',
     })
       .onUpdate('restrict')
-      .onDelete('cascade'),
+      .onDelete('set null'),
     foreignKey({
       columns: [table.screenerId],
       foreignColumns: [users.id],

@@ -36,7 +36,8 @@ async function deleteObjects(bucket: string, keys: string[]): Promise<void> {
  *
  * Files go first: if the run dies after that, the row is still there and the
  * next run retries (deleting a missing key is not an error). The row delete
- * cascades to screenings, likes, comments and votes. Rejection totals live in
+ * cascades to likes, comments and votes, screenings stay with a null picture
+ * for screener statistics. Rejection totals live in
  * users.rejected_photos_count and are unaffected.
  */
 export const purgeRejectedPictures: Task = async ({ db }) => {
