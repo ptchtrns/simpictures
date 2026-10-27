@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, ReactNode, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Controller,
   useFieldArray,
@@ -11,6 +12,7 @@ import {
 import {
   faBuilding,
   faCalendar,
+  faFloppyDisk,
   faGlobe,
   faLink,
   faNoteSticky,
@@ -44,6 +46,7 @@ import DatabaseForm, {
   CreatedEntry,
   postCatalogEntry,
 } from '@/components/feature/moderation/database/DatabaseForm';
+import type { AirlineDetails } from '@/db/queries/data';
 
 type SelectOption = { value: string; label: string };
 
@@ -116,6 +119,64 @@ const defaultValues: AirlineFormInputs = {
   iataCodes: [emptyIataCode],
   names: [],
   relations: [],
+};
+
+// Form values of an existing airline, for editing it.
+const toFormValues = (
+  airline: AirlineDetails,
+  countryOptions: SelectOption[],
+): AirlineFormInputs => {
+  const fromDates = (row: {
+    validFrom: string | null;
+    validTo: string | null;
+  }) => ({ validFrom: row.validFrom ?? '', validTo: row.validTo ?? '' });
+  return {
+    name: airline.name,
+    legalName: airline.legalName ?? '',
+    type: airline.type ?? '',
+    country: airline.country
+      ? (countryOptions.find(({ value }) => value === airline.country) ?? {
+          value: airline.country,
+          label: airline.country,
+        })
+      : null,
+    foundedYear: airline.foundedYear?.toString() ?? '',
+    ceasedYear: airline.ceasedYear?.toString() ?? '',
+    parentId: airline.parentId
+      ? { value: String(airline.parentId), label: airline.parentName ?? '' }
+      : null,
+    primaryDesignator: Math.max(
+      airline.designators.findIndex((d) => d.isPrimary),
+      0,
+    ),
+    designators: airline.designators.map((designator) => ({
+      ...fromDates(designator),
+      icao: designator.icao,
+      callsign: designator.callsign ?? '',
+      note: designator.note ?? '',
+    })),
+    primaryIataCode: Math.max(
+      airline.iataCodes.findIndex((c) => c.isPrimary),
+      0,
+    ),
+    iataCodes: airline.iataCodes.map((code) => ({
+      ...fromDates(code),
+      iata: code.iata,
+    })),
+    names: airline.names.map((name) => ({
+      ...fromDates(name),
+      kind: name.kind,
+      name: name.name,
+    })),
+    relations: airline.relations.map((relation) => ({
+      ...fromDates(relation),
+      kind: relation.kind,
+      relatedAirline: {
+        value: String(relation.airlineId),
+        label: relation.airlineName,
+      },
+    })),
+  };
 };
 
 const yearRules = {
@@ -221,7 +282,9 @@ const RowFooter = ({
   </div>
 );
 
-const AirlineForm = () => {
+/* Adds an airline, or edits the one given. */
+const AirlineForm = ({ airline }: { airline?: AirlineDetails }) => {
+  const router = useRouter();
   const [created, setCreated] = useState<CreatedEntry | null>(null);
   const countryOptions = useMemo(() => getCountryOptions(), []);
   const { loadAirlineOptions } = useAsyncSelectLoaders();
@@ -234,7 +297,12 @@ const AirlineForm = () => {
     getValues,
     reset,
     formState: { errors, isSubmitting, isValid },
-  } = useForm<AirlineFormInputs>({ mode: 'onChange', defaultValues });
+  } = useForm<AirlineFormInputs>({
+    mode: 'onChange',
+    defaultValues: airline
+      ? toFormValues(airline, countryOptions)
+      : defaultValues,
+  });
 
   const designators = useFieldArray({
     control,
@@ -277,7 +345,9 @@ const AirlineForm = () => {
   const onSubmit = async (data: AirlineFormInputs) => {
     setCreated(null);
     const entry = await postCatalogEntry(
-      '/api/v1/moderation/database/airlines',
+      airline
+        ? `/api/v1/moderation/database/airlines/${airline.id}`
+        : '/api/v1/moderation/database/airlines',
       {
         name: data.name,
         legalName: data.legalName || null,
@@ -313,8 +383,14 @@ const AirlineForm = () => {
         })),
       },
       setError,
+      airline ? 'PUT' : 'POST',
     );
     if (!entry) return;
+    if (airline) {
+      router.push(`/airline/${entry.id}`);
+      router.refresh();
+      return;
+    }
     reset(defaultValues);
     setCreated(entry);
   };
@@ -325,7 +401,9 @@ const AirlineForm = () => {
 
   return (
     <DatabaseForm
-      title="Add an airline"
+      title={airline ? `Edit ${airline.name}` : 'Add an airline'}
+      submitText={airline ? 'Save' : undefined}
+      submitIcon={airline ? faFloppyDisk : undefined}
       onSubmit={handleSubmit(onSubmit)}
       canSubmit={isValid}
       isSubmitting={isSubmitting}

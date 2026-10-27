@@ -3,11 +3,21 @@
 import { Tab, Tabs } from '@/components/common/Tabs';
 import SearchBar from '@/components/layout/SearchBar';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { ReactNode, Suspense, useEffect, useRef, useState } from 'react';
+import {
+  ReactNode,
+  Suspense,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { AuthContext } from '@/components/layout/AuthWrapper';
+import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 
 const FindLayout = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { user } = useContext(AuthContext);
   const [inputValue, setInputValue] = useState<string>(
     (searchParams.get('q') as string) || '',
   );
@@ -48,6 +58,14 @@ const FindLayout = ({ children }: { children: ReactNode }) => {
           >
             Members
           </Tab>
+          {sessionUserIsDatabaseManager(user) && (
+            <Tab
+              href={`/find/airlines?${searchParams.toString()}`}
+              active={pathname.startsWith('/find/airlines')}
+            >
+              Airlines
+            </Tab>
+          )}
         </Tabs>
         {children}
       </div>

@@ -6,6 +6,7 @@ import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   addonNameExists,
   aircraftNameExists,
+  airlineExists,
   countAirlinesByIds,
   countAirportsByIds,
   countFlightsimsByIds,
@@ -16,19 +17,23 @@ import {
   insertAirline,
   insertDeveloper,
   searchDevelopers as querySearchDevelopers,
+  selectAirlineAncestorIds,
   selectConflictingDesignators,
   selectFlightsimOptions,
+  updateAirline as queryUpdateAirline,
 } from '@/db/queries/catalog';
+import { findAirlines as queryFindAirlines } from '@/db/queries/data';
 import type {
   CreateAddonInput,
   CreateAircraftInput,
-  CreateAirlineInput,
+  AirlineInput,
   CreateDeveloperInput,
 } from '@/schemas/catalog.schema';
 
 /*
  * Adds airlines, developers, addons and aircraft for uploaders to pick from.
- * Each entry records its author in added_by and writes an audit_log row.
+ * Each entry records its author in added_by and writes an audit_log row, and
+ * so does each airline edit.
  */
 
 export async function getFlightsimOptions() {
@@ -60,31 +65,54 @@ async function checkReferences(
   return ok(null);
 }
 
-export async function createAirline(
-  input: CreateAirlineInput,
-  manager: SessionUserRow,
-) {
-  const { designators, iataCodes, names, relations, ...airlineValues } = input;
+export async function findAirlines(q: string, limit: number) {
+  const airlines = await queryFindAirlines(q, limit);
+  return ok(airlines);
+}
 
+/*
+ * Checks the airlines an airline is about to be linked to, and that its
+ * designators are free. airlineId is set when editing an existing airline.
+ */
+async function checkAirlineInput(input: AirlineInput, airlineId?: number) {
   const relatedIds = [
     ...new Set(
-      [input.parentId, ...relations.map((r) => r.relatedAirlineId)].filter(
-        (id) => id !== null,
-      ),
+      [
+        input.parentId,
+        ...input.relations.map((r) => r.relatedAirlineId),
+      ].filter((id) => id !== null),
     ),
   ];
-  const [relatedCount, takenDesignators] = await Promise.all([
+  if (airlineId !== undefined && relatedIds.includes(airlineId))
+    return err({ reason: 'RelatedToItself' as const });
+
+  const [relatedCount, takenDesignators, parentAncestors] = await Promise.all([
     countAirlinesByIds(relatedIds),
-    selectConflictingDesignators(designators),
+    selectConflictingDesignators(input.designators, airlineId),
+    airlineId !== undefined && input.parentId !== null
+      ? selectAirlineAncestorIds(input.parentId)
+      : ([] as number[]),
   ]);
   if (relatedCount !== relatedIds.length)
     return err({ reason: 'RelatedAirlineNotFound' as const });
+  if (airlineId !== undefined && parentAncestors.includes(airlineId))
+    return err({ reason: 'ParentLoop' as const });
   if (takenDesignators.length > 0)
     return err({
       reason: 'DesignatorTaken' as const,
       ...takenDesignators[0],
     });
+  return ok(null);
+}
 
+export async function createAirline(
+  input: AirlineInput,
+  manager: SessionUserRow,
+) {
+  const [inputError] = await checkAirlineInput(input);
+  if (inputError) return err(inputError);
+
+  const { designators, iataCodes, names, relations, ...airlineValues } = input;
   const airline = await insertAirline(
     { ...airlineValues, addedBy: String(manager.id) },
     { designators, iataCodes, names, relations },
@@ -100,6 +128,40 @@ export async function createAirline(
 
   return ok(airline);
 }
+
+export async function updateAirline(
+  id: number,
+  input: AirlineInput,
+  manager: SessionUserRow,
+) {
+  if (!(await airlineExists(id)))
+    return err({ reason: 'AirlineNotFound' as const });
+
+  const [inputError] = await checkAirlineInput(input, id);
+  if (inputError) return err(inputError);
+
+  const { designators, iataCodes, names, relations, ...airlineValues } = input;
+  const airline = await queryUpdateAirline(id, airlineValues, {
+    designators,
+    iataCodes,
+    names,
+    relations,
+  });
+
+  await auditLogger({
+    action: 'airline.update',
+    targetType: 'airline',
+    targetId: airline.id,
+    actorId: manager.id,
+    metadata: { catalogName: airline.name },
+  });
+
+  return ok(airline);
+}
+
+export type AirlineInputError = NonNullable<
+  Awaited<ReturnType<typeof updateAirline>>[0]
+>;
 
 export async function createDeveloper(
   input: CreateDeveloperInput,

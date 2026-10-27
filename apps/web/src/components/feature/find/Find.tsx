@@ -1,12 +1,16 @@
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useContext, useEffect, useRef, useState } from 'react';
 import SearchBar from '@/components/layout/SearchBar';
 import Link from 'next/link';
 import ListUsers from '../search/ListUsers';
+import ListAirlines from '../search/ListAirlines';
+import { AuthContext } from '@/components/layout/AuthWrapper';
+import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 
 const Find = () => {
   const searchParams = useSearchParams();
   const q = searchParams.get('q') || '';
+  const { user } = useContext(AuthContext);
   const [inputValue, setInputValue] = useState<string>(
     (searchParams.get('q') as string) || '',
   );
@@ -48,6 +52,20 @@ const Find = () => {
         <span className="text-sp-gray-500 dark:text-sp-gray-400">See more</span>
       </Link>
       <ListUsers q={q} limit={4} />
+      {sessionUserIsDatabaseManager(user) && (
+        <>
+          <Link
+            href={`/find/airlines?${new URLSearchParams({ q })}`}
+            className="flex items-center mt-6 mb-3 py-3"
+          >
+            <h2 className="grow">Airlines</h2>
+            <span className="text-sp-gray-500 dark:text-sp-gray-400">
+              See more
+            </span>
+          </Link>
+          <ListAirlines q={q} limit={6} />
+        </>
+      )}
     </>
   );
 };
