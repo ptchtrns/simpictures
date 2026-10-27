@@ -37,6 +37,12 @@ import { Button } from '@/components/common/Button';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { getCountryOptions } from '@/lib/utils/getCountryName';
 import {
+  DATE_INPUT_PLACEHOLDER,
+  dateInputToIso,
+  isoToDateInput,
+  validDateInput,
+} from '@/lib/utils/dateInput';
+import {
   AIRLINE_NAME_KINDS,
   AIRLINE_RELATION_KINDS,
   AIRLINE_TYPES,
@@ -129,7 +135,10 @@ const toFormValues = (
   const fromDates = (row: {
     validFrom: string | null;
     validTo: string | null;
-  }) => ({ validFrom: row.validFrom ?? '', validTo: row.validTo ?? '' });
+  }) => ({
+    validFrom: isoToDateInput(row.validFrom),
+    validTo: isoToDateInput(row.validTo),
+  });
   return {
     name: airline.name,
     legalName: airline.legalName ?? '',
@@ -187,15 +196,14 @@ const toYear = (value: string) => (value.trim() ? Number(value) : null);
 const toOptionId = (option: SelectOption | null) =>
   option ? Number(option.value) : null;
 const toDates = (row: DateInputs) => ({
-  validFrom: row.validFrom || null,
-  validTo: row.validTo || null,
+  validFrom: dateInputToIso(row.validFrom),
+  validTo: dateInputToIso(row.validTo),
 });
 
-const endAfterStart = (validTo: string, validFrom: string) =>
-  !validTo ||
-  !validFrom ||
-  validTo > validFrom ||
-  'End date must be after the start date';
+const endAfterStart = (validTo: string, validFrom: string) => {
+  const { validFrom: from, validTo: to } = toDates({ validFrom, validTo });
+  return !to || !from || to > from || 'End date must be after the start date';
+};
 
 // Same code listed twice for overlapping dates, mirrors the server check.
 const overlappingCodes =
@@ -237,8 +245,9 @@ const DateRangeFields = ({
     <div className="flex-1 min-w-0">
       <Input
         icon={faCalendar}
-        type="date"
-        placeholder=""
+        type="text"
+        placeholder={DATE_INPUT_PLACEHOLDER}
+        maxLength={10}
         id={`${id}From`}
         label={fromLabel}
         {...from}
@@ -249,8 +258,9 @@ const DateRangeFields = ({
       {to && (
         <Input
           icon={faCalendar}
-          type="date"
-          placeholder=""
+          type="text"
+          placeholder={DATE_INPUT_PLACEHOLDER}
+          maxLength={10}
           id={`${id}To`}
           label={toLabel}
           hint={endedOnHint}
@@ -376,10 +386,12 @@ const AirlineForm = ({ airline }: { airline?: AirlineDetails }) => {
         relations: data.relations.map((relation) => ({
           kind: relation.kind,
           relatedAirlineId: toOptionId(relation.relatedAirline),
-          validFrom: relation.validFrom || null,
+          validFrom: dateInputToIso(relation.validFrom),
           // Successions take effect on a single day
           validTo:
-            relation.kind === 'operates_for' ? relation.validTo || null : null,
+            relation.kind === 'operates_for'
+              ? dateInputToIso(relation.validTo)
+              : null,
         })),
       },
       setError,
@@ -578,14 +590,18 @@ const AirlineForm = ({ airline }: { airline?: AirlineDetails }) => {
             <DateRangeFields
               id={`airlineDesignator${index}`}
               from={register(`designators.${index}.validFrom`, {
+                validate: validDateInput,
                 deps: [`designators.${index}.validTo`, 'designators'],
               })}
               to={register(`designators.${index}.validTo`, {
-                validate: (value) =>
-                  endAfterStart(
-                    value,
-                    getValues(`designators.${index}.validFrom`),
-                  ),
+                validate: {
+                  format: validDateInput,
+                  range: (value) =>
+                    endAfterStart(
+                      value,
+                      getValues(`designators.${index}.validFrom`),
+                    ),
+                },
                 deps: ['designators'],
               })}
               fromMessage={errors.designators?.[index]?.validFrom?.message}
@@ -653,14 +669,18 @@ const AirlineForm = ({ airline }: { airline?: AirlineDetails }) => {
             <DateRangeFields
               id={`airlineIataCode${index}`}
               from={register(`iataCodes.${index}.validFrom`, {
+                validate: validDateInput,
                 deps: [`iataCodes.${index}.validTo`, 'iataCodes'],
               })}
               to={register(`iataCodes.${index}.validTo`, {
-                validate: (value) =>
-                  endAfterStart(
-                    value,
-                    getValues(`iataCodes.${index}.validFrom`),
-                  ),
+                validate: {
+                  format: validDateInput,
+                  range: (value) =>
+                    endAfterStart(
+                      value,
+                      getValues(`iataCodes.${index}.validFrom`),
+                    ),
+                },
                 deps: ['iataCodes'],
               })}
               fromMessage={errors.iataCodes?.[index]?.validFrom?.message}
@@ -771,16 +791,20 @@ const AirlineForm = ({ airline }: { airline?: AirlineDetails }) => {
                 id={`airlineRelation${index}`}
                 fromLabel={operatesFor ? 'From' : 'Effective on'}
                 from={register(`relations.${index}.validFrom`, {
+                  validate: validDateInput,
                   deps: [`relations.${index}.validTo`],
                 })}
                 to={
                   operatesFor
                     ? register(`relations.${index}.validTo`, {
-                        validate: (value) =>
-                          endAfterStart(
-                            value,
-                            getValues(`relations.${index}.validFrom`),
-                          ),
+                        validate: {
+                          format: validDateInput,
+                          range: (value) =>
+                            endAfterStart(
+                              value,
+                              getValues(`relations.${index}.validFrom`),
+                            ),
+                        },
                       })
                     : undefined
                 }
@@ -845,11 +869,15 @@ const AirlineForm = ({ airline }: { airline?: AirlineDetails }) => {
             <DateRangeFields
               id={`airlineName${index}`}
               from={register(`names.${index}.validFrom`, {
+                validate: validDateInput,
                 deps: [`names.${index}.validTo`],
               })}
               to={register(`names.${index}.validTo`, {
-                validate: (value) =>
-                  endAfterStart(value, getValues(`names.${index}.validFrom`)),
+                validate: {
+                  format: validDateInput,
+                  range: (value) =>
+                    endAfterStart(value, getValues(`names.${index}.validFrom`)),
+                },
               })}
               fromMessage={errors.names?.[index]?.validFrom?.message}
               toMessage={errors.names?.[index]?.validTo?.message}
