@@ -6,6 +6,7 @@ import Textarea from '@/components/common/Textarea';
 import { faCheck, faStar, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Dispatch, SetStateAction } from 'react';
 import { useForm } from 'react-hook-form';
+import { useRouter } from 'next/navigation';
 import FormMessage from '@/components/common/FormMessage';
 
 type FormValues = { message: string };
@@ -38,6 +39,7 @@ const PictureSubmitHighlightModal = ({
     setError,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ defaultValues: { message: '' } });
+  const router = useRouter();
 
   const resolvedTitle = title ?? (vote === 'for' ? 'Vote For' : 'Vote Against');
   const resolvedDescription =
@@ -69,6 +71,8 @@ const PictureSubmitHighlightModal = ({
 
     setIsOpen(false);
     reset();
+    // Re-renders the moderation layout, whose unvoted highlights dot may clear
+    router.refresh();
     onSuccess?.();
   };
 
