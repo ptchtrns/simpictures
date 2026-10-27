@@ -4,7 +4,7 @@ import Image from 'next/image';
 
 const Noah = () => {
   return (
-    <div className="flex flex-col sm:flex-row gsp-2 sm:gap-8">
+    <div className="flex flex-col sm:flex-row gap-2 sm:gap-8">
       <div className="basis-7/10">
         <NoahBio />
       </div>
