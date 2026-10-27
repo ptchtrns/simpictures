@@ -370,6 +370,7 @@ const Header = () => {
                           closeOnClick={false}
                           icon={faMoon}
                           text={'Theme'}
+                          submenu
                         />
                         {sessionUserCanOpenModeration(user) && (
                           <DropdownMenuLinkOption

@@ -5,7 +5,10 @@ import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
+import {
+  faArrowUpRightFromSquare,
+  faChevronRight,
+} from '@fortawesome/free-solid-svg-icons';
 import { usePortalContainer } from './Modal';
 import { cn } from '@/lib/utils/cn';
 
@@ -163,6 +166,7 @@ export const DropdownMenuButtonOption = ({
   className,
   active,
   closeOnClick = true,
+  submenu,
 }: {
   onClick?: () => void;
   icon: IconDefinition;
@@ -172,6 +176,8 @@ export const DropdownMenuButtonOption = ({
   active?: boolean;
   /** Keep the menu open, e.g. when the option swaps the menu's contents. */
   closeOnClick?: boolean;
+  /** Shows an arrow for an option that opens more options. */
+  submenu?: boolean;
 }) => {
   return (
     <DropdownMenuItem
@@ -184,6 +190,13 @@ export const DropdownMenuButtonOption = ({
     >
       <FontAwesomeIcon aria-hidden="true" icon={icon} className="text-sm" />{' '}
       <span className="absolute left-10">{text}</span>
+      {submenu && (
+        <FontAwesomeIcon
+          aria-hidden="true"
+          icon={faChevronRight}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs"
+        />
+      )}
     </DropdownMenuItem>
   );
 };
