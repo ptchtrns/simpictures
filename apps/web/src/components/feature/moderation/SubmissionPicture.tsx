@@ -862,7 +862,7 @@ const SubmissionPictureCard = ({
                           onChange={(e) => {
                             field.onChange(
                               e.target.value
-                                .replace(/[^a-zA-Z0-9]/g, '')
+                                .replace(/[^a-zA-Z0-9-]/g, '')
                                 .toUpperCase(),
                             );
                             setTimeout(() => trigger('aircraft'), 0);
