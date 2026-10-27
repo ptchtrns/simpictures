@@ -30,18 +30,56 @@ ALTER TABLE "airlines" ADD COLUMN "founded_year" smallint;--> statement-breakpoi
 ALTER TABLE "airlines" ADD COLUMN "ceased_year" smallint;--> statement-breakpoint
 ALTER TABLE "airlines" ADD COLUMN "parent_id" bigint;--> statement-breakpoint
 ALTER TABLE "airlines" ADD COLUMN "successor_id" bigint;--> statement-breakpoint
--- No explicit cast, so codes longer than 2 characters fail instead of being truncated
-ALTER TABLE "airlines" ALTER COLUMN "iata" SET DATA TYPE varchar(2) USING NULLIF(UPPER(TRIM("iata")), '');--> statement-breakpoint
+CREATE INDEX "airlines_parent_id_idx" ON "airlines" ("parent_id");--> statement-breakpoint
+ALTER TABLE "airlines" ADD CONSTRAINT "airlines_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "airlines"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint
+ALTER TABLE "airlines" ADD CONSTRAINT "airlines_successor_id_fkey" FOREIGN KEY ("successor_id") REFERENCES "airlines"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint
+-- Fix swapped ICAO / IATA entries
+UPDATE "airlines" SET "icao" = 'ISR', "iata" = '6H' WHERE "id" = 65 AND "icao" = '6H';--> statement-breakpoint
+UPDATE "airlines" SET "icao" = 'FLE', "iata" = 'F8' WHERE "id" = 193 AND "icao" = 'F8';--> statement-breakpoint
+-- Fix Fly Air41 Airways ICAO from BER to RUN
+UPDATE "airlines" SET "icao" = 'RUN' WHERE "id" = 68 AND "icao" = 'BER';--> statement-breakpoint
+-- Link cargo and brand divisions to parent airlines
+UPDATE "airlines" SET "parent_id" = 10 WHERE "id" = 450 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 10);--> statement-breakpoint
+UPDATE "airlines" SET "parent_id" = 192 WHERE "id" = 217 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 192);--> statement-breakpoint
+UPDATE "airlines" SET "parent_id" = 13 WHERE "id" = 425 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 13);--> statement-breakpoint
+UPDATE "airlines" SET "parent_id" = 14 WHERE "id" = 360 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 14);--> statement-breakpoint
+-- Link historical predecessors to their successors
+UPDATE "airlines" SET "successor_id" = 398 WHERE "id" = 147 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 398);--> statement-breakpoint
+UPDATE "airlines" SET "successor_id" = 234 WHERE "id" = 354 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 234);--> statement-breakpoint
+UPDATE "airlines" SET "successor_id" = 42 WHERE "id" = 387 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 42);--> statement-breakpoint
+UPDATE "airlines" SET "successor_id" = 279 WHERE "id" = 466 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 279);--> statement-breakpoint
+UPDATE "airlines" SET "successor_id" = 361 WHERE "id" = 273 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 361);--> statement-breakpoint
+UPDATE "airlines" SET "successor_id" = 346 WHERE "id" = 170 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 346);--> statement-breakpoint
+UPDATE "airlines" SET "successor_id" = 184 WHERE "id" = 469 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 184);--> statement-breakpoint
+UPDATE "airlines" SET "successor_id" = 54 WHERE "id" = 396 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 54);--> statement-breakpoint
+UPDATE "airlines" SET "successor_id" = 173 WHERE "id" = 142 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 173);--> statement-breakpoint
+UPDATE "airlines" SET "successor_id" = 356 WHERE "id" = 38 AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 356);--> statement-breakpoint
+UPDATE "airlines" SET "successor_id" = 136 WHERE "id" IN (379, 381) AND EXISTS (SELECT 1 FROM "airlines" WHERE "id" = 136);--> statement-breakpoint
+-- Drop NOT NULL before converting invalid/placeholder IATA values to NULL
 ALTER TABLE "airlines" ALTER COLUMN "iata" DROP NOT NULL;--> statement-breakpoint
+-- Format IATA to varchar(2) and nullify invalid/placeholder values
+ALTER TABLE "airlines" ALTER COLUMN "iata" SET DATA TYPE varchar(2) USING (
+  CASE
+    WHEN LENGTH(TRIM("iata")) = 2 AND UPPER(TRIM("iata")) NOT IN ('', '-', 'NA')
+    THEN UPPER(TRIM("iata"))
+    ELSE NULL
+  END
+);--> statement-breakpoint
 CREATE INDEX "airline_designators_airline_id_idx" ON "airline_designators" ("airline_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_airline_designator_primary" ON "airline_designators" ("airline_id") WHERE "is_primary";--> statement-breakpoint
 CREATE UNIQUE INDEX "uq_airline_designator_current_icao" ON "airline_designators" ("icao") WHERE "valid_to" IS NULL;--> statement-breakpoint
-CREATE INDEX "airlines_parent_id_idx" ON "airlines" ("parent_id");--> statement-breakpoint
 ALTER TABLE "airline_designators" ADD CONSTRAINT "airline_designators_airline_id_fkey" FOREIGN KEY ("airline_id") REFERENCES "airlines"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
 ALTER TABLE "airline_names" ADD CONSTRAINT "airline_names_airline_id_fkey" FOREIGN KEY ("airline_id") REFERENCES "airlines"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
-ALTER TABLE "airlines" ADD CONSTRAINT "airlines_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "airlines"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint
-ALTER TABLE "airlines" ADD CONSTRAINT "airlines_successor_id_fkey" FOREIGN KEY ("successor_id") REFERENCES "airlines"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint
--- Existing codes become each airline's primary designator
+-- Existing codes become each airline's primary designator (excluding placeholders and resolving duplicates)
 INSERT INTO "airline_designators" ("airline_id", "icao", "callsign", "is_primary")
-SELECT "id", UPPER(TRIM("icao")), NULLIF(UPPER(TRIM("callsign")), ''), true
-FROM "airlines";
+SELECT DISTINCT ON (UPPER(TRIM("icao")))
+  "id", UPPER(TRIM("icao")), NULLIF(UPPER(TRIM("callsign")), ''), true
+FROM "airlines"
+WHERE TRIM("icao") != '-'
+  AND LENGTH(TRIM("icao")) = 3
+  AND NULLIF(TRIM("icao"), '') IS NOT NULL
+  AND "id" != 92
+ORDER BY UPPER(TRIM("icao")),
+  "successor_id" IS NULL DESC,
+  "parent_id" IS NULL DESC,
+  "id" DESC;
