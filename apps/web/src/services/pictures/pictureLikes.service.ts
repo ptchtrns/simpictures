@@ -1,7 +1,6 @@
 import 'server-only';
 
 import sendNotification from '@/services/notification.service';
-import { generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
@@ -37,25 +36,14 @@ export async function addPictureLike(pictureId: number, user: SessionUserRow) {
       userId: picture.userId,
       codename: 'picture_like_5',
       instance: pictureId,
-      data: {
-        panel: {
-          text: 'Your picture got 5 likes!',
-          link: `/picture/${pictureId}`,
-          imageUrl: generatePictureUrl(
-            picture.storageVersion as 1 | 2,
-            picture.image,
-            'full',
-          ),
-        },
-        email: {
-          imageUrl: generatePictureUrl(
-            picture.storageVersion as 1 | 2,
-            picture.image,
-            'small',
-          ),
-          picturePath: `/picture/${pictureId}`,
-          likesNumber: 5,
-        },
+      text: 'Your picture got 5 likes!',
+      link: `/picture/${pictureId}`,
+      picture: {
+        storageVersion: picture.storageVersion as 1 | 2,
+        image: picture.image,
+      },
+      email: {
+        likesNumber: 5,
       },
     });
   } else if (currentCount == 15) {
@@ -63,25 +51,14 @@ export async function addPictureLike(pictureId: number, user: SessionUserRow) {
       userId: picture.userId,
       codename: 'picture_like_15',
       instance: pictureId,
-      data: {
-        panel: {
-          text: 'Your picture got 15 likes!',
-          link: `/picture/${pictureId}`,
-          imageUrl: generatePictureUrl(
-            picture.storageVersion as 1 | 2,
-            picture.image,
-            'full',
-          ),
-        },
-        email: {
-          imageUrl: generatePictureUrl(
-            picture.storageVersion as 1 | 2,
-            picture.image,
-            'small',
-          ),
-          picturePath: `/picture/${pictureId}`,
-          likesNumber: 15,
-        },
+      text: 'Your picture got 15 likes!',
+      link: `/picture/${pictureId}`,
+      picture: {
+        storageVersion: picture.storageVersion as 1 | 2,
+        image: picture.image,
+      },
+      email: {
+        likesNumber: 15,
       },
     });
   }

@@ -3,7 +3,6 @@ import 'server-only';
 import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import sendNotification from '@/services/notification.service';
-import { generatePictureUrl } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
@@ -43,25 +42,13 @@ export async function decideHighlight(
       userId: info.userId,
       codename: 'picture_highlighted',
       instance: id,
-      data: {
-        panel: {
-          text: 'Congrats, your picture has been highlighted!',
-          link: `/picture/${id}`,
-          imageUrl: generatePictureUrl(
-            info.storageVersion as 1 | 2,
-            info.image,
-            'full',
-          ),
-        },
-        email: {
-          imageUrl: generatePictureUrl(
-            info.storageVersion as 1 | 2,
-            info.image,
-            'small',
-          ),
-          picturePath: `/picture/${id}`,
-        },
+      text: 'Congrats, your picture has been highlighted!',
+      link: `/picture/${id}`,
+      picture: {
+        storageVersion: info.storageVersion as 1 | 2,
+        image: info.image,
       },
+      email: {},
     });
   }
 

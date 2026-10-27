@@ -6,7 +6,6 @@ import { sendDiscordMessage } from '@/services/discordSqs.service';
 import {
   buildRejectionLines,
   CUSTOM_REJECTION_REASON_ID,
-  generatePictureUrl,
 } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { checkQueueAccess } from '@/services/submissions/screeningAccess';
@@ -170,18 +169,12 @@ export default async function rejectSubmission(
     userId: pictureObject.userId,
     codename: 'picture_rejected',
     instance: picture,
-    data: {
-      panel: {
-        text: "Your picture wasn't approved — here's why",
-        link: `/picture/preview/${pictureObject.previewUuid}`,
-        imageUrl: generatePictureUrl(2, pictureObject.image, 'small'),
-      },
-      email: {
-        rejectionReasons: reasonLabels,
-        imageUrl: generatePictureUrl(2, pictureObject.image, 'full'),
-        picturePath: `/picture/preview/${pictureObject.previewUuid}`,
-        discordInviteUrl: config.NEXT_PUBLIC_DISCORD_INVITE_URL,
-      },
+    text: "Your picture wasn't approved — here's why",
+    link: `/picture/preview/${pictureObject.previewUuid}`,
+    picture: { storageVersion: 2, image: pictureObject.image },
+    email: {
+      rejectionReasons: reasonLabels,
+      discordInviteUrl: config.NEXT_PUBLIC_DISCORD_INVITE_URL,
     },
   });
 
