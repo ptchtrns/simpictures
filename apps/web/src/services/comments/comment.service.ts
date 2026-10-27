@@ -234,7 +234,11 @@ export async function toggleCommentLike(
             ),
             picturePath: `/picture/${comment.pictureId}`,
             commentAuthorUsername: comment.username,
-            commentAuthorPfpUrl: comment.pfp ?? '',
+            commentAuthorPfpUrl: generatePfpUrl(
+              comment.pfp,
+              comment.pfpStorageVersion,
+              'small',
+            ),
             commentContent: comment.content,
           },
         },
