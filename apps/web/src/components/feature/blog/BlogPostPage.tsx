@@ -9,7 +9,6 @@ import { CustomMDXComponents } from '@/components/feature/mdx/CustomMDXComponent
 import rehypeSlug from 'rehype-slug';
 import { LabelDiv } from '@/components/common/Label';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
-import { displayDate } from '@/lib/utils/displayDate';
 import {
   selectBlogPosts,
   type PartialPostRow,
@@ -60,7 +59,13 @@ const BlogPostPage = async ({ article }: { article: PostRow }) => {
                   by {article.authorUsername}
                 </span>
                 <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
-                  {displayDate(new Date(article.createdAt))}
+                  {new Date(article.createdAt).toLocaleString('en-gb', {
+                    month: 'long',
+                  })}{' '}
+                  {new Date(article.createdAt).toLocaleString('de-de', {
+                    day: '2-digit',
+                  })}
+                  , {new Date(article.createdAt).getFullYear()}
                 </span>
               </div>
             </Link>
@@ -89,7 +94,14 @@ const BlogPostPage = async ({ article }: { article: PostRow }) => {
                 </div>
                 {article.authorUsername}
               </Link>
-              on {displayDate(new Date(article.createdAt))}
+              on{' '}
+              {new Date(article.createdAt).toLocaleString('en-gb', {
+                month: 'long',
+              })}{' '}
+              {new Date(article.createdAt).toLocaleString('de-de', {
+                day: '2-digit',
+              })}
+              , {new Date(article.createdAt).getFullYear()}
             </span>
             <span className="text-sp-gray-500 dark:text-sp-gray-400 block">
               {time.text}
@@ -159,7 +171,13 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
                   <div className="grow">
                     <h2 className="font-extrabold">{article.title}</h2>
                     <span className="block mt-2 text-sm text-sp-gray-500 dark:text-sp-gray-400">
-                      {displayDate(new Date(article.createdAt))}
+                      {new Date(article.createdAt).toLocaleString('en-gb', {
+                        month: 'long',
+                      })}{' '}
+                      {new Date(article.createdAt).toLocaleString('de-de', {
+                        day: '2-digit',
+                      })}
+                      , {new Date(article.createdAt).getFullYear()}
                     </span>
                     {article.categories.map((category) => (
                       <LabelDiv
