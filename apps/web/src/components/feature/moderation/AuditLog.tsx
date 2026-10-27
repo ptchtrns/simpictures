@@ -67,6 +67,8 @@ function targetHref(entry: AuditLogEntry): string | null {
       return entry.metadata?.username
         ? `/member/${entry.metadata.username}`
         : null;
+    case 'airline':
+      return `/airline/${entry.targetId}`;
     default:
       return null;
   }

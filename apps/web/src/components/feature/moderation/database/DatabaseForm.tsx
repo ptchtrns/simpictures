@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEventHandler, ReactNode } from 'react';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 
@@ -12,18 +13,19 @@ import type { ApiResponse } from '@/types/response';
 export type CreatedEntry = { id: number; name: string };
 
 /*
- * Posts a new catalog entry and maps server field errors onto the form, so
- * form fields must be named after the request body keys. Returns null when
- * the entry was not created.
+ * Posts a new catalog entry, or PUTs an edited one, and maps server field
+ * errors onto the form, so form fields must be named after the request body
+ * keys. Returns null when the entry was not saved.
  */
 export async function postCatalogEntry<T extends FieldValues>(
   url: string,
   body: Record<string, unknown>,
   setError: UseFormSetError<T>,
+  method: 'POST' | 'PUT' = 'POST',
 ): Promise<CreatedEntry | null> {
   try {
     const res = await fetch(url, {
-      method: 'POST',
+      method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
@@ -59,6 +61,8 @@ const DatabaseForm = ({
   isSubmitting,
   rootError,
   created,
+  submitText = 'Submit',
+  submitIcon = faPlus,
 }: {
   title: string;
   onSubmit: FormEventHandler<HTMLFormElement>;
@@ -67,6 +71,8 @@ const DatabaseForm = ({
   isSubmitting: boolean;
   rootError?: string;
   created?: CreatedEntry | null;
+  submitText?: string;
+  submitIcon?: IconDefinition;
 }) => {
   return (
     <BlockElement className="p-6 overflow-visible!">
@@ -75,8 +81,8 @@ const DatabaseForm = ({
         {children}
         <div className="flex flex-col items-end gap-2 mt-4">
           <Button
-            icon={faPlus}
-            text={isSubmitting ? 'Submitting...' : 'Submit'}
+            icon={submitIcon}
+            text={isSubmitting ? 'Submitting...' : submitText}
             submit
             variant="blue"
             className="w-full sm:w-48"

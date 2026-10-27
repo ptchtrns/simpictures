@@ -138,7 +138,7 @@ const airlineRelation = z
   })
   .refine(validRange, rangeMessage);
 
-export const createAirlineSchema = z
+export const airlineSchema = z
   .object({
     name: catalogName('Airline'),
     legalName: optionalText('Legal name'),
@@ -205,7 +205,7 @@ export const createAirlineSchema = z
     }
   });
 
-export type CreateAirlineInput = z.infer<typeof createAirlineSchema>;
+export type AirlineInput = z.infer<typeof airlineSchema>;
 
 export const createDeveloperSchema = z.object({
   name: catalogName('Developer'),
