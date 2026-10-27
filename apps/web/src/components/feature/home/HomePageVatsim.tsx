@@ -170,7 +170,9 @@ export const HomePageVatsim = ({ data }: { data: VatsimEvent[] }) => {
                   'aspect-[16/9] rounded-xl w-full mb-2 relative overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500',
                 )}
               >
+                {/* Keyed so the previous banner isn't shown while the next loads */}
                 <Image
+                  key={chosenEvent.id}
                   src={chosenEvent.banner}
                   alt={chosenEvent.name}
                   fill

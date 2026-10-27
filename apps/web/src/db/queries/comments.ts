@@ -190,6 +190,7 @@ export async function selectCommentWithUser(commentId: number) {
       content: comments.content,
       username: users.username,
       pfp: users.pfp,
+      pfpStorageVersion: sql<1 | 2>`${users.pfpStorageVersion}`,
     })
     .from(comments)
     .innerJoin(users, eq(comments.userId, users.id))

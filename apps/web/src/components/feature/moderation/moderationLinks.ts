@@ -50,6 +50,8 @@ export const canSeeLink = (
   user: SessionUserRow | null | undefined,
 ) => !link.visibleTo || link.visibleTo.some((role) => roleChecks[role](user));
 
+export const HIGHLIGHTS_HREF = '/moderation/highlights';
+
 export const toolLinks: ModerationLink[] = [
   {
     icon: faHome,
@@ -68,7 +70,7 @@ export const toolLinks: ModerationLink[] = [
   },
   {
     icon: faMedal,
-    href: '/moderation/highlights',
+    href: HIGHLIGHTS_HREF,
     text: 'Highlights',
     isExternal: false,
     visibleTo: ['screener', 'admin'],

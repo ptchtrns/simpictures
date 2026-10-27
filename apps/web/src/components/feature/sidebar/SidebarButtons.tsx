@@ -13,6 +13,7 @@ export const SidebarLink = ({
   text,
   className,
   exact,
+  dot,
 }: {
   href: string;
   isExternal?: boolean;
@@ -22,6 +23,9 @@ export const SidebarLink = ({
   /* Set for index-style links (e.g. '/moderation') so nested sibling routes
    * like '/moderation/screen' don't also match them via prefix. */
   exact?: boolean;
+  /* Blue dot for pages with something waiting for the user, read out as the
+   * given label. */
+  dot?: string;
 }) => {
   const pathname = usePathname();
   const isActive = exact
@@ -43,6 +47,15 @@ export const SidebarLink = ({
       >
         <FontAwesomeIcon aria-hidden="true" icon={icon} className="text-sm" />{' '}
         <span className="absolute left-10">{text}</span>
+        {dot && (
+          <>
+            <span
+              aria-hidden="true"
+              className="absolute right-3 top-1/2 -translate-y-1/2 size-2 rounded-full bg-sp-blue-500"
+            />
+            <span className="sr-only">, {dot}</span>
+          </>
+        )}
       </Link>
     </>
   );

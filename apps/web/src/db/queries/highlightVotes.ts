@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, count, eq } from 'drizzle-orm';
+import { and, count, eq, ne, notExists } from 'drizzle-orm';
 
 import { db } from '../index';
 import { highlightVoteEnum, highlightVotes, pictures } from '../schema';
@@ -16,6 +16,35 @@ export async function selectHighlightVoteByUser(
       and(
         eq(highlightVotes.pictureId, pictureId),
         eq(highlightVotes.userId, userId),
+      ),
+    )
+    .limit(1);
+  return result.length > 0;
+}
+
+// Whether a pending highlight suggestion still waits for the user's vote.
+// Authors can't vote on their own pictures, so those don't count.
+export async function selectHasUnvotedHighlights(
+  userId: number,
+): Promise<boolean> {
+  const result = await db
+    .select({ id: pictures.id })
+    .from(pictures)
+    .where(
+      and(
+        eq(pictures.highlightStatus, 'submitted'),
+        ne(pictures.userId, userId),
+        notExists(
+          db
+            .select({ id: highlightVotes.id })
+            .from(highlightVotes)
+            .where(
+              and(
+                eq(highlightVotes.pictureId, pictures.id),
+                eq(highlightVotes.userId, userId),
+              ),
+            ),
+        ),
       ),
     )
     .limit(1);

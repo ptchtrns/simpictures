@@ -1,0 +1,61 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "6b2b8cd9-78c9-4ed1-82e5-84f0f4ec70f4",
+  "prevIds": ["21e8c577-db63-42e3-af53-ed721ac9a183"],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "picture_screenings",
+        "picture_id"
+      ],
+      "writes": ["s|colprop|public.picture_screenings.picture_id.notNull"],
+      "reads": [
+        "n|tbl|public.picture_screenings",
+        "n|sch|public",
+        "n|col|public.picture_screenings.picture_id"
+      ],
+      "sqlHash": "3216e5b337a3c996"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": ["table", "public", "picture_screenings"],
+      "writes": [
+        "s|fk|public.picture_screenings.picture_screenings_picture_id_fkey",
+        "n|fk|public.picture_screenings.picture_screenings_picture_id_fkey",
+        "e|fk|public.picture_screenings.picture_screenings_picture_id_fkey",
+        "n|con|public.picture_screenings.picture_screenings_picture_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.picture_screenings",
+        "n|sch|public",
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|col|public.picture_screenings.picture_id",
+        "n|col|public.pictures.id",
+        "e|uniqueness|public.pictures.id"
+      ],
+      "sqlHash": "a2e4ba006902e819"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"picture_screenings\",\"picture_id\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"picture_screenings\",\"picture_screenings_picture_id_fkey\"]",
+      "set": {
+        "onDelete": "SET NULL"
+      }
+    }
+  ]
+}

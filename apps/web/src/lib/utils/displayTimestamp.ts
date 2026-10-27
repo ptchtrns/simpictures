@@ -5,8 +5,8 @@
 export function displayTimestamp(date: Date) {
   const pad = (value: number) => value.toString().padStart(2, '0');
 
-  const day = `${date.getUTCFullYear()}.${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())}`;
+  const day = `${pad(date.getUTCDate())}.${pad(date.getUTCMonth() + 1)}.${date.getUTCFullYear()}`;
   const time = `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`;
 
-  return `${day} ${time}`;
+  return `${time} ${day}`;
 }

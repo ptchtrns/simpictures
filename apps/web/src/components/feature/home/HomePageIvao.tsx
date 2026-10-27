@@ -168,7 +168,9 @@ export const HomePageIvao = ({ data }: { data: IvaoEvent[] }) => {
                   'aspect-[16/9] rounded-xl w-full mb-2 relative overflow-hidden bg-sp-gray-300 dark:bg-sp-gray-500',
                 )}
               >
+                {/* Keyed so the previous banner isn't shown while the next loads */}
                 <Image
+                  key={chosenEvent.id}
                   src={chosenEvent.imageUrl}
                   alt={chosenEvent.title}
                   fill

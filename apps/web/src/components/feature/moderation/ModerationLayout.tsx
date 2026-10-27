@@ -12,9 +12,16 @@ import {
   databaseLinks,
   externalServiceLinks,
   canSeeLink,
+  HIGHLIGHTS_HREF,
 } from '@/components/feature/moderation/moderationLinks';
 
-const ModerationLayout = ({ children }: { children: React.ReactNode }) => {
+const ModerationLayout = ({
+  children,
+  hasUnvotedHighlights,
+}: {
+  children: React.ReactNode;
+  hasUnvotedHighlights: boolean;
+}) => {
   const { user } = useContext(AuthContext);
 
   const visibleToolLinks = toolLinks.filter((link) => canSeeLink(link, user));
@@ -26,7 +33,15 @@ const ModerationLayout = ({ children }: { children: React.ReactNode }) => {
     <SidebarLayout>
       <SidebarMenu ariaLabel="Moderation navigation">
         {visibleToolLinks.map((link) => (
-          <SidebarLink key={link.href} {...link} />
+          <SidebarLink
+            key={link.href}
+            {...link}
+            dot={
+              link.href === HIGHLIGHTS_HREF && hasUnvotedHighlights
+                ? 'suggestions waiting for your vote'
+                : undefined
+            }
+          />
         ))}
         {visibleDatabaseLinks.length > 0 && (
           <>
