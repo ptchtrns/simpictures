@@ -2,9 +2,9 @@ import Image from 'next/image';
 import LisandroBio from '@/markdown/docs/team/lisandroBio.mdx';
 import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
 
-const Nikolai = () => {
+const Lisandro = () => {
   return (
-    <div className="flex flex-col sm:flex-row gsp-2 sm:gap-8">
+    <div className="flex flex-col sm:flex-row gap-2 sm:gap-8">
       <div className="basis-3/10">
         <Image
           src="https://cdn.simpictures.com/docs/about_lisandro.jpg"
@@ -25,4 +25,4 @@ const Nikolai = () => {
   );
 };
 
-export default Nikolai;
+export default Lisandro;

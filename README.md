@@ -90,5 +90,16 @@ pnpm db:generate       # new migration after a schema change
 pnpm format            # Prettier
 ```
 
+### Before shutting down
+
+```bash
+pnpm local:down
+```
+
+MiniStack saves its resources only when the container stops cleanly. Docker
+Desktop on Linux does not stop containers on logout or shutdown, systemd kills
+its VM directly, so MiniStack comes back empty and the app fails with errors
+like `QueueDoesNotExist`. Postgres survives either way.
+
 What MiniStack contains, and why Lambdas run as host dev servers, is commented
 in [terraform/local/main.tf](terraform/local/main.tf).
