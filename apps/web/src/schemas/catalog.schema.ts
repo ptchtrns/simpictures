@@ -295,6 +295,9 @@ export type AirlineLookupResult = {
   sources: { url: string; title: string | null }[];
 };
 
+// Poll of a started lookup, result is null while the AI is still working
+export type AirlineLookupStatus = { result: AirlineLookupResult | null };
+
 export const createDeveloperSchema = z.object({
   name: catalogName('Developer'),
 });

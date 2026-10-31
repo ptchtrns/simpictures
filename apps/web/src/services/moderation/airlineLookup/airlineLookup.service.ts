@@ -20,25 +20,84 @@ import {
   lookupAnswerSchema,
   type LookupAnswer,
 } from './prompt';
-import { fetchLookupSources, sourceLinks, type LookupSources } from './sources';
+import {
+  fetchLookupSources,
+  sourceLinks,
+  sourceRefs,
+  type LookupSources,
+  type SourceRefs,
+} from './sources';
 
 /*
  * Looks an airline up with the OpenAI Responses API. The server fetches the
  * Wikidata item and Wikipedia articles itself and sends them to the model,
- * which has no tools. The answer is checked against the database and
- * returned for the manager to review in the airline form, nothing is saved.
+ * which has no tools. The model runs in background mode, as an answer can
+ * take minutes, longer than a serverless function may run, so the client
+ * polls for it. The answer is checked against the database and returned for
+ * the manager to review in the airline form, nothing is saved.
  */
 
 // Used when OPENAI_MODEL is unset.
 const AIRLINE_LOOKUP_MODEL = 'gpt-6.1-terra';
 
-// Reasoning over long articles can take a few minutes, the route allows 300 s.
-const LOOKUP_TIMEOUT_MS = 240_000;
+const OPENAI_RESPONSES_API = 'https://api.openai.com/v1/responses';
+
+const REQUEST_TIMEOUT_MS = 20_000;
+
+// A lookup still running after this is cancelled when polled
+const LOOKUP_TIMEOUT_S = 300;
+
+/*
+ * What polling needs to finish a lookup, kept on the OpenAI response so
+ * nothing is stored here. OpenAI allows 16 keys and 512 characters per
+ * value, article titles are at most 255.
+ */
+const metadataSchema = z
+  .object({
+    feature: z.literal('airline_lookup'),
+    airline_id: z.string(),
+    name: z.string(),
+    entity: z.string(),
+    label: z.string(),
+  })
+  // article_<lang>: Wikipedia article title
+  .catchall(z.string());
+
+const toMetadata = (
+  { airlineId, draft }: AirlineLookupInput,
+  { entityId, label, articles }: SourceRefs,
+): z.input<typeof metadataSchema> => ({
+  feature: 'airline_lookup',
+  airline_id: airlineId ? `${airlineId}` : '',
+  name: draft.name,
+  entity: entityId,
+  label: label?.slice(0, 512) ?? '',
+  ...Object.fromEntries(
+    articles.map(({ lang, title }) => [`article_${lang}`, title]),
+  ),
+});
+
+const fromMetadata = (metadata: z.infer<typeof metadataSchema>) => ({
+  airlineId: Number(metadata.airline_id) || null,
+  name: metadata.name,
+  refs: {
+    entityId: metadata.entity,
+    label: metadata.label || null,
+    articles: Object.entries(metadata).flatMap(([key, title]) =>
+      key.startsWith('article_')
+        ? [{ lang: key.slice('article_'.length), title }]
+        : [],
+    ),
+  } satisfies SourceRefs,
+});
 
 // The parts of a Responses API response read here.
 const responseSchema = z.object({
+  id: z.string(),
   status: z.string(),
+  created_at: z.number(),
   incomplete_details: z.object({ reason: z.string() }).nullish(),
+  metadata: z.record(z.string(), z.string()).nullish(),
   output: z.array(
     z.looseObject({
       type: z.string(),
@@ -54,59 +113,54 @@ const responseSchema = z.object({
   ),
 });
 
-async function callOpenAi(
+const openAiRequest = (
   apiKey: string,
-  model: string,
-  input: AirlineLookupInput,
-  sources: LookupSources,
-) {
-  const res = await fetch('https://api.openai.com/v1/responses', {
-    method: 'POST',
+  path: string,
+  init: { method?: 'GET' | 'POST' | 'DELETE'; body?: unknown } = {},
+) =>
+  fetch(`${OPENAI_RESPONSES_API}${path}`, {
+    method: init.method ?? 'GET',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({
-      model,
-      instructions: airlineLookupInstructions,
-      input: airlineLookupInput(input, sources),
-      reasoning: { effort: 'low' },
-      text: { format: airlineLookupFormat },
-      max_output_tokens: 30_000,
-      store: false,
-    }),
-    signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
-  if (!res.ok) {
-    console.error(
-      'OpenAI airline lookup failed:',
-      res.status,
-      await res.text(),
-    );
-    return err({ reason: 'LookupFailed' as const });
-  }
 
-  const response = responseSchema.safeParse(await res.json());
-  if (!response.success || response.data.status !== 'completed') {
-    console.error(
-      'OpenAI airline lookup incomplete:',
-      response.data?.status,
-      response.data?.incomplete_details?.reason,
-    );
-    return err({ reason: 'LookupFailed' as const });
+/*
+ * Background responses have to be stored for polling, so a finished one is
+ * deleted right away. Running ones are cancelled first, as only finished
+ * ones can be deleted.
+ */
+async function discardResponse(apiKey: string, id: string, running: boolean) {
+  try {
+    if (running) {
+      await openAiRequest(apiKey, `/${encodeURIComponent(id)}/cancel`, {
+        method: 'POST',
+      });
+    }
+    const res = await openAiRequest(apiKey, `/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) console.error('Deleting OpenAI response failed:', res.status);
+  } catch (error) {
+    console.error('Deleting OpenAI response failed:', error);
   }
+}
 
-  const answerText = response.data.output
+function parseAnswer(output: z.infer<typeof responseSchema>['output']) {
+  const answerText = output
     .filter((item) => item.type === 'message')
     .flatMap((item) => item.content ?? [])
     .find((part) => part.type === 'output_text')?.text;
-  if (!answerText) return err({ reason: 'LookupFailed' as const });
+  if (!answerText) return null;
 
   try {
-    return ok(lookupAnswerSchema.parse(JSON.parse(answerText)));
+    return lookupAnswerSchema.parse(JSON.parse(answerText));
   } catch (error) {
     console.error('OpenAI airline lookup answer is invalid:', error);
-    return err({ reason: 'LookupFailed' as const });
+    return null;
   }
 }
 
@@ -150,7 +204,8 @@ async function resolveAirline(name: string, icao: string | null) {
  */
 async function toFormValues(
   answer: LookupAnswer,
-  { airlineId, draft }: AirlineLookupInput,
+  airlineId: number | null,
+  draftName: string,
 ) {
   const warnings: string[] = [];
 
@@ -261,7 +316,7 @@ async function toFormValues(
   }
 
   const airline: AirlineLookupResult['airline'] = {
-    name: answer.name || draft.name,
+    name: answer.name || draftName,
     legalName: answer.legalName,
     type: answer.type,
     country: validCountry,
@@ -283,7 +338,8 @@ async function toFormValues(
   return { airline, warnings };
 }
 
-export async function lookupAirline(input: AirlineLookupInput) {
+/* Fetches the sources and starts the model, returns the ID to poll. */
+export async function startAirlineLookup(input: AirlineLookupInput) {
   // Checked first, so Wikimedia is not queried for nothing
   const [configError, openai] = getIntegration('openai');
   if (configError) return err({ reason: 'Config' as const });
@@ -298,19 +354,84 @@ export async function lookupAirline(input: AirlineLookupInput) {
   }
   if (!sources) return err({ reason: 'NoSources' as const });
 
-  const [lookupError, answer] = await callOpenAi(
-    openai.OPENAI_API_KEY,
-    config?.OPENAI_MODEL || AIRLINE_LOOKUP_MODEL,
-    input,
-    sources,
-  );
-  if (lookupError) return err(lookupError);
+  const res = await openAiRequest(openai.OPENAI_API_KEY, '', {
+    method: 'POST',
+    body: {
+      model: config?.OPENAI_MODEL || AIRLINE_LOOKUP_MODEL,
+      instructions: airlineLookupInstructions,
+      input: airlineLookupInput(input, sources),
+      reasoning: { effort: 'low' },
+      text: { format: airlineLookupFormat },
+      max_output_tokens: 30_000,
+      background: true,
+      store: true,
+      metadata: toMetadata(input, sourceRefs(sources)),
+    },
+  });
+  if (!res.ok) {
+    console.error(
+      'Starting OpenAI airline lookup failed:',
+      res.status,
+      await res.text(),
+    );
+    return err({ reason: 'LookupFailed' as const });
+  }
+  const { id } = z.object({ id: z.string() }).parse(await res.json());
+  return ok({ id });
+}
+
+/*
+ * Checks on a started lookup. Null while the model is running, else the
+ * answer as airline form values.
+ */
+export async function pollAirlineLookup(id: string) {
+  const [configError, openai] = getIntegration('openai');
+  if (configError) return err({ reason: 'Config' as const });
+  const apiKey = openai.OPENAI_API_KEY;
+
+  const res = await openAiRequest(apiKey, `/${encodeURIComponent(id)}`);
+  if (res.status === 404) {
+    return err({ reason: 'LookupGone' as const });
+  }
+  if (!res.ok) {
+    console.error(
+      'Polling OpenAI airline lookup failed:',
+      res.status,
+      await res.text(),
+    );
+    return err({ reason: 'LookupFailed' as const });
+  }
+
+  const response = responseSchema.parse(await res.json());
+  // Not a response of this lookup
+  const metadata = metadataSchema.safeParse(response.metadata);
+  if (!metadata.success) {
+    return err({ reason: 'LookupGone' as const });
+  }
+
+  const running = ['queued', 'in_progress'].includes(response.status);
+  if (running && Date.now() / 1000 - response.created_at < LOOKUP_TIMEOUT_S) {
+    return ok(null);
+  }
+  await discardResponse(apiKey, id, running);
+  if (response.status !== 'completed') {
+    console.error(
+      'OpenAI airline lookup incomplete:',
+      response.status,
+      response.incomplete_details?.reason,
+    );
+    return err({ reason: 'LookupFailed' as const });
+  }
+
+  const answer = parseAnswer(response.output);
+  if (!answer) return err({ reason: 'LookupFailed' as const });
   if (!answer.found) {
     return err({ reason: 'NotFound' as const, notes: answer.notes });
   }
 
-  const { airline, warnings } = await toFormValues(answer, input);
-  if (sources.articles.length === 0) {
+  const { airlineId, name, refs } = fromMetadata(metadata.data);
+  const { airline, warnings } = await toFormValues(answer, airlineId, name);
+  if (refs.articles.length === 0) {
     warnings.push(
       'The airline has no English or home language Wikipedia article, the values come from Wikidata only.',
     );
@@ -321,7 +442,7 @@ export async function lookupAirline(input: AirlineLookupInput) {
     airline,
     notes: answer.notes.filter(Boolean).slice(0, 10),
     warnings,
-    sources: sourceLinks(sources),
+    sources: sourceLinks(refs),
   };
   return ok(result);
 }

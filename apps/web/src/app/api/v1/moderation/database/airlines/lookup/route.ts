@@ -4,12 +4,12 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { airlineLookupSchema } from '@/schemas/catalog.schema';
-import { lookupAirline } from '@/services/moderation/airlineLookup/airlineLookup.service';
+import { startAirlineLookup } from '@/services/moderation/airlineLookup/airlineLookup.service';
 
-// Fetching the sources and the AI answer can take a few minutes
-export const maxDuration = 300;
+// Fetching the sources takes several Wikimedia requests
+export const maxDuration = 60;
 
-/* AI lookup of an airline for the airline form, saves nothing. */
+/* Starts an AI lookup of an airline for the airline form, saves nothing. */
 export async function POST(request: NextRequest) {
   try {
     const user = await getSessionUser();
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const [error, data] = await lookupAirline(validation.data);
+    const [error, data] = await startAirlineLookup(validation.data);
     if (error) {
       switch (error.reason) {
         case 'Config':
@@ -45,16 +45,6 @@ export async function POST(request: NextRequest) {
             {
               message:
                 'No Wikidata item matches the name or ICAO codes of this airline.',
-            } satisfies ApiResponse,
-            { status: 404 },
-          );
-        case 'NotFound':
-          return NextResponse.json(
-            {
-              message: [
-                'The Wikidata and Wikipedia pages found describe a different airline.',
-                ...error.notes,
-              ].join(' '),
             } satisfies ApiResponse,
             { status: 404 },
           );
@@ -78,7 +68,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ data } satisfies ApiResponse);
   } catch (error) {
-    console.error('Error looking up an airline:', error);
+    console.error('Error starting an airline lookup:', error);
     return NextResponse.json(
       { message: 'Unexpected error' } satisfies ApiResponse,
       { status: 500 },

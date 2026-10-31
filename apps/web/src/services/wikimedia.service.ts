@@ -204,13 +204,16 @@ export async function getWikipediaWikitext(lang: string, title: string) {
   if (!page || !wikitext) return null;
   return {
     title: page.title,
-    url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(page.title.replaceAll(' ', '_'))}`,
+    url: wikipediaUrl(lang, page.title),
     wikitext,
   };
 }
 
 export const wikidataUrl = (id: string) =>
   `https://www.wikidata.org/wiki/${id}`;
+
+export const wikipediaUrl = (lang: string, title: string) =>
+  `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replaceAll(' ', '_'))}`;
 
 // English label, description or such, else the multilingual one
 export const englishTerm = (terms: WikidataEntity['labels']) =>

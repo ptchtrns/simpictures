@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
 
@@ -12,10 +12,22 @@ import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import type {
   AirlineLookupInput,
   AirlineLookupResult,
+  AirlineLookupStatus,
 } from '@/schemas/catalog.schema';
 import type { ApiResponse } from '@/types/response';
 
 const mutedText = 'text-sp-gray-500 dark:text-sp-gray-400';
+
+const POLL_INTERVAL_MS = 3000;
+
+// Data of an API response, throws its message on failure
+async function apiData<T>(url: string, init: RequestInit) {
+  const res = await fetch(url, init);
+  const response: ApiResponse<T> = await res.json();
+  if (!res.ok || !response.data)
+    throw new Error(response.message ?? 'Unexpected error');
+  return response.data;
+}
 
 // Page title of a source link, else its address without the protocol.
 const sourceLabel = ({ url, title }: AirlineLookupResult['sources'][number]) =>
@@ -39,17 +51,32 @@ const AirlineLookup = ({
   onResult: (result: AirlineLookupResult) => string[];
 }) => {
   const [changed, setChanged] = useState<string[]>([]);
+  // Stops polling when the form closes
+  const abort = useRef<AbortController>(null);
+  useEffect(() => () => abort.current?.abort(), []);
+
+  // The AI can take minutes, so the lookup is started and then polled
   const lookup = useMutation({
     mutationFn: async (): Promise<AirlineLookupResult> => {
-      const res = await fetch('/api/v1/moderation/database/airlines/lookup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ airlineId, draft: getDraft() }),
-      });
-      const response: ApiResponse<AirlineLookupResult> = await res.json();
-      if (!res.ok || !response.data)
-        throw new Error(response.message ?? 'Unexpected error');
-      return response.data;
+      abort.current = new AbortController();
+      const { signal } = abort.current;
+      const { id } = await apiData<{ id: string }>(
+        '/api/v1/moderation/database/airlines/lookup',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ airlineId, draft: getDraft() }),
+          signal,
+        },
+      );
+      for (;;) {
+        await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+        const { result } = await apiData<AirlineLookupStatus>(
+          `${'/api/v1/moderation/database/airlines/lookup'}/${encodeURIComponent(id)}`,
+          { signal },
+        );
+        if (result) return result;
+      }
     },
     onSuccess: (result) => setChanged(onResult(result)),
   });

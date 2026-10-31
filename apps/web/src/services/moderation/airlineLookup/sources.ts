@@ -13,6 +13,7 @@ import {
   snakItemId,
   stringValues,
   wikidataUrl,
+  wikipediaUrl,
   type WikidataEntity,
 } from '@/services/wikimedia.service';
 
@@ -268,14 +269,30 @@ export async function fetchLookupSources(
   };
 }
 
+// Pages the lookup used, small enough to keep in OpenAI response metadata
+export type SourceRefs = {
+  entityId: string;
+  label: string | null;
+  articles: { lang: string; title: string }[];
+};
+
+export const sourceRefs = ({
+  entity,
+  articles,
+}: LookupSources): SourceRefs => ({
+  entityId: entity.id,
+  label: englishTerm(entity.labels),
+  articles: articles.map(({ lang, title }) => ({ lang, title })),
+});
+
 // Pages the lookup used, listed under the answer in the airline form
-export const sourceLinks = ({ entity, articles }: LookupSources) => [
+export const sourceLinks = ({ entityId, label, articles }: SourceRefs) => [
   {
-    url: wikidataUrl(entity.id),
-    title: `${englishTerm(entity.labels) ?? entity.id} on Wikidata`,
+    url: wikidataUrl(entityId),
+    title: `${label ?? entityId} on Wikidata`,
   },
-  ...articles.map(({ lang, title, url }) => ({
-    url,
+  ...articles.map(({ lang, title }) => ({
+    url: wikipediaUrl(lang, title),
     title: `${title} on Wikipedia (${lang})`,
   })),
 ];
