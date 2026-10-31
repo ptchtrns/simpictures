@@ -1,7 +1,8 @@
 'use client';
 
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { faCopy, faEllipsis, faPen } from '@fortawesome/free-solid-svg-icons';
 
 import BlockElement from '@/components/common/BlockElement';
@@ -11,9 +12,9 @@ import {
   DropdownMenu,
   DropdownMenuButtonOption,
   DropdownMenuContent,
-  DropdownMenuLinkOption,
   DropdownMenuTrigger,
 } from '@/components/common/Dropdown';
+import AirlineFormModal from '@/components/feature/moderation/database/AirlineFormModal';
 import getCountryName from '@/lib/utils/getCountryName';
 import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
 import {
@@ -186,6 +187,8 @@ const AirlineLink = ({ id, name }: { id: number; name: string }) => (
 
 /* Airline page with its codes, former names and related airlines. */
 const Airline = ({ airline }: { airline: AirlineDetails }) => {
+  const router = useRouter();
+  const [editing, setEditing] = useState(false);
   const codes = airlineCodes(airline);
   const currentCodes = codes.filter((code) => code.status === 'current');
   const pastCodes = codes
@@ -226,10 +229,10 @@ const Airline = ({ airline }: { airline: AirlineDetails }) => {
               </span>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuLinkOption
-                href={`/moderation/database/airlines/${airline.id}`}
+              <DropdownMenuButtonOption
                 icon={faPen}
                 text="Edit airline"
+                onClick={() => setEditing(true)}
               />
               <DropdownMenuButtonOption
                 icon={faCopy}
@@ -367,6 +370,15 @@ const Airline = ({ airline }: { airline: AirlineDetails }) => {
           )}
         </div>
       )}
+      <AirlineFormModal
+        isOpen={editing}
+        onClose={() => setEditing(false)}
+        onSaved={() => {
+          setEditing(false);
+          router.refresh();
+        }}
+        airlineId={airline.id}
+      />
     </div>
   );
 };

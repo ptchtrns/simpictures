@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, ReactNode, useMemo, useState } from 'react';
+import { Fragment, ReactNode, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Controller,
@@ -47,11 +47,14 @@ import {
   AIRLINE_RELATION_KINDS,
   AIRLINE_TYPES,
   dateRangesOverlap,
+  type AirlineLookupInput,
+  type AirlineLookupResult,
 } from '@/schemas/catalog.schema';
 import DatabaseForm, {
   CreatedEntry,
   postCatalogEntry,
 } from '@/components/feature/moderation/database/DatabaseForm';
+import AirlineLookup from '@/components/feature/moderation/database/AirlineLookup';
 import type { AirlineDetails } from '@/db/queries/data';
 
 type SelectOption = { value: string; label: string };
@@ -127,9 +130,53 @@ const defaultValues: AirlineFormInputs = {
   relations: [],
 };
 
-// Form values of an existing airline, for editing it.
+type DatedRow = { validFrom: string | null; validTo: string | null };
+
+// Airline values the form can be filled with, from the database or the AI.
+type AirlineFormSource = Pick<
+  AirlineDetails,
+  | 'name'
+  | 'legalName'
+  | 'type'
+  | 'country'
+  | 'foundedYear'
+  | 'ceasedYear'
+  | 'parentId'
+  | 'parentName'
+> & {
+  designators: (DatedRow & {
+    icao: string;
+    callsign: string | null;
+    note: string | null;
+    isPrimary: boolean;
+  })[];
+  iataCodes: (DatedRow & { iata: string; isPrimary: boolean })[];
+  names: (DatedRow & Pick<NameInputs, 'kind' | 'name'>)[];
+  relations: (DatedRow & {
+    kind: RelationInputs['kind'];
+    airlineId: number;
+    airlineName: string;
+  })[];
+};
+
+const lookupToSource = ({
+  parent,
+  relations,
+  ...airline
+}: AirlineLookupResult['airline']): AirlineFormSource => ({
+  ...airline,
+  parentId: parent?.id ?? null,
+  parentName: parent?.name ?? null,
+  relations: relations.map(({ airline: related, ...relation }) => ({
+    ...relation,
+    airlineId: related.id,
+    airlineName: related.name,
+  })),
+});
+
+// Form values of an existing airline or an AI answer.
 const toFormValues = (
-  airline: AirlineDetails,
+  airline: AirlineFormSource,
   countryOptions: SelectOption[],
 ): AirlineFormInputs => {
   const fromDates = (row: {
@@ -220,6 +267,87 @@ const overlappingCodes =
         ),
     ) || message;
 
+// Form values for the AI lookup, rows without a code or name left out.
+const toDraft = (data: AirlineFormInputs): AirlineLookupInput['draft'] => ({
+  name: data.name,
+  legalName: data.legalName || null,
+  type: (data.type || null) as AirlineLookupInput['draft']['type'],
+  country: data.country?.value ?? null,
+  foundedYear: toYear(data.foundedYear),
+  ceasedYear: toYear(data.ceasedYear),
+  parentName: data.parentId?.label ?? null,
+  designators: data.designators.flatMap((designator, index) =>
+    designator.icao.trim()
+      ? [
+          {
+            icao: designator.icao,
+            callsign: designator.callsign || null,
+            note: designator.note || null,
+            isPrimary: index === data.primaryDesignator,
+            ...toDates(designator),
+          },
+        ]
+      : [],
+  ),
+  iataCodes: data.iataCodes.flatMap((code, index) =>
+    code.iata.trim()
+      ? [
+          {
+            iata: code.iata,
+            isPrimary: index === data.primaryIataCode,
+            ...toDates(code),
+          },
+        ]
+      : [],
+  ),
+  names: data.names
+    .filter((name) => name.name.trim())
+    .map((name) => ({ kind: name.kind, name: name.name, ...toDates(name) })),
+  relations: data.relations
+    .filter((relation) => relation.relatedAirline)
+    .map((relation) => ({
+      kind: relation.kind,
+      airlineName: relation.relatedAirline?.label ?? null,
+      ...toDates(relation),
+    })),
+});
+
+// Form sections compared to tell which ones an AI answer changed.
+const lookupSections: {
+  label: string;
+  fields: (keyof AirlineFormInputs)[];
+}[] = [
+  { label: 'name', fields: ['name'] },
+  { label: 'legal name', fields: ['legalName'] },
+  { label: 'type', fields: ['type'] },
+  { label: 'country', fields: ['country'] },
+  { label: 'founded year', fields: ['foundedYear'] },
+  { label: 'ceased year', fields: ['ceasedYear'] },
+  { label: 'parent airline', fields: ['parentId'] },
+  {
+    label: 'ICAO designators',
+    fields: ['designators', 'primaryDesignator'],
+  },
+  { label: 'IATA codes', fields: ['iataCodes', 'primaryIataCode'] },
+  { label: 'related airlines', fields: ['relations'] },
+  { label: 'other names', fields: ['names'] },
+];
+
+// Select options compare by value, their labels differ by where they came from.
+const comparable = (value: unknown) =>
+  JSON.stringify(value, (_key, item) =>
+    item && typeof item === 'object' && 'value' in item ? item.value : item,
+  );
+
+const changedSections = (before: AirlineFormInputs, after: AirlineFormInputs) =>
+  lookupSections
+    .filter(({ fields }) =>
+      fields.some(
+        (field) => comparable(before[field]) !== comparable(after[field]),
+      ),
+    )
+    .map(({ label }) => label);
+
 const endedOnHint =
   'First day it was no longer in use, leave empty if it still is';
 
@@ -292,10 +420,27 @@ const RowFooter = ({
   </div>
 );
 
-/* Adds an airline, or edits the one given. */
-const AirlineForm = ({ airline }: { airline?: AirlineDetails }) => {
+/*
+ * Adds an airline, or edits the one given. Pages navigate after saving, a
+ * form in a modal passes onSaved and is embedded instead.
+ */
+const AirlineForm = ({
+  airline,
+  initialName,
+  onSaved,
+  embedded,
+}: {
+  airline?: AirlineDetails;
+  // Prefilled name of a new airline, e.g. the one an uploader suggested
+  initialName?: string;
+  onSaved?: (entry: CreatedEntry) => void;
+  embedded?: boolean;
+}) => {
   const router = useRouter();
   const [created, setCreated] = useState<CreatedEntry | null>(null);
+  // Remounts the AI lookup to clear its answer after adding an airline
+  const [lookupKey, setLookupKey] = useState(0);
+  const [lookupApplied, setLookupApplied] = useState(0);
   const countryOptions = useMemo(() => getCountryOptions(), []);
   const { loadAirlineOptions } = useAsyncSelectLoaders();
   const {
@@ -306,12 +451,13 @@ const AirlineForm = ({ airline }: { airline?: AirlineDetails }) => {
     setValue,
     getValues,
     reset,
+    trigger,
     formState: { errors, isSubmitting, isValid },
   } = useForm<AirlineFormInputs>({
     mode: 'onChange',
     defaultValues: airline
       ? toFormValues(airline, countryOptions)
-      : defaultValues,
+      : { ...defaultValues, name: initialName ?? '' },
   });
 
   const designators = useFieldArray({
@@ -339,6 +485,20 @@ const AirlineForm = ({ airline }: { airline?: AirlineDetails }) => {
   const primaryDesignator = useWatch({ control, name: 'primaryDesignator' });
   const primaryIataCode = useWatch({ control, name: 'primaryIataCode' });
   const relationRows = useWatch({ control, name: 'relations' });
+  const nameValue = useWatch({ control, name: 'name' });
+
+  // Validates the AI answer once its rows have rendered and registered
+  useEffect(() => {
+    if (lookupApplied) trigger();
+  }, [lookupApplied, trigger]);
+
+  const applyLookup = (result: AirlineLookupResult) => {
+    const before = getValues();
+    const values = toFormValues(lookupToSource(result.airline), countryOptions);
+    reset(values, { keepDefaultValues: true });
+    setLookupApplied((count) => count + 1);
+    return changedSections(before, values);
+  };
 
   // Keeps the primary radio on the same row when an earlier row is removed.
   const removeCodeRow = (
@@ -398,12 +558,17 @@ const AirlineForm = ({ airline }: { airline?: AirlineDetails }) => {
       airline ? 'PUT' : 'POST',
     );
     if (!entry) return;
+    if (onSaved) {
+      onSaved(entry);
+      return;
+    }
     if (airline) {
       router.push(`/airline/${entry.id}`);
       router.refresh();
       return;
     }
     reset(defaultValues);
+    setLookupKey((key) => key + 1);
     setCreated(entry);
   };
 
@@ -421,7 +586,15 @@ const AirlineForm = ({ airline }: { airline?: AirlineDetails }) => {
       isSubmitting={isSubmitting}
       rootError={errors.root?.message}
       created={created}
+      embedded={embedded}
     >
+      <AirlineLookup
+        key={lookupKey}
+        airlineId={airline?.id ?? null}
+        name={nameValue}
+        getDraft={() => toDraft(getValues())}
+        onResult={applyLookup}
+      />
       <FormGroup title="Airline" className="flex flex-col gap-4 p-4">
         <Input
           icon={faBuilding}
@@ -735,7 +908,7 @@ const AirlineForm = ({ airline }: { airline?: AirlineDetails }) => {
               value={field.value}
               onChange={(option) => field.onChange(option)}
               placeholder="British Airways"
-              hint="Owner company or group, e.g. British Airways for BA CityFlyer"
+              hint="Airline that owns this one, e.g. British Airways for BA CityFlyer, not a holding group such as American Airlines Group"
               message={errors.parentId?.message}
               isClearable
             />

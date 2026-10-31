@@ -30,6 +30,7 @@ import {
   faTriangleExclamation,
   faCircleQuestion,
   faPen,
+  faPlus,
   faMagnifyingGlass,
   faCamera,
   faPlaneCircleCheck,
@@ -94,6 +95,7 @@ import {
   sessionUserIsSeniorScreener,
 } from '@/lib/utils/authPredicates';
 import LlmPromptMenu from './LlmPromptMenu';
+import AirlineFormModal from './database/AirlineFormModal';
 
 type SelectOption = { value: string; label: string };
 type CategoryOption = { value: PictureCategoryValue; label: string };
@@ -153,6 +155,11 @@ const SubmissionPictureCard = ({
     data.ignoreRejectReasons,
   );
   const [ignoreRejectReasonsBusy, setIgnoreRejectReasonsBusy] = useState(false);
+  // Airline form opened from the flight fields, airlineId null adds one
+  const [airlineModal, setAirlineModal] = useState<{
+    airlineId: number | null;
+    initialName?: string;
+  } | null>(null);
   const [ignoreRejectReasonsError, setIgnoreRejectReasonsError] = useState<
     string | null
   >(null);
@@ -969,10 +976,43 @@ const SubmissionPictureCard = ({
                   <WarningBlock variation="info">
                     Uploader suggested a new airline: &ldquo;
                     <strong>{suggestedAirline}</strong>&rdquo;{' '}
-                    <LlmPromptMenu kind="airline" name={suggestedAirline} />.
-                    Pick an existing one or leave blank.
+                    <span className="inline-flex flex-col align-middle">
+                      <RoundedButton
+                        size="sm"
+                        icon={faPlus}
+                        aria-label={`Add airline "${suggestedAirline}"`}
+                        onClick={() =>
+                          setAirlineModal({
+                            airlineId: null,
+                            initialName: suggestedAirline,
+                          })
+                        }
+                      />
+                    </span>
+                    .{' '}
+                    {isDatabaseManager
+                      ? 'Pick an existing one, add it or leave blank.'
+                      : 'Pick an existing one or leave blank.'}
                   </WarningBlock>
                 )}
+                <AirlineFormModal
+                  isOpen={!!airlineModal}
+                  onClose={() => setAirlineModal(null)}
+                  onSaved={(entry) => {
+                    setAirlineModal(null);
+                    setValue(
+                      'airline',
+                      { value: String(entry.id), label: entry.name },
+                      { shouldDirty: true },
+                    );
+                    clearErrors('airline');
+                    queryClient.invalidateQueries({
+                      queryKey: ['airline', String(entry.id)],
+                    });
+                  }}
+                  airlineId={airlineModal?.airlineId}
+                  initialName={airlineModal?.initialName}
+                />
                 <div className="flex flex-col lg:flex-row gap-4">
                   <div className="flex-1 min-w-0">
                     <Controller
@@ -1077,6 +1117,19 @@ const SubmissionPictureCard = ({
                         {designator.note && ` (${designator.note})`}
                       </p>
                     ))}
+                    {isDatabaseManager && (
+                      <Button
+                        icon={faPen}
+                        text="Edit airline"
+                        size="small"
+                        className="w-full sm:w-48 mt-2"
+                        onClick={() =>
+                          setAirlineModal({
+                            airlineId: Number(selectedAirlineId.value),
+                          })
+                        }
+                      />
+                    )}
                   </WarningBlock>
                 )}
                 <div className="flex flex-col lg:flex-row gap-4">
