@@ -108,6 +108,32 @@ export async function airlineExists(id: number) {
   return !!row;
 }
 
+// Airlines that held the ICAO code at any time, or go by the name now or
+// formerly, ignoring case and accents. Resolves airlines named by the AI.
+export async function selectAirlinesByIcaoOrName(
+  icao: string | null,
+  name: string,
+) {
+  const sameUnaccented = (column: AnyColumn) =>
+    sql`unaccent(lower(${column})) = unaccent(lower(${name}))`;
+  const byName = sql<boolean>`(${sameUnaccented(airlines.name)}
+    OR ${sameUnaccented(airlines.legalName)}
+    OR EXISTS (SELECT 1 FROM ${airlineNames}
+      WHERE ${airlineNames.airlineId} = ${airlines.id}
+      AND ${sameUnaccented(airlineNames.name)}))`;
+  const byIcao = icao
+    ? sql<boolean>`EXISTS (SELECT 1 FROM ${airlineDesignators}
+      WHERE ${airlineDesignators.airlineId} = ${airlines.id}
+      AND ${airlineDesignators.icao} = ${icao})`
+    : sql<boolean>`false`;
+  return await db
+    .select({ id: airlines.id, name: airlines.name, byIcao, byName })
+    .from(airlines)
+    .where(or(byIcao, byName))
+    .orderBy(asc(airlines.id))
+    .limit(10);
+}
+
 // Parent chain of an airline, nearest first. Stops at a repeated airline, so
 // it ends even if the chain already loops.
 export async function selectAirlineAncestorIds(id: number) {

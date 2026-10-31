@@ -207,6 +207,94 @@ export const airlineSchema = z
 
 export type AirlineInput = z.infer<typeof airlineSchema>;
 
+const draftText = z.string().trim().max(255).nullable();
+const draftYear = z.number().int().nullable();
+
+// Airline form values sent to the AI lookup. Loose, as the form may be half
+// filled, related airlines go by name since the AI doesn't know our IDs.
+export const airlineLookupSchema = z.object({
+  // Set when improving an airline already in the database
+  airlineId: catalogId.nullable(),
+  draft: z.object({
+    name: catalogName('Airline'),
+    legalName: draftText,
+    type: z.enum(AIRLINE_TYPES.map(({ value }) => value)).nullable(),
+    country: z.string().trim().max(2).nullable(),
+    foundedYear: draftYear,
+    ceasedYear: draftYear,
+    parentName: draftText,
+    designators: z
+      .array(
+        z.object({
+          icao: z.string().trim().max(3),
+          callsign: draftText,
+          note: draftText,
+          isPrimary: z.boolean(),
+          validFrom: optionalDate,
+          validTo: optionalDate,
+        }),
+      )
+      .max(20),
+    iataCodes: z
+      .array(
+        z.object({
+          iata: z.string().trim().max(2),
+          isPrimary: z.boolean(),
+          validFrom: optionalDate,
+          validTo: optionalDate,
+        }),
+      )
+      .max(20),
+    names: z
+      .array(
+        z.object({
+          kind: z.enum(AIRLINE_NAME_KINDS.map(({ value }) => value)),
+          name: draftText,
+          validFrom: optionalDate,
+          validTo: optionalDate,
+        }),
+      )
+      .max(20),
+    relations: z
+      .array(
+        z.object({
+          kind: z.enum(AIRLINE_RELATION_KINDS.map(({ value }) => value)),
+          airlineName: draftText,
+          validFrom: optionalDate,
+          validTo: optionalDate,
+        }),
+      )
+      .max(50),
+  }),
+});
+
+export type AirlineLookupInput = z.infer<typeof airlineLookupSchema>;
+
+type RelatedAirline = { id: number; name: string };
+
+// AI lookup answer in the shape of the airline form, related airlines
+// resolved to database entries.
+export type AirlineLookupResult = {
+  found: boolean;
+  airline: Omit<
+    AirlineInput,
+    'parentId' | 'relations' | 'designators' | 'iataCodes' | 'names'
+  > & {
+    parent: RelatedAirline | null;
+    designators: AirlineInput['designators'];
+    iataCodes: AirlineInput['iataCodes'];
+    names: AirlineInput['names'];
+    relations: (Omit<AirlineInput['relations'][number], 'relatedAirlineId'> & {
+      airline: RelatedAirline;
+    })[];
+  };
+  // Things the AI asks the manager to check
+  notes: string[];
+  // Problems found checking the answer against the database
+  warnings: string[];
+  sources: { url: string; title: string | null }[];
+};
+
 export const createDeveloperSchema = z.object({
   name: catalogName('Developer'),
 });

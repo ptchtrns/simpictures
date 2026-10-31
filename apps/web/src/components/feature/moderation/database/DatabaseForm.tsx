@@ -9,6 +9,7 @@ import BlockElement from '@/components/common/BlockElement';
 import FormMessage from '@/components/common/FormMessage';
 import { Button } from '@/components/common/Button';
 import type { ApiResponse } from '@/types/response';
+import { cn } from '@/lib/utils/cn';
 
 export type CreatedEntry = { id: number; name: string };
 
@@ -52,7 +53,10 @@ export async function postCatalogEntry<T extends FieldValues>(
   }
 }
 
-/* Shared frame of the database pages: title, fields, then submit and status. */
+/*
+ * Shared frame of the database pages: title, fields, then submit and status.
+ * Embedded drops the block around it, for use inside a modal.
+ */
 const DatabaseForm = ({
   title,
   onSubmit,
@@ -63,6 +67,7 @@ const DatabaseForm = ({
   created,
   submitText = 'Submit',
   submitIcon = faPlus,
+  embedded = false,
 }: {
   title: string;
   onSubmit: FormEventHandler<HTMLFormElement>;
@@ -73,11 +78,23 @@ const DatabaseForm = ({
   created?: CreatedEntry | null;
   submitText?: string;
   submitIcon?: IconDefinition;
+  embedded?: boolean;
 }) => {
-  return (
-    <BlockElement className="p-6 overflow-visible!">
-      <h1 className="text-xl font-bold mb-6">{title}</h1>
-      <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+  const content = (
+    <>
+      <h1 className={cn('text-xl font-bold mb-6', embedded && 'pr-12')}>
+        {title}
+      </h1>
+      <form
+        onSubmit={(e) => {
+          // React bubbles events through portals, keep a form in a modal
+          // from submitting the form the modal was opened from.
+          e.stopPropagation();
+          onSubmit(e);
+        }}
+        className="flex flex-col gap-4"
+        noValidate
+      >
         {children}
         <div className="flex flex-col items-end gap-2 mt-4">
           <Button
@@ -96,7 +113,12 @@ const DatabaseForm = ({
           )}
         </div>
       </form>
-    </BlockElement>
+    </>
+  );
+
+  if (embedded) return <div>{content}</div>;
+  return (
+    <BlockElement className="p-6 overflow-visible!">{content}</BlockElement>
   );
 };
 

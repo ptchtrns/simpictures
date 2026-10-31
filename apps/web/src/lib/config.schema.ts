@@ -30,6 +30,9 @@ const baseSchema = z.object({
   PATREON_TIER_SUPER_SUPPORTER_ID: integrationKey,
   PATREON_TIER_SPONSOR_ID: integrationKey,
   PATREON_WEBHOOK_SECRET: integrationKey,
+  OPENAI_API_KEY: integrationKey,
+  // Model of the AI airline lookup, defaults to AIRLINE_LOOKUP_MODEL
+  OPENAI_MODEL: z.string().optional(),
   NEXT_PUBLIC_PATREON_CLIENT_ID: integrationKey,
   APP_ENV: z.string().min(1),
   NEXT_PUBLIC_BASE_URL: z.string().min(1),
@@ -88,6 +91,10 @@ export const INTEGRATIONS = {
       'PATREON_TIER_SPONSOR_ID',
       'PATREON_WEBHOOK_SECRET',
     ],
+  },
+  openai: {
+    label: 'OpenAI (AI lookup on the airline form)',
+    keys: ['OPENAI_API_KEY'],
   },
 } as const satisfies Record<
   string,

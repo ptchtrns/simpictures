@@ -31,7 +31,7 @@ const airlinePrompt = ({
 
 In this case, you need to help the manager find information about an operator/airline missing from the database that's called "${name}".
 
-Please search the internet, find accurate information and return data in the following format. Use "-" for anything missing or unknown.
+Please search Wikipedia and Wikidata only, other sources can't be used for licensing reasons. Find accurate information and return data in the following format. Use "-" for anything missing or unknown.
 
 Name (brand the operator flies under):
 Legal name (registered company name, including plc, LLC, Oy and such):
@@ -39,7 +39,7 @@ Type (one of: ${AIRLINE_TYPES.map(({ label }) => label).join(', ')}):
 Country:
 Founded (year):
 Ceased (year, "-" if still active):
-Parent airline (owner company or group):
+Parent airline (owner airline flying under its own brand, not a holding group such as American Airlines Group):
 ICAO designators (one per line as "ICAO code, CALLSIGN, use, dates used", mark the primary one, include former ones):
 IATA codes (one per line as "code, dates used", mark the primary one, include former ones):
 Successors (one per line as "airline, how: merged into, renamed to, brand moved to or assets moved to, date"):
