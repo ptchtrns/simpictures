@@ -12,7 +12,19 @@ const queryKeys = {
   addons: (q: string, flightsimId?: number) =>
     ['addons', q, flightsimId] as const,
   developers: (q: string) => ['developers', q] as const,
+  catalogAddons: (q: string) => ['catalogAddons', q] as const,
+  addonGroups: (q: string) => ['addonGroups', q] as const,
+  aircraftTypes: (q: string) => ['aircraftTypes', q] as const,
 };
+
+type AddonOption = { id: number; name: string; developers: string[] };
+
+// Main developers under the name tell apart addons that share it.
+const toAddonOption = ({ id, name, developers }: AddonOption) => ({
+  value: String(id),
+  label: name,
+  details: developers.length > 0 ? [developers.join(', ')] : [],
+});
 
 // Fetchers
 const fetchAirports = async (q: string): Promise<SelectOption[]> => {
@@ -36,15 +48,10 @@ const fetchAircraft = async (
   const params = new URLSearchParams({ q });
   if (flightsimId !== undefined)
     params.set('flightsim_id', String(flightsimId));
-  const data = await fetch(`/api/v1/data/aircraft?${params}`)
+  const data: AddonOption[] = await fetch(`/api/v1/data/aircraft?${params}`)
     .then((r) => r.json())
     .then((res) => res.data);
-  return data.map(
-    ({ id, name: label }: { id: string | number; name: string }) => ({
-      value: String(id),
-      label,
-    }),
-  );
+  return data.map(toAddonOption);
 };
 
 const fetchAirlines = async (q: string): Promise<SelectOption[]> => {
@@ -81,15 +88,10 @@ const fetchAddons = async (
   const params = new URLSearchParams({ q });
   if (flightsimId !== undefined)
     params.set('flightsim_id', String(flightsimId));
-  const data = await fetch(`/api/v1/data/addons?${params}`)
+  const data: AddonOption[] = await fetch(`/api/v1/data/addons?${params}`)
     .then((r) => r.json())
     .then((res) => res.data);
-  return data.map(
-    ({ id, name: label }: { id: string | number; name: string }) => ({
-      value: String(id),
-      label,
-    }),
-  );
+  return data.map(toAddonOption);
 };
 
 // Database managers only, used by the moderation panel's database forms
@@ -107,11 +109,89 @@ const fetchDevelopers = async (q: string): Promise<SelectOption[]> => {
   );
 };
 
+// Any addon regardless of sim and type, for the database forms
+const fetchCatalogAddons = async (q: string): Promise<SelectOption[]> => {
+  const data: AddonOption[] = await fetch(
+    `/api/v1/moderation/database/addons?${new URLSearchParams({ q, limit: '15' })}`,
+  )
+    .then((r) => r.json())
+    .then((res) => res.data);
+  return data.map(toAddonOption);
+};
+
+const fetchAddonGroups = async (q: string): Promise<SelectOption[]> => {
+  const data = await fetch(
+    `/api/v1/moderation/database/addon-groups?${new URLSearchParams({ q })}`,
+  )
+    .then((r) => r.json())
+    .then((res) => res.data);
+  return data.map(({ id, name: label }: { id: number; name: string }) => ({
+    value: String(id),
+    label,
+  }));
+};
+
+// Designator as the label, manufacturer and model names under it
+const fetchAircraftTypes = async (q: string): Promise<SelectOption[]> => {
+  const data = await fetch(
+    `/api/v1/moderation/database/aircraft-types?${new URLSearchParams({ q })}`,
+  )
+    .then((r) => r.json())
+    .then((res) => res.data);
+  return data.map(
+    ({
+      id,
+      designator,
+      models,
+    }: {
+      id: number;
+      designator: string;
+      models: string[];
+    }) => ({
+      value: String(id),
+      label: designator,
+      details: models.slice(0, 3),
+    }),
+  );
+};
+
 // Hook
 export const useAsyncSelectLoaders = (flightsimId?: number) => {
   const queryClient = useQueryClient();
 
+  // Searches with fetcher once something is typed, cached for 5 minutes.
+  const loader =
+    (
+      queryKey: (q: string) => readonly unknown[],
+      fetcher: (q: string) => Promise<SelectOption[]>,
+    ) =>
+    async (inputValue: string, callback: LoadOptionsCallback) => {
+      try {
+        if (inputValue == '') {
+          callback([]);
+          return;
+        }
+        const options = await queryClient.fetchQuery({
+          queryKey: queryKey(inputValue),
+          queryFn: () => fetcher(inputValue),
+          staleTime: 1000 * 60 * 5,
+        });
+        callback(options);
+      } catch {
+        callback([]);
+      }
+    };
+
   return {
+    loadCatalogAddonOptions: loader(
+      queryKeys.catalogAddons,
+      fetchCatalogAddons,
+    ),
+    loadAddonGroupOptions: loader(queryKeys.addonGroups, fetchAddonGroups),
+    loadAircraftTypeOptions: loader(
+      queryKeys.aircraftTypes,
+      fetchAircraftTypes,
+    ),
     loadAirportOptions: async (
       inputValue: string,
       callback: LoadOptionsCallback,

@@ -8,25 +8,42 @@ import {
   eq,
   exists,
   ilike,
+  inArray,
   or,
   sql,
   type AnyColumn,
+  type SQL,
 } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
+import type {
+  ADDON_PRICING,
+  AddonType,
+  DEVELOPER_TYPES,
+} from '@/schemas/catalog.schema';
 import { db } from '../index';
 import {
+  addonAircraftTypes,
+  addonDevelopers,
+  addonGroups,
+  addonGroupsAddonsRelations,
+  addonLinks,
+  addonRelations,
   addons,
   addonsAirportsRelations,
   addonsFlightsimsRelations,
-  aircraft as aircraftTable,
-  aircraftFlightsimsRelations,
+  addonsPicturesRelations,
+  aircraftManufacturers,
+  aircraftTypeModels,
+  aircraftTypes,
   airlineDesignators,
   airlineIataCodes,
   airlineNames,
   airlineRelations,
   airlines,
   airports,
+  developerLinks,
+  developers,
   flightsims,
   pictures,
 } from '../schema';
@@ -406,47 +423,502 @@ export type AirlineDetails = NonNullable<
   Awaited<ReturnType<typeof selectAirlineDetails>>
 >;
 
+const isAircraftAddon = sql<boolean>`'aircraft' = ANY(${addons.types})`;
+
+// Main developer names of an addon as JSON, for telling apart addons that
+// share a name (PMDG and Zibo 737-800).
+const mainDeveloperNames = (addonId: AnyColumn) =>
+  sql<string[]>`COALESCE((
+    SELECT JSONB_AGG(${developers.name} ORDER BY ${addonDevelopers.id})
+    FROM ${addonDevelopers}
+    JOIN ${developers} ON ${developers.id} = ${addonDevelopers.developerId}
+    WHERE ${addonDevelopers.addonId} = ${addonId}
+      AND ${addonDevelopers.role} = 'main'
+  ), '[]'::jsonb)`;
+
+// Designators of the aircraft types an addon is linked to.
+const addonDesignators = (addonId: AnyColumn) =>
+  sql<string[]>`COALESCE((
+    SELECT JSONB_AGG(${aircraftTypes.designator} ORDER BY ${aircraftTypes.designator})
+    FROM ${addonAircraftTypes}
+    JOIN ${aircraftTypes} ON ${aircraftTypes.id} = ${addonAircraftTypes.aircraftTypeId}
+    WHERE ${addonAircraftTypes.addonId} = ${addonId}
+  ), '[]'::jsonb)`;
+
+const hasDesignatorLike = (pattern: string) =>
+  exists(
+    db
+      .select({ id: addonAircraftTypes.id })
+      .from(addonAircraftTypes)
+      .innerJoin(
+        aircraftTypes,
+        eq(aircraftTypes.id, addonAircraftTypes.aircraftTypeId),
+      )
+      .where(
+        and(
+          eq(addonAircraftTypes.addonId, addons.id),
+          ilike(aircraftTypes.designator, pattern),
+        ),
+      ),
+  );
+
+const hasAirportLike = (pattern: string) =>
+  exists(
+    db
+      .select({ id: addonsAirportsRelations.id })
+      .from(addonsAirportsRelations)
+      .innerJoin(airports, eq(airports.id, addonsAirportsRelations.airportId))
+      .where(
+        and(
+          eq(addonsAirportsRelations.addonId, addons.id),
+          ilike(airports.gpsCode, pattern),
+        ),
+      ),
+  );
+
+// Addons linked to the sim, with any compatibility.
+const inFlightsim = (flightsimId: number) =>
+  exists(
+    db
+      .select({ id: addonsFlightsimsRelations.id })
+      .from(addonsFlightsimsRelations)
+      .where(
+        and(
+          eq(addonsFlightsimsRelations.addonId, addons.id),
+          eq(addonsFlightsimsRelations.flightsimId, flightsimId),
+        ),
+      ),
+  );
+
+// Accepted pictures showing an addon, as their aircraft or as an addon.
+export const addonPictureCount = (addonId: AnyColumn) =>
+  sql<number>`(
+    SELECT COUNT(*)::int FROM ${pictures}
+    WHERE ${pictures.status} = 'accepted'
+      AND (${pictures.aircraftAddonId} = ${addonId}
+        OR EXISTS (
+          SELECT 1 FROM ${addonsPicturesRelations}
+          WHERE ${addonsPicturesRelations.pictureId} = ${pictures.id}
+            AND ${addonsPicturesRelations.addonId} = ${addonId}
+        ))
+  )`;
+
+// Aircraft picker of the upload and screening forms: aircraft addons of the
+// picture's sim, by name or type designator.
 export async function searchAircraft(q: string, flightsimId: number) {
   return await db
-    .select({ id: aircraftTable.id, name: aircraftTable.name })
-    .from(aircraftTable)
-    .innerJoin(
-      aircraftFlightsimsRelations,
-      eq(aircraftFlightsimsRelations.aircraftId, aircraftTable.id),
-    )
+    .select({
+      id: addons.id,
+      name: addons.name,
+      developers: mainDeveloperNames(addons.id),
+    })
+    .from(addons)
     .where(
       and(
-        or(
-          ilike(aircraftTable.name, `%${q}%`),
-          ilike(aircraftTable.code, `%${q}%`),
-        ),
-        eq(aircraftFlightsimsRelations.flightsimId, flightsimId),
+        isAircraftAddon,
+        inFlightsim(flightsimId),
+        or(ilike(addons.name, `%${q}%`), hasDesignatorLike(`${q}%`)),
       ),
     )
+    .orderBy(asc(addons.name))
     .limit(15);
 }
 
+// Addon picker of the upload and screening forms: addons of the picture's
+// sim other than aircraft, by name or airport ICAO.
 export async function searchAddons(q: string, flightsimId: number) {
   return await db
-    .selectDistinct({ id: addons.id, name: addons.name })
+    .select({
+      id: addons.id,
+      name: addons.name,
+      developers: mainDeveloperNames(addons.id),
+    })
     .from(addons)
-    .innerJoin(
-      addonsFlightsimsRelations,
-      eq(addonsFlightsimsRelations.addonId, addons.id),
-    )
-    .leftJoin(
-      addonsAirportsRelations,
-      eq(addonsAirportsRelations.addonId, addons.id),
-    )
-    .leftJoin(airports, eq(addonsAirportsRelations.airportId, airports.id))
     .where(
       and(
-        or(ilike(addons.name, `%${q}%`), ilike(airports.gpsCode, `%${q}%`)),
-        eq(addonsFlightsimsRelations.flightsimId, flightsimId),
+        sql`NOT ${isAircraftAddon}`,
+        inFlightsim(flightsimId),
+        or(ilike(addons.name, `%${q}%`), hasAirportLike(`%${q}%`)),
       ),
     )
+    .orderBy(asc(addons.name))
     .limit(15);
 }
+
+export type AddonSearchFilters = {
+  q: string;
+  flightsimId?: number;
+  type?: AddonType;
+  pricing?: (typeof ADDON_PRICING)[number]['value'];
+  developerId?: number;
+};
+
+// Search results of the find page, also the addon picker of the database
+// forms. Most pictured first.
+export async function findAddons(filters: AddonSearchFilters, limit: number) {
+  const { q, flightsimId, type, pricing, developerId } = filters;
+  const pictureCount = addonPictureCount(addons.id);
+  return await db
+    .select({
+      id: addons.id,
+      name: addons.name,
+      types: addons.types,
+      pricing: addons.pricing,
+      releaseDate: addons.releaseDate,
+      developers: mainDeveloperNames(addons.id),
+      designators: addonDesignators(addons.id),
+      pictureCount,
+    })
+    .from(addons)
+    .where(
+      and(
+        q
+          ? or(
+              ilike(addons.name, `%${q}%`),
+              hasAirportLike(q),
+              hasDesignatorLike(q),
+            )
+          : undefined,
+        flightsimId !== undefined ? inFlightsim(flightsimId) : undefined,
+        type ? sql`${type}::addon_type = ANY(${addons.types})` : undefined,
+        pricing ? eq(addons.pricing, pricing) : undefined,
+        developerId !== undefined
+          ? exists(
+              db
+                .select({ id: addonDevelopers.id })
+                .from(addonDevelopers)
+                .where(
+                  and(
+                    eq(addonDevelopers.addonId, addons.id),
+                    eq(addonDevelopers.developerId, developerId),
+                  ),
+                ),
+            )
+          : undefined,
+      ),
+    )
+    .orderBy(desc(pictureCount), asc(addons.name), asc(addons.id))
+    .limit(limit);
+}
+
+export type FoundAddon = Awaited<ReturnType<typeof findAddons>>[number];
+
+// Search results of the find page, also the developer picker of the database
+// forms. Names starting with the query first.
+export async function findDevelopers(
+  filters: { q: string; type?: (typeof DEVELOPER_TYPES)[number]['value'] },
+  limit: number,
+) {
+  const { q, type } = filters;
+  return await db
+    .select({
+      id: developers.id,
+      name: developers.name,
+      type: developers.type,
+      addonCount: sql<number>`(
+        SELECT COUNT(*)::int FROM ${addonDevelopers}
+        WHERE ${addonDevelopers.developerId} = ${developers.id}
+      )`,
+    })
+    .from(developers)
+    .where(
+      and(
+        q ? matchesUnaccented(developers.name, `%${q}%`) : undefined,
+        type ? eq(developers.type, type) : undefined,
+      ),
+    )
+    .orderBy(
+      sql`${matchesUnaccented(developers.name, `${q}%`)} DESC`,
+      asc(developers.name),
+    )
+    .limit(limit);
+}
+
+export type FoundDeveloper = Awaited<ReturnType<typeof findDevelopers>>[number];
+
+// Manufacturer and model names of an aircraft type, e.g. "AIRBUS A-320".
+const aircraftTypeModelNames = (aircraftTypeId: AnyColumn) =>
+  sql<string[]>`COALESCE((
+    SELECT JSONB_AGG(${aircraftManufacturers.name} || ' ' || ${aircraftTypeModels.model}
+      ORDER BY ${aircraftTypeModels.id})
+    FROM ${aircraftTypeModels}
+    JOIN ${aircraftManufacturers}
+      ON ${aircraftManufacturers.id} = ${aircraftTypeModels.aircraftManufacturerId}
+    WHERE ${aircraftTypeModels.aircraftTypeId} = ${aircraftTypeId}
+  ), '[]'::jsonb)`;
+
+const relatedAddons = alias(addons, 'related_addons');
+
+const selectLinks = (owner: SQL) =>
+  db
+    .select({
+      kind: addonLinks.kind,
+      url: addonLinks.url,
+      flightsimId: addonLinks.flightsimId,
+      flightsimName: flightsims.name,
+    })
+    .from(addonLinks)
+    .leftJoin(flightsims, eq(flightsims.id, addonLinks.flightsimId))
+    .where(owner)
+    .orderBy(asc(addonLinks.id));
+
+// Everything the addon page and its edit form show.
+export async function selectAddonDetails(id: number) {
+  const [addon] = await db
+    .select({
+      id: addons.id,
+      name: addons.name,
+      types: addons.types,
+      pricing: addons.pricing,
+      releaseDate: addons.releaseDate,
+      pictureCount: addonPictureCount(addons.id),
+    })
+    .from(addons)
+    .where(eq(addons.id, id))
+    .limit(1);
+  if (!addon) return null;
+
+  const [
+    addonDeveloperRows,
+    flightsimRows,
+    aircraftTypeRows,
+    airportRows,
+    relations,
+    incomingRelations,
+    groups,
+    links,
+  ] = await Promise.all([
+    db
+      .select({
+        developerId: developers.id,
+        name: developers.name,
+        role: addonDevelopers.role,
+      })
+      .from(addonDevelopers)
+      .innerJoin(developers, eq(developers.id, addonDevelopers.developerId))
+      .where(eq(addonDevelopers.addonId, id))
+      .orderBy(asc(addonDevelopers.id)),
+    db
+      .select({
+        flightsimId: flightsims.id,
+        name: flightsims.name,
+        compatibility: addonsFlightsimsRelations.compatibility,
+        note: addonsFlightsimsRelations.note,
+        includedWithSim: addonsFlightsimsRelations.includedWithSim,
+      })
+      .from(addonsFlightsimsRelations)
+      .innerJoin(
+        flightsims,
+        eq(flightsims.id, addonsFlightsimsRelations.flightsimId),
+      )
+      .where(eq(addonsFlightsimsRelations.addonId, id))
+      .orderBy(asc(flightsims.id)),
+    db
+      .select({
+        id: aircraftTypes.id,
+        designator: aircraftTypes.designator,
+        models: aircraftTypeModelNames(aircraftTypes.id),
+      })
+      .from(addonAircraftTypes)
+      .innerJoin(
+        aircraftTypes,
+        eq(aircraftTypes.id, addonAircraftTypes.aircraftTypeId),
+      )
+      .where(eq(addonAircraftTypes.addonId, id))
+      .orderBy(asc(aircraftTypes.designator)),
+    db
+      .select({
+        id: airports.id,
+        gpsCode: airports.gpsCode,
+        name: airports.name,
+      })
+      .from(addonsAirportsRelations)
+      .innerJoin(airports, eq(airports.id, addonsAirportsRelations.airportId))
+      .where(eq(addonsAirportsRelations.addonId, id))
+      .orderBy(asc(airports.gpsCode)),
+    db
+      .select({
+        kind: addonRelations.kind,
+        addonId: relatedAddons.id,
+        addonName: relatedAddons.name,
+        developers: mainDeveloperNames(relatedAddons.id),
+      })
+      .from(addonRelations)
+      .innerJoin(
+        relatedAddons,
+        eq(relatedAddons.id, addonRelations.relatedAddonId),
+      )
+      .where(eq(addonRelations.addonId, id))
+      .orderBy(asc(addonRelations.kind), asc(relatedAddons.name)),
+    db
+      .select({
+        kind: addonRelations.kind,
+        addonId: relatedAddons.id,
+        addonName: relatedAddons.name,
+        developers: mainDeveloperNames(relatedAddons.id),
+      })
+      .from(addonRelations)
+      .innerJoin(relatedAddons, eq(relatedAddons.id, addonRelations.addonId))
+      .where(eq(addonRelations.relatedAddonId, id))
+      .orderBy(asc(addonRelations.kind), asc(relatedAddons.name)),
+    db
+      .select({
+        id: addonGroups.id,
+        name: addonGroups.name,
+        kind: addonGroups.kind,
+      })
+      .from(addonGroupsAddonsRelations)
+      .innerJoin(
+        addonGroups,
+        eq(addonGroups.id, addonGroupsAddonsRelations.addonGroupId),
+      )
+      .where(eq(addonGroupsAddonsRelations.addonId, id))
+      .orderBy(asc(addonGroups.name)),
+    selectLinks(eq(addonLinks.addonId, id)),
+  ]);
+
+  return {
+    ...addon,
+    developers: addonDeveloperRows,
+    flightsims: flightsimRows,
+    aircraftTypes: aircraftTypeRows,
+    airports: airportRows,
+    relations,
+    incomingRelations,
+    groups,
+    links,
+  };
+}
+
+export type AddonDetails = NonNullable<
+  Awaited<ReturnType<typeof selectAddonDetails>>
+>;
+
+// Addon copied from a row of the retired aircraft table, for old audit_log
+// entries that point to the aircraft.
+export async function selectAddonIdByLegacyAircraftId(aircraftId: number) {
+  const [row] = await db
+    .select({ id: addons.id })
+    .from(addons)
+    .where(eq(addons.legacyAircraftId, aircraftId))
+    .limit(1);
+  return row?.id ?? null;
+}
+
+// Everything the developer page and its edit form show.
+export async function selectDeveloperDetails(id: number) {
+  const [developer] = await db
+    .select({
+      id: developers.id,
+      name: developers.name,
+      type: developers.type,
+    })
+    .from(developers)
+    .where(eq(developers.id, id))
+    .limit(1);
+  if (!developer) return null;
+
+  const developerAddonIds = db
+    .select({ id: addonDevelopers.addonId })
+    .from(addonDevelopers)
+    .where(eq(addonDevelopers.developerId, id));
+
+  const [links, addonRows, flightsimRows, [pictureRow]] = await Promise.all([
+    db
+      .select({ kind: developerLinks.kind, url: developerLinks.url })
+      .from(developerLinks)
+      .where(eq(developerLinks.developerId, id))
+      .orderBy(asc(developerLinks.id)),
+    db
+      .select({
+        id: addons.id,
+        name: addons.name,
+        types: addons.types,
+        role: addonDevelopers.role,
+      })
+      .from(addonDevelopers)
+      .innerJoin(addons, eq(addons.id, addonDevelopers.addonId))
+      .where(eq(addonDevelopers.developerId, id))
+      .orderBy(asc(addons.name), asc(addons.id)),
+    db
+      .select({ id: flightsims.id, name: flightsims.name })
+      .from(flightsims)
+      .where(eq(flightsims.developerId, id))
+      .orderBy(asc(flightsims.id)),
+    db
+      .select({ count: count() })
+      .from(pictures)
+      .where(
+        and(
+          eq(pictures.status, 'accepted'),
+          or(
+            inArray(pictures.aircraftAddonId, developerAddonIds),
+            exists(
+              db
+                .select({ id: addonsPicturesRelations.id })
+                .from(addonsPicturesRelations)
+                .where(
+                  and(
+                    eq(addonsPicturesRelations.pictureId, pictures.id),
+                    inArray(addonsPicturesRelations.addonId, developerAddonIds),
+                  ),
+                ),
+            ),
+          ),
+        ),
+      ),
+  ]);
+
+  return {
+    ...developer,
+    links,
+    addons: addonRows,
+    flightsims: flightsimRows,
+    pictureCount: pictureRow?.count ?? 0,
+  };
+}
+
+export type DeveloperDetails = NonNullable<
+  Awaited<ReturnType<typeof selectDeveloperDetails>>
+>;
+
+// Everything the addon group page and its edit form show.
+export async function selectAddonGroupDetails(id: number) {
+  const [group] = await db
+    .select({
+      id: addonGroups.id,
+      name: addonGroups.name,
+      kind: addonGroups.kind,
+      pricing: addonGroups.pricing,
+      releaseDate: addonGroups.releaseDate,
+      description: addonGroups.description,
+    })
+    .from(addonGroups)
+    .where(eq(addonGroups.id, id))
+    .limit(1);
+  if (!group) return null;
+
+  const [addonRows, links] = await Promise.all([
+    db
+      .select({
+        id: addons.id,
+        name: addons.name,
+        types: addons.types,
+        developers: mainDeveloperNames(addons.id),
+      })
+      .from(addonGroupsAddonsRelations)
+      .innerJoin(addons, eq(addons.id, addonGroupsAddonsRelations.addonId))
+      .where(eq(addonGroupsAddonsRelations.addonGroupId, id))
+      .orderBy(asc(addons.name), asc(addons.id)),
+    selectLinks(eq(addonLinks.addonGroupId, id)),
+  ]);
+
+  return { ...group, addons: addonRows, links };
+}
+
+export type AddonGroupDetails = NonNullable<
+  Awaited<ReturnType<typeof selectAddonGroupDetails>>
+>;
 
 export async function searchFlightsims(q: string) {
   return await db
@@ -468,24 +940,19 @@ export async function searchFlightsims(q: string) {
     .limit(15);
 }
 
-/*
- * Public totals for the support page. Addons and aircraft are counted
- * together, as both are addons from the community's point of view.
- */
+// Public totals for the support page.
 export async function selectSiteTotals() {
-  const [[pictureRow], [addonRow], [aircraftRow], [airlineRow]] =
-    await Promise.all([
-      db
-        .select({ count: count() })
-        .from(pictures)
-        .where(eq(pictures.status, 'accepted')),
-      db.select({ count: count() }).from(addons),
-      db.select({ count: count() }).from(aircraftTable),
-      db.select({ count: count() }).from(airlines),
-    ]);
+  const [[pictureRow], [addonRow], [airlineRow]] = await Promise.all([
+    db
+      .select({ count: count() })
+      .from(pictures)
+      .where(eq(pictures.status, 'accepted')),
+    db.select({ count: count() }).from(addons),
+    db.select({ count: count() }).from(airlines),
+  ]);
   return {
     pictures: pictureRow?.count ?? 0,
-    addons: (addonRow?.count ?? 0) + (aircraftRow?.count ?? 0),
+    addons: addonRow?.count ?? 0,
     airlines: airlineRow?.count ?? 0,
   };
 }

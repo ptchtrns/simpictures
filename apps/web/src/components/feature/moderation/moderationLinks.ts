@@ -8,7 +8,7 @@ import {
   faBuilding,
   faCode,
   faPuzzlePiece,
-  faPlane,
+  faLayerGroup,
 } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
@@ -114,9 +114,9 @@ export const databaseLinks: ModerationLink[] = [
     visibleTo: ['database_manager'],
   },
   {
-    icon: faPlane,
-    href: '/moderation/database/aircraft',
-    text: 'Aircraft',
+    icon: faLayerGroup,
+    href: '/moderation/database/addon-groups',
+    text: 'Addon groups',
     isExternal: false,
     visibleTo: ['database_manager'],
   },

@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, ReactNode, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Controller,
@@ -23,7 +23,6 @@ import {
   faSitemap,
   faTag,
   faTowerBroadcast,
-  faTrash,
 } from '@fortawesome/free-solid-svg-icons';
 
 import Input from '@/components/common/Input';
@@ -52,6 +51,8 @@ import {
 } from '@/schemas/catalog.schema';
 import DatabaseForm, {
   CreatedEntry,
+  RowFooter,
+  arrayError,
   postCatalogEntry,
 } from '@/components/feature/moderation/database/DatabaseForm';
 import AirlineLookup from '@/components/feature/moderation/database/AirlineLookup';
@@ -400,26 +401,6 @@ const DateRangeFields = ({
   </div>
 );
 
-/* Primary choice and remove button under a repeatable row. */
-const RowFooter = ({
-  primary,
-  onRemove,
-}: {
-  primary?: ReactNode;
-  onRemove: () => void;
-}) => (
-  <div className="flex items-center justify-between gap-4">
-    <div>{primary}</div>
-    <Button
-      icon={faTrash}
-      text="Remove"
-      variant="red"
-      size="small"
-      onClick={onRemove}
-    />
-  </div>
-);
-
 /*
  * Adds an airline, or edits the one given. Pages navigate after saving, a
  * form in a modal passes onSaved and is embedded instead.
@@ -571,10 +552,6 @@ const AirlineForm = ({
     setLookupKey((key) => key + 1);
     setCreated(entry);
   };
-
-  const arrayError = (
-    error?: { message?: string; root?: { message?: string } } | null,
-  ) => error?.message ?? error?.root?.message;
 
   return (
     <DatabaseForm

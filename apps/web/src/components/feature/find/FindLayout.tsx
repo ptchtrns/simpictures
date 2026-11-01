@@ -59,12 +59,26 @@ const FindLayout = ({ children }: { children: ReactNode }) => {
             Members
           </Tab>
           {sessionUserIsDatabaseManager(user) && (
-            <Tab
-              href={`/find/airlines?${searchParams.toString()}`}
-              active={pathname.startsWith('/find/airlines')}
-            >
-              Airlines
-            </Tab>
+            <>
+              <Tab
+                href={`/find/airlines?${searchParams.toString()}`}
+                active={pathname.startsWith('/find/airlines')}
+              >
+                Airlines
+              </Tab>
+              <Tab
+                href={`/find/addons?${searchParams.toString()}`}
+                active={pathname.startsWith('/find/addons')}
+              >
+                Addons
+              </Tab>
+              <Tab
+                href={`/find/developers?${searchParams.toString()}`}
+                active={pathname.startsWith('/find/developers')}
+              >
+                Developers
+              </Tab>
+            </>
           )}
         </Tabs>
         {children}

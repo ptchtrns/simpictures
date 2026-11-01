@@ -4,6 +4,8 @@ import SearchBar from '@/components/layout/SearchBar';
 import Link from 'next/link';
 import ListUsers from '../search/ListUsers';
 import ListAirlines from '../search/ListAirlines';
+import ListAddons from '../search/ListAddons';
+import ListDevelopers from '../search/ListDevelopers';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import { sessionUserIsDatabaseManager } from '@/lib/utils/authPredicates';
 
@@ -52,8 +54,28 @@ const Find = () => {
         <span className="text-sp-gray-500 dark:text-sp-gray-400">See more</span>
       </Link>
       <ListUsers q={q} limit={4} />
-      {sessionUserIsDatabaseManager(user) && (
+      {sessionUserIsDatabaseManager(user) && q && (
         <>
+          <Link
+            href={`/find/addons?${new URLSearchParams({ q })}`}
+            className="flex items-center mt-6 mb-3 py-3"
+          >
+            <h2 className="grow">Addons</h2>
+            <span className="text-sp-gray-500 dark:text-sp-gray-400">
+              See more
+            </span>
+          </Link>
+          <ListAddons q={q} limit={6} />
+          <Link
+            href={`/find/developers?${new URLSearchParams({ q })}`}
+            className="flex items-center mt-6 mb-3 py-3"
+          >
+            <h2 className="grow">Developers</h2>
+            <span className="text-sp-gray-500 dark:text-sp-gray-400">
+              See more
+            </span>
+          </Link>
+          <ListDevelopers q={q} limit={6} />
           <Link
             href={`/find/airlines?${new URLSearchParams({ q })}`}
             className="flex items-center mt-6 mb-3 py-3"

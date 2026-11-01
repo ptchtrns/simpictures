@@ -10,6 +10,10 @@ import {
   searchAircraft as querySearchAircraft,
   searchAddons as querySearchAddons,
   searchFlightsims as querySearchFlightsims,
+  selectAddonDetails,
+  selectAddonGroupDetails,
+  selectAddonIdByLegacyAircraftId,
+  selectDeveloperDetails,
 } from '@/db/queries/data';
 
 export async function searchAirports(q: string) {
@@ -43,6 +47,31 @@ export async function searchAircraft(q: string, flightsimId: number) {
 export async function searchAddons(q: string, flightsimId: number) {
   const addons = await querySearchAddons(q, flightsimId);
   return ok(addons);
+}
+
+// Cached per request, the entry pages load them for metadata and content.
+export const getAddonDetails = cache(async (id: number) => {
+  const addon = await selectAddonDetails(id);
+  if (!addon) return err({ reason: 'AddonNotFound' as const });
+  return ok(addon);
+});
+
+export const getDeveloperDetails = cache(async (id: number) => {
+  const developer = await selectDeveloperDetails(id);
+  if (!developer) return err({ reason: 'DeveloperNotFound' as const });
+  return ok(developer);
+});
+
+export const getAddonGroupDetails = cache(async (id: number) => {
+  const group = await selectAddonGroupDetails(id);
+  if (!group) return err({ reason: 'AddonGroupNotFound' as const });
+  return ok(group);
+});
+
+export async function getAddonIdByLegacyAircraftId(aircraftId: number) {
+  const addonId = await selectAddonIdByLegacyAircraftId(aircraftId);
+  if (!addonId) return err({ reason: 'AddonNotFound' as const });
+  return ok(addonId);
 }
 
 export async function searchFlightsims(q: string) {

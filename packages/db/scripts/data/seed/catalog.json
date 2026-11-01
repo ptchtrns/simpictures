@@ -1,22 +1,98 @@
 {
   "developers": [
-    "Microsoft",
-    "Laminar Research",
-    "Lockheed Martin",
-    "Asobo Studio",
-    "Fenix Simulations",
-    "PMDG",
-    "iniBuilds",
-    "ToLiss",
-    "FlightFactor",
-    "X-Crafts",
-    "Aerosoft",
-    "Orbx",
-    "FSLTL",
-    "HiFi Simulation",
-    "REX Simulations"
+    {
+      "name": "Microsoft",
+      "type": "company"
+    },
+    {
+      "name": "Laminar Research",
+      "type": "company"
+    },
+    {
+      "name": "Lockheed Martin",
+      "type": "company"
+    },
+    {
+      "name": "Asobo Studio",
+      "type": "company"
+    },
+    {
+      "name": "Fenix Simulations",
+      "type": "company",
+      "links": [
+        {
+          "kind": "website",
+          "url": "https://fenixsim.com"
+        }
+      ]
+    },
+    {
+      "name": "PMDG",
+      "type": "company"
+    },
+    {
+      "name": "iniBuilds",
+      "type": "company"
+    },
+    {
+      "name": "ToLiss",
+      "type": "company"
+    },
+    {
+      "name": "FlightFactor",
+      "type": "company"
+    },
+    {
+      "name": "X-Crafts",
+      "type": "company"
+    },
+    {
+      "name": "Aerosoft",
+      "type": "company",
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://www.aerosoft.com"
+        }
+      ]
+    },
+    {
+      "name": "Orbx",
+      "type": "company",
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://orbxdirect.com"
+        }
+      ]
+    },
+    {
+      "name": "FSLTL",
+      "type": "community"
+    },
+    {
+      "name": "HiFi Simulation",
+      "type": "company"
+    },
+    {
+      "name": "REX Simulations",
+      "type": "company"
+    },
+    {
+      "name": "FlyByWire Simulations",
+      "type": "community",
+      "links": [
+        {
+          "kind": "website",
+          "url": "https://flybywiresim.com"
+        },
+        {
+          "kind": "social",
+          "url": "https://github.com/flybywiresim"
+        }
+      ]
+    }
   ],
-  "manufacturers": ["AIRBUS", "BOEING", "EMBRAER", "ATR"],
   "flightsims": [
     {
       "shortName": "msfs2024",
@@ -38,166 +114,325 @@
       "name": "X-Plane 11",
       "developer": "Laminar Research"
     },
-    { "shortName": "p3d", "name": "Prepar3D", "developer": "Lockheed Martin" }
-  ],
-  "aircraft": [
     {
-      "name": "A320neo",
-      "code": "A20N",
-      "developer": "Asobo Studio",
-      "manufacturer": "AIRBUS",
-      "flightsims": ["msfs2020", "msfs2024"]
-    },
-    {
-      "name": "A319",
-      "code": "A319",
-      "developer": "Fenix Simulations",
-      "manufacturer": "AIRBUS",
-      "flightsims": ["msfs2020", "msfs2024"]
-    },
-    {
-      "name": "A320",
-      "code": "A320",
-      "developer": "Fenix Simulations",
-      "manufacturer": "AIRBUS",
-      "flightsims": ["msfs2020", "msfs2024"]
-    },
-    {
-      "name": "A321",
-      "code": "A321",
-      "developer": "Fenix Simulations",
-      "manufacturer": "AIRBUS",
-      "flightsims": ["msfs2020", "msfs2024"]
-    },
-    {
-      "name": "A350-900",
-      "code": "A359",
-      "developer": "iniBuilds",
-      "manufacturer": "AIRBUS",
-      "flightsims": ["msfs2024"]
-    },
-    {
-      "name": "ATR 72-600",
-      "code": "AT76",
-      "developer": "Asobo Studio",
-      "manufacturer": "ATR",
-      "flightsims": ["msfs2020", "msfs2024"]
-    },
-    {
-      "name": "737-800",
-      "code": "B738",
-      "developer": "PMDG",
-      "manufacturer": "BOEING",
-      "flightsims": ["msfs2020", "msfs2024", "p3d"]
-    },
-    {
-      "name": "777-200ER",
-      "code": "B772",
-      "developer": "PMDG",
-      "manufacturer": "BOEING",
-      "flightsims": ["msfs2020", "msfs2024", "p3d"]
-    },
-    {
-      "name": "737-800",
-      "code": "B738",
-      "developer": "Laminar Research",
-      "manufacturer": "BOEING",
-      "flightsims": ["xp11", "xp12"]
-    },
-    {
-      "name": "777-200ER",
-      "code": "B772",
-      "developer": "FlightFactor",
-      "manufacturer": "BOEING",
-      "flightsims": ["xp11", "xp12"]
-    },
-    {
-      "name": "A319",
-      "code": "A319",
-      "developer": "ToLiss",
-      "manufacturer": "AIRBUS",
-      "flightsims": ["xp11", "xp12"]
-    },
-    {
-      "name": "A321",
-      "code": "A321",
-      "developer": "ToLiss",
-      "manufacturer": "AIRBUS",
-      "flightsims": ["xp11", "xp12"]
-    },
-    {
-      "name": "E190",
-      "code": "E190",
-      "developer": "X-Crafts",
-      "manufacturer": "EMBRAER",
-      "flightsims": ["xp11", "xp12"]
+      "shortName": "p3d",
+      "name": "Prepar3D",
+      "developer": "Lockheed Martin"
     }
   ],
   "addons": [
     {
+      "name": "A320neo",
+      "types": ["aircraft"],
+      "developer": "Asobo Studio",
+      "flightsims": [
+        {
+          "sim": "msfs2020",
+          "includedWithSim": true
+        },
+        {
+          "sim": "msfs2024",
+          "includedWithSim": true
+        }
+      ],
+      "aircraftTypes": ["A20N"]
+    },
+    {
+      "name": "A319",
+      "types": ["aircraft"],
+      "developer": "Fenix Simulations",
+      "pricing": "payware",
+      "flightsims": [
+        "msfs2020",
+        {
+          "sim": "msfs2024",
+          "compatibility": "compatible"
+        }
+      ],
+      "aircraftTypes": ["A319"],
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://fenixsim.com/a320"
+        }
+      ]
+    },
+    {
+      "name": "A320",
+      "types": ["aircraft"],
+      "developer": "Fenix Simulations",
+      "pricing": "payware",
+      "flightsims": [
+        "msfs2020",
+        {
+          "sim": "msfs2024",
+          "compatibility": "compatible"
+        }
+      ],
+      "aircraftTypes": ["A320"],
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://fenixsim.com/a320"
+        }
+      ]
+    },
+    {
+      "name": "A321",
+      "types": ["aircraft"],
+      "developer": "Fenix Simulations",
+      "pricing": "payware",
+      "flightsims": [
+        "msfs2020",
+        {
+          "sim": "msfs2024",
+          "compatibility": "compatible"
+        }
+      ],
+      "aircraftTypes": ["A321"],
+      "links": [
+        {
+          "kind": "store",
+          "url": "https://fenixsim.com/a320"
+        }
+      ]
+    },
+    {
+      "name": "A350-900",
+      "types": ["aircraft"],
+      "developer": "iniBuilds",
+      "pricing": "payware",
+      "flightsims": ["msfs2024"],
+      "aircraftTypes": ["A359"]
+    },
+    {
+      "name": "ATR 72-600",
+      "types": ["aircraft"],
+      "developer": "Asobo Studio",
+      "flightsims": [
+        "msfs2020",
+        {
+          "sim": "msfs2024",
+          "includedWithSim": true
+        }
+      ],
+      "aircraftTypes": ["AT76"]
+    },
+    {
+      "name": "737-800",
+      "types": ["aircraft"],
+      "developer": "PMDG",
+      "pricing": "payware",
+      "flightsims": ["msfs2020", "msfs2024", "p3d"],
+      "aircraftTypes": ["B738"],
+      "links": [
+        {
+          "kind": "store",
+          "flightsim": "msfs2020",
+          "url": "https://pmdg.com/737-for-msfs/"
+        },
+        {
+          "kind": "store",
+          "flightsim": "msfs2024"
+        }
+      ]
+    },
+    {
+      "name": "777-200ER",
+      "types": ["aircraft"],
+      "developer": "PMDG",
+      "pricing": "payware",
+      "flightsims": ["msfs2020", "msfs2024", "p3d"],
+      "aircraftTypes": ["B772"]
+    },
+    {
+      "name": "737-800",
+      "types": ["aircraft"],
+      "developer": "Laminar Research",
+      "flightsims": [
+        {
+          "sim": "xp11",
+          "includedWithSim": true
+        },
+        {
+          "sim": "xp12",
+          "includedWithSim": true
+        }
+      ],
+      "aircraftTypes": ["B738"]
+    },
+    {
+      "name": "777-200ER",
+      "types": ["aircraft"],
+      "developer": "FlightFactor",
+      "pricing": "payware",
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["B772"]
+    },
+    {
+      "name": "A319",
+      "types": ["aircraft"],
+      "developer": "ToLiss",
+      "pricing": "payware",
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["A319"]
+    },
+    {
+      "name": "A321",
+      "types": ["aircraft"],
+      "developer": "ToLiss",
+      "pricing": "payware",
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["A321"]
+    },
+    {
+      "name": "E190",
+      "types": ["aircraft"],
+      "developer": "X-Crafts",
+      "pricing": "payware",
+      "flightsims": ["xp11", "xp12"],
+      "aircraftTypes": ["E190"]
+    },
+    {
+      "name": "A32NX",
+      "types": ["aircraft", "aircraft_mod"],
+      "developer": "FlyByWire Simulations",
+      "pricing": "freeware",
+      "flightsims": [
+        "msfs2020",
+        {
+          "sim": "msfs2024",
+          "compatibility": "partial",
+          "note": "Some systems are still being ported"
+        }
+      ],
+      "aircraftTypes": ["A20N"],
+      "relations": [
+        {
+          "kind": "modifies",
+          "addon": {
+            "name": "A320neo",
+            "developer": "Asobo Studio"
+          }
+        }
+      ],
+      "links": [
+        {
+          "kind": "download",
+          "url": "https://flybywiresim.com/a32nx/"
+        }
+      ]
+    },
+    {
       "name": "Helsinki-Vantaa",
+      "types": ["airport_scenery"],
       "developer": "Aerosoft",
+      "pricing": "payware",
       "flightsims": ["msfs2020", "msfs2024", "xp12"],
       "airports": ["EFHK"]
     },
     {
       "name": "Nuuk",
+      "types": ["airport_scenery"],
       "developer": "Orbx",
+      "pricing": "payware",
       "flightsims": ["msfs2020", "msfs2024"],
       "airports": ["BGGH"]
     },
     {
       "name": "Riga International",
+      "types": ["airport_scenery"],
       "developer": "Aerosoft",
+      "pricing": "payware",
       "flightsims": ["msfs2020", "msfs2024"],
       "airports": ["EVRA"]
     },
     {
       "name": "Paris Charles de Gaulle",
+      "types": ["airport_scenery"],
       "developer": "Aerosoft",
+      "pricing": "payware",
       "flightsims": ["msfs2020", "msfs2024", "xp12"],
       "airports": ["LFPG"]
     },
     {
       "name": "Budapest Liszt Ferenc",
+      "types": ["airport_scenery"],
       "developer": "iniBuilds",
+      "pricing": "payware",
       "flightsims": ["msfs2020", "msfs2024"],
       "airports": ["LHBP"]
     },
     {
       "name": "Baltic Capitals",
+      "types": ["airport_scenery"],
       "developer": "Orbx",
+      "pricing": "payware",
       "flightsims": ["msfs2020", "msfs2024", "xp11", "xp12"],
       "airports": ["EYVI", "EVRA"]
     },
     {
       "name": "FSLTL Traffic",
+      "types": ["ai_traffic"],
       "developer": "FSLTL",
-      "flightsims": ["msfs2020", "msfs2024"],
-      "airports": []
+      "pricing": "freeware",
+      "flightsims": ["msfs2020", "msfs2024"]
     },
     {
       "name": "Active Sky",
+      "types": ["weather_engine"],
       "developer": "HiFi Simulation",
-      "flightsims": ["msfs2020", "msfs2024", "p3d"],
-      "airports": []
+      "pricing": "payware",
+      "flightsims": ["msfs2020", "msfs2024", "p3d"]
     },
     {
       "name": "Weather Force",
+      "types": ["weather_engine"],
       "developer": "REX Simulations",
-      "flightsims": ["msfs2020", "p3d"],
-      "airports": []
+      "pricing": "payware",
+      "flightsims": ["msfs2020", "p3d"]
     },
     {
       "name": "Global Buildings",
+      "types": ["global_scenery"],
       "developer": "Orbx",
-      "flightsims": ["xp11", "xp12", "p3d"],
-      "airports": []
+      "pricing": "payware",
+      "flightsims": ["xp11", "xp12", "p3d"]
+    }
+  ],
+  "groups": [
+    {
+      "name": "Fenix A320 family",
+      "kind": "family",
+      "addons": [
+        {
+          "name": "A319",
+          "developer": "Fenix Simulations"
+        },
+        {
+          "name": "A320",
+          "developer": "Fenix Simulations"
+        },
+        {
+          "name": "A321",
+          "developer": "Fenix Simulations"
+        }
+      ]
     }
   ],
   "airlines": [
-    { "icao": "FIN", "iata": "AY", "callsign": "FINNAIR", "name": "Finnair" },
-    { "icao": "KLM", "iata": "KL", "callsign": "KLM", "name": "KLM" },
+    {
+      "icao": "FIN",
+      "iata": "AY",
+      "callsign": "FINNAIR",
+      "name": "Finnair"
+    },
+    {
+      "icao": "KLM",
+      "iata": "KL",
+      "callsign": "KLM",
+      "name": "KLM"
+    },
     {
       "icao": "BAW",
       "iata": "BA",
@@ -207,7 +442,11 @@
       "country": "GB",
       "type": "scheduled",
       "designators": [
-        { "icao": "SHT", "callsign": "SHUTTLE", "note": "UK domestic shuttle" }
+        {
+          "icao": "SHT",
+          "callsign": "SHUTTLE",
+          "note": "UK domestic shuttle"
+        }
       ]
     },
     {
@@ -220,8 +459,18 @@
       "type": "regional",
       "parent": "BAW"
     },
-    { "icao": "RYR", "iata": "FR", "callsign": "RYANAIR", "name": "Ryanair" },
-    { "icao": "WZZ", "iata": "W6", "callsign": "WIZZ AIR", "name": "Wizz Air" },
+    {
+      "icao": "RYR",
+      "iata": "FR",
+      "callsign": "RYANAIR",
+      "name": "Ryanair"
+    },
+    {
+      "icao": "WZZ",
+      "iata": "W6",
+      "callsign": "WIZZ AIR",
+      "name": "Wizz Air"
+    },
     {
       "icao": "AFR",
       "iata": "AF",
@@ -240,7 +489,12 @@
       "callsign": "UNITED",
       "name": "United Airlines"
     },
-    { "icao": "EZY", "iata": "U2", "callsign": "EASY", "name": "easyJet" },
+    {
+      "icao": "EZY",
+      "iata": "U2",
+      "callsign": "EASY",
+      "name": "easyJet"
+    },
     {
       "icao": "BTI",
       "iata": "BT",
@@ -271,7 +525,12 @@
       "callsign": "JAPANAIR",
       "name": "Japan Airlines"
     },
-    { "icao": "EVA", "iata": "BR", "callsign": "EVA", "name": "EVA Air" },
+    {
+      "icao": "EVA",
+      "iata": "BR",
+      "callsign": "EVA",
+      "name": "EVA Air"
+    },
     {
       "icao": "DAL",
       "iata": "DL",
@@ -290,7 +549,12 @@
       "callsign": "ETHIOPIAN",
       "name": "Ethiopian Airlines"
     },
-    { "icao": "GFA", "iata": "GF", "callsign": "GULF AIR", "name": "Gulf Air" },
+    {
+      "icao": "GFA",
+      "iata": "GF",
+      "callsign": "GULF AIR",
+      "name": "Gulf Air"
+    },
     {
       "icao": "MEA",
       "iata": "ME",

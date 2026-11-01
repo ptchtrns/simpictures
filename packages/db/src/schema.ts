@@ -16,6 +16,7 @@ import {
   index,
   uniqueIndex,
   date,
+  check,
 } from 'drizzle-orm/pg-core';
 
 export const screenerActionEnum = pgEnum('screener_action', [
@@ -214,6 +215,19 @@ export const aircraftFlightsimsRelations = pgTable.withRLS(
   ],
 );
 
+// How well an addon runs in a sim. Having no row means it doesn't, so there
+// is no 'incompatible' value.
+export const addonCompatibilityEnum = pgEnum('addon_compatibility', [
+  // Built for this sim
+  'native',
+  // Works as is, e.g. an MSFS 2020 addon in MSFS 2024
+  'compatible',
+  // Works with issues or missing features
+  'partial',
+  // Needs a free or paid upgrade
+  'needs_update',
+]);
+
 export const addonsFlightsimsRelations = pgTable.withRLS(
   'addons_flightsims_relations',
   {
@@ -229,8 +243,14 @@ export const addonsFlightsimsRelations = pgTable.withRLS(
     flightsimId: bigint('flightsim_id', { mode: 'number' }).notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     addonId: bigint('addon_id', { mode: 'number' }).notNull(),
+    compatibility: addonCompatibilityEnum().notNull(),
+    note: text(),
+    // Default content shipped with the sim
+    includedWithSim: boolean('included_with_sim').default(false).notNull(),
   },
   (table) => [
+    unique('uq_addon_flightsim').on(table.addonId, table.flightsimId),
+    index('addons_flightsims_relations_flightsim_id_idx').on(table.flightsimId),
     foreignKey({
       columns: [table.addonId],
       foreignColumns: [addons.id],
@@ -480,6 +500,36 @@ export const airlineRelations = pgTable.withRLS(
   ],
 );
 
+// Values can be added later but never removed, addons store them in arrays.
+export const addonTypeEnum = pgEnum('addon_type', [
+  'airport_scenery',
+  // Object improvements for the whole world
+  'global_scenery',
+  // City or country enhancements
+  'local_scenery',
+  'mesh_terrain',
+  'ground_handling',
+  // Default aircraft included, see addons_flightsims_relations.included_with_sim
+  'aircraft',
+  'aircraft_mod',
+  'aircraft_soundpack',
+  'ai_traffic',
+  'weather_engine',
+  // Shaders, colors, lighting, clouds etc.
+  'visual_enhancement',
+  'miscellaneous',
+]);
+
+export const addonPricingEnum = pgEnum('addon_pricing', [
+  'payware',
+  'freeware',
+]);
+
+// Aircraft, scenery and other sim content, default content included. A
+// product sold separately per sim (PMDG 737 for MSFS 2020 and 2024) gets a
+// row per sim linked by a version_of relation, one product covering several
+// sims stays one row. Aircraft variants (A319, A320, A321) get a row each,
+// grouped as a family in addon_groups.
 export const addons = pgTable.withRLS(
   'addons',
   {
@@ -495,18 +545,282 @@ export const addons = pgTable.withRLS(
       .defaultNow()
       .notNull(),
     name: varchar().notNull(),
+    addedBy: text('added_by'),
+    types: addonTypeEnum().array().notNull(),
+    pricing: addonPricingEnum(),
+    releaseDate: date('release_date', { mode: 'string' }),
+    // Row of the retired aircraft table this addon was copied from, keeps
+    // 'aircraft' audit_log targets resolvable.
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    legacyAircraftId: bigint('legacy_aircraft_id', { mode: 'number' }),
+  },
+  (table) => [
+    unique('uq_addon_legacy_aircraft_id').on(table.legacyAircraftId),
+    index('addons_types_idx').using('gin', table.types),
+    check('addons_types_not_empty', sql`cardinality(${table.types}) > 0`),
+  ],
+);
+
+export const addonDeveloperRoleEnum = pgEnum('addon_developer_role', [
+  'main',
+  'secondary',
+  'publisher',
+]);
+
+// Developers behind an addon. The app requires at least one main developer.
+export const addonDevelopers = pgTable.withRLS(
+  'addon_developers',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'addon_developers_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    addonId: bigint('addon_id', { mode: 'number' }).notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     developerId: bigint('developer_id', { mode: 'number' }).notNull(),
-    addedBy: text('added_by'),
+    role: addonDeveloperRoleEnum().notNull(),
   },
   (table) => [
     foreignKey({
+      columns: [table.addonId],
+      foreignColumns: [addons.id],
+      name: 'addon_developers_addon_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
       columns: [table.developerId],
       foreignColumns: [developers.id],
-      name: 'addons_developer_id_fkey',
+      name: 'addon_developers_developer_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('restrict'),
+    unique('uq_addon_developer').on(table.addonId, table.developerId),
+    index('addon_developers_developer_id_idx').on(table.developerId),
+  ],
+);
+
+// Aircraft types an aircraft addon models, or that a mod or soundpack made
+// for any aircraft of the type works with.
+export const addonAircraftTypes = pgTable.withRLS(
+  'addon_aircraft_types',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'addon_aircraft_types_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    addonId: bigint('addon_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    aircraftTypeId: bigint('aircraft_type_id', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.addonId],
+      foreignColumns: [addons.id],
+      name: 'addon_aircraft_types_addon_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.aircraftTypeId],
+      foreignColumns: [aircraftTypes.id],
+      name: 'addon_aircraft_types_aircraft_type_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('restrict'),
+    unique('uq_addon_aircraft_type').on(table.addonId, table.aircraftTypeId),
+    index('addon_aircraft_types_aircraft_type_id_idx').on(table.aircraftTypeId),
+  ],
+);
+
+export const addonRelationKindEnum = pgEnum('addon_relation_kind', [
+  'modifies',
+  'requires',
+  'version_of',
+]);
+
+// Links between addons, read from addon_id: a mod modifies an aircraft, a
+// scenery requires a library, the MSFS 2024 release is a version_of the 2020
+// one. Mods for any aircraft of a type link through addon_aircraft_types.
+export const addonRelations = pgTable.withRLS(
+  'addon_relations',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'addon_relations_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    addonId: bigint('addon_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    relatedAddonId: bigint('related_addon_id', { mode: 'number' }).notNull(),
+    kind: addonRelationKindEnum().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.addonId],
+      foreignColumns: [addons.id],
+      name: 'addon_relations_addon_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.relatedAddonId],
+      foreignColumns: [addons.id],
+      name: 'addon_relations_related_addon_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    unique('uq_addon_relation').on(
+      table.addonId,
+      table.relatedAddonId,
+      table.kind,
+    ),
+    index('addon_relations_related_addon_id_idx').on(table.relatedAddonId),
+    check(
+      'addon_relations_not_self',
+      sql`${table.addonId} <> ${table.relatedAddonId}`,
+    ),
+  ],
+);
+
+export const addonGroupKindEnum = pgEnum('addon_group_kind', [
+  // Variants of one product, e.g. Fenix A320 family
+  'family',
+  // Related products, e.g. Orbx TrueEarth GB parts
+  'series',
+  // Sold together, has its own pricing and links
+  'bundle',
+]);
+
+// Pictures tag single addons, never groups.
+export const addonGroups = pgTable.withRLS('addon_groups', {
+  // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+  id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+    name: 'addon_groups_id_seq',
+    startWith: 1,
+    increment: 1,
+    minValue: 1,
+    cache: 1,
+  }),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+    .defaultNow()
+    .notNull(),
+  name: varchar({ length: 255 }).notNull(),
+  kind: addonGroupKindEnum().notNull(),
+  // Bundles only
+  pricing: addonPricingEnum(),
+  releaseDate: date('release_date', { mode: 'string' }),
+  description: text(),
+  addedBy: text('added_by'),
+});
+
+export const addonGroupsAddonsRelations = pgTable.withRLS(
+  'addon_groups_addons_relations',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'addon_groups_addons_relations_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    addonGroupId: bigint('addon_group_id', { mode: 'number' }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    addonId: bigint('addon_id', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.addonGroupId],
+      foreignColumns: [addonGroups.id],
+      name: 'addon_groups_addons_relations_addon_group_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.addonId],
+      foreignColumns: [addons.id],
+      name: 'addon_groups_addons_relations_addon_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    unique('uq_addon_group_addon').on(table.addonGroupId, table.addonId),
+    index('addon_groups_addons_relations_addon_id_idx').on(table.addonId),
+  ],
+);
+
+export const addonLinkKindEnum = pgEnum('addon_link_kind', [
+  'store',
+  'download',
+  'official',
+]);
+
+// Where to get an addon or a bundle, optionally per sim. A NULL url covers
+// in-sim stores without a web page (MSFS Marketplace). The store name is
+// derived from the URL host.
+export const addonLinks = pgTable.withRLS(
+  'addon_links',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'addon_links_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    addonId: bigint('addon_id', { mode: 'number' }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    addonGroupId: bigint('addon_group_id', { mode: 'number' }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    flightsimId: bigint('flightsim_id', { mode: 'number' }),
+    kind: addonLinkKindEnum().notNull(),
+    url: text(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.addonId],
+      foreignColumns: [addons.id],
+      name: 'addon_links_addon_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.addonGroupId],
+      foreignColumns: [addonGroups.id],
+      name: 'addon_links_addon_group_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.flightsimId],
+      foreignColumns: [flightsims.id],
+      name: 'addon_links_flightsim_id_fkey',
     })
       .onUpdate('restrict')
       .onDelete('restrict'),
+    index('addon_links_addon_id_idx').on(table.addonId),
+    index('addon_links_addon_group_id_idx').on(table.addonGroupId),
+    check(
+      'addon_links_one_owner',
+      sql`num_nonnulls(${table.addonId}, ${table.addonGroupId}) = 1`,
+    ),
   ],
 );
 
@@ -542,6 +856,7 @@ export const addonsPicturesRelations = pgTable.withRLS(
     })
       .onUpdate('restrict')
       .onDelete('cascade'),
+    index('addons_pictures_relations_addon_id_idx').on(table.addonId),
   ],
 );
 
@@ -623,6 +938,15 @@ export const sessions = pgTable.withRLS(
   ],
 );
 
+export const developerTypeEnum = pgEnum('developer_type', [
+  'company',
+  'individual',
+  // Open-source teams such as FlyByWire
+  'community',
+]);
+
+// Individuals are natural persons, their name and links are personal data
+// (covered in the privacy policy).
 export const developers = pgTable.withRLS('developers', {
   // You can use { mode: "bigint" } if numbers are exceeding js number limitations
   id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
@@ -637,7 +961,43 @@ export const developers = pgTable.withRLS('developers', {
     .notNull(),
   name: varchar().notNull(),
   addedBy: text('added_by'),
+  type: developerTypeEnum(),
 });
+
+export const developerLinkKindEnum = pgEnum('developer_link_kind', [
+  'website',
+  'store',
+  'social',
+  'other',
+]);
+
+export const developerLinks = pgTable.withRLS(
+  'developer_links',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'developer_links_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    developerId: bigint('developer_id', { mode: 'number' }).notNull(),
+    kind: developerLinkKindEnum().notNull(),
+    url: text().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.developerId],
+      foreignColumns: [developers.id],
+      name: 'developer_links_developer_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    index('developer_links_developer_id_idx').on(table.developerId),
+  ],
+);
 
 export const users = pgTable.withRLS(
   'users',
@@ -764,6 +1124,10 @@ export const pictures = pgTable.withRLS(
     airlineString: text('airline_string'),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     aircraftId: bigint('aircraft_id', { mode: 'number' }),
+    // Addon of type 'aircraft'. Replaces aircraft_id, which stays until the
+    // aircraft table is dropped.
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    aircraftAddonId: bigint('aircraft_addon_id', { mode: 'number' }),
     aircraftString: text('aircraft_string'),
     aircraftRegistration: varchar('aircraft_registration', { length: 255 }),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
@@ -818,6 +1182,14 @@ export const pictures = pgTable.withRLS(
     })
       .onUpdate('restrict')
       .onDelete('restrict'),
+    foreignKey({
+      columns: [table.aircraftAddonId],
+      foreignColumns: [addons.id],
+      name: 'pictures_aircraft_addon_id_fkey',
+    })
+      .onUpdate('restrict')
+      .onDelete('restrict'),
+    index('pictures_aircraft_addon_id_idx').on(table.aircraftAddonId),
     foreignKey({
       columns: [table.airlineId],
       foreignColumns: [airlines.id],

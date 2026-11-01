@@ -1,0 +1,2367 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c03883e6-6049-4887-9981-5920fe936480",
+  "prevIds": ["6b2b8cd9-78c9-4ed1-82e5-84f0f4ec70f4"],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "addon_compatibility"],
+      "writes": [
+        "s|enum|public.addon_compatibility",
+        "n|enum|public.addon_compatibility",
+        "e|enum|public.addon_compatibility",
+        "n|type|public.addon_compatibility"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "addon_developer_role"],
+      "writes": [
+        "s|enum|public.addon_developer_role",
+        "n|enum|public.addon_developer_role",
+        "e|enum|public.addon_developer_role",
+        "n|type|public.addon_developer_role"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "addon_group_kind"],
+      "writes": [
+        "s|enum|public.addon_group_kind",
+        "n|enum|public.addon_group_kind",
+        "e|enum|public.addon_group_kind",
+        "n|type|public.addon_group_kind"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "addon_link_kind"],
+      "writes": [
+        "s|enum|public.addon_link_kind",
+        "n|enum|public.addon_link_kind",
+        "e|enum|public.addon_link_kind",
+        "n|type|public.addon_link_kind"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "addon_pricing"],
+      "writes": [
+        "s|enum|public.addon_pricing",
+        "n|enum|public.addon_pricing",
+        "e|enum|public.addon_pricing",
+        "n|type|public.addon_pricing"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "addon_relation_kind"],
+      "writes": [
+        "s|enum|public.addon_relation_kind",
+        "n|enum|public.addon_relation_kind",
+        "e|enum|public.addon_relation_kind",
+        "n|type|public.addon_relation_kind"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "addon_type"],
+      "writes": [
+        "s|enum|public.addon_type",
+        "n|enum|public.addon_type",
+        "e|enum|public.addon_type",
+        "n|type|public.addon_type"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "developer_link_kind"],
+      "writes": [
+        "s|enum|public.developer_link_kind",
+        "n|enum|public.developer_link_kind",
+        "e|enum|public.developer_link_kind",
+        "n|type|public.developer_link_kind"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "developer_type"],
+      "writes": [
+        "s|enum|public.developer_type",
+        "n|enum|public.developer_type",
+        "e|enum|public.developer_type",
+        "n|type|public.developer_type"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "addon_aircraft_types"],
+      "writes": [
+        "s|tbl|public.addon_aircraft_types",
+        "n|tbl|public.addon_aircraft_types",
+        "e|tbl|public.addon_aircraft_types",
+        "n|rel|public.addon_aircraft_types",
+        "n|type|public.addon_aircraft_types",
+        "n|rel|public.addon_aircraft_types_pkey",
+        "n|rel|public.uq_addon_aircraft_type"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "addon_developers"],
+      "writes": [
+        "s|tbl|public.addon_developers",
+        "n|tbl|public.addon_developers",
+        "e|tbl|public.addon_developers",
+        "n|rel|public.addon_developers",
+        "n|type|public.addon_developers",
+        "n|rel|public.addon_developers_pkey",
+        "n|rel|public.uq_addon_developer"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.addon_developer_role"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "addon_groups"],
+      "writes": [
+        "s|tbl|public.addon_groups",
+        "n|tbl|public.addon_groups",
+        "e|tbl|public.addon_groups",
+        "n|rel|public.addon_groups",
+        "n|type|public.addon_groups",
+        "n|rel|public.addon_groups_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.addon_group_kind",
+        "n|enum|public.addon_pricing"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "addon_groups_addons_relations"],
+      "writes": [
+        "s|tbl|public.addon_groups_addons_relations",
+        "n|tbl|public.addon_groups_addons_relations",
+        "e|tbl|public.addon_groups_addons_relations",
+        "n|rel|public.addon_groups_addons_relations",
+        "n|type|public.addon_groups_addons_relations",
+        "n|rel|public.addon_groups_addons_relations_pkey",
+        "n|rel|public.uq_addon_group_addon"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "addon_links"],
+      "writes": [
+        "s|tbl|public.addon_links",
+        "n|tbl|public.addon_links",
+        "e|tbl|public.addon_links",
+        "n|rel|public.addon_links",
+        "n|type|public.addon_links",
+        "n|rel|public.addon_links_pkey"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.addon_link_kind"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "addon_relations"],
+      "writes": [
+        "s|tbl|public.addon_relations",
+        "n|tbl|public.addon_relations",
+        "e|tbl|public.addon_relations",
+        "n|rel|public.addon_relations",
+        "n|type|public.addon_relations",
+        "n|rel|public.addon_relations_pkey",
+        "n|rel|public.uq_addon_relation"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.addon_relation_kind"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "developer_links"],
+      "writes": [
+        "s|tbl|public.developer_links",
+        "n|tbl|public.developer_links",
+        "e|tbl|public.developer_links",
+        "n|rel|public.developer_links",
+        "n|type|public.developer_links",
+        "n|rel|public.developer_links_pkey"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.developer_link_kind"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "addons", "types"],
+      "writes": [
+        "s|col|public.addons.types",
+        "n|col|public.addons.types",
+        "e|col|public.addons.types"
+      ],
+      "reads": [
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|enum|public.addon_type"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "addons", "pricing"],
+      "writes": [
+        "s|col|public.addons.pricing",
+        "n|col|public.addons.pricing",
+        "e|col|public.addons.pricing"
+      ],
+      "reads": [
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|enum|public.addon_pricing"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "addons", "release_date"],
+      "writes": [
+        "s|col|public.addons.release_date",
+        "n|col|public.addons.release_date",
+        "e|col|public.addons.release_date"
+      ],
+      "reads": ["n|tbl|public.addons", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "addons", "legacy_aircraft_id"],
+      "writes": [
+        "s|col|public.addons.legacy_aircraft_id",
+        "n|col|public.addons.legacy_aircraft_id",
+        "e|col|public.addons.legacy_aircraft_id"
+      ],
+      "reads": ["n|tbl|public.addons", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "addons_flightsims_relations",
+        "compatibility"
+      ],
+      "writes": [
+        "s|col|public.addons_flightsims_relations.compatibility",
+        "n|col|public.addons_flightsims_relations.compatibility",
+        "e|col|public.addons_flightsims_relations.compatibility"
+      ],
+      "reads": [
+        "n|tbl|public.addons_flightsims_relations",
+        "n|sch|public",
+        "n|enum|public.addon_compatibility"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "addons_flightsims_relations",
+        "note"
+      ],
+      "writes": [
+        "s|col|public.addons_flightsims_relations.note",
+        "n|col|public.addons_flightsims_relations.note",
+        "e|col|public.addons_flightsims_relations.note"
+      ],
+      "reads": ["n|tbl|public.addons_flightsims_relations", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "addons_flightsims_relations",
+        "included_with_sim"
+      ],
+      "writes": [
+        "s|col|public.addons_flightsims_relations.included_with_sim",
+        "n|col|public.addons_flightsims_relations.included_with_sim",
+        "e|col|public.addons_flightsims_relations.included_with_sim"
+      ],
+      "reads": ["n|tbl|public.addons_flightsims_relations", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "developers", "type"],
+      "writes": [
+        "s|col|public.developers.type",
+        "n|col|public.developers.type",
+        "e|col|public.developers.type"
+      ],
+      "reads": [
+        "n|tbl|public.developers",
+        "n|sch|public",
+        "n|enum|public.developer_type"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "pictures", "aircraft_addon_id"],
+      "writes": [
+        "s|col|public.pictures.aircraft_addon_id",
+        "n|col|public.pictures.aircraft_addon_id",
+        "e|col|public.pictures.aircraft_addon_id"
+      ],
+      "reads": ["n|tbl|public.pictures", "n|sch|public"]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": ["table", "public", "addons"],
+      "writes": [
+        "s|uq|public.addons.uq_addon_legacy_aircraft_id",
+        "n|uq|public.addons.uq_addon_legacy_aircraft_id",
+        "e|uq|public.addons.uq_addon_legacy_aircraft_id",
+        "n|con|public.addons.uq_addon_legacy_aircraft_id",
+        "n|rel|public.uq_addon_legacy_aircraft_id"
+      ],
+      "reads": [
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.addons.legacy_aircraft_id"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": ["table", "public", "addons_flightsims_relations"],
+      "writes": [
+        "s|uq|public.addons_flightsims_relations.uq_addon_flightsim",
+        "n|uq|public.addons_flightsims_relations.uq_addon_flightsim",
+        "e|uq|public.addons_flightsims_relations.uq_addon_flightsim",
+        "n|con|public.addons_flightsims_relations.uq_addon_flightsim",
+        "n|rel|public.uq_addon_flightsim"
+      ],
+      "reads": [
+        "n|tbl|public.addons_flightsims_relations",
+        "n|sch|public",
+        "n|col|public.addons_flightsims_relations.addon_id",
+        "n|col|public.addons_flightsims_relations.flightsim_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "addon_aircraft_types",
+        "addon_aircraft_types_aircraft_type_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.addon_aircraft_types_aircraft_type_id_idx",
+        "n|idx|public.addon_aircraft_types_aircraft_type_id_idx",
+        "e|idx|public.addon_aircraft_types_aircraft_type_id_idx",
+        "n|rel|public.addon_aircraft_types_aircraft_type_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.addon_aircraft_types",
+        "n|sch|public",
+        "n|col|public.addon_aircraft_types.aircraft_type_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "addon_developers",
+        "addon_developers_developer_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.addon_developers_developer_id_idx",
+        "n|idx|public.addon_developers_developer_id_idx",
+        "e|idx|public.addon_developers_developer_id_idx",
+        "n|rel|public.addon_developers_developer_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.addon_developers",
+        "n|sch|public",
+        "n|col|public.addon_developers.developer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "addon_groups_addons_relations",
+        "addon_groups_addons_relations_addon_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.addon_groups_addons_relations_addon_id_idx",
+        "n|idx|public.addon_groups_addons_relations_addon_id_idx",
+        "e|idx|public.addon_groups_addons_relations_addon_id_idx",
+        "n|rel|public.addon_groups_addons_relations_addon_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.addon_groups_addons_relations",
+        "n|sch|public",
+        "n|col|public.addon_groups_addons_relations.addon_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "addon_links",
+        "addon_links_addon_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.addon_links_addon_id_idx",
+        "n|idx|public.addon_links_addon_id_idx",
+        "e|idx|public.addon_links_addon_id_idx",
+        "n|rel|public.addon_links_addon_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.addon_links",
+        "n|sch|public",
+        "n|col|public.addon_links.addon_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "addon_links",
+        "addon_links_addon_group_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.addon_links_addon_group_id_idx",
+        "n|idx|public.addon_links_addon_group_id_idx",
+        "e|idx|public.addon_links_addon_group_id_idx",
+        "n|rel|public.addon_links_addon_group_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.addon_links",
+        "n|sch|public",
+        "n|col|public.addon_links.addon_group_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "addon_relations",
+        "addon_relations_related_addon_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.addon_relations_related_addon_id_idx",
+        "n|idx|public.addon_relations_related_addon_id_idx",
+        "e|idx|public.addon_relations_related_addon_id_idx",
+        "n|rel|public.addon_relations_related_addon_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.addon_relations",
+        "n|sch|public",
+        "n|col|public.addon_relations.related_addon_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "addons", "addons_types_idx"],
+      "writes": [
+        "s|idx|public.addons_types_idx",
+        "n|idx|public.addons_types_idx",
+        "e|idx|public.addons_types_idx",
+        "n|rel|public.addons_types_idx"
+      ],
+      "reads": [
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.addons.types"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "addons_flightsims_relations",
+        "addons_flightsims_relations_flightsim_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.addons_flightsims_relations_flightsim_id_idx",
+        "n|idx|public.addons_flightsims_relations_flightsim_id_idx",
+        "e|idx|public.addons_flightsims_relations_flightsim_id_idx",
+        "n|rel|public.addons_flightsims_relations_flightsim_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.addons_flightsims_relations",
+        "n|sch|public",
+        "n|col|public.addons_flightsims_relations.flightsim_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "addons_pictures_relations",
+        "addons_pictures_relations_addon_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.addons_pictures_relations_addon_id_idx",
+        "n|idx|public.addons_pictures_relations_addon_id_idx",
+        "e|idx|public.addons_pictures_relations_addon_id_idx",
+        "n|rel|public.addons_pictures_relations_addon_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.addons_pictures_relations",
+        "n|sch|public",
+        "n|col|public.addons_pictures_relations.addon_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "developer_links",
+        "developer_links_developer_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.developer_links_developer_id_idx",
+        "n|idx|public.developer_links_developer_id_idx",
+        "e|idx|public.developer_links_developer_id_idx",
+        "n|rel|public.developer_links_developer_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.developer_links",
+        "n|sch|public",
+        "n|col|public.developer_links.developer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "pictures",
+        "pictures_aircraft_addon_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.pictures_aircraft_addon_id_idx",
+        "n|idx|public.pictures_aircraft_addon_id_idx",
+        "e|idx|public.pictures_aircraft_addon_id_idx",
+        "n|rel|public.pictures_aircraft_addon_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|col|public.pictures.aircraft_addon_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addon_aircraft_types"],
+      "writes": [
+        "s|fk|public.addon_aircraft_types.addon_aircraft_types_addon_id_fkey",
+        "n|fk|public.addon_aircraft_types.addon_aircraft_types_addon_id_fkey",
+        "e|fk|public.addon_aircraft_types.addon_aircraft_types_addon_id_fkey",
+        "n|con|public.addon_aircraft_types.addon_aircraft_types_addon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addon_aircraft_types",
+        "n|sch|public",
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.addon_aircraft_types.addon_id",
+        "n|col|public.addons.id",
+        "e|uniqueness|public.addons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addon_aircraft_types"],
+      "writes": [
+        "s|fk|public.addon_aircraft_types.addon_aircraft_types_aircraft_type_id_fkey",
+        "n|fk|public.addon_aircraft_types.addon_aircraft_types_aircraft_type_id_fkey",
+        "e|fk|public.addon_aircraft_types.addon_aircraft_types_aircraft_type_id_fkey",
+        "n|con|public.addon_aircraft_types.addon_aircraft_types_aircraft_type_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addon_aircraft_types",
+        "n|sch|public",
+        "n|tbl|public.aircraft_types",
+        "n|sch|public",
+        "n|col|public.addon_aircraft_types.aircraft_type_id",
+        "n|col|public.aircraft_types.id",
+        "e|uniqueness|public.aircraft_types.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addon_developers"],
+      "writes": [
+        "s|fk|public.addon_developers.addon_developers_addon_id_fkey",
+        "n|fk|public.addon_developers.addon_developers_addon_id_fkey",
+        "e|fk|public.addon_developers.addon_developers_addon_id_fkey",
+        "n|con|public.addon_developers.addon_developers_addon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addon_developers",
+        "n|sch|public",
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.addon_developers.addon_id",
+        "n|col|public.addons.id",
+        "e|uniqueness|public.addons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addon_developers"],
+      "writes": [
+        "s|fk|public.addon_developers.addon_developers_developer_id_fkey",
+        "n|fk|public.addon_developers.addon_developers_developer_id_fkey",
+        "e|fk|public.addon_developers.addon_developers_developer_id_fkey",
+        "n|con|public.addon_developers.addon_developers_developer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addon_developers",
+        "n|sch|public",
+        "n|tbl|public.developers",
+        "n|sch|public",
+        "n|col|public.addon_developers.developer_id",
+        "n|col|public.developers.id",
+        "e|uniqueness|public.developers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addon_groups_addons_relations"],
+      "writes": [
+        "s|fk|public.addon_groups_addons_relations.addon_groups_addons_relations_addon_group_id_fkey",
+        "n|fk|public.addon_groups_addons_relations.addon_groups_addons_relations_addon_group_id_fkey",
+        "e|fk|public.addon_groups_addons_relations.addon_groups_addons_relations_addon_group_id_fkey",
+        "n|con|public.addon_groups_addons_relations.addon_groups_addons_relations_addon_group_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addon_groups_addons_relations",
+        "n|sch|public",
+        "n|tbl|public.addon_groups",
+        "n|sch|public",
+        "n|col|public.addon_groups_addons_relations.addon_group_id",
+        "n|col|public.addon_groups.id",
+        "e|uniqueness|public.addon_groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addon_groups_addons_relations"],
+      "writes": [
+        "s|fk|public.addon_groups_addons_relations.addon_groups_addons_relations_addon_id_fkey",
+        "n|fk|public.addon_groups_addons_relations.addon_groups_addons_relations_addon_id_fkey",
+        "e|fk|public.addon_groups_addons_relations.addon_groups_addons_relations_addon_id_fkey",
+        "n|con|public.addon_groups_addons_relations.addon_groups_addons_relations_addon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addon_groups_addons_relations",
+        "n|sch|public",
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.addon_groups_addons_relations.addon_id",
+        "n|col|public.addons.id",
+        "e|uniqueness|public.addons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addon_links"],
+      "writes": [
+        "s|fk|public.addon_links.addon_links_addon_id_fkey",
+        "n|fk|public.addon_links.addon_links_addon_id_fkey",
+        "e|fk|public.addon_links.addon_links_addon_id_fkey",
+        "n|con|public.addon_links.addon_links_addon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addon_links",
+        "n|sch|public",
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.addon_links.addon_id",
+        "n|col|public.addons.id",
+        "e|uniqueness|public.addons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addon_links"],
+      "writes": [
+        "s|fk|public.addon_links.addon_links_addon_group_id_fkey",
+        "n|fk|public.addon_links.addon_links_addon_group_id_fkey",
+        "e|fk|public.addon_links.addon_links_addon_group_id_fkey",
+        "n|con|public.addon_links.addon_links_addon_group_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addon_links",
+        "n|sch|public",
+        "n|tbl|public.addon_groups",
+        "n|sch|public",
+        "n|col|public.addon_links.addon_group_id",
+        "n|col|public.addon_groups.id",
+        "e|uniqueness|public.addon_groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addon_links"],
+      "writes": [
+        "s|fk|public.addon_links.addon_links_flightsim_id_fkey",
+        "n|fk|public.addon_links.addon_links_flightsim_id_fkey",
+        "e|fk|public.addon_links.addon_links_flightsim_id_fkey",
+        "n|con|public.addon_links.addon_links_flightsim_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addon_links",
+        "n|sch|public",
+        "n|tbl|public.flightsims",
+        "n|sch|public",
+        "n|col|public.addon_links.flightsim_id",
+        "n|col|public.flightsims.id",
+        "e|uniqueness|public.flightsims.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addon_relations"],
+      "writes": [
+        "s|fk|public.addon_relations.addon_relations_addon_id_fkey",
+        "n|fk|public.addon_relations.addon_relations_addon_id_fkey",
+        "e|fk|public.addon_relations.addon_relations_addon_id_fkey",
+        "n|con|public.addon_relations.addon_relations_addon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addon_relations",
+        "n|sch|public",
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.addon_relations.addon_id",
+        "n|col|public.addons.id",
+        "e|uniqueness|public.addons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "addon_relations"],
+      "writes": [
+        "s|fk|public.addon_relations.addon_relations_related_addon_id_fkey",
+        "n|fk|public.addon_relations.addon_relations_related_addon_id_fkey",
+        "e|fk|public.addon_relations.addon_relations_related_addon_id_fkey",
+        "n|con|public.addon_relations.addon_relations_related_addon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addon_relations",
+        "n|sch|public",
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.addon_relations.related_addon_id",
+        "n|col|public.addons.id",
+        "e|uniqueness|public.addons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "developer_links"],
+      "writes": [
+        "s|fk|public.developer_links.developer_links_developer_id_fkey",
+        "n|fk|public.developer_links.developer_links_developer_id_fkey",
+        "e|fk|public.developer_links.developer_links_developer_id_fkey",
+        "n|con|public.developer_links.developer_links_developer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.developer_links",
+        "n|sch|public",
+        "n|tbl|public.developers",
+        "n|sch|public",
+        "n|col|public.developer_links.developer_id",
+        "n|col|public.developers.id",
+        "e|uniqueness|public.developers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "pictures"],
+      "writes": [
+        "s|fk|public.pictures.pictures_aircraft_addon_id_fkey",
+        "n|fk|public.pictures.pictures_aircraft_addon_id_fkey",
+        "e|fk|public.pictures.pictures_aircraft_addon_id_fkey",
+        "n|con|public.pictures.pictures_aircraft_addon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.pictures.aircraft_addon_id",
+        "n|col|public.addons.id",
+        "e|uniqueness|public.addons.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "public", "addons"],
+      "writes": [
+        "s|ck|public.addons.addons_types_not_empty",
+        "n|ck|public.addons.addons_types_not_empty",
+        "e|ck|public.addons.addons_types_not_empty",
+        "n|con|public.addons.addons_types_not_empty"
+      ],
+      "reads": [
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.addons.types"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_aircraft_types",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_developers",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_groups",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_groups_addons_relations",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_links",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_relations",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "developer_links",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_compatibility",
+        "values": ["native", "compatible", "partial", "needs_update"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_developer_role",
+        "values": ["main", "secondary", "publisher"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_group_kind",
+        "values": ["family", "series", "bundle"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_link_kind",
+        "values": ["store", "download", "official"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_pricing",
+        "values": ["payware", "freeware"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_relation_kind",
+        "values": ["modifies", "requires", "version_of"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "addon_type",
+        "values": [
+          "airport_scenery",
+          "global_scenery",
+          "local_scenery",
+          "mesh_terrain",
+          "ground_handling",
+          "aircraft",
+          "aircraft_mod",
+          "aircraft_soundpack",
+          "ai_traffic",
+          "weather_engine",
+          "visual_enhancement",
+          "miscellaneous"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "developer_link_kind",
+        "values": ["website", "store", "social", "other"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "developer_type",
+        "values": ["company", "individual", "community"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_aircraft_types",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "addon_aircraft_types_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_aircraft_types",
+        "name": "addon_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_aircraft_types",
+        "name": "aircraft_type_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_developers",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "addon_developers_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_developers",
+        "name": "addon_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_developers",
+        "name": "developer_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_developers",
+        "name": "role",
+        "type": "addon_developer_role",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "addon_groups_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups",
+        "name": "name",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups",
+        "name": "kind",
+        "type": "addon_group_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups",
+        "name": "pricing",
+        "type": "addon_pricing",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups",
+        "name": "release_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups",
+        "name": "added_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups_addons_relations",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "addon_groups_addons_relations_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups_addons_relations",
+        "name": "addon_group_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups_addons_relations",
+        "name": "addon_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "addon_links_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "addon_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "addon_group_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "flightsim_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "kind",
+        "type": "addon_link_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_relations",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "addon_relations_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_relations",
+        "name": "addon_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_relations",
+        "name": "related_addon_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_relations",
+        "name": "kind",
+        "type": "addon_relation_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons",
+        "name": "types",
+        "type": "addon_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons",
+        "name": "pricing",
+        "type": "addon_pricing",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons",
+        "name": "release_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons",
+        "name": "legacy_aircraft_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons_flightsims_relations",
+        "name": "compatibility",
+        "type": "addon_compatibility",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons_flightsims_relations",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons_flightsims_relations",
+        "name": "included_with_sim",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_links",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "developer_links_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_links",
+        "name": "developer_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_links",
+        "name": "kind",
+        "type": "developer_link_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_links",
+        "name": "url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developers",
+        "name": "type",
+        "type": "developer_type",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pictures",
+        "name": "aircraft_addon_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_aircraft_types",
+        "name": "addon_aircraft_types_aircraft_type_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "aircraft_type_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_developers",
+        "name": "addon_developers_developer_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "developer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups_addons_relations",
+        "name": "addon_groups_addons_relations_addon_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "addon_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "addon_links_addon_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "addon_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "addon_links_addon_group_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "addon_group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_relations",
+        "name": "addon_relations_related_addon_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "related_addon_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons",
+        "name": "addons_types_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "types",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons_flightsims_relations",
+        "name": "addons_flightsims_relations_flightsim_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "flightsim_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons_pictures_relations",
+        "name": "addons_pictures_relations_addon_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "addon_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_links",
+        "name": "developer_links_developer_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "developer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pictures",
+        "name": "pictures_aircraft_addon_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "aircraft_addon_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_aircraft_types",
+        "name": "addon_aircraft_types_addon_id_fkey",
+        "nameExplicit": true,
+        "columns": ["addon_id"],
+        "schemaTo": "public",
+        "tableTo": "addons",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_aircraft_types",
+        "name": "addon_aircraft_types_aircraft_type_id_fkey",
+        "nameExplicit": true,
+        "columns": ["aircraft_type_id"],
+        "schemaTo": "public",
+        "tableTo": "aircraft_types",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_developers",
+        "name": "addon_developers_addon_id_fkey",
+        "nameExplicit": true,
+        "columns": ["addon_id"],
+        "schemaTo": "public",
+        "tableTo": "addons",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_developers",
+        "name": "addon_developers_developer_id_fkey",
+        "nameExplicit": true,
+        "columns": ["developer_id"],
+        "schemaTo": "public",
+        "tableTo": "developers",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups_addons_relations",
+        "name": "addon_groups_addons_relations_addon_group_id_fkey",
+        "nameExplicit": true,
+        "columns": ["addon_group_id"],
+        "schemaTo": "public",
+        "tableTo": "addon_groups",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups_addons_relations",
+        "name": "addon_groups_addons_relations_addon_id_fkey",
+        "nameExplicit": true,
+        "columns": ["addon_id"],
+        "schemaTo": "public",
+        "tableTo": "addons",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "addon_links_addon_id_fkey",
+        "nameExplicit": true,
+        "columns": ["addon_id"],
+        "schemaTo": "public",
+        "tableTo": "addons",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "addon_links_addon_group_id_fkey",
+        "nameExplicit": true,
+        "columns": ["addon_group_id"],
+        "schemaTo": "public",
+        "tableTo": "addon_groups",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "addon_links_flightsim_id_fkey",
+        "nameExplicit": true,
+        "columns": ["flightsim_id"],
+        "schemaTo": "public",
+        "tableTo": "flightsims",
+        "columnsTo": ["id"],
+        "onUpdate": "RESTRICT",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_relations",
+        "name": "addon_relations_addon_id_fkey",
+        "nameExplicit": true,
+        "columns": ["addon_id"],
+        "schemaTo": "public",
+        "tableTo": "addons",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_relations",
+        "name": "addon_relations_related_addon_id_fkey",
+        "nameExplicit": true,
+        "columns": ["related_addon_id"],
+        "schemaTo": "public",
+        "tableTo": "addons",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_links",
+        "name": "developer_links_developer_id_fkey",
+        "nameExplicit": true,
+        "columns": ["developer_id"],
+        "schemaTo": "public",
+        "tableTo": "developers",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pictures",
+        "name": "pictures_aircraft_addon_id_fkey",
+        "nameExplicit": true,
+        "columns": ["aircraft_addon_id"],
+        "schemaTo": "public",
+        "tableTo": "addons",
+        "columnsTo": ["id"],
+        "onUpdate": "RESTRICT",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_aircraft_types",
+        "name": "addon_aircraft_types_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_developers",
+        "name": "addon_developers_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups",
+        "name": "addon_groups_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups_addons_relations",
+        "name": "addon_groups_addons_relations_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "addon_links_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_relations",
+        "name": "addon_relations_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_links",
+        "name": "developer_links_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_aircraft_types",
+        "name": "uq_addon_aircraft_type",
+        "nameExplicit": true,
+        "columns": ["addon_id", "aircraft_type_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_developers",
+        "name": "uq_addon_developer",
+        "nameExplicit": true,
+        "columns": ["addon_id", "developer_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_groups_addons_relations",
+        "name": "uq_addon_group_addon",
+        "nameExplicit": true,
+        "columns": ["addon_group_id", "addon_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_relations",
+        "name": "uq_addon_relation",
+        "nameExplicit": true,
+        "columns": ["addon_id", "related_addon_id", "kind"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons",
+        "name": "uq_addon_legacy_aircraft_id",
+        "nameExplicit": true,
+        "columns": ["legacy_aircraft_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons_flightsims_relations",
+        "name": "uq_addon_flightsim",
+        "nameExplicit": true,
+        "columns": ["addon_id", "flightsim_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_links",
+        "name": "addon_links_one_owner",
+        "value": "num_nonnulls(\"addon_id\", \"addon_group_id\") = 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addon_relations",
+        "name": "addon_relations_not_self",
+        "value": "\"addon_id\" <> \"related_addon_id\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "addons",
+        "name": "addons_types_not_empty",
+        "value": "cardinality(\"types\") > 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

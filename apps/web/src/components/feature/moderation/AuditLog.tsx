@@ -69,6 +69,15 @@ function targetHref(entry: AuditLogEntry): string | null {
         : null;
     case 'airline':
       return `/airline/${entry.targetId}`;
+    case 'addon':
+      return `/addon/${entry.targetId}`;
+    case 'developer':
+      return `/developer/${entry.targetId}`;
+    case 'addon_group':
+      return `/addon-group/${entry.targetId}`;
+    case 'aircraft':
+      // Redirects to the addon the aircraft was copied into
+      return `/aircraft/${entry.targetId}`;
     default:
       return null;
   }

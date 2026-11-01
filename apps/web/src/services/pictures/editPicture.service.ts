@@ -44,7 +44,7 @@ async function toMetadataValues(
     locationAirportId: payload.locationAirport ?? null,
     airlineId: payload.airline ?? null,
     airlineString: payload.airlineCustom ?? null,
-    aircraftId: payload.aircraft ?? null,
+    aircraftAddonId: payload.aircraft ?? null,
     aircraftString: payload.aircraftCustom ?? null,
     aircraftRegistration: payload.aircraftReg || null,
     flightTime: payload.blockTime ? parseInt(payload.blockTime, 10) : null,

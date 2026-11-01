@@ -1,10 +1,11 @@
 // Seeds a local database for development from the JSON files in data/seed:
 //   users.json     accounts with their passwords and roles
-//   catalog.json   flightsims, aircraft, addons, airlines (see dev-seed-catalog.ts)
+//   catalog.json   developers, flightsims, addons (aircraft included), addon
+//                  groups and airlines (see dev-seed-catalog.ts)
 //   pictures.json  pictures trimmed from a production export, with owner,
 //                  screening state and catalog references spelled out
 // References between the files use natural keys (usernames, flightsim short
-// names, aircraft name + developer, addon names, airline ICAO codes, airport
+// names, aircraft name + main developer, addon names, airline ICAO codes, airport
 // idents) and are checked before anything is written.
 //
 // Images are mirrored from the production CDN into the MiniStack cdn bucket
@@ -35,9 +36,11 @@ import {
 // From source: the package entry points at dist, which needs a build first.
 import { buildRejectionLines } from '../../shared/src/rejectionReasons';
 import {
-  aircraftKey,
+  addonKey,
+  flightsimEntry,
   loadCatalog,
   seedCatalog,
+  type AddonRef,
   type CatalogData,
 } from './dev-seed-catalog';
 
@@ -137,25 +140,22 @@ function validate(
   };
 
   const usernames = new Set(usersData.users.map(({ username }) => username));
-  const developers = new Set(catalog.developers);
-  const manufacturers = new Set(catalog.manufacturers);
+  const developers = new Set(catalog.developers.map(({ name }) => name));
   const sims = new Set(catalog.flightsims.map(({ shortName }) => shortName));
+  const addons = new Set(catalog.addons.map(addonKey));
   const aircraft = new Set(
-    catalog.aircraft.map(({ name, developer }) => aircraftKey(name, developer)),
+    catalog.addons
+      .filter(({ types }) => types.includes('aircraft'))
+      .map(addonKey),
   );
-  const addons = new Set(catalog.addons.map(({ name }) => name));
   const airlines = new Set(catalog.airlines.map(({ icao }) => icao));
 
   const uniques: [string, string[]][] = [
     ['users.json: username', usersData.users.map(({ username }) => username)],
     ['users.json: e-mail', usersData.users.map(({ email }) => email)],
-    [
-      'catalog.json: aircraft',
-      catalog.aircraft.map(({ name, developer }) =>
-        aircraftKey(name, developer),
-      ),
-    ],
-    ['catalog.json: addon', catalog.addons.map(({ name }) => name)],
+    ['catalog.json: developer', catalog.developers.map(({ name }) => name)],
+    ['catalog.json: addon', catalog.addons.map(addonKey)],
+    ['catalog.json: addon group', catalog.groups.map(({ name }) => name)],
     [
       'catalog.json: airline designator',
       catalog.airlines.flatMap(({ icao, designators = [] }) => [
@@ -189,23 +189,40 @@ function validate(
       `catalog.json: flightsim ${sim.shortName} has unknown developer "${sim.developer}"`,
     );
   }
-  for (const entry of [...catalog.aircraft, ...catalog.addons]) {
+  const checkAddonRef = (ref: AddonRef, at: string) =>
     check(
-      developers.has(entry.developer),
-      `catalog.json: ${entry.name} has unknown developer "${entry.developer}"`,
+      addons.has(addonKey(ref)),
+      `${at} has unknown addon ${JSON.stringify(ref)}`,
     );
-    for (const sim of entry.flightsims) {
+  const checkLinkSims = (links: { flightsim?: string }[] = [], at: string) => {
+    for (const { flightsim } of links) {
       check(
-        sims.has(sim),
-        `catalog.json: ${entry.name} has unknown flightsim "${sim}"`,
+        !flightsim || sims.has(flightsim),
+        `${at} has a link to unknown flightsim "${flightsim}"`,
       );
     }
+  };
+  for (const entry of catalog.addons) {
+    const at = `catalog.json: ${addonKey(entry)}`;
+    check(entry.types.length > 0, `${at} has no types`);
+    for (const { name } of [
+      { name: entry.developer },
+      ...(entry.otherDevelopers ?? []),
+    ]) {
+      check(developers.has(name), `${at} has unknown developer "${name}"`);
+    }
+    for (const { sim } of entry.flightsims.map(flightsimEntry)) {
+      check(sims.has(sim), `${at} has unknown flightsim "${sim}"`);
+    }
+    for (const relation of entry.relations ?? []) {
+      checkAddonRef(relation.addon, at);
+    }
+    checkLinkSims(entry.links, at);
   }
-  for (const entry of catalog.aircraft) {
-    check(
-      manufacturers.has(entry.manufacturer),
-      `catalog.json: ${entry.name} has unknown manufacturer "${entry.manufacturer}"`,
-    );
+  for (const group of catalog.groups) {
+    const at = `catalog.json: group ${group.name}`;
+    for (const ref of group.addons) checkAddonRef(ref, at);
+    checkLinkSims(group.links, at);
   }
   for (const entry of catalog.airlines) {
     check(
@@ -242,10 +259,7 @@ function validate(
       `${at} has unknown flightsim "${picture.flightsim}"`,
     );
     check(
-      !picture.aircraft ||
-        aircraft.has(
-          aircraftKey(picture.aircraft.name, picture.aircraft.developer),
-        ),
+      !picture.aircraft || aircraft.has(addonKey(picture.aircraft)),
       `${at} has unknown aircraft ${JSON.stringify(picture.aircraft)}`,
     );
     check(
@@ -253,7 +267,10 @@ function validate(
       `${at} has unknown airline "${picture.airline}"`,
     );
     for (const addon of picture.addons) {
-      check(addons.has(addon), `${at} has unknown addon "${addon}"`);
+      check(
+        catalog.addons.filter(({ name }) => name === addon).length === 1,
+        `${at} has unknown or ambiguous addon "${addon}"`,
+      );
     }
   }
 
@@ -346,6 +363,11 @@ async function main() {
     );
 
     const catalog = await seedCatalog(tx, catalogData);
+    // Picture addons are referenced by name, unique as validated above.
+    const addonIdByName = (name: string) => {
+      const entry = catalogData.addons.find((addon) => addon.name === name)!;
+      return catalog.addonIds.get(addonKey(entry))!;
+    };
 
     const insertedUsers = await tx
       .insert(users)
@@ -432,10 +454,8 @@ async function main() {
         subcategory: picture.subcategory,
         description: picture.description,
         flightsimId: catalog.flightsimIds.get(picture.flightsim)!,
-        aircraftId: picture.aircraft
-          ? catalog.aircraftIds.get(
-              aircraftKey(picture.aircraft.name, picture.aircraft.developer),
-            )!
+        aircraftAddonId: picture.aircraft
+          ? catalog.addonIds.get(addonKey(picture.aircraft))!
           : null,
         aircraftString: picture.aircraftString,
         aircraftRegistration: picture.aircraftRegistration,
@@ -485,7 +505,7 @@ async function main() {
     const addonRelations = pictureData.flatMap((picture) =>
       picture.addons.map((addon) => ({
         pictureId: pictureIds.get(picture.previewUuid)!,
-        addonId: catalog.addonIds.get(addon)!,
+        addonId: addonIdByName(addon),
       })),
     );
     if (addonRelations.length > 0) {
