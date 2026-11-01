@@ -181,40 +181,6 @@ export const blocklist = pgTable.withRLS('blocklist', {
   note: text(),
 });
 
-export const aircraftFlightsimsRelations = pgTable.withRLS(
-  'aircraft_flightsims_relations',
-  {
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
-      name: 'aircraft_flightsims_relations_id_seq',
-      startWith: 1,
-      increment: 1,
-      minValue: 1,
-      cache: 1,
-    }),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    flightsimId: bigint('flightsim_id', { mode: 'number' }).notNull(),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    aircraftId: bigint('aircraft_id', { mode: 'number' }).notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.aircraftId],
-      foreignColumns: [aircraft.id],
-      name: 'aircraft_flightsims_relations_aircraft_id_fkey',
-    })
-      .onUpdate('cascade')
-      .onDelete('cascade'),
-    foreignKey({
-      columns: [table.flightsimId],
-      foreignColumns: [flightsims.id],
-      name: 'aircraft_flightsims_relations_flightsim_id_fkey',
-    })
-      .onUpdate('restrict')
-      .onDelete('restrict'),
-  ],
-);
-
 // How well an addon runs in a sim. Having no row means it doesn't, so there
 // is no 'incompatible' value.
 export const addonCompatibilityEnum = pgEnum('addon_compatibility', [
@@ -1122,10 +1088,7 @@ export const pictures = pgTable.withRLS(
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     airlineId: bigint('airline_id', { mode: 'number' }),
     airlineString: text('airline_string'),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    aircraftId: bigint('aircraft_id', { mode: 'number' }),
-    // Addon of type 'aircraft'. Replaces aircraft_id, which stays until the
-    // aircraft table is dropped.
+    // Addon of type 'aircraft'.
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     aircraftAddonId: bigint('aircraft_addon_id', { mode: 'number' }),
     aircraftString: text('aircraft_string'),
@@ -1175,13 +1138,6 @@ export const pictures = pgTable.withRLS(
     }>(),
   },
   (table) => [
-    foreignKey({
-      columns: [table.aircraftId],
-      foreignColumns: [aircraft.id],
-      name: 'pictures_aircraft_id_fkey',
-    })
-      .onUpdate('restrict')
-      .onDelete('restrict'),
     foreignKey({
       columns: [table.aircraftAddonId],
       foreignColumns: [addons.id],
@@ -1600,41 +1556,6 @@ export const aircraftTypeModels = pgTable.withRLS(
     index('aircraft_type_models_aircraft_manufacturer_id_idx').on(
       table.aircraftManufacturerId,
     ),
-  ],
-);
-
-export const aircraft = pgTable.withRLS(
-  'aircraft',
-  {
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
-      name: 'aircraft_id_seq',
-      startWith: 1,
-      increment: 1,
-      minValue: 1,
-      cache: 1,
-    }),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
-      .defaultNow()
-      .notNull(),
-    name: varchar({ length: 255 }).notNull(),
-    code: varchar({ length: 255 }).notNull(),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    developerId: bigint('developer_id', { mode: 'number' }).notNull(),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    aircraftManufacturerId: bigint('aircraft_manufacturer_id', {
-      mode: 'number',
-    }),
-    addedBy: text('added_by'),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.developerId],
-      foreignColumns: [developers.id],
-      name: 'aircraft_developer_id_fkey',
-    })
-      .onUpdate('restrict')
-      .onDelete('restrict'),
   ],
 );
 
