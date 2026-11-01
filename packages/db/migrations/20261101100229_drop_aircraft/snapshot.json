@@ -1,0 +1,151 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "6538e12b-ac1d-4b03-af2d-bcb260e4ad38",
+  "prevIds": ["826b7ab3-f775-4b50-bf99-a1de94a11a13"],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "aircraft_flightsims_relations"],
+      "writes": [
+        "s|fk|public.aircraft_flightsims_relations.aircraft_flightsims_relations_aircraft_id_fkey",
+        "n|fk|public.aircraft_flightsims_relations.aircraft_flightsims_relations_aircraft_id_fkey",
+        "e|fk|public.aircraft_flightsims_relations.aircraft_flightsims_relations_aircraft_id_fkey",
+        "n|con|public.aircraft_flightsims_relations.aircraft_flightsims_relations_aircraft_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.aircraft_flightsims_relations",
+        "n|sch|public",
+        "e|col|public.aircraft_flightsims_relations.aircraft_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "pictures"],
+      "writes": [
+        "s|fk|public.pictures.pictures_aircraft_id_fkey",
+        "n|fk|public.pictures.pictures_aircraft_id_fkey",
+        "e|fk|public.pictures.pictures_aircraft_id_fkey",
+        "n|con|public.pictures.pictures_aircraft_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "e|col|public.pictures.aircraft_id"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": ["table", "public", "aircraft_flightsims_relations"],
+      "writes": [
+        "s|tbl|public.aircraft_flightsims_relations",
+        "n|tbl|public.aircraft_flightsims_relations",
+        "e|tbl|public.aircraft_flightsims_relations",
+        "n|rel|public.aircraft_flightsims_relations",
+        "n|type|public.aircraft_flightsims_relations"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": ["table", "public", "aircraft"],
+      "writes": [
+        "s|tbl|public.aircraft",
+        "n|tbl|public.aircraft",
+        "e|tbl|public.aircraft",
+        "n|rel|public.aircraft",
+        "n|type|public.aircraft"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "pictures", "aircraft_id"],
+      "writes": [
+        "s|col|public.pictures.aircraft_id",
+        "n|col|public.pictures.aircraft_id",
+        "e|col|public.pictures.aircraft_id"
+      ],
+      "reads": ["n|tbl|public.pictures", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"aircraft_flightsims_relations\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"aircraft\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"aircraft_flightsims_relations\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"aircraft_flightsims_relations\",\"flightsim_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"aircraft_flightsims_relations\",\"aircraft_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"pictures\",\"aircraft_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"aircraft\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"aircraft\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"aircraft\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"aircraft\",\"code\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"aircraft\",\"developer_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"aircraft\",\"aircraft_manufacturer_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"aircraft\",\"added_by\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"aircraft_flightsims_relations\",\"aircraft_flightsims_relations_aircraft_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"aircraft_flightsims_relations\",\"aircraft_flightsims_relations_flightsim_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"pictures\",\"pictures_aircraft_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"aircraft\",\"aircraft_developer_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"aircraft_flightsims_relations\",\"aircraft_flightsims_relations_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"aircraft\",\"aircraft_pkey\"]"
+    }
+  ]
+}

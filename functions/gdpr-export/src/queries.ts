@@ -96,7 +96,6 @@ const pictureColumns = {
   locationString: true,
   airlineId: true,
   airlineString: true,
-  aircraftId: true,
   aircraftAddonId: true,
   aircraftString: true,
   aircraftRegistration: true,

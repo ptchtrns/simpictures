@@ -52,26 +52,6 @@ export const relations = defineRelations(schema, (r) => ({
     }),
   },
 
-  aircraftFlightsimsRelations: {
-    aircraft: r.one.aircraft({
-      from: r.aircraftFlightsimsRelations.aircraftId,
-      to: r.aircraft.id,
-    }),
-    flightsim: r.one.flightsims({
-      from: r.aircraftFlightsimsRelations.flightsimId,
-      to: r.flightsims.id,
-    }),
-  },
-
-  aircraft: {
-    aircraftFlightsimsRelations: r.many.aircraftFlightsimsRelations(),
-    pictures: r.many.pictures(),
-    developer: r.one.developers({
-      from: r.aircraft.developerId,
-      to: r.developers.id,
-    }),
-  },
-
   aircraftTypes: {
     aircraftTypeModels: r.many.aircraftTypeModels(),
     addonAircraftTypes: r.many.addonAircraftTypes(),
@@ -101,7 +81,6 @@ export const relations = defineRelations(schema, (r) => ({
   },
 
   flightsims: {
-    aircraftFlightsimsRelations: r.many.aircraftFlightsimsRelations(),
     addonsFlightsimsRelations: r.many.addonsFlightsimsRelations(),
     addonLinks: r.many.addonLinks(),
     pictures: r.many.pictures(),
@@ -209,7 +188,6 @@ export const relations = defineRelations(schema, (r) => ({
     addonDevelopers: r.many.addonDevelopers(),
     developerLinks: r.many.developerLinks(),
     flightsims: r.many.flightsims(),
-    aircraft: r.many.aircraft(),
   },
 
   developerLinks: {
@@ -233,10 +211,6 @@ export const relations = defineRelations(schema, (r) => ({
   pictures: {
     addonsPicturesRelations: r.many.addonsPicturesRelations(),
     pictureLikes: r.many.pictureLikes(),
-    aircraft: r.one.aircraft({
-      from: r.pictures.aircraftId,
-      to: r.aircraft.id,
-    }),
     aircraftAddon: r.one.addons({
       from: r.pictures.aircraftAddonId,
       to: r.addons.id,
