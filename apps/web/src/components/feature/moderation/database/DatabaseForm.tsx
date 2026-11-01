@@ -2,7 +2,7 @@
 
 import { FormEventHandler, ReactNode } from 'react';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 
 import BlockElement from '@/components/common/BlockElement';
@@ -52,6 +52,31 @@ export async function postCatalogEntry<T extends FieldValues>(
     return null;
   }
 }
+
+// Message of a field array, set on the array itself or on its root.
+export const arrayError = (
+  error?: { message?: string; root?: { message?: string } } | null,
+) => error?.message ?? error?.root?.message;
+
+/* Optional control and remove button under a repeatable row. */
+export const RowFooter = ({
+  primary,
+  onRemove,
+}: {
+  primary?: ReactNode;
+  onRemove: () => void;
+}) => (
+  <div className="flex items-center justify-between gap-4">
+    <div>{primary}</div>
+    <Button
+      icon={faTrash}
+      text="Remove"
+      variant="red"
+      size="small"
+      onClick={onRemove}
+    />
+  </div>
+);
 
 /*
  * Shared frame of the database pages: title, fields, then submit and status.

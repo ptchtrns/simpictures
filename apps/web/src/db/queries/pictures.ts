@@ -27,7 +27,8 @@ import {
 import {
   addonsPicturesRelations,
   addons,
-  aircraft as aircraftTable,
+  addonAircraftTypes,
+  aircraftTypes,
   airlineDesignators,
   airlines,
   airports,
@@ -60,6 +61,8 @@ export type PictureStatus =
 export type PicturesFilter = {
   userId?: number;
   status?: PictureStatus;
+  // Pictures showing the addon, as their aircraft or as an addon
+  addonId?: number;
 };
 
 export type SelectPicturesParams = {
@@ -128,6 +131,7 @@ function selectPictureRows({
   const arrivalAirport = alias(airports, 'arrival');
   const moderatorUser = alias(users, 'moderator');
   const screenerUser = alias(users, 'screener');
+  const aircraftAddon = alias(addons, 'aircraft_addon');
 
   const commentCountsSq = db
     .select({
@@ -289,6 +293,18 @@ function selectPictureRows({
     if (filter.userId) {
       pageConditions.push(eq(pictures.userId, filter.userId));
     }
+    if (filter.addonId) {
+      pageConditions.push(
+        or(
+          eq(pictures.aircraftAddonId, filter.addonId),
+          sql`EXISTS (
+            SELECT 1 FROM ${addonsPicturesRelations}
+            WHERE ${addonsPicturesRelations.pictureId} = ${pictures.id}
+              AND ${addonsPicturesRelations.addonId} = ${filter.addonId}
+          )`,
+        )!,
+      );
+    }
 
     switch (filter.status) {
       case 'drafted':
@@ -406,9 +422,18 @@ function selectPictureRows({
         airlineDesignators: currentAirlineDesignators(airlines.id),
         airlineLegalName: airlines.legalName,
         airlineIataCodes: currentAirlineIataCodes(airlines.id),
-        aircraftId: aircraftTable.id,
-        aircraftName: sql<string>`COALESCE(${aircraftTable.name}, ${pictures.aircraftString})`,
-        aircraftCode: aircraftTable.code,
+        // Aircraft addon, IDs are addon IDs
+        aircraftId: aircraftAddon.id,
+        aircraftName: sql<string>`COALESCE(${aircraftAddon.name}, ${pictures.aircraftString})`,
+        // First type designator of the addon, e.g. A20N
+        aircraftCode: sql<string | null>`(
+          SELECT ${aircraftTypes.designator}
+          FROM ${addonAircraftTypes}
+          JOIN ${aircraftTypes} ON ${aircraftTypes.id} = ${addonAircraftTypes.aircraftTypeId}
+          WHERE ${addonAircraftTypes.addonId} = ${aircraftAddon.id}
+          ORDER BY ${aircraftTypes.designator}
+          LIMIT 1
+        )`,
         aircraftRegistration: pictures.aircraftRegistration,
         flightTime: pictures.flightTime,
         flightDistance: pictures.flightDistance,
@@ -543,7 +568,7 @@ function selectPictureRows({
         eq(pictures.locationAirportId, locationAirport.id),
       )
       .leftJoin(airlines, eq(pictures.airlineId, airlines.id))
-      .leftJoin(aircraftTable, eq(pictures.aircraftId, aircraftTable.id))
+      .leftJoin(aircraftAddon, eq(pictures.aircraftAddonId, aircraftAddon.id))
       .leftJoin(
         departureAirport,
         eq(pictures.departureAirportId, departureAirport.id),
@@ -586,8 +611,8 @@ function selectPictureRows({
         locationAirport.name,
         airlines.id,
         airlines.name,
-        aircraftTable.id,
-        aircraftTable.name,
+        aircraftAddon.id,
+        aircraftAddon.name,
         departureAirport.id,
         departureAirport.gpsCode,
         departureAirport.name,
@@ -1169,7 +1194,7 @@ export type AcceptPictureValues = Pick<
   | 'airlineId'
   | 'departureAirportId'
   | 'arrivalAirportId'
-  | 'aircraftId'
+  | 'aircraftAddonId'
   | 'aircraftRegistration'
 > & {
   screeningResponsible: number | null;
@@ -1232,7 +1257,7 @@ export type EditSubmissionValues = {
   airlineString?: null;
   departureAirportId: number | null;
   arrivalAirportId: number | null;
-  aircraftId: number | null;
+  aircraftAddonId: number | null;
   aircraftString?: null;
   aircraftRegistration: string | null;
 };
@@ -1261,7 +1286,7 @@ export type UpdatePictureMetadataValues = Partial<
     | 'locationAirportId'
     | 'airlineId'
     | 'airlineString'
-    | 'aircraftId'
+    | 'aircraftAddonId'
     | 'aircraftString'
     | 'aircraftRegistration'
     | 'flightTime'
@@ -1533,7 +1558,7 @@ export async function selectPictureForDiscordBot(id: number) {
       subcategory: pictures.subcategory,
       locationString: pictures.locationString,
       locationAirportIcao: locationAirport.gpsCode,
-      aircraftName: sql<string>`COALESCE(${aircraftTable.name}, ${pictures.aircraftString})`,
+      aircraftName: sql<string>`COALESCE(${addons.name}, ${pictures.aircraftString})`,
       flightsimName: flightsims.name,
       username: users.username,
       pfp: users.pfp,
@@ -1547,7 +1572,7 @@ export async function selectPictureForDiscordBot(id: number) {
       locationAirport,
       eq(locationAirport.id, pictures.locationAirportId),
     )
-    .leftJoin(aircraftTable, eq(aircraftTable.id, pictures.aircraftId))
+    .leftJoin(addons, eq(addons.id, pictures.aircraftAddonId))
     .leftJoin(flightsims, eq(flightsims.id, pictures.flightsimId))
     .leftJoin(
       moderatorUser,

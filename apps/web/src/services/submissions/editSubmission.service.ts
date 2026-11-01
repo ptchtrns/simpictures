@@ -76,7 +76,7 @@ export default async function editSubmission(
     airlineString: null,
     departureAirportId: departure ?? null,
     arrivalAirportId: arrival ?? null,
-    aircraftId: aircraft ?? null,
+    aircraftAddonId: aircraft ?? null,
     aircraftString: null,
     aircraftRegistration: aircraftReg ?? null,
   });

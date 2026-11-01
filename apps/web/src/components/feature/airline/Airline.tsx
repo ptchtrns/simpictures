@@ -1,19 +1,21 @@
 'use client';
 
-import { ReactNode, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { faCopy, faEllipsis, faPen } from '@fortawesome/free-solid-svg-icons';
 
 import BlockElement from '@/components/common/BlockElement';
 import { LabelDiv } from '@/components/common/Label';
-import { RoundedButtonDiv } from '@/components/common/RoundedButton';
 import {
-  DropdownMenu,
-  DropdownMenuButtonOption,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from '@/components/common/Dropdown';
+  EntryMoreMenu,
+  Fact,
+  Row,
+  Section,
+  formatDay,
+  grayLabel,
+  labelOf,
+  mutedText,
+} from '@/components/feature/catalog/EntryBlocks';
 import AirlineFormModal from '@/components/feature/moderation/database/AirlineFormModal';
 import getCountryName from '@/lib/utils/getCountryName';
 import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
@@ -45,14 +47,6 @@ const INCOMING_RELATION_LABELS: Record<RelationKind, string> = {
   assets_to: 'Took over the assets of',
   operates_for: 'Flown by',
 };
-
-const labelOf = <T extends string>(
-  options: readonly { value: T; label: string }[],
-  value: T,
-) => options.find((option) => option.value === value)?.label ?? value;
-
-// Dates are stored as YYYY-MM-DD, shown as DD.MM.YYYY.
-const formatDay = (date: string) => date.split('-').reverse().join('.');
 
 // Ranges are half-open, validTo is the first day no longer in use.
 const formatRange = (validFrom: string | null, validTo: string | null) => {
@@ -102,11 +96,6 @@ const byRecency = (a: AirlineCode, b: AirlineCode) => {
   return end(b).localeCompare(end(a));
 };
 
-const mutedText = 'text-sp-gray-500 dark:text-sp-gray-400';
-
-const grayLabel =
-  'bg-sp-gray-100 dark:bg-sp-gray-800 text-sp-gray-500 dark:text-sp-gray-400 border border-sp-gray-200 dark:border-sp-gray-600';
-
 const StatusLabel = ({ status }: { status: AirlineRowStatus }) =>
   status === 'current' ? null : (
     <LabelDiv
@@ -114,13 +103,6 @@ const StatusLabel = ({ status }: { status: AirlineRowStatus }) =>
       className={`${grayLabel} mb-0`}
     />
   );
-
-const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="pb-2 pr-6 inline-block align-top">
-    <span className={`${mutedText} text-sm`}>{label}</span>
-    <span className="block">{children}</span>
-  </div>
-);
 
 /* Current code with its callsign, shown big under the airline name. */
 const CodeTile = ({ code }: { code: AirlineCode }) => (
@@ -137,46 +119,6 @@ const CodeTile = ({ code }: { code: AirlineCode }) => (
       <span className={`${mutedText} break-words`}>{code.note}</span>
     )}
   </BlockElement>
-);
-
-const Section = ({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) => (
-  <BlockElement className="p-6">
-    <h2 className="text-lg font-bold mb-2">{title}</h2>
-    <ul>{children}</ul>
-  </BlockElement>
-);
-
-const Row = ({
-  caption,
-  title,
-  labels,
-  details,
-}: {
-  caption?: string;
-  title: ReactNode;
-  labels?: ReactNode;
-  details: (string | null | undefined)[];
-}) => (
-  <li className="list-none border-b border-sp-gray-200 dark:border-sp-gray-600 last:border-b-0 py-3 flex flex-col gap-0.5">
-    {caption && <span className={mutedText}>{caption}</span>}
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span className="font-bold break-words">{title}</span>
-      {labels}
-    </div>
-    {details
-      .filter((detail) => detail)
-      .map((detail) => (
-        <span key={detail} className={mutedText}>
-          {detail}
-        </span>
-      ))}
-  </li>
 );
 
 const AirlineLink = ({ id, name }: { id: number; name: string }) => (
@@ -216,33 +158,11 @@ const Airline = ({ airline }: { airline: AirlineDetails }) => {
               </span>
             )}
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label="More options"
-              className="flex items-center cursor-pointer group gap-1 shrink-0"
-            >
-              <RoundedButtonDiv icon={faEllipsis} />
-              <span
-                className={`hidden sm:block leading-10 select-none px-1 text-sm ${mutedText}`}
-              >
-                More
-              </span>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuButtonOption
-                icon={faPen}
-                text="Edit airline"
-                onClick={() => setEditing(true)}
-              />
-              <DropdownMenuButtonOption
-                icon={faCopy}
-                text="Copy airline ID"
-                onClick={() => {
-                  navigator.clipboard.writeText(airline.id.toString());
-                }}
-              />
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <EntryMoreMenu
+            entryLabel="airline"
+            entryId={airline.id}
+            onEdit={() => setEditing(true)}
+          />
         </div>
 
         {currentCodes.length > 0 && (

@@ -4,36 +4,52 @@ import { ok, err } from '@/lib/utils/result';
 import auditLogger from '@/services/auditLogger.service';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
-  addonNameExists,
-  aircraftNameExists,
+  addonExists,
+  addonGroupExists,
+  addonGroupNameExists,
+  addonNameTaken,
   airlineExists,
+  countAddonGroupsByIds,
+  countAddonsByIds,
+  countAircraftTypesByIds,
   countAirlinesByIds,
   countAirportsByIds,
+  countDevelopersByIds,
   countFlightsimsByIds,
   developerExists,
   developerNameExists,
   insertAddon,
-  insertAircraft,
+  insertAddonGroup,
   insertAirline,
   insertDeveloper,
-  searchDevelopers as querySearchDevelopers,
+  searchAddonGroups as querySearchAddonGroups,
+  searchAircraftTypes as querySearchAircraftTypes,
   selectAirlineAncestorIds,
   selectConflictingDesignators,
   selectFlightsimOptions,
+  updateAddon as queryUpdateAddon,
+  updateAddonGroup as queryUpdateAddonGroup,
   updateAirline as queryUpdateAirline,
+  updateDeveloper as queryUpdateDeveloper,
 } from '@/db/queries/catalog';
-import { findAirlines as queryFindAirlines } from '@/db/queries/data';
+import {
+  findAddons as queryFindAddons,
+  findAirlines as queryFindAirlines,
+  findDevelopers as queryFindDevelopers,
+  type AddonSearchFilters,
+} from '@/db/queries/data';
 import type {
-  CreateAddonInput,
-  CreateAircraftInput,
+  AddonGroupInput,
+  AddonInput,
   AirlineInput,
-  CreateDeveloperInput,
+  DeveloperInput,
+  DEVELOPER_TYPES,
 } from '@/schemas/catalog.schema';
 
 /*
- * Adds airlines, developers, addons and aircraft for uploaders to pick from.
- * Each entry records its author in added_by and writes an audit_log row, and
- * so does each airline edit.
+ * Adds and edits airlines, developers, addons and addon groups for uploaders
+ * to pick from. Each entry records its author in added_by, and each add or
+ * edit writes an audit_log row.
  */
 
 export async function getFlightsimOptions() {
@@ -41,28 +57,27 @@ export async function getFlightsimOptions() {
   return ok(flightsims);
 }
 
-export async function searchDevelopers(q: string) {
-  const developers = await querySearchDevelopers(q);
+export async function findDevelopers(
+  filters: { q: string; type?: (typeof DEVELOPER_TYPES)[number]['value'] },
+  limit: number,
+) {
+  const developers = await queryFindDevelopers(filters, limit);
   return ok(developers);
 }
 
-/* Checks the references an addon or aircraft is about to be linked to. */
-async function checkReferences(
-  developerId: number,
-  flightsimIds: number[],
-  airportIds: number[] = [],
-) {
-  const [developerFound, flightsimCount, airportCount] = await Promise.all([
-    developerExists(developerId),
-    countFlightsimsByIds(flightsimIds),
-    countAirportsByIds(airportIds),
-  ]);
-  if (!developerFound) return err({ reason: 'DeveloperNotFound' as const });
-  if (flightsimCount !== flightsimIds.length)
-    return err({ reason: 'FlightsimNotFound' as const });
-  if (airportCount !== airportIds.length)
-    return err({ reason: 'AirportNotFound' as const });
-  return ok(null);
+export async function findAddons(filters: AddonSearchFilters, limit: number) {
+  const addons = await queryFindAddons(filters, limit);
+  return ok(addons);
+}
+
+export async function searchAircraftTypes(q: string) {
+  const aircraftTypes = await querySearchAircraftTypes(q);
+  return ok(aircraftTypes);
+}
+
+export async function searchAddonGroups(q: string) {
+  const groups = await querySearchAddonGroups(q);
+  return ok(groups);
 }
 
 export async function findAirlines(q: string, limit: number) {
@@ -163,17 +178,27 @@ export type AirlineInputError = NonNullable<
   Awaited<ReturnType<typeof updateAirline>>[0]
 >;
 
+async function checkDeveloperInput(
+  input: DeveloperInput,
+  developerId?: number,
+) {
+  if (await developerNameExists(input.name, developerId))
+    return err({ reason: 'DeveloperExists' as const });
+  return ok(null);
+}
+
 export async function createDeveloper(
-  input: CreateDeveloperInput,
+  input: DeveloperInput,
   manager: SessionUserRow,
 ) {
-  if (await developerNameExists(input.name))
-    return err({ reason: 'DeveloperExists' as const });
+  const [inputError] = await checkDeveloperInput(input);
+  if (inputError) return err(inputError);
 
-  const developer = await insertDeveloper({
-    name: input.name,
-    addedBy: String(manager.id),
-  });
+  const { links, ...values } = input;
+  const developer = await insertDeveloper(
+    { ...values, addedBy: String(manager.id) },
+    links,
+  );
 
   await auditLogger({
     action: 'developer.create',
@@ -186,30 +211,121 @@ export async function createDeveloper(
   return ok(developer);
 }
 
-export async function createAddon(
-  input: CreateAddonInput,
+export async function updateDeveloper(
+  id: number,
+  input: DeveloperInput,
   manager: SessionUserRow,
 ) {
-  const flightsimIds = [...new Set(input.flightsimIds)];
-  const airportIds = [...new Set(input.airportIds)];
+  if (!(await developerExists(id)))
+    return err({ reason: 'DeveloperNotFound' as const });
 
-  const [referenceError] = await checkReferences(
-    input.developerId,
-    flightsimIds,
-    airportIds,
-  );
-  if (referenceError) return err(referenceError);
+  const [inputError] = await checkDeveloperInput(input, id);
+  if (inputError) return err(inputError);
 
-  if (await addonNameExists(input.name, input.developerId))
-    return err({ reason: 'AddonExists' as const });
+  const { links, ...values } = input;
+  const developer = await queryUpdateDeveloper(id, values, links);
 
-  const addon = await insertAddon({
-    name: input.name,
-    developerId: input.developerId,
-    addedBy: String(manager.id),
-    flightsimIds,
-    airportIds,
+  await auditLogger({
+    action: 'developer.update',
+    targetType: 'developer',
+    targetId: developer.id,
+    actorId: manager.id,
+    metadata: { catalogName: developer.name },
   });
+
+  return ok(developer);
+}
+
+export type DeveloperInputError = NonNullable<
+  Awaited<ReturnType<typeof updateDeveloper>>[0]
+>;
+
+const linkFlightsimIds = (links: { flightsimId: number | null }[]) =>
+  links.flatMap(({ flightsimId }) => (flightsimId ? [flightsimId] : []));
+
+/*
+ * Checks the entries an addon is about to be linked to, and that none of its
+ * main developers has an addon of the same name. addonId is set when editing.
+ */
+async function checkAddonInput(input: AddonInput, addonId?: number) {
+  const developerIds = input.developers.map((d) => d.developerId);
+  const mainDeveloperIds = input.developers
+    .filter((d) => d.role === 'main')
+    .map((d) => d.developerId);
+  const flightsimIds = [
+    ...new Set([
+      ...input.flightsims.map((f) => f.flightsimId),
+      ...linkFlightsimIds(input.links),
+    ]),
+  ];
+  const relatedIds = [...new Set(input.relations.map((r) => r.relatedAddonId))];
+  if (addonId !== undefined && relatedIds.includes(addonId))
+    return err({ reason: 'RelatedToItself' as const });
+
+  const [
+    developerCount,
+    flightsimCount,
+    airportCount,
+    aircraftTypeCount,
+    relatedCount,
+    groupCount,
+    nameTaken,
+  ] = await Promise.all([
+    countDevelopersByIds(developerIds),
+    countFlightsimsByIds(flightsimIds),
+    countAirportsByIds(input.airportIds),
+    countAircraftTypesByIds(input.aircraftTypeIds),
+    countAddonsByIds(relatedIds),
+    countAddonGroupsByIds(input.groupIds),
+    addonNameTaken(input.name, mainDeveloperIds, addonId),
+  ]);
+  if (developerCount !== developerIds.length)
+    return err({ reason: 'DeveloperNotFound' as const });
+  if (flightsimCount !== flightsimIds.length)
+    return err({ reason: 'FlightsimNotFound' as const });
+  if (airportCount !== input.airportIds.length)
+    return err({ reason: 'AirportNotFound' as const });
+  if (aircraftTypeCount !== input.aircraftTypeIds.length)
+    return err({ reason: 'AircraftTypeNotFound' as const });
+  if (relatedCount !== relatedIds.length)
+    return err({ reason: 'RelatedAddonNotFound' as const });
+  if (groupCount !== input.groupIds.length)
+    return err({ reason: 'AddonGroupNotFound' as const });
+  if (nameTaken) return err({ reason: 'AddonExists' as const });
+  return ok(null);
+}
+
+const splitAddonInput = ({
+  developers,
+  flightsims,
+  aircraftTypeIds,
+  airportIds,
+  relations,
+  groupIds,
+  links,
+  ...values
+}: AddonInput) => ({
+  values,
+  rows: {
+    developers,
+    flightsims,
+    aircraftTypeIds,
+    airportIds,
+    relations,
+    groupIds,
+    links,
+  },
+});
+
+export async function createAddon(input: AddonInput, manager: SessionUserRow) {
+  const [inputError] = await checkAddonInput(input);
+  if (inputError) return err(inputError);
+
+  const { values, rows } = splitAddonInput(input);
+  const addon = await insertAddon(
+    { ...values, addedBy: String(manager.id) },
+    rows,
+  );
 
   await auditLogger({
     action: 'addon.create',
@@ -222,36 +338,99 @@ export async function createAddon(
   return ok(addon);
 }
 
-export async function createAircraft(
-  input: CreateAircraftInput,
+export async function updateAddon(
+  id: number,
+  input: AddonInput,
   manager: SessionUserRow,
 ) {
-  const flightsimIds = [...new Set(input.flightsimIds)];
+  if (!(await addonExists(id)))
+    return err({ reason: 'AddonNotFound' as const });
 
-  const [referenceError] = await checkReferences(
-    input.developerId,
-    flightsimIds,
-  );
-  if (referenceError) return err(referenceError);
+  const [inputError] = await checkAddonInput(input, id);
+  if (inputError) return err(inputError);
 
-  if (await aircraftNameExists(input.name, input.developerId))
-    return err({ reason: 'AircraftExists' as const });
-
-  const aircraft = await insertAircraft({
-    name: input.name,
-    code: input.code,
-    developerId: input.developerId,
-    addedBy: String(manager.id),
-    flightsimIds,
-  });
+  const { values, rows } = splitAddonInput(input);
+  const addon = await queryUpdateAddon(id, values, rows);
 
   await auditLogger({
-    action: 'aircraft.create',
-    targetType: 'aircraft',
-    targetId: aircraft.id,
+    action: 'addon.update',
+    targetType: 'addon',
+    targetId: addon.id,
     actorId: manager.id,
-    metadata: { catalogName: aircraft.name },
+    metadata: { catalogName: addon.name },
   });
 
-  return ok(aircraft);
+  return ok(addon);
 }
+
+export type AddonInputError = NonNullable<
+  Awaited<ReturnType<typeof updateAddon>>[0]
+>;
+
+async function checkAddonGroupInput(input: AddonGroupInput, groupId?: number) {
+  const flightsimIds = [...new Set(linkFlightsimIds(input.links))];
+  const [addonCount, flightsimCount, nameTaken] = await Promise.all([
+    countAddonsByIds(input.addonIds),
+    countFlightsimsByIds(flightsimIds),
+    addonGroupNameExists(input.name, groupId),
+  ]);
+  if (addonCount !== input.addonIds.length)
+    return err({ reason: 'AddonNotFound' as const });
+  if (flightsimCount !== flightsimIds.length)
+    return err({ reason: 'FlightsimNotFound' as const });
+  if (nameTaken) return err({ reason: 'AddonGroupExists' as const });
+  return ok(null);
+}
+
+export async function createAddonGroup(
+  input: AddonGroupInput,
+  manager: SessionUserRow,
+) {
+  const [inputError] = await checkAddonGroupInput(input);
+  if (inputError) return err(inputError);
+
+  const { addonIds, links, ...values } = input;
+  const group = await insertAddonGroup(
+    { ...values, addedBy: String(manager.id) },
+    { addonIds, links },
+  );
+
+  await auditLogger({
+    action: 'addon_group.create',
+    targetType: 'addon_group',
+    targetId: group.id,
+    actorId: manager.id,
+    metadata: { catalogName: group.name },
+  });
+
+  return ok(group);
+}
+
+export async function updateAddonGroup(
+  id: number,
+  input: AddonGroupInput,
+  manager: SessionUserRow,
+) {
+  if (!(await addonGroupExists(id)))
+    return err({ reason: 'AddonGroupNotFound' as const });
+
+  const [inputError] = await checkAddonGroupInput(input, id);
+  if (inputError) return err(inputError);
+
+  const { addonIds, links, ...values } = input;
+  const group = await queryUpdateAddonGroup(id, values, { addonIds, links });
+
+  await auditLogger({
+    action: 'addon_group.update',
+    targetType: 'addon_group',
+    targetId: group.id,
+    actorId: manager.id,
+    metadata: { catalogName: group.name },
+  });
+
+  return ok(group);
+}
+
+export type AddonGroupInputError = NonNullable<
+  Awaited<ReturnType<typeof updateAddonGroup>>[0]
+>;

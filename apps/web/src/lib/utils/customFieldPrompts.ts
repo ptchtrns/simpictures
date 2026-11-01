@@ -1,8 +1,13 @@
 // Prompt templates screeners feed to an LLM to look up uploader-typed custom
-// fields (addon, airline) that aren't in the database yet. Kept in sync with
-// .local-notes/prompt_addon.txt and .local-notes/prompt_airline.txt.
+// fields (addon or aircraft, airline) that aren't in the database yet.
 
-import { AIRLINE_TYPES } from '@/schemas/catalog.schema';
+import {
+  ADDON_COMPATIBILITY,
+  ADDON_DEVELOPER_ROLES,
+  ADDON_TYPES,
+  AIRLINE_TYPES,
+  DEVELOPER_TYPES,
+} from '@/schemas/catalog.schema';
 
 type PromptInput = {
   name: string;
@@ -15,15 +20,23 @@ const addonPrompt = ({
   sim,
 }: PromptInput) => `You are an assistant of SimPictures database manager. Users submit screenshots with metadata, but it is sometimes missing from the database.
 
-In this case, you need to help the manager find information about an addon missing from the database that's called "${name}", used in ${sim}.
+In this case, you need to help the manager find information about an addon or aircraft missing from the database that's called "${name}", used in ${sim}.
 
-Please search the internet, find accurate information and return data in the following format:
+Please search the internet, find accurate information and return data in the following format. Use "-" for anything missing or unknown.
 
 Addon name:
-Developer name:
-Supported flight simulators (X-Plane 11, X-Plane 12, P3Dv4, P3Dv5, MSFS2020, MSFS2024, DCS World, Infinite Flight):
-Aircraft code (if applicable):
-Airport ICAO codes (if applicable):`;
+Types (one or more of: ${ADDON_TYPES.map(({ label }) => label).join(', ')}):
+Developers (one per line as "name, role", role one of: ${ADDON_DEVELOPER_ROLES.map(({ label }) => label).join(', ')}):
+Developer type (for each developer, one of: ${DEVELOPER_TYPES.map(({ label }) => label).join(', ')}):
+Pricing (Payware or Freeware):
+Release date:
+Flight simulators (one per line as "sim, compatibility, note", sims from X-Plane 11, X-Plane 12, P3Dv4, P3Dv5, MSFS2020, MSFS2024, DCS World, Infinite Flight, compatibility one of: ${ADDON_COMPATIBILITY.map(({ label }) => label).join(', ')}, say if it ships with the sim as default content):
+ICAO aircraft type designators (aircraft, or aircraft types a mod or soundpack is made for):
+Airport ICAO codes:
+Modifies or requires (other addons, one per line):
+Store, download and official links (one per line as "kind, sim, URL"):
+
+A product sold separately for each sim, such as an aircraft released again for MSFS 2024, is a separate addon per sim, list only the one for ${sim}.`;
 
 const airlinePrompt = ({
   name,

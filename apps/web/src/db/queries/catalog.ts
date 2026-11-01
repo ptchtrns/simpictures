@@ -5,6 +5,7 @@ import {
   asc,
   count,
   eq,
+  exists,
   ilike,
   inArray,
   ne,
@@ -13,20 +14,33 @@ import {
   type AnyColumn,
 } from 'drizzle-orm';
 
-import type { AirlineInput } from '@/schemas/catalog.schema';
+import type {
+  AddonGroupInput,
+  AddonInput,
+  AirlineInput,
+  DeveloperInput,
+} from '@/schemas/catalog.schema';
 import { db } from '../index';
 import {
+  addonAircraftTypes,
+  addonDevelopers,
+  addonGroups,
+  addonGroupsAddonsRelations,
+  addonLinks,
+  addonRelations,
   addons,
   addonsAirportsRelations,
   addonsFlightsimsRelations,
-  aircraft as aircraftTable,
-  aircraftFlightsimsRelations,
+  aircraftManufacturers,
+  aircraftTypeModels,
+  aircraftTypes,
   airlineDesignators,
   airlineIataCodes,
   airlineNames,
   airlineRelations,
   airlines,
   airports,
+  developerLinks,
   developers,
   flightsims,
 } from '../schema';
@@ -46,15 +60,6 @@ export async function selectFlightsimOptions() {
     .orderBy(asc(flightsims.id));
 }
 
-export async function searchDevelopers(q: string) {
-  return await db
-    .select({ id: developers.id, name: developers.name })
-    .from(developers)
-    .where(ilike(developers.name, `%${q}%`))
-    .orderBy(asc(developers.name))
-    .limit(15);
-}
-
 export async function developerExists(id: number) {
   const [row] = await db
     .select({ id: developers.id })
@@ -64,30 +69,133 @@ export async function developerExists(id: number) {
   return !!row;
 }
 
-export async function developerNameExists(name: string) {
+// excludeId leaves out the developer being edited.
+export async function developerNameExists(name: string, excludeId?: number) {
   const [row] = await db
     .select({ id: developers.id })
     .from(developers)
-    .where(sameName(developers.name, name))
+    .where(
+      and(
+        sameName(developers.name, name),
+        excludeId !== undefined ? ne(developers.id, excludeId) : undefined,
+      ),
+    )
     .limit(1);
   return !!row;
 }
 
-export async function countFlightsimsByIds(ids: number[]) {
-  const [row] = await db
-    .select({ count: count() })
-    .from(flightsims)
-    .where(inArray(flightsims.id, ids));
-  return row?.count ?? 0;
-}
+const countByIds =
+  (table: typeof flightsims | typeof airports | typeof developers) =>
+  async (ids: number[]) => {
+    if (ids.length === 0) return 0;
+    const [row] = await db
+      .select({ count: count() })
+      .from(table)
+      .where(inArray(table.id, ids));
+    return row?.count ?? 0;
+  };
 
-export async function countAirportsByIds(ids: number[]) {
+export const countFlightsimsByIds = countByIds(flightsims);
+export const countAirportsByIds = countByIds(airports);
+export const countDevelopersByIds = countByIds(developers);
+
+export async function countAddonsByIds(ids: number[]) {
   if (ids.length === 0) return 0;
   const [row] = await db
     .select({ count: count() })
-    .from(airports)
-    .where(inArray(airports.id, ids));
+    .from(addons)
+    .where(inArray(addons.id, ids));
   return row?.count ?? 0;
+}
+
+export async function countAddonGroupsByIds(ids: number[]) {
+  if (ids.length === 0) return 0;
+  const [row] = await db
+    .select({ count: count() })
+    .from(addonGroups)
+    .where(inArray(addonGroups.id, ids));
+  return row?.count ?? 0;
+}
+
+export async function countAircraftTypesByIds(ids: number[]) {
+  if (ids.length === 0) return 0;
+  const [row] = await db
+    .select({ count: count() })
+    .from(aircraftTypes)
+    .where(inArray(aircraftTypes.id, ids));
+  return row?.count ?? 0;
+}
+
+export async function addonExists(id: number) {
+  const [row] = await db
+    .select({ id: addons.id })
+    .from(addons)
+    .where(eq(addons.id, id))
+    .limit(1);
+  return !!row;
+}
+
+export async function addonGroupExists(id: number) {
+  const [row] = await db
+    .select({ id: addonGroups.id })
+    .from(addonGroups)
+    .where(eq(addonGroups.id, id))
+    .limit(1);
+  return !!row;
+}
+
+// Aircraft types for the addon form, by designator first, then model name.
+export async function searchAircraftTypes(q: string) {
+  const designator = q.trim().toUpperCase();
+  return await db
+    .select({
+      id: aircraftTypes.id,
+      designator: aircraftTypes.designator,
+      models: sql<string[]>`COALESCE((
+        SELECT JSONB_AGG(${aircraftManufacturers.name} || ' ' || ${aircraftTypeModels.model}
+          ORDER BY ${aircraftTypeModels.id})
+        FROM ${aircraftTypeModels}
+        JOIN ${aircraftManufacturers}
+          ON ${aircraftManufacturers.id} = ${aircraftTypeModels.aircraftManufacturerId}
+        WHERE ${aircraftTypeModels.aircraftTypeId} = ${aircraftTypes.id}
+      ), '[]'::jsonb)`,
+    })
+    .from(aircraftTypes)
+    .where(
+      or(
+        ilike(aircraftTypes.designator, `${designator}%`),
+        exists(
+          db
+            .select({ id: aircraftTypeModels.id })
+            .from(aircraftTypeModels)
+            .where(
+              and(
+                eq(aircraftTypeModels.aircraftTypeId, aircraftTypes.id),
+                ilike(aircraftTypeModels.model, `%${q}%`),
+              ),
+            ),
+        ),
+      ),
+    )
+    .orderBy(
+      sql`${aircraftTypes.designator} = ${designator} DESC`,
+      sql`${aircraftTypes.withdrawnAt} IS NOT NULL`,
+      asc(aircraftTypes.designator),
+    )
+    .limit(15);
+}
+
+export async function searchAddonGroups(q: string) {
+  return await db
+    .select({
+      id: addonGroups.id,
+      name: addonGroups.name,
+      kind: addonGroups.kind,
+    })
+    .from(addonGroups)
+    .where(ilike(addonGroups.name, `%${q}%`))
+    .orderBy(asc(addonGroups.name))
+    .limit(15);
 }
 
 export async function countAirlinesByIds(ids: number[]) {
@@ -184,25 +292,37 @@ export async function selectConflictingDesignators(
     );
 }
 
-export async function addonNameExists(name: string, developerId: number) {
+// Addons with the same name and any of the main developers, ignoring case.
+// excludeId leaves out the addon being edited.
+export async function addonNameTaken(
+  name: string,
+  mainDeveloperIds: number[],
+  excludeId?: number,
+) {
   const [row] = await db
     .select({ id: addons.id })
     .from(addons)
+    .innerJoin(addonDevelopers, eq(addonDevelopers.addonId, addons.id))
     .where(
-      and(sameName(addons.name, name), eq(addons.developerId, developerId)),
+      and(
+        sameName(addons.name, name),
+        eq(addonDevelopers.role, 'main'),
+        inArray(addonDevelopers.developerId, mainDeveloperIds),
+        excludeId !== undefined ? ne(addons.id, excludeId) : undefined,
+      ),
     )
     .limit(1);
   return !!row;
 }
 
-export async function aircraftNameExists(name: string, developerId: number) {
+export async function addonGroupNameExists(name: string, excludeId?: number) {
   const [row] = await db
-    .select({ id: aircraftTable.id })
-    .from(aircraftTable)
+    .select({ id: addonGroups.id })
+    .from(addonGroups)
     .where(
       and(
-        sameName(aircraftTable.name, name),
-        eq(aircraftTable.developerId, developerId),
+        sameName(addonGroups.name, name),
+        excludeId !== undefined ? ne(addonGroups.id, excludeId) : undefined,
       ),
     )
     .limit(1);
@@ -281,65 +401,198 @@ export async function updateAirline(
   });
 }
 
-export async function insertDeveloper(values: {
-  name: string;
-  addedBy: string;
-}) {
-  const [row] = await db
-    .insert(developers)
-    .values(values)
-    .returning({ id: developers.id, name: developers.name });
-  return row;
-}
+type DeveloperValues = Omit<DeveloperInput, 'links'>;
 
-export async function insertAddon(values: {
-  name: string;
-  developerId: number;
-  addedBy: string;
-  flightsimIds: number[];
-  airportIds: number[];
-}) {
-  const { flightsimIds, airportIds, ...addon } = values;
+export async function insertDeveloper(
+  values: DeveloperValues & { addedBy: string },
+  links: DeveloperInput['links'],
+) {
   return db.transaction(async (tx) => {
     const [row] = await tx
-      .insert(addons)
-      .values(addon)
-      .returning({ id: addons.id, name: addons.name });
-    await tx
-      .insert(addonsFlightsimsRelations)
-      .values(
-        flightsimIds.map((flightsimId) => ({ addonId: row.id, flightsimId })),
-      );
-    if (airportIds.length > 0) {
+      .insert(developers)
+      .values(values)
+      .returning({ id: developers.id, name: developers.name });
+    if (links.length > 0) {
       await tx
-        .insert(addonsAirportsRelations)
-        .values(
-          airportIds.map((airportId) => ({ addonId: row.id, airportId })),
-        );
+        .insert(developerLinks)
+        .values(links.map((link) => ({ ...link, developerId: row.id })));
     }
     return row;
   });
 }
 
-export async function insertAircraft(values: {
-  name: string;
-  code: string;
-  developerId: number;
-  addedBy: string;
-  flightsimIds: number[];
-}) {
-  const { flightsimIds, ...aircraft } = values;
+export async function updateDeveloper(
+  id: number,
+  values: DeveloperValues,
+  links: DeveloperInput['links'],
+) {
   return db.transaction(async (tx) => {
     const [row] = await tx
-      .insert(aircraftTable)
-      .values(aircraft)
-      .returning({ id: aircraftTable.id, name: aircraftTable.name });
-    await tx.insert(aircraftFlightsimsRelations).values(
-      flightsimIds.map((flightsimId) => ({
-        aircraftId: row.id,
-        flightsimId,
+      .update(developers)
+      .set(values)
+      .where(eq(developers.id, id))
+      .returning({ id: developers.id, name: developers.name });
+    await tx.delete(developerLinks).where(eq(developerLinks.developerId, id));
+    if (links.length > 0) {
+      await tx
+        .insert(developerLinks)
+        .values(links.map((link) => ({ ...link, developerId: id })));
+    }
+    return row;
+  });
+}
+
+type AddonRows = Pick<
+  AddonInput,
+  | 'developers'
+  | 'flightsims'
+  | 'aircraftTypeIds'
+  | 'airportIds'
+  | 'relations'
+  | 'groupIds'
+  | 'links'
+>;
+type AddonValues = Omit<AddonInput, keyof AddonRows>;
+
+async function insertAddonRows(
+  tx: Transaction,
+  addonId: number,
+  rows: AddonRows,
+) {
+  await tx
+    .insert(addonDevelopers)
+    .values(rows.developers.map((d) => ({ ...d, addonId })));
+  await tx
+    .insert(addonsFlightsimsRelations)
+    .values(rows.flightsims.map((f) => ({ ...f, addonId })));
+  if (rows.aircraftTypeIds.length > 0) {
+    await tx.insert(addonAircraftTypes).values(
+      rows.aircraftTypeIds.map((aircraftTypeId) => ({
+        addonId,
+        aircraftTypeId,
       })),
     );
+  }
+  if (rows.airportIds.length > 0) {
+    await tx
+      .insert(addonsAirportsRelations)
+      .values(rows.airportIds.map((airportId) => ({ addonId, airportId })));
+  }
+  if (rows.relations.length > 0) {
+    await tx
+      .insert(addonRelations)
+      .values(rows.relations.map((r) => ({ ...r, addonId })));
+  }
+  if (rows.groupIds.length > 0) {
+    await tx
+      .insert(addonGroupsAddonsRelations)
+      .values(rows.groupIds.map((addonGroupId) => ({ addonGroupId, addonId })));
+  }
+  if (rows.links.length > 0) {
+    await tx
+      .insert(addonLinks)
+      .values(rows.links.map((link) => ({ ...link, addonId })));
+  }
+}
+
+export async function insertAddon(
+  values: AddonValues & { addedBy: string },
+  rows: AddonRows,
+) {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(addons)
+      .values(values)
+      .returning({ id: addons.id, name: addons.name });
+    await insertAddonRows(tx, row.id, rows);
+    return row;
+  });
+}
+
+// Replaces the addon's child rows and the relations it points from.
+// Relations pointing to it belong to the other addon and stay.
+export async function updateAddon(
+  id: number,
+  values: AddonValues,
+  rows: AddonRows,
+) {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(addons)
+      .set(values)
+      .where(eq(addons.id, id))
+      .returning({ id: addons.id, name: addons.name });
+    await tx.delete(addonDevelopers).where(eq(addonDevelopers.addonId, id));
+    await tx
+      .delete(addonsFlightsimsRelations)
+      .where(eq(addonsFlightsimsRelations.addonId, id));
+    await tx
+      .delete(addonAircraftTypes)
+      .where(eq(addonAircraftTypes.addonId, id));
+    await tx
+      .delete(addonsAirportsRelations)
+      .where(eq(addonsAirportsRelations.addonId, id));
+    await tx.delete(addonRelations).where(eq(addonRelations.addonId, id));
+    await tx
+      .delete(addonGroupsAddonsRelations)
+      .where(eq(addonGroupsAddonsRelations.addonId, id));
+    await tx.delete(addonLinks).where(eq(addonLinks.addonId, id));
+    await insertAddonRows(tx, id, rows);
+    return row;
+  });
+}
+
+type AddonGroupRows = Pick<AddonGroupInput, 'addonIds' | 'links'>;
+type AddonGroupValues = Omit<AddonGroupInput, keyof AddonGroupRows>;
+
+async function insertAddonGroupRows(
+  tx: Transaction,
+  addonGroupId: number,
+  rows: AddonGroupRows,
+) {
+  if (rows.addonIds.length > 0) {
+    await tx
+      .insert(addonGroupsAddonsRelations)
+      .values(rows.addonIds.map((addonId) => ({ addonGroupId, addonId })));
+  }
+  if (rows.links.length > 0) {
+    await tx
+      .insert(addonLinks)
+      .values(rows.links.map((link) => ({ ...link, addonGroupId })));
+  }
+}
+
+export async function insertAddonGroup(
+  values: AddonGroupValues & { addedBy: string },
+  rows: AddonGroupRows,
+) {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(addonGroups)
+      .values(values)
+      .returning({ id: addonGroups.id, name: addonGroups.name });
+    await insertAddonGroupRows(tx, row.id, rows);
+    return row;
+  });
+}
+
+// Replaces the group's addons and links.
+export async function updateAddonGroup(
+  id: number,
+  values: AddonGroupValues,
+  rows: AddonGroupRows,
+) {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(addonGroups)
+      .set(values)
+      .where(eq(addonGroups.id, id))
+      .returning({ id: addonGroups.id, name: addonGroups.name });
+    await tx
+      .delete(addonGroupsAddonsRelations)
+      .where(eq(addonGroupsAddonsRelations.addonGroupId, id));
+    await tx.delete(addonLinks).where(eq(addonLinks.addonGroupId, id));
+    await insertAddonGroupRows(tx, id, rows);
     return row;
   });
 }

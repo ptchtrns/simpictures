@@ -9,11 +9,6 @@ const catalogName = (subject: string) =>
 
 const catalogId = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 
-const flightsimIds = z
-  .array(catalogId)
-  .min(1, { message: 'Select at least one flight simulator' })
-  .max(50);
-
 // Mirrors the airline_type enum in the database.
 export const AIRLINE_TYPES = [
   { value: 'scheduled', label: 'Scheduled' },
@@ -298,34 +293,253 @@ export type AirlineLookupResult = {
 // Poll of a started lookup, result is null while the AI is still working
 export type AirlineLookupStatus = { result: AirlineLookupResult | null };
 
-export const createDeveloperSchema = z.object({
+// Mirrors the developer_type enum in the database.
+export const DEVELOPER_TYPES = [
+  { value: 'company', label: 'Company' },
+  { value: 'individual', label: 'Individual' },
+  { value: 'community', label: 'Community' },
+] as const;
+
+// Mirrors the developer_link_kind enum in the database.
+export const DEVELOPER_LINK_KINDS = [
+  { value: 'website', label: 'Website' },
+  { value: 'store', label: 'Store' },
+  { value: 'social', label: 'Social media' },
+  { value: 'other', label: 'Other' },
+] as const;
+
+// Mirrors the addon_type enum in the database.
+export const ADDON_TYPES = [
+  { value: 'aircraft', label: 'Aircraft' },
+  { value: 'aircraft_mod', label: 'Aircraft mod' },
+  { value: 'aircraft_soundpack', label: 'Aircraft soundpack' },
+  { value: 'airport_scenery', label: 'Airport scenery' },
+  { value: 'global_scenery', label: 'Global scenery' },
+  { value: 'local_scenery', label: 'Local scenery' },
+  { value: 'mesh_terrain', label: 'Mesh and terrain' },
+  { value: 'ground_handling', label: 'Ground handling' },
+  { value: 'ai_traffic', label: 'AI traffic' },
+  { value: 'weather_engine', label: 'Weather engine' },
+  { value: 'visual_enhancement', label: 'Visual enhancement' },
+  { value: 'miscellaneous', label: 'Miscellaneous' },
+] as const;
+
+export type AddonType = (typeof ADDON_TYPES)[number]['value'];
+
+// Mirrors the addon_pricing enum in the database.
+export const ADDON_PRICING = [
+  { value: 'payware', label: 'Payware' },
+  { value: 'freeware', label: 'Freeware' },
+] as const;
+
+// Mirrors the addon_compatibility enum in the database.
+export const ADDON_COMPATIBILITY = [
+  { value: 'native', label: 'Native' },
+  { value: 'compatible', label: 'Compatible' },
+  { value: 'partial', label: 'Partially compatible' },
+  { value: 'needs_update', label: 'Needs update' },
+] as const;
+
+// Mirrors the addon_developer_role enum in the database.
+export const ADDON_DEVELOPER_ROLES = [
+  { value: 'main', label: 'Main developer' },
+  { value: 'secondary', label: 'Secondary developer' },
+  { value: 'publisher', label: 'Publisher' },
+] as const;
+
+// Mirrors the addon_relation_kind enum in the database, read from the addon
+// the relation starts at.
+export const ADDON_RELATION_KINDS = [
+  { value: 'modifies', label: 'Modifies' },
+  { value: 'requires', label: 'Requires' },
+  { value: 'version_of', label: 'Version of' },
+] as const;
+
+// Mirrors the addon_link_kind enum in the database.
+export const ADDON_LINK_KINDS = [
+  { value: 'store', label: 'Store' },
+  { value: 'download', label: 'Download' },
+  { value: 'official', label: 'Official page' },
+] as const;
+
+// Mirrors the addon_group_kind enum in the database.
+export const ADDON_GROUP_KINDS = [
+  { value: 'family', label: 'Family' },
+  { value: 'series', label: 'Series' },
+  { value: 'bundle', label: 'Bundle' },
+] as const;
+
+const webUrl = z
+  .string()
+  .trim()
+  .max(2048, { message: 'Link must be 2048 or less characters long' })
+  .regex(/^https?:\/\/[^\s/]+\.[^\s]+$/i, {
+    message: 'Link must be a web address starting with https://',
+  });
+
+const optionalUrl = z
+  .string()
+  .nullable()
+  .transform((value) => value?.trim() || null)
+  .pipe(webUrl.nullable());
+
+const longText = z
+  .string()
+  .trim()
+  .max(2000, { message: 'Description must be 2000 or less characters long' })
+  .nullable()
+  .transform((value) => value || null);
+
+const uniqueIds = (ids: number[]) => new Set(ids).size === ids.length;
+
+export const developerSchema = z.object({
   name: catalogName('Developer'),
+  type: z.enum(DEVELOPER_TYPES.map(({ value }) => value)).nullable(),
+  links: z
+    .array(
+      z.object({
+        kind: z.enum(DEVELOPER_LINK_KINDS.map(({ value }) => value)),
+        url: webUrl,
+      }),
+    )
+    .max(20, { message: 'A developer can list 20 links at most' }),
 });
 
-export type CreateDeveloperInput = z.infer<typeof createDeveloperSchema>;
+export type DeveloperInput = z.infer<typeof developerSchema>;
 
-export const createAddonSchema = z.object({
-  name: catalogName('Addon'),
-  airportIds: z.array(catalogId).max(50, {
-    message: 'An addon can list 50 airports at most',
-  }),
-  developerId: catalogId,
-  flightsimIds,
-});
+// Addon or bundle link. Only store links may go without a URL, for in-sim
+// stores such as the MSFS Marketplace, and those need the sim.
+const addonLink = z
+  .object({
+    kind: z.enum(ADDON_LINK_KINDS.map(({ value }) => value)),
+    flightsimId: catalogId.nullable(),
+    url: optionalUrl,
+  })
+  .refine(
+    (link) => link.url !== null || (link.kind === 'store' && link.flightsimId),
+    {
+      message: 'Link is required, except for in-sim stores with a sim',
+      path: ['url'],
+    },
+  );
 
-export type CreateAddonInput = z.infer<typeof createAddonSchema>;
+const addonLinks = z
+  .array(addonLink)
+  .max(30, { message: 'List 30 links at most' });
 
-export const createAircraftSchema = z.object({
-  name: catalogName('Aircraft'),
-  code: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z0-9]{2,4}$/, {
-      message: 'ICAO type designator must be 2 to 4 letters or digits',
+export const addonSchema = z
+  .object({
+    name: catalogName('Addon'),
+    types: z
+      .array(z.enum(ADDON_TYPES.map(({ value }) => value)))
+      .min(1, { message: 'Select at least one type' })
+      .max(ADDON_TYPES.length),
+    pricing: z.enum(ADDON_PRICING.map(({ value }) => value)).nullable(),
+    releaseDate: optionalDate,
+    developers: z
+      .array(
+        z.object({
+          developerId: catalogId,
+          role: z.enum(ADDON_DEVELOPER_ROLES.map(({ value }) => value)),
+        }),
+      )
+      .min(1, { message: 'Add at least one developer' })
+      .max(20, { message: 'An addon can list 20 developers at most' }),
+    flightsims: z
+      .array(
+        z.object({
+          flightsimId: catalogId,
+          compatibility: z.enum(ADDON_COMPATIBILITY.map(({ value }) => value)),
+          note: optionalText('Note'),
+          includedWithSim: z.boolean(),
+        }),
+      )
+      .min(1, { message: 'Add at least one flight simulator' })
+      .max(50),
+    aircraftTypeIds: z.array(catalogId).max(50, {
+      message: 'An addon can list 50 aircraft types at most',
     }),
-  developerId: catalogId,
-  flightsimIds,
-});
+    airportIds: z.array(catalogId).max(50, {
+      message: 'An addon can list 50 airports at most',
+    }),
+    relations: z
+      .array(
+        z.object({
+          kind: z.enum(ADDON_RELATION_KINDS.map(({ value }) => value)),
+          relatedAddonId: catalogId,
+        }),
+      )
+      .max(50, { message: 'An addon can list 50 related addons at most' }),
+    groupIds: z.array(catalogId).max(20, {
+      message: 'An addon can be in 20 groups at most',
+    }),
+    links: addonLinks,
+  })
+  .superRefine((data, ctx) => {
+    if (!data.developers.some((d) => d.role === 'main')) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Mark at least one developer as main developer',
+        path: ['developers'],
+      });
+    }
+    if (!uniqueIds(data.developers.map((d) => d.developerId))) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'The same developer is listed twice',
+        path: ['developers'],
+      });
+    }
+    if (!uniqueIds(data.flightsims.map((f) => f.flightsimId))) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'The same flight simulator is listed twice',
+        path: ['flightsims'],
+      });
+    }
+    const relationKeys = data.relations.map(
+      (r) => `${r.kind}-${r.relatedAddonId}`,
+    );
+    if (new Set(relationKeys).size !== relationKeys.length) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'The same relation is listed twice',
+        path: ['relations'],
+      });
+    }
+  })
+  .transform((data) => ({
+    ...data,
+    types: [...new Set(data.types)],
+    aircraftTypeIds: [...new Set(data.aircraftTypeIds)],
+    airportIds: [...new Set(data.airportIds)],
+    groupIds: [...new Set(data.groupIds)],
+  }));
 
-export type CreateAircraftInput = z.infer<typeof createAircraftSchema>;
+export type AddonInput = z.infer<typeof addonSchema>;
+
+// Pricing, release date and links belong to bundles only and are dropped
+// for other kinds.
+export const addonGroupSchema = z
+  .object({
+    name: catalogName('Group'),
+    kind: z.enum(ADDON_GROUP_KINDS.map(({ value }) => value)),
+    description: longText,
+    addonIds: z.array(catalogId).max(200, {
+      message: 'A group can list 200 addons at most',
+    }),
+    pricing: z.enum(ADDON_PRICING.map(({ value }) => value)).nullable(),
+    releaseDate: optionalDate,
+    links: addonLinks,
+  })
+  .transform((data) => ({
+    ...data,
+    addonIds: [...new Set(data.addonIds)],
+    ...(data.kind !== 'bundle' && {
+      pricing: null,
+      releaseDate: null,
+      links: [],
+    }),
+  }));
+
+export type AddonGroupInput = z.infer<typeof addonGroupSchema>;

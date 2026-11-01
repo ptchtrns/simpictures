@@ -1,0 +1,44 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "826b7ab3-f775-4b50-bf99-a1de94a11a13",
+  "prevIds": ["c03883e6-6049-4887-9981-5920fe936480"],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "addons"],
+      "writes": [
+        "s|fk|public.addons.addons_developer_id_fkey",
+        "n|fk|public.addons.addons_developer_id_fkey",
+        "e|fk|public.addons.addons_developer_id_fkey",
+        "n|con|public.addons.addons_developer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "e|col|public.addons.developer_id"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "addons", "developer_id"],
+      "writes": [
+        "s|col|public.addons.developer_id",
+        "n|col|public.addons.developer_id",
+        "e|col|public.addons.developer_id"
+      ],
+      "reads": ["n|tbl|public.addons", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"addons\",\"developer_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"addons\",\"addons_developer_id_fkey\"]"
+    }
+  ]
+}

@@ -153,7 +153,7 @@ export default async function acceptSubmission(
     airlineString: null,
     departureAirportId: departure ?? null,
     arrivalAirportId: arrival ?? null,
-    aircraftId: aircraft ?? null,
+    aircraftAddonId: aircraft ?? null,
     aircraftString: null,
     aircraftRegistration: aircraftReg ?? null,
     flightDistance: distance,

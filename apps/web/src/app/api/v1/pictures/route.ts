@@ -163,6 +163,9 @@ export async function GET(req: NextRequest) {
         ? parseInt(searchParams.get('user_id') as string, 10)
         : undefined,
       status: (searchParams.get('status') as PictureStatus) || 'published',
+      addonId: searchParams.has('addon_id')
+        ? parseInt(searchParams.get('addon_id') as string, 10) || undefined
+        : undefined,
     };
 
     const user = await getSessionUser();

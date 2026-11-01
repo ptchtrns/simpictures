@@ -47,8 +47,13 @@ export const AUDIT_ACTIONS = [
   'airline.create',
   'airline.update',
   'developer.create',
+  'developer.update',
   'addon.create',
+  'addon.update',
+  // Aircraft are addons now; kept so existing log rows resolve.
   'aircraft.create',
+  'addon_group.create',
+  'addon_group.update',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -60,6 +65,8 @@ export type AuditTargetType =
   | 'airline'
   | 'developer'
   | 'addon'
+  | 'addon_group'
+  // Retired aircraft table ID, resolved through addons.legacy_aircraft_id
   | 'aircraft';
 
 /*
@@ -106,7 +113,7 @@ export type AuditMetadata = {
   sessionsRevoked?: number;
   /** Which kinds of value a moderator added to the blocklist ('ip', ...). */
   blocklistTypes?: string[];
-  /** Name of the airline, developer, addon or aircraft a catalog action is about. */
+  /** Name of the airline, developer, addon, group or aircraft a catalog action is about. */
   catalogName?: string;
 };
 
@@ -153,6 +160,10 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   'airline.create': 'Airline added',
   'airline.update': 'Airline edited',
   'developer.create': 'Developer added',
+  'developer.update': 'Developer edited',
   'addon.create': 'Addon added',
+  'addon.update': 'Addon edited',
   'aircraft.create': 'Aircraft added',
+  'addon_group.create': 'Addon group added',
+  'addon_group.update': 'Addon group edited',
 };

@@ -39,6 +39,8 @@ const feedParams = (filter: PicturesFilter) => {
   const params = new URLSearchParams({ sort_by: 'createdAt' });
   if (filter.status) params.set('status', filter.status);
   if (filter.userId !== undefined) params.set('user_id', String(filter.userId));
+  if (filter.addonId !== undefined)
+    params.set('addon_id', String(filter.addonId));
   return params;
 };
 
