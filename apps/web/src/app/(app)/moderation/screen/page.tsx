@@ -7,6 +7,7 @@ import {
   getPulledEscalatedSubmission,
   getPulledCustomFieldSubmission,
   getSubmissionQueueCounts,
+  getScreenerVotes,
 } from '@/services/submissions/pullSubmission.service';
 import Pull from '@/components/feature/moderation/Pull';
 
@@ -25,6 +26,7 @@ const Page = async () => {
   const [, pulledEscalated] = await getPulledEscalatedSubmission(user);
   const [, pulledCustomFields] = await getPulledCustomFieldSubmission(user);
   const [, counts] = await getSubmissionQueueCounts(user);
+  const [, votes] = await getScreenerVotes(user);
 
   return (
     <Pull
@@ -42,6 +44,7 @@ const Page = async () => {
       awaitingSecondOpinionCount={counts?.awaitingSecondOpinion ?? 0}
       availableForScreenerCount={counts?.availableForScreener ?? 0}
       customFieldQueueCount={counts?.customFields ?? 0}
+      votes={votes ?? []}
     />
   );
 };

@@ -19,7 +19,6 @@ import {
   faBuilding,
   faClock,
   faHashtag,
-  faBan,
   faCheck,
   faNoteSticky,
   faShare,
@@ -39,6 +38,7 @@ import {
   faLocationCrosshairs,
   faTableCells,
   faCrosshairs,
+  faEye,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -96,6 +96,7 @@ import {
 } from '@/lib/utils/authPredicates';
 import LlmPromptMenu from './LlmPromptMenu';
 import AirlineFormModal from './database/AirlineFormModal';
+import ScreeningCrossCheck from './ScreeningCrossCheck';
 
 type SelectOption = { value: string; label: string };
 type CategoryOption = { value: PictureCategoryValue; label: string };
@@ -119,6 +120,7 @@ type SubmissionFormInputs = {
   screenerNotes: string;
   rejectionReasons: string[];
   customReason: string;
+  ignoreOtherReasons: boolean;
   category: CategoryOption | null;
   action: 'accept' | 'reject' | 'edit' | 'escalate' | 'skip';
 };
@@ -151,39 +153,14 @@ const SubmissionPictureCard = ({
       screening.screenerUsername === user?.username,
   );
   const isEscalated = data.isEscalated;
-  const [ignoreRejectReasons, setIgnoreRejectReasons] = useState(
-    data.ignoreRejectReasons,
-  );
-  const [ignoreRejectReasonsBusy, setIgnoreRejectReasonsBusy] = useState(false);
+  // Escalations are decided on the picture, so the author stays hidden
+  // until asked for
+  const [showAuthor, setShowAuthor] = useState(false);
   // Airline form opened from the flight fields, airlineId null adds one
   const [airlineModal, setAirlineModal] = useState<{
     airlineId: number | null;
     initialName?: string;
   } | null>(null);
-  const [ignoreRejectReasonsError, setIgnoreRejectReasonsError] = useState<
-    string | null
-  >(null);
-
-  const toggleIgnoreRejectReasons = async () => {
-    setIgnoreRejectReasonsBusy(true);
-    setIgnoreRejectReasonsError(null);
-    const res = await fetch(
-      '/api/v1/moderation/submission/ignore-reject-reasons',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ picture: id, ignore: !ignoreRejectReasons }),
-      },
-    );
-    const body = await res.json();
-    setIgnoreRejectReasonsBusy(false);
-    if (!res.ok) {
-      setIgnoreRejectReasonsError(body.message ?? 'Could not save that');
-      return;
-    }
-    setIgnoreRejectReasons(body.data.ignore);
-  };
-
   const {
     register,
     trigger,
@@ -280,19 +257,11 @@ const SubmissionPictureCard = ({
       customReason: data.rejectionReasons?.includes(CUSTOM_REJECTION_REASON_ID)
         ? data.customReason
         : undefined,
+      ignoreOtherReasons: isEscalated && data.ignoreOtherReasons,
     };
 
-    const notePayload = {
-      picture: id,
-      screenerNotes: data.screenerNotes,
-    };
-
-    const payload =
-      data.action === 'reject'
-        ? rejectPayload
-        : data.action === 'escalate' || data.action === 'skip'
-          ? notePayload
-          : picturePayload;
+    // Every action but reject saves the metadata, votes included
+    const payload = data.action === 'reject' ? rejectPayload : picturePayload;
 
     const res = await fetch(urls[data.action], {
       method: 'POST',
@@ -398,14 +367,12 @@ const SubmissionPictureCard = ({
     name: 'action',
   });
 
-  // On reject/escalate/skip, bypass other fields' validation errors and clear them
+  // Reject saves no metadata, so other fields' validation errors don't block it
   const onInvalid = async (invalidErrors: typeof errors) => {
     if (
-      (action === 'reject' &&
-        !invalidErrors.rejectionReasons &&
-        !invalidErrors.customReason) ||
-      action === 'escalate' ||
-      action === 'skip'
+      action === 'reject' &&
+      !invalidErrors.rejectionReasons &&
+      !invalidErrors.customReason
     ) {
       clearErrors();
       await onSubmit(getValues());
@@ -465,6 +432,7 @@ const SubmissionPictureCard = ({
       flightNumber: data.flightNumber ?? '',
       screenerNotes: '',
       customReason: '',
+      ignoreOtherReasons: false,
       category: data.category
         ? (pictureCategories.find((c) => c.value === data.category) ?? null)
         : null,
@@ -482,6 +450,15 @@ const SubmissionPictureCard = ({
   // need Save first.
   const hasCustomFields =
     !!suggestedAircraft || !!suggestedAirline || suggestedAddons.length > 0;
+  // Plain screeners screen blind: this tells that an earlier opinion exists,
+  // never which one.
+  const screeningStage = isEscalated
+    ? 'escalated'
+    : hasCustomFields
+      ? 'custom fields to resolve'
+      : data.hasActiveScreening
+        ? 'awaiting second opinion'
+        : 'first screening';
 
   const selectedAirlineId = useWatch({
     control,
@@ -581,7 +558,25 @@ const SubmissionPictureCard = ({
               </WarningBlock>
             </div>
           )}
-          {isEscalated && (
+          <div className="px-6 pt-6">
+            <WarningBlock variation="info">
+              {data.queuePosition != null
+                ? `Number ${data.queuePosition} in the screening queue, ${screeningStage}.`
+                : `Screening status: ${screeningStage}.`}
+            </WarningBlock>
+          </div>
+          {isEscalated && !showAuthor && (
+            <div className="px-6 pt-6 flex items-center gap-4">
+              <span>The author is hidden.</span>
+              <Button
+                icon={faEye}
+                text="Show author"
+                size="small"
+                onClick={() => setShowAuthor(true)}
+              />
+            </div>
+          )}
+          {isEscalated && showAuthor && (
             <div className="px-6 pt-6">
               <div className="flex flex-col sm:flex-row">
                 <Link
@@ -1278,6 +1273,10 @@ const SubmissionPictureCard = ({
                   </WarningBlock>
                 )}
               </FormGroup>
+              <ScreeningCrossCheck
+                authorId={data.userId}
+                aircraftReg={aircraftRegValue ?? ''}
+              />
               <FormGroup title="Moderation" className="flex flex-col gap-4 p-4">
                 {isEscalated && data.screenings.length > 0 && (
                   <div className="flex flex-col gap-2">
@@ -1318,37 +1317,13 @@ const SubmissionPictureCard = ({
                     ))}
                   </div>
                 )}
-                {isEscalated && isSeniorScreener && (
-                  <div className="flex flex-col gap-2">
-                    <span className="font-bold">Rejection reasons</span>
-                    <span className="text-sp-gray-300">
-                      A rejection normally shows the author every
-                      screener&apos;s grounds. Override this if the earlier ones
-                      do not hold, and only the reasons you give will reach
-                      them.
-                    </span>
-                    <Button
-                      icon={ignoreRejectReasons ? faBan : faCheck}
-                      text={
-                        ignoreRejectReasonsBusy
-                          ? 'Saving...'
-                          : ignoreRejectReasons
-                            ? "Ignoring the other screeners' reasons"
-                            : "Ignore the other screeners' reasons"
-                      }
-                      variant={ignoreRejectReasons ? 'red' : 'neutral'}
-                      disabled={ignoreRejectReasonsBusy}
-                      onClick={toggleIgnoreRejectReasons}
-                    />
-                    {ignoreRejectReasonsError && (
-                      <FormMessage>{ignoreRejectReasonsError}</FormMessage>
-                    )}
-                  </div>
-                )}
+                <p className="text-sp-gray-500 dark:text-sp-gray-400 -mb-2">
+                  Screener notes are internal. The author never sees them.
+                </p>
                 <Textarea
                   label="Screener notes"
                   icon={faNoteSticky}
-                  placeholder="Notes"
+                  placeholder="Notes for other screeners"
                   rows={3}
                   id="notes"
                   {...register('screenerNotes')}
@@ -1547,6 +1522,31 @@ const SubmissionPictureCard = ({
                           {errors.rejectionReasons.message}
                         </FormMessage>
                       )}
+                      {isEscalated && isSeniorScreener && (
+                        <div className="flex flex-col gap-1 pt-2">
+                          <Controller
+                            name="ignoreOtherReasons"
+                            control={control}
+                            render={({ field }) => (
+                              <StyledCheckbox
+                                id="ignoreOtherReasons"
+                                checked={field.value}
+                                onChange={(e) =>
+                                  field.onChange(e.target.checked)
+                                }
+                              >
+                                Ignore the other screeners&apos; reasons
+                              </StyledCheckbox>
+                            )}
+                          />
+                          <p className="text-sp-gray-500 dark:text-sp-gray-400">
+                            A rejection normally shows the author every
+                            screener&apos;s grounds. Tick this if the earlier
+                            ones do not hold, and only the reasons you give will
+                            reach them.
+                          </p>
+                        </div>
+                      )}
                     </Activity>
                   )}
                 />
@@ -1561,13 +1561,11 @@ const SubmissionPictureCard = ({
                       isSubmitting ||
                       (action === 'reject'
                         ? !!errors.rejectionReasons || !!errors.customReason
-                        : action === 'escalate' || action === 'skip'
-                          ? false
-                          : Object.keys(errors).filter(
-                              (key) =>
-                                key !== 'rejectionReasons' &&
-                                key !== 'customReason',
-                            ).length > 0)
+                        : Object.keys(errors).filter(
+                            (key) =>
+                              key !== 'rejectionReasons' &&
+                              key !== 'customReason',
+                          ).length > 0)
                     }
                   />
                 )}
@@ -1640,11 +1638,6 @@ const SubmissionPictureCard = ({
               </FormGroup>
             </div>
             {errors.root && <FormMessage>{errors.root.message}</FormMessage>}
-            {data.queuePosition != null && (
-              <WarningBlock variation="info" className="mt-4">
-                Number {data.queuePosition} in the screening queue.
-              </WarningBlock>
-            )}
           </div>
         </form>
       </BlockElement>

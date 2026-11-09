@@ -26,12 +26,15 @@ const PictureList = ({
   overrideListStyle,
   disableNavigationInModal = false,
   initialData,
+  emptyMessage,
 }: {
   filter: PicturesFilter;
   overrideListStyle?: ListStyle;
   disableNavigationInModal?: boolean;
   /** Server-fetched first page for this filter, streamed in as a promise. */
   initialData?: Promise<PictureListResponse>;
+  /** Shown instead of an empty list. */
+  emptyMessage?: string;
 }) => {
   const [preferredListStyle] = useListStyle();
   const initialPage = initialData ? use(initialData) : undefined;
@@ -72,6 +75,12 @@ const PictureList = ({
       <LoadingAnimationCircle className="my-32" />
     ) : (
       <PictureListSkeleton />
+    );
+  }
+
+  if (emptyMessage && pictures.length === 0) {
+    return (
+      <p className="text-sp-gray-500 dark:text-sp-gray-400">{emptyMessage}</p>
     );
   }
 

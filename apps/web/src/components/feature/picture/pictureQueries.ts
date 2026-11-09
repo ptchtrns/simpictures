@@ -36,11 +36,13 @@ export const pictureHref = (pic: PictureAddress) =>
 const STALE_TIME = 60_000;
 
 const feedParams = (filter: PicturesFilter) => {
-  const params = new URLSearchParams({ sort_by: 'createdAt' });
+  const params = new URLSearchParams({ sort_by: 'acceptedAt' });
   if (filter.status) params.set('status', filter.status);
   if (filter.userId !== undefined) params.set('user_id', String(filter.userId));
   if (filter.addonId !== undefined)
     params.set('addon_id', String(filter.addonId));
+  if (filter.aircraftRegistration)
+    params.set('aircraft_reg', filter.aircraftRegistration);
   return params;
 };
 

@@ -5,7 +5,8 @@ import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import { checkQueueAccess } from '@/services/submissions/screeningAccess';
-import type { EscalateSubmissionPayload } from '@/schemas/pictureScreener.schema';
+import { saveScreeningMetadata } from '@/services/submissions/saveScreeningMetadata';
+import type { ScreeningMetadataPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,
@@ -15,7 +16,7 @@ import {
 import { selectMember } from '@/db/queries/users';
 
 export default async function escalateSubmission(
-  payload: EscalateSubmissionPayload,
+  payload: ScreeningMetadataPayload,
   user: SessionUserRow,
 ) {
   const [configError] = getConfig();
@@ -40,6 +41,8 @@ export default async function escalateSubmission(
     return err({ reason: 'CustomFieldsUnresolved' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
+
+  await saveScreeningMetadata(payload);
 
   await insertPictureScreening(
     picture,

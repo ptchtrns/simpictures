@@ -22,7 +22,10 @@ const screenerExtension = {
   screenerNotes: screenerNotesSchema,
 };
 
-export const editSchema = pictureUploadBaseSchema
+// The screener's view of the picture metadata, saved by every action but
+// reject so a vote never drops their corrections. Reject skips it: a bad
+// picture is rejected even with fields left invalid or unresolved.
+export const screeningMetadataSchema = pictureUploadBaseSchema
   .omit({
     flightsim: true,
     license: true,
@@ -35,22 +38,27 @@ export const editSchema = pictureUploadBaseSchema
   .superRefine(aircraftRefine)
   .superRefine(locationAndDepartureRefine);
 
-export type EditSubmissionPayload = z.infer<typeof editSchema>;
+export type ScreeningMetadataPayload = z.infer<typeof screeningMetadataSchema>;
 
-export const acceptSchema = pictureUploadBaseSchema
-  .omit({
-    flightsim: true,
-    license: true,
-    crop: true,
-    imageMimeType: true,
-    aircraftCustom: true,
-    airlineCustom: true,
-  })
-  .extend(screenerExtension)
-  .superRefine(aircraftRefine)
-  .superRefine(locationAndDepartureRefine);
-
-export type AcceptSubmissionPayload = z.infer<typeof acceptSchema>;
+// Field names the metadata routes report validation errors on.
+export const screeningMetadataFields = [
+  'picture',
+  'aircraft',
+  'aircraftReg',
+  'airline',
+  'departure',
+  'arrival',
+  'flightNumber',
+  'callsign',
+  'blockTime',
+  'category',
+  'subcategory',
+  'locationAirport',
+  'customLocation',
+  'description',
+  'addons',
+  'screenerNotes',
+] as const;
 
 export const rejectSchema = z
   .object({
@@ -60,6 +68,9 @@ export const rejectSchema = z
       .array(z.enum(rejectionReasonIds))
       .min(1, { message: 'Select at least one rejection reason' }),
     customReason: customRejectionReasonSchema.optional(),
+    // Senior screeners on escalated pictures: leave the earlier rejections'
+    // grounds out, so only the reasons given here reach the author.
+    ignoreOtherReasons: z.boolean().optional(),
   })
   // The 'custom' reason is only a marker for the text that goes with it, so
   // one without the other is never a complete rejection.
@@ -77,26 +88,3 @@ export const rejectSchema = z
   });
 
 export type RejectSubmissionPayload = z.infer<typeof rejectSchema>;
-
-export const escalateSchema = z.object({
-  picture: numericId(z.number().int().positive()),
-  screenerNotes: screenerNotesSchema,
-});
-
-export type EscalateSubmissionPayload = z.infer<typeof escalateSchema>;
-
-export const skipSchema = z.object({
-  picture: numericId(z.number().int().positive()),
-  screenerNotes: screenerNotesSchema,
-});
-
-export type SkipSubmissionPayload = z.infer<typeof skipSchema>;
-
-export const ignoreRejectReasonsSchema = z.object({
-  picture: numericId(z.number().int().positive()),
-  ignore: z.boolean(),
-});
-
-export type IgnoreRejectReasonsPayload = z.infer<
-  typeof ignoreRejectReasonsSchema
->;

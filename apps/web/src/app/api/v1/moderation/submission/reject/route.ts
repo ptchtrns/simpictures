@@ -11,6 +11,7 @@ const allowedFields = [
   'screenerNotes',
   'rejectionReasons',
   'customReason',
+  'ignoreOtherReasons',
 ] as const;
 
 export async function POST(req: NextRequest) {
@@ -65,6 +66,14 @@ export async function POST(req: NextRequest) {
                 'Only database managers can act on pictures with custom fields',
             } satisfies ApiResponse,
             { status: 403 },
+          );
+        case 'NotEscalated':
+          return NextResponse.json(
+            {
+              message:
+                "Other screeners' reasons can only be ignored on escalated pictures",
+            } satisfies ApiResponse,
+            { status: 409 },
           );
         case 'ScreenerOnly':
           return NextResponse.json(

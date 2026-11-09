@@ -1,8 +1,11 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
+import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useContext } from 'react';
+import { generatePictureUrl } from '@simpictures/shared';
 import {
   faWandMagicSparkles,
   faArrowRight,
@@ -19,6 +22,28 @@ import {
   sessionUserIsScreener,
   sessionUserIsSeniorScreener,
 } from '@/lib/utils/authPredicates';
+import { displayTimestamp } from '@/lib/utils/displayTimestamp';
+import type { ScreenerVoteRow } from '@/db/queries/pictures';
+import { pictureHref } from '../picture/pictureQueries';
+
+const voteLabels: Record<ScreenerVoteRow['action'], string> = {
+  accept: 'Accept',
+  reject: 'Reject',
+  escalate: 'Escalate',
+  edit: 'Save',
+  skip: 'Skip',
+};
+
+// Where the picture stands now, the vote itself is formed already
+const voteStatus = (vote: ScreenerVoteRow) => {
+  if (vote.status === 'accepted') return 'Accepted';
+  if (vote.status === 'rejected') return 'Rejected';
+  if (vote.status !== 'queued') return 'No longer in the queue';
+  const stage = vote.isEscalated ? 'Escalated' : 'Awaiting second opinion';
+  return vote.queuePosition != null
+    ? `${stage}, number ${vote.queuePosition} in the queue`
+    : stage;
+};
 
 const pullPicture = async (): Promise<ApiResponse<{ previewUuid: string }>> => {
   const res = await fetch('/api/v1/moderation/submission/pull', {
@@ -61,6 +86,7 @@ const Pull = ({
   awaitingSecondOpinionCount,
   availableForScreenerCount,
   customFieldQueueCount,
+  votes,
 }: {
   pulledUuid: string | null;
   queuedCount: number;
@@ -71,6 +97,7 @@ const Pull = ({
   awaitingSecondOpinionCount: number;
   availableForScreenerCount: number;
   customFieldQueueCount: number;
+  votes: ScreenerVoteRow[];
 }) => {
   const router = useRouter();
   const { user } = useContext(AuthContext);
@@ -225,6 +252,51 @@ const Pull = ({
           )}
         </BlockElement>
       )}
+      <BlockElement className="flex flex-col gap-4 p-4">
+        <h1 className="text-xl font-bold">Your latest votes</h1>
+        {votes.length === 0 ? (
+          <p>You have not voted on any picture yet.</p>
+        ) : (
+          <ul className="flex flex-col gap-2 list-none">
+            {votes.map((vote) => (
+              <li key={vote.id} className="list-none">
+                <Link
+                  href={pictureHref({
+                    id: vote.pictureId,
+                    status: vote.status,
+                    previewUuid: vote.previewUuid,
+                  })}
+                  className="flex items-center gap-4 group"
+                >
+                  <div className="relative w-24 aspect-video shrink-0 overflow-hidden rounded-lg bg-sp-gray-200 dark:bg-sp-gray-600">
+                    <Image
+                      src={generatePictureUrl(
+                        vote.storageVersion,
+                        vote.image,
+                        'small',
+                      )}
+                      alt={`Picture ID ${vote.pictureId}`}
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="group-hover:underline">
+                      {voteLabels[vote.action]}
+                      {vote.final && ', final decision'}
+                    </span>
+                    <span>{voteStatus(vote)}</span>
+                    <span className="text-sp-gray-500 dark:text-sp-gray-400">
+                      {displayTimestamp(new Date(vote.createdAt))}
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </BlockElement>
     </div>
   );
 };

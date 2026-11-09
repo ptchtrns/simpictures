@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { alias } from 'drizzle-orm/pg-core';
+import { alias, type AnyPgColumn } from 'drizzle-orm/pg-core';
 import {
   and,
   asc,
@@ -45,8 +45,15 @@ import {
   screenerActionEnum,
 } from '../schema';
 
+type SortableColumns = { createdAt: AnyPgColumn; acceptedAt: AnyPgColumn };
+
+// Sort keys of the feed, built per table so the keyset cursor can read the
+// same key off its own alias. acceptedAt falls back to the upload time, so
+// lists mixing accepted and unaccepted pictures still have one order.
 export const allowedSorts = {
-  createdAt: pictures.createdAt,
+  createdAt: (table: SortableColumns) => sql`${table.createdAt}`,
+  acceptedAt: (table: SortableColumns) =>
+    sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`,
 } as const;
 export type SortBy = keyof typeof allowedSorts;
 
@@ -62,7 +69,8 @@ export type PicturesFilter = {
   userId?: number;
   status?: PictureStatus;
   // Pictures showing the addon, as their aircraft or as an addon
-  addonId?: number;
+  addonId?: number; // Pictures of the airframe, matched case-insensitively
+  aircraftRegistration?: string;
 };
 
 export type SelectPicturesParams = {
@@ -120,7 +128,7 @@ function selectPictureRows({
   cursor = null,
   inverted = false,
   limit = PICTURE_PAGE_SIZE,
-  sortBy = 'createdAt',
+  sortBy = 'acceptedAt',
   userId = null,
   isModerator = false,
   seesAllScreenings = false,
@@ -216,44 +224,17 @@ function selectPictureRows({
 
   const ownPicture = userId != null ? eq(pictures.userId, userId) : undefined;
 
-  /*
-   * Where this picture sits in the screening queue, 1-based, or null when it
-   * is not queued. Counts the queued pictures ahead of it in the same order
-   * the pull claims them (see queueOrder), itself included, so the picture a
-   * screener would be handed next reports 1.
-   *
-   * Only the author and staff are told: a queued picture is reachable by
-   * anyone holding its preview link, and its place in the queue is not
-   * theirs to see.
-   */
+  // Only the author and staff are told: a queued picture is reachable by
+  // anyone holding its preview link, and its place in the queue is not
+  // theirs to see.
   const queuePositionVisible = isModerator
     ? sql`TRUE`
     : userId != null
       ? eq(pictures.userId, userId)
       : sql`FALSE`;
 
-  /*
-   * The alias only gives the inner columns their `ahead.` qualifier — the
-   * FROM clause has to name it itself, since drizzle would otherwise render
-   * an aliased table as the bare alias.
-   */
-  const AHEAD_ALIAS = 'ahead';
-  const ahead = alias(pictures, AHEAD_ALIAS);
-
   const queuePosition = sql<number | null>`CASE
-    WHEN ${pictures.status} = 'queued' AND ${queuePositionVisible} THEN (
-      SELECT COUNT(*)::int FROM ${pictures} ${sql.raw(AHEAD_ALIAS)}
-      WHERE ${ahead.status} = 'queued'
-      AND (
-        COALESCE(${ahead.queuedAt}, ${ahead.createdAt})
-          < COALESCE(${pictures.queuedAt}, ${pictures.createdAt})
-        OR (
-          COALESCE(${ahead.queuedAt}, ${ahead.createdAt})
-            = COALESCE(${pictures.queuedAt}, ${pictures.createdAt})
-          AND ${ahead.id} <= ${pictures.id}
-        )
-      )
-    )
+    WHEN ${queuePositionVisible} THEN ${queuePositionSql()}
     ELSE NULL
   END`;
 
@@ -275,6 +256,7 @@ function selectPictureRows({
     ? or(ownPicture, sql`${pictures.status} IS DISTINCT FROM 'rejected'`)
     : undefined;
 
+  const sortKey = allowedSorts[sortBy](pictures);
   const canSeeHidden = userId && (filter?.userId === userId || isModerator);
   const pageConditions: SQL[] = [];
 
@@ -283,11 +265,11 @@ function selectPictureRows({
       // Keyset on the full sort order, the cursor being the last row's id.
       const cursorRow = alias(pictures, 'cursor_row');
       const cursorKey = db
-        .select({ sort: cursorRow[sortBy], id: cursorRow.id })
+        .select({ sort: allowedSorts[sortBy](cursorRow), id: cursorRow.id })
         .from(cursorRow)
         .where(eq(cursorRow.id, cursor));
       pageConditions.push(
-        sql`(${allowedSorts[sortBy]}, ${pictures.id}) ${sql.raw(inverted ? '>' : '<')} (${cursorKey})`,
+        sql`(${sortKey}, ${pictures.id}) ${sql.raw(inverted ? '>' : '<')} (${cursorKey})`,
       );
     }
     if (filter.userId) {
@@ -303,6 +285,12 @@ function selectPictureRows({
               AND ${addonsPicturesRelations.addonId} = ${filter.addonId}
           )`,
         )!,
+      );
+    }
+
+    if (filter.aircraftRegistration) {
+      pageConditions.push(
+        sql`UPPER(${pictures.aircraftRegistration}) = UPPER(${filter.aircraftRegistration})`,
       );
     }
 
@@ -357,7 +345,7 @@ function selectPictureRows({
   }
 
   const pageOrder = [
-    inverted ? asc(allowedSorts[sortBy]) : desc(allowedSorts[sortBy]),
+    inverted ? asc(sortKey) : desc(sortKey),
     inverted ? asc(pictures.id) : desc(pictures.id),
   ];
 
@@ -549,16 +537,6 @@ function selectPictureRows({
         )`,
         license: pictures.license,
         queuePosition,
-        // Derived: a senior screener resolving an escalation flagged the
-        // earlier screeners' rejection grounds on their own screening rows.
-        ignoreRejectReasons: isModerator
-          ? sql<boolean>`EXISTS (
-              SELECT 1 FROM ${pictureScreenings}
-              WHERE ${pictureScreenings.pictureId} = ${pictures.id}
-              AND ${pictureScreenings.action} = 'reject'
-              AND ${pictureScreenings.reasonsIgnored}
-            )`
-          : sql<false>`FALSE`,
       })
       .from(pictures)
       .leftJoin(usr, eq(pictures.userId, usr.id))
@@ -672,6 +650,37 @@ export async function selectPictures(params: SelectPicturesParams): Promise<{
     hasMore,
     nextCursor: params.filter ? rows[rows.length - 1]?.id : undefined,
   };
+}
+
+/*
+ * Where a picture sits in the screening queue, 1-based, or null when it is
+ * not queued. Counts the queued pictures ahead of it in the same order the
+ * pull claims them (see queueOrder), itself included, so the picture a
+ * screener would be handed next reports 1.
+ *
+ * The alias only gives the inner columns their `ahead.` qualifier — the FROM
+ * clause has to name it itself, since drizzle would otherwise render an
+ * aliased table as the bare alias.
+ */
+function queuePositionSql() {
+  const AHEAD_ALIAS = 'ahead';
+  const ahead = alias(pictures, AHEAD_ALIAS);
+  return sql<number | null>`CASE
+    WHEN ${pictures.status} = 'queued' THEN (
+      SELECT COUNT(*)::int FROM ${pictures} ${sql.raw(AHEAD_ALIAS)}
+      WHERE ${ahead.status} = 'queued'
+      AND (
+        COALESCE(${ahead.queuedAt}, ${ahead.createdAt})
+          < COALESCE(${pictures.queuedAt}, ${pictures.createdAt})
+        OR (
+          COALESCE(${ahead.queuedAt}, ${ahead.createdAt})
+            = COALESCE(${pictures.queuedAt}, ${pictures.createdAt})
+          AND ${ahead.id} <= ${pictures.id}
+        )
+      )
+    )
+    ELSE NULL
+  END`;
 }
 
 // Oldest submission first. `created_at` only covers pre-`queued_at` rows.
@@ -991,6 +1000,40 @@ export async function selectAwaitingSecondOpinionCount(): Promise<number> {
   return result[0]?.count ?? 0;
 }
 
+// The screener's latest opinions and where each picture stands now. Only
+// their own rows, so nothing of another screener's vote is read.
+export async function selectScreenerVotes(screenerId: number, limit: number) {
+  return await db
+    .select({
+      id: pictureScreenings.id,
+      createdAt: pictureScreenings.createdAt,
+      action: pictureScreenings.action,
+      final: pictureScreenings.final,
+      pictureId: pictures.id,
+      previewUuid: pictures.previewUuid,
+      image: pictures.image,
+      storageVersion: sql<1 | 2>`${pictures.storageVersion}`,
+      previewHash: pictures.previewHash,
+      status: pictures.status,
+      isEscalated: sql<boolean>`${escalatedCondition()}`,
+      queuePosition: queuePositionSql(),
+    })
+    .from(pictureScreenings)
+    .innerJoin(pictures, eq(pictureScreenings.pictureId, pictures.id))
+    .where(
+      and(
+        eq(pictureScreenings.screenerId, screenerId),
+        inArray(pictureScreenings.action, ['accept', 'reject', 'escalate']),
+      ),
+    )
+    .orderBy(desc(pictureScreenings.createdAt))
+    .limit(limit);
+}
+
+export type ScreenerVoteRow = Awaited<
+  ReturnType<typeof selectScreenerVotes>
+>[number];
+
 export async function selectAvailableForScreenerCount(
   userId: number,
 ): Promise<number> {
@@ -1040,32 +1083,13 @@ export async function selectPictureById(id: number) {
   return result[0] ?? null;
 }
 
-// True when a senior screener has already marked the earlier screeners'
-// rejection grounds as ignored for this picture — see setIgnoreRejectReasons.
-export async function selectRejectReasonsIgnored(
-  pictureId: number,
-): Promise<boolean> {
-  const result = await db
-    .select({ id: pictureScreenings.id })
-    .from(pictureScreenings)
-    .where(
-      and(
-        eq(pictureScreenings.pictureId, pictureId),
-        eq(pictureScreenings.action, 'reject'),
-        eq(pictureScreenings.reasonsIgnored, true),
-      ),
-    )
-    .limit(1);
-  return result.length > 0;
-}
-
+// Leaves the earlier reject screenings' grounds out of a final rejection.
 export async function updateRejectScreeningsIgnored(
   pictureId: number,
-  ignore: boolean,
 ): Promise<void> {
   await db
     .update(pictureScreenings)
-    .set({ reasonsIgnored: ignore })
+    .set({ reasonsIgnored: true })
     .where(
       and(
         eq(pictureScreenings.pictureId, pictureId),
@@ -1184,38 +1208,18 @@ export async function updatePictureOnIngest(
     .where(eq(pictures.image, imageKey));
 }
 
-export type AcceptPictureValues = Pick<
-  InferInsertModel<typeof pictures>,
-  | 'callsign'
-  | 'flightNumber'
-  | 'locationString'
-  | 'locationAirportId'
-  | 'flightTime'
-  | 'airlineId'
-  | 'departureAirportId'
-  | 'arrivalAirportId'
-  | 'aircraftAddonId'
-  | 'aircraftRegistration'
-> & {
-  screeningResponsible: number | null;
-  description: string;
-  category: (typeof pictureCategoryEnum.enumValues)[number];
-  subcategory: (typeof pictureSubcategoryEnum.enumValues)[number];
-  airlineString?: null;
-  aircraftString?: null;
-  flightDistance: number;
-};
-
+// Metadata is saved separately, see updatePictureScreeningMetadata.
 export async function updatePictureAccepted(
   id: number,
-  values: AcceptPictureValues,
+  screeningResponsible: number,
 ): Promise<void> {
   await db
     .update(pictures)
     .set({
       status: 'accepted',
       screeningMessage: null,
-      ...values,
+      screeningResponsible,
+      acceptedAt: sql`now()`,
       lastModified: sql`now()`,
     })
     .where(eq(pictures.id, id));
@@ -1243,8 +1247,7 @@ export async function updatePictureSkipped(id: number): Promise<void> {
     .where(eq(pictures.id, id));
 }
 
-export type EditSubmissionValues = {
-  screeningResponsible?: null;
+export type ScreeningMetadataValues = {
   description: string;
   callsign: string | null;
   flightNumber: string | null;
@@ -1260,11 +1263,12 @@ export type EditSubmissionValues = {
   aircraftAddonId: number | null;
   aircraftString?: null;
   aircraftRegistration: string | null;
+  flightDistance: number;
 };
 
-export async function updatePictureEditSubmission(
+export async function updatePictureScreeningMetadata(
   id: number,
-  values: EditSubmissionValues,
+  values: ScreeningMetadataValues,
 ): Promise<void> {
   await db
     .update(pictures)
