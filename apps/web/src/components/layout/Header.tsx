@@ -9,6 +9,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type RefObject,
 } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -59,13 +60,17 @@ import { displayDate } from '@/lib/utils/displayDate';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
 import { AuthContext } from './AuthWrapper';
 import { cn } from '@/lib/utils/cn';
-import { sessionUserCanOpenModeration } from '@/lib/utils/authPredicates';
+import {
+  sessionUserCanOpenModeration,
+  sessionUserIsDatabaseManager,
+} from '@/lib/utils/authPredicates';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { NotificationImage } from '@/components/feature/notifications/NotificationsPage';
 import { Notification } from '@/types/Notification';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from '@/components/layout/Logo';
 import BlockElement from '@/components/common/BlockElement';
+import { databaseMenuLinks } from './databaseMenuLinks';
 
 /*
 This component contains header displayed on desktop
@@ -119,15 +124,18 @@ const Header = () => {
   const isActive = (base: string) =>
     pathname === base || pathname.startsWith(base + '/');
   const [showAboutMenu, setShowAboutMenu] = useState(false);
+  const [showDatabaseMenu, setShowDatabaseMenu] = useState(false);
   const aboutMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const databaseMenuButtonRef = useRef<HTMLButtonElement>(null);
   const userMenuButtonRef = useRef<HTMLButtonElement>(null);
-  // Opens the About menu level with the user menu, 8px below the avatar
-  const aboutMenuOffset = () => {
-    const about = aboutMenuButtonRef.current?.getBoundingClientRect();
-    const avatar = userMenuButtonRef.current?.getBoundingClientRect();
-    if (!about || !avatar) return 8;
-    return avatar.bottom + 8 - about.bottom;
-  };
+  // Opens a nav menu level with the user menu, 8px below the avatar
+  const navMenuOffset =
+    (trigger: RefObject<HTMLButtonElement | null>) => () => {
+      const button = trigger.current?.getBoundingClientRect();
+      const avatar = userMenuButtonRef.current?.getBoundingClientRect();
+      if (!button || !avatar) return 8;
+      return avatar.bottom + 8 - button.bottom;
+    };
   const [themeMenu, setThemeMenu] = useState(false);
   const onUserMenuOpenChange = (open: boolean) => {
     setShowUserMenu(open);
@@ -167,6 +175,7 @@ const Header = () => {
   useEffect(() => {
     const handleResize = () => {
       setShowAboutMenu(false);
+      setShowDatabaseMenu(false);
       setShowUserMenu(false);
       if (window.innerWidth < 768) {
         setNotificationsMenu(false);
@@ -236,6 +245,40 @@ const Header = () => {
             >
               Blog
             </Link>
+            {sessionUserIsDatabaseManager(user) && (
+              <DropdownMenu
+                open={showDatabaseMenu}
+                onOpenChange={setShowDatabaseMenu}
+              >
+                <DropdownMenuTrigger
+                  ref={databaseMenuButtonRef}
+                  className={cn(
+                    navLinkClassName,
+                    'flex items-center gap-1.5',
+                    isActive('/database') && navLinkActiveClassName,
+                  )}
+                >
+                  Database
+                  <FontAwesomeIcon
+                    aria-hidden="true"
+                    icon={faChevronDown}
+                    className={cn(
+                      'text-xs transition-transform',
+                      showDatabaseMenu && 'rotate-180',
+                    )}
+                  />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  sideOffset={navMenuOffset(databaseMenuButtonRef)}
+                  positionMethod="fixed"
+                >
+                  {databaseMenuLinks.map((link) => (
+                    <DropdownMenuLinkOption key={link.href} {...link} />
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             <DropdownMenu open={showAboutMenu} onOpenChange={setShowAboutMenu}>
               <DropdownMenuTrigger
                 ref={aboutMenuButtonRef}
@@ -258,7 +301,7 @@ const Header = () => {
               {/* Fixed like the header, so the menu doesn't jitter on scroll */}
               <DropdownMenuContent
                 align="start"
-                sideOffset={aboutMenuOffset}
+                sideOffset={navMenuOffset(aboutMenuButtonRef)}
                 positionMethod="fixed"
               >
                 {aboutMenuDocsLinks.map((link) => (

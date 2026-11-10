@@ -14,7 +14,17 @@ import {
   selectAddonGroupDetails,
   selectAddonIdByLegacyAircraftId,
   selectDeveloperDetails,
+  selectAirlineIndex,
+  selectAddonIndex,
+  selectAddonIndexByGroup,
+  selectAddonIndexByFlightsim,
+  selectAddonIndexByDeveloper,
+  selectAddonIndexByAircraftType,
+  selectAddonIndexByAirport,
+  type AddonIndexRow,
 } from '@/db/queries/data';
+import getCountryName from '@/lib/utils/getCountryName';
+import { ADDON_TYPES, type AddonType } from '@/schemas/catalog.schema';
 
 export async function searchAirports(q: string) {
   const airports = await querySearchAirports(q);
@@ -77,4 +87,98 @@ export async function getAddonIdByLegacyAircraftId(aircraftId: number) {
 export async function searchFlightsims(q: string) {
   const flightsims = await querySearchFlightsims(q);
   return ok(flightsims);
+}
+
+// Titled lists of entry names for the database pages.
+export type IndexItem = { id: number; name: string };
+export type IndexGroup = {
+  key: string;
+  title: string;
+  items: IndexItem[];
+  // Entry page of the grouping entry, if it has one
+  href?: string;
+};
+
+export async function getAirlineIndex() {
+  return await selectAirlineIndex();
+}
+
+// Countries by name, airlines without one last.
+export async function getAirlineIndexByCountry() {
+  const groups = new Map<string, IndexGroup>();
+  for (const { id, name, country } of await selectAirlineIndex()) {
+    const key = country ?? '';
+    let group = groups.get(key);
+    if (!group) {
+      group = {
+        key,
+        title: country ? getCountryName(country) : 'Unknown country',
+        items: [],
+      };
+      groups.set(key, group);
+    }
+    group.items.push({ id, name });
+  }
+  return [...groups.values()].sort(
+    (a, b) => Number(!a.key) - Number(!b.key) || a.title.localeCompare(b.title),
+  );
+}
+
+export async function getAddonIndex() {
+  return await selectAddonIndex();
+}
+
+// An addon is listed under each of its types, in ADDON_TYPES order.
+export async function getAddonIndexByType() {
+  const addons = await selectAddonIndex();
+  return ADDON_TYPES.map(({ value, label }) => ({
+    key: value,
+    title: label,
+    items: addons
+      .filter(({ types }) => (types as AddonType[]).includes(value))
+      .map(({ id, name }) => ({ id, name })),
+  })).filter((group) => group.items.length > 0);
+}
+
+// Rows arrive ordered by group, so groups keep the query order.
+const groupAddonRows = (rows: AddonIndexRow[], hrefBase?: string) => {
+  const groups = new Map<number, IndexGroup>();
+  // Airport links aren't unique, an addon may repeat within its group
+  const seen = new Set<string>();
+  for (const { groupId, groupName, id, name } of rows) {
+    let group = groups.get(groupId);
+    if (!group) {
+      group = {
+        key: String(groupId),
+        title: groupName,
+        items: [],
+        href: hrefBase && `${hrefBase}/${groupId}`,
+      };
+      groups.set(groupId, group);
+    }
+    if (id === null || name === null || seen.has(`${groupId}:${id}`)) continue;
+    seen.add(`${groupId}:${id}`);
+    group.items.push({ id, name });
+  }
+  return [...groups.values()];
+};
+
+export async function getAddonIndexByGroup() {
+  return groupAddonRows(await selectAddonIndexByGroup(), '/addon-group');
+}
+
+export async function getAddonIndexByFlightsim() {
+  return groupAddonRows(await selectAddonIndexByFlightsim());
+}
+
+export async function getAddonIndexByDeveloper() {
+  return groupAddonRows(await selectAddonIndexByDeveloper(), '/developer');
+}
+
+export async function getAddonIndexByAircraftType() {
+  return groupAddonRows(await selectAddonIndexByAircraftType());
+}
+
+export async function getAddonIndexByAirport() {
+  return groupAddonRows(await selectAddonIndexByAirport());
 }
