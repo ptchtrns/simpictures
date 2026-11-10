@@ -1,0 +1,80 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0f790521-3d1e-4943-9b24-b3652cc2a41c",
+  "prevIds": ["6538e12b-ac1d-4b03-af2d-bcb260e4ad38"],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "airline_type"],
+      "writes": ["s|enum|public.airline_type"],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "addon_compatibility"],
+      "writes": ["s|enum|public.addon_compatibility"],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "pictures", "accepted_at"],
+      "writes": [
+        "s|col|public.pictures.accepted_at",
+        "n|col|public.pictures.accepted_at",
+        "e|col|public.pictures.accepted_at"
+      ],
+      "reads": ["n|tbl|public.pictures", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pictures",
+        "name": "accepted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"airline_type\"]",
+      "set": {
+        "values": [
+          "scheduled",
+          "charter",
+          "cargo",
+          "regional",
+          "business",
+          "military",
+          "government",
+          "virtual",
+          "fictional",
+          "medical_rescue"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"addon_compatibility\"]",
+      "set": {
+        "values": [
+          "native",
+          "compatible",
+          "partial",
+          "needs_update",
+          "older_versions"
+        ]
+      }
+    }
+  ]
+}

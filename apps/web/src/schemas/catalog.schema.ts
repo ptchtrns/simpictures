@@ -18,8 +18,7 @@ export const AIRLINE_TYPES = [
   { value: 'business', label: 'Business aviation' },
   { value: 'military', label: 'Military' },
   { value: 'government', label: 'Government' },
-  { value: 'virtual', label: 'Virtual airline' },
-  { value: 'fictional', label: 'Fictional' },
+  { value: 'medical_rescue', label: 'Medical and rescue' },
 ] as const;
 
 // Mirrors the airline_relation_kind enum in the database. Successions point
@@ -338,6 +337,7 @@ export const ADDON_COMPATIBILITY = [
   { value: 'compatible', label: 'Compatible' },
   { value: 'partial', label: 'Partially compatible' },
   { value: 'needs_update', label: 'Needs update' },
+  { value: 'older_versions', label: 'Supported by older versions' },
 ] as const;
 
 // Mirrors the addon_developer_role enum in the database.

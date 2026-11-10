@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "92c5aee2-c235-4899-8387-85210f05863b",
+  "prevIds": ["0f790521-3d1e-4943-9b24-b3652cc2a41c"],
+  "footprints": [
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": ["enum", "public", "airline_type"],
+      "writes": [
+        "s|enum|public.airline_type",
+        "n|enum|public.airline_type",
+        "e|enum|public.airline_type",
+        "n|type|public.airline_type",
+        "s|colprop|public.airlines.type.type",
+        "s|colprop|public.airlines.type.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "n|col|public.airlines.type"
+      ],
+      "sqlHash": "38eff7d2fb02758d"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"airline_type\"]",
+      "set": {
+        "values": [
+          "scheduled",
+          "charter",
+          "cargo",
+          "regional",
+          "business",
+          "military",
+          "government",
+          "virtual",
+          "medical_rescue"
+        ]
+      }
+    }
+  ]
+}

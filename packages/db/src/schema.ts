@@ -192,6 +192,8 @@ export const addonCompatibilityEnum = pgEnum('addon_compatibility', [
   'partial',
   // Needs a free or paid upgrade
   'needs_update',
+  // Only older versions of the addon support this sim
+  'older_versions',
 ]);
 
 export const addonsFlightsimsRelations = pgTable.withRLS(
@@ -242,8 +244,8 @@ export const airlineTypeEnum = pgEnum('airline_type', [
   'business',
   'military',
   'government',
-  'virtual',
-  'fictional',
+  // Air ambulance, HEMS and search and rescue operators
+  'medical_rescue',
 ]);
 
 export const airlineNameKindEnum = pgEnum('airline_name_kind', [
@@ -1073,6 +1075,11 @@ export const pictures = pgTable.withRLS(
      * it priority over pictures submitted long before it.
      */
     queuedAt: timestamp('queued_at', { withTimezone: true, mode: 'string' }),
+    // When the final accept published the picture, feeds sort by it.
+    acceptedAt: timestamp('accepted_at', {
+      withTimezone: true,
+      mode: 'string',
+    }),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     userId: bigint('user_id', { mode: 'number' }).notNull(),
     aspectRatio: text('aspect_ratio'),

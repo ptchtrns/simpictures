@@ -2,27 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import acceptSubmission from '@/services/submissions/acceptSubmission.service';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import { acceptSchema } from '@/schemas/pictureScreener.schema';
+import {
+  screeningMetadataFields,
+  screeningMetadataSchema,
+} from '@/schemas/pictureScreener.schema';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserCanScreen } from '@/lib/utils/authPredicates';
-
-const allowedFields = [
-  'picture',
-  'aircraft',
-  'aircraftReg',
-  'airline',
-  'departure',
-  'arrival',
-  'flightNumber',
-  'callsign',
-  'blockTime',
-  'subcategory',
-  'locationAirport',
-  'customLocation',
-  'description',
-  'addons',
-  'screenerNotes',
-] as const;
 
 export async function POST(req: NextRequest) {
   try {
@@ -37,11 +22,11 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const validation = acceptSchema.safeParse(body);
+    const validation = screeningMetadataSchema.safeParse(body);
     if (!validation.success) {
       const { root, fieldErrors } = handleValidationError(
         validation.error,
-        allowedFields,
+        screeningMetadataFields,
       );
       return NextResponse.json(
         { message: root, fieldErrors } satisfies ApiResponse,
