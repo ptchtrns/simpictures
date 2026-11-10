@@ -56,9 +56,18 @@ export async function POST(req: NextRequest) {
           return NextResponse.json(
             {
               message:
-                'Only the author can request deleting an accepted picture.',
+                parsed.data.kind === 'rejection_appeal'
+                  ? 'Only the author can appeal a rejected picture.'
+                  : 'Only the author can request deleting an accepted picture.',
             } satisfies ApiResponse,
             { status: 403 },
+          );
+        case 'AlreadyAppealed':
+          return NextResponse.json(
+            {
+              message: 'This picture has already been appealed.',
+            } satisfies ApiResponse,
+            { status: 409 },
           );
         case 'AlreadyReported':
           return NextResponse.json(

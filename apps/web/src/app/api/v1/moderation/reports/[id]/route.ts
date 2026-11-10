@@ -56,6 +56,14 @@ export async function PATCH(
             } satisfies ApiResponse,
             { status: 409 },
           );
+        case 'AppealResolvedByAccepting':
+          return NextResponse.json(
+            {
+              message:
+                'An appeal is resolved by accepting the picture from its edit page.',
+            } satisfies ApiResponse,
+            { status: 409 },
+          );
         case 'DeletionFailed':
           return NextResponse.json(
             {

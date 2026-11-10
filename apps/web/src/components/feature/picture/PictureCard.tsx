@@ -21,6 +21,7 @@ import {
   faCircleQuestion,
   faFlag,
   faPenToSquare,
+  faScaleBalanced,
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 
@@ -34,6 +35,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuButtonOption,
+  DropdownMenuLinkOption,
 } from '@/components/common/Dropdown';
 
 import {
@@ -53,10 +55,12 @@ import Tooltip from '@/components/common/Tooltip';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import {
   sessionUserIsActive,
+  sessionUserIsAdmin,
   sessionUserIsStaff,
 } from '@/lib/utils/authPredicates';
 import { usePictureCache } from './usePictureCache';
 import BlockElement from '@/components/common/BlockElement';
+import { Button } from '@/components/common/Button';
 import { LabelDiv } from '@/components/common/Label';
 import { usePictureLikes } from './usePictureLikes';
 import PictureFullscreen from './PictureFullscreen';
@@ -116,13 +120,15 @@ const PictureCard = ({
   const [submitHighlightModal, setSubmitHighlightModal] =
     useState<boolean>(false);
 
-  const [reportMode, setReportMode] = useState<'report' | 'request' | null>(
-    null,
-  );
+  const [reportMode, setReportMode] = useState<
+    'report' | 'request' | 'appeal' | null
+  >(null);
   const isAuthor = user?.id === data.userId;
-  const canReport =
-    sessionUserIsActive(user) &&
-    (status === 'accepted' || status === 'queued' || status === 'rejected');
+  const isPastDraft =
+    status === 'accepted' || status === 'queued' || status === 'rejected';
+  const canReport = sessionUserIsActive(user) && isPastDraft;
+  // The author's way to change a rejected picture is the appeal
+  const canAppeal = canReport && isAuthor && status === 'rejected';
 
   useProcessingRefresh(status === 'processing', () =>
     pictureCache.refreshPicture(pictureKey(data)),
@@ -360,7 +366,21 @@ const PictureCard = ({
                           onClick={() => setScreenerInfoModal(true)}
                         />
                       )}
-                      {canReport && (
+                      {sessionUserIsAdmin(user) && isPastDraft && (
+                        <DropdownMenuLinkOption
+                          icon={faPen}
+                          text="Edit"
+                          href={`/moderation/picture/${data.id}`}
+                        />
+                      )}
+                      {canAppeal && (
+                        <DropdownMenuButtonOption
+                          icon={faScaleBalanced}
+                          text="Appeal the rejection"
+                          onClick={() => setReportMode('appeal')}
+                        />
+                      )}
+                      {canReport && !canAppeal && (
                         <DropdownMenuButtonOption
                           icon={faPenToSquare}
                           text="Request a change"
@@ -524,24 +544,21 @@ const PictureCard = ({
                       </ul>
                     </>
                   )}
-                  <p>
-                    You can appeal by sending an email to{' '}
-                    <Link
-                      href="mailto:appeal@simpictures.com"
-                      className="font-bold"
-                    >
-                      appeal@simpictures.com
-                    </Link>{' '}
-                    or by creating a ticket on our{' '}
-                    <Link
-                      href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL ?? ''}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-bold"
-                    >
-                      Discord server
-                    </Link>
-                  </p>
+                  {canAppeal && (
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mt-2">
+                      <p>
+                        If you think the rejection is wrong, you can appeal it
+                        once.
+                      </p>
+                      <Button
+                        icon={faScaleBalanced}
+                        text="Appeal the rejection"
+                        size="small"
+                        className="w-fit"
+                        onClick={() => setReportMode('appeal')}
+                      />
+                    </div>
+                  )}
                 </WarningBlock>
               ) : status === 'processing' ? (
                 <WarningBlock className="mt-2" variation="warning">

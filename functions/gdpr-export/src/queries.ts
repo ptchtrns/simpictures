@@ -315,6 +315,9 @@ const auditMetadataColumns = {
   blocklistTypes: false,
   // internal moderation flag, never surfaced to the author
   ignoreRejectReasons: false,
+  // internal moderation flag
+  forced: false,
+  revokedAcceptance: false,
   // public catalog entry the subject added
   catalogName: true,
   // the subject's own reports, mirroring the exported reports rows

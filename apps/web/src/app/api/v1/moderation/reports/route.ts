@@ -36,9 +36,19 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    const pictureParam = params.get('picture');
+    const pictureId = pictureParam ? Number(pictureParam) : undefined;
+    if (pictureId !== undefined && !Number.isSafeInteger(pictureId)) {
+      return NextResponse.json(
+        { message: 'Invalid picture' } satisfies ApiResponse,
+        { status: 400 },
+      );
+    }
+
     const [error, result] = await getReports({
       open: params.get('handled') !== 'true',
       kind: (kindParam as ReportKind | null) ?? undefined,
+      pictureId,
       cursor,
     });
 

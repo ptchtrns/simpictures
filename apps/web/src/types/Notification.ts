@@ -11,7 +11,8 @@ export type NotificationCodename =
   | 'picture_like_15'
   | 'comment_like'
   | 'reply'
-  | 'report_resolved';
+  | 'report_resolved'
+  | 'appeal_denied';
 
 // Notification settings
 
@@ -102,7 +103,7 @@ export type NotificationPayload =
   | MakeParams<'comment', CommentEmailPayload>
   | MakeParams<'comment_like', CommentEmailPayload>
   | MakeParams<'reply', ReplyEmailPayload>
-  | MakeParams<'report_resolved', ReportResolvedEmailPayload>;
+  | MakeParams<'report_resolved' | 'appeal_denied', ReportResolvedEmailPayload>;
 
 // Full template data for a notification email, the shared fields are added by sendNotification
 export type NotificationEmailPayload<TCodename extends NotificationCodename> =

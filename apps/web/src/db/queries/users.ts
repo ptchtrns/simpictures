@@ -321,6 +321,30 @@ export async function incrementUserAcceptedPhotosCount(
     .where(eq(users.id, id));
 }
 
+// An overturned rejection, the accept that follows counts the picture again
+export async function decrementUserRejectedPhotosCount(
+  id: number,
+): Promise<void> {
+  await db
+    .update(users)
+    .set({
+      rejectedPhotosCount: sql`greatest(${users.rejectedPhotosCount} - 1, 0)`,
+    })
+    .where(eq(users.id, id));
+}
+
+// A revoked acceptance, the reject that follows counts the picture again
+export async function decrementUserAcceptedPhotosCount(
+  id: number,
+): Promise<void> {
+  await db
+    .update(users)
+    .set({
+      acceptedPhotosCount: sql`greatest(${users.acceptedPhotosCount} - 1, 0)`,
+    })
+    .where(eq(users.id, id));
+}
+
 export async function incrementUserRejectedPhotosCount(
   id: number,
 ): Promise<void> {

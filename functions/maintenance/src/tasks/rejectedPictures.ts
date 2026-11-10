@@ -1,6 +1,11 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { DeleteObjectsCommand } from '@aws-sdk/client-s3';
-import { auditLog, pictureScreenings, pictures } from '@simpictures/db';
+import {
+  auditLog,
+  pictureScreenings,
+  pictures,
+  reports,
+} from '@simpictures/db';
 import type { AuditAction, AuditMetadata } from '@simpictures/shared';
 import { s3 } from '../s3';
 import type { Task } from '../types';
@@ -32,7 +37,8 @@ async function deleteObjects(bucket: string, keys: string[]): Promise<void> {
  * Deletes pictures whose final rejection is older than 30 days, the window
  * the author has to read the reasons. `pictures` has no rejection timestamp,
  * so it comes from the latest final reject screening. Rejected pictures with
- * no such screening are left alone.
+ * no such screening are left alone, and so are those with an open appeal
+ * until an admin has decided on it.
  *
  * Files go first: if the run dies after that, the row is still there and the
  * next run retries (deleting a missing key is not an error). The row delete
@@ -48,6 +54,13 @@ export const purgeRejectedPictures: Task = async ({ db }) => {
       AND ${pictureScreenings.final}
   )`;
 
+  const hasOpenAppeal = sql`EXISTS (
+    SELECT 1 FROM ${reports}
+    WHERE ${reports.pictureId} = ${pictures.id}
+      AND ${reports.kind} = 'rejection_appeal'
+      AND ${reports.status} = 'open'
+  )`;
+
   const rows = await db
     .select({
       id: pictures.id,
@@ -61,6 +74,7 @@ export const purgeRejectedPictures: Task = async ({ db }) => {
       and(
         eq(pictures.status, 'rejected'),
         sql`${rejectedAt} < now() - interval '30 days'`,
+        sql`NOT ${hasOpenAppeal}`,
       ),
     )
     .orderBy(asc(pictures.id))

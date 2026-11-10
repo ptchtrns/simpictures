@@ -90,6 +90,10 @@ export type AuditMetadata = {
   rejectionReasons?: string[];
   /** Whether the escalation override on rejection reasons was set or lifted. */
   ignoreRejectReasons?: boolean;
+  /** An admin decided without waiting for the other screeners' votes. */
+  forced?: boolean;
+  /** An admin rejected a picture that had already been accepted. */
+  revokedAcceptance?: boolean;
   /** Why a lambda-side image job failed. */
   failureReason?: string;
   /** 'avatar' | 'banner' for profile image actions. */

@@ -27,6 +27,7 @@ const codenameToOption: Record<
   comment_like: 'comment_likes',
   reply: 'replies',
   report_resolved: 'reports',
+  appeal_denied: 'reports',
 };
 
 const sendNotification = async (payload: NotificationPayload) => {

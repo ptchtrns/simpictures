@@ -9,6 +9,7 @@ import {
   faBan,
   faCheck,
   faNoteSticky,
+  faPen,
   faTrashCan,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
@@ -31,21 +32,25 @@ import {
 } from '@/schemas/report.schema';
 import type { ReportRow } from '@/db/queries/reports';
 
-const QUERY_KEY = 'moderation-reports';
+// Also refreshed by the admin edit form, whose accept resolves appeals
+export const REPORTS_QUERY_KEY = 'moderation-reports';
 
 const fetchReports = async ({
   pageParam,
   handled,
   kind,
+  pictureId,
 }: {
   pageParam?: number;
   handled: boolean;
   kind: string;
+  pictureId?: number;
 }) => {
   const params = new URLSearchParams();
   if (pageParam !== undefined) params.set('cursor', String(pageParam));
   if (handled) params.set('handled', 'true');
   if (kind) params.set('kind', kind);
+  if (pictureId !== undefined) params.set('picture', String(pictureId));
   return fetch(`/api/v1/moderation/reports?${params}`).then((r) => r.json());
 };
 
@@ -149,10 +154,12 @@ const ResolveModal = ({
   report,
   action,
   onClose,
+  onPicturePage,
 }: {
   report: ReportRow;
   action: Action;
   onClose: () => void;
+  onPicturePage: boolean;
 }) => {
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -164,18 +171,24 @@ const ResolveModal = ({
     action === 'resolve' &&
     report.kind === 'deletion_request' &&
     report.pictureId !== null;
+  // Appeals are only dismissed here, accepting the picture resolves them
+  const deniesAppeal = report.kind === 'rejection_appeal';
 
   const title = deletesPicture
     ? 'Delete picture and resolve'
-    : action === 'resolve'
-      ? 'Resolve'
-      : 'Dismiss';
+    : deniesAppeal
+      ? 'Deny appeal'
+      : action === 'resolve'
+        ? 'Resolve'
+        : 'Dismiss';
 
   const description = deletesPicture
     ? 'The picture is deleted with all its data, and the author is notified. This cannot be undone.'
-    : action === 'resolve'
-      ? 'Mark this as handled. The reporter is notified, together with your note if you write one.'
-      : 'Close this without action. The reporter is not notified, and the note is only visible to admins.';
+    : deniesAppeal
+      ? 'The rejection stands. The author is notified, together with your note if you write one.'
+      : action === 'resolve'
+        ? 'Mark this as handled. The reporter is notified, together with your note if you write one.'
+        : 'Close this without action. The reporter is not notified, and the note is only visible to admins.';
 
   const handleConfirm = async () => {
     setInProgress(true);
@@ -196,7 +209,12 @@ const ResolveModal = ({
       return;
     }
 
-    await queryClient.invalidateQueries({ queryKey: [QUERY_KEY] });
+    await queryClient.invalidateQueries({ queryKey: [REPORTS_QUERY_KEY] });
+    // The edit page of a deleted picture is gone
+    if (deletesPicture && onPicturePage) {
+      router.push('/moderation/reports');
+      return;
+    }
     // Re-renders the moderation layout, whose open reports dot may clear
     router.refresh();
     onClose();
@@ -226,7 +244,11 @@ const ResolveModal = ({
         rows={3}
         maxLength={REPORT_MESSAGE_MAX}
         placeholder={
-          action === 'resolve' ? 'Note to the reporter' : 'Note for admins'
+          deniesAppeal
+            ? 'Note to the author'
+            : action === 'resolve'
+              ? 'Note to the reporter'
+              : 'Note for admins'
         }
         label="Note"
         onChange={(e) => setNote(e.target.value)}
@@ -254,8 +276,22 @@ const ResolveModal = ({
   );
 };
 
-const ReportItem = ({ report }: { report: ReportRow }) => {
+const ReportItem = ({
+  report,
+  onPicturePage = false,
+}: {
+  report: ReportRow;
+  onPicturePage?: boolean;
+}) => {
   const [action, setAction] = useState<Action | null>(null);
+  const isAppeal = report.kind === 'rejection_appeal';
+  // Drafts are not edited, and a deleted picture has nothing to edit
+  const canEditPicture =
+    !onPicturePage &&
+    report.pictureId !== null &&
+    (report.pictureStatus === 'queued' ||
+      report.pictureStatus === 'accepted' ||
+      report.pictureStatus === 'rejected');
 
   return (
     <li className="list-none border-b border-sp-gray-200 dark:border-sp-gray-600 last:border-b-0 py-3 px-4 flex flex-col gap-2">
@@ -264,6 +300,7 @@ const ReportItem = ({ report }: { report: ReportRow }) => {
           report={report}
           action={action}
           onClose={() => setAction(null)}
+          onPicturePage={onPicturePage}
         />
       )}
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -295,32 +332,43 @@ const ReportItem = ({ report }: { report: ReportRow }) => {
       <p className="whitespace-pre-wrap break-words">{report.message}</p>
       {report.status === 'open' ? (
         <div className="flex flex-wrap justify-end gap-4">
+          {canEditPicture && (
+            <Button
+              text="Edit picture"
+              icon={faPen}
+              variant="blue"
+              size="small"
+              href={`/moderation/picture/${report.pictureId}`}
+            />
+          )}
           <Button
-            text="Dismiss"
+            text={isAppeal ? 'Deny appeal' : 'Dismiss'}
             icon={faBan}
-            variant="neutral"
+            variant={isAppeal ? 'red' : 'neutral'}
             size="small"
             onClick={() => setAction('dismiss')}
           />
-          <Button
-            text={
-              report.kind === 'deletion_request' && report.pictureId
-                ? 'Delete picture and resolve'
-                : 'Resolve'
-            }
-            icon={
-              report.kind === 'deletion_request' && report.pictureId
-                ? faTrashCan
-                : faCheck
-            }
-            variant={
-              report.kind === 'deletion_request' && report.pictureId
-                ? 'red'
-                : 'green'
-            }
-            size="small"
-            onClick={() => setAction('resolve')}
-          />
+          {!isAppeal && (
+            <Button
+              text={
+                report.kind === 'deletion_request' && report.pictureId
+                  ? 'Delete picture and resolve'
+                  : 'Resolve'
+              }
+              icon={
+                report.kind === 'deletion_request' && report.pictureId
+                  ? faTrashCan
+                  : faCheck
+              }
+              variant={
+                report.kind === 'deletion_request' && report.pictureId
+                  ? 'red'
+                  : 'green'
+              }
+              size="small"
+              onClick={() => setAction('resolve')}
+            />
+          )}
         </div>
       ) : (
         <div className="flex flex-col gap-1 text-sp-gray-500 dark:text-sp-gray-300">
@@ -348,7 +396,7 @@ const Reports = () => {
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useInfiniteQuery({
-      queryKey: [QUERY_KEY, handled, kind],
+      queryKey: [REPORTS_QUERY_KEY, handled, kind],
       queryFn: ({ pageParam }) => fetchReports({ pageParam, handled, kind }),
       getNextPageParam: (lastPage) =>
         lastPage.more ? lastPage.cursor : undefined,
@@ -363,8 +411,10 @@ const Reports = () => {
       <BlockElement className="flex flex-col gap-4 p-4">
         <h1 className="text-xl font-bold">Reports & requests</h1>
         <p>
-          Guidelines violations, edit requests and deletion requests sent by
-          members. Resolving notifies the reporter, dismissing does not.
+          Guidelines violations, edit requests, deletion requests and rejection
+          appeals sent by members. Resolving notifies the reporter, dismissing
+          does not. An appeal is resolved by accepting its picture from the edit
+          page, and denying it notifies the author.
         </p>
         <div className="flex flex-col sm:flex-row sm:items-end gap-4">
           <Tabs className="sm:w-auto" gap={6}>
@@ -426,6 +476,45 @@ const Reports = () => {
         />
       )}
     </div>
+  );
+};
+
+/* The open reports on one picture, for its admin edit page */
+export const PictureReports = ({ pictureId }: { pictureId: number }) => {
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteQuery({
+      queryKey: [REPORTS_QUERY_KEY, 'picture', pictureId],
+      queryFn: ({ pageParam }) =>
+        fetchReports({ pageParam, handled: false, kind: '', pictureId }),
+      getNextPageParam: (lastPage) =>
+        lastPage.more ? lastPage.cursor : undefined,
+      initialPageParam: undefined as number | undefined,
+    });
+
+  const reports: ReportRow[] =
+    data?.pages.flatMap((page) => page.data ?? []) ?? [];
+  if (reports.length === 0) return null;
+
+  return (
+    <BlockElement className="flex flex-col">
+      <h2 className="text-lg font-bold px-4 pt-4">Open reports & requests</h2>
+      <ul className="flex flex-col">
+        {reports.map((report) => (
+          <ReportItem key={report.id} report={report} onPicturePage />
+        ))}
+      </ul>
+      {hasNextPage && (
+        <Button
+          icon={faAngleDown}
+          text={isFetchingNextPage ? 'Loading...' : 'More'}
+          variant="blue"
+          size="small"
+          className="w-fit m-4"
+          onClick={() => fetchNextPage()}
+          disabled={isFetchingNextPage}
+        />
+      )}
+    </BlockElement>
   );
 };
 

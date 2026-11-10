@@ -87,12 +87,14 @@ const PictureList = ({
   }
 
   if (listStyle === 'row') {
-    // The sentinel sits at the row's end, so scrolling sideways fetches more
+    // The sentinel sits at the row's end, so scrolling sideways fetches more.
+    // Inline-size containment keeps the loaded pictures from widening the
+    // row's ancestors, the row scrolls within the width it is given.
     return (
       <ModalListContext value={modalList}>
         <ul
           ref={listRef}
-          className="flex gap-1.5 overflow-x-auto pb-2 list-none"
+          className="flex gap-1.5 overflow-x-auto pb-2 list-none [contain:inline-size]"
         >
           {pictures.map((picture) => (
             <li

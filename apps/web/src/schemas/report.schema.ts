@@ -14,6 +14,7 @@ export const REPORT_KINDS = [
   { value: 'guidelines_violation', label: 'Guidelines violation' },
   { value: 'edit_request', label: 'Edit request' },
   { value: 'deletion_request', label: 'Deletion request' },
+  { value: 'rejection_appeal', label: 'Rejection appeal' },
 ] as const;
 
 export type ReportKind = (typeof REPORT_KINDS)[number]['value'];
@@ -31,7 +32,12 @@ export const REPORT_KINDS_BY_TARGET: Record<
   ReportTargetType,
   readonly ReportKind[]
 > = {
-  picture: ['guidelines_violation', 'edit_request', 'deletion_request'],
+  picture: [
+    'guidelines_violation',
+    'edit_request',
+    'deletion_request',
+    'rejection_appeal',
+  ],
   comment: ['guidelines_violation'],
   user: ['guidelines_violation'],
   addon: ['guidelines_violation', 'edit_request'],
