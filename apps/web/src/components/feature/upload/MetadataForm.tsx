@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, useEffect, useRef, useState } from 'react';
+import { Activity, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import Markdown from 'react-markdown';
@@ -178,12 +178,16 @@ function buildMetadataPayload(values: MetadataFormInputs) {
   };
 }
 
+// Drafts save themselves this long after the last change.
+const AUTOSAVE_DELAY_MS = 1500;
+
 const MetadataForm = ({ data }: { data: PictureRow }) => {
   const {
     control,
     register,
     setValue,
     getValues,
+    watch,
     trigger,
     setError,
     clearErrors,
@@ -218,11 +222,56 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
       }
       return body;
     },
-    onSuccess: () => {
-      router.refresh();
-      invalidatePictures();
-    },
+    onSuccess: () => invalidatePictures(),
   });
+
+  /*
+   * Saves run one after another and read the values when they start, so an
+   * older save never lands last. The server refuses saves while the picture
+   * is processing, so changes made then wait until it is a draft again.
+   */
+  const canAutosave = data.status === 'draft';
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const unsavedChanges = useRef(false);
+
+  const autosave = useCallback(() => {
+    if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
+    autosaveTimer.current = null;
+    unsavedChanges.current = false;
+    saveQueue.current = saveQueue.current.then(() =>
+      saveMutation.mutateAsync(getValues()).catch(() => undefined),
+    );
+  }, [saveMutation.mutateAsync, getValues]);
+
+  useEffect(() => {
+    const { unsubscribe } = watch(() => {
+      unsavedChanges.current = true;
+      if (!canAutosave) return;
+      if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
+      autosaveTimer.current = setTimeout(autosave, AUTOSAVE_DELAY_MS);
+    });
+    if (canAutosave && unsavedChanges.current) autosave();
+    return unsubscribe;
+  }, [watch, canAutosave, autosave]);
+
+  // Leaving the page before the delay is up still saves
+  const autosaveRef = useRef(autosave);
+  useEffect(() => {
+    autosaveRef.current = autosave;
+  }, [autosave]);
+  useEffect(
+    () => () => {
+      if (autosaveTimer.current) autosaveRef.current();
+    },
+    [],
+  );
+
+  const cancelAutosave = () => {
+    if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
+    autosaveTimer.current = null;
+    unsavedChanges.current = false;
+  };
 
   const submitMutation = useMutation({
     mutationFn: async (values: MetadataFormInputs) => {
@@ -268,20 +317,24 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
   });
 
   const handleRemove = () => {
+    cancelAutosave();
     removeMutation.reset();
     removeMutation.mutate();
   };
 
   const handleSave = () => {
-    saveMutation.reset();
     clearErrors('root');
-    saveMutation.mutate(getValues());
+    autosave();
+    saveQueue.current.then(() => router.refresh());
   };
 
   const handleSubmitToQueue = async () => {
     submitMutation.reset();
     const valid = await trigger();
     if (!valid) return;
+    // Submitting sends the values itself, a save landing after it would fail
+    cancelAutosave();
+    await saveQueue.current;
     submitMutation.mutate(getValues());
   };
 
@@ -1039,8 +1092,15 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                 processing is done.
               </p>
             )}
-            {saveMutation.isSuccess && (
-              <FormMessage type="success">Draft saved.</FormMessage>
+            {data.status === 'draft' && (
+              <p
+                aria-live="polite"
+                className="text-sp-gray-500 dark:text-sp-gray-400"
+              >
+                {saveMutation.isPending
+                  ? 'Saving changes...'
+                  : 'Changes are saved automatically.'}
+              </p>
             )}
             {saveMutation.isError && (
               <FormMessage type="error">

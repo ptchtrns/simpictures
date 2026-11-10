@@ -18,6 +18,7 @@ import {
   updatePictureSkipped,
   insertPictureScreening,
   selectPriorAcceptRejectScreenings,
+  updateRejectScreeningsIgnored,
 } from '@/db/queries/pictures';
 import {
   selectMember,
@@ -48,6 +49,12 @@ export default async function rejectSubmission(
   const [accessError, queue] = await checkQueueAccess(picture, user);
   if (accessError) return err(accessError);
   const { isEscalated } = queue;
+  // checkQueueAccess already limits escalated pictures to senior screeners.
+  // Outside an escalation both rejections stand on their own, and neither
+  // screener may overrule the other's reasoning.
+  const ignoreOtherReasons = !!payload.ignoreOtherReasons;
+  if (ignoreOtherReasons && !isEscalated)
+    return err({ reason: 'NotEscalated' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 
@@ -115,6 +122,9 @@ export default async function rejectSubmission(
     }
   }
 
+  // Flags only the earlier rows, the final one is inserted after.
+  if (ignoreOtherReasons) await updateRejectScreeningsIgnored(picture);
+
   await insertPictureScreening(
     picture,
     user.id,
@@ -129,12 +139,16 @@ export default async function rejectSubmission(
    * Both screeners rejected, so both sets of grounds hold — the author is
    * shown the union of them, with no hint of who wrote what.
    *
-   * Except reject screenings a senior screener resolving the escalation
-   * flagged as `reasons_ignored`, whose grounds are left out so only the
-   * reasons given here reach the author.
+   * Except when the senior screener resolving the escalation chose to ignore
+   * the earlier grounds, so only the reasons given here reach the author.
+   * Rows flagged `reasons_ignored` before that choice moved to the reject
+   * form are still honoured.
    */
   const priorRejects = priorDecisions.filter(
-    (decision) => decision.action === 'reject' && !decision.reasonsIgnored,
+    (decision) =>
+      decision.action === 'reject' &&
+      !ignoreOtherReasons &&
+      !decision.reasonsIgnored,
   );
   const allReasonIds = Array.from(
     new Set([
@@ -162,6 +176,7 @@ export default async function rejectSubmission(
       authorUsername: authorObject?.username,
       previewUuid: pictureObject.previewUuid,
       rejectionReasons: reasonLabels,
+      ...(ignoreOtherReasons && { ignoreRejectReasons: true }),
     },
   });
 

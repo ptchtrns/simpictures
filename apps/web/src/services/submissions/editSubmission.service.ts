@@ -5,42 +5,24 @@ import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import { checkQueueAccess } from '@/services/submissions/screeningAccess';
-import type { EditSubmissionPayload } from '@/schemas/pictureScreener.schema';
+import { saveScreeningMetadata } from '@/services/submissions/saveScreeningMetadata';
+import type { ScreeningMetadataPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,
-  updatePictureEditSubmission,
-  deleteAddonPictureRelations,
-  insertAddonPictureId,
+  updatePictureSkipped,
   insertPictureScreening,
 } from '@/db/queries/pictures';
 import { selectMember } from '@/db/queries/users';
 
 export default async function editSubmission(
-  payload: EditSubmissionPayload,
+  payload: ScreeningMetadataPayload,
   user: SessionUserRow,
 ) {
   const [configError] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
-  const {
-    picture,
-    aircraft,
-    aircraftReg,
-    airline,
-    departure,
-    arrival,
-    flightNumber,
-    callsign,
-    blockTime,
-    category,
-    subcategory,
-    locationAirport,
-    customLocation,
-    addons,
-    description,
-    screenerNotes,
-  } = payload;
+  const { picture, screenerNotes } = payload;
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
@@ -53,6 +35,8 @@ export default async function editSubmission(
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 
+  await saveScreeningMetadata(payload);
+
   await insertPictureScreening(
     picture,
     user.id,
@@ -62,29 +46,7 @@ export default async function editSubmission(
     false,
   );
 
-  await updatePictureEditSubmission(picture, {
-    screeningResponsible: null,
-    description: description ?? '',
-    callsign: callsign ?? null,
-    flightNumber: flightNumber ?? null,
-    category: category,
-    subcategory: subcategory,
-    locationString: customLocation ?? null,
-    locationAirportId: locationAirport ?? null,
-    flightTime: blockTime ? parseInt(blockTime as string, 10) : null,
-    airlineId: airline ?? null,
-    airlineString: null,
-    departureAirportId: departure ?? null,
-    arrivalAirportId: arrival ?? null,
-    aircraftAddonId: aircraft ?? null,
-    aircraftString: null,
-    aircraftRegistration: aircraftReg ?? null,
-  });
-
-  await deleteAddonPictureRelations(picture);
-  for (const addon of addons) {
-    await insertAddonPictureId(picture, addon);
-  }
+  await updatePictureSkipped(picture);
 
   // Resolving the custom fields moves the picture out of the custom-field
   // queue, so the queue embed needs to catch up.

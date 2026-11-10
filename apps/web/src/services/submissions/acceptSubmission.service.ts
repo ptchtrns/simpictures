@@ -1,13 +1,13 @@
 import 'server-only';
 
-import getDistanceBetweenAirports from '@/lib/utils/distance';
 import sendNotification from '@/services/notification.service';
 import auditLogger from '@/services/auditLogger.service';
 import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { ok, err } from '@/lib/utils/result';
 import { checkQueueAccess } from '@/services/submissions/screeningAccess';
+import { saveScreeningMetadata } from '@/services/submissions/saveScreeningMetadata';
 import { getConfig } from '@/lib/config';
-import type { AcceptSubmissionPayload } from '@/schemas/pictureScreener.schema';
+import type { ScreeningMetadataPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,
@@ -15,8 +15,6 @@ import {
   updatePictureSkipped,
   insertPictureScreening,
   selectPriorAcceptRejectScreenings,
-  deleteAddonPictureRelations,
-  insertAddonPictureId,
 } from '@/db/queries/pictures';
 import {
   selectMember,
@@ -24,30 +22,13 @@ import {
 } from '@/db/queries/users';
 
 export default async function acceptSubmission(
-  payload: AcceptSubmissionPayload,
+  payload: ScreeningMetadataPayload,
   user: SessionUserRow,
 ) {
   const [configError, config] = getConfig();
   if (configError) return err({ reason: 'Config' as const });
 
-  const {
-    picture,
-    aircraft,
-    aircraftReg,
-    airline,
-    departure,
-    arrival,
-    flightNumber,
-    callsign,
-    blockTime,
-    subcategory,
-    category,
-    locationAirport,
-    customLocation,
-    description,
-    addons,
-    screenerNotes,
-  } = payload;
+  const { picture, screenerNotes } = payload;
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
@@ -65,6 +46,8 @@ export default async function acceptSubmission(
     return err({ reason: 'CustomFieldsUnresolved' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
+
+  await saveScreeningMetadata(payload);
 
   // Escalated pictures already went through a disagreement — a single
   // decision on them is final, no second opinion required.
@@ -123,11 +106,6 @@ export default async function acceptSubmission(
     }
   }
 
-  const distance: number =
-    departure && arrival
-      ? await getDistanceBetweenAirports(departure, arrival)
-      : 0;
-
   await insertPictureScreening(
     picture,
     user.id,
@@ -137,35 +115,11 @@ export default async function acceptSubmission(
     true,
   );
 
-  await updatePictureAccepted(picture, {
-    // Who decided, not who holds the claim — the queue only ever looks at
-    // this column on 'queued' rows, and the Discord embed credits it.
-    screeningResponsible: user.id,
-    description: description ?? '',
-    callsign: callsign ?? null,
-    flightNumber: flightNumber ?? null,
-    category: category,
-    subcategory: subcategory,
-    locationString: customLocation ?? null,
-    locationAirportId: locationAirport ?? null,
-    flightTime: blockTime ? parseInt(blockTime as string, 10) : null,
-    airlineId: airline ?? null,
-    airlineString: null,
-    departureAirportId: departure ?? null,
-    arrivalAirportId: arrival ?? null,
-    aircraftAddonId: aircraft ?? null,
-    aircraftString: null,
-    aircraftRegistration: aircraftReg ?? null,
-    flightDistance: distance,
-  });
+  // Who decided, not who holds the claim — the queue only ever looks at
+  // this column on 'queued' rows, and the Discord embed credits it.
+  await updatePictureAccepted(picture, user.id);
 
   await incrementUserAcceptedPhotosCount(pictureObject.userId);
-
-  // Addons are a separate relation, so the update above does not cover them.
-  await deleteAddonPictureRelations(picture);
-  for (const addon of addons) {
-    await insertAddonPictureId(picture, addon);
-  }
 
   await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
   await sendDiscordMessage({ type: 'feed', pictureId: picture });

@@ -13,6 +13,7 @@ import {
   selectAwaitingSecondOpinionCount,
   selectAvailableForScreenerCount,
   selectCustomFieldQueueCount,
+  selectScreenerVotes,
 } from '@/db/queries/pictures';
 
 export async function pullSubmission(user: SessionUserRow) {
@@ -79,4 +80,10 @@ export async function getSubmissionQueueCounts(user: SessionUserRow) {
     availableForScreener,
     customFields,
   });
+}
+
+const SCREENER_VOTES_LIMIT = 10;
+
+export async function getScreenerVotes(user: SessionUserRow) {
+  return ok(await selectScreenerVotes(user.id, SCREENER_VOTES_LIMIT));
 }
