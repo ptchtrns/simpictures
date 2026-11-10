@@ -54,6 +54,9 @@ export const AUDIT_ACTIONS = [
   'aircraft.create',
   'addon_group.create',
   'addon_group.update',
+  'report.create',
+  'report.resolve',
+  'report.dismiss',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -67,7 +70,8 @@ export type AuditTargetType =
   | 'addon'
   | 'addon_group'
   // Retired aircraft table ID, resolved through addons.legacy_aircraft_id
-  | 'aircraft';
+  | 'aircraft'
+  | 'report';
 
 /*
  * Deliberately narrow: no free-form staff commentary (screener notes,
@@ -115,6 +119,10 @@ export type AuditMetadata = {
   blocklistTypes?: string[];
   /** Name of the airline, developer, addon, group or aircraft a catalog action is about. */
   catalogName?: string;
+  /** Kind of a report or request, e.g. 'edit_request'. */
+  reportKind?: string;
+  /** Type of the entry a report or request is about, e.g. 'picture'. */
+  reportTargetType?: string;
 };
 
 export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
@@ -166,4 +174,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   'aircraft.create': 'Aircraft added',
   'addon_group.create': 'Addon group added',
   'addon_group.update': 'Addon group edited',
+  'report.create': 'Report or request filed',
+  'report.resolve': 'Report or request resolved',
+  'report.dismiss': 'Report or request dismissed',
 };

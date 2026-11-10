@@ -1018,6 +1018,7 @@ export const users = pgTable.withRLS(
         picture_highlighted: 'all',
         submission_accepted: 'all',
         submission_rejected: 'all',
+        reports: 'all',
       })
       .notNull(),
     rekognitionIgnore: boolean('rekognition_ignore').default(false).notNull(),
@@ -1988,5 +1989,159 @@ export const userConnections = pgTable.withRLS(
     unique('uq_user_provider').on(table.userId, table.provider),
     unique('uq_provider_user').on(table.providerUserId, table.provider),
     unique('uq_provider_member').on(table.providerMemberId, table.provider),
+  ],
+);
+
+/*
+ * Reports cover guidelines violations, edit requests and deletion requests.
+ * The UI splits them into "Report" and "Request a change", the table does not.
+ */
+export const reportKindEnum = pgEnum('report_kind', [
+  'guidelines_violation',
+  'edit_request',
+  'deletion_request',
+]);
+
+export const reportTargetTypeEnum = pgEnum('report_target_type', [
+  'picture',
+  'comment',
+  'user',
+  'addon',
+  'airline',
+]);
+
+export const reportStatusEnum = pgEnum('report_status', [
+  'open',
+  'resolved',
+  'dismissed',
+]);
+
+/*
+ * One nullable column per target type keeps the foreign keys real. A deleted
+ * target nulls its column instead of removing the report, so handled reports
+ * outlive what they were about (approved deletion requests delete theirs).
+ */
+export const reports = pgTable.withRLS(
+  'reports',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'reports_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    reporterId: bigint('reporter_id', { mode: 'number' }).notNull(),
+    kind: reportKindEnum().notNull(),
+    targetType: reportTargetTypeEnum('target_type').notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    pictureId: bigint('picture_id', { mode: 'number' }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    commentId: bigint('comment_id', { mode: 'number' }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    addonId: bigint('addon_id', { mode: 'number' }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    airlineId: bigint('airline_id', { mode: 'number' }),
+    message: text().notNull(),
+    status: reportStatusEnum().default('open').notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    resolvedBy: bigint('resolved_by', { mode: 'number' }),
+    resolvedAt: timestamp('resolved_at', {
+      withTimezone: true,
+      mode: 'string',
+    }),
+    // Sent to the reporter with the resolution notification
+    resolutionNote: text('resolution_note'),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.reporterId],
+      foreignColumns: [users.id],
+      name: 'reports_reporter_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    foreignKey({
+      columns: [table.pictureId],
+      foreignColumns: [pictures.id],
+      name: 'reports_picture_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.commentId],
+      foreignColumns: [comments.id],
+      name: 'reports_comment_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'reports_user_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.addonId],
+      foreignColumns: [addons.id],
+      name: 'reports_addon_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.airlineId],
+      foreignColumns: [airlines.id],
+      name: 'reports_airline_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    foreignKey({
+      columns: [table.resolvedBy],
+      foreignColumns: [users.id],
+      name: 'reports_resolved_by_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('set null'),
+    // Only the column of target_type may hold a value, and it may be null
+    // once the target is deleted
+    check(
+      'reports_target_matches_type',
+      sql`(${table.pictureId} IS NULL OR ${table.targetType} = 'picture')
+        AND (${table.commentId} IS NULL OR ${table.targetType} = 'comment')
+        AND (${table.userId} IS NULL OR ${table.targetType} = 'user')
+        AND (${table.addonId} IS NULL OR ${table.targetType} = 'addon')
+        AND (${table.airlineId} IS NULL OR ${table.targetType} = 'airline')`,
+    ),
+    check(
+      'reports_kind_allowed_for_target',
+      sql`(${table.kind} <> 'edit_request' OR ${table.targetType} IN ('picture', 'addon', 'airline'))
+        AND (${table.kind} <> 'deletion_request' OR ${table.targetType} = 'picture')`,
+    ),
+    check(
+      'reports_resolved_at_matches_status',
+      sql`(${table.status} = 'open') = (${table.resolvedAt} IS NULL)`,
+    ),
+    // One open report per reporter, kind and target
+    uniqueIndex('uq_reports_open_per_target')
+      .on(
+        table.reporterId,
+        table.kind,
+        table.targetType,
+        sql`coalesce(${table.pictureId}, ${table.commentId}, ${table.userId}, ${table.addonId}, ${table.airlineId})`,
+      )
+      .where(sql`${table.status} = 'open'`),
+    index('reports_status_created_at_idx').on(
+      table.status,
+      table.createdAt.desc(),
+    ),
+    index('reports_reporter_id_idx').on(table.reporterId),
   ],
 );

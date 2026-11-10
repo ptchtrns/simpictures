@@ -7,6 +7,7 @@ import {
   faPen,
   faTrashCan,
   faCopy,
+  faFlag,
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 import Image from 'next/image';
@@ -33,11 +34,18 @@ import { useCommentCache } from './useCommentCache';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import CommentLikesModal from './CommentLikesModal';
 import UserBadges from '@/components/feature/badges/UserBadges';
+import ReportModal from '@/components/feature/report/ReportModal';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
 
 const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
   const { user } = useContext(AuthContext);
 
   const [likesModal, setLikesModal] = useState<boolean>(false);
+  const [reportModal, setReportModal] = useState<boolean>(false);
+  const canReport =
+    sessionUserIsActive(user) &&
+    !comment.isDeleted &&
+    user.id !== comment.userId;
 
   const commentFormContext = useContext(CommentContext);
 
@@ -174,6 +182,13 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
                         navigator.clipboard.writeText(comment.id.toString());
                       }}
                     />
+                    {canReport && (
+                      <DropdownMenuButtonOption
+                        icon={faFlag}
+                        text="Report"
+                        onClick={() => setReportModal(true)}
+                      />
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -199,6 +214,15 @@ const CommentDisplay = ({ comment }: { comment: CommentRow }) => {
         error={error as Error | null}
         likedUsers={likedUsers}
       />
+      {canReport && (
+        <ReportModal
+          isOpen={reportModal}
+          onClose={() => setReportModal(false)}
+          mode="report"
+          targetType="comment"
+          targetId={comment.id}
+        />
+      )}
     </article>
   );
 };

@@ -21,6 +21,7 @@ import {
   notifications,
   pictureLikes,
   pictures,
+  reports,
   securityEvents,
   sessions,
   userConnections,
@@ -241,6 +242,28 @@ const highlightVoteColumns = {
 } satisfies ColumnPlan<typeof highlightVotes>;
 
 /*
+ * Reports the subject filed. resolved_by names the admin who handled it,
+ * Art. 15(4). The resolution note is kept, it was sent to the subject.
+ */
+const reportColumns = {
+  id: true,
+  createdAt: true,
+  reporterId: false,
+  kind: true,
+  targetType: true,
+  pictureId: true,
+  commentId: true,
+  userId: true,
+  addonId: true,
+  airlineId: true,
+  message: true,
+  status: true,
+  resolvedBy: false,
+  resolvedAt: true,
+  resolutionNote: true,
+} satisfies ColumnPlan<typeof reports>;
+
+/*
  * The audit log is exported twice: the actions the subject took (actor_id is
  * them) and the actions taken on them by someone else. actor_id is dropped
  * from both — in the first it is the subject themselves, in the second it
@@ -294,6 +317,9 @@ const auditMetadataColumns = {
   ignoreRejectReasons: false,
   // public catalog entry the subject added
   catalogName: true,
+  // the subject's own reports, mirroring the exported reports rows
+  reportKind: true,
+  reportTargetType: true,
 } satisfies Record<keyof AuditMetadata, boolean>;
 
 const exportedMetadataKeys = Object.entries(auditMetadataColumns)
@@ -385,6 +411,12 @@ const datasets: DatasetSpec[] = [
     table: highlightVotes,
     userColumn: highlightVotes.userId,
     plan: highlightVoteColumns,
+  },
+  {
+    name: 'reports',
+    table: reports,
+    userColumn: reports.reporterId,
+    plan: reportColumns,
   },
 ];
 
