@@ -9,6 +9,7 @@ import {
   faCode,
   faPuzzlePiece,
   faLayerGroup,
+  faFlag,
 } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
@@ -51,6 +52,7 @@ export const canSeeLink = (
 ) => !link.visibleTo || link.visibleTo.some((role) => roleChecks[role](user));
 
 export const HIGHLIGHTS_HREF = '/moderation/highlights';
+export const REPORTS_HREF = '/moderation/reports';
 
 export const toolLinks: ModerationLink[] = [
   {
@@ -74,6 +76,13 @@ export const toolLinks: ModerationLink[] = [
     text: 'Highlights',
     isExternal: false,
     visibleTo: ['screener', 'admin'],
+  },
+  {
+    icon: faFlag,
+    href: REPORTS_HREF,
+    text: 'Reports & requests',
+    isExternal: false,
+    visibleTo: ['admin'],
   },
   {
     icon: faMagnifyingGlass,

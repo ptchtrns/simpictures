@@ -10,7 +10,8 @@ export type NotificationCodename =
   | 'picture_like_5'
   | 'picture_like_15'
   | 'comment_like'
-  | 'reply';
+  | 'reply'
+  | 'report_resolved';
 
 // Notification settings
 
@@ -24,6 +25,7 @@ export type NotificationOptions = {
   picture_highlighted: NotificationOptionSetting;
   submission_accepted: NotificationOptionSetting;
   submission_rejected: NotificationOptionSetting;
+  reports: NotificationOptionSetting;
 };
 
 // Types for notificationService and emailService functions
@@ -73,6 +75,12 @@ type ReplyEmailPayload = {
   replyContent: string;
 };
 
+type ReportResolvedEmailPayload = {
+  // E.g. "edit request on picture ID 12"
+  subject: string;
+  resolutionNote: string | null;
+};
+
 type MakeParams<TCodename extends NotificationCodename, TEmail> = {
   userId: number;
   codename: TCodename;
@@ -81,7 +89,8 @@ type MakeParams<TCodename extends NotificationCodename, TEmail> = {
   text: string;
   // Site path used by both the panel entry and the email
   link: string;
-  picture: NotificationPicture;
+  // Null for notifications not about a picture
+  picture: NotificationPicture | null;
   email: TEmail;
 };
 
@@ -92,12 +101,13 @@ export type NotificationPayload =
   | MakeParams<'picture_like_5' | 'picture_like_15', PictureLikeEmailPayload>
   | MakeParams<'comment', CommentEmailPayload>
   | MakeParams<'comment_like', CommentEmailPayload>
-  | MakeParams<'reply', ReplyEmailPayload>;
+  | MakeParams<'reply', ReplyEmailPayload>
+  | MakeParams<'report_resolved', ReportResolvedEmailPayload>;
 
 // Full template data for a notification email, the shared fields are added by sendNotification
 export type NotificationEmailPayload<TCodename extends NotificationCodename> =
   BaseEmailPayload &
     Extract<NotificationPayload, { codename: TCodename }>['email'] & {
-      imageUrl: string;
+      imageUrl: string | null;
       picturePath: string;
     };

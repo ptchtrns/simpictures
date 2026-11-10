@@ -8,6 +8,7 @@ import { blurHashToDataURL } from '@/lib/utils/pixelsToBase64';
 import {
   faCopy,
   faEllipsis,
+  faFlag,
   faPen,
   faShare,
   faUserShield,
@@ -35,7 +36,11 @@ import { isHexColor } from '@/lib/utils/isHexColor';
 import { generateBannerUrl } from '@simpictures/shared';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { AuthContext } from '@/components/layout/AuthWrapper';
-import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
+import {
+  sessionUserIsActive,
+  sessionUserIsAdmin,
+} from '@/lib/utils/authPredicates';
+import ReportModal from '@/components/feature/report/ReportModal';
 import UserModerationModal from '@/components/feature/moderation/UserModerationModal';
 import UserBadges from '@/components/feature/badges/UserBadges';
 import { hasVisibleBadge } from '@/lib/badges';
@@ -49,8 +54,10 @@ const Member = ({
 }) => {
   const [shareModal, setShareModal] = useState(false);
   const [moderationModal, setModerationModal] = useState(false);
+  const [reportModal, setReportModal] = useState(false);
   const { user } = useContext(AuthContext);
   const isAdmin = sessionUserIsAdmin(user);
+  const canReport = sessionUserIsActive(user) && user.id !== userObject.id;
 
   return (
     <>
@@ -75,6 +82,15 @@ const Member = ({
           className="mt-4"
         />
       </Modal>
+      {canReport && (
+        <ReportModal
+          isOpen={reportModal}
+          onClose={() => setReportModal(false)}
+          mode="report"
+          targetType="user"
+          targetId={userObject.id}
+        />
+      )}
       {isAdmin && (
         <UserModerationModal
           isOpen={moderationModal}
@@ -186,6 +202,19 @@ const Member = ({
                 Share
               </span>
             </div>
+            {canReport && (
+              <div
+                className="hidden lg:flex items-center cursor-pointer group gap-1"
+                onClick={() => {
+                  setReportModal(true);
+                }}
+              >
+                <RoundedButton icon={faFlag} aria-label="Report profile" />
+                <span className="block leading-10 text-sp-gray-500 dark:text-sp-gray-400 select-none px-1 text-sm">
+                  Report
+                </span>
+              </div>
+            )}
             <div className="block lg:hidden">
               <DropdownMenu>
                 <DropdownMenuTrigger
@@ -225,6 +254,15 @@ const Member = ({
                       text="Moderation panel"
                       onClick={() => {
                         setModerationModal(true);
+                      }}
+                    />
+                  )}
+                  {canReport && (
+                    <DropdownMenuButtonOption
+                      icon={faFlag}
+                      text="Report"
+                      onClick={() => {
+                        setReportModal(true);
                       }}
                     />
                   )}

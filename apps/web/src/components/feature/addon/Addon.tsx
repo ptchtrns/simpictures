@@ -72,6 +72,7 @@ const Addon = ({
           </div>
           <EntryMoreMenu
             entryLabel="addon"
+            reportTarget="addon"
             entryId={addon.id}
             onEdit={() => setEditing(true)}
           />

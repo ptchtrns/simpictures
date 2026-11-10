@@ -78,6 +78,8 @@ function targetHref(entry: AuditLogEntry): string | null {
     case 'aircraft':
       // Redirects to the addon the aircraft was copied into
       return `/aircraft/${entry.targetId}`;
+    case 'report':
+      return '/moderation/reports';
     default:
       return null;
   }
@@ -98,6 +100,9 @@ const AuditLogRow = ({ entry }: { entry: AuditLogEntry }) => {
     if (metadata.vote) parts.push(`vote: ${metadata.vote}`);
     if (metadata.imageType) parts.push(`image: ${metadata.imageType}`);
     if (metadata.failureReason) parts.push(`reason: ${metadata.failureReason}`);
+    if (metadata.reportKind) parts.push(`kind: ${metadata.reportKind}`);
+    if (metadata.reportTargetType)
+      parts.push(`about: ${metadata.reportTargetType}`);
     return parts;
   }, [entry.metadata]);
 

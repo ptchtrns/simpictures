@@ -50,6 +50,7 @@ const NotificationsForm = () => {
           picture_likes: newNotificationOptions.picture_likes,
           comment_likes: newNotificationOptions.comment_likes,
           replies: newNotificationOptions.replies,
+          reports: newNotificationOptions.reports,
         }),
       });
 
@@ -91,6 +92,7 @@ const NotificationsForm = () => {
         ['picture_likes', 'Likes on your pictures'],
         ['comment_likes', 'Likes on your comments'],
         ['replies', 'Replies to your comments'],
+        ['reports', 'Your reports and requests resolved'],
       ].map(([field, label]) => (
         <div key={field}>
           <label className="flex flex-row items-center gap-3">

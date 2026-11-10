@@ -19,6 +19,8 @@ import {
   faStar,
   faUserShield,
   faCircleQuestion,
+  faFlag,
+  faPenToSquare,
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as regularFaHeart } from '@fortawesome/free-regular-svg-icons';
 
@@ -49,7 +51,10 @@ import ReadMore from '@/components/common/ReadMore';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import Tooltip from '@/components/common/Tooltip';
 import { AuthContext } from '@/components/layout/AuthWrapper';
-import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
+import {
+  sessionUserIsActive,
+  sessionUserIsStaff,
+} from '@/lib/utils/authPredicates';
 import { usePictureCache } from './usePictureCache';
 import BlockElement from '@/components/common/BlockElement';
 import { LabelDiv } from '@/components/common/Label';
@@ -66,6 +71,7 @@ import PictureSubmitHighlightModal from '../moderation/PictureSubmitHighlightMod
 import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
 import SubmissionRemoveModal from './SubmissionRemoveModal';
 import UserBadges from '@/components/feature/badges/UserBadges';
+import ReportModal from '@/components/feature/report/ReportModal';
 
 const PictureCard = ({
   data,
@@ -110,6 +116,14 @@ const PictureCard = ({
   const [submitHighlightModal, setSubmitHighlightModal] =
     useState<boolean>(false);
 
+  const [reportMode, setReportMode] = useState<'report' | 'request' | null>(
+    null,
+  );
+  const isAuthor = user?.id === data.userId;
+  const canReport =
+    sessionUserIsActive(user) &&
+    (status === 'accepted' || status === 'queued' || status === 'rejected');
+
   useProcessingRefresh(status === 'processing', () =>
     pictureCache.refreshPicture(pictureKey(data)),
   );
@@ -136,6 +150,17 @@ const PictureCard = ({
         requireMessage
         onSuccess={() => pictureCache.updateHighlightVote(data.id, 'for')}
       />
+      {canReport && (
+        <ReportModal
+          isOpen={reportMode !== null}
+          onClose={() => setReportMode(null)}
+          mode={reportMode ?? 'report'}
+          targetType="picture"
+          targetId={data.id}
+          // Earlier states are removed by the author directly
+          allowDeletion={isAuthor && status === 'accepted'}
+        />
+      )}
       <SubmissionRemoveModal
         isOpen={removeModal}
         setIsOpen={setRemoveModal}
@@ -333,6 +358,20 @@ const PictureCard = ({
                           icon={faUserShield}
                           text="Screener info"
                           onClick={() => setScreenerInfoModal(true)}
+                        />
+                      )}
+                      {canReport && (
+                        <DropdownMenuButtonOption
+                          icon={faPenToSquare}
+                          text="Request a change"
+                          onClick={() => setReportMode('request')}
+                        />
+                      )}
+                      {canReport && !isAuthor && (
+                        <DropdownMenuButtonOption
+                          icon={faFlag}
+                          text="Report"
+                          onClick={() => setReportMode('report')}
                         />
                       )}
                     </DropdownMenuContent>

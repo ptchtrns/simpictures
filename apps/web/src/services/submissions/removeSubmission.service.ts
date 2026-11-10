@@ -5,7 +5,7 @@ import { sendDiscordMessage } from '@/services/discordSqs.service';
 import { s3Delete } from '../s3.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
-import { sessionUserIsScreener } from '@/lib/utils/authPredicates';
+import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureWithAuthor,
@@ -17,7 +17,8 @@ export default async function removePicture(id: string, user: SessionUserRow) {
 
   if (!picture) return err({ reason: 'PictureNotFound' as const });
 
-  if (picture.userId !== user.id && !sessionUserIsScreener(user)) {
+  // Admins delete accepted pictures when resolving deletion requests
+  if (picture.userId !== user.id && !sessionUserIsStaff(user)) {
     return err({ reason: 'Forbidden' as const });
   }
 
