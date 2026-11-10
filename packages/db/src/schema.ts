@@ -62,18 +62,11 @@ export const pictureStatusEnum = pgEnum('picture_status', [
   'rejected',
 ]);
 
-/*
- * 'special_operations' and the mission subcategories below it were folded
- * into 'formation_events' and are no longer offered in the UI. Postgres
- * cannot drop enum values in place, so they stay here to keep the type in
- * sync with the database.
- */
 export const pictureCategoryEnum = pgEnum('picture_category', [
   'formation_events',
   'aircraft_detail',
   'aircraft',
   'airport',
-  'special_operations',
   'environment_scenery_atmosphere',
 ]);
 
@@ -86,16 +79,9 @@ export const pictureSubcategoryEnum = pgEnum('picture_subcategory', [
   'traffic',
   'cockpit',
   'passenger_cabin',
-  'cargo_hold',
   'wing_view',
-  'engine',
-  'landing_gear',
-  'winglet',
-  'nose',
-  'wing_control_surfaces',
   'livery_detail',
-  'weapon_bay',
-  'other_exterior',
+  'other_detail',
   'ramp',
   'pushback',
   'taxi',
@@ -112,12 +98,7 @@ export const pictureSubcategoryEnum = pgEnum('picture_subcategory', [
   'terminal',
   'control_tower',
   'runway',
-  'ground_operations',
-  'air_ambulance',
-  'search_rescue',
-  'firefighting',
-  'law_enforcement',
-  'offshore_utility',
+  'ground_handling',
   'military_operations',
   'emergency_services',
   'landscape',

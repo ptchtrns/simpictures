@@ -1,0 +1,106 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "2f520818-5ba8-4f48-8df9-089af6c8c8ec",
+  "prevIds": ["395a09b8-bcbf-475a-9bc2-fa762e9b8a1a"],
+  "footprints": [
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": ["enum", "public", "picture_category"],
+      "writes": [
+        "s|enum|public.picture_category",
+        "n|enum|public.picture_category",
+        "e|enum|public.picture_category",
+        "n|type|public.picture_category",
+        "s|colprop|public.pictures.category.type",
+        "s|colprop|public.pictures.category.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|col|public.pictures.category"
+      ],
+      "sqlHash": "c4535262427a97f2"
+    },
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": ["enum", "public", "picture_subcategory"],
+      "writes": [
+        "s|enum|public.picture_subcategory",
+        "n|enum|public.picture_subcategory",
+        "e|enum|public.picture_subcategory",
+        "n|type|public.picture_subcategory",
+        "s|colprop|public.pictures.subcategory.type",
+        "s|colprop|public.pictures.subcategory.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|col|public.pictures.subcategory"
+      ],
+      "sqlHash": "8f75d6e375cf5ab4"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"picture_category\"]",
+      "set": {
+        "values": [
+          "formation_events",
+          "aircraft_detail",
+          "aircraft",
+          "airport",
+          "environment_scenery_atmosphere"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"picture_subcategory\"]",
+      "set": {
+        "values": [
+          "group_flight",
+          "formation_flying",
+          "airshow",
+          "aerial_refueling",
+          "multiplayer_event",
+          "traffic",
+          "cockpit",
+          "passenger_cabin",
+          "wing_view",
+          "livery_detail",
+          "other_detail",
+          "ramp",
+          "pushback",
+          "taxi",
+          "takeOff",
+          "landing",
+          "goAround",
+          "approach",
+          "climb",
+          "descend",
+          "cruise",
+          "aerobatics",
+          "airport_overview",
+          "spotting_location",
+          "terminal",
+          "control_tower",
+          "runway",
+          "ground_handling",
+          "military_operations",
+          "emergency_services",
+          "landscape",
+          "cityscape",
+          "weather",
+          "sunset_sunrise",
+          "moonshot",
+          "other_environment"
+        ]
+      }
+    }
+  ]
+}
