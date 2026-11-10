@@ -920,6 +920,122 @@ export type AddonGroupDetails = NonNullable<
   Awaited<ReturnType<typeof selectAddonGroupDetails>>
 >;
 
+// Whole catalog listings of the database pages, ordered by name.
+export async function selectAirlineIndex() {
+  return await db
+    .select({ id: airlines.id, name: airlines.name, country: airlines.country })
+    .from(airlines)
+    .orderBy(asc(airlines.name), asc(airlines.id));
+}
+
+export async function selectAddonIndex() {
+  return await db
+    .select({ id: addons.id, name: addons.name, types: addons.types })
+    .from(addons)
+    .orderBy(asc(addons.name), asc(addons.id));
+}
+
+// Addon listings grouped by a linked entry, one row per link, ordered by the
+// group and then the addon name. The addon is null for a group without any.
+export type AddonIndexRow = {
+  groupId: number;
+  groupName: string;
+  id: number | null;
+  name: string | null;
+};
+
+// Empty groups included.
+export async function selectAddonIndexByGroup(): Promise<AddonIndexRow[]> {
+  return await db
+    .select({
+      groupId: addonGroups.id,
+      groupName: addonGroups.name,
+      id: addons.id,
+      name: addons.name,
+    })
+    .from(addonGroups)
+    .leftJoin(
+      addonGroupsAddonsRelations,
+      eq(addonGroupsAddonsRelations.addonGroupId, addonGroups.id),
+    )
+    .leftJoin(addons, eq(addons.id, addonGroupsAddonsRelations.addonId))
+    .orderBy(asc(addonGroups.name), asc(addonGroups.id), asc(addons.name));
+}
+
+export async function selectAddonIndexByFlightsim(): Promise<AddonIndexRow[]> {
+  return await db
+    .select({
+      groupId: flightsims.id,
+      groupName: flightsims.name,
+      id: addons.id,
+      name: addons.name,
+    })
+    .from(addonsFlightsimsRelations)
+    .innerJoin(addons, eq(addons.id, addonsFlightsimsRelations.addonId))
+    .innerJoin(
+      flightsims,
+      eq(flightsims.id, addonsFlightsimsRelations.flightsimId),
+    )
+    .orderBy(asc(flightsims.name), asc(flightsims.id), asc(addons.name));
+}
+
+// Every developer role counts. Developers without addons, such as sim makers,
+// are included.
+export async function selectAddonIndexByDeveloper(): Promise<AddonIndexRow[]> {
+  return await db
+    .select({
+      groupId: developers.id,
+      groupName: developers.name,
+      id: addons.id,
+      name: addons.name,
+    })
+    .from(developers)
+    .leftJoin(addonDevelopers, eq(addonDevelopers.developerId, developers.id))
+    .leftJoin(addons, eq(addons.id, addonDevelopers.addonId))
+    .orderBy(asc(developers.name), asc(developers.id), asc(addons.name));
+}
+
+// Aircraft, mods and soundpacks of each type, titled by the designator and
+// model names, e.g. "A320, AIRBUS A-320".
+export async function selectAddonIndexByAircraftType(): Promise<
+  AddonIndexRow[]
+> {
+  const rows = await db
+    .select({
+      groupId: aircraftTypes.id,
+      designator: aircraftTypes.designator,
+      models: aircraftTypeModelNames(aircraftTypes.id),
+      id: addons.id,
+      name: addons.name,
+    })
+    .from(addonAircraftTypes)
+    .innerJoin(addons, eq(addons.id, addonAircraftTypes.addonId))
+    .innerJoin(
+      aircraftTypes,
+      eq(aircraftTypes.id, addonAircraftTypes.aircraftTypeId),
+    )
+    .orderBy(asc(aircraftTypes.designator), asc(addons.name));
+  return rows.map(({ designator, models, ...row }) => ({
+    ...row,
+    groupName: [designator, ...models].join(', '),
+  }));
+}
+
+// Titled by ICAO code and name, e.g. "EFHK, Helsinki Vantaa Airport".
+export async function selectAddonIndexByAirport(): Promise<AddonIndexRow[]> {
+  return await db
+    .select({
+      groupId: airports.id,
+      groupName: sql<string>`CONCAT_WS(', ', ${airports.gpsCode}, ${airports.name})`,
+      id: addons.id,
+      name: addons.name,
+    })
+    .from(addonsAirportsRelations)
+    .innerJoin(addons, eq(addons.id, addonsAirportsRelations.addonId))
+    .innerJoin(airports, eq(airports.id, addonsAirportsRelations.airportId))
+    .orderBy(asc(airports.gpsCode), asc(airports.name), asc(addons.name));
+}
+
 export async function searchFlightsims(q: string) {
   return await db
     .select({
