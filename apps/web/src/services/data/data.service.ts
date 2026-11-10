@@ -28,7 +28,13 @@ import { ADDON_TYPES, type AddonType } from '@/schemas/catalog.schema';
 
 export async function searchAirports(q: string) {
   const airports = await querySearchAirports(q);
-  return ok(airports);
+  return ok(
+    airports.map(({ isoCountry, ...airport }) => ({
+      ...airport,
+      countryCode: isoCountry,
+      country: isoCountry ? getCountryName(isoCountry) : null,
+    })),
+  );
 }
 
 export async function searchAirlines(q: string) {

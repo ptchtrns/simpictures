@@ -48,6 +48,17 @@ import {
   pictures,
 } from '../schema';
 
+// Accent-insensitive, so "turk hava yollari" finds Türk Hava Yolları.
+const matchesUnaccented = (column: AnyColumn, pattern: string) =>
+  sql`unaccent(${column}) ILIKE unaccent(${pattern})`;
+
+// Every typed word has to match, in any order and in any of the fields
+// `matches` checks, so "fenix a321" finds Fenix Airbus A321.
+const matchesEveryWord = (
+  q: string,
+  matches: (word: string) => SQL | undefined,
+) => and(...q.trim().split(/\s+/).filter(Boolean).map(matches));
+
 export async function searchAirports(q: string) {
   return await db
     .select({
@@ -55,14 +66,18 @@ export async function searchAirports(q: string) {
       name: airports.name,
       gpsCode: airports.gpsCode,
       type: airports.type,
+      municipality: airports.municipality,
+      isoCountry: airports.isoCountry,
     })
     .from(airports)
     .where(
       and(
-        or(
-          ilike(airports.name, `%${q}%`),
-          sql`${airports.gpsCode} = UPPER(${q})`,
-          sql`${airports.ident} = UPPER(${q})`,
+        matchesEveryWord(q, (word) =>
+          or(
+            matchesUnaccented(airports.name, `%${word}%`),
+            sql`${airports.gpsCode} = UPPER(${word})`,
+            sql`${airports.ident} = UPPER(${word})`,
+          ),
         ),
         // Real airports carry a 4 letter ICAO; DCS carriers use short pennant codes
         or(sql`length(${airports.gpsCode}) = 4`, eq(airports.type, 'carrier')),
@@ -87,14 +102,10 @@ export async function selectAirportCoordsById(id: number) {
   return result[0] ?? null;
 }
 
-// Accent-insensitive, so "turk hava yollari" finds Türk Hava Yolları.
-const matchesUnaccented = (column: AnyColumn, pattern: string) =>
-  sql`unaccent(${column}) ILIKE unaccent(${pattern})`;
-
 // Matches brand and legal names and any current or former IATA code, ICAO
 // code, callsign or alternative name.
-const airlineMatches = (q: string) => {
-  const pattern = `%${q}%`;
+const airlineWordMatches = (word: string) => {
+  const pattern = `%${word}%`;
   return or(
     matchesUnaccented(airlines.name, pattern),
     matchesUnaccented(airlines.legalName, pattern),
@@ -136,6 +147,8 @@ const airlineMatches = (q: string) => {
     ),
   );
 };
+
+const airlineMatches = (q: string) => matchesEveryWord(q, airlineWordMatches);
 
 export async function searchAirlines(q: string) {
   return await db
@@ -462,6 +475,21 @@ const hasDesignatorLike = (pattern: string) =>
       ),
   );
 
+const hasMainDeveloperLike = (pattern: string) =>
+  exists(
+    db
+      .select({ id: addonDevelopers.id })
+      .from(addonDevelopers)
+      .innerJoin(developers, eq(developers.id, addonDevelopers.developerId))
+      .where(
+        and(
+          eq(addonDevelopers.addonId, addons.id),
+          eq(addonDevelopers.role, 'main'),
+          ilike(developers.name, pattern),
+        ),
+      ),
+  );
+
 const hasAirportLike = (pattern: string) =>
   exists(
     db
@@ -504,7 +532,7 @@ export const addonPictureCount = (addonId: AnyColumn) =>
   )`;
 
 // Aircraft picker of the upload and screening forms: aircraft addons of the
-// picture's sim, by name or type designator.
+// picture's sim, by name, main developer or type designator.
 export async function searchAircraft(q: string, flightsimId: number) {
   return await db
     .select({
@@ -517,7 +545,13 @@ export async function searchAircraft(q: string, flightsimId: number) {
       and(
         isAircraftAddon,
         inFlightsim(flightsimId),
-        or(ilike(addons.name, `%${q}%`), hasDesignatorLike(`${q}%`)),
+        matchesEveryWord(q, (word) =>
+          or(
+            ilike(addons.name, `%${word}%`),
+            hasMainDeveloperLike(`%${word}%`),
+            hasDesignatorLike(`${word}%`),
+          ),
+        ),
       ),
     )
     .orderBy(asc(addons.name))
@@ -525,7 +559,7 @@ export async function searchAircraft(q: string, flightsimId: number) {
 }
 
 // Addon picker of the upload and screening forms: addons of the picture's
-// sim other than aircraft, by name or airport ICAO.
+// sim other than aircraft, by name, main developer or airport ICAO.
 export async function searchAddons(q: string, flightsimId: number) {
   return await db
     .select({
@@ -538,7 +572,13 @@ export async function searchAddons(q: string, flightsimId: number) {
       and(
         sql`NOT ${isAircraftAddon}`,
         inFlightsim(flightsimId),
-        or(ilike(addons.name, `%${q}%`), hasAirportLike(`%${q}%`)),
+        matchesEveryWord(q, (word) =>
+          or(
+            ilike(addons.name, `%${word}%`),
+            hasMainDeveloperLike(`%${word}%`),
+            hasAirportLike(`%${word}%`),
+          ),
+        ),
       ),
     )
     .orderBy(asc(addons.name))
@@ -572,13 +612,14 @@ export async function findAddons(filters: AddonSearchFilters, limit: number) {
     .from(addons)
     .where(
       and(
-        q
-          ? or(
-              ilike(addons.name, `%${q}%`),
-              hasAirportLike(q),
-              hasDesignatorLike(q),
-            )
-          : undefined,
+        matchesEveryWord(q, (word) =>
+          or(
+            ilike(addons.name, `%${word}%`),
+            hasMainDeveloperLike(`%${word}%`),
+            hasAirportLike(word),
+            hasDesignatorLike(word),
+          ),
+        ),
         flightsimId !== undefined ? inFlightsim(flightsimId) : undefined,
         type ? sql`${type}::addon_type = ANY(${addons.types})` : undefined,
         pricing ? eq(addons.pricing, pricing) : undefined,

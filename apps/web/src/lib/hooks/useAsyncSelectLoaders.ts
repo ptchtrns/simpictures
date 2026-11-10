@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import countryFlag from '@/lib/utils/countryFlag';
 
 type SelectOption = { value: string; label: string; details?: string[] };
 type LoadOptionsCallback = (options: SelectOption[]) => void;
@@ -34,10 +35,26 @@ const fetchAirports = async (q: string): Promise<SelectOption[]> => {
     .then((r) => r.json())
     .then((res) => res.data);
   return data.map(
-    (airport: { id: string | number; gpsCode: string; name: string }) => ({
-      value: String(airport.id),
-      label: `${airport.gpsCode} - ${airport.name}`,
-    }),
+    (airport: {
+      id: string | number;
+      gpsCode: string;
+      name: string;
+      municipality: string | null;
+      countryCode: string | null;
+      country: string | null;
+    }) => {
+      // City and country with its flag, e.g. "🇫🇮 Vantaa, Finland"
+      const place = [airport.municipality, airport.country]
+        .filter(Boolean)
+        .join(', ');
+      const flag = airport.countryCode ? countryFlag(airport.countryCode) : '';
+      const details = [flag, place].filter(Boolean).join(' ');
+      return {
+        value: String(airport.id),
+        label: `${airport.gpsCode} - ${airport.name}`,
+        details: details ? [details] : [],
+      };
+    },
   );
 };
 

@@ -20,19 +20,20 @@ import {
   faAlignLeft,
   faTag,
   faStamp,
-  faFloppyDisk,
   faPaperPlane,
   faTrashCan,
   faChartSimple,
   faTableCells,
   faCrosshairs,
 } from '@fortawesome/free-solid-svg-icons';
-import { pictureCategories, PictureCategoryValue } from '@simpictures/shared';
+import { pictureCategories } from '@simpictures/shared';
 import {
+  categoryOptionGroups,
   getSubcategoryLabel,
-  getSubcategoryOptions,
   isAircraftRequired,
   isLocationRequired,
+  parseCategoryOptionValue,
+  toCategoryOptionValue,
 } from '@/lib/utils/pictureCategoryFields';
 import FormMessage from '@/components/common/FormMessage';
 import { ThemedLink } from '@/components/common/ThemedLink';
@@ -65,8 +66,8 @@ type SelectOption = { value: string; label: string };
 
 type MetadataFormInputs = {
   flightsim: SelectOption | null;
+  // Category and subcategory picked together
   category: SelectOption | null;
-  subcategory: SelectOption | null;
   locationType: 'airport' | 'custom';
   locationAirport: SelectOption | null;
   customLocation: string;
@@ -94,22 +95,15 @@ const toOption = (
     : null;
 
 function buildDefaultValues(data: PictureRow): MetadataFormInputs {
-  const categoryLabel = data.category
-    ? (pictureCategories.find((cat) => cat.value === data.category)?.label ??
-      data.category)
-    : null;
-  const subcategoryLabel =
-    data.category && data.subcategory
-      ? getSubcategoryLabel(
-          data.category as PictureCategoryValue,
-          data.subcategory,
-        )
-      : null;
-
   return {
     flightsim: toOption(data.flightsimId, data.flightsimName),
-    category: toOption(data.category, categoryLabel),
-    subcategory: toOption(data.subcategory, subcategoryLabel),
+    category:
+      data.category && data.subcategory
+        ? toOption(
+            toCategoryOptionValue(data.category, data.subcategory),
+            getSubcategoryLabel(data.category, data.subcategory),
+          )
+        : null,
     // Default to the airport/carrier picker unless a custom location was saved
     locationType:
       data.locationString && !data.locationAirportId ? 'custom' : 'airport',
@@ -152,10 +146,13 @@ function buildDefaultValues(data: PictureRow): MetadataFormInputs {
 }
 
 function buildMetadataPayload(values: MetadataFormInputs) {
+  const picked = values.category
+    ? parseCategoryOptionValue(values.category.value)
+    : undefined;
   return {
     flightsim: values.flightsim?.value,
-    category: values.category?.value,
-    subcategory: values.subcategory?.value,
+    category: picked?.category,
+    subcategory: picked?.subcategory,
     aircraft: values.aircraft?.value,
     aircraftCustom: values.aircraftCustom || undefined,
     aircraftReg: values.aircraftReg,
@@ -178,6 +175,10 @@ function buildMetadataPayload(values: MetadataFormInputs) {
   };
 }
 
+// Server errors of the subcategory belong to the combined category picker.
+const toFormField = (field: string) =>
+  (field === 'subcategory' ? 'category' : field) as keyof MetadataFormInputs;
+
 // Drafts save themselves this long after the last change.
 const AUTOSAVE_DELAY_MS = 1500;
 
@@ -190,7 +191,6 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
     watch,
     trigger,
     setError,
-    clearErrors,
     formState: { errors },
   } = useForm<MetadataFormInputs>({
     mode: 'onChange',
@@ -212,7 +212,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
       if (!res.ok) {
         if (body.fieldErrors) {
           Object.entries(body.fieldErrors).forEach(([field, message]) => {
-            setError(field as keyof MetadataFormInputs, {
+            setError(toFormField(field), {
               type: 'server',
               message,
             });
@@ -284,7 +284,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
       if (!res.ok) {
         if (body.fieldErrors) {
           Object.entries(body.fieldErrors).forEach(([field, message]) => {
-            setError(field as keyof MetadataFormInputs, {
+            setError(toFormField(field), {
               type: 'server',
               message,
             });
@@ -320,12 +320,6 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
     cancelAutosave();
     removeMutation.reset();
     removeMutation.mutate();
-  };
-
-  const handleSave = () => {
-    clearErrors('root');
-    autosave();
-    saveQueue.current.then(() => router.refresh());
   };
 
   const handleSubmitToQueue = async () => {
@@ -396,7 +390,9 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
 
   const flightsimValue = useWatch({ control, name: 'flightsim' });
   const categoryValue = useWatch({ control, name: 'category' });
-  const subcategoryValue = useWatch({ control, name: 'subcategory' });
+  const { category, subcategory } = categoryValue
+    ? parseCategoryOptionValue(categoryValue.value)
+    : {};
   const license = useWatch({ control, name: 'license' });
   const locationType = useWatch({ control, name: 'locationType' });
   const aircraftCustomValue = useWatch({ control, name: 'aircraftCustom' });
@@ -412,37 +408,31 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
     previousFlightsimValue.current = flightsimValue;
   }, [flightsimValue, setValue]);
 
-  const previousCategoryValue = useRef(categoryValue);
+  const previousCategory = useRef(category);
   useEffect(() => {
-    if (previousCategoryValue.current?.value !== categoryValue?.value) {
-      setValue('subcategory', null);
-      if (categoryValue?.value == 'airport') {
+    if (previousCategory.current !== category) {
+      if (category == 'airport') {
         setValue('locationType', 'airport');
       }
       trigger('flightsim');
       trigger('category');
       trigger('aircraft');
       trigger('aircraftReg');
-      trigger('subcategory');
       trigger('license');
-      trigger('locationAirport');
-      trigger('customLocation');
     }
-    previousCategoryValue.current = categoryValue;
-  }, [categoryValue, setValue, trigger]);
+    previousCategory.current = category;
+  }, [category, setValue, trigger]);
 
   useEffect(() => {
     trigger('locationAirport');
     trigger('customLocation');
-  }, [subcategoryValue, trigger]);
+  }, [category, subcategory, trigger]);
 
-  const aircraftRequired =
-    categoryValue &&
-    isAircraftRequired(categoryValue.value as PictureCategoryValue);
-
-  const locationRequired =
-    categoryValue &&
-    isLocationRequired(categoryValue.value as PictureCategoryValue);
+  const aircraftRequired = category && isAircraftRequired(category);
+  const locationRequired = category && isLocationRequired(category);
+  const categoryDefinition = pictureCategories.find(
+    (cat) => cat.value === category,
+  );
 
   const {
     loadAirportOptions,
@@ -523,50 +513,20 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                       label="Category"
                       required
                       id="categorySelect"
-                      options={pictureCategories}
+                      options={categoryOptionGroups}
                       icon={faTag}
                       name="category"
                       value={field.value}
                       onChange={(option) => field.onChange(option)}
-                      placeholder="Aircraft"
+                      placeholder="Cruise"
                       message={errors?.category?.message}
-                      hint="Choose the category that best fits your picture. Note that some categories have stricter requirements than others."
-                    />
-                  )}
-                />
-              </div>
-              <div className="flex-1 min-w-0">
-                <Controller
-                  name="subcategory"
-                  control={control}
-                  rules={{
-                    required: 'Subcategory is required',
-                  }}
-                  render={({ field }) => (
-                    <SearchableSelect
-                      label="Subcategory"
-                      required
-                      id="subcategory"
-                      options={
-                        categoryValue
-                          ? getSubcategoryOptions(
-                              categoryValue.value as PictureCategoryValue,
-                            )
-                          : []
-                      }
-                      icon={faLocationDot}
-                      name="subcategory"
-                      value={field.value}
-                      onChange={(option) => field.onChange(option)}
-                      placeholder="Cruising above"
-                      message={errors?.subcategory?.message}
-                      hint="Options depend on selected category"
+                      hint="Choose the subcategory that best fits your picture. Note that some categories have stricter requirements than others."
                     />
                   )}
                 />
               </div>
             </div>
-            <Activity mode={categoryValue ? 'visible' : 'hidden'}>
+            <Activity mode={categoryDefinition ? 'visible' : 'hidden'}>
               <WarningBlock variation="info">
                 <Markdown
                   components={{
@@ -579,9 +539,9 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     ),
                   }}
                 >
-                  {pictureCategories.find(
-                    (cat) => cat.value === categoryValue?.value,
-                  )?.description ?? ''}
+                  {categoryDefinition
+                    ? `**${categoryDefinition.label}**\n\n${categoryDefinition.description}`
+                    : ''}
                 </Markdown>
               </WarningBlock>
             </Activity>
@@ -603,7 +563,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     required={!!locationRequired}
                   >
                     <option value="airport">Airport/Carrier</option>
-                    {categoryValue && categoryValue.value != 'airport' && (
+                    {category && category != 'airport' && (
                       <option value="custom">Somewhere else</option>
                     )}
                   </Select>
@@ -677,8 +637,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                     />
                   </div>
                 </Activity>
-                {!subcategoryValue ||
-                  !categoryValue ||
+                {!categoryValue ||
                   (!flightsimValue && <div className="flex-1 min-w-0"></div>)}
               </div>
               <div className="flex flex-col sm:flex-row gap-4 w-full">
@@ -844,6 +803,7 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                         }}
                         placeholder="Finnair"
                         message={errors?.airline?.message}
+                        hint="The airline operating the flight, not the owner of the aircraft or its livery. E.g. a leased aircraft still in its previous airline's livery goes under the airline now flying it."
                         isClearable
                       />
                     )}
@@ -1051,12 +1011,6 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
         {isEditable && (
           <div className="flex flex-col gap-2">
             <div className="flex gap-4">
-              <Button
-                icon={faFloppyDisk}
-                text={saveMutation.isPending ? 'Saving...' : 'Save draft'}
-                onClick={handleSave}
-                disabled={saveMutation.isPending || submitMutation.isPending}
-              />
               <Button
                 icon={faPaperPlane}
                 text={submitMutation.isPending ? 'Submitting...' : 'Submit'}
