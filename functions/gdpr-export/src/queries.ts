@@ -85,6 +85,7 @@ const pictureColumns = {
   id: true,
   createdAt: true,
   queuedAt: true,
+  acceptedAt: true,
   userId: false,
   aspectRatio: true,
   previewHash: false,
