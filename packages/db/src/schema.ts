@@ -244,8 +244,6 @@ export const airlineTypeEnum = pgEnum('airline_type', [
   'business',
   'military',
   'government',
-  'virtual',
-  'fictional',
   // Air ambulance, HEMS and search and rescue operators
   'medical_rescue',
 ]);

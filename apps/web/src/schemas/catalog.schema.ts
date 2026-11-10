@@ -18,8 +18,6 @@ export const AIRLINE_TYPES = [
   { value: 'business', label: 'Business aviation' },
   { value: 'military', label: 'Military' },
   { value: 'government', label: 'Government' },
-  { value: 'virtual', label: 'Virtual airline' },
-  { value: 'fictional', label: 'Fictional' },
   { value: 'medical_rescue', label: 'Medical and rescue' },
 ] as const;
 
