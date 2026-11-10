@@ -1,7 +1,11 @@
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserCanScreen } from '@/lib/utils/authPredicates';
+import {
+  sessionUserCanScreen,
+  sessionUserIsSeniorScreener,
+} from '@/lib/utils/authPredicates';
+import { fetchPictureListPage } from '@/services/pictures/getPictures.service';
 import {
   getPulledSubmission,
   getPulledEscalatedSubmission,
@@ -27,6 +31,10 @@ const Page = async () => {
   const [, pulledCustomFields] = await getPulledCustomFieldSubmission(user);
   const [, counts] = await getSubmissionQueueCounts(user);
   const [, votes] = await getScreenerVotes(user);
+  // Not awaited, the first queue page streams in after the rest of the page
+  const queueInitialData = sessionUserIsSeniorScreener(user)
+    ? fetchPictureListPage({ status: 'queued' })
+    : undefined;
 
   return (
     <Pull
@@ -45,6 +53,7 @@ const Page = async () => {
       availableForScreenerCount={counts?.availableForScreener ?? 0}
       customFieldQueueCount={counts?.customFields ?? 0}
       votes={votes ?? []}
+      queueInitialData={queueInitialData}
     />
   );
 };

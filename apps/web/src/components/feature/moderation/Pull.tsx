@@ -2,7 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useContext } from 'react';
+import { Suspense, useContext } from 'react';
 import {
   faWandMagicSparkles,
   faArrowRight,
@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/common/Button';
 import BlockElement from '@/components/common/BlockElement';
 import FormMessage from '@/components/common/FormMessage';
+import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import { ApiResponse } from '@/types/response';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import {
@@ -21,7 +22,10 @@ import {
 } from '@/lib/utils/authPredicates';
 import { displayTimestamp } from '@/lib/utils/displayTimestamp';
 import type { ScreenerVoteRow } from '@/db/queries/pictures';
-import { pictureHref } from '../picture/pictureQueries';
+import {
+  pictureHref,
+  type PictureListResponse,
+} from '../picture/pictureQueries';
 import PictureList from '../picture/PictureList';
 import ScreeningPictureRow from './ScreeningPictureRow';
 
@@ -86,6 +90,7 @@ const Pull = ({
   availableForScreenerCount,
   customFieldQueueCount,
   votes,
+  queueInitialData,
 }: {
   pulledUuid: string | null;
   queuedCount: number;
@@ -97,6 +102,8 @@ const Pull = ({
   availableForScreenerCount: number;
   customFieldQueueCount: number;
   votes: ScreenerVoteRow[];
+  /** First page of the queue, server-fetched for senior screeners. */
+  queueInitialData?: Promise<PictureListResponse>;
 }) => {
   const router = useRouter();
   const { user } = useContext(AuthContext);
@@ -290,11 +297,14 @@ const Pull = ({
         <BlockElement className="flex flex-col gap-4 p-4">
           <h1 className="text-xl font-bold">Queued pictures</h1>
           <div className="max-h-[32rem] overflow-y-auto">
-            <PictureList
-              filter={{ status: 'queued' }}
-              overrideListStyle="queue"
-              emptyMessage="The queue is empty."
-            />
+            <Suspense fallback={<LoadingAnimationCircle className="my-8" />}>
+              <PictureList
+                filter={{ status: 'queued' }}
+                overrideListStyle="queue"
+                emptyMessage="The queue is empty."
+                initialData={queueInitialData}
+              />
+            </Suspense>
           </div>
         </BlockElement>
       )}
