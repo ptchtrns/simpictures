@@ -17,8 +17,7 @@ import PictureListSkeleton from './PictureListSkeleton';
 import { use, useRef } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { PicturesFilter } from '@/db/queries/pictures';
-import { Button } from '@/components/common/Button';
-import { faPlay } from '@fortawesome/free-solid-svg-icons';
+import InfiniteScrollSentinel from '@/components/common/InfiniteScrollSentinel';
 import HighlightSubmission from '../moderation/HighlightSubmission';
 import QueuedPictureRow from '../moderation/QueuedPictureRow';
 
@@ -105,20 +104,13 @@ const PictureList = ({
           ))}
           {hasNextPage && (
             <li className="list-none shrink-0">
-              <div
-                ref={sentinelRef}
-                className="h-full min-w-40 flex items-center justify-center"
-              >
-                {isFetchingNextPage && <LoadingAnimationCircle />}
-                {isPaused && !isFetchingNextPage && (
-                  <Button
-                    icon={faPlay}
-                    variant="blue"
-                    text="Fetch more"
-                    onClick={handleFetchMore}
-                  />
-                )}
-              </div>
+              <InfiniteScrollSentinel
+                sentinelRef={sentinelRef}
+                isFetching={isFetchingNextPage}
+                isPaused={isPaused}
+                onFetchMore={handleFetchMore}
+                className="h-full min-w-40"
+              />
             </li>
           )}
         </ul>
@@ -165,20 +157,13 @@ const PictureList = ({
       )}
       {/* Below the list while more pages exist, triggers fetch on infinite scroll */}
       {hasNextPage && (
-        <div
-          ref={sentinelRef}
-          className="h-48 flex items-center justify-center"
-        >
-          {isFetchingNextPage && <LoadingAnimationCircle />}
-          {isPaused && !isFetchingNextPage && (
-            <Button
-              icon={faPlay}
-              variant="blue"
-              text="Fetch more"
-              onClick={handleFetchMore}
-            />
-          )}
-        </div>
+        <InfiniteScrollSentinel
+          sentinelRef={sentinelRef}
+          isFetching={isFetchingNextPage}
+          isPaused={isPaused}
+          onFetchMore={handleFetchMore}
+          className="h-48"
+        />
       )}
     </ModalListContext>
   );

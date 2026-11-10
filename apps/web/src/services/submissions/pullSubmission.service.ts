@@ -14,6 +14,7 @@ import {
   selectAvailableForScreenerCount,
   selectCustomFieldQueueCount,
   selectScreenerVotes,
+  type ScreenerVoteRow,
 } from '@/db/queries/pictures';
 
 export async function pullSubmission(user: SessionUserRow) {
@@ -82,8 +83,24 @@ export async function getSubmissionQueueCounts(user: SessionUserRow) {
   });
 }
 
-const SCREENER_VOTES_LIMIT = 10;
+const SCREENER_VOTES_PAGE_SIZE = 18;
 
-export async function getScreenerVotes(user: SessionUserRow) {
-  return ok(await selectScreenerVotes(user.id, SCREENER_VOTES_LIMIT));
+export type ScreenerVotesPage = {
+  data: ScreenerVoteRow[];
+  cursor?: number;
+  more: boolean;
+};
+
+/** A page of the screener's votes, in the same shape as the votes API response. */
+export async function getScreenerVotesPage(
+  user: SessionUserRow,
+  cursor?: number,
+): Promise<ScreenerVotesPage> {
+  const rows = await selectScreenerVotes(user.id, {
+    limit: SCREENER_VOTES_PAGE_SIZE + 1,
+    cursor,
+  });
+  const more = rows.length > SCREENER_VOTES_PAGE_SIZE;
+  if (more) rows.pop();
+  return { data: rows, cursor: rows.at(-1)?.id, more };
 }

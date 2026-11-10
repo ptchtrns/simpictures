@@ -10,6 +10,7 @@ import {
   inArray,
   InferInsertModel,
   isNull,
+  lt,
   ne,
   notInArray,
   or,
@@ -1001,8 +1002,12 @@ export async function selectAwaitingSecondOpinionCount(): Promise<number> {
 }
 
 // The screener's latest opinions and where each picture stands now. Only
-// their own rows, so nothing of another screener's vote is read.
-export async function selectScreenerVotes(screenerId: number, limit: number) {
+// their own rows, so nothing of another screener's vote is read. Keyset paged
+// on the identity id, which orders like created_at without ties.
+export async function selectScreenerVotes(
+  screenerId: number,
+  { limit, cursor }: { limit: number; cursor?: number },
+) {
   return await db
     .select({
       id: pictureScreenings.id,
@@ -1024,9 +1029,10 @@ export async function selectScreenerVotes(screenerId: number, limit: number) {
       and(
         eq(pictureScreenings.screenerId, screenerId),
         inArray(pictureScreenings.action, ['accept', 'reject', 'escalate']),
+        cursor !== undefined ? lt(pictureScreenings.id, cursor) : undefined,
       ),
     )
-    .orderBy(desc(pictureScreenings.createdAt))
+    .orderBy(desc(pictureScreenings.id))
     .limit(limit);
 }
 

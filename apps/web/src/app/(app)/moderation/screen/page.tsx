@@ -11,7 +11,7 @@ import {
   getPulledEscalatedSubmission,
   getPulledCustomFieldSubmission,
   getSubmissionQueueCounts,
-  getScreenerVotes,
+  getScreenerVotesPage,
 } from '@/services/submissions/pullSubmission.service';
 import Pull from '@/components/feature/moderation/Pull';
 
@@ -30,8 +30,8 @@ const Page = async () => {
   const [, pulledEscalated] = await getPulledEscalatedSubmission(user);
   const [, pulledCustomFields] = await getPulledCustomFieldSubmission(user);
   const [, counts] = await getSubmissionQueueCounts(user);
-  const [, votes] = await getScreenerVotes(user);
-  // Not awaited, the first queue page streams in after the rest of the page
+  // Not awaited, the first pages stream in after the rest of the page
+  const votesInitialData = getScreenerVotesPage(user);
   const queueInitialData = sessionUserIsSeniorScreener(user)
     ? fetchPictureListPage({ status: 'queued' })
     : undefined;
@@ -52,7 +52,7 @@ const Page = async () => {
       awaitingSecondOpinionCount={counts?.awaitingSecondOpinion ?? 0}
       availableForScreenerCount={counts?.availableForScreener ?? 0}
       customFieldQueueCount={counts?.customFields ?? 0}
-      votes={votes ?? []}
+      votesInitialData={votesInitialData}
       queueInitialData={queueInitialData}
     />
   );

@@ -20,33 +20,10 @@ import {
   sessionUserIsScreener,
   sessionUserIsSeniorScreener,
 } from '@/lib/utils/authPredicates';
-import { displayTimestamp } from '@/lib/utils/displayTimestamp';
-import type { ScreenerVoteRow } from '@/db/queries/pictures';
-import {
-  pictureHref,
-  type PictureListResponse,
-} from '../picture/pictureQueries';
+import type { ScreenerVotesPage } from '@/services/submissions/pullSubmission.service';
+import type { PictureListResponse } from '../picture/pictureQueries';
 import PictureList from '../picture/PictureList';
-import ScreeningPictureRow from './ScreeningPictureRow';
-
-const voteLabels: Record<ScreenerVoteRow['action'], string> = {
-  accept: 'Accept',
-  reject: 'Reject',
-  escalate: 'Escalate',
-  edit: 'Save',
-  skip: 'Skip',
-};
-
-// Where the picture stands now, the vote itself is formed already
-const voteStatus = (vote: ScreenerVoteRow) => {
-  if (vote.status === 'accepted') return 'Accepted';
-  if (vote.status === 'rejected') return 'Rejected';
-  if (vote.status !== 'queued') return 'No longer in the queue';
-  const stage = vote.isEscalated ? 'Escalated' : 'Awaiting second opinion';
-  return vote.queuePosition != null
-    ? `${stage}, number ${vote.queuePosition} in the queue`
-    : stage;
-};
+import ScreenerVoteList from './ScreenerVoteList';
 
 const pullPicture = async (): Promise<ApiResponse<{ previewUuid: string }>> => {
   const res = await fetch('/api/v1/moderation/submission/pull', {
@@ -89,7 +66,7 @@ const Pull = ({
   awaitingSecondOpinionCount,
   availableForScreenerCount,
   customFieldQueueCount,
-  votes,
+  votesInitialData,
   queueInitialData,
 }: {
   pulledUuid: string | null;
@@ -101,7 +78,8 @@ const Pull = ({
   awaitingSecondOpinionCount: number;
   availableForScreenerCount: number;
   customFieldQueueCount: number;
-  votes: ScreenerVoteRow[];
+  /** First page of the screener's votes, server-fetched. */
+  votesInitialData: Promise<ScreenerVotesPage>;
   /** First page of the queue, server-fetched for senior screeners. */
   queueInitialData?: Promise<PictureListResponse>;
 }) => {
@@ -260,38 +238,11 @@ const Pull = ({
       )}
       <BlockElement className="flex flex-col gap-4 p-4">
         <h1 className="text-xl font-bold">Your latest votes</h1>
-        {votes.length === 0 ? (
-          <p>You have not voted on any picture yet.</p>
-        ) : (
-          <ul className="flex flex-col gap-2 list-none">
-            {votes.map((vote) => (
-              <li key={vote.id} className="list-none">
-                <ScreeningPictureRow
-                  href={pictureHref({
-                    id: vote.pictureId,
-                    status: vote.status,
-                    previewUuid: vote.previewUuid,
-                  })}
-                  pictureId={vote.pictureId}
-                  image={vote.image}
-                  storageVersion={vote.storageVersion}
-                  previewHash={vote.previewHash}
-                  title={
-                    <>
-                      {voteLabels[vote.action]}
-                      {vote.final && ', final decision'}
-                    </>
-                  }
-                >
-                  <span>{voteStatus(vote)}</span>
-                  <span className="text-sp-gray-500 dark:text-sp-gray-400">
-                    {displayTimestamp(new Date(vote.createdAt))}
-                  </span>
-                </ScreeningPictureRow>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="max-h-[32rem] overflow-y-auto">
+          <Suspense fallback={<LoadingAnimationCircle className="my-8" />}>
+            <ScreenerVoteList initialData={votesInitialData} />
+          </Suspense>
+        </div>
       </BlockElement>
       {isSeniorScreener && (
         <BlockElement className="flex flex-col gap-4 p-4">
