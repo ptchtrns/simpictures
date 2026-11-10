@@ -260,8 +260,14 @@ const SubmissionPictureCard = ({
       ignoreOtherReasons: isEscalated && data.ignoreOtherReasons,
     };
 
-    // Every action but reject saves the metadata, votes included
-    const payload = data.action === 'reject' ? rejectPayload : picturePayload;
+    // Votes save the metadata. Reject and skip don't, so invalid fields
+    // never block them.
+    const payload =
+      data.action === 'reject'
+        ? rejectPayload
+        : data.action === 'skip'
+          ? { picture: id, screenerNotes: data.screenerNotes }
+          : picturePayload;
 
     const res = await fetch(urls[data.action], {
       method: 'POST',
@@ -367,12 +373,13 @@ const SubmissionPictureCard = ({
     name: 'action',
   });
 
-  // Reject saves no metadata, so other fields' validation errors don't block it
+  // Reject and skip save no metadata, so other fields' errors don't block them
   const onInvalid = async (invalidErrors: typeof errors) => {
     if (
-      action === 'reject' &&
-      !invalidErrors.rejectionReasons &&
-      !invalidErrors.customReason
+      (action === 'reject' &&
+        !invalidErrors.rejectionReasons &&
+        !invalidErrors.customReason) ||
+      action === 'skip'
     ) {
       clearErrors();
       await onSubmit(getValues());
@@ -1317,11 +1324,8 @@ const SubmissionPictureCard = ({
                     ))}
                   </div>
                 )}
-                <p className="text-sp-gray-500 dark:text-sp-gray-400 -mb-2">
-                  Screener notes are internal. The author never sees them.
-                </p>
                 <Textarea
-                  label="Screener notes"
+                  label="Screener notes (internal)"
                   icon={faNoteSticky}
                   placeholder="Notes for other screeners"
                   rows={3}
@@ -1561,11 +1565,13 @@ const SubmissionPictureCard = ({
                       isSubmitting ||
                       (action === 'reject'
                         ? !!errors.rejectionReasons || !!errors.customReason
-                        : Object.keys(errors).filter(
-                            (key) =>
-                              key !== 'rejectionReasons' &&
-                              key !== 'customReason',
-                          ).length > 0)
+                        : action === 'skip'
+                          ? false
+                          : Object.keys(errors).filter(
+                              (key) =>
+                                key !== 'rejectionReasons' &&
+                                key !== 'customReason',
+                            ).length > 0)
                     }
                   />
                 )}

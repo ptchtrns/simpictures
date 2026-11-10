@@ -4,8 +4,7 @@ import auditLogger from '@/services/auditLogger.service';
 import { getConfig } from '@/lib/config';
 import { ok, err } from '@/lib/utils/result';
 import { checkQueueAccess } from '@/services/submissions/screeningAccess';
-import { saveScreeningMetadata } from '@/services/submissions/saveScreeningMetadata';
-import type { ScreeningMetadataPayload } from '@/schemas/pictureScreener.schema';
+import type { SkipSubmissionPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   selectPictureById,
@@ -15,7 +14,7 @@ import {
 import { selectMember } from '@/db/queries/users';
 
 export default async function skipSubmission(
-  payload: ScreeningMetadataPayload,
+  payload: SkipSubmissionPayload,
   user: SessionUserRow,
 ) {
   const [configError] = getConfig();
@@ -38,8 +37,6 @@ export default async function skipSubmission(
     return err({ reason: 'CustomFieldsUnresolved' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
-
-  await saveScreeningMetadata(payload);
 
   await insertPictureScreening(
     picture,

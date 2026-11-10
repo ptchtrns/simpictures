@@ -1,11 +1,8 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import Image from 'next/image';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useContext } from 'react';
-import { generatePictureUrl } from '@simpictures/shared';
 import {
   faWandMagicSparkles,
   faArrowRight,
@@ -25,6 +22,8 @@ import {
 import { displayTimestamp } from '@/lib/utils/displayTimestamp';
 import type { ScreenerVoteRow } from '@/db/queries/pictures';
 import { pictureHref } from '../picture/pictureQueries';
+import PictureList from '../picture/PictureList';
+import ScreeningPictureRow from './ScreeningPictureRow';
 
 const voteLabels: Record<ScreenerVoteRow['action'], string> = {
   accept: 'Accept',
@@ -260,43 +259,45 @@ const Pull = ({
           <ul className="flex flex-col gap-2 list-none">
             {votes.map((vote) => (
               <li key={vote.id} className="list-none">
-                <Link
+                <ScreeningPictureRow
                   href={pictureHref({
                     id: vote.pictureId,
                     status: vote.status,
                     previewUuid: vote.previewUuid,
                   })}
-                  className="flex items-center gap-4 group"
-                >
-                  <div className="relative w-24 aspect-video shrink-0 overflow-hidden rounded-lg bg-sp-gray-200 dark:bg-sp-gray-600">
-                    <Image
-                      src={generatePictureUrl(
-                        vote.storageVersion,
-                        vote.image,
-                        'small',
-                      )}
-                      alt={`Picture ID ${vote.pictureId}`}
-                      fill
-                      sizes="96px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="group-hover:underline">
+                  pictureId={vote.pictureId}
+                  image={vote.image}
+                  storageVersion={vote.storageVersion}
+                  previewHash={vote.previewHash}
+                  title={
+                    <>
                       {voteLabels[vote.action]}
                       {vote.final && ', final decision'}
-                    </span>
-                    <span>{voteStatus(vote)}</span>
-                    <span className="text-sp-gray-500 dark:text-sp-gray-400">
-                      {displayTimestamp(new Date(vote.createdAt))}
-                    </span>
-                  </div>
-                </Link>
+                    </>
+                  }
+                >
+                  <span>{voteStatus(vote)}</span>
+                  <span className="text-sp-gray-500 dark:text-sp-gray-400">
+                    {displayTimestamp(new Date(vote.createdAt))}
+                  </span>
+                </ScreeningPictureRow>
               </li>
             ))}
           </ul>
         )}
       </BlockElement>
+      {isSeniorScreener && (
+        <BlockElement className="flex flex-col gap-4 p-4">
+          <h1 className="text-xl font-bold">Queued pictures</h1>
+          <div className="max-h-[32rem] overflow-y-auto">
+            <PictureList
+              filter={{ status: 'queued' }}
+              overrideListStyle="queue"
+              emptyMessage="The queue is empty."
+            />
+          </div>
+        </BlockElement>
+      )}
     </div>
   );
 };

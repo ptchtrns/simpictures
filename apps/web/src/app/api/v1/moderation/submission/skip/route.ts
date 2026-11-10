@@ -2,12 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import skipSubmission from '@/services/submissions/skipSubmission.service';
 import handleValidationError from '@/lib/utils/handleValidationError';
-import {
-  screeningMetadataFields,
-  screeningMetadataSchema,
-} from '@/schemas/pictureScreener.schema';
+import { skipSchema } from '@/schemas/pictureScreener.schema';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import { sessionUserCanScreen } from '@/lib/utils/authPredicates';
+
+const allowedFields = ['picture', 'screenerNotes'] as const;
 
 export async function POST(req: NextRequest) {
   try {
@@ -22,11 +21,11 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const validation = screeningMetadataSchema.safeParse(body);
+    const validation = skipSchema.safeParse(body);
     if (!validation.success) {
       const { root, fieldErrors } = handleValidationError(
         validation.error,
-        screeningMetadataFields,
+        allowedFields,
       );
       return NextResponse.json(
         { message: root, fieldErrors } satisfies ApiResponse,

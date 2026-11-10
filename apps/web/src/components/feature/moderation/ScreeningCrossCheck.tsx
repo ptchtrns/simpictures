@@ -33,9 +33,6 @@ const ScreeningCrossCheck = ({
 
   return (
     <FormGroup title="Cross-check" className="flex flex-col gap-4 p-4">
-      <p className="text-sp-gray-500 dark:text-sp-gray-400">
-        Accepted pictures for checking the registration and spotting duplicates.
-      </p>
       <Tabs gap={6}>
         <Tab
           active={view === 'registration'}
@@ -52,13 +49,13 @@ const ScreeningCrossCheck = ({
       {view === 'author' && authorId != null ? (
         <PictureList
           filter={{ status: 'published', userId: authorId }}
-          overrideListStyle="grid"
+          overrideListStyle="row"
           emptyMessage="The author has no accepted pictures yet."
         />
       ) : registration ? (
         <PictureList
           filter={{ status: 'published', aircraftRegistration: registration }}
-          overrideListStyle="grid"
+          overrideListStyle="row"
           emptyMessage={`No accepted pictures of ${registration} yet.`}
         />
       ) : (

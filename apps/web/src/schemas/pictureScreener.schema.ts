@@ -22,9 +22,9 @@ const screenerExtension = {
   screenerNotes: screenerNotesSchema,
 };
 
-// The screener's view of the picture metadata, saved by every action but
-// reject so a vote never drops their corrections. Reject skips it: a bad
-// picture is rejected even with fields left invalid or unresolved.
+// The screener's view of the picture metadata, saved by accept, escalate and
+// edit so a vote never drops their corrections. Reject and skip don't save
+// it, so neither is blocked by fields left invalid or unresolved.
 export const screeningMetadataSchema = pictureUploadBaseSchema
   .omit({
     flightsim: true,
@@ -88,3 +88,10 @@ export const rejectSchema = z
   });
 
 export type RejectSubmissionPayload = z.infer<typeof rejectSchema>;
+
+export const skipSchema = z.object({
+  picture: numericId(z.number().int().positive()),
+  screenerNotes: screenerNotesSchema,
+});
+
+export type SkipSubmissionPayload = z.infer<typeof skipSchema>;
