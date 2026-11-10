@@ -23,6 +23,11 @@
     {
       "matchPackageNames": ["@types/node"],
       "allowedVersions": "24.x"
+    },
+    {
+      "description": "drizzle publishes commit-hash canaries (1.0.0-rc.5-ab785fc) that semver ranks above the release they predate",
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit"],
+      "allowedVersions": "!/-[0-9a-f]{7,}$/"
     }
   ]
 }
