@@ -7,6 +7,7 @@ import { ok, err } from '@/lib/utils/result';
 import { checkQueueAccess } from '@/services/submissions/screeningAccess';
 import { saveScreeningMetadata } from '@/services/submissions/saveScreeningMetadata';
 import { getConfig } from '@/lib/config';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import type { ScreeningMetadataPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
@@ -19,7 +20,9 @@ import {
 import {
   selectMember,
   incrementUserAcceptedPhotosCount,
+  decrementUserRejectedPhotosCount,
 } from '@/db/queries/users';
+import { updateOpenRejectionAppealsResolved } from '@/db/queries/reports';
 
 export default async function acceptSubmission(
   payload: ScreeningMetadataPayload,
@@ -29,21 +32,31 @@ export default async function acceptSubmission(
   if (configError) return err({ reason: 'Config' as const });
 
   const { picture, screenerNotes } = payload;
+  /*
+   * A forced accept is final at once, whichever queue the picture is in, and
+   * may also overturn a rejection. The metadata it saves drops whatever
+   * uploader-typed values the admin did not resolve.
+   */
+  const forced = !!payload.force;
+  if (forced && !sessionUserIsAdmin(user))
+    return err({ reason: 'AdminOnly' as const });
 
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
-  if (
-    pictureObject.status === 'rejected' ||
-    pictureObject.status === 'accepted'
-  )
+  const overturnsRejection = forced && pictureObject.status === 'rejected';
+  if (pictureObject.status !== 'queued' && !overturnsRejection)
     return err({ reason: 'DecisionAlreadyTaken' as const });
-  const [accessError, queue] = await checkQueueAccess(picture, user);
-  if (accessError) return err(accessError);
-  const { isEscalated } = queue;
-  // Uploader-typed aircraft/airline/addons must be resolved (Save) via the
-  // custom-fields queue before a decision can be taken.
-  if (queue.hasCustomFields)
-    return err({ reason: 'CustomFieldsUnresolved' as const });
+
+  let isEscalated = false;
+  if (!forced) {
+    const [accessError, queue] = await checkQueueAccess(picture, user);
+    if (accessError) return err(accessError);
+    isEscalated = queue.isEscalated;
+    // Uploader-typed aircraft/airline/addons must be resolved (Save) via the
+    // custom-fields queue before a decision can be taken.
+    if (queue.hasCustomFields)
+      return err({ reason: 'CustomFieldsUnresolved' as const });
+  }
 
   const authorObject = await selectMember({ id: pictureObject.userId });
 
@@ -51,7 +64,7 @@ export default async function acceptSubmission(
 
   // Escalated pictures already went through a disagreement — a single
   // decision on them is final, no second opinion required.
-  if (!isEscalated) {
+  if (!isEscalated && !forced) {
     const priorDecisions = await selectPriorAcceptRejectScreenings(picture);
     const lastDecision = priorDecisions[priorDecisions.length - 1];
 
@@ -121,6 +134,14 @@ export default async function acceptSubmission(
 
   await incrementUserAcceptedPhotosCount(pictureObject.userId);
 
+  // Accepting is the only way an appeal is resolved, the accepted
+  // notification below tells the author
+  const resolvedAppeals = overturnsRejection
+    ? await updateOpenRejectionAppealsResolved(picture, user.id)
+    : [];
+  if (overturnsRejection)
+    await decrementUserRejectedPhotosCount(pictureObject.userId);
+
   await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
   await sendDiscordMessage({ type: 'feed', pictureId: picture });
 
@@ -133,8 +154,22 @@ export default async function acceptSubmission(
       authorId: pictureObject.userId,
       authorUsername: authorObject?.username,
       previewUuid: pictureObject.previewUuid,
+      ...(forced && { forced: true }),
     },
   });
+
+  for (const reportId of resolvedAppeals) {
+    await auditLogger({
+      action: 'report.resolve',
+      targetType: 'report',
+      targetId: reportId,
+      actorId: user.id,
+      metadata: {
+        reportKind: 'rejection_appeal',
+        reportTargetType: 'picture',
+      },
+    });
+  }
 
   await sendNotification({
     userId: pictureObject.userId,

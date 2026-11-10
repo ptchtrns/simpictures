@@ -6,6 +6,7 @@ import {
   faCheck,
   faFlag,
   faPenToSquare,
+  faScaleBalanced,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/common/Button';
@@ -33,8 +34,9 @@ const TARGET_NOUNS: Record<ReportTargetType, string> = {
 
 /*
  * "Report" files a guidelines violation, "Request a change" an edit request
- * or, when allowDeletion is set, a deletion request. Both are reports
- * internally and are handled on the moderation reports page.
+ * or, when allowDeletion is set, a deletion request, and "Appeal" a rejection
+ * appeal. All are reports internally and are handled on the moderation
+ * reports page.
  */
 const ReportModal = ({
   isOpen,
@@ -46,7 +48,7 @@ const ReportModal = ({
 }: {
   isOpen: boolean;
   onClose: () => void;
-  mode: 'report' | 'request';
+  mode: 'report' | 'request' | 'appeal';
   targetType: ReportTargetType;
   targetId: number;
   allowDeletion?: boolean;
@@ -62,9 +64,18 @@ const ReportModal = ({
   } = useForm<FormValues>({ defaultValues: { message: '' } });
 
   const kind: ReportKind =
-    mode === 'report' ? 'guidelines_violation' : requestKind;
+    mode === 'report'
+      ? 'guidelines_violation'
+      : mode === 'appeal'
+        ? 'rejection_appeal'
+        : requestKind;
   const noun = TARGET_NOUNS[targetType];
-  const title = mode === 'report' ? 'Report' : 'Request a change';
+  const title =
+    mode === 'report'
+      ? 'Report'
+      : mode === 'appeal'
+        ? 'Appeal the rejection'
+        : 'Request a change';
 
   const close = () => {
     onClose();
@@ -103,6 +114,8 @@ const ReportModal = ({
       </>
     ) : kind === 'edit_request' ? (
       `Describe what should be changed on this ${noun} and why. An admin will review your request.`
+    ) : kind === 'rejection_appeal' ? (
+      'Tell us why the rejection should be reconsidered. An admin will review the picture again. A picture can be appealed only once, so include everything you want us to know.'
     ) : (
       'Ask us to delete this picture and tell us why. Once an admin approves the request, the picture is deleted for good.'
     );
@@ -124,8 +137,9 @@ const ReportModal = ({
       {sent ? (
         <>
           <p className="mt-1 mb-4">
-            Thank you, your {mode === 'report' ? 'report' : 'request'} has been
-            sent. You will get a notification once an admin resolves it.
+            {mode === 'appeal'
+              ? 'Thank you, your appeal has been sent. You will get a notification once an admin has decided on it.'
+              : `Thank you, your ${mode === 'report' ? 'report' : 'request'} has been sent. You will get a notification once an admin resolves it.`}
           </p>
           <div className="flex justify-end">
             <Button text="Ok" icon={faCheck} variant="green" onClick={close} />
@@ -162,7 +176,13 @@ const ReportModal = ({
             {description}
           </p>
           <Textarea
-            icon={mode === 'report' ? faFlag : faPenToSquare}
+            icon={
+              mode === 'report'
+                ? faFlag
+                : mode === 'appeal'
+                  ? faScaleBalanced
+                  : faPenToSquare
+            }
             id="report-message"
             rows={5}
             maxLength={REPORT_MESSAGE_MAX}
@@ -172,7 +192,9 @@ const ReportModal = ({
                 ? 'What is wrong?'
                 : kind === 'edit_request'
                   ? 'What should be changed?'
-                  : 'Why should it be deleted?'
+                  : kind === 'rejection_appeal'
+                    ? 'Why should the picture be accepted?'
+                    : 'Why should it be deleted?'
             }
             required
             label="Message"

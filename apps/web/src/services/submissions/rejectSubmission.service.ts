@@ -10,6 +10,7 @@ import {
 import { ok, err } from '@/lib/utils/result';
 import { checkQueueAccess } from '@/services/submissions/screeningAccess';
 import { getConfig } from '@/lib/config';
+import { sessionUserIsAdmin } from '@/lib/utils/authPredicates';
 import type { RejectSubmissionPayload } from '@/schemas/pictureScreener.schema';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
@@ -23,6 +24,7 @@ import {
 import {
   selectMember,
   incrementUserRejectedPhotosCount,
+  decrementUserAcceptedPhotosCount,
 } from '@/db/queries/users';
 
 export default async function rejectSubmission(
@@ -39,21 +41,30 @@ export default async function rejectSubmission(
     ? (payload.customReason?.trim() ?? null)
     : null;
 
+  // A forced rejection is final at once, whichever queue the picture is in,
+  // and may also take down an accepted picture
+  const forced = !!payload.force;
+  if (forced && !sessionUserIsAdmin(user))
+    return err({ reason: 'AdminOnly' as const });
+
   const pictureObject = await selectPictureById(picture);
   if (!pictureObject) return err({ reason: 'PictureNotFound' as const });
-  if (
-    pictureObject.status === 'rejected' ||
-    pictureObject.status === 'accepted'
-  )
+  const revokesAcceptance = forced && pictureObject.status === 'accepted';
+  if (pictureObject.status !== 'queued' && !revokesAcceptance)
     return err({ reason: 'DecisionAlreadyTaken' as const });
-  const [accessError, queue] = await checkQueueAccess(picture, user);
-  if (accessError) return err(accessError);
-  const { isEscalated } = queue;
+
+  let isEscalated = false;
+  let hasCustomFields = false;
+  if (!forced) {
+    const [accessError, queue] = await checkQueueAccess(picture, user);
+    if (accessError) return err(accessError);
+    ({ isEscalated, hasCustomFields } = queue);
+  }
   // checkQueueAccess already limits escalated pictures to senior screeners.
   // Outside an escalation both rejections stand on their own, and neither
-  // screener may overrule the other's reasoning.
+  // screener may overrule the other's reasoning. A forcing admin may.
   const ignoreOtherReasons = !!payload.ignoreOtherReasons;
-  if (ignoreOtherReasons && !isEscalated)
+  if (ignoreOtherReasons && !isEscalated && !forced)
     return err({ reason: 'NotEscalated' as const });
 
   const authorObject = await selectMember({ id: pictureObject.userId });
@@ -63,7 +74,7 @@ export default async function rejectSubmission(
   // Escalated pictures already went through a disagreement, and custom-field
   // pictures don't need a second opinion to reject — a bad picture is bad
   // regardless of whether its aircraft/airline text is resolved.
-  if (!isEscalated && !queue.hasCustomFields) {
+  if (!isEscalated && !hasCustomFields && !forced) {
     const lastDecision = priorDecisions[priorDecisions.length - 1];
 
     if (!lastDecision) {
@@ -144,8 +155,10 @@ export default async function rejectSubmission(
    * Rows flagged `reasons_ignored` before that choice moved to the reject
    * form are still honoured.
    */
+  // Votes from before an acceptance were already overruled by it
   const priorRejects = priorDecisions.filter(
     (decision) =>
+      !revokesAcceptance &&
       decision.action === 'reject' &&
       !ignoreOtherReasons &&
       !decision.reasonsIgnored,
@@ -163,6 +176,8 @@ export default async function rejectSubmission(
 
   await updatePictureRejected(picture, reasonLabels.join('\n'), user.id);
   await incrementUserRejectedPhotosCount(pictureObject.userId);
+  if (revokesAcceptance)
+    await decrementUserAcceptedPhotosCount(pictureObject.userId);
 
   await sendDiscordMessage({ type: 'queue_update', pictureId: picture });
 
@@ -177,6 +192,8 @@ export default async function rejectSubmission(
       previewUuid: pictureObject.previewUuid,
       rejectionReasons: reasonLabels,
       ...(ignoreOtherReasons && { ignoreRejectReasons: true }),
+      ...(forced && { forced: true }),
+      ...(revokesAcceptance && { revokedAcceptance: true }),
     },
   });
 

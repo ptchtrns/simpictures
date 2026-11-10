@@ -14,6 +14,7 @@ import pictureLikesTemplate from '@/lib/emailTemplates/pictureLikes.html';
 import commentLikeTemplate from '@/lib/emailTemplates/commentLike.html';
 import gdprExportTemplate from '@/lib/emailTemplates/gdprExport.html';
 import reportResolvedTemplate from '@/lib/emailTemplates/reportResolved.html';
+import appealDeniedTemplate from '@/lib/emailTemplates/appealDenied.html';
 
 import { getConfig, getIntegration } from '@/lib/config';
 import {
@@ -175,6 +176,10 @@ const notificationEmails: Record<
   report_resolved: {
     template: reportResolvedTemplate,
     subject: 'Your report has been resolved',
+  },
+  appeal_denied: {
+    template: appealDeniedTemplate,
+    subject: 'Your appeal has been reviewed',
   },
 };
 

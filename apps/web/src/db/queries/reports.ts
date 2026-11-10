@@ -104,6 +104,49 @@ export async function insertReport(values: {
   return row.id;
 }
 
+// Any appeal ever filed on the picture, a picture gets one
+export async function selectHasRejectionAppeal(
+  pictureId: number,
+): Promise<boolean> {
+  const rows = await db
+    .select({ id: reports.id })
+    .from(reports)
+    .where(
+      and(
+        eq(reports.pictureId, pictureId),
+        eq(reports.kind, 'rejection_appeal'),
+      ),
+    )
+    .limit(1);
+  return rows.length > 0;
+}
+
+/*
+ * Resolves the picture's open appeal once its rejection is overturned.
+ * Returns the IDs closed, for the audit log.
+ */
+export async function updateOpenRejectionAppealsResolved(
+  pictureId: number,
+  resolvedBy: number,
+): Promise<number[]> {
+  const rows = await db
+    .update(reports)
+    .set({
+      status: 'resolved',
+      resolvedBy,
+      resolvedAt: new Date().toISOString(),
+    })
+    .where(
+      and(
+        eq(reports.pictureId, pictureId),
+        eq(reports.kind, 'rejection_appeal'),
+        eq(reports.status, 'open'),
+      ),
+    )
+    .returning({ id: reports.id });
+  return rows.map((row) => row.id);
+}
+
 export async function selectHasOpenReports(): Promise<boolean> {
   const rows = await db
     .select({ id: reports.id })
@@ -120,11 +163,13 @@ export async function selectHasOpenReports(): Promise<boolean> {
 export async function selectReports({
   open,
   kind,
+  pictureId,
   cursor,
   limit,
 }: {
   open: boolean;
   kind?: ReportKind;
+  pictureId?: number;
   cursor?: number;
   limit: number;
 }) {
@@ -175,6 +220,7 @@ export async function selectReports({
       and(
         open ? eq(reports.status, 'open') : ne(reports.status, 'open'),
         kind ? eq(reports.kind, kind) : undefined,
+        pictureId !== undefined ? eq(reports.pictureId, pictureId) : undefined,
         cursor !== undefined ? lt(reports.id, cursor) : undefined,
       ),
     )
@@ -199,6 +245,7 @@ export async function selectReportById(id: number) {
       pictureId: reports.pictureId,
       pictureImage: pictures.image,
       pictureStorageVersion: pictures.storageVersion,
+      picturePreviewUuid: pictures.previewUuid,
       commentId: reports.commentId,
       commentPictureId: comments.pictureId,
       userId: reports.userId,

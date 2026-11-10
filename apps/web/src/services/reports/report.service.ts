@@ -8,6 +8,7 @@ import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import {
   insertReport,
+  selectHasRejectionAppeal,
   selectReportById,
   selectReports,
   selectReportTarget,
@@ -32,7 +33,8 @@ function isUniqueViolation(error: unknown) {
 /*
  * Anyone active may report what they can see. Guidelines violations are not
  * filed on one's own content, and only the author may ask for an accepted
- * picture to be deleted (earlier states they remove themselves).
+ * picture to be deleted (earlier states they remove themselves). A rejected
+ * picture gets one appeal, filed by its author.
  */
 export async function createReport(
   user: SessionUserRow,
@@ -63,6 +65,15 @@ export async function createReport(
     return err({ reason: 'Forbidden' as const });
   }
 
+  if (input.kind === 'rejection_appeal') {
+    if (!isOwner || target.pictureStatus !== 'rejected') {
+      return err({ reason: 'Forbidden' as const });
+    }
+    if (await selectHasRejectionAppeal(input.targetId)) {
+      return err({ reason: 'AlreadyAppealed' as const });
+    }
+  }
+
   let reportId: number;
   try {
     reportId = await insertReport({ reporterId: user.id, ...input });
@@ -88,15 +99,18 @@ export async function createReport(
 export async function getReports({
   open,
   kind,
+  pictureId,
   cursor,
 }: {
   open: boolean;
   kind?: ReportKind;
+  pictureId?: number;
   cursor?: number;
 }) {
   const rows = await selectReports({
     open,
     kind,
+    pictureId,
     cursor,
     limit: PAGE_SIZE + 1,
   });
@@ -112,6 +126,7 @@ const KIND_NOUNS: Record<ReportKind, string> = {
   guidelines_violation: 'report',
   edit_request: 'edit request',
   deletion_request: 'deletion request',
+  rejection_appeal: 'rejection appeal',
 };
 
 type ReportForResolution = NonNullable<
@@ -164,6 +179,10 @@ function reportLink(report: ReportForResolution) {
  * Resolving a deletion request deletes the picture first, so a failed
  * deletion leaves the request open to retry. Only resolved reports notify
  * the reporter, dismissed ones close silently.
+ *
+ * Appeals are the exception. One is resolved only by accepting its picture
+ * (acceptSubmission), and dismissing it denies the appeal, which the author
+ * is told about.
  */
 export async function resolveReport(
   admin: SessionUserRow,
@@ -174,6 +193,10 @@ export async function resolveReport(
   if (!report) return err({ reason: 'NotFound' as const });
   if (report.status !== 'open') {
     return err({ reason: 'AlreadyHandled' as const });
+  }
+  const isAppeal = report.kind === 'rejection_appeal';
+  if (isAppeal && input.status === 'resolved') {
+    return err({ reason: 'AppealResolvedByAccepting' as const });
   }
 
   const deletesPicture =
@@ -228,6 +251,26 @@ export async function resolveReport(
         ? `/member/${report.reporterUsername}`
         : reportLink(report),
       picture,
+      email: { subject, resolutionNote: note },
+    });
+  }
+
+  if (isAppeal) {
+    const subject = describeReport(report);
+    await sendNotification({
+      userId: report.reporterId,
+      codename: 'appeal_denied',
+      instance: id,
+      text: `Your ${subject} was reviewed, the rejection stands.`,
+      link: report.picturePreviewUuid
+        ? `/picture/preview/${report.picturePreviewUuid}`
+        : `/member/${report.reporterUsername}`,
+      picture: report.pictureImage
+        ? {
+            storageVersion: report.pictureStorageVersion as 1 | 2,
+            image: report.pictureImage,
+          }
+        : null,
       email: { subject, resolutionNote: note },
     });
   }

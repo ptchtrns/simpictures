@@ -4,7 +4,10 @@ import rejectSubmission from '@/services/submissions/rejectSubmission.service';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { rejectSchema } from '@/schemas/pictureScreener.schema';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserCanScreen } from '@/lib/utils/authPredicates';
+import {
+  sessionUserCanScreen,
+  sessionUserIsAdmin,
+} from '@/lib/utils/authPredicates';
 
 const allowedFields = [
   'picture',
@@ -17,7 +20,8 @@ const allowedFields = [
 export async function POST(req: NextRequest) {
   try {
     const user = await getSessionUser();
-    if (!sessionUserCanScreen(user)) {
+    // Admins without a screening role may still force a decision
+    if (!sessionUserCanScreen(user) && !sessionUserIsAdmin(user)) {
       return NextResponse.json(
         {
           message: 'Unauthorized to perform this action',
@@ -42,6 +46,13 @@ export async function POST(req: NextRequest) {
     const [error] = await rejectSubmission(validation.data, user);
     if (error) {
       switch (error.reason) {
+        case 'AdminOnly':
+          return NextResponse.json(
+            {
+              message: 'Only admins can force a decision',
+            } satisfies ApiResponse,
+            { status: 403 },
+          );
         case 'PictureNotFound':
           return NextResponse.json(
             { message: 'Picture not found' } satisfies ApiResponse,

@@ -1993,13 +1993,15 @@ export const userConnections = pgTable.withRLS(
 );
 
 /*
- * Reports cover guidelines violations, edit requests and deletion requests.
- * The UI splits them into "Report" and "Request a change", the table does not.
+ * Reports cover guidelines violations, edit requests, deletion requests and
+ * rejection appeals. The UI splits them into "Report" and "Request a change",
+ * the table does not.
  */
 export const reportKindEnum = pgEnum('report_kind', [
   'guidelines_violation',
   'edit_request',
   'deletion_request',
+  'rejection_appeal',
 ]);
 
 export const reportTargetTypeEnum = pgEnum('report_target_type', [
@@ -2122,8 +2124,10 @@ export const reports = pgTable.withRLS(
     ),
     check(
       'reports_kind_allowed_for_target',
+      // Lists the kinds allowed off pictures rather than the picture-only ones,
+      // so a new enum value is not used in the transaction that adds it
       sql`(${table.kind} <> 'edit_request' OR ${table.targetType} IN ('picture', 'addon', 'airline'))
-        AND (${table.kind} <> 'deletion_request' OR ${table.targetType} = 'picture')`,
+        AND (${table.targetType} = 'picture' OR ${table.kind} IN ('guidelines_violation', 'edit_request'))`,
     ),
     check(
       'reports_resolved_at_matches_status',

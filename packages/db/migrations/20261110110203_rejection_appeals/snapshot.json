@@ -1,0 +1,50 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "395a09b8-bcbf-475a-9bc2-fa762e9b8a1a",
+  "prevIds": ["1abb57c2-20e5-49c7-b8a7-d41f9c8804a4"],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "report_kind"],
+      "writes": ["s|enum|public.report_kind"],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": ["table", "public", "reports"],
+      "writes": ["s|ck|public.reports.reports_kind_allowed_for_target"],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.kind",
+        "n|col|public.reports.target_type",
+        "e|col|public.reports.kind",
+        "e|col|public.reports.target_type"
+      ],
+      "sqlHash": "8312a70e27179097"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"report_kind\"]",
+      "set": {
+        "values": [
+          "guidelines_violation",
+          "edit_request",
+          "deletion_request",
+          "rejection_appeal"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"reports\",\"reports_kind_allowed_for_target\"]",
+      "set": {
+        "value": "(\"kind\" <> 'edit_request' OR \"target_type\" IN ('picture', 'addon', 'airline'))\n        AND (\"target_type\" = 'picture' OR \"kind\" IN ('guidelines_violation', 'edit_request'))"
+      }
+    }
+  ]
+}
