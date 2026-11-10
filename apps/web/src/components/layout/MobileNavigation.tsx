@@ -22,16 +22,21 @@ import {
   faCircleQuestion,
   faHeart,
   faUser,
+  faDatabase,
 } from '@fortawesome/free-solid-svg-icons';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { usePathname, useRouter } from 'next/navigation';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import { NotificationContext } from '../feature/notifications/NotificationWrapper';
 import { AuthContext } from './AuthWrapper';
-import { sessionUserCanOpenModeration } from '@/lib/utils/authPredicates';
+import {
+  sessionUserCanOpenModeration,
+  sessionUserIsDatabaseManager,
+} from '@/lib/utils/authPredicates';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from './Logo';
 import BlockElement from '@/components/common/BlockElement';
+import { databaseMenuLinks } from './databaseMenuLinks';
 
 /*
 This component contains bottom navigation menu displayed on mobile
@@ -44,8 +49,10 @@ const MobileNavigation = () => {
   const [mobileTab, setMobileTab] = useState<
     'home' | 'find' | 'upload' | 'menu' | null
   >(null);
-  const [themeMenuMobile, setThemeMenuMobile] = useState(false);
-  const [moreMenu, setMoreMenu] = useState(false);
+  // Level of the open menu, More holds Theme and Database
+  const [menuLevel, setMenuLevel] = useState<
+    'main' | 'more' | 'theme' | 'database'
+  >('main');
   const { notificationCount, notificationLabel } =
     useContext(NotificationContext);
   const { themeState, setThemeState, expandHeaderHeight } =
@@ -70,7 +77,7 @@ const MobileNavigation = () => {
   }, []);
 
   useEffect(() => {
-    if (mobileMenu || themeMenuMobile) {
+    if (mobileMenu || menuLevel === 'theme') {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setMobileTab('menu');
     } else if (pathname.startsWith('/find')) {
@@ -104,7 +111,7 @@ const MobileNavigation = () => {
           bgVariant="glass"
           className="fixed md:hidden left-3 sm:left-14 right-3 sm:right-14 bottom-20 z-10 flex flex-col py-3 px-3 animate-fade-in-up"
         >
-          {user && !themeMenuMobile && !moreMenu && (
+          {user && menuLevel === 'main' && (
             <>
               <Link
                 href={'/member/' + user.username}
@@ -165,7 +172,7 @@ const MobileNavigation = () => {
                 <span>Settings</span>
               </Link>
               <button
-                onClick={() => setMoreMenu(true)}
+                onClick={() => setMenuLevel('more')}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon
@@ -177,10 +184,10 @@ const MobileNavigation = () => {
               </button>
             </>
           )}
-          {!themeMenuMobile && moreMenu && (
+          {menuLevel === 'more' && (
             <>
               <button
-                onClick={() => setMoreMenu(false)}
+                onClick={() => setMenuLevel('main')}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon
@@ -192,10 +199,7 @@ const MobileNavigation = () => {
               </button>
               {user && (
                 <button
-                  onClick={() => {
-                    setThemeMenuMobile(true);
-                    setMoreMenu(false);
-                  }}
+                  onClick={() => setMenuLevel('theme')}
                   className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
                 >
                   <FontAwesomeIcon
@@ -219,6 +223,19 @@ const MobileNavigation = () => {
                   />
                   <span>Moderation</span>
                 </Link>
+              )}
+              {sessionUserIsDatabaseManager(user) && (
+                <button
+                  onClick={() => setMenuLevel('database')}
+                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
+                >
+                  <FontAwesomeIcon
+                    aria-hidden="true"
+                    icon={faDatabase}
+                    className="mx-3 w-6"
+                  />
+                  <span>Database</span>
+                </button>
               )}
               <Link
                 href="/blog/"
@@ -271,13 +288,40 @@ const MobileNavigation = () => {
               )}
             </>
           )}
-          {themeMenuMobile && !moreMenu && (
+          {menuLevel === 'database' && (
             <>
               <button
-                onClick={() => {
-                  setThemeMenuMobile(false);
-                  setMoreMenu(true);
-                }}
+                onClick={() => setMenuLevel('more')}
+                className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
+              >
+                <FontAwesomeIcon
+                  aria-hidden="true"
+                  icon={faChevronLeft}
+                  className="mx-3 w-6"
+                />
+                <span>Back</span>
+              </button>
+              {databaseMenuLinks.map(({ href, icon, text }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setMobileMenu(false)}
+                  className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
+                >
+                  <FontAwesomeIcon
+                    aria-hidden="true"
+                    icon={icon}
+                    className="mx-3 w-6"
+                  />
+                  <span>{text}</span>
+                </Link>
+              ))}
+            </>
+          )}
+          {menuLevel === 'theme' && (
+            <>
+              <button
+                onClick={() => setMenuLevel('more')}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon
@@ -322,7 +366,7 @@ const MobileNavigation = () => {
               </button>
             </>
           )}
-          {!user && !themeMenuMobile && !moreMenu && (
+          {!user && menuLevel === 'main' && (
             <>
               <Link
                 href="/auth/"
@@ -337,7 +381,7 @@ const MobileNavigation = () => {
                 <span>Log in</span>
               </Link>
               <button
-                onClick={() => setMoreMenu(true)}
+                onClick={() => setMenuLevel('more')}
                 className="flex flex-row items-center py-3 px-2 gap-6 active:bg-sp-gray-200 dark:active:bg-sp-gray-500 rounded-xl text-sp-gray-500 dark:text-sp-gray-400"
               >
                 <FontAwesomeIcon
@@ -426,8 +470,7 @@ const MobileNavigation = () => {
             aria-expanded={mobileMenu}
             onClick={() => {
               setMobileMenu((prev) => !prev);
-              setThemeMenuMobile(false);
-              setMoreMenu(false);
+              setMenuLevel('main');
             }}
             className={`${mobileTab === 'menu' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
           >
@@ -467,8 +510,7 @@ const MobileNavigation = () => {
             aria-expanded={mobileMenu}
             onClick={() => {
               setMobileMenu((prev) => !prev);
-              setThemeMenuMobile(false);
-              setMoreMenu(false);
+              setMenuLevel('main');
             }}
             className={`${mobileTab === 'menu' ? 'text-sp-gray-700 dark:text-sp-gray-300' : 'text-sp-gray-500 dark:text-sp-gray-400'} flex-1 flex flex-col items-center`}
           >
