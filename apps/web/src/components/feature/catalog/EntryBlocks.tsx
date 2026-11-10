@@ -1,8 +1,14 @@
 'use client';
 
-import { ReactNode } from 'react';
+import { ReactNode, useContext, useState } from 'react';
 import Link from 'next/link';
-import { faCopy, faEllipsis, faPen } from '@fortawesome/free-solid-svg-icons';
+import {
+  faCopy,
+  faEllipsis,
+  faFlag,
+  faPen,
+  faPenToSquare,
+} from '@fortawesome/free-solid-svg-icons';
 
 import BlockElement from '@/components/common/BlockElement';
 import { LabelDiv } from '@/components/common/Label';
@@ -13,6 +19,9 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/common/Dropdown';
+import { AuthContext } from '@/components/layout/AuthWrapper';
+import { sessionUserIsActive } from '@/lib/utils/authPredicates';
+import ReportModal from '@/components/feature/report/ReportModal';
 
 /*
  * Building blocks of the catalog entry pages (airline, addon, developer,
@@ -143,37 +152,73 @@ export const EntryMoreMenu = ({
   entryLabel,
   entryId,
   onEdit,
+  reportTarget,
 }: {
   // Lowercase entry kind, e.g. "airline"
   entryLabel: string;
   entryId: number;
   onEdit: () => void;
-}) => (
-  <DropdownMenu>
-    <DropdownMenuTrigger
-      aria-label="More options"
-      className="flex items-center cursor-pointer group gap-1 shrink-0"
-    >
-      <RoundedButtonDiv icon={faEllipsis} />
-      <span
-        className={`hidden sm:block leading-10 select-none px-1 text-sm ${mutedText}`}
-      >
-        More
-      </span>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent>
-      <DropdownMenuButtonOption
-        icon={faPen}
-        text={`Edit ${entryLabel}`}
-        onClick={onEdit}
-      />
-      <DropdownMenuButtonOption
-        icon={faCopy}
-        text={`Copy ${entryLabel} ID`}
-        onClick={() => {
-          navigator.clipboard.writeText(entryId.toString());
-        }}
-      />
-    </DropdownMenuContent>
-  </DropdownMenu>
-);
+  // Offers Report and Request a change for entries that take reports
+  reportTarget?: 'addon' | 'airline';
+}) => {
+  const { user } = useContext(AuthContext);
+  const [reportMode, setReportMode] = useState<'report' | 'request' | null>(
+    null,
+  );
+  const canReport = !!reportTarget && sessionUserIsActive(user);
+
+  return (
+    <>
+      {canReport && (
+        <ReportModal
+          isOpen={reportMode !== null}
+          onClose={() => setReportMode(null)}
+          mode={reportMode ?? 'report'}
+          targetType={reportTarget}
+          targetId={entryId}
+        />
+      )}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label="More options"
+          className="flex items-center cursor-pointer group gap-1 shrink-0"
+        >
+          <RoundedButtonDiv icon={faEllipsis} />
+          <span
+            className={`hidden sm:block leading-10 select-none px-1 text-sm ${mutedText}`}
+          >
+            More
+          </span>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuButtonOption
+            icon={faPen}
+            text={`Edit ${entryLabel}`}
+            onClick={onEdit}
+          />
+          <DropdownMenuButtonOption
+            icon={faCopy}
+            text={`Copy ${entryLabel} ID`}
+            onClick={() => {
+              navigator.clipboard.writeText(entryId.toString());
+            }}
+          />
+          {canReport && (
+            <>
+              <DropdownMenuButtonOption
+                icon={faPenToSquare}
+                text="Request a change"
+                onClick={() => setReportMode('request')}
+              />
+              <DropdownMenuButtonOption
+                icon={faFlag}
+                text="Report"
+                onClick={() => setReportMode('report')}
+              />
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  );
+};

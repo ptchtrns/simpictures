@@ -20,6 +20,8 @@ const screenerExtension = {
   airline: numericId(z.number().int().positive().optional()),
   addons: z.array(numericId(z.number().int().positive())),
   screenerNotes: screenerNotesSchema,
+  // Admins only, accept or reject: the decision is final at once
+  force: z.boolean().optional(),
 };
 
 // The screener's view of the picture metadata, saved by accept, escalate and
@@ -71,6 +73,8 @@ export const rejectSchema = z
     // Senior screeners on escalated pictures: leave the earlier rejections'
     // grounds out, so only the reasons given here reach the author.
     ignoreOtherReasons: z.boolean().optional(),
+    // Admins only: the rejection is final at once
+    force: z.boolean().optional(),
   })
   // The 'custom' reason is only a marker for the text that goes with it, so
   // one without the other is never a complete rejection.

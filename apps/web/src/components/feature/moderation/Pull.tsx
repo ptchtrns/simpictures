@@ -81,7 +81,7 @@ const Pull = ({
   /** First page of the screener's votes, server-fetched. */
   votesInitialData: Promise<ScreenerVotesPage>;
   /** First page of the queue, server-fetched for senior screeners. */
-  queueInitialData?: Promise<PictureListResponse>;
+  queueInitialData: Promise<PictureListResponse>;
 }) => {
   const router = useRouter();
   const { user } = useContext(AuthContext);
@@ -236,16 +236,16 @@ const Pull = ({
           )}
         </BlockElement>
       )}
-      <BlockElement className="flex flex-col gap-4 p-4">
-        <h1 className="text-xl font-bold">Your latest votes</h1>
-        <div className="max-h-[32rem] overflow-y-auto">
-          <Suspense fallback={<LoadingAnimationCircle className="my-8" />}>
-            <ScreenerVoteList initialData={votesInitialData} />
-          </Suspense>
-        </div>
-      </BlockElement>
-      {isSeniorScreener && (
-        <BlockElement className="flex flex-col gap-4 p-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <BlockElement className="flex flex-col gap-4 p-4 min-w-0">
+          <h1 className="text-xl font-bold">Your latest votes</h1>
+          <div className="max-h-[32rem] overflow-y-auto">
+            <Suspense fallback={<LoadingAnimationCircle className="my-8" />}>
+              <ScreenerVoteList initialData={votesInitialData} />
+            </Suspense>
+          </div>
+        </BlockElement>
+        <BlockElement className="flex flex-col gap-4 p-4 min-w-0">
           <h1 className="text-xl font-bold">Queued pictures</h1>
           <div className="max-h-[32rem] overflow-y-auto">
             <Suspense fallback={<LoadingAnimationCircle className="my-8" />}>
@@ -258,7 +258,7 @@ const Pull = ({
             </Suspense>
           </div>
         </BlockElement>
-      )}
+      </div>
     </div>
   );
 };

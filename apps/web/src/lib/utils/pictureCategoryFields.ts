@@ -12,6 +12,30 @@ export function getSubcategoryOptions(category: PictureCategoryValue) {
   );
 }
 
+// Picker values pair the category with the subcategory, as subcategory values
+// repeat across categories (ramp).
+export const toCategoryOptionValue = (
+  category: PictureCategoryValue,
+  subcategory: PictureSubcategoryValue,
+) => `${category}:${subcategory}`;
+
+export function parseCategoryOptionValue(value: string) {
+  const [category, subcategory] = value.split(':');
+  return {
+    category: category as PictureCategoryValue,
+    subcategory: subcategory as PictureSubcategoryValue,
+  };
+}
+
+// Every subcategory, grouped under its category, for a single picker.
+export const categoryOptionGroups = pictureCategories.map((cat) => ({
+  label: cat.label,
+  items: cat.subcategories.map(({ value, label }) => ({
+    value: toCategoryOptionValue(cat.value, value),
+    label,
+  })),
+}));
+
 export function getSubcategoryLabel(
   category: PictureCategoryValue,
   subcategory: PictureSubcategoryValue,

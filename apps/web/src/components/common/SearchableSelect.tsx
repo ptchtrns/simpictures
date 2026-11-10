@@ -13,11 +13,14 @@ import {
   ComboboxChip,
   ComboboxChips,
   ComboboxClear,
+  ComboboxCollection,
   ComboboxContent,
   ComboboxEmpty,
+  ComboboxGroup,
   ComboboxInput,
   ComboboxInputGroup,
   ComboboxItem,
+  ComboboxLabel,
   ComboboxList,
   ComboboxStatus,
 } from './Combobox';
@@ -28,6 +31,12 @@ interface OptionType {
   label: string;
   // Secondary lines under the label in the list, e.g. airline codes
   details?: string[];
+}
+
+// Options listed under a heading, the heading is searchable too.
+interface OptionGroup {
+  label: string;
+  items: OptionType[];
 }
 
 // Synthetic list entry offering to create the typed text as a new option.
@@ -42,11 +51,23 @@ const isCreateOption = (item: ListItem): item is CreateOptionType =>
 
 const isSameOption = (a: OptionType, b: OptionType) => a.value === b.value;
 
+const isOptionGroup = (entry: ListItem | OptionGroup): entry is OptionGroup =>
+  'items' in entry;
+
 const toArray = (value?: OptionType[] | OptionType | null): OptionType[] =>
   Array.isArray(value) ? value : value ? [value] : [];
 
+// Folds case and accents, so "zurich" matches Zürich.
+const normalize = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLocaleLowerCase();
+
 /**
- * Searchable select with static `options` or async `loadOptions`. Passing
+ * Searchable select with static `options` or async `loadOptions`. Static
+ * options may be grouped and match when every typed word is found in the
+ * label or group label, in any order. Passing
  * `onCreateOption` offers the typed text as a new option. `onChange` receives
  * the selected option, an array of them with `isMulti`, or null once cleared.
  */
@@ -70,7 +91,7 @@ const SearchableSelect = ({
 }: {
   isMulti?: boolean;
   id?: string;
-  options?: OptionType[];
+  options?: OptionType[] | OptionGroup[];
   loadOptions?: (
     inputValue: string,
     callback: (options: OptionType[]) => void,
@@ -108,8 +129,36 @@ const SearchableSelect = ({
     });
   };
 
-  const items = useMemo<ListItem[]>(() => {
-    const source = loadOptions ? loadedOptions : (options ?? []);
+  // Text the static options are searched by, with their group label.
+  const searchTexts = useMemo(
+    () =>
+      new Map<OptionType, string>(
+        (options ?? []).flatMap((entry) =>
+          isOptionGroup(entry)
+            ? entry.items.map(
+                (item) =>
+                  [item, normalize(`${entry.label} ${item.label}`)] as const,
+              )
+            : [[entry, normalize(entry.label)] as const],
+        ),
+      ),
+    [options],
+  );
+
+  const filterByWords = (item: ListItem, inputValue: string) => {
+    const text = searchTexts.get(item) ?? normalize(item.label);
+    return normalize(inputValue)
+      .split(/\s+/)
+      .every((word) => text.includes(word));
+  };
+
+  const items = useMemo<ListItem[] | OptionGroup[]>(() => {
+    if (!loadOptions && options?.some(isOptionGroup)) {
+      return options as OptionGroup[];
+    }
+    const source = loadOptions
+      ? loadedOptions
+      : ((options ?? []) as OptionType[]);
     // Multi select hides picked options, they're shown as chips instead.
     const available = isMulti
       ? source.filter((o) => !selected.some((s) => isSameOption(o, s)))
@@ -159,8 +208,29 @@ const SearchableSelect = ({
     }
   };
 
+  const renderItem = (item: ListItem) => (
+    <ComboboxItem key={item.value} value={item} className="group">
+      {item.label}
+      {!!item.details?.length && (
+        <span className="flex flex-wrap gap-x-3 text-sp-gray-500 dark:text-sp-gray-400 dark:group-data-highlighted:text-sp-gray-200">
+          {item.details.map((detail) => (
+            <span key={detail}>{detail}</span>
+          ))}
+        </span>
+      )}
+    </ComboboxItem>
+  );
+
   const describedBy = message && id ? `${id}-error` : undefined;
   const singleValue = !isMulti ? selected[0] : undefined;
+  // Group of the selected option, shown after its label
+  const singleValueGroup = singleValue
+    ? (options ?? [])
+        .filter(isOptionGroup)
+        .find((group) =>
+          group.items.some((item) => isSameOption(item, singleValue)),
+        )?.label
+    : undefined;
 
   return (
     <div>
@@ -205,7 +275,7 @@ const SearchableSelect = ({
         onOpenChange={(open) => {
           if (!open) setQuery('');
         }}
-        filter={loadOptions ? null : undefined}
+        filter={loadOptions ? null : filterByWords}
         isItemEqualToValue={isSameOption}
         name={name}
         autoHighlight
@@ -250,6 +320,11 @@ const SearchableSelect = ({
                   )}
                 >
                   {singleValue.label}
+                  {singleValueGroup && (
+                    <span className="ml-2 text-sp-gray-400">
+                      {singleValueGroup}
+                    </span>
+                  )}
                 </span>
               )}
               <ComboboxInput
@@ -268,18 +343,16 @@ const SearchableSelect = ({
           <ComboboxStatus>{isLoading ? 'Loading...' : null}</ComboboxStatus>
           {!isLoading && <ComboboxEmpty>No options</ComboboxEmpty>}
           <ComboboxList>
-            {(item: ListItem) => (
-              <ComboboxItem key={item.value} value={item} className="group">
-                {item.label}
-                {!!item.details?.length && (
-                  <span className="flex flex-wrap gap-x-3 text-sp-gray-500 dark:text-sp-gray-400 dark:group-data-highlighted:text-sp-gray-200">
-                    {item.details.map((detail) => (
-                      <span key={detail}>{detail}</span>
-                    ))}
-                  </span>
-                )}
-              </ComboboxItem>
-            )}
+            {(entry: ListItem | OptionGroup) =>
+              isOptionGroup(entry) ? (
+                <ComboboxGroup key={entry.label} items={entry.items}>
+                  <ComboboxLabel>{entry.label}</ComboboxLabel>
+                  <ComboboxCollection>{renderItem}</ComboboxCollection>
+                </ComboboxGroup>
+              ) : (
+                renderItem(entry)
+              )
+            }
           </ComboboxList>
         </ComboboxContent>
       </Combobox>

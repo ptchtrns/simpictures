@@ -15,6 +15,7 @@ export const notificationSettingsSchema = z.object({
   picture_likes: notificationOptionSettingSchema,
   comment_likes: notificationOptionSettingSchema,
   replies: notificationOptionSettingSchema,
+  reports: notificationOptionSettingSchema,
 });
 
 export type NotificationSettingsPayload = z.infer<

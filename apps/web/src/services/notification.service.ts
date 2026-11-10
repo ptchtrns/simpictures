@@ -26,6 +26,8 @@ const codenameToOption: Record<
   picture_like_15: 'picture_likes',
   comment_like: 'comment_likes',
   reply: 'replies',
+  report_resolved: 'reports',
+  appeal_denied: 'reports',
 };
 
 const sendNotification = async (payload: NotificationPayload) => {
@@ -44,7 +46,14 @@ const sendNotification = async (payload: NotificationPayload) => {
   const setting = notificationOptions[codenameToOption[payload.codename]];
   const doPanel = setting === 'panel' || setting === 'all';
   const doEmail = setting === 'email' || setting === 'all';
-  const { storageVersion, image } = payload.picture;
+  const imageUrl = (size: 'small' | 'full') =>
+    payload.picture
+      ? generatePictureUrl(
+          payload.picture.storageVersion,
+          payload.picture.image,
+          size,
+        )
+      : null;
 
   if (doPanel) {
     await insertNotification(
@@ -53,7 +62,7 @@ const sendNotification = async (payload: NotificationPayload) => {
       payload.text,
       payload.codename,
       // Panel list shows 140x90 thumbnails
-      generatePictureUrl(storageVersion, image, 'small'),
+      imageUrl('small'),
       payload.instance,
     );
   }
@@ -64,7 +73,7 @@ const sendNotification = async (payload: NotificationPayload) => {
       recipientEmail: userRow.email,
       recipientUsername: userRow.username,
       // Emails show the picture full width, and Outlook doesn't render WebP
-      imageUrl: generatePictureUrl(storageVersion, image, 'full'),
+      imageUrl: imageUrl('full'),
       picturePath: payload.link,
     });
   }

@@ -2,6 +2,8 @@ import type { PictureRow } from '@/db/queries/pictures';
 import { Button } from '@/components/common/Button';
 import BlockElement from '@/components/common/BlockElement';
 import Modal from '@/components/common/Modal';
+import WarningBlock from '@/components/common/WarningBlock';
+import { ThemedLink } from '@/components/common/ThemedLink';
 import { Dispatch, SetStateAction } from 'react';
 import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
@@ -25,6 +27,19 @@ const PictureScreenerInfoModal = ({
       label="Screener info"
     >
       <h2>Info for screeners</h2>
+      {/* A queued picture with a responsible screener is claimed by them,
+          after a decision the column keeps whoever made it instead. */}
+      {data.status === 'queued' && data.moderatorUsername && (
+        <WarningBlock variation="info" className="mt-3">
+          <p>
+            Currently being screened by{' '}
+            <ThemedLink href={`/member/${data.moderatorUsername}`}>
+              {data.moderatorUsername}
+            </ThemedLink>
+            .
+          </p>
+        </WarningBlock>
+      )}
       {/* The queue thread is where this picture was discussed, and it is not
           reachable from the preview page otherwise. Staff-only, like the rest
           of this modal — the thread lives in a staff channel. */}

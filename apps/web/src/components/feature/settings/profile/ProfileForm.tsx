@@ -35,6 +35,7 @@ import { RoundedButton } from '@/components/common/RoundedButton';
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import useClickOutside from '@/lib/hooks/useClickOutside';
 import { useProcessingRefresh } from '@/lib/hooks/useProcessingRefresh';
+import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import FormMessage from '@/components/common/FormMessage';
 import SearchableSelect from '@/components/common/SearchableSelect';
 import { ApiResponse } from '@/types/response';
@@ -366,22 +367,7 @@ const ProfileForm = ({ userObject }: { userObject: MemberRow }) => {
     }
   };
 
-  const loadAirportOptions = (
-    inputValue: string,
-    callback: (options: { value: string; label: string }[]) => void,
-  ) => {
-    fetch(`/api/v1/data/airports?${new URLSearchParams({ q: inputValue })}`)
-      .then((r) => r.json())
-      .then((data) => {
-        const options = data.data.map(
-          (airport: { id: string; gpsCode: string; name: string }) => ({
-            value: airport.id,
-            label: `${airport.gpsCode} - ${airport.name}`,
-          }),
-        );
-        callback(options);
-      });
-  };
+  const { loadAirportOptions } = useAsyncSelectLoaders();
 
   // Profile Picture Handlers
   const onPfpCropComplete = (_: Area, croppedAreaPixels: Area) => {

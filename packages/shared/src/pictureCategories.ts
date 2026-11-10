@@ -85,46 +85,10 @@ export const pictureCategories = [
         titleTemplate: 'Passenger Cabin of {aircraft}',
       },
       {
-        value: 'cargo_hold' as const,
-        label: 'Cargo Hold',
-        locationPreposition: null,
-        titleTemplate: 'Cargo Hold of {aircraft}',
-      },
-      {
         value: 'wing_view' as const,
         label: 'Wing View',
         locationPreposition: null,
         titleTemplate: 'Wing View of {aircraft}',
-      },
-      {
-        value: 'engine' as const,
-        label: 'Engine',
-        locationPreposition: null,
-        titleTemplate: 'Engine of {aircraft}',
-      },
-      {
-        value: 'landing_gear' as const,
-        label: 'Landing Gear',
-        locationPreposition: null,
-        titleTemplate: 'Landing Gear of {aircraft}',
-      },
-      {
-        value: 'winglet' as const,
-        label: 'Winglet',
-        locationPreposition: null,
-        titleTemplate: 'Winglet of {aircraft}',
-      },
-      {
-        value: 'nose' as const,
-        label: 'Nose',
-        locationPreposition: null,
-        titleTemplate: 'Nose of {aircraft}',
-      },
-      {
-        value: 'wing_control_surfaces' as const,
-        label: 'Wing & Control Surfaces',
-        locationPreposition: null,
-        titleTemplate: 'Wing & Control Surfaces of {aircraft}',
       },
       {
         value: 'livery_detail' as const,
@@ -133,16 +97,10 @@ export const pictureCategories = [
         titleTemplate: 'Livery Detail of {aircraft}',
       },
       {
-        value: 'weapon_bay' as const,
-        label: 'Weapon Bay',
+        value: 'other_detail' as const,
+        label: 'Other Aircraft Detail',
         locationPreposition: null,
-        titleTemplate: 'Weapon Bay of {aircraft}',
-      },
-      {
-        value: 'other_exterior' as const,
-        label: 'Other Exterior Detail',
-        locationPreposition: null,
-        titleTemplate: 'Exterior Detail of {aircraft}',
+        titleTemplate: 'Detail of {aircraft}',
       },
     ] satisfies PictureSubcategoryDefinition[],
   },
@@ -150,7 +108,7 @@ export const pictureCategories = [
     value: 'aircraft' as const,
     label: 'Aircraft',
     description:
-      "Exterior shots where the aircraft is the main subject and clear, either in flight or on the ground. Serves as documentation of aircraft addons, airframes and liveries. This category has the strictest requirements and the least room for flexibility.\n\n- Aircraft should be vertically centered in the shot **by the center of the fuselage**\n- Should have equal spacing from both sides from the aircraft\n- Not too much and not too little space from the sides of the aircraft\n- Should not be obstructed by objects (ground handling goes into Airport -> Ground Operations subcategory)\n- Aircraft should be clear, have good lighting and contrast in the image\n- Small parts of the aircraft shouldn't be cropped out (e.g. winglets, stabilizers etc.). In some cases, part of the aircraft in the screenshot is accepted, unless there is an applicable subcategory in Aircraft Detail category.",
+      "Exterior shots where the aircraft is the main subject and clear, either in flight or on the ground. Serves as documentation of aircraft addons, airframes and liveries. This category has the strictest requirements and the least room for flexibility.\n\n- Aircraft should be vertically centered in the shot **by the center of the fuselage**\n- Should have equal spacing from both sides from the aircraft\n- Not too much and not too little space from the sides of the aircraft\n- Should not be obstructed by objects (ground handling goes into Airport -> Ground Handling subcategory)\n- Aircraft should be clear, have good lighting and contrast in the image\n- Small parts of the aircraft shouldn't be cropped out (e.g. winglets, stabilizers etc.). In some cases, part of the aircraft in the screenshot is accepted, unless there is an applicable subcategory in Aircraft Detail category.",
     aircraftRequired: true,
     locationRequired: true,
     subcategories: [
@@ -268,10 +226,10 @@ export const pictureCategories = [
         titleTemplate: 'Ramp {preposition} {location}',
       },
       {
-        value: 'ground_operations' as const,
-        label: 'Ground Operations',
+        value: 'ground_handling' as const,
+        label: 'Ground Handling',
         locationPreposition: { airport: 'at', custom: 'at' },
-        titleTemplate: 'Ground Operations {preposition} {location}',
+        titleTemplate: 'Ground Handling {preposition} {location}',
       },
     ] satisfies PictureSubcategoryDefinition[],
   },
@@ -315,7 +273,7 @@ export const pictureCategories = [
       },
       {
         value: 'other_environment' as const,
-        label: 'Other',
+        label: 'Other/General Environment',
         locationPreposition: { airport: 'at', custom: 'over' },
         titleTemplate: 'Scenery/environment {preposition} {location}',
       },
@@ -323,24 +281,7 @@ export const pictureCategories = [
   },
 ];
 
-/*
- * The mission categories folded into 'formation_events'. No longer offered
- * when categorizing, but the database enums still hold them, so the value
- * types stay wide enough to read older rows back.
- */
-export const retiredPictureCategoryValues = ['special_operations'] as const;
-export const retiredPictureSubcategoryValues = [
-  'air_ambulance',
-  'search_rescue',
-  'firefighting',
-  'law_enforcement',
-  'offshore_utility',
-] as const;
-
 export type PictureCategory = (typeof pictureCategories)[number];
-export type PictureCategoryValue =
-  PictureCategory['value'] | (typeof retiredPictureCategoryValues)[number];
+export type PictureCategoryValue = PictureCategory['value'];
 export type PictureSubcategoryData = PictureCategory['subcategories'][number];
-export type PictureSubcategoryValue =
-  | PictureSubcategoryData['value']
-  | (typeof retiredPictureSubcategoryValues)[number];
+export type PictureSubcategoryValue = PictureSubcategoryData['value'];

@@ -1,0 +1,814 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "1abb57c2-20e5-49c7-b8a7-d41f9c8804a4",
+  "prevIds": ["3a411066-0a93-4b6a-a94d-f487b2059249"],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "report_kind"],
+      "writes": [
+        "s|enum|public.report_kind",
+        "n|enum|public.report_kind",
+        "e|enum|public.report_kind",
+        "n|type|public.report_kind"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "report_status"],
+      "writes": [
+        "s|enum|public.report_status",
+        "n|enum|public.report_status",
+        "e|enum|public.report_status",
+        "n|type|public.report_status"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "report_target_type"],
+      "writes": [
+        "s|enum|public.report_target_type",
+        "n|enum|public.report_target_type",
+        "e|enum|public.report_target_type",
+        "n|type|public.report_target_type"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "reports"],
+      "writes": [
+        "s|tbl|public.reports",
+        "n|tbl|public.reports",
+        "e|tbl|public.reports",
+        "n|rel|public.reports",
+        "n|type|public.reports",
+        "n|rel|public.reports_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.report_kind",
+        "n|enum|public.report_target_type",
+        "n|enum|public.report_status"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "users", "notification_options"],
+      "writes": ["s|colprop|public.users.notification_options.default"],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.notification_options"
+      ],
+      "sqlHash": "fc0f3ad8f7d6e5f9"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "reports",
+        "uq_reports_open_per_target"
+      ],
+      "writes": [
+        "s|idx|public.uq_reports_open_per_target",
+        "n|idx|public.uq_reports_open_per_target",
+        "e|idx|public.uq_reports_open_per_target",
+        "n|rel|public.uq_reports_open_per_target"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.reporter_id",
+        "n|col|public.reports.kind",
+        "n|col|public.reports.target_type"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "reports",
+        "reports_status_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.reports_status_created_at_idx",
+        "n|idx|public.reports_status_created_at_idx",
+        "e|idx|public.reports_status_created_at_idx",
+        "n|rel|public.reports_status_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.status",
+        "n|col|public.reports.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "reports",
+        "reports_reporter_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.reports_reporter_id_idx",
+        "n|idx|public.reports_reporter_id_idx",
+        "e|idx|public.reports_reporter_id_idx",
+        "n|rel|public.reports_reporter_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|col|public.reports.reporter_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "reports"],
+      "writes": [
+        "s|fk|public.reports.reports_reporter_id_fkey",
+        "n|fk|public.reports.reports_reporter_id_fkey",
+        "e|fk|public.reports.reports_reporter_id_fkey",
+        "n|con|public.reports.reports_reporter_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.reports.reporter_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "reports"],
+      "writes": [
+        "s|fk|public.reports.reports_picture_id_fkey",
+        "n|fk|public.reports.reports_picture_id_fkey",
+        "e|fk|public.reports.reports_picture_id_fkey",
+        "n|con|public.reports.reports_picture_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|col|public.reports.picture_id",
+        "n|col|public.pictures.id",
+        "e|uniqueness|public.pictures.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "reports"],
+      "writes": [
+        "s|fk|public.reports.reports_comment_id_fkey",
+        "n|fk|public.reports.reports_comment_id_fkey",
+        "e|fk|public.reports.reports_comment_id_fkey",
+        "n|con|public.reports.reports_comment_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|col|public.reports.comment_id",
+        "n|col|public.comments.id",
+        "e|uniqueness|public.comments.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "reports"],
+      "writes": [
+        "s|fk|public.reports.reports_user_id_fkey",
+        "n|fk|public.reports.reports_user_id_fkey",
+        "e|fk|public.reports.reports_user_id_fkey",
+        "n|con|public.reports.reports_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.reports.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "reports"],
+      "writes": [
+        "s|fk|public.reports.reports_addon_id_fkey",
+        "n|fk|public.reports.reports_addon_id_fkey",
+        "e|fk|public.reports.reports_addon_id_fkey",
+        "n|con|public.reports.reports_addon_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|tbl|public.addons",
+        "n|sch|public",
+        "n|col|public.reports.addon_id",
+        "n|col|public.addons.id",
+        "e|uniqueness|public.addons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "reports"],
+      "writes": [
+        "s|fk|public.reports.reports_airline_id_fkey",
+        "n|fk|public.reports.reports_airline_id_fkey",
+        "e|fk|public.reports.reports_airline_id_fkey",
+        "n|con|public.reports.reports_airline_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|tbl|public.airlines",
+        "n|sch|public",
+        "n|col|public.reports.airline_id",
+        "n|col|public.airlines.id",
+        "e|uniqueness|public.airlines.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "reports"],
+      "writes": [
+        "s|fk|public.reports.reports_resolved_by_fkey",
+        "n|fk|public.reports.reports_resolved_by_fkey",
+        "e|fk|public.reports.reports_resolved_by_fkey",
+        "n|con|public.reports.reports_resolved_by_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.reports",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.reports.resolved_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "reports",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "report_kind",
+        "values": ["guidelines_violation", "edit_request", "deletion_request"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "report_status",
+        "values": ["open", "resolved", "dismissed"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "report_target_type",
+        "values": ["picture", "comment", "user", "addon", "airline"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "reports_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reporter_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "kind",
+        "type": "report_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "target_type",
+        "type": "report_target_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "picture_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "comment_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "user_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "addon_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "airline_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "message",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "status",
+        "type": "report_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'open'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "resolved_by",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "resolved_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "resolution_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "uq_reports_open_per_target",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "reporter_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "target_type",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "coalesce(\"picture_id\", \"comment_id\", \"user_id\", \"addon_id\", \"airline_id\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" = 'open'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_status_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_reporter_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "reporter_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_reporter_id_fkey",
+        "nameExplicit": true,
+        "columns": ["reporter_id"],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_picture_id_fkey",
+        "nameExplicit": true,
+        "columns": ["picture_id"],
+        "schemaTo": "public",
+        "tableTo": "pictures",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_comment_id_fkey",
+        "nameExplicit": true,
+        "columns": ["comment_id"],
+        "schemaTo": "public",
+        "tableTo": "comments",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_user_id_fkey",
+        "nameExplicit": true,
+        "columns": ["user_id"],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_addon_id_fkey",
+        "nameExplicit": true,
+        "columns": ["addon_id"],
+        "schemaTo": "public",
+        "tableTo": "addons",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_airline_id_fkey",
+        "nameExplicit": true,
+        "columns": ["airline_id"],
+        "schemaTo": "public",
+        "tableTo": "airlines",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_resolved_by_fkey",
+        "nameExplicit": true,
+        "columns": ["resolved_by"],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_target_matches_type",
+        "value": "(\"picture_id\" IS NULL OR \"target_type\" = 'picture')\n        AND (\"comment_id\" IS NULL OR \"target_type\" = 'comment')\n        AND (\"user_id\" IS NULL OR \"target_type\" = 'user')\n        AND (\"addon_id\" IS NULL OR \"target_type\" = 'addon')\n        AND (\"airline_id\" IS NULL OR \"target_type\" = 'airline')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_kind_allowed_for_target",
+        "value": "(\"kind\" <> 'edit_request' OR \"target_type\" IN ('picture', 'addon', 'airline'))\n        AND (\"kind\" <> 'deletion_request' OR \"target_type\" = 'picture')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "reports",
+        "name": "reports_resolved_at_matches_status",
+        "value": "(\"status\" = 'open') = (\"resolved_at\" IS NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"users\",\"notification_options\"]",
+      "set": {
+        "default": "'{\"replies\":\"all\",\"comments\":\"all\",\"comment_likes\":\"all\",\"picture_likes\":\"all\",\"picture_highlighted\":\"all\",\"submission_accepted\":\"all\",\"submission_rejected\":\"all\",\"reports\":\"all\"}'"
+      }
+    }
+  ]
+}

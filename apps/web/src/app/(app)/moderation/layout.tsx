@@ -1,17 +1,26 @@
 import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import ModerationLayout from '@/components/feature/moderation/ModerationLayout';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { sessionUserIsStaff } from '@/lib/utils/authPredicates';
+import {
+  sessionUserIsAdmin,
+  sessionUserIsStaff,
+} from '@/lib/utils/authPredicates';
 import { selectHasUnvotedHighlights } from '@/db/queries/highlightVotes';
+import { selectHasOpenReports } from '@/db/queries/reports';
 import { Suspense } from 'react';
 
 const ModerationShell = async ({ children }: { children: React.ReactNode }) => {
   const user = await getSessionUser();
-  const hasUnvotedHighlights =
-    sessionUserIsStaff(user) && (await selectHasUnvotedHighlights(user.id));
+  const [hasUnvotedHighlights, hasOpenReports] = await Promise.all([
+    sessionUserIsStaff(user) && selectHasUnvotedHighlights(user.id),
+    sessionUserIsAdmin(user) && selectHasOpenReports(),
+  ]);
 
   return (
-    <ModerationLayout hasUnvotedHighlights={hasUnvotedHighlights}>
+    <ModerationLayout
+      hasUnvotedHighlights={hasUnvotedHighlights}
+      hasOpenReports={hasOpenReports}
+    >
       {children}
     </ModerationLayout>
   );

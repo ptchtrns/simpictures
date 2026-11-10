@@ -136,6 +136,41 @@ function ComboboxItem({ className, ...props }: ComboboxPrimitive.Item.Props) {
   );
 }
 
+// Groups are divided by a line, their items indented under the label.
+function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
+  return (
+    <ComboboxPrimitive.Group
+      data-slot="combobox-group"
+      className={cn(
+        'pb-1 not-first:border-t border-sp-gray-200 dark:border-sp-gray-500',
+        '[&_[data-slot=combobox-item]]:py-1.5 [&_[data-slot=combobox-item]]:pl-8',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+// Sticks to the top of the list, so the group of the items in view shows.
+function ComboboxLabel({
+  className,
+  ...props
+}: ComboboxPrimitive.GroupLabel.Props) {
+  return (
+    <ComboboxPrimitive.GroupLabel
+      data-slot="combobox-label"
+      className={cn(
+        'sticky top-0 z-10 px-4 pt-3 pb-1.5 font-semibold',
+        'bg-white text-sp-gray-900 dark:bg-sp-gray-800 dark:text-white',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+const ComboboxCollection = ComboboxPrimitive.Collection;
+
 function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   return (
     <ComboboxPrimitive.Empty
@@ -217,6 +252,9 @@ export {
   ComboboxContent,
   ComboboxList,
   ComboboxItem,
+  ComboboxGroup,
+  ComboboxLabel,
+  ComboboxCollection,
   ComboboxEmpty,
   ComboboxStatus,
   ComboboxChips,

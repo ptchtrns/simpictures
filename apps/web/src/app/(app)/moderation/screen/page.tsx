@@ -1,10 +1,7 @@
 import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import {
-  sessionUserCanScreen,
-  sessionUserIsSeniorScreener,
-} from '@/lib/utils/authPredicates';
+import { sessionUserCanScreen } from '@/lib/utils/authPredicates';
 import { fetchPictureListPage } from '@/services/pictures/getPictures.service';
 import {
   getPulledSubmission,
@@ -32,9 +29,7 @@ const Page = async () => {
   const [, counts] = await getSubmissionQueueCounts(user);
   // Not awaited, the first pages stream in after the rest of the page
   const votesInitialData = getScreenerVotesPage(user);
-  const queueInitialData = sessionUserIsSeniorScreener(user)
-    ? fetchPictureListPage({ status: 'queued' })
-    : undefined;
+  const queueInitialData = fetchPictureListPage({ status: 'queued' });
 
   return (
     <Pull

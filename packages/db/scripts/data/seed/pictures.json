@@ -1839,7 +1839,7 @@
     "license": "CC BY-ND 4.0",
     "screenings": [],
     "category": "airport",
-    "subcategory": "ground_operations",
+    "subcategory": "ground_handling",
     "description": "",
     "flightsim": "msfs2020",
     "aircraft": {
@@ -2067,7 +2067,7 @@
     "license": "CC BY-ND 4.0",
     "screenings": [],
     "category": "airport",
-    "subcategory": "ground_operations",
+    "subcategory": "ground_handling",
     "description": "",
     "flightsim": "msfs2024",
     "aircraft": {
@@ -2105,7 +2105,7 @@
     "license": "CC BY-ND 4.0",
     "screenings": [],
     "category": "airport",
-    "subcategory": "ground_operations",
+    "subcategory": "ground_handling",
     "description": "",
     "flightsim": "msfs2020",
     "aircraft": {
@@ -2143,7 +2143,7 @@
     "license": "CC BY-ND 4.0",
     "screenings": [],
     "category": "airport",
-    "subcategory": "ground_operations",
+    "subcategory": "ground_handling",
     "description": "Just arrived from Tenerife",
     "flightsim": "p3d",
     "aircraft": {
@@ -2181,7 +2181,7 @@
     "license": "CC BY-ND 4.0",
     "screenings": [],
     "category": "airport",
-    "subcategory": "ground_operations",
+    "subcategory": "ground_handling",
     "description": "",
     "flightsim": "msfs2020",
     "aircraft": {
@@ -2295,7 +2295,7 @@
     "license": "CC BY-ND 4.0",
     "screenings": [],
     "category": "airport",
-    "subcategory": "ground_operations",
+    "subcategory": "ground_handling",
     "description": "Nothing beats a Ryanair in a depressing rainy airport.",
     "flightsim": "msfs2020",
     "aircraft": {
@@ -2561,7 +2561,7 @@
     "license": "CC BY-ND 4.0",
     "screenings": [],
     "category": "airport",
-    "subcategory": "ground_operations",
+    "subcategory": "ground_handling",
     "description": "",
     "flightsim": "msfs2024",
     "aircraft": {
@@ -2637,7 +2637,7 @@
     "license": "CC BY-ND 4.0",
     "screenings": [],
     "category": "aircraft_detail",
-    "subcategory": "other_exterior",
+    "subcategory": "other_detail",
     "description": "",
     "flightsim": "msfs2020",
     "aircraft": {
@@ -2789,7 +2789,7 @@
     "license": "CC BY-ND 4.0",
     "screenings": [],
     "category": "airport",
-    "subcategory": "ground_operations",
+    "subcategory": "ground_handling",
     "description": "",
     "flightsim": "xp11",
     "aircraft": {
@@ -2827,7 +2827,7 @@
     "license": "CC BY-ND 4.0",
     "screenings": [],
     "category": "airport",
-    "subcategory": "ground_operations",
+    "subcategory": "ground_handling",
     "description": "",
     "flightsim": "msfs2024",
     "aircraft": {
@@ -3017,7 +3017,7 @@
     "license": "CC BY-ND 4.0",
     "screenings": [],
     "category": "airport",
-    "subcategory": "ground_operations",
+    "subcategory": "ground_handling",
     "description": "Ground service at Cancun airport",
     "flightsim": "msfs2020",
     "aircraft": {

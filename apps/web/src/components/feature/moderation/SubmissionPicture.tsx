@@ -90,6 +90,7 @@ import SearchableSelect from '@/components/common/SearchableSelect';
 import { faMessage } from '@fortawesome/free-regular-svg-icons';
 import { AuthContext } from '@/components/layout/AuthWrapper';
 import {
+  sessionUserIsAdmin,
   sessionUserIsDatabaseManager,
   sessionUserIsScreener,
   sessionUserIsSeniorScreener,
@@ -97,6 +98,7 @@ import {
 import LlmPromptMenu from './LlmPromptMenu';
 import AirlineFormModal from './database/AirlineFormModal';
 import ScreeningCrossCheck from './ScreeningCrossCheck';
+import { REPORTS_QUERY_KEY } from './Reports';
 
 type SelectOption = { value: string; label: string };
 type CategoryOption = { value: PictureCategoryValue; label: string };
@@ -121,8 +123,17 @@ type SubmissionFormInputs = {
   rejectionReasons: string[];
   customReason: string;
   ignoreOtherReasons: boolean;
+  force: boolean;
   category: CategoryOption | null;
-  action: 'accept' | 'reject' | 'edit' | 'escalate' | 'skip';
+  action: 'accept' | 'reject' | 'edit' | 'adminEdit' | 'escalate' | 'skip';
+};
+
+const ADMIN_DONE_MESSAGES: Partial<
+  Record<SubmissionFormInputs['action'], string>
+> = {
+  adminEdit: 'Changes saved.',
+  accept: 'Picture accepted.',
+  reject: 'Picture rejected.',
 };
 
 type Airline = {
@@ -136,14 +147,24 @@ type Airline = {
   }[];
 };
 
+/*
+ * The screening form. In 'admin' mode it edits a picture in any state past
+ * the draft, outside the queue: every decision it takes is forced, and it
+ * can overturn a rejection.
+ */
 const SubmissionPictureCard = ({
   id,
   data,
+  mode = 'screening',
 }: {
   id: number;
   data: PictureRow;
+  mode?: 'screening' | 'admin';
 }) => {
   const { user } = useContext(AuthContext);
+  const isAdmin = sessionUserIsAdmin(user);
+  const isAdminMode = mode === 'admin';
+  const [adminDoneMessage, setAdminDoneMessage] = useState<string | null>(null);
   const isScreener = sessionUserIsScreener(user);
   const isSeniorScreener = sessionUserIsSeniorScreener(user);
   const isDatabaseManager = sessionUserIsDatabaseManager(user);
@@ -227,12 +248,18 @@ const SubmissionPictureCard = ({
       accept: '/api/v1/moderation/submission/accept',
       reject: '/api/v1/moderation/submission/reject',
       edit: '/api/v1/moderation/submission/edit',
+      adminEdit: '/api/v1/moderation/submission/admin-edit',
       escalate: '/api/v1/moderation/submission/escalate',
       skip: '/api/v1/moderation/submission/skip',
     };
 
+    const forced =
+      (data.action === 'accept' || data.action === 'reject') &&
+      (isAdminMode || (isAdmin && data.force));
+
     const picturePayload = {
       picture: id,
+      force: forced || undefined,
       aircraft: data.aircraft?.value,
       aircraftReg: data.aircraftReg,
       airline: data.airline?.value,
@@ -257,7 +284,8 @@ const SubmissionPictureCard = ({
       customReason: data.rejectionReasons?.includes(CUSTOM_REJECTION_REASON_ID)
         ? data.customReason
         : undefined,
-      ignoreOtherReasons: isEscalated && data.ignoreOtherReasons,
+      ignoreOtherReasons: (isEscalated || forced) && data.ignoreOtherReasons,
+      force: forced || undefined,
     };
 
     // Votes save the metadata. Reject and skip don't, so invalid fields
@@ -294,6 +322,12 @@ const SubmissionPictureCard = ({
     }
 
     invalidatePictures();
+    if (isAdminMode) {
+      setAdminDoneMessage(ADMIN_DONE_MESSAGES[data.action] ?? null);
+      await queryClient.invalidateQueries({ queryKey: [REPORTS_QUERY_KEY] });
+      // The new status changes which actions are offered
+      router.refresh();
+    }
     return true;
   };
 
@@ -373,6 +407,14 @@ const SubmissionPictureCard = ({
     name: 'action',
   });
 
+  const forceValue = useWatch({
+    control,
+    name: 'force',
+  });
+  const isForced =
+    (action === 'accept' || action === 'reject') &&
+    (isAdminMode || (isAdmin && !!forceValue));
+
   // Reject and skip save no metadata, so other fields' errors don't block them
   const onInvalid = async (invalidErrors: typeof errors) => {
     if (
@@ -440,6 +482,7 @@ const SubmissionPictureCard = ({
       screenerNotes: '',
       customReason: '',
       ignoreOtherReasons: false,
+      force: false,
       category: data.category
         ? (pictureCategories.find((c) => c.value === data.category) ?? null)
         : null,
@@ -459,13 +502,16 @@ const SubmissionPictureCard = ({
     !!suggestedAircraft || !!suggestedAirline || suggestedAddons.length > 0;
   // Plain screeners screen blind: this tells that an earlier opinion exists,
   // never which one.
-  const screeningStage = isEscalated
-    ? 'escalated'
-    : hasCustomFields
-      ? 'custom fields to resolve'
-      : data.hasActiveScreening
-        ? 'awaiting second opinion'
-        : 'first screening';
+  const screeningStage =
+    isAdminMode && data.status !== 'queued'
+      ? data.status
+      : isEscalated
+        ? 'escalated'
+        : hasCustomFields
+          ? 'custom fields to resolve'
+          : data.hasActiveScreening
+            ? 'awaiting second opinion'
+            : 'first screening';
 
   const selectedAirlineId = useWatch({
     control,
@@ -569,7 +615,9 @@ const SubmissionPictureCard = ({
             <WarningBlock variation="info">
               {data.queuePosition != null
                 ? `Number ${data.queuePosition} in the screening queue, ${screeningStage}.`
-                : `Screening status: ${screeningStage}.`}
+                : isAdminMode && data.status !== 'queued'
+                  ? `Picture status: ${screeningStage}.`
+                  : `Screening status: ${screeningStage}.`}
             </WarningBlock>
           </div>
           {isEscalated && !showAuthor && (
@@ -1285,11 +1333,13 @@ const SubmissionPictureCard = ({
                 aircraftReg={aircraftRegValue ?? ''}
               />
               <FormGroup title="Moderation" className="flex flex-col gap-4 p-4">
-                {isEscalated && data.screenings.length > 0 && (
+                {(isEscalated || isAdminMode) && data.screenings.length > 0 && (
                   <div className="flex flex-col gap-2">
                     <span className="font-bold">Screening history</span>
                     <span className="text-sp-gray-300">
-                      Visible only if it is an escalated picture.
+                      {isAdminMode
+                        ? 'Every screening of this picture, newest first.'
+                        : 'Visible only if it is an escalated picture.'}
                     </span>
                     {data.screenings.map((screening) => (
                       <div
@@ -1334,7 +1384,7 @@ const SubmissionPictureCard = ({
                   maxLength={1000}
                   message={errors.screenerNotes?.message}
                 ></Textarea>
-                {(!isSubmitSuccessful || action == 'edit') && (
+                {(isAdminMode || !isSubmitSuccessful || action == 'edit') && (
                   <Select
                     label="Action"
                     id="action"
@@ -1365,17 +1415,62 @@ const SubmissionPictureCard = ({
                     <option value="" disabled hidden>
                       Select action
                     </option>
-                    {hasCustomFields && <option value="edit">Save</option>}
-                    <option value="reject">Reject</option>
-                    {!hasCustomFields && (
+                    {isAdminMode ? (
                       <>
-                        <option value="accept">Save &amp; Accept</option>
-                        <option value="escalate">Escalate</option>
-                        <option value="skip">Skip</option>
+                        <option value="adminEdit">Save</option>
+                        {data.status !== 'accepted' && (
+                          <option value="accept">Save &amp; Accept</option>
+                        )}
+                        {data.status !== 'rejected' && (
+                          <option value="reject">Reject</option>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {hasCustomFields && <option value="edit">Save</option>}
+                        <option value="reject">Reject</option>
+                        {!hasCustomFields && (
+                          <>
+                            <option value="accept">Save &amp; Accept</option>
+                            <option value="escalate">Escalate</option>
+                            <option value="skip">Skip</option>
+                          </>
+                        )}
                       </>
                     )}
                   </Select>
                 )}
+                {isAdminMode && isForced && (
+                  <p className="text-sp-gray-500 dark:text-sp-gray-400">
+                    {data.status === 'rejected'
+                      ? 'Accepting overturns the rejection and publishes the picture. An open appeal on it is resolved, and the author is notified.'
+                      : 'The decision is final at once, without waiting for the other screeners.'}
+                  </p>
+                )}
+                {!isAdminMode &&
+                  isAdmin &&
+                  (action === 'accept' || action === 'reject') &&
+                  !isSubmitSuccessful && (
+                    <div className="flex flex-col gap-1">
+                      <Controller
+                        name="force"
+                        control={control}
+                        render={({ field }) => (
+                          <StyledCheckbox
+                            id="force"
+                            checked={field.value}
+                            onChange={(e) => field.onChange(e.target.checked)}
+                          >
+                            Force decision
+                          </StyledCheckbox>
+                        )}
+                      />
+                      <p className="text-sp-gray-500 dark:text-sp-gray-400">
+                        Admins only. The decision is final at once, without a
+                        second opinion or an escalation.
+                      </p>
+                    </div>
+                  )}
                 <Controller
                   name="rejectionReasons"
                   control={control}
@@ -1526,7 +1621,8 @@ const SubmissionPictureCard = ({
                           {errors.rejectionReasons.message}
                         </FormMessage>
                       )}
-                      {isEscalated && isSeniorScreener && (
+                      {((isEscalated && isSeniorScreener) ||
+                        (isForced && data.status === 'queued')) && (
                         <div className="flex flex-col gap-1 pt-2">
                           <Controller
                             name="ignoreOtherReasons"
@@ -1543,18 +1639,12 @@ const SubmissionPictureCard = ({
                               </StyledCheckbox>
                             )}
                           />
-                          <p className="text-sp-gray-500 dark:text-sp-gray-400">
-                            A rejection normally shows the author every
-                            screener&apos;s grounds. Tick this if the earlier
-                            ones do not hold, and only the reasons you give will
-                            reach them.
-                          </p>
                         </div>
                       )}
                     </Activity>
                   )}
                 />
-                {(!isSubmitSuccessful || action == 'edit') && (
+                {(isAdminMode || !isSubmitSuccessful || action == 'edit') && (
                   <Button
                     icon={faCheck}
                     text={isSubmitting ? 'Submitting...' : 'Submit'}
@@ -1575,7 +1665,12 @@ const SubmissionPictureCard = ({
                     }
                   />
                 )}
-                {isSubmitSuccessful && action !== 'edit' && (
+                {isAdminMode && adminDoneMessage && (
+                  <WarningBlock variation="info">
+                    {adminDoneMessage}
+                  </WarningBlock>
+                )}
+                {!isAdminMode && isSubmitSuccessful && action !== 'edit' && (
                   <div>
                     <p>Pull next picture to screen.</p>
                     <div className="flex gap-4">
@@ -1622,25 +1717,28 @@ const SubmissionPictureCard = ({
                     )}
                   </div>
                 )}
-                {isSubmitSuccessful && action === 'edit' && hasCustomFields && (
-                  <div>
-                    <p>Saved. Pull next custom-field picture?</p>
-                    <div className="flex gap-4">
-                      <Button
-                        icon={faPen}
-                        text="Pull custom-field picture"
-                        variant="blue"
-                        onClick={() => pullCustomFieldMutation.mutate()}
-                        disabled={pullCustomFieldMutation.isPending}
-                      />
+                {!isAdminMode &&
+                  isSubmitSuccessful &&
+                  action === 'edit' &&
+                  hasCustomFields && (
+                    <div>
+                      <p>Saved. Pull next custom-field picture?</p>
+                      <div className="flex gap-4">
+                        <Button
+                          icon={faPen}
+                          text="Pull custom-field picture"
+                          variant="blue"
+                          onClick={() => pullCustomFieldMutation.mutate()}
+                          disabled={pullCustomFieldMutation.isPending}
+                        />
+                      </div>
+                      {pullCustomFieldMutation.isError && (
+                        <FormMessage>
+                          {pullCustomFieldMutation.error.message}
+                        </FormMessage>
+                      )}
                     </div>
-                    {pullCustomFieldMutation.isError && (
-                      <FormMessage>
-                        {pullCustomFieldMutation.error.message}
-                      </FormMessage>
-                    )}
-                  </div>
-                )}
+                  )}
               </FormGroup>
             </div>
             {errors.root && <FormMessage>{errors.root.message}</FormMessage>}

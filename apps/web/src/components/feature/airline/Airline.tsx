@@ -160,6 +160,7 @@ const Airline = ({ airline }: { airline: AirlineDetails }) => {
           </div>
           <EntryMoreMenu
             entryLabel="airline"
+            reportTarget="airline"
             entryId={airline.id}
             onEdit={() => setEditing(true)}
           />

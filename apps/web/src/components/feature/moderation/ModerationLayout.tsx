@@ -13,14 +13,17 @@ import {
   externalServiceLinks,
   canSeeLink,
   HIGHLIGHTS_HREF,
+  REPORTS_HREF,
 } from '@/components/feature/moderation/moderationLinks';
 
 const ModerationLayout = ({
   children,
   hasUnvotedHighlights,
+  hasOpenReports,
 }: {
   children: React.ReactNode;
   hasUnvotedHighlights: boolean;
+  hasOpenReports: boolean;
 }) => {
   const { user } = useContext(AuthContext);
 
@@ -39,7 +42,9 @@ const ModerationLayout = ({
             dot={
               link.href === HIGHLIGHTS_HREF && hasUnvotedHighlights
                 ? 'suggestions waiting for your vote'
-                : undefined
+                : link.href === REPORTS_HREF && hasOpenReports
+                  ? 'open reports and requests'
+                  : undefined
             }
           />
         ))}
