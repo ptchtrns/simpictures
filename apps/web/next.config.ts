@@ -57,12 +57,6 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'cdn.simpictures.com', // cdn, docs
-        port: '',
-        pathname: '/docs/**',
-      },
-      {
-        protocol: 'https',
         hostname: 'vatsim-my.nyc3.digitaloceanspaces.com', // vatsim event images
         port: '',
         pathname: '/events/**',
