@@ -1,3 +1,8 @@
+/*
+ * `description` is a short plain-text line for tooltips next to the label.
+ * `details` is optional markdown for the guidelines page, which falls back to
+ * `description` when absent.
+ */
 export const rejectionReasonGroups = [
   {
     id: 'general',
@@ -21,7 +26,8 @@ export const rejectionReasonGroups = [
       {
         id: 'suspected-unoriginal',
         label: 'Suspected unoriginal content',
-        description:
+        description: "Screenshot may not be the author's own work.",
+        details:
           'Screenshot may not have been taken by the author, or may have been uploaded without permission from the original creator. Requires further investigation or clarification from the author.',
         active: true,
       },
@@ -36,6 +42,8 @@ export const rejectionReasonGroups = [
         id: 'inaccurate-livery',
         label: 'Inaccurate livery',
         description:
+          'Livery does not match the stated airline, registration or era.',
+        details:
           'The livery on the aircraft does not match the airline, registration or era stated in the metadata, or is a fictional livery presented as a real one.',
         active: true,
       },
@@ -49,7 +57,8 @@ export const rejectionReasonGroups = [
       {
         id: 'pirated-content',
         label: 'Pirated content',
-        description:
+        description: 'Contains pirated or illegally modified addons.',
+        details:
           'Screenshot contains addons obtained through piracy, addons with pirated elements, or illegally modified addons.',
         active: true,
       },
@@ -57,20 +66,24 @@ export const rejectionReasonGroups = [
         id: 'ui-overlay',
         label: 'UI/overlay/watermark',
         description:
-          'Screenshot contains overlays, windows, or other user interface elements, including aircraft labels, or a custom watermark added by author outside of SimPictures UI. Exception: product-related licensing marks (e.g., Prepar3D License mark).',
+          'Contains UI elements, aircraft labels or a custom watermark.',
+        details:
+          'Screenshot contains overlays, windows, or other user interface elements, including aircraft labels, or a custom watermark added by author outside of SimPictures UI. Exception: product-related licensing marks (e.g., Prepar3D License mark).\n\n![UI/overlay/watermark examples](https://cdn.simpictures.com/docs/guidelines/ui.webp)',
         active: true,
       },
       {
         id: 'bad-watermark',
         label: 'Bad watermark setting',
-        description:
-          "Watermark is too prominent or distracting.\n\n- A. Watermark obstructs the aircraft or other key subject of the photo.\n- B. Watermark covers important details in the image.\n- C. Watermark draws too much attention, pulling focus away from the photo itself.\n\nAdjust the watermark's size, position, or transparency in settings.",
+        description: 'Watermark is too prominent or distracting.',
+        details:
+          "Watermark is too prominent or distracting.\n\n- A. Watermark obstructs the aircraft or other key subject of the photo.\n- B. Watermark covers important details in the image.\n- C. Watermark draws too much attention, pulling focus away from the photo itself.\n\nAdjust the watermark's size, position, or transparency in settings.\n\n![Bad watermark setting examples](https://cdn.simpictures.com/docs/guidelines/watermark.webp)",
         active: true,
       },
       {
         id: 'not-real-life-aviation',
         label: 'Not real-life aviation',
-        description:
+        description: 'Does not accurately represent real-life aviation.',
+        details:
           'Screenshot does not accurately represent real-life aviation.\n\n- A. Livery or registration does not exist or has not existed in real life.\n- B. Airline does not operate this aircraft type or registration in real life.\n- C. Route is not realistic for the airline or aircraft.\n- D. Aircraft is not operated safely or within its limits.\n- E. Aircraft has an unrealistic configuration (for example wrong engine type).',
         active: true,
       },
@@ -92,13 +105,16 @@ export const rejectionReasonGroups = [
         id: 'community-guidelines',
         label: 'Community guidelines violation',
         description:
+          'Screenshot or metadata violates the community guidelines.',
+        details:
           'Screenshot or submission metadata violates the community guidelines (section 2), including but not limited to political statements, offensive imagery, hate speech, or other inappropriate content.',
         active: true,
       },
       {
         id: 'sensitive-region',
         label: 'Sensitive region',
-        description:
+        description: 'Depicts a politically sensitive or war-affected region.',
+        details:
           'Screenshots depicting politically sensitive or war-affected regions are not allowed, unless the screenshot represents current or historical civil flight operations conducted in real life. Each situation is evaluated individually.',
         active: true,
       },
@@ -118,7 +134,8 @@ export const rejectionReasonGroups = [
       {
         id: 'addon-not-supported',
         label: 'Aircraft/addon not supported',
-        description:
+        description: 'Addon cannot be added to the database.',
+        details:
           'Specified addon cannot be added to the database. This can be due to addon quality, copyright or other reasons.',
         active: true,
       },
@@ -126,7 +143,7 @@ export const rejectionReasonGroups = [
         id: 'custom',
         label: 'Custom reason',
         description:
-          'None of the listed reasons fit. Write the reason in your own words — the author reads the text as written, so keep it about the picture.',
+          'None of the listed reasons fit. The author reads your text as written, so keep it about the picture.',
         active: true,
       },
     ],
@@ -152,7 +169,8 @@ export const rejectionReasonGroups = [
       {
         id: 'bad-cropping',
         label: 'Bad cropping',
-        description:
+        description: 'Cropping leaves unused space or removes useful context.',
+        details:
           'Image is cropped in a way that leaves unused space or removes useful context around the aircraft, without cutting off the subject itself.',
         active: true,
       },
@@ -160,12 +178,15 @@ export const rejectionReasonGroups = [
         id: 'cut-off',
         label: 'Cut off',
         description: 'Aircraft is cut off by the image boundary.',
+        details:
+          'Aircraft is cut off by the image boundary.\n\n![Cut off examples](https://cdn.simpictures.com/docs/guidelines/cut_off.webp)',
         active: true,
       },
       {
         id: 'too-far',
         label: 'Too far',
-        description:
+        description: 'Aircraft occupies only a small part of the frame.',
+        details:
           'Aircraft occupies a small part of the frame, with a large empty area around it.',
         active: true,
       },
@@ -179,7 +200,8 @@ export const rejectionReasonGroups = [
       {
         id: 'bad-leveling',
         label: 'Bad leveling',
-        description:
+        description: 'Horizon is not level.',
+        details:
           "Horizon is not level. Picture must be leveled by the horizon, not the aircraft's pitch.",
         active: true,
       },
@@ -193,7 +215,8 @@ export const rejectionReasonGroups = [
       {
         id: 'bad-angle',
         label: 'Bad angle',
-        description:
+        description: 'Viewpoint does not present the aircraft clearly.',
+        details:
           'Viewpoint does not present the aircraft clearly, for example a steep overhead or tail-on view with little detail visible.',
         active: true,
       },
@@ -228,13 +251,17 @@ export const rejectionReasonGroups = [
         id: 'backlit',
         label: 'Backlit',
         description:
-          'Light source (sun) is positioned behind the aircraft, causing the subject to appear dark or silhouetted against a bright background.',
+          'Sun is behind the aircraft, leaving it dark or silhouetted.',
+        details:
+          'Light source (sun) is positioned behind the aircraft, causing the subject to appear dark or silhouetted against a bright background.\n\n![Backlit examples](https://cdn.simpictures.com/docs/guidelines/backlit.webp)',
         active: true,
       },
       {
         id: 'bad-lighting',
         label: 'Bad lighting',
         description: 'Lighting makes the subject hard to make out.',
+        details:
+          'Lighting makes the subject hard to make out.\n\n![Bad lighting examples](https://cdn.simpictures.com/docs/guidelines/bad_lighting.webp)',
         active: true,
       },
       {
@@ -255,6 +282,8 @@ export const rejectionReasonGroups = [
         id: 'bad-contrast',
         label: 'Bad contrast',
         description:
+          'Contrast is too low to separate the subject from the background.',
+        details:
           'Screenshot has insufficient contrast, making the subject difficult to distinguish from the background.',
         active: true,
       },
@@ -282,14 +311,16 @@ export const rejectionReasonGroups = [
       {
         id: 'low-graphics',
         label: 'Low graphics settings',
-        description:
+        description: 'Taken with low simulator graphics settings.',
+        details:
           'Screenshot was taken with low simulator graphics settings, resulting in visibly reduced texture quality, shadows, or level of detail.',
         active: true,
       },
       {
         id: 'low-quality-scenery',
         label: 'Low quality scenery',
-        description:
+        description: 'Scenery or airport is low detail or inaccurate.',
+        details:
           'Scenery or airport addon renders with low-detail textures or models, or differs noticeably from the real-world location.',
         active: true,
       },

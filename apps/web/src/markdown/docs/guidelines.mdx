@@ -17,7 +17,7 @@ export const rejectionGroupIntros = {
 
 # Guidelines
 
-Last Updated: August 11th, 2026
+Last Updated: November 11th, 2026
 
 ## 1. Introduction
 
@@ -107,7 +107,7 @@ Screenshots are rejected when they fall under any of the following reasons. Scre
             components={CustomMDComponents}
             rehypePlugins={[rehypeSlug]}
         >
-          {`#### 4.${groupIndex + 1}.${reasonIndex + 1} ${reason.label}\n\n${reason.description}`}
+          {`#### 4.${groupIndex + 1}.${reasonIndex + 1} ${reason.label}\n\n${'details' in reason ? reason.details : reason.description}`}
         </Markdown>
       ))}
   </Fragment>

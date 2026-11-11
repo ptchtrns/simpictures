@@ -12,6 +12,7 @@ export const AUDIT_ACTIONS = [
   'picture.processed',
   'picture.processing_failed',
   'picture.nsfw_detected',
+  'picture.ai_detected',
   'picture.accept',
   'picture.accept_pending_second_opinion',
   'picture.reject',
@@ -94,6 +95,8 @@ export type AuditMetadata = {
   forced?: boolean;
   /** An admin rejected a picture that had already been accepted. */
   revokedAcceptance?: boolean;
+  /** AI provenance markers the image-process lambda found, e.g. 'c2pa:trainedAlgorithmicMedia'. */
+  aiSignals?: string[];
   /** Why a lambda-side image job failed. */
   failureReason?: string;
   /** 'avatar' | 'banner' for profile image actions. */
@@ -135,6 +138,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   'picture.processed': 'Submission processed',
   'picture.processing_failed': 'Image processing failed',
   'picture.nsfw_detected': 'NSFW detected',
+  'picture.ai_detected': 'AI content detected',
   'picture.accept': 'Picture accepted',
   'picture.accept_pending_second_opinion':
     'Picture accepted (awaiting second opinion)',

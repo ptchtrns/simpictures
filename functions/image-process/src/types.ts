@@ -44,6 +44,7 @@ export type IngestPayload =
       inappropriate_detected: boolean;
       accent_color: string | null;
       histogram: HistogramBins;
+      ai_signals: string[];
       processing_failed?: false;
     }
   | {

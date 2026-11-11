@@ -1201,11 +1201,13 @@ export async function updatePictureOnIngest(
   accentColor: string,
   previewHash: string,
   histogram: HistogramBins,
+  rejectionMessage: string | null,
 ): Promise<void> {
   await db
     .update(pictures)
     .set({
-      status: 'draft',
+      status: rejectionMessage ? 'rejected' : 'draft',
+      ...(rejectionMessage && { screeningMessage: rejectionMessage }),
       inappropriateDetected,
       accentColor,
       previewHash,
