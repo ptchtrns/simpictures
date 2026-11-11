@@ -13,6 +13,7 @@ import {
   Section,
   labelOf,
   linkHost,
+  mutedText,
 } from '@/components/feature/catalog/EntryBlocks';
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
 import DeveloperForm from '@/components/feature/moderation/database/DeveloperForm';
@@ -50,6 +51,11 @@ const Developer = ({ developer }: { developer: DeveloperDetails }) => {
         <div className="flex items-start gap-4">
           <div className="grow min-w-0">
             <h1 className="text-3xl font-bold break-words">{developer.name}</h1>
+            {developer.legalName && developer.legalName !== developer.name && (
+              <span className={`block mt-1 ${mutedText}`}>
+                {developer.legalName}
+              </span>
+            )}
             {developer.type && (
               <div className="mt-2">
                 <GrayLabel text={labelOf(DEVELOPER_TYPES, developer.type)} />
@@ -64,6 +70,9 @@ const Developer = ({ developer }: { developer: DeveloperDetails }) => {
         </div>
 
         <div className="mt-6">
+          {developer.shortName && (
+            <Fact label="Short name">{developer.shortName}</Fact>
+          )}
           <Fact label="Addons">{developer.addons.length}</Fact>
           <Fact label="Pictures">{developer.pictureCount}</Fact>
           {developer.flightsims.length > 0 && (
@@ -91,6 +100,19 @@ const Developer = ({ developer }: { developer: DeveloperDetails }) => {
                     {linkHost(link.url)}
                   </a>
                 }
+                details={[]}
+              />
+            ))}
+          </Section>
+        )}
+
+        {developer.names.length > 0 && (
+          <Section title="Other names">
+            {developer.names.map((name, index) => (
+              <Row
+                key={index}
+                caption={name.kind === 'legal' ? 'Legal name' : undefined}
+                title={name.name}
                 details={[]}
               />
             ))}

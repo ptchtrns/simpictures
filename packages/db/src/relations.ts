@@ -187,7 +187,15 @@ export const relations = defineRelations(schema, (r) => ({
   developers: {
     addonDevelopers: r.many.addonDevelopers(),
     developerLinks: r.many.developerLinks(),
+    developerNames: r.many.developerNames(),
     flightsims: r.many.flightsims(),
+  },
+
+  developerNames: {
+    developer: r.one.developers({
+      from: r.developerNames.developerId,
+      to: r.developers.id,
+    }),
   },
 
   developerLinks: {

@@ -9,6 +9,9 @@ import {
   faFloppyDisk,
   faLink,
   faPlus,
+  faScaleBalanced,
+  faSignature,
+  faTag,
 } from '@fortawesome/free-solid-svg-icons';
 
 import Input from '@/components/common/Input';
@@ -25,9 +28,15 @@ import DatabaseForm, {
 } from '@/components/feature/moderation/database/DatabaseForm';
 import {
   DEVELOPER_LINK_KINDS,
+  DEVELOPER_NAME_KINDS,
   DEVELOPER_TYPES,
 } from '@/schemas/catalog.schema';
 import type { DeveloperDetails } from '@/db/queries/data';
+
+type NameInputs = {
+  kind: (typeof DEVELOPER_NAME_KINDS)[number]['value'];
+  name: string;
+};
 
 type LinkInputs = {
   kind: (typeof DEVELOPER_LINK_KINDS)[number]['value'];
@@ -36,17 +45,32 @@ type LinkInputs = {
 
 type DeveloperFormInputs = {
   name: string;
+  shortName: string;
+  legalName: string;
   type: string;
+  names: NameInputs[];
   links: LinkInputs[];
 };
 
+const emptyName: NameInputs = { kind: 'brand', name: '' };
+
 const emptyLink: LinkInputs = { kind: 'website', url: '' };
 
-const defaultValues: DeveloperFormInputs = { name: '', type: '', links: [] };
+const defaultValues: DeveloperFormInputs = {
+  name: '',
+  shortName: '',
+  legalName: '',
+  type: '',
+  names: [],
+  links: [],
+};
 
 const toFormValues = (developer: DeveloperDetails): DeveloperFormInputs => ({
   name: developer.name,
+  shortName: developer.shortName ?? '',
+  legalName: developer.legalName ?? '',
   type: developer.type ?? '',
+  names: developer.names.map(({ kind, name }) => ({ kind, name })),
   links: developer.links.map(({ kind, url }) => ({ kind, url })),
 });
 
@@ -77,6 +101,7 @@ const DeveloperForm = ({
     mode: 'onChange',
     defaultValues: developer ? toFormValues(developer) : defaultValues,
   });
+  const names = useFieldArray({ control, name: 'names' });
   const links = useFieldArray({ control, name: 'links' });
 
   const onSubmit = async (data: DeveloperFormInputs) => {
@@ -87,7 +112,10 @@ const DeveloperForm = ({
         : '/api/v1/moderation/database/developers',
       {
         name: data.name,
+        shortName: data.shortName || null,
+        legalName: data.legalName || null,
         type: data.type || null,
+        names: data.names.map(({ kind, name }) => ({ kind, name })),
         links: data.links.map((link) => ({
           kind: link.kind,
           url: link.url.trim(),
@@ -128,9 +156,10 @@ const DeveloperForm = ({
         <Input
           icon={faCode}
           type="text"
-          placeholder="Fenix Simulations"
+          placeholder="Orbx Simulation Systems"
           id="developerName"
           label="Name"
+          hint="Full brand name"
           required
           maxLength={255}
           {...register('name', {
@@ -138,6 +167,28 @@ const DeveloperForm = ({
             validate: (value) => !!value.trim() || 'Developer name is required',
           })}
           message={errors.name?.message}
+        />
+        <Input
+          icon={faTag}
+          type="text"
+          placeholder="Orbx"
+          id="developerShortName"
+          label="Short name"
+          hint="Shown before addon names, leave empty to use the full name"
+          maxLength={255}
+          {...register('shortName')}
+          message={errors.shortName?.message}
+        />
+        <Input
+          icon={faScaleBalanced}
+          type="text"
+          placeholder="Orbx Simulation Systems Pty Ltd"
+          id="developerLegalName"
+          label="Legal name"
+          hint="Registered company name, including Ltd, LLC, GmbH and such"
+          maxLength={255}
+          {...register('legalName')}
+          message={errors.legalName?.message}
         />
         <Select
           label="Type"
@@ -153,6 +204,60 @@ const DeveloperForm = ({
             </option>
           ))}
         </Select>
+      </FormGroup>
+
+      <FormGroup
+        title="Other names"
+        hint="Former and alternative names, used in search"
+        className="flex flex-col gap-4 p-4"
+      >
+        {names.fields.map((field, index) => (
+          <Fragment key={field.id}>
+            {index > 0 && <Separator />}
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div className="sm:w-48">
+                <Select
+                  label="Kind"
+                  id={`developerNameKind${index}`}
+                  {...register(`names.${index}.kind`)}
+                >
+                  {DEVELOPER_NAME_KINDS.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div className="flex-1 min-w-0">
+                <Input
+                  icon={faSignature}
+                  type="text"
+                  placeholder="Earlier name"
+                  id={`developerNameName${index}`}
+                  label="Name"
+                  required
+                  maxLength={255}
+                  {...register(`names.${index}.name`, {
+                    required: 'Name is required',
+                    validate: (value) => !!value.trim() || 'Name is required',
+                  })}
+                  message={errors.names?.[index]?.name?.message}
+                />
+              </div>
+            </div>
+            <RowFooter onRemove={() => names.remove(index)} />
+          </Fragment>
+        ))}
+        {arrayError(errors.names) && (
+          <FormMessage>{arrayError(errors.names)}</FormMessage>
+        )}
+        <Button
+          icon={faPlus}
+          text="Add name"
+          className="w-full sm:w-48"
+          disabled={names.fields.length >= 20}
+          onClick={() => names.append(emptyName)}
+        />
       </FormGroup>
 
       <FormGroup

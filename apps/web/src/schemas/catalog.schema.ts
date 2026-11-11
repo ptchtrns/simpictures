@@ -307,6 +307,12 @@ export const DEVELOPER_LINK_KINDS = [
   { value: 'other', label: 'Other' },
 ] as const;
 
+// Mirrors the developer_name_kind enum in the database.
+export const DEVELOPER_NAME_KINDS = [
+  { value: 'brand', label: 'Brand name' },
+  { value: 'legal', label: 'Legal name' },
+] as const;
+
 // Mirrors the addon_type enum in the database.
 export const ADDON_TYPES = [
   { value: 'aircraft', label: 'Aircraft' },
@@ -392,9 +398,25 @@ const longText = z
 
 const uniqueIds = (ids: number[]) => new Set(ids).size === ids.length;
 
+const developerName = z.object({
+  kind: z.enum(DEVELOPER_NAME_KINDS.map(({ value }) => value)),
+  name: catalogName('Other'),
+});
+
 export const developerSchema = z.object({
   name: catalogName('Developer'),
+  shortName: optionalText('Short name'),
+  legalName: optionalText('Legal name'),
   type: z.enum(DEVELOPER_TYPES.map(({ value }) => value)).nullable(),
+  names: z
+    .array(developerName)
+    .max(20, { message: 'A developer can list 20 other names at most' })
+    .refine(
+      (rows) =>
+        new Set(rows.map((row) => `${row.kind}:${row.name.toLowerCase()}`))
+          .size === rows.length,
+      { message: 'The same name is listed twice' },
+    ),
   links: z
     .array(
       z.object({
