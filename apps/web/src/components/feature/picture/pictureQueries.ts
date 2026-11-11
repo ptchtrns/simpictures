@@ -41,6 +41,8 @@ const feedParams = (filter: PicturesFilter) => {
   if (filter.userId !== undefined) params.set('user_id', String(filter.userId));
   if (filter.addonId !== undefined)
     params.set('addon_id', String(filter.addonId));
+  if (filter.airlineId !== undefined)
+    params.set('airline_id', String(filter.airlineId));
   if (filter.aircraftRegistration)
     params.set('aircraft_reg', filter.aircraftRegistration);
   return params;
