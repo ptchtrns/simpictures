@@ -17,6 +17,8 @@ type IngestPicturePayload = {
   inappropriate_detected: boolean;
   accent_color: string;
   histogram: HistogramBins;
+  // Absent from lambda builds that predate AI detection.
+  ai_signals?: string[];
   processing_failed: boolean;
   failure_reason?: string;
 };
@@ -31,6 +33,7 @@ export async function ingestPicture(payload: IngestPicturePayload) {
     inappropriate_detected,
     accent_color,
     histogram,
+    ai_signals,
     processing_failed,
     failure_reason,
   } = payload;
@@ -81,12 +84,33 @@ export async function ingestPicture(payload: IngestPicturePayload) {
     });
   }
 
+  /*
+   * AI-made pictures are still fully processed and stored as rejected, so an
+   * appeal accepted by a moderator has its files ready.
+   */
+  const aiDetected = !!ai_signals?.length;
+  if (aiDetected) {
+    await auditLogger({
+      action: 'picture.ai_detected',
+      targetType: 'picture',
+      targetId: picture.id,
+      metadata: {
+        authorId: picture.userId,
+        previewUuid: picture.previewUuid,
+        aiSignals: ai_signals,
+      },
+    });
+  }
+
   await updatePictureOnIngest(
     image_key,
     inappropriate_detected,
     accent_color,
     blurhash,
     histogram,
+    aiDetected
+      ? 'The image metadata shows it was generated or edited with AI, which is not allowed.'
+      : null,
   );
 
   await auditLogger({

@@ -100,6 +100,8 @@ const AuditLogRow = ({ entry }: { entry: AuditLogEntry }) => {
     if (metadata.vote) parts.push(`vote: ${metadata.vote}`);
     if (metadata.imageType) parts.push(`image: ${metadata.imageType}`);
     if (metadata.failureReason) parts.push(`reason: ${metadata.failureReason}`);
+    if (metadata.aiSignals?.length)
+      parts.push(`markers: ${metadata.aiSignals.join(', ')}`);
     if (metadata.reportKind) parts.push(`kind: ${metadata.reportKind}`);
     if (metadata.reportTargetType)
       parts.push(`about: ${metadata.reportTargetType}`);

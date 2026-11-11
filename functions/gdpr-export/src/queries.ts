@@ -291,6 +291,8 @@ const auditMetadataColumns = {
   previewUuid: false,
   pictureId: true,
   rejectionReasons: true,
+  // markers found in the subject's own upload
+  aiSignals: true,
   failureReason: true,
   imageType: true,
   imageKey: true,

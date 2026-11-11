@@ -11,6 +11,7 @@ import type {
 } from './types';
 import { s3Delete, s3Get, s3Upload } from './s3Operations';
 import { analyzeImageForModeration } from './rekognition';
+import { detectAiSignals } from './detectAiSignals';
 import getAccentColor from './getAccentColor';
 import { getHistogram } from './getHistogram';
 import { validateMagicBytes } from './validateMagicBytes';
@@ -236,6 +237,8 @@ export async function optimize(
   if (imageType === 'picture') {
     const accentColor = getAccentColor(rawPixels);
     const histogram = await getHistogram(fullJpeg);
+    // Transcoding drops metadata, so provenance is read from the original.
+    const aiSignals = detectAiSignals(inputBuffer);
     await notifyIngest(
       {
         image_key: imageKey,
@@ -244,6 +247,7 @@ export async function optimize(
         inappropriate_detected: inappropriateDetected,
         accent_color: accentColor,
         histogram,
+        ai_signals: aiSignals,
       },
       environment,
     );
