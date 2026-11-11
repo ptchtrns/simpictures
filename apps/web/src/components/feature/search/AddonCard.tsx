@@ -18,11 +18,6 @@ export const AddonCard = ({ addon }: { addon: FoundAddon }) => {
       <BlockElement className="p-6 flex items-center gap-4 h-full">
         <div className="grow min-w-0">
           <span className="block text-xl font-bold truncate">{addon.name}</span>
-          {addon.developers.length > 0 && (
-            <span className="block font-semibold truncate">
-              {addon.developers.join(', ')}
-            </span>
-          )}
           <span className="block text-sp-gray-500 dark:text-sp-gray-400">
             {[...types, ...addon.designators].join(', ')}
           </span>

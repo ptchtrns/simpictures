@@ -66,7 +66,6 @@ const toFormValues = (group: AddonGroupDetails): AddonGroupFormInputs => ({
   addonIds: group.addons.map((addon) => ({
     value: String(addon.id),
     label: addon.name,
-    details: addon.developers.length ? [addon.developers.join(', ')] : [],
   })),
   pricing: group.pricing ?? '',
   releaseDate: isoToDateInput(group.releaseDate),

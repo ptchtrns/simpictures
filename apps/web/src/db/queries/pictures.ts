@@ -21,6 +21,7 @@ import type { HistogramBins, UserRoleObject } from '@simpictures/shared';
 
 import { db } from '../index';
 import {
+  addonDisplayName,
   currentAirlineDesignators,
   currentAirlineIataCodes,
   inUseToday,
@@ -170,7 +171,7 @@ function selectPictureRows({
       pictureId: addonsPicturesRelations.pictureId,
       addons: sql<{ id: number | null; name: string }[]>`COALESCE(
         jsonb_agg(
-          jsonb_build_object('id', ${addons.id}, 'name', COALESCE(${addons.name}, ${addonsPicturesRelations.addonString}))
+          jsonb_build_object('id', ${addons.id}, 'name', COALESCE(${addonDisplayName(addons.id, addons.name)}, ${addonsPicturesRelations.addonString}))
         ) FILTER (WHERE COALESCE(${addons.name}, ${addonsPicturesRelations.addonString}) IS NOT NULL),
         '[]'::jsonb
       )`.as('addons'),
@@ -413,7 +414,7 @@ function selectPictureRows({
         airlineIataCodes: currentAirlineIataCodes(airlines.id),
         // Aircraft addon, IDs are addon IDs
         aircraftId: aircraftAddon.id,
-        aircraftName: sql<string>`COALESCE(${aircraftAddon.name}, ${pictures.aircraftString})`,
+        aircraftName: sql<string>`COALESCE(${addonDisplayName(aircraftAddon.id, aircraftAddon.name)}, ${pictures.aircraftString})`,
         // First type designator of the addon, e.g. A20N
         aircraftCode: sql<string | null>`(
           SELECT ${aircraftTypes.designator}
@@ -1570,7 +1571,7 @@ export async function selectPictureForDiscordBot(id: number) {
       subcategory: pictures.subcategory,
       locationString: pictures.locationString,
       locationAirportIcao: locationAirport.gpsCode,
-      aircraftName: sql<string>`COALESCE(${addons.name}, ${pictures.aircraftString})`,
+      aircraftName: sql<string>`COALESCE(${addonDisplayName(addons.id, addons.name)}, ${pictures.aircraftString})`,
       flightsimName: flightsims.name,
       username: users.username,
       pfp: users.pfp,

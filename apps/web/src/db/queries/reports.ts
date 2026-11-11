@@ -4,6 +4,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { and, desc, eq, lt, ne } from 'drizzle-orm';
 
 import { db } from '../index';
+import { addonDisplayName } from './data';
 import {
   addons,
   airlines,
@@ -203,7 +204,7 @@ export async function selectReports({
       userId: reports.userId,
       userUsername: targetUser.username,
       addonId: reports.addonId,
-      addonName: addons.name,
+      addonName: addonDisplayName(addons.id, addons.name),
       airlineId: reports.airlineId,
       airlineName: airlines.name,
     })
@@ -251,7 +252,7 @@ export async function selectReportById(id: number) {
       userId: reports.userId,
       userUsername: targetUser.username,
       addonId: reports.addonId,
-      addonName: addons.name,
+      addonName: addonDisplayName(addons.id, addons.name),
       airlineId: reports.airlineId,
       airlineName: airlines.name,
     })

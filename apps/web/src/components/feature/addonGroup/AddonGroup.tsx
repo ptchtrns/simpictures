@@ -85,7 +85,7 @@ const AddonGroup = ({
               labels={addon.types.map((type) => (
                 <GrayLabel key={type} text={labelOf(ADDON_TYPES, type)} />
               ))}
-              details={[addon.developers.join(', ')]}
+              details={[]}
             />
           ))}
         </Section>

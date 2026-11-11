@@ -60,7 +60,9 @@ const Addon = ({
       <BlockElement className="p-6">
         <div className="flex items-start gap-4">
           <div className="grow min-w-0">
-            <h1 className="text-3xl font-bold break-words">{addon.name}</h1>
+            <h1 className="text-3xl font-bold break-words">
+              {addon.displayName}
+            </h1>
             <div className="flex flex-wrap gap-1 mt-2">
               {addon.types.map((type) => (
                 <GrayLabel key={type} text={labelOf(ADDON_TYPES, type)} />
@@ -177,7 +179,7 @@ const Addon = ({
                     {relation.addonName}
                   </EntryLink>
                 }
-                details={[relation.developers.join(', ')]}
+                details={[]}
               />
             ))}
             {addon.incomingRelations.map((relation) => (
@@ -189,7 +191,7 @@ const Addon = ({
                     {relation.addonName}
                   </EntryLink>
                 }
-                details={[relation.developers.join(', ')]}
+                details={[]}
               />
             ))}
           </Section>
