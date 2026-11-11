@@ -4,8 +4,10 @@ import { Button } from '@/components/common/Button';
 import FormGroup from '@/components/common/FormGroup';
 import type { UserConnectionRow } from '@/db/queries/userConnections';
 import { faDiscord, faPatreon } from '@fortawesome/free-brands-svg-icons';
+import GoogleLogo from '@/components/feature/auth/GoogleLogo';
+import FormMessage from '@/components/common/FormMessage';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { ComponentProps, useState } from 'react';
 
 interface ConnectionsProps {
   connections: UserConnectionRow[];
@@ -13,12 +15,18 @@ interface ConnectionsProps {
 
 interface ProviderConfig {
   label: string;
-  icon: typeof faDiscord;
-  variant: 'discord' | 'patreon';
+  icon: ComponentProps<typeof Button>['icon'];
+  variant: 'discord' | 'patreon' | 'google';
   getOAuthUrl: () => string;
 }
 
 const PROVIDERS: Record<string, ProviderConfig> = {
+  google: {
+    label: 'Google',
+    icon: <GoogleLogo />,
+    variant: 'google',
+    getOAuthUrl: () => '/auth/connect/google/initiate?intent=connect',
+  },
   discord: {
     label: 'Discord',
     icon: faDiscord,
@@ -36,6 +44,7 @@ const PROVIDERS: Record<string, ProviderConfig> = {
 const Connections = ({ connections }: ConnectionsProps) => {
   const router = useRouter();
   const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
 
   const connectionMap = Object.fromEntries(
     connections.map((c) => [c.provider, c]),
@@ -43,9 +52,14 @@ const Connections = ({ connections }: ConnectionsProps) => {
 
   async function handleDisconnect(provider: string) {
     setLoadingProvider(provider);
-    await fetch(`/api/v1/settings/account/connections/${provider}`, {
-      method: 'DELETE',
-    });
+    setMessage('');
+    const res = await fetch(
+      `/api/v1/settings/account/connections/${provider}`,
+      {
+        method: 'DELETE',
+      },
+    );
+    if (!res.ok) setMessage((await res.json()).message);
     router.refresh();
     setLoadingProvider(null);
   }
@@ -83,6 +97,7 @@ const Connections = ({ connections }: ConnectionsProps) => {
           </div>
         );
       })}
+      {message && <FormMessage>{message}</FormMessage>}
     </FormGroup>
   );
 };

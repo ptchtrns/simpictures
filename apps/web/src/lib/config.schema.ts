@@ -31,6 +31,8 @@ const baseSchema = z.object({
   PATREON_TIER_SPONSOR_ID: integrationKey,
   PATREON_WEBHOOK_SECRET: integrationKey,
   OPENAI_API_KEY: integrationKey,
+  GOOGLE_CLIENT_ID: integrationKey,
+  GOOGLE_CLIENT_SECRET: integrationKey,
   // Model of the AI airline lookup, defaults to AIRLINE_LOOKUP_MODEL
   OPENAI_MODEL: z.string().optional(),
   NEXT_PUBLIC_PATREON_CLIENT_ID: integrationKey,
@@ -91,6 +93,10 @@ export const INTEGRATIONS = {
       'PATREON_TIER_SPONSOR_ID',
       'PATREON_WEBHOOK_SECRET',
     ],
+  },
+  google: {
+    label: 'Google (sign-in and account connection)',
+    keys: ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'],
   },
   openai: {
     label: 'OpenAI (AI lookup on the airline form)',

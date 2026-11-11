@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/common/Button';
 import Input from '@/components/common/Input';
+import Separator from '@/components/common/Separator';
 import {
   faRightToBracket,
   faUser,
@@ -10,8 +11,9 @@ import {
 import { ChangeEvent, useState } from 'react';
 import { z } from 'zod';
 import AuthBackButton from '@/components/feature/auth/AuthBackButton';
+import GoogleButton from '@/components/feature/auth/GoogleButton';
 
-const InitialForm = () => {
+const InitialForm = ({ googleEnabled }: { googleEnabled: boolean }) => {
   const [userInput, setUserInput] = useState('');
 
   const isEmail = z.email().safeParse(userInput).success;
@@ -29,6 +31,16 @@ const InitialForm = () => {
           Please select an option to authorise yourself
         </span>
       </div>
+      {googleEnabled && (
+        <>
+          <GoogleButton />
+          <div className="flex items-center gap-3 text-sp-gray-500 dark:text-sp-gray-400">
+            <Separator className="grow" />
+            <span>or</span>
+            <Separator className="grow" />
+          </div>
+        </>
+      )}
       <Input
         icon={faUser}
         type="text"

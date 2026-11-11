@@ -43,6 +43,7 @@ export const AUDIT_ACTIONS = [
   'user.username_change',
   'user.email_change',
   'user.sessions_revoke',
+  'user.two_factor_reset',
   'user.blocklist_add',
   'user.gdpr_export_request',
   'airline.create',
@@ -122,6 +123,8 @@ export type AuditMetadata = {
   newEmail?: string;
   /** How many sessions a moderator revoked in one go. */
   sessionsRevoked?: number;
+  /** How many passkeys a moderator removed when resetting two-factor. */
+  passkeysRemoved?: number;
   /** Which kinds of value a moderator added to the blocklist ('ip', ...). */
   blocklistTypes?: string[];
   /** Name of the airline, developer, addon, group or aircraft a catalog action is about. */
@@ -171,6 +174,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   'user.username_change': 'Username changed by moderator',
   'user.email_change': 'E-mail changed by moderator',
   'user.sessions_revoke': 'Sessions revoked by moderator',
+  'user.two_factor_reset': 'Two-factor reset by moderator',
   'user.blocklist_add': 'Added to the blocklist',
   'user.gdpr_export_request': 'GDPR export requested',
   'airline.create': 'Airline added',

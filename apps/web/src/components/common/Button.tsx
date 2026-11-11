@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { MouseEvent } from 'react';
+import { isValidElement, MouseEvent, ReactElement } from 'react';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
@@ -8,7 +8,7 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { cn } from '@/lib/utils/cn';
 
 const variantClasses: Record<
-  'neutral' | 'blue' | 'green' | 'red' | 'discord' | 'patreon',
+  'neutral' | 'blue' | 'green' | 'red' | 'discord' | 'patreon' | 'google',
   string
 > = {
   neutral: 'bg-sp-gray-600 text-sp-gray-200 hover:bg-sp-gray-500 rounded-xl', // base neutral style
@@ -47,6 +47,18 @@ const variantClasses: Record<
     has-[:disabled]:bg-sp-patreon-300
     rounded-xl
   `,
+  // The outline is an inset ring, so the height matches the other variants
+  google: `
+    bg-sp-google-fill text-sp-google-text
+    ring-1 ring-inset ring-sp-google-stroke
+    hover:bg-sp-google-fill-hover
+    active:bg-sp-google-fill-hover
+    dark:bg-sp-google-dark-fill dark:text-sp-google-dark-text dark:ring-0
+    dark:hover:bg-sp-google-dark-fill-hover
+    dark:active:bg-sp-google-dark-fill-hover
+    has-[:disabled]:opacity-60
+    rounded-xl
+  `,
 };
 
 const sizeClasses: Record<'normal' | 'small', string> = {
@@ -68,12 +80,14 @@ export const Button = ({
   name,
   isExternal,
 }: {
-  icon: IconDefinition;
+  // Font Awesome icon, or an element for logos that must keep their colors
+  icon: IconDefinition | ReactElement;
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   href?: string;
   text: string;
   className?: string;
-  variant?: 'neutral' | 'blue' | 'green' | 'red' | 'discord' | 'patreon';
+  variant?:
+    'neutral' | 'blue' | 'green' | 'red' | 'discord' | 'patreon' | 'google';
   size?: 'normal' | 'small';
   disabled?: boolean;
   submit?: boolean;
@@ -92,11 +106,20 @@ export const Button = ({
   );
   return (
     <div className={classes}>
-      <FontAwesomeIcon
-        aria-hidden="true"
-        icon={icon}
-        className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs"
-      />
+      {isValidElement(icon) ? (
+        <span
+          aria-hidden="true"
+          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none flex"
+        >
+          {icon}
+        </span>
+      ) : (
+        <FontAwesomeIcon
+          aria-hidden="true"
+          icon={icon}
+          className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs"
+        />
+      )}
       {href ? (
         <Link
           href={href}

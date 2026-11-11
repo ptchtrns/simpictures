@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import type { RegistrationResponseJSON } from '@simplewebauthn/server';
+import { webauthnResponseSchema } from './auth.schema';
 
 const notificationOptionSettingSchema = z.enum([
   'none',
@@ -16,6 +18,7 @@ export const notificationSettingsSchema = z.object({
   comment_likes: notificationOptionSettingSchema,
   replies: notificationOptionSettingSchema,
   reports: notificationOptionSettingSchema,
+  sign_ins: notificationOptionSettingSchema,
 });
 
 export type NotificationSettingsPayload = z.infer<
@@ -94,4 +97,13 @@ export const changePasswordSchema = z.object({
     .string()
     .min(8, { message: 'Password should be at least 8 characters long' })
     .max(100, { message: 'Password must be 100 or less characters long' }),
+});
+
+export const addPasskeySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, { message: 'Name is required' })
+    .max(50, { message: 'Name must be 50 or less characters long' }),
+  response: webauthnResponseSchema<RegistrationResponseJSON>(),
 });

@@ -19,7 +19,16 @@ export async function DELETE(
 
     const { provider } = await params;
 
-    await deleteConnection(provider, user);
+    const [error] = await deleteConnection(provider, user);
+    if (error) {
+      return NextResponse.json(
+        {
+          message:
+            'Set a password before disconnecting Google, otherwise you cannot log in anymore.',
+        } satisfies ApiResponse,
+        { status: 400 },
+      );
+    }
 
     return new NextResponse(null, { status: 204 });
   } catch {
