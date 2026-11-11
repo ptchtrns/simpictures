@@ -11,6 +11,7 @@ const Noah = () => {
       <div className="basis-3/10">
         <Image
           src="https://cdn.simpictures.com/docs/about_noah.jpg"
+          unoptimized
           alt="Noah"
           width={500}
           height={500}

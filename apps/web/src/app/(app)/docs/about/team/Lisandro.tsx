@@ -8,6 +8,7 @@ const Lisandro = () => {
       <div className="basis-3/10">
         <Image
           src="https://cdn.simpictures.com/docs/about_lisandro.jpg"
+          unoptimized
           alt="Lisandro"
           width={500}
           height={500}

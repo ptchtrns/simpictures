@@ -8,6 +8,7 @@ const Max = () => {
       <div className="basis-3/10">
         <Image
           src="https://cdn.simpictures.com/docs/about_max.jpg"
+          unoptimized
           alt="Max"
           width={500}
           height={500}

@@ -29,12 +29,7 @@ const BlogPostPage = async ({ article }: { article: PostRow }) => {
           className="relative rounded-lg overflow-hidden max-h-[55vh] mx-auto"
           style={{ aspectRatio: '1.91/1' }}
         >
-          <Image
-            src={article.imageUrl}
-            fill
-            alt={article.title}
-            quality={100}
-          />
+          <Image src={article.imageUrl} fill alt={article.title} unoptimized />
         </div>
         <div className="flex flex-col md:flex-row mt-2 align-top">
           <div className="w-48 xl:w-64 shrink-0 hidden md:block">
@@ -165,7 +160,12 @@ const ReadMore = async ({ uuid }: { uuid: string }) => {
                   className="w-full relative rounded-lg overflow-hidden shrink-0"
                   style={{ aspectRatio: '1.91/1' }}
                 >
-                  <Image src={article.imageUrl} fill alt={article.summary} />
+                  <Image
+                    src={article.imageUrl}
+                    fill
+                    alt={article.summary}
+                    unoptimized
+                  />
                 </div>
                 <div className="flex grow items-center pt-6 pb-4 pr-8 gap-2">
                   <div className="grow">

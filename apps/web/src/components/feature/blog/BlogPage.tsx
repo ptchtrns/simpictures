@@ -20,7 +20,7 @@ const BlogPage = ({ articles }: { articles: PartialPostRow[] }) => {
                 src={articles[0].imageUrl}
                 fill
                 alt={articles[0].title}
-                quality={100}
+                unoptimized
               />
             </div>
             <h2 className="mt-6 md:mt-8">{articles[0].title}</h2>
@@ -54,7 +54,12 @@ const BlogPage = ({ articles }: { articles: PartialPostRow[] }) => {
                         'aspect-[1.91/1] relative rounded-xl overflow-hidden shrink-0',
                       )}
                     >
-                      <Image src={article.imageUrl} alt={article.title} fill />
+                      <Image
+                        src={article.imageUrl}
+                        alt={article.title}
+                        fill
+                        unoptimized
+                      />
                     </div>
                     <div className="flex grow items-center mt-4 pb-2 pr-8 gap-2">
                       <div className="grow">

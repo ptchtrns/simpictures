@@ -10,6 +10,7 @@ const Changelog = ({ closeModal }: { closeModal: () => void }) => {
         width={1200}
         height={630}
         className="rounded-xl mb-8"
+        unoptimized
       />
       <h2 className="text-2xl font-bold mb-2">SimPictures 1.3 is here!</h2>
       <p className="mt-2 mb-4">Here&apos;s the brief changelog:</p>

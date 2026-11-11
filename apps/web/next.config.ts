@@ -51,12 +51,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'cdn.simpictures.com', // cdn, blog
-        port: '',
-        pathname: '/blog/**',
-      },
-      {
-        protocol: 'https',
         hostname: 'vatsim-my.nyc3.digitaloceanspaces.com', // vatsim event images
         port: '',
         pathname: '/events/**',
