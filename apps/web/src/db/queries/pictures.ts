@@ -71,7 +71,9 @@ export type PicturesFilter = {
   userId?: number;
   status?: PictureStatus;
   // Pictures showing the addon, as their aircraft or as an addon
-  addonId?: number; // Pictures of the airframe, matched case-insensitively
+  addonId?: number;
+  airlineId?: number;
+  // Pictures of the airframe, matched case-insensitively
   aircraftRegistration?: string;
 };
 
@@ -288,6 +290,10 @@ function selectPictureRows({
           )`,
         )!,
       );
+    }
+
+    if (filter.airlineId) {
+      pageConditions.push(eq(pictures.airlineId, filter.airlineId));
     }
 
     if (filter.aircraftRegistration) {

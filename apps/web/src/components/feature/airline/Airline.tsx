@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -17,6 +17,8 @@ import {
   mutedText,
 } from '@/components/feature/catalog/EntryBlocks';
 import AirlineFormModal from '@/components/feature/moderation/database/AirlineFormModal';
+import PictureList from '@/components/feature/picture/PictureList';
+import PictureListSkeleton from '@/components/feature/picture/PictureListSkeleton';
 import getCountryName from '@/lib/utils/getCountryName';
 import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
 import {
@@ -127,7 +129,7 @@ const AirlineLink = ({ id, name }: { id: number; name: string }) => (
   </Link>
 );
 
-/* Airline page with its codes, former names and related airlines. */
+/* Airline page with its codes, former names, related airlines and pictures. */
 const Airline = ({ airline }: { airline: AirlineDetails }) => {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -291,6 +293,20 @@ const Airline = ({ airline }: { airline: AirlineDetails }) => {
           )}
         </div>
       )}
+
+      <h2 className="text-lg font-bold mt-2">Pictures</h2>
+      {airline.pictureCount > 0 ? (
+        <Suspense fallback={<PictureListSkeleton />}>
+          <PictureList
+            filter={{ status: 'published', airlineId: airline.id }}
+          />
+        </Suspense>
+      ) : (
+        <p className="text-sp-gray-500 dark:text-sp-gray-400">
+          No pictures with this airline yet.
+        </p>
+      )}
+
       <AirlineFormModal
         isOpen={editing}
         onClose={() => setEditing(false)}

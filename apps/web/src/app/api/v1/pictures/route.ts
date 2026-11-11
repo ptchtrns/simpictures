@@ -166,6 +166,9 @@ export async function GET(req: NextRequest) {
       addonId: searchParams.has('addon_id')
         ? parseInt(searchParams.get('addon_id') as string, 10) || undefined
         : undefined,
+      airlineId: searchParams.has('airline_id')
+        ? parseInt(searchParams.get('airline_id') as string, 10) || undefined
+        : undefined,
       aircraftRegistration:
         searchParams.get('aircraft_reg')?.trim().slice(0, 255) || undefined,
     };
