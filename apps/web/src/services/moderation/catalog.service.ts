@@ -194,10 +194,10 @@ export async function createDeveloper(
   const [inputError] = await checkDeveloperInput(input);
   if (inputError) return err(inputError);
 
-  const { links, ...values } = input;
+  const { names, links, ...values } = input;
   const developer = await insertDeveloper(
     { ...values, addedBy: String(manager.id) },
-    links,
+    { names, links },
   );
 
   await auditLogger({
@@ -222,8 +222,8 @@ export async function updateDeveloper(
   const [inputError] = await checkDeveloperInput(input, id);
   if (inputError) return err(inputError);
 
-  const { links, ...values } = input;
-  const developer = await queryUpdateDeveloper(id, values, links);
+  const { names, links, ...values } = input;
+  const developer = await queryUpdateDeveloper(id, values, { names, links });
 
   await auditLogger({
     action: 'developer.update',

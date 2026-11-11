@@ -149,9 +149,6 @@ const toFormValues = (addon: AddonDetails): AddonFormInputs => ({
     relatedAddon: {
       value: String(relation.addonId),
       label: relation.addonName,
-      details: relation.developers.length
-        ? [relation.developers.join(', ')]
-        : [],
     },
   })),
   groupIds: addon.groups.map((group) => ({
@@ -294,7 +291,7 @@ const AddonForm = ({
 
   return (
     <DatabaseForm
-      title={addon ? `Edit ${addon.name}` : 'Add an addon'}
+      title={addon ? `Edit ${addon.displayName}` : 'Add an addon'}
       submitText={addon ? 'Save' : undefined}
       submitIcon={addon ? faFloppyDisk : undefined}
       onSubmit={handleSubmit(onSubmit)}

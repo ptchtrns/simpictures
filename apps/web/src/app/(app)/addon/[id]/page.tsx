@@ -18,7 +18,7 @@ export async function generateMetadata({
     return { title: 'Addon not found' };
 
   const [error, addon] = await getAddonDetails(id);
-  return { title: error ? 'Addon not found' : addon.name };
+  return { title: error ? 'Addon not found' : addon.displayName };
 }
 
 const Page = async ({ params }: { params: Promise<{ id: string }> }) => {

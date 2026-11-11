@@ -77,6 +77,8 @@ type AddonLink = {
 export type CatalogData = {
   developers: {
     name: string;
+    shortName?: string;
+    legalName?: string;
     type?: Enum<typeof developerTypeEnum>;
     links?: { kind: Enum<typeof developerLinkKindEnum>; url: string }[];
   }[];
@@ -200,7 +202,13 @@ export async function seedCatalog(tx: Tx, data: CatalogData): Promise<Catalog> {
       tx,
       developers,
       eq(developers.name, developer.name),
-      { name: developer.name, type: developer.type, addedBy: 'seed' },
+      {
+        name: developer.name,
+        shortName: developer.shortName,
+        legalName: developer.legalName,
+        type: developer.type,
+        addedBy: 'seed',
+      },
     );
     for (const link of developer.links ?? []) {
       await ensureRow(

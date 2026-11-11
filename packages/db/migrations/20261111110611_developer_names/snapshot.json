@@ -1,0 +1,237 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "a5ef7bb7-415f-4a56-a8fd-7ec70adab324",
+  "prevIds": ["2f520818-5ba8-4f48-8df9-089af6c8c8ec"],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "developer_name_kind"],
+      "writes": [
+        "s|enum|public.developer_name_kind",
+        "n|enum|public.developer_name_kind",
+        "e|enum|public.developer_name_kind",
+        "n|type|public.developer_name_kind"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "developer_names"],
+      "writes": [
+        "s|tbl|public.developer_names",
+        "n|tbl|public.developer_names",
+        "e|tbl|public.developer_names",
+        "n|rel|public.developer_names",
+        "n|type|public.developer_names",
+        "n|rel|public.developer_names_pkey",
+        "n|rel|public.uq_developer_name"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.developer_name_kind"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "developers", "short_name"],
+      "writes": [
+        "s|col|public.developers.short_name",
+        "n|col|public.developers.short_name",
+        "e|col|public.developers.short_name"
+      ],
+      "reads": ["n|tbl|public.developers", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "developers", "legal_name"],
+      "writes": [
+        "s|col|public.developers.legal_name",
+        "n|col|public.developers.legal_name",
+        "e|col|public.developers.legal_name"
+      ],
+      "reads": ["n|tbl|public.developers", "n|sch|public"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "developer_names"],
+      "writes": [
+        "s|fk|public.developer_names.developer_names_developer_id_fkey",
+        "n|fk|public.developer_names.developer_names_developer_id_fkey",
+        "e|fk|public.developer_names.developer_names_developer_id_fkey",
+        "n|con|public.developer_names.developer_names_developer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.developer_names",
+        "n|sch|public",
+        "n|tbl|public.developers",
+        "n|sch|public",
+        "n|col|public.developer_names.developer_id",
+        "n|col|public.developers.id",
+        "e|uniqueness|public.developers.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "developer_names",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "developer_name_kind",
+        "values": ["brand", "legal"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_names",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "developer_names_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_names",
+        "name": "developer_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_names",
+        "name": "kind",
+        "type": "developer_name_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_names",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developers",
+        "name": "short_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developers",
+        "name": "legal_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_names",
+        "name": "developer_names_developer_id_fkey",
+        "nameExplicit": true,
+        "columns": ["developer_id"],
+        "schemaTo": "public",
+        "tableTo": "developers",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_names",
+        "name": "developer_names_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "developer_names",
+        "name": "uq_developer_name",
+        "nameExplicit": true,
+        "columns": ["developer_id", "kind", "name"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

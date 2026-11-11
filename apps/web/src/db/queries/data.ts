@@ -43,6 +43,7 @@ import {
   airlines,
   airports,
   developerLinks,
+  developerNames,
   developers,
   flightsims,
   pictures,
@@ -438,16 +439,31 @@ export type AirlineDetails = NonNullable<
 
 const isAircraftAddon = sql<boolean>`'aircraft' = ANY(${addons.types})`;
 
-// Main developer names of an addon as JSON, for telling apart addons that
-// share a name (PMDG and Zibo 737-800).
-const mainDeveloperNames = (addonId: AnyColumn) =>
-  sql<string[]>`COALESCE((
-    SELECT JSONB_AGG(${developers.name} ORDER BY ${addonDevelopers.id})
-    FROM ${addonDevelopers}
-    JOIN ${developers} ON ${developers.id} = ${addonDevelopers.developerId}
-    WHERE ${addonDevelopers.addonId} = ${addonId}
-      AND ${addonDevelopers.role} = 'main'
-  ), '[]'::jsonb)`;
+// Name shown for an addon outside its edit form: the short names of the main
+// developers followed by the name, e.g. "PMDG 737-800", so addons sharing a
+// name stay apart. A name already starting with the developer's short or full
+// name is shown as is. Null for a null name, so it works on left joins.
+export const addonDisplayName = (addonId: AnyColumn, name: AnyColumn) =>
+  sql<string>`(
+    SELECT CASE
+      WHEN main.short_names IS NULL
+        OR STARTS_WITH(LOWER(${name}), LOWER(main.short_names))
+        OR STARTS_WITH(LOWER(${name}), LOWER(main.full_names))
+        THEN ${name}
+      ELSE main.short_names || ' ' || ${name}
+    END
+    FROM (
+      SELECT
+        STRING_AGG(COALESCE(${developers.shortName}, ${developers.name}), ' & ' ORDER BY ${addonDevelopers.id}) AS short_names,
+        STRING_AGG(${developers.name}, ' & ' ORDER BY ${addonDevelopers.id}) AS full_names
+      FROM ${addonDevelopers}
+      JOIN ${developers} ON ${developers.id} = ${addonDevelopers.developerId}
+      WHERE ${addonDevelopers.addonId} = ${addonId}
+        AND ${addonDevelopers.role} = 'main'
+    ) AS main
+  )`;
+
+const displayName = addonDisplayName(addons.id, addons.name);
 
 // Designators of the aircraft types an addon is linked to.
 const addonDesignators = (addonId: AnyColumn) =>
@@ -475,6 +491,25 @@ const hasDesignatorLike = (pattern: string) =>
       ),
   );
 
+// Whether the full, short, legal or any other name of the developer matches.
+const developerNameLike = (pattern: string) =>
+  or(
+    matchesUnaccented(developers.name, pattern),
+    matchesUnaccented(developers.shortName, pattern),
+    matchesUnaccented(developers.legalName, pattern),
+    exists(
+      db
+        .select({ id: developerNames.id })
+        .from(developerNames)
+        .where(
+          and(
+            eq(developerNames.developerId, developers.id),
+            matchesUnaccented(developerNames.name, pattern),
+          ),
+        ),
+    ),
+  );
+
 const hasMainDeveloperLike = (pattern: string) =>
   exists(
     db
@@ -485,7 +520,7 @@ const hasMainDeveloperLike = (pattern: string) =>
         and(
           eq(addonDevelopers.addonId, addons.id),
           eq(addonDevelopers.role, 'main'),
-          ilike(developers.name, pattern),
+          developerNameLike(pattern),
         ),
       ),
   );
@@ -537,8 +572,7 @@ export async function searchAircraft(q: string, flightsimId: number) {
   return await db
     .select({
       id: addons.id,
-      name: addons.name,
-      developers: mainDeveloperNames(addons.id),
+      name: displayName,
     })
     .from(addons)
     .where(
@@ -554,7 +588,7 @@ export async function searchAircraft(q: string, flightsimId: number) {
         ),
       ),
     )
-    .orderBy(asc(addons.name))
+    .orderBy(asc(displayName))
     .limit(15);
 }
 
@@ -564,8 +598,7 @@ export async function searchAddons(q: string, flightsimId: number) {
   return await db
     .select({
       id: addons.id,
-      name: addons.name,
-      developers: mainDeveloperNames(addons.id),
+      name: displayName,
     })
     .from(addons)
     .where(
@@ -581,7 +614,7 @@ export async function searchAddons(q: string, flightsimId: number) {
         ),
       ),
     )
-    .orderBy(asc(addons.name))
+    .orderBy(asc(displayName))
     .limit(15);
 }
 
@@ -601,11 +634,10 @@ export async function findAddons(filters: AddonSearchFilters, limit: number) {
   return await db
     .select({
       id: addons.id,
-      name: addons.name,
+      name: displayName,
       types: addons.types,
       pricing: addons.pricing,
       releaseDate: addons.releaseDate,
-      developers: mainDeveloperNames(addons.id),
       designators: addonDesignators(addons.id),
       pictureCount,
     })
@@ -638,14 +670,15 @@ export async function findAddons(filters: AddonSearchFilters, limit: number) {
           : undefined,
       ),
     )
-    .orderBy(desc(pictureCount), asc(addons.name), asc(addons.id))
+    .orderBy(desc(pictureCount), asc(displayName), asc(addons.id))
     .limit(limit);
 }
 
 export type FoundAddon = Awaited<ReturnType<typeof findAddons>>[number];
 
 // Search results of the find page, also the developer picker of the database
-// forms. Names starting with the query first.
+// forms. Searches every name, full or short names starting with the query
+// first.
 export async function findDevelopers(
   filters: { q: string; type?: (typeof DEVELOPER_TYPES)[number]['value'] },
   limit: number,
@@ -664,12 +697,16 @@ export async function findDevelopers(
     .from(developers)
     .where(
       and(
-        q ? matchesUnaccented(developers.name, `%${q}%`) : undefined,
+        q ? developerNameLike(`%${q}%`) : undefined,
         type ? eq(developers.type, type) : undefined,
       ),
     )
     .orderBy(
-      sql`${matchesUnaccented(developers.name, `${q}%`)} DESC`,
+      // Short names are often NULL, which would sort first
+      sql`COALESCE(${or(
+        matchesUnaccented(developers.name, `${q}%`),
+        matchesUnaccented(developers.shortName, `${q}%`),
+      )}, FALSE) DESC`,
       asc(developers.name),
     )
     .limit(limit);
@@ -689,6 +726,10 @@ const aircraftTypeModelNames = (aircraftTypeId: AnyColumn) =>
   ), '[]'::jsonb)`;
 
 const relatedAddons = alias(addons, 'related_addons');
+const relatedDisplayName = addonDisplayName(
+  relatedAddons.id,
+  relatedAddons.name,
+);
 
 const selectLinks = (owner: SQL) =>
   db
@@ -709,6 +750,7 @@ export async function selectAddonDetails(id: number) {
     .select({
       id: addons.id,
       name: addons.name,
+      displayName,
       types: addons.types,
       pricing: addons.pricing,
       releaseDate: addons.releaseDate,
@@ -781,8 +823,7 @@ export async function selectAddonDetails(id: number) {
       .select({
         kind: addonRelations.kind,
         addonId: relatedAddons.id,
-        addonName: relatedAddons.name,
-        developers: mainDeveloperNames(relatedAddons.id),
+        addonName: relatedDisplayName,
       })
       .from(addonRelations)
       .innerJoin(
@@ -790,18 +831,17 @@ export async function selectAddonDetails(id: number) {
         eq(relatedAddons.id, addonRelations.relatedAddonId),
       )
       .where(eq(addonRelations.addonId, id))
-      .orderBy(asc(addonRelations.kind), asc(relatedAddons.name)),
+      .orderBy(asc(addonRelations.kind), asc(relatedDisplayName)),
     db
       .select({
         kind: addonRelations.kind,
         addonId: relatedAddons.id,
-        addonName: relatedAddons.name,
-        developers: mainDeveloperNames(relatedAddons.id),
+        addonName: relatedDisplayName,
       })
       .from(addonRelations)
       .innerJoin(relatedAddons, eq(relatedAddons.id, addonRelations.addonId))
       .where(eq(addonRelations.relatedAddonId, id))
-      .orderBy(asc(addonRelations.kind), asc(relatedAddons.name)),
+      .orderBy(asc(addonRelations.kind), asc(relatedDisplayName)),
     db
       .select({
         id: addonGroups.id,
@@ -852,6 +892,8 @@ export async function selectDeveloperDetails(id: number) {
     .select({
       id: developers.id,
       name: developers.name,
+      shortName: developers.shortName,
+      legalName: developers.legalName,
       type: developers.type,
     })
     .from(developers)
@@ -864,54 +906,64 @@ export async function selectDeveloperDetails(id: number) {
     .from(addonDevelopers)
     .where(eq(addonDevelopers.developerId, id));
 
-  const [links, addonRows, flightsimRows, [pictureRow]] = await Promise.all([
-    db
-      .select({ kind: developerLinks.kind, url: developerLinks.url })
-      .from(developerLinks)
-      .where(eq(developerLinks.developerId, id))
-      .orderBy(asc(developerLinks.id)),
-    db
-      .select({
-        id: addons.id,
-        name: addons.name,
-        types: addons.types,
-        role: addonDevelopers.role,
-      })
-      .from(addonDevelopers)
-      .innerJoin(addons, eq(addons.id, addonDevelopers.addonId))
-      .where(eq(addonDevelopers.developerId, id))
-      .orderBy(asc(addons.name), asc(addons.id)),
-    db
-      .select({ id: flightsims.id, name: flightsims.name })
-      .from(flightsims)
-      .where(eq(flightsims.developerId, id))
-      .orderBy(asc(flightsims.id)),
-    db
-      .select({ count: count() })
-      .from(pictures)
-      .where(
-        and(
-          eq(pictures.status, 'accepted'),
-          or(
-            inArray(pictures.aircraftAddonId, developerAddonIds),
-            exists(
-              db
-                .select({ id: addonsPicturesRelations.id })
-                .from(addonsPicturesRelations)
-                .where(
-                  and(
-                    eq(addonsPicturesRelations.pictureId, pictures.id),
-                    inArray(addonsPicturesRelations.addonId, developerAddonIds),
+  const [names, links, addonRows, flightsimRows, [pictureRow]] =
+    await Promise.all([
+      db
+        .select({ kind: developerNames.kind, name: developerNames.name })
+        .from(developerNames)
+        .where(eq(developerNames.developerId, id))
+        .orderBy(asc(developerNames.id)),
+      db
+        .select({ kind: developerLinks.kind, url: developerLinks.url })
+        .from(developerLinks)
+        .where(eq(developerLinks.developerId, id))
+        .orderBy(asc(developerLinks.id)),
+      db
+        .select({
+          id: addons.id,
+          name: displayName,
+          types: addons.types,
+          role: addonDevelopers.role,
+        })
+        .from(addonDevelopers)
+        .innerJoin(addons, eq(addons.id, addonDevelopers.addonId))
+        .where(eq(addonDevelopers.developerId, id))
+        .orderBy(asc(displayName), asc(addons.id)),
+      db
+        .select({ id: flightsims.id, name: flightsims.name })
+        .from(flightsims)
+        .where(eq(flightsims.developerId, id))
+        .orderBy(asc(flightsims.id)),
+      db
+        .select({ count: count() })
+        .from(pictures)
+        .where(
+          and(
+            eq(pictures.status, 'accepted'),
+            or(
+              inArray(pictures.aircraftAddonId, developerAddonIds),
+              exists(
+                db
+                  .select({ id: addonsPicturesRelations.id })
+                  .from(addonsPicturesRelations)
+                  .where(
+                    and(
+                      eq(addonsPicturesRelations.pictureId, pictures.id),
+                      inArray(
+                        addonsPicturesRelations.addonId,
+                        developerAddonIds,
+                      ),
+                    ),
                   ),
-                ),
+              ),
             ),
           ),
         ),
-      ),
-  ]);
+    ]);
 
   return {
     ...developer,
+    names,
     links,
     addons: addonRows,
     flightsims: flightsimRows,
@@ -943,14 +995,13 @@ export async function selectAddonGroupDetails(id: number) {
     db
       .select({
         id: addons.id,
-        name: addons.name,
+        name: displayName,
         types: addons.types,
-        developers: mainDeveloperNames(addons.id),
       })
       .from(addonGroupsAddonsRelations)
       .innerJoin(addons, eq(addons.id, addonGroupsAddonsRelations.addonId))
       .where(eq(addonGroupsAddonsRelations.addonGroupId, id))
-      .orderBy(asc(addons.name), asc(addons.id)),
+      .orderBy(asc(displayName), asc(addons.id)),
     selectLinks(eq(addonLinks.addonGroupId, id)),
   ]);
 
@@ -971,9 +1022,9 @@ export async function selectAirlineIndex() {
 
 export async function selectAddonIndex() {
   return await db
-    .select({ id: addons.id, name: addons.name, types: addons.types })
+    .select({ id: addons.id, name: displayName, types: addons.types })
     .from(addons)
-    .orderBy(asc(addons.name), asc(addons.id));
+    .orderBy(asc(displayName), asc(addons.id));
 }
 
 // Addon listings grouped by a linked entry, one row per link, ordered by the
@@ -992,7 +1043,7 @@ export async function selectAddonIndexByGroup(): Promise<AddonIndexRow[]> {
       groupId: addonGroups.id,
       groupName: addonGroups.name,
       id: addons.id,
-      name: addons.name,
+      name: displayName,
     })
     .from(addonGroups)
     .leftJoin(
@@ -1000,7 +1051,7 @@ export async function selectAddonIndexByGroup(): Promise<AddonIndexRow[]> {
       eq(addonGroupsAddonsRelations.addonGroupId, addonGroups.id),
     )
     .leftJoin(addons, eq(addons.id, addonGroupsAddonsRelations.addonId))
-    .orderBy(asc(addonGroups.name), asc(addonGroups.id), asc(addons.name));
+    .orderBy(asc(addonGroups.name), asc(addonGroups.id), asc(displayName));
 }
 
 export async function selectAddonIndexByFlightsim(): Promise<AddonIndexRow[]> {
@@ -1009,7 +1060,7 @@ export async function selectAddonIndexByFlightsim(): Promise<AddonIndexRow[]> {
       groupId: flightsims.id,
       groupName: flightsims.name,
       id: addons.id,
-      name: addons.name,
+      name: displayName,
     })
     .from(addonsFlightsimsRelations)
     .innerJoin(addons, eq(addons.id, addonsFlightsimsRelations.addonId))
@@ -1017,7 +1068,7 @@ export async function selectAddonIndexByFlightsim(): Promise<AddonIndexRow[]> {
       flightsims,
       eq(flightsims.id, addonsFlightsimsRelations.flightsimId),
     )
-    .orderBy(asc(flightsims.name), asc(flightsims.id), asc(addons.name));
+    .orderBy(asc(flightsims.name), asc(flightsims.id), asc(displayName));
 }
 
 // Every developer role counts. Developers without addons, such as sim makers,
@@ -1028,12 +1079,12 @@ export async function selectAddonIndexByDeveloper(): Promise<AddonIndexRow[]> {
       groupId: developers.id,
       groupName: developers.name,
       id: addons.id,
-      name: addons.name,
+      name: displayName,
     })
     .from(developers)
     .leftJoin(addonDevelopers, eq(addonDevelopers.developerId, developers.id))
     .leftJoin(addons, eq(addons.id, addonDevelopers.addonId))
-    .orderBy(asc(developers.name), asc(developers.id), asc(addons.name));
+    .orderBy(asc(developers.name), asc(developers.id), asc(displayName));
 }
 
 // Aircraft, mods and soundpacks of each type, titled by the designator and
@@ -1047,7 +1098,7 @@ export async function selectAddonIndexByAircraftType(): Promise<
       designator: aircraftTypes.designator,
       models: aircraftTypeModelNames(aircraftTypes.id),
       id: addons.id,
-      name: addons.name,
+      name: displayName,
     })
     .from(addonAircraftTypes)
     .innerJoin(addons, eq(addons.id, addonAircraftTypes.addonId))
@@ -1055,7 +1106,7 @@ export async function selectAddonIndexByAircraftType(): Promise<
       aircraftTypes,
       eq(aircraftTypes.id, addonAircraftTypes.aircraftTypeId),
     )
-    .orderBy(asc(aircraftTypes.designator), asc(addons.name));
+    .orderBy(asc(aircraftTypes.designator), asc(displayName));
   return rows.map(({ designator, models, ...row }) => ({
     ...row,
     groupName: [designator, ...models].join(', '),
@@ -1069,12 +1120,12 @@ export async function selectAddonIndexByAirport(): Promise<AddonIndexRow[]> {
       groupId: airports.id,
       groupName: sql<string>`CONCAT_WS(', ', ${airports.gpsCode}, ${airports.name})`,
       id: addons.id,
-      name: addons.name,
+      name: displayName,
     })
     .from(addonsAirportsRelations)
     .innerJoin(addons, eq(addons.id, addonsAirportsRelations.addonId))
     .innerJoin(airports, eq(airports.id, addonsAirportsRelations.airportId))
-    .orderBy(asc(airports.gpsCode), asc(airports.name), asc(addons.name));
+    .orderBy(asc(airports.gpsCode), asc(airports.name), asc(displayName));
 }
 
 export async function searchFlightsims(q: string) {

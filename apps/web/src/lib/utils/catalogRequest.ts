@@ -40,7 +40,10 @@ const parseBody =
 
 export const parseDeveloperBody = parseBody(developerSchema, [
   'name',
+  'shortName',
+  'legalName',
   'type',
+  'names',
   'links',
 ]);
 

@@ -41,6 +41,7 @@ import {
   airlines,
   airports,
   developerLinks,
+  developerNames,
   developers,
   flightsims,
 } from '../schema';
@@ -401,22 +402,36 @@ export async function updateAirline(
   });
 }
 
-type DeveloperValues = Omit<DeveloperInput, 'links'>;
+type DeveloperRows = Pick<DeveloperInput, 'names' | 'links'>;
+type DeveloperValues = Omit<DeveloperInput, keyof DeveloperRows>;
+
+async function insertDeveloperRows(
+  tx: Transaction,
+  developerId: number,
+  rows: DeveloperRows,
+) {
+  if (rows.names.length > 0) {
+    await tx
+      .insert(developerNames)
+      .values(rows.names.map((n) => ({ ...n, developerId })));
+  }
+  if (rows.links.length > 0) {
+    await tx
+      .insert(developerLinks)
+      .values(rows.links.map((link) => ({ ...link, developerId })));
+  }
+}
 
 export async function insertDeveloper(
   values: DeveloperValues & { addedBy: string },
-  links: DeveloperInput['links'],
+  rows: DeveloperRows,
 ) {
   return db.transaction(async (tx) => {
     const [row] = await tx
       .insert(developers)
       .values(values)
       .returning({ id: developers.id, name: developers.name });
-    if (links.length > 0) {
-      await tx
-        .insert(developerLinks)
-        .values(links.map((link) => ({ ...link, developerId: row.id })));
-    }
+    await insertDeveloperRows(tx, row.id, rows);
     return row;
   });
 }
@@ -424,7 +439,7 @@ export async function insertDeveloper(
 export async function updateDeveloper(
   id: number,
   values: DeveloperValues,
-  links: DeveloperInput['links'],
+  rows: DeveloperRows,
 ) {
   return db.transaction(async (tx) => {
     const [row] = await tx
@@ -432,12 +447,9 @@ export async function updateDeveloper(
       .set(values)
       .where(eq(developers.id, id))
       .returning({ id: developers.id, name: developers.name });
+    await tx.delete(developerNames).where(eq(developerNames.developerId, id));
     await tx.delete(developerLinks).where(eq(developerLinks.developerId, id));
-    if (links.length > 0) {
-      await tx
-        .insert(developerLinks)
-        .values(links.map((link) => ({ ...link, developerId: id })));
-    }
+    await insertDeveloperRows(tx, id, rows);
     return row;
   });
 }

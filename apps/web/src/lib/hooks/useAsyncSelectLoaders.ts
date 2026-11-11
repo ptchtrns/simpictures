@@ -18,13 +18,11 @@ const queryKeys = {
   aircraftTypes: (q: string) => ['aircraftTypes', q] as const,
 };
 
-type AddonOption = { id: number; name: string; developers: string[] };
+type AddonOption = { id: number; name: string };
 
-// Main developers under the name tell apart addons that share it.
-const toAddonOption = ({ id, name, developers }: AddonOption) => ({
+const toAddonOption = ({ id, name }: AddonOption) => ({
   value: String(id),
   label: name,
-  details: developers.length > 0 ? [developers.join(', ')] : [],
 });
 
 // Fetchers

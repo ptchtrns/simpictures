@@ -908,10 +908,49 @@ export const developers = pgTable.withRLS('developers', {
   createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
     .defaultNow()
     .notNull(),
+  // Full brand name, e.g. "PMDG Simulations"
   name: varchar().notNull(),
+  // Name shown next to addon names, e.g. "PMDG". NULL shows the full name.
+  shortName: text('short_name'),
+  // Registered company name, e.g. "PMDG Simulations LLC"
+  legalName: text('legal_name'),
   addedBy: text('added_by'),
   type: developerTypeEnum(),
 });
+
+export const developerNameKindEnum = pgEnum('developer_name_kind', [
+  'brand',
+  'legal',
+]);
+
+// Former and alternative names, for search and history.
+export const developerNames = pgTable.withRLS(
+  'developer_names',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'developer_names_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    developerId: bigint('developer_id', { mode: 'number' }).notNull(),
+    kind: developerNameKindEnum().notNull(),
+    name: text().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.developerId],
+      foreignColumns: [developers.id],
+      name: 'developer_names_developer_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    unique('uq_developer_name').on(table.developerId, table.kind, table.name),
+  ],
+);
 
 export const developerLinkKindEnum = pgEnum('developer_link_kind', [
   'website',
