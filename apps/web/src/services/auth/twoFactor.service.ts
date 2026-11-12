@@ -7,7 +7,7 @@ import {
 } from '@simplewebauthn/server';
 import { ok, err } from '@/lib/utils/result';
 import { getRelyingParty } from '@/lib/webauthn';
-import { hashRecoveryCode } from '@/lib/utils/recoveryCodes';
+import { recoveryCodeHasher } from '@/lib/utils/recoveryCodes';
 import {
   consumeRecoveryCode,
   selectPasskeyByCredentialId,
@@ -47,9 +47,12 @@ export async function verifySecondFactor(
   input: { response: AuthenticationResponseJSON } | { recoveryCode: string },
 ) {
   if ('recoveryCode' in input) {
+    const [hasherError, hash] = recoveryCodeHasher();
+    if (hasherError) return err({ reason: 'Config' as const });
+
     const used = await consumeRecoveryCode(
       challenge.userId,
-      hashRecoveryCode(input.recoveryCode),
+      hash(input.recoveryCode),
     );
     return used ? ok(undefined) : err({ reason: 'Invalid' as const });
   }

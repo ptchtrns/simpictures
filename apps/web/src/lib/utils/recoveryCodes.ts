@@ -1,6 +1,8 @@
 import 'server-only';
 
-import { createHash, randomInt } from 'node:crypto';
+import { createHmac, randomInt } from 'node:crypto';
+import { getConfig } from '@/lib/config';
+import { ok, err } from '@/lib/utils/result';
 
 // No 0/O or 1/I/L, codes are often written down by hand.
 const ALPHABET = '23456789abcdefghjkmnpqrstuvwxyz';
@@ -18,8 +20,19 @@ export function generateRecoveryCodes(): string[] {
   });
 }
 
-/* Hash of the code as typed, ignoring case, spaces and dashes. */
-export function hashRecoveryCode(code: string): string {
-  const normalized = code.toLowerCase().replace(/[\s-]/g, '');
-  return createHash('sha256').update(normalized).digest('hex');
+/*
+ * Hashes codes as typed, ignoring case, spaces and dashes. Keyed with
+ * RECOVERY_CODE_KEY, as the codes are too short to resist offline guessing
+ * of a plain hash if the database leaks. Changing the key voids all codes.
+ */
+export function recoveryCodeHasher() {
+  const [configError, config] = getConfig();
+  if (configError) return err({ reason: 'Config' as const });
+
+  return ok((code: string) => {
+    const normalized = code.toLowerCase().replace(/[\s-]/g, '');
+    return createHmac('sha256', config.RECOVERY_CODE_KEY)
+      .update(normalized)
+      .digest('hex');
+  });
 }

@@ -10,7 +10,7 @@ import { ok, err } from '@/lib/utils/result';
 import { getRelyingParty } from '@/lib/webauthn';
 import {
   generateRecoveryCodes,
-  hashRecoveryCode,
+  recoveryCodeHasher,
 } from '@/lib/utils/recoveryCodes';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import { selectUserPasswordById } from '@/db/queries/users';
@@ -127,7 +127,8 @@ export async function registerPasskey(
   requestInfo: RequestInfo,
 ) {
   const [rpError, rp] = getRelyingParty();
-  if (rpError) return err({ reason: 'Config' as const });
+  const [hasherError, hash] = recoveryCodeHasher();
+  if (rpError || hasherError) return err({ reason: 'Config' as const });
 
   const challenge = await getAuthChallenge('passkey_registration');
   if (!challenge || challenge.userId !== user.id)
@@ -164,7 +165,7 @@ export async function registerPasskey(
         counter: credential.counter,
         transports: credential.transports ?? null,
       },
-      recoveryCodes.map(hashRecoveryCode),
+      recoveryCodes.map(hash),
     ));
   } catch (error) {
     const code =
@@ -226,11 +227,14 @@ export async function regenerateRecoveryCodes(
   user: SessionUserRow,
   requestInfo: RequestInfo,
 ) {
+  const [hasherError, hash] = recoveryCodeHasher();
+  if (hasherError) return err({ reason: 'Config' as const });
+
   if (!(await selectUserHasPasskeys(user.id)))
     return err({ reason: 'TwoFactorOff' as const });
 
   const recoveryCodes = generateRecoveryCodes();
-  await updateRecoveryCodes(user.id, recoveryCodes.map(hashRecoveryCode));
+  await updateRecoveryCodes(user.id, recoveryCodes.map(hash));
 
   await addEvent({
     type: 'two_factor_change',

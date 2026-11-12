@@ -24,6 +24,8 @@ const baseSchema = z.object({
   DISCORD_CLIENT_SECRET: integrationKey,
   INGEST_KEY: z.string().min(1),
   DISCORD_BOT_API_KEY: z.string().min(1),
+  // HMAC key of the stored recovery code hashes, see lib/utils/recoveryCodes
+  RECOVERY_CODE_KEY: z.string().min(32),
   PATREON_CLIENT_SECRET: integrationKey,
   PATREON_CAMPAIGN_ID: integrationKey,
   PATREON_TIER_SUPPORTER_ID: integrationKey,
@@ -166,6 +168,7 @@ const devDefaults: Record<string, string> = {
     'http://localhost:4566/000000000000/simpictures-discord-bot-dev',
   INGEST_KEY: 'dev-ingest-key',
   DISCORD_BOT_API_KEY: 'dev-bot-api-key',
+  RECOVERY_CODE_KEY: 'dev-recovery-code-key-not-for-production',
   APP_ENV: 'development',
   NEXT_PUBLIC_BASE_URL: 'http://localhost:3000',
   NEXT_PUBLIC_CDN_BASE_URL: 'http://localhost:4566/simpictures-cdn',

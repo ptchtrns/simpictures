@@ -37,6 +37,12 @@ export async function POST(request: NextRequest) {
     }
 
     const [error, result] = await regenerateRecoveryCodes(user, info);
+    if (error?.reason === 'Config') {
+      return NextResponse.json(
+        { message: 'Unexpected error' } satisfies ApiResponse,
+        { status: 500 },
+      );
+    }
     if (error) {
       return NextResponse.json(
         {
