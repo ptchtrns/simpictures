@@ -164,6 +164,8 @@ export const rejectionReasonGroups = [
         id: 'bad-centering',
         label: 'Bad centering',
         description: 'Aircraft is not centered in the frame.',
+        details:
+          'Aircraft is not centered in the frame.\n\n![Bad centering examples](https://cdn.simpictures.com/docs/guidelines/bad_centering.webp)',
         active: true,
       },
       {
