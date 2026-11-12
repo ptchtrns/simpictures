@@ -45,6 +45,7 @@ const ReportModal = ({
   targetType,
   targetId,
   allowDeletion = false,
+  onSent,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -52,6 +53,7 @@ const ReportModal = ({
   targetType: ReportTargetType;
   targetId: number;
   allowDeletion?: boolean;
+  onSent?: () => void;
 }) => {
   const [requestKind, setRequestKind] = useState<ReportKind>('edit_request');
   const [sent, setSent] = useState(false);
@@ -103,6 +105,7 @@ const ReportModal = ({
     }
 
     setSent(true);
+    onSent?.();
   };
 
   const description =
