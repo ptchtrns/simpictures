@@ -1,8 +1,6 @@
-﻿import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
-import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { Metadata } from 'next';
-import { Button } from '@/components/common/Button';
+import AuthStatus from '@/components/feature/auth/AuthStatus';
 
 export const metadata: Metadata = {
   title: 'Connection failed',
@@ -31,22 +29,12 @@ const DiscordErrorPage = async ({ searchParams }: PageProps) => {
     'An unexpected error occurred while connecting Discord.';
 
   return (
-    <>
-      <h1 className="text-3xl font-extrabold block mb-2">Connection failed</h1>
-      <p className="text-base font-normal block mb-12">{message}</p>
-      <FontAwesomeIcon
-        aria-hidden="true"
-        icon={faDiscord}
-        className="text-8xl block text-center w-full mb-12"
-      />
-      <Button
-        icon={faAngleRight}
-        href="/"
-        variant="blue"
-        text="Back to SimPictures"
-        className="mb-4 w-full"
-      />
-    </>
+    <AuthStatus
+      title="Connection failed"
+      message={message}
+      icon={faDiscord}
+      action={{ href: '/', text: 'Back to SimPictures' }}
+    />
   );
 };
 

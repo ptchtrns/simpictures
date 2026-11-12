@@ -6,6 +6,7 @@ import { getSessionUser } from '@/services/auth/getSessionUser';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { Button } from '@/components/common/Button';
 import { getConfig } from '@/lib/config';
+import { USER_ROLE } from '@simpictures/shared';
 
 export const metadata: Metadata = {
   title: 'Set up your account',
@@ -49,7 +50,12 @@ const SetUp = async () => {
       </p>
       <Button
         icon={faAngleRight}
-        href="/auth/email-sent"
+        // Google sign-ups arrive with the e-mail already confirmed
+        href={
+          user.roles.includes(USER_ROLE.EMAIL_VERIFIED)
+            ? '/member'
+            : '/auth/email-sent'
+        }
         variant="blue"
         text="Continue"
         className="mb-4 w-full"

@@ -12,7 +12,8 @@ export type NotificationCodename =
   | 'comment_like'
   | 'reply'
   | 'report_resolved'
-  | 'appeal_denied';
+  | 'appeal_denied'
+  | 'sign_in';
 
 // Notification settings
 
@@ -27,6 +28,7 @@ export type NotificationOptions = {
   submission_accepted: NotificationOptionSetting;
   submission_rejected: NotificationOptionSetting;
   reports: NotificationOptionSetting;
+  sign_ins: NotificationOptionSetting;
 };
 
 // Types for notificationService and emailService functions
@@ -44,6 +46,14 @@ export type BaseEmailPayload = {
 
 export type ConfirmLinkEmailPayload = BaseEmailPayload & {
   emailKey: string;
+};
+
+// Security e-mail, sent regardless of notification settings
+export type TwoFactorChangeEmailPayload = BaseEmailPayload & {
+  // 'reset' is support removing every passkey
+  change: 'added' | 'removed' | 'reset';
+  passkeyName: string | null;
+  twoFactorOff: boolean;
 };
 
 export type ResetLinkEmailPayload = BaseEmailPayload & {
@@ -82,6 +92,15 @@ type ReportResolvedEmailPayload = {
   resolutionNote: string | null;
 };
 
+type SignInEmailPayload = {
+  // HH:MM:SS DD.MM.YYYY UTC
+  time: string;
+  method: string;
+  platform: string;
+  location: string;
+  ip: string;
+};
+
 type MakeParams<TCodename extends NotificationCodename, TEmail> = {
   userId: number;
   codename: TCodename;
@@ -103,7 +122,8 @@ export type NotificationPayload =
   | MakeParams<'comment', CommentEmailPayload>
   | MakeParams<'comment_like', CommentEmailPayload>
   | MakeParams<'reply', ReplyEmailPayload>
-  | MakeParams<'report_resolved' | 'appeal_denied', ReportResolvedEmailPayload>;
+  | MakeParams<'report_resolved' | 'appeal_denied', ReportResolvedEmailPayload>
+  | MakeParams<'sign_in', SignInEmailPayload>;
 
 // Full template data for a notification email, the shared fields are added by sendNotification
 export type NotificationEmailPayload<TCodename extends NotificationCodename> =

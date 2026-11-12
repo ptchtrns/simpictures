@@ -4,6 +4,11 @@ import bcrypt from 'bcryptjs';
 import { USER_ROLE } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { selectUserByIdentifier } from '@/db/queries/users';
+import { selectUserHasPasskeys } from '@/db/queries/twoFactor';
+import { displayTimestamp } from '@/lib/utils/displayTimestamp';
+import sendNotification from '@/services/notification.service';
+import { createNewSession } from './createNewSession';
+import { startAuthChallenge, type SignInMethod } from './authChallenge.service';
 
 /*
  * Compared against when the identifier matches no user, so unknown and known
@@ -35,4 +40,55 @@ export async function authenticateUser(identifier: string, password: string) {
   }
 
   return ok({ id: user.id, username: user.username });
+}
+
+const METHOD_LABELS: Record<SignInMethod, string> = {
+  password: 'Password',
+  google: 'Google',
+};
+
+/*
+ * Signs in a user whose first factor is verified. Accounts with a passkey get
+ * a two-factor step instead of a session, see /auth/two-factor.
+ */
+export async function completeSignIn(
+  userId: number,
+  platform: string,
+  method: SignInMethod,
+) {
+  if (await selectUserHasPasskeys(userId)) {
+    await startAuthChallenge('two_factor', {
+      userId,
+      data: { platform, method },
+    });
+    return 'two_factor_required' as const;
+  }
+
+  await signInUser(userId, platform, method);
+  return 'signed_in' as const;
+}
+
+/* Creates the session and sends the sign-in notification. */
+export async function signInUser(
+  userId: number,
+  platform: string,
+  method: SignInMethod,
+) {
+  const session = await createNewSession(userId, platform);
+
+  await sendNotification({
+    userId,
+    codename: 'sign_in',
+    instance: session.id,
+    text: `New sign-in from ${platform}, ${session.location}`,
+    link: '/settings/account',
+    picture: null,
+    email: {
+      time: `${displayTimestamp(new Date())} UTC`,
+      method: METHOD_LABELS[method],
+      platform,
+      location: session.location,
+      ip: session.ip,
+    },
+  });
 }

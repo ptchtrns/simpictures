@@ -95,6 +95,24 @@ export async function selectUserByIdentifier(identifier: string) {
   return result[0] ?? null;
 }
 
+export async function selectUserByConnection(
+  provider: string,
+  providerUserId: string,
+) {
+  const result = await db
+    .select({ id: users.id, username: users.username, roles: rolesOf })
+    .from(userConnections)
+    .innerJoin(users, eq(users.id, userConnections.userId))
+    .where(
+      and(
+        eq(userConnections.provider, provider),
+        eq(userConnections.providerUserId, providerUserId),
+      ),
+    )
+    .limit(1);
+  return result[0] ?? null;
+}
+
 export async function selectUserByEmail(email: string) {
   const result = await db
     .select({

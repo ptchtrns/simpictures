@@ -24,6 +24,8 @@ const baseSchema = z.object({
   DISCORD_CLIENT_SECRET: integrationKey,
   INGEST_KEY: z.string().min(1),
   DISCORD_BOT_API_KEY: z.string().min(1),
+  // HMAC key of the stored recovery code hashes, see lib/utils/recoveryCodes
+  RECOVERY_CODE_KEY: z.string().min(32),
   PATREON_CLIENT_SECRET: integrationKey,
   PATREON_CAMPAIGN_ID: integrationKey,
   PATREON_TIER_SUPPORTER_ID: integrationKey,
@@ -31,6 +33,8 @@ const baseSchema = z.object({
   PATREON_TIER_SPONSOR_ID: integrationKey,
   PATREON_WEBHOOK_SECRET: integrationKey,
   OPENAI_API_KEY: integrationKey,
+  GOOGLE_CLIENT_ID: integrationKey,
+  GOOGLE_CLIENT_SECRET: integrationKey,
   // Model of the AI airline lookup, defaults to AIRLINE_LOOKUP_MODEL
   OPENAI_MODEL: z.string().optional(),
   NEXT_PUBLIC_PATREON_CLIENT_ID: integrationKey,
@@ -91,6 +95,10 @@ export const INTEGRATIONS = {
       'PATREON_TIER_SPONSOR_ID',
       'PATREON_WEBHOOK_SECRET',
     ],
+  },
+  google: {
+    label: 'Google (sign-in and account connection)',
+    keys: ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'],
   },
   openai: {
     label: 'OpenAI (AI lookup on the airline form)',
@@ -160,6 +168,7 @@ const devDefaults: Record<string, string> = {
     'http://localhost:4566/000000000000/simpictures-discord-bot-dev',
   INGEST_KEY: 'dev-ingest-key',
   DISCORD_BOT_API_KEY: 'dev-bot-api-key',
+  RECOVERY_CODE_KEY: 'dev-recovery-code-key-not-for-production',
   APP_ENV: 'development',
   NEXT_PUBLIC_BASE_URL: 'http://localhost:3000',
   NEXT_PUBLIC_CDN_BASE_URL: 'http://localhost:4566/simpictures-cdn',

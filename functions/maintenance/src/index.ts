@@ -2,6 +2,7 @@ import { createDb } from '@simpictures/db';
 import { getConfig } from './config';
 import { backupDatabase } from './tasks/dbBackup';
 import { deleteStaleSessions } from './tasks/sessions';
+import { deleteExpiredAuthChallenges } from './tasks/authChallenges';
 import { purgeRejectedPictures } from './tasks/rejectedPictures';
 import type { MaintenanceEvent, Task } from './types';
 
@@ -19,6 +20,7 @@ import type { MaintenanceEvent, Task } from './types';
 const JOBS: Record<string, Record<string, Task>> = {
   hourly: {
     staleSessions: deleteStaleSessions,
+    expiredAuthChallenges: deleteExpiredAuthChallenges,
     rejectedPictures: purgeRejectedPictures,
   },
   backup: {

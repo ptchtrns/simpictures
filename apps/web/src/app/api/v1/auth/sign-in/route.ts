@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
-import { createNewSession } from '@/services/auth/createNewSession';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { authenticateUser } from '@/services/auth/signIn.service';
+import {
+  authenticateUser,
+  completeSignIn,
+} from '@/services/auth/signIn.service';
 import handleValidationError from '@/lib/utils/handleValidationError';
 import { signInSchema } from '@/schemas/auth.schema';
 import { isKillSwitchOn } from '@/lib/killSwitches';
@@ -177,19 +179,22 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    await createNewSession(authData.id, platform);
+    const outcome = await completeSignIn(authData.id, platform, 'password');
 
     await addEvent({
       type: 'sign_in',
       successful: true,
+      userId: authData.id,
       ip,
       location,
       platform,
       identifier: username,
-      resultCode: 'signed_in',
+      resultCode: outcome,
     });
 
-    return NextResponse.json({} satisfies ApiResponse);
+    return NextResponse.json({
+      data: { twoFactor: outcome === 'two_factor_required' },
+    } satisfies ApiResponse<{ twoFactor: boolean }>);
   } catch {
     return NextResponse.json(
       { message: 'Unexpected error.' } satisfies ApiResponse,

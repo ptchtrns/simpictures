@@ -28,6 +28,7 @@ const codenameToOption: Record<
   reply: 'replies',
   report_resolved: 'reports',
   appeal_denied: 'reports',
+  sign_in: 'sign_ins',
 };
 
 const sendNotification = async (payload: NotificationPayload) => {

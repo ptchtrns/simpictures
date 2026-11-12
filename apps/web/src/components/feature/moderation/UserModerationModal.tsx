@@ -15,6 +15,7 @@ import {
   faBan,
   faCheck,
   faFileExport,
+  faFingerprint,
   faRightFromBracket,
   faUser,
   faUserShield,
@@ -45,6 +46,7 @@ type ModeratedUser = {
   roles: UserRoleObject[];
   sessionIps: string[];
   sessionCount: number;
+  passkeyCount: number;
 };
 
 type RoleOption = { value: UserRole; label: string };
@@ -170,6 +172,7 @@ const UserModerationModal = ({
     resetOptions: { keepDirtyValues: true },
   });
   const sessionsForm = useForm();
+  const twoFactorForm = useForm();
   const blocklistForm = useForm<BlocklistFormInputs>({
     defaultValues: { ips: [], username: false, email: false, note: '' },
   });
@@ -178,6 +181,7 @@ const UserModerationModal = ({
   const [rolesSuccess, setRolesSuccess] = useState<string | null>(null);
   const [identitySuccess, setIdentitySuccess] = useState<string | null>(null);
   const [sessionsSuccess, setSessionsSuccess] = useState<string | null>(null);
+  const [twoFactorSuccess, setTwoFactorSuccess] = useState<string | null>(null);
   const [blockSuccess, setBlockSuccess] = useState<string | null>(null);
   const [gdprSuccess, setGdprSuccess] = useState<string | null>(null);
 
@@ -253,6 +257,26 @@ const UserModerationModal = ({
     blocklistForm.setValue('ips', []);
     await refetch();
     setSessionsSuccess(`Deleted ${body.data.revoked} session(s).`);
+  };
+
+  const resetTwoFactor = async () => {
+    setTwoFactorSuccess(null);
+    const res = await fetch(`/api/v1/moderation/user/${userId}/two-factor`, {
+      method: 'DELETE',
+    });
+    const body = await res.json();
+    if (!res.ok) {
+      applyServerErrors(
+        body,
+        twoFactorForm.setError,
+        'Could not reset two-factor authentication',
+      );
+      return;
+    }
+    await refetch();
+    setTwoFactorSuccess(
+      `Removed ${body.data.removed} passkey(s) and the recovery codes.`,
+    );
   };
 
   const addToBlocklist = async ({ note, ...values }: BlocklistFormInputs) => {
@@ -457,6 +481,35 @@ const UserModerationModal = ({
                 variant="red"
                 disabled={
                   sessionsForm.formState.isSubmitting || data.sessionCount === 0
+                }
+              />
+            </Section>
+
+            <Separator />
+
+            <Section
+              title="Two-factor authentication"
+              description={
+                data.passkeyCount > 0
+                  ? `On, with ${data.passkeyCount} passkey(s). Resetting removes every passkey and recovery code, so the user can log in with only the password or Google. Do it only after confirming the request comes from the account owner. The user is notified by e-mail.`
+                  : 'Off, this account has no passkeys.'
+              }
+              onSubmit={twoFactorForm.handleSubmit(resetTwoFactor)}
+              error={twoFactorForm.formState.errors.root?.message}
+              success={twoFactorSuccess}
+            >
+              <Button
+                icon={faFingerprint}
+                submit
+                text={
+                  twoFactorForm.formState.isSubmitting
+                    ? 'Resetting...'
+                    : 'Reset two-factor authentication'
+                }
+                variant="red"
+                disabled={
+                  twoFactorForm.formState.isSubmitting ||
+                  data.passkeyCount === 0
                 }
               />
             </Section>

@@ -23,6 +23,11 @@ import {
   updateUserEmail,
   updateUserUsername,
 } from '@/db/queries/users';
+import {
+  deleteTwoFactorForUser,
+  selectPasskeyCountForUser,
+} from '@/db/queries/twoFactor';
+import { sendTwoFactorChangeEmail } from '@/services/email.service';
 
 /*
  * Everything the moderation panel on a user's profile can do. Each action
@@ -36,12 +41,13 @@ export async function getModeratedUser(userId: number) {
   const user = await selectUserForModeration(userId);
   if (!user) return err({ reason: 'UserNotFound' as const });
 
-  const [sessionIps, sessionCount] = await Promise.all([
+  const [sessionIps, sessionCount, passkeyCount] = await Promise.all([
     selectSessionIpsForUser(userId),
     selectSessionCountForUser(userId),
+    selectPasskeyCountForUser(userId),
   ]);
 
-  return ok({ ...user, sessionIps, sessionCount });
+  return ok({ ...user, sessionIps, sessionCount, passkeyCount });
 }
 
 export async function updateUserRoles(
@@ -194,6 +200,40 @@ export async function revokeUserSessions(
   });
 
   return ok({ revoked });
+}
+
+/*
+ * For users locked out after losing every passkey and recovery code. Support
+ * verifies the request first, the account keeps its password and sessions.
+ * The user is told by e-mail, in case the request did not come from them.
+ */
+export async function resetUserTwoFactor(
+  userId: number,
+  moderator: SessionUserRow,
+) {
+  const user = await selectUserForModeration(userId);
+  if (!user) return err({ reason: 'UserNotFound' as const });
+
+  const removed = await deleteTwoFactorForUser(userId);
+  if (removed === 0) return err({ reason: 'TwoFactorOff' as const });
+
+  await auditLogger({
+    action: 'user.two_factor_reset',
+    targetType: 'user',
+    targetId: userId,
+    actorId: moderator.id,
+    metadata: { username: user.username, passkeysRemoved: removed },
+  });
+
+  await sendTwoFactorChangeEmail({
+    recipientEmail: user.email,
+    recipientUsername: user.username,
+    change: 'reset',
+    passkeyName: null,
+    twoFactorOff: true,
+  });
+
+  return ok({ removed });
 }
 
 export async function updateUserIdentity(
