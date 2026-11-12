@@ -55,12 +55,9 @@ export const publicPictureSchema = z.object({
       'Registration as entered on the picture, which may differ in format from the one you searched for.',
   }),
   aircraft: z.object({
-    name: z.string().nullable().meta({
-      description:
-        'Name of the aircraft type, for example `AIRBUS A-380-800`. `null` when the picture has no aircraft from the SimPictures database.',
-    }),
     typeDesignator: z.string().nullable().meta({
-      description: 'ICAO type designator, for example `A388`.',
+      description:
+        'ICAO type designator, for example `A388`. `null` when the picture has no aircraft from the SimPictures database.',
     }),
   }),
   airport: z.object({

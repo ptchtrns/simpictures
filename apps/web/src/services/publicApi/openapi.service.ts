@@ -133,7 +133,7 @@ export function buildPublicApiSpec() {
     url: `${baseUrl}/picture/1234`,
     title: 'Airbus A380-800 Taxiing at EDDF - Microsoft Flight Simulator 2024',
     registration: 'D-AIMA',
-    aircraft: { name: 'AIRBUS A-380-800', typeDesignator: 'A388' },
+    aircraft: { typeDesignator: 'A388' },
     airport: { icao: 'EDDF', name: 'Frankfurt Main Airport' },
     airline: 'Lufthansa',
   } satisfies PublicPicture;
@@ -144,7 +144,7 @@ export function buildPublicApiSpec() {
     url: `${baseUrl}/picture/1235`,
     title: 'Control Tower at EDDF - Microsoft Flight Simulator 2024',
     registration: null,
-    aircraft: { name: null, typeDesignator: null },
+    aircraft: { typeDesignator: null },
     airport: { icao: 'EDDF', name: 'Frankfurt Main Airport' },
     airline: null,
   } satisfies PublicPicture;

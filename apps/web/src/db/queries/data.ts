@@ -725,33 +725,6 @@ const aircraftTypeModelNames = (aircraftTypeId: AnyColumn) =>
     WHERE ${aircraftTypeModels.aircraftTypeId} = ${aircraftTypeId}
   ), '[]'::jsonb)`;
 
-/*
- * Name of each given aircraft type, its first manufacturer and model like the
- * first of aircraftTypeModelNames, e.g. A20N to "AIRBUS A-320neo".
- */
-export async function selectAircraftTypeNames(designators: string[]) {
-  if (designators.length === 0) return new Map<string, string>();
-
-  const rows = await db
-    .selectDistinctOn([aircraftTypes.designator], {
-      designator: aircraftTypes.designator,
-      name: sql<string>`${aircraftManufacturers.name} || ' ' || ${aircraftTypeModels.model}`,
-    })
-    .from(aircraftTypes)
-    .innerJoin(
-      aircraftTypeModels,
-      eq(aircraftTypeModels.aircraftTypeId, aircraftTypes.id),
-    )
-    .innerJoin(
-      aircraftManufacturers,
-      eq(aircraftManufacturers.id, aircraftTypeModels.aircraftManufacturerId),
-    )
-    .where(inArray(aircraftTypes.designator, designators))
-    .orderBy(aircraftTypes.designator, aircraftTypeModels.id);
-
-  return new Map(rows.map((row) => [row.designator, row.name]));
-}
-
 const relatedAddons = alias(addons, 'related_addons');
 const relatedDisplayName = addonDisplayName(
   relatedAddons.id,
