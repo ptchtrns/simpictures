@@ -6,6 +6,7 @@ import SidebarLayout from '@/components/feature/sidebar/SidebarLayout';
 import {
   faBook,
   faCloud,
+  faCode,
   faCommentDots,
   faCookie,
   faFileLines,
@@ -56,6 +57,12 @@ const AboutLayout = ({ children }: { children: ReactNode }) => {
             icon={faCookie}
             href="/docs/cookies"
             text="Cookies"
+            isExternal={false}
+          />
+          <SidebarLink
+            icon={faCode}
+            href="/docs/api"
+            text="Public API"
             isExternal={false}
           />
           <Separator className="my-1.5" />

@@ -42,6 +42,9 @@ const Footer = () => {
             >
               Cookies
             </Link>
+            <Link href="/docs/api" className="py-0.75 hover:text-sp-blue-400">
+              Public API
+            </Link>
           </div>
           <div className="flex flex-col flex-1">
             <h2 className="font-bold text-base mb-1">App</h2>

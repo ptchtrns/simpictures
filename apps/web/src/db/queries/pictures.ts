@@ -43,6 +43,7 @@ import {
   reports,
   users,
   userRoles,
+  normalizedRegistration,
   pictureCategoryEnum,
   pictureSubcategoryEnum,
   screenerActionEnum,
@@ -74,8 +75,12 @@ export type PicturesFilter = {
   // Pictures showing the addon, as their aircraft or as an addon
   addonId?: number;
   airlineId?: number;
-  // Pictures of the airframe, matched case-insensitively
+  // Pictures of the airframe, ignoring case and anything but letters and digits
   aircraftRegistration?: string;
+  // Pictures taken at the airport with this ICAO code, any case
+  locationAirportIcao?: string;
+  category?: (typeof pictureCategoryEnum.enumValues)[number];
+  excludedSubcategories?: (typeof pictureSubcategoryEnum.enumValues)[number][];
 };
 
 export type SelectPicturesParams = {
@@ -299,7 +304,37 @@ function selectPictureRows({
 
     if (filter.aircraftRegistration) {
       pageConditions.push(
-        sql`UPPER(${pictures.aircraftRegistration}) = UPPER(${filter.aircraftRegistration})`,
+        eq(
+          normalizedRegistration(pictures.aircraftRegistration),
+          normalizedRegistration(filter.aircraftRegistration),
+        ),
+      );
+    }
+
+    if (filter.locationAirportIcao) {
+      pageConditions.push(
+        inArray(
+          pictures.locationAirportId,
+          db
+            .select({ id: airports.id })
+            .from(airports)
+            .where(
+              eq(airports.gpsCode, filter.locationAirportIcao.toUpperCase()),
+            ),
+        ),
+      );
+    }
+
+    if (filter.category) {
+      pageConditions.push(eq(pictures.category, filter.category));
+    }
+
+    if (filter.excludedSubcategories?.length) {
+      pageConditions.push(
+        or(
+          isNull(pictures.subcategory),
+          notInArray(pictures.subcategory, filter.excludedSubcategories),
+        )!,
       );
     }
 
@@ -373,6 +408,7 @@ function selectPictureRows({
       .select({
         id: pictures.id,
         createdAt: pictures.createdAt,
+        acceptedAt: pictures.acceptedAt,
         image: pictures.image,
         userId: usr.id,
         userUsername: usr.username,
