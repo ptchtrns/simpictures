@@ -128,7 +128,8 @@ const PictureCard = ({
     status === 'accepted' || status === 'queued' || status === 'rejected';
   const canReport = sessionUserIsActive(user) && isPastDraft;
   // The author's way to change a rejected picture is the appeal
-  const canAppeal = canReport && isAuthor && status === 'rejected';
+  const canAppeal =
+    canReport && isAuthor && status === 'rejected' && !data.hasRejectionAppeal;
 
   useProcessingRefresh(status === 'processing', () =>
     pictureCache.refreshPicture(pictureKey(data)),
@@ -165,6 +166,10 @@ const PictureCard = ({
           targetId={data.id}
           // Earlier states are removed by the author directly
           allowDeletion={isAuthor && status === 'accepted'}
+          onSent={() => {
+            if (reportMode === 'appeal')
+              pictureCache.refreshPicture(pictureKey(data));
+          }}
         />
       )}
       <SubmissionRemoveModal

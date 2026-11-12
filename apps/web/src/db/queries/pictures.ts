@@ -40,6 +40,7 @@ import {
   pictureLikes,
   pictures,
   pictureScreenings,
+  reports,
   users,
   userRoles,
   pictureCategoryEnum,
@@ -545,6 +546,14 @@ function selectPictureRows({
         )`,
         license: pictures.license,
         queuePosition,
+        // Author only, a picture gets one appeal, see selectHasRejectionAppeal
+        hasRejectionAppeal: ownPicture
+          ? sql<boolean>`EXISTS (
+            SELECT 1 FROM ${reports}
+            WHERE ${reports.pictureId} = ${pictures.id}
+            AND ${reports.kind} = 'rejection_appeal'
+          )`
+          : sql<boolean>`FALSE`,
       })
       .from(pictures)
       .leftJoin(usr, eq(pictures.userId, usr.id))
