@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import {
   faUser,
   faKey,
@@ -15,6 +15,7 @@ import { Button } from '@/components/common/Button';
 import AuthBackButton from './AuthBackButton';
 import { ThemedLink } from '@/components/common/ThemedLink';
 import { useForm } from 'react-hook-form';
+import { clientPlatform } from '@/lib/utils/clientPlatform';
 
 type SignUpFormInputs = {
   username: string;
@@ -49,17 +50,6 @@ const SignUpForm = () => {
     setValue('email', email);
   }, [username, email, setValue]);
 
-  const platformValue = useMemo(() => {
-    if (navigator.userAgentData) {
-      const brands = navigator.userAgentData.brands;
-      const browser =
-        brands?.map((b) => b.brand).join(', ') ?? 'Unknown browser';
-      const platform = navigator.userAgentData.platform ?? 'unknown platform';
-      return `${browser}, ${platform}`;
-    }
-    return navigator.userAgent ?? 'Unknown';
-  }, []);
-
   const onSubmit = async (data: SignUpFormInputs) => {
     const res = await fetch('/api/v1/auth/sign-up', {
       method: 'POST',
@@ -70,7 +60,7 @@ const SignUpForm = () => {
         password: data.password,
         agree: data.agree,
         newsletter: data.newsletter,
-        platform: platformValue,
+        platform: clientPlatform(),
       }),
     });
     const response = await res.json();

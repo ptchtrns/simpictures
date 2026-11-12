@@ -12,11 +12,15 @@ export async function checkSignUpEligibility(username: string, email: string) {
   if (await selectBlocklistExists('username', username))
     return err({ reason: 'UsernameBanned' as const });
 
-  if (await selectBlocklistExists('email', email))
-    return err({ reason: 'EmailBanned' as const });
-
   if (await selectUserUsernameExists(username))
     return err({ reason: 'UsernameUnavailable' as const });
+
+  return checkEmailEligibility(email);
+}
+
+export async function checkEmailEligibility(email: string) {
+  if (await selectBlocklistExists('email', email))
+    return err({ reason: 'EmailBanned' as const });
 
   if (await selectUserEmailExists(email))
     return err({ reason: 'EmailUnavailable' as const });

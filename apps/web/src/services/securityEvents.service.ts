@@ -20,7 +20,10 @@ export type SecurityEventType =
   | 'newsletter_preference_update'
   | 'gdpr_export_trigger'
   | 'gdpr_download'
-  | 'image_upload';
+  | 'image_upload'
+  | 'two_factor'
+  | 'two_factor_change'
+  | 'connection';
 
 type SecurityEventInput = {
   type: SecurityEventType;
@@ -54,7 +57,13 @@ type SecurityEventInput = {
     | 'already_downloaded'
     | 'downloaded'
     | 'uploaded'
-    | 'forbidden';
+    | 'forbidden'
+    | 'two_factor_required'
+    | 'invalid_two_factor'
+    | 'passkey_added'
+    | 'passkey_removed'
+    | 'recovery_codes_generated'
+    | 'connected';
 };
 
 import { randomUUID } from 'node:crypto';

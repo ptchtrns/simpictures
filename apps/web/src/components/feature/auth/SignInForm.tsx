@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import {
   faUser,
   faKey,
@@ -13,6 +13,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import AuthBackButton from './AuthBackButton';
 import { Button } from '@/components/common/Button';
 import { useForm } from 'react-hook-form';
+import { clientPlatform } from '@/lib/utils/clientPlatform';
 
 type SignInFormInputs = {
   username: string;
@@ -40,17 +41,6 @@ const SignInForm = () => {
     setValue('username', username);
   }, [username, setValue]);
 
-  const platformValue = useMemo(() => {
-    if (navigator.userAgentData) {
-      const brands = navigator.userAgentData.brands;
-      const browser =
-        brands?.map((b) => b.brand).join(', ') ?? 'Unknown browser';
-      const platform = navigator.userAgentData.platform ?? 'unknown platform';
-      return `${browser}, ${platform}`;
-    }
-    return navigator.userAgent ?? 'Unknown';
-  }, []);
-
   const onSubmit = async (data: SignInFormInputs) => {
     const res = await fetch('/api/v1/auth/sign-in', {
       method: 'POST',
@@ -58,7 +48,7 @@ const SignInForm = () => {
       body: JSON.stringify({
         username: data.username,
         password: data.password,
-        platform: platformValue,
+        platform: clientPlatform(),
       }),
     });
     const response = await res.json();
@@ -80,7 +70,7 @@ const SignInForm = () => {
       return;
     }
 
-    router.push('/member/');
+    router.push(response.data?.twoFactor ? '/auth/two-factor' : '/member/');
   };
 
   return (

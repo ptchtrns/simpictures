@@ -25,6 +25,7 @@ import {
   securityEvents,
   sessions,
   userConnections,
+  userPasskeys,
   userRoles,
   users,
 } from '@simpictures/db';
@@ -69,6 +70,8 @@ const userColumns = {
   lastModified: true,
   agree: true,
   notificationOptions: true,
+  // hashes of two-factor recovery codes, credentials
+  recoveryCodes: false,
   rekognitionIgnore: false,
   sharing: true,
   changelogViewed: true,
@@ -207,6 +210,19 @@ const userConnectionColumns = {
   providerMemberId: true,
 } satisfies ColumnPlan<typeof userConnections>;
 
+/* Public key and credential ID identify the authenticator, credentials. */
+const userPasskeyColumns = {
+  id: true,
+  createdAt: true,
+  userId: false,
+  name: true,
+  credentialId: false,
+  publicKey: false,
+  counter: false,
+  transports: true,
+  lastUsedAt: true,
+} satisfies ColumnPlan<typeof userPasskeys>;
+
 /* granted_by names the staff member who granted the role — Art. 15(4). */
 const userRoleColumns = {
   id: true,
@@ -313,6 +329,8 @@ const auditMetadataColumns = {
   newEmail: true,
   // counts the subject's own sessions
   sessionsRevoked: true,
+  // counts the subject's own passkeys
+  passkeysRemoved: true,
   // internal moderation handle
   blocklistTypes: false,
   // internal moderation flag, never surfaced to the author
@@ -398,6 +416,12 @@ const datasets: DatasetSpec[] = [
     table: userConnections,
     userColumn: userConnections.userId,
     plan: userConnectionColumns,
+  },
+  {
+    name: 'userPasskeys',
+    table: userPasskeys,
+    userColumn: userPasskeys.userId,
+    plan: userPasskeyColumns,
   },
   {
     name: 'userRoles',

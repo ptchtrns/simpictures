@@ -14,7 +14,7 @@ export async function createNewSession(userId: number, platform: string) {
   const sixtyDaysFromNow: Date = new Date();
   sixtyDaysFromNow.setDate(sixtyDaysFromNow.getDate() + 60);
 
-  await insertSession(
+  const id = await insertSession(
     userId,
     hashSessionToken(newUuid),
     ip,
@@ -34,4 +34,6 @@ export async function createNewSession(userId: number, platform: string) {
     sameSite: 'lax',
     expires: sixtyDaysFromNow,
   });
+
+  return { id, ip, location };
 }

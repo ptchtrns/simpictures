@@ -1039,8 +1039,12 @@ export const users = pgTable.withRLS(
         submission_accepted: 'all',
         submission_rejected: 'all',
         reports: 'all',
+        sign_ins: 'none',
       })
       .notNull(),
+    // SHA-256 hashes of the unused two-factor recovery codes, NULL while the
+    // user has no passkey.
+    recoveryCodes: text('recovery_codes').array(),
     rekognitionIgnore: boolean('rekognition_ignore').default(false).notNull(),
     sharing: boolean().default(true).notNull(),
     changelogViewed: boolean('changelog_viewed').default(false).notNull(),
@@ -1990,7 +1994,8 @@ export const userConnections = pgTable.withRLS(
       .notNull(),
     // You can use { mode: "bigint" } if numbers are exceeding js number limitations
     userId: bigint('user_id', { mode: 'number' }).notNull(),
-    providerUserId: bigint('provider_user_id', { mode: 'string' }),
+    // Text, Google account IDs exceed the bigint range.
+    providerUserId: text('provider_user_id'),
     username: text(),
     provider: text().notNull(),
     // The Patreon *member* id (distinct from provider_user_id, the Patreon user
@@ -2009,6 +2014,102 @@ export const userConnections = pgTable.withRLS(
     unique('uq_user_provider').on(table.userId, table.provider),
     unique('uq_provider_user').on(table.providerUserId, table.provider),
     unique('uq_provider_member').on(table.providerMemberId, table.provider),
+  ],
+);
+
+// Passkeys asked for as the second factor after a password or Google sign-in.
+export const userPasskeys = pgTable.withRLS(
+  'user_passkeys',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'user_passkeys_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }).notNull(),
+    name: text().notNull(),
+    // Base64url WebAuthn credential ID and COSE public key
+    credentialId: text('credential_id').notNull(),
+    publicKey: text('public_key').notNull(),
+    // Signature counter, 0 for authenticators that do not count
+    counter: bigint({ mode: 'number' }).default(0).notNull(),
+    transports: text().array(),
+    lastUsedAt: timestamp('last_used_at', {
+      withTimezone: true,
+      mode: 'string',
+    }),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'user_passkeys_user_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    unique('user_passkeys_credential_id_key').on(table.credentialId),
+    index('user_passkeys_user_id_idx').on(table.userId),
+  ],
+);
+
+export const authChallengeKindEnum = pgEnum('auth_challenge_kind', [
+  // Password or Google sign-in waiting for a passkey or recovery code
+  'two_factor',
+  // Google account waiting for the user to confirm the new account
+  'google_sign_up',
+  'passkey_registration',
+]);
+
+/*
+ * Auth steps spanning several requests. The browser holds the raw token in a
+ * cookie named after the kind, rows expire after 10 minutes and are purged by
+ * the maintenance lambda.
+ */
+export const authChallenges = pgTable.withRLS(
+  'auth_challenges',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'auth_challenges_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .defaultNow()
+      .notNull(),
+    expiresAt: timestamp('expires_at', {
+      withTimezone: true,
+      mode: 'string',
+    }).notNull(),
+    kind: authChallengeKindEnum().notNull(),
+    // SHA-256 hex of the cookie token
+    tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    userId: bigint('user_id', { mode: 'number' }),
+    // WebAuthn challenge of the latest options request, cleared when used
+    webauthnChallenge: text('webauthn_challenge'),
+    // Kind-specific state, see AuthChallengeData in the web app
+    data: jsonb(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: 'auth_challenges_user_id_fkey',
+    })
+      .onUpdate('cascade')
+      .onDelete('cascade'),
+    unique('auth_challenges_token_hash_key').on(table.tokenHash),
+    index('auth_challenges_expires_at_idx').on(table.expiresAt),
   ],
 );
 

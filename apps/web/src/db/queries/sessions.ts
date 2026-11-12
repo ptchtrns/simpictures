@@ -14,15 +14,19 @@ export async function insertSession(
   location: string | null,
   platform: string,
   until: Date,
-): Promise<void> {
-  await db.insert(sessions).values({
-    userId,
-    uuid,
-    ip,
-    location,
-    platform,
-    until: until.toISOString(),
-  });
+): Promise<number> {
+  const result = await db
+    .insert(sessions)
+    .values({
+      userId,
+      uuid,
+      ip,
+      location,
+      platform,
+      until: until.toISOString(),
+    })
+    .returning({ id: sessions.id });
+  return result[0].id;
 }
 
 export async function deleteSessionByUuid(uuid: string): Promise<void> {

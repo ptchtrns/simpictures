@@ -15,6 +15,9 @@ import commentLikeTemplate from '@/lib/emailTemplates/commentLike.html';
 import gdprExportTemplate from '@/lib/emailTemplates/gdprExport.html';
 import reportResolvedTemplate from '@/lib/emailTemplates/reportResolved.html';
 import appealDeniedTemplate from '@/lib/emailTemplates/appealDenied.html';
+import signInTemplate from '@/lib/emailTemplates/signIn.html';
+import twoFactorChangeTemplate from '@/lib/emailTemplates/twoFactorChange.html';
+import { displayTimestamp } from '@/lib/utils/displayTimestamp';
 
 import { getConfig, getIntegration } from '@/lib/config';
 import {
@@ -22,6 +25,7 @@ import {
   NotificationCodename,
   NotificationEmailPayload,
   ResetLinkEmailPayload,
+  TwoFactorChangeEmailPayload,
 } from '@/types/Notification';
 
 const FROM_ADDRESS = 'notifications@notify.simpictures.com';
@@ -123,6 +127,30 @@ export async function sendResetLinkEmail(payload: ResetLinkEmailPayload) {
   );
 }
 
+const twoFactorChangeSubjects: Record<
+  TwoFactorChangeEmailPayload['change'],
+  string
+> = {
+  added: 'A passkey was added to your account',
+  removed: 'A passkey was removed from your account',
+  reset: 'Two-factor authentication was reset on your account',
+};
+
+export async function sendTwoFactorChangeEmail(
+  payload: TwoFactorChangeEmailPayload,
+) {
+  const htmlContent = renderTemplate(twoFactorChangeTemplate, {
+    ...payload,
+    time: `${displayTimestamp(new Date())} UTC`,
+  });
+  await sendEmail(
+    payload.recipientEmail,
+    payload.recipientUsername,
+    twoFactorChangeSubjects[payload.change],
+    htmlContent,
+  );
+}
+
 export async function sendGdprExportEmail(payload: {
   recipientEmail: string;
   recipientUsername: string;
@@ -180,6 +208,10 @@ const notificationEmails: Record<
   appeal_denied: {
     template: appealDeniedTemplate,
     subject: 'Your appeal has been reviewed',
+  },
+  sign_in: {
+    template: signInTemplate,
+    subject: 'New sign-in to your SimPictures account',
   },
 };
 
