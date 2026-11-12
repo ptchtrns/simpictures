@@ -6,7 +6,9 @@ declare module 'isomorphic-dompurify' {
   export = DOMPurify;
 }
 declare module '*.mdx' {
-  function Component(): JSX.Element;
+  import type { MDXProps } from 'mdx/types';
+
+  function Component(props: MDXProps): JSX.Element;
 
   export default Component;
 }

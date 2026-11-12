@@ -714,8 +714,9 @@ export async function findDevelopers(
 
 export type FoundDeveloper = Awaited<ReturnType<typeof findDevelopers>>[number];
 
-// Manufacturer and model names of an aircraft type, e.g. "AIRBUS A-320".
-const aircraftTypeModelNames = (aircraftTypeId: AnyColumn) =>
+// Manufacturer and model names of an aircraft type, e.g. "AIRBUS A-320". The
+// first one is shown as the type's name.
+export const aircraftTypeModelNames = (aircraftTypeId: AnyColumn) =>
   sql<string[]>`COALESCE((
     SELECT JSONB_AGG(${aircraftManufacturers.name} || ' ' || ${aircraftTypeModels.model}
       ORDER BY ${aircraftTypeModels.id})

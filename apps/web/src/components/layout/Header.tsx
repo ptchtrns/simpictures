@@ -32,6 +32,7 @@ import {
   faFileLines,
   faShieldHalved,
   faCookie,
+  faCode,
   faCommentDots,
 } from '@fortawesome/free-solid-svg-icons';
 import { faBell as faRegularBell } from '@fortawesome/free-regular-svg-icons';
@@ -88,6 +89,7 @@ const aboutMenuDocsLinks = [
   { href: '/docs/terms', icon: faFileLines, text: 'Terms of Service' },
   { href: '/docs/privacy', icon: faShieldHalved, text: 'Privacy Policy' },
   { href: '/docs/cookies', icon: faCookie, text: 'Cookies' },
+  { href: '/docs/api', icon: faCode, text: 'Public API' },
 ];
 
 // Entries with an unset URL env var are left out

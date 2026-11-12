@@ -971,7 +971,9 @@ const MetadataForm = ({ data }: { data: PictureRow }) => {
                 <p className="my-2">
                   The image cannot be copied or redistributed without the
                   author&apos;s explicit permission. Sharing the URL to the
-                  image on the website is allowed.
+                  image on the website is allowed, and other websites and apps
+                  may display it through the SimPictures public API, linked and
+                  attributed to you.
                 </p>
               </WarningBlock>
             )}

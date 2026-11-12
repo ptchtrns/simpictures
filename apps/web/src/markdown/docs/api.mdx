@@ -1,0 +1,114 @@
+import {
+  ParametersTable,
+  ResponsesTable,
+  SchemaFieldsTable,
+} from '@/components/feature/mdx/OpenApiTables';
+
+{/* Reference parts come from the OpenAPI document the page passes as props.spec */}
+
+export const aircraftOperation = (spec) => spec.paths['/pictures/aircraft'].get;
+export const airportOperation = (spec) => spec.paths['/pictures/airports'].get;
+export const exampleResponse = (operation) =>
+  operation.responses['200'].content['application/json'].example;
+
+{/* Kept as an export, MDX strips indentation inside multi-line JSX children */}
+
+export const exampleHtml = (picture) => `<figure>
+  <a href="${picture.url}">
+    <img
+      src="${picture.image.small}"
+      alt="${picture.title}"
+    />
+  </a>
+  <figcaption>
+    Picture by <a href="${picture.author.url}">${picture.author.username}</a> on
+    <a href="${picture.url}">SimPictures</a>, licensed
+    under <a href="${picture.license.url}">${picture.license.name}</a>
+  </figcaption>
+</figure>`;
+
+# Public API
+
+Last Updated: November 12th, 2026
+
+The SimPictures public API lets other websites, apps and bots show published pictures of aircraft and airports. It is read-only, returns JSON, needs no API key and can be called directly from the browser.
+
+Every picture you display must follow the [attribution requirements](#2-attribution-requirements) below.
+
+The API is also described as an OpenAPI 3.1 document, for tools such as Postman or client generators:
+
+<CodeBlock>{`${props.spec.servers[0].url}/openapi.json`}</CodeBlock>
+
+## 1. Endpoints
+
+Each endpoint returns the latest four published pictures matching the request, newest first. Older pictures are not available through the API.
+
+### 1.1 Aircraft pictures
+
+<CodeBlock>{`GET ${props.spec.servers[0].url}/pictures/aircraft?registration=D-AIMA`}</CodeBlock>
+
+Returns pictures of the aircraft with the given registration. Only pictures of the Aircraft category are included, so detail, cockpit and cabin shots are not.
+
+<ParametersTable operation={aircraftOperation(props.spec)} />
+
+### 1.2 Airport pictures
+
+<CodeBlock>{`GET ${props.spec.servers[0].url}/pictures/airports?icao=EDDF`}</CodeBlock>
+
+Returns pictures of the Airport category taken at the airport, except ground handling pictures. Pictures with a custom location name are not included.
+
+<ParametersTable operation={airportOperation(props.spec)} />
+
+### 1.3 Response
+
+Both endpoints return the same format. An example from the aircraft endpoint:
+
+<CodeBlock>
+  {JSON.stringify(exampleResponse(aircraftOperation(props.spec)), null, 2)}
+</CodeBlock>
+
+`data` holds up to four pictures. If no published pictures match, `data` is an empty array. Each picture has these fields:
+
+<SchemaFieldsTable schema={props.spec.components.schemas.Picture} />
+
+### 1.4 Status codes
+
+Errors return a JSON body with a `message` field.
+
+<ResponsesTable operation={aircraftOperation(props.spec)} />
+
+## 2. Attribution requirements
+
+Pictures belong to their authors, who choose a license for each picture. When you display a picture from the API:
+
+1. **Link the image to SimPictures.** The image must link to the picture page given in `url`.
+2. **Show the attribution text below the image.** Display the `attribution` text directly below the image. Link the author's username to `author.url` and, when `license.url` is set, the license name to `license.url`.
+3. **Show the image as it is.** Do not crop, edit, filter or put anything over the image. Scaling it to fit your layout is allowed.
+4. **Load images from the URLs in the response.** Pictures licensed as All Rights Reserved must not be downloaded and hosted elsewhere. Pictures licensed under CC BY-ND 4.0 may be copied under the terms of the license.
+5. **Do not imply endorsement.** Showing a picture does not mean its author or SimPictures endorses your website, app or service.
+
+What the license allows:
+
+- **CC BY-ND 4.0:** The image may be copied and distributed for any purpose, including commercial use, provided attribution is given. Modified versions may not be distributed. See [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/).
+- **All Rights Reserved:** The image may only be displayed as delivered by this API, linked to SimPictures and attributed as described above. Any other use requires the author's explicit permission.
+
+Example in HTML:
+
+<CodeBlock>
+  {exampleHtml(exampleResponse(aircraftOperation(props.spec)).data[0])}
+</CodeBlock>
+
+Pictures can be removed by their authors or by moderators. Fetch them from the API again rather than storing responses permanently, so removed pictures disappear from your website or app as well.
+
+## 3. Caching and fair use
+
+- Responses are cached for up to 5 minutes. A newly published picture can take a few minutes to appear.
+- Cache responses on your side as well, and avoid requesting the same registration repeatedly, for example for every aircraft shown on a live map.
+- Use `image.small` for thumbnails and lists, and `image.full` only where the picture is shown large.
+- There is no API key. Traffic that degrades SimPictures for others may be blocked without notice.
+
+## 4. Stability
+
+The API is versioned in its path (`/api/v1/`). Within a version, fields are only added, never removed or renamed, so ignore fields you don't recognise.
+
+Questions and feedback about the API are welcome through the feedback form linked in the menu.
