@@ -1,0 +1,139 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4f5d4e3f-6667-4a84-9158-33a46ff1b479",
+  "prevIds": ["b2ce8195-9d93-4796-b0bc-9c71d96b544e"],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "airports",
+        "airports_gps_code_idx"
+      ],
+      "writes": [
+        "s|idx|public.airports_gps_code_idx",
+        "n|idx|public.airports_gps_code_idx",
+        "e|idx|public.airports_gps_code_idx",
+        "n|rel|public.airports_gps_code_idx"
+      ],
+      "reads": [
+        "n|tbl|public.airports",
+        "n|sch|public",
+        "n|col|public.airports.gps_code"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "pictures",
+        "pictures_aircraft_registration_normalized_idx"
+      ],
+      "writes": [
+        "s|idx|public.pictures_aircraft_registration_normalized_idx",
+        "n|idx|public.pictures_aircraft_registration_normalized_idx",
+        "e|idx|public.pictures_aircraft_registration_normalized_idx",
+        "n|rel|public.pictures_aircraft_registration_normalized_idx"
+      ],
+      "reads": ["n|tbl|public.pictures", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "pictures",
+        "pictures_location_airport_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.pictures_location_airport_id_idx",
+        "n|idx|public.pictures_location_airport_id_idx",
+        "e|idx|public.pictures_location_airport_id_idx",
+        "n|rel|public.pictures_location_airport_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|col|public.pictures.location_airport_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "airports",
+        "name": "airports_gps_code_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "gps_code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pictures",
+        "name": "pictures_aircraft_registration_normalized_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "regexp_replace(upper(\"aircraft_registration\"), '[^A-Z0-9]', '', 'g')",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pictures",
+        "name": "pictures_location_airport_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "location_airport_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

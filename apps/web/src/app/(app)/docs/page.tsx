@@ -35,6 +35,11 @@ const Developers = async () => {
         </ThemedLink>
       </div>
       <div>
+        <ThemedLink withIcon href="/docs/api">
+          Public API
+        </ThemedLink>
+      </div>
+      <div>
         <ThemedLink withIcon href="/docs/acknowledgements">
           Acknowledgements
         </ThemedLink>

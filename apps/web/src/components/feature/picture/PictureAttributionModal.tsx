@@ -87,7 +87,9 @@ const PictureAttributionModal = ({
           <p className="my-1">
             This image cannot be copied or redistributed without the
             author&apos;s explicit permission. Sharing the URL to the image on
-            the website is allowed.
+            the website is allowed, and it may be displayed through the{' '}
+            <ThemedLink href="/docs/api">SimPictures public API</ThemedLink> as
+            described in its documentation.
           </p>
         </>
       )}

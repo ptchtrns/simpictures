@@ -109,7 +109,7 @@ export const pictureSubcategoryEnum = pgEnum('picture_subcategory', [
   'other_environment',
 ]);
 
-import { sql } from 'drizzle-orm';
+import { sql, type SQLWrapper } from 'drizzle-orm';
 
 export const notifications = pgTable.withRLS(
   'notifications',
@@ -1079,6 +1079,14 @@ export const users = pgTable.withRLS(
   ],
 );
 
+/*
+ * Registration reduced to uppercase letters and digits, so D-AIMA, d aima and
+ * DAIMA match. Queries must use this exact expression to hit the index on
+ * pictures.aircraft_registration.
+ */
+export const normalizedRegistration = (value: SQLWrapper | string) =>
+  sql`regexp_replace(upper(${value}), '[^A-Z0-9]', '', 'g')`;
+
 export const pictures = pgTable.withRLS(
   'pictures',
   {
@@ -1178,6 +1186,10 @@ export const pictures = pgTable.withRLS(
       .onUpdate('restrict')
       .onDelete('restrict'),
     index('pictures_aircraft_addon_id_idx').on(table.aircraftAddonId),
+    index('pictures_aircraft_registration_normalized_idx').on(
+      normalizedRegistration(table.aircraftRegistration),
+    ),
+    index('pictures_location_airport_id_idx').on(table.locationAirportId),
     foreignKey({
       columns: [table.airlineId],
       foreignColumns: [airlines.id],
@@ -1662,34 +1674,39 @@ export const blogPostCategoriesRelations = pgTable.withRLS(
   ],
 );
 
-export const airports = pgTable.withRLS('airports', {
-  // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-  id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
-    name: 'airports_id_seq',
-    startWith: 1,
-    increment: 1,
-    minValue: 1,
-    cache: 1,
-  }),
-  name: text().notNull(),
-  ident: text().notNull(),
-  // OurAirports type (small_airport, heliport, ...) plus "carrier" for DCS naval ops
-  type: text(),
-  latitudeDeg: doublePrecision('latitude_deg').notNull(),
-  longitudeDeg: doublePrecision('longitude_deg').notNull(),
-  elevationFt: numeric('elevation_ft'),
-  continent: text(),
-  isoCountry: text('iso_country'),
-  isoRegion: text('iso_region'),
-  municipality: text(),
-  scheduledService: boolean('scheduled_service'),
-  gpsCode: text('gps_code'),
-  iataCode: text('iata_code'),
-  localCode: text('local_code'),
-  homeLink: text('home_link'),
-  wikipediaLink: text('wikipedia_link'),
-  keywords: text(),
-});
+export const airports = pgTable.withRLS(
+  'airports',
+  {
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({
+      name: 'airports_id_seq',
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      cache: 1,
+    }),
+    name: text().notNull(),
+    ident: text().notNull(),
+    // OurAirports type (small_airport, heliport, ...) plus "carrier" for DCS naval ops
+    type: text(),
+    latitudeDeg: doublePrecision('latitude_deg').notNull(),
+    longitudeDeg: doublePrecision('longitude_deg').notNull(),
+    elevationFt: numeric('elevation_ft'),
+    continent: text(),
+    isoCountry: text('iso_country'),
+    isoRegion: text('iso_region'),
+    municipality: text(),
+    scheduledService: boolean('scheduled_service'),
+    gpsCode: text('gps_code'),
+    iataCode: text('iata_code'),
+    localCode: text('local_code'),
+    homeLink: text('home_link'),
+    wikipediaLink: text('wikipedia_link'),
+    keywords: text(),
+  },
+  // ICAO code lookups, e.g. airport pictures in the public API
+  (table) => [index('airports_gps_code_idx').on(table.gpsCode)],
+);
 
 export const blogPosts = pgTable.withRLS(
   'blog_posts',

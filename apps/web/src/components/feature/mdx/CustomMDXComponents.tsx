@@ -5,6 +5,30 @@ import { ImageProps } from 'next/image';
 import { Components } from 'react-markdown';
 import MDXImage from './MDXImage';
 
+type ChildrenProps = { children?: ReactNode };
+
+// Exported for docs content generated in React, e.g. the API reference tables
+export const DocsCode = ({ children }: ChildrenProps) => (
+  <code className="wrap-break-word whitespace-break-spaces">{children}</code>
+);
+export const DocsTable = ({ children }: ChildrenProps) => (
+  <div className="mb-4 mt-2 overflow-x-auto">
+    <table className="w-full border-collapse text-left">{children}</table>
+  </div>
+);
+export const DocsThead = ({ children }: ChildrenProps) => (
+  <thead className="border-b-2 border-sp-gray-300">{children}</thead>
+);
+export const DocsTr = ({ children }: ChildrenProps) => (
+  <tr className="border-b border-sp-gray-300">{children}</tr>
+);
+export const DocsTh = ({ children }: ChildrenProps) => (
+  <th className="px-3 py-2 font-semibold">{children}</th>
+);
+export const DocsTd = ({ children }: ChildrenProps) => (
+  <td className="px-3 py-2 align-top">{children}</td>
+);
+
 export const CustomMDXComponents: MDXComponents = {
   h1: ({ id, children }) => (
     <h1 className="mb-6 mt-6 block" id={id}>
@@ -36,6 +60,12 @@ export const CustomMDXComponents: MDXComponents = {
       {children}
     </h6>
   ),
+  // Code example as a JSX child, so MDX can fill in values like env URLs
+  CodeBlock: ({ children }: ChildrenProps) => (
+    <pre className="mb-4 mt-2 overflow-x-auto rounded-lg bg-sp-gray-100 dark:bg-sp-gray-800 p-4 font-mono">
+      <code>{children}</code>
+    </pre>
+  ),
   Lead: ({ children }: { children?: ReactNode }) => (
     <p className="mb-6 text-lg font-medium text-gray-600 dark:text-gray-400">
       {children}
@@ -46,9 +76,7 @@ export const CustomMDXComponents: MDXComponents = {
       {children}
     </p>
   ),
-  code: ({ children }) => (
-    <code className="wrap-break-word whitespace-break-spaces">{children}</code>
-  ),
+  code: DocsCode,
   blockquote: ({ children }) => (
     <blockquote className="mb-4 mt-2 block border-l-sp-gray-300 border-l-4 pl-4 py-0.5">
       {children}
@@ -71,19 +99,11 @@ export const CustomMDXComponents: MDXComponents = {
     </ThemedLink>
   ),
   img: (props: ImageProps) => <MDXImage {...props} />,
-  table: ({ children }) => (
-    <div className="mb-4 mt-2 overflow-x-auto">
-      <table className="w-full border-collapse text-left">{children}</table>
-    </div>
-  ),
-  thead: ({ children }) => (
-    <thead className="border-b-2 border-sp-gray-300">{children}</thead>
-  ),
-  tr: ({ children }) => (
-    <tr className="border-b border-sp-gray-300">{children}</tr>
-  ),
-  th: ({ children }) => <th className="px-3 py-2 font-semibold">{children}</th>,
-  td: ({ children }) => <td className="px-3 py-2 align-top">{children}</td>,
+  table: DocsTable,
+  thead: DocsThead,
+  tr: DocsTr,
+  th: DocsTh,
+  td: DocsTd,
 };
 
 export const CustomMDComponents: Components = {
