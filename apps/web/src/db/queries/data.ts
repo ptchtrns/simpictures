@@ -714,9 +714,8 @@ export async function findDevelopers(
 
 export type FoundDeveloper = Awaited<ReturnType<typeof findDevelopers>>[number];
 
-// Manufacturer and model names of an aircraft type, e.g. "AIRBUS A-320". The
-// first one is shown as the type's name.
-export const aircraftTypeModelNames = (aircraftTypeId: AnyColumn) =>
+// Manufacturer and model names of an aircraft type, e.g. "AIRBUS A-320".
+const aircraftTypeModelNames = (aircraftTypeId: AnyColumn) =>
   sql<string[]>`COALESCE((
     SELECT JSONB_AGG(${aircraftManufacturers.name} || ' ' || ${aircraftTypeModels.model}
       ORDER BY ${aircraftTypeModels.id})
@@ -725,6 +724,33 @@ export const aircraftTypeModelNames = (aircraftTypeId: AnyColumn) =>
       ON ${aircraftManufacturers.id} = ${aircraftTypeModels.aircraftManufacturerId}
     WHERE ${aircraftTypeModels.aircraftTypeId} = ${aircraftTypeId}
   ), '[]'::jsonb)`;
+
+/*
+ * Name of each given aircraft type, its first manufacturer and model like the
+ * first of aircraftTypeModelNames, e.g. A20N to "AIRBUS A-320neo".
+ */
+export async function selectAircraftTypeNames(designators: string[]) {
+  if (designators.length === 0) return new Map<string, string>();
+
+  const rows = await db
+    .selectDistinctOn([aircraftTypes.designator], {
+      designator: aircraftTypes.designator,
+      name: sql<string>`${aircraftManufacturers.name} || ' ' || ${aircraftTypeModels.model}`,
+    })
+    .from(aircraftTypes)
+    .innerJoin(
+      aircraftTypeModels,
+      eq(aircraftTypeModels.aircraftTypeId, aircraftTypes.id),
+    )
+    .innerJoin(
+      aircraftManufacturers,
+      eq(aircraftManufacturers.id, aircraftTypeModels.aircraftManufacturerId),
+    )
+    .where(inArray(aircraftTypes.designator, designators))
+    .orderBy(aircraftTypes.designator, aircraftTypeModels.id);
+
+  return new Map(rows.map((row) => [row.designator, row.name]));
+}
 
 const relatedAddons = alias(addons, 'related_addons');
 const relatedDisplayName = addonDisplayName(

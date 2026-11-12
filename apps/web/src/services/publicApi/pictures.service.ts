@@ -3,6 +3,7 @@ import 'server-only';
 import { generatePictureUrl, getPictureTitle } from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
+import { selectAircraftTypeNames } from '@/db/queries/data';
 import {
   fetchPictures,
   type PicturesFilter,
@@ -52,6 +53,11 @@ async function getPublicPictures(filter: Omit<PicturesFilter, 'status'>) {
     user: null,
   });
 
+  // Looked up for this page only, feeds elsewhere don't need type names
+  const typeNames = await selectAircraftTypeNames([
+    ...new Set(rows.flatMap((row) => row.aircraftCode ?? [])),
+  ]);
+
   const pictures = rows.flatMap((row) => {
     const username = row.userUsername;
     if (!row.image || !username) return [];
@@ -71,7 +77,9 @@ async function getPublicPictures(filter: Omit<PicturesFilter, 'status'>) {
       aspectRatio: row.aspectRatio,
       registration: row.aircraftRegistration,
       aircraft: {
-        name: row.aircraftTypeName,
+        name: row.aircraftCode
+          ? (typeNames.get(row.aircraftCode) ?? null)
+          : null,
         typeDesignator: row.aircraftCode,
       },
       airport: {

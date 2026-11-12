@@ -22,7 +22,6 @@ import type { HistogramBins, UserRoleObject } from '@simpictures/shared';
 import { db } from '../index';
 import {
   addonDisplayName,
-  aircraftTypeModelNames,
   currentAirlineDesignators,
   currentAirlineIataCodes,
   inUseToday,
@@ -462,15 +461,6 @@ function selectPictureRows({
         // First type designator of the addon, e.g. A20N
         aircraftCode: sql<string | null>`(
           SELECT ${aircraftTypes.designator}
-          FROM ${addonAircraftTypes}
-          JOIN ${aircraftTypes} ON ${aircraftTypes.id} = ${addonAircraftTypes.aircraftTypeId}
-          WHERE ${addonAircraftTypes.addonId} = ${aircraftAddon.id}
-          ORDER BY ${aircraftTypes.designator}
-          LIMIT 1
-        )`,
-        // Name of that same type, e.g. AIRBUS A-320neo
-        aircraftTypeName: sql<string | null>`(
-          SELECT ${aircraftTypeModelNames(aircraftTypes.id)} ->> 0
           FROM ${addonAircraftTypes}
           JOIN ${aircraftTypes} ON ${aircraftTypes.id} = ${addonAircraftTypes.aircraftTypeId}
           WHERE ${addonAircraftTypes.addonId} = ${aircraftAddon.id}
