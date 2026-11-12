@@ -1,4 +1,3 @@
-import { getSessionUser } from '@/services/auth/getSessionUser';
 import { redirect } from 'next/navigation';
 import NewPasswordForm from '@/components/feature/auth/ResetPasswordForm';
 import { Metadata } from 'next';
@@ -14,13 +13,12 @@ interface HomeProps {
   }>;
 }
 
+/*
+ * Open to signed-in users too: accounts created with Google set their first
+ * password from settings through this link. The reset key authorizes it, and
+ * the reset signs out every session.
+ */
 const Page = async ({ searchParams }: HomeProps) => {
-  const user = await getSessionUser();
-
-  if (user) {
-    redirect('/member');
-  }
-
   const resetKey: string = (await searchParams).resetKey ?? '';
 
   const email: string = (await searchParams).email ?? '';
