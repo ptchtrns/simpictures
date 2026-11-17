@@ -2,7 +2,10 @@ import 'server-only';
 
 import auditLogger from '@/services/auditLogger.service';
 import { addEvent } from '@/services/securityEvents.service';
-import type { HistogramBins } from '@simpictures/shared';
+import {
+  getRejectionReasonLabel,
+  type HistogramBins,
+} from '@simpictures/shared';
 import { ok, err } from '@/lib/utils/result';
 import { getConfig } from '@/lib/config';
 import {
@@ -108,9 +111,7 @@ export async function ingestPicture(payload: IngestPicturePayload) {
     accent_color,
     blurhash,
     histogram,
-    aiDetected
-      ? 'The image metadata shows it was generated or edited with AI, which is not allowed.'
-      : null,
+    aiDetected ? getRejectionReasonLabel('ai') : null,
   );
 
   await auditLogger({
