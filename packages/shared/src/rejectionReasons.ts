@@ -158,6 +158,8 @@ export const rejectionReasonGroups = [
         label: 'Bad composition',
         description:
           'Spacing around the aircraft is unequal, or the framing choice does not suit the subject.',
+        details:
+          'Spacing around the aircraft is unequal, or the framing choice does not suit the subject.\n\n![Bad composition examples](https://cdn.simpictures.com/docs/guidelines/bad_composition.webp)',
         active: true,
       },
       {
