@@ -1039,7 +1039,7 @@ export const users = pgTable.withRLS(
         submission_accepted: 'all',
         submission_rejected: 'all',
         reports: 'all',
-        sign_ins: 'none',
+        sign_ins: 'email',
       })
       .notNull(),
     // SHA-256 hashes of the unused two-factor recovery codes, NULL while the

@@ -1,0 +1,29 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "70d650df-e373-461b-b249-d74ef2cbeb92",
+  "prevIds": ["4f5d4e3f-6667-4a84-9158-33a46ff1b479"],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "users", "notification_options"],
+      "writes": ["s|colprop|public.users.notification_options.default"],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.notification_options"
+      ],
+      "sqlHash": "b1f12ffce52c5337"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"users\",\"notification_options\"]",
+      "set": {
+        "default": "'{\"replies\":\"all\",\"comments\":\"all\",\"comment_likes\":\"all\",\"picture_likes\":\"all\",\"picture_highlighted\":\"all\",\"submission_accepted\":\"all\",\"submission_rejected\":\"all\",\"reports\":\"all\",\"sign_ins\":\"email\"}'"
+      }
+    }
+  ]
+}
