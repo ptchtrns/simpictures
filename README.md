@@ -2,23 +2,57 @@
 
 ### Website for sharing flight simulator screenshots. Repository of aircraft, airlines and addons.
 
+[SimPictures](https://www.simpictures.com/) is a community for flight
+simulation enthusiasts who care about photography, inspired by real-world
+spotting sites like JetPhotos and Planespotters. It spans every simulator (MSFS,
+X-Plane, DCS and more) rather than just one.
+
+Each upload carries metadata: simulator, aircraft, addon, airline, route,
+category and subcategory. Viewers can see exactly what went into a scene and
+discover addons for their own setups. Over time this has grown into a database
+of airframes and the addons behind them.
+
+Every submission is reviewed by volunteer screeners against the
+[guidelines](https://www.simpictures.com/docs/guidelines). A decision stands
+only once two screeners independently agree, disagreements are escalated. New
+aircraft, addons and airlines are researched by the team before they are added,
+so the database matches what is actually available for each simulator. More in
+[About](https://www.simpictures.com/docs/about).
+
+## Repository
+
+| path                      | contents                                                 |
+| ------------------------- | -------------------------------------------------------- |
+| `apps/web`                | Next.js website                                          |
+| `apps/discord-bot`        | Discord bot, consumes events from SQS                    |
+| `functions/image-process` | Lambda for image cropping and optimization               |
+| `functions/gdpr-export`   | Lambda that builds GDPR data export archives             |
+| `functions/maintenance`   | Lambda for scheduled backups and clean-up                |
+| `packages/db`             | Drizzle schema, migrations, data import and seed scripts |
+| `packages/shared`         | Code shared between the apps and functions               |
+| `terraform`               | Infrastructure, `prod` for AWS and `local` for MiniStack |
+
 ## Local development
 
-### Prerequisites
+The recommended setup is the dev container, which needs only Docker. To run
+on the host instead, see [Without the dev container](#without-the-dev-container).
 
-- Node 24 (what CI and the Lambdas run)
-- pnpm, the version pinned in `package.json` (`corepack enable` picks it up)
-- Docker with Compose
-- Terraform >= 1.10 (OpenTofu works too)
+### Dev container
 
-### First run
+Open the repository in its dev container, in VS Code with the Dev Containers
+extension and _Reopen in Container_, or with the CLI:
 
 ```bash
-pnpm install
-pnpm env:init              # .env from every .env.example, never overwrites
+devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . bash
+```
 
-pnpm local:up              # Postgres, MiniStack, Mailpit
-pnpm ministack:bootstrap   # buckets, queues, SSM parameters and Lambdas in MiniStack
+Postgres, MiniStack and Mailpit start with it. `pnpm install` and
+`pnpm env:init` run when the container is created, `pnpm ministack:bootstrap`
+on every start. The ports below are published on the host as usual. On the
+first run, set up the database and start the app inside the container:
+
+```bash
 pnpm db:migrate
 pnpm db:airports           # OurAirports data with patches and carriers
 pnpm db:aircraft-types     # aircraft types fetched and parsed from JO 7360.1
@@ -27,6 +61,43 @@ pnpm dev
 ```
 
 Open http://localhost:3000.
+
+Stop the container by closing the editor window, MiniStack saves its state only
+on a clean shutdown. If its resources are missing (e.g. `QueueDoesNotExist`),
+run `pnpm ministack:bootstrap`, it creates only what is missing.
+
+The container has its own Postgres and MiniStack data, separate from
+`pnpm local:up` on the host. The two use the same ports, so run one at a time.
+`node_modules` is shared with the host checkout, switching between the two
+reinstalls it. The `local:*` and `db:logs` scripts need Docker and do not work
+inside the container. To start over, stop it and remove the
+`simpictures-devcontainer_*` volumes on the host.
+
+### Without the dev container
+
+Prerequisites:
+
+- Node 24 (what CI and the Lambdas run)
+- pnpm, the version pinned in `package.json` (`corepack enable` picks it up)
+- Docker with Compose
+- Terraform >= 1.10 (OpenTofu works too)
+
+```bash
+pnpm install
+pnpm env:init              # .env from every .env.example, never overwrites
+
+pnpm local:up              # Postgres, MiniStack, Mailpit
+pnpm ministack:bootstrap   # buckets, queues, SSM parameters and Lambdas in MiniStack
+pnpm db:migrate
+pnpm db:airports
+pnpm db:aircraft-types
+pnpm db:seed
+pnpm dev
+```
+
+Open http://localhost:3000.
+
+### Configuration
 
 In `apps/web/.env`, `AWS_ENDPOINT_URL` is what keeps the app local: without it
 the AWS SDK calls real AWS. Other empty values fall back to the development
