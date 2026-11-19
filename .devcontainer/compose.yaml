@@ -11,6 +11,9 @@ services:
     # Debian, glibc prebuilds of canvas and sharp work as on the host
     image: mcr.microsoft.com/devcontainers/typescript-node:24
     command: sleep infinity
+    # Reaps orphaned processes, otherwise Next.js workers stay as zombies and
+    # turbo dev hangs on "1 task shutting down..." after Ctrl+C
+    init: true
     # Relative to the first Compose file, ../docker-compose.yml
     volumes:
       - .:/workspaces/simpictures:cached
