@@ -1,0 +1,41 @@
+# Dev container overlay on ../docker-compose.yml. Every service joins the
+# workspace container's network, so localhost means the same inside the
+# container as on the host and the .env.example values work unchanged.
+
+# Editors name the project differently (Zed would reuse "simpictures" and the
+# host stack's volumes), a fixed name keeps the container's data separate.
+name: simpictures-devcontainer
+
+services:
+  workspace:
+    # Debian, glibc prebuilds of canvas and sharp work as on the host
+    image: mcr.microsoft.com/devcontainers/typescript-node:24
+    command: sleep infinity
+    # Relative to the first Compose file, ../docker-compose.yml
+    volumes:
+      - .:/workspaces/simpictures:cached
+    ports:
+      - '127.0.0.1:3000:3000'
+      - '127.0.0.1:3001:3001'
+      - '127.0.0.1:4566:4566'
+      - '127.0.0.1:8025:8025'
+    # MiniStack shares this /etc/hosts, so the Lambda proxy URLs in
+    # terraform/local reach the dev servers running in this container.
+    extra_hosts:
+      - 'host.docker.internal:127.0.0.1'
+
+  db:
+    network_mode: service:workspace
+    ports: !reset []
+    environment:
+      # Postgres listens where DATABASE_URL expects it, pg_isready reads it too
+      PGPORT: 3001
+
+  ministack:
+    network_mode: service:workspace
+    ports: !reset []
+    extra_hosts: !reset []
+
+  mailpit:
+    network_mode: service:workspace
+    ports: !reset []

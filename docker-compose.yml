@@ -37,11 +37,14 @@ services:
     # than Docker Desktop, where host.docker.internal is not predefined.
     extra_hosts:
       - 'host.docker.internal:host-gateway'
+    # The image has no curl, Python is what it runs on
     healthcheck:
       test:
         [
-          'CMD-SHELL',
-          'curl -sf http://localhost:4566/_ministack/health || exit 1',
+          'CMD',
+          'python3',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://localhost:4566/_ministack/health')",
         ]
       interval: 5s
       timeout: 5s
