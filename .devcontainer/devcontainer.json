@@ -1,0 +1,27 @@
+{
+  "name": "SimPictures",
+  "dockerComposeFile": ["../docker-compose.yml", "compose.yaml"],
+  "service": "workspace",
+  "runServices": ["workspace", "db", "ministack", "mailpit"],
+  "workspaceFolder": "/workspaces/simpictures",
+  // Stops MiniStack cleanly, the only time it saves its state
+  "shutdownAction": "stopCompose",
+  "features": {
+    "ghcr.io/devcontainers/features/terraform:1": { "version": "1.15" }
+  },
+  "containerEnv": {
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+  },
+  // Scripts with absolute paths, editors differ in how they run command strings
+  "postCreateCommand": "bash /workspaces/simpictures/.devcontainer/post-create.sh",
+  "postStartCommand": "bash /workspaces/simpictures/.devcontainer/post-start.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["esbenp.prettier-vscode"],
+      "settings": {
+        // Ports are published by compose.yaml at the URLs the .env files use
+        "remote.autoForwardPorts": false
+      }
+    }
+  }
+}
