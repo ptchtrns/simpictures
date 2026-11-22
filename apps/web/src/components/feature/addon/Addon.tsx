@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import BlockElement from '@/components/common/BlockElement';
 import {
   AddonLinkRow,
+  CommaList,
   EntryLink,
   EntryMoreMenu,
   Fact,
@@ -18,8 +19,9 @@ import {
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
 import AddonForm from '@/components/feature/moderation/database/AddonForm';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
-import PictureList from '@/components/feature/picture/PictureList';
-import PictureListSkeleton from '@/components/feature/picture/PictureListSkeleton';
+import CatalogPictures, {
+  CatalogPicturesSkeleton,
+} from '@/components/feature/picture/CatalogPictures';
 import {
   ADDON_COMPATIBILITY,
   ADDON_DEVELOPER_ROLES,
@@ -88,14 +90,16 @@ const Addon = ({
             if (developers.length === 0) return null;
             return (
               <Fact key={role} label={labelOf(ADDON_DEVELOPER_ROLES, role)}>
-                {developers.map((developer, index) => (
-                  <span key={developer.developerId}>
-                    {index > 0 && ', '}
+                <CommaList
+                  items={developers}
+                  itemKey={(developer) => developer.developerId}
+                >
+                  {(developer) => (
                     <EntryLink href={`/developer/${developer.developerId}`}>
                       {developer.name}
                     </EntryLink>
-                  </span>
-                ))}
+                  )}
+                </CommaList>
               </Fact>
             );
           })}
@@ -120,15 +124,16 @@ const Addon = ({
           )}
           {addon.groups.length > 0 && (
             <Fact label="Groups">
-              {addon.groups.map((group, index) => (
-                <span key={group.id}>
-                  {index > 0 && ', '}
-                  <EntryLink href={`/addon-group/${group.id}`}>
-                    {group.name}
-                  </EntryLink>{' '}
-                  ({labelOf(ADDON_GROUP_KINDS, group.kind).toLowerCase()})
-                </span>
-              ))}
+              <CommaList items={addon.groups} itemKey={(group) => group.id}>
+                {(group) => (
+                  <>
+                    <EntryLink href={`/addon-group/${group.id}`}>
+                      {group.name}
+                    </EntryLink>{' '}
+                    ({labelOf(ADDON_GROUP_KINDS, group.kind).toLowerCase()})
+                  </>
+                )}
+              </CommaList>
             </Fact>
           )}
           <Fact label="Pictures">{addon.pictureCount}</Fact>
@@ -198,15 +203,22 @@ const Addon = ({
         )}
       </div>
 
-      <h2 className="text-lg font-bold mt-2">Pictures</h2>
       {addon.pictureCount > 0 ? (
-        <Suspense fallback={<PictureListSkeleton />}>
-          <PictureList filter={{ status: 'published', addonId: addon.id }} />
+        <Suspense fallback={<CatalogPicturesSkeleton />}>
+          <CatalogPictures
+            baseFilter={{ addonId: addon.id }}
+            // The addon fixes its aircraft types.
+            impliedFilters={['aircraftTypeDesignators']}
+            flightsims={flightsims}
+          />
         </Suspense>
       ) : (
-        <p className="text-sp-gray-500 dark:text-sp-gray-400">
-          No pictures with this addon yet.
-        </p>
+        <>
+          <h2 className="text-lg font-bold mt-2">Pictures</h2>
+          <p className="text-sp-gray-500 dark:text-sp-gray-400">
+            No pictures with this addon yet.
+          </p>
+        </>
       )}
 
       <DatabaseFormModal<AddonDetails>

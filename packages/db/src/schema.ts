@@ -5,6 +5,7 @@ import {
   timestamp,
   text,
   smallint,
+  integer,
   varchar,
   unique,
   uuid,
@@ -843,6 +844,10 @@ export const pictureLikes = pgTable.withRLS(
     })
       .onUpdate('restrict')
       .onDelete('cascade'),
+    // Likers of a picture, and the cascade when a picture is deleted.
+    index('picture_likes_picture_id_idx').on(table.pictureId),
+    // One like per user, so the stored like count matches the likers.
+    unique('uq_picture_like').on(table.userId, table.pictureId),
   ],
 );
 
@@ -1176,6 +1181,9 @@ export const pictures = pgTable.withRLS(
       blue: number[];
       luminance: number[];
     }>(),
+    // Kept by the picture_likes_count trigger on picture_likes, see the
+    // picture_like_count migration. Stored so lists can sort by it.
+    likeCount: integer('like_count').default(0).notNull(),
   },
   (table) => [
     foreignKey({
@@ -1190,6 +1198,37 @@ export const pictures = pgTable.withRLS(
       normalizedRegistration(table.aircraftRegistration),
     ),
     index('pictures_location_airport_id_idx').on(table.locationAirportId),
+    index('pictures_departure_airport_id_idx').on(table.departureAirportId),
+    index('pictures_arrival_airport_id_idx').on(table.arrivalAirportId),
+    // Feed order, the acceptedAt key of allowedSorts in the web app. Btree
+    // scans either way, so ascending lists use the same indexes.
+    index('pictures_feed_idx')
+      .on(sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`, table.id)
+      .where(sql`${table.status} = 'accepted'`),
+    // Member feeds include the author's unpublished pictures, so not partial.
+    index('pictures_user_feed_idx').on(
+      table.userId,
+      sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`,
+      table.id,
+    ),
+    index('pictures_airline_feed_idx')
+      .on(
+        table.airlineId,
+        sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`,
+        table.id,
+      )
+      .where(sql`${table.status} = 'accepted'`),
+    index('pictures_flightsim_feed_idx')
+      .on(
+        table.flightsimId,
+        sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`,
+        table.id,
+      )
+      .where(sql`${table.status} = 'accepted'`),
+    // Most liked order, the likes key of allowedSorts.
+    index('pictures_likes_feed_idx')
+      .on(table.likeCount, table.id)
+      .where(sql`${table.status} = 'accepted'`),
     foreignKey({
       columns: [table.airlineId],
       foreignColumns: [airlines.id],

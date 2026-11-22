@@ -73,6 +73,10 @@ reinstalls it. The `local:*` and `db:logs` scripts need Docker and do not work
 inside the container. To start over, stop it and remove the
 `simpictures-devcontainer_*` volumes on the host.
 
+The host ssh-agent is forwarded into the container on Docker Desktop and
+OrbStack, so `git` over SSH uses your host keys. Other runtimes do not expose
+it at `/run/host-services/ssh-auth.sock`, there the container has no agent.
+
 ### Without the dev container
 
 Prerequisites:

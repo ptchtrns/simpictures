@@ -33,6 +33,13 @@ const StyledCheckbox = ({
   ref?: Ref<HTMLInputElement>;
 }) => {
   const [isChecked, setIsChecked] = useState<boolean>(checked);
+  // Follows the prop when the parent changes it, e.g. a filter cleared
+  // elsewhere, while still working without a parent keeping the state.
+  const [lastChecked, setLastChecked] = useState(checked);
+  if (checked !== lastChecked) {
+    setLastChecked(checked);
+    setIsChecked(checked);
+  }
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setIsChecked(event.target.checked);

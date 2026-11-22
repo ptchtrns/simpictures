@@ -17,6 +17,10 @@ services:
     # Relative to the first Compose file, ../docker-compose.yml
     volumes:
       - .:/workspaces/simpictures:cached
+      # Host ssh-agent, Docker Desktop exposes it at this path
+      - /run/host-services/ssh-auth.sock:/run/host-services/ssh-auth.sock
+    environment:
+      SSH_AUTH_SOCK: /run/host-services/ssh-auth.sock
     ports:
       - '127.0.0.1:3000:3000'
       - '127.0.0.1:3001:3001'

@@ -47,6 +47,7 @@ import {
   developers,
   flightsims,
   pictures,
+  users,
 } from '../schema';
 
 // Accent-insensitive, so "turk hava yollari" finds Türk Hava Yolları.
@@ -60,7 +61,28 @@ const matchesEveryWord = (
   matches: (word: string) => SQL | undefined,
 ) => and(...q.trim().split(/\s+/).filter(Boolean).map(matches));
 
-export async function searchAirports(q: string) {
+// Airports and airlines seen on a published picture, so filter suggestions
+// never lead to an empty list and only name entries pictures already show.
+const airportOnPublishedPicture = sql`EXISTS (
+  SELECT 1 FROM ${pictures}
+  WHERE ${pictures.status} = 'accepted'
+    AND ${airports.id} IN (
+      ${pictures.locationAirportId},
+      ${pictures.departureAirportId},
+      ${pictures.arrivalAirportId}
+    )
+)`;
+
+const airlineOnPublishedPicture = sql`EXISTS (
+  SELECT 1 FROM ${pictures}
+  WHERE ${pictures.status} = 'accepted'
+    AND ${pictures.airlineId} = ${airlines.id}
+)`;
+
+export async function searchAirports(
+  q: string,
+  { onPublishedPictures = false }: { onPublishedPictures?: boolean } = {},
+) {
   return await db
     .select({
       id: airports.id,
@@ -82,6 +104,7 @@ export async function searchAirports(q: string) {
         ),
         // Real airports carry a 4 letter ICAO; DCS carriers use short pennant codes
         or(sql`length(${airports.gpsCode}) = 4`, eq(airports.type, 'carrier')),
+        onPublishedPictures ? airportOnPublishedPicture : undefined,
       ),
     )
     .orderBy(
@@ -151,7 +174,10 @@ const airlineWordMatches = (word: string) => {
 
 const airlineMatches = (q: string) => matchesEveryWord(q, airlineWordMatches);
 
-export async function searchAirlines(q: string) {
+export async function searchAirlines(
+  q: string,
+  { onPublishedPictures = false }: { onPublishedPictures?: boolean } = {},
+) {
   return await db
     .select({
       id: airlines.id,
@@ -160,8 +186,22 @@ export async function searchAirlines(q: string) {
       designators: currentAirlineDesignators(airlines.id),
     })
     .from(airlines)
-    .where(airlineMatches(q))
+    .where(
+      and(
+        airlineMatches(q),
+        onPublishedPictures ? airlineOnPublishedPicture : undefined,
+      ),
+    )
     .limit(15);
+}
+
+// Names of airlines picked in a picture filter, for its labels.
+export async function selectPublishedAirlineNames(ids: number[]) {
+  if (ids.length === 0) return [];
+  return await db
+    .select({ id: airlines.id, name: airlines.name })
+    .from(airlines)
+    .where(and(inArray(airlines.id, ids), airlineOnPublishedPicture));
 }
 
 // Search results of the find page. Airlines currently holding the code typed
@@ -289,7 +329,7 @@ const rowStatus = (validFrom: AnyColumn, validTo: AnyColumn) =>
     ELSE 'former' END`;
 
 // Everything the airline page shows: the airline, its dated rows, relations
-// in both directions, subsidiaries and the number of accepted pictures.
+// in both directions and subsidiaries.
 export async function selectAirlineDetails(id: number) {
   const parents = alias(airlines, 'parents');
   const [airline] = await db
@@ -317,7 +357,6 @@ export async function selectAirlineDetails(id: number) {
     relations,
     incomingRelations,
     subsidiaries,
-    [pictureRow],
   ] = await Promise.all([
     db
       .select({
@@ -415,10 +454,6 @@ export async function selectAirlineDetails(id: number) {
       .from(airlines)
       .where(eq(airlines.parentId, id))
       .orderBy(asc(airlines.name)),
-    db
-      .select({ count: count() })
-      .from(pictures)
-      .where(and(eq(pictures.airlineId, id), eq(pictures.status, 'accepted'))),
   ]);
 
   return {
@@ -429,12 +464,56 @@ export async function selectAirlineDetails(id: number) {
     relations,
     incomingRelations,
     subsidiaries,
-    pictureCount: pictureRow?.count ?? 0,
   };
 }
 
 export type AirlineDetails = NonNullable<
   Awaited<ReturnType<typeof selectAirlineDetails>>
+>;
+
+// What the airline page shows of its published pictures: the most liked one,
+// how many there are and how many members and simulators they come from.
+export async function selectAirlinePictureSummary(airlineId: number) {
+  const published = and(
+    eq(pictures.airlineId, airlineId),
+    eq(pictures.status, 'accepted'),
+  );
+
+  const [[featured], [totals]] = await Promise.all([
+    db
+      .select({
+        id: pictures.id,
+        image: pictures.image,
+        storageVersion: sql<1 | 2>`${pictures.storageVersion}`,
+        previewHash: pictures.previewHash,
+        likeCount: pictures.likeCount,
+        username: users.username,
+      })
+      .from(pictures)
+      .innerJoin(users, eq(users.id, pictures.userId))
+      .where(published)
+      .orderBy(desc(pictures.likeCount), desc(pictures.id))
+      .limit(1),
+    db
+      .select({
+        pictures: count(),
+        flightsims: sql<number>`COUNT(DISTINCT ${pictures.flightsimId})::int`,
+        contributors: sql<number>`COUNT(DISTINCT ${pictures.userId})::int`,
+      })
+      .from(pictures)
+      .where(published),
+  ]);
+
+  return {
+    featured: featured ?? null,
+    pictureCount: totals?.pictures ?? 0,
+    flightsimCount: totals?.flightsims ?? 0,
+    contributorCount: totals?.contributors ?? 0,
+  };
+}
+
+export type AirlinePictureSummary = Awaited<
+  ReturnType<typeof selectAirlinePictureSummary>
 >;
 
 const isAircraftAddon = sql<boolean>`'aircraft' = ANY(${addons.types})`;

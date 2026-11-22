@@ -1,52 +1,129 @@
 'use client';
 
-import { Suspense, useState } from 'react';
-import type { PictureStatus, PicturesFilter } from '@/db/queries/pictures';
+import { Suspense, use, useMemo, useRef } from 'react';
+import type { PicturesFilter } from '@/schemas/pictureList.schema';
+import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import HomeTabs from '../home/HomeTabs';
 import MemberTabs from '../member/MemberTabs';
 import PictureList from './PictureList';
 import PictureListSkeleton from './PictureListSkeleton';
+import PictureListControls from './PictureListControls';
+import ActiveFilterChips from './ActiveFilterChips';
 import type { PictureListResponse } from './pictureQueries';
+import { activeFilterCount, feedListConfig } from './pictureListOptions';
+import { usePicturesFilterUrl } from './usePicturesFilterUrl';
+import { useInitialPage } from './useInitialPage';
+import type { AirlineName } from './usePublishedAirlineNames';
 
-/** Status tabs over a picture list, the tabs render before the data arrives. */
+type Variant = 'home' | 'member';
+
+/** Placeholder while the feed reads its filter from the URL. */
+export const PictureFeedSkeleton = ({
+  variant,
+  sameUserMode = false,
+}: {
+  variant: Variant;
+  sameUserMode?: boolean;
+}) => (
+  <>
+    {variant === 'home' ? (
+      <HomeTabs status="published" onStatusChange={() => {}} />
+    ) : (
+      <MemberTabs
+        sameUserMode={sameUserMode}
+        status="published"
+        onStatusChange={() => {}}
+      />
+    )}
+    <PictureListSkeleton />
+  </>
+);
+
+/**
+ * Status tabs, sort and filters over a picture list, all kept in the URL.
+ * Reads the URL, so it renders inside a Suspense boundary.
+ */
 const PictureFeed = ({
   variant,
   sameUserMode = false,
-  initialFilter,
+  baseFilter,
   initialData,
+  flightsims,
+  airlineNames,
 }: {
-  variant: 'home' | 'member';
+  variant: Variant;
   sameUserMode?: boolean;
-  initialFilter: PicturesFilter & { status: PictureStatus };
-  /** First page for initialFilter, left unawaited so it streams in. */
+  /** Fields the page fixes, e.g. the member whose pictures these are. */
+  baseFilter: PicturesFilter;
+  /** First page for the URL's filter, left unawaited so it streams in. */
   initialData: Promise<PictureListResponse>;
+  flightsims: Promise<FlightsimOption[]>;
+  /** Names of the airlines in the URL's filter, for its labels. */
+  airlineNames: Promise<AirlineName[]>;
 }) => {
-  const [status, setStatus] = useState(initialFilter.status);
-  // Server data is only valid until the first tab switch. Coming back later
-  // would otherwise revive it as fresh once its cache entry is collected.
-  const [hasSwitched, setHasSwitched] = useState(false);
-  const filter = { ...initialFilter, status };
+  const config = useMemo(() => feedListConfig(sameUserMode), [sameUserMode]);
+  const [filter, setFilter] = usePicturesFilterUrl(baseFilter, config);
+  const initialPage = useInitialPage(filter, initialData);
+  const flightsimOptions = use(flightsims);
+  const knownAirlines = use(airlineNames);
+  const status = filter.status ?? 'published';
 
-  const changeStatus = (next: PictureStatus) => {
-    setHasSwitched(true);
-    setStatus(next);
+  const topRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const changeFilter = (next: PicturesFilter) => {
+    setFilter(next);
+    // A change made far down the list shows the list from its start.
+    if (topRef.current && topRef.current.getBoundingClientRect().top < 0)
+      topRef.current.scrollIntoView({ block: 'start' });
   };
+
+  const controls = (
+    <PictureListControls
+      filter={filter}
+      onChange={changeFilter}
+      config={config}
+      flightsims={flightsimOptions}
+      knownAirlines={knownAirlines}
+      panelAnchor={rowRef}
+    />
+  );
 
   return (
     <>
+      <div ref={topRef} className="scroll-mt-16" />
       {variant === 'home' ? (
-        <HomeTabs status={status} onStatusChange={changeStatus} />
+        <HomeTabs
+          status={status}
+          onStatusChange={(next) => changeFilter({ ...filter, status: next })}
+          controls={controls}
+          rowRef={rowRef}
+        />
       ) : (
         <MemberTabs
           sameUserMode={sameUserMode}
           status={status}
-          onStatusChange={changeStatus}
+          onStatusChange={(next) => changeFilter({ ...filter, status: next })}
+          controls={controls}
+          rowRef={rowRef}
         />
       )}
+      <ActiveFilterChips
+        filter={filter}
+        onChange={changeFilter}
+        config={config}
+        flightsims={flightsimOptions}
+        knownAirlines={knownAirlines}
+      />
       <Suspense fallback={<PictureListSkeleton />}>
         <PictureList
           filter={filter}
-          initialData={hasSwitched ? undefined : initialData}
+          keepPreviousWhileLoading
+          initialData={initialPage}
+          emptyMessage={
+            activeFilterCount(filter, config.fields) > 0
+              ? 'No pictures match these filters.'
+              : undefined
+          }
         />
       </Suspense>
     </>

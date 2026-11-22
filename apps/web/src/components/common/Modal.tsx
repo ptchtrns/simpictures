@@ -6,6 +6,7 @@ import {
   MouseEvent,
   ReactNode,
   HTMLAttributes,
+  Ref,
   useCallback,
   useContext,
   useEffect,
@@ -36,7 +37,12 @@ interface ModalProps {
   withCloseButton?: boolean;
   isPicture?: boolean;
   onClose?: () => void;
-  swipeHandlers?: HTMLAttributes<HTMLElement>;
+  /** Rendered beside the card, e.g. fixed controls that stay put when it moves. */
+  beside?: ReactNode;
+  /** Swipe handlers of the card, horizontal drags are left to them. */
+  swipeHandlers?: HTMLAttributes<HTMLDivElement> & {
+    ref?: Ref<HTMLDivElement>;
+  };
 }
 
 const ModalInner = ({
@@ -49,6 +55,7 @@ const ModalInner = ({
   isPicture = false,
   closeOnBackgroundClick = true,
   onClose = () => {},
+  beside,
   swipeHandlers,
 }: ModalProps) => {
   const { incrementModals, decrementModals, subscribe } =
@@ -95,6 +102,8 @@ const ModalInner = ({
       className={cn(
         'w-screen h-screen max-w-none max-h-none m-0 p-0 border-0 bg-transparent overflow-y-scroll [scrollbar-gutter:stable_both-edges] open:flex justify-center items-center backdrop:bg-black/70 backdrop:backdrop-blur-lg text-sp-gray-700 dark:text-sp-gray-200',
         !fullHeight && 'pt-8 pb-20',
+        // A card swiped aside should not scroll the dialog sideways
+        swipeHandlers && 'overflow-x-hidden',
       )}
       onClick={(e) => {
         if (closeOnBackgroundClick && e.target === e.currentTarget) onClose();
@@ -116,6 +125,7 @@ const ModalInner = ({
               'md:mx-32 xl:mx-52',
               isPicture ? '2xl:w-325 2xl:mx-auto' : '2xl:w-295 2xl:mx-auto',
             ),
+          swipeHandlers && 'touch-pan-y touch-pinch-zoom',
         )}
         onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
         {...swipeHandlers}
@@ -133,6 +143,7 @@ const ModalInner = ({
           {children}
         </PortalContainerContext>
       </BlockElement>
+      {beside}
     </dialog>,
     document.body,
   );

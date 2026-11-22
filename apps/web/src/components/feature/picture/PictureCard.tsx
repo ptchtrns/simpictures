@@ -80,9 +80,11 @@ import ReportModal from '@/components/feature/report/ReportModal';
 const PictureCard = ({
   data,
   disableBlockElementStyles = false,
+  eagerImage = false,
 }: {
   data: PictureEntryData;
   disableBlockElementStyles?: boolean;
+  eagerImage?: boolean;
 }) => {
   const { user } = useContext(AuthContext);
   const pictureCache = usePictureCache();
@@ -217,6 +219,7 @@ const PictureCard = ({
           storageVersion={data.storageVersion}
           size="full"
           previewHash={data.previewHash}
+          eager={eagerImage}
           onClick={() => setFullscreen(true)}
           onDoubleClick={() => handleDoubleClick()}
           showHeart={showHeart}
