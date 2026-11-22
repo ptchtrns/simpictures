@@ -1,7 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import Link from 'next/link';
 
 import BlockElement from '@/components/common/BlockElement';
 import {
@@ -14,52 +13,11 @@ import {
   AIRLINE_NAME_KINDS,
   AIRLINE_RELATION_KINDS,
 } from '@/schemas/catalog.schema';
-import type { AirlineDetails, AirlineRowStatus } from '@/db/queries/data';
+import type { AirlineDetails } from '@/db/queries/data';
+import AirlineLink from './AirlineLink';
+import { airlineCodes } from './airlineCodes';
 
 type RelationKind = (typeof AIRLINE_RELATION_KINDS)[number]['value'];
-
-// IATA codes and ICAO designators shown side by side.
-export type AirlineCode = {
-  code: string;
-  kind: 'IATA' | 'ICAO';
-  callsign: string | null;
-  note: string | null;
-  validFrom: string | null;
-  validTo: string | null;
-  status: AirlineRowStatus;
-};
-
-// IATA first, then ICAO, each primary first as sorted by the query.
-export const airlineCodes = (airline: AirlineDetails): AirlineCode[] => [
-  ...airline.iataCodes.map((code) => ({
-    code: code.iata,
-    kind: 'IATA' as const,
-    callsign: null,
-    note: null,
-    validFrom: code.validFrom,
-    validTo: code.validTo,
-    status: code.status,
-  })),
-  ...airline.designators.map((designator) => ({
-    code: designator.icao,
-    kind: 'ICAO' as const,
-    callsign: designator.callsign,
-    note: designator.note,
-    validFrom: designator.validFrom,
-    validTo: designator.validTo,
-    status: designator.status,
-  })),
-];
-
-// Links of the airline page underline on hover only, as most of them are
-// titles that already stand out.
-export const airlinePageLink = 'underline-offset-2 hover:underline';
-
-export const AirlineLink = ({ id, name }: { id: number; name: string }) => (
-  <Link href={`/airline/${id}`} className={airlinePageLink}>
-    {name}
-  </Link>
-);
 
 // Relations pointing to this airline, read from its side.
 const INCOMING_RELATION_LABELS: Record<RelationKind, string> = {
@@ -131,22 +89,20 @@ const historyEvents = (airline: AirlineDetails): HistoryEvent[] => {
       details: [],
     });
 
-  airline.relations.forEach((relation, index) =>
-    events.push({
-      key: `out-${index}`,
-      ...placed(relation),
+  [
+    ...airline.relations.map((relation) => ({
+      ...relation,
       label: labelOf(AIRLINE_RELATION_KINDS, relation.kind),
-      title: (
-        <AirlineLink id={relation.airlineId} name={relation.airlineName} />
-      ),
-      details: [relationDates(relation)],
-    }),
-  );
-  airline.incomingRelations.forEach((relation, index) =>
-    events.push({
-      key: `in-${index}`,
-      ...placed(relation),
+    })),
+    ...airline.incomingRelations.map((relation) => ({
+      ...relation,
       label: INCOMING_RELATION_LABELS[relation.kind],
+    })),
+  ].forEach((relation, index) =>
+    events.push({
+      key: `relation-${index}`,
+      ...placed(relation),
+      label: relation.label,
       title: (
         <AirlineLink id={relation.airlineId} name={relation.airlineName} />
       ),
@@ -168,9 +124,9 @@ const historyEvents = (airline: AirlineDetails): HistoryEvent[] => {
     .filter(
       (code) => code.status !== 'current' || code.validFrom || code.validTo,
     )
-    .forEach((code) =>
+    .forEach((code, index) =>
       events.push({
-        key: `${code.kind}-${code.code}-${code.validFrom}`,
+        key: `code-${index}`,
         ...placed(code),
         label: `${code.kind} code`,
         title: [code.code, code.callsign].filter(Boolean).join(' '),

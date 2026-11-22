@@ -1,6 +1,12 @@
 'use client';
 
-import { ReactNode, useContext, useState } from 'react';
+import {
+  Fragment,
+  type Key,
+  type ReactNode,
+  useContext,
+  useState,
+} from 'react';
 import Link from 'next/link';
 import {
   faCopy,
@@ -46,8 +52,8 @@ const numberFormat = new Intl.NumberFormat('en-US');
 export const formatNumber = (value: number) => numberFormat.format(value);
 
 // A count with its noun, e.g. "1 picture" or "1,480 pictures".
-export const formatCount = (count: number, noun: string, plural?: string) =>
-  `${formatNumber(count)} ${count === 1 ? noun : (plural ?? `${noun}s`)}`;
+export const formatCount = (count: number, noun: string) =>
+  `${formatNumber(count)} ${count === 1 ? noun : `${noun}s`}`;
 
 export const Fact = ({
   label,
@@ -113,6 +119,23 @@ export const EntryLink = ({
     {children}
   </Link>
 );
+
+// Items rendered by children, separated by commas.
+export const CommaList = <T,>({
+  items,
+  itemKey,
+  children,
+}: {
+  items: readonly T[];
+  itemKey: (item: T) => Key;
+  children: (item: T) => ReactNode;
+}) =>
+  items.map((item, index) => (
+    <Fragment key={itemKey(item)}>
+      {index > 0 && ', '}
+      {children(item)}
+    </Fragment>
+  ));
 
 export const GrayLabel = ({ text }: { text: string }) => (
   <LabelDiv text={text} className={`${grayLabel} mb-0`} />

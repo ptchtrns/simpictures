@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import BlockElement from '@/components/common/BlockElement';
 import {
   AddonLinkRow,
+  CommaList,
   EntryLink,
   EntryMoreMenu,
   Fact,
@@ -89,14 +90,16 @@ const Addon = ({
             if (developers.length === 0) return null;
             return (
               <Fact key={role} label={labelOf(ADDON_DEVELOPER_ROLES, role)}>
-                {developers.map((developer, index) => (
-                  <span key={developer.developerId}>
-                    {index > 0 && ', '}
+                <CommaList
+                  items={developers}
+                  itemKey={(developer) => developer.developerId}
+                >
+                  {(developer) => (
                     <EntryLink href={`/developer/${developer.developerId}`}>
                       {developer.name}
                     </EntryLink>
-                  </span>
-                ))}
+                  )}
+                </CommaList>
               </Fact>
             );
           })}
@@ -121,15 +124,16 @@ const Addon = ({
           )}
           {addon.groups.length > 0 && (
             <Fact label="Groups">
-              {addon.groups.map((group, index) => (
-                <span key={group.id}>
-                  {index > 0 && ', '}
-                  <EntryLink href={`/addon-group/${group.id}`}>
-                    {group.name}
-                  </EntryLink>{' '}
-                  ({labelOf(ADDON_GROUP_KINDS, group.kind).toLowerCase()})
-                </span>
-              ))}
+              <CommaList items={addon.groups} itemKey={(group) => group.id}>
+                {(group) => (
+                  <>
+                    <EntryLink href={`/addon-group/${group.id}`}>
+                      {group.name}
+                    </EntryLink>{' '}
+                    ({labelOf(ADDON_GROUP_KINDS, group.kind).toLowerCase()})
+                  </>
+                )}
+              </CommaList>
             </Fact>
           )}
           <Fact label="Pictures">{addon.pictureCount}</Fact>
