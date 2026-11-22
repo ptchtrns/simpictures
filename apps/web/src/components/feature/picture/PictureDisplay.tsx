@@ -26,6 +26,7 @@ const PictureDisplay = ({
   storageVersion,
   size,
   priority = false,
+  eager = false,
   draggable = true,
   onClick,
   onDoubleClick,
@@ -44,6 +45,8 @@ const PictureDisplay = ({
   storageVersion: 1 | 2;
   size: 'full' | 'small';
   priority?: boolean;
+  /** Loads right away and paints decoded, so a cached image shows without a blank frame. */
+  eager?: boolean;
   draggable?: boolean;
   onClick?: (e: MouseEvent | TouchEvent) => void;
   onDoubleClick?: (e: MouseEvent | TouchEvent) => void;
@@ -189,6 +192,8 @@ const PictureDisplay = ({
         placeholder={previewHash ? 'blur' : 'empty'}
         blurDataURL={previewHash || undefined}
         priority={priority}
+        loading={eager ? 'eager' : undefined}
+        decoding={eager ? 'sync' : undefined}
         draggable={draggable}
         unoptimized
       />

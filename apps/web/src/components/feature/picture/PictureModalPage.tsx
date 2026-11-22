@@ -21,6 +21,8 @@ const PictureModalPage = ({ pictureKey: key }: { pictureKey: PictureKey }) => {
       key={pictureKey(data)}
       data={data}
       disableBlockElementStyles={true}
+      // The modal slides between pictures, their images must be ready
+      eagerImage
     />
   );
 };
