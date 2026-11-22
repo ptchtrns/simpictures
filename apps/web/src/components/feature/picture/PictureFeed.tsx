@@ -15,27 +15,14 @@ import ActiveFilterChips from './ActiveFilterChips';
 import type { PictureListResponse } from './pictureQueries';
 import {
   activeFilterCount,
+  feedSortOptions,
   feedUrlKeys,
-  pictureSortOptions,
+  withOfferedSort,
 } from './pictureListOptions';
 import { usePicturesFilterUrl } from './usePicturesFilterUrl';
 import type { AirlineName } from './usePublishedAirlineNames';
 
 type Variant = 'home' | 'member';
-
-const sortOptionsFor = (sameUserMode: boolean) =>
-  sameUserMode
-    ? [
-        pictureSortOptions.newest,
-        pictureSortOptions.oldest,
-        pictureSortOptions.mostLiked,
-        pictureSortOptions.newestUploads,
-      ]
-    : [
-        pictureSortOptions.newest,
-        pictureSortOptions.oldest,
-        pictureSortOptions.mostLiked,
-      ];
 
 /** Placeholder while the feed reads its filter from the URL. */
 export const PictureFeedSkeleton = ({
@@ -81,7 +68,10 @@ const PictureFeed = ({
   /** Names of the airlines in the URL's filter, for its labels. */
   airlineNames: Promise<AirlineName[]>;
 }) => {
-  const [filter, setFilter] = usePicturesFilterUrl(baseFilter, feedUrlKeys);
+  const [urlFilter, setFilter] = usePicturesFilterUrl(baseFilter, feedUrlKeys);
+  const sortOptions = feedSortOptions(sameUserMode);
+  // Same as the server render, see PictureFeedData.
+  const filter = withOfferedSort(urlFilter, sortOptions);
   const flightsimOptions = use(flightsims);
   const knownAirlines = use(airlineNames);
   const status = filter.status ?? 'published';
@@ -106,7 +96,7 @@ const PictureFeed = ({
     <PictureListControls
       filter={filter}
       onChange={changeFilter}
-      sortOptions={sortOptionsFor(sameUserMode)}
+      sortOptions={sortOptions}
       flightsims={flightsimOptions}
       knownAirlines={knownAirlines}
       panelAnchor={rowRef}

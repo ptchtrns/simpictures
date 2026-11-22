@@ -8,8 +8,10 @@ import type { PicturesFilter } from '@/schemas/pictureList.schema';
 import {
   categorySelectionLabel,
   clearedFilters,
+  pictureFilterFields,
   pictureLicenseLabels,
   pictureRatioLabels,
+  type PictureFilterField,
 } from './pictureListOptions';
 import {
   usePublishedAirlineNames,
@@ -27,16 +29,22 @@ const ActiveFilterChips = ({
   onChange,
   flightsims,
   knownAirlines,
+  fields = pictureFilterFields,
 }: {
   filter: PicturesFilter;
   onChange: (filter: PicturesFilter) => void;
   flightsims: FlightsimOption[];
   knownAirlines?: AirlineName[];
+  /** Filters the viewer can set, the ones the page fixes get no chip. */
+  fields?: readonly PictureFilterField[];
 }) => {
-  const airlines = usePublishedAirlineNames(filter.airlineIds, knownAirlines);
+  const own = Object.fromEntries(
+    fields.map((field) => [field, filter[field]]),
+  ) as PicturesFilter;
+  const airlines = usePublishedAirlineNames(own.airlineIds, knownAirlines);
 
   const chips: Chip[] = [
-    ...(filter.categories ?? []).map((value) => ({
+    ...(own.categories ?? []).map((value) => ({
       key: `category-${value}`,
       text: categorySelectionLabel(value),
       remove: () => ({
@@ -44,7 +52,7 @@ const ActiveFilterChips = ({
         categories: without(filter.categories, value),
       }),
     })),
-    ...(filter.flightsimIds ?? []).map((id) => ({
+    ...(own.flightsimIds ?? []).map((id) => ({
       key: `flightsim-${id}`,
       text:
         flightsims.find((sim) => sim.id === id)?.name ??
@@ -54,12 +62,12 @@ const ActiveFilterChips = ({
         flightsimIds: without(filter.flightsimIds, id),
       }),
     })),
-    ...(filter.airlineIds ?? []).map((id) => ({
+    ...(own.airlineIds ?? []).map((id) => ({
       key: `airline-${id}`,
       text: airlines.nameOf(id),
       remove: () => ({ ...filter, airlineIds: without(filter.airlineIds, id) }),
     })),
-    ...(filter.locationAirportIcaos ?? []).map((icao) => ({
+    ...(own.locationAirportIcaos ?? []).map((icao) => ({
       key: `airport-${icao}`,
       text: `At ${icao}`,
       remove: () => ({
@@ -67,7 +75,7 @@ const ActiveFilterChips = ({
         locationAirportIcaos: without(filter.locationAirportIcaos, icao),
       }),
     })),
-    ...(filter.departureAirportIcaos ?? []).map((icao) => ({
+    ...(own.departureAirportIcaos ?? []).map((icao) => ({
       key: `departure-${icao}`,
       text: `From ${icao}`,
       remove: () => ({
@@ -75,7 +83,7 @@ const ActiveFilterChips = ({
         departureAirportIcaos: without(filter.departureAirportIcaos, icao),
       }),
     })),
-    ...(filter.arrivalAirportIcaos ?? []).map((icao) => ({
+    ...(own.arrivalAirportIcaos ?? []).map((icao) => ({
       key: `arrival-${icao}`,
       text: `To ${icao}`,
       remove: () => ({
@@ -83,7 +91,7 @@ const ActiveFilterChips = ({
         arrivalAirportIcaos: without(filter.arrivalAirportIcaos, icao),
       }),
     })),
-    ...(filter.aircraftTypeDesignators ?? []).map((designator) => ({
+    ...(own.aircraftTypeDesignators ?? []).map((designator) => ({
       key: `aircraft-type-${designator}`,
       text: designator,
       remove: () => ({
@@ -94,16 +102,16 @@ const ActiveFilterChips = ({
         ),
       }),
     })),
-    ...(filter.aircraftRegistration
+    ...(own.aircraftRegistration
       ? [
           {
             key: 'registration',
-            text: filter.aircraftRegistration.toUpperCase(),
+            text: own.aircraftRegistration.toUpperCase(),
             remove: () => ({ ...filter, aircraftRegistration: undefined }),
           },
         ]
       : []),
-    ...(filter.aspectRatios ?? []).map((ratio) => ({
+    ...(own.aspectRatios ?? []).map((ratio) => ({
       key: `ratio-${ratio}`,
       text: pictureRatioLabels[ratio],
       remove: () => ({
@@ -111,7 +119,7 @@ const ActiveFilterChips = ({
         aspectRatios: without(filter.aspectRatios, ratio),
       }),
     })),
-    ...(filter.licenses ?? []).map((license) => ({
+    ...(own.licenses ?? []).map((license) => ({
       key: `license-${license}`,
       text: pictureLicenseLabels[license],
       remove: () => ({
@@ -143,7 +151,7 @@ const ActiveFilterChips = ({
       <button
         type="button"
         className="mb-1 ml-1 text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-blue-400 cursor-pointer"
-        onClick={() => onChange(clearedFilters(filter))}
+        onClick={() => onChange(clearedFilters(filter, fields))}
       >
         Clear filters
       </button>

@@ -72,6 +72,27 @@ export const pictureSortOptions = {
   },
 } as const satisfies Record<string, PictureSortOption>;
 
+/** Sort options of the status tab feeds, upload time only for the author. */
+export const feedSortOptions = (sameUserMode: boolean): PictureSortOption[] =>
+  sameUserMode
+    ? [
+        pictureSortOptions.newest,
+        pictureSortOptions.oldest,
+        pictureSortOptions.mostLiked,
+        pictureSortOptions.newestUploads,
+      ]
+    : [
+        pictureSortOptions.newest,
+        pictureSortOptions.oldest,
+        pictureSortOptions.mostLiked,
+      ];
+
+export const catalogSortOptions: readonly PictureSortOption[] = [
+  pictureSortOptions.newest,
+  pictureSortOptions.oldest,
+  pictureSortOptions.mostLiked,
+];
+
 /** Option matching the filter's order, the first option when none does. */
 export const currentSortOption = (
   filter: PicturesFilter,
@@ -82,6 +103,22 @@ export const currentSortOption = (
       option.sortBy === (filter.sortBy ?? picturesFilterDefaults.sortBy) &&
       option.order === (filter.order ?? picturesFilterDefaults.order),
   ) ?? options[0];
+
+/**
+ * The filter ordered by one of the options, the first one when the URL asks
+ * for an order the page does not offer, so the list matches its sort label.
+ */
+export const withOfferedSort = (
+  filter: PicturesFilter,
+  options: readonly PictureSortOption[],
+): PicturesFilter => {
+  const sort = currentSortOption(filter, options);
+  const sortBy = filter.sortBy ?? picturesFilterDefaults.sortBy;
+  const order = filter.order ?? picturesFilterDefaults.order;
+  return sort.sortBy === sortBy && sort.order === order
+    ? filter
+    : { ...filter, sortBy: sort.sortBy, order: sort.order };
+};
 
 // Filters a viewer can set on a list, the rest are fixed by the page.
 export const pictureFilterFields = [
@@ -106,25 +143,35 @@ export const feedUrlKeys = [
   ...pictureFilterFields,
 ] as const satisfies readonly PicturesFilterKey[];
 
-/** URL fields of the lists on catalog pages, always published pictures. */
-export const catalogUrlKeys = [
-  'sortBy',
-  'order',
-  ...pictureFilterFields,
-] as const satisfies readonly PicturesFilterKey[];
+/**
+ * URL fields of the lists on catalog pages, always published pictures. Only
+ * the filters offered, the one the entry fixes stays out of the URL.
+ */
+export const catalogUrlKeys = (
+  fields: readonly PictureFilterField[],
+): PicturesFilterKey[] => ['sortBy', 'order', ...fields];
 
-/** How many values the viewer's filters hold, for the filter button. */
-export const activeFilterCount = (filter: PicturesFilter) =>
-  pictureFilterFields.reduce((total, field) => {
+/**
+ * How many values the viewer's filters hold, for the filter button. Fields
+ * the page fixes, e.g. the airline of an airline page, are not counted.
+ */
+export const activeFilterCount = (
+  filter: PicturesFilter,
+  fields: readonly PictureFilterField[] = pictureFilterFields,
+) =>
+  fields.reduce((total, field) => {
     const value = filter[field];
     if (Array.isArray(value)) return total + value.length;
     return total + (value ? 1 : 0);
   }, 0);
 
 /** The filter without the viewer's filters, keeping its order and status. */
-export const clearedFilters = (filter: PicturesFilter): PicturesFilter => ({
+export const clearedFilters = (
+  filter: PicturesFilter,
+  fields: readonly PictureFilterField[] = pictureFilterFields,
+): PicturesFilter => ({
   ...filter,
-  ...Object.fromEntries(pictureFilterFields.map((field) => [field, undefined])),
+  ...Object.fromEntries(fields.map((field) => [field, undefined])),
 });
 
 /** The list with the value added, or removed when it is already there. */

@@ -258,12 +258,12 @@ const PictureFilters = ({
     <>
       <div className="flex items-center justify-between gap-4 min-h-10">
         <PopoverTitle className="font-bold">Filter pictures</PopoverTitle>
-        {activeFilterCount(filter) > 0 && (
+        {activeFilterCount(filter, fields) > 0 && (
           <Button
             text="Clear filters"
             icon={faXmark}
             size="small"
-            onClick={() => onChange(clearedFilters(filter))}
+            onClick={() => onChange(clearedFilters(filter, fields))}
           />
         )}
       </div>

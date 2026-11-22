@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useRef } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
 import type { PicturesFilter } from '@/schemas/pictureList.schema';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import PictureList from './PictureList';
@@ -9,17 +9,13 @@ import PictureListControls from './PictureListControls';
 import ActiveFilterChips from './ActiveFilterChips';
 import {
   activeFilterCount,
+  catalogSortOptions,
   catalogUrlKeys,
-  pictureSortOptions,
+  pictureFilterFields,
+  withOfferedSort,
   type PictureFilterField,
 } from './pictureListOptions';
 import { usePicturesFilterUrl } from './usePicturesFilterUrl';
-
-const sortOptions = [
-  pictureSortOptions.newest,
-  pictureSortOptions.oldest,
-  pictureSortOptions.mostLiked,
-];
 
 const heading = <h2 className="text-lg font-bold flex-1">Pictures</h2>;
 
@@ -37,7 +33,7 @@ export const CatalogPicturesSkeleton = () => (
  */
 const CatalogPictures = ({
   baseFilter,
-  fields,
+  fields = pictureFilterFields,
   flightsims,
 }: {
   /** The entry the pictures belong to, e.g. the airline. */
@@ -47,10 +43,12 @@ const CatalogPictures = ({
   flightsims: FlightsimOption[];
 }) => {
   const rowRef = useRef<HTMLDivElement>(null);
-  const [filter, setFilter] = usePicturesFilterUrl(
+  const urlKeys = useMemo(() => catalogUrlKeys(fields), [fields]);
+  const [urlFilter, setFilter] = usePicturesFilterUrl(
     { ...baseFilter, status: 'published' },
-    catalogUrlKeys,
+    urlKeys,
   );
+  const filter = withOfferedSort(urlFilter, catalogSortOptions);
 
   return (
     <>
@@ -60,7 +58,7 @@ const CatalogPictures = ({
           panelAnchor={rowRef}
           filter={filter}
           onChange={setFilter}
-          sortOptions={sortOptions}
+          sortOptions={catalogSortOptions}
           fields={fields}
           flightsims={flightsims}
         />
@@ -69,13 +67,14 @@ const CatalogPictures = ({
         filter={filter}
         onChange={setFilter}
         flightsims={flightsims}
+        fields={fields}
       />
       <Suspense fallback={<PictureListSkeleton />}>
         <PictureList
           filter={filter}
           keepPreviousWhileLoading
           emptyMessage={
-            activeFilterCount(filter) > 0
+            activeFilterCount(filter, fields) > 0
               ? 'No pictures match these filters.'
               : undefined
           }

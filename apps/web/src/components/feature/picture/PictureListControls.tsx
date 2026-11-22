@@ -56,7 +56,7 @@ const PictureListControls = ({
 }) => {
   const sort = currentSortOption(filter, sortOptions);
   const isDefaultSort = sort === sortOptions[0];
-  const filterCount = activeFilterCount(filter);
+  const filterCount = activeFilterCount(filter, fields);
 
   return (
     <Toolbar gap={4} aria-label="Sort and filter">

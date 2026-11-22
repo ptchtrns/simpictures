@@ -7,7 +7,11 @@ import {
   type PicturesFilter,
 } from '@/schemas/pictureList.schema';
 import PictureFeed, { PictureFeedSkeleton } from './PictureFeed';
-import { feedUrlKeys } from './pictureListOptions';
+import {
+  feedSortOptions,
+  feedUrlKeys,
+  withOfferedSort,
+} from './pictureListOptions';
 
 export type PageSearchParams = Record<string, string | string[] | undefined>;
 
@@ -27,10 +31,13 @@ const PictureFeedData = ({
   searchParams: Promise<PageSearchParams>;
 }) => {
   // All start from the request, so none runs while prerendering.
-  const filter = searchParams.then((params): PicturesFilter => ({
-    ...parsePicturesFilter(params, feedUrlKeys),
-    ...baseFilter,
-  }));
+  // A sort the page does not offer falls back the way the client's does.
+  const filter = searchParams.then((params): PicturesFilter =>
+    withOfferedSort(
+      { ...parsePicturesFilter(params, feedUrlKeys), ...baseFilter },
+      feedSortOptions(sameUserMode),
+    ),
+  );
   const initialData = filter.then(fetchPictureListPage);
   const flightsims = searchParams
     .then(() => getFlightsimOptions())
