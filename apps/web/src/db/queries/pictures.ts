@@ -63,22 +63,20 @@ import {
 } from '@/schemas/pictureList.schema';
 
 type SortableColumns = {
-  id: AnyPgColumn;
   createdAt: AnyPgColumn;
   acceptedAt: AnyPgColumn;
+  likeCount: AnyPgColumn;
 };
 
 // Sort keys of the feed, built per table so the keyset cursor can read the
 // same key off its own alias. acceptedAt falls back to the upload time, so
 // lists mixing accepted and unaccepted pictures still have one order. The
-// feed indexes in the schema are built on these same expressions. Like counts
-// are not stored, so that key counts each listed picture's likes.
+// feed indexes in the schema are built on these same expressions.
 export const allowedSorts = {
   createdAt: (table: SortableColumns) => sql`${table.createdAt}`,
   acceptedAt: (table: SortableColumns) =>
     sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`,
-  likes: (table: SortableColumns) =>
-    sql`(SELECT COUNT(*) FROM ${pictureLikes} WHERE ${pictureLikes.pictureId} = ${table.id})`,
+  likes: (table: SortableColumns) => sql`${table.likeCount}`,
 } as const satisfies Record<SortBy, unknown>;
 
 export type { PictureStatus, PicturesFilter, SortBy };
@@ -344,17 +342,8 @@ function selectPictureRows({
     .groupBy(comments.pictureId)
     .as('comment_counts');
 
-  const likeCountsSq = db
-    .select({
-      pictureId: pictureLikes.pictureId,
-      likeCount: sql<number>`COUNT(*)::int`.as('like_count'),
-    })
-    .from(pictureLikes)
-    .groupBy(pictureLikes.pictureId)
-    .as('like_counts');
-
-  // Pre-aggregated to one row per picture (like commentCountsSq/likeCountsSq
-  // below) before joining. Joining the raw per-addon/per-screening rows
+  // Pre-aggregated to one row per picture (like commentCountsSq above) before
+  // joining. Joining the raw per-addon/per-screening rows
   // directly to `pictures` and aggregating after the join would fan out:
   // with N addons and M screenings on a picture, the join produces N*M rows,
   // duplicating each addon M times and each screening N times.
@@ -567,7 +556,7 @@ function selectPictureRows({
         previewUuid: pictures.previewUuid,
         storageVersion: sql<1 | 2>`${pictures.storageVersion}`,
         commentCount: sql<number>`COALESCE(${commentCountsSq.commentCount}, 0)`,
-        likeCount: sql<number>`COALESCE(${likeCountsSq.likeCount}, 0)`,
+        likeCount: pictures.likeCount,
         addons: sql<
           { id: number | null; name: string }[]
         >`COALESCE(${addonsSq.addons}, '[]'::jsonb)`,
@@ -692,7 +681,6 @@ function selectPictureRows({
         eq(pictures.arrivalAirportId, arrivalAirport.id),
       )
       .leftJoin(commentCountsSq, eq(pictures.id, commentCountsSq.pictureId))
-      .leftJoin(likeCountsSq, eq(pictures.id, likeCountsSq.pictureId))
       .leftJoin(addonsSq, eq(pictures.id, addonsSq.pictureId))
       .leftJoin(screeningsSq, eq(pictures.id, screeningsSq.pictureId))
       .leftJoin(
@@ -734,7 +722,6 @@ function selectPictureRows({
         arrivalAirport.gpsCode,
         arrivalAirport.name,
         commentCountsSq.commentCount,
-        likeCountsSq.likeCount,
         addonsSq.addons,
         screeningsSq.screenings,
         moderatorUser.id,
@@ -1611,7 +1598,11 @@ export async function insertPictureLike(
   pictureId: number,
   userId: number,
 ): Promise<void> {
-  await db.insert(pictureLikes).values({ pictureId, userId });
+  // A repeated like, e.g. a double click, is already counted.
+  await db
+    .insert(pictureLikes)
+    .values({ pictureId, userId })
+    .onConflictDoNothing();
 }
 
 export async function insertPictureScreening(

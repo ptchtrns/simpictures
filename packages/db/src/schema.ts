@@ -5,6 +5,7 @@ import {
   timestamp,
   text,
   smallint,
+  integer,
   varchar,
   unique,
   uuid,
@@ -843,8 +844,10 @@ export const pictureLikes = pgTable.withRLS(
     })
       .onUpdate('restrict')
       .onDelete('cascade'),
-    // Like counts per picture, e.g. the most liked sort of the feed.
+    // Likers of a picture, and the cascade when a picture is deleted.
     index('picture_likes_picture_id_idx').on(table.pictureId),
+    // One like per user, so the stored like count matches the likers.
+    unique('uq_picture_like').on(table.userId, table.pictureId),
   ],
 );
 
@@ -1178,6 +1181,9 @@ export const pictures = pgTable.withRLS(
       blue: number[];
       luminance: number[];
     }>(),
+    // Kept by the picture_likes_count trigger on picture_likes, see the
+    // picture_like_count migration. Stored so lists can sort by it.
+    likeCount: integer('like_count').default(0).notNull(),
   },
   (table) => [
     foreignKey({
@@ -1218,6 +1224,10 @@ export const pictures = pgTable.withRLS(
         sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`,
         table.id,
       )
+      .where(sql`${table.status} = 'accepted'`),
+    // Most liked order, the likes key of allowedSorts.
+    index('pictures_likes_feed_idx')
+      .on(table.likeCount, table.id)
       .where(sql`${table.status} = 'accepted'`),
     foreignKey({
       columns: [table.airlineId],
