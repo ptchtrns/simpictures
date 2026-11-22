@@ -8,6 +8,7 @@ import {
   selectAirlineById,
   selectPublishedAirlineNames,
   selectAirlineDetails,
+  selectAirlinePictureSummary,
   searchAircraft as querySearchAircraft,
   searchAddons as querySearchAddons,
   searchFlightsims as querySearchFlightsims,
@@ -61,6 +62,10 @@ export const getAirlineDetails = cache(async (id: number) => {
   if (!airline) return err({ reason: 'AirlineNotFound' as const });
   return ok(airline);
 });
+
+export async function getAirlinePictureSummary(id: number) {
+  return await selectAirlinePictureSummary(id);
+}
 
 export async function searchAircraft(q: string, flightsimId: number) {
   const aircraft = await querySearchAircraft(q, flightsimId);
