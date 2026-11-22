@@ -7,16 +7,18 @@ import Link from 'next/link';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { cn } from '@/lib/utils/cn';
 
-type RoundedButtonSize = 'sm' | 'md';
+export type RoundedButtonSize = 'sm' | 'md' | 'lg';
 
 const sizeClasses: Record<RoundedButtonSize, string> = {
   sm: 'size-8',
   md: 'size-9.75',
+  lg: 'size-11',
 };
 
 const iconSizeClasses: Record<RoundedButtonSize, string> = {
   sm: 'text-sm',
   md: 'text-lg',
+  lg: 'text-lg',
 };
 
 const baseClasses =
