@@ -47,6 +47,7 @@ import {
   developers,
   flightsims,
   pictures,
+  users,
 } from '../schema';
 
 // Accent-insensitive, so "turk hava yollari" finds Türk Hava Yolları.
@@ -474,6 +475,49 @@ export async function selectAirlineDetails(id: number) {
 
 export type AirlineDetails = NonNullable<
   Awaited<ReturnType<typeof selectAirlineDetails>>
+>;
+
+// What the header of the airline page shows of its published pictures: the
+// most liked one and how many members and simulators they come from.
+export async function selectAirlinePictureSummary(airlineId: number) {
+  const published = and(
+    eq(pictures.airlineId, airlineId),
+    eq(pictures.status, 'accepted'),
+  );
+
+  const [[featured], [totals]] = await Promise.all([
+    db
+      .select({
+        id: pictures.id,
+        image: pictures.image,
+        storageVersion: sql<1 | 2>`${pictures.storageVersion}`,
+        previewHash: pictures.previewHash,
+        likeCount: pictures.likeCount,
+        username: users.username,
+      })
+      .from(pictures)
+      .innerJoin(users, eq(users.id, pictures.userId))
+      .where(published)
+      .orderBy(desc(pictures.likeCount), desc(pictures.id))
+      .limit(1),
+    db
+      .select({
+        flightsims: sql<number>`COUNT(DISTINCT ${pictures.flightsimId})::int`,
+        contributors: sql<number>`COUNT(DISTINCT ${pictures.userId})::int`,
+      })
+      .from(pictures)
+      .where(published),
+  ]);
+
+  return {
+    featured: featured ?? null,
+    flightsimCount: totals?.flightsims ?? 0,
+    contributorCount: totals?.contributors ?? 0,
+  };
+}
+
+export type AirlinePictureSummary = Awaited<
+  ReturnType<typeof selectAirlinePictureSummary>
 >;
 
 const isAircraftAddon = sql<boolean>`'aircraft' = ANY(${addons.types})`;

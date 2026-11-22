@@ -41,6 +41,14 @@ export const labelOf = <T extends string>(
 // Dates are stored as YYYY-MM-DD, shown as DD.MM.YYYY.
 export const formatDay = (date: string) => date.split('-').reverse().join('.');
 
+const numberFormat = new Intl.NumberFormat('en-US');
+
+export const formatNumber = (value: number) => numberFormat.format(value);
+
+// A count with its noun, e.g. "1 picture" or "1,480 pictures".
+export const formatCount = (count: number, noun: string, plural?: string) =>
+  `${formatNumber(count)} ${count === 1 ? noun : (plural ?? `${noun}s`)}`;
+
 export const Fact = ({
   label,
   children,
