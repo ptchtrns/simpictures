@@ -843,6 +843,8 @@ export const pictureLikes = pgTable.withRLS(
     })
       .onUpdate('restrict')
       .onDelete('cascade'),
+    // Like counts per picture, e.g. the most liked sort of the feed.
+    index('picture_likes_picture_id_idx').on(table.pictureId),
   ],
 );
 

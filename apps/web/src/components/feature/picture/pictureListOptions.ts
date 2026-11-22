@@ -1,6 +1,7 @@
 import {
   faArrowDownWideShort,
   faArrowUpWideShort,
+  faHeart,
   faUpload,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons';
@@ -60,6 +61,13 @@ export const pictureSortOptions = {
     label: 'Newest uploads',
     icon: faUpload,
     sortBy: 'createdAt',
+    order: 'desc',
+  },
+  mostLiked: {
+    id: 'mostLiked',
+    label: 'Most liked',
+    icon: faHeart,
+    sortBy: 'likes',
     order: 'desc',
   },
 } as const satisfies Record<string, PictureSortOption>;

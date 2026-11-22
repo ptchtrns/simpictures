@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { ReactNode, useCallback, useContext, useEffect } from 'react';
+import { ReactNode, Ref, useCallback, useContext, useEffect } from 'react';
 import { Tab, Tabs } from '@/components/common/Tabs';
 import useSticky from '@/lib/hooks/useSticky';
 import { cn } from '@/lib/utils/cn';
@@ -13,12 +13,15 @@ const MemberTabs = ({
   status,
   onStatusChange,
   controls,
+  rowRef,
 }: {
   sameUserMode: boolean;
   status: PictureStatus;
   onStatusChange: (status: PictureStatus) => void;
   /** Sort and filter buttons, next to the list style ones. */
   controls?: ReactNode;
+  /** The tab row, which the filter panel lines up with. */
+  rowRef?: Ref<HTMLDivElement>;
 }) => {
   const { setExpandHeaderHeight } = useContext(ThemeContext);
   const { ref, isSticky } = useSticky(58);
@@ -37,6 +40,7 @@ const MemberTabs = ({
     <>
       <div ref={ref} />
       <div
+        ref={rowRef}
         className={cn(
           'sticky left-0 right-0 top-0 md:top-14.5 flex items-center mb-2',
           isSticky && 'z-15',

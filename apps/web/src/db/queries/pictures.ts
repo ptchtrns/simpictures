@@ -62,16 +62,23 @@ import {
   type SortBy,
 } from '@/schemas/pictureList.schema';
 
-type SortableColumns = { createdAt: AnyPgColumn; acceptedAt: AnyPgColumn };
+type SortableColumns = {
+  id: AnyPgColumn;
+  createdAt: AnyPgColumn;
+  acceptedAt: AnyPgColumn;
+};
 
 // Sort keys of the feed, built per table so the keyset cursor can read the
 // same key off its own alias. acceptedAt falls back to the upload time, so
 // lists mixing accepted and unaccepted pictures still have one order. The
-// feed indexes in the schema are built on these same expressions.
+// feed indexes in the schema are built on these same expressions. Like counts
+// are not stored, so that key counts each listed picture's likes.
 export const allowedSorts = {
   createdAt: (table: SortableColumns) => sql`${table.createdAt}`,
   acceptedAt: (table: SortableColumns) =>
     sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`,
+  likes: (table: SortableColumns) =>
+    sql`(SELECT COUNT(*) FROM ${pictureLikes} WHERE ${pictureLikes.pictureId} = ${table.id})`,
 } as const satisfies Record<SortBy, unknown>;
 
 export type { PictureStatus, PicturesFilter, SortBy };

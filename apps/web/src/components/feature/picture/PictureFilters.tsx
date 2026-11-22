@@ -4,7 +4,6 @@ import { ReactNode, useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBuilding,
-  faCheck,
   faChevronDown,
   faLocationDot,
   faPlane,
@@ -14,11 +13,11 @@ import {
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons';
 import { pictureCategories } from '@simpictures/shared';
-import Modal from '@/components/common/Modal';
 import Input from '@/components/common/Input';
 import StyledCheckbox from '@/components/common/Checkbox';
 import SearchableSelect from '@/components/common/SearchableSelect';
 import { Button } from '@/components/common/Button';
+import { PopoverTitle } from '@/components/common/Popover';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
 import { cn } from '@/lib/utils/cn';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
@@ -234,17 +233,13 @@ const AirportFilter = ({
 );
 
 /** Filters of a picture list, applied as soon as they change. */
-const PictureFilterModal = ({
-  isOpen,
-  onClose,
+const PictureFilters = ({
   filter,
   onChange,
   fields,
   flightsims,
   knownAirlines,
 }: {
-  isOpen: boolean;
-  onClose: () => void;
   filter: PicturesFilter;
   onChange: (filter: PicturesFilter) => void;
   fields: readonly PictureFilterField[];
@@ -260,14 +255,18 @@ const PictureFilterModal = ({
   const shows = (field: PictureFilterField) => fields.includes(field);
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      label="Filter pictures"
-      isNarrow
-      withCloseButton
-    >
-      <h2>Filter pictures</h2>
+    <>
+      <div className="flex items-center justify-between gap-4 min-h-10">
+        <PopoverTitle className="font-bold">Filter pictures</PopoverTitle>
+        {activeFilterCount(filter) > 0 && (
+          <Button
+            text="Clear filters"
+            icon={faXmark}
+            size="small"
+            onClick={() => onChange(clearedFilters(filter))}
+          />
+        )}
+      </div>
       <div className="flex flex-col gap-6 mt-4">
         {shows('categories') && (
           <CategoryFilter
@@ -426,18 +425,8 @@ const PictureFilterModal = ({
           </CheckboxGroup>
         )}
       </div>
-      <div className="flex justify-end gap-4 mt-6">
-        {activeFilterCount(filter) > 0 && (
-          <Button
-            text="Clear filters"
-            icon={faXmark}
-            onClick={() => onChange(clearedFilters(filter))}
-          />
-        )}
-        <Button text="Done" icon={faCheck} variant="blue" onClick={onClose} />
-      </div>
-    </Modal>
+    </>
   );
 };
 
-export default PictureFilterModal;
+export default PictureFilters;

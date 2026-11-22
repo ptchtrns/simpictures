@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import type { RefObject } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFilter } from '@fortawesome/free-solid-svg-icons';
 import { Toolbar } from '@/components/common/Tabs';
@@ -10,10 +10,15 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/common/Dropdown';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/common/Popover';
 import { cn } from '@/lib/utils/cn';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import type { PicturesFilter } from '@/schemas/pictureList.schema';
-import PictureFilterModal from './PictureFilterModal';
+import PictureFilters from './PictureFilters';
 import type { AirlineName } from './usePublishedAirlineNames';
 import {
   activeFilterCount,
@@ -23,7 +28,7 @@ import {
   type PictureSortOption,
 } from './pictureListOptions';
 
-// Matches ToolbarButton, which cannot act as a menu trigger.
+// Matches ToolbarButton, which cannot act as a menu or popover trigger.
 const controlClassName =
   'relative flex items-center gap-2 py-3 text-sm md:text-base cursor-pointer';
 const idleClassName = 'text-sp-gray-500 dark:text-sp-gray-400';
@@ -37,6 +42,7 @@ const PictureListControls = ({
   fields = pictureFilterFields,
   flightsims,
   knownAirlines,
+  panelAnchor,
 }: {
   filter: PicturesFilter;
   onChange: (filter: PicturesFilter) => void;
@@ -45,50 +51,50 @@ const PictureListControls = ({
   flightsims: FlightsimOption[];
   /** Airline names already looked up for the filter in the page URL. */
   knownAirlines?: AirlineName[];
+  /** Row the filter panel lines up with, the filter button by default. */
+  panelAnchor?: RefObject<HTMLElement | null>;
 }) => {
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const sort = currentSortOption(filter, sortOptions);
   const isDefaultSort = sort === sortOptions[0];
   const filterCount = activeFilterCount(filter);
 
   return (
-    <>
-      <Toolbar gap={4} aria-label="Sort and filter">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label={`Sort, ${sort.label}`}
-            className={cn(
-              controlClassName,
-              isDefaultSort ? idleClassName : setClassName,
-            )}
-          >
-            <FontAwesomeIcon
-              aria-hidden="true"
-              icon={sort.icon}
-              className="text-lg"
+    <Toolbar gap={4} aria-label="Sort and filter">
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={`Sort, ${sort.label}`}
+          className={cn(
+            controlClassName,
+            isDefaultSort ? idleClassName : setClassName,
+          )}
+        >
+          <FontAwesomeIcon
+            aria-hidden="true"
+            icon={sort.icon}
+            className="text-lg"
+          />
+          <span className="hidden md:inline">{sort.label}</span>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          {sortOptions.map((option) => (
+            <DropdownMenuButtonOption
+              key={option.id}
+              icon={option.icon}
+              text={option.label}
+              active={option === sort}
+              onClick={() =>
+                onChange({
+                  ...filter,
+                  sortBy: option.sortBy,
+                  order: option.order,
+                })
+              }
             />
-            <span className="hidden md:inline">{sort.label}</span>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            {sortOptions.map((option) => (
-              <DropdownMenuButtonOption
-                key={option.id}
-                icon={option.icon}
-                text={option.label}
-                active={option === sort}
-                onClick={() =>
-                  onChange({
-                    ...filter,
-                    sortBy: option.sortBy,
-                    order: option.order,
-                  })
-                }
-              />
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <button
-          type="button"
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Popover>
+        <PopoverTrigger
           aria-label={
             filterCount > 0 ? `Filters, ${filterCount} set` : 'Filters'
           }
@@ -96,7 +102,6 @@ const PictureListControls = ({
             controlClassName,
             filterCount > 0 ? setClassName : idleClassName,
           )}
-          onClick={() => setIsFilterOpen(true)}
         >
           <FontAwesomeIcon
             aria-hidden="true"
@@ -104,18 +109,18 @@ const PictureListControls = ({
             className="text-lg"
           />
           {filterCount > 0 && <span aria-hidden="true">{filterCount}</span>}
-        </button>
-      </Toolbar>
-      <PictureFilterModal
-        isOpen={isFilterOpen}
-        onClose={() => setIsFilterOpen(false)}
-        filter={filter}
-        onChange={onChange}
-        fields={fields}
-        flightsims={flightsims}
-        knownAirlines={knownAirlines}
-      />
-    </>
+        </PopoverTrigger>
+        <PopoverContent className="w-96" anchor={panelAnchor} alignOffset={8}>
+          <PictureFilters
+            filter={filter}
+            onChange={onChange}
+            fields={fields}
+            flightsims={flightsims}
+            knownAirlines={knownAirlines}
+          />
+        </PopoverContent>
+      </Popover>
+    </Toolbar>
   );
 };
 

@@ -1,0 +1,1 @@
+CREATE INDEX "picture_likes_picture_id_idx" ON "picture_likes" ("picture_id");

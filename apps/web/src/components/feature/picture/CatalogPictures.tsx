@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useRef } from 'react';
 import type { PicturesFilter } from '@/schemas/pictureList.schema';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import PictureList from './PictureList';
@@ -15,7 +15,11 @@ import {
 } from './pictureListOptions';
 import { usePicturesFilterUrl } from './usePicturesFilterUrl';
 
-const sortOptions = [pictureSortOptions.newest, pictureSortOptions.oldest];
+const sortOptions = [
+  pictureSortOptions.newest,
+  pictureSortOptions.oldest,
+  pictureSortOptions.mostLiked,
+];
 
 const heading = <h2 className="text-lg font-bold flex-1">Pictures</h2>;
 
@@ -42,6 +46,7 @@ const CatalogPictures = ({
   fields?: readonly PictureFilterField[];
   flightsims: FlightsimOption[];
 }) => {
+  const rowRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = usePicturesFilterUrl(
     { ...baseFilter, status: 'published' },
     catalogUrlKeys,
@@ -49,9 +54,10 @@ const CatalogPictures = ({
 
   return (
     <>
-      <div className="flex items-center mt-2">
+      <div ref={rowRef} className="flex items-center mt-2">
         {heading}
         <PictureListControls
+          panelAnchor={rowRef}
           filter={filter}
           onChange={setFilter}
           sortOptions={sortOptions}

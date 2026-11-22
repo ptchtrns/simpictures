@@ -28,9 +28,14 @@ const sortOptionsFor = (sameUserMode: boolean) =>
     ? [
         pictureSortOptions.newest,
         pictureSortOptions.oldest,
+        pictureSortOptions.mostLiked,
         pictureSortOptions.newestUploads,
       ]
-    : [pictureSortOptions.newest, pictureSortOptions.oldest];
+    : [
+        pictureSortOptions.newest,
+        pictureSortOptions.oldest,
+        pictureSortOptions.mostLiked,
+      ];
 
 /** Placeholder while the feed reads its filter from the URL. */
 export const PictureFeedSkeleton = ({
@@ -89,6 +94,7 @@ const PictureFeed = ({
   if (!hasSwitched && filterId !== initialFilterId) setHasSwitched(true);
 
   const topRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
   const changeFilter = (next: PicturesFilter) => {
     setFilter(next);
     // A change made far down the list shows the list from its start.
@@ -103,6 +109,7 @@ const PictureFeed = ({
       sortOptions={sortOptionsFor(sameUserMode)}
       flightsims={flightsimOptions}
       knownAirlines={knownAirlines}
+      panelAnchor={rowRef}
     />
   );
 
@@ -114,6 +121,7 @@ const PictureFeed = ({
           status={status}
           onStatusChange={(next) => changeFilter({ ...filter, status: next })}
           controls={controls}
+          rowRef={rowRef}
         />
       ) : (
         <MemberTabs
@@ -121,6 +129,7 @@ const PictureFeed = ({
           status={status}
           onStatusChange={(next) => changeFilter({ ...filter, status: next })}
           controls={controls}
+          rowRef={rowRef}
         />
       )}
       <ActiveFilterChips

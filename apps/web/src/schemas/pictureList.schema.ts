@@ -25,7 +25,7 @@ export const pictureStatuses = [
 export type PictureStatus = (typeof pictureStatuses)[number];
 
 // Keys the feed can be ordered by, their SQL lives in allowedSorts.
-export const pictureSorts = ['acceptedAt', 'createdAt'] as const;
+export const pictureSorts = ['acceptedAt', 'createdAt', 'likes'] as const;
 export type SortBy = (typeof pictureSorts)[number];
 
 export const sortOrders = ['desc', 'asc'] as const;
