@@ -17,8 +17,10 @@ import {
   mutedText,
 } from '@/components/feature/catalog/EntryBlocks';
 import AirlineFormModal from '@/components/feature/moderation/database/AirlineFormModal';
-import PictureList from '@/components/feature/picture/PictureList';
-import PictureListSkeleton from '@/components/feature/picture/PictureListSkeleton';
+import CatalogPictures, {
+  CatalogPicturesSkeleton,
+} from '@/components/feature/picture/CatalogPictures';
+import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import getCountryName from '@/lib/utils/getCountryName';
 import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
 import {
@@ -130,7 +132,13 @@ const AirlineLink = ({ id, name }: { id: number; name: string }) => (
 );
 
 /* Airline page with its codes, former names, related airlines and pictures. */
-const Airline = ({ airline }: { airline: AirlineDetails }) => {
+const Airline = ({
+  airline,
+  flightsims,
+}: {
+  airline: AirlineDetails;
+  flightsims: FlightsimOption[];
+}) => {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const codes = airlineCodes(airline);
@@ -294,17 +302,20 @@ const Airline = ({ airline }: { airline: AirlineDetails }) => {
         </div>
       )}
 
-      <h2 className="text-lg font-bold mt-2">Pictures</h2>
       {airline.pictureCount > 0 ? (
-        <Suspense fallback={<PictureListSkeleton />}>
-          <PictureList
-            filter={{ status: 'published', airlineId: airline.id }}
+        <Suspense fallback={<CatalogPicturesSkeleton />}>
+          <CatalogPictures
+            baseFilter={{ airlineIds: [airline.id] }}
+            flightsims={flightsims}
           />
         </Suspense>
       ) : (
-        <p className="text-sp-gray-500 dark:text-sp-gray-400">
-          No pictures with this airline yet.
-        </p>
+        <>
+          <h2 className="text-lg font-bold mt-2">Pictures</h2>
+          <p className="text-sp-gray-500 dark:text-sp-gray-400">
+            No pictures with this airline yet.
+          </p>
+        </>
       )}
 
       <AirlineFormModal

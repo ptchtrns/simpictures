@@ -1,4 +1,9 @@
-import type { PictureRow, PicturesFilter } from '@/db/queries/pictures';
+import type { PictureRow } from '@/db/queries/pictures';
+import {
+  normalizePicturesFilter,
+  toPicturesFilterParams,
+  type PicturesFilter,
+} from '@/schemas/pictureList.schema';
 import {
   infiniteQueryOptions,
   queryOptions,
@@ -35,18 +40,8 @@ export const pictureHref = (pic: PictureAddress) =>
 
 const STALE_TIME = 60_000;
 
-const feedParams = (filter: PicturesFilter) => {
-  const params = new URLSearchParams({ sort_by: 'acceptedAt' });
-  if (filter.status) params.set('status', filter.status);
-  if (filter.userId !== undefined) params.set('user_id', String(filter.userId));
-  if (filter.addonId !== undefined)
-    params.set('addon_id', String(filter.addonId));
-  if (filter.airlineId !== undefined)
-    params.set('airline_id', String(filter.airlineId));
-  if (filter.aircraftRegistration)
-    params.set('aircraft_reg', filter.aircraftRegistration);
-  return params;
-};
+const feedParams = (filter: PicturesFilter) =>
+  toPicturesFilterParams(normalizePicturesFilter(filter));
 
 const fetchPictureList = async ({
   cursor,
@@ -72,10 +67,14 @@ const fetchPictureList = async ({
   };
 };
 
-/** Shared by every observer of a feed, so lists and the modal read one cache entry. */
+/**
+ * Shared by every observer of a feed, so lists and the modal read one cache
+ * entry. Keyed by the normalized filter, so a filter spelling out a default
+ * shares the entry of one leaving it out.
+ */
 export const picturesQueryOptions = (filter: PicturesFilter) =>
   infiniteQueryOptions({
-    queryKey: ['pictures', filter],
+    queryKey: ['pictures', normalizePicturesFilter(filter)],
     queryFn: ({ pageParam }) => fetchPictureList({ cursor: pageParam, filter }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
@@ -140,8 +139,8 @@ const toAddress = ({
   previewUuid,
 });
 
-// The feed is ordered newest first, so the previous picture is the first one
-// after the cursor in the inverted order.
+// The previous picture is the first one after the cursor when the feed is
+// read backwards.
 const fetchNeighbour = async (
   queryClient: QueryClient,
   filter: PicturesFilter,
@@ -197,7 +196,7 @@ export const pictureNeighboursQueryOptions = (
   id: number,
 ) =>
   queryOptions({
-    queryKey: ['pictureNeighbours', filter, id],
+    queryKey: ['pictureNeighbours', normalizePicturesFilter(filter), id],
     queryFn: async (): Promise<PictureNeighbours> => {
       const [prev, next] = await Promise.all([
         fetchNeighbour(queryClient, filter, id, 'prev'),

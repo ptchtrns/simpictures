@@ -60,7 +60,28 @@ const matchesEveryWord = (
   matches: (word: string) => SQL | undefined,
 ) => and(...q.trim().split(/\s+/).filter(Boolean).map(matches));
 
-export async function searchAirports(q: string) {
+// Airports and airlines seen on a published picture, so filter suggestions
+// never lead to an empty list and only name entries pictures already show.
+const airportOnPublishedPicture = sql`EXISTS (
+  SELECT 1 FROM ${pictures}
+  WHERE ${pictures.status} = 'accepted'
+    AND ${airports.id} IN (
+      ${pictures.locationAirportId},
+      ${pictures.departureAirportId},
+      ${pictures.arrivalAirportId}
+    )
+)`;
+
+const airlineOnPublishedPicture = sql`EXISTS (
+  SELECT 1 FROM ${pictures}
+  WHERE ${pictures.status} = 'accepted'
+    AND ${pictures.airlineId} = ${airlines.id}
+)`;
+
+export async function searchAirports(
+  q: string,
+  { onPublishedPictures = false }: { onPublishedPictures?: boolean } = {},
+) {
   return await db
     .select({
       id: airports.id,
@@ -82,6 +103,7 @@ export async function searchAirports(q: string) {
         ),
         // Real airports carry a 4 letter ICAO; DCS carriers use short pennant codes
         or(sql`length(${airports.gpsCode}) = 4`, eq(airports.type, 'carrier')),
+        onPublishedPictures ? airportOnPublishedPicture : undefined,
       ),
     )
     .orderBy(
@@ -151,7 +173,10 @@ const airlineWordMatches = (word: string) => {
 
 const airlineMatches = (q: string) => matchesEveryWord(q, airlineWordMatches);
 
-export async function searchAirlines(q: string) {
+export async function searchAirlines(
+  q: string,
+  { onPublishedPictures = false }: { onPublishedPictures?: boolean } = {},
+) {
   return await db
     .select({
       id: airlines.id,
@@ -160,8 +185,22 @@ export async function searchAirlines(q: string) {
       designators: currentAirlineDesignators(airlines.id),
     })
     .from(airlines)
-    .where(airlineMatches(q))
+    .where(
+      and(
+        airlineMatches(q),
+        onPublishedPictures ? airlineOnPublishedPicture : undefined,
+      ),
+    )
     .limit(15);
+}
+
+// Names of airlines picked in a picture filter, for its labels.
+export async function selectPublishedAirlineNames(ids: number[]) {
+  if (ids.length === 0) return [];
+  return await db
+    .select({ id: airlines.id, name: airlines.name })
+    .from(airlines)
+    .where(and(inArray(airlines.id, ids), airlineOnPublishedPicture));
 }
 
 // Search results of the find page. Airlines currently holding the code typed

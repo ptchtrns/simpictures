@@ -4,6 +4,7 @@ import { getUserData } from '@/app/api/v1/member/getUserData';
 import { notFound, redirect } from 'next/navigation';
 import { getSessionUser } from '@/services/auth/getSessionUser';
 import MemberPage from '@/components/feature/member/MemberPage';
+import type { PageSearchParams } from '@/components/feature/picture/PictureFeedData';
 import { USER_ROLE, generatePfpUrl } from '@simpictures/shared';
 
 export async function generateMetadata({
@@ -74,7 +75,13 @@ export async function generateMetadata({
   };
 }
 
-const Page = async ({ params }: { params: Promise<{ username: string }> }) => {
+const Page = async ({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ username: string }>;
+  searchParams: Promise<PageSearchParams>;
+}) => {
   const { username } = await params;
 
   let sameUserMode: boolean;
@@ -107,7 +114,13 @@ const Page = async ({ params }: { params: Promise<{ username: string }> }) => {
     sameUserMode = false;
   }
 
-  return <MemberPage userObject={userObject} sameUserMode={sameUserMode} />;
+  return (
+    <MemberPage
+      userObject={userObject}
+      sameUserMode={sameUserMode}
+      searchParams={searchParams}
+    />
+  );
 };
 
 export default Page;

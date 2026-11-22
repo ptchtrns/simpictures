@@ -1,0 +1,55 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d6648553-d4f7-496d-b6f4-ea2f8d2b2194",
+  "prevIds": ["6ff6dbaf-4e04-48af-ad25-6a7b4537cd4e"],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "picture_likes",
+        "picture_likes_picture_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.picture_likes_picture_id_idx",
+        "n|idx|public.picture_likes_picture_id_idx",
+        "e|idx|public.picture_likes_picture_id_idx",
+        "n|rel|public.picture_likes_picture_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.picture_likes",
+        "n|sch|public",
+        "n|col|public.picture_likes.picture_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "picture_likes",
+        "name": "picture_likes_picture_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "picture_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

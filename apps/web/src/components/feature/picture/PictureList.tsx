@@ -15,8 +15,9 @@ import { LoadingAnimationCircle } from '@/components/common/LoadingAnimation';
 import PictureCard from './PictureCard';
 import PictureListSkeleton from './PictureListSkeleton';
 import { use, useRef } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { PicturesFilter } from '@/db/queries/pictures';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
+import type { PicturesFilter } from '@/schemas/pictureList.schema';
+import { cn } from '@/lib/utils/cn';
 import InfiniteScrollSentinel from '@/components/common/InfiniteScrollSentinel';
 import HighlightSubmission from '../moderation/HighlightSubmission';
 import QueuedPictureRow from '../moderation/QueuedPictureRow';
@@ -27,6 +28,7 @@ const PictureList = ({
   disableNavigationInModal = false,
   initialData,
   emptyMessage,
+  keepPreviousWhileLoading = false,
 }: {
   filter: PicturesFilter;
   overrideListStyle?: ListStyle;
@@ -35,30 +37,50 @@ const PictureList = ({
   initialData?: Promise<PictureListResponse>;
   /** Shown instead of an empty list. */
   emptyMessage?: string;
+  /**
+   * Keeps the last list on screen, dimmed, until a changed filter's own
+   * arrives. Off where the old pictures could be mistaken for the new ones.
+   */
+  keepPreviousWhileLoading?: boolean;
 }) => {
   const [preferredListStyle] = useListStyle();
   const initialPage = initialData ? use(initialData) : undefined;
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isPending } =
-    useInfiniteQuery({
-      ...picturesQueryOptions(filter),
-      initialData: initialPage && {
-        pages: [initialPage],
-        pageParams: [undefined],
-      },
-    });
-  const pictures = data?.pages.flatMap((page) => page.data) ?? [];
-
-  const { sentinelRef, isPaused, resume } = useInfiniteScroll(
+  const {
+    data,
     fetchNextPage,
     hasNextPage,
+    isFetchingNextPage,
+    isPending,
+    isPlaceholderData,
+  } = useInfiniteQuery({
+    ...picturesQueryOptions(filter),
+    initialData: initialPage && {
+      pages: [initialPage],
+      pageParams: [undefined],
+    },
+    placeholderData: keepPreviousWhileLoading ? keepPreviousData : undefined,
+  });
+  const pictures = data?.pages.flatMap((page) => page.data) ?? [];
+
+  // The previous filter's pages are not this query's to continue.
+  const canFetchMore = hasNextPage && !isPlaceholderData;
+  const { sentinelRef, isPaused, resume } = useInfiniteScroll(
+    fetchNextPage,
+    canFetchMore,
     isFetchingNextPage,
   );
   const listRef = useRef<HTMLUListElement>(null);
   const listStyle = overrideListStyle ?? preferredListStyle;
+  const loadingClassName = cn(
+    'transition-opacity',
+    isPlaceholderData && 'opacity-50 pointer-events-none',
+  );
 
-  // Pictures opened from this list let the modal navigate through it.
-  const modalList = disableNavigationInModal ? null : filter;
+  // Pictures opened from this list let the modal navigate through it. The
+  // previous filter's pictures shown while loading are not in that list.
+  const modalList =
+    disableNavigationInModal || isPlaceholderData ? null : filter;
 
   const handleFetchMore = () => {
     const items = listRef.current?.querySelectorAll<HTMLElement>(
@@ -80,7 +102,7 @@ const PictureList = ({
     );
   }
 
-  if (emptyMessage && pictures.length === 0) {
+  if (emptyMessage && pictures.length === 0 && !isPlaceholderData) {
     return (
       <p className="text-sp-gray-500 dark:text-sp-gray-400">{emptyMessage}</p>
     );
@@ -94,7 +116,11 @@ const PictureList = ({
       <ModalListContext value={modalList}>
         <ul
           ref={listRef}
-          className="flex gap-1.5 overflow-x-auto pb-2 list-none [contain:inline-size]"
+          aria-busy={isPlaceholderData}
+          className={cn(
+            'flex gap-1.5 overflow-x-auto pb-2 list-none [contain:inline-size]',
+            loadingClassName,
+          )}
         >
           {pictures.map((picture) => (
             <li
@@ -104,7 +130,7 @@ const PictureList = ({
               <PictureIcon data={picture} />
             </li>
           ))}
-          {hasNextPage && (
+          {canFetchMore && (
             <li className="list-none shrink-0">
               <InfiniteScrollSentinel
                 sentinelRef={sentinelRef}
@@ -125,7 +151,11 @@ const PictureList = ({
       {listStyle == 'grid' ? (
         <ul
           ref={listRef}
-          className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 list-none"
+          aria-busy={isPlaceholderData}
+          className={cn(
+            'grid grid-cols-2 gap-1.5 sm:grid-cols-3 list-none',
+            loadingClassName,
+          )}
         >
           {pictures.map((picture) => (
             <li key={pictureKey(picture)} className="list-none">
@@ -134,7 +164,11 @@ const PictureList = ({
           ))}
         </ul>
       ) : listStyle == 'queue' ? (
-        <ul ref={listRef} className="flex flex-col gap-2 list-none">
+        <ul
+          ref={listRef}
+          aria-busy={isPlaceholderData}
+          className={cn('flex flex-col gap-2 list-none', loadingClassName)}
+        >
           {pictures.map((picture) => (
             <li key={pictureKey(picture)} className="list-none">
               <QueuedPictureRow data={picture} />
@@ -142,7 +176,11 @@ const PictureList = ({
           ))}
         </ul>
       ) : listStyle == 'list' ? (
-        <ul ref={listRef} className="flex flex-col gap-4 list-none">
+        <ul
+          ref={listRef}
+          aria-busy={isPlaceholderData}
+          className={cn('flex flex-col gap-4 list-none', loadingClassName)}
+        >
           {pictures.map((picture) => (
             <li key={pictureKey(picture)} className="list-none">
               <PictureCard data={picture} />
@@ -158,7 +196,7 @@ const PictureList = ({
         ))
       )}
       {/* Below the list while more pages exist, triggers fetch on infinite scroll */}
-      {hasNextPage && (
+      {canFetchMore && (
         <InfiniteScrollSentinel
           sentinelRef={sentinelRef}
           isFetching={isFetchingNextPage}

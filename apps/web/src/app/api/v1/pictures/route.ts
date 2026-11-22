@@ -2,12 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ApiResponse } from '@/types/response';
 import {
   fetchPictures,
-  allowedSorts,
   PICTURE_PAGE_SIZE,
-  PicturesFilter,
-  PictureStatus,
-  SortBy,
 } from '@/services/pictures/getPictures.service';
+import { parsePicturesFilter } from '@/schemas/pictureList.schema';
 import { validate as isValidUUID } from 'uuid';
 import { uploadPicture } from '@/services/pictures/uploadPicture.service';
 import { pictureUploadSchema } from '@/schemas/pictureUpload.schema';
@@ -120,20 +117,8 @@ export async function GET(req: NextRequest) {
     }
 
     // List mode: a page of the feed.
-    const sortByRaw = searchParams.get('sort_by');
     const inverted = searchParams.get('inverted') === 'true';
     const rawCursor = searchParams.get('cursor');
-
-    if (!sortByRaw || !(sortByRaw in allowedSorts)) {
-      return NextResponse.json(
-        {
-          message: `Invalid sort_by. Allowed values: ${Object.keys(allowedSorts).join(', ')}`,
-        } satisfies ApiResponse,
-        { status: 400 },
-      );
-    }
-
-    const sortBy: SortBy = sortByRaw as SortBy;
 
     let cursor: number | null = null;
     if (rawCursor) {
@@ -158,20 +143,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const filter: PicturesFilter = {
-      userId: searchParams.has('user_id')
-        ? parseInt(searchParams.get('user_id') as string, 10)
-        : undefined,
-      status: (searchParams.get('status') as PictureStatus) || 'published',
-      addonId: searchParams.has('addon_id')
-        ? parseInt(searchParams.get('addon_id') as string, 10) || undefined
-        : undefined,
-      airlineId: searchParams.has('airline_id')
-        ? parseInt(searchParams.get('airline_id') as string, 10) || undefined
-        : undefined,
-      aircraftRegistration:
-        searchParams.get('aircraft_reg')?.trim().slice(0, 255) || undefined,
-    };
+    const filter = parsePicturesFilter(searchParams);
 
     const user = await getSessionUser();
     const { rows, nextCursor, hasMore } = await fetchPictures({
@@ -179,7 +151,6 @@ export async function GET(req: NextRequest) {
       cursor,
       inverted,
       limit,
-      sortBy,
       user,
     });
 

@@ -1,19 +1,25 @@
 ﻿'use client';
 
-import { useCallback, useContext, useEffect } from 'react';
+import { ReactNode, Ref, useCallback, useContext, useEffect } from 'react';
 import { Tab, Tabs } from '../../common/Tabs';
 import useSticky from '@/lib/hooks/useSticky';
 import { cn } from '@/lib/utils/cn';
 import { ThemeContext } from '../../layout/ThemeWrapper';
 import ListStyleToolbar from '@/components/feature/picture/ListStyleToolbar';
-import type { PictureStatus } from '@/db/queries/pictures';
+import type { PictureStatus } from '@/schemas/pictureList.schema';
 
 const HomeTabs = ({
   status,
   onStatusChange,
+  controls,
+  rowRef,
 }: {
   status: PictureStatus;
   onStatusChange: (status: PictureStatus) => void;
+  /** Sort and filter buttons, next to the list style ones. */
+  controls?: ReactNode;
+  /** The tab row, which the filter panel lines up with. */
+  rowRef?: Ref<HTMLDivElement>;
 }) => {
   const { setExpandHeaderHeight } = useContext(ThemeContext);
   const { ref, isSticky } = useSticky(58);
@@ -32,6 +38,7 @@ const HomeTabs = ({
     <>
       <div ref={ref} />
       <div
+        ref={rowRef}
         className={cn(
           'sticky left-0 right-0 md:backdrop-blur-0 md:bg-transparent dark:md:bg-transparent top-0 md:top-14.5 flex items-center',
           isSticky ? 'z-15' : 'mb-2',
@@ -42,7 +49,7 @@ const HomeTabs = ({
             active={status === 'published'}
             onClick={() => onStatusChange('published')}
           >
-            Newest
+            All
           </Tab>
           <Tab
             active={status === 'highlighted'}
@@ -51,6 +58,7 @@ const HomeTabs = ({
             Highlighted
           </Tab>
         </Tabs>
+        {controls}
         <ListStyleToolbar />
       </div>
     </>

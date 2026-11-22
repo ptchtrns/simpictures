@@ -1,18 +1,19 @@
 import HomePageOverview from './HomePageOverview';
-import PictureFeed from '@/components/feature/picture/PictureFeed';
-import { fetchPictureListPage } from '@/services/pictures/getPictures.service';
+import PictureFeedData, {
+  type PageSearchParams,
+} from '@/components/feature/picture/PictureFeedData';
 
-const HomePage = () => {
+const HomePage = ({
+  searchParams,
+}: {
+  searchParams: Promise<PageSearchParams>;
+}) => {
   return (
     <div>
       <h1 className="sr-only">SimPictures</h1>
       <HomePageOverview />
       <div className="mt-4">
-        <PictureFeed
-          variant="home"
-          initialFilter={{ status: 'published' }}
-          initialData={fetchPictureListPage({ status: 'published' })}
-        />
+        <PictureFeedData variant="home" searchParams={searchParams} />
       </div>
     </div>
   );

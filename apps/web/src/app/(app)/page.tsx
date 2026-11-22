@@ -1,4 +1,5 @@
 import HomePage from '@/components/feature/home/HomePage';
+import type { PageSearchParams } from '@/components/feature/picture/PictureFeedData';
 
 export async function generateMetadata() {
   return {
@@ -6,8 +7,12 @@ export async function generateMetadata() {
   };
 }
 
-const Page = () => {
-  return <HomePage />;
+const Page = ({
+  searchParams,
+}: {
+  searchParams: Promise<PageSearchParams>;
+}) => {
+  return <HomePage searchParams={searchParams} />;
 };
 
 export default Page;

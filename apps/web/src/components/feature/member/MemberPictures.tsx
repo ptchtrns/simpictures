@@ -1,24 +1,23 @@
 import type { MemberRow } from '@/db/queries/users';
-import PictureFeed from '../picture/PictureFeed';
-import { fetchPictureListPage } from '@/services/pictures/getPictures.service';
+import PictureFeedData, {
+  type PageSearchParams,
+} from '../picture/PictureFeedData';
 
 const MemberPictures = ({
   userObject,
   sameUserMode,
+  searchParams,
 }: {
   userObject: MemberRow;
   sameUserMode: boolean;
+  searchParams: Promise<PageSearchParams>;
 }) => {
-  const initialFilter = {
-    status: 'published' as const,
-    userId: userObject.id,
-  };
   return (
-    <PictureFeed
+    <PictureFeedData
       variant="member"
       sameUserMode={sameUserMode}
-      initialFilter={initialFilter}
-      initialData={fetchPictureListPage(initialFilter)}
+      baseFilter={{ userId: userObject.id }}
+      searchParams={searchParams}
     />
   );
 };

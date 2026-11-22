@@ -70,8 +70,11 @@ export async function findAddons(filters: AddonSearchFilters, limit: number) {
   return ok(addons);
 }
 
-export async function searchAircraftTypes(q: string) {
-  const aircraftTypes = await querySearchAircraftTypes(q);
+export async function searchAircraftTypes(
+  q: string,
+  options?: { onPublishedPictures?: boolean },
+) {
+  const aircraftTypes = await querySearchAircraftTypes(q, options);
   return ok(aircraftTypes);
 }
 

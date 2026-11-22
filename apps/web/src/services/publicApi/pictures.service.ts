@@ -21,7 +21,7 @@ const CC_BY_ND_URL = 'https://creativecommons.org/licenses/by-nd/4.0/';
  */
 export function getPublicAircraftPictures(registration: string) {
   return getPublicPictures({
-    category: 'aircraft',
+    categories: ['aircraft'],
     aircraftRegistration: registration,
   });
 }
@@ -30,9 +30,9 @@ export function getPublicAircraftPictures(registration: string) {
 // shots are about the aircraft and vehicles rather than the airport.
 export function getPublicAirportPictures(icao: string) {
   return getPublicPictures({
-    category: 'airport',
+    categories: ['airport'],
     excludedSubcategories: ['ground_handling'],
-    locationAirportIcao: icao,
+    locationAirportIcaos: [icao],
   });
 }
 
@@ -46,8 +46,7 @@ async function getPublicPictures(filter: Omit<PicturesFilter, 'status'>) {
   const baseUrl = config.NEXT_PUBLIC_BASE_URL;
 
   const { rows } = await fetchPictures({
-    filter: { ...filter, status: 'published' },
-    sortBy: 'acceptedAt',
+    filter: { ...filter, status: 'published', sortBy: 'acceptedAt' },
     limit: PUBLIC_API_PICTURE_COUNT,
     user: null,
   });
