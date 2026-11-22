@@ -13,7 +13,6 @@ import {
   normalizeCategorySelections,
   picturesFilterDefaults,
   splitCategorySelection,
-  toPicturesFilterParams,
   type CategorySelection,
   type PictureLicenseFilter,
   type PictureRatio,
@@ -206,12 +205,4 @@ export const categorySelectionLabel = (selection: CategorySelection) => {
   return subcategory
     ? `${categoryLabel}: ${getSubcategoryLabel(category, subcategory)}`
     : categoryLabel;
-};
-
-/** The home feed narrowed by a filter, e.g. pictures of one airline. */
-export const pictureListHref = (filter: PicturesFilter) => {
-  const query = toPicturesFilterParams(filter, {
-    omitDefaults: true,
-  }).toString();
-  return query ? `/?${query}` : '/';
 };

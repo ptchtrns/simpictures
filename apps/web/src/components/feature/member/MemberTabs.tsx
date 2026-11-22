@@ -47,7 +47,7 @@ const MemberTabs = ({
             active={status === 'published'}
             onClick={() => onStatusChange('published')}
           >
-            All
+            Public
           </Tab>
           <Tab
             active={status === 'highlighted'}

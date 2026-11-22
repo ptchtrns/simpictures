@@ -4,7 +4,6 @@ import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import BlockElement from '@/components/common/BlockElement';
 import convertZuluToFullTime from '@/lib/utils/convertMinutesToReadableTime';
 import type { PictureRow } from '@/db/queries/pictures';
-import PictureDetailLink from './PictureDetailLink';
 
 const PictureInformationTiles = ({ data }: { data: PictureRow }) => {
   const hasAircraftTile = Boolean(
@@ -49,22 +48,12 @@ const PictureInformationTiles = ({ data }: { data: PictureRow }) => {
             <div className="flex flex-col gap-0.5">
               {data.aircraftRegistration && (
                 <span className="block text-base font-semibold truncate">
-                  <PictureDetailLink
-                    filter={{ aircraftRegistration: data.aircraftRegistration }}
-                    label={`Pictures of ${data.aircraftRegistration}`}
-                  >
-                    {data.aircraftRegistration}
-                  </PictureDetailLink>
+                  {data.aircraftRegistration}
                 </span>
               )}
               {data.aircraftCode && (
                 <span className="block text-sm text-sp-gray-500 dark:text-sp-gray-400 truncate">
-                  <PictureDetailLink
-                    filter={{ aircraftTypeDesignators: [data.aircraftCode] }}
-                    label={`Pictures of ${data.aircraftCode} aircraft`}
-                  >
-                    {data.aircraftCode}
-                  </PictureDetailLink>
+                  {data.aircraftCode}
                 </span>
               )}
             </div>
@@ -80,18 +69,7 @@ const PictureInformationTiles = ({ data }: { data: PictureRow }) => {
             <div className="flex items-center gap-2">
               <div className="max-w-[40%] overflow-hidden inline-block">
                 <span className="block text-2xl font-bold leading-snug truncate">
-                  {data.departureAirportIcao ? (
-                    <PictureDetailLink
-                      filter={{
-                        departureAirportIcaos: [data.departureAirportIcao],
-                      }}
-                      label={`Pictures of flights from ${data.departureAirportIcao}`}
-                    >
-                      {departure}
-                    </PictureDetailLink>
-                  ) : (
-                    departure
-                  )}
+                  {departure}
                 </span>
                 {departureCity && (
                   <span className="block text-sm text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
@@ -106,18 +84,7 @@ const PictureInformationTiles = ({ data }: { data: PictureRow }) => {
               />
               <div className="max-w-[40%] overflow-hidden inline-block">
                 <span className="block text-2xl font-bold leading-snug truncate">
-                  {data.arrivalAirportIcao ? (
-                    <PictureDetailLink
-                      filter={{
-                        arrivalAirportIcaos: [data.arrivalAirportIcao],
-                      }}
-                      label={`Pictures of flights to ${data.arrivalAirportIcao}`}
-                    >
-                      {arrival}
-                    </PictureDetailLink>
-                  ) : (
-                    arrival
-                  )}
+                  {arrival}
                 </span>
                 {arrivalCity && (
                   <span className="block text-sm text-left text-sp-gray-500 dark:text-sp-gray-400 truncate">
@@ -150,17 +117,7 @@ const PictureInformationTiles = ({ data }: { data: PictureRow }) => {
               )}
               {data.airlineName && (
                 <span className="block text-sm text-sp-gray-500 dark:text-sp-gray-400 truncate">
-                  Operated by{' '}
-                  {data.airlineId ? (
-                    <PictureDetailLink
-                      filter={{ airlineIds: [data.airlineId] }}
-                      label={`Pictures of ${data.airlineName}`}
-                    >
-                      {data.airlineName}
-                    </PictureDetailLink>
-                  ) : (
-                    data.airlineName
-                  )}
+                  Operated by {data.airlineName}
                 </span>
               )}
             </div>
