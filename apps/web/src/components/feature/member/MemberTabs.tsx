@@ -1,21 +1,24 @@
 ﻿'use client';
 
-import { useCallback, useContext, useEffect } from 'react';
+import { ReactNode, useCallback, useContext, useEffect } from 'react';
 import { Tab, Tabs } from '@/components/common/Tabs';
 import useSticky from '@/lib/hooks/useSticky';
 import { cn } from '@/lib/utils/cn';
 import { ThemeContext } from '@/components/layout/ThemeWrapper';
 import ListStyleToolbar from '../picture/ListStyleToolbar';
-import type { PictureStatus } from '@/db/queries/pictures';
+import type { PictureStatus } from '@/schemas/pictureList.schema';
 
 const MemberTabs = ({
   sameUserMode,
   status,
   onStatusChange,
+  controls,
 }: {
   sameUserMode: boolean;
   status: PictureStatus;
   onStatusChange: (status: PictureStatus) => void;
+  /** Sort and filter buttons, next to the list style ones. */
+  controls?: ReactNode;
 }) => {
   const { setExpandHeaderHeight } = useContext(ThemeContext);
   const { ref, isSticky } = useSticky(58);
@@ -44,7 +47,7 @@ const MemberTabs = ({
             active={status === 'published'}
             onClick={() => onStatusChange('published')}
           >
-            Newest
+            All
           </Tab>
           <Tab
             active={status === 'highlighted'}
@@ -75,6 +78,7 @@ const MemberTabs = ({
             </>
           )}
         </Tabs>
+        {controls}
         <ListStyleToolbar />
       </div>
     </>

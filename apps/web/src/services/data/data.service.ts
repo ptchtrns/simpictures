@@ -6,6 +6,7 @@ import {
   searchAirports as querySearchAirports,
   searchAirlines as querySearchAirlines,
   selectAirlineById,
+  selectPublishedAirlineNames,
   selectAirlineDetails,
   searchAircraft as querySearchAircraft,
   searchAddons as querySearchAddons,
@@ -26,8 +27,10 @@ import {
 import getCountryName from '@/lib/utils/getCountryName';
 import { ADDON_TYPES, type AddonType } from '@/schemas/catalog.schema';
 
-export async function searchAirports(q: string) {
-  const airports = await querySearchAirports(q);
+type SearchOptions = { onPublishedPictures?: boolean };
+
+export async function searchAirports(q: string, options?: SearchOptions) {
+  const airports = await querySearchAirports(q, options);
   return ok(
     airports.map(({ isoCountry, ...airport }) => ({
       ...airport,
@@ -37,9 +40,13 @@ export async function searchAirports(q: string) {
   );
 }
 
-export async function searchAirlines(q: string) {
-  const airlines = await querySearchAirlines(q);
+export async function searchAirlines(q: string, options?: SearchOptions) {
+  const airlines = await querySearchAirlines(q, options);
   return ok(airlines);
+}
+
+export async function getPublishedAirlineNames(ids: number[]) {
+  return ok(await selectPublishedAirlineNames(ids));
 }
 
 export async function getAirline(id: number) {

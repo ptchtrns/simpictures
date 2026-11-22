@@ -1,0 +1,99 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "6ff6dbaf-4e04-48af-ad25-6a7b4537cd4e",
+  "prevIds": ["d510a4f1-0dc8-441e-ace2-dda29e4969f2"],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "pictures",
+        "pictures_departure_airport_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.pictures_departure_airport_id_idx",
+        "n|idx|public.pictures_departure_airport_id_idx",
+        "e|idx|public.pictures_departure_airport_id_idx",
+        "n|rel|public.pictures_departure_airport_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|col|public.pictures.departure_airport_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "pictures",
+        "pictures_arrival_airport_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.pictures_arrival_airport_id_idx",
+        "n|idx|public.pictures_arrival_airport_id_idx",
+        "e|idx|public.pictures_arrival_airport_id_idx",
+        "n|rel|public.pictures_arrival_airport_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.pictures",
+        "n|sch|public",
+        "n|col|public.pictures.arrival_airport_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pictures",
+        "name": "pictures_departure_airport_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "departure_airport_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "pictures",
+        "name": "pictures_arrival_airport_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "arrival_airport_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

@@ -1190,6 +1190,33 @@ export const pictures = pgTable.withRLS(
       normalizedRegistration(table.aircraftRegistration),
     ),
     index('pictures_location_airport_id_idx').on(table.locationAirportId),
+    index('pictures_departure_airport_id_idx').on(table.departureAirportId),
+    index('pictures_arrival_airport_id_idx').on(table.arrivalAirportId),
+    // Feed order, the acceptedAt key of allowedSorts in the web app. Btree
+    // scans either way, so ascending lists use the same indexes.
+    index('pictures_feed_idx')
+      .on(sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`, table.id)
+      .where(sql`${table.status} = 'accepted'`),
+    // Member feeds include the author's unpublished pictures, so not partial.
+    index('pictures_user_feed_idx').on(
+      table.userId,
+      sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`,
+      table.id,
+    ),
+    index('pictures_airline_feed_idx')
+      .on(
+        table.airlineId,
+        sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`,
+        table.id,
+      )
+      .where(sql`${table.status} = 'accepted'`),
+    index('pictures_flightsim_feed_idx')
+      .on(
+        table.flightsimId,
+        sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`,
+        table.id,
+      )
+      .where(sql`${table.status} = 'accepted'`),
     foreignKey({
       columns: [table.airlineId],
       foreignColumns: [airlines.id],

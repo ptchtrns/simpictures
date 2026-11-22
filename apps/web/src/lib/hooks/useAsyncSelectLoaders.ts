@@ -10,6 +10,9 @@ const queryKeys = {
   aircraft: (q: string, flightsimId?: number) =>
     ['aircraft', q, flightsimId] as const,
   airlines: (q: string) => ['airlines', q] as const,
+  publishedAirports: (q: string) => ['publishedAirports', q] as const,
+  publishedAirlines: (q: string) => ['publishedAirlines', q] as const,
+  publishedAircraftTypes: (q: string) => ['publishedAircraftTypes', q] as const,
   addons: (q: string, flightsimId?: number) =>
     ['addons', q, flightsimId] as const,
   developers: (q: string) => ['developers', q] as const,
@@ -25,35 +28,77 @@ const toAddonOption = ({ id, name }: AddonOption) => ({
   label: name,
 });
 
+type AirportResult = {
+  id: string | number;
+  gpsCode: string;
+  name: string;
+  municipality: string | null;
+  countryCode: string | null;
+  country: string | null;
+};
+
+const toAirportOption = (airport: AirportResult, value: string) => {
+  // City and country with its flag, e.g. "🇫🇮 Vantaa, Finland"
+  const place = [airport.municipality, airport.country]
+    .filter(Boolean)
+    .join(', ');
+  const flag = airport.countryCode ? countryFlag(airport.countryCode) : '';
+  const details = [flag, place].filter(Boolean).join(' ');
+  return {
+    value,
+    label: `${airport.gpsCode} - ${airport.name}`,
+    details: details ? [details] : [],
+  };
+};
+
+type AirlineResult = {
+  id: number;
+  name: string;
+  iataCodes: string[];
+  designators: { icao: string }[];
+};
+
+const toAirlineOption = (airline: AirlineResult) => {
+  // IATA codes first, then ICAO, e.g. "BA / BAW / SHT"
+  const codes = [
+    ...airline.iataCodes,
+    ...airline.designators.map(({ icao }) => icao),
+  ];
+  return {
+    value: String(airline.id),
+    label: airline.name,
+    details: codes.length > 0 ? [codes.join(' / ')] : [],
+  };
+};
+
 // Fetchers
 const fetchAirports = async (q: string): Promise<SelectOption[]> => {
-  const data = await fetch(
+  const data: AirportResult[] = await fetch(
     `/api/v1/data/airports?${new URLSearchParams({ q })}`,
   )
     .then((r) => r.json())
     .then((res) => res.data);
-  return data.map(
-    (airport: {
-      id: string | number;
-      gpsCode: string;
-      name: string;
-      municipality: string | null;
-      countryCode: string | null;
-      country: string | null;
-    }) => {
-      // City and country with its flag, e.g. "🇫🇮 Vantaa, Finland"
-      const place = [airport.municipality, airport.country]
-        .filter(Boolean)
-        .join(', ');
-      const flag = airport.countryCode ? countryFlag(airport.countryCode) : '';
-      const details = [flag, place].filter(Boolean).join(' ');
-      return {
-        value: String(airport.id),
-        label: `${airport.gpsCode} - ${airport.name}`,
-        details: details ? [details] : [],
-      };
-    },
-  );
+  return data.map((airport) => toAirportOption(airport, String(airport.id)));
+};
+
+// Airports on published pictures, valued by ICAO code for picture filters
+const fetchPublishedAirports = async (q: string): Promise<SelectOption[]> => {
+  const data: AirportResult[] = await fetch(
+    `/api/v1/pictures/filters/airports?${new URLSearchParams({ q })}`,
+  )
+    .then((r) => r.json())
+    .then((res) => res.data);
+  return data.map((airport) => toAirportOption(airport, airport.gpsCode));
+};
+
+// Airlines on published pictures, for picture filters
+const fetchPublishedAirlines = async (q: string): Promise<SelectOption[]> => {
+  const data: AirlineResult[] = await fetch(
+    `/api/v1/pictures/filters/airlines?${new URLSearchParams({ q })}`,
+  )
+    .then((r) => r.json())
+    .then((res) => res.data);
+  return data.map(toAirlineOption);
 };
 
 const fetchAircraft = async (
@@ -70,30 +115,12 @@ const fetchAircraft = async (
 };
 
 const fetchAirlines = async (q: string): Promise<SelectOption[]> => {
-  const data = await fetch(
+  const data: AirlineResult[] = await fetch(
     `/api/v1/data/airlines?${new URLSearchParams({ q })}`,
   )
     .then((r) => r.json())
     .then((res) => res.data);
-  return data.map(
-    (airline: {
-      id: number;
-      name: string;
-      iataCodes: string[];
-      designators: { icao: string }[];
-    }) => {
-      // IATA codes first, then ICAO, e.g. "BA / BAW / SHT"
-      const codes = [
-        ...airline.iataCodes,
-        ...airline.designators.map(({ icao }) => icao),
-      ];
-      return {
-        value: String(airline.id),
-        label: airline.name,
-        details: codes.length > 0 ? [codes.join(' / ')] : [],
-      };
-    },
-  );
+  return data.map(toAirlineOption);
 };
 
 const fetchAddons = async (
@@ -146,28 +173,34 @@ const fetchAddonGroups = async (q: string): Promise<SelectOption[]> => {
   }));
 };
 
+type AircraftTypeResult = { id: number; designator: string; models: string[] };
+
 // Designator as the label, manufacturer and model names under it
+const toAircraftTypeOption = (type: AircraftTypeResult, value: string) => ({
+  value,
+  label: type.designator,
+  details: type.models.slice(0, 3),
+});
+
 const fetchAircraftTypes = async (q: string): Promise<SelectOption[]> => {
-  const data = await fetch(
+  const data: AircraftTypeResult[] = await fetch(
     `/api/v1/moderation/database/aircraft-types?${new URLSearchParams({ q })}`,
   )
     .then((r) => r.json())
     .then((res) => res.data);
-  return data.map(
-    ({
-      id,
-      designator,
-      models,
-    }: {
-      id: number;
-      designator: string;
-      models: string[];
-    }) => ({
-      value: String(id),
-      label: designator,
-      details: models.slice(0, 3),
-    }),
-  );
+  return data.map((type) => toAircraftTypeOption(type, String(type.id)));
+};
+
+// Types of aircraft on published pictures, valued by designator for filters
+const fetchPublishedAircraftTypes = async (
+  q: string,
+): Promise<SelectOption[]> => {
+  const data: AircraftTypeResult[] = await fetch(
+    `/api/v1/pictures/filters/aircraft-types?${new URLSearchParams({ q })}`,
+  )
+    .then((r) => r.json())
+    .then((res) => res.data);
+  return data.map((type) => toAircraftTypeOption(type, type.designator));
 };
 
 // Hook
@@ -198,6 +231,18 @@ export const useAsyncSelectLoaders = (flightsimId?: number) => {
     };
 
   return {
+    loadPublishedAirportOptions: loader(
+      queryKeys.publishedAirports,
+      fetchPublishedAirports,
+    ),
+    loadPublishedAirlineOptions: loader(
+      queryKeys.publishedAirlines,
+      fetchPublishedAirlines,
+    ),
+    loadPublishedAircraftTypeOptions: loader(
+      queryKeys.publishedAircraftTypes,
+      fetchPublishedAircraftTypes,
+    ),
     loadCatalogAddonOptions: loader(
       queryKeys.catalogAddons,
       fetchCatalogAddons,

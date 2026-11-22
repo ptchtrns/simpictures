@@ -18,8 +18,10 @@ import {
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
 import AddonForm from '@/components/feature/moderation/database/AddonForm';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
-import PictureList from '@/components/feature/picture/PictureList';
-import PictureListSkeleton from '@/components/feature/picture/PictureListSkeleton';
+import { pictureFilterFields } from '@/components/feature/picture/pictureListOptions';
+import CatalogPictures, {
+  CatalogPicturesSkeleton,
+} from '@/components/feature/picture/CatalogPictures';
 import {
   ADDON_COMPATIBILITY,
   ADDON_DEVELOPER_ROLES,
@@ -198,15 +200,24 @@ const Addon = ({
         )}
       </div>
 
-      <h2 className="text-lg font-bold mt-2">Pictures</h2>
       {addon.pictureCount > 0 ? (
-        <Suspense fallback={<PictureListSkeleton />}>
-          <PictureList filter={{ status: 'published', addonId: addon.id }} />
+        <Suspense fallback={<CatalogPicturesSkeleton />}>
+          <CatalogPictures
+            baseFilter={{ addonId: addon.id }}
+            // The addon fixes its aircraft types.
+            fields={pictureFilterFields.filter(
+              (field) => field !== 'aircraftTypeDesignators',
+            )}
+            flightsims={flightsims}
+          />
         </Suspense>
       ) : (
-        <p className="text-sp-gray-500 dark:text-sp-gray-400">
-          No pictures with this addon yet.
-        </p>
+        <>
+          <h2 className="text-lg font-bold mt-2">Pictures</h2>
+          <p className="text-sp-gray-500 dark:text-sp-gray-400">
+            No pictures with this addon yet.
+          </p>
+        </>
       )}
 
       <DatabaseFormModal<AddonDetails>

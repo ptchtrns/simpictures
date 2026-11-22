@@ -16,8 +16,7 @@ const Page = async () => {
   const [limit, { rows: drafts }] = await Promise.all([
     uploadLimit(user),
     fetchPictures({
-      filter: { status: 'drafted', userId: user.id },
-      sortBy: 'createdAt',
+      filter: { status: 'drafted', userId: user.id, sortBy: 'createdAt' },
       user,
     }),
   ]);

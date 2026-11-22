@@ -9,14 +9,10 @@ import {
 } from '@/lib/utils/authPredicates';
 import type { SessionUserRow } from '@/db/queries/sessions';
 import { getSessionUser } from '@/services/auth/getSessionUser';
-import { PicturesFilter, selectPictures, SortBy } from '@/db/queries/pictures';
+import { PicturesFilter, selectPictures } from '@/db/queries/pictures';
 
-export { allowedSorts, PICTURE_PAGE_SIZE } from '@/db/queries/pictures';
-export type {
-  PictureStatus,
-  PicturesFilter,
-  SortBy,
-} from '@/db/queries/pictures';
+export { PICTURE_PAGE_SIZE } from '@/db/queries/pictures';
+export type { PictureStatus, PicturesFilter } from '@/db/queries/pictures';
 
 type FetchPicturesParams = {
   /** Lookup mode: full data for these picture ids / preview uuids. */
@@ -27,7 +23,6 @@ type FetchPicturesParams = {
   cursor?: number | null;
   inverted?: boolean;
   limit?: number;
-  sortBy?: SortBy;
   user?: SessionUserRow | null;
   /**
    * Every screening for an admin, for the admin edit page where decisions

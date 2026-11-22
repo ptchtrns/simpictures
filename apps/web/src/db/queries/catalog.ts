@@ -44,6 +44,7 @@ import {
   developerNames,
   developers,
   flightsims,
+  pictures,
 } from '../schema';
 
 /*
@@ -146,7 +147,12 @@ export async function addonGroupExists(id: number) {
 }
 
 // Aircraft types for the addon form, by designator first, then model name.
-export async function searchAircraftTypes(q: string) {
+// For picture filters only types of aircraft on published pictures, so a
+// suggestion never leads to an empty list.
+export async function searchAircraftTypes(
+  q: string,
+  { onPublishedPictures = false }: { onPublishedPictures?: boolean } = {},
+) {
   const designator = q.trim().toUpperCase();
   return await db
     .select({
@@ -163,18 +169,37 @@ export async function searchAircraftTypes(q: string) {
     })
     .from(aircraftTypes)
     .where(
-      or(
-        ilike(aircraftTypes.designator, `${designator}%`),
-        exists(
-          db
-            .select({ id: aircraftTypeModels.id })
-            .from(aircraftTypeModels)
-            .where(
-              and(
-                eq(aircraftTypeModels.aircraftTypeId, aircraftTypes.id),
-                ilike(aircraftTypeModels.model, `%${q}%`),
+      and(
+        onPublishedPictures
+          ? exists(
+              db
+                .select({ id: addonAircraftTypes.id })
+                .from(addonAircraftTypes)
+                .innerJoin(
+                  pictures,
+                  eq(pictures.aircraftAddonId, addonAircraftTypes.addonId),
+                )
+                .where(
+                  and(
+                    eq(addonAircraftTypes.aircraftTypeId, aircraftTypes.id),
+                    eq(pictures.status, 'accepted'),
+                  ),
+                ),
+            )
+          : undefined,
+        or(
+          ilike(aircraftTypes.designator, `${designator}%`),
+          exists(
+            db
+              .select({ id: aircraftTypeModels.id })
+              .from(aircraftTypeModels)
+              .where(
+                and(
+                  eq(aircraftTypeModels.aircraftTypeId, aircraftTypes.id),
+                  ilike(aircraftTypeModels.model, `%${q}%`),
+                ),
               ),
-            ),
+          ),
         ),
       ),
     )

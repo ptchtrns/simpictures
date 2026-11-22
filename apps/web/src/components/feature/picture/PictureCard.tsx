@@ -49,6 +49,8 @@ import { pictureKey, type PictureEntryData } from './pictureQueries';
 import { displayDate } from '@/lib/utils/displayDate';
 import { generatePfpWithPreview } from '@/lib/utils/generatePfpWithPreview';
 import { getSubcategoryLabel } from '@/lib/utils/pictureCategoryFields';
+import PictureDetailLink from './PictureDetailLink';
+import { pictureListHref } from './pictureListOptions';
 import ReadMore from '@/components/common/ReadMore';
 import SanitizeContent from '@/components/common/SanitizeContent';
 import Tooltip from '@/components/common/Tooltip';
@@ -414,7 +416,14 @@ const PictureCard = ({
               <div>
                 <div className="my-3" style={{ whiteSpace: 'pre-wrap' }}>
                   {data.category && data.subcategory && (
-                    <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-1.5">
+                    <Link
+                      href={pictureListHref({
+                        categories: [`${data.category}:${data.subcategory}`],
+                      })}
+                      prefetch={false}
+                      title="More pictures in this category"
+                      className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 hover:border-sp-blue-400 dark:hover:border-sp-blue-400 rounded-full mr-1.5"
+                    >
                       <FontAwesomeIcon
                         aria-hidden="true"
                         className="mr-1 text-sp-blue-500 dark:text-sp-blue-400"
@@ -428,7 +437,7 @@ const PictureCard = ({
                         :
                       </span>{' '}
                       {getSubcategoryLabel(data.category, data.subcategory)}
-                    </span>
+                    </Link>
                   )}
                   {highlightStatus === 'highlighted' && (
                     <span className="inline-block mb-2 text-sm py-0.5 px-2 bg-sp-gray-100 dark:bg-sp-gray-800 border border-sp-gray-200 dark:border-sp-gray-600 rounded-full mr-1.5">
@@ -459,6 +468,20 @@ const PictureCard = ({
                               ) : null;
                             }
                             if (segment === '{location}') {
+                              if (data.locationAirportIcao)
+                                return (
+                                  <PictureDetailLink
+                                    key={i}
+                                    filter={{
+                                      locationAirportIcaos: [
+                                        data.locationAirportIcao,
+                                      ],
+                                    }}
+                                    label={`Pictures at ${data.locationAirportIcao}`}
+                                  >
+                                    {data.locationAirportIcao}
+                                  </PictureDetailLink>
+                                );
                               return location ? (
                                 <span key={i}>{location}</span>
                               ) : null;
@@ -468,7 +491,23 @@ const PictureCard = ({
                         return (
                           <>
                             {segments}
-                            {data.flightsimName && <> - {data.flightsimName}</>}
+                            {data.flightsimName && (
+                              <>
+                                {' - '}
+                                {data.flightsimId ? (
+                                  <PictureDetailLink
+                                    filter={{
+                                      flightsimIds: [data.flightsimId],
+                                    }}
+                                    label={`Pictures in ${data.flightsimName}`}
+                                  >
+                                    {data.flightsimName}
+                                  </PictureDetailLink>
+                                ) : (
+                                  data.flightsimName
+                                )}
+                              </>
+                            )}
                           </>
                         );
                       })()}

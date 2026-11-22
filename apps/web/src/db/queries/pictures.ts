@@ -17,7 +17,12 @@ import {
   sql,
   SQL,
 } from 'drizzle-orm';
-import type { HistogramBins, UserRoleObject } from '@simpictures/shared';
+import type {
+  HistogramBins,
+  PictureCategoryValue,
+  PictureSubcategoryValue,
+  UserRoleObject,
+} from '@simpictures/shared';
 
 import { db } from '../index';
 import {
@@ -48,40 +53,28 @@ import {
   pictureSubcategoryEnum,
   screenerActionEnum,
 } from '../schema';
+import {
+  CC_BY_ND_LICENSE,
+  splitCategorySelection,
+  type CategorySelection,
+  type PictureStatus,
+  type PicturesFilter,
+  type SortBy,
+} from '@/schemas/pictureList.schema';
 
 type SortableColumns = { createdAt: AnyPgColumn; acceptedAt: AnyPgColumn };
 
 // Sort keys of the feed, built per table so the keyset cursor can read the
 // same key off its own alias. acceptedAt falls back to the upload time, so
-// lists mixing accepted and unaccepted pictures still have one order.
+// lists mixing accepted and unaccepted pictures still have one order. The
+// feed indexes in the schema are built on these same expressions.
 export const allowedSorts = {
   createdAt: (table: SortableColumns) => sql`${table.createdAt}`,
   acceptedAt: (table: SortableColumns) =>
     sql`COALESCE(${table.acceptedAt}, ${table.createdAt})`,
-} as const;
-export type SortBy = keyof typeof allowedSorts;
+} as const satisfies Record<SortBy, unknown>;
 
-export type PictureStatus =
-  | 'published'
-  | 'drafted'
-  | 'highlighted'
-  | 'all'
-  | 'queued'
-  | 'submitted_highlight'
-  | 'rejected';
-export type PicturesFilter = {
-  userId?: number;
-  status?: PictureStatus;
-  // Pictures showing the addon, as their aircraft or as an addon
-  addonId?: number;
-  airlineId?: number;
-  // Pictures of the airframe, ignoring case and anything but letters and digits
-  aircraftRegistration?: string;
-  // Pictures taken at the airport with this ICAO code, any case
-  locationAirportIcao?: string;
-  category?: (typeof pictureCategoryEnum.enumValues)[number];
-  excludedSubcategories?: (typeof pictureSubcategoryEnum.enumValues)[number][];
-};
+export type { PictureStatus, PicturesFilter, SortBy };
 
 export type SelectPicturesParams = {
   /** Lookup mode: full data for these picture ids / preview uuids. */
@@ -90,10 +83,10 @@ export type SelectPicturesParams = {
   /** List mode: a page of the feed. Passing a filter selects this mode. */
   filter?: PicturesFilter;
   cursor?: number | null;
+  /** Walks the list backwards from the cursor, for the previous picture. */
   inverted?: boolean;
   /** Page size, at most PICTURE_PAGE_SIZE. */
   limit?: number;
-  sortBy?: SortBy;
   userId?: number | null;
   isModerator?: boolean;
   /** Sees every screening on undecided pictures, for escalations. */
@@ -123,6 +116,191 @@ function selectScreeningRowShape() {
 
 type ScreeningRow = Awaited<ReturnType<typeof selectScreeningRowShape>>[number];
 
+// Pictures in any of the selections, whole categories or single subcategories.
+function categoryCondition(selections: CategorySelection[]): SQL {
+  const wholeCategories: PictureCategoryValue[] = [];
+  const subcategories = new Map<
+    PictureCategoryValue,
+    PictureSubcategoryValue[]
+  >();
+  for (const selection of selections) {
+    const { category, subcategory } = splitCategorySelection(selection);
+    if (!subcategory) wholeCategories.push(category);
+    else
+      subcategories.set(category, [
+        ...(subcategories.get(category) ?? []),
+        subcategory,
+      ]);
+  }
+  return or(
+    wholeCategories.length > 0
+      ? inArray(pictures.category, wholeCategories)
+      : undefined,
+    ...[...subcategories].map(([category, subs]) =>
+      and(eq(pictures.category, category), inArray(pictures.subcategory, subs)),
+    ),
+  )!;
+}
+
+/*
+ * WHERE conditions of a feed filter. Hidden states (drafts, queue, rejected)
+ * are only for the author and staff, anyone else gets the published pictures.
+ */
+function pictureFilterConditions(
+  filter: PicturesFilter,
+  canSeeHidden: boolean,
+): SQL[] {
+  const pageConditions: SQL[] = [];
+
+  if (filter.userId) {
+    pageConditions.push(eq(pictures.userId, filter.userId));
+  }
+  if (filter.addonId) {
+    pageConditions.push(
+      or(
+        eq(pictures.aircraftAddonId, filter.addonId),
+        sql`EXISTS (
+          SELECT 1 FROM ${addonsPicturesRelations}
+          WHERE ${addonsPicturesRelations.pictureId} = ${pictures.id}
+            AND ${addonsPicturesRelations.addonId} = ${filter.addonId}
+        )`,
+      )!,
+    );
+  }
+
+  if (filter.airlineIds?.length) {
+    pageConditions.push(inArray(pictures.airlineId, filter.airlineIds));
+  }
+
+  if (filter.aircraftRegistration) {
+    pageConditions.push(
+      eq(
+        normalizedRegistration(pictures.aircraftRegistration),
+        normalizedRegistration(filter.aircraftRegistration),
+      ),
+    );
+  }
+
+  if (filter.aircraftTypeDesignators?.length) {
+    pageConditions.push(
+      inArray(
+        pictures.aircraftAddonId,
+        db
+          .select({ id: addonAircraftTypes.addonId })
+          .from(addonAircraftTypes)
+          .innerJoin(
+            aircraftTypes,
+            eq(aircraftTypes.id, addonAircraftTypes.aircraftTypeId),
+          )
+          .where(
+            inArray(aircraftTypes.designator, filter.aircraftTypeDesignators),
+          ),
+      ),
+    );
+  }
+
+  const airportFilters = [
+    [pictures.locationAirportId, filter.locationAirportIcaos],
+    [pictures.departureAirportId, filter.departureAirportIcaos],
+    [pictures.arrivalAirportId, filter.arrivalAirportIcaos],
+  ] as const;
+  for (const [column, icaos] of airportFilters) {
+    if (!icaos?.length) continue;
+    pageConditions.push(
+      inArray(
+        column,
+        db
+          .select({ id: airports.id })
+          .from(airports)
+          .where(
+            inArray(
+              airports.gpsCode,
+              icaos.map((code) => code.toUpperCase()),
+            ),
+          ),
+      ),
+    );
+  }
+
+  if (filter.flightsimIds?.length) {
+    pageConditions.push(inArray(pictures.flightsimId, filter.flightsimIds));
+  }
+
+  if (filter.categories?.length) {
+    pageConditions.push(categoryCondition(filter.categories));
+  }
+
+  if (filter.aspectRatios?.length) {
+    pageConditions.push(inArray(pictures.aspectRatio, filter.aspectRatios));
+  }
+
+  // Both licenses selected select every picture, so neither narrows.
+  const licenses = new Set(filter.licenses);
+  if (licenses.size === 1) {
+    pageConditions.push(
+      licenses.has('cc_by_nd')
+        ? eq(pictures.license, CC_BY_ND_LICENSE)
+        : sql`${pictures.license} IS DISTINCT FROM ${CC_BY_ND_LICENSE}`,
+    );
+  }
+
+  if (filter.excludedSubcategories?.length) {
+    pageConditions.push(
+      or(
+        isNull(pictures.subcategory),
+        notInArray(pictures.subcategory, filter.excludedSubcategories),
+      )!,
+    );
+  }
+
+  switch (filter.status) {
+    case 'drafted':
+      if (canSeeHidden) {
+        pageConditions.push(inArray(pictures.status, ['processing', 'draft']));
+        break;
+      }
+    case 'queued':
+      if (canSeeHidden) {
+        pageConditions.push(inArray(pictures.status, ['processing', 'queued']));
+        break;
+      }
+    // falls through when not authorized
+    case 'submitted_highlight':
+      if (canSeeHidden) {
+        pageConditions.push(
+          inArray(pictures.highlightStatus, [
+            'submitted',
+            'declined',
+            'highlighted',
+          ]),
+        );
+        break;
+      }
+    // falls through when not authorized
+    case 'rejected':
+      if (canSeeHidden) {
+        pageConditions.push(eq(pictures.status, 'rejected'));
+        break;
+      }
+    // falls through when not authorized
+    case 'all':
+      if (!canSeeHidden) pageConditions.push(eq(pictures.status, 'accepted'));
+      break;
+    case 'highlighted':
+      pageConditions.push(
+        eq(pictures.status, 'accepted'),
+        eq(pictures.highlightStatus, 'highlighted'),
+      );
+      break;
+    default:
+    case 'published':
+      pageConditions.push(eq(pictures.status, 'accepted'));
+      break;
+  }
+
+  return pageConditions;
+}
+
 /**
  * Full picture data, either for a page of the feed (pass `filter`) or for
  * specific pictures (pass `ids` / `uuids`).
@@ -138,7 +316,6 @@ function selectPictureRows({
   cursor = null,
   inverted = false,
   limit = PICTURE_PAGE_SIZE,
-  sortBy = 'acceptedAt',
   userId = null,
   isModerator = false,
   seesAllScreenings = false,
@@ -266,132 +443,31 @@ function selectPictureRows({
     ? or(ownPicture, sql`${pictures.status} IS DISTINCT FROM 'rejected'`)
     : undefined;
 
+  const canSeeHidden = !!userId && (filter?.userId === userId || isModerator);
+  const pageConditions = filter
+    ? pictureFilterConditions(filter, canSeeHidden)
+    : [];
+
+  const sortBy = filter?.sortBy ?? 'acceptedAt';
   const sortKey = allowedSorts[sortBy](pictures);
-  const canSeeHidden = userId && (filter?.userId === userId || isModerator);
-  const pageConditions: SQL[] = [];
+  // The direction rows are read in, walking backwards reads against the order.
+  const descending = ((filter?.order ?? 'desc') === 'desc') !== inverted;
 
-  if (filter) {
-    if (cursor !== null) {
-      // Keyset on the full sort order, the cursor being the last row's id.
-      const cursorRow = alias(pictures, 'cursor_row');
-      const cursorKey = db
-        .select({ sort: allowedSorts[sortBy](cursorRow), id: cursorRow.id })
-        .from(cursorRow)
-        .where(eq(cursorRow.id, cursor));
-      pageConditions.push(
-        sql`(${sortKey}, ${pictures.id}) ${sql.raw(inverted ? '>' : '<')} (${cursorKey})`,
-      );
-    }
-    if (filter.userId) {
-      pageConditions.push(eq(pictures.userId, filter.userId));
-    }
-    if (filter.addonId) {
-      pageConditions.push(
-        or(
-          eq(pictures.aircraftAddonId, filter.addonId),
-          sql`EXISTS (
-            SELECT 1 FROM ${addonsPicturesRelations}
-            WHERE ${addonsPicturesRelations.pictureId} = ${pictures.id}
-              AND ${addonsPicturesRelations.addonId} = ${filter.addonId}
-          )`,
-        )!,
-      );
-    }
-
-    if (filter.airlineId) {
-      pageConditions.push(eq(pictures.airlineId, filter.airlineId));
-    }
-
-    if (filter.aircraftRegistration) {
-      pageConditions.push(
-        eq(
-          normalizedRegistration(pictures.aircraftRegistration),
-          normalizedRegistration(filter.aircraftRegistration),
-        ),
-      );
-    }
-
-    if (filter.locationAirportIcao) {
-      pageConditions.push(
-        inArray(
-          pictures.locationAirportId,
-          db
-            .select({ id: airports.id })
-            .from(airports)
-            .where(
-              eq(airports.gpsCode, filter.locationAirportIcao.toUpperCase()),
-            ),
-        ),
-      );
-    }
-
-    if (filter.category) {
-      pageConditions.push(eq(pictures.category, filter.category));
-    }
-
-    if (filter.excludedSubcategories?.length) {
-      pageConditions.push(
-        or(
-          isNull(pictures.subcategory),
-          notInArray(pictures.subcategory, filter.excludedSubcategories),
-        )!,
-      );
-    }
-
-    switch (filter.status) {
-      case 'drafted':
-        if (canSeeHidden) {
-          pageConditions.push(
-            inArray(pictures.status, ['processing', 'draft']),
-          );
-          break;
-        }
-      case 'queued':
-        if (canSeeHidden) {
-          pageConditions.push(
-            inArray(pictures.status, ['processing', 'queued']),
-          );
-          break;
-        }
-      // falls through when not authorized
-      case 'submitted_highlight':
-        if (canSeeHidden) {
-          pageConditions.push(
-            inArray(pictures.highlightStatus, [
-              'submitted',
-              'declined',
-              'highlighted',
-            ]),
-          );
-          break;
-        }
-      // falls through when not authorized
-      case 'rejected':
-        if (canSeeHidden) {
-          pageConditions.push(eq(pictures.status, 'rejected'));
-          break;
-        }
-      // falls through when not authorized
-      case 'all':
-        if (!canSeeHidden) pageConditions.push(eq(pictures.status, 'accepted'));
-        break;
-      case 'highlighted':
-        pageConditions.push(
-          eq(pictures.status, 'accepted'),
-          eq(pictures.highlightStatus, 'highlighted'),
-        );
-        break;
-      default:
-      case 'published':
-        pageConditions.push(eq(pictures.status, 'accepted'));
-        break;
-    }
+  if (filter && cursor !== null) {
+    // Keyset on the full sort order, the cursor being the last row's id.
+    const cursorRow = alias(pictures, 'cursor_row');
+    const cursorKey = db
+      .select({ sort: allowedSorts[sortBy](cursorRow), id: cursorRow.id })
+      .from(cursorRow)
+      .where(eq(cursorRow.id, cursor));
+    pageConditions.push(
+      sql`(${sortKey}, ${pictures.id}) ${sql.raw(descending ? '<' : '>')} (${cursorKey})`,
+    );
   }
 
-  const pageOrder = [
-    inverted ? asc(sortKey) : desc(sortKey),
-    inverted ? asc(pictures.id) : desc(pictures.id),
-  ];
+  const pageOrder = descending
+    ? [desc(sortKey), desc(pictures.id)]
+    : [asc(sortKey), asc(pictures.id)];
 
   // One row over the page size, so we know whether another page follows.
   const page = filter

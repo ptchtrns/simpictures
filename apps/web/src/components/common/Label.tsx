@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils/cn';
 
 export const LabelDiv = ({
@@ -25,13 +26,15 @@ export const LabelDiv = ({
 export const LabelButton = ({
   text,
   className,
+  children,
+  type = 'button',
   ...rest
-}: {
+}: ComponentProps<'button'> & {
   text: string;
-  className?: string;
 }) => {
   return (
     <button
+      type={type}
       className={cn(
         'inline-block px-2.5 py-0.5 bg-sp-blue-400 text-white rounded-full font-normal! mr-1 mb-1 text-sm truncate max-w-full',
         className,
@@ -39,6 +42,7 @@ export const LabelButton = ({
       {...rest}
     >
       {text}
+      {children}
     </button>
   );
 };
