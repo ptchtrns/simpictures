@@ -6,15 +6,7 @@ import {
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons';
 import {
-  pictureCategories,
-  type PictureCategoryValue,
-  type PictureSubcategoryValue,
-} from '@simpictures/shared';
-import {
-  normalizeCategorySelections,
   picturesFilterDefaults,
-  splitCategorySelection,
-  type CategorySelection,
   type PictureLicenseFilter,
   type PictureRatio,
   type PicturesFilter,
@@ -22,10 +14,6 @@ import {
   type SortBy,
   type SortOrder,
 } from '@/schemas/pictureList.schema';
-import {
-  getSubcategoryLabel,
-  getSubcategoryOptions,
-} from '@/lib/utils/pictureCategoryFields';
 
 /*
  * Options the picture list controls offer. Shared by the server pages, which
@@ -40,7 +28,7 @@ export type PictureSortOption = {
   order: SortOrder;
 };
 
-export const pictureSortOptions = {
+const pictureSortOptions = {
   newest: {
     id: 'newest',
     label: 'Newest',
@@ -72,8 +60,8 @@ export const pictureSortOptions = {
   },
 } as const satisfies Record<string, PictureSortOption>;
 
-/** Sort options of the status tab feeds, upload time only for the author. */
-export const feedSortOptions = (sameUserMode: boolean): PictureSortOption[] =>
+// Upload time only for the author and staff.
+const feedSortOptions = (sameUserMode: boolean): PictureSortOption[] =>
   sameUserMode
     ? [
         pictureSortOptions.newest,
@@ -87,7 +75,7 @@ export const feedSortOptions = (sameUserMode: boolean): PictureSortOption[] =>
         pictureSortOptions.mostLiked,
       ];
 
-export const catalogSortOptions: readonly PictureSortOption[] = [
+const catalogSortOptions: readonly PictureSortOption[] = [
   pictureSortOptions.newest,
   pictureSortOptions.oldest,
   pictureSortOptions.mostLiked,
@@ -108,7 +96,7 @@ export const currentSortOption = (
  * The filter ordered by one of the options, the first one when the URL asks
  * for an order the page does not offer, so the list matches its sort label.
  */
-export const withOfferedSort = (
+const withOfferedSort = (
   filter: PicturesFilter,
   options: readonly PictureSortOption[],
 ): PicturesFilter => {
@@ -121,7 +109,7 @@ export const withOfferedSort = (
 };
 
 // Filters a viewer can set on a list, the rest are fixed by the page.
-export const pictureFilterFields = [
+const pictureFilterFields = [
   'categories',
   'flightsimIds',
   'airlineIds',
@@ -135,29 +123,59 @@ export const pictureFilterFields = [
 ] as const satisfies readonly PicturesFilterKey[];
 export type PictureFilterField = (typeof pictureFilterFields)[number];
 
-/** URL fields of the status tab feeds, home and member pages. */
-export const feedUrlKeys = [
-  'status',
-  'sortBy',
-  'order',
-  ...pictureFilterFields,
-] as const satisfies readonly PicturesFilterKey[];
+/*
+ * What a picture list offers, built once per page and passed whole to its
+ * controls, so the filter button, the panel, the chips and the URL always
+ * agree on which filters the viewer can set.
+ */
+export type PictureListConfig = {
+  /** Filters the viewer can set, the page fixes the rest. */
+  fields: readonly PictureFilterField[];
+  sortOptions: readonly PictureSortOption[];
+  /** Filter fields read from and written to the page URL. */
+  urlKeys: readonly PicturesFilterKey[];
+};
+
+/** Status tab feeds of the home and member pages. */
+export const feedListConfig = (sameUserMode: boolean): PictureListConfig => ({
+  fields: pictureFilterFields,
+  sortOptions: feedSortOptions(sameUserMode),
+  urlKeys: ['status', 'sortBy', 'order', ...pictureFilterFields],
+});
 
 /**
- * URL fields of the lists on catalog pages, always published pictures. Only
- * the filters offered, the one the entry fixes stays out of the URL.
+ * Published pictures of a catalog entry. The filters in `base` are the
+ * entry's, as are `implied` ones it fixes without a filter of its own, e.g.
+ * an addon's aircraft types. Neither is offered to the viewer.
  */
-export const catalogUrlKeys = (
-  fields: readonly PictureFilterField[],
-): PicturesFilterKey[] => ['sortBy', 'order', ...fields];
+export const catalogListConfig = (
+  base: PicturesFilter,
+  implied: readonly PictureFilterField[] = [],
+): PictureListConfig => {
+  const fields = pictureFilterFields.filter(
+    (field) => base[field] === undefined && !implied.includes(field),
+  );
+  return {
+    fields,
+    sortOptions: catalogSortOptions,
+    urlKeys: ['sortBy', 'order', ...fields],
+  };
+};
 
 /**
- * How many values the viewer's filters hold, for the filter button. Fields
- * the page fixes, e.g. the airline of an airline page, are not counted.
+ * The filter a list shows: the URL's with the page's fixed fields over it,
+ * ordered by an offered sort. The server and the client read it the same way.
  */
+export const listFilter = (
+  urlFilter: PicturesFilter,
+  base: PicturesFilter,
+  config: PictureListConfig,
+) => withOfferedSort({ ...urlFilter, ...base }, config.sortOptions);
+
+/** How many values the viewer's filters hold, for the filter button. */
 export const activeFilterCount = (
   filter: PicturesFilter,
-  fields: readonly PictureFilterField[] = pictureFilterFields,
+  fields: readonly PictureFilterField[],
 ) =>
   fields.reduce((total, field) => {
     const value = filter[field];
@@ -168,7 +186,7 @@ export const activeFilterCount = (
 /** The filter without the viewer's filters, keeping its order and status. */
 export const clearedFilters = (
   filter: PicturesFilter,
-  fields: readonly PictureFilterField[] = pictureFilterFields,
+  fields: readonly PictureFilterField[],
 ): PicturesFilter => ({
   ...filter,
   ...Object.fromEntries(fields.map((field) => [field, undefined])),
@@ -189,75 +207,4 @@ export const pictureRatioLabels: Record<PictureRatio, string> = {
 export const pictureLicenseLabels: Record<PictureLicenseFilter, string> = {
   cc_by_nd: 'Creative Commons BY-ND 4.0',
   all_rights_reserved: 'All Rights Reserved',
-};
-
-/*
- * Category checkboxes. A category is checked when all of its subcategories
- * are, and checking a subcategory of a fully checked category unchecks the
- * rest of it.
- */
-
-export type CategoryCheckState = 'all' | 'some' | 'none';
-
-export const categoryCheckState = (
-  selections: readonly CategorySelection[],
-  category: PictureCategoryValue,
-): CategoryCheckState =>
-  selections.includes(category)
-    ? 'all'
-    : selections.some(
-          (selection) =>
-            splitCategorySelection(selection).category === category,
-        )
-      ? 'some'
-      : 'none';
-
-export const isSubcategoryChecked = (
-  selections: readonly CategorySelection[],
-  category: PictureCategoryValue,
-  subcategory: PictureSubcategoryValue,
-) =>
-  selections.includes(category) ||
-  selections.includes(`${category}:${subcategory}`);
-
-/** Checks every subcategory of the category, or none once all were. */
-export const toggleCategory = (
-  selections: readonly CategorySelection[],
-  category: PictureCategoryValue,
-): CategorySelection[] => {
-  const others = selections.filter(
-    (selection) => splitCategorySelection(selection).category !== category,
-  );
-  return categoryCheckState(selections, category) === 'all'
-    ? others
-    : normalizeCategorySelections([...others, category]);
-};
-
-export const toggleSubcategory = (
-  selections: readonly CategorySelection[],
-  category: PictureCategoryValue,
-  subcategory: PictureSubcategoryValue,
-): CategorySelection[] => {
-  const value: CategorySelection = `${category}:${subcategory}`;
-  if (selections.includes(category)) {
-    // Spells the whole category out as its subcategories but this one.
-    const rest = getSubcategoryOptions(category)
-      .filter((sub) => sub.value !== subcategory)
-      .map((sub): CategorySelection => `${category}:${sub.value}`);
-    return normalizeCategorySelections([
-      ...selections.filter((selection) => selection !== category),
-      ...rest,
-    ]);
-  }
-  return normalizeCategorySelections(toggleValue(selections, value));
-};
-
-/** Label of a selection, the subcategory with its category. */
-export const categorySelectionLabel = (selection: CategorySelection) => {
-  const { category, subcategory } = splitCategorySelection(selection);
-  const categoryLabel =
-    pictureCategories.find((cat) => cat.value === category)?.label ?? category;
-  return subcategory
-    ? `${categoryLabel}: ${getSubcategoryLabel(category, subcategory)}`
-    : categoryLabel;
 };

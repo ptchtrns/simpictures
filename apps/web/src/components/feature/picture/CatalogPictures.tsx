@@ -9,10 +9,7 @@ import PictureListControls from './PictureListControls';
 import ActiveFilterChips from './ActiveFilterChips';
 import {
   activeFilterCount,
-  catalogSortOptions,
-  catalogUrlKeys,
-  pictureFilterFields,
-  withOfferedSort,
+  catalogListConfig,
   type PictureFilterField,
 } from './pictureListOptions';
 import { usePicturesFilterUrl } from './usePicturesFilterUrl';
@@ -33,22 +30,24 @@ export const CatalogPicturesSkeleton = () => (
  */
 const CatalogPictures = ({
   baseFilter,
-  fields = pictureFilterFields,
+  impliedFilters,
   flightsims,
 }: {
   /** The entry the pictures belong to, e.g. the airline. */
   baseFilter: PicturesFilter;
-  /** Filters to offer, leaving out the one the entry fixes. */
-  fields?: readonly PictureFilterField[];
+  /** Filters the entry fixes without one in `baseFilter`, not offered. */
+  impliedFilters?: readonly PictureFilterField[];
   flightsims: FlightsimOption[];
 }) => {
   const rowRef = useRef<HTMLDivElement>(null);
-  const urlKeys = useMemo(() => catalogUrlKeys(fields), [fields]);
-  const [urlFilter, setFilter] = usePicturesFilterUrl(
-    { ...baseFilter, status: 'published' },
-    urlKeys,
+  const config = useMemo(
+    () => catalogListConfig(baseFilter, impliedFilters),
+    [baseFilter, impliedFilters],
   );
-  const filter = withOfferedSort(urlFilter, catalogSortOptions);
+  const [filter, setFilter] = usePicturesFilterUrl(
+    { ...baseFilter, status: 'published' },
+    config,
+  );
 
   return (
     <>
@@ -58,23 +57,22 @@ const CatalogPictures = ({
           panelAnchor={rowRef}
           filter={filter}
           onChange={setFilter}
-          sortOptions={catalogSortOptions}
-          fields={fields}
+          config={config}
           flightsims={flightsims}
         />
       </div>
       <ActiveFilterChips
         filter={filter}
         onChange={setFilter}
+        config={config}
         flightsims={flightsims}
-        fields={fields}
       />
       <Suspense fallback={<PictureListSkeleton />}>
         <PictureList
           filter={filter}
           keepPreviousWhileLoading
           emptyMessage={
-            activeFilterCount(filter, fields) > 0
+            activeFilterCount(filter, config.fields) > 0
               ? 'No pictures match these filters.'
               : undefined
           }

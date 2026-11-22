@@ -21,7 +21,6 @@ import CatalogPictures, {
   CatalogPicturesSkeleton,
 } from '@/components/feature/picture/CatalogPictures';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
-import { pictureFilterFields } from '@/components/feature/picture/pictureListOptions';
 import getCountryName from '@/lib/utils/getCountryName';
 import countryCodeToEmoji from '@/lib/utils/countryCodeToEmoji';
 import {
@@ -307,9 +306,6 @@ const Airline = ({
         <Suspense fallback={<CatalogPicturesSkeleton />}>
           <CatalogPictures
             baseFilter={{ airlineIds: [airline.id] }}
-            fields={pictureFilterFields.filter(
-              (field) => field !== 'airlineIds',
-            )}
             flightsims={flightsims}
           />
         </Suspense>

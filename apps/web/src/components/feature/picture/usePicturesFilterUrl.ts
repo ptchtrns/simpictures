@@ -8,20 +8,22 @@ import {
   picturesFilterParamNames,
   toPicturesFilterParams,
   type PicturesFilter,
-  type PicturesFilterKey,
 } from '@/schemas/pictureList.schema';
 import { usePictureModalKey } from './pictureHistory';
+import { listFilter, type PictureListConfig } from './pictureListOptions';
 
 /**
  * Filter of a picture list kept in the page URL, so the list can be shared
- * and reloaded. `keys` are the fields the URL may set, `base` the ones the
- * page fixes. Changes replace the history entry instead of adding one, and
- * only write the URL, so the list refetches without a server render.
+ * and reloaded. `base` holds the fields the page fixes, `config` the ones the
+ * URL may set and the sorts offered. Changes replace the history entry
+ * instead of adding one, and only write the URL, so the list refetches
+ * without a server render.
  */
 export function usePicturesFilterUrl(
   base: PicturesFilter,
-  keys: readonly PicturesFilterKey[],
+  config: PictureListConfig,
 ) {
+  const keys = config.urlKeys;
   const searchParams = useSearchParams();
   const isModalOpen = usePictureModalKey() !== null;
   const fromUrl = parsePicturesFilter(searchParams, keys);
@@ -32,10 +34,7 @@ export function usePicturesFilterUrl(
   if (!isModalOpen && picturesFilterId(shown) !== picturesFilterId(fromUrl)) {
     setShown(fromUrl);
   }
-  const filter: PicturesFilter = {
-    ...(isModalOpen ? shown : fromUrl),
-    ...base,
-  };
+  const filter = listFilter(isModalOpen ? shown : fromUrl, base, config);
 
   const setFilter = useCallback(
     (next: PicturesFilter) => {

@@ -23,9 +23,7 @@ import type { AirlineName } from './usePublishedAirlineNames';
 import {
   activeFilterCount,
   currentSortOption,
-  pictureFilterFields,
-  type PictureFilterField,
-  type PictureSortOption,
+  type PictureListConfig,
 } from './pictureListOptions';
 
 // Matches ToolbarButton, which cannot act as a menu or popover trigger.
@@ -38,25 +36,24 @@ const setClassName = 'text-sp-blue-400';
 const PictureListControls = ({
   filter,
   onChange,
-  sortOptions,
-  fields = pictureFilterFields,
+  config,
   flightsims,
   knownAirlines,
   panelAnchor,
 }: {
   filter: PicturesFilter;
   onChange: (filter: PicturesFilter) => void;
-  sortOptions: readonly PictureSortOption[];
-  fields?: readonly PictureFilterField[];
+  config: PictureListConfig;
   flightsims: FlightsimOption[];
   /** Airline names already looked up for the filter in the page URL. */
   knownAirlines?: AirlineName[];
   /** Row the filter panel lines up with, the filter button by default. */
   panelAnchor?: RefObject<HTMLElement | null>;
 }) => {
+  const { sortOptions } = config;
   const sort = currentSortOption(filter, sortOptions);
   const isDefaultSort = sort === sortOptions[0];
-  const filterCount = activeFilterCount(filter, fields);
+  const filterCount = activeFilterCount(filter, config.fields);
 
   return (
     <Toolbar gap={4} aria-label="Sort and filter">
@@ -114,7 +111,7 @@ const PictureListControls = ({
           <PictureFilters
             filter={filter}
             onChange={onChange}
-            fields={fields}
+            config={config}
             flightsims={flightsims}
             knownAirlines={knownAirlines}
           />

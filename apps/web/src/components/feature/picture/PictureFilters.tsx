@@ -4,7 +4,6 @@ import { ReactNode, useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBuilding,
-  faChevronDown,
   faLocationDot,
   faPlane,
   faPlaneArrival,
@@ -12,32 +11,27 @@ import {
   faXmark,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons';
-import { pictureCategories } from '@simpictures/shared';
 import Input from '@/components/common/Input';
 import StyledCheckbox from '@/components/common/Checkbox';
 import SearchableSelect from '@/components/common/SearchableSelect';
 import { Button } from '@/components/common/Button';
 import { PopoverTitle } from '@/components/common/Popover';
 import { useAsyncSelectLoaders } from '@/lib/hooks/useAsyncSelectLoaders';
-import { cn } from '@/lib/utils/cn';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import {
   pictureLicenseFilters,
   pictureRatios,
-  type CategorySelection,
   type PicturesFilter,
 } from '@/schemas/pictureList.schema';
+import CategoryFilter from './CategoryFilter';
 import {
   activeFilterCount,
-  categoryCheckState,
   clearedFilters,
-  isSubcategoryChecked,
   pictureLicenseLabels,
   pictureRatioLabels,
-  toggleCategory,
-  toggleSubcategory,
   toggleValue,
   type PictureFilterField,
+  type PictureListConfig,
 } from './pictureListOptions';
 import {
   usePublishedAirlineNames,
@@ -45,7 +39,6 @@ import {
 } from './usePublishedAirlineNames';
 
 const REGISTRATION_DELAY = 400;
-const mutedText = 'text-sp-gray-500 dark:text-sp-gray-400';
 
 type SelectOption = { value: string; label: string };
 
@@ -100,106 +93,6 @@ const RegistrationFilter = ({
   );
 };
 
-/** Whole categories with their subcategories folded under them. */
-const CategoryFilter = ({
-  selections,
-  onChange,
-}: {
-  selections: CategorySelection[];
-  onChange: (selections: CategorySelection[]) => void;
-}) => {
-  // Categories picked in part start open, so their picks are visible.
-  const [open, setOpen] = useState(
-    () =>
-      new Set(
-        pictureCategories
-          .filter((cat) => categoryCheckState(selections, cat.value) === 'some')
-          .map((cat) => cat.value),
-      ),
-  );
-
-  return (
-    <CheckboxGroup legend="Category">
-      <ul className="list-none">
-        {pictureCategories.map((cat) => {
-          const state = categoryCheckState(selections, cat.value);
-          const isOpen = open.has(cat.value);
-          const checkedCount = cat.subcategories.filter((sub) =>
-            isSubcategoryChecked(selections, cat.value, sub.value),
-          ).length;
-          const listId = `picture-filter-subcategories-${cat.value}`;
-          return (
-            <li key={cat.value} className="list-none">
-              <div className="flex items-start gap-2">
-                <StyledCheckbox
-                  id={`picture-filter-category-${cat.value}`}
-                  checked={state === 'all'}
-                  onChange={() =>
-                    onChange(toggleCategory(selections, cat.value))
-                  }
-                  className="flex-1"
-                >
-                  {cat.label}
-                  {state === 'some' && (
-                    <span className={mutedText}>
-                      {' '}
-                      ({checkedCount} of {cat.subcategories.length} selected)
-                    </span>
-                  )}
-                </StyledCheckbox>
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={listId}
-                  aria-label={`${isOpen ? 'Hide' : 'Show'} ${cat.label} subcategories`}
-                  className={cn('px-2 cursor-pointer', mutedText)}
-                  onClick={() =>
-                    setOpen(
-                      (prev) => new Set(toggleValue([...prev], cat.value)),
-                    )
-                  }
-                >
-                  <FontAwesomeIcon
-                    aria-hidden="true"
-                    icon={faChevronDown}
-                    className={cn(
-                      'transition-transform',
-                      isOpen && 'rotate-180',
-                    )}
-                  />
-                </button>
-              </div>
-              {isOpen && (
-                <ul id={listId} className="list-none pl-9">
-                  {cat.subcategories.map((sub) => (
-                    <li key={sub.value} className="list-none">
-                      <StyledCheckbox
-                        id={`picture-filter-subcategory-${cat.value}-${sub.value}`}
-                        checked={isSubcategoryChecked(
-                          selections,
-                          cat.value,
-                          sub.value,
-                        )}
-                        onChange={() =>
-                          onChange(
-                            toggleSubcategory(selections, cat.value, sub.value),
-                          )
-                        }
-                      >
-                        {sub.label}
-                      </StyledCheckbox>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </CheckboxGroup>
-  );
-};
-
 const AirportFilter = ({
   id,
   label,
@@ -236,13 +129,13 @@ const AirportFilter = ({
 const PictureFilters = ({
   filter,
   onChange,
-  fields,
+  config,
   flightsims,
   knownAirlines,
 }: {
   filter: PicturesFilter;
   onChange: (filter: PicturesFilter) => void;
-  fields: readonly PictureFilterField[];
+  config: PictureListConfig;
   flightsims: FlightsimOption[];
   knownAirlines?: AirlineName[];
 }) => {
@@ -252,27 +145,29 @@ const PictureFilters = ({
     loadPublishedAircraftTypeOptions,
   } = useAsyncSelectLoaders();
   const airlines = usePublishedAirlineNames(filter.airlineIds, knownAirlines);
-  const shows = (field: PictureFilterField) => fields.includes(field);
+  const shows = (field: PictureFilterField) => config.fields.includes(field);
 
   return (
     <>
       <div className="flex items-center justify-between gap-4 min-h-10">
         <PopoverTitle className="font-bold">Filter pictures</PopoverTitle>
-        {activeFilterCount(filter, fields) > 0 && (
+        {activeFilterCount(filter, config.fields) > 0 && (
           <Button
             text="Clear filters"
             icon={faXmark}
             size="small"
-            onClick={() => onChange(clearedFilters(filter, fields))}
+            onClick={() => onChange(clearedFilters(filter, config.fields))}
           />
         )}
       </div>
       <div className="flex flex-col gap-6 mt-4">
         {shows('categories') && (
-          <CategoryFilter
-            selections={filter.categories ?? []}
-            onChange={(categories) => onChange({ ...filter, categories })}
-          />
+          <CheckboxGroup legend="Category">
+            <CategoryFilter
+              selections={filter.categories ?? []}
+              onChange={(categories) => onChange({ ...filter, categories })}
+            />
+          </CheckboxGroup>
         )}
         {shows('flightsimIds') && (
           <CheckboxGroup legend="Flight simulator">

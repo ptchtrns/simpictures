@@ -5,130 +5,96 @@ import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { LabelButton } from '@/components/common/Label';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import type { PicturesFilter } from '@/schemas/pictureList.schema';
+import { categorySelectionLabel } from './categorySelections';
 import {
-  categorySelectionLabel,
   clearedFilters,
-  pictureFilterFields,
   pictureLicenseLabels,
   pictureRatioLabels,
   type PictureFilterField,
+  type PictureListConfig,
 } from './pictureListOptions';
 import {
   usePublishedAirlineNames,
   type AirlineName,
 } from './usePublishedAirlineNames';
 
-type Chip = { key: string; text: string; remove: () => PicturesFilter };
+/** One value of a filter field, an item of its list or the field itself. */
+type FieldValue<F extends PictureFilterField> =
+  NonNullable<PicturesFilter[F]> extends readonly (infer Item)[]
+    ? Item
+    : NonNullable<PicturesFilter[F]>;
 
-const without = <T,>(values: readonly T[] | undefined, value: T) =>
-  values?.filter((item) => item !== value);
+type ChipTexts = {
+  [F in PictureFilterField]: (value: FieldValue<F>) => string;
+};
+
+const valuesOf = <F extends PictureFilterField>(
+  filter: PicturesFilter,
+  field: F,
+) => {
+  const value = filter[field];
+  if (value === undefined) return [];
+  return (Array.isArray(value) ? value : [value]) as FieldValue<F>[];
+};
+
+/** The filter with one value taken out of a field. */
+const withoutValue = (
+  filter: PicturesFilter,
+  field: PictureFilterField,
+  value: unknown,
+): PicturesFilter => {
+  const current = filter[field];
+  return {
+    ...filter,
+    [field]: Array.isArray(current)
+      ? current.filter((item) => item !== value)
+      : undefined,
+  };
+};
 
 /** The viewer's filters as removable labels, so a filtered list says why. */
 const ActiveFilterChips = ({
   filter,
   onChange,
+  config,
   flightsims,
   knownAirlines,
-  fields = pictureFilterFields,
 }: {
   filter: PicturesFilter;
   onChange: (filter: PicturesFilter) => void;
+  /** Its fields are the ones with chips, the page's fixed filters have none. */
+  config: PictureListConfig;
   flightsims: FlightsimOption[];
   knownAirlines?: AirlineName[];
-  /** Filters the viewer can set, the ones the page fixes get no chip. */
-  fields?: readonly PictureFilterField[];
 }) => {
-  const own = Object.fromEntries(
-    fields.map((field) => [field, filter[field]]),
-  ) as PicturesFilter;
-  const airlines = usePublishedAirlineNames(own.airlineIds, knownAirlines);
+  const airlines = usePublishedAirlineNames(
+    config.fields.includes('airlineIds') ? filter.airlineIds : undefined,
+    knownAirlines,
+  );
 
-  const chips: Chip[] = [
-    ...(own.categories ?? []).map((value) => ({
-      key: `category-${value}`,
-      text: categorySelectionLabel(value),
-      remove: () => ({
-        ...filter,
-        categories: without(filter.categories, value),
-      }),
-    })),
-    ...(own.flightsimIds ?? []).map((id) => ({
-      key: `flightsim-${id}`,
-      text:
-        flightsims.find((sim) => sim.id === id)?.name ??
-        `Flight simulator ID ${id}`,
-      remove: () => ({
-        ...filter,
-        flightsimIds: without(filter.flightsimIds, id),
-      }),
-    })),
-    ...(own.airlineIds ?? []).map((id) => ({
-      key: `airline-${id}`,
-      text: airlines.nameOf(id),
-      remove: () => ({ ...filter, airlineIds: without(filter.airlineIds, id) }),
-    })),
-    ...(own.locationAirportIcaos ?? []).map((icao) => ({
-      key: `airport-${icao}`,
-      text: `At ${icao}`,
-      remove: () => ({
-        ...filter,
-        locationAirportIcaos: without(filter.locationAirportIcaos, icao),
-      }),
-    })),
-    ...(own.departureAirportIcaos ?? []).map((icao) => ({
-      key: `departure-${icao}`,
-      text: `From ${icao}`,
-      remove: () => ({
-        ...filter,
-        departureAirportIcaos: without(filter.departureAirportIcaos, icao),
-      }),
-    })),
-    ...(own.arrivalAirportIcaos ?? []).map((icao) => ({
-      key: `arrival-${icao}`,
-      text: `To ${icao}`,
-      remove: () => ({
-        ...filter,
-        arrivalAirportIcaos: without(filter.arrivalAirportIcaos, icao),
-      }),
-    })),
-    ...(own.aircraftTypeDesignators ?? []).map((designator) => ({
-      key: `aircraft-type-${designator}`,
-      text: designator,
-      remove: () => ({
-        ...filter,
-        aircraftTypeDesignators: without(
-          filter.aircraftTypeDesignators,
-          designator,
-        ),
-      }),
-    })),
-    ...(own.aircraftRegistration
-      ? [
-          {
-            key: 'registration',
-            text: own.aircraftRegistration.toUpperCase(),
-            remove: () => ({ ...filter, aircraftRegistration: undefined }),
-          },
-        ]
-      : []),
-    ...(own.aspectRatios ?? []).map((ratio) => ({
-      key: `ratio-${ratio}`,
-      text: pictureRatioLabels[ratio],
-      remove: () => ({
-        ...filter,
-        aspectRatios: without(filter.aspectRatios, ratio),
-      }),
-    })),
-    ...(own.licenses ?? []).map((license) => ({
-      key: `license-${license}`,
-      text: pictureLicenseLabels[license],
-      remove: () => ({
-        ...filter,
-        licenses: without(filter.licenses, license),
-      }),
-    })),
-  ];
+  const chipTexts: ChipTexts = {
+    categories: categorySelectionLabel,
+    flightsimIds: (id) =>
+      flightsims.find((sim) => sim.id === id)?.name ??
+      `Flight simulator ID ${id}`,
+    airlineIds: (id) => airlines.nameOf(id),
+    locationAirportIcaos: (icao) => `At ${icao}`,
+    departureAirportIcaos: (icao) => `From ${icao}`,
+    arrivalAirportIcaos: (icao) => `To ${icao}`,
+    aircraftTypeDesignators: (designator) => designator,
+    aircraftRegistration: (registration) => registration.toUpperCase(),
+    aspectRatios: (ratio) => pictureRatioLabels[ratio],
+    licenses: (license) => pictureLicenseLabels[license],
+  };
 
+  const chipsOf = <F extends PictureFilterField>(field: F) =>
+    valuesOf(filter, field).map((value) => ({
+      key: `${field}-${value}`,
+      text: chipTexts[field](value),
+      remove: () => withoutValue(filter, field, value),
+    }));
+
+  const chips = config.fields.flatMap(chipsOf);
   if (chips.length === 0) return null;
 
   return (
@@ -151,7 +117,7 @@ const ActiveFilterChips = ({
       <button
         type="button"
         className="mb-1 ml-1 text-sp-gray-500 dark:text-sp-gray-400 hover:text-sp-blue-400 cursor-pointer"
-        onClick={() => onChange(clearedFilters(filter, fields))}
+        onClick={() => onChange(clearedFilters(filter, config.fields))}
       >
         Clear filters
       </button>

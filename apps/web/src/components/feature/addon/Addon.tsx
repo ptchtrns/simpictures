@@ -18,7 +18,6 @@ import {
 import DatabaseFormModal from '@/components/feature/moderation/database/DatabaseFormModal';
 import AddonForm from '@/components/feature/moderation/database/AddonForm';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
-import { pictureFilterFields } from '@/components/feature/picture/pictureListOptions';
 import CatalogPictures, {
   CatalogPicturesSkeleton,
 } from '@/components/feature/picture/CatalogPictures';
@@ -205,9 +204,7 @@ const Addon = ({
           <CatalogPictures
             baseFilter={{ addonId: addon.id }}
             // The addon fixes its aircraft types.
-            fields={pictureFilterFields.filter(
-              (field) => field !== 'aircraftTypeDesignators',
-            )}
+            impliedFilters={['aircraftTypeDesignators']}
             flightsims={flightsims}
           />
         </Suspense>

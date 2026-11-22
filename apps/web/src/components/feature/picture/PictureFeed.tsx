@@ -1,10 +1,7 @@
 'use client';
 
-import { Suspense, use, useRef, useState } from 'react';
-import {
-  picturesFilterId,
-  type PicturesFilter,
-} from '@/schemas/pictureList.schema';
+import { Suspense, use, useMemo, useRef } from 'react';
+import type { PicturesFilter } from '@/schemas/pictureList.schema';
 import type { FlightsimOption } from '@/components/feature/moderation/database/AddonLinkFields';
 import HomeTabs from '../home/HomeTabs';
 import MemberTabs from '../member/MemberTabs';
@@ -13,13 +10,9 @@ import PictureListSkeleton from './PictureListSkeleton';
 import PictureListControls from './PictureListControls';
 import ActiveFilterChips from './ActiveFilterChips';
 import type { PictureListResponse } from './pictureQueries';
-import {
-  activeFilterCount,
-  feedSortOptions,
-  feedUrlKeys,
-  withOfferedSort,
-} from './pictureListOptions';
+import { activeFilterCount, feedListConfig } from './pictureListOptions';
 import { usePicturesFilterUrl } from './usePicturesFilterUrl';
+import { useInitialPage } from './useInitialPage';
 import type { AirlineName } from './usePublishedAirlineNames';
 
 type Variant = 'home' | 'member';
@@ -68,20 +61,12 @@ const PictureFeed = ({
   /** Names of the airlines in the URL's filter, for its labels. */
   airlineNames: Promise<AirlineName[]>;
 }) => {
-  const [urlFilter, setFilter] = usePicturesFilterUrl(baseFilter, feedUrlKeys);
-  const sortOptions = feedSortOptions(sameUserMode);
-  // Same as the server render, see PictureFeedData.
-  const filter = withOfferedSort(urlFilter, sortOptions);
+  const config = useMemo(() => feedListConfig(sameUserMode), [sameUserMode]);
+  const [filter, setFilter] = usePicturesFilterUrl(baseFilter, config);
+  const initialPage = useInitialPage(filter, initialData);
   const flightsimOptions = use(flightsims);
   const knownAirlines = use(airlineNames);
   const status = filter.status ?? 'published';
-
-  // Server data is only valid until the filter first changes. Coming back
-  // later would otherwise revive it as fresh once its cache entry is collected.
-  const filterId = picturesFilterId(filter);
-  const [initialFilterId] = useState(filterId);
-  const [hasSwitched, setHasSwitched] = useState(false);
-  if (!hasSwitched && filterId !== initialFilterId) setHasSwitched(true);
 
   const topRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -96,7 +81,7 @@ const PictureFeed = ({
     <PictureListControls
       filter={filter}
       onChange={changeFilter}
-      sortOptions={sortOptions}
+      config={config}
       flightsims={flightsimOptions}
       knownAirlines={knownAirlines}
       panelAnchor={rowRef}
@@ -125,6 +110,7 @@ const PictureFeed = ({
       <ActiveFilterChips
         filter={filter}
         onChange={changeFilter}
+        config={config}
         flightsims={flightsimOptions}
         knownAirlines={knownAirlines}
       />
@@ -132,13 +118,9 @@ const PictureFeed = ({
         <PictureList
           filter={filter}
           keepPreviousWhileLoading
-          initialData={
-            hasSwitched || filterId !== initialFilterId
-              ? undefined
-              : initialData
-          }
+          initialData={initialPage}
           emptyMessage={
-            activeFilterCount(filter) > 0
+            activeFilterCount(filter, config.fields) > 0
               ? 'No pictures match these filters.'
               : undefined
           }
