@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { useSwipeable } from 'react-swipeable';
+import { isInTextField } from '@/lib/utils/isInTextField';
 import { openPicture } from './pictureHistory';
 import type { PictureKey } from './pictureQueries';
 
@@ -126,25 +127,18 @@ export function usePictureSwipe(
 
   // Side the card leaves to, -1 for left
   const leave = (side: number, href: string) => {
-    if (prefersReducedMotion()) {
-      move(0);
-      hideNeighbourCards();
-      openPicture(href);
-      return;
-    }
-    // The neighbour lands where the card was, then the card takes its place
     isLeaving.current = true;
-    move(side * step.current, SLIDE);
     clearTimeout(timer.current);
+    if (prefersReducedMotion()) return openPicture(href);
+    // The neighbour lands where the card was, then the card takes its place
+    move(side * step.current, SLIDE);
     timer.current = setTimeout(() => openPicture(href), SLIDE_MS);
   };
 
   const handlers = useSwipeable({
     onSwipeStart: ({ absX, absY, event }) => {
       // Dragging in a text field selects text instead
-      const inField =
-        event.target instanceof Element &&
-        event.target.closest('input, textarea, [contenteditable="true"]');
+      const inField = isInTextField(event.target);
       axis.current = !isLeaving.current && !inField && absX > absY ? 'x' : 'y';
       if (axis.current !== 'x') return;
       clearTimeout(timer.current);
@@ -178,6 +172,7 @@ export function usePictureSwipe(
     if (!hasNext || !showsNeighbours || prefersReducedMotion()) return;
     if (localStorage.getItem(HINT_STORAGE_KEY)) return;
     localStorage.setItem(HINT_STORAGE_KEY, '1');
+    clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       showNeighbourCards();
       move(-HINT_DISTANCE, `transform ${HINT_MS}ms ease-out`);
