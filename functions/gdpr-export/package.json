@@ -20,7 +20,7 @@
   "devDependencies": {
     "@types/archiver": "^8.0.0",
     "@types/aws-lambda": "^8.10.164",
-    "@types/node": "^24.13.3",
+    "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",

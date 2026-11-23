@@ -22,7 +22,7 @@
     },
     {
       "matchPackageNames": ["@types/node"],
-      "allowedVersions": "24.x"
+      "allowedVersions": "26.x"
     },
     {
       "description": "drizzle publishes commit-hash canaries (1.0.0-rc.5-ab785fc) that semver ranks above the release they predate",
