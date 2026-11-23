@@ -99,7 +99,8 @@ const PictureModal = () => {
   const prevHref = prev && pictureHref(prev);
   const nextHref = next && next !== 'loading' ? pictureHref(next) : null;
 
-  const swipe = usePictureSwipe(key, prevHref, nextHref);
+  const { cardProps, showsNeighbours, layerRef, prevRef, nextRef } =
+    usePictureSwipe(key, prevHref, nextHref);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -163,17 +164,14 @@ const PictureModal = () => {
     </>
   );
 
-  const neighbours = swipe.showsNeighbours && isInList && (
+  const neighbours = showsNeighbours && isInList && (
     <div
-      ref={swipe.layerRef}
+      ref={layerRef}
       className="fixed inset-0 z-10 overflow-hidden invisible"
       inert
     >
-      <NeighbourCard address={prev} ref={swipe.prevRef} />
-      <NeighbourCard
-        address={next === 'loading' ? null : next}
-        ref={swipe.nextRef}
-      />
+      <NeighbourCard address={prev} ref={prevRef} />
+      <NeighbourCard address={next === 'loading' ? null : next} ref={nextRef} />
     </div>
   );
 
@@ -189,7 +187,7 @@ const PictureModal = () => {
           {controls}
         </>
       }
-      swipeHandlers={swipe.cardProps}
+      swipeHandlers={cardProps}
     >
       <PictureModalPage pictureKey={key} />
     </Modal>

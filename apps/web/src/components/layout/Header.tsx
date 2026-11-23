@@ -131,13 +131,12 @@ const Header = () => {
   const databaseMenuButtonRef = useRef<HTMLButtonElement>(null);
   const userMenuButtonRef = useRef<HTMLButtonElement>(null);
   // Opens a nav menu level with the user menu, 8px below the avatar
-  const navMenuOffset =
-    (trigger: RefObject<HTMLButtonElement | null>) => () => {
-      const button = trigger.current?.getBoundingClientRect();
-      const avatar = userMenuButtonRef.current?.getBoundingClientRect();
-      if (!button || !avatar) return 8;
-      return avatar.bottom + 8 - button.bottom;
-    };
+  const navMenuOffset = (trigger: RefObject<HTMLButtonElement | null>) => {
+    const button = trigger.current?.getBoundingClientRect();
+    const avatar = userMenuButtonRef.current?.getBoundingClientRect();
+    if (!button || !avatar) return 8;
+    return avatar.bottom + 8 - button.bottom;
+  };
   const [themeMenu, setThemeMenu] = useState(false);
   const onUserMenuOpenChange = (open: boolean) => {
     setShowUserMenu(open);
@@ -272,7 +271,7 @@ const Header = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
-                  sideOffset={navMenuOffset(databaseMenuButtonRef)}
+                  sideOffset={() => navMenuOffset(databaseMenuButtonRef)}
                   positionMethod="fixed"
                 >
                   {databaseMenuLinks.map((link) => (
@@ -303,7 +302,7 @@ const Header = () => {
               {/* Fixed like the header, so the menu doesn't jitter on scroll */}
               <DropdownMenuContent
                 align="start"
-                sideOffset={navMenuOffset(aboutMenuButtonRef)}
+                sideOffset={() => navMenuOffset(aboutMenuButtonRef)}
                 positionMethod="fixed"
               >
                 {aboutMenuDocsLinks.map((link) => (
