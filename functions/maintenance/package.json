@@ -3,7 +3,7 @@
   "description": "AWS Lambda function for scheduled backups and clean-up",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/index.js --external:pg-native",
+    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --target=node26 --format=cjs --outfile=dist/index.js --external:pg-native",
     "invoke": "tsx --env-file .env scripts/invoke.ts",
     "dev": "tsx watch --env-file-if-exists=.env scripts/serve.ts"
   },
@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.164",
-    "@types/node": "^24.13.3",
+    "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",

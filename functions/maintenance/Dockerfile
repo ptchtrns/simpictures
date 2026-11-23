@@ -1,4 +1,4 @@
-FROM public.ecr.aws/lambda/nodejs:24 AS builder
+FROM public.ecr.aws/lambda/nodejs:26 AS builder
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN npm install -g pnpm@10
@@ -19,7 +19,7 @@ COPY functions/maintenance/ ./functions/maintenance/
 RUN pnpm --filter @simpictures/shared build && \
     pnpm --filter @simpictures/maintenance build
 
-FROM public.ecr.aws/lambda/nodejs:24
+FROM public.ecr.aws/lambda/nodejs:26
 RUN dnf install -y postgresql16 && dnf clean all
 COPY --from=builder /build/functions/maintenance/dist ${LAMBDA_TASK_ROOT}/dist
 CMD ["dist/index.handler"]

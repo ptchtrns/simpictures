@@ -9,7 +9,7 @@ name: simpictures-devcontainer
 services:
   workspace:
     # Debian, glibc prebuilds of canvas and sharp work as on the host
-    image: mcr.microsoft.com/devcontainers/typescript-node:24
+    image: mcr.microsoft.com/devcontainers/typescript-node:26
     command: sleep infinity
     # Reaps orphaned processes, otherwise Next.js workers stay as zombies and
     # turbo dev hangs on "1 task shutting down..." after Ctrl+C

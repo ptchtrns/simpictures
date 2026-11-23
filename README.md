@@ -81,8 +81,8 @@ it at `/run/host-services/ssh-auth.sock`, there the container has no agent.
 
 Prerequisites:
 
-- Node 24 (what CI and the Lambdas run)
-- pnpm, the version pinned in `package.json` (`corepack enable` picks it up)
+- Node 26 (what CI and the Lambdas run)
+- pnpm, the version pinned in `package.json` (`npm install -g corepack && corepack enable` picks it up)
 - Docker with Compose
 - Terraform >= 1.10 (OpenTofu works too)
 
