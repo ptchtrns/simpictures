@@ -1,7 +1,7 @@
 FROM public.ecr.aws/lambda/nodejs:26 AS builder
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN npm install -g pnpm@10
+RUN npm install -g pnpm@12.21.0
 
 WORKDIR /build
 

@@ -16,6 +16,3 @@ minimumReleaseAgeExclude:
   - electron-to-chromium
   - node-releases
   - update-browserslist-db
-# The dev container shares node_modules with the host checkout but uses its own
-# store, each side replaces the other's install without a prompt.
-confirmModulesPurge: false
