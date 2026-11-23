@@ -1,4 +1,4 @@
-FROM public.ecr.aws/lambda/nodejs:24 AS builder
+FROM public.ecr.aws/lambda/nodejs:26 AS builder
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN npm install -g pnpm@10
@@ -18,7 +18,7 @@ RUN pnpm --filter @simpictures/shared build && \
     pnpm --filter @simpictures/image-process build && \
     pnpm deploy --filter @simpictures/image-process --prod /prod
 
-FROM public.ecr.aws/lambda/nodejs:24
+FROM public.ecr.aws/lambda/nodejs:26
 COPY --from=builder /prod/dist ${LAMBDA_TASK_ROOT}/dist
 COPY --from=builder /prod/node_modules ${LAMBDA_TASK_ROOT}/node_modules
 COPY functions/image-process/src/watermark_dark.svg ${LAMBDA_TASK_ROOT}/dist/
