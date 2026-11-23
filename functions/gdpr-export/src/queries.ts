@@ -129,6 +129,7 @@ const pictureColumns = {
   discordHighlightMessageId: false,
   license: true,
   highlightStatus: true,
+  likeCount: true,
   // derived tonal data computed by the image-process lambda, adds nothing
   // beyond the exported picture image
   histogram: false,
