@@ -29,7 +29,6 @@ export const AIRLINE_RELATION_KINDS = [
   { value: 'renamed_to', label: 'Renamed to' },
   { value: 'brand_to', label: 'Brand moved to' },
   { value: 'assets_to', label: 'Assets moved to' },
-  { value: 'operates_for', label: 'Operates for' },
 ] as const;
 
 // Mirrors the airline_name_kind enum in the database.

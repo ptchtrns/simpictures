@@ -1,4 +1,3 @@
-import { formatDay } from '@/components/feature/catalog/EntryBlocks';
 import {
   AIRLINE_NAME_KINDS,
   AIRLINE_RELATION_KINDS,
@@ -238,7 +237,7 @@ const codeEvents = (
 };
 
 const RELATION_TITLES: Record<
-  Exclude<RelationKind, 'operates_for'>,
+  RelationKind,
   { outgoing: string; incoming: string }
 > = {
   succeeded_by: { outgoing: 'Succeeded by', incoming: 'Successor of' },
@@ -254,19 +253,6 @@ const RELATION_TITLES: Record<
   },
 };
 
-const OPERATOR_TITLES = {
-  outgoing: {
-    starts: 'Operates for',
-    started: 'Operated for',
-    ended: 'No longer operates for',
-  },
-  incoming: {
-    starts: 'Flown by',
-    started: 'Flown by',
-    ended: 'No longer flown by',
-  },
-};
-
 type Direction = 'outgoing' | 'incoming';
 
 const relationEvent = (
@@ -274,23 +260,6 @@ const relationEvent = (
   direction: Direction,
 ): AirlineEvent => {
   const airline = { id: relation.airlineId, name: relation.airlineName };
-
-  if (relation.kind === 'operates_for') {
-    const titles = OPERATOR_TITLES[direction];
-    const { validFrom, validTo, status } = relation;
-    return {
-      date: validFrom ?? validTo,
-      title: !validFrom
-        ? titles.ended
-        : status === 'former'
-          ? titles.started
-          : titles.starts,
-      airline,
-      details: validFrom && validTo ? [`Until ${formatDay(validTo)}`] : [],
-      major: false,
-      upcoming: startsLater(relation),
-    };
-  }
 
   // Successions take effect on a single day
   return {
@@ -302,13 +271,6 @@ const relationEvent = (
     upcoming: startsLater(relation),
   };
 };
-
-const isCurrentOperator = ({ kind, status }: AirlineRelation) =>
-  kind === 'operates_for' && status === 'current';
-
-// Operators flying today, shown with the facts in the header.
-export const currentOperators = (relations: AirlineRelation[]) =>
-  relations.filter(isCurrentOperator);
 
 /*
  * Founding, successions, names and codes as one list of changes, oldest first
@@ -337,9 +299,9 @@ export const airlineEvents = (airline: AirlineDetails): AirlineEvent[] => {
     });
 
   const addRelations = (relations: AirlineRelation[], direction: Direction) =>
-    relations
-      .filter((relation) => !isCurrentOperator(relation))
-      .forEach((relation) => events.push(relationEvent(relation, direction)));
+    relations.forEach((relation) =>
+      events.push(relationEvent(relation, direction)),
+    );
   addRelations(airline.relations, 'outgoing');
   addRelations(airline.incomingRelations, 'incoming');
 
