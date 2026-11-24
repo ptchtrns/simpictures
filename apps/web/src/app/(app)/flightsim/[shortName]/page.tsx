@@ -12,26 +12,25 @@ import Flightsim from '@/components/feature/flightsim/Flightsim';
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ shortName: string }>;
 }): Promise<Metadata> {
-  const id = Number((await params).id);
+  const { shortName } = await params;
   // Database managers only for now
   const user = await getSessionUser();
-  if (!sessionUserIsDatabaseManager(user) || !Number.isSafeInteger(id))
+  if (!sessionUserIsDatabaseManager(user))
     return { title: 'Flight simulator not found' };
 
-  const [error, flightsim] = await getFlightsimDetails(id);
+  const [error, flightsim] = await getFlightsimDetails(shortName);
   return { title: error ? 'Flight simulator not found' : flightsim.name };
 }
 
-const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
-  const id = Number((await params).id);
+const Page = async ({ params }: { params: Promise<{ shortName: string }> }) => {
+  const { shortName } = await params;
   // Database managers only for now, others get a 404
   const user = await getSessionUser();
-  if (!sessionUserIsDatabaseManager(user) || !Number.isSafeInteger(id))
-    notFound();
+  if (!sessionUserIsDatabaseManager(user)) notFound();
 
-  const [error, flightsim] = await getFlightsimDetails(id);
+  const [error, flightsim] = await getFlightsimDetails(shortName);
   if (error) notFound();
 
   const [summary, [, flightsims]] = await Promise.all([

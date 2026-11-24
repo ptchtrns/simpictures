@@ -154,8 +154,11 @@ export async function getAircraftTypePictureSummary(designator: string) {
   return await selectAircraftTypePictureSummary(designator);
 }
 
-export const getFlightsimDetails = cache(async (id: number) => {
-  const flightsim = await selectFlightsimDetails(id);
+// Short names are stored in lower case.
+export const getFlightsimDetails = cache(async (shortName: string) => {
+  const flightsim = /^[a-z0-9-]+$/i.test(shortName)
+    ? await selectFlightsimDetails(shortName.toLowerCase())
+    : null;
   if (!flightsim) return err({ reason: 'FlightsimNotFound' as const });
   return ok(flightsim);
 });

@@ -18,8 +18,8 @@ export const FlightsimTable = ({
     columns={[
       {
         label: 'Flight simulator',
-        cell: ({ id, name }) => (
-          <EntryLink href={`/flightsim/${id}`}>{name}</EntryLink>
+        cell: ({ shortName, name }) => (
+          <EntryLink href={`/flightsim/${shortName}`}>{name}</EntryLink>
         ),
       },
       {

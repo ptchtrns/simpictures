@@ -15,7 +15,7 @@ const ListFlightsims = ({ q }: { q: string }) => (
   >
     {(flightsim) => (
       <EntryCard
-        href={`/flightsim/${flightsim.id}`}
+        href={`/flightsim/${flightsim.shortName}`}
         title={flightsim.name}
         details={[
           flightsim.developerName,

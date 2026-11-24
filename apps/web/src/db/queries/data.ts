@@ -1311,7 +1311,7 @@ export type PicturedEntry = { id: number; name: string; pictureCount: number };
 const MOST_PICTURED_LIMIT = 12;
 
 // Everything the flight simulator page shows.
-export async function selectFlightsimDetails(id: number) {
+export async function selectFlightsimDetails(shortName: string) {
   const [flightsim] = await db
     .select({
       id: flightsims.id,
@@ -1321,9 +1321,10 @@ export async function selectFlightsimDetails(id: number) {
     })
     .from(flightsims)
     .innerJoin(developers, eq(developers.id, flightsims.developerId))
-    .where(eq(flightsims.id, id))
+    .where(eq(flightsims.shortName, shortName))
     .limit(1);
   if (!flightsim) return null;
+  const { id } = flightsim;
 
   const [addonRows, topAirports, topAircraft] = await Promise.all([
     db
@@ -1677,6 +1678,7 @@ export async function selectFlightsimIndex() {
   return await db
     .select({
       id: flightsims.id,
+      shortName: flightsims.shortName,
       name: flightsims.name,
       developerId: developers.id,
       developerName: developers.name,
@@ -1795,6 +1797,7 @@ export async function findFlightsims(q: string, limit: number) {
   return await db
     .select({
       id: flightsims.id,
+      shortName: flightsims.shortName,
       name: flightsims.name,
       developerName: developers.name,
       pictureCount,
