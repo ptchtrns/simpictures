@@ -47,7 +47,7 @@ export function sessionUserIsScreener(
   return can(user, USER_ROLE.SCREENER);
 }
 
-/* Screens escalated submissions and sees every screening on them. */
+/* Screens escalated submissions. */
 export function sessionUserIsSeniorScreener(
   user: SessionUserRow | null | undefined,
 ): user is SessionUserRow {
