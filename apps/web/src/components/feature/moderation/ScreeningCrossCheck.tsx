@@ -16,9 +16,11 @@ const REGISTRATION_DELAY_MS = 500;
 const ScreeningCrossCheck = ({
   authorId,
   aircraftReg,
+  anonymous,
 }: {
   authorId: number | null;
   aircraftReg: string;
+  anonymous: boolean;
 }) => {
   const [view, setView] = useState<'registration' | 'author'>('registration');
   const [registration, setRegistration] = useState(aircraftReg);
@@ -50,12 +52,14 @@ const ScreeningCrossCheck = ({
         <PictureList
           filter={{ status: 'published', userId: authorId }}
           overrideListStyle="row"
+          anonymous={anonymous}
           emptyMessage="The author has no accepted pictures yet."
         />
       ) : registration ? (
         <PictureList
           filter={{ status: 'published', aircraftRegistration: registration }}
           overrideListStyle="row"
+          anonymous={anonymous}
           emptyMessage={`No accepted pictures of ${registration} yet.`}
         />
       ) : (

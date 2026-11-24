@@ -1331,6 +1331,7 @@ const SubmissionPictureCard = ({
               <ScreeningCrossCheck
                 authorId={data.userId}
                 aircraftReg={aircraftRegValue ?? ''}
+                anonymous={!isAdminMode}
               />
               <FormGroup title="Moderation" className="flex flex-col gap-4 p-4">
                 {(isEscalated || isAdminMode) && data.screenings.length > 0 && (
