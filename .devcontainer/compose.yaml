@@ -10,7 +10,8 @@ services:
   workspace:
     # Debian, glibc prebuilds of canvas and sharp work as on the host
     image: mcr.microsoft.com/devcontainers/typescript-node:26
-    command: sleep infinity
+    # Docker Desktop mounts the host ssh-agent socket as root-only
+    command: sh -c 'chown node:node "$$SSH_AUTH_SOCK" || true; exec sleep infinity'
     # Reaps orphaned processes, otherwise Next.js workers stay as zombies and
     # turbo dev hangs on "1 task shutting down..." after Ctrl+C
     init: true
