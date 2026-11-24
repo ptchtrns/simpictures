@@ -30,6 +30,10 @@ import {
   currentAirlineDesignators,
   currentAirlineIataCodes,
   inUseToday,
+  showsAircraftTypes,
+  showsAirframe,
+  showsAirport,
+  takenInCountry,
 } from './data';
 import {
   addonsPicturesRelations,
@@ -48,7 +52,6 @@ import {
   reports,
   users,
   userRoles,
-  normalizedRegistration,
   pictureCategoryEnum,
   pictureSubcategoryEnum,
   screenerActionEnum,
@@ -171,35 +174,24 @@ function pictureFilterConditions(
     );
   }
 
+  if (filter.airportId) {
+    pageConditions.push(showsAirport(filter.airportId));
+  }
+
+  if (filter.country) {
+    pageConditions.push(takenInCountry(filter.country));
+  }
+
   if (filter.airlineIds?.length) {
     pageConditions.push(inArray(pictures.airlineId, filter.airlineIds));
   }
 
   if (filter.aircraftRegistration) {
-    pageConditions.push(
-      eq(
-        normalizedRegistration(pictures.aircraftRegistration),
-        normalizedRegistration(filter.aircraftRegistration),
-      ),
-    );
+    pageConditions.push(showsAirframe(filter.aircraftRegistration));
   }
 
   if (filter.aircraftTypeDesignators?.length) {
-    pageConditions.push(
-      inArray(
-        pictures.aircraftAddonId,
-        db
-          .select({ id: addonAircraftTypes.addonId })
-          .from(addonAircraftTypes)
-          .innerJoin(
-            aircraftTypes,
-            eq(aircraftTypes.id, addonAircraftTypes.aircraftTypeId),
-          )
-          .where(
-            inArray(aircraftTypes.designator, filter.aircraftTypeDesignators),
-          ),
-      ),
-    );
+    pageConditions.push(showsAircraftTypes(filter.aircraftTypeDesignators));
   }
 
   const airportFilters = [

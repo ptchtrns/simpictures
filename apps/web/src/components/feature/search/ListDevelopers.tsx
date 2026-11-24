@@ -6,16 +6,8 @@ import SkeletonElement from '@/components/common/SkeletonElement';
 import type { FoundDeveloper } from '@/db/queries/data';
 
 /* Developer search results, database managers only for now. */
-const ListDevelopers = ({
-  q,
-  type,
-  limit,
-}: {
-  q: string;
-  type?: string;
-  limit?: number;
-}) => {
-  const params = new URLSearchParams({ q, limit: String(limit || 100) });
+const ListDevelopers = ({ q, type }: { q: string; type?: string }) => {
+  const params = new URLSearchParams({ q, limit: '100' });
   if (type) params.set('type', type);
   const query = params.toString();
 
@@ -51,7 +43,7 @@ const ListDevelopers = ({
           <DeveloperCard key={developer.id} developer={developer} />
         ))}
       {!developers &&
-        Array.from({ length: limit || 20 }).map((_, index) => (
+        Array.from({ length: 20 }).map((_, index) => (
           <SkeletonElement
             key={`developer-skeleton-${index}`}
             className="h-24"

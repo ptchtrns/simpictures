@@ -5,7 +5,7 @@ import { UserCard } from './UserCard';
 import SkeletonElement from '@/components/common/SkeletonElement';
 import type { UserRoleObject } from '@simpictures/shared';
 
-const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
+const ListUsers = ({ q }: { q: string }) => {
   const [userResult, setUserResult] = useState<
     | {
         username: string;
@@ -22,12 +22,12 @@ const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
   useEffect(() => {
     const loadUsers = async () => {
       const members = await fetch(
-        `/api/v1/members?${new URLSearchParams({ q, limit: String(limit || 100) })}`,
+        `/api/v1/members?${new URLSearchParams({ q, limit: '100' })}`,
       ).then((r) => r.json());
       setUserResult(members.data);
     };
     loadUsers();
-  }, [q, limit]);
+  }, [q]);
 
   return (
     <div className="flex flex-col xl:grid xl:grid-cols-4 gap-4">
@@ -47,7 +47,7 @@ const ListUsers = ({ q, limit }: { q: string; limit?: number }) => {
         ))}
       {q &&
         !userResult &&
-        Array.from({ length: limit || 20 }).map((_, index) => (
+        Array.from({ length: 20 }).map((_, index) => (
           <SkeletonElement
             key={`user-skelethon-${index}`}
             className="h-40 xl:h-[320px]"

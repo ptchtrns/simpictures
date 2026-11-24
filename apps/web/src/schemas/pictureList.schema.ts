@@ -90,6 +90,10 @@ export type PicturesFilter = {
   status?: PictureStatus;
   // Pictures showing the addon, as their aircraft or as an addon
   addonId?: number;
+  // Pictures taken at, departing from or arriving at the airport
+  airportId?: number;
+  // Pictures taken at airports of the country, by ISO code
+  country?: string;
   airlineIds?: number[];
   // Pictures of the airframe, ignoring case and anything but letters and digits
   aircraftRegistration?: string;
@@ -121,6 +125,8 @@ const paramNames = {
   status: 'status',
   userId: 'user_id',
   addonId: 'addon_id',
+  airportId: 'airport_id',
+  country: 'country',
   airlineIds: 'airline_id',
   aircraftRegistration: 'aircraft_reg',
   aircraftTypeDesignators: 'aircraft_type',
@@ -146,6 +152,7 @@ export const picturesFilterKeys = Object.keys(
 
 // Keeps a query to a sane size however long the URL is.
 const MAX_LIST_ITEMS = 30;
+export const MAX_REGISTRATION_LENGTH = 20;
 
 // Invalid values are dropped rather than rejected, as list URLs get shared
 // and edited by hand. A dropped field falls back to its default.
@@ -180,12 +187,20 @@ export const picturesFilterSchema: z.ZodType<PicturesFilter, unknown> =
     status: single(z.enum(pictureStatuses)),
     userId: single(id),
     addonId: single(id),
+    airportId: single(id),
+    country: single(
+      z
+        .string()
+        .trim()
+        .toUpperCase()
+        .regex(/^[A-Z]{2}$/),
+    ),
     airlineIds: list(id),
     aircraftRegistration: single(
       z
         .string()
         .trim()
-        .max(20)
+        .max(MAX_REGISTRATION_LENGTH)
         .transform((value) => value || undefined),
     ),
     aircraftTypeDesignators: list(designator),

@@ -37,8 +37,8 @@ import type { AddonDetails } from '@/db/queries/data';
 import ReportModal from '@/components/feature/report/ReportModal';
 
 /*
- * Building blocks of the catalog entry pages (airline, addon, developer,
- * addon group): facts under the header, sections of rows and the More menu.
+ * Building blocks of the catalog entry pages (airline, addon, airport, etc.):
+ * facts under the header, sections of rows and the More menu.
  */
 
 export const mutedText = 'text-sp-gray-500 dark:text-sp-gray-400';
@@ -95,7 +95,7 @@ export const LineRow = ({
     <ul
       className={cn(
         'grow min-w-0 pb-4 group-last/line:pb-0 sm:pl-5 sm:border-l border-sp-gray-200 dark:border-sp-gray-600',
-        columns && 'md:columns-2 xl:columns-3 gap-x-6',
+        columns && 'columns-3xs gap-x-6',
       )}
     >
       {children}
@@ -330,7 +330,7 @@ export const addonLinkList = (links: AddonLinkData[]): FactListData => ({
   ),
 });
 
-/* More menu of an entry page header, with Edit and Copy ID. */
+/* More menu of an entry page header, with Copy ID and Edit where possible. */
 export const EntryMoreMenu = ({
   entryLabel,
   entryId,
@@ -340,7 +340,7 @@ export const EntryMoreMenu = ({
   // Lowercase entry kind, e.g. "airline"
   entryLabel: string;
   entryId: number;
-  onEdit: () => void;
+  onEdit?: () => void;
   // Offers Report and Request a change for entries that take reports
   reportTarget?: 'addon' | 'airline';
 }) => {
@@ -374,11 +374,13 @@ export const EntryMoreMenu = ({
           </span>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuButtonOption
-            icon={faPen}
-            text={`Edit ${entryLabel}`}
-            onClick={onEdit}
-          />
+          {onEdit && (
+            <DropdownMenuButtonOption
+              icon={faPen}
+              text={`Edit ${entryLabel}`}
+              onClick={onEdit}
+            />
+          )}
           <DropdownMenuButtonOption
             icon={faCopy}
             text={`Copy ${entryLabel} ID`}

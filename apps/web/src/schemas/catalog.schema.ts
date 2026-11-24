@@ -21,6 +21,58 @@ export const AIRLINE_TYPES = [
   { value: 'medical_rescue', label: 'Medical and rescue' },
 ] as const;
 
+// Values of airports.type.
+export const AIRPORT_TYPES = [
+  { value: 'large_airport', label: 'Large airport' },
+  { value: 'medium_airport', label: 'Medium airport' },
+  { value: 'small_airport', label: 'Small airport' },
+  { value: 'heliport', label: 'Heliport' },
+  { value: 'seaplane_base', label: 'Seaplane base' },
+  { value: 'balloonport', label: 'Balloonport' },
+  { value: 'carrier', label: 'Carrier' },
+  { value: 'closed', label: 'Closed' },
+] as const;
+
+// Mirrors the aircraft_class enum in the database.
+export const AIRCRAFT_CLASSES = [
+  { value: 'fixed_wing', label: 'Fixed wing' },
+  { value: 'gyroplane', label: 'Gyroplane' },
+  { value: 'helicopter', label: 'Helicopter' },
+  { value: 'powered_lift', label: 'Powered lift' },
+] as const;
+
+// Mirrors the fixed_wing_type enum in the database.
+export const FIXED_WING_TYPES = [
+  { value: 'landplane', label: 'Landplane' },
+  { value: 'amphibian', label: 'Amphibian' },
+  { value: 'seaplane', label: 'Seaplane' },
+] as const;
+
+// Mirrors the engine_type enum in the database.
+export const ENGINE_TYPES = [
+  { value: 'electric', label: 'Electric' },
+  { value: 'jet', label: 'Jet' },
+  { value: 'piston', label: 'Piston' },
+  { value: 'rocket', label: 'Rocket' },
+  { value: 'turboprop', label: 'Turboprop' },
+] as const;
+
+// Mirrors the faa_weight_class enum in the database.
+export const FAA_WEIGHT_CLASSES = [
+  { value: 'super', label: 'Super' },
+  { value: 'heavy', label: 'Heavy' },
+  { value: 'large', label: 'Large' },
+  { value: 'small', label: 'Small' },
+] as const;
+
+// Mirrors the wake_turbulence_category enum in the database.
+export const WAKE_TURBULENCE_CATEGORIES = [
+  { value: 'super', label: 'Super' },
+  { value: 'heavy', label: 'Heavy' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'light', label: 'Light' },
+] as const;
+
 // Mirrors the airline_relation_kind enum in the database. Successions point
 // from the predecessor to the successor.
 export const AIRLINE_RELATION_KINDS = [

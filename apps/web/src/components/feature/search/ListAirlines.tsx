@@ -6,7 +6,7 @@ import SkeletonElement from '@/components/common/SkeletonElement';
 import type { FoundAirline } from '@/db/queries/data';
 
 /* Airline search results, database managers only for now. */
-const ListAirlines = ({ q, limit }: { q: string; limit?: number }) => {
+const ListAirlines = ({ q }: { q: string }) => {
   const [result, setResult] = useState<{
     q: string;
     airlines: FoundAirline[];
@@ -16,12 +16,12 @@ const ListAirlines = ({ q, limit }: { q: string; limit?: number }) => {
     if (!q) return;
     const loadAirlines = async () => {
       const response = await fetch(
-        `/api/v1/moderation/database/airlines?${new URLSearchParams({ q, limit: String(limit || 100) })}`,
+        `/api/v1/moderation/database/airlines?${new URLSearchParams({ q, limit: '100' })}`,
       ).then((r) => r.json());
       setResult({ q, airlines: response.data ?? [] });
     };
     loadAirlines();
-  }, [q, limit]);
+  }, [q]);
 
   const airlines = result?.q === q ? result.airlines : null;
 
@@ -41,7 +41,7 @@ const ListAirlines = ({ q, limit }: { q: string; limit?: number }) => {
         ))}
       {q &&
         !airlines &&
-        Array.from({ length: limit || 20 }).map((_, index) => (
+        Array.from({ length: 20 }).map((_, index) => (
           <SkeletonElement key={`airline-skeleton-${index}`} className="h-32" />
         ))}
     </div>

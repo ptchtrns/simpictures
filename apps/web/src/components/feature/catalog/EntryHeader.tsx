@@ -23,7 +23,7 @@ const EntryHeader = ({
   labels?: ReactNode;
   subtitle?: ReactNode;
   featured: PictureSummary['featured'];
-  menu: ReactNode;
+  menu?: ReactNode;
   // Shown below the facts
   lists?: FactListData[];
   // Shown at the bottom

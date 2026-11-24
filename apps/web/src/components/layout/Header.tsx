@@ -71,7 +71,7 @@ import { Notification } from '@/types/Notification';
 import { GlobalLoadingContext } from './GlobalLoadingWrapper';
 import SimPicturesLogo from '@/components/layout/Logo';
 import BlockElement from '@/components/common/BlockElement';
-import { databaseMenuLinks } from './databaseMenuLinks';
+import { dataMenuLinks } from './dataMenuLinks';
 
 /*
 This component contains header displayed on desktop
@@ -126,9 +126,9 @@ const Header = () => {
   const isActive = (base: string) =>
     pathname === base || pathname.startsWith(base + '/');
   const [showAboutMenu, setShowAboutMenu] = useState(false);
-  const [showDatabaseMenu, setShowDatabaseMenu] = useState(false);
+  const [showDataMenu, setShowDataMenu] = useState(false);
   const aboutMenuButtonRef = useRef<HTMLButtonElement>(null);
-  const databaseMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const dataMenuButtonRef = useRef<HTMLButtonElement>(null);
   const userMenuButtonRef = useRef<HTMLButtonElement>(null);
   // Opens a nav menu level with the user menu, 8px below the avatar
   const navMenuOffset = (trigger: RefObject<HTMLButtonElement | null>) => {
@@ -176,7 +176,7 @@ const Header = () => {
   useEffect(() => {
     const handleResize = () => {
       setShowAboutMenu(false);
-      setShowDatabaseMenu(false);
+      setShowDataMenu(false);
       setShowUserMenu(false);
       if (window.innerWidth < 768) {
         setNotificationsMenu(false);
@@ -247,34 +247,31 @@ const Header = () => {
               Blog
             </Link>
             {sessionUserIsDatabaseManager(user) && (
-              <DropdownMenu
-                open={showDatabaseMenu}
-                onOpenChange={setShowDatabaseMenu}
-              >
+              <DropdownMenu open={showDataMenu} onOpenChange={setShowDataMenu}>
                 <DropdownMenuTrigger
-                  ref={databaseMenuButtonRef}
+                  ref={dataMenuButtonRef}
                   className={cn(
                     navLinkClassName,
                     'flex items-center gap-1.5',
-                    isActive('/database') && navLinkActiveClassName,
+                    isActive('/data') && navLinkActiveClassName,
                   )}
                 >
-                  Database
+                  Data
                   <FontAwesomeIcon
                     aria-hidden="true"
                     icon={faChevronDown}
                     className={cn(
                       'text-xs transition-transform',
-                      showDatabaseMenu && 'rotate-180',
+                      showDataMenu && 'rotate-180',
                     )}
                   />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
-                  sideOffset={() => navMenuOffset(databaseMenuButtonRef)}
+                  sideOffset={() => navMenuOffset(dataMenuButtonRef)}
                   positionMethod="fixed"
                 >
-                  {databaseMenuLinks.map((link) => (
+                  {dataMenuLinks.map((link) => (
                     <DropdownMenuLinkOption key={link.href} {...link} />
                   ))}
                 </DropdownMenuContent>
